@@ -12,8 +12,17 @@ import Typography from "@mui/material/Typography";
 
 import {
   isAbortError,
-  resolveGameIdentityMatches
+  resolveGameIdentityMatches,
+  runWikidataGameProfileResearchReport
 } from "./api";
+import {
+  AutomaticResearchReportResult,
+  type AutomaticReportResultTab
+} from "./AutomaticResearchReportResult";
+import type {
+  SelectedWikidataAutomaticReportResearchObject,
+  SelectedWikidataAutomaticResearchReportRunData
+} from "./automaticResearchReport";
 import { EnvelopeMessages } from "./EnvelopeMessages";
 import {
   buildSelectedGameIdentity,
@@ -33,6 +42,7 @@ import buttonStyles from "./styles/shared/button.module.css";
 import cardStyles from "./styles/shared/card.module.css";
 
 type SearchState = "idle" | "pending" | "completed" | "failed" | "canceled";
+type ReportState = "idle" | "pending" | "completed" | "failed";
 
 const INITIAL_VALUES: GameIdentityMatchInputValues = {
   gameName: "",
@@ -233,17 +243,28 @@ export function GameMatchTechnicalPreviewWorkspace({ active }: { active: boolean
   const [envelope, setEnvelope] = useState<ApiEnvelope<GameIdentityMatchResolveData> | null>(null);
   const [selected, setSelected] = useState<SelectedGameIdentity | null>(null);
   const [announcement, setAnnouncement] = useState("");
+  const [reportState, setReportState] = useState<ReportState>("idle");
+  const [reportResult, setReportResult] = useState<SelectedWikidataAutomaticResearchReportRunData | null>(null);
+  const [reportEnvelope, setReportEnvelope] = useState<ApiEnvelope<SelectedWikidataAutomaticResearchReportRunData> | null>(null);
+  const [reportTargetKey, setReportTargetKey] = useState<string | null>(null);
+  const [activeReportTab, setActiveReportTab] = useState<AutomaticReportResultTab>("report");
+  const [inspectedClaimId, setInspectedClaimId] = useState<string | null>(null);
   const controllerRef = useRef<AbortController | null>(null);
+  const reportControllerRef = useRef<AbortController | null>(null);
   const requestRevision = useRef(0);
+  const reportRequestRevision = useRef(0);
   const selectionRevision = useRef(0);
   const resultsHeading = useRef<HTMLHeadingElement>(null);
   const selectedHeading = useRef<HTMLHeadingElement>(null);
   const resolveButton = useRef<HTMLButtonElement>(null);
   const lastSelectButton = useRef<HTMLButtonElement | null>(null);
+  const inspectorOpener = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => () => {
     requestRevision.current += 1;
     controllerRef.current?.abort();
+    reportRequestRevision.current += 1;
+    reportControllerRef.current?.abort();
   }, []);
 
   useEffect(() => {
@@ -263,7 +284,23 @@ export function GameMatchTechnicalPreviewWorkspace({ active }: { active: boolean
     setResult(null);
     setEnvelope(null);
     setSelected(null);
+    clearReport(true);
     setAnnouncement("Preview inputs changed. Resolve game matches again.");
+  }
+
+  function clearReport(clearCompleted: boolean): void {
+    reportRequestRevision.current += 1;
+    reportControllerRef.current?.abort();
+    reportControllerRef.current = null;
+    setReportState("idle");
+    setReportEnvelope(null);
+    setInspectedClaimId(null);
+    inspectorOpener.current = null;
+    if (clearCompleted) {
+      setReportResult(null);
+      setReportTargetKey(null);
+      setActiveReportTab("report");
+    }
   }
 
   function updateValue(field: keyof GameIdentityMatchInputValues) {
@@ -281,6 +318,7 @@ export function GameMatchTechnicalPreviewWorkspace({ active }: { active: boolean
       requestRevision.current += 1;
       controllerRef.current?.abort();
       setSelected(null);
+      clearReport(true);
       setResult(null);
       setEnvelope(null);
       setState("failed");
@@ -292,6 +330,7 @@ export function GameMatchTechnicalPreviewWorkspace({ active }: { active: boolean
     controllerRef.current = controller;
     const revision = ++requestRevision.current;
     setSelected(null);
+    clearReport(true);
     setState("pending");
     setAnnouncement("Searching Wikidata and IGDB through one aggregate request.");
     try {
@@ -326,6 +365,7 @@ export function GameMatchTechnicalPreviewWorkspace({ active }: { active: boolean
     controllerRef.current?.abort();
     controllerRef.current = null;
     setSelected(null);
+    clearReport(true);
     setState("canceled");
     setAnnouncement("Match search canceled. The prior result remains reviewable.");
     globalThis.setTimeout(() => resolveButton.current?.focus(), 0);
@@ -341,6 +381,7 @@ export function GameMatchTechnicalPreviewWorkspace({ active }: { active: boolean
     setResult(null);
     setEnvelope(null);
     setSelected(null);
+    clearReport(true);
     setAnnouncement("Game match technical preview cleared.");
     globalThis.setTimeout(() => resolveButton.current?.focus(), 0);
   }
@@ -350,17 +391,103 @@ export function GameMatchTechnicalPreviewWorkspace({ active }: { active: boolean
     lastSelectButton.current = trigger;
     selectionRevision.current += 1;
     const next = buildSelectedGameIdentity(result, match, selectionRevision.current);
+    clearReport(true);
     setSelected(next);
     setAnnouncement(`${next.displayTitle} selected as volatile game identity scope.`);
   }
 
   function clearSelected(): void {
+    clearReport(true);
     setSelected(null);
     setAnnouncement("Selected game identity cleared.");
     globalThis.setTimeout(() => {
       if (lastSelectButton.current?.isConnected) lastSelectButton.current.focus();
       else resultsHeading.current?.focus();
     }, 0);
+  }
+
+  function wikidataReportSelection(): SelectedWikidataAutomaticReportResearchObject | null {
+    if (!selected || !result || !selected.capabilities.runtime_report_supported ||
+        selected.capabilities.source_coverage_available.length !== 1 ||
+        selected.capabilities.source_coverage_available[0] !== "wikidata" ||
+        !selected.wikidataQid) return null;
+    return {
+      wikidataQid: selected.wikidataQid,
+      selectedTitle: selected.displayTitle,
+      selectedMatchId: selected.selectedMatchId,
+      aggregationRevision: selected.aggregationRevision,
+      selectionRevision: selected.selectionRevision,
+      requestedLanguage: result.requested_language
+    };
+  }
+
+  function reportSelectionKey(value: SelectedWikidataAutomaticReportResearchObject): string {
+    return [value.wikidataQid, value.selectedMatchId, value.aggregationRevision,
+      String(value.selectionRevision), value.requestedLanguage].join("|");
+  }
+
+  async function generateWikidataReport(): Promise<void> {
+    const reportSelection = wikidataReportSelection();
+    if (!reportSelection) return;
+    const key = reportSelectionKey(reportSelection);
+    const hasCompatibleReport = reportResult !== null && reportTargetKey === key;
+    const failureAnnouncement = hasCompatibleReport
+      ? "The Wikidata-only report failed safely. A prior compatible report remains reviewable."
+      : "The Wikidata-only report failed safely. No automatic report was published.";
+    reportControllerRef.current?.abort();
+    const controller = new AbortController();
+    reportControllerRef.current = controller;
+    const revision = ++reportRequestRevision.current;
+    setReportState("pending");
+    setReportEnvelope(null);
+    setAnnouncement(`Generating a Wikidata-only report for ${reportSelection.selectedTitle}.`);
+    try {
+      const nextEnvelope = await runWikidataGameProfileResearchReport(
+        reportSelection,
+        controller.signal
+      );
+      if (controller.signal.aborted || revision !== reportRequestRevision.current) return;
+      setReportEnvelope(nextEnvelope);
+      if (nextEnvelope.data) {
+        setReportResult(nextEnvelope.data);
+        setReportTargetKey(key);
+        setReportState("completed");
+        setActiveReportTab("report");
+        setInspectedClaimId(null);
+        inspectorOpener.current = null;
+        setAnnouncement("Wikidata-only automatic report ready.");
+        globalThis.setTimeout(() =>
+          document.getElementById("automatic-report-result-heading")?.focus(), 0);
+      } else {
+        setReportState("failed");
+        setAnnouncement(failureAnnouncement);
+      }
+    } catch (error) {
+      if (!isAbortError(error) && revision === reportRequestRevision.current) {
+        setReportState("failed");
+        setAnnouncement(failureAnnouncement);
+      }
+    } finally {
+      if (revision === reportRequestRevision.current) reportControllerRef.current = null;
+    }
+  }
+
+  function changeReportTab(tab: AutomaticReportResultTab): void {
+    setActiveReportTab(tab);
+    setInspectedClaimId(null);
+    inspectorOpener.current = null;
+  }
+
+  function inspectReportEvidence(claimId: string, opener: HTMLButtonElement): void {
+    inspectorOpener.current = opener;
+    setInspectedClaimId(claimId);
+  }
+
+  function closeReportInspector(): void {
+    setInspectedClaimId(null);
+    const opener = inspectorOpener.current;
+    inspectorOpener.current = null;
+    globalThis.setTimeout(() => opener?.isConnected && opener.focus(), 0);
   }
 
   const pendingStatuses: ProviderStatus[] = ["wikidata", "igdb"].map((provider) => ({
@@ -373,6 +500,9 @@ export function GameMatchTechnicalPreviewWorkspace({ active }: { active: boolean
   }));
   const primaryMatches = result?.matches.filter((match) => match.presentation_group === "primary") ?? [];
   const secondaryMatches = result?.matches.filter((match) => match.presentation_group === "secondary") ?? [];
+  const reportSelection = wikidataReportSelection();
+  const compatibleReport = reportResult && reportSelection &&
+    reportTargetKey === reportSelectionKey(reportSelection) ? reportResult : null;
 
   return <section
     aria-labelledby="game-match-technical-preview-heading"
@@ -388,10 +518,10 @@ export function GameMatchTechnicalPreviewWorkspace({ active }: { active: boolean
         This deterministic-only workspace calls the current bounded Wikidata and IGDB identity services through one backend operation. It does not change the primary Research a game route.
       </Typography>
       <ul className={styles.boundaries}>
-        <li>No agent or LLM call and no report generation.</li>
+        <li>Match aggregation itself makes no agent, LLM, or report call.</li>
         <li>Original provider records remain inspectable; discovery records are not evidence.</li>
-        <li>G11B Wikidata reports and G11C combined reports are not implemented.</li>
-        <li>Selection is volatile page-session scope and never hands off to a report.</li>
+        <li>An explicit Wikidata-only selection can run the bounded G11B report; IGDB-only selection stays on its existing route.</li>
+        <li>Combined G11C reports are not implemented. Selection and report remain volatile current-response state.</li>
       </ul>
     </Card>
 
@@ -486,6 +616,35 @@ export function GameMatchTechnicalPreviewWorkspace({ active }: { active: boolean
     </section> : null}
 
     {selected ? <SelectedSummary headingRef={selectedHeading} onClear={clearSelected} selected={selected} /> : null}
+    {reportSelection ? <Card className={[cardStyles.panel, styles.selected].join(" ")} component="section">
+      <Typography component="h3" variant="h3">Wikidata-only automatic report</Typography>
+      <Typography component="p">
+        Uses one fresh exact-QID Wikidata entity snapshot and the configured bounded two-call OpenAI report path. It does not combine IGDB or any second source.
+      </Typography>
+      <Button
+        className={[buttonStyles.button, buttonStyles.primary].join(" ")}
+        disabled={reportState === "pending"}
+        onClick={() => void generateWikidataReport()}
+        type="button"
+        variant="contained"
+      >{reportState === "pending" ? "Generating Wikidata report…" : "Generate Wikidata-only report"}</Button>
+      {reportState === "pending" && reportResult ? <Typography component="p">
+        The previous compatible report remains reviewable while this attempt runs.
+      </Typography> : null}
+      {reportState === "failed" ? <EnvelopeMessages
+        errors={reportEnvelope?.errors ?? []}
+        label="Wikidata report messages"
+        warnings={reportEnvelope?.warnings ?? []}
+      /> : null}
+    </Card> : null}
+    {compatibleReport ? <AutomaticResearchReportResult
+        activeTab={activeReportTab}
+        data={compatibleReport}
+        inspectedClaimId={inspectedClaimId}
+        onCloseInspector={closeReportInspector}
+        onInspect={inspectReportEvidence}
+        onTabChange={changeReportTab}
+      /> : null}
     <p aria-live="polite" className={styles.announcement} data-state={announcement ? "populated" : "empty"} role="status">
       {announcement}
     </p>

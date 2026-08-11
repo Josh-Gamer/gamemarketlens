@@ -354,11 +354,12 @@ class GameIdentityMatchCapabilities(StrictGameMatchModel):
         if self.source_coverage_available != expected:
             raise ValueError("source coverage must use fixed provider order")
         expected_runtime_support = (
-            self.identity_selectable and self.source_coverage_available == ("igdb",)
+            self.identity_selectable
+            and self.source_coverage_available in {("wikidata",), ("igdb",)}
         )
         if self.runtime_report_supported != expected_runtime_support:
             raise ValueError(
-                "current report support must equal selectable IGDB-only coverage"
+                "current report support must equal selectable single-provider coverage"
             )
         return self
 

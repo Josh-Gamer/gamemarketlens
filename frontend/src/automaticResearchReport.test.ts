@@ -6,6 +6,7 @@ import {
   isSelectedIgdbAutomaticResearchReportRunData,
   isSelectedIgdbSteamAutomaticResearchReportRunData,
   isSelectedIgdbSteamPlayerFeedbackResearchReportRunData,
+  isSelectedWikidataAutomaticResearchReportRunData,
   resolveAutomaticReportEvidence,
   type AutomaticResearchReportRunData,
   type SelectedIgdbAutomaticResearchReportRunData
@@ -15,9 +16,11 @@ import {
   createSelectedIgdbResearchReportRunData,
   createSelectedIgdbSteamResearchReportRunData,
   createSelectedIgdbSteamPlayerFeedbackResearchReportRunData,
+  createSelectedWikidataResearchReportRunData,
   researchReportCatalogueData,
   selectedIgdbResearchObject,
-  selectedIgdbSteamResearchObject
+  selectedIgdbSteamResearchObject,
+  selectedWikidataResearchObject
 } from "./test/automaticResearchReportFixture";
 
 function cloneRun(): AutomaticResearchReportRunData {
@@ -150,6 +153,23 @@ describe("automatic research-report contract", () => {
         selectedIgdbResearchObject
       )).toBe(false);
     }
+  });
+
+  it("accepts only the exact selected Wikidata match and source binding", () => {
+    const run = createSelectedWikidataResearchReportRunData();
+    expect(isSelectedWikidataAutomaticResearchReportRunData(
+      run, selectedWikidataResearchObject
+    )).toBe(true);
+    const invalid = structuredClone(run);
+    invalid.research_source.aggregation_revision = "agr-ffffffffffff";
+    expect(isSelectedWikidataAutomaticResearchReportRunData(
+      invalid, selectedWikidataResearchObject
+    )).toBe(false);
+    const leaked = structuredClone(run) as unknown as Record<string, unknown>;
+    (leaked.research_source as Record<string, unknown>).raw_claims = {};
+    expect(isSelectedWikidataAutomaticResearchReportRunData(
+      leaked, selectedWikidataResearchObject
+    )).toBe(false);
   });
 
   it("accepts exact bilingual aggregate coverage and rejects review-detail leakage", () => {

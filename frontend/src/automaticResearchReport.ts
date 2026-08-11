@@ -196,6 +196,24 @@ export interface SelectedIgdbResearchSource {
   title: string;
 }
 
+export interface SelectedWikidataAutomaticReportResearchObject {
+  wikidataQid: string;
+  selectedTitle: string;
+  selectedMatchId: string;
+  aggregationRevision: string;
+  selectionRevision: number;
+  requestedLanguage: string;
+}
+
+export interface SelectedWikidataResearchSource {
+  provider: "wikidata";
+  wikidata_qid: string;
+  title: string;
+  selected_match_id: string;
+  aggregation_revision: string;
+  selection_revision: number;
+}
+
 export interface SelectedIgdbSteamAutomaticReportResearchObject {
   igdbId: number;
   selectedTitle: string;
@@ -306,6 +324,14 @@ export interface SelectedIgdbAutomaticResearchReportRunData {
   run_metadata: AutomaticResearchReportRunMetadata;
 }
 
+export interface SelectedWikidataAutomaticResearchReportRunData {
+  operation: "research_report_wikidata_game_profile_run";
+  research_source: SelectedWikidataResearchSource;
+  rendered_markdown: string;
+  json_export: AutomaticResearchReportExport;
+  run_metadata: AutomaticResearchReportRunMetadata;
+}
+
 export interface SelectedIgdbSteamAutomaticResearchReportRunData {
   operation: "research_report_igdb_steam_store_profile_run";
   research_sources: SelectedIgdbSteamResearchSources;
@@ -400,6 +426,7 @@ export interface SelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData {
 export type AutomaticReportResultData =
   | AutomaticResearchReportRunData
   | SelectedIgdbAutomaticResearchReportRunData
+  | SelectedWikidataAutomaticResearchReportRunData
   | SelectedIgdbSteamAutomaticResearchReportRunData
   | SelectedIgdbSteamBrowserAutomaticResearchReportRunData
   | SelectedIgdbSteamPlayerFeedbackResearchReportRunData
@@ -732,6 +759,65 @@ export function isSelectedIgdbAutomaticResearchReportRunData(
     report.provider_metadata.provider === "openai" &&
     report.provider_metadata.mode === "online" &&
     report.provider_metadata.provider_call_count === 2 &&
+    value.rendered_markdown === report.markdown &&
+    runMetadataMatchesReport(value.run_metadata, report);
+}
+
+function isExactWikidataEntityUrl(value: string, qid: string): boolean {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && url.hostname === "www.wikidata.org" &&
+      url.port === "" && url.username === "" && url.password === "" &&
+      url.search === "" && url.hash === "" && url.pathname === `/wiki/${qid}`;
+  } catch {
+    return false;
+  }
+}
+
+export function isSelectedWikidataAutomaticResearchReportRunData(
+  value: unknown,
+  expected: SelectedWikidataAutomaticReportResearchObject
+): value is SelectedWikidataAutomaticResearchReportRunData {
+  if (!hasExactKeys(value, [
+    "operation", "research_source", "rendered_markdown", "json_export", "run_metadata"
+  ]) || value.operation !== "research_report_wikidata_game_profile_run" ||
+      !hasExactKeys(value.research_source, [
+        "provider", "wikidata_qid", "title", "selected_match_id",
+        "aggregation_revision", "selection_revision"
+      ]) || value.research_source.provider !== "wikidata" ||
+      typeof value.research_source.wikidata_qid !== "string" ||
+      !/^Q[1-9][0-9]*$/.test(value.research_source.wikidata_qid) ||
+      !isBoundedNormalizedTitle(value.research_source.title) ||
+      typeof value.research_source.selected_match_id !== "string" ||
+      !/^gim-[0-9a-f]{12}$/.test(value.research_source.selected_match_id) ||
+      typeof value.research_source.aggregation_revision !== "string" ||
+      !/^agr-[0-9a-f]{12}$/.test(value.research_source.aggregation_revision) ||
+      !isPositiveInteger(value.research_source.selection_revision) ||
+      !isNonEmptyString(value.rendered_markdown) || !isExportShape(value.json_export) ||
+      !isRunMetadata(value.run_metadata) || !relationshipsAreValid(value.json_export)) return false;
+  const source = value.research_source;
+  const report = value.json_export;
+  const object = report.research_object;
+  if (source.wikidata_qid !== expected.wikidataQid ||
+      source.selected_match_id !== expected.selectedMatchId ||
+      source.aggregation_revision !== expected.aggregationRevision ||
+      source.selection_revision !== expected.selectionRevision ||
+      object.canonical_source !== "Wikidata" ||
+      object.canonical_source_id !== expected.wikidataQid ||
+      object.title !== source.title || object.revision !== expected.selectionRevision ||
+      !isExactWikidataEntityUrl(object.canonical_url, expected.wikidataQid) ||
+      report.source_records.length !== 1) return false;
+  const record = report.source_records[0];
+  return record.source_family === "identity_official_metadata" &&
+    record.source_type === "wikidata_game_profile" &&
+    record.provider_source_id === expected.wikidataQid &&
+    record.canonical_url === object.canonical_url &&
+    isExactWikidataEntityUrl(record.canonical_url, expected.wikidataQid) &&
+    report.provider_metadata.provider === "openai" &&
+    report.provider_metadata.mode === "online" &&
+    report.provider_metadata.provider_call_count === 2 &&
+    report.provider_metadata.extractor_prompt_version ===
+      "openai-research-selected-wikidata-profile-fact-extractor-v1" &&
     value.rendered_markdown === report.markdown &&
     runMetadataMatchesReport(value.run_metadata, report);
 }

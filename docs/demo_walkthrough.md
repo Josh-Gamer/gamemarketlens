@@ -31,7 +31,7 @@ paraphrases, count-only coverage, no raw-review/report persistence, and no live-
 provider acceptance. It does not alter either G9B or G9B.2.
 
 Current delivery surfaces are Streamlit, CLI, a local-only FastAPI wrapper with
-exactly twenty-one backend operations, and the React `Research a game` primary route
+exactly twenty-two backend operations, and the React `Research a game` primary route
 with a secondary `Advanced tools` area. Initial mount requests backend health
 only. Manual research, Custom analysis, Saved analysis records, and Examples and
 technical demos are the four Advanced tools. The analysis and synthetic report
@@ -233,7 +233,35 @@ route mutation.
 
 Close with the boundary: G11A adds the sole twenty-first API operation and a
 volatile isolated preview. It adds no provider request shape, report source,
-agent/LLM call, persistence/history, live-provider acceptance, G11B, or G11C.
+agent/LLM call, persistence/history, live-provider acceptance, or G11C. G11B's
+separately explicit Wikidata-only action is demonstrated next and does not change
+G11A's identity aggregation boundary.
+
+## Optional selected Wikidata-only profile report demo
+
+Use only injected fake `wbgetentities` and OpenAI dependencies; do not read `.env`
+or make a live request. In **Advanced tools → Examples and technical demos →
+Game match technical preview**, resolve a synthetic Wikidata-only likely-game
+match and choose **Select**. Confirm that selection makes no profile or report
+request, that `runtime_report_supported` is true only for this Wikidata-only
+combination, and that combined IGDB + Wikidata remains unsupported.
+
+Choose **Generate Wikidata-only report**. The fake backend receives exactly one
+six-field `POST /api/research-reports/wikidata-game-profile`, preflights the fake
+report provider, reacquires the exact selected QID with the fixed `wbgetentities`
+request, and makes the bounded two-call report path. Show the one Wikidata Source
+Record, unresolved linked-item QIDs, explicit limitations, section status, evidence
+inspector, keyboard/focus round trip, and Markdown/JSON downloads. State that only
+the bounded description can reach extraction; raw claims, search candidates, and
+linked-item names cannot.
+
+Exercise a synthetic source failure and title-drift failure. Confirm the prior
+compatible result remains reviewable after a failed retry, while input edit,
+selection change, clear, Resolve, cancel, or unmount invalidates or ignores stale
+work. Leave and return to the leaf to prove mounted volatile continuity without a
+new request. Close with the boundary: G11B is the sole twenty-second operation and
+one current-response Wikidata source, not G11C, primary-route cutover, report
+history, persistence, or live-provider acceptance.
 
 ## Optional selected IGDB game-profile report demo
 
@@ -467,7 +495,7 @@ Start the local-only FastAPI delivery wrapper:
 python -m uvicorn game_market_intel.api.app:app --reload
 ```
 
-The twenty-one current backend operations are:
+The twenty-two current backend operations are:
 
 ```text
 GET /api/health
@@ -476,6 +504,7 @@ POST /api/examples/{example_id}/run
 GET /api/research-report-examples
 POST /api/research-report-examples/{example_id}/run
 POST /api/research-reports/igdb-game-profile
+POST /api/research-reports/wikidata-game-profile
 POST /api/research-reports/igdb-steam-store-profile
 POST /api/research-reports/igdb-steam-store-profile/user-page
 POST /api/research-reports/igdb-steam-store-player-feedback
@@ -497,16 +526,17 @@ Set `GMI_PROJECT_STORAGE_ROOT` to an explicit local directory in the backend
 process before startup when demonstrating Project Records. Do not enter or show
 the root in the browser. IGDB is independently optional and requires backend-only
 `GMI_IGDB_CLIENT_ID` and `GMI_IGDB_CLIENT_SECRET`; blank values make IGDB identity
-and the separately guarded G4/G9B/G10B IGDB source unavailable. All five selected-
+and the separately guarded G4/G9B/G10B IGDB source unavailable. All six selected-
 game report operations require `GMI_RESEARCH_REPORT_PROVIDER=openai`, its explicit
 report model, and `OPENAI_API_KEY`; missing report configuration fails before any
-Twitch/IGDB or Steam Store call. G9B additionally performs only its fixed public
+selected source call. G9B additionally performs only its fixed public
 store-page GET after successful IGDB cleanup; G10B additionally makes only four
 fixed bounded User Reviews requests. The ordinary demo must inject fake transports
 and make no live request. Never reveal any value in React, recordings,
 logs, screenshots, reports, or
-exports. Wikidata requires no credential and makes one
-fixed search call per explicit resolve. Use injected fake responses for ordinary
+exports. Wikidata identity search requires no credential and makes one fixed search
+call per explicit resolve; G11B separately makes one fixed exact-QID entity call
+only on Generate. Use injected fake responses for ordinary
 demos; any separately authorized limited live acceptance is not a reusable demo
 permission. All candidates remain volatile non-evidence and require confirmation;
 only confirmed title plus current objective may enter the bounded handoff.
@@ -843,7 +873,7 @@ run history, decision edit/resave/history, cross-run identity/inheritance,
 comparison, replay, historical or multi-record analyst decision export, draft
 history/migration/export, full generated report retention, copied raw upload
 files, application-layer encryption, secure erase, or backend/API behavior beyond
-the twenty-one current operations. The context handoff remains display-safe; Custom
+the twenty-two current operations. The context handoff remains display-safe; Custom
 retains fresh-file preview/run and unchanged C10A/C10A.1 multipart contracts.
 
 Do not imply automatic analysis from saved metadata. Streamlit and React

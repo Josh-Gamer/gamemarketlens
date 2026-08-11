@@ -1,9 +1,11 @@
-"""Loopback-only fake-provider app for Phase 6G-G11A browser acceptance."""
+"""Loopback-only fake-provider app for Phase 6G-G11A/G11B browser acceptance."""
 
 from __future__ import annotations
 
 import asyncio
-from typing import cast
+from collections.abc import Callable
+from importlib import import_module
+from typing import Any, cast
 
 from game_market_intel.api.app import create_app
 from game_market_intel.config import AppSettings
@@ -33,6 +35,11 @@ from game_market_intel.identity.wikidata_models import (
     WikidataIdentityProvenance,
     WikidataIdentityResolveData,
     WikidataIdentityResolveRequest,
+)
+from game_market_intel.services.research_reports import ResearchReportPipelineError
+from game_market_intel.services.selected_wikidata_research_report import (
+    SelectedWikidataResearchReportRequest,
+    SelectedWikidataResearchReportService,
 )
 
 _STRONG_TITLE = (
@@ -122,7 +129,11 @@ class _FakeIgdbIdentityService:
             await asyncio.sleep(60)
         else:
             await asyncio.sleep(2)
-        if request.game_name == "Partial Provider":
+        if request.game_name in {
+            "Partial Provider",
+            "Delayed Report",
+            "Title Mismatch",
+        }:
             raise IdentityServiceError(
                 "identity_configuration",
                 "Synthetic IGDB configuration is intentionally absent.",
@@ -159,7 +170,17 @@ class _FakeWikidataIdentityService:
         if request.game_name == "Partial Provider":
             return _wikidata_result(
                 request.language,
-                _wikidata_candidate("Q5201", "Wikidata Beacon", "video game"),
+                _wikidata_candidate("Q42", "Synthetic Adventure", "video game"),
+            )
+        if request.game_name == "Delayed Report":
+            return _wikidata_result(
+                request.language,
+                _wikidata_candidate("Q42", "Synthetic Adventure", "video game"),
+            )
+        if request.game_name == "Title Mismatch":
+            return _wikidata_result(
+                request.language,
+                _wikidata_candidate("Q42", "Mismatch Selected", "video game"),
             )
         if request.game_name == "Hard Conflict":
             return _wikidata_result(
@@ -178,6 +199,43 @@ class _FakeWikidataIdentityService:
 
 _fake_igdb = _FakeIgdbIdentityService()
 _fake_wikidata = _FakeWikidataIdentityService()
+_wikidata_report_test_module = import_module(
+    "tests.integration.test_backend_selected_wikidata_report_api"
+)
+_wikidata_report_service = cast(
+    Callable[[], tuple[Any, Any, Any]],
+    getattr(_wikidata_report_test_module, "_service"),
+)
+_wikidata_report, _wikidata_source, _wikidata_openai = _wikidata_report_service()
+
+
+class _AcceptanceSelectedWikidataReportService:
+    def __init__(self) -> None:
+        self.success_path_attempts = 0
+
+    async def run(self, request: SelectedWikidataResearchReportRequest) -> Any:
+        if request.selected_title == "Mismatch Selected":
+            return await _wikidata_report.run(request)
+        self.success_path_attempts += 1
+        if self.success_path_attempts == 2:
+            raise ResearchReportPipelineError(
+                "Synthetic report-provider failure for continuity acceptance.",
+                kind="provider_execution",
+            )
+        if self.success_path_attempts == 3:
+            await asyncio.sleep(60)
+        result = await _wikidata_report.run(request)
+        print(
+            "G11B_ACCEPTANCE_LEDGER "
+            f"attempt={self.success_path_attempts} "
+            f"source_calls={len(_wikidata_source.calls)} "
+            f"openai_calls={len(_wikidata_openai.responses.calls)}",
+            flush=True,
+        )
+        return result
+
+
+_selected_wikidata_report = _AcceptanceSelectedWikidataReportService()
 _settings = AppSettings(  # type: ignore[call-arg]
     _env_file=None,
     provider="mock",
@@ -194,4 +252,8 @@ app = create_app(
     settings=_settings,
     identity_service=cast(IdentityResolverService, _fake_igdb),
     wikidata_identity_service=cast(WikidataIdentityService, _fake_wikidata),
+    selected_wikidata_report_service=cast(
+        SelectedWikidataResearchReportService,
+        _selected_wikidata_report,
+    ),
 )

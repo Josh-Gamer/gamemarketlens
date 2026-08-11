@@ -4,15 +4,18 @@ import {
   listResearchReportExamples,
   runIgdbGameProfileResearchReport,
   runIgdbSteamStoreResearchReport,
+  runWikidataGameProfileResearchReport,
   runResearchReportExample
 } from "./api";
 import {
   createAutomaticResearchReportRunData,
   createSelectedIgdbResearchReportRunData,
   createSelectedIgdbSteamResearchReportRunData,
+  createSelectedWikidataResearchReportRunData,
   researchReportCatalogueData,
   selectedIgdbResearchObject,
-  selectedIgdbSteamResearchObject
+  selectedIgdbSteamResearchObject,
+  selectedWikidataResearchObject
 } from "./test/automaticResearchReportFixture";
 
 function response(data: unknown, status = 200): Response {
@@ -84,6 +87,31 @@ describe("automatic research-report API boundary", () => {
       igdb_id: 1942,
       selected_title: "Synthetic Quest",
       research_object_revision: 7
+    });
+  });
+
+  it("posts the exact six-field Wikidata selected-match binding", async () => {
+    const controller = new AbortController();
+    const run = createSelectedWikidataResearchReportRunData();
+    const fetchMock = vi.fn((_input: RequestInfo | URL, _init?: RequestInit) =>
+      Promise.resolve(response({ data: run, warnings: [], errors: [] }))
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const envelope = await runWikidataGameProfileResearchReport(
+      selectedWikidataResearchObject, controller.signal
+    );
+
+    expect(envelope.data).toEqual(run);
+    const [path, init] = fetchMock.mock.calls[0];
+    expect(path).toBe("/api/research-reports/wikidata-game-profile");
+    expect(JSON.parse(String(init?.body))).toEqual({
+      wikidata_qid: "Q42",
+      selected_title: "Synthetic Adventure",
+      selected_match_id: "gim-0123456789ab",
+      aggregation_revision: "agr-0123456789ab",
+      selection_revision: 3,
+      requested_language: "en"
     });
   });
 

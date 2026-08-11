@@ -25,6 +25,11 @@ from game_market_intel.sources.steam_user_reviews import (
     STEAM_REVIEWS_PROJECTION_SCHEMA,
     SteamUserReviewStratumProjectionV1,
 )
+from game_market_intel.sources.wikidata_game_profile import (
+    WIKIDATA_PROJECTION_SCHEMA,
+    WikidataGameProfileProjectionV1,
+    WikidataProjectionLimitationEvent,
+)
 
 IGDB_PROJECTION_SCHEMA = "igdb_game_profile_source_v1"
 GENERIC_TEXT_SCHEMA = "source_material_text_v1"
@@ -38,6 +43,7 @@ STEAM_LIMITATIONS_LOCATOR = (
     f"json:{STEAM_STORE_PROJECTION_SCHEMA}#/projection_limitation_events"
 )
 STEAM_REVIEW_COUNTS_LOCATOR = f"json:{STEAM_REVIEWS_PROJECTION_SCHEMA}#/counts"
+WIKIDATA_DESCRIPTION_LOCATOR = f"json:{WIKIDATA_PROJECTION_SCHEMA}#/description"
 GENERIC_BODY_LOCATOR = f"text:{GENERIC_TEXT_SCHEMA}#body"
 
 LocatorKind = Literal["json", "text", "review"]
@@ -48,14 +54,18 @@ SegmentKind = Literal[
     "steam_short_description",
     "steam_about",
     "steam_review",
+    "wikidata_description",
 ]
 StructuredProjection = (
     IgdbGameProfileProjectionV1
     | SteamStoreProductPageProjectionV1
     | SteamUserReviewStratumProjectionV1
+    | WikidataGameProfileProjectionV1
 )
 ProjectionLimitationEvent = (
-    IgdbProjectionLimitationEvent | SteamStoreProjectionLimitationEvent
+    IgdbProjectionLimitationEvent
+    | SteamStoreProjectionLimitationEvent
+    | WikidataProjectionLimitationEvent
 )
 
 _LOCATOR_ENVELOPE = re.compile(r"^(json|text):([a-z0-9_]+)#(.+)$", re.ASCII)
@@ -112,6 +122,31 @@ _STEAM_REVIEW_POINTER_ROOTS = frozenset(
         "request_url",
         "schema_version",
         "steam_app_id",
+    }
+)
+_WIKIDATA_POINTER_ROOTS = frozenset(
+    {
+        "aliases",
+        "canonical_title",
+        "canonical_title_language",
+        "canonical_url",
+        "description",
+        "description_language",
+        "developers",
+        "game_modes",
+        "genres",
+        "igdb_game_ids",
+        "instance_of",
+        "official_websites",
+        "platforms",
+        "projection_limitations",
+        "publication_dates",
+        "publishers",
+        "qid",
+        "schema_version",
+        "series",
+        "steam_application_ids",
+        "titles",
     }
 )
 
@@ -199,6 +234,12 @@ class ValidatedSteamUserReviewProjectedSourceMaterial(ValidatedProjectedSourceMa
     limitation_events: tuple[()]
 
 
+@dataclass(frozen=True)
+class ValidatedWikidataProjectedSourceMaterial(ValidatedProjectedSourceMaterial):
+    structured_projection: WikidataGameProfileProjectionV1
+    limitation_events: tuple[WikidataProjectionLimitationEvent, ...]
+
+
 def decode_rfc6901_pointer(pointer: str) -> tuple[str, ...]:
     """Decode one non-empty RFC-6901 pointer without percent decoding."""
 
@@ -256,6 +297,7 @@ def parse_canonical_locator(locator: str) -> CanonicalLocator:
             IGDB_PROJECTION_SCHEMA: _IGDB_POINTER_ROOTS,
             STEAM_STORE_PROJECTION_SCHEMA: _STEAM_POINTER_ROOTS,
             STEAM_REVIEWS_PROJECTION_SCHEMA: _STEAM_REVIEW_POINTER_ROOTS,
+            WIKIDATA_PROJECTION_SCHEMA: _WIKIDATA_POINTER_ROOTS,
         }.get(schema_version)
         if roots is None:
             raise SourceProjectionValidationError(
@@ -403,3 +445,24 @@ def build_selected_igdb_segments(
             )
         )
     return tuple(segments)
+
+
+def build_selected_wikidata_segments(
+    source_id: SourceId,
+    projection: WikidataGameProfileProjectionV1,
+) -> tuple[UnstructuredTextSegment, ...]:
+    """Expose only the bounded Wikidata description to the selected extractor."""
+
+    if projection.description is None:
+        return ()
+    return (
+        UnstructuredTextSegment(
+            source_id=source_id,
+            locator=WIKIDATA_DESCRIPTION_LOCATOR,
+            segment_kind="wikidata_description",
+            text=projection.description,
+            allowed_fact_types=("product_positioning",),
+            allowed_classifications=("quotation_summary",),
+            maximum_facts=1,
+        ),
+    )

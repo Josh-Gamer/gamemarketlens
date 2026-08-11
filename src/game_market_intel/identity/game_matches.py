@@ -807,16 +807,19 @@ def _capabilities(
             "The available identity material is not sufficient to classify this "
             "as a game."
         )
-    runtime_supported = selectable and providers == ("igdb",)
-    if runtime_supported:
+    runtime_supported = selectable and providers in {("wikidata",), ("igdb",)}
+    if runtime_supported and providers == ("igdb",):
         runtime_code = "current_igdb_profile_report_on_primary_route"
         runtime_text = (
             "The current IGDB profile report exists on the primary Research a "
             "game route."
         )
-    elif providers == ("wikidata",):
-        runtime_code = "wikidata_report_not_implemented"
-        runtime_text = "G11B Wikidata report support is not implemented."
+    elif runtime_supported and providers == ("wikidata",):
+        runtime_code = "current_wikidata_profile_report_in_technical_preview"
+        runtime_text = (
+            "The exact-QID Wikidata profile report is available after explicit "
+            "Wikidata-only selection in this technical preview."
+        )
     elif providers == ("wikidata", "igdb"):
         runtime_code = "combined_report_not_implemented"
         runtime_text = (

@@ -1,0 +1,930 @@
+"""One exact-QID, credential-free Wikidata game-profile source."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import re
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from typing import Any, Literal, Protocol, cast
+from urllib.parse import urlsplit
+
+import httpx
+
+from game_market_intel.identity.models import normalize_bounded_text
+
+WIKIDATA_GAME_PROFILE_API_URL = "https://www.wikidata.org/w/api.php"
+WIKIDATA_GAME_PROFILE_USER_AGENT = (
+    "GameMarketIntelligenceAgent-WikidataProfile/0.1 "
+    "(https://github.com/Josh-Gamer/game-market-intelligence-agent)"
+)
+WIKIDATA_GAME_PROFILE_RESPONSE_BYTES = 524_288
+WIKIDATA_GAME_PROFILE_CONTENT_BYTES = 32_000
+WIKIDATA_GAME_PROFILE_STAGE_TIMEOUT_SECONDS = 8.0
+WIKIDATA_GAME_PROFILE_OVERALL_TIMEOUT_SECONDS = 10.0
+WIKIDATA_CLAIM_RECEIVE_CAP = 64
+WIKIDATA_PROPERTY_PROJECTED_CAP = 12
+WIKIDATA_ALIASES_PROJECTED_CAP = 12
+WIKIDATA_PROJECTION_SCHEMA: Literal["wikidata_game_profile_source_v1"] = (
+    "wikidata_game_profile_source_v1"
+)
+
+_QID = re.compile(r"^Q[1-9][0-9]*$")
+_PROPERTY = re.compile(r"^P[1-9][0-9]*$")
+_LANGUAGE = re.compile(r"^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{1,8})*$")
+_TIME = re.compile(
+    r"^(?P<sign>[+-])(?P<year>[0-9]{1,16})-(?P<month>[0-9]{2})-"
+    r"(?P<day>[0-9]{2})T(?P<hour>[0-9]{2}):(?P<minute>[0-9]{2}):"
+    r"(?P<second>[0-9]{2})Z$"
+)
+_HTML = re.compile(r"<[^>]*>")
+
+WikidataGameProfileErrorCategory = Literal[
+    "source_timeout",
+    "source_rate_limited",
+    "source_upstream",
+    "source_response_invalid",
+]
+
+
+@dataclass(frozen=True)
+class WikidataGameProfileHttpResponse:
+    status_code: int
+    content_type: str | None
+    content_length: str | None
+    retry_after_present: bool
+    body: bytes
+
+
+class WikidataGameProfileTransportTimeoutError(Exception):
+    """The sole exact-QID request exceeded its stage deadline."""
+
+
+class WikidataGameProfileTransportUpstreamError(Exception):
+    """The sole exact-QID request failed without a trusted response."""
+
+
+class WikidataGameProfileTransportResponseInvalidError(Exception):
+    """The exact-QID response violated its declared or streamed bound."""
+
+
+class WikidataGameProfileClient(Protocol):
+    async def get_entity(
+        self, qid: str, language: str, *, timeout_seconds: float
+    ) -> WikidataGameProfileHttpResponse: ...
+
+
+class HttpxWikidataGameProfileClient:
+    """Production client for one frozen ``wbgetentities`` GET."""
+
+    async def get_entity(
+        self, qid: str, language: str, *, timeout_seconds: float
+    ) -> WikidataGameProfileHttpResponse:
+        languages = "en" if language == "en" else f"{language}|en"
+        params = (
+            ("action", "wbgetentities"),
+            ("format", "json"),
+            ("formatversion", "2"),
+            ("ids", qid),
+            ("props", "labels|descriptions|aliases|claims"),
+            ("languages", languages),
+            ("languagefallback", "1"),
+            ("uselang", "en"),
+            ("maxlag", "5"),
+        )
+        try:
+            async with httpx.AsyncClient(
+                auth=None,
+                cookies={},
+                follow_redirects=False,
+                timeout=httpx.Timeout(timeout_seconds),
+                trust_env=False,
+            ) as client:
+                async with client.stream(
+                    "GET",
+                    WIKIDATA_GAME_PROFILE_API_URL,
+                    headers={
+                        "Accept": "application/json",
+                        "Accept-Encoding": "gzip",
+                        "User-Agent": WIKIDATA_GAME_PROFILE_USER_AGENT,
+                    },
+                    params=params,
+                ) as response:
+                    content_length = response.headers.get("Content-Length")
+                    _validate_declared_length(content_length)
+                    chunks: list[bytes] = []
+                    received = 0
+                    async for chunk in response.aiter_bytes():
+                        received += len(chunk)
+                        if received > WIKIDATA_GAME_PROFILE_RESPONSE_BYTES:
+                            raise WikidataGameProfileTransportResponseInvalidError
+                        chunks.append(chunk)
+                    return WikidataGameProfileHttpResponse(
+                        status_code=response.status_code,
+                        content_type=response.headers.get("Content-Type"),
+                        content_length=content_length,
+                        retry_after_present="Retry-After" in response.headers,
+                        body=b"".join(chunks),
+                    )
+        except WikidataGameProfileTransportResponseInvalidError:
+            raise
+        except httpx.TimeoutException as exc:
+            raise WikidataGameProfileTransportTimeoutError from exc
+        except httpx.HTTPError as exc:
+            raise WikidataGameProfileTransportUpstreamError from exc
+
+
+def _validate_declared_length(value: str | None) -> None:
+    if value is None:
+        return
+    try:
+        declared = int(value, 10)
+    except ValueError as exc:
+        raise WikidataGameProfileTransportResponseInvalidError from exc
+    if declared < 0 or declared > WIKIDATA_GAME_PROFILE_RESPONSE_BYTES:
+        raise WikidataGameProfileTransportResponseInvalidError
+
+
+@dataclass(frozen=True)
+class WikidataProjectionLimitationEvent:
+    code: str
+    detail: str
+    property_id: str | None = None
+
+    def canonical_dict(self) -> dict[str, str]:
+        result = {"code": self.code, "detail": self.detail}
+        if self.property_id is not None:
+            result["property_id"] = self.property_id
+        return result
+
+
+@dataclass(frozen=True)
+class WikidataItemValue:
+    qid: str
+    entity_url: str
+
+    def canonical_dict(self) -> dict[str, str]:
+        return {"entity_url": self.entity_url, "qid": self.qid}
+
+
+@dataclass(frozen=True)
+class WikidataTimeValue:
+    source_time: str
+    display: str
+    precision: int
+    calendarmodel: str
+    before: int
+    after: int
+    timezone: int
+
+    def canonical_dict(self) -> dict[str, object]:
+        return {
+            "after": self.after,
+            "before": self.before,
+            "calendarmodel": self.calendarmodel,
+            "display": self.display,
+            "precision": self.precision,
+            "source_time": self.source_time,
+            "timezone": self.timezone,
+        }
+
+
+@dataclass(frozen=True)
+class WikidataMonolingualTextValue:
+    language: str
+    text: str
+
+    def canonical_dict(self) -> dict[str, str]:
+        return {"language": self.language, "text": self.text}
+
+
+@dataclass(frozen=True)
+class WikidataGameProfileProjectionV1:
+    schema_version: Literal["wikidata_game_profile_source_v1"]
+    qid: str
+    canonical_title: str
+    canonical_title_language: str
+    canonical_url: str
+    description: str | None
+    description_language: str | None
+    aliases: tuple[str, ...]
+    instance_of: tuple[WikidataItemValue, ...]
+    publication_dates: tuple[WikidataTimeValue, ...]
+    developers: tuple[WikidataItemValue, ...]
+    publishers: tuple[WikidataItemValue, ...]
+    platforms: tuple[WikidataItemValue, ...]
+    genres: tuple[WikidataItemValue, ...]
+    series: tuple[WikidataItemValue, ...]
+    game_modes: tuple[WikidataItemValue, ...]
+    official_websites: tuple[str, ...]
+    titles: tuple[WikidataMonolingualTextValue, ...]
+    steam_application_ids: tuple[str, ...]
+    igdb_game_ids: tuple[str, ...]
+    projection_limitations: tuple[dict[str, str], ...]
+
+    def canonical_dict(self) -> dict[str, object]:
+        return {
+            "aliases": list(self.aliases),
+            "canonical_title": self.canonical_title,
+            "canonical_title_language": self.canonical_title_language,
+            "canonical_url": self.canonical_url,
+            "description": self.description,
+            "description_language": self.description_language,
+            "developers": [value.canonical_dict() for value in self.developers],
+            "game_modes": [value.canonical_dict() for value in self.game_modes],
+            "genres": [value.canonical_dict() for value in self.genres],
+            "igdb_game_ids": list(self.igdb_game_ids),
+            "instance_of": [value.canonical_dict() for value in self.instance_of],
+            "official_websites": list(self.official_websites),
+            "platforms": [value.canonical_dict() for value in self.platforms],
+            "projection_limitations": list(self.projection_limitations),
+            "publication_dates": [
+                value.canonical_dict() for value in self.publication_dates
+            ],
+            "publishers": [value.canonical_dict() for value in self.publishers],
+            "qid": self.qid,
+            "schema_version": self.schema_version,
+            "series": [value.canonical_dict() for value in self.series],
+            "steam_application_ids": list(self.steam_application_ids),
+            "titles": [value.canonical_dict() for value in self.titles],
+        }
+
+
+@dataclass(frozen=True)
+class ProjectedWikidataGameProfile:
+    qid: str
+    title: str
+    title_language: str
+    canonical_url: str
+    retrieved_at: datetime
+    content_text: str
+    structured_projection: WikidataGameProfileProjectionV1
+    limitation_events: tuple[WikidataProjectionLimitationEvent, ...]
+    title_candidates: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class WikidataGameProfileSourceError(Exception):
+    category: WikidataGameProfileErrorCategory
+    message: str
+    status_code: int
+
+
+class WikidataGameProfileProjectionError(ValueError):
+    """The exact-QID entity could not be projected atomically."""
+
+
+_PROPERTY_TYPES: dict[str, str] = {
+    "P31": "wikibase-item",
+    "P577": "time",
+    "P178": "wikibase-item",
+    "P123": "wikibase-item",
+    "P400": "wikibase-item",
+    "P136": "wikibase-item",
+    "P179": "wikibase-item",
+    "P404": "wikibase-item",
+    "P856": "url",
+    "P1476": "monolingualtext",
+    "P1733": "external-id",
+    "P5794": "external-id",
+}
+
+
+def _mapping(value: Any) -> Mapping[str, Any]:
+    if type(value) is not dict:
+        raise WikidataGameProfileProjectionError
+    return cast(Mapping[str, Any], value)
+
+
+def _sequence(value: Any, maximum: int) -> Sequence[Any]:
+    if type(value) is not list or len(value) > maximum:
+        raise WikidataGameProfileProjectionError
+    return cast(Sequence[Any], value)
+
+
+def _safe_text(
+    value: Any, *, maximum_scalars: int, maximum_bytes: int, allow_html: bool = False
+) -> str:
+    try:
+        normalized = normalize_bounded_text(
+            value,
+            minimum_scalars=1,
+            maximum_scalars=maximum_scalars,
+            maximum_bytes=maximum_bytes,
+        )
+    except ValueError as exc:
+        raise WikidataGameProfileProjectionError from exc
+    if value != normalized or (not allow_html and _HTML.search(normalized)):
+        raise WikidataGameProfileProjectionError
+    return normalized
+
+
+def _language(value: Any) -> str:
+    if type(value) is not str or _LANGUAGE.fullmatch(value) is None:
+        raise WikidataGameProfileProjectionError
+    return value.lower()
+
+
+def _qid(value: Any) -> str:
+    if type(value) is not str or _QID.fullmatch(value) is None:
+        raise WikidataGameProfileProjectionError
+    return value
+
+
+def _safe_url(value: Any) -> str:
+    text = _safe_text(value, maximum_scalars=500, maximum_bytes=2_000)
+    parsed = urlsplit(text)
+    if (
+        parsed.scheme not in {"http", "https"}
+        or not parsed.hostname
+        or parsed.username is not None
+        or parsed.password is not None
+        or any(ord(character) < 0x20 for character in text)
+    ):
+        raise WikidataGameProfileProjectionError
+    return text
+
+
+def _terms(
+    value: Any, *, maximum_scalars: int, maximum_bytes: int
+) -> dict[str, tuple[str, str]]:
+    mapping = _mapping(value)
+    if len(mapping) > 2:
+        raise WikidataGameProfileProjectionError
+    result: dict[str, tuple[str, str]] = {}
+    for key, raw in mapping.items():
+        requested_key = _language(key)
+        term = _mapping(raw)
+        if not set(term).issubset({"language", "value", "for-language"}):
+            raise WikidataGameProfileProjectionError
+        actual_language = _language(term.get("language"))
+        if "for-language" in term:
+            _language(term["for-language"])
+        result[requested_key] = (
+            actual_language,
+            _safe_text(
+                term.get("value"),
+                maximum_scalars=maximum_scalars,
+                maximum_bytes=maximum_bytes,
+            ),
+        )
+    return result
+
+
+def _aliases(
+    value: Any,
+) -> tuple[tuple[str, ...], list[WikidataProjectionLimitationEvent]]:
+    mapping = _mapping(value)
+    if len(mapping) > 2:
+        raise WikidataGameProfileProjectionError
+    projected: list[str] = []
+    limitations: list[WikidataProjectionLimitationEvent] = []
+    received = 0
+    for key, raw_values in mapping.items():
+        _language(key)
+        rows = _sequence(raw_values, WIKIDATA_CLAIM_RECEIVE_CAP)
+        received += len(rows)
+        for raw in rows:
+            term = _mapping(raw)
+            if set(term) != {"language", "value"}:
+                raise WikidataGameProfileProjectionError
+            _language(term["language"])
+            text = _safe_text(term["value"], maximum_scalars=180, maximum_bytes=720)
+            if (
+                len(projected) < WIKIDATA_ALIASES_PROJECTED_CAP
+                and text not in projected
+            ):
+                projected.append(text)
+    if received > WIKIDATA_ALIASES_PROJECTED_CAP:
+        limitations.append(
+            WikidataProjectionLimitationEvent(
+                "aliases_projected_bound",
+                f"Projected {len(projected)} of {received} received aliases.",
+            )
+        )
+    return tuple(projected), limitations
+
+
+def _validate_qualifiers_and_references(statement: Mapping[str, Any]) -> bool:
+    present = False
+    if "qualifiers" in statement:
+        qualifiers = _mapping(statement["qualifiers"])
+        if len(qualifiers) > 32:
+            raise WikidataGameProfileProjectionError
+        for property_id, values in qualifiers.items():
+            if _PROPERTY.fullmatch(property_id) is None:
+                raise WikidataGameProfileProjectionError
+            _sequence(values, WIKIDATA_CLAIM_RECEIVE_CAP)
+        present = bool(qualifiers)
+    if "qualifiers-order" in statement:
+        for property_id in _sequence(statement["qualifiers-order"], 32):
+            if type(property_id) is not str or _PROPERTY.fullmatch(property_id) is None:
+                raise WikidataGameProfileProjectionError
+    if "references" in statement:
+        references = _sequence(statement["references"], WIKIDATA_CLAIM_RECEIVE_CAP)
+        for raw in references:
+            reference = _mapping(raw)
+            if not set(reference).issubset({"hash", "snaks", "snaks-order"}):
+                raise WikidataGameProfileProjectionError
+            snaks = _mapping(reference.get("snaks", {}))
+            if len(snaks) > 32:
+                raise WikidataGameProfileProjectionError
+            for property_id, values in snaks.items():
+                if _PROPERTY.fullmatch(property_id) is None:
+                    raise WikidataGameProfileProjectionError
+                _sequence(values, WIKIDATA_CLAIM_RECEIVE_CAP)
+            if "snaks-order" in reference:
+                _sequence(reference["snaks-order"], 32)
+        present = present or bool(references)
+    return present
+
+
+def _ranked_values(
+    claims: Mapping[str, Any],
+    property_id: str,
+    limitations: list[WikidataProjectionLimitationEvent],
+) -> tuple[tuple[Any, str], ...]:
+    if property_id not in claims:
+        return ()
+    statements = _sequence(claims[property_id], WIKIDATA_CLAIM_RECEIVE_CAP)
+    validated: list[tuple[Mapping[str, Any], str]] = []
+    qualifier_or_reference = False
+    for raw_statement in statements:
+        statement = _mapping(raw_statement)
+        if not set(statement).issubset(
+            {
+                "id",
+                "type",
+                "rank",
+                "mainsnak",
+                "qualifiers",
+                "qualifiers-order",
+                "references",
+            }
+        ):
+            raise WikidataGameProfileProjectionError
+        if statement.get("type") != "statement" or statement.get("rank") not in {
+            "preferred",
+            "normal",
+            "deprecated",
+        }:
+            raise WikidataGameProfileProjectionError
+        qualifier_or_reference |= _validate_qualifiers_and_references(statement)
+        rank = cast(str, statement["rank"])
+        if rank == "deprecated":
+            limitations.append(
+                WikidataProjectionLimitationEvent(
+                    "deprecated_rank_omitted",
+                    "A deprecated statement was omitted.",
+                    property_id,
+                )
+            )
+            continue
+        snak = _mapping(statement.get("mainsnak"))
+        if not set(snak).issubset(
+            {"snaktype", "property", "hash", "datatype", "datavalue"}
+        ):
+            raise WikidataGameProfileProjectionError
+        if (
+            snak.get("property") != property_id
+            or snak.get("datatype") != _PROPERTY_TYPES[property_id]
+        ):
+            raise WikidataGameProfileProjectionError
+        snaktype = snak.get("snaktype")
+        if snaktype in {"somevalue", "novalue"}:
+            limitations.append(
+                WikidataProjectionLimitationEvent(
+                    f"{snaktype}_omitted",
+                    f"A {snaktype} statement was omitted.",
+                    property_id,
+                )
+            )
+            continue
+        if snaktype != "value" or "datavalue" not in snak:
+            raise WikidataGameProfileProjectionError
+        validated.append((snak, rank))
+    if qualifier_or_reference:
+        limitations.append(
+            WikidataProjectionLimitationEvent(
+                "qualifiers_references_not_interpreted",
+                "Received qualifiers or references were validated structurally but "
+                "not interpreted or retained.",
+                property_id,
+            )
+        )
+    preferred = [row for row in validated if row[1] == "preferred"]
+    selected = preferred or [row for row in validated if row[1] == "normal"]
+    if preferred and len(validated) != len(preferred):
+        limitations.append(
+            WikidataProjectionLimitationEvent(
+                "normal_rank_omitted",
+                "Normal-rank statements were omitted because preferred-rank "
+                "statements exist.",
+                property_id,
+            )
+        )
+    projected = selected[:WIKIDATA_PROPERTY_PROJECTED_CAP]
+    if len(selected) > WIKIDATA_PROPERTY_PROJECTED_CAP:
+        limitations.append(
+            WikidataProjectionLimitationEvent(
+                "property_projected_bound",
+                f"Projected {len(projected)} of {len(selected)} best-rank statements.",
+                property_id,
+            )
+        )
+    return tuple((snak["datavalue"], rank) for snak, rank in projected)
+
+
+def _item_values(rows: tuple[tuple[Any, str], ...]) -> tuple[WikidataItemValue, ...]:
+    result: list[WikidataItemValue] = []
+    for raw, _rank in rows:
+        datavalue = _mapping(raw)
+        if datavalue.get("type") != "wikibase-entityid":
+            raise WikidataGameProfileProjectionError
+        value = _mapping(datavalue.get("value"))
+        if (
+            not set(value).issubset({"entity-type", "numeric-id", "id"})
+            or value.get("entity-type") != "item"
+        ):
+            raise WikidataGameProfileProjectionError
+        qid = _qid(value.get("id"))
+        numeric = value.get("numeric-id")
+        if type(numeric) is not int or numeric < 1 or qid != f"Q{numeric}":
+            raise WikidataGameProfileProjectionError
+        result.append(WikidataItemValue(qid, f"https://www.wikidata.org/wiki/{qid}"))
+    return tuple(result)
+
+
+def _time_display(source_time: str, precision: int) -> str:
+    matched = _TIME.fullmatch(source_time)
+    if matched is None or not 0 <= precision <= 14:
+        raise WikidataGameProfileProjectionError
+    year = ("-" if matched["sign"] == "-" else "") + matched["year"]
+    if precision == 9:
+        return year
+    if precision == 10:
+        return f"{year}-{matched['month']}"
+    if precision == 11:
+        return f"{year}-{matched['month']}-{matched['day']}"
+    if precision == 12:
+        return f"{year}-{matched['month']}-{matched['day']} {matched['hour']}:00"
+    if precision == 13:
+        return (
+            f"{year}-{matched['month']}-{matched['day']} "
+            f"{matched['hour']}:{matched['minute']}"
+        )
+    if precision == 14:
+        return source_time
+    return f"{source_time} (Wikidata precision {precision})"
+
+
+def _time_values(rows: tuple[tuple[Any, str], ...]) -> tuple[WikidataTimeValue, ...]:
+    result: list[WikidataTimeValue] = []
+    for raw, _rank in rows:
+        datavalue = _mapping(raw)
+        if datavalue.get("type") != "time":
+            raise WikidataGameProfileProjectionError
+        value = _mapping(datavalue.get("value"))
+        if set(value) != {
+            "time",
+            "timezone",
+            "before",
+            "after",
+            "precision",
+            "calendarmodel",
+        }:
+            raise WikidataGameProfileProjectionError
+        source_time = cast(str, value["time"])
+        precision = value["precision"]
+        before = value["before"]
+        after = value["after"]
+        timezone = value["timezone"]
+        if any(type(item) is not int for item in (precision, before, after, timezone)):
+            raise WikidataGameProfileProjectionError
+        calendar = _safe_url(value["calendarmodel"])
+        result.append(
+            WikidataTimeValue(
+                source_time,
+                _time_display(source_time, precision),
+                precision,
+                calendar,
+                before,
+                after,
+                timezone,
+            )
+        )
+    return tuple(result)
+
+
+def _string_values(
+    rows: tuple[tuple[Any, str], ...], *, kind: Literal["url", "external-id"]
+) -> tuple[str, ...]:
+    result: list[str] = []
+    for raw, _rank in rows:
+        datavalue = _mapping(raw)
+        if datavalue.get("type") != "string":
+            raise WikidataGameProfileProjectionError
+        value = datavalue.get("value")
+        text = (
+            _safe_url(value)
+            if kind == "url"
+            else _safe_text(value, maximum_scalars=200, maximum_bytes=800)
+        )
+        result.append(text)
+    return tuple(result)
+
+
+def _monolingual_values(
+    rows: tuple[tuple[Any, str], ...],
+) -> tuple[WikidataMonolingualTextValue, ...]:
+    result: list[WikidataMonolingualTextValue] = []
+    for raw, _rank in rows:
+        datavalue = _mapping(raw)
+        if datavalue.get("type") != "monolingualtext":
+            raise WikidataGameProfileProjectionError
+        value = _mapping(datavalue.get("value"))
+        if set(value) != {"text", "language"}:
+            raise WikidataGameProfileProjectionError
+        result.append(
+            WikidataMonolingualTextValue(
+                _language(value["language"]),
+                _safe_text(value["text"], maximum_scalars=180, maximum_bytes=720),
+            )
+        )
+    return tuple(result)
+
+
+def _select_term(
+    terms: Mapping[str, tuple[str, str]], requested_language: str
+) -> tuple[str, str]:
+    direct = terms.get(requested_language)
+    if direct is not None and direct[0] == requested_language:
+        return direct[1], direct[0]
+    english = terms.get("en")
+    if english is not None and english[0] == "en":
+        return english[1], english[0]
+    fallback = terms.get(requested_language)
+    if fallback is not None and fallback[0] == "en":
+        return fallback[1], fallback[0]
+    raise WikidataGameProfileProjectionError
+
+
+def project_wikidata_game_profile(
+    payload: Any,
+    requested_qid: str,
+    requested_language: str,
+    *,
+    retrieved_at: datetime,
+) -> ProjectedWikidataGameProfile:
+    qid = _qid(requested_qid)
+    language = _language(requested_language)
+    top = _mapping(payload)
+    if not set(top).issubset({"entities", "success"}) or "entities" not in top:
+        raise WikidataGameProfileProjectionError
+    entities = _mapping(top["entities"])
+    if len(entities) != 1 or qid not in entities:
+        raise WikidataGameProfileProjectionError
+    entity = _mapping(entities[qid])
+    allowed_entity_keys = {
+        "pageid",
+        "ns",
+        "title",
+        "lastrevid",
+        "modified",
+        "type",
+        "id",
+        "labels",
+        "descriptions",
+        "aliases",
+        "claims",
+        "sitelinks",
+        "missing",
+        "deleted",
+        "redirects",
+    }
+    if not set(entity).issubset(allowed_entity_keys):
+        raise WikidataGameProfileProjectionError
+    if (
+        entity.get("id") != qid
+        or entity.get("type") != "item"
+        or entity.get("missing") is not None
+        or entity.get("deleted") is not None
+        or "redirects" in entity
+    ):
+        raise WikidataGameProfileProjectionError
+    labels = _terms(entity.get("labels", {}), maximum_scalars=180, maximum_bytes=720)
+    title, title_language = _select_term(labels, language)
+    descriptions = _terms(
+        entity.get("descriptions", {}), maximum_scalars=1_000, maximum_bytes=4_000
+    )
+    description_row = descriptions.get(language)
+    if description_row is None or description_row[0] not in {language, "en"}:
+        description_row = descriptions.get("en")
+    description = None if description_row is None else description_row[1]
+    description_language = None if description_row is None else description_row[0]
+    aliases, alias_limitations = _aliases(entity.get("aliases", {}))
+    claims = _mapping(entity.get("claims", {}))
+    if len(claims) > 256 or any(
+        type(key) is not str or _PROPERTY.fullmatch(key) is None for key in claims
+    ):
+        raise WikidataGameProfileProjectionError
+    limitations = list(alias_limitations)
+    rows = {
+        property_id: _ranked_values(claims, property_id, limitations)
+        for property_id in _PROPERTY_TYPES
+    }
+    instance_of = _item_values(rows["P31"])
+    publication_dates = _time_values(rows["P577"])
+    developers = _item_values(rows["P178"])
+    publishers = _item_values(rows["P123"])
+    platforms = _item_values(rows["P400"])
+    genres = _item_values(rows["P136"])
+    series = _item_values(rows["P179"])
+    game_modes = _item_values(rows["P404"])
+    websites = _string_values(rows["P856"], kind="url")
+    titles = _monolingual_values(rows["P1476"])
+    steam_ids = _string_values(rows["P1733"], kind="external-id")
+    igdb_ids = _string_values(rows["P5794"], kind="external-id")
+    canonical_url = f"https://www.wikidata.org/wiki/{qid}"
+    projection = WikidataGameProfileProjectionV1(
+        schema_version=WIKIDATA_PROJECTION_SCHEMA,
+        qid=qid,
+        canonical_title=title,
+        canonical_title_language=title_language,
+        canonical_url=canonical_url,
+        description=description,
+        description_language=description_language,
+        aliases=aliases,
+        instance_of=instance_of,
+        publication_dates=publication_dates,
+        developers=developers,
+        publishers=publishers,
+        platforms=platforms,
+        genres=genres,
+        series=series,
+        game_modes=game_modes,
+        official_websites=websites,
+        titles=titles,
+        steam_application_ids=steam_ids,
+        igdb_game_ids=igdb_ids,
+        projection_limitations=tuple(event.canonical_dict() for event in limitations),
+    )
+    content_text = json.dumps(
+        projection.canonical_dict(),
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    )
+    if (
+        len(content_text.encode("utf-8", "strict"))
+        > WIKIDATA_GAME_PROFILE_CONTENT_BYTES
+    ):
+        raise WikidataGameProfileProjectionError
+    candidates = tuple(
+        dict.fromkeys((title, *aliases, *(value.text for value in titles)))
+    )
+    return ProjectedWikidataGameProfile(
+        qid=qid,
+        title=title,
+        title_language=title_language,
+        canonical_url=canonical_url,
+        retrieved_at=retrieved_at,
+        content_text=content_text,
+        structured_projection=projection,
+        limitation_events=tuple(limitations),
+        title_candidates=candidates,
+    )
+
+
+def _json_payload(response: WikidataGameProfileHttpResponse) -> dict[str, Any]:
+    _validate_declared_length(response.content_length)
+    if len(response.body) > WIKIDATA_GAME_PROFILE_RESPONSE_BYTES:
+        raise WikidataGameProfileSourceError(
+            "source_response_invalid",
+            "Wikidata returned an invalid bounded response.",
+            502,
+        )
+    if response.status_code == 429 or (
+        response.status_code != 200 and response.retry_after_present
+    ):
+        raise WikidataGameProfileSourceError(
+            "source_rate_limited",
+            "Wikidata asked this bounded exact-QID request to slow down. "
+            "No retry was attempted.",
+            429,
+        )
+    if response.status_code != 200:
+        raise WikidataGameProfileSourceError(
+            "source_upstream",
+            "Wikidata could not complete the bounded exact-QID request. "
+            "No retry was attempted.",
+            503,
+        )
+    media_type = (response.content_type or "").split(";", 1)[0].strip().lower()
+    if media_type != "application/json":
+        raise WikidataGameProfileSourceError(
+            "source_response_invalid",
+            "Wikidata returned an invalid bounded response.",
+            502,
+        )
+    try:
+        payload = json.loads(response.body.decode("utf-8", "strict"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise WikidataGameProfileSourceError(
+            "source_response_invalid",
+            "Wikidata returned an invalid bounded response.",
+            502,
+        ) from exc
+    if type(payload) is not dict:
+        raise WikidataGameProfileSourceError(
+            "source_response_invalid",
+            "Wikidata returned an invalid bounded response.",
+            502,
+        )
+    error = payload.get("error")
+    if error is not None:
+        code = error.get("code") if type(error) is dict else None
+        if code in {"maxlag", "ratelimited"}:
+            raise WikidataGameProfileSourceError(
+                "source_rate_limited",
+                "Wikidata asked this bounded exact-QID request to slow down. "
+                "No retry was attempted.",
+                429,
+            )
+        raise WikidataGameProfileSourceError(
+            "source_upstream",
+            "Wikidata could not complete the bounded exact-QID request. "
+            "No retry was attempted.",
+            503,
+        )
+    return cast(dict[str, Any], payload)
+
+
+def _clock() -> datetime:
+    return datetime.now(UTC)
+
+
+class WikidataGameProfileSourceService:
+    """Acquire and discard one exact-QID payload after strict projection."""
+
+    def __init__(
+        self,
+        client: WikidataGameProfileClient,
+        *,
+        clock: Callable[[], datetime] = _clock,
+    ) -> None:
+        self._client = client
+        self._clock = clock
+
+    async def acquire(
+        self, qid: str, requested_language: str
+    ) -> ProjectedWikidataGameProfile:
+        _qid(qid)
+        language = _language(requested_language)
+        try:
+            response = await asyncio.wait_for(
+                self._client.get_entity(
+                    qid,
+                    language,
+                    timeout_seconds=WIKIDATA_GAME_PROFILE_STAGE_TIMEOUT_SECONDS,
+                ),
+                timeout=WIKIDATA_GAME_PROFILE_OVERALL_TIMEOUT_SECONDS,
+            )
+            payload = _json_payload(response)
+            retrieved_at = self._clock()
+            if retrieved_at.tzinfo is None or retrieved_at.utcoffset() is None:
+                raise WikidataGameProfileProjectionError
+            return project_wikidata_game_profile(
+                payload,
+                qid,
+                language,
+                retrieved_at=retrieved_at.astimezone(UTC),
+            )
+        except (TimeoutError, WikidataGameProfileTransportTimeoutError):
+            raise WikidataGameProfileSourceError(
+                "source_timeout",
+                "The bounded Wikidata exact-QID request timed out. "
+                "No retry was attempted.",
+                504,
+            ) from None
+        except WikidataGameProfileTransportUpstreamError:
+            raise WikidataGameProfileSourceError(
+                "source_upstream",
+                "Wikidata could not complete the bounded exact-QID request. "
+                "No retry was attempted.",
+                503,
+            ) from None
+        except WikidataGameProfileTransportResponseInvalidError:
+            raise WikidataGameProfileSourceError(
+                "source_response_invalid",
+                "Wikidata returned an invalid bounded response.",
+                502,
+            ) from None
+        except WikidataGameProfileProjectionError:
+            raise WikidataGameProfileSourceError(
+                "source_response_invalid",
+                "Wikidata returned an invalid bounded response.",
+                502,
+            ) from None

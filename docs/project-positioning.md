@@ -92,7 +92,10 @@ FastAPI operation, which reuses the current bounded IGDB and Wikidata identity
 services, preserves all original provider records, and permits one volatile
 preview-local selected identity. It does not change the G7.1 primary route, current
 automatic-report selection, Steam binding, report sources, or retention. It makes
-zero agent/LLM and report calls; G11B and G11C remain unimplemented.
+zero agent/LLM and report calls. G11B now adds only a separate explicit report
+action for a selectable Wikidata-only match: one fresh exact-QID source, one
+Wikidata Source Record, and one volatile current response. It does not alter the
+primary route, combine providers, persist reports, or implement G11C.
 
 Candidate work survives identity changes, but a workspace-local monotonic
 confirmation epoch prevents silent reuse: a new confirmation, even with the same
@@ -463,7 +466,8 @@ analysis operations, one bounded source-candidate operation, two separately
 explicit bounded identity operations, one provider-neutral aggregate identity-
 match operation, five bounded project operations, two
 checked-in automatic-report example operations, one selected IGDB game-profile
-report operation, one explicitly bound IGDB + Steam Store limited-report
+report operation, one selected exact-QID Wikidata game-profile report operation,
+one explicitly bound IGDB + Steam Store limited-report
 operation, one strict Store user-page begin/submit/cancel operation, one direct
 bilingual player-feedback report, and one capability-isolated player-feedback
 user-page operation without a second report core or persistence implementation.
@@ -472,7 +476,7 @@ the sole tenth, A1 the sole eleventh, C1 the sole twelfth, E3 the sole thirteent
 G2 the sole fourteenth/fifteenth pair, G4 the sole sixteenth, direct G9B the sole
 seventeenth, G9B.2 the sole eighteenth, direct G10B the sole nineteenth, and the
 G10B browser continuation the sole twentieth, and G11A aggregate game matching the
-sole twenty-first.
+sole twenty-first. G11B's Wikidata-only report is the sole twenty-second.
 Project create retains compatible metadata-only and opt-in atomic continuity modes. The project root exists only in backend
 startup configuration, and explicit display models keep list/show private-
 content-free.

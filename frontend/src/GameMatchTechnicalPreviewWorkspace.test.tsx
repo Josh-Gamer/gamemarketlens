@@ -2,17 +2,21 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { ApiEnvelope } from "./types";
+import type { SelectedWikidataAutomaticResearchReportRunData } from "./automaticResearchReport";
 import type { GameIdentityMatchResolveData } from "./gameIdentityMatches";
+import { createAutomaticResearchReportRunData } from "./test/automaticResearchReportFixture";
 import { createGameIdentityMatchResolveData } from "./test/gameIdentityMatchFixture";
 
-const { resolveGameIdentityMatchesMock } = vi.hoisted(() => ({
-  resolveGameIdentityMatchesMock: vi.fn()
+const { resolveGameIdentityMatchesMock, runWikidataGameProfileResearchReportMock } = vi.hoisted(() => ({
+  resolveGameIdentityMatchesMock: vi.fn(),
+  runWikidataGameProfileResearchReportMock: vi.fn()
 }));
 
 vi.mock("./api", () => ({
   isAbortError: (error: unknown) =>
     error instanceof DOMException && error.name === "AbortError",
-  resolveGameIdentityMatches: resolveGameIdentityMatchesMock
+  resolveGameIdentityMatches: resolveGameIdentityMatchesMock,
+  runWikidataGameProfileResearchReport: runWikidataGameProfileResearchReportMock
 }));
 
 import { GameMatchTechnicalPreviewWorkspace } from "./GameMatchTechnicalPreviewWorkspace";
@@ -25,6 +29,24 @@ function deferred<T>() {
   let resolve!: (value: T) => void;
   const promise = new Promise<T>((resolvePromise) => { resolve = resolvePromise; });
   return { promise, resolve };
+}
+
+function wikidataReportData(): SelectedWikidataAutomaticResearchReportRunData {
+  const base = createAutomaticResearchReportRunData();
+  return {
+    operation: "research_report_wikidata_game_profile_run",
+    research_source: {
+      provider: "wikidata",
+      wikidata_qid: "Q101",
+      title: "Synthetic Lantern",
+      selected_match_id: "gim-ce910eef4171",
+      aggregation_revision: "agr-cc47f7c25ddb",
+      selection_revision: 1
+    },
+    rendered_markdown: base.rendered_markdown,
+    json_export: base.json_export,
+    run_metadata: base.run_metadata
+  };
 }
 
 function igdbOnlyData(): GameIdentityMatchResolveData {
@@ -77,9 +99,10 @@ function wikidataOnlyData(): GameIdentityMatchResolveData {
     match_explanations: ["No unique safe cross-provider edge grouped this record."],
     capabilities: {
       ...data.matches[0]!.capabilities,
-      runtime_report_supported: false,
-      runtime_report_reason_code: "wikidata_report_not_implemented",
-      runtime_report_explanation: "G11B Wikidata report support is not implemented.",
+      runtime_report_supported: true,
+      runtime_report_reason_code: "current_wikidata_profile_report_in_technical_preview",
+      runtime_report_explanation:
+        "The exact-QID Wikidata profile report is available after explicit Wikidata-only selection in this technical preview.",
       source_coverage_available: ["wikidata"]
     }
   };
@@ -151,6 +174,11 @@ function enterRequiredInput(): void {
 
 beforeEach(() => {
   resolveGameIdentityMatchesMock.mockReset();
+  runWikidataGameProfileResearchReportMock.mockReset();
+  Object.defineProperty(HTMLElement.prototype, "scrollIntoView", {
+    configurable: true,
+    value: vi.fn()
+  });
 });
 
 describe("GameMatchTechnicalPreviewWorkspace", () => {
@@ -160,9 +188,9 @@ describe("GameMatchTechnicalPreviewWorkspace", () => {
     expect(screen.getByRole("heading", {
       name: "Provider-neutral game match technical preview"
     })).toBeInTheDocument();
-    expect(screen.getByText("No agent or LLM call and no report generation."))
+    expect(screen.getByText("Match aggregation itself makes no agent, LLM, or report call."))
       .toBeInTheDocument();
-    expect(screen.getByText(/Selection is volatile page-session scope/))
+    expect(screen.getByText(/Combined G11C reports are not implemented/))
       .toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /generate|continue/i }))
       .not.toBeInTheDocument();
@@ -320,7 +348,9 @@ describe("GameMatchTechnicalPreviewWorkspace", () => {
       .not.toBeInTheDocument();
 
     fireEvent.click(resolveButton);
-    expect(await screen.findByText("G11B Wikidata report support is not implemented."))
+    expect(await screen.findByText(
+      "The exact-QID Wikidata profile report is available after explicit Wikidata-only selection in this technical preview."
+    ))
       .toBeInTheDocument();
 
     fireEvent.click(resolveButton);
@@ -334,5 +364,113 @@ describe("GameMatchTechnicalPreviewWorkspace", () => {
     expect(screen.getAllByText(/Original provider records retained/)).toHaveLength(2);
     expect(resolveGameIdentityMatchesMock).toHaveBeenCalledTimes(4);
     rendered.unmount();
+  });
+
+  it("requires explicit Wikidata-only selection before one report action", async () => {
+    resolveGameIdentityMatchesMock.mockResolvedValueOnce(envelope(wikidataOnlyData()));
+    runWikidataGameProfileResearchReportMock.mockResolvedValueOnce({
+      data: wikidataReportData(), warnings: [], errors: []
+    });
+    render(<GameMatchTechnicalPreviewWorkspace active />);
+    enterRequiredInput();
+
+    fireEvent.click(screen.getByRole("button", { name: "Resolve game matches" }));
+    const select = await screen.findByRole("button", { name: "Select Synthetic Lantern" });
+    expect(runWikidataGameProfileResearchReportMock).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: "Generate Wikidata-only report" }))
+      .not.toBeInTheDocument();
+
+    fireEvent.click(select);
+    const generate = screen.getByRole("button", { name: "Generate Wikidata-only report" });
+    expect(runWikidataGameProfileResearchReportMock).not.toHaveBeenCalled();
+    fireEvent.click(generate);
+
+    expect(await screen.findByRole("heading", {
+      name: "Synthetic Lantern — Wikidata-only automatic research report"
+    })).toBeInTheDocument();
+    expect(screen.getByRole("heading", {
+      name: "Selected Wikidata game-profile report"
+    })).toBeInTheDocument();
+    expect(screen.getByText(
+      "One live exact-QID Wikidata source was used. Wikidata is community-maintained data, not an official developer or publisher statement."
+    )).toBeInTheDocument();
+    expect(screen.queryByText(/One live exact-ID IGDB source was used/))
+      .not.toBeInTheDocument();
+    expect(runWikidataGameProfileResearchReportMock).toHaveBeenCalledTimes(1);
+    expect(runWikidataGameProfileResearchReportMock.mock.calls[0]![0]).toEqual({
+      wikidataQid: "Q101",
+      selectedTitle: "Synthetic Lantern",
+      selectedMatchId: "gim-ce910eef4171",
+      aggregationRevision: "agr-cc47f7c25ddb",
+      selectionRevision: 1,
+      requestedLanguage: "en-US"
+    });
+    expect(screen.getByRole("tab", { name: "Report" }))
+      .toHaveAttribute("aria-selected", "true");
+    fireEvent.click(screen.getByRole("button", { name: "Clear selected game" }));
+    expect(screen.queryByRole("heading", {
+      name: "Synthetic Lantern — Wikidata-only automatic research report"
+    })).not.toBeInTheDocument();
+  });
+
+  it("preserves only a genuinely compatible report after a safe rerun failure", async () => {
+    resolveGameIdentityMatchesMock.mockResolvedValue(envelope(wikidataOnlyData()));
+    runWikidataGameProfileResearchReportMock
+      .mockResolvedValueOnce({ data: wikidataReportData(), warnings: [], errors: [] })
+      .mockResolvedValueOnce({
+        data: null,
+        warnings: [],
+        errors: [{ category: "provider_execution", message: "Safe failure.", field: null }]
+      });
+    render(<GameMatchTechnicalPreviewWorkspace active />);
+    enterRequiredInput();
+
+    fireEvent.click(screen.getByRole("button", { name: "Resolve game matches" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Select Synthetic Lantern" }));
+    const generate = screen.getByRole("button", { name: "Generate Wikidata-only report" });
+    fireEvent.click(generate);
+    const resultHeading = await screen.findByRole("heading", {
+      name: "Synthetic Lantern — Wikidata-only automatic research report"
+    });
+    fireEvent.click(screen.getAllByRole("button", {
+      name: /^Inspect evidence for /
+    })[0]!);
+    expect(await screen.findByRole("region", {
+      name: /^Evidence for /
+    })).toBeInTheDocument();
+
+    fireEvent.click(generate);
+    expect(await screen.findByText(
+      "The Wikidata-only report failed safely. A prior compatible report remains reviewable."
+    )).toBeInTheDocument();
+    expect(resultHeading).toBeInTheDocument();
+    expect(screen.getByRole("region", {
+      name: /^Evidence for /
+    })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Report" }))
+      .toHaveAttribute("aria-selected", "true");
+  });
+
+  it("does not claim a prior report exists after the first safe failure", async () => {
+    resolveGameIdentityMatchesMock.mockResolvedValueOnce(envelope(wikidataOnlyData()));
+    runWikidataGameProfileResearchReportMock.mockResolvedValueOnce({
+      data: null,
+      warnings: [],
+      errors: [{ category: "source_identity_mismatch", message: "Safe mismatch.", field: null }]
+    });
+    render(<GameMatchTechnicalPreviewWorkspace active />);
+    enterRequiredInput();
+
+    fireEvent.click(screen.getByRole("button", { name: "Resolve game matches" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Select Synthetic Lantern" }));
+    fireEvent.click(screen.getByRole("button", { name: "Generate Wikidata-only report" }));
+
+    expect(await screen.findByText(
+      "The Wikidata-only report failed safely. No automatic report was published."
+    )).toBeInTheDocument();
+    expect(screen.queryByRole("heading", {
+      name: "Synthetic Lantern — Wikidata-only automatic research report"
+    })).not.toBeInTheDocument();
+    expect(screen.queryByText(/prior compatible report/i)).not.toBeInTheDocument();
   });
 });

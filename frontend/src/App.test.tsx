@@ -542,7 +542,7 @@ describe("App", { timeout: 15_000 }, () => {
     expect(await screen.findByRole("heading", {
       name: "Provider-neutral game match technical preview"
     })).toHaveFocus();
-    expect(screen.getByText(/No agent or LLM call and no report generation/))
+    expect(screen.getByText(/Match aggregation itself makes no agent, LLM, or report call/))
       .toBeInTheDocument();
     expect(vi.mocked(fetch)).toHaveBeenCalledTimes(requestCountBeforeMatchPreview);
     fireEvent.click(screen.getByRole("button", {

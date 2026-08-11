@@ -11,6 +11,7 @@ import {
   isSelectedIgdbAutomaticResearchReportRunData,
   isSelectedIgdbSteamAutomaticResearchReportRunData,
   isSelectedIgdbSteamBrowserAutomaticResearchReportRunData,
+  isSelectedWikidataAutomaticResearchReportRunData,
   isSelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData,
   isSelectedIgdbSteamPlayerFeedbackResearchReportRunData,
   isSteamBrowserHandoffCancelData,
@@ -25,6 +26,8 @@ import {
   type SelectedIgdbSteamAutomaticReportResearchObject,
   type SelectedIgdbSteamAutomaticResearchReportRunData,
   type SelectedIgdbSteamBrowserAutomaticResearchReportRunData,
+  type SelectedWikidataAutomaticReportResearchObject,
+  type SelectedWikidataAutomaticResearchReportRunData,
   type SelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData,
   type SelectedIgdbSteamPlayerFeedbackResearchReportRunData,
   type SteamBrowserHandoffCancelData,
@@ -393,6 +396,31 @@ export function runIgdbGameProfileResearchReport(
     },
     (data): data is SelectedIgdbAutomaticResearchReportRunData =>
       isSelectedIgdbAutomaticResearchReportRunData(data, selected),
+    true
+  );
+}
+
+export function runWikidataGameProfileResearchReport(
+  selected: SelectedWikidataAutomaticReportResearchObject,
+  signal?: AbortSignal
+) {
+  return apiRequest<SelectedWikidataAutomaticResearchReportRunData>(
+    "/api/research-reports/wikidata-game-profile",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        wikidata_qid: selected.wikidataQid,
+        selected_title: selected.selectedTitle,
+        selected_match_id: selected.selectedMatchId,
+        aggregation_revision: selected.aggregationRevision,
+        selection_revision: selected.selectionRevision,
+        requested_language: selected.requestedLanguage
+      }),
+      signal
+    },
+    (data): data is SelectedWikidataAutomaticResearchReportRunData =>
+      isSelectedWikidataAutomaticResearchReportRunData(data, selected),
     true
   );
 }

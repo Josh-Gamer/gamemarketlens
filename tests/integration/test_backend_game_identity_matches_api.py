@@ -282,7 +282,7 @@ def test_health_and_fastapi_inventory_add_exactly_one_g11a_operation() -> None:
         if isinstance(route, APIRoute) and route.path.startswith("/api/")
         for method in route.methods or set()
     }
-    assert len(method_paths) == 21
+    assert len(method_paths) == 22
     assert ("POST", _PATH) in method_paths
     assert sum(path == _PATH for _, path in method_paths) == 1
     with TestClient(backend) as client:

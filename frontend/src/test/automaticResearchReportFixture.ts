@@ -4,6 +4,8 @@ import {
   type ResearchReportExamplesData,
   type SelectedAutomaticReportResearchObject,
   type SelectedIgdbAutomaticResearchReportRunData,
+  type SelectedWikidataAutomaticReportResearchObject,
+  type SelectedWikidataAutomaticResearchReportRunData,
   type SelectedIgdbSteamAutomaticReportResearchObject,
   type SelectedIgdbSteamBrowserAutomaticResearchReportRunData,
   type SelectedIgdbSteamAutomaticResearchReportRunData,
@@ -216,6 +218,69 @@ export function createSelectedIgdbResearchReportRunData(): SelectedIgdbAutomatic
       synthesizer_model: providerMetadata.synthesizer_model,
       synthesizer_prompt_version: providerMetadata.synthesizer_prompt_version,
       provider_call_count: 2
+    }
+  };
+}
+
+export const selectedWikidataResearchObject: SelectedWikidataAutomaticReportResearchObject = {
+  wikidataQid: "Q42",
+  selectedTitle: "Synthetic Adventure",
+  selectedMatchId: "gim-0123456789ab",
+  aggregationRevision: "agr-0123456789ab",
+  selectionRevision: 3,
+  requestedLanguage: "en"
+};
+
+export function createSelectedWikidataResearchReportRunData(): SelectedWikidataAutomaticResearchReportRunData {
+  const selected = createSelectedIgdbResearchReportRunData();
+  const report = selected.json_export;
+  report.research_object = {
+    ...report.research_object,
+    title: "Synthetic Quest",
+    canonical_source: "Wikidata",
+    canonical_source_id: selectedWikidataResearchObject.wikidataQid,
+    canonical_url: "https://www.wikidata.org/wiki/Q42",
+    revision: selectedWikidataResearchObject.selectionRevision
+  };
+  report.source_records[0] = {
+    ...report.source_records[0],
+    research_object_revision: selectedWikidataResearchObject.selectionRevision,
+    source_type: "wikidata_game_profile",
+    source_label: "Wikidata Synthetic Quest",
+    canonical_url: "https://www.wikidata.org/wiki/Q42",
+    provider_source_id: selectedWikidataResearchObject.wikidataQid,
+    attribution: "Wikidata — community-maintained structured data (CC0)",
+    reuse_note: "One-source exact-QID profile scope."
+  };
+  report.structured_facts = report.structured_facts.map((fact) => ({
+    ...fact,
+    subject: "Synthetic Quest",
+    research_object_revision: selectedWikidataResearchObject.selectionRevision
+  }));
+  report.report_claims = report.report_claims.map((claim) => ({
+    ...claim,
+    research_object_revision: selectedWikidataResearchObject.selectionRevision
+  }));
+  report.provider_metadata.extractor_prompt_version =
+    "openai-research-selected-wikidata-profile-fact-extractor-v1";
+  const markdown = "# Synthetic Quest Wikidata-only automatic research report\n";
+  report.markdown = markdown;
+  return {
+    operation: "research_report_wikidata_game_profile_run",
+    research_source: {
+      provider: "wikidata",
+      wikidata_qid: selectedWikidataResearchObject.wikidataQid,
+      title: "Synthetic Quest",
+      selected_match_id: selectedWikidataResearchObject.selectedMatchId,
+      aggregation_revision: selectedWikidataResearchObject.aggregationRevision,
+      selection_revision: selectedWikidataResearchObject.selectionRevision
+    },
+    rendered_markdown: markdown,
+    json_export: report,
+    run_metadata: {
+      ...selected.run_metadata,
+      extractor_prompt_version:
+        "openai-research-selected-wikidata-profile-fact-extractor-v1"
     }
   };
 }

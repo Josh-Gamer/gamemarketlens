@@ -51,7 +51,9 @@ does not amend this primary-route runtime contract: current provider groups,
 completion-ordered publication, and the no-cross-provider-deduplication rule remain
 current truth on `Research a game`. G11A aggregation and selection live only under
 Advanced technical demos; primary cutover remains gated on separately approved
-G11B Wikidata report eligibility and G11C combined-report compatibility.
+G11C combined-report compatibility. G11B now supplies only the separately explicit
+Wikidata-only report action inside that technical preview; it does not amend this
+primary-route search contract.
 
 ## Current user workflow
 
@@ -360,6 +362,11 @@ G11A later adds only `POST /api/game-identities/matches/resolve` as operation
 twenty-one. It coordinates the unchanged operations twelve and thirteen only inside
 its isolated Advanced technical preview; this E5/G7.1 primary-route contract and
 all provider request/query/field behavior remain unchanged.
+
+G11B later adds `POST /api/research-reports/wikidata-game-profile` as operation
+twenty-two. It performs a fresh exact-QID profile acquisition only after an
+explicit preview-local Wikidata-only report action; it does not change this
+identity search operation, its request, or its candidate response.
 
 The existing IGDB request count, fields/query, route, Model D token lifecycle,
 guard/latch, ordering, status/taxonomy projection, no-store behavior, and optional

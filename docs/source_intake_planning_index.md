@@ -368,7 +368,7 @@
   Files and empty title/question, or Reset. The association is not verification or
   evidence and, with identity/objective/epoch, remains excluded from the unchanged
   single browser-local draft v1. Custom still requires a fresh successful Preview.
-- The local FastAPI wrapper has exactly twenty-one operations: D1's run-scoped
+- The local FastAPI wrapper has exactly twenty-two operations: D1's run-scoped
   decision-context read is the tenth, A1 Steam News Source Candidate fetch is the
   eleventh, C1 IGDB identity resolution is the twelfth, Wikidata identity
   resolution is the thirteenth, G2's checked-in automatic-report catalogue and run
@@ -376,7 +376,8 @@
   report is the sixteenth, direct G9B is the seventeenth, and G9B.2's strict
   user-page begin/submit/cancel route is the eighteenth, G10B's direct bilingual
   player-feedback run is the nineteenth, its capability-isolated browser route is
-  the twentieth, and G11A aggregate identity matching is the twenty-first. E5, G3,
+  the twentieth, G11A aggregate identity matching is the twenty-first, and G11B's
+  selected exact-QID Wikidata profile report is the twenty-second. E5, G3,
   G4.2.5, G9B.1, and G9B.1.1 add no operation.
 - General live research still does not exist. In current analysis, A1 is the
   bounded Steam News non-evidence Source Candidate fetch. Automatic reports have
@@ -387,7 +388,9 @@
   arbitrary URL fetch, automatic source expansion or fallback, player-review,
   competitor, market, or recent-announcement research, provider reconciliation,
   source scoring or freshness, broad multi-source orchestration, or report history
-  or persistence.
+  or persistence. G11B separately adds only one exact-QID `wbgetentities` profile
+  source for an explicitly selected Wikidata-only technical-preview match; it is
+  not broad search, crawling, provider reconciliation, or a combined report.
 - Identity-provider paths remain fixed to C1 IGDB and one-call Wikidata. Accepted
   current-analysis evidence remains normalized `cmp-*` / `fb-*`; G4/G9B Source
   Records do not change that contract. Deployment, current-analysis schema `3c.3`,

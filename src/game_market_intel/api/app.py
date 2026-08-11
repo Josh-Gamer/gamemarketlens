@@ -68,6 +68,10 @@ from game_market_intel.api.research_report_examples import (
     research_report_example_catalogue_data,
     research_report_example_run_data,
 )
+from game_market_intel.api.wikidata_game_profile_report import (
+    WIKIDATA_GAME_PROFILE_REPORT_PATH,
+    selected_wikidata_research_report_run_data,
+)
 from game_market_intel.config import AppSettings, load_settings
 from game_market_intel.examples import (
     EXAMPLE_PACKS,
@@ -139,6 +143,11 @@ from game_market_intel.services.selected_igdb_steam_research_report import (
     SelectedIgdbSteamResearchReportRequest,
     SelectedIgdbSteamResearchReportService,
 )
+from game_market_intel.services.selected_wikidata_research_report import (
+    SelectedWikidataResearchReportError,
+    SelectedWikidataResearchReportRequest,
+    SelectedWikidataResearchReportService,
+)
 from game_market_intel.services.steam_browser_handoff import (
     SteamBrowserHandoffBeginRequest,
     SteamBrowserHandoffCancelRequest,
@@ -174,6 +183,12 @@ from game_market_intel.sources.steam_user_reviews import (
     HttpxSteamUserReviewsTransport,
     SteamUserReviewsService,
     SteamUserReviewsTransport,
+)
+from game_market_intel.sources.wikidata_game_profile import (
+    HttpxWikidataGameProfileClient,
+    WikidataGameProfileClient,
+    WikidataGameProfileSourceError,
+    WikidataGameProfileSourceService,
 )
 from game_market_intel.storage import (
     DecisionContinuityNotFoundError,
@@ -842,6 +857,10 @@ def create_app(
     game_identity_match_service: GameIdentityMatchService | None = None,
     research_report_runner: Callable[[str], ResearchReportResult] | None = None,
     selected_igdb_report_service: SelectedIgdbResearchReportService | None = None,
+    wikidata_game_profile_client: WikidataGameProfileClient | None = None,
+    selected_wikidata_report_service: (
+        SelectedWikidataResearchReportService | None
+    ) = None,
     steam_store_transport: SteamStoreTransport | None = None,
     selected_igdb_steam_report_service: (
         SelectedIgdbSteamResearchReportService | None
@@ -902,6 +921,15 @@ def create_app(
         selected_igdb_report_service
         or SelectedIgdbResearchReportService(
             resolve_igdb_profile_source_service(),
+            runtime_settings,
+        )
+    )
+    resolved_selected_wikidata_report_service = (
+        selected_wikidata_report_service
+        or SelectedWikidataResearchReportService(
+            WikidataGameProfileSourceService(
+                wikidata_game_profile_client or HttpxWikidataGameProfileClient()
+            ),
             runtime_settings,
         )
     )
@@ -1004,6 +1032,7 @@ def create_app(
             GAME_IDENTITY_MATCH_RESOLVE_PATH,
             RESEARCH_REPORT_EXAMPLES_PATH,
             IGDB_GAME_PROFILE_REPORT_PATH,
+            WIKIDATA_GAME_PROFILE_REPORT_PATH,
             IGDB_STEAM_STORE_REPORT_PATH,
             IGDB_STEAM_STORE_USER_PAGE_PATH,
             IGDB_STEAM_PLAYER_FEEDBACK_REPORT_PATH,
@@ -1022,6 +1051,7 @@ def create_app(
     ) -> Response:
         if request.method == "POST" and request.url.path in {
             IGDB_GAME_PROFILE_REPORT_PATH,
+            WIKIDATA_GAME_PROFILE_REPORT_PATH,
             IGDB_STEAM_STORE_REPORT_PATH,
             IGDB_STEAM_PLAYER_FEEDBACK_REPORT_PATH,
         }:
@@ -1139,6 +1169,7 @@ def create_app(
                     "research_report_example_catalogue",
                     "research_report_example_run",
                     "research_report_igdb_game_profile_run",
+                    "research_report_wikidata_game_profile_run",
                     "research_report_igdb_steam_store_profile_run",
                     "research_report_igdb_steam_store_browser_page_handoff",
                     "research_report_igdb_steam_store_player_feedback_run",
@@ -1261,6 +1292,53 @@ def create_app(
                     "invalid_export",
                     "The selected-game automatic-report response exceeded its bounded "
                     "size.",
+                ),
+                status_code=500,
+            )
+        return _success(data)
+
+    @backend.post(WIKIDATA_GAME_PROFILE_REPORT_PATH, response_model=ApiEnvelope)
+    async def run_selected_wikidata_game_profile_report(
+        report_request: SelectedWikidataResearchReportRequest,
+        http_request: Request,
+    ) -> JSONResponse | ApiEnvelope:
+        if http_request.query_params:
+            return _json_response(
+                _error(
+                    "research_report_input",
+                    "Unexpected query parameters are not allowed for the exact-QID "
+                    "Wikidata automatic report.",
+                ),
+                status_code=400,
+            )
+        try:
+            result = await resolved_selected_wikidata_report_service.run(report_request)
+            data = selected_wikidata_research_report_run_data(report_request, result)
+        except SelectedWikidataResearchReportError as exc:
+            return _json_response(
+                _error(exc.category, exc.message), status_code=exc.status_code
+            )
+        except WikidataGameProfileSourceError as exc:
+            return _json_response(
+                _error(cast(ErrorCategory, exc.category), exc.message),
+                status_code=exc.status_code,
+            )
+        except ResearchReportPipelineError as exc:
+            return _research_report_error_response(
+                exc,
+                unexpected_message=(
+                    "The exact-QID Wikidata automatic report failed safely."
+                ),
+            )
+        if (
+            projected_success_envelope_size(data)
+            > MAX_RESEARCH_REPORT_API_RESPONSE_BYTES
+        ):
+            return _json_response(
+                _error(
+                    "invalid_export",
+                    "The exact-QID Wikidata automatic-report response exceeded its "
+                    "bounded size.",
                 ),
                 status_code=500,
             )

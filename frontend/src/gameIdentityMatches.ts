@@ -446,7 +446,8 @@ function isCapabilities(value: unknown): value is GameIdentityMatchCapabilities 
       "This isolated technical preview does not hand off to or generate a report." &&
     value.runtime_report_supported ===
       (value.identity_selectable && value.source_coverage_available.length === 1 &&
-       value.source_coverage_available[0] === "igdb");
+       (value.source_coverage_available[0] === "igdb" ||
+        value.source_coverage_available[0] === "wikidata"));
 }
 
 function isMatch(value: unknown): value is GameIdentityMatch {

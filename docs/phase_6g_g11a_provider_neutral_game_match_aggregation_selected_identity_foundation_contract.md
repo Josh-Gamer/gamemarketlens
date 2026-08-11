@@ -11,9 +11,14 @@ with sole parent `c2561a7363f9a13734278d5e315de95f635e7ff3`.
 
 G11A implements one isolated technical preview over the current bounded IGDB and
 Wikidata identity services. G7.1 remains the primary `Research a game` runtime.
-G11B and G11C are not implemented. This slice adds no report source, report
+At G11A delivery, G11B and G11C were not implemented. This slice adds no report source, report
 handoff, agent or LLM call, persistence, history, provider-quality conclusion, or
 live-provider acceptance.
+
+Subsequent [G11B](phase_6g_g11b_exact_qid_wikidata_profile_source_wikidata_only_report_mvp_contract.md)
+adds only a separately explicit Wikidata-only report action after G11A selection.
+It does not retroactively widen G11A aggregation or reuse identity search records
+as report evidence. G11C remains unimplemented.
 
 ## Operation and request
 
@@ -23,7 +28,7 @@ The sole new operation is:
 POST /api/game-identities/matches/resolve
 ```
 
-The local FastAPI method/path inventory is exactly 21 operations. The operation
+At G11A delivery the local FastAPI method/path inventory was exactly 21 operations. The operation
 sets `Cache-Control: no-store`, accepts no query parameters, and uses one strict
 `GameIdentityMatchResolveRequest`:
 
@@ -176,10 +181,13 @@ Strong, possible, IGDB-only, and high-precision likely-game Wikidata-only matche
 are selectable when they are `likely_game`. Unresolved, likely-non-game, and
 uncertain Wikidata-only matches are not. A selectable IGDB-only match truthfully
 reports current runtime report support because G4 exists on the primary route.
-Wikidata-only support is false because G11B is not implemented; combined IGDB +
-Wikidata support is false because G11C is not implemented. Source coverage is
+At G11A delivery, Wikidata-only support was false because G11B was not implemented;
+the implemented G11B capability registry now makes support true only for selectable
+Wikidata-only matches. Combined IGDB + Wikidata support remains false because G11C
+is not implemented. Source coverage is
 identity membership only. `report_generation_ready` is false for every G11A match
-because this preview has no report handoff.
+because readiness is established only by the separate explicit G11B action, never
+by aggregation or selection alone.
 
 Only an explicit React `Select` creates `SelectedGameIdentity`, owned solely by
 `GameMatchTechnicalPreviewWorkspace`. It contains the match ID, display title,
@@ -232,7 +240,7 @@ For slower local hardware, only the eight tests that exceeded their existing
 per-test budgets receive targeted local timeout increases. Global Vitest timeout,
 parallelism, worker, retry, and assertion contracts remain unchanged.
 
-G11A does not implement G11B, G11C, a Wikidata report source, combined report,
+G11A itself does not implement G11B, G11C, a Wikidata report source, combined report,
 report schema/source/fact/claim changes, primary-route cutover, Steam matching,
 provider query/field/transport changes, agent assistance, retry, persistence,
 history, cache, background work, auth, deployment, or live-provider acceptance.

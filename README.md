@@ -27,12 +27,15 @@ validation, conflicts, publication, retention, eviction, and deletion.
 [Phase 6G-G11 — Provider-Neutral Game Match Aggregation and Report-Eligible
 Selection Planning](docs/provider_neutral_game_match_aggregation_and_report_eligible_selection_planning.md)
 defines the staged game-first identity layer. [Phase 6G-G11A](docs/phase_6g_g11a_provider_neutral_game_match_aggregation_selected_identity_foundation_contract.md)
-now ships its isolated technical preview: backend-owned deterministic aggregation
+ships its isolated technical preview: backend-owned deterministic aggregation
 retains every IGDB/Wikidata provider record, while React can explicitly own one
 volatile provider-neutral selected identity. The current G7.1 search remains the
-primary route and only its explicit IGDB confirmation enables the current report
-path. G11A adds no report source or handoff and makes zero agent/LLM calls; the
-Wikidata-only G11B and combined-report G11C slices remain unimplemented.
+primary route. [Phase 6G-G11B](docs/phase_6g_g11b_exact_qid_wikidata_profile_source_wikidata_only_report_mvp_contract.md)
+adds only an explicit Wikidata-only action inside that technical preview: one
+fresh exact-QID `wbgetentities` source, deterministic allowlisted projection,
+one source-local current-response report, and the shared evidence/download
+presenter. Selection itself remains request-free. G11B adds no combined report,
+primary-route cutover, persistence, or history; G11C remains unimplemented.
 
 `Phase 6G-G1 — Generalized Evidence and LLM-Synthesized Automatic Report
 Foundation MVP` ships the checked-in-packet, fixed-report foundation: strict
@@ -245,7 +248,7 @@ Python services. Streamlit is the stable credential-free demo and reference
 analysis surface; the React `Research a game` primary route plus its secondary
 four-tool `Advanced tools` area is the broader current analyst workspace
 and the primary product-evolution surface. CLI remains
-the headless shared-service proof. FastAPI remains a local twenty-one-operation
+the headless shared-service proof. FastAPI remains a local twenty-two-operation
 delivery wrapper. The implementation stays a modular monolith rather than
 introducing separate analysis logic or evidence semantics.
 
@@ -475,7 +478,7 @@ CLI project load/rerun is not implemented. Saved metadata never becomes
 accepted evidence or automatic analysis input.
 
 **Local FastAPI** is a delivery wrapper, not a separate backend analysis
-platform. It exposes exactly twenty-one current backend operations:
+platform. It exposes exactly twenty-two current backend operations:
 
 ```text
 GET /api/health
@@ -484,6 +487,7 @@ POST /api/examples/{example_id}/run
 GET /api/research-report-examples
 POST /api/research-report-examples/{example_id}/run
 POST /api/research-reports/igdb-game-profile
+POST /api/research-reports/wikidata-game-profile
 POST /api/research-reports/igdb-steam-store-profile
 POST /api/research-reports/igdb-steam-store-profile/user-page
 POST /api/research-reports/igdb-steam-store-player-feedback
@@ -523,7 +527,11 @@ non-paginated Steam User Reviews requests in ordered English/Simplified-Chinese
 positive/negative strata, requires pair-level atomicity, and exposes only bounded
 aggregate paraphrases plus count-only coverage. The remaining report operations
 accept no packet path, browser URL, upload, source text, or request provider
-configuration. All seven report operations return
+configuration. G11A's aggregate match resolve is the sole twenty-first operation.
+G11B's sole twenty-second operation accepts exactly one selected Wikidata QID and
+five selection/language fields, reacquires one fixed `wbgetentities` entity,
+projects only its allowlisted structured profile plus description, and invokes the
+same report core once after OpenAI preflight. All eight report operations return
 no-store envelopes, and every report-producing success remains under the existing
 1 MiB successful-envelope cap. The Steam News operation accepts 1–5 known AppIDs and calls only the fixed public `ISteamNews/GetNewsForApp/v2/` method with bounded
 transport and fixed query limits. It validates each AppID response fail-closed and
@@ -1241,7 +1249,7 @@ The current product does not include:
 - multiple or named Manual Intake drafts, autosave, automatic restore, draft history/migration/export, durable candidate registry, automatic mapping approval, arbitrary project editing, saved-file recovery, automatic saved-record rerun, run-history downloads, or full generated report snapshot retention;
 - decision edit/resave/history, cross-run matching or inheritance, comparison, replay, historical or multi-record analyst decision export, or a general run-history interface;
 - CLI load/rerun, automatic analysis from saved metadata, copied raw input retention, or full project management;
-- backend/API behavior beyond the twenty-one current backend operations;
+- backend/API behavior beyond the twenty-two current backend operations;
 - auth, Docker, deployment, background jobs, generated clients, or multi-user infrastructure;
 - manual HTML fallback, Firefox or Safari packaging, extension-store distribution,
   browser-session import, or deployed/distributed pairing;

@@ -355,7 +355,10 @@ async def test_single_source_capability_truth_table() -> None:
     ).resolve(_request())
     wikidata_match = wikidata_game.data.matches[0]
     assert wikidata_match.capabilities.identity_selectable is True
-    assert wikidata_match.capabilities.runtime_report_supported is False
+    assert wikidata_match.capabilities.runtime_report_supported is True
+    assert wikidata_match.capabilities.runtime_report_reason_code == (
+        "current_wikidata_profile_report_in_technical_preview"
+    )
 
     wikidata_uncertain = await _service(
         _FakeIgdbService(_igdb_result()),

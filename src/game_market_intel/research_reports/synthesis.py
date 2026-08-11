@@ -182,6 +182,26 @@ def selected_igdb_profile_coverage() -> ReportCoveragePlan:
     )
 
 
+def selected_wikidata_profile_coverage() -> ReportCoveragePlan:
+    """Return the fixed one-source exact-QID Wikidata profile coverage."""
+
+    collected = {
+        "game_profile",
+        "product_positioning",
+        "core_experience_and_differentiation",
+        "evidence_and_limitations",
+    }
+    return ReportCoveragePlan(
+        sections=tuple(
+            ReportSectionCoverage(
+                section_id=section_id,
+                outcome="collected" if section_id in collected else "not_collected",
+            )
+            for section_id in CONTENT_SECTION_IDS
+        )
+    )
+
+
 def selected_igdb_steam_store_coverage() -> ReportCoveragePlan:
     """Return the fixed limited IGDB plus Steam Store coverage."""
 

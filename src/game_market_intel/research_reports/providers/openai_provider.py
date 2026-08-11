@@ -16,6 +16,7 @@ from game_market_intel.research_reports.fact_budgets import (
     selected_igdb_profile_budget,
     selected_igdb_steam_player_feedback_budget,
     selected_igdb_steam_store_budget,
+    selected_wikidata_profile_budget,
 )
 from game_market_intel.research_reports.models import (
     EvidenceClassification,
@@ -30,6 +31,7 @@ from game_market_intel.research_reports.source_projection import (
     IGDB_SUMMARY_LOCATOR,
     STEAM_ABOUT_TEXT_LOCATOR,
     STEAM_SHORT_DESCRIPTION_LOCATOR,
+    WIKIDATA_DESCRIPTION_LOCATOR,
     SegmentKind,
     ValidatedProjectedSourceMaterial,
 )
@@ -52,6 +54,9 @@ from game_market_intel.sources.steam_user_reviews import (
 FACT_EXTRACTOR_PROMPT_VERSION = "openai-research-unstructured-fact-extractor-v2"
 SELECTED_PROFILE_FACT_EXTRACTOR_PROMPT_VERSION = (
     "openai-research-selected-profile-fact-extractor-v2"
+)
+SELECTED_WIKIDATA_PROFILE_FACT_EXTRACTOR_PROMPT_VERSION = (
+    "openai-research-selected-wikidata-profile-fact-extractor-v1"
 )
 PLAYER_FEEDBACK_FACT_EXTRACTOR_PROMPT_VERSION = (
     "openai-research-selected-profile-player-feedback-fact-extractor-v5"
@@ -117,6 +122,20 @@ class OpenAISelectedIgdbProfileFactExtractionContent(ContractModel):
     """Provider-only G4 extraction result."""
 
     fact_slots: OpenAISelectedIgdbProfileFactSlots
+
+
+class OpenAISelectedWikidataProfileFactSlots(ContractModel):
+    """Required G11B owner-slot array; empty means no description fact."""
+
+    wikidata_description_product_positioning: tuple[
+        OpenAISelectedProfileProductPositioningFactDraft, ...
+    ] = Field(max_length=1)
+
+
+class OpenAISelectedWikidataProfileFactExtractionContent(ContractModel):
+    """Provider-only G11B description extraction result."""
+
+    fact_slots: OpenAISelectedWikidataProfileFactSlots
 
 
 class OpenAISelectedIgdbSteamStoreFactSlots(ContractModel):
@@ -222,10 +241,12 @@ class OpenAISelectedPlayerFeedbackFactExtractionContent(ContractModel):
 SelectedProfilePresetId = Literal[
     "selected_igdb_profile_v1",
     "selected_igdb_steam_store_v1",
+    "selected_wikidata_profile_v1",
 ]
 SelectedProfileFactExtractionContent = (
     OpenAISelectedIgdbProfileFactExtractionContent
     | OpenAISelectedIgdbSteamStoreFactExtractionContent
+    | OpenAISelectedWikidataProfileFactExtractionContent
 )
 
 
@@ -243,6 +264,7 @@ class _SelectedProfileFactSlotContract:
 
 _IGDB_SOURCE = ("identity_official_metadata", "igdb_game_profile")
 _STEAM_SOURCE = ("official_product_page", "steam_store_app_page")
+_WIKIDATA_SOURCE = ("identity_official_metadata", "wikidata_game_profile")
 _SELECTED_PROFILE_SLOT_CONTRACTS: dict[
     SelectedProfilePresetId, tuple[_SelectedProfileFactSlotContract, ...]
 ] = {
@@ -314,12 +336,24 @@ _SELECTED_PROFILE_SLOT_CONTRACTS: dict[
             "core_experience",
         ),
     ),
+    "selected_wikidata_profile_v1": (
+        _SelectedProfileFactSlotContract(
+            "wikidata_description_product_positioning",
+            "wikidata.description.product_positioning",
+            *_WIKIDATA_SOURCE,
+            WIKIDATA_DESCRIPTION_LOCATOR,
+            "wikidata_description",
+            "product_positioning",
+        ),
+    ),
 }
 
 
 def _selected_budget(preset_id: SelectedProfilePresetId) -> ResearchFactBudgetPlanV1:
     if preset_id == "selected_igdb_profile_v1":
         return selected_igdb_profile_budget()
+    if preset_id == "selected_wikidata_profile_v1":
+        return selected_wikidata_profile_budget()
     return selected_igdb_steam_store_budget()
 
 
@@ -328,9 +362,12 @@ def _selected_content_type(
 ) -> (
     type[OpenAISelectedIgdbProfileFactExtractionContent]
     | type[OpenAISelectedIgdbSteamStoreFactExtractionContent]
+    | type[OpenAISelectedWikidataProfileFactExtractionContent]
 ):
     if preset_id == "selected_igdb_profile_v1":
         return OpenAISelectedIgdbProfileFactExtractionContent
+    if preset_id == "selected_wikidata_profile_v1":
+        return OpenAISelectedWikidataProfileFactExtractionContent
     return OpenAISelectedIgdbSteamStoreFactExtractionContent
 
 
@@ -353,7 +390,8 @@ def _validated_selected_contract(
     ResearchFactBudgetPlanV1,
     tuple[_SelectedProfileFactSlotContract, ...],
     type[OpenAISelectedIgdbProfileFactExtractionContent]
-    | type[OpenAISelectedIgdbSteamStoreFactExtractionContent],
+    | type[OpenAISelectedIgdbSteamStoreFactExtractionContent]
+    | type[OpenAISelectedWikidataProfileFactExtractionContent],
 ]:
     plan = _selected_budget(preset_id)
     contracts = _SELECTED_PROFILE_SLOT_CONTRACTS[preset_id]
@@ -911,11 +949,20 @@ class OpenAISelectedProfileStructuredFactExtractor:
         self._model = model
         self._preset_id: SelectedProfilePresetId = preset_id
         _, _, self._content_type = _validated_selected_contract(preset_id)
-        self._instructions = _load_prompt("fact_extractor_selected_profile_v2.txt")
+        is_wikidata = preset_id == "selected_wikidata_profile_v1"
+        self._instructions = _load_prompt(
+            "fact_extractor_selected_wikidata_profile_v1.txt"
+            if is_wikidata
+            else "fact_extractor_selected_profile_v2.txt"
+        )
         self._metadata = ProviderStageMetadata(
             provider="openai",
             model=model,
-            prompt_version=SELECTED_PROFILE_FACT_EXTRACTOR_PROMPT_VERSION,
+            prompt_version=(
+                SELECTED_WIKIDATA_PROFILE_FACT_EXTRACTOR_PROMPT_VERSION
+                if is_wikidata
+                else SELECTED_PROFILE_FACT_EXTRACTOR_PROMPT_VERSION
+            ),
             mode="online",
         )
 

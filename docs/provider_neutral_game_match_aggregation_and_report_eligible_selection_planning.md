@@ -38,9 +38,13 @@ G11A, G11B, and G11C were defined as separately approvable runtime slices.
 Runtime status addendum: [Phase 6G-G11A](phase_6g_g11a_provider_neutral_game_match_aggregation_selected_identity_foundation_contract.md)
 is now implemented as the approved deterministic, zero-agent isolated technical
 preview. It adds only `POST /api/game-identities/matches/resolve`, bringing the API
-to exactly twenty-one operations, and one preview-local volatile selected identity.
-It does not alter the current G7.1 primary route or add a report source/handoff.
-G11B and G11C remain unimplemented and separately gated.
+to twenty-one operations at its delivery, and one preview-local volatile selected
+identity. [Phase 6G-G11B](phase_6g_g11b_exact_qid_wikidata_profile_source_wikidata_only_report_mvp_contract.md)
+is now implemented as the separately explicit exact-QID Wikidata-only report path.
+It adds `POST /api/research-reports/wikidata-game-profile` as operation twenty-two,
+one allowlisted `wbgetentities` profile source, and one current response. Neither
+slice alters the G7.1 primary route. G11C remains unimplemented and separately
+gated.
 
 ## 2. Planning baseline before G11A
 
@@ -113,8 +117,8 @@ row must never silently become a report object.
 The target coverage is intentionally incremental:
 
 - an IGDB-only selected game has an IGDB-backed report path;
-- a Wikidata-only selected game gains a Wikidata-backed report path only after
-  G11B ships;
+- a Wikidata-only selected game has the separately explicit G11B Wikidata-backed
+  report path inside the technical preview;
 - an IGDB + Wikidata selected game gains a combined structured-source report
   only after G11C ships;
 - an optional explicit Steam binding may add Store and bounded review dimensions;
@@ -446,7 +450,7 @@ These states must never collapse into one `eligible` boolean.
 | Selected identity | Current baseline | Target behavior and gate |
 | --- | --- | --- |
 | IGDB-only | Current G4 profile report is supported through the current IGDB-only selection | Remains IGDB-backed under provider-neutral selection after separately approved integration |
-| Wikidata-only | Not currently automatic-report eligible | Wikidata-backed profile report only after G11B |
+| Wikidata-only | G11B supports an explicit preview-local exact-QID current-response report | Wikidata-backed profile report; no primary-route cutover |
 | IGDB + Wikidata | No current combined report | Combined structured-source report only after G11C |
 | Any runtime-supported selected game + explicit Steam binding | Current binding requires the IGDB selection and can add Store/review dimensions | Future attachment is revision-bound to provider-neutral selection and remains explicit |
 | One selected profile source fails on report reacquisition | Current combined IGDB/Wikidata behavior does not exist | Publish explicit partial coverage only when at least one validated profile source remains and the selected preset permits it |
@@ -488,15 +492,15 @@ The future source boundary is:
 - a Wikidata Source Record remains separate from an IGDB Source Record;
 - source-local conflicts remain visible.
 
-Candidate property families for G11B review are labels/aliases, description,
+The implemented G11B property families are labels/aliases, description,
 instance/type, release date, developer, publisher, platform, genre,
 series/franchise, game mode, official website, external identifiers, and
 version/edition relationships. This list does not approve any property ID or
 public field.
 
-Before G11B implementation, official Wikidata documentation must be reviewed to
-freeze the exact allowlisted property IDs and choose between bounded EntityData
-and `wbgetentities` transport. G11 does not fabricate those IDs or preselect the
+Before G11B implementation, official Wikidata documentation was reviewed to
+freeze the exact allowlisted property IDs and select bounded `wbgetentities`
+transport. G11 did not fabricate those IDs or preselect the
 transport from memory.
 
 ## 13. Future combined IGDB + Wikidata report seam
@@ -562,7 +566,7 @@ bytes or source order.
 | Phase | Classification | User outcome | Primary-route status |
 | --- | --- | --- | --- |
 | Phase 6G-G11A — Provider-Neutral Game Match Aggregation and Selected-Identity Foundation | implemented backend-and-frontend bounded runtime foundation / current IGDB + Wikidata identity providers / normalized records / non-destructive deterministic aggregation / zero agent or LLM calls / no report-source expansion | Inspect unified matches and explicitly select a provider-neutral game identity in an isolated technical preview | G7.1 remains the current primary route; no cutover |
-| Phase 6G-G11B — Exact-QID Wikidata Profile Source and Wikidata-Only Report MVP | backend/report-source bounded runtime / exact selected QID / one strict community-maintained structured source / deterministic projection / Wikidata-only automatic profile report | Generate a bounded Wikidata-only profile report from an explicitly selected exact QID | Preview/report path only; no general primary-route cutover |
+| Phase 6G-G11B — Exact-QID Wikidata Profile Source and Wikidata-Only Report MVP | implemented backend/report-source/frontend bounded runtime / exact selected QID / one strict community-maintained structured source / deterministic projection / Wikidata-only automatic profile report | Generate a bounded Wikidata-only profile report from an explicitly selected exact QID | Preview/report path only; no general primary-route cutover |
 | Phase 6G-G11C — Combined IGDB + Wikidata Conflict-Aware Report and Primary-Route Cutover | multi-source bounded runtime / provider-neutral selected game / two structured profile sources / partial coverage / visible conflicts / optional Steam continuity | Select a game rather than a provider, then generate the best supported current-response report | Cut over only after all G11C go gates pass |
 
 ### 15.1 G11A execution contract
@@ -581,24 +585,24 @@ bytes or source order.
 | Non-goals | Agent execution, Wikidata report source, combined report, primary-route replacement, persistence, history, accepted evidence |
 | Go/no-go | Go only if every valid record remains inspectable, match IDs/order are deterministic, partial failure is safe, no Wikidata-only result appears report-ready, and the current G7.1 route remains intact |
 
-G11A's implemented rollout is an isolated technical preview/internal foundation.
+G11A and G11B remain an isolated technical preview/internal foundation.
 It does not replace the current G7.1 primary route. The primary-route cutover is
-delayed until G11C, after G11B supplies the Wikidata-only report path and G11C
-proves combined coverage and migration compatibility.
+delayed until G11C, after the implemented G11B Wikidata-only report path and a
+future G11C prove combined coverage and migration compatibility.
 
-### 15.2 G11B execution contract
+### 15.2 G11B execution contract (implemented)
 
-| Dimension | Planned boundary |
+| Dimension | Implemented boundary |
 | --- | --- |
 | User problem | A safely selected Wikidata-only game has no automatic-report path |
 | Production scope | Exact selected QID, one bounded community-maintained structured profile source, deterministic projection, separate Source Record, Wikidata-only current-response profile report and explicit scope UI |
-| API impact | Plan one exact-QID current-response report operation; its final method/path and resulting inventory are frozen in the separately approved G11B implementation contract after transport review |
+| API impact | One exact-QID current-response report operation, `POST /api/research-reports/wikidata-game-profile`; exactly twenty-two total operations |
 | Schema impact | Strict private Wikidata projection and source-local fact contract; public report compatibility must be proven without changing current schemas unless G11B explicitly approves a versioned change |
 | Provider/source impact | One exact-QID request; no SPARQL broad search, provider fallback, or IGDB combination |
 | Privacy/retention | Raw entity bytes request-scoped and discarded; no-store current response; no identity/report persistence or history |
 | Tests | Official-shape fake fixtures, exact-QID/allowlist/size/time/redirect failure cases, deterministic projection, missing-property behavior, Source Record and claim support, API inventory and current-route compatibility |
 | Browser gates | Wikidata-only scope, Generate/preflight/failure/download/evidence inspection, keyboard/focus/reflow/real Chrome 200% |
-| Prerequisites | Official documentation review; exact property IDs; EntityData versus `wbgetentities` decision; attribution text; response budget; separately approved live acceptance protocol if desired |
+| Prerequisites | Completed official documentation review; fixed property IDs; `wbgetentities`; attribution text; response budget; separately approved live acceptance protocol if desired |
 | Non-goals | Combined-source conflicts, SPARQL search, provider-wide quality claim, history, persistence, source credibility score |
 | Go/no-go | Go only if exact-QID acquisition is bounded, every public fact resolves to the Wikidata Source Record, missing fields remain missing, and no current search record is reused as evidence |
 
@@ -632,10 +636,10 @@ providers.
 | 5 | “Project Vale” base game and “Project Vale Deluxe Edition” | Separate `related_but_distinct` matches |
 | 6 | “Project Ember” original and “Project Ember Remade” | Separate `related_but_distinct` matches |
 | 7 | One game-like IGDB-synthetic record only | Selectable `single_source`; current IGDB capability may be projected truthfully |
-| 8 | One likely-game Wikidata-synthetic record only | Selectable `single_source`; report support remains false until G11B |
+| 8 | One likely-game Wikidata-synthetic record only | Selectable `single_source`; G11B report support is true while readiness remains explicit-action dependent |
 | 9 | Search rows classified as likely film, novel, or person | Preserved as non-selectable secondary records |
 | 10 | Wikidata unavailable and IGDB succeeds | IGDB matches publish with partial identity coverage |
-| 11 | IGDB unavailable and Wikidata succeeds | Wikidata matches publish; current report unsupported until G11B |
+| 11 | IGDB unavailable and Wikidata succeeds | Wikidata matches publish; selectable likely-game records expose G11B report support |
 | 12 | Agent suggests merging same-title records that have a deterministic hard conflict | Suggestion rejected; deterministic separate matches remain |
 | 13 | Agent unavailable | Deterministic match bytes, order, and selectability remain unchanged |
 | 14 | Selected combined match; IGDB reacquisition fails and Wikidata validates | After G11C, partial report may publish with explicit missing IGDB coverage |
@@ -699,8 +703,8 @@ implementation decisions to their named phase:
 | Hard-conflict taxonomy and relation allowlist | Resolved by implemented G11A and its synthetic matrix |
 | Public match-ID syntax and digest length | Resolved by implemented G11A as deterministic `gim-` plus 12 lowercase hex |
 | Agent-assistance activation and evaluation thresholds | Separately approved G11A-family follow-through, not initial G11A |
-| Exact Wikidata property IDs and request transport | G11B after official documentation review |
-| Exact G11B operation path and any public report versioning | G11B implementation contract |
+| Exact Wikidata property IDs and request transport | Resolved by implemented G11B after official documentation review; fixed `wbgetentities` plus twelve allowlisted properties |
+| Exact G11B operation path and any public report versioning | Resolved by implemented G11B as `POST /api/research-reports/wikidata-game-profile`; existing public report schema retained |
 | Combined conflict-group schema and compatibility/deprecation plan | G11C before primary-route cutover |
 | Whether suggested Source Record order remains correct | G11C verification against then-current presenter |
 
@@ -716,9 +720,8 @@ is shipped behavior.
 
 Phase 6G-G11 selects a backend-owned, deterministic-first, non-destructive staged
 identity aggregation boundary and a provider-neutral explicit selection model.
-G11A now ships only the isolated aggregation/selection preview with exactly one
-new operation, for twenty-one total. E5/G7.1 remains the primary identity runtime,
-G4/G9B/G10B remains the report runtime, and only explicit current-route IGDB
-confirmation creates the automatic-report selection. The exact-QID Wikidata
-profile source and conflict-visible combined report remain unimplemented G11B and
-G11C work.
+G11A ships the isolated aggregation/selection preview and G11B adds its separately
+explicit exact-QID Wikidata-only report action, for twenty-two total operations.
+E5/G7.1 remains the primary identity runtime; G4/G9B/G10B remain its report paths.
+G11B does not reuse search records as evidence or cut over that route. The
+conflict-visible combined report remains unimplemented G11C work.

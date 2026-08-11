@@ -24,6 +24,7 @@ from game_market_intel.research_reports.source_projection import (
     STEAM_LIMITATIONS_LOCATOR,
     STEAM_REVIEW_COUNTS_LOCATOR,
     STEAM_SHORT_DESCRIPTION_LOCATOR,
+    WIKIDATA_DESCRIPTION_LOCATOR,
     SourceProjectionValidationError,
     ValidatedProjectedSourceMaterial,
     resolve_structured_locator,
@@ -39,6 +40,7 @@ from game_market_intel.research_reports.synthesis import (
     selected_igdb_profile_coverage,
     selected_igdb_steam_player_feedback_coverage,
     selected_igdb_steam_store_coverage,
+    selected_wikidata_profile_coverage,
 )
 from game_market_intel.sources.steam_store_html import (
     STEAM_STORE_PROJECTION_SCHEMA,
@@ -46,6 +48,9 @@ from game_market_intel.sources.steam_store_html import (
 from game_market_intel.sources.steam_user_reviews import (
     STEAM_REVIEWS_PROJECTION_SCHEMA,
     SteamUserReviewStratumProjectionV1,
+)
+from game_market_intel.sources.wikidata_game_profile import (
+    WIKIDATA_PROJECTION_SCHEMA,
 )
 
 FactOwner = Literal[
@@ -84,6 +89,19 @@ _SELECTED_IGDB_STEAM_SECTION_CAPS: tuple[tuple[ContentSectionId, int], ...] = (
     ("game_profile", 7),
     ("product_positioning", 4),
     ("core_experience_and_differentiation", 5),
+    ("strengths", 0),
+    ("weaknesses_and_player_pain_points", 0),
+    ("player_feedback_themes", 0),
+    ("competitor_comparison", 0),
+    ("recent_developments", 0),
+    ("opportunities_and_risks", 0),
+    ("agent_summary_and_next_checks", 0),
+    ("evidence_and_limitations", 2),
+)
+_SELECTED_WIKIDATA_SECTION_CAPS: tuple[tuple[ContentSectionId, int], ...] = (
+    ("game_profile", 7),
+    ("product_positioning", 1),
+    ("core_experience_and_differentiation", 1),
     ("strengths", 0),
     ("weaknesses_and_player_pain_points", 0),
     ("player_feedback_themes", 0),
@@ -154,6 +172,7 @@ class ResearchFactBudgetPlanV1:
     preset_id: Literal[
         "checked_in_fixture_v1",
         "selected_igdb_profile_v1",
+        "selected_wikidata_profile_v1",
         "selected_igdb_steam_store_v1",
         "selected_igdb_steam_store_player_feedback_v1",
     ]
@@ -325,6 +344,99 @@ SELECTED_OWNER_SLOTS: tuple[OwnerSlotBudget, ...] = (
 )
 
 
+def _wikidata_locator(pointer: str) -> str:
+    return f"json:{WIKIDATA_PROJECTION_SCHEMA}#{pointer}"
+
+
+SELECTED_WIKIDATA_OWNER_SLOTS: tuple[OwnerSlotBudget, ...] = (
+    OwnerSlotBudget(
+        "wikidata.identity",
+        "game_profile",
+        "observation",
+        1,
+        (
+            _wikidata_locator("/qid"),
+            _wikidata_locator("/canonical_title"),
+            _wikidata_locator("/canonical_title_language"),
+        ),
+    ),
+    OwnerSlotBudget(
+        "wikidata.instance",
+        "game_profile",
+        "observation",
+        1,
+        (_wikidata_locator("/instance_of"),),
+    ),
+    OwnerSlotBudget(
+        "wikidata.publication",
+        "game_profile",
+        "observation",
+        1,
+        (_wikidata_locator("/publication_dates"),),
+    ),
+    OwnerSlotBudget(
+        "wikidata.organizations",
+        "game_profile",
+        "observation",
+        1,
+        (_wikidata_locator("/developers"), _wikidata_locator("/publishers")),
+    ),
+    OwnerSlotBudget(
+        "wikidata.platforms",
+        "game_profile",
+        "observation",
+        1,
+        (_wikidata_locator("/platforms"),),
+    ),
+    OwnerSlotBudget(
+        "wikidata.taxonomy_series",
+        "game_profile",
+        "observation",
+        1,
+        (_wikidata_locator("/genres"), _wikidata_locator("/series")),
+    ),
+    OwnerSlotBudget(
+        "wikidata.official_external",
+        "game_profile",
+        "observation",
+        1,
+        (
+            _wikidata_locator("/official_websites"),
+            _wikidata_locator("/steam_application_ids"),
+            _wikidata_locator("/igdb_game_ids"),
+        ),
+    ),
+    OwnerSlotBudget(
+        "wikidata.game_modes",
+        "core_experience",
+        "observation",
+        1,
+        (_wikidata_locator("/game_modes"),),
+    ),
+    OwnerSlotBudget(
+        "wikidata.source_scope_limitation",
+        "limitation",
+        "observation",
+        1,
+        (_wikidata_locator("/qid"), _wikidata_locator("/canonical_url")),
+    ),
+    OwnerSlotBudget(
+        "wikidata.projection_limitation",
+        "limitation",
+        "observation",
+        1,
+        (_wikidata_locator("/projection_limitations"),),
+    ),
+    OwnerSlotBudget(
+        "wikidata.description.product_positioning",
+        "product_positioning",
+        "quotation_summary",
+        1,
+        (WIKIDATA_DESCRIPTION_LOCATOR,),
+    ),
+)
+
+
 SELECTED_IGDB_STEAM_OWNER_SLOTS: tuple[OwnerSlotBudget, ...] = (
     *SELECTED_OWNER_SLOTS[:10],
     OwnerSlotBudget(
@@ -387,6 +499,26 @@ def selected_igdb_profile_budget() -> ResearchFactBudgetPlanV1:
         publishable_ordinary_fact_cap=15,
         checked_in_fixture_cap=64,
         coverage=selected_igdb_profile_coverage(),
+    )
+
+
+def selected_wikidata_profile_budget() -> ResearchFactBudgetPlanV1:
+    return ResearchFactBudgetPlanV1(
+        preset_id="selected_wikidata_profile_v1",
+        source_slots=(
+            SourceSlotBudget(
+                "wikidata_game_profile",
+                "identity_official_metadata",
+                "wikidata_game_profile",
+                WIKIDATA_PROJECTION_SCHEMA,
+            ),
+        ),
+        owner_slots=SELECTED_WIKIDATA_OWNER_SLOTS,
+        section_caps=_SELECTED_WIKIDATA_SECTION_CAPS,
+        total_draft_cap=11,
+        publishable_ordinary_fact_cap=11,
+        checked_in_fixture_cap=64,
+        coverage=selected_wikidata_profile_coverage(),
     )
 
 
@@ -575,6 +707,7 @@ def bind_extracted_drafts(
         )
     if plan.preset_id in {
         "selected_igdb_profile_v1",
+        "selected_wikidata_profile_v1",
         "selected_igdb_steam_store_v1",
         "selected_igdb_steam_store_player_feedback_v1",
     }:
@@ -651,6 +784,11 @@ def _bind_selected_draft(
         "core_experience",
     }:
         owner_key = f"steam.about.{draft.fact_type}"
+    elif (
+        segment.segment_kind == "wikidata_description"
+        and draft.fact_type == "product_positioning"
+    ):
+        owner_key = "wikidata.description.product_positioning"
     else:
         raise FactProjectionValidationError("Selected segment fact type is forbidden.")
     return OwnedFactDraft("unstructured_extractor", owner_key, draft)
@@ -731,6 +869,7 @@ def validate_owned_drafts(
     expected_coverage = {
         "checked_in_fixture_v1": collected_report_coverage,
         "selected_igdb_profile_v1": selected_igdb_profile_coverage,
+        "selected_wikidata_profile_v1": selected_wikidata_profile_coverage,
         "selected_igdb_steam_store_v1": selected_igdb_steam_store_coverage,
     }.get(plan.preset_id)
     resolved_coverage = (

@@ -33,6 +33,11 @@
   padding-block: var(--space-4) var(--space-8);
 }
 
+.registerList > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .introduction,
 .selectedGamePanel,
 .resultSurface,

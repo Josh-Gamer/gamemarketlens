@@ -36,6 +36,9 @@ function resultLabel(data: AutomaticReportResultData): string {
       data.operation === "research_report_igdb_steam_store_browser_page_run") {
     return `${data.research_sources.igdb_game_profile.title} — Limited multi-source research report`;
   }
+  if (data.operation === "research_report_wikidata_game_profile_run") {
+    return `${data.research_source.title} — Wikidata-only automatic research report`;
+  }
   return `${data.research_source.title} automatic research report`;
 }
 
@@ -62,6 +65,9 @@ function downloadFileName(
     const igdb = data.research_sources.igdb_game_profile;
     const steam = data.research_sources.steam_store_product_page;
     return `${safeTitle(igdb.title)}-igdb-${igdb.source_game_id}-steam-${steam.steam_app_id}-limited-report.${extension}`;
+  }
+  if (data.operation === "research_report_wikidata_game_profile_run") {
+    return `${safeTitle(data.research_source.title)}-wikidata-${data.research_source.wikidata_qid}-automatic-report.${extension}`;
   }
   return `${safeTitle(data.research_source.title)}-igdb-${data.research_source.source_game_id}-automatic-report.${extension}`;
 }
@@ -358,6 +364,17 @@ function ReportView({
         </Typography>
         <Typography component="p">
           Automation/reuse terms remain unresolved; technical availability is not Valve permission. This result is current-response-only with no history or persistence.
+        </Typography>
+      </> : data.operation === "research_report_wikidata_game_profile_run" ? <>
+        <Typography component="h3" variant="h2">Selected Wikidata game-profile report</Typography>
+        <Typography component="p">
+          One live exact-QID Wikidata source was used. Wikidata is community-maintained data, not an official developer or publisher statement.
+        </Typography>
+        <Typography component="p">
+          This report used configured OpenAI only after bounded source validation and token cleanup. No second source, fallback, persistence, or report history was used.
+        </Typography>
+        <Typography component="p">
+          This one-source profile does not collect player reviews, competitor research, market data, or recent announcements.
         </Typography>
       </> : <>
         <Typography component="h3" variant="h2">Selected IGDB game-profile report</Typography>

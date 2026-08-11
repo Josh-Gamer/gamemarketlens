@@ -78,6 +78,9 @@ from game_market_intel.research_reports.validation import (
     validate_fact_extraction,
     validate_report_synthesis,
 )
+from game_market_intel.research_reports.wikidata_fact_projector import (
+    WikidataStructuredFactProjector,
+)
 from game_market_intel.sources.steam_user_reviews import SteamUserReviewsCollection
 
 type ResearchReportPipelineErrorKind = Literal[
@@ -170,6 +173,14 @@ def run_research_report_from_validated_materials(
                     "Selected IGDB projection requires exactly one source."
                 )
             deterministic_drafts = IgdbStructuredFactProjector().project(materials[0])
+        elif budget_plan.preset_id == "selected_wikidata_profile_v1":
+            if len(materials) != 1:
+                raise FactProjectionValidationError(
+                    "Selected Wikidata projection requires exactly one source."
+                )
+            deterministic_drafts = WikidataStructuredFactProjector().project(
+                materials[0]
+            )
         elif budget_plan.preset_id == "selected_igdb_steam_store_v1":
             if len(materials) != 2:
                 raise FactProjectionValidationError(

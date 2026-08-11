@@ -1,12 +1,16 @@
 .stack {
   display: grid;
   gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
   margin: 12px 0;
+  min-width: 0;
 }
 
 .alert.alert {
   align-items: flex-start;
   border-radius: var(--gmi-radius-md);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .warning.warning {
