@@ -3773,9 +3773,10 @@ calls. A separately approved G11A-family follow-through may use at most one
 bounded no-tools/no-web/`store=False` structured ambiguity call over only the
 deterministic ambiguous subset, with no retry or repair; failure leaves the
 deterministic result unchanged. G11A adds no report source and does not replace
-the current primary route. G11B separately plans exact-QID deterministic
-Wikidata acquisition and a Wikidata-only profile report after official property/
-transport review. G11C separately plans exact IGDB + Wikidata reacquisition,
+the current primary route. At G11 planning time, G11B separately planned exact-
+QID deterministic Wikidata acquisition and a Wikidata-only profile report after
+official property/transport review; that slice has since shipped as the bounded
+runtime recorded below. G11C separately plans exact IGDB + Wikidata reacquisition,
 ordered Source Records, visible source-local conflicts, explicit partial coverage,
 optional revision-bound Steam continuity, compatibility with current G4/G9B/G10B,
 and only then the provider-neutral primary-route cutover. All three require
@@ -3868,27 +3869,139 @@ mode `100644`; `git diff --check`; and validated/staged/committed blob parity.
 Runtime, frontend, backend, browser, provider, and WebExtension tests were
 omitted—not passed, because no executable behavior changed.
 
-The HTTPS remote itself was unchanged. Generic and Git-specific proxy/SSH
-Process variables were unset, Windows User/Machine persistent scopes were unset,
-and Git system/global/local proxy queries returned no matching configuration
-entries. Restricted-runner attempts that could not write `FETCH_HEAD` or execute
-the credential prompt helper were excluded from authority evidence; the supported
-approved native-Git execution path completed fetch, direct read-back, and push.
-No proxy override or endpoint was used, and no persistent configuration changed.
+The governance material first push completed over direct HTTPS. Later second-
+push preflight and direct retries failed with reset, timeout, and port-443
+conditions whose root cause was not proven. Generic and Git-specific Process
+variables and persistent Git proxy configuration did not prove an effective
+proxy path, and those failed attempts were excluded from authority evidence.
 
-Clean primary `main` fast-forwarded without a merge commit and first-pushed only
-`main` as `7d78d7e..a261b95`. Post-push local `main`, fetched `origin/main`, fresh
-`FETCH_HEAD`, direct remote `main`, and GitHub connector read-back aligned at the
-material commit with ahead/behind zero/zero. The feature branch remains local-
-only and remote-absent, and connector search found no pull request. This compact
-pushed-status correction changes exactly `PROJECT_HANDOFF.md` and
-`docs/history/milestone_history.md`; its own final pushed SHA is intentionally
-resolved after the second push rather than recorded recursively here.
+The user explicitly authorized one command-scoped, non-persistent alternate
+HTTPS Git transport for the unfinished delivery. It was used only for the final
+fresh fetch, direct read-back, second push, and post-push reconciliation; it was
+not classified as a root-cause repair. No Windows, Git, repository, Clash, DNS,
+`NO_PROXY`, SSH, or Environment persistence occurred. Clean primary `main`
+fast-forwarded without a merge commit; the material first push was
+`7d78d7e..a261b95`, and the two-file status commit
+`2a907d1413284f69cc7ce955a90a13cd77dcabdb` completed the second push. Final
+local `main`, fetched `origin/main`, fresh `FETCH_HEAD`, direct remote `main`, and
+GitHub connector read-back aligned at `2a907d1413284f69cc7ce955a90a13cd77dcabdb`
+with ahead/behind zero/zero. The feature branch remained local-only and remote-
+absent, and no pull request was created.
 
 This slice changed no G11A runtime, twenty-one-operation API, test contract,
 Environment, Git/Windows/Clash/DNS/SSH configuration, remote URL, dependency,
 helper/script, provider traffic, credential/private artifact, tag, GitHub Release,
 or Release metadata.
+
+### Phase 6G-G11B — Exact-QID Wikidata Profile Source and Wikidata-Only Report MVP
+
+This completed `bounded backend/report-source/frontend runtime / exact-QID
+Wikidata-only current-response report` slice started from exact pushed `main`
+`2a907d1413284f69cc7ce955a90a13cd77dcabdb` (`docs: record git transport
+environment governance status`), tree
+`5c2965ab0ec663f075ae36a1eb80fcfc29b82ba9`, with sole parent
+`a261b9519d0b063310abf2177adff43d6544970d`. Native local `main`, fetched
+`origin/main`, fresh `FETCH_HEAD`, direct remote `main`, and the GitHub connector
+aligned at that baseline before implementation; the primary worktree was clean
+and the target remote feature ref was absent.
+
+Material commit `e5a50ddec95284b197952190cfa126d1b7507f32` (`feat: add
+Wikidata profile report`) has tree
+`7e529fe06f72c8abab6645b51761200ff0dce896`, the starting baseline as its sole
+parent, and exact 49-file / 3,810-insertion / 121-deletion scope. Before runtime
+editing, the 2026-08-11 official review covered the Wikibase Action API and
+`wbgetentities` help; MediaWiki error, JSON v2, maxlag, etiquette, access-policy,
+and rate-limit documentation; Wikibase JSON/data-model and statement-rank help;
+Wikidata CC0/data-access documentation; and official pages for `P31`, `P577`,
+`P178`, `P123`, `P400`, `P136`, `P179`, `P404`, `P856`, `P1476`, `P1733`, and
+`P5794`. No live entity request was made.
+
+The new strict source makes one credential-free exact-QID `wbgetentities` GET
+with labels, descriptions, aliases, and claims; requested-language plus English
+fallback; `maxlag=5`; `trust_env=False`; no redirects, retry, pagination,
+fallback, or linked-item label request; and bounded time/body/projection limits.
+Atomic projection accepts only the fixed property/datatype allowlist, keeps item
+values as unresolved exact QIDs, records typed limitations, validates selected
+title against returned label/alias/`P1476`, and discards raw bytes. Deterministic
+Python owns structured facts, IDs, sections, claims, coverage, evidence, and
+rendering. Only one bounded description segment can reach the selected extractor;
+a successful run makes exactly two `store=False`, no-tools OpenAI Responses calls
+(extractor plus primary-fact selector), with no web, repair, retry, fallback, or
+partial publication.
+
+The sole new operation is
+`POST /api/research-reports/wikidata-game-profile`
+(`research_report_wikidata_game_profile_run`), bringing the local inventory to
+exactly 22 method/path operations. It returns the unchanged current report schema
+with exactly one Wikidata Source Record and `Cache-Control: no-store`. The G11A
+technical preview adds only the explicit **Generate Wikidata-only report** action
+for a selected Wikidata-only match and reuses the current Report/Evidence/
+Markdown/JSON presenter, evidence inspector, focus continuity, and browser-local
+downloads. Selection alone makes no report request; IGDB-only behavior remains
+unchanged, combined matches remain unsupported, and compatible prior results are
+preserved on a failed rerun.
+
+Final automated verification passed Ruff formatting over 268 files and lint,
+strict mypy over 174 source files, 155 focused Python tests, and clean plus
+hostile-environment full pytest at 1,600/1,600 with the one existing Starlette
+warning. Frontend verification passed the focused 8/8 G11B tests, typecheck, the
+default-parallel 46-file / 780-test Vitest suite, and the 610-module build with
+only the known chunk-size advisory. The first full Vitest command reached only an
+outer shell wait limit at 184 seconds, with no assertion, test-timeout, Worker/RPC,
+unhandled, or final-exit failure; the exact command then passed in 557.56 seconds
+after only the outer wait was enlarged, with default pool, isolation, parallelism,
+timeouts, retries, and reporter unchanged. The unchanged WebExtension passed
+typecheck, 12-file / 64-test Vitest, and both production and acceptance builds.
+
+Independent fake-backed Chrome acceptance covered explicit generation, success,
+safe and stale failures, identity mismatch, combined/IGDB-only boundaries, one
+Source Record, QID evidence and limitations, inspector focus/return, route
+continuity, exact current-response downloads, clean console, loopback-only page
+network, and 320/390/640 CSS-pixel containment. At user-confirmed real Chrome
+200%, DPR was 2.5 with 551 CSS-pixel inner width against 1,116 outer width; report,
+inspector, keyboard/focus, and no-root-overflow gates passed. After the user
+restored 100%, DPR 1.25, 1,102/1,116 widths, clean console, and no overflow were
+verified. Independent Edge acceptance proved success followed by an expected 502
+while preserving the prior report, Report tab, and open inspector. All provider
+and source ledgers were fake; no live Wikidata, IGDB, Twitch, Steam, or OpenAI
+request, credential, `.env`, or provider dashboard was used.
+
+Clean primary `main` fast-forwarded without a merge commit and first-pushed only
+`main` as `2a907d1..e5a50dd`. Post-push local `main`, fetched `origin/main`, fresh
+`FETCH_HEAD`, direct remote `main`, and GitHub connector commit read-back aligned
+at the material SHA with ahead/behind zero/zero. A restricted fetch unable to
+write worktree metadata and a restricted direct read routed through an unreachable
+loopback endpoint were excluded; the supported approved direct-HTTPS path
+completed without using the separately authorized alternate endpoint. G11B made
+no persistent network, Git, Windows, repository, Clash, DNS, `NO_PROXY`, SSH, or
+Environment change.
+
+The mandatory stale-authority audit then found that the current Future-boundaries
+section in `docs/architecture.md` still omitted the shipped G10B/G11A/G11B source
+and route boundaries and still said twenty operations. Because that file was not
+inside the original two-file status scope, delivery stopped until the user
+explicitly approved one architecture-only correction before final status closure.
+Correction commit `762eede8169b9759c852b38533b40f394658dc1d`
+(`docs: correct current G11B architecture boundary`) has tree
+`00216e682f3a400c78e37a5de3cf89ad54f8662d`, sole parent equal to the material
+commit, and exact one-file / 14-insertion / 11-deletion scope. It changes no
+runtime or test contract; UTF-8/LF/final-LF, no-BOM, current-boundary wording,
+exact scope, mode, and diff checks passed, while runtime gates were omitted—not
+passed—because this correction is Markdown-only. Clean `main` fast-forwarded and
+the second push advanced only `main` as `e5a50dd..762eede`; native local,
+`origin/main`, fresh `FETCH_HEAD`, direct remote, and GitHub connector read-back
+aligned at the correction with ahead/behind zero/zero.
+
+Acceptance servers and fake providers were stopped, ports 5173 and 8011 were
+released, current-worktree Vitest/Python residues and bounded task temporary roots
+were removed, and browser sessions were finalized. This compact pushed-status
+correction changes exactly `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md`; its own final pushed SHA is intentionally
+resolved after the final third push rather than recorded recursively here. The feature
+branch remains local-only and remote-absent. G11B adds no G11C combined report,
+primary-route cutover, search-transport change, second source, public schema
+migration, persistence, history, Project Record, deployment, auth, pull request,
+tag, GitHub Release, or Release metadata.
 
 ### Phase 6G-G11A — Provider-Neutral Game Match Aggregation and Selected-Identity Foundation
 
@@ -3918,8 +4031,9 @@ technical demos` → `Game match technical preview`. It owns only volatile
 original provider records and exact candidate links, and truthfully separates
 identity selectability from current report support and generation readiness. It
 does not mutate the G7.1 primary route, create report/evidence state, call an agent
-or LLM, persist history, or hand a selection to any report operation. G11B and
-G11C remain separately gated and unimplemented.
+or LLM, persist history, or hand a selection to any report operation. At G11A
+delivery, neither later slice had shipped. G11B has since shipped only its
+Wikidata-only action, while G11C remains separately gated and unimplemented.
 
 Final verification passed Ruff format over 261 files and lint, strict mypy over
 168 source files, 44 focused backend tests, clean and hostile full Python runs at
@@ -9249,10 +9363,13 @@ plus an explicitly reviewed fixed Steam Store product page. G9B.2 adds the exact
 local Chrome/Edge user-completed age-gate continuation through a paired React
 capsule without challenge automation or browser-session import. G9B.3.1 makes the
 shared direct/capsule parser accept one exact first-nonempty About marker followed
-by ordered content headings while retaining fail-closed structural rejection. G0 remains planning
-authority for broader controlled live-source coverage, end-to-end multi-source
-orchestration, refinement, reopening, and latest-five public report history; those
-broader capabilities are not current runtime.
+by ordered content headings while retaining fail-closed structural rejection.
+G11A adds an isolated provider-neutral identity-match technical preview, and G11B
+adds its separately explicit exact-QID Wikidata-only current-response report for a
+selected Wikidata-only match. G0 remains planning authority for broader controlled
+live-source coverage, end-to-end multi-source orchestration, refinement, reopening,
+and latest-five public report history; those broader capabilities are not current
+runtime.
 
 The shipped product is a portfolio-grade, productizable, evidence-backed game-
 market intelligence assistant for bounded manually supplied inputs. It remains
@@ -9274,6 +9391,10 @@ Current positioning:
   Chinese player-feedback samples to that exact profile/store object; it publishes
   aggregate English paraphrases and count-only coverage, not representative-market
   evidence, and retains no raw review or report history;
+- an isolated Advanced technical preview can aggregate current IGDB/Wikidata
+  identity candidates, hold one volatile provider-neutral selection, and explicitly
+  generate a one-source Wikidata-only report only when the selected match is
+  Wikidata-only;
 - small, traceable competitor and player-feedback inputs become a
   decision-ready brief;
 - normalized evidence and citation validation make claims inspectable;
@@ -9347,7 +9468,7 @@ The CLI does not provide project load/rerun or full project management.
 
 ### Local FastAPI wrapper
 
-The local-only FastAPI wrapper exposes exactly twenty current method/path
+The local-only FastAPI wrapper exposes exactly twenty-two current method/path
 operations:
 
 - `GET /api/health`;
@@ -9360,11 +9481,13 @@ operations:
 - `POST /api/research-reports/igdb-steam-store-profile/user-page`;
 - `POST /api/research-reports/igdb-steam-store-player-feedback`;
 - `POST /api/research-reports/igdb-steam-store-player-feedback/user-page`;
+- `POST /api/research-reports/wikidata-game-profile`;
 - `POST /api/custom/preview`;
 - `POST /api/custom/run`;
 - `POST /api/source-candidates/steam-news/fetch`;
 - `POST /api/game-identities/resolve`;
 - `POST /api/game-identities/wikidata/resolve`;
+- `POST /api/game-identities/matches/resolve`;
 - `POST /api/projects`;
 - `GET /api/projects`;
 - `GET /api/projects/{project_id}`;
@@ -9401,6 +9524,13 @@ aggregate English paraphrases and count-only coverage. G9B/G9B.2 and the product
 WebExtension are unchanged; raw bodies, raw reviews, pairings, and reports remain
 volatile, and there is no history, persistence, representative-market meaning, or
 live-provider acceptance.
+G11A owns only the strict provider-neutral identity-match aggregate operation and
+Advanced technical preview with one volatile selection. G11B owns only the
+separate no-store exact-QID Wikidata game-profile report operation for a selected
+Wikidata-only match. It makes one strict source request, publishes one Source
+Record through the shared automatic-report core and presenter, and retains no raw
+entity response, source snapshot, report history, or Project Record. Combined
+IGDB + Wikidata reports remain unsupported.
 The sole current-analysis Source Candidate acquisition operation is the fixed,
 public, bounded, no-store A1
 Steam News candidate fetch. The separate no-store C1 identity operation uses
@@ -9453,16 +9583,18 @@ tools` area. Initial mount requests health only:
 - Saved analysis records lazily mounts Project Records on first explicit entry and
   remains existing Custom Analysis metadata plus separately opened read-only D1
   decision context—not automatic-report history;
-- Examples and technical demos exposes two explicit leaves. Analysis examples alone
-  lazily loads Hades/Trails; Automatic report technical demo alone lazily loads the
-  checked-in synthetic catalogue. Neither auto-runs, and the checked-in report
-  catalogue is absent from the primary route;
-- selected one-source, selected composite, and checked-in automatic-report results
-  retain strict discriminated compatibility, while each surface displays only its
-  applicable result. Same-object failure preserves the prior result; changed
-  selection/composite revision aborts and clears stale work. Report/Evidence/
-  Markdown/JSON, section/Top-finding/inspector focus, and current-response-only
-  download contracts remain shared and storage-free;
+- Examples and technical demos exposes three explicit leaves. Analysis examples
+  alone lazily loads Hades/Trails; Automatic report technical demo alone lazily
+  loads the checked-in synthetic catalogue; Game match technical preview alone
+  resolves provider-neutral matches and owns volatile selection. None auto-runs,
+  selection alone sends no report request, and only an explicit eligible
+  Wikidata-only Generate action invokes G11B;
+- selected one-source, selected composite, selected Wikidata-only, and checked-in
+  automatic-report results retain strict discriminated compatibility, while each
+  surface displays only its applicable result. Same-object failure preserves the
+  prior result; changed selection/composite revision aborts and clears stale work.
+  Report/Evidence/Markdown/JSON, section/Top-finding/inspector focus, and current-
+  response-only download contracts remain shared and storage-free;
 - `CompletedResultPanel` remains the authoritative current-analysis live
   shortlist/triage owner, with its narrow current-state capture available only for
   an explicit save;
@@ -9560,13 +9692,15 @@ CLI / G2 FastAPI example run
 
 React
         -> current-memory Manual Intake + one explicit browser-local saved draft
-        -> twenty current local FastAPI operations only
+        -> twenty-two current local FastAPI operations only
         -> G2 current-response report/evidence/download view with no storage edge
         -> G4 selected exact-ID IGDB one-source report with no storage edge
         -> G9B volatile Steam binding + limited two-source report with no storage edge
         -> G9B.2 explicit Chrome/Edge capsule -> React -> eighteenth route; no persistence edge
         -> G10B direct bilingual sample -> nineteenth route; no persistence edge
         -> G10B capability-matched browser continuation -> twentieth route; no persistence edge
+        -> G11A provider-neutral match preview -> operation 21; no persistence edge
+        -> G11B exact-QID Wikidata report -> operation 22; no persistence edge
         -> analysis paths or metadata-default project create + optional continuity
         -> display-safe list/show/delete + one explicit sensitive decision read
         -> no duplicated analysis, evidence interpretation, or backend storage path
@@ -9655,9 +9789,9 @@ Saved review metadata remains display-only and cannot become analysis evidence.
 
 ## Current verification state
 
-Phase 6E-E3 — Bounded Wikidata Identity Fallback MVP is the current verified
-material runtime implementation; its feature-tree, independent post-merge, and
-fake-backed browser results are recorded at the start of this handoff.
+Phase 6G-G11B — Exact-QID Wikidata Profile Source and Wikidata-Only Report MVP is
+the current verified material runtime implementation; its automated, Chrome/Edge,
+and complete delivery read-back results are recorded above.
 
 Phase 6C-C1 — Bounded IGDB Identity-Only Resolver MVP was the verified identity
 runtime at its delivery from pushed baseline
@@ -9896,7 +10030,8 @@ The repository does not currently implement or approve runtime for:
 - live research, scraping, source connectors/adapters or URL fetching beyond A1's
   fixed public Steam News method, G4/G9B/G10B exact-ID IGDB profile acquisition,
   G9B/G10B's fixed explicitly bound Steam Store product-page GET, and G10B's four
-  fixed bounded Steam User Reviews requests; Steam search,
+  fixed bounded Steam User Reviews requests, plus G11B's one exact-QID Wikidata
+  game-profile request; Steam search,
   discovery, auto-match, fallback, crawlers, candidate-URL following/validation,
   freshness, or source scoring/ranking;
 - React arbitrary project editing, append-to-existing-project behavior, saved-file
@@ -9911,7 +10046,7 @@ The repository does not currently implement or approve runtime for:
 - copied raw input or raw source snapshot retention, full local path retention/
   display, Custom input/result, general generated snapshot or full report archive/
   export snapshot retention, or server persistence beyond the narrow D1 sidecars;
-- backend/API behavior beyond the twenty current local operations;
+- backend/API behavior beyond the twenty-two current local operations;
 - auth, Docker, deployment, queues, schedules, notifications, multi-user behavior,
   or stronger collaborative/distributed concurrency;
 - provider, analyzer, accepted-evidence, or schema changes outside G1's isolated
@@ -10051,9 +10186,13 @@ bilingual player-feedback operation nineteen and the capability-isolated user-pa
 operation twenty. Its four fixed recent English/Simplified-Chinese strata, pair-
 atomic projection, aggregate English paraphrases, and count-only coverage add no
 raw-review/report retention, persistence, history, representative-market claim, or
-live-provider acceptance. A2, broader Reviews ingestion, crawlers, SteamKit,
+live-provider acceptance. G11A owns the isolated provider-neutral identity-match
+operation twenty-one and volatile Advanced preview; G11B owns only the exact-QID
+Wikidata-only report operation twenty-two for an explicitly selected Wikidata-only
+match. Combined IGDB + Wikidata reporting, primary-route cutover, and history
+remain unimplemented. A2, broader Reviews ingestion, crawlers, SteamKit,
 identity persistence, additional source families, broader provider/API behavior,
-and every operation beyond the current twenty remain unapproved. No live
+and every operation beyond the current twenty-two remain unapproved. No live
 Wikidata/IGDB/Twitch provider verification is accepted from E3 or C1 delivery,
 and no live credentialed G4, G9B, or G10B provider verification was performed.
 
