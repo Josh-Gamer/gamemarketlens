@@ -3966,15 +3966,27 @@ label/QID text, or overlapping visible controls. Zoom restoration remains with
 the user. No live Wikidata, IGDB, Twitch, Steam, or OpenAI call, credential, or
 `.env` access occurred. Acceptance processes were precisely attributed and
 stopped, ports 5173/8011 were released, and the bounded external temporary root
-is removed only after final repository checks.
+was removed and rechecked absent.
 
-The material commit, exact tree/statistics, first push, compact two-file status
-commit, second push, and final native/direct/GitHub reconciliation are resolved
-by the delivery sequence and recorded by the compact correction. This slice adds
-no G11C combined report, primary-route cutover, source scoring, new property,
-public schema migration, persistence, history, Project Record, dependency,
-Environment, network/machine configuration, remote feature branch, pull request,
-tag, GitHub Release, or Release metadata.
+Material commit `8b41e3b64ca6a458a97ce1709440ff06d69ce010` (`feat: resolve
+Wikidata linked item labels`) has tree
+`0851306fe825ec15fe26918a6d4936398f313c48`, the starting baseline as its sole
+parent, and exact 19-file / 2,074-insertion / 61-deletion scope. Clean primary
+`main` fast-forwarded without a merge commit and first-pushed only `main` as
+`a316b4d..8b41e3b`. Post-push local `main`, fetched `origin/main`, fresh
+`FETCH_HEAD`, direct remote `main`, and GitHub connector read-back aligned at the
+material SHA with ahead/behind zero/zero; GitHub compare independently returned
+one commit and the same 19-file / 2,074-insertion / 61-deletion scope.
+
+This compact correction changes exactly `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md`. Its own final pushed SHA is intentionally
+resolved after the second push rather than recorded recursively here. Final
+local/fetched/direct/GitHub reconciliation is required to align at that status
+commit with ahead/behind zero/zero. This slice adds no G11C combined report,
+primary-route cutover, source scoring, new property, public schema migration,
+persistence, history, Project Record, dependency, Environment, network/machine
+configuration, remote feature branch, pull request, tag, GitHub Release, or
+Release metadata.
 
 ### Phase 6G-G11B — Exact-QID Wikidata Profile Source and Wikidata-Only Report MVP
 
@@ -9874,8 +9886,8 @@ Saved review metadata remains display-only and cannot become analysis evidence.
 
 Phase 6G-G11B.1 — Bounded Wikidata Linked-Item Label Resolution and Readability
 Hardening is the current verified material runtime implementation; its automated
-and Chrome/Edge results are recorded above, and its exact delivery read-back is
-completed by the compact pushed-status correction.
+and Chrome/Edge results plus its material first-push read-back are recorded above.
+The compact pushed-status correction completes final delivery reconciliation.
 
 Phase 6C-C1 — Bounded IGDB Identity-Only Resolver MVP was the verified identity
 runtime at its delivery from pushed baseline
