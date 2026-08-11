@@ -63,15 +63,15 @@ class WikidataGameProfileHttpResponse:
 
 
 class WikidataGameProfileTransportTimeoutError(Exception):
-    """The sole exact-QID request exceeded its stage deadline."""
+    """A bounded Wikidata request exceeded its stage deadline."""
 
 
 class WikidataGameProfileTransportUpstreamError(Exception):
-    """The sole exact-QID request failed without a trusted response."""
+    """A bounded Wikidata request failed without a trusted response."""
 
 
 class WikidataGameProfileTransportResponseInvalidError(Exception):
-    """The exact-QID response violated its declared or streamed bound."""
+    """A bounded Wikidata response violated its declared or streamed bound."""
 
 
 class WikidataGameProfileClient(Protocol):
@@ -89,7 +89,7 @@ class WikidataGameProfileClient(Protocol):
 
 
 class HttpxWikidataGameProfileClient:
-    """Production client for one frozen ``wbgetentities`` GET."""
+    """Production client for the primary entity GET and optional labels-only batch."""
 
     async def get_entity(
         self, qid: str, language: str, *, timeout_seconds: float
@@ -1197,7 +1197,7 @@ _PROVISIONAL_RETRIEVED_AT = datetime(1970, 1, 1, tzinfo=UTC)
 
 
 class WikidataGameProfileSourceService:
-    """Acquire and discard one exact-QID payload after strict projection."""
+    """Acquire one exact-QID entity plus at most one same-source label batch."""
 
     def __init__(
         self,
