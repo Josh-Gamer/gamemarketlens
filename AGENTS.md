@@ -364,6 +364,24 @@ Use this recovery order:
    preserve all authority checks, do not substitute connector-only evidence,
    and do not claim delivery complete.
 
+When the user explicitly authorizes inspection of available local ports for the
+current task, a read-only Windows listener-table query may precede step 2. Use
+`Get-NetTCPConnection -State Listen`, restrict results to loopback listeners, and
+inspect only address, port, owning process ID, and process basename. This is not
+active port scanning. Do not read proxy configuration, process command lines,
+credentials, or unrelated application state, and do not report unrelated
+listeners. A recognizable user-controlled proxy listener is still only a
+candidate, not recovery authority by itself.
+
+The same user instruction must authorize using the discovered candidate for the
+current Git task. First test it through one exact command-scoped native
+`git -c http.proxy=<sanitized-loopback-endpoint> ls-remote ...` read against the
+configured HTTPS remote. Only that successful exact read establishes current
+availability and HTTP(S) transport compatibility. Then apply the endpoint only
+to the required Git fetch, direct-read, or push command. An injected endpoint
+that is not listening, an unavailable or ambiguous listener, and any non-loopback
+or non-proxy listener remain evidence or non-candidates, not recovery endpoints.
+
 Do not guess a recovery endpoint, select one through port scanning, persist it in
 the repository, expose proxy credentials in command output, or set a blanket
 shell-wide proxy. A command-scoped Git recovery path must not be reused for a
