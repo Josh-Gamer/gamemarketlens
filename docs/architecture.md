@@ -1713,21 +1713,24 @@ route cutover require separate implementation approval.
 
 ## Future boundaries and history
 
-After G9B.2, the following remain outside the current architecture: live scraping,
-source acquisition or arbitrary URL fetching beyond A1's single fixed public
-Steam News method, G4/G9B exact-ID IGDB game-profile acquisition, and G9B's one
-fixed explicitly bound Steam Store product-page GET; identity-provider calls
-beyond C1's fixed Twitch authentication and IGDB `games` path plus E5's one fixed
-Wikidata `wbsearchentities` request; G9B.2 adds no accepted-page backend fetch
-and only accepts one paired bounded browser capsule after the exact redirect;
-Steam search/discovery/auto-match/fallback, manual HTML fallback, Firefox/Safari
-packages, extension-store distribution, crawlers, candidate-URL following,
-freshness, source scoring, candidate registries,
+The following remain outside the current architecture: live scraping, source
+acquisition, or arbitrary URL fetching beyond A1's single fixed public Steam News
+method; G4/G9B/G10B exact-ID IGDB game-profile acquisition; G9B/G10B's fixed
+explicitly bound Steam Store product-page GET; G10B's four fixed recent English/
+Simplified-Chinese Steam User Reviews requests; and G11B's one exact-QID Wikidata
+game-profile request. Identity-provider calls beyond C1's fixed Twitch
+authentication and IGDB `games` path plus E5's one fixed Wikidata
+`wbsearchentities` request also remain outside; G11A reuses those existing bounded
+identity services and changes no provider query or transport. G9B.2 adds no
+accepted-page backend fetch and only accepts one paired bounded browser capsule
+after the exact redirect. Steam search/discovery/auto-match/fallback, manual HTML
+fallback, Firefox/Safari packages, extension-store distribution, crawlers,
+candidate-URL following, freshness, source scoring, candidate registries,
 runtime review queues, packet import, arbitrary React project editing, saved-file
 recovery, automatic saved-record rerun, CLI load/rerun, durable general run history,
 full generated report snapshots, copied raw inputs, decision edit/resave/history,
 cross-run matching or inheritance, comparison, replay, historical or multi-record
-analyst decision export, backend/API operations beyond the current twenty,
+analyst decision export, backend/API operations beyond the current twenty-two,
 generated clients, auth, Docker, deployment, background jobs, multi-user features,
 any additional live automatic-report source, broader player-review/competitor/market/recent-
 announcement collection, analyzer or accepted-evidence expansion, report history/
