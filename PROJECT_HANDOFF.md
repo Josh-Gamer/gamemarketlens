@@ -3893,6 +3893,68 @@ Environment, Git/Windows/Clash/DNS/SSH configuration, remote URL, dependency,
 helper/script, provider traffic, credential/private artifact, tag, GitHub Release,
 or Release metadata.
 
+### Phase 6G-G11B.1.1 — Wikidata Composite-Request Docstring Terminology Correction
+
+This completed `one-file comment-only source terminology correction / post-
+G11B.1 internal authority alignment / non-runtime / zero new user story` slice
+started from pushed `main` `6222547f8b1c0f9b255148dd93977af6f6d36761`
+(`docs: record Phase 6G-G11B.1 push status`), tree
+`a9a93bd91a348a4f8a964cd4d68275edad4a8e45`, with sole parent
+`8b41e3b64ca6a458a97ce1709440ff06d69ce010`. Native local `main`, fetched
+`origin/main`, fresh `FETCH_HEAD`, direct remote `main`, and GitHub connector
+read-back aligned at that baseline with ahead/behind zero/zero; primary and
+feature worktrees were clean, and the local-only target branch, remote feature
+branch, and matching pull request were absent before implementation.
+
+Material commit `3600724e1d10cd3f78b182472fd8059bf87387fe` (`docs: align
+Wikidata request docstrings`) has tree
+`43ffbda246adfa85733d65c972e29e6c8ab7263f`, the starting baseline as its sole
+parent, and exact one-file / 5-insertion / 5-deletion scope in
+`src/game_market_intel/sources/wikidata_game_profile.py`. It changes exactly the
+five approved transport/client/service docstrings from stale whole-client
+single-request terminology to the bounded primary-entity plus optional
+labels-only lifecycle. The module one-logical-source docstring, executable AST,
+and all six ordinary `No retry was attempted` error strings are unchanged.
+
+The exact worktree interpreter/editable-install preflight, `py_compile`, focused
+Ruff format and lint, old/new/stale literal counts, non-docstring AST equality,
+complete and word diffs, UTF-8-without-BOM/LF/final-LF/mode checks, and Git scope
+checks passed. Repository-wide mypy, pytest, frontend typecheck/Vitest/build,
+WebExtension, browser/reflow/real-zoom, and live-provider gates were omitted—not
+passed because the material change is internal docstrings only.
+
+After explicit user approval, governance follow-through commit
+`6c9556ed09fa61bd85f5e19373da8b05f1e975df` (`docs: document loopback Git
+proxy recovery`) has tree `7d69f3d522b66fe4b3526387918efecb663d7418`,
+the docstring material as its sole parent, and exact `AGENTS.md`-only /
+18-insertion scope. It permits a user-authorized read-only Windows loopback
+listener-table query, treats a discovered listener only as a candidate, requires
+one exact command-scoped native `ls-remote` proof, and limits the verified
+endpoint to exact Git fetch/direct-read/push commands. It hardcodes no endpoint,
+port, process name, username, or machine path. Required-clause, forbidden-
+hardcode, wrapping, complete/word diff, UTF-8/LF/final-LF/mode, and Git static
+checks passed; runtime gates were omitted—not passed.
+
+Clean `main` fast-forwarded without a merge commit and first-pushed only `main`
+as `6222547..6c9556e`. Post-push native local `main`, fetched `origin/main`, fresh
+`FETCH_HEAD`, direct remote `main`, and GitHub read-back aligned at the governance
+commit with ahead/behind zero/zero; GitHub compare independently returned the
+same two commits and exact two-file / 23-insertion / 5-deletion scope. The
+command runner had Process-only generic and Git HTTP(S) proxy injection through
+an unavailable loopback endpoint; Windows User/Machine and Git persistent proxy
+scopes remained unchanged. After user authorization, only a read-only listener
+query and exact command-scoped Git recovery were used. No repository, Windows,
+Git, Clash/Mihomo, DNS, SSH, or Environment persistence occurred; invalid failed
+attempts were excluded, and no provider or live-source permission was implied.
+
+This compact correction changes exactly `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md`; its own final pushed SHA is intentionally
+resolved after the second push rather than recorded recursively here. There is
+no runtime, API, schema, operation, capability, request, transport, user-facing
+error, test-contract, product, G11C, persistence/history, live-provider,
+dependency, remote feature branch, pull request, tag, GitHub Release, or Release
+metadata change.
+
 ### Phase 6G-G11B.1 — Bounded Wikidata Linked-Item Label Resolution and Readability Hardening
 
 This completed `backend/report-source bounded runtime hardening / G11B linked-
