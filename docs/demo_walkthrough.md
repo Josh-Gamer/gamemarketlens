@@ -250,10 +250,14 @@ Choose **Generate Wikidata-only report**. The fake backend receives exactly one
 six-field `POST /api/research-reports/wikidata-game-profile`, preflights the fake
 report provider, reacquires the exact selected QID with the fixed `wbgetentities`
 request, and makes the bounded two-call report path. Show the one Wikidata Source
-Record, unresolved linked-item QIDs, explicit limitations, section status, evidence
-inspector, keyboard/focus round trip, and Markdown/JSON downloads. State that only
-the bounded description can reach extraction; raw claims, search candidates, and
-linked-item names cannot.
+Record, readable linked-item labels with their retained QIDs, any unresolved
+QID-only fallbacks, exact entity URLs in evidence, explicit count-based
+limitations, section status, evidence inspector, keyboard/focus round trip, and
+Markdown/JSON downloads. The fake G11B.1 source may make at most one labels-only
+batch for the first 32 stable unique linked QIDs; this remains the same
+community-maintained source. State that only the bounded description can reach
+extraction; raw claims, search candidates, linked QIDs, linked labels, and
+label-stage details cannot.
 
 Exercise a synthetic source failure and title-drift failure. Confirm the prior
 compatible result remains reviewable after a failed retry, while input edit,
@@ -535,8 +539,9 @@ fixed bounded User Reviews requests. The ordinary demo must inject fake transpor
 and make no live request. Never reveal any value in React, recordings,
 logs, screenshots, reports, or
 exports. Wikidata identity search requires no credential and makes one fixed search
-call per explicit resolve; G11B separately makes one fixed exact-QID entity call
-only on Generate. Use injected fake responses for ordinary
+call per explicit resolve; G11B/G11B.1 separately makes one fixed exact-QID entity
+call and at most one same-source labels-only batch only on Generate. Use injected
+fake responses for ordinary
 demos; any separately authorized limited live acceptance is not a reusable demo
 permission. All candidates remain volatile non-evidence and require confirmation;
 only confirmed title plus current objective may enter the bounded handoff.

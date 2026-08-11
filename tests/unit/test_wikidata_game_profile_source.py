@@ -9,16 +9,23 @@ from typing import Any
 import httpx
 import pytest
 
+import game_market_intel.sources.wikidata_game_profile as wikidata_source
 from game_market_intel.sources.wikidata_game_profile import (
     WIKIDATA_GAME_PROFILE_CONTENT_BYTES,
+    WIKIDATA_GAME_PROFILE_OVERALL_TIMEOUT_SECONDS,
     WIKIDATA_GAME_PROFILE_RESPONSE_BYTES,
+    WIKIDATA_LINKED_LABEL_QID_CAP,
+    WIKIDATA_LINKED_LABEL_RESPONSE_BYTES,
     HttpxWikidataGameProfileClient,
     WikidataGameProfileHttpResponse,
     WikidataGameProfileProjectionError,
     WikidataGameProfileSourceError,
     WikidataGameProfileSourceService,
     WikidataGameProfileTransportResponseInvalidError,
+    WikidataGameProfileTransportTimeoutError,
+    collect_wikidata_linked_item_qids,
     project_wikidata_game_profile,
+    project_wikidata_linked_item_labels,
 )
 
 _NOW = datetime(2026, 8, 11, 0, 0, tzinfo=UTC)
@@ -165,6 +172,20 @@ def _response(payload: object, status: int = 200) -> WikidataGameProfileHttpResp
     )
 
 
+def _label_payload(
+    rows: tuple[tuple[str, dict[str, object]], ...],
+) -> dict[str, object]:
+    return {
+        "entities": {
+            qid: {"id": qid, "type": "item", "labels": labels} for qid, labels in rows
+        }
+    }
+
+
+def _english_label(value: str) -> dict[str, object]:
+    return {"en": {"language": "en", "value": value}}
+
+
 def test_projection_preserves_exact_qid_rank_precision_and_safe_bounds() -> None:
     profile = project_wikidata_game_profile(_entity(), "Q42", "zh", retrieved_at=_NOW)
 
@@ -181,6 +202,8 @@ def test_projection_preserves_exact_qid_rank_precision_and_safe_bounds() -> None
     assert projection.publication_dates[0].source_time == "+2024-03-00T00:00:00Z"
     assert projection.developers[0].canonical_dict() == {
         "entity_url": "https://www.wikidata.org/wiki/Q100",
+        "label": None,
+        "label_language": None,
         "qid": "Q100",
     }
     assert projection.official_websites == ("https://example.test/game",)
@@ -251,15 +274,34 @@ def test_projection_fails_closed_for_identity_term_url_and_datatype_drift(
 
 
 class _SingleResponseClient:
-    def __init__(self, response: WikidataGameProfileHttpResponse) -> None:
+    def __init__(
+        self,
+        response: WikidataGameProfileHttpResponse,
+        *,
+        label_response: WikidataGameProfileHttpResponse | Exception | None = None,
+    ) -> None:
         self.response = response
+        self.label_response = label_response or _response({"entities": {}})
         self.calls: list[tuple[str, str, float]] = []
+        self.label_calls: list[tuple[tuple[str, ...], str, float]] = []
 
     async def get_entity(
         self, qid: str, language: str, *, timeout_seconds: float
     ) -> WikidataGameProfileHttpResponse:
         self.calls.append((qid, language, timeout_seconds))
         return self.response
+
+    async def get_linked_item_labels(
+        self,
+        qids: tuple[str, ...],
+        language: str,
+        *,
+        timeout_seconds: float,
+    ) -> WikidataGameProfileHttpResponse:
+        self.label_calls.append((qids, language, timeout_seconds))
+        if isinstance(self.label_response, Exception):
+            raise self.label_response
+        return self.label_response
 
 
 def test_service_uses_one_request_and_maps_rate_limit_without_retry() -> None:
@@ -271,6 +313,9 @@ def test_service_uses_one_request_and_maps_rate_limit_without_retry() -> None:
     )
     assert profile.qid == "Q42"
     assert success.calls == [("Q42", "en", 8.0)]
+    assert success.label_calls == [
+        (("Q999", "Q100", "Q101", "Q102", "Q103", "Q104", "Q105"), "en", 5.0)
+    ]
 
     rate_limited = _SingleResponseClient(
         WikidataGameProfileHttpResponse(
@@ -281,6 +326,7 @@ def test_service_uses_one_request_and_maps_rate_limit_without_retry() -> None:
         asyncio.run(WikidataGameProfileSourceService(rate_limited).acquire("Q42", "en"))
     assert error.value.category == "source_rate_limited"
     assert len(rate_limited.calls) == 1
+    assert rate_limited.label_calls == []
 
 
 def test_transport_uses_exact_ordered_get_and_isolated_client(
@@ -336,6 +382,37 @@ def test_transport_uses_exact_ordered_get_and_isolated_client(
         ("uselang", "en"),
         ("maxlag", "5"),
     )
+    assert kwargs["headers"] == {
+        "Accept": "application/json",
+        "Accept-Encoding": "gzip",
+        "User-Agent": (
+            "GameMarketIntelligenceAgent-WikidataProfile/0.1 "
+            "(https://github.com/Josh-Gamer/game-market-intelligence-agent)"
+        ),
+    }
+
+    asyncio.run(
+        HttpxWikidataGameProfileClient().get_linked_item_labels(
+            ("Q100", "Q200"), "en", timeout_seconds=5.0
+        )
+    )
+    label_client = captured["client"]
+    assert label_client["auth"] is None and label_client["cookies"] == {}
+    assert label_client["follow_redirects"] is False
+    assert label_client["trust_env"] is False
+    method, url, label_kwargs = captured["stream"]
+    assert (method, url) == ("GET", "https://www.wikidata.org/w/api.php")
+    assert label_kwargs["params"] == (
+        ("action", "wbgetentities"),
+        ("format", "json"),
+        ("formatversion", "2"),
+        ("ids", "Q100|Q200"),
+        ("props", "labels"),
+        ("languages", "en"),
+        ("languagefallback", "1"),
+        ("uselang", "en"),
+        ("maxlag", "5"),
+    )
 
 
 def test_transport_streamed_decompressed_cap_fails_without_retry(
@@ -381,3 +458,516 @@ def test_transport_streamed_decompressed_cap_fails_without_retry(
             )
         )
     assert calls == 1
+
+
+@pytest.mark.parametrize(
+    ("declared_length", "chunks"),
+    [
+        (str(WIKIDATA_LINKED_LABEL_RESPONSE_BYTES + 1), (b"{}",)),
+        (None, (b"x" * WIKIDATA_LINKED_LABEL_RESPONSE_BYTES, b"x")),
+    ],
+)
+def test_label_transport_enforces_declared_and_streamed_caps(
+    monkeypatch: pytest.MonkeyPatch,
+    declared_length: str | None,
+    chunks: tuple[bytes, ...],
+) -> None:
+    calls = 0
+
+    class FakeResponse:
+        status_code = 200
+        headers = {
+            "Content-Type": "application/json",
+            **(
+                {"Content-Length": declared_length}
+                if declared_length is not None
+                else {}
+            ),
+        }
+
+        async def aiter_bytes(self) -> AsyncIterator[bytes]:
+            for chunk in chunks:
+                yield chunk
+
+    class FakeStream:
+        async def __aenter__(self) -> FakeResponse:
+            return FakeResponse()
+
+        async def __aexit__(self, *args: object) -> None:
+            return None
+
+    class FakeClient:
+        def __init__(self, **kwargs: Any) -> None:
+            pass
+
+        async def __aenter__(self) -> FakeClient:
+            return self
+
+        async def __aexit__(self, *args: object) -> None:
+            return None
+
+        def stream(self, *args: Any, **kwargs: Any) -> FakeStream:
+            nonlocal calls
+            calls += 1
+            return FakeStream()
+
+    monkeypatch.setattr(httpx, "AsyncClient", FakeClient)
+    with pytest.raises(WikidataGameProfileTransportResponseInvalidError):
+        asyncio.run(
+            HttpxWikidataGameProfileClient().get_linked_item_labels(
+                ("Q100",), "zh", timeout_seconds=5.0
+            )
+        )
+    assert calls == 1
+
+
+def test_linked_qid_collection_preserves_family_and_statement_order_with_dedup() -> (
+    None
+):
+    payload = _entity()
+    claims = payload["entities"]["Q42"]["claims"]  # type: ignore[index]
+    claims["P31"] = [
+        _statement("P31", "wikibase-item", _item("Q200")),
+        _statement("P31", "wikibase-item", _item("Q201")),
+        _statement("P31", "wikibase-item", _item("Q200")),
+    ]
+    claims["P178"] = [
+        _statement("P178", "wikibase-item", _item("Q201")),
+        _statement("P178", "wikibase-item", _item("Q202")),
+    ]
+    claims["P123"] = [_statement("P123", "wikibase-item", _item("Q203"))]
+    claims["P400"] = [_statement("P400", "wikibase-item", _item("Q204"))]
+    claims["P136"] = [_statement("P136", "wikibase-item", _item("Q205"))]
+    claims["P179"] = [_statement("P179", "wikibase-item", _item("Q206"))]
+    claims["P404"] = [_statement("P404", "wikibase-item", _item("Q207"))]
+
+    projection = project_wikidata_game_profile(
+        payload, "Q42", "en", retrieved_at=_NOW
+    ).structured_projection
+
+    assert tuple(value.qid for value in projection.instance_of) == (
+        "Q200",
+        "Q201",
+        "Q200",
+    )
+    assert collect_wikidata_linked_item_qids(projection) == (
+        "Q200",
+        "Q201",
+        "Q202",
+        "Q203",
+        "Q204",
+        "Q205",
+        "Q206",
+        "Q207",
+    )
+
+
+def test_zero_linked_items_makes_zero_label_request() -> None:
+    payload = _entity()
+    claims = payload["entities"]["Q42"]["claims"]  # type: ignore[index]
+    for property_id in ("P31", "P178", "P123", "P400", "P136", "P179", "P404"):
+        claims.pop(property_id)
+    client = _SingleResponseClient(_response(payload))
+
+    profile = asyncio.run(
+        WikidataGameProfileSourceService(client, clock=lambda: _NOW).acquire(
+            "Q42", "en"
+        )
+    )
+
+    assert client.label_calls == []
+    assert collect_wikidata_linked_item_qids(profile.structured_projection) == ()
+    assert not any(
+        event.code.startswith("linked_item_labels")
+        for event in profile.limitation_events
+    )
+
+
+def test_one_linked_qid_uses_one_labels_only_batch() -> None:
+    payload = _entity()
+    claims = payload["entities"]["Q42"]["claims"]  # type: ignore[index]
+    for property_id in ("P178", "P123", "P400", "P136", "P179", "P404"):
+        claims.pop(property_id)
+    claims["P31"] = [_statement("P31", "wikibase-item", _item("Q900"))]
+    client = _SingleResponseClient(
+        _response(payload),
+        label_response=_response(
+            _label_payload((("Q900", _english_label("One readable item")),))
+        ),
+    )
+
+    profile = asyncio.run(
+        WikidataGameProfileSourceService(client, clock=lambda: _NOW).acquire(
+            "Q42", "en"
+        )
+    )
+
+    assert client.label_calls == [(("Q900",), "en", 5.0)]
+    assert profile.structured_projection.instance_of[0].canonical_dict() == {
+        "entity_url": "https://www.wikidata.org/wiki/Q900",
+        "label": "One readable item",
+        "label_language": "en",
+        "qid": "Q900",
+    }
+
+
+def test_exactly_32_linked_qids_has_no_request_bound_limitation() -> None:
+    payload = _entity()
+    claims = payload["entities"]["Q42"]["claims"]  # type: ignore[index]
+    next_qid = 3000
+    for property_id, count in zip(("P31", "P178", "P123"), (12, 12, 8), strict=True):
+        claims[property_id] = [
+            _statement(property_id, "wikibase-item", _item(f"Q{next_qid + index}"))
+            for index in range(count)
+        ]
+        next_qid += count
+    for property_id in ("P400", "P136", "P179", "P404"):
+        claims.pop(property_id)
+    qids = tuple(f"Q{3000 + index}" for index in range(32))
+    client = _SingleResponseClient(
+        _response(payload),
+        label_response=_response(
+            _label_payload(tuple((qid, _english_label(f"Label {qid}")) for qid in qids))
+        ),
+    )
+
+    profile = asyncio.run(
+        WikidataGameProfileSourceService(client, clock=lambda: _NOW).acquire(
+            "Q42", "en"
+        )
+    )
+
+    assert client.label_calls == [(qids, "en", 5.0)]
+    assert not any(
+        event.code == "linked_item_labels_request_bound"
+        for event in profile.limitation_events
+    )
+
+
+def test_exact_32_and_overflow_request_stable_prefix_without_value_loss() -> None:
+    payload = _entity()
+    claims = payload["entities"]["Q42"]["claims"]  # type: ignore[index]
+    item_properties = ("P31", "P178", "P123")
+    next_qid = 1000
+    for property_id, count in zip(item_properties, (12, 12, 10), strict=True):
+        claims[property_id] = [
+            _statement(property_id, "wikibase-item", _item(f"Q{next_qid + index}"))
+            for index in range(count)
+        ]
+        next_qid += count
+    for property_id in ("P400", "P136", "P179", "P404"):
+        claims.pop(property_id)
+    all_qids = tuple(f"Q{1000 + index}" for index in range(34))
+    label_rows = tuple((qid, _english_label(f"Label {qid}")) for qid in all_qids[:32])
+    client = _SingleResponseClient(
+        _response(payload),
+        label_response=_response(_label_payload(tuple(reversed(label_rows)))),
+    )
+
+    profile = asyncio.run(
+        WikidataGameProfileSourceService(client, clock=lambda: _NOW).acquire(
+            "Q42", "en"
+        )
+    )
+    projection = profile.structured_projection
+    projected_values = (
+        *projection.instance_of,
+        *projection.developers,
+        *projection.publishers,
+    )
+
+    assert client.label_calls == [(all_qids[:32], "en", 5.0)]
+    assert tuple(value.qid for value in projected_values) == all_qids
+    assert tuple(value.label for value in projected_values[:32]) == tuple(
+        f"Label {qid}" for qid in all_qids[:32]
+    )
+    assert tuple(value.label for value in projected_values[32:]) == (None, None)
+    assert [
+        event.code
+        for event in profile.limitation_events
+        if event.code.startswith("linked_item_labels")
+    ] == [
+        "linked_item_labels_request_bound",
+        "linked_item_labels_unresolved",
+    ]
+
+
+def test_reversed_label_response_order_does_not_reorder_projection() -> None:
+    requested = ("Q999", "Q100", "Q101", "Q102", "Q103", "Q104", "Q105")
+    rows = tuple(
+        (qid, _english_label(f"Readable {qid}")) for qid in reversed(requested)
+    )
+    client = _SingleResponseClient(
+        _response(_entity()),
+        label_response=_response(_label_payload(rows)),
+    )
+
+    profile = asyncio.run(
+        WikidataGameProfileSourceService(client, clock=lambda: _NOW).acquire(
+            "Q42", "en"
+        )
+    )
+
+    assert collect_wikidata_linked_item_qids(profile.structured_projection) == requested
+    assert profile.structured_projection.instance_of[0].label == "Readable Q999"
+    assert profile.structured_projection.developers[0].label == "Readable Q100"
+
+
+def test_linked_label_language_selection_is_requested_then_english_then_qid() -> None:
+    payload = _label_payload(
+        (
+            (
+                "Q1",
+                {
+                    "zh": {"language": "zh", "value": "请求语言"},
+                    "en": {"language": "en", "value": "English ignored"},
+                },
+            ),
+            ("Q2", _english_label("English fallback")),
+            (
+                "Q3",
+                {"zh": {"language": "en", "value": "English under requested key"}},
+            ),
+            (
+                "Q4",
+                {"zh": {"language": "fr", "value": "Arbitrary French fallback"}},
+            ),
+            ("Q5", {}),
+        )
+    )
+
+    labels = project_wikidata_linked_item_labels(
+        payload,
+        ("Q1", "Q2", "Q3", "Q4", "Q5"),
+        "zh",
+    )
+
+    assert labels == {
+        "Q1": ("请求语言", "zh"),
+        "Q2": ("English fallback", "en"),
+        "Q3": ("English under requested key", "en"),
+    }
+
+
+def test_linked_label_safe_text_bound_and_html_fail_closed() -> None:
+    safe = "x" * 180
+    assert project_wikidata_linked_item_labels(
+        _label_payload((("Q1", _english_label(safe)),)),
+        ("Q1",),
+        "en",
+    ) == {"Q1": (safe, "en")}
+    with pytest.raises(WikidataGameProfileProjectionError):
+        project_wikidata_linked_item_labels(
+            _label_payload((("Q1", _english_label("<b>unsafe</b>")),)),
+            ("Q1",),
+            "en",
+        )
+
+
+@pytest.mark.parametrize(
+    "label_response",
+    [
+        WikidataGameProfileHttpResponse(429, "application/json", "2", True, b"{}"),
+        WikidataGameProfileHttpResponse(503, "application/json", "2", True, b"{}"),
+        WikidataGameProfileHttpResponse(200, "text/html", "2", False, b"{}"),
+        WikidataGameProfileHttpResponse(200, "application/json", "1", False, b"\xff"),
+        WikidataGameProfileHttpResponse(200, "application/json", "1", False, b"["),
+        WikidataGameProfileHttpResponse(200, "application/json", "2", True, b"{}"),
+        WikidataGameProfileHttpResponse(
+            200,
+            "application/json",
+            str(WIKIDATA_LINKED_LABEL_RESPONSE_BYTES + 1),
+            False,
+            b"{}",
+        ),
+        _response({"error": {"code": "maxlag"}}),
+        _response(_label_payload((("Q9999", _english_label("Extra")),))),
+        _response(
+            {
+                "entities": {
+                    "Q999": {
+                        "id": "Q999",
+                        "type": "item",
+                        "redirects": {"from": "Q999", "to": "Q1000"},
+                        "labels": _english_label("Redirected"),
+                    }
+                }
+            }
+        ),
+        _response(
+            {
+                "entities": {
+                    "Q999": {
+                        "id": "Q1000",
+                        "type": "item",
+                        "labels": _english_label("Substituted"),
+                    }
+                }
+            }
+        ),
+        _response(
+            {
+                "entities": {
+                    "Q999": {
+                        "id": "Q999",
+                        "type": "item",
+                        "labels": {"en": {"language": "en"}},
+                    }
+                }
+            }
+        ),
+        _response(_label_payload((("Q999", _english_label("<b>unsafe</b>")),))),
+        WikidataGameProfileTransportTimeoutError(),
+    ],
+)
+def test_optional_label_stage_failures_publish_qid_only_with_one_safe_event(
+    label_response: WikidataGameProfileHttpResponse | Exception,
+) -> None:
+    client = _SingleResponseClient(
+        _response(_entity()),
+        label_response=label_response,
+    )
+
+    profile = asyncio.run(
+        WikidataGameProfileSourceService(client, clock=lambda: _NOW).acquire(
+            "Q42", "en"
+        )
+    )
+
+    assert all(
+        value.label is None
+        for field_name in (
+            "instance_of",
+            "developers",
+            "publishers",
+            "platforms",
+            "genres",
+            "series",
+            "game_modes",
+        )
+        for value in getattr(profile.structured_projection, field_name)
+    )
+    label_events = [
+        event
+        for event in profile.limitation_events
+        if event.code.startswith("linked_item_labels")
+    ]
+    assert [event.code for event in label_events] == ["linked_item_labels_unavailable"]
+    assert label_events[0].detail == (
+        "Linked-item labels were unavailable for 7 requested QIDs."
+    )
+
+
+def test_missing_deleted_and_unlabelled_items_are_safe_partial_outcomes() -> None:
+    payload = {
+        "entities": {
+            "Q999": {"id": "Q999", "type": "item", "missing": ""},
+            "Q100": {"id": "Q100", "type": "item", "deleted": ""},
+            "Q101": {"id": "Q101", "type": "item", "labels": {}},
+            "Q102": {
+                "id": "Q102",
+                "type": "item",
+                "labels": _english_label("Platform label"),
+            },
+        }
+    }
+    client = _SingleResponseClient(
+        _response(_entity()),
+        label_response=_response(payload),
+    )
+
+    profile = asyncio.run(
+        WikidataGameProfileSourceService(client, clock=lambda: _NOW).acquire(
+            "Q42", "en"
+        )
+    )
+
+    assert profile.structured_projection.platforms[0].label == "Platform label"
+    assert profile.structured_projection.instance_of[0].label is None
+    assert [
+        event.code
+        for event in profile.limitation_events
+        if event.code.startswith("linked_item_labels")
+    ] == ["linked_item_labels_unresolved"]
+
+
+def test_content_bound_retains_stable_resolved_label_prefix(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    primary = project_wikidata_game_profile(_entity(), "Q42", "en", retrieved_at=_NOW)
+    base_size = len(primary.content_text.encode("utf-8"))
+    monkeypatch.setattr(
+        wikidata_source,
+        "WIKIDATA_GAME_PROFILE_CONTENT_BYTES",
+        base_size + 650,
+    )
+    requested = collect_wikidata_linked_item_qids(primary.structured_projection)
+    rows = tuple((qid, _english_label("L" * 120)) for qid in requested)
+    client = _SingleResponseClient(
+        _response(_entity()),
+        label_response=_response(_label_payload(rows)),
+    )
+
+    profile = asyncio.run(
+        WikidataGameProfileSourceService(client, clock=lambda: _NOW).acquire(
+            "Q42", "en"
+        )
+    )
+    values_by_qid = {
+        value.qid: value
+        for field_name in (
+            "instance_of",
+            "developers",
+            "publishers",
+            "platforms",
+            "genres",
+            "series",
+            "game_modes",
+        )
+        for value in getattr(profile.structured_projection, field_name)
+    }
+    resolved = tuple(qid for qid in requested if values_by_qid[qid].label is not None)
+
+    assert 0 < len(resolved) < len(requested)
+    assert resolved == requested[: len(resolved)]
+    assert any(
+        event.code == "linked_item_labels_content_bound"
+        for event in profile.limitation_events
+    )
+    assert len(profile.content_text.encode("utf-8")) <= base_size + 650
+
+
+def test_label_stage_cancellation_propagates_and_whole_bound_is_frozen() -> None:
+    class BlockingLabelClient(_SingleResponseClient):
+        def __init__(self) -> None:
+            super().__init__(_response(_entity()))
+            self.entered = asyncio.Event()
+
+        async def get_linked_item_labels(
+            self,
+            qids: tuple[str, ...],
+            language: str,
+            *,
+            timeout_seconds: float,
+        ) -> WikidataGameProfileHttpResponse:
+            self.label_calls.append((qids, language, timeout_seconds))
+            self.entered.set()
+            await asyncio.Event().wait()
+            raise AssertionError("unreachable")
+
+    async def scenario() -> None:
+        client = BlockingLabelClient()
+        task = asyncio.create_task(
+            WikidataGameProfileSourceService(client, clock=lambda: _NOW).acquire(
+                "Q42", "en"
+            )
+        )
+        await client.entered.wait()
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+        assert len(client.calls) == 1 and len(client.label_calls) == 1
+
+    assert WIKIDATA_GAME_PROFILE_OVERALL_TIMEOUT_SECONDS == 16.0
+    assert WIKIDATA_LINKED_LABEL_QID_CAP == 32
+    asyncio.run(scenario())

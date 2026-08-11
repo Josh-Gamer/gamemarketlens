@@ -95,7 +95,12 @@ automatic-report selection, Steam binding, report sources, or retention. It make
 zero agent/LLM and report calls. G11B now adds only a separate explicit report
 action for a selectable Wikidata-only match: one fresh exact-QID source, one
 Wikidata Source Record, and one volatile current response. It does not alter the
-primary route, combine providers, persist reports, or implement G11C.
+primary route, combine providers, persist reports, or implement G11C. G11B.1 now
+resolves a stable prefix of at most 32 linked-item labels through one optional
+same-source batch. Requested-language or English labels improve deterministic fact
+readability while exact QIDs and entity URLs always remain; unresolved or failed
+label resolution falls back safely to QID-only text. The result is still one
+community-maintained source, not independent verification or provider agreement.
 
 Candidate work survives identity changes, but a workspace-local monotonic
 confirmation epoch prevents silent reuse: a new confirmation, even with the same

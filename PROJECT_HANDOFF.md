@@ -3893,6 +3893,89 @@ Environment, Git/Windows/Clash/DNS/SSH configuration, remote URL, dependency,
 helper/script, provider traffic, credential/private artifact, tag, GitHub Release,
 or Release metadata.
 
+### Phase 6G-G11B.1 — Bounded Wikidata Linked-Item Label Resolution and Readability Hardening
+
+This completed `backend/report-source bounded runtime hardening / G11B linked-
+item readability correction / G11C prerequisite / zero new primary user story`
+slice started from exact pushed `main`
+`a316b4da1f364c4f878515724ec0d4f944077805` (`docs: record Phase 6G-G11B push
+status`), tree `87224c04069416c4fa90792192c5f0378cb4381b`, with sole parent
+`762eede8169b9759c852b38533b40f394658dc1d`. Native local `main`, fetched
+`origin/main`, fresh `FETCH_HEAD`, direct remote `main`, and GitHub read-back
+aligned at that baseline before implementation; both primary and target
+worktrees were clean, the feature branch was local-only, and no matching remote
+feature branch or pull request existed.
+
+The 2026-08-11 read-only official review covered current Wikimedia/Wikidata/
+MediaWiki Action API and source-generated `wbgetentities` documentation,
+Wikidata data access, API etiquette and User-Agent guidance, `maxlag`, and
+language fallback. It confirmed pipe-separated multi-ID requests, the ordinary
+50-entity ceiling, `props=labels`, `languages`, `languagefallback=1`, descriptive
+User-Agent and gzip expectations, and `maxlag=5`. The review made no live entity,
+search, SPARQL, GraphQL, REST, or provider request and found no change that
+invalidated the approved one-batch design.
+
+The existing exact-QID primary request remains unchanged and hard-failing. After
+strict primary projection, deterministic Python now collects stable first-seen
+linked QIDs in the fixed `P31`, `P178`, `P123`, `P400`, `P136`, `P179`, `P404`
+family order, requests labels for at most the first 32 unique QIDs through one
+optional labels-only `wbgetentities` GET, and reconstructs results in requested
+order rather than response-object order. Selection is exact requested language,
+then actual English, then exact QID. Every item retains its QID and entity URL;
+missing, malformed, unsafe, oversized, timed-out, `429`, `maxlag`, retry-advised,
+or otherwise unavailable optional label data fails soft to count-only typed
+limitations without retry, pagination, fan-out, fallback request, or partial
+trust of a malformed response. The label stage is bounded to 5 seconds and
+262,144 decompressed bytes inside a 16-second composite lifecycle. Stable-prefix
+content-bound degradation preserves an otherwise valid primary source.
+
+The final private canonical projection remains one Wikidata source and includes
+nullable label and actual-language keys in its digest, safe excerpt, locators,
+and deterministic facts. Resolved facts render `"Label" (QID)` and unresolved
+facts render the exact QID; conditional limitations replace the former
+unconditional no-label-request note. The batch creates no second Source Record,
+provider source, source family, triangulation, recursive expansion, or model
+input. OpenAI still sees only the existing bounded description segment and a
+successful run still makes exactly two `store=False`, no-tools, no-web Responses
+calls. The exact 22-operation API, 21-capability health inventory, existing
+request/result discriminant, public automatic-report and `3c.3` schemas, property
+allowlist, G7.1 primary route, G11A selection ownership, G4/G9B/G9B.2/G10B paths,
+and frontend/WebExtension production contracts remain unchanged.
+
+Final automated verification passed Ruff format and lint over 179 files, strict
+mypy over 175 source files, 519 focused Python tests, and clean plus hostile-
+environment full pytest at 1,634/1,634 with the one existing Starlette warning.
+The exact route/capability/schema hashes, two-call/no-third-call, source locator,
+response-size, CLI, G4/G9B/G9B.2/G10B, G11A, static-forbidden-pattern, and
+unchanged-contract gates passed. Frontend verification passed typecheck, focused
+2-file / 14-test Vitest, default-parallel 46-file / 780-test Vitest, and the
+610-module build with only the known chunk advisory. Unchanged WebExtension
+verification passed typecheck, 12-file / 64-test Vitest, and 13-module production
+plus 15-module acceptance builds.
+
+Fake-backed Chrome covered all-label, partial-label, whole optional-stage
+unavailable, primary-source failure, and compatible-prior-result continuity;
+Edge covered success/failure continuity. Chrome proved Report/Evidence/Markdown/
+JSON, one Source Record, exact linked QIDs/URLs/labels/languages, inspector focus
+and close return, keyboard transitions, both exact browser-local downloads, clean
+console, loopback-only network, and 320/390/640 containment. The user established
+and explicitly confirmed real Chrome 200%; the coding agent then observed DPR
+2.5 against the 1.25 baseline and completed report/evidence/inspector/download/
+focus/reflow/console/network acceptance with zero root overflow, clipped relevant
+label/QID text, or overlapping visible controls. Zoom restoration remains with
+the user. No live Wikidata, IGDB, Twitch, Steam, or OpenAI call, credential, or
+`.env` access occurred. Acceptance processes were precisely attributed and
+stopped, ports 5173/8011 were released, and the bounded external temporary root
+is removed only after final repository checks.
+
+The material commit, exact tree/statistics, first push, compact two-file status
+commit, second push, and final native/direct/GitHub reconciliation are resolved
+by the delivery sequence and recorded by the compact correction. This slice adds
+no G11C combined report, primary-route cutover, source scoring, new property,
+public schema migration, persistence, history, Project Record, dependency,
+Environment, network/machine configuration, remote feature branch, pull request,
+tag, GitHub Release, or Release metadata.
+
 ### Phase 6G-G11B — Exact-QID Wikidata Profile Source and Wikidata-Only Report MVP
 
 This completed `bounded backend/report-source/frontend runtime / exact-QID
@@ -9789,9 +9872,10 @@ Saved review metadata remains display-only and cannot become analysis evidence.
 
 ## Current verification state
 
-Phase 6G-G11B — Exact-QID Wikidata Profile Source and Wikidata-Only Report MVP is
-the current verified material runtime implementation; its automated, Chrome/Edge,
-and complete delivery read-back results are recorded above.
+Phase 6G-G11B.1 — Bounded Wikidata Linked-Item Label Resolution and Readability
+Hardening is the current verified material runtime implementation; its automated
+and Chrome/Edge results are recorded above, and its exact delivery read-back is
+completed by the compact pushed-status correction.
 
 Phase 6C-C1 — Bounded IGDB Identity-Only Resolver MVP was the verified identity
 runtime at its delivery from pushed baseline
@@ -10030,8 +10114,9 @@ The repository does not currently implement or approve runtime for:
 - live research, scraping, source connectors/adapters or URL fetching beyond A1's
   fixed public Steam News method, G4/G9B/G10B exact-ID IGDB profile acquisition,
   G9B/G10B's fixed explicitly bound Steam Store product-page GET, and G10B's four
-  fixed bounded Steam User Reviews requests, plus G11B's one exact-QID Wikidata
-  game-profile request; Steam search,
+  fixed bounded Steam User Reviews requests, plus G11B.1's unchanged primary
+  exact-QID Wikidata game-profile request and at most one same-source labels-only
+  linked-item batch for the first 32 stable unique QIDs; Steam search,
   discovery, auto-match, fallback, crawlers, candidate-URL following/validation,
   freshness, or source scoring/ranking;
 - React arbitrary project editing, append-to-existing-project behavior, saved-file

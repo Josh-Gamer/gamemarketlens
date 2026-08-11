@@ -1,9 +1,11 @@
-"""Loopback-only fake-provider app for Phase 6G-G11A/G11B browser acceptance."""
+"""Loopback fake-provider app for Phase 6G-G11A/G11B/G11B.1 acceptance."""
 
 from __future__ import annotations
 
 import asyncio
+import json
 from collections.abc import Callable
+from dataclasses import replace
 from importlib import import_module
 from typing import Any, cast
 
@@ -40,6 +42,12 @@ from game_market_intel.services.research_reports import ResearchReportPipelineEr
 from game_market_intel.services.selected_wikidata_research_report import (
     SelectedWikidataResearchReportRequest,
     SelectedWikidataResearchReportService,
+)
+from game_market_intel.sources.wikidata_game_profile import (
+    ProjectedWikidataGameProfile,
+    WikidataGameProfileSourceError,
+    WikidataItemValue,
+    WikidataProjectionLimitationEvent,
 )
 
 _STRONG_TITLE = (
@@ -133,6 +141,10 @@ class _FakeIgdbIdentityService:
             "Partial Provider",
             "Delayed Report",
             "Title Mismatch",
+            "All Labels Resolved",
+            "Partial Labels",
+            "Labels Unavailable",
+            "Primary Failure",
         }:
             raise IdentityServiceError(
                 "identity_configuration",
@@ -182,6 +194,28 @@ class _FakeWikidataIdentityService:
                 request.language,
                 _wikidata_candidate("Q42", "Mismatch Selected", "video game"),
             )
+        if request.game_name == "All Labels Resolved":
+            return _wikidata_result(
+                request.language,
+                _wikidata_candidate("Q42", "Synthetic Labels Complete", "video game"),
+            )
+        if request.game_name == "Partial Labels":
+            return _wikidata_result(
+                request.language,
+                _wikidata_candidate("Q42", "Synthetic Labels Partial", "video game"),
+            )
+        if request.game_name == "Labels Unavailable":
+            return _wikidata_result(
+                request.language,
+                _wikidata_candidate(
+                    "Q42", "Synthetic Labels Unavailable", "video game"
+                ),
+            )
+        if request.game_name == "Primary Failure":
+            return _wikidata_result(
+                request.language,
+                _wikidata_candidate("Q42", "Synthetic Primary Failure", "video game"),
+            )
         if request.game_name == "Hard Conflict":
             return _wikidata_result(
                 request.language,
@@ -203,19 +237,157 @@ _wikidata_report_test_module = import_module(
     "tests.integration.test_backend_selected_wikidata_report_api"
 )
 _wikidata_report_service = cast(
-    Callable[[], tuple[Any, Any, Any]],
+    Callable[[Any | None], tuple[Any, Any, Any]],
     getattr(_wikidata_report_test_module, "_service"),
 )
-_wikidata_report, _wikidata_source, _wikidata_openai = _wikidata_report_service()
+_wikidata_profile = cast(
+    Callable[[], ProjectedWikidataGameProfile],
+    getattr(_wikidata_report_test_module, "_profile"),
+)
+_wikidata_fake_source = cast(
+    type[Any],
+    getattr(_wikidata_report_test_module, "FakeSource"),
+)
+
+
+def _item(qid: str, label: str | None) -> WikidataItemValue:
+    return WikidataItemValue(
+        qid=qid,
+        entity_url=f"https://www.wikidata.org/wiki/{qid}",
+        label=label,
+        label_language="en" if label is not None else None,
+    )
+
+
+def _browser_profile(
+    title_candidate: str,
+    *,
+    developer_label: str | None,
+    platform_label: str | None,
+    genre_label: str | None,
+    game_mode_label: str | None,
+    limitations: tuple[WikidataProjectionLimitationEvent, ...] = (),
+) -> ProjectedWikidataGameProfile:
+    profile = _wikidata_profile()
+    projection = replace(
+        profile.structured_projection,
+        aliases=(*profile.structured_projection.aliases, title_candidate),
+        developers=(_item("Q100", developer_label),),
+        platforms=(_item("Q200", platform_label),),
+        genres=(_item("Q300", genre_label),),
+        game_modes=(_item("Q208850", game_mode_label),),
+        projection_limitations=tuple(event.canonical_dict() for event in limitations),
+    )
+    content_text = json.dumps(
+        projection.canonical_dict(),
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    )
+    return replace(
+        profile,
+        content_text=content_text,
+        structured_projection=projection,
+        limitation_events=limitations,
+        title_candidates=(*profile.title_candidates, title_candidate),
+    )
+
+
+_all_labels_profile = _browser_profile(
+    "Synthetic Labels Complete",
+    developer_label="Synthetic Studio",
+    platform_label="Synthetic Platform",
+    genre_label="Synthetic Adventure",
+    game_mode_label="Single-player",
+)
+_partial_labels_profile = _browser_profile(
+    "Synthetic Labels Partial",
+    developer_label="Synthetic Studio",
+    platform_label=None,
+    genre_label="Synthetic Adventure",
+    game_mode_label=None,
+    limitations=(
+        WikidataProjectionLimitationEvent(
+            "linked_item_labels_unresolved",
+            "2 of 5 unique linked item QIDs remain unresolved.",
+        ),
+    ),
+)
+_labels_unavailable_profile = _browser_profile(
+    "Synthetic Labels Unavailable",
+    developer_label=None,
+    platform_label=None,
+    genre_label=None,
+    game_mode_label=None,
+    limitations=(
+        WikidataProjectionLimitationEvent(
+            "linked_item_labels_unavailable",
+            "Linked-item labels were unavailable for 5 requested QIDs.",
+        ),
+    ),
+)
+
+_wikidata_report, _wikidata_source, _wikidata_openai = _wikidata_report_service(None)
+_all_labels_report, _all_labels_source, _all_labels_openai = _wikidata_report_service(
+    _wikidata_fake_source(_all_labels_profile)
+)
+_partial_labels_report, _partial_labels_source, _partial_labels_openai = (
+    _wikidata_report_service(_wikidata_fake_source(_partial_labels_profile))
+)
+_labels_unavailable_report, _labels_unavailable_source, _labels_unavailable_openai = (
+    _wikidata_report_service(_wikidata_fake_source(_labels_unavailable_profile))
+)
 
 
 class _AcceptanceSelectedWikidataReportService:
     def __init__(self) -> None:
         self.success_path_attempts = 0
+        self.all_labels_attempts = 0
 
     async def run(self, request: SelectedWikidataResearchReportRequest) -> Any:
         if request.selected_title == "Mismatch Selected":
             return await _wikidata_report.run(request)
+        if request.selected_title == "Synthetic Primary Failure":
+            raise WikidataGameProfileSourceError(
+                "source_upstream",
+                "Wikidata is temporarily unavailable.",
+                502,
+            )
+        if request.selected_title == "Synthetic Labels Complete":
+            self.all_labels_attempts += 1
+            if self.all_labels_attempts == 2:
+                raise ResearchReportPipelineError(
+                    "Synthetic report-provider failure for continuity acceptance.",
+                    kind="provider_execution",
+                )
+            result = await _all_labels_report.run(request)
+            print(
+                "G11B1_ACCEPTANCE_LEDGER "
+                f"scenario=all_resolved attempt={self.all_labels_attempts} "
+                "label_batch_calls=1 "
+                f"source_calls={len(_all_labels_source.calls)} "
+                f"openai_calls={len(_all_labels_openai.responses.calls)}",
+                flush=True,
+            )
+            return result
+        if request.selected_title == "Synthetic Labels Partial":
+            result = await _partial_labels_report.run(request)
+            print(
+                "G11B1_ACCEPTANCE_LEDGER scenario=partial label_batch_calls=1 "
+                f"source_calls={len(_partial_labels_source.calls)} "
+                f"openai_calls={len(_partial_labels_openai.responses.calls)}",
+                flush=True,
+            )
+            return result
+        if request.selected_title == "Synthetic Labels Unavailable":
+            result = await _labels_unavailable_report.run(request)
+            print(
+                "G11B1_ACCEPTANCE_LEDGER scenario=unavailable label_batch_calls=1 "
+                f"source_calls={len(_labels_unavailable_source.calls)} "
+                f"openai_calls={len(_labels_unavailable_openai.responses.calls)}",
+                flush=True,
+            )
+            return result
         self.success_path_attempts += 1
         if self.success_path_attempts == 2:
             raise ResearchReportPipelineError(

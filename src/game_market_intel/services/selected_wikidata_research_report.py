@@ -192,14 +192,19 @@ def build_wikidata_validated_material(
         language=profile.title_language,
         platform=None,
         region=None,
-        time_scope="Current run-time exact-QID Wikidata entity snapshot",
+        time_scope=(
+            "Current run-time exact-QID Wikidata entity and bounded linked-label "
+            "snapshot"
+        ),
         attribution="Wikidata — community-maintained structured data (CC0)",
         reuse_note=(
             "Community-maintained Wikidata structured data under CC0; not an "
             "official developer or publisher statement. Deterministic facts use "
-            "only the bounded typed exact-QID projection. Optional extraction sees "
-            "only the bounded description and may add at most one source-summary "
-            "fact. One-source profile scope only."
+            "only the bounded typed exact-QID projection; linked QIDs and entity "
+            "URLs remain exact, while at most one same-source batch may add "
+            "requested-language or English labels. Optional extraction sees only "
+            "the bounded description and may add at most one source-summary fact. "
+            "One-source profile scope only."
         ),
         content_sha256=digest,
         safe_excerpt=profile.content_text[:500],

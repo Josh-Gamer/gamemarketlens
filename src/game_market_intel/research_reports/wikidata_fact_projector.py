@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+
 from game_market_intel.research_reports.fact_budgets import (
     FactProjectionValidationError,
     OwnedFactDraft,
@@ -19,6 +21,17 @@ from game_market_intel.sources.wikidata_game_profile import (
     WIKIDATA_PROJECTION_SCHEMA,
     WikidataGameProfileProjectionV1,
     WikidataItemValue,
+)
+
+WIKIDATA_SELECTOR_PRIVATE_OWNER_KEYS = frozenset(
+    {
+        "wikidata.instance",
+        "wikidata.organizations",
+        "wikidata.platforms",
+        "wikidata.taxonomy_series",
+        "wikidata.game_modes",
+        "wikidata.projection_limitation",
+    }
 )
 
 
@@ -71,11 +84,44 @@ def _owned(
 
 
 def _item_text(values: tuple[WikidataItemValue, ...]) -> str:
-    return ", ".join(f"Wikidata references item {value.qid}" for value in values)
+    return ", ".join(
+        (
+            f"Wikidata references item "
+            f"{json.dumps(value.label, ensure_ascii=False)} ({value.qid})"
+            if value.label is not None
+            else f"Wikidata references item {value.qid}"
+        )
+        for value in values
+    )
+
+
+def _item_limitation(values: tuple[WikidataItemValue, ...]) -> str | None:
+    unresolved = sum(value.label is None for value in values)
+    if not unresolved:
+        return None
+    return (
+        f"{unresolved} linked item value(s) remain unresolved; exact QIDs and "
+        "entity URLs are retained in evidence."
+    )
+
+
+def _linked_label_limitation_text(
+    projection: WikidataGameProfileProjectionV1,
+) -> str:
+    details = tuple(
+        detail
+        for event in projection.projection_limitations
+        if isinstance((code := event.get("code")), str)
+        and code.startswith("linked_item_labels_")
+        and isinstance((detail := event.get("detail")), str)
+    )
+    if not details:
+        return ""
+    return " Label-stage limitations: " + "; ".join(details)
 
 
 class WikidataStructuredFactProjector:
-    """Project the fixed G11B owner slots without resolving linked item names."""
+    """Project the fixed G11B slots with bounded same-source label readability."""
 
     def project(
         self, source: ValidatedProjectedSourceMaterial
@@ -112,9 +158,7 @@ class WikidataStructuredFactProjector:
                         f"Instance-of values: {_item_text(projection.instance_of)}."
                     ),
                     pointers=("/instance_of",),
-                    limitation=(
-                        "Linked item labels were not resolved by a second request."
-                    ),
+                    limitation=_item_limitation(projection.instance_of),
                 )
             )
         if projection.publication_dates:
@@ -157,8 +201,8 @@ class WikidataStructuredFactProjector:
                     + "; ".join(organizations)
                     + ".",
                     pointers=tuple(pointers),
-                    limitation=(
-                        "Linked item labels were not resolved by a second request."
+                    limitation=_item_limitation(
+                        (*projection.developers, *projection.publishers)
                     ),
                 )
             )
@@ -171,9 +215,7 @@ class WikidataStructuredFactProjector:
                     subject=title,
                     statement=f"Platform values: {_item_text(projection.platforms)}.",
                     pointers=("/platforms",),
-                    limitation=(
-                        "Linked item labels were not resolved by a second request."
-                    ),
+                    limitation=_item_limitation(projection.platforms),
                 )
             )
         taxonomy: list[str] = []
@@ -195,8 +237,8 @@ class WikidataStructuredFactProjector:
                     + "; ".join(taxonomy)
                     + ".",
                     pointers=tuple(taxonomy_pointers),
-                    limitation=(
-                        "Linked item labels were not resolved by a second request."
+                    limitation=_item_limitation(
+                        (*projection.genres, *projection.series)
                     ),
                 )
             )
@@ -235,9 +277,7 @@ class WikidataStructuredFactProjector:
                     subject=title,
                     statement=f"Game-mode values: {_item_text(projection.game_modes)}.",
                     pointers=("/game_modes",),
-                    limitation=(
-                        "Linked item labels were not resolved by a second request."
-                    ),
+                    limitation=_item_limitation(projection.game_modes),
                 )
             )
         facts.extend(
@@ -249,8 +289,11 @@ class WikidataStructuredFactProjector:
                     subject="Wikidata source scope",
                     statement=(
                         "One community-maintained exact-QID Wikidata entity snapshot "
-                        "was collected; no second source, provider fallback, or "
-                        "linked-item label request was used."
+                        "was collected with at most one same-source linked-item label "
+                        "batch; no second provider source, SPARQL, recursive "
+                        "expansion, "
+                        "provider fallback, or linked claims, descriptions, or aliases "
+                        "were acquired."
                     ),
                     pointers=("/qid", "/canonical_url"),
                 ),
@@ -260,9 +303,12 @@ class WikidataStructuredFactProjector:
                     fact_type="limitation",
                     subject="Wikidata projection limits",
                     statement=(
-                        "The projection uses best-rank statements, keeps item values "
-                        "as unresolved QIDs, and does not interpret statement "
-                        "qualifiers or references."
+                        "The projection uses best-rank statements, preserves exact "
+                        "QIDs "
+                        "when requested-language or English labels remain unresolved, "
+                        "does not interpret statement qualifiers or references, and "
+                        "discloses bounded label-stage limitations in evidence."
+                        + _linked_label_limitation_text(projection)
                     ),
                     pointers=("/projection_limitations",),
                 ),

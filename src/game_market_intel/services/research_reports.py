@@ -2,6 +2,7 @@
 
 import re
 from collections.abc import Callable
+from dataclasses import replace
 from datetime import UTC, datetime
 from typing import Literal
 from uuid import uuid4
@@ -30,6 +31,7 @@ from game_market_intel.research_reports.fact_budgets import (
     merge_owned_drafts,
     validate_primary_selection_budget,
 )
+from game_market_intel.research_reports.ids import create_fact_id
 from game_market_intel.research_reports.igdb_fact_projector import (
     IgdbStructuredFactProjector,
 )
@@ -79,6 +81,7 @@ from game_market_intel.research_reports.validation import (
     validate_report_synthesis,
 )
 from game_market_intel.research_reports.wikidata_fact_projector import (
+    WIKIDATA_SELECTOR_PRIVATE_OWNER_KEYS,
     WikidataStructuredFactProjector,
 )
 from game_market_intel.sources.steam_user_reviews import SteamUserReviewsCollection
@@ -267,6 +270,12 @@ def run_research_report_from_validated_materials(
         ) from None
 
     source_records = tuple(material.material.source_record for material in materials)
+    selector_private_fact_ids = {
+        create_fact_id(research_object, owned.draft)
+        for owned in deterministic_drafts
+        if budget_plan.preset_id == "selected_wikidata_profile_v1"
+        and owned.owner_key in WIKIDATA_SELECTOR_PRIVATE_OWNER_KEYS
+    }
     try:
         if cancellation_check is not None:
             cancellation_check()
@@ -277,6 +286,15 @@ def run_research_report_from_validated_materials(
             budget_plan.coverage,
             GENERAL_REPORT_SECTION_CONTRACT,
         )
+        if selector_private_fact_ids:
+            inventory = replace(
+                inventory,
+                primary_candidates=tuple(
+                    candidate
+                    for candidate in inventory.primary_candidates
+                    if candidate.fact_id not in selector_private_fact_ids
+                ),
+            )
         selection = synthesizer.synthesize(
             research_object,
             inventory.primary_candidates,

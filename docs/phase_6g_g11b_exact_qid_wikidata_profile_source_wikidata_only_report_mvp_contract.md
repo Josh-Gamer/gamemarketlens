@@ -212,3 +212,16 @@ search request change, Wikidata search-to-evidence reuse, second source, linked-
 item label request, source scoring, truth/credibility/freshness assertion,
 persistence, history, Project Record, URL/browser storage, schema migration,
 deployment, auth, live acceptance request, tag, or Release.
+
+## G11B.1 current-runtime follow-through
+
+The statements above record what G11B shipped at its own delivery. They are not
+rewritten retroactively. [Phase 6G-G11B.1 — Bounded Wikidata Linked-Item Label
+Resolution and Readability Hardening](phase_6g_g11b_1_bounded_wikidata_linked_item_label_resolution_readability_hardening.md)
+later adds at most one optional labels-only `wbgetentities` batch for the first 32
+stable unique QIDs already present in the seven item-valued property families.
+Requested-language, English, then exact-QID fallback is deterministic; QIDs and
+entity URLs always remain, and optional-stage failure preserves the primary
+projection. The composite remains one community-maintained Wikidata Source Record
+and changes no primary request, allowlist, public schema, API operation, model-call
+count, primary route, persistence/history boundary, or G11C status.

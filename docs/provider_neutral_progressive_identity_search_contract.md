@@ -53,7 +53,9 @@ current truth on `Research a game`. G11A aggregation and selection live only und
 Advanced technical demos; primary cutover remains gated on separately approved
 G11C combined-report compatibility. G11B now supplies only the separately explicit
 Wikidata-only report action inside that technical preview; it does not amend this
-primary-route search contract.
+primary-route search contract. G11B.1 changes only same-source linked-item
+readability inside that report: at most one bounded labels-only batch, with exact
+QID fallback, no identity request change, and no primary-route cutover.
 
 ## Current user workflow
 

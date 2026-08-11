@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+from dataclasses import replace
 from datetime import UTC, datetime
 from typing import Any, cast
 
@@ -19,6 +20,9 @@ from game_market_intel.services.selected_wikidata_research_report import (
 )
 from game_market_intel.sources.wikidata_game_profile import (
     ProjectedWikidataGameProfile,
+    WikidataGameProfileSourceError,
+    WikidataItemValue,
+    WikidataProjectionLimitationEvent,
     project_wikidata_game_profile,
 )
 
@@ -103,6 +107,36 @@ def _profile() -> ProjectedWikidataGameProfile:
     )
 
 
+def _with_projection(
+    profile: ProjectedWikidataGameProfile,
+    *,
+    instance_of: tuple[WikidataItemValue, ...] | None = None,
+    game_modes: tuple[WikidataItemValue, ...] | None = None,
+    limitations: tuple[WikidataProjectionLimitationEvent, ...] | None = None,
+) -> ProjectedWikidataGameProfile:
+    resolved_limitations = limitations or profile.limitation_events
+    projection = replace(
+        profile.structured_projection,
+        instance_of=instance_of or profile.structured_projection.instance_of,
+        game_modes=game_modes or profile.structured_projection.game_modes,
+        projection_limitations=tuple(
+            event.canonical_dict() for event in resolved_limitations
+        ),
+    )
+    content_text = json.dumps(
+        projection.canonical_dict(),
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    )
+    return replace(
+        profile,
+        content_text=content_text,
+        structured_projection=projection,
+        limitation_events=resolved_limitations,
+    )
+
+
 class FakeSource:
     def __init__(self, profile: ProjectedWikidataGameProfile | None = None) -> None:
         self.profile = profile or _profile()
@@ -127,6 +161,18 @@ class BlockingSource(FakeSource):
         self.entered.set()
         await self.release.wait()
         return await super().acquire(qid, requested_language)
+
+
+class FailingPrimarySource(FakeSource):
+    async def acquire(
+        self, qid: str, requested_language: str
+    ) -> ProjectedWikidataGameProfile:
+        self.calls.append((qid, requested_language))
+        raise WikidataGameProfileSourceError(
+            "source_upstream",
+            "Wikidata is temporarily unavailable.",
+            502,
+        )
 
 
 class ParsedResponse:
@@ -207,6 +253,9 @@ class FakeResponses:
             )
             return ParsedResponse(output)
         payload = _tagged(input, "primary_fact_selection_input")
+        assert "Q7889" not in input and "Q208850" not in input
+        assert "linked_item_labels_" not in input
+        assert '"label"' not in input and '"label_language"' not in input
         candidates = payload["primary_candidates"]
         output = text_format.model_validate(
             {"primary_fact_ids": (candidates[0]["fact_id"],)}
@@ -365,6 +414,85 @@ def test_api_returns_exact_current_response_contract_and_no_store() -> None:
     assert data["rendered_markdown"] == report["markdown"]
     assert len(response.content) <= 1_048_576
     assert len(openai.responses.calls) == 2
+
+
+def test_api_publishes_readable_labels_without_model_or_source_expansion() -> None:
+    profile = _profile()
+    labeled = _with_projection(
+        profile,
+        instance_of=(
+            replace(
+                profile.structured_projection.instance_of[0],
+                label="video game",
+                label_language="en",
+            ),
+        ),
+        game_modes=(
+            replace(
+                profile.structured_projection.game_modes[0],
+                label="single-player video game",
+                label_language="en",
+            ),
+        ),
+    )
+    service, _, openai = _service(FakeSource(labeled))
+    client = TestClient(
+        create_app(settings=_settings(), selected_wikidata_report_service=service)
+    )
+
+    response = client.post(_PATH, json=_REQUEST)
+
+    assert response.status_code == 200
+    report = response.json()["data"]["json_export"]
+    statements = tuple(fact["statement"] for fact in report["structured_facts"])
+    assert any('"video game" (Q7889)' in statement for statement in statements)
+    assert any(
+        '"single-player video game" (Q208850)' in statement for statement in statements
+    )
+    assert len(report["source_records"]) == 1
+    assert report["provider_metadata"]["provider_call_count"] == 2
+    assert len(openai.responses.calls) == 2
+
+
+def test_label_unavailable_is_200_and_primary_failure_publishes_none() -> None:
+    limitation = WikidataProjectionLimitationEvent(
+        "linked_item_labels_unavailable",
+        "Linked-item labels were unavailable for 2 requested QIDs.",
+    )
+    unavailable = _with_projection(_profile(), limitations=(limitation,))
+    service, _, openai = _service(FakeSource(unavailable))
+    client = TestClient(
+        create_app(settings=_settings(), selected_wikidata_report_service=service)
+    )
+
+    response = client.post(_PATH, json=_REQUEST)
+
+    assert response.status_code == 200
+    report = response.json()["data"]["json_export"]
+    statements = tuple(fact["statement"] for fact in report["structured_facts"])
+    assert any("Wikidata references item Q7889" in value for value in statements)
+    assert any(
+        value.endswith(
+            "Label-stage limitations: Linked-item labels were unavailable for 2 "
+            "requested QIDs."
+        )
+        for value in statements
+    )
+    assert len(report["source_records"]) == 1 and len(openai.responses.calls) == 2
+
+    failed_service, failed_source, failed_openai = _service(FailingPrimarySource())
+    failed_client = TestClient(
+        create_app(
+            settings=_settings(),
+            selected_wikidata_report_service=failed_service,
+        )
+    )
+    failed = failed_client.post(_PATH, json=_REQUEST)
+    assert failed.status_code == 502
+    assert failed.json()["data"] is None
+    assert failed.json()["errors"][0]["category"] == "source_upstream"
+    assert failed_source.calls == [("Q42", "en")]
+    assert failed_openai.responses.calls == []
 
 
 @pytest.mark.parametrize(

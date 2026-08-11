@@ -35,7 +35,13 @@ adds only an explicit Wikidata-only action inside that technical preview: one
 fresh exact-QID `wbgetentities` source, deterministic allowlisted projection,
 one source-local current-response report, and the shared evidence/download
 presenter. Selection itself remains request-free. G11B adds no combined report,
-primary-route cutover, persistence, or history; G11C remains unimplemented.
+primary-route cutover, persistence, or history. [Phase 6G-G11B.1](docs/phase_6g_g11b_1_bounded_wikidata_linked_item_label_resolution_readability_hardening.md)
+hardens readability inside that same source: one optional labels-only batch
+resolves at most the first 32 stable unique linked QIDs using requested-language
+then English labels. Exact QIDs and entity URLs always remain, unresolved values
+fall back to QID-only text, and label-stage failure does not invalidate the
+primary source. This is still one community-maintained Wikidata Source Record,
+not independent verification or combined reporting; G11C remains unimplemented.
 
 `Phase 6G-G1 — Generalized Evidence and LLM-Synthesized Automatic Report
 Foundation MVP` ships the checked-in-packet, fixed-report foundation: strict

@@ -531,7 +531,13 @@ one strict exact-QID `wbgetentities` profile acquisition, deterministic allowlis
 projection, one source-local current-response report, and the shared evidence/
 download presenter. It adds no combined report, primary-route cutover, persistence,
 history, schema migration, or live-provider acceptance. G11C remains unimplemented
-and requires separate approval.
+and requires separate approval. `Phase 6G-G11B.1 — Bounded Wikidata Linked-Item
+Label Resolution and Readability Hardening` retains that one-source report while
+resolving at most the first 32 stable unique linked QIDs through one optional
+same-source labels-only batch. Requested-language, English, then exact-QID fallback
+is deterministic; QIDs and entity URLs always remain. Label-stage failure is soft,
+creates no second Source Record or model input, and changes no operation, public
+schema, property allowlist, primary route, persistence, history, or G11C status.
 Phase 6G-G8A — Deterministic
 Structured-Fact Projection and Text-Only Extraction Runtime Foundation hardens
 that unchanged one-source G4 path: the adapter now returns its existing canonical

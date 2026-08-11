@@ -1703,6 +1703,11 @@ The delivery seams remain separately gated:
   and Wikidata-only current-response profile report after official transport and
   property review. It reuses the shared report presenter and adds no combined
   conflict orchestration.
+- G11B.1 adds at most one same-source labels-only batch for the first 32 stable
+  unique linked QIDs. Requested-language, English, then QID fallback preserves
+  exact QIDs and entity URLs; optional-stage failure keeps the validated primary
+  projection. The composite remains one community-maintained Source Record and
+  creates no independent triangulation, model input, operation, or schema field.
 - G11C plans selected IGDB + Wikidata reacquisition, partial-source coverage,
   conflict-visible reporting, current G4/G9B/G10B compatibility, optional Steam
   binding continuity, and only then the provider-neutral primary-route cutover.
@@ -1717,8 +1722,9 @@ The following remain outside the current architecture: live scraping, source
 acquisition, or arbitrary URL fetching beyond A1's single fixed public Steam News
 method; G4/G9B/G10B exact-ID IGDB game-profile acquisition; G9B/G10B's fixed
 explicitly bound Steam Store product-page GET; G10B's four fixed recent English/
-Simplified-Chinese Steam User Reviews requests; and G11B's one exact-QID Wikidata
-game-profile request. Identity-provider calls beyond C1's fixed Twitch
+Simplified-Chinese Steam User Reviews requests; and G11B/G11B.1's one exact-QID
+Wikidata game-profile request plus at most one bounded same-source labels-only
+batch. Identity-provider calls beyond C1's fixed Twitch
 authentication and IGDB `games` path plus E5's one fixed Wikidata
 `wbsearchentities` request also remain outside; G11A reuses those existing bounded
 identity services and changes no provider query or transport. G9B.2 adds no

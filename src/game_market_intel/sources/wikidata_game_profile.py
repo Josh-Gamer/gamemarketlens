@@ -6,7 +6,7 @@ import asyncio
 import json
 import re
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from typing import Any, Literal, Protocol, cast
 from urllib.parse import urlsplit
@@ -23,7 +23,11 @@ WIKIDATA_GAME_PROFILE_USER_AGENT = (
 WIKIDATA_GAME_PROFILE_RESPONSE_BYTES = 524_288
 WIKIDATA_GAME_PROFILE_CONTENT_BYTES = 32_000
 WIKIDATA_GAME_PROFILE_STAGE_TIMEOUT_SECONDS = 8.0
-WIKIDATA_GAME_PROFILE_OVERALL_TIMEOUT_SECONDS = 10.0
+WIKIDATA_GAME_PROFILE_PRIMARY_TIMEOUT_SECONDS = 10.0
+WIKIDATA_GAME_PROFILE_OVERALL_TIMEOUT_SECONDS = 16.0
+WIKIDATA_LINKED_LABEL_RESPONSE_BYTES = 262_144
+WIKIDATA_LINKED_LABEL_STAGE_TIMEOUT_SECONDS = 5.0
+WIKIDATA_LINKED_LABEL_QID_CAP = 32
 WIKIDATA_CLAIM_RECEIVE_CAP = 64
 WIKIDATA_PROPERTY_PROJECTED_CAP = 12
 WIKIDATA_ALIASES_PROJECTED_CAP = 12
@@ -73,6 +77,14 @@ class WikidataGameProfileTransportResponseInvalidError(Exception):
 class WikidataGameProfileClient(Protocol):
     async def get_entity(
         self, qid: str, language: str, *, timeout_seconds: float
+    ) -> WikidataGameProfileHttpResponse: ...
+
+    async def get_linked_item_labels(
+        self,
+        qids: tuple[str, ...],
+        language: str,
+        *,
+        timeout_seconds: float,
     ) -> WikidataGameProfileHttpResponse: ...
 
 
@@ -135,15 +147,88 @@ class HttpxWikidataGameProfileClient:
         except httpx.HTTPError as exc:
             raise WikidataGameProfileTransportUpstreamError from exc
 
+    async def get_linked_item_labels(
+        self,
+        qids: tuple[str, ...],
+        language: str,
+        *,
+        timeout_seconds: float,
+    ) -> WikidataGameProfileHttpResponse:
+        if (
+            not 1 <= len(qids) <= WIKIDATA_LINKED_LABEL_QID_CAP
+            or len(qids) != len(set(qids))
+            or any(_QID.fullmatch(qid) is None for qid in qids)
+        ):
+            raise WikidataGameProfileTransportResponseInvalidError
+        languages = "en" if language == "en" else f"{language}|en"
+        params = (
+            ("action", "wbgetentities"),
+            ("format", "json"),
+            ("formatversion", "2"),
+            ("ids", "|".join(qids)),
+            ("props", "labels"),
+            ("languages", languages),
+            ("languagefallback", "1"),
+            ("uselang", "en"),
+            ("maxlag", "5"),
+        )
+        try:
+            async with httpx.AsyncClient(
+                auth=None,
+                cookies={},
+                follow_redirects=False,
+                timeout=httpx.Timeout(timeout_seconds),
+                trust_env=False,
+            ) as client:
+                async with client.stream(
+                    "GET",
+                    WIKIDATA_GAME_PROFILE_API_URL,
+                    headers={
+                        "Accept": "application/json",
+                        "Accept-Encoding": "gzip",
+                        "User-Agent": WIKIDATA_GAME_PROFILE_USER_AGENT,
+                    },
+                    params=params,
+                ) as response:
+                    content_length = response.headers.get("Content-Length")
+                    _validate_declared_length(
+                        content_length,
+                        maximum_bytes=WIKIDATA_LINKED_LABEL_RESPONSE_BYTES,
+                    )
+                    chunks: list[bytes] = []
+                    received = 0
+                    async for chunk in response.aiter_bytes():
+                        received += len(chunk)
+                        if received > WIKIDATA_LINKED_LABEL_RESPONSE_BYTES:
+                            raise WikidataGameProfileTransportResponseInvalidError
+                        chunks.append(chunk)
+                    return WikidataGameProfileHttpResponse(
+                        status_code=response.status_code,
+                        content_type=response.headers.get("Content-Type"),
+                        content_length=content_length,
+                        retry_after_present="Retry-After" in response.headers,
+                        body=b"".join(chunks),
+                    )
+        except WikidataGameProfileTransportResponseInvalidError:
+            raise
+        except httpx.TimeoutException as exc:
+            raise WikidataGameProfileTransportTimeoutError from exc
+        except httpx.HTTPError as exc:
+            raise WikidataGameProfileTransportUpstreamError from exc
 
-def _validate_declared_length(value: str | None) -> None:
+
+def _validate_declared_length(
+    value: str | None,
+    *,
+    maximum_bytes: int = WIKIDATA_GAME_PROFILE_RESPONSE_BYTES,
+) -> None:
     if value is None:
         return
     try:
         declared = int(value, 10)
     except ValueError as exc:
         raise WikidataGameProfileTransportResponseInvalidError from exc
-    if declared < 0 or declared > WIKIDATA_GAME_PROFILE_RESPONSE_BYTES:
+    if declared < 0 or declared > maximum_bytes:
         raise WikidataGameProfileTransportResponseInvalidError
 
 
@@ -164,9 +249,16 @@ class WikidataProjectionLimitationEvent:
 class WikidataItemValue:
     qid: str
     entity_url: str
+    label: str | None = None
+    label_language: str | None = None
 
-    def canonical_dict(self) -> dict[str, str]:
-        return {"entity_url": self.entity_url, "qid": self.qid}
+    def canonical_dict(self) -> dict[str, str | None]:
+        return {
+            "entity_url": self.entity_url,
+            "label": self.label,
+            "label_language": self.label_language,
+            "qid": self.qid,
+        }
 
 
 @dataclass(frozen=True)
@@ -290,6 +382,16 @@ _PROPERTY_TYPES: dict[str, str] = {
     "P1733": "external-id",
     "P5794": "external-id",
 }
+
+_LINKED_ITEM_PROPERTY_FIELDS: tuple[tuple[str, str], ...] = (
+    ("P31", "instance_of"),
+    ("P178", "developers"),
+    ("P123", "publishers"),
+    ("P400", "platforms"),
+    ("P136", "genres"),
+    ("P179", "series"),
+    ("P404", "game_modes"),
+)
 
 
 def _mapping(value: Any) -> Mapping[str, Any]:
@@ -798,6 +900,231 @@ def project_wikidata_game_profile(
     )
 
 
+def collect_wikidata_linked_item_qids(
+    projection: WikidataGameProfileProjectionV1,
+) -> tuple[str, ...]:
+    """Collect stable first-occurrence linked QIDs without reordering source values."""
+
+    result: list[str] = []
+    seen: set[str] = set()
+    for _property_id, field_name in _LINKED_ITEM_PROPERTY_FIELDS:
+        for value in cast(
+            tuple[WikidataItemValue, ...], getattr(projection, field_name)
+        ):
+            if value.qid not in seen:
+                seen.add(value.qid)
+                result.append(value.qid)
+    return tuple(result)
+
+
+def _select_linked_label(
+    labels: Mapping[str, tuple[str, str]], requested_language: str
+) -> tuple[str, str] | None:
+    direct = labels.get(requested_language)
+    if direct is not None and direct[0] == requested_language:
+        return direct[1], direct[0]
+    english = labels.get("en")
+    if english is not None and english[0] == "en":
+        return english[1], english[0]
+    fallback = labels.get(requested_language)
+    if fallback is not None and fallback[0] == "en":
+        return fallback[1], fallback[0]
+    return None
+
+
+def project_wikidata_linked_item_labels(
+    payload: Any,
+    requested_qids: tuple[str, ...],
+    requested_language: str,
+) -> dict[str, tuple[str, str]]:
+    """Strictly validate one optional labels-only response in requested-QID order."""
+
+    if not 1 <= len(requested_qids) <= WIKIDATA_LINKED_LABEL_QID_CAP or len(
+        requested_qids
+    ) != len(set(requested_qids)):
+        raise WikidataGameProfileProjectionError
+    qids = tuple(_qid(qid) for qid in requested_qids)
+    language = _language(requested_language)
+    top = _mapping(payload)
+    if not set(top).issubset({"entities", "success"}) or "entities" not in top:
+        raise WikidataGameProfileProjectionError
+    entities = _mapping(top["entities"])
+    if len(entities) > len(qids):
+        raise WikidataGameProfileProjectionError
+    requested = set(qids)
+    for response_qid in entities:
+        if _qid(response_qid) not in requested:
+            raise WikidataGameProfileProjectionError
+
+    selected: dict[str, tuple[str, str]] = {}
+    allowed_entity_keys = {
+        "pageid",
+        "ns",
+        "title",
+        "lastrevid",
+        "modified",
+        "type",
+        "id",
+        "labels",
+        "missing",
+        "deleted",
+        "redirects",
+    }
+    for qid in qids:
+        raw_entity = entities.get(qid)
+        if raw_entity is None:
+            continue
+        entity = _mapping(raw_entity)
+        if not set(entity).issubset(allowed_entity_keys) or "redirects" in entity:
+            raise WikidataGameProfileProjectionError
+        if "id" in entity and entity["id"] != qid:
+            raise WikidataGameProfileProjectionError
+        if "type" in entity and entity["type"] != "item":
+            raise WikidataGameProfileProjectionError
+        if entity.get("missing") is not None or entity.get("deleted") is not None:
+            if entity.get("labels") is not None and entity.get("labels") != {}:
+                raise WikidataGameProfileProjectionError
+            continue
+        if entity.get("id") != qid or entity.get("type") != "item":
+            raise WikidataGameProfileProjectionError
+        labels = _terms(
+            entity.get("labels", {}),
+            maximum_scalars=180,
+            maximum_bytes=720,
+        )
+        label = _select_linked_label(labels, language)
+        if label is not None:
+            selected[qid] = label
+    return selected
+
+
+def _linked_label_payload(
+    response: WikidataGameProfileHttpResponse,
+    requested_qids: tuple[str, ...],
+    requested_language: str,
+) -> dict[str, tuple[str, str]]:
+    _validate_declared_length(
+        response.content_length,
+        maximum_bytes=WIKIDATA_LINKED_LABEL_RESPONSE_BYTES,
+    )
+    if (
+        len(response.body) > WIKIDATA_LINKED_LABEL_RESPONSE_BYTES
+        or response.status_code != 200
+        or response.retry_after_present
+        or (response.content_type or "").split(";", 1)[0].strip().lower()
+        != "application/json"
+    ):
+        raise WikidataGameProfileProjectionError
+    try:
+        payload = json.loads(response.body.decode("utf-8", "strict"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise WikidataGameProfileProjectionError from exc
+    if type(payload) is not dict or "error" in payload:
+        raise WikidataGameProfileProjectionError
+    return project_wikidata_linked_item_labels(
+        payload,
+        requested_qids,
+        requested_language,
+    )
+
+
+def _replace_item_labels(
+    values: tuple[WikidataItemValue, ...],
+    labels: Mapping[str, tuple[str, str]],
+) -> tuple[WikidataItemValue, ...]:
+    return tuple(
+        WikidataItemValue(
+            qid=value.qid,
+            entity_url=value.entity_url,
+            label=labels[value.qid][0] if value.qid in labels else None,
+            label_language=labels[value.qid][1] if value.qid in labels else None,
+        )
+        for value in values
+    )
+
+
+def _projection_with_linked_labels(
+    projection: WikidataGameProfileProjectionV1,
+    labels: Mapping[str, tuple[str, str]],
+    limitations: tuple[WikidataProjectionLimitationEvent, ...],
+) -> WikidataGameProfileProjectionV1:
+    return replace(
+        projection,
+        instance_of=_replace_item_labels(projection.instance_of, labels),
+        developers=_replace_item_labels(projection.developers, labels),
+        publishers=_replace_item_labels(projection.publishers, labels),
+        platforms=_replace_item_labels(projection.platforms, labels),
+        genres=_replace_item_labels(projection.genres, labels),
+        series=_replace_item_labels(projection.series, labels),
+        game_modes=_replace_item_labels(projection.game_modes, labels),
+        projection_limitations=tuple(event.canonical_dict() for event in limitations),
+    )
+
+
+def _canonical_projection_text(projection: WikidataGameProfileProjectionV1) -> str:
+    return json.dumps(
+        projection.canonical_dict(),
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    )
+
+
+def _finalize_linked_item_projection(
+    primary: ProjectedWikidataGameProfile,
+    linked_qids: tuple[str, ...],
+    requested_qids: tuple[str, ...],
+    labels: Mapping[str, tuple[str, str]],
+    stage_limitations: tuple[WikidataProjectionLimitationEvent, ...],
+    *,
+    stage_succeeded: bool,
+    retrieved_at: datetime,
+) -> ProjectedWikidataGameProfile:
+    ordered_resolved = tuple(qid for qid in requested_qids if qid in labels)
+    for retained_count in range(len(ordered_resolved), -1, -1):
+        retained_qids = set(ordered_resolved[:retained_count])
+        retained_labels = {
+            qid: labels[qid] for qid in ordered_resolved if qid in retained_qids
+        }
+        events = [*primary.limitation_events, *stage_limitations]
+        unresolved_count = sum(qid not in retained_labels for qid in linked_qids)
+        if stage_succeeded and unresolved_count:
+            events.append(
+                WikidataProjectionLimitationEvent(
+                    "linked_item_labels_unresolved",
+                    f"{unresolved_count} of {len(linked_qids)} unique linked item "
+                    "QIDs remain unresolved.",
+                )
+            )
+        dropped_count = len(ordered_resolved) - retained_count
+        if dropped_count:
+            events.append(
+                WikidataProjectionLimitationEvent(
+                    "linked_item_labels_content_bound",
+                    f"{dropped_count} safely resolved linked item labels were "
+                    "omitted by the existing source content bound.",
+                )
+            )
+        projection = _projection_with_linked_labels(
+            primary.structured_projection,
+            retained_labels,
+            tuple(events),
+        )
+        content_text = _canonical_projection_text(projection)
+        if (
+            len(content_text.encode("utf-8", "strict"))
+            <= WIKIDATA_GAME_PROFILE_CONTENT_BYTES
+        ):
+            return replace(
+                primary,
+                retrieved_at=retrieved_at,
+                content_text=content_text,
+                structured_projection=projection,
+                limitation_events=tuple(events),
+            )
+    raise WikidataGameProfileProjectionError
+
+
 def _json_payload(response: WikidataGameProfileHttpResponse) -> dict[str, Any]:
     _validate_declared_length(response.content_length)
     if len(response.body) > WIKIDATA_GAME_PROFILE_RESPONSE_BYTES:
@@ -866,6 +1193,9 @@ def _clock() -> datetime:
     return datetime.now(UTC)
 
 
+_PROVISIONAL_RETRIEVED_AT = datetime(1970, 1, 1, tzinfo=UTC)
+
+
 class WikidataGameProfileSourceService:
     """Acquire and discard one exact-QID payload after strict projection."""
 
@@ -883,6 +1213,7 @@ class WikidataGameProfileSourceService:
     ) -> ProjectedWikidataGameProfile:
         _qid(qid)
         language = _language(requested_language)
+        started_at = asyncio.get_running_loop().time()
         try:
             response = await asyncio.wait_for(
                 self._client.get_entity(
@@ -890,17 +1221,14 @@ class WikidataGameProfileSourceService:
                     language,
                     timeout_seconds=WIKIDATA_GAME_PROFILE_STAGE_TIMEOUT_SECONDS,
                 ),
-                timeout=WIKIDATA_GAME_PROFILE_OVERALL_TIMEOUT_SECONDS,
+                timeout=WIKIDATA_GAME_PROFILE_PRIMARY_TIMEOUT_SECONDS,
             )
             payload = _json_payload(response)
-            retrieved_at = self._clock()
-            if retrieved_at.tzinfo is None or retrieved_at.utcoffset() is None:
-                raise WikidataGameProfileProjectionError
-            return project_wikidata_game_profile(
+            primary = project_wikidata_game_profile(
                 payload,
                 qid,
                 language,
-                retrieved_at=retrieved_at.astimezone(UTC),
+                retrieved_at=_PROVISIONAL_RETRIEVED_AT,
             )
         except (TimeoutError, WikidataGameProfileTransportTimeoutError):
             raise WikidataGameProfileSourceError(
@@ -922,6 +1250,79 @@ class WikidataGameProfileSourceService:
                 "Wikidata returned an invalid bounded response.",
                 502,
             ) from None
+        except WikidataGameProfileProjectionError:
+            raise WikidataGameProfileSourceError(
+                "source_response_invalid",
+                "Wikidata returned an invalid bounded response.",
+                502,
+            ) from None
+
+        linked_qids = collect_wikidata_linked_item_qids(primary.structured_projection)
+        requested_qids = linked_qids[:WIKIDATA_LINKED_LABEL_QID_CAP]
+        stage_limitations: list[WikidataProjectionLimitationEvent] = []
+        if len(linked_qids) > len(requested_qids):
+            stage_limitations.append(
+                WikidataProjectionLimitationEvent(
+                    "linked_item_labels_request_bound",
+                    f"Requested linked-item labels for {len(requested_qids)} of "
+                    f"{len(linked_qids)} unique QIDs.",
+                )
+            )
+
+        labels: dict[str, tuple[str, str]] = {}
+        stage_succeeded = True
+        if requested_qids:
+            remaining_seconds = WIKIDATA_GAME_PROFILE_OVERALL_TIMEOUT_SECONDS - (
+                asyncio.get_running_loop().time() - started_at
+            )
+            try:
+                if remaining_seconds <= 0:
+                    raise TimeoutError
+                label_response = await asyncio.wait_for(
+                    self._client.get_linked_item_labels(
+                        requested_qids,
+                        language,
+                        timeout_seconds=WIKIDATA_LINKED_LABEL_STAGE_TIMEOUT_SECONDS,
+                    ),
+                    timeout=min(
+                        WIKIDATA_LINKED_LABEL_STAGE_TIMEOUT_SECONDS,
+                        remaining_seconds,
+                    ),
+                )
+                labels = _linked_label_payload(
+                    label_response,
+                    requested_qids,
+                    language,
+                )
+            except asyncio.CancelledError:
+                raise
+            except Exception:
+                stage_succeeded = False
+                stage_limitations.append(
+                    WikidataProjectionLimitationEvent(
+                        "linked_item_labels_unavailable",
+                        f"Linked-item labels were unavailable for "
+                        f"{len(requested_qids)} requested QIDs.",
+                    )
+                )
+
+        retrieved_at = self._clock()
+        if retrieved_at.tzinfo is None or retrieved_at.utcoffset() is None:
+            raise WikidataGameProfileSourceError(
+                "source_response_invalid",
+                "Wikidata returned an invalid bounded response.",
+                502,
+            )
+        try:
+            return _finalize_linked_item_projection(
+                primary,
+                linked_qids,
+                requested_qids,
+                labels,
+                tuple(stage_limitations),
+                stage_succeeded=stage_succeeded,
+                retrieved_at=retrieved_at.astimezone(UTC),
+            )
         except WikidataGameProfileProjectionError:
             raise WikidataGameProfileSourceError(
                 "source_response_invalid",

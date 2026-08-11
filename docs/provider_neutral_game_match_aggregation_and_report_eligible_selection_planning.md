@@ -498,6 +498,14 @@ series/franchise, game mode, official website, external identifiers, and
 version/edition relationships. This list does not approve any property ID or
 public field.
 
+G11B.1 retains those exact property families and the primary request. For the
+seven item-valued families only, it resolves a stable prefix of at most 32 unique
+linked QIDs through one optional same-source labels-only batch. Exact QIDs and
+entity URLs remain canonical, unresolved values fall back to QIDs, and the
+composite remains one source rather than independent triangulation. This bounded
+readability correction is the G11C human-readable source-local comparison
+prerequisite; it does not implement combined comparison.
+
 Before G11B implementation, official Wikidata documentation was reviewed to
 freeze the exact allowlisted property IDs and select bounded `wbgetentities`
 transport. G11 did not fabricate those IDs or preselect the
@@ -567,6 +575,7 @@ bytes or source order.
 | --- | --- | --- | --- |
 | Phase 6G-G11A — Provider-Neutral Game Match Aggregation and Selected-Identity Foundation | implemented backend-and-frontend bounded runtime foundation / current IGDB + Wikidata identity providers / normalized records / non-destructive deterministic aggregation / zero agent or LLM calls / no report-source expansion | Inspect unified matches and explicitly select a provider-neutral game identity in an isolated technical preview | G7.1 remains the current primary route; no cutover |
 | Phase 6G-G11B — Exact-QID Wikidata Profile Source and Wikidata-Only Report MVP | implemented backend/report-source/frontend bounded runtime / exact selected QID / one strict community-maintained structured source / deterministic projection / Wikidata-only automatic profile report | Generate a bounded Wikidata-only profile report from an explicitly selected exact QID | Preview/report path only; no general primary-route cutover |
+| Phase 6G-G11B.1 — Bounded Wikidata Linked-Item Label Resolution and Readability Hardening | implemented backend/report-source hardening / at most one 32-ID same-source labels-only batch / deterministic requested-language-English-QID fallback | Read linked item values as safe labels plus retained QIDs when available, with QID-only fallback | Same G11B preview/report path; no cutover |
 | Phase 6G-G11C — Combined IGDB + Wikidata Conflict-Aware Report and Primary-Route Cutover | multi-source bounded runtime / provider-neutral selected game / two structured profile sources / partial coverage / visible conflicts / optional Steam continuity | Select a game rather than a provider, then generate the best supported current-response report | Cut over only after all G11C go gates pass |
 
 ### 15.1 G11A execution contract
@@ -598,7 +607,7 @@ future G11C prove combined coverage and migration compatibility.
 | Production scope | Exact selected QID, one bounded community-maintained structured profile source, deterministic projection, separate Source Record, Wikidata-only current-response profile report and explicit scope UI |
 | API impact | One exact-QID current-response report operation, `POST /api/research-reports/wikidata-game-profile`; exactly twenty-two total operations |
 | Schema impact | Strict private Wikidata projection and source-local fact contract; public report compatibility must be proven without changing current schemas unless G11B explicitly approves a versioned change |
-| Provider/source impact | One exact-QID request; no SPARQL broad search, provider fallback, or IGDB combination |
+| Provider/source impact | One exact-QID primary request plus G11B.1's at-most-one bounded same-source labels-only batch; no SPARQL broad search, recursive expansion, provider fallback, or IGDB combination |
 | Privacy/retention | Raw entity bytes request-scoped and discarded; no-store current response; no identity/report persistence or history |
 | Tests | Official-shape fake fixtures, exact-QID/allowlist/size/time/redirect failure cases, deterministic projection, missing-property behavior, Source Record and claim support, API inventory and current-route compatibility |
 | Browser gates | Wikidata-only scope, Generate/preflight/failure/download/evidence inspection, keyboard/focus/reflow/real Chrome 200% |
@@ -618,7 +627,7 @@ future G11C prove combined coverage and migration compatibility.
 | Privacy/retention | Current-response-only, no-store, raw source discard, volatile selection/binding, no history/persistence |
 | Tests | One/two-source success, every partial/failure pair, conflicts, source order, no false triangulation, top-finding support, stale selection/binding, route migration and compatibility |
 | Browser gates | Full primary journey, Change game, partial/failure continuity, conflict and evidence inspection, downloads, focus, 320/390/640 reflow, real Chrome 200% |
-| Prerequisites | G11A deterministic foundation; G11B exact-QID source; frozen conflict schema; current G4/G9B/G10B compatibility map; bounded orchestration and cancellation contract |
+| Prerequisites | G11A deterministic foundation; G11B exact-QID source; G11B.1 bounded linked-item readability; frozen conflict schema; current G4/G9B/G10B compatibility map; bounded orchestration and cancellation contract |
 | Non-goals | Report history, latest-five retention, additional source families, factual conflict resolution, market inference, auth/deployment/multi-user behavior |
 | Go/no-go | Cut over only if IGDB-only, Wikidata-only, and combined selections all show truthful runtime capability; one-source partial publication is explicit; zero validated profile sources publish nothing; current Steam paths remain compatible |
 
@@ -720,8 +729,9 @@ is shipped behavior.
 
 Phase 6G-G11 selects a backend-owned, deterministic-first, non-destructive staged
 identity aggregation boundary and a provider-neutral explicit selection model.
-G11A ships the isolated aggregation/selection preview and G11B adds its separately
-explicit exact-QID Wikidata-only report action, for twenty-two total operations.
+G11A ships the isolated aggregation/selection preview, G11B adds its separately
+explicit exact-QID Wikidata-only report action, and G11B.1 hardens same-source
+linked-item readability without adding an operation, for twenty-two total operations.
 E5/G7.1 remains the primary identity runtime; G4/G9B/G10B remain its report paths.
 G11B does not reuse search records as evidence or cut over that route. The
 conflict-visible combined report remains unimplemented G11C work.
