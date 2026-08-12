@@ -3901,11 +3901,13 @@ partial publication` slice started from exact pushed `main`
 `d54d10a044581599cac009a57741a9390944084f`, tree
 `08220dd01ea028e9ba950c990cbee87acc5089bf`. Native local, fetched
 `origin/main`, fresh `FETCH_HEAD`, direct remote `main`, and GitHub read-back
-aligned before implementation. The material commit containing this record adds
-the sole twenty-third FastAPI operation,
+aligned before implementation. Material commit
+`fe76538f308e204fb78277cc8aaa43e02e6ff049` (`feat: add combined IGDB
+Wikidata report`) has tree `bde951592a6320d687c8272877a9307377f047af`,
+the starting baseline as its sole parent, and exact 43-file / 4,108-insertion /
+192-deletion scope. It adds the sole twenty-third FastAPI operation,
 `POST /api/research-reports/igdb-wikidata-game-profile`, and the sole twenty-
-second health capability. Its exact SHA, tree, parent, and diff scope are recorded
-by the compact pushed-status correction after first push.
+second health capability.
 
 G11C is isolated under **Advanced tools** → **Examples and technical demos** →
 **Game match technical preview**. One explicit combined selection is bound
@@ -3979,8 +3981,16 @@ Project Record, report history, or persistence was read or retained. G11C adds n
 primary-route cutover, agent assistance, third source, Steam binding migration,
 public automatic-report schema migration, analysis `3c.3` change, WebExtension
 change, deployment, auth, remote feature branch, pull request, tag, or GitHub
-Release. The feature branch remains local-only. Acceptance services were stopped
-and their loopback ports released before delivery.
+Release. Clean `main` fast-forwarded without a merge commit and first-pushed only
+`main` as `d54d10a..fe76538`; the push result and GitHub commit read-back confirmed
+the material commit. Two immediate native/direct HTTPS read-back attempts then
+failed transiently (connection reset, then port-443 unreachable) despite all
+generic and Git-specific Process/User/Machine proxy variables, SSH overrides, and
+Git system/global/local proxy configuration being unset/no-match and DNS resolving
+independently. Those failed reads are excluded; no transport setting was changed.
+The final native/direct read-back and second-push reconciliation are recorded by
+the compact status commit. The feature branch remains local-only. Acceptance
+services were stopped and their loopback ports released before delivery.
 
 ### Phase 6G-G11B.1.1 — Wikidata Composite-Request Docstring Terminology Correction
 
