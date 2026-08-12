@@ -234,3 +234,11 @@ later completes only the separate IGDB-only preview handoff by reusing G4 and ad
 terminal invalidation only for the combined G11C response category
 `source_identity_mismatch`. The Wikidata-only G11B request, result, error, retry,
 selection, source, label, model-call, and presenter contracts remain unchanged.
+
+## G11D current-runtime follow-through
+
+[G11D](phase_6g_g11d_provider_neutral_primary_route_cutover_and_steam_binding_continuity_contract.md)
+later reuses this exact-QID operation from ordinary `Research a game` when the
+selected provider-neutral identity is Wikidata-only. G11B source acquisition,
+evidence, schema, current-response, and failure contracts remain unchanged; such a
+selection remains ineligible for the separate exact-IGDB-member Steam binding.

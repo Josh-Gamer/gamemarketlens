@@ -495,8 +495,10 @@ describe("App", { timeout: 15_000 }, () => {
       "Research one game through a traceable, current-response path."
     )).toBeInTheDocument();
     expect(screen.getByText(
-      "Confirm the game, then generate the one-source profile or bind Steam to generate a Steam-backed report that attempts bounded recent English and Simplified Chinese player-feedback samples."
+      "Select one game, then generate its supported IGDB, Wikidata, or combined profile. Selections with an exact IGDB member may also bind Steam for a bounded English/Simplified-Chinese player-feedback report."
     )).toBeInTheDocument();
+    expect(screen.queryByText(/generate the one-source profile/i))
+      .not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Research a game" })).toBeInTheDocument();
     expect(screen.queryByRole("tablist")).not.toBeInTheDocument();
     expect(screen.queryByText("Hades bundled sample")).not.toBeInTheDocument();

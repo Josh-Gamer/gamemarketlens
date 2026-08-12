@@ -6,21 +6,21 @@ Use this guide when a reviewer or interviewer has five to eight minutes to
 understand the current product. The goal is to demonstrate a bounded,
 evidence-backed game-market workflow, not to recount implementation phases.
 
-This walkthrough demonstrates shipped behavior: the primary React path is now one
+This walkthrough demonstrates shipped behavior: the primary React path is one
 continuous provider-neutral `Research a game` journey—Search games → select one
-unified match → explicitly generate its eligible profile report, or bind Steam
-when an exact IGDB member exists → inspect/download the current response.
-G1 ships an offline CLI proof over one synthetic checked-in packet, G2 exposes that
-foundation only as an Advanced technical demo, and G4 supplies the selected exact-
-ID IGDB one-source report. G9B optionally binds one analyst-reviewed known Steam
-AppID/expected title with zero request and separately generates a limited IGDB +
-Steam Store report. Confirmation, Search, Continue, binding review, and shell
-navigation never auto-generate. G6 plans later multi-source coverage and North-Star
-information architecture; G7 implements only the frontend shell. The G9B result is
-limited storefront/profile metadata, not the broader multi-source G0 journey or
-representative market evidence. G9B.2 adds only the exact same-AppID age-check
-continuation through a local Chrome/Edge extension, two explicit user actions, and
-one paired inert capsule; it does not automate the challenge or import browser state.
+unified match → explicitly generate its eligible IGDB-only, Wikidata-only, or
+combined profile → inspect/download the current response. When the selection has an
+exact IGDB member, the analyst may separately bind a known Steam AppID/title and
+generate the bounded G10B player-feedback result. Search, selection, binding review,
+and shell navigation never auto-generate. The compatible profile action/result and
+the Steam-bound action/result remain distinct; Steam adds no Wikidata source or
+claim. G1/G2 remain checked-in foundation proof, while G4, G11B, and G11C own the
+three profile dispatches. G9B remains an API regression surface, and G10B owns the
+primary Steam-bound player-feedback result. These reports are bounded current
+responses, not the broader multi-source G0 journey or representative market
+evidence. G9B.2 adds only the exact same-AppID age-check continuation through a
+local Chrome/Edge extension, two explicit user actions, and one paired inert
+capsule; it does not automate the challenge or import browser state.
 G10A and its G10A.1 bilingual amendment retain the planning authority for Valve's
 documented Steam User Reviews Get List method and four fixed English/Simplified-Chinese
 positive/negative strata, four projected reviews per stratum and sixteen total,
@@ -59,12 +59,13 @@ strictly projected and its token cleaned up. G9B still uses that pair exactly on
 after the cleaned-up IGDB material and one title-matched bounded Steam Store
 material have both been validated.
 
-The current Release is
+The latest published Release checkpoint is
 [`v0.8 — Evidence-to-Decision Workflow`](https://github.com/Josh-Gamer/game-market-intelligence-agent/releases/tag/v0.8-evidence-to-decision),
 represented by annotated tag `v0.8-evidence-to-decision` at fixed peeled target
-`e9479b22df34756aa5e90702290fbe61b3efd5bb`. The post-Release authority sync
-does not move that tag; current pushed `main` remains the authority for present
-repository state. The fixed v0.7 checkpoint remains historical Release evidence.
+`e9479b22df34756aa5e90702290fbe61b3efd5bb`. It does not contain the current G11D
+provider-neutral ordinary journey. Post-Release evolution and authority sync do not
+move that tag; current pushed `main` is the present product authority. The fixed
+v0.7 checkpoint remains historical Release evidence.
 
 Use Streamlit as the shortest credential-free evidence proof and stable reference
 analysis surface. Use React for the current analyst workflow and as the primary
@@ -132,12 +133,13 @@ in provider order. Opening it makes zero requests and writes no state; its trust
 copy labels the content as IGDB/repository-projected context, not verification,
 evidence, or scoring.
 
-Phase 6G-G7.1 later separates provider-wide **About Wikidata**/**About IGDB** links
+At Phase 6G-G7.1 delivery, provider-wide **About Wikidata**/**About IGDB** links
 from candidate record links. Wikidata uses its exact QID URL; IGDB uses only an
 optional strict game URL derived from the existing provider slug, with neutral
 unavailable text when absent. Manual and Wikidata actions accurately continue to
-Manual research, while IGDB selection stays on the primary route and enables only
-the request-free Continue step; report generation is still a later explicit action.
+Manual research, while IGDB selection stayed on the then-primary route. G11D now
+supersedes that route ownership with one aggregate Search and one provider-neutral
+selected identity; explicit report generation remains a later user action.
 
 Historically, Phase 6F-F1 made that identity workflow the always-visible `Find
 and confirm game` entry to the then-default Research Workspace. G7 now composes
@@ -203,13 +205,11 @@ game-name orchestration, source URL request, automatic saving, Project Records
 write, or report history. The sample is synthetic proof, not representative market
 evidence.
 
-## Optional provider-neutral game-match technical preview
+## Optional provider-neutral primary-route proof
 
-Use only the injected in-memory IGDB and Wikidata fakes. Open **Advanced tools →
-Examples and technical demos → Game match technical preview**. Confirm the heading
-receives focus and that opening the leaf adds no identity, catalogue, or report
-request. State that the G7.1 `Research a game` path remains the current primary
-route and the preview is deterministic identity scope, not evidence.
+Use only injected in-memory IGDB and Wikidata fakes. Start on **Research a game**
+and confirm initial mount requested health only. State that G11D promotes G11A's
+deterministic aggregate into the ordinary route; identity is still not evidence.
 
 Enter the synthetic game name and choose **Resolve game matches**. The browser
 sends one `POST /api/game-identities/matches/resolve`; React does not call the two
@@ -219,21 +219,20 @@ records retained**. Expand it and inspect the exact candidate URLs without openi
 them. Point out that no provider value is removed or treated as report evidence.
 
 Choose **Select** and confirm focus reaches **Selected game identity**. Show the
-page-session selection revision, exact IGDB/QID references, and the four independent
-capability states. A combined match is identity-selectable but current combined
-report support is false; report-generation readiness is always false in this
-preview. There is no Continue or Generate action. Use **Clear selected game** to
-show exact focus return.
+page-session selection revision, exact IGDB/QID references, and truthful report
+eligibility. IGDB-only dispatches G4, Wikidata-only dispatches G11B, and a combined
+selection dispatches G11C. Selection itself sends no report request. Use **Clear
+selected game** to show exact focus return.
 
 Repeat with the synthetic partial-provider, hard-conflict, one-to-many ambiguity,
 and IGDB-only fixtures. Partial coverage retains the valid Wikidata result; conflict
 and ambiguity remain visible and non-selectable. Select IGDB-only and confirm that
-selection sends no report request, then choose **Generate IGDB-only report**. The
-preview reuses the existing G4 exact-ID POST and shared Report/Evidence/Markdown/JSON
-presenter; it adds no operation or source. Start a deferred match request after a
+selection sends no report request, then choose **Generate profile report**. The
+route reuses the existing G4 exact-ID POST and shared Report/Evidence/Markdown/JSON
+presenter; G11D adds no operation or source. Start a deferred match request after a
 successful result, cancel it, and show the prior match result remains reviewable
-with focus returned to Resolve. Leave for another demo leaf and return to prove
-ordinary mounted continuity without primary-route mutation.
+with focus returned to Search. Open Advanced tools and return to prove ordinary
+mounted continuity without primary-route mutation.
 
 For the combined fixture, publish one success, then show that an ordinary report
 failure preserves the selected identity, aggregate result, compatible report, and
@@ -244,10 +243,10 @@ focus to **Resolve game matches**. Resolve and select again; a one-source partia
 response is a successful replacement, not terminal invalidation.
 
 Close with the boundary: G11A adds the sole twenty-first API operation, G11B the
-sole twenty-second, and G11C the sole twenty-third. G11C.1 adds none: it is a
-frontend-only handoff/lifecycle correction. Inventory remains 23 operations and 22
-health capabilities, G7.1 remains primary, and G11D, persistence/history, live-
-provider acceptance, and primary-route cutover remain separately gated.
+sole twenty-second, and G11C the sole twenty-third. G11C.1 and G11D add none.
+Inventory remains 23 operations and 22 health capabilities. G11D changes frontend
+ownership only; persistence/history, live-provider acceptance, and wider source
+orchestration remain separately gated.
 
 ## Optional selected Wikidata-only profile report demo
 
@@ -406,7 +405,8 @@ demo.
    IGDB-only, Wikidata-only, or combined profile dispatch. For an exact-IGDB-member
    selection, enter a synthetic known AppID/title, Review and Confirm
    the Steam binding, and verify the ledger still has no report request. Show that
-   **Generate profile report** is replaced by one **Generate report** action. Read
+   **Generate profile report** remains available while the separate **Generate
+   report** Steam action appears. Read
    the exact IGDB/Steam base scope, bounded English/Simplified-Chinese review
    attempt, explicit unavailable-coverage semantics, missing competitor/market/
    recent-announcement dimensions, and Current response only retention. Then

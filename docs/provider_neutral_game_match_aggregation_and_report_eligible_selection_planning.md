@@ -23,13 +23,15 @@ Authority remains deliberately split:
   remains the broader multi-source coverage and North-Star information-
   architecture planning authority.
 - [E5, as later clarified by G7.1](provider_neutral_progressive_identity_search_contract.md),
-  remains the current identity-search runtime authority.
+  remains historical authority for the bounded provider-specific identity services
+  and the pre-cutover React workflow.
 - [G4](selected_igdb_game_profile_automatic_report_contract.md),
   [G9B](phase_6g_g9b_explicit_steam_appid_binding_and_igdb_steam_store_two_source_report_contract.md),
   and [G10B](phase_6g_g10b_steam_user_reviews_bounded_bilingual_player_feedback_source_mvp_contract.md)
   remain selected-game report runtime authorities. The shipped
   [G11C contract](phase_6g_g11c_combined_igdb_wikidata_conflict_aware_report_foundation_contract.md)
-  is the sole execution authority for its combined/partial Advanced-tools report.
+  is execution authority for combined/partial reports. [G11D](phase_6g_g11d_provider_neutral_primary_route_cutover_and_steam_binding_continuity_contract.md)
+  owns the current ordinary provider-neutral route and compatible profile dispatch.
 
 G11 becomes the future planning authority only for provider-neutral identity
 records, game-match aggregation, provider-neutral selected identity, report
@@ -47,7 +49,7 @@ It adds `POST /api/research-reports/wikidata-game-profile` as operation twenty-t
   one allowlisted `wbgetentities` profile source, and one current response. G11C is
   now implemented as operation twenty-three with stateless combined selection
   binding, fresh exact-source revalidation, truthful one-source partial coverage,
-  and conservative deterministic differences. The later approved
+  and conservative deterministic differences. The implemented
   [Phase 6G-G11D](phase_6g_g11d_provider_neutral_primary_route_cutover_and_steam_binding_continuity_contract.md)
   runtime cuts the provider-neutral owner over to the ordinary primary route,
   reuses the three existing profile-report dispatches, and carries the existing
@@ -56,7 +58,7 @@ It adds `POST /api/research-reports/wikidata-game-profile` as operation twenty-t
 
 ## 2. Planning baseline before G11A
 
-The current G7.1 route is:
+At the G11 planning baseline, the G7.1 route was:
 
 ```text
 one game-name input
@@ -603,9 +605,10 @@ bytes or source order.
 | Non-goals | Agent execution, Wikidata report source, combined report, primary-route replacement, persistence, history, accepted evidence |
 | Go/no-go | Go only if every valid record remains inspectable, match IDs/order are deterministic, partial failure is safe, no Wikidata-only result appears report-ready, and the current G7.1 route remains intact |
 
-G11A, G11B, and G11C remain an isolated technical preview/internal foundation.
-They do not replace the current G7.1 primary route. Any primary-route cutover is
-a separate future slice after compatibility and migration planning.
+At their respective deliveries, G11A, G11B, and G11C remained an isolated
+technical preview/internal foundation and did not replace G7.1. G11D later
+completed that separately approved primary-route cutover without changing their
+provider, source, operation, or report-core contracts.
 
 ### 15.2 G11B execution contract (implemented)
 
@@ -746,5 +749,6 @@ G11A ships the isolated aggregation/selection preview, G11B adds its separately
 explicit exact-QID Wikidata-only report action, and G11B.1 hardens same-source
 linked-item readability without adding an operation. G11C adds the separately
 explicit conflict-aware combined/partial report as operation twenty-three.
-E5/G7.1 remains the primary identity runtime; G4/G9B/G10B remain its report paths.
-G11B/G11C do not reuse search records as evidence or cut over that route.
+G11D now owns the primary identity runtime and dispatches G4, G11B, or G11C from
+one provider-neutral selection. Exact-IGDB-member Steam binding separately reuses
+G10B. Search records remain identity material, never report evidence.

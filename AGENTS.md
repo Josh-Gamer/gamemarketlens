@@ -3,12 +3,16 @@
 ## Project intent
 
 Build a portfolio-grade and productizable game market intelligence assistant.
-The current runtime turns a small, traceable set of manually supplied market and
-player inputs into a decision-ready report. The approved future product direction
-is simpler for the user: enter a game name and receive a trustworthy, traceable,
-downloadable game research report that can be refined when needed.
+The current runtime has two bounded product paths. Custom Analysis turns a small,
+traceable set of manually supplied market and player inputs into a decision-ready
+brief. The selected-game automatic-report path starts with one provider-neutral
+game search and explicit selection, then dispatches an existing IGDB-only,
+Wikidata-only, or combined profile operation; selections with an exact IGDB member
+may separately bind the existing Steam-backed player-feedback path. Both paths
+remain current-response-oriented, traceable, and offline-testable by default.
 
-The current runtime remains bounded, offline-default, and manually supplied.
+The approved future product direction adds durable reopen/refinement and wider
+evidence coverage without weakening those bounds.
 [Phase 6G-G0](docs/game_name_to_automatic_research_report_north_star_rebaseline_planning.md)
 is the canonical planning authority for the future automatic evidence-backed
 report path, LLM-assisted bounded fact extraction and synthesis, generalized
@@ -521,19 +525,20 @@ representative market evidence, or history. G6 is the planning authority for lat
 multi-source coverage and North-Star information architecture; it changes no
 runtime. `Phase 6G-G7 — North-Star Primary Route and Advanced Tools Shell MVP`
 implements only the frontend information architecture: one continuous
-`Research a game` default path and a secondary `Advanced tools` area. G7
-adds no source, backend operation, schema, provider, persistence, report history,
-or general multi-source capability; G4 remains the only selected-game report
-source and G5 remains withdrawn and unexecuted. `Phase 6G-G7.1 — Identity
+`Research a game` default path and a secondary `Advanced tools` area. At G7
+delivery it added no source, backend operation, schema, provider, persistence,
+report history, or general multi-source capability; G4 was then the only
+selected-game report source and G5 remained withdrawn and unexecuted. `Phase 6G-G7.1 — Identity
 Candidate Provenance and Current-Route Role Clarification` adds only the IGDB
 candidate provenance field `entity_url: string | null`, derived from an existing
 strictly linkable provider slug, and separates provider-wide About links from
 candidate record links. It moves the zero-request entered-title fallback into a
-secondary disclosure; manual and Wikidata confirmation continue request-free to
-Advanced → Manual research, while only explicit IGDB confirmation creates the
-current automatic-report selection. It changes no identity request, query, route,
-operation count, provider orchestration, evidence, report schema, persistence, or
-history. `Phase 6G-G11 — Provider-Neutral Game Match Aggregation and Report-
+secondary disclosure; at G7.1 delivery, manual and Wikidata confirmation continued
+request-free to Advanced → Manual research while only explicit IGDB confirmation
+created the automatic-report selection. It changed no identity request, query,
+route, operation count, provider orchestration, evidence, report schema,
+persistence, or history. G11D later supersedes only that ordinary-route ownership.
+`Phase 6G-G11 — Provider-Neutral Game Match Aggregation and Report-
 Eligible Selection Planning` remains planning authority for the G11 family.
 `Phase 6G-G11A — Provider-Neutral Game Match Aggregation and Selected-Identity
 Foundation` implements one isolated Advanced-tools technical preview: one strict
@@ -541,8 +546,9 @@ aggregate operation reuses the current bounded IGDB and Wikidata identity servic
 deterministically projects and non-destructively groups provider records, and lets
 React explicitly own one volatile provider-neutral selected identity. G11A adds
 zero agent/LLM or report calls, no provider query/transport change, no persistence,
-and no report handoff. E5/G7.1 remains the primary identity-search runtime and
-G4/G9B/G10B remain its current report runtime. `Phase 6G-G11B — Exact-QID
+and no report handoff. At G11A delivery, E5/G7.1 remained the primary identity-
+search runtime and G4/G9B/G10B remained its report runtime; G11D later moved the
+aggregate owner into the ordinary route. `Phase 6G-G11B — Exact-QID
 Wikidata Profile Source and Wikidata-Only Report MVP` adds one separately explicit
 technical-preview action for a selectable Wikidata-only match: provider preflight,
 one strict exact-QID `wbgetentities` profile acquisition, deterministic allowlisted
@@ -572,7 +578,7 @@ creates no second Source Record or model input, and changes no operation, public
   clears the volatile selection, aggregate result, prior report, and inspectors
   and returns focus to Resolve. Ordinary failures and successful one-source partial
   reports retain their existing continuity. `Phase 6G-G11D — Provider-Neutral
-  Primary-Route Cutover and Steam-Binding Continuity` later makes the G11A
+  Primary-Route Cutover and Steam-Binding Continuity` makes the G11A
   aggregate plus one volatile provider-neutral selection the ordinary `Research
   a game` owner and dispatches only the existing G4/G11B/G11C profile operations.
   A selection with an exact IGDB member may separately bind the existing G10B
@@ -631,9 +637,10 @@ nationality, residence, sales region, or market representation. G10A/G10A.1
 remain planning authority; their historical bodies are unchanged.
 
 `Phase 6G-G10B — Steam User Reviews Bounded Bilingual Player-Feedback Source
-MVP` is the separately approved implementation. It adds one explicit direct
-review-enabled operation and one capability-isolated browser-continuation
-operation, making the API exactly twenty operations. It owns four fixed recent
+MVP` is the separately approved implementation. At its delivery it added one
+explicit direct review-enabled operation and one capability-isolated browser-
+continuation operation, making the then-current API exactly twenty operations.
+It owns four fixed recent
 `english`/`schinese` positive/negative review requests, independently atomic
 language pairs, 2/4/6 ordered Source Records, a private 32-draft multi-reference
 preset, one combined extraction plus the unchanged selector, deterministic

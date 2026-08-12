@@ -129,20 +129,17 @@
   remains the historical authority for E2's web-only input and E3's richer fake-
   only three-call contract. E5 supersedes that rich initial-discovery shape.
 - [Phase 6E-E5 — Provider-Neutral Progressive Multi-Source Identity Search MVP](provider_neutral_progressive_identity_search_contract.md)
-  is the current identity-search contract. One explicit React name Search starts
-  the existing Wikidata and configured IGDB routes independently; nonempty groups
-  append in completion order without provider fallback, reconciliation, merge,
-  cross-provider ranking, or automatic confirmation. Wikidata uses exactly one
-  fixed `wbsearchentities` request and lightweight direct search projection. Manual
-  title remains zero-call, exact ID remains IGDB-only, and identity/objective stay
-  volatile, separate, and excluded from evidence, analysis, persistence, and schema.
+  remains historical authority for its bounded provider-specific identity services
+  and pre-cutover React fan-out. G11D now owns ordinary Search through one aggregate
+  POST and one provider-neutral selection. The services still use the fixed IGDB
+  and one-call `wbsearchentities` projections; identity remains volatile,
+  non-evidence, and excluded from analysis, persistence, and schema.
 - [Phase 6G-G11A — Provider-Neutral Game Match Aggregation and Selected-Identity
   Foundation](phase_6g_g11a_provider_neutral_game_match_aggregation_selected_identity_foundation_contract.md)
-  is the isolated technical-preview runtime over those unchanged bounded identity
-  services. One explicit aggregate operation deterministically preserves and groups
-  every projected IGDB/Wikidata record and React may explicitly own one volatile
-  selected identity. G11A adds no provider request, collection method, report
-  source, evidence, agent/LLM call, persistence, history, or primary-route cutover.
+  owns deterministic record-preserving aggregation and volatile selection.
+  [G11D](phase_6g_g11d_provider_neutral_primary_route_cutover_and_steam_binding_continuity_contract.md)
+  now uses that same owner on ordinary `Research a game`; it changes no provider
+  request, collection method, evidence, agent/LLM call, persistence, or history.
 - [Phase 6B-B4 — IGDB Identity-Only Resolver Runtime Approval](igdb_identity_only_resolver_runtime_approval_planning.md)
   remains the historical identity-source approval authority. It first records B3
   as a web-only external decision input and formalized **Outcome 1 — Approve a
@@ -376,21 +373,21 @@
   report is the sixteenth, direct G9B is the seventeenth, and G9B.2's strict
   user-page begin/submit/cancel route is the eighteenth, G10B's direct bilingual
   player-feedback run is the nineteenth, its capability-isolated browser route is
-  the twentieth, G11A aggregate identity matching is the twenty-first, and G11B's
-  selected exact-QID Wikidata profile report is the twenty-second. E5, G3,
+  the twentieth, G11A aggregate identity matching is the twenty-first, G11B's
+  selected exact-QID Wikidata profile report is the twenty-second, and G11C's
+  combined/partial profile report is the twenty-third. E5, G3,
   G4.2.5, G9B.1, and G9B.1.1 add no operation.
 - General live research still does not exist. In current analysis, A1 is the
-  bounded Steam News non-evidence Source Candidate fetch. Automatic reports have
-  only G4's one selected exact-ID IGDB source and G9B's separate explicit two-
-  source path, which reacquires that IGDB profile and performs one fixed confirmed-
-  AppID Steam Store product-page GET. The G1 foundation and G2 checked-in examples
-  use no live source. These bounded paths add no crawler, generic scraper,
+  bounded Steam News non-evidence Source Candidate fetch. Selected-game automatic
+  reports dispatch existing IGDB-only G4, Wikidata-only G11B, or combined/partial
+  G11C profiles; exact-IGDB-member selection may separately use bounded G10B Steam
+  player feedback. G9B remains a distinct compatibility/API path. The G1 foundation
+  and G2 checked-in examples use no live source. These bounded paths add no crawler, generic scraper,
   arbitrary URL fetch, automatic source expansion or fallback, player-review,
   competitor, market, or recent-announcement research, provider reconciliation,
   source scoring or freshness, broad multi-source orchestration, or report history
-  or persistence. G11B separately adds only one exact-QID `wbgetentities` profile
-  source for an explicitly selected Wikidata-only technical-preview match; it is
-  not broad search, crawling, provider reconciliation, or a combined report.
+  or persistence. G11B adds one exact-QID `wbgetentities` profile source; G11C
+  independently reacquires IGDB and Wikidata for combined/partial publication.
 - Identity-provider paths remain fixed to C1 IGDB and one-call Wikidata. Accepted
   current-analysis evidence remains normalized `cmp-*` / `fb-*`; G4/G9B Source
   Records do not change that contract. Deployment, current-analysis schema `3c.3`,

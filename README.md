@@ -27,38 +27,22 @@ validation, conflicts, publication, retention, eviction, and deletion.
 [Phase 6G-G11 — Provider-Neutral Game Match Aggregation and Report-Eligible
 Selection Planning](docs/provider_neutral_game_match_aggregation_and_report_eligible_selection_planning.md)
 defines the staged game-first identity layer. [Phase 6G-G11A](docs/phase_6g_g11a_provider_neutral_game_match_aggregation_selected_identity_foundation_contract.md)
-ships its isolated technical preview: backend-owned deterministic aggregation
-retains every IGDB/Wikidata provider record, while React can explicitly own one
-volatile provider-neutral selected identity. The current G7.1 search remains the
-primary route. [Phase 6G-G11B](docs/phase_6g_g11b_exact_qid_wikidata_profile_source_wikidata_only_report_mvp_contract.md)
-adds only an explicit Wikidata-only action inside that technical preview: one
-fresh exact-QID `wbgetentities` source, deterministic allowlisted projection,
-one source-local current-response report, and the shared evidence/download
-presenter. Selection itself remains request-free. G11B adds no combined report,
-primary-route cutover, persistence, or history. [Phase 6G-G11B.1](docs/phase_6g_g11b_1_bounded_wikidata_linked_item_label_resolution_readability_hardening.md)
-hardens readability inside that same source: one optional labels-only batch
-resolves at most the first 32 stable unique linked QIDs using requested-language
-then English labels. Exact QIDs and entity URLs always remain, unresolved values
-fall back to QID-only text, and label-stage failure does not invalidate the
-  primary source. This is still one community-maintained Wikidata Source Record.
-  [Phase 6G-G11C](docs/phase_6g_g11c_combined_igdb_wikidata_conflict_aware_report_foundation_contract.md)
-  separately adds one explicit Advanced-tools combined action with fresh exact-ID
-  IGDB and exact-QID Wikidata Source Records, truthful one-source partial coverage,
-  and conservative visible differences. [Phase 6G-G11C.1](docs/phase_6g_g11c_1_technical_preview_report_handoff_and_selection_invalidation_closure.md)
-  completes the same technical-preview handoff for eligible IGDB-only selections by
-  reusing the existing G4 operation and shared result presenter. Only a current
-  combined `source_identity_mismatch` invalidates the volatile match and requires a
-  new Resolve/Select; ordinary report/source failures preserve it.
-  [Phase 6G-G11D](docs/phase_6g_g11d_provider_neutral_primary_route_cutover_and_steam_binding_continuity_contract.md)
-  cuts this provider-neutral aggregation and selection owner over to the ordinary
-  `Research a game` route. Eligible IGDB-only, Wikidata-only, and combined
-  selections dispatch their existing report operation from one primary workspace.
-  An exact IGDB member can separately create one volatile Steam compatibility
-  binding for the existing Steam-backed report family; Wikidata-only selection
-  remains truthfully ineligible. Manual research receives only explicit
-  title/scope-revision handoff, while Advanced diagnostics and exact-ID IGDB
-  compatibility remain isolated from ordinary state. Inventory remains exactly
-  twenty-three operations and twenty-two health capabilities.
+introduced deterministic aggregation and volatile provider-neutral selection;
+[G11B](docs/phase_6g_g11b_exact_qid_wikidata_profile_source_wikidata_only_report_mvp_contract.md)
+and [G11B.1](docs/phase_6g_g11b_1_bounded_wikidata_linked_item_label_resolution_readability_hardening.md)
+added the exact-QID Wikidata profile and bounded linked-label readability;
+[G11C](docs/phase_6g_g11c_combined_igdb_wikidata_conflict_aware_report_foundation_contract.md)
+and [G11C.1](docs/phase_6g_g11c_1_technical_preview_report_handoff_and_selection_invalidation_closure.md)
+added conflict-aware IGDB + Wikidata publication and closed the preview handoff.
+[Phase 6G-G11D](docs/phase_6g_g11d_provider_neutral_primary_route_cutover_and_steam_binding_continuity_contract.md)
+now makes that aggregate and one explicit game selection the ordinary `Research a
+game` owner. Eligible IGDB-only, Wikidata-only, and combined selections dispatch
+their existing profile operation from the primary workspace. A selection with an
+exact IGDB member can separately create one volatile Steam binding for the existing
+bounded player-feedback report; that Steam result does not claim Wikidata. Manual
+research receives only explicit title/scope-revision handoff, while Advanced
+diagnostics and exact-ID IGDB compatibility remain isolated from ordinary state.
+Inventory is exactly twenty-three operations and twenty-two health capabilities.
 
 `Phase 6G-G1 — Generalized Evidence and LLM-Synthesized Automatic Report
 Foundation MVP` ships the checked-in-packet, fixed-report foundation: strict
@@ -174,43 +158,29 @@ and unchanged.
 
 ### Current shipped product
 
-The current product turns bounded, manually supplied competitor and player-
-feedback inputs into a decision-ready, evidence-backed brief. It is a portfolio-
-grade workflow for game publishing and market analysis, not a generic chatbot or
-live research agent.
+The current product has two bounded workflows: selected-game automatic reports and
+manually supplied Custom Analysis. It is a portfolio-grade workflow for game
+publishing and market analysis, not a generic chatbot or live research agent.
 
 The current React workflow opens on one continuous **Research a game** path. One
-explicit **Search games** action discovers volatile identity candidates through
-independent Wikidata and configured IGDB helpers; the analyst must confirm a title
-before proceeding. IGDB cards derive a UTC first-release year from the existing
-response and expose current version/parent context, ordered alternative/localized
-titles, match reasons, and ambiguity notes without another request. Identity
-discovery does not start research, create evidence, analyze inputs, or generate a
-report. Provider-wide **About Wikidata** and **About IGDB** links are separate from
-candidate record links: Wikidata cards link to the exact QID, while an IGDB card
-links only to a strictly derived `https://www.igdb.com/games/<slug>` URL and shows
-neutral unavailable text when its response has no linkable slug. The secondary
-**Can't find the right game?** disclosure retains the zero-request entered-title
-fallback and routes it to Advanced → Manual research. Wikidata selection currently
-does the same; neither path enables the automatic report. After an IGDB
-confirmation, **Continue to profile report** moves focus to
-a visible one-source scope without a request. With no Steam binding,
-**Generate profile report** retains the existing one-source behavior. The analyst
-may instead enter a known Steam AppID and expected store title, then review and
-confirm that binding with zero request. Confirmation switches the normal primary
-action to one **Generate report** control. That action always invokes the existing
-G10B path: it reacquires the exact-ID IGDB profile, cleans up the token, fetches the
-fixed no-query Steam Store product page with `en-US` request language, validates
-exact title parity, and attempts four fixed bounded recent English and Simplified-
-Chinese review strata before the shared report stages. A valid current response
-can therefore contain two, four, or six ordered Source Records; unavailable review
-language pairs remain explicit coverage and never trigger a G9B fallback. An exact
-same-AppID Steam age-check redirect is never followed. It instead preserves the
-confirmed binding and any compatible prior result, then offers the existing G10B
-browser handoff: **Prepare browser handoff** creates a volatile pairing,
-**Open Steam page for manual verification** opens only the clean AppID URL, and the
-extension's separate **Send current Steam page to GMI** action transfers a bounded
-capsule after the user has completed every displayed provider step.
+explicit **Search games** action sends one
+`POST /api/game-identities/matches/resolve`, presents one provider-neutral aggregate
+result, preserves its IGDB/Wikidata provider records, and requires the analyst to
+select one game. Search and selection do not acquire a profile, create evidence, or
+generate a report. The selected identity then dispatches the existing G4 IGDB-only,
+G11B Wikidata-only, or G11C combined profile operation. A successful G11C one-source
+partial response is truthful publication, while a profile-source identity mismatch
+invalidates the whole selection.
+
+Only a selected identity with an exact IGDB member may review and confirm a known
+Steam AppID/title binding, and review/confirmation make zero requests. The profile
+action/result remains available after binding. The separate Steam action invokes
+the existing G10B path: exact-ID IGDB + Steam Store + four fixed bounded recent
+English/Simplified-Chinese review strata. Its result never claims that a combined
+selection's Wikidata source participated. Binding identity mismatch clears only the
+Steam binding; ordinary failures preserve valid selection, binding, and compatible
+prior results. An exact same-AppID Steam age-check redirect is never followed and
+may instead use the existing explicit browser handoff.
 Configured selected-profile research-report OpenAI extracts only source-local
 facts with exactly one declared-segment reference per draft and the exact current
 per-fact-type owner-slot quotas, the second call selects primary fact IDs without
@@ -227,7 +197,8 @@ recent-announcement, representative-market, or general multi-source research.
 G9B's limited two-source operation and G9B.2 continuation remain backend/API and
 regression-compatible internal capabilities, not peer primary React actions.
 
-A secondary **Advanced tools** action opens **Manual research**, **Custom
+A secondary **Advanced tools** action opens six cards: **Game identity
+diagnostics**, **Exact-ID IGDB compatibility**, **Manual research**, **Custom
 analysis**, **Saved analysis records**, and **Examples and technical demos**.
 Manual research prepares analyst-supplied material only for Custom Analysis; it
 does not refine the automatic profile report. Saved analysis records is not
@@ -269,7 +240,7 @@ evidence IDs, derives deterministic analysis signals, validates citations, and
 returns inspectable Markdown and JSON through thin delivery layers over shared
 Python services. Streamlit is the stable credential-free demo and reference
 analysis surface; the React `Research a game` primary route plus its secondary
-four-tool `Advanced tools` area is the broader current analyst workspace
+six-tool `Advanced tools` area is the broader current analyst workspace
 and the primary product-evolution surface. CLI remains
 the headless shared-service proof. FastAPI remains a local twenty-three-operation
 delivery wrapper. The implementation stays a modular monolith rather than
@@ -590,10 +561,11 @@ a parity slice. The current React workspace supports:
   messages, overwrite dialog, and the representative required Title field;
 - compact local backend health that remains independent from both catalogue and
   run lifecycles;
-- a selected-game one-source profile panel on the primary route, bound only to
-  explicit IGDB confirmation, with no automatic run; one explicit exact-ID source/
-  report request; a shared strict current-result owner whose checked-in synthetic
-  catalogue is isolated under the Advanced technical-demo leaf; five-state status,
+- a provider-neutral primary route that sends one aggregate Search request,
+  preserves provider records, explicitly selects one game, and dispatches the
+  existing IGDB-only, Wikidata-only, or combined profile operation; its shared
+  strict current-result owner keeps the checked-in synthetic catalogue isolated
+  under the Advanced technical-demo leaf and provides five-state status,
   exact twelve-section and top-finding focus navigation, immediate
   focus-managed claim → fact → source inspection, and exact browser-local
   Markdown/JSON downloads without persistence or history;
@@ -605,17 +577,12 @@ a parity slice. The current React workspace supports:
   imports; mapping review exposes unchanged labels, readiness guidance, find,
   filters, independent sorts, density, selection, and ID-keyed review actions; and
   draft recovery exposes the same-origin Save, Restore, Replace, and Clear lifecycle;
-- the always-visible, top-level Manual Intake provider-neutral identity workflow,
-  where one game name and one explicit **Search games** action start independent
-  Wikidata and configured IGDB requests, nonempty provider groups append in
-  completion order, and each source reports its own state without cross-provider
-  merge, deduplication, ranking, or fallback; Advanced options hold preferred
-  language, IGDB hints, and exact-ID-only lookup, while a zero-request manual
-  fallback remains in its secondary disclosure and opens Manual research;
-  Wikidata candidate actions also open Manual research, while only an explicit
-  IGDB candidate action creates the current report selection. Confirmed identity
-  and optional research objective are independent volatile state, and every identity path still requires
-  explicit local confirmation;
+- read-only **Game identity diagnostics** for the current ordinary aggregate
+  snapshot and an isolated **Exact-ID IGDB compatibility** workspace; opening or
+  returning from either makes no ordinary identity/report request or mutation;
+- a separate exact-IGDB-member Steam binding and result family that preserves the
+  compatible profile action/result, invokes only G10B when generated, and never
+  presents Wikidata as part of the Steam-backed source combination;
 - an explicit Steam News Source Candidate panel for 1–5 known AppIDs, with
   plain-text review, Candidate/Deferred/Excluded states, explicit source-link
   opening/copying, and metadata-only competitor Candidate draft creation;
@@ -875,17 +842,27 @@ Streamlit default mock mode and inspect one cited result through its `cmp-*` or
 ![Streamlit credential-free reference demo](docs/assets/streamlit-demo.png)
 
 For a five-to-eight-minute review of the current React analyst workflow, follow
-the [portfolio demo walkthrough](docs/demo_walkthrough.md). It starts with the
-continuous `Research a game` path and one-source profile report, then makes
-the retained intake, Custom Analysis, saved-analysis, checked-in examples, and
-synthetic automatic-report proof explicitly secondary under Advanced tools.
+the [portfolio demo walkthrough](docs/demo_walkthrough.md). It starts with one
+provider-neutral Search, one explicit game selection, and the supported IGDB-only,
+Wikidata-only, or combined profile. An exact-IGDB-member selection can separately
+bind Steam for the bounded player-feedback result family; retained intake, Custom
+Analysis, saved-analysis, examples, and diagnostics remain secondary.
+
+![Current provider-neutral Research a game route](docs/assets/current/react-provider-neutral-research-route.png)
+
+This current-main image shows the ordinary unified game-match and explicit
+selection journey.
+
+![Current profile and Steam result families](docs/assets/current/react-profile-and-steam-result-families.png)
+
+This current-main image shows the compatible profile action/result and the
+separate exact-IGDB-member Steam-backed family without implying Wikidata
+participation in the Steam result.
 
 ![Current Structured Review and analyst decision workflow evidence](docs/assets/current/react-structured-review-decision-workflow.png)
 
-This current-main image is focused evidence for the Structured Review and
-analyst decision workflow. It is not a complete view of the current primary/
-Advanced workspace; the shell, one-source profile report, and active Custom
-Analysis workflows are verified separately in the live walkthrough.
+This current-main image remains focused evidence for the separate Structured
+Review and analyst decision workflow. It is not a primary-route overview.
 
 The fixed v0.7 image remains historical Release evidence for the Manual Intake
 workspace captured at that tag.
@@ -934,12 +911,12 @@ Vite serves `http://127.0.0.1:5173` and proxies `/api` to
 different development origin; `VITE_GMI_API_BASE` can configure an explicit
 API base for a built frontend.
 
-The G11A proof is available only at **Advanced tools → Examples and technical
-demos → Game match technical preview**. Opening it performs no identity or
-catalogue request. An explicit **Resolve game matches** sends one no-store
-`POST /api/game-identities/matches/resolve`, after which every original provider
-record remains inspectable and a selectable match can create only volatile
-preview-local scope. It never continues to or generates a report.
+The ordinary **Research a game** route owns the G11A aggregate. One explicit
+**Search games** sends one no-store `POST /api/game-identities/matches/resolve`,
+preserves every original provider record, and lets the user explicitly select one
+volatile game identity. A separate Generate action dispatches the eligible existing
+IGDB-only, Wikidata-only, or combined profile operation; Search and selection make
+no report request.
 
 First-time setup:
 
@@ -1284,13 +1261,13 @@ The current product does not include:
   Wikidata profile, their bounded G11C combined/partial profile operation, the
   explicitly bound fixed Steam Store page, and G10B's bounded recent English/Simplified-
   Chinese Steam review samples; broader player-review, competitor/market/recent-
-  announcement research, end-to-end game-name-to-report orchestration, automatic
+  announcement research, wider source orchestration, automatic
   report history, latest-five retention/eviction, or report persistence/reopen.
 
 ## Reviewer links and roadmap
 
 - [Portfolio demo walkthrough](docs/demo_walkthrough.md), [canonical schema `3c.3` sample](docs/sample_report.md), and [synthetic G1 sample](docs/sample_automatic_research_report.md)
-- [Current architecture](docs/architecture.md), [G1 runtime contract](docs/generalized_evidence_llm_automatic_report_foundation_contract.md), [G9B two-source limited-report contract](docs/phase_6g_g9b_explicit_steam_appid_binding_and_igdb_steam_store_two_source_report_contract.md), [G9B.2 browser handoff contract](docs/phase_6g_g9b_2_chrome_edge_webextension_assisted_user_completed_steam_product_page_handoff_contract.md), [G9B.3.1 About-heading correction](docs/phase_6g_g9b_3_1_steam_store_about_structural_marker_and_content_heading_parser_compatibility_correction.md), and [interview positioning](docs/project-positioning.md)
+- [Current architecture](docs/architecture.md), [G11D primary-route contract](docs/phase_6g_g11d_provider_neutral_primary_route_cutover_and_steam_binding_continuity_contract.md), [G11D.1 shell correction](docs/phase_6g_g11d_1_primary_shell_trust_copy_authority_and_header_layout_correction.md), [G1 runtime contract](docs/generalized_evidence_llm_automatic_report_foundation_contract.md), [G9B two-source limited-report contract](docs/phase_6g_g9b_explicit_steam_appid_binding_and_igdb_steam_store_two_source_report_contract.md), [G9B.2 browser handoff contract](docs/phase_6g_g9b_2_chrome_edge_webextension_assisted_user_completed_steam_product_page_handoff_contract.md), and [interview positioning](docs/project-positioning.md)
 - [Milestone history](docs/history/milestone_history.md)
 - [Backend/API boundary planning](docs/backend_api_boundary_planning.md) and [Backend API / React contract boundary planning](docs/backend_api_react_contract_boundary_planning.md)
 - [Current future product north-star planning](docs/game_name_to_automatic_research_report_north_star_rebaseline_planning.md)
@@ -1318,7 +1295,7 @@ Continuity checkpoint at peeled target
 `708caad3a40cf64ba0ba70d930e79aa153af55f2`. Its GitHub Release remains Release
 ID `354836133`; later Phase 5 work did not move or expand that tag.
 
-`v0.8-evidence-to-decision` is the current annotated Release checkpoint. Its
+`v0.8-evidence-to-decision` is the latest published Release checkpoint. Its
 annotated tag object is `a31416ecc23af36a00400ca8157bc08d4630fc52`, fixed
 peeled target is `e9479b22df34756aa5e90702290fbe61b3efd5bb`, and GitHub
 Release [`v0.8 — Evidence-to-Decision Workflow`](https://github.com/Josh-Gamer/game-market-intelligence-agent/releases/tag/v0.8-evidence-to-decision)
@@ -1326,10 +1303,12 @@ is Release ID `359781791`, latest, non-draft, and non-prerelease, published at
 `2026-07-25T14:55:49Z`. Its live body exactly matches the canonical notes in
 [the v0.8 preparation and acceptance record](docs/v0_8_evidence_to_decision_release_preparation.md).
 
-The v0.8 tag remains fixed at the E4 material commit. The earlier E4 status
+The v0.8 tag remains fixed historical evidence at the E4 material commit and does
+not contain the current G11D provider-neutral ordinary journey. Current pushed
+`main` contains substantial post-v0.8 product evolution and is the present product
+tip. The earlier E4 status
 commit `4705ec6ee9429193581a3c01b43779a7b6805055` and the later post-Release
-authority-sync commit advance `main` without moving the Release target. Current
-pushed `main` remains the authority for present repository state. Runtime,
+authority-sync commit advance `main` without moving the Release target. Runtime,
 public schema `3c.3`, provider, analyzers, accepted evidence, privacy, retention,
 and delivery-surface boundaries are unchanged by Release publication; adjacent
 capabilities still require separate approval.

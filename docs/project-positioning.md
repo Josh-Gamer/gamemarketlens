@@ -2,9 +2,10 @@
 
 ## One-line pitch
 
-**Current demonstrated product:** an offline-default game-market analyst workflow
-that converts reviewed competitor/player-feedback inputs into cited analysis,
-with bounded identity and provenance helpers plus deliberate continuity.
+**Current demonstrated product:** search one game, inspect unified provider-neutral
+matches, select it, generate its supported IGDB-only, Wikidata-only, or combined
+profile, optionally bind Steam when an exact IGDB member exists, inspect evidence,
+and download the current response; bounded Custom Analysis remains secondary.
 
 **Approved evolution direction:** enter a game name and receive a trustworthy,
 traceable, downloadable game research report that can be refined when needed.
@@ -23,10 +24,10 @@ provider acceptance. G9B.2.1 and G9B.2.2 sequentially close candidate/subtree an
 Python-exact attribute-whitespace capture parity without expanding that product
 boundary. G6 plans later multi-source coverage and North-Star information
 architecture; G7 implements only the frontend shell
-portion of that architecture. G7.1 clarifies that current shell without widening
-research: provider About links are separate from exact candidate record links,
-manual and Wikidata confirmation continue to Manual research, and only IGDB
-selection enables the current exact-ID report path. The current reports remain partial Route 3 profile
+portion of that architecture. At G7.1 delivery, provider About links were separate
+from candidate record links, and only IGDB selection enabled the report path. G11D
+later supersedes that ordinary-route ownership with one provider-neutral aggregate
+and selected identity. The current reports remain bounded profile
 work, not representative market evidence, the end-to-end multi-source Route 4
 journey, or report history. G10A retains the player-feedback source-method
 planning authority: Valve's documented Steam User Reviews Get List endpoint and
@@ -59,7 +60,8 @@ explicitly selects one volatile game identity. IGDB-only, Wikidata-only, and
 combined selections expose one truthful profile-report action that dispatches the
 existing G4, G11B, or G11C operation. Only a selection with an exact IGDB member
 can review and confirm a known Steam AppID/expected title; that zero-request
-binding switches the visible family to the existing G10B **Generate report** path:
+binding adds the existing G10B **Generate report** path alongside the compatible
+profile action:
 it reacquires IGDB, cleans up its token, fetches one fixed bounded Steam Store page,
 and attempts four fixed recent English/Simplified-Chinese recommendation strata
 before the configured report-provider stages. Unavailable review pairs remain
@@ -83,16 +85,10 @@ report. Saved analysis records is not report history. Analysis examples and the
 synthetic automatic-report catalogue each load only from their own explicit leaf;
 initial mount remains health-only.
 
-G11A adds a third leaf under Examples and technical demos: an isolated provider-
-neutral game-match preview. Only its explicit Resolve action calls one aggregate
-FastAPI operation, which reuses the current bounded IGDB and Wikidata identity
-services, preserves all original provider records, and permits one volatile
-preview-local selected identity. It does not change the G7.1 primary route, current
-automatic-report selection, Steam binding, report sources, or retention. It makes
-zero agent/LLM and report calls. G11B now adds only a separate explicit report
-action for a selectable Wikidata-only match: one fresh exact-QID source, one
-Wikidata Source Record, and one volatile current response. It does not alter the
-primary route, combine providers, persist reports, or implement G11C. G11B.1 now
+G11A first introduced the aggregate in an isolated technical preview. G11D now
+makes that same one-operation aggregate and its volatile selected identity the
+ordinary route owner without changing provider query/transport. G11B adds one
+exact-QID Wikidata Source Record and current-response report; G11B.1
 resolves a stable prefix of at most 32 linked-item labels through one optional
 same-source batch. Requested-language or English labels improve deterministic fact
 readability while exact QIDs and entity URLs always remain; unresolved or failed
@@ -296,19 +292,15 @@ single-operator product-proxy evidence, not human-user validation or a general
 IGDB rejection.
 
 A1 remains the sole current-analysis Source Candidate acquisition method. G4
-remains the one-source automatic-report path; G9B adds only the same reacquired
+remains the IGDB-only automatic-report path; G9B adds only the same reacquired
 exact-ID IGDB profile plus one explicitly bound fixed Steam Store page in its
 separate limited report. C1's fixed IGDB path and E5's one-call Wikidata path
-remain identity-only. E5
-changes initial
-Wikidata discovery to direct lightweight search results and lets React invoke both
-existing routes independently after one explicit Search. G3 makes the current IGDB
-response easier to disambiguate without changing its query, candidate order, or
-public response. Completion order is not quality, and there is no primary-route
-backend aggregation, provider fallback, reconciliation, cross-provider ranking,
-scoring, or automatic confirmation. G11A's separate Advanced technical preview is
-the only current deterministic cross-provider aggregation surface and does not
-amend E5. No candidate-specific IGDB detail link, deterministic
+remain identity-only. E5 historically changed Wikidata discovery to direct
+lightweight results and let React invoke both services independently. G11A added
+backend aggregation; G11D now uses it for the ordinary route. It preserves provider
+records but adds no provider fallback, cross-provider truth winner, scoring, or
+automatic confirmation. G3 makes IGDB responses easier to disambiguate without
+changing query or candidate order. No deterministic
 non-game filter, or cross-provider metadata combination is added. Manual title,
 exact IGDB ID, and known Steam AppID remain analyst-controlled paths. A bounded
 Hades acceptance cannot establish broad identity-search quality.
@@ -357,7 +349,7 @@ autosave, automatic restore, app encryption, sync, or expiry. Restore and Clear
 are explicit, storage failures preserve current memory, and every draft action is
 network-free.
 
-**Local wrapper over production platform.** Twenty current backend operations
+**Local wrapper over production platform.** Twenty-three current backend operations
 prove thin HTTP/React delivery for analysis, one bounded Steam News source-
 candidate method, two bounded identity-only resolvers, metadata continuity, one
   explicit run-scoped private decision-context read, two checked-in automatic-
@@ -367,7 +359,8 @@ candidate method, two bounded identity-only resolvers, metadata continuity, one
   capability-isolated player-feedback browser continuation. G4 owns the sole
   sixteenth operation; direct G9B owns the sole seventeenth; the strict G9B.2 user-
   page route owns the sole eighteenth; direct G10B owns the sole nineteenth; and the
-  G10B browser route owns the sole twentieth.
+  G10B browser route owns the sole twentieth; G11A aggregation, G11B Wikidata-only
+  reporting, and G11C combined/partial reporting own operations 21–23.
 These experimental paths are
 not Route 4, provider-wide acceptance, or representative market/player/competitor
 evidence, and they persist no report. Auth, deployment, broader live research or
@@ -376,21 +369,21 @@ and multi-user infrastructure remain outside current runtime scope.
 
 ## Interview answer map
 
-- **What is the product?** Today, a bounded game-market workflow that converts
-  supplied competitor and player-feedback inputs into an evidence-backed brief;
-  the approved future direction is an automatic, traceable game research report.
+- **What is the product?** Today, a bounded selected-game automatic-report journey
+  plus a separate supplied-input Custom Analysis workflow; durable automatic-
+  report history and refinement remain future work.
 - **Why is it not a chatbot wrapper?** Structured inputs, typed contracts,
   deterministic analyzers, citation validation, and exportable outputs define
   the interaction.
-- **What does React support now?** One continuous `Research a game` primary
-  route supports explicit identity confirmation, the unchanged one-source report,
-  and an optional zero-request Steam binding that switches the primary CTA to one
-  G10B-backed **Generate report** action with bounded bilingual review coverage,
-  review, evidence inspection, and downloads. G9B remains available through its
+- **What does React support now?** One continuous `Research a game` primary route
+  supports one aggregate Search, unified matches, explicit game selection, and
+  IGDB-only, Wikidata-only, or combined profile dispatch. An exact-IGDB-member
+  selection may separately bind Steam for the G10B bounded bilingual result while
+  preserving the compatible profile action/result. G9B remains available through its
   backend/API regression boundary rather than a peer React action. Advanced tools
-  contains Manual research, fresh-file Custom analysis, Saved analysis records, and separate
-  analysis-example/automatic-report technical-demo leaves. The selected exact-ID
-  IGDB profile, compatible composite result, and checked-in proof use the shared
+  contains six cards: read-only diagnostics, isolated exact-ID compatibility,
+  Manual research, Custom analysis, Saved analysis records, and Examples/technical
+  demos. Selected profiles, the compatible Steam result, and checked-in proof use the shared
   five-state summary, exact twelve-section/Top-finding navigation, focus-managed
   evidence inspection, and downloads; the shell also retains one
   bounded official Steam News Source Candidate fetch/review with metadata-only
@@ -493,23 +486,23 @@ Project create retains compatible metadata-only and opt-in atomic continuity mod
 startup configuration, and explicit display models keep list/show private-
 content-free.
 
-React proves that a typed local UI can compose one continuous `Research a game`
-primary route while keeping Manual research, Custom Analysis, Project Records,
-Examples, and technical-demo state under one secondary Advanced area. One volatile
-selected IGDB object and one optional reviewed Steam binding/composite revision
-appear only on the primary profile surface; the lazy checked-in catalogue appears
-only in the automatic-report technical-demo leaf. Explicit one-source/composite/
+React proves that a typed local UI can compose one continuous provider-neutral
+`Research a game` primary route while keeping diagnostics, exact-ID compatibility,
+Manual research, Custom Analysis, Project Records, Examples, and demos under one
+secondary Advanced area. One volatile provider-neutral selected identity and one
+optional exact-IGDB-member Steam binding appear on the primary surface; the lazy
+checked-in catalogue appears only in the automatic-report demo leaf. Explicit profile/Steam/
 example runs use strict compatible current-result ownership, derived status/index,
 deterministic local focus navigation, a focus-managed evidence inspector, and
 browser-local downloads. Initial mount is health-only; catalogue, project, draft,
 selection, Continue, and navigation contracts remain request-scoped and lazy.
 Binding Review/Confirm, selection/open/navigation, and downloads have no URL,
-history, or browser-storage edge. The unbound profile and bound Steam scopes expose
-mutually exclusive Generate actions; the bound action performs only the G10B POST.
-The G11A technical-preview owner remains mounted for ordinary demo-leaf state
-continuity and owns a separate monotonic volatile selection. Opening the leaf is
-request-free; resolving sends exactly one aggregate POST; neither action changes
-the primary-route selected IGDB object or exposes a report action.
+history, or browser-storage edge. The compatible profile and bound Steam scopes
+expose separate Generate actions and current-result families; the Steam action
+performs only the G10B POST and does not add Wikidata to that result.
+The aggregate owner sends exactly one POST per explicit Search and preserves every
+strict provider record. Read-only diagnostics and isolated exact-ID compatibility
+do not mutate ordinary selection.
 Only an exact age-gate outcome exposes explicit Prepare, cancel, and
 user-declared unsupported-assurance actions, while an accepted extension bridge
 triggers the paired submit through the ordinary React API client. The token remains

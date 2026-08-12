@@ -1677,3 +1677,13 @@ recorded after execution in `PROJECT_HANDOFF.md` and
 status commit identities, push read-backs, ahead/behind, cleanliness, remote-
 feature-branch/PR absence, and tag/Release non-mutation facts so this contract
 does not prestate delivery or create a self-referential commit identity.
+
+## G11D.1 current-runtime follow-through
+
+[Phase 6G-G11D.1 — Primary-Shell Trust Copy, Current-Authority Reconciliation,
+and Header Layout Correction](phase_6g_g11d_1_primary_shell_trust_copy_authority_and_header_layout_correction.md)
+corrects only the current shell description and responsive header presentation.
+It states all three existing profile dispatches, keeps the exact-IGDB-member Steam
+result separate, and prevents header/action/health collisions at supported widths
+and real Chrome 200%. It changes no G11D state owner, operation, provider request,
+source, successful report schema, persistence, history, or WebExtension behavior.

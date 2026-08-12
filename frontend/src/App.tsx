@@ -410,7 +410,7 @@ export default function App() {
       <div className={shellStyles.headerLead}>
         <Typography className={shellStyles.title} component="h1" variant="h1">Game Market Intelligence</Typography>
         <Typography className={shellStyles.slogan} component="p">Research one game through a traceable, current-response path.</Typography>
-        <Typography className={shellStyles.trustLine} component="p">Confirm the game, then generate the one-source profile or bind Steam to generate a Steam-backed report that attempts bounded recent English and Simplified Chinese player-feedback samples.</Typography>
+        <Typography className={shellStyles.trustLine} component="p">Select one game, then generate its supported IGDB, Wikidata, or combined profile. Selections with an exact IGDB member may also bind Steam for a bounded English/Simplified-Chinese player-feedback report.</Typography>
       </div>
       <div className={shellStyles.headerActions}>
         <Button

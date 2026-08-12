@@ -246,3 +246,11 @@ change, SPARQL, GraphQL, REST migration, recursive expansion, model-memory namin
 agent assistance, frontend production redesign, dependency, lockfile, Environment,
 WebExtension production change, live request, credential access, persistence, or
 history.
+
+## G11D current-runtime follow-through
+
+[G11D](phase_6g_g11d_provider_neutral_primary_route_cutover_and_steam_binding_continuity_contract.md)
+later dispatches the unchanged G11B/G11B.1 report from the ordinary route for a
+Wikidata-only selected identity and through G11C for combined selection. This
+hardening still adds no operation, provider family, public schema, persistence,
+history, or Steam eligibility.

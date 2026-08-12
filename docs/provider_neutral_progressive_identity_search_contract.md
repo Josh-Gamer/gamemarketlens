@@ -45,21 +45,17 @@ confirmation, source, API, persistence, URL/history, or browser-storage behavior
 
 Later [Phase 6G-G11](provider_neutral_game_match_aggregation_and_report_eligible_selection_planning.md)
 became planning authority for normalized provider records, non-destructive game-
-match aggregation, and provider-neutral selected identity. The separately shipped
-[G11A isolated technical preview](phase_6g_g11a_provider_neutral_game_match_aggregation_selected_identity_foundation_contract.md)
-does not amend this primary-route runtime contract: current provider groups,
-completion-ordered publication, and the no-cross-provider-deduplication rule remain
-current truth on `Research a game`. G11A aggregation and selection live only under
-Advanced technical demos; primary cutover remains gated on separately approved
-G11C combined-report compatibility. G11B now supplies only the separately explicit
-Wikidata-only report action inside that technical preview; it does not amend this
-primary-route search contract. G11B.1 changes only same-source linked-item
-readability inside that report: at most one bounded labels-only batch, with exact
-QID fallback, no identity request change, and no primary-route cutover.
+match aggregation, and provider-neutral selected identity. G11A first shipped that
+owner in an isolated technical preview; G11B/G11B.1 added the exact-QID Wikidata
+profile path and linked-item readability; G11C added combined/partial reporting.
+[G11D](phase_6g_g11d_provider_neutral_primary_route_cutover_and_steam_binding_continuity_contract.md)
+now supersedes E5/G7.1 ordinary-route ownership with one aggregate Search and one
+provider-neutral selected identity. E5 remains historical authority for the two
+bounded provider-specific identity services and its delivery-time workflow.
 
-## Current user workflow
+## E5/G7.1 delivery-time user workflow
 
-The `Research a game` primary route exposes one identity workflow:
+At E5/G7.1 delivery, the `Research a game` primary route exposed this workflow:
 
 ```text
 enter one game name
@@ -369,6 +365,12 @@ G11B later adds `POST /api/research-reports/wikidata-game-profile` as operation
 twenty-two. It performs a fresh exact-QID profile acquisition only after an
 explicit preview-local Wikidata-only report action; it does not change this
 identity search operation, its request, or its candidate response.
+
+G11C later adds combined/partial reporting as operation twenty-three, and G11D
+then promotes G11A aggregation into ordinary `Research a game`. Current React sends
+one `POST /api/game-identities/matches/resolve` per explicit Search; it no longer
+publishes provider groups independently. The underlying provider-specific routes,
+queries, projections, and privacy boundaries documented here remain compatible.
 
 The existing IGDB request count, fields/query, route, Model D token lifecycle,
 guard/latch, ordering, status/taxonomy projection, no-store behavior, and optional
