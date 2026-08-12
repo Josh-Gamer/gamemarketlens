@@ -3923,9 +3923,54 @@ The runtime remains exactly twenty-three FastAPI operations and twenty-two healt
 capabilities. G7.1 remains the primary route and G11D remains separately gated.
 The public schemas, analysis `3c.3`, model/source behavior, successful exactly-two-
 call G4/G11B/G11C contracts, persistence/history, dependencies/lockfiles,
-Environment configuration, and WebExtension production are unchanged. All browser
-and automated verification plus material/status delivery identifiers are recorded
-by this section's pushed-status correction after successful direct delivery.
+Environment configuration, and WebExtension production are unchanged.
+
+Material commit `84a55cacdcdca821aa75c6286db19c1336c1f4b6` (`fix: close
+G11C preview report handoff`) has exact tree
+`da9d25dc38bf35bf91687e52f1a14e11142446d1`, the starting baseline as its sole
+parent, and exact 13-file / 846-insertion / 34-deletion scope. Verification passed
+Ruff format over 276 files, Ruff lint, strict mypy over 179 source files, 55
+focused pytest tests, clean and seven-variable-hostile full pytest at 1,641/1,641,
+frontend focused 3-file / 59-test and default-parallel 46-file / 793-test Vitest,
+frontend typecheck and 610-module production build, and unchanged WebExtension
+typecheck / 12-file / 64-test / production and acceptance builds. Static gates
+confirmed 23 FastAPI method/path operations, 22 health capabilities, unchanged
+production Python, unchanged WebExtension production/dependencies/locks, unchanged
+project dependency/Environment files, clean diff/encoding/LF/final-LF/mode/secret
+scans, and valid changed-document headings/fences/new links/history row.
+
+Fake/offline Chrome acceptance covered IGDB-only selection, Generate, the shared
+four views, both downloads, evidence-inspector focus return, combined 2-of-2
+success with three unresolved-difference groups, ordinary-failure continuity,
+terminal mismatch recovery, and a truthful one-source partial. Exact 320, 390,
+and 640 CSS-pixel checks had no root overflow or visible-button overlap. Mandatory
+real Chrome 200% acceptance measured DPR 2.5 at 768 CSS pixels, 760-pixel client
+and scroll widths, zero overflow, and zero visible-button overlap; the IGDB-only
+and combined success / ordinary failure / mismatch paths passed. Edge at DPR 1.25
+independently passed the same critical IGDB-only and combined continuity/mismatch
+smoke with clean console and no overflow. The loopback ledger confirmed one exact
+IGDB source call plus exactly one extractor and one synthesizer call, and exactly
+two OpenAI calls for successful combined publication; no live provider ran.
+
+Clean primary `main` fast-forwarded without a merge commit and first-pushed only
+material as `d730c0a..84a55ca`. Immediate native local, fetched `origin/main`,
+fresh `FETCH_HEAD`, direct remote `main`, and GitHub connector read-back aligned at
+the material commit with ahead/behind zero/zero, and no same-name pull request or
+remote feature branch exists. The command-runner sandbox had generic plus Git-
+specific HTTP(S) proxy variables injected to an unavailable loopback endpoint;
+the approved non-sandbox process had those variables unset but direct HTTPS was
+unreachable. Windows User/Machine and Git system/global/local persistent proxy
+scopes remained unset/no-match, SSH overrides were irrelevant to the HTTPS remote,
+and DNS resolved. The user-authorized listener check identified a user-controlled
+loopback proxy; one exact command-scoped `ls-remote` proved it, and only required
+native Git fetch/direct-read/push commands used it. Failed attempts were excluded.
+No repository, Windows, Git, Clash/Mihomo, DNS, SSH, or Environment persistence
+occurred, and no provider or live-source permission was implied. This compact
+status correction changes exactly this file and
+`docs/history/milestone_history.md`; its own pushed SHA is intentionally not
+self-recorded. No remote feature branch, pull request, tag, GitHub Release, or
+Release metadata was created.
+
 ### Phase 6G-G11C — Combined IGDB + Wikidata Conflict-Aware Report Foundation
 
 This completed `Advanced-tools technical-preview runtime / exact-ID IGDB plus
