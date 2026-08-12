@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-08-12
+Last updated: 2026-08-13
 
 ## Authority and repository baseline
 
@@ -9,6 +9,60 @@ Repository: [Josh-Gamer/game-market-intelligence-agent](https://github.com/Josh-
 Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
+
+## Phase 6G-G11D.1 — Primary-Shell Trust Copy, Current-Authority Reconciliation, and Header Layout Correction
+
+G11D.1 is implemented, verified, fast-forwarded, and first-pushed from starting
+pushed `main` `3771b082212da88c0c552d8dddd3beb85079d9c7`. Material commit
+`980a06791b63c795ef865c9fa3b471755ff8d55d` (`feat: correct Phase
+6G-G11D.1 primary shell authority`) has tree
+`e574a4e91e931f2f7bf1378c5867072202cc3dae`, the starting baseline as its sole
+parent, and exact 17-file / 507-insertion / 353-deletion scope. Its repository-
+owned authority is the [G11D.1 contract](docs/phase_6g_g11d_1_primary_shell_trust_copy_authority_and_header_layout_correction.md).
+
+The React header now states the current provider-neutral route truth: one selected
+game can dispatch its supported IGDB-only, Wikidata-only, or combined profile, and
+only a selection with an exact IGDB member may separately bind Steam for the
+bounded English/Simplified-Chinese player-feedback report. The profile action and
+result remain compatible with the separate Steam family. A shrinkable two-column
+header grid, earlier single-column reflow, header-local non-wrapping Advanced action,
+and bounded health-detail wrapping remove narrow/zoom overlap without global button
+or navigation behavior changes. Current authority prose and two synthetic-loopback
+PNG screenshots now match G11D; historical delivery-time and fixed Release evidence
+remain unchanged. Inventory remains exactly 23 method/path operations and 22 health
+capabilities.
+
+Verification passed Ruff format/lint, strict mypy over 179 sources, 55 focused plus
+two exact inventory pytest tests, clean and seven-variable-hostile 1,641-test full
+pytest runs, frontend typecheck / 14 focused tests / default-parallel 46-file and
+793-test Vitest / 607-module build, and unchanged WebExtension typecheck / 12-file
+and 64-test Vitest / production and acceptance builds. A lockfile-fixed
+WebExtension `npm ci` restored the otherwise absent isolated-worktree dependencies;
+package manifests and lockfiles remained byte-unchanged. Requiring only pre-existing
+prepared dependencies is not a viable isolated-worktree verification contract;
+lockfile-fixed `npm ci` must be permitted when that worktree has no `node_modules`.
+Markdown, link, table, Mermaid, encoding, privacy, PNG, mode, and exact scope checks
+passed. Fake-only Chrome acceptance covered the provider-neutral Search/Select and
+IGDB/Wikidata/combined/partial profile paths, separate Steam binding/result,
+selection-versus-binding invalidation, ordinary-failure continuity, six Advanced
+cards, focus-managed evidence, exact downloads, clean console, and loopback-only
+network. Exact 320/390/640/1024/1280/1440 CSS-pixel checks found no root overflow,
+header overlap, or Advanced-label wrapping; the user set and confirmed real Chrome
+page zoom at exactly 200% and the same acceptance passed there.
+
+The clean primary `main` fast-forwarded without a merge commit and first-pushed only
+material as `3771b08..980a067`. Fresh native fetch, `FETCH_HEAD`, local `main`,
+`origin/main`, direct remote `main`, and GitHub commit/tree/parent/file read-back
+aligned at material with ahead/behind zero/zero. Initial native Git attempts failed
+through an unreachable command-runner Process proxy path and were excluded. Under
+explicit user authorization, a read-only loopback listener query identified a
+user-controlled candidate, one exact command-scoped `ls-remote` validated it, and
+only required HTTPS Git fetch/read/push commands used it. Windows User/Machine, Git,
+repository, proxy application, DNS, Environment, and provider settings remain
+unchanged. The feature branch is local-only; no pull request, tag, GitHub Release,
+or Release-metadata action occurred. This compact correction changes only this file
+and `docs/history/milestone_history.md`; its own final pushed SHA is intentionally
+not self-recorded.
 
 ## Phase 6G-G11D — Provider-Neutral Primary-Route Cutover and Steam-Binding Continuity
 
