@@ -12,10 +12,12 @@ repository files at that SHA as the source of truth.
 
 ## Phase 6G-G11D — Provider-Neutral Primary-Route Cutover and Steam-Binding Continuity
 
-G11D is implemented on the local feature branch and awaiting verified direct
-fast-forward delivery from starting pushed `main`
-`21777ff325c09699586767d89cead59471ea1a2c`. Its repository-owned execution
-authority is
+G11D is implemented, verified, fast-forwarded, and first-pushed from starting
+pushed `main` `21777ff325c09699586767d89cead59471ea1a2c`. Material commit
+`463a80a52526991a5f6f9e93df1917c0405cd209` (`feat: cut over
+provider-neutral primary research route`) has tree
+`996b079626b61086196e2fd90847904181241c04` and the starting baseline as its
+sole parent. Its repository-owned execution authority is
 [the G11D contract](docs/phase_6g_g11d_provider_neutral_primary_route_cutover_and_steam_binding_continuity_contract.md).
 
 The ordinary `Research a game` route now owns one aggregate request, one unified
@@ -33,8 +35,15 @@ explicit title and local scope revision. The API remains exactly twenty-three
 operations and twenty-two health capabilities; public report schemas, provider
 queries, source/report core behavior, persistence/history, and WebExtension
 production code are unchanged. Material commit and push/reconciliation facts are
-intentionally pending until their commands complete; the compact correction will
-update only this file and `docs/history/milestone_history.md`.
+recorded in that contract and the milestone history. The clean primary `main`
+fast-forwarded without a merge commit and first-pushed only material as
+`21777ff..463a80a`; fresh native fetch, `FETCH_HEAD`, local `main`,
+`origin/main`, direct remote `main`, and GitHub commit read-back aligned at the
+material commit with ahead/behind zero/zero. The feature branch remains
+local-only and no pull request, tag, GitHub Release, or Release metadata was
+created. This compact pushed-status correction changes only this file and
+`docs/history/milestone_history.md`; its own final pushed SHA is intentionally
+not self-recorded.
 
 Baseline used to prepare Phase 5A-A4:
 `1d6ee8b43936f2eff61e289a5098eba414d23d11` (`docs: record Windows Vitest worker contract push status`)
