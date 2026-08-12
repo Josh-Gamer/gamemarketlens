@@ -44,8 +44,13 @@ fall back to QID-only text, and label-stage failure does not invalidate the
   [Phase 6G-G11C](docs/phase_6g_g11c_combined_igdb_wikidata_conflict_aware_report_foundation_contract.md)
   separately adds one explicit Advanced-tools combined action with fresh exact-ID
   IGDB and exact-QID Wikidata Source Records, truthful one-source partial coverage,
-  and conservative visible differences. It does not cut over the primary route or
-  claim independent verification.
+  and conservative visible differences. [Phase 6G-G11C.1](docs/phase_6g_g11c_1_technical_preview_report_handoff_and_selection_invalidation_closure.md)
+  completes the same technical-preview handoff for eligible IGDB-only selections by
+  reusing the existing G4 operation and shared result presenter. Only a current
+  combined `source_identity_mismatch` invalidates the volatile match and requires a
+  new Resolve/Select; ordinary report/source failures preserve it. The primary route
+  remains G7.1, inventory remains twenty-three operations and twenty-two health
+  capabilities, and G11D remains separately gated.
 
 `Phase 6G-G1 — Generalized Evidence and LLM-Synthesized Automatic Report
 Foundation MVP` ships the checked-in-packet, fixed-report foundation: strict

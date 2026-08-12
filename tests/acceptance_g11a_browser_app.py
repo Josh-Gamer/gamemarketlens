@@ -1,9 +1,10 @@
-"""Loopback fake-provider app for Phase 6G-G11A/G11B/G11B.1/G11C acceptance."""
+"""Loopback fake-provider app for Phase 6G-G11A/G11B/G11B.1/G11C/G11C.1 acceptance."""
 
 from __future__ import annotations
 
 import asyncio
 import json
+import sys
 from collections.abc import Callable
 from dataclasses import replace
 from importlib import import_module
@@ -39,7 +40,12 @@ from game_market_intel.identity.wikidata_models import (
     WikidataIdentityResolveRequest,
 )
 from game_market_intel.services.research_reports import ResearchReportPipelineError
+from game_market_intel.services.selected_igdb_research_report import (
+    SelectedIgdbResearchReportRequest,
+    SelectedIgdbResearchReportService,
+)
 from game_market_intel.services.selected_igdb_wikidata_research_report import (
+    SelectedIgdbWikidataResearchReportError,
     SelectedIgdbWikidataResearchReportRequest,
     SelectedIgdbWikidataResearchReportService,
 )
@@ -244,12 +250,24 @@ class _FakeWikidataIdentityService:
 
 _fake_igdb = _FakeIgdbIdentityService()
 _fake_wikidata = _FakeWikidataIdentityService()
+sys.modules.setdefault(
+    "selected_profile_openai_test_support",
+    import_module("tests.integration.selected_profile_openai_test_support"),
+)
+_igdb_report_test_module = import_module(
+    "tests.integration.test_backend_selected_igdb_report_api"
+)
 _wikidata_report_test_module = import_module(
     "tests.integration.test_backend_selected_wikidata_report_api"
 )
 _g11c_report_test_module = import_module(
     "tests.integration.test_backend_selected_igdb_wikidata_report_api"
 )
+_igdb_report_service = cast(
+    Callable[[Any], tuple[Any, Any, Any]],
+    getattr(_igdb_report_test_module, "_service"),
+)
+_igdb_fake_source = cast(type[Any], getattr(_igdb_report_test_module, "FakeSource"))
 _wikidata_report_service = cast(
     Callable[[Any | None], tuple[Any, Any, Any]],
     getattr(_wikidata_report_test_module, "_service"),
@@ -341,6 +359,8 @@ _labels_unavailable_profile = _browser_profile(
     ),
 )
 
+_igdb_source = _igdb_fake_source("Solo IGDB Beacon")
+_igdb_report, _igdb_extractor, _igdb_synthesizer = _igdb_report_service(_igdb_source)
 _wikidata_report, _wikidata_source, _wikidata_openai = _wikidata_report_service(None)
 _all_labels_report, _all_labels_source, _all_labels_openai = _wikidata_report_service(
     _wikidata_fake_source(_all_labels_profile)
@@ -351,6 +371,29 @@ _partial_labels_report, _partial_labels_source, _partial_labels_openai = (
 _labels_unavailable_report, _labels_unavailable_source, _labels_unavailable_openai = (
     _wikidata_report_service(_wikidata_fake_source(_labels_unavailable_profile))
 )
+
+
+class _AcceptanceSelectedIgdbReportService:
+    def __init__(self) -> None:
+        self.attempts = 0
+
+    async def run(self, request: SelectedIgdbResearchReportRequest) -> Any:
+        self.attempts += 1
+        if self.attempts == 2:
+            raise ResearchReportPipelineError(
+                "Synthetic IGDB report-provider failure for continuity acceptance.",
+                kind="provider_execution",
+            )
+        result = await _igdb_report.run(request)
+        print(
+            "G11C1_IGDB_ACCEPTANCE_LEDGER "
+            f"attempt={self.attempts} "
+            f"source_calls={len(_igdb_source.calls)} "
+            f"extractor_calls={_igdb_extractor.calls} "
+            f"synthesizer_calls={_igdb_synthesizer.calls}",
+            flush=True,
+        )
+        return result
 
 
 class _AcceptanceSelectedWikidataReportService:
@@ -421,6 +464,7 @@ class _AcceptanceSelectedWikidataReportService:
         return result
 
 
+_selected_igdb_report = _AcceptanceSelectedIgdbReportService()
 _selected_wikidata_report = _AcceptanceSelectedWikidataReportService()
 _g11c_settings = cast(
     Callable[[], AppSettings], getattr(_g11c_report_test_module, "_settings")
@@ -441,6 +485,13 @@ _g11c_report = SelectedIgdbWikidataResearchReportService(
     _g11c_settings,
     openai_client=_g11c_openai,
 )
+_g11c_partial_openai = _g11c_openai_type()
+_g11c_partial_report = SelectedIgdbWikidataResearchReportService(
+    _g11c_igdb_source_type(),
+    _g11c_wikidata_source_type(fail=True),
+    _g11c_settings,
+    openai_client=_g11c_partial_openai,
+)
 
 
 class _AcceptanceSelectedIgdbWikidataReportService:
@@ -454,6 +505,25 @@ class _AcceptanceSelectedIgdbWikidataReportService:
                 "Synthetic combined report-provider failure for continuity acceptance.",
                 kind="provider_execution",
             )
+        if self.attempts == 3:
+            raise SelectedIgdbWikidataResearchReportError(
+                "source_identity_mismatch",
+                (
+                    "The fresh exact sources contradict the selected strong relation. "
+                    "Resolve and select the game again."
+                ),
+                409,
+                "fresh_cross_source_relation",
+            )
+        if self.attempts == 4:
+            result = await _g11c_partial_report.run(request)
+            print(
+                "G11C1_PARTIAL_ACCEPTANCE_LEDGER "
+                f"attempt={self.attempts} "
+                f"openai_calls={len(_g11c_partial_openai.responses.calls)}",
+                flush=True,
+            )
+            return result
         result = await _g11c_report.run(request)
         print(
             "G11C_ACCEPTANCE_LEDGER "
@@ -481,6 +551,10 @@ app = create_app(
     settings=_settings,
     identity_service=cast(IdentityResolverService, _fake_igdb),
     wikidata_identity_service=cast(WikidataIdentityService, _fake_wikidata),
+    selected_igdb_report_service=cast(
+        SelectedIgdbResearchReportService,
+        _selected_igdb_report,
+    ),
     selected_wikidata_report_service=cast(
         SelectedWikidataResearchReportService,
         _selected_wikidata_report,

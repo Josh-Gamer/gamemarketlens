@@ -239,3 +239,17 @@ acceptance, credential or `.env` inspection, remote feature branch, PR, tag, or
 Release. Delivery uses one local-only feature branch and direct fast-forward
 `main` delivery only after all required static, unit, integration, frontend,
 Chrome, Edge, 320/390/640 CSS-pixel, and real Chrome 200% gates pass.
+
+## G11C.1 current-runtime follow-through
+
+The statements above retain G11C delivery-time truth. [Phase 6G-G11C.1 —
+Technical-Preview Report-Handoff and Selection-Invalidation Closure](phase_6g_g11c_1_technical_preview_report_handoff_and_selection_invalidation_closure.md)
+later makes only two frontend lifecycle corrections. First, an eligible explicit
+IGDB-only preview selection reuses the existing G4 operation and shared presenter;
+it creates no new API operation, source, schema, or model call. Second, only the
+current combined operation envelope category `source_identity_mismatch` now clears
+the volatile selection, aggregate result, prior report, and inspectors, preserves
+input values, and requires a new Resolve/Select with focus recovery. Ordinary
+failures preserve compatible continuity, and a successful `igdb_partial` or
+`wikidata_partial` remains a successful replacement. Inventory stays exactly 23
+operations and 22 health capabilities; G7.1 stays primary and G11D stays gated.

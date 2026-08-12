@@ -1202,7 +1202,7 @@ account, storage, history, URL-state, or persistence edge.
 | `sources/steam_news.py` | Fixed public Steam News transport, bounds, validation, and safe candidate projection |
 | `identity/` | Strict IGDB and Wikidata identity models; provider-neutral IGDB Model D service/adapter/transport; separate bounded Wikidata service/transport and guard; G11A deterministic provider-record projection and non-destructive match aggregation |
 | `api/` | Twenty-three-operation local-only FastAPI wrapper with strict source, identity, G11A aggregate match, G11B exact-QID Wikidata profile report, G11C combined/partial IGDB + Wikidata profile report, project, G2 example-report, G4 selected-report, G9B/G10B direct reports, and user-page mappings |
-| `frontend/` | One continuous `Research a game` default path plus four secondary `Advanced tools`, an isolated G11A match-preview leaf with volatile selected identity and explicit G11B Wikidata-only or G11C combined current report, one automatic-report-only selected IGDB object, one volatile reviewed Steam binding/composite revision, process-memory-only browser pairing lifecycle, compatible selected/composite/checked-in current-response review, volatile identity confirmation, live triage, read-only Custom Analysis history, MUI foundation, bounded Manual Intake mapping, and separate browser-local draft |
+| `frontend/` | One continuous `Research a game` default path plus four secondary `Advanced tools`, an isolated G11A match-preview leaf with volatile selected identity and explicit existing-path IGDB-only, G11B Wikidata-only, or G11C combined current report handoff, terminal combined source-identity invalidation, one automatic-report-only selected IGDB object on the unchanged primary route, one volatile reviewed Steam binding/composite revision, process-memory-only browser pairing lifecycle, compatible selected/composite/checked-in current-response review, volatile identity confirmation, live triage, read-only Custom Analysis history, MUI foundation, bounded Manual Intake mapping, and separate browser-local draft |
 | `webextension/` | Shared browser-neutral TypeScript contracts plus Chromium production/offline-test adapters for one explicit active-tab capsule handoff through React; generated builds remain untracked |
 | `ui/streamlit_app.py` | Streamlit Examples, Custom, results, downloads, and optional local records |
 | `cli.py` | Non-interactive Examples, Custom, preview, outputs, and optional record commands |
@@ -1717,9 +1717,18 @@ The delivery seams remain separately gated:
   publication, and at most three complete-representation deterministic
   unresolved-difference groups. It keeps both sources separate and adds no Steam
   migration or primary-route cutover.
+- [G11C.1](phase_6g_g11c_1_technical_preview_report_handoff_and_selection_invalidation_closure.md)
+  adds no operation or source. The Advanced preview locally derives the exact
+  existing G4 request for a selectable IGDB-only match and reuses the shared
+  report presenter. Only the combined operation's current
+  `source_identity_mismatch` clears its volatile selection, aggregate result,
+  report, and inspectors and returns focus to Resolve; ordinary failures preserve
+  continuity and one-source partial responses remain successful publications.
 
-G11A, G11B, and G11C are implemented only to their named runtime contracts.
-Provider-neutral primary-route cutover, Steam binding migration, a third source,
+G11A, G11B, G11C, and G11C.1 are implemented only to their named runtime
+contracts. The API remains exactly twenty-three operations and health remains
+exactly twenty-two capabilities. G7.1 remains the primary route. G11D,
+provider-neutral primary-route cutover, Steam binding migration, a third source,
 agent assistance, and persistence/history require separate implementation
 approval.
 

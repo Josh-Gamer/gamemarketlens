@@ -101,6 +101,13 @@ same-source batch. Requested-language or English labels improve deterministic fa
 readability while exact QIDs and entity URLs always remain; unresolved or failed
 label resolution falls back safely to QID-only text. The result is still one
 community-maintained source, not independent verification or provider agreement.
+G11C adds the separate combined/partial exact-source action, and G11C.1 closes
+the preview handoff for eligible IGDB-only selections by reusing the existing G4
+route and shared presenter. The preview therefore offers truthful explicit
+IGDB-only, Wikidata-only, and combined actions. Only a current combined
+`source_identity_mismatch` invalidates its volatile selected match and requires
+a new Resolve/Select; ordinary failures preserve continuity. This adds no route,
+source, model behavior, persistence, primary-route cutover, or G11D capability.
 
 Candidate work survives identity changes, but a workspace-local monotonic
 confirmation epoch prevents silent reuse: a new confirmation, even with the same
@@ -481,7 +488,10 @@ the sole tenth, A1 the sole eleventh, C1 the sole twelfth, E3 the sole thirteent
 G2 the sole fourteenth/fifteenth pair, G4 the sole sixteenth, direct G9B the sole
 seventeenth, G9B.2 the sole eighteenth, direct G10B the sole nineteenth, and the
 G10B browser continuation the sole twentieth, and G11A aggregate game matching the
-sole twenty-first. G11B's Wikidata-only report is the sole twenty-second.
+sole twenty-first. G11B's Wikidata-only report is the sole twenty-second and
+G11C's combined/partial report is the sole twenty-third. G11C.1 reuses G4 and
+therefore changes neither that operation inventory nor the exact twenty-two
+health capabilities.
 Project create retains compatible metadata-only and opt-in atomic continuity modes. The project root exists only in backend
 startup configuration, and explicit display models keep list/show private-
 content-free.

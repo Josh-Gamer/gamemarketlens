@@ -225,3 +225,12 @@ entity URLs always remain, and optional-stage failure preserves the primary
 projection. The composite remains one community-maintained Wikidata Source Record
 and changes no primary request, allowlist, public schema, API operation, model-call
 count, primary route, persistence/history boundary, or G11C status.
+
+## G11C.1 current-runtime follow-through
+
+The G11B statements above retain their delivery-time truth. [Phase 6G-G11C.1 —
+Technical-Preview Report-Handoff and Selection-Invalidation Closure](phase_6g_g11c_1_technical_preview_report_handoff_and_selection_invalidation_closure.md)
+later completes only the separate IGDB-only preview handoff by reusing G4 and adds
+terminal invalidation only for the combined G11C response category
+`source_identity_mismatch`. The Wikidata-only G11B request, result, error, retry,
+selection, source, label, model-call, and presenter contracts remain unchanged.

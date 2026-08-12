@@ -564,7 +564,16 @@ creates no second Source Record or model input, and changes no operation, public
   triangulation. The existing nested automatic-report schema and shared status
   priority remain unchanged; successful publication uses exactly two `store=False`
   OpenAI calls. G11C adds no primary-route cutover, third source, Steam migration,
-  persistence/history, agent assistance, or live-provider acceptance.
+  persistence/history, agent assistance, or live-provider acceptance. `Phase
+  6G-G11C.1 — Technical-Preview Report-Handoff and Selection-Invalidation Closure`
+  changes only that Advanced technical-preview frontend: an eligible explicit
+  IGDB-only selection now reuses the existing G4 action and shared presenter with
+  no new operation, while only a current combined `source_identity_mismatch`
+  clears the volatile selection, aggregate result, prior report, and inspectors
+  and returns focus to Resolve. Ordinary failures and successful one-source partial
+  reports retain their existing continuity. G7.1 remains the primary route; the
+  runtime remains exactly twenty-three operations and twenty-two health
+  capabilities, and G11D remains separately gated.
 Phase 6G-G8A — Deterministic
 Structured-Fact Projection and Text-Only Extraction Runtime Foundation hardens
 that unchanged one-source G4 path: the adapter now returns its existing canonical

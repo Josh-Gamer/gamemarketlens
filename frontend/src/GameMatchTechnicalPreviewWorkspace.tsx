@@ -13,6 +13,7 @@ import Typography from "@mui/material/Typography";
 import {
   isAbortError,
   resolveGameIdentityMatches,
+  runIgdbGameProfileResearchReport,
   runIgdbWikidataGameProfileResearchReport,
   runWikidataGameProfileResearchReport
 } from "./api";
@@ -21,6 +22,8 @@ import {
   type AutomaticReportResultTab
 } from "./AutomaticResearchReportResult";
 import type {
+  SelectedAutomaticReportResearchObject,
+  SelectedIgdbAutomaticResearchReportRunData,
   SelectedWikidataAutomaticReportResearchObject,
   SelectedWikidataAutomaticResearchReportRunData,
   SelectedIgdbWikidataAutomaticReportResearchObject,
@@ -248,10 +251,12 @@ export function GameMatchTechnicalPreviewWorkspace({ active }: { active: boolean
   const [announcement, setAnnouncement] = useState("");
   const [reportState, setReportState] = useState<ReportState>("idle");
   const [reportResult, setReportResult] = useState<
+    SelectedIgdbAutomaticResearchReportRunData |
     SelectedWikidataAutomaticResearchReportRunData |
     SelectedIgdbWikidataAutomaticResearchReportRunData | null
   >(null);
   const [reportEnvelope, setReportEnvelope] = useState<ApiEnvelope<
+    SelectedIgdbAutomaticResearchReportRunData |
     SelectedWikidataAutomaticResearchReportRunData |
     SelectedIgdbWikidataAutomaticResearchReportRunData
   > | null>(null);
@@ -415,6 +420,22 @@ export function GameMatchTechnicalPreviewWorkspace({ active }: { active: boolean
     }, 0);
   }
 
+  function igdbReportSelection(): SelectedAutomaticReportResearchObject | null {
+    if (!selected || !result || !selected.capabilities.identity_selectable ||
+        !selected.capabilities.runtime_report_supported ||
+        selected.capabilities.source_coverage_available.length !== 1 ||
+        selected.capabilities.source_coverage_available[0] !== "igdb" ||
+        selected.matchClassification !== "single_source" ||
+        !Number.isSafeInteger(selected.igdbId) || selected.igdbId === null ||
+        selected.igdbId < 1 || selected.wikidataQid !== null) return null;
+    return {
+      provider: "igdb",
+      sourceGameId: selected.igdbId,
+      title: selected.displayTitle,
+      selectionRevision: selected.selectionRevision
+    };
+  }
+
   function wikidataReportSelection(): SelectedWikidataAutomaticReportResearchObject | null {
     if (!selected || !result || !selected.capabilities.runtime_report_supported ||
         selected.capabilities.source_coverage_available.length !== 1 ||
@@ -450,26 +471,85 @@ export function GameMatchTechnicalPreviewWorkspace({ active }: { active: boolean
     };
   }
 
-  function reportSelectionKey(value: SelectedWikidataAutomaticReportResearchObject): string {
-    return [value.wikidataQid, value.selectedMatchId, value.aggregationRevision,
-      String(value.selectionRevision), value.requestedLanguage].join("|");
+  function igdbReportSelectionKey(
+    value: SelectedAutomaticReportResearchObject,
+    identity: SelectedGameIdentity
+  ): string {
+    return ["igdb", identity.selectedMatchId, identity.aggregationRevision,
+      String(value.selectionRevision), String(value.sourceGameId), value.title].join("|");
+  }
+
+  function wikidataReportSelectionKey(
+    value: SelectedWikidataAutomaticReportResearchObject
+  ): string {
+    return ["wikidata", value.selectedMatchId, value.aggregationRevision,
+      String(value.selectionRevision), value.wikidataQid,
+      value.requestedLanguage].join("|");
   }
 
   function combinedReportSelectionKey(
     value: SelectedIgdbWikidataAutomaticReportResearchObject
   ): string {
-    return [value.selectedMatchId, value.matchClassification,
+    return ["combined", value.selectedMatchId, value.matchClassification,
       value.aggregationRevision, String(value.selectionRevision),
       value.requestedLanguage, ...value.memberSourceReferences.map((reference) =>
         `${reference.provider}:${reference.recordId}:${String(reference.providerRecordId)}:${reference.selectedRecordTitle}`)
     ].join("|");
   }
 
+  async function generateIgdbReport(): Promise<void> {
+    const reportSelection = igdbReportSelection();
+    if (!reportSelection || !selected) return;
+    const key = igdbReportSelectionKey(reportSelection, selected);
+    const hasCompatibleReport = reportResult?.operation ===
+      "research_report_igdb_game_profile_run" && reportTargetKey === key;
+    const failureAnnouncement = hasCompatibleReport
+      ? "The IGDB-only report failed safely. A prior compatible report remains reviewable."
+      : "The IGDB-only report failed safely. No automatic report was published.";
+    reportControllerRef.current?.abort();
+    const controller = new AbortController();
+    reportControllerRef.current = controller;
+    const revision = ++reportRequestRevision.current;
+    setReportState("pending");
+    setReportEnvelope(null);
+    setAnnouncement(`Generating an IGDB-only report for ${reportSelection.title}.`);
+    try {
+      const nextEnvelope = await runIgdbGameProfileResearchReport(
+        reportSelection,
+        controller.signal
+      );
+      if (controller.signal.aborted || revision !== reportRequestRevision.current) return;
+      setReportEnvelope(nextEnvelope);
+      if (nextEnvelope.data) {
+        setReportResult(nextEnvelope.data);
+        setReportTargetKey(key);
+        setReportState("completed");
+        setActiveReportTab("report");
+        setInspectedClaimId(null);
+        inspectorOpener.current = null;
+        setAnnouncement("IGDB-only automatic report ready.");
+        globalThis.setTimeout(() =>
+          document.getElementById("automatic-report-result-heading")?.focus(), 0);
+      } else {
+        setReportState("failed");
+        setAnnouncement(failureAnnouncement);
+      }
+    } catch (error) {
+      if (!isAbortError(error) && revision === reportRequestRevision.current) {
+        setReportState("failed");
+        setAnnouncement(failureAnnouncement);
+      }
+    } finally {
+      if (revision === reportRequestRevision.current) reportControllerRef.current = null;
+    }
+  }
+
   async function generateWikidataReport(): Promise<void> {
     const reportSelection = wikidataReportSelection();
     if (!reportSelection) return;
-    const key = reportSelectionKey(reportSelection);
-    const hasCompatibleReport = reportResult !== null && reportTargetKey === key;
+    const key = wikidataReportSelectionKey(reportSelection);
+    const hasCompatibleReport = reportResult?.operation ===
+      "research_report_wikidata_game_profile_run" && reportTargetKey === key;
     const failureAnnouncement = hasCompatibleReport
       ? "The Wikidata-only report failed safely. A prior compatible report remains reviewable."
       : "The Wikidata-only report failed safely. No automatic report was published.";
@@ -511,6 +591,32 @@ export function GameMatchTechnicalPreviewWorkspace({ active }: { active: boolean
     }
   }
 
+  function invalidateCombinedSelection(): void {
+    requestRevision.current += 1;
+    controllerRef.current?.abort();
+    controllerRef.current = null;
+    reportRequestRevision.current += 1;
+    reportControllerRef.current?.abort();
+    reportControllerRef.current = null;
+    setState("idle");
+    setResult(null);
+    setEnvelope(null);
+    setSelected(null);
+    lastSelectButton.current = null;
+    setReportState("idle");
+    setReportEnvelope(null);
+    setReportResult(null);
+    setReportTargetKey(null);
+    setActiveReportTab("report");
+    setInspectedClaimId(null);
+    inspectorOpener.current = null;
+    setAnnouncement(
+      "Fresh source identity no longer matches the selected game. " +
+      "Resolve game matches and select again."
+    );
+    globalThis.setTimeout(() => resolveButton.current?.focus(), 0);
+  }
+
   async function generateCombinedReport(): Promise<void> {
     const reportSelection = combinedReportSelection();
     if (!reportSelection) return;
@@ -544,6 +650,9 @@ export function GameMatchTechnicalPreviewWorkspace({ active }: { active: boolean
         setAnnouncement("Combined IGDB and Wikidata automatic report ready.");
         globalThis.setTimeout(() =>
           document.getElementById("automatic-report-result-heading")?.focus(), 0);
+      } else if (nextEnvelope.errors.some((error) =>
+        error.category === "source_identity_mismatch")) {
+        invalidateCombinedSelection();
       } else {
         setReportState("failed");
         setAnnouncement(failureAnnouncement);
@@ -586,12 +695,20 @@ export function GameMatchTechnicalPreviewWorkspace({ active }: { active: boolean
   }));
   const primaryMatches = result?.matches.filter((match) => match.presentation_group === "primary") ?? [];
   const secondaryMatches = result?.matches.filter((match) => match.presentation_group === "secondary") ?? [];
-  const reportSelection = wikidataReportSelection();
+  const igdbSelection = igdbReportSelection();
+  const wikidataSelection = wikidataReportSelection();
   const combinedSelection = combinedReportSelection();
-  const currentReportKey = reportSelection ? reportSelectionKey(reportSelection) :
+  const currentReportKey = igdbSelection && selected ?
+    igdbReportSelectionKey(igdbSelection, selected) :
+    wikidataSelection ? wikidataReportSelectionKey(wikidataSelection) :
     combinedSelection ? combinedReportSelectionKey(combinedSelection) : null;
-  const compatibleReport = reportResult && currentReportKey &&
-    reportTargetKey === currentReportKey ? reportResult : null;
+  const expectedReportOperation = igdbSelection ?
+    "research_report_igdb_game_profile_run" :
+    wikidataSelection ? "research_report_wikidata_game_profile_run" :
+    combinedSelection ? "research_report_igdb_wikidata_game_profile_run" : null;
+  const compatibleReport = reportResult && currentReportKey && expectedReportOperation &&
+    reportResult.operation === expectedReportOperation && reportTargetKey === currentReportKey ?
+    reportResult : null;
 
   return <section
     aria-labelledby="game-match-technical-preview-heading"
@@ -609,7 +726,7 @@ export function GameMatchTechnicalPreviewWorkspace({ active }: { active: boolean
       <ul className={styles.boundaries}>
         <li>Match aggregation itself makes no agent, LLM, or report call.</li>
         <li>Original provider records remain inspectable; discovery records are not evidence.</li>
-        <li>An explicit Wikidata-only selection can run the bounded G11B report; IGDB-only selection stays on its existing route.</li>
+        <li>Explicit IGDB-only and Wikidata-only selections can run their existing bounded G4 and G11B report paths in this preview.</li>
         <li>An explicit selectable IGDB + Wikidata match can run the G11C conflict-aware report. Selection and report remain volatile current-response state.</li>
       </ul>
     </Card>
@@ -705,7 +822,28 @@ export function GameMatchTechnicalPreviewWorkspace({ active }: { active: boolean
     </section> : null}
 
     {selected ? <SelectedSummary headingRef={selectedHeading} onClear={clearSelected} selected={selected} /> : null}
-    {reportSelection ? <Card className={[cardStyles.panel, styles.selected].join(" ")} component="section">
+    {igdbSelection ? <Card className={[cardStyles.panel, styles.selected].join(" ")} component="section">
+      <Typography component="h3" variant="h3">IGDB-only automatic report</Typography>
+      <Typography component="p">
+        Uses the existing G4 fresh exact-ID IGDB profile path and configured bounded two-call automatic-report path. It adds no Wikidata, Steam, or another source and remains volatile and current-response-only.
+      </Typography>
+      <Button
+        className={[buttonStyles.button, buttonStyles.primary].join(" ")}
+        disabled={reportState === "pending"}
+        onClick={() => void generateIgdbReport()}
+        type="button"
+        variant="contained"
+      >{reportState === "pending" ? "Generating IGDB report…" : "Generate IGDB-only report"}</Button>
+      {reportState === "pending" && compatibleReport ? <Typography component="p">
+        The previous compatible report remains reviewable while this attempt runs.
+      </Typography> : null}
+      {reportState === "failed" ? <EnvelopeMessages
+        errors={reportEnvelope?.errors ?? []}
+        label="IGDB report messages"
+        warnings={reportEnvelope?.warnings ?? []}
+      /> : null}
+    </Card> : null}
+    {wikidataSelection ? <Card className={[cardStyles.panel, styles.selected].join(" ")} component="section">
       <Typography component="h3" variant="h3">Wikidata-only automatic report</Typography>
       <Typography component="p">
         Uses one fresh exact-QID Wikidata entity snapshot and the configured bounded two-call OpenAI report path. It does not combine IGDB or any second source.

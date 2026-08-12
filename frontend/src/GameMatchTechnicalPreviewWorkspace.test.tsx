@@ -6,16 +6,19 @@ import type { SelectedWikidataAutomaticResearchReportRunData } from "./automatic
 import type { GameIdentityMatchResolveData } from "./gameIdentityMatches";
 import {
   createAutomaticResearchReportRunData,
+  createSelectedIgdbResearchReportRunData,
   createSelectedIgdbWikidataResearchReportRunData
 } from "./test/automaticResearchReportFixture";
 import { createGameIdentityMatchResolveData } from "./test/gameIdentityMatchFixture";
 
 const {
   resolveGameIdentityMatchesMock,
+  runIgdbGameProfileResearchReportMock,
   runIgdbWikidataGameProfileResearchReportMock,
   runWikidataGameProfileResearchReportMock
 } = vi.hoisted(() => ({
   resolveGameIdentityMatchesMock: vi.fn(),
+  runIgdbGameProfileResearchReportMock: vi.fn(),
   runIgdbWikidataGameProfileResearchReportMock: vi.fn(),
   runWikidataGameProfileResearchReportMock: vi.fn()
 }));
@@ -24,6 +27,7 @@ vi.mock("./api", () => ({
   isAbortError: (error: unknown) =>
     error instanceof DOMException && error.name === "AbortError",
   resolveGameIdentityMatches: resolveGameIdentityMatchesMock,
+  runIgdbGameProfileResearchReport: runIgdbGameProfileResearchReportMock,
   runIgdbWikidataGameProfileResearchReport:
     runIgdbWikidataGameProfileResearchReportMock,
   runWikidataGameProfileResearchReport: runWikidataGameProfileResearchReportMock
@@ -57,6 +61,32 @@ function wikidataReportData(): SelectedWikidataAutomaticResearchReportRunData {
     json_export: base.json_export,
     run_metadata: base.run_metadata
   };
+}
+
+function igdbReportData() {
+  const data = createSelectedIgdbResearchReportRunData();
+  data.research_source = {
+    provider: "igdb",
+    source_game_id: 101,
+    title: "Synthetic Lantern"
+  };
+  data.json_export.research_object = {
+    ...data.json_export.research_object,
+    title: "Synthetic Lantern",
+    canonical_source_id: "101",
+    canonical_url: "https://www.igdb.com/games/synthetic-lantern",
+    revision: 1
+  };
+  data.json_export.source_records[0] = {
+    ...data.json_export.source_records[0],
+    provider_source_id: "101",
+    canonical_url: "https://www.igdb.com/games/synthetic-lantern",
+    source_label: "IGDB Synthetic Lantern",
+    research_object_revision: 1
+  };
+  data.rendered_markdown = "# Synthetic Lantern automatic research report\n";
+  data.json_export.markdown = data.rendered_markdown;
+  return data;
 }
 
 function igdbOnlyData(): GameIdentityMatchResolveData {
@@ -185,6 +215,7 @@ function enterRequiredInput(): void {
 
 beforeEach(() => {
   resolveGameIdentityMatchesMock.mockReset();
+  runIgdbGameProfileResearchReportMock.mockReset();
   runIgdbWikidataGameProfileResearchReportMock.mockReset();
   runWikidataGameProfileResearchReportMock.mockReset();
   Object.defineProperty(HTMLElement.prototype, "scrollIntoView", {
@@ -347,6 +378,213 @@ describe("GameMatchTechnicalPreviewWorkspace", () => {
     await waitFor(() => expect(inspect).toHaveFocus());
   });
 
+  it("invalidates a combined selection on a first source identity mismatch", async () => {
+    resolveGameIdentityMatchesMock.mockResolvedValue(
+      envelope(createGameIdentityMatchResolveData())
+    );
+    runIgdbWikidataGameProfileResearchReportMock.mockResolvedValue({
+      data: null,
+      warnings: [],
+      errors: [{
+        category: "source_identity_mismatch",
+        message: "Provider-private first-attempt detail.",
+        field: null
+      }]
+    });
+    render(<GameMatchTechnicalPreviewWorkspace active />);
+    enterRequiredInput();
+    const resolveButton = screen.getByRole("button", { name: "Resolve game matches" });
+    fireEvent.click(resolveButton);
+    fireEvent.click(await screen.findByRole("button", {
+      name: "Select Synthetic Lantern"
+    }));
+    fireEvent.click(screen.getByRole("button", { name: "Generate combined report" }));
+
+    expect(await screen.findByText(
+      "Fresh source identity no longer matches the selected game. " +
+      "Resolve game matches and select again."
+    )).toBeInTheDocument();
+    await waitFor(() => expect(resolveButton).toHaveFocus());
+    expect(screen.queryByRole("heading", { name: "Selected game identity" }))
+      .not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Unified game identity matches" }))
+      .not.toBeInTheDocument();
+    expect(screen.queryByText("Provider-private first-attempt detail."))
+      .not.toBeInTheDocument();
+  });
+
+
+  it.each(["member_source_references[1]", "fresh_cross_source_relation"])(
+    "invalidates a combined selection for source identity mismatch at %s",
+    async (field) => {
+      resolveGameIdentityMatchesMock.mockResolvedValue(
+        envelope(createGameIdentityMatchResolveData())
+      );
+      const run = createSelectedIgdbWikidataResearchReportRunData();
+      runIgdbWikidataGameProfileResearchReportMock
+        .mockResolvedValueOnce({ data: run, warnings: [], errors: [] })
+        .mockResolvedValueOnce({
+          data: null,
+          warnings: [],
+          errors: [{
+            category: "source_identity_mismatch",
+            message: "Provider-private mismatch detail.",
+            field
+          }]
+        });
+      render(<GameMatchTechnicalPreviewWorkspace active />);
+      enterRequiredInput();
+      const resolveButton = screen.getByRole("button", { name: "Resolve game matches" });
+
+      fireEvent.click(resolveButton);
+      fireEvent.click(await screen.findByRole("button", {
+        name: "Select Synthetic Lantern"
+      }));
+      const generate = screen.getByRole("button", { name: "Generate combined report" });
+      fireEvent.click(generate);
+      const resultHeading = await screen.findByRole("heading", {
+        name: "Combined IGDB + Wikidata conflict-aware report"
+      });
+      expect(resultHeading).toBeInTheDocument();
+      const inspect = screen.getByRole("button", {
+        name: "Inspect release_date difference"
+      });
+      fireEvent.click(inspect);
+      expect(await screen.findByRole("heading", {
+        name: "release_date unresolved difference"
+      })).toBeInTheDocument();
+
+      fireEvent.click(generate);
+      expect(await screen.findByText(
+        "Fresh source identity no longer matches the selected game. " +
+        "Resolve game matches and select again."
+      )).toBeInTheDocument();
+      await waitFor(() => expect(resolveButton).toHaveFocus());
+      expect(screen.getByLabelText("Game name")).toHaveValue("Synthetic Lantern");
+      expect(screen.getByLabelText("Preferred language")).toHaveValue("en-US");
+      expect(screen.queryByRole("heading", { name: "Selected game identity" }))
+        .not.toBeInTheDocument();
+      expect(screen.queryByRole("heading", {
+        name: "Unified game identity matches"
+      })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /Generate .* report/ }))
+        .not.toBeInTheDocument();
+      expect(screen.queryByRole("heading", {
+        name: "Combined IGDB + Wikidata conflict-aware report"
+      })).not.toBeInTheDocument();
+      expect(screen.queryByRole("heading", {
+        name: "release_date unresolved difference"
+      })).not.toBeInTheDocument();
+      expect(screen.queryByText("Provider-private mismatch detail."))
+        .not.toBeInTheDocument();
+    }
+  );
+
+  it.each([
+    "provider_execution",
+    "source_upstream",
+    "research_report_busy",
+    "network_error",
+    "invalid_backend_response"
+  ])(
+    "preserves a combined selection and compatible result for %s",
+    async (category) => {
+      resolveGameIdentityMatchesMock.mockResolvedValue(
+        envelope(createGameIdentityMatchResolveData())
+      );
+      const run = createSelectedIgdbWikidataResearchReportRunData();
+      runIgdbWikidataGameProfileResearchReportMock
+        .mockResolvedValueOnce({ data: run, warnings: [], errors: [] })
+        .mockResolvedValueOnce({
+          data: null,
+          warnings: [],
+          errors: [{ category, message: "Safe ordinary failure.", field: null }]
+        });
+      render(<GameMatchTechnicalPreviewWorkspace active />);
+      enterRequiredInput();
+      const resolveButton = screen.getByRole("button", { name: "Resolve game matches" });
+      fireEvent.click(resolveButton);
+      fireEvent.click(await screen.findByRole("button", {
+        name: "Select Synthetic Lantern"
+      }));
+      const generate = screen.getByRole("button", { name: "Generate combined report" });
+      fireEvent.click(generate);
+      const resultHeading = await screen.findByRole("heading", {
+        name: "Combined IGDB + Wikidata conflict-aware report"
+      });
+      fireEvent.click(screen.getByRole("button", {
+        name: "Inspect release_date difference"
+      }));
+      const inspector = await screen.findByRole("heading", {
+        name: "release_date unresolved difference"
+      });
+      fireEvent.click(generate);
+
+      expect(await screen.findByText(
+        "The combined report failed safely. A prior compatible report remains reviewable."
+      )).toBeInTheDocument();
+      expect(resultHeading).toBeInTheDocument();
+      expect(inspector).toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: "Selected game identity" }))
+        .toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: "Unified game identity matches" }))
+        .toBeInTheDocument();
+      expect(generate).toBeEnabled();
+      expect(resolveButton).not.toHaveFocus();
+    }
+  );
+
+  it("treats a one-source partial combined response as successful publication", async () => {
+    resolveGameIdentityMatchesMock.mockResolvedValue(
+      envelope(createGameIdentityMatchResolveData())
+    );
+    const first = createSelectedIgdbWikidataResearchReportRunData();
+    const partial = createSelectedIgdbWikidataResearchReportRunData();
+    partial.json_export.source_coverage.publication_mode = "igdb_partial";
+    partial.json_export.source_coverage.collected_source_count = 1;
+    partial.json_export.source_coverage.sources[1] = {
+      provider: "wikidata",
+      status: "failed",
+      source_id: null,
+      source_error_code: "source_upstream",
+      explanation: "Fresh exact-QID Wikidata profile was unavailable."
+    };
+    partial.json_export.selection_binding.fresh_cross_source_relation =
+      "relation_unverified";
+    partial.json_export.conflict_groups = [];
+    runIgdbWikidataGameProfileResearchReportMock
+      .mockResolvedValueOnce({ data: first, warnings: [], errors: [] })
+      .mockResolvedValueOnce({
+        data: partial,
+        warnings: [{
+          category: "source_partial",
+          message: "One source was unavailable.",
+          field: null
+        }],
+        errors: []
+      });
+    render(<GameMatchTechnicalPreviewWorkspace active />);
+    enterRequiredInput();
+    fireEvent.click(screen.getByRole("button", { name: "Resolve game matches" }));
+    fireEvent.click(await screen.findByRole("button", {
+      name: "Select Synthetic Lantern"
+    }));
+    const generate = screen.getByRole("button", { name: "Generate combined report" });
+    fireEvent.click(generate);
+    await screen.findByRole("heading", {
+      name: "Combined IGDB + Wikidata conflict-aware report"
+    });
+    fireEvent.click(generate);
+
+    expect(await screen.findByText("igdb_partial")).toBeInTheDocument();
+    expect(screen.getByText("1 of 2")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Selected game identity" }))
+      .toBeInTheDocument();
+    expect(generate).toBeEnabled();
+    expect(screen.queryByText(/Resolve game matches and select again/))
+      .not.toBeInTheDocument();
+  });
+
   it("preserves a prior result on cancellation and safe failure", async () => {
     const data = createGameIdentityMatchResolveData();
     const pending = deferred<ApiEnvelope<GameIdentityMatchResolveData>>();
@@ -422,8 +660,17 @@ describe("GameMatchTechnicalPreviewWorkspace", () => {
       "The current IGDB profile report exists on the primary Research a game route."
     )).toBeInTheDocument();
     expect(screen.getAllByText("single source")).not.toHaveLength(0);
-    expect(screen.queryByRole("button", { name: /generate|continue/i }))
+    const igdbSelect = screen.getByRole("button", { name: "Select Synthetic Lantern" });
+    expect(screen.queryByRole("button", { name: "Generate IGDB-only report" }))
       .not.toBeInTheDocument();
+    fireEvent.click(igdbSelect);
+    expect(screen.getByRole("button", { name: "Generate IGDB-only report" }))
+      .toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Generate Wikidata-only report" }))
+      .not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Generate combined report" }))
+      .not.toBeInTheDocument();
+    expect(runIgdbGameProfileResearchReportMock).not.toHaveBeenCalled();
 
     fireEvent.click(resolveButton);
     expect(await screen.findByText(
@@ -442,6 +689,128 @@ describe("GameMatchTechnicalPreviewWorkspace", () => {
     expect(screen.getAllByText(/Original provider records retained/)).toHaveLength(2);
     expect(resolveGameIdentityMatchesMock).toHaveBeenCalledTimes(4);
     rendered.unmount();
+  });
+
+  it("reports a first IGDB-only failure truthfully and permits retry", async () => {
+    resolveGameIdentityMatchesMock.mockResolvedValue(envelope(igdbOnlyData()));
+    runIgdbGameProfileResearchReportMock
+      .mockResolvedValueOnce({
+        data: null,
+        warnings: [],
+        errors: [{ category: "provider_execution", message: "Safe failure.", field: null }]
+      })
+      .mockResolvedValueOnce({ data: igdbReportData(), warnings: [], errors: [] });
+    render(<GameMatchTechnicalPreviewWorkspace active />);
+    enterRequiredInput();
+    fireEvent.click(screen.getByRole("button", { name: "Resolve game matches" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Select Synthetic Lantern" }));
+    const generate = screen.getByRole("button", { name: "Generate IGDB-only report" });
+
+    fireEvent.click(generate);
+    expect(await screen.findByText(
+      "The IGDB-only report failed safely. No automatic report was published."
+    )).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: /automatic research report result/ }))
+      .not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Selected game identity" }))
+      .toBeInTheDocument();
+
+    fireEvent.click(generate);
+    expect(await screen.findByRole("heading", {
+      name: "Synthetic Lantern automatic research report"
+    })).toBeInTheDocument();
+    expect(runIgdbGameProfileResearchReportMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("reuses the existing G4 action for an explicit IGDB-only selection", async () => {
+    resolveGameIdentityMatchesMock.mockResolvedValue(envelope(igdbOnlyData()));
+    const pending = deferred<ApiEnvelope<ReturnType<typeof igdbReportData>>>();
+    runIgdbGameProfileResearchReportMock
+      .mockReturnValueOnce(pending.promise)
+      .mockResolvedValueOnce({
+        data: null,
+        warnings: [],
+        errors: [{ category: "provider_execution", message: "Safe failure.", field: null }]
+      });
+    const createObjectURL = vi.fn()
+      .mockReturnValueOnce("blob:igdb-markdown")
+      .mockReturnValueOnce("blob:igdb-json");
+    const revokeObjectURL = vi.fn();
+    vi.stubGlobal("URL", { createObjectURL, revokeObjectURL });
+    const downloads: Array<{ filename: string; href: string }> = [];
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(
+      function (this: HTMLAnchorElement) {
+        downloads.push({ filename: this.download, href: this.href });
+      }
+    );
+    render(<GameMatchTechnicalPreviewWorkspace active />);
+    enterRequiredInput();
+
+    fireEvent.click(screen.getByRole("button", { name: "Resolve game matches" }));
+    const select = await screen.findByRole("button", { name: "Select Synthetic Lantern" });
+    expect(runIgdbGameProfileResearchReportMock).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: "Generate IGDB-only report" }))
+      .not.toBeInTheDocument();
+
+    fireEvent.click(select);
+    const generate = screen.getByRole("button", { name: "Generate IGDB-only report" });
+    expect(screen.queryByRole("button", { name: "Generate Wikidata-only report" }))
+      .not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Generate combined report" }))
+      .not.toBeInTheDocument();
+    fireEvent.click(generate);
+    fireEvent.click(generate);
+    expect(runIgdbGameProfileResearchReportMock).toHaveBeenCalledTimes(1);
+    expect(runIgdbGameProfileResearchReportMock.mock.calls[0]![0]).toEqual({
+      provider: "igdb",
+      sourceGameId: 101,
+      title: "Synthetic Lantern",
+      selectionRevision: 1
+    });
+    expect(runIgdbGameProfileResearchReportMock.mock.calls[0]![1])
+      .toBeInstanceOf(AbortSignal);
+
+    pending.resolve({ data: igdbReportData(), warnings: [], errors: [] });
+    const resultHeading = await screen.findByRole("heading", {
+      name: "Synthetic Lantern automatic research report"
+    });
+    await waitFor(() => expect(resultHeading).toHaveFocus());
+    expect(screen.getByRole("heading", { name: "Selected IGDB game-profile report" }))
+      .toBeInTheDocument();
+    for (const tab of ["Report", "Evidence", "Markdown", "JSON"]) {
+      expect(screen.getByRole("tab", { name: tab })).toBeInTheDocument();
+    }
+    fireEvent.click(screen.getByRole("button", {
+      name: "Download automatic report Markdown"
+    }));
+    fireEvent.click(screen.getByRole("button", {
+      name: "Download automatic report JSON"
+    }));
+    expect(downloads).toEqual([
+      {
+        filename: "synthetic-lantern-igdb-101-automatic-report.md",
+        href: "blob:igdb-markdown"
+      },
+      {
+        filename: "synthetic-lantern-igdb-101-automatic-report.json",
+        href: "blob:igdb-json"
+      }
+    ]);
+    expect(revokeObjectURL.mock.calls).toEqual([
+      ["blob:igdb-markdown"], ["blob:igdb-json"]
+    ]);
+
+    fireEvent.click(generate);
+    expect(await screen.findByText(
+      "The IGDB-only report failed safely. A prior compatible report remains reviewable."
+    )).toBeInTheDocument();
+    expect(resultHeading).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Resolve game matches" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Select Synthetic Lantern" }));
+    expect(screen.queryByRole("heading", {
+      name: "Synthetic Lantern automatic research report"
+    })).not.toBeInTheDocument();
   });
 
   it("requires explicit Wikidata-only selection before one report action", async () => {

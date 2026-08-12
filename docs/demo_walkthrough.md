@@ -224,18 +224,27 @@ show exact focus return.
 
 Repeat with the synthetic partial-provider, hard-conflict, one-to-many ambiguity,
 and IGDB-only fixtures. Partial coverage retains the valid Wikidata result; conflict
-and ambiguity remain visible and non-selectable; IGDB-only truthfully notes that G4
-exists only on the primary route while the preview still cannot hand it off. Start
-a deferred request after a successful result, cancel it, and show the prior result
-remains reviewable with focus returned to Resolve. Leave for another demo leaf and
-return to prove result/selection continuity without another request or primary-
-route mutation.
+and ambiguity remain visible and non-selectable. Select IGDB-only and confirm that
+selection sends no report request, then choose **Generate IGDB-only report**. The
+preview reuses the existing G4 exact-ID POST and shared Report/Evidence/Markdown/JSON
+presenter; it adds no operation or source. Start a deferred match request after a
+successful result, cancel it, and show the prior match result remains reviewable
+with focus returned to Resolve. Leave for another demo leaf and return to prove
+ordinary mounted continuity without primary-route mutation.
 
-Close with the boundary: G11A adds the sole twenty-first API operation and a
-volatile isolated preview. It adds no provider request shape, report source,
-agent/LLM call, persistence/history, live-provider acceptance, or G11C. G11B's
-separately explicit Wikidata-only action is demonstrated next and does not change
-G11A's identity aggregation boundary.
+For the combined fixture, publish one success, then show that an ordinary report
+failure preserves the selected identity, aggregate result, compatible report, and
+retry action. A later exact `source_identity_mismatch` is different: the preview
+clears the volatile selection, aggregate result, prior report, and open inspector,
+preserves the entered values, announces that Resolve/Select is required, and moves
+focus to **Resolve game matches**. Resolve and select again; a one-source partial
+response is a successful replacement, not terminal invalidation.
+
+Close with the boundary: G11A adds the sole twenty-first API operation, G11B the
+sole twenty-second, and G11C the sole twenty-third. G11C.1 adds none: it is a
+frontend-only handoff/lifecycle correction. Inventory remains 23 operations and 22
+health capabilities, G7.1 remains primary, and G11D, persistence/history, live-
+provider acceptance, and primary-route cutover remain separately gated.
 
 ## Optional selected Wikidata-only profile report demo
 

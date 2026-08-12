@@ -3893,6 +3893,39 @@ Environment, Git/Windows/Clash/DNS/SSH configuration, remote URL, dependency,
 helper/script, provider traffic, credential/private artifact, tag, GitHub Release,
 or Release metadata.
 
+### Phase 6G-G11C.1 — Technical-Preview Report-Handoff and Selection-Invalidation Closure
+
+This approved `frontend-only Advanced technical-preview runtime correction /
+existing G4 handoff reuse / combined terminal selection lifecycle closure` slice
+started from exact pushed `main` `d730c0a28f919d003e47dba3c1265ed6776fc9ce`,
+tree `57b09fc05631761babdf4cba01f80e34862e5b54`, whose sole parent is
+`fe76538f308e204fb78277cc8aaa43e02e6ff049`. It adds no backend operation or
+production Python change.
+
+An eligible explicit IGDB-only selected match now derives only the existing G4
+ID/title/revision request and calls `POST /api/research-reports/igdb-game-profile`
+through the existing client. Selection remains request-free. The shared automatic-
+report presenter retains Report, Evidence, Markdown, JSON, inspector, focus, and
+exact download ownership. Route/type-scoped compatibility keys plus the operation
+discriminant prevent IGDB, Wikidata, and combined results from crossing selection
+families.
+
+Only a current combined envelope error category `source_identity_mismatch` now
+invalidates the volatile selected identity, aggregate match result/envelope, prior
+report/target/envelope, pending ownership, and open inspectors. Inputs remain,
+late invalidated completions are ignored, a safe live-region message requires a
+new Resolve/Select, and focus returns to **Resolve game matches**. Ordinary source,
+provider, busy, network, or invalid-response failures preserve the selected match,
+aggregate result, compatible report, inspector/tab continuity, and retry; combined
+one-source partials remain successful replacement publications.
+
+The runtime remains exactly twenty-three FastAPI operations and twenty-two health
+capabilities. G7.1 remains the primary route and G11D remains separately gated.
+The public schemas, analysis `3c.3`, model/source behavior, successful exactly-two-
+call G4/G11B/G11C contracts, persistence/history, dependencies/lockfiles,
+Environment configuration, and WebExtension production are unchanged. All browser
+and automated verification plus material/status delivery identifiers are recorded
+by this section's pushed-status correction after successful direct delivery.
 ### Phase 6G-G11C — Combined IGDB + Wikidata Conflict-Aware Report Foundation
 
 This completed `Advanced-tools technical-preview runtime / exact-ID IGDB plus
