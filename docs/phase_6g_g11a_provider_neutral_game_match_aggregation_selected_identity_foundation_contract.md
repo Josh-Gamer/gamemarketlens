@@ -221,6 +221,15 @@ Input edits invalidate the result without a request. Because App keeps the owner
 mounted, ordinary demo-leaf round trips preserve valid result and selection state
 without touching primary-route state.
 
+## G11D current-runtime follow-through
+
+G11A remains the authority for deterministic provider-record normalization,
+non-destructive match aggregation, and provider-neutral volatile selection.
+[G11D](phase_6g_g11d_provider_neutral_primary_route_cutover_and_steam_binding_continuity_contract.md)
+later moved that same owner onto ordinary `Research a game`; it did not change the
+G11A operation, provider queries, record/match models, persistence boundary, or
+zero-agent aggregation behavior.
+
 ## Privacy, verification, and non-goals
 
 G11A reads no model setting, imports no OpenAI adapter, defines no prompt, and

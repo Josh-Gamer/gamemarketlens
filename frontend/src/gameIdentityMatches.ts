@@ -18,8 +18,8 @@ export type MatchClassification =
   | "unresolved";
 export type RuntimeReportReasonCode =
   | "current_igdb_profile_report_on_primary_route"
-  | "current_wikidata_profile_report_in_technical_preview"
-  | "current_igdb_wikidata_profile_report_in_technical_preview"
+  | "current_wikidata_profile_report_on_primary_route"
+  | "current_igdb_wikidata_profile_report_on_primary_route"
   | "identity_not_selectable"
   | "runtime_report_not_supported";
 export type ReportGenerationReasonCode =
@@ -29,11 +29,11 @@ export type ReportGenerationReasonCode =
 
 const RUNTIME_REPORT_EXPLANATIONS: Record<RuntimeReportReasonCode, string> = {
   current_igdb_profile_report_on_primary_route:
-    "The current IGDB profile report exists on the primary Research a game route.",
-  current_wikidata_profile_report_in_technical_preview:
-    "The exact-QID Wikidata profile report is available after explicit Wikidata-only selection in this technical preview.",
-  current_igdb_wikidata_profile_report_in_technical_preview:
-    "The combined exact-ID IGDB and exact-QID Wikidata profile report is available after explicit combined selection in this technical preview.",
+    "The exact-ID IGDB profile report is available after explicit IGDB-only selection on the primary Research a game route.",
+  current_wikidata_profile_report_on_primary_route:
+    "The exact-QID Wikidata profile report is available after explicit Wikidata-only selection on the primary Research a game route.",
+  current_igdb_wikidata_profile_report_on_primary_route:
+    "The combined exact-ID IGDB and exact-QID Wikidata profile report is available after explicit combined selection on the primary Research a game route.",
   identity_not_selectable:
     "This identity is not selectable, so no report route is available.",
   runtime_report_not_supported:
@@ -496,8 +496,8 @@ function isCapabilities(value: unknown): value is GameIdentityMatchCapabilities 
       : providers.join(",") === "igdb"
         ? "current_igdb_profile_report_on_primary_route"
         : providers.join(",") === "wikidata"
-          ? "current_wikidata_profile_report_in_technical_preview"
-          : "current_igdb_wikidata_profile_report_in_technical_preview";
+          ? "current_wikidata_profile_report_on_primary_route"
+          : "current_igdb_wikidata_profile_report_on_primary_route";
   const generationCode: ReportGenerationReasonCode = !value.identity_selectable
     ? "identity_not_selectable"
     : supported

@@ -304,6 +304,25 @@ def test_wrong_token_nonce_composite_and_protocol_fail_safely() -> None:
             coordinator.validate_submission(changed)
         assert stale.value.category == "source_browser_handoff_stale"
 
+    for field, value in (
+        ("igdb_id", COMPOSITE.igdb_id + 1),
+        ("selected_title", "Different game"),
+        ("steam_app_id", COMPOSITE.steam_app_id + 1),
+        ("steam_expected_title", "Different Steam product"),
+    ):
+        changed = SteamBrowserSubmission(
+            **{
+                **valid.__dict__,
+                "composite": SteamBrowserResearchComposite(
+                    **{**COMPOSITE.__dict__, field: value}
+                ),
+            }
+        )
+        with pytest.raises(SteamBrowserHandoffError) as mismatch:
+            coordinator.validate_submission(changed)
+        assert mismatch.value.category == "source_identity_mismatch"
+        assert mismatch.value.field == field
+
 
 def test_final_product_url_validation_is_exact_and_appid_owned() -> None:
     assert validate_steam_browser_product_page_url(FINAL_URL, APP_ID) == FINAL_URL
@@ -320,13 +339,20 @@ def test_final_product_url_validation_is_exact_and_appid_owned() -> None:
         f"https://store.steampowered.com/app/{APP_ID}/?x=1",
         f"https://store.steampowered.com/app/{APP_ID}/#x",
         f"https://store.steampowered.com/app/{APP_ID}/bad.slug/",
-        f"https://store.steampowered.com/app/{APP_ID + 1}/",
         f"https://store.steampowered.com/agecheck/app/{APP_ID}/",
         "https://store.steampowered.com/login/",
     ):
         with pytest.raises(SteamBrowserPageError) as error:
             validate_steam_browser_product_page_url(candidate, APP_ID)
         assert error.value.category == "source_browser_handoff_wrong_page"
+        assert error.value.field is None
+
+    with pytest.raises(SteamBrowserPageError) as mismatch:
+        validate_steam_browser_product_page_url(
+            f"https://store.steampowered.com/app/{APP_ID + 1}/", APP_ID
+        )
+    assert mismatch.value.category == "source_identity_mismatch"
+    assert mismatch.value.field == "steam_app_id"
 
 
 def test_capsule_allowlist_preserves_parser_authority() -> None:

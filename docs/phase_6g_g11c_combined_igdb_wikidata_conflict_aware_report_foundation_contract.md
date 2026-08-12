@@ -253,3 +253,12 @@ input values, and requires a new Resolve/Select with focus recovery. Ordinary
 failures preserve compatible continuity, and a successful `igdb_partial` or
 `wikidata_partial` remains a successful replacement. Inventory stays exactly 23
 operations and 22 health capabilities; G7.1 stays primary and G11D stays gated.
+
+## G11D current-runtime follow-through
+
+[G11D](phase_6g_g11d_provider_neutral_primary_route_cutover_and_steam_binding_continuity_contract.md)
+later reused this exact combined/partial operation from the ordinary provider-
+neutral route. G11C source-local reacquisition, partial-publication, conflict,
+schema, and current-response rules remain unchanged. A Steam binding on a
+combined selection still produces the separate existing IGDB + Steam report and
+does not add Wikidata to that report.

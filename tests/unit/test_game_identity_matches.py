@@ -229,7 +229,7 @@ async def test_exact_shared_qid_creates_strong_match_and_preserves_records() -> 
     assert match.capabilities.identity_selectable is True
     assert match.capabilities.runtime_report_supported is True
     assert match.capabilities.runtime_report_reason_code == (
-        "current_igdb_wikidata_profile_report_in_technical_preview"
+        "current_igdb_wikidata_profile_report_on_primary_route"
     )
     assert match.capabilities.report_generation_reason_code == (
         "explicit_generate_preflight_required"
@@ -363,7 +363,7 @@ async def test_single_source_capability_truth_table() -> None:
     assert wikidata_match.capabilities.identity_selectable is True
     assert wikidata_match.capabilities.runtime_report_supported is True
     assert wikidata_match.capabilities.runtime_report_reason_code == (
-        "current_wikidata_profile_report_in_technical_preview"
+        "current_wikidata_profile_report_on_primary_route"
     )
 
     wikidata_uncertain = await _service(

@@ -12,16 +12,18 @@ import Typography from "@mui/material/Typography";
 
 import { getHealth, listExamples, runExample } from "./api";
 import { AutomaticResearchReportWorkspace } from "./AutomaticResearchReportWorkspace";
-import type {
-  SelectedAutomaticReportResearchObject,
-  SelectedIgdbSteamAutomaticReportResearchObject
-} from "./automaticResearchReport";
 import { CompletedResultPanel, type ResultTab } from "./CompletedResultPanel";
 import { CustomAnalysisWorkspace } from "./CustomAnalysisWorkspace";
 import { EnvelopeMessages } from "./EnvelopeMessages";
-import { GameMatchTechnicalPreviewWorkspace } from "./GameMatchTechnicalPreviewWorkspace";
+import { ExactIgdbCompatibilityWorkspace } from "./ExactIgdbCompatibilityWorkspace";
+import {
+  GameIdentityDiagnostics,
+  GameResearchWorkspace,
+  type GameResearchDiagnosticsSnapshot
+} from "./GameMatchTechnicalPreviewWorkspace";
 import { ManualIntakeWorkspace } from "./ManualIntakeWorkspace";
 import type { ManualIntakeHandoffRequest } from "./manualIntake";
+import type { ManualResearchGameScope } from "./manualResearchScope";
 import { ProjectRecordsWorkspace } from "./ProjectRecordsWorkspace";
 import { StatusChip } from "./components/StatusChip";
 import { buildSavedProjectContextHandoff } from "./savedContextHandoff";
@@ -43,13 +45,14 @@ type AppDestination = "advanced" | "research";
 type AdvancedTool =
   | "custom-analysis"
   | "examples-and-demos"
+  | "exact-igdb-compatibility"
+  | "game-identity-diagnostics"
   | "manual-research"
   | "overview"
   | "saved-analysis-records";
 type DemoTool =
   | "analysis-examples"
   | "automatic-report-demo"
-  | "game-match-preview"
   | "overview";
 type HandoffConfirmation =
   | { kind: "saved_context"; handoff: SavedProjectContextHandoff }
@@ -167,10 +170,10 @@ export default function App() {
   const [examplesEnvelope, setExamplesEnvelope] = useState<ApiEnvelope<ExamplesData> | null>(null);
   const [runEnvelope, setRunEnvelope] = useState<ApiEnvelope<ExampleRunData> | null>(null);
   const [selectedExampleId, setSelectedExampleId] = useState<string | null>(null);
-  const [selectedAutomaticReportResearchObject, setSelectedAutomaticReportResearchObject] =
-    useState<SelectedAutomaticReportResearchObject | null>(null);
-  const [selectedIgdbSteamResearchObject, setSelectedIgdbSteamResearchObject] =
-    useState<SelectedIgdbSteamAutomaticReportResearchObject | null>(null);
+  const [gameResearchDiagnostics, setGameResearchDiagnostics] =
+    useState<GameResearchDiagnosticsSnapshot | null>(null);
+  const [manualResearchGameScope, setManualResearchGameScope] =
+    useState<ManualResearchGameScope | null>(null);
   const [exampleTab, setExampleTab] = useState<ResultTab>("review");
   const [pendingHandoff, setPendingHandoff] = useState<SavedProjectContextHandoff | null>(null);
   const [pendingManualIntakeHandoff, setPendingManualIntakeHandoff] = useState<ManualIntakeFileHandoff | null>(null);
@@ -178,9 +181,8 @@ export default function App() {
   const [handoffConfirmation, setHandoffConfirmation] = useState<HandoffConfirmation | null>(null);
   const [customState, setCustomState] = useState<CustomWorkspaceStateDescriptor>({ hasContent: false, busy: false, saveBlocking: false });
   const nextHandoffId = useRef(0);
-  const nextCompositeResearchRevision = useRef(0);
-  const selectedAutomaticReportResearchObjectRef =
-    useRef<SelectedAutomaticReportResearchObject | null>(null);
+  const nextManualResearchScopeRevision = useRef(0);
+  const lastManualResearchSourceRevision = useRef<string | null>(null);
   const handoffRequestFocus = useRef<HTMLElement | null>(null);
   const confirmReplacementButton = useRef<HTMLButtonElement>(null);
   const examplesLoadStarted = useRef(false);
@@ -222,44 +224,22 @@ export default function App() {
     setCustomState((current) => current.hasContent === descriptor.hasContent && current.busy === descriptor.busy &&
       current.saveBlocking === descriptor.saveBlocking ? current : descriptor);
   }, []);
-  const handleSelectedAutomaticReportResearchObjectChange = useCallback((
-    next: SelectedAutomaticReportResearchObject | null
-  ) => {
-    const current = selectedAutomaticReportResearchObjectRef.current;
-    const sameSelection = current?.sourceGameId === next?.sourceGameId &&
-      current?.title === next?.title &&
-      current?.selectionRevision === next?.selectionRevision;
-    selectedAutomaticReportResearchObjectRef.current = next;
-    setSelectedAutomaticReportResearchObject(next);
-    if (!sameSelection) {
-      nextCompositeResearchRevision.current = Math.max(
-        nextCompositeResearchRevision.current + 1,
-        next?.selectionRevision ?? 0
-      );
-      setSelectedIgdbSteamResearchObject(null);
+  const handleGameResearchDiagnosticsChange = useCallback((
+    snapshot: GameResearchDiagnosticsSnapshot
+  ) => setGameResearchDiagnostics(snapshot), []);
+
+  const useGameForManualResearch = useCallback((title: string, sourceRevision: string) => {
+    if (lastManualResearchSourceRevision.current === sourceRevision) {
+      openAdvancedTool("manual-research");
+      return;
     }
-  }, []);
-  const confirmSteamBinding = useCallback((steamAppId: number, steamExpectedTitle: string) => {
-    const selected = selectedAutomaticReportResearchObjectRef.current;
-    if (!selected) return;
-    nextCompositeResearchRevision.current = Math.max(
-      nextCompositeResearchRevision.current + 1,
-      selected.selectionRevision
-    );
-    setSelectedIgdbSteamResearchObject({
-      igdbId: selected.sourceGameId,
-      selectedTitle: selected.title,
-      steamAppId,
-      steamExpectedTitle,
-      researchObjectRevision: nextCompositeResearchRevision.current
+    nextManualResearchScopeRevision.current += 1;
+    lastManualResearchSourceRevision.current = sourceRevision;
+    setManualResearchGameScope({
+      title,
+      scopeRevision: nextManualResearchScopeRevision.current
     });
-  }, []);
-  const clearSteamBinding = useCallback(() => {
-    nextCompositeResearchRevision.current += 1;
-    setSelectedIgdbSteamResearchObject(null);
-  }, []);
-  const handleAutomaticReportRunStart = useCallback(() => {
-    setNavigationAnnouncement("");
+    openAdvancedTool("manual-research");
   }, []);
 
   const acknowledgeHandoff = useCallback((handoffId: number) => {
@@ -267,9 +247,8 @@ export default function App() {
   }, []);
   const acknowledgeManualIntakeHandoff = useCallback((handoffId: number) => {
     setPendingManualIntakeHandoff((current) => current?.handoffId === handoffId ? null : current);
-    handleSelectedAutomaticReportResearchObjectChange(null);
     setManualIntakeHandoffAppliedRevision((current) => current + 1);
-  }, [handleSelectedAutomaticReportResearchObjectChange]);
+  }, []);
 
   useEffect(() => {
     if (handoffConfirmation) confirmReplacementButton.current?.focus();
@@ -370,13 +349,17 @@ export default function App() {
       "manual-research": "manual-intake-heading",
       "custom-analysis": "custom-form-heading",
       "saved-analysis-records": "project-list-heading",
-      "examples-and-demos": "examples-demos-heading"
+      "examples-and-demos": "examples-demos-heading",
+      "exact-igdb-compatibility": "exact-igdb-compatibility-heading",
+      "game-identity-diagnostics": "game-identity-diagnostics-heading"
     };
     const labels: Record<Exclude<AdvancedTool, "overview">, string> = {
       "manual-research": "Manual research",
       "custom-analysis": "Custom analysis",
       "saved-analysis-records": "Saved analysis records",
-      "examples-and-demos": "Examples and technical demos"
+      "examples-and-demos": "Examples and technical demos",
+      "exact-igdb-compatibility": "Exact-ID IGDB compatibility",
+      "game-identity-diagnostics": "Game identity diagnostics"
     };
     setNavigationAnnouncement(`${labels[tool]} opened.`);
     scheduleNavigationFocus(null, focusTargets[tool]);
@@ -396,17 +379,13 @@ export default function App() {
     setNavigationAnnouncement(
       tool === "analysis-examples"
         ? "Analysis examples opened."
-        : tool === "automatic-report-demo"
-          ? "Automatic report technical demo opened."
-          : "Game match technical preview opened."
+        : "Automatic report technical demo opened."
     );
     scheduleNavigationFocus(
       null,
       tool === "analysis-examples"
         ? "examples-heading"
-        : tool === "automatic-report-demo"
-          ? "automatic-report-demo-heading"
-          : "game-match-technical-preview-heading"
+        : "automatic-report-demo-heading"
     );
   }
   function backToExamplesAndDemos(): void {
@@ -417,23 +396,11 @@ export default function App() {
       "examples-demos-heading"
     );
   }
-  function continueToProfileReport(): void {
-    setNavigationAnnouncement("Profile report scope opened. Generation was not started.");
-    scheduleNavigationFocus(null, "automatic-report-scope-heading", true);
-  }
-  function continueToManualResearch(): void {
-    openAdvancedTool("manual-research");
-  }
-
   const examples = examplesEnvelope?.data?.examples ?? [];
-  const manualSurface = destination === "research"
-    ? "primary"
-    : destination === "advanced" && advancedTool === "manual-research"
+  const manualSurface = destination === "advanced" && advancedTool === "manual-research"
       ? "advanced"
       : "hidden";
-  const automaticReportSurface = destination === "research"
-    ? "selected"
-    : destination === "advanced" && advancedTool === "examples-and-demos" && demoTool === "automatic-report-demo"
+  const automaticReportSurface = destination === "advanced" && advancedTool === "examples-and-demos" && demoTool === "automatic-report-demo"
       ? "examples"
       : "hidden";
   const advancedToolOpen = destination === "advanced" && advancedTool !== "overview";
@@ -514,7 +481,7 @@ export default function App() {
         <Typography className={shellStyles.eyebrow} component="p">Primary research</Typography>
         <Typography component="h2" id="research-heading" tabIndex={-1} variant="h2">Research a game</Typography>
         <Typography component="p">
-          Search and explicitly confirm an IGDB game, then generate the existing one-source profile or bind a known Steam AppID for a limited current-response report.
+          Search provider-neutral matches and explicitly select one game, then generate its supported profile or bind a known Steam AppID when the selection includes an exact IGDB member.
         </Typography>
       </Card>
     </section>
@@ -537,6 +504,16 @@ export default function App() {
       </div>
       <div className={shellStyles.toolGrid}>
         <Card className={[cardStyles.panel, shellStyles.toolCard].join(" ")} component="article">
+          <Typography component="h3" variant="h3">Game identity diagnostics</Typography>
+          <Typography component="p">Inspect the current ordinary aggregate request, provider records, matches, capability codes, and selection without sending requests or changing state.</Typography>
+          <Button id="advanced-tool-game-identity-diagnostics" onClick={(event) => openAdvancedTool("game-identity-diagnostics", event.currentTarget)} type="button">Open Game identity diagnostics</Button>
+        </Card>
+        <Card className={[cardStyles.panel, shellStyles.toolCard].join(" ")} component="article">
+          <Typography component="h3" variant="h3">Exact-ID IGDB compatibility</Typography>
+          <Typography component="p">Use the retained provider-specific exact-ID resolver and G4 profile path without changing ordinary research state.</Typography>
+          <Button id="advanced-tool-exact-igdb-compatibility" onClick={(event) => openAdvancedTool("exact-igdb-compatibility", event.currentTarget)} type="button">Open Exact-ID IGDB compatibility</Button>
+        </Card>
+        <Card className={[cardStyles.panel, shellStyles.toolCard].join(" ")} component="article">
           <Typography component="h3" variant="h3">Manual research</Typography>
           <Typography component="p">Add and review analyst-supplied competitor or player-feedback material for the existing Custom Analysis workflow. It does not refine the automatic profile report.</Typography>
           <Button id="advanced-tool-manual-research" onClick={(event) => openAdvancedTool("manual-research", event.currentTarget)} type="button">Open Manual research</Button>
@@ -553,7 +530,7 @@ export default function App() {
         </Card>
         <Card className={[cardStyles.panel, shellStyles.toolCard].join(" ")} component="article">
           <Typography component="h3" variant="h3">Examples and technical demos</Typography>
-          <Typography component="p">Open checked-in examples, the synthetic automatic-report foundation, or the isolated provider-neutral match preview.</Typography>
+          <Typography component="p">Open checked-in analysis examples or the synthetic automatic-report foundation.</Typography>
           <Button id="advanced-tool-examples-and-demos" onClick={(event) => openAdvancedTool("examples-and-demos", event.currentTarget)} type="button">Open Examples and technical demos</Button>
         </Card>
       </div>
@@ -568,32 +545,33 @@ export default function App() {
       </Button>
     </nav>
 
-    <ManualIntakeWorkspace
+    <GameResearchWorkspace
       active={destination === "research"}
+      onDiagnosticsChange={handleGameResearchDiagnosticsChange}
+      onUseManualResearch={useGameForManualResearch}
+    />
+
+    <GameIdentityDiagnostics
+      active={destination === "advanced" && advancedTool === "game-identity-diagnostics"}
+      snapshot={gameResearchDiagnostics}
+    />
+
+    <ExactIgdbCompatibilityWorkspace
+      active={destination === "advanced" && advancedTool === "exact-igdb-compatibility"}
+    />
+
+    <ManualIntakeWorkspace
       draftDiscoveryEnabled={manualResearchVisited}
       handoffAppliedRevision={manualIntakeHandoffAppliedRevision}
       handoffDisabled={customState.saveBlocking}
       handoffDisabledReason="A metadata save is in progress; Manual research handoff is temporarily unavailable."
-      onOpenAutomaticReport={continueToProfileReport}
-      onOpenManualResearch={continueToManualResearch}
+      manualResearchGameScope={manualResearchGameScope}
       onRequestHandoff={requestManualIntakeHandoff}
-      onSelectedAutomaticReportResearchObjectChange={handleSelectedAutomaticReportResearchObjectChange}
-      selectedAutomaticReportResearchObject={selectedAutomaticReportResearchObject}
       surface={manualSurface}
     />
 
     <AutomaticResearchReportWorkspace
-      onClearSteamBinding={clearSteamBinding}
-      onConfirmSteamBinding={confirmSteamBinding}
-      onReportRunStart={handleAutomaticReportRunStart}
-      selectedIgdbSteamResearchObject={selectedIgdbSteamResearchObject}
-      selectedResearchObject={selectedAutomaticReportResearchObject}
       surface={automaticReportSurface}
-    />
-
-    <GameMatchTechnicalPreviewWorkspace
-      active={destination === "advanced" &&
-        advancedTool === "examples-and-demos" && demoTool === "game-match-preview"}
     />
 
     <section aria-labelledby="custom-form-heading" hidden={destination !== "advanced" || advancedTool !== "custom-analysis"}>
@@ -621,9 +599,6 @@ export default function App() {
         </Button>
         <Button id="demo-tool-automatic-report-demo" onClick={(event) => openDemo("automatic-report-demo", event.currentTarget)} type="button">
           Automatic report technical demo
-        </Button>
-        <Button id="demo-tool-game-match-preview" onClick={(event) => openDemo("game-match-preview", event.currentTarget)} type="button">
-          Game match technical preview
         </Button>
       </div>
     </section>

@@ -44,6 +44,12 @@ from game_market_intel.services.selected_igdb_research_report import (
     SelectedIgdbResearchReportRequest,
     SelectedIgdbResearchReportService,
 )
+from game_market_intel.services.selected_igdb_steam_player_feedback_browser_research_report import (  # noqa: E501
+    SelectedIgdbSteamPlayerFeedbackBrowserResearchReportService,
+)
+from game_market_intel.services.selected_igdb_steam_player_feedback_research_report import (  # noqa: E501
+    SelectedIgdbSteamPlayerFeedbackResearchReportService,
+)
 from game_market_intel.services.selected_igdb_wikidata_research_report import (
     SelectedIgdbWikidataResearchReportError,
     SelectedIgdbWikidataResearchReportRequest,
@@ -53,9 +59,12 @@ from game_market_intel.services.selected_wikidata_research_report import (
     SelectedWikidataResearchReportRequest,
     SelectedWikidataResearchReportService,
 )
+from game_market_intel.sources.steam_store_product_page import (
+    SteamStoreProductPageError,
+)
+from game_market_intel.sources.steam_user_reviews import SteamUserReviewsService
 from game_market_intel.sources.wikidata_game_profile import (
     ProjectedWikidataGameProfile,
-    WikidataGameProfileSourceError,
     WikidataItemValue,
     WikidataProjectionLimitationEvent,
 )
@@ -263,6 +272,9 @@ _wikidata_report_test_module = import_module(
 _g11c_report_test_module = import_module(
     "tests.integration.test_backend_selected_igdb_wikidata_report_api"
 )
+_steam_feedback_test_module = import_module(
+    "tests.integration.test_backend_steam_player_feedback_report_api"
+)
 _igdb_report_service = cast(
     Callable[[Any], tuple[Any, Any, Any]],
     getattr(_igdb_report_test_module, "_service"),
@@ -405,8 +417,8 @@ class _AcceptanceSelectedWikidataReportService:
         if request.selected_title == "Mismatch Selected":
             return await _wikidata_report.run(request)
         if request.selected_title == "Synthetic Primary Failure":
-            raise WikidataGameProfileSourceError(
-                "source_upstream",
+            raise SteamStoreProductPageError(
+                "source_unavailable",
                 "Wikidata is temporarily unavailable.",
                 502,
             )
@@ -535,6 +547,80 @@ class _AcceptanceSelectedIgdbWikidataReportService:
 
 
 _selected_igdb_wikidata_report = _AcceptanceSelectedIgdbWikidataReportService()
+_steam_events: list[str] = []
+_steam_extractor = getattr(_steam_feedback_test_module, "_EmptyExtractor")(
+    _steam_events
+)
+_steam_selector = getattr(_steam_feedback_test_module, "_FirstSelector")(_steam_events)
+
+
+def _steam_providers(_settings: AppSettings) -> tuple[Any, Any]:
+    _steam_events.append("provider_preflight")
+    return _steam_extractor, _steam_selector
+
+
+_steam_settings = cast(
+    Callable[[], AppSettings], getattr(_steam_feedback_test_module, "_settings")
+)()
+
+
+class _AcceptanceSteamSource:
+    def __init__(self) -> None:
+        self._delegate = getattr(_steam_feedback_test_module, "_SteamSource")(
+            _steam_events
+        )
+        self._normal_attempts = 0
+
+    async def acquire(self, steam_app_id: int, expected_title: str) -> Any:
+        if steam_app_id == 1_145_361:
+            raise SteamStoreProductPageError(
+                "source_identity_mismatch",
+                "The synthetic Steam AppID does not match the confirmed binding.",
+                409,
+                "steam_app_id",
+            )
+        if steam_app_id == 1_145_362:
+            raise SteamStoreProductPageError(
+                "source_unavailable",
+                "The synthetic Steam Store source is unavailable.",
+                502,
+            )
+        if steam_app_id == 1_145_363:
+            raise SteamStoreProductPageError(
+                "source_age_gate_required",
+                "The synthetic Steam Store page requires browser continuation.",
+                409,
+            )
+        if steam_app_id == 1_145_360:
+            self._normal_attempts += 1
+            if self._normal_attempts == 2:
+                raise SteamStoreProductPageError(
+                    "source_unavailable",
+                    "The synthetic Steam Store source is temporarily unavailable.",
+                    502,
+                )
+        return await self._delegate.acquire(steam_app_id, expected_title)
+
+
+_steam_feedback_report = SelectedIgdbSteamPlayerFeedbackResearchReportService(
+    getattr(_steam_feedback_test_module, "_IgdbSource")(_steam_events),
+    _AcceptanceSteamSource(),
+    SteamUserReviewsService(
+        getattr(_steam_feedback_test_module, "_ReviewsTransport")(_steam_events, set()),
+        utc_clock=lambda: getattr(_steam_feedback_test_module, "_NOW"),
+    ),
+    _steam_settings,
+    provider_factory=_steam_providers,
+)
+_steam_feedback_browser_report = (
+    SelectedIgdbSteamPlayerFeedbackBrowserResearchReportService(
+        getattr(_steam_feedback_test_module, "_IgdbSource")(_steam_events),
+        _steam_feedback_report.handoff_coordinator,
+        _steam_feedback_report,
+        _steam_feedback_report.run_guard,
+        utc_clock=lambda: getattr(_steam_feedback_test_module, "_NOW"),
+    )
+)
 _settings = AppSettings(  # type: ignore[call-arg]
     _env_file=None,
     provider="mock",
@@ -562,5 +648,9 @@ app = create_app(
     selected_igdb_wikidata_report_service=cast(
         SelectedIgdbWikidataResearchReportService,
         _selected_igdb_wikidata_report,
+    ),
+    selected_igdb_steam_player_feedback_report_service=_steam_feedback_report,
+    selected_igdb_steam_player_feedback_browser_report_service=(
+        _steam_feedback_browser_report
     ),
 )

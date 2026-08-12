@@ -51,6 +51,7 @@ class SteamStoreProductPageError(Exception):
     category: SteamStoreSourceErrorCategory
     message: str
     status_code: int
+    field: str | None = None
 
 
 class SteamStoreProductPageService:
@@ -187,6 +188,7 @@ class SteamStoreProductPageService:
                     exc.category,
                     exc.message,
                     409 if exc.category == "source_identity_mismatch" else 502,
+                    exc.field,
                 ) from None
             finally:
                 del source_text

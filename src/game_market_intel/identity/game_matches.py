@@ -817,20 +817,21 @@ def _capabilities(
     if runtime_supported and providers == ("igdb",):
         runtime_code = "current_igdb_profile_report_on_primary_route"
         runtime_text = (
-            "The current IGDB profile report exists on the primary Research a "
-            "game route."
+            "The exact-ID IGDB profile report is available after explicit IGDB-only "
+            "selection on the primary Research a game route."
         )
     elif runtime_supported and providers == ("wikidata",):
-        runtime_code = "current_wikidata_profile_report_in_technical_preview"
+        runtime_code = "current_wikidata_profile_report_on_primary_route"
         runtime_text = (
             "The exact-QID Wikidata profile report is available after explicit "
-            "Wikidata-only selection in this technical preview."
+            "Wikidata-only selection on the primary Research a game route."
         )
     elif runtime_supported and providers == ("wikidata", "igdb"):
-        runtime_code = "current_igdb_wikidata_profile_report_in_technical_preview"
+        runtime_code = "current_igdb_wikidata_profile_report_on_primary_route"
         runtime_text = (
             "The combined exact-ID IGDB and exact-QID Wikidata profile report is "
-            "available after explicit combined selection in this technical preview."
+            "available after explicit combined selection on the primary Research a "
+            "game route."
         )
     elif not selectable:
         runtime_code = "identity_not_selectable"

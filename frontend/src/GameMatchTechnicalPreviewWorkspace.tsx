@@ -21,9 +21,14 @@ import {
   AutomaticResearchReportResult,
   type AutomaticReportResultTab
 } from "./AutomaticResearchReportResult";
+import { AutomaticResearchReportWorkspace } from "./AutomaticResearchReportWorkspace";
 import type {
+  AutomaticReportResultData,
   SelectedAutomaticReportResearchObject,
   SelectedIgdbAutomaticResearchReportRunData,
+  SelectedIgdbSteamAutomaticReportResearchObject,
+  SelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData,
+  SelectedIgdbSteamPlayerFeedbackResearchReportRunData,
   SelectedWikidataAutomaticReportResearchObject,
   SelectedWikidataAutomaticResearchReportRunData,
   SelectedIgdbWikidataAutomaticReportResearchObject,
@@ -49,6 +54,100 @@ import cardStyles from "./styles/shared/card.module.css";
 
 type SearchState = "idle" | "pending" | "completed" | "failed" | "canceled";
 type ReportState = "idle" | "pending" | "completed" | "failed";
+type VisibleResultFamily = "profile" | "steam";
+
+interface ProviderNeutralSteamBinding {
+  selectedMatchId: string;
+  aggregationRevision: string;
+  selectionRevision: number;
+  igdbMemberRecordId: string;
+  igdbId: number;
+  selectedIgdbTitle: string;
+  steamAppId: number;
+  steamExpectedTitle: string;
+  bindingRevision: number;
+}
+
+export interface GameResearchDiagnosticsSnapshot {
+  request: GameIdentityMatchInputValues;
+  result: GameIdentityMatchResolveData | null;
+  selected: SelectedGameIdentity | null;
+  profileDispatchFamily: "igdb" | "wikidata" | "igdb_wikidata" | null;
+  steamEligible: boolean;
+}
+
+export function GameIdentityDiagnostics({
+  active,
+  snapshot
+}: {
+  active: boolean;
+  snapshot: GameResearchDiagnosticsSnapshot | null;
+}) {
+  const result = snapshot?.result ?? null;
+  return <section aria-labelledby="game-identity-diagnostics-heading" className={styles.workspace} hidden={!active}>
+    <Card className={[cardStyles.panel, styles.introduction].join(" ")} component="section">
+      <Typography className={styles.eyebrow} component="p">Read-only ordinary-route state</Typography>
+      <Typography component="h2" id="game-identity-diagnostics-heading" tabIndex={-1} variant="h2">Game identity diagnostics</Typography>
+      <Typography component="p">This surface sends no search or report request and cannot select, generate, clear, or replace the ordinary Research a game state.</Typography>
+    </Card>
+    {!snapshot || (!snapshot.result && !snapshot.selected) ? <Card className={cardStyles.panel} component="section">
+      <Typography component="p">No ordinary diagnostic state exists. Return to Research a game and run an explicit search.</Typography>
+    </Card> : <>
+      <Card className={cardStyles.panel} component="section">
+        <Typography component="h3" variant="h3">Ordinary aggregate request</Typography>
+        <dl className={styles.detailList}>
+          <div><dt>Game name</dt><dd>{snapshot.request.gameName || "Empty"}</dd></div>
+          <div><dt>Language</dt><dd>{snapshot.request.language}</dd></div>
+          <div><dt>Platform hint</dt><dd>{snapshot.request.platform || "None"}</dd></div>
+          <div><dt>Region hint</dt><dd>{snapshot.request.region || "None"}</dd></div>
+          <div><dt>Release or edition hint</dt><dd>{snapshot.request.releaseOrEdition || "None"}</dd></div>
+          <div><dt>Profile dispatch family</dt><dd>{snapshot.profileDispatchFamily ? readableCode(snapshot.profileDispatchFamily) : "None"}</dd></div>
+          <div><dt>Steam eligible</dt><dd>{capabilityLabel(snapshot.steamEligible)}</dd></div>
+        </dl>
+      </Card>
+      {result ? <>
+        <ProviderStatusRows statuses={result.provider_statuses} />
+        <section aria-labelledby="diagnostic-matches-heading" className={styles.results}>
+          <Typography component="h3" id="diagnostic-matches-heading" variant="h3">Unified matches</Typography>
+          <div className={styles.matchList}>{result.matches.map((match) => <DiagnosticMatchCard data={result} key={match.match_id} match={match} />)}</div>
+        </section>
+      </> : null}
+      {snapshot.selected ? <Card className={cardStyles.panel} component="section">
+        <Typography component="h3" variant="h3">Current selected identity</Typography>
+        <dl className={styles.detailList}>
+          <div><dt>Title</dt><dd>{snapshot.selected.displayTitle}</dd></div>
+          <div><dt>Match ID</dt><dd><code>{snapshot.selected.selectedMatchId}</code></dd></div>
+          <div><dt>Aggregation revision</dt><dd><code>{snapshot.selected.aggregationRevision}</code></dd></div>
+          <div><dt>Selection revision</dt><dd>{snapshot.selected.selectionRevision}</dd></div>
+        </dl>
+      </Card> : null}
+    </>}
+  </section>;
+}
+
+function DiagnosticMatchCard({ data, match }: { data: GameIdentityMatchResolveData; match: GameIdentityMatch }) {
+  const records = match.member_record_ids.map((recordId) =>
+    data.provider_records.find((record) => record.record_id === recordId)!);
+  return <Card className={[cardStyles.panel, styles.matchCard].join(" ")} component="article">
+    <Typography component="h4" variant="h4">{match.display_title}</Typography>
+    <ul className={styles.reasonList}>
+      {match.match_explanations.map((value) => <li key={value}>{value}</li>)}
+      {match.ambiguity_notes.map((value) => <li key={value}>{value}</li>)}
+      {match.relation_notes.map((value) => <li key={value}>{value}</li>)}
+    </ul>
+    <CapabilityRows match={match} />
+    <details className={styles.originalRecords}>
+      <summary>Original provider records retained ({records.length})</summary>
+      <div className={styles.recordGrid}>{records.map((record) => <OriginalProviderRecord key={record.record_id} record={record} />)}</div>
+    </details>
+  </Card>;
+}
+
+interface GameResearchWorkspaceProps {
+  active: boolean;
+  onDiagnosticsChange?: (snapshot: GameResearchDiagnosticsSnapshot) => void;
+  onUseManualResearch: (title: string, sourceRevision: string) => void;
+}
 
 const INITIAL_VALUES: GameIdentityMatchInputValues = {
   gameName: "",
@@ -212,11 +311,19 @@ function MatchCard({
 function SelectedSummary({
   selected,
   headingRef,
-  onClear
+  onChange,
+  onClear,
+  onUseManualResearch,
+  profileDispatchFamily,
+  steamEligible
 }: {
   selected: SelectedGameIdentity;
   headingRef: React.RefObject<HTMLHeadingElement | null>;
+  onChange: () => void;
   onClear: () => void;
+  onUseManualResearch: () => void;
+  profileDispatchFamily: "igdb" | "wikidata" | "igdb_wikidata" | null;
+  steamEligible: boolean;
 }) {
   return <Card aria-labelledby="selected-game-identity-heading" className={[cardStyles.panel, styles.selected].join(" ")} component="section">
     <Typography component="h3" id="selected-game-identity-heading" ref={headingRef} tabIndex={-1} variant="h3">
@@ -224,24 +331,35 @@ function SelectedSummary({
     </Typography>
     <Typography component="p"><strong>{selected.displayTitle}</strong></Typography>
     <dl className={styles.detailList}>
-      <div><dt>Match ID</dt><dd><code>{selected.selectedMatchId}</code></dd></div>
-      <div><dt>Aggregation revision</dt><dd><code>{selected.aggregationRevision}</code></dd></div>
-      <div><dt>Selection revision</dt><dd>{selected.selectionRevision}</dd></div>
-      <div><dt>Source references</dt><dd>{selected.sourceReferences.map((reference) =>
-        `${providerLabel(reference.provider)} ${String(reference.providerRecordId)}`).join(" · ")}</dd></div>
-      <div><dt>Identity selectable</dt><dd>{capabilityLabel(selected.capabilities.identity_selectable)}</dd></div>
-      <div><dt>Current runtime report supported</dt><dd>{capabilityLabel(selected.capabilities.runtime_report_supported)}</dd></div>
       <div><dt>Source coverage available</dt><dd>{selected.capabilities.source_coverage_available.map(providerLabel).join(" + ")}</dd></div>
-      <div><dt>Report generation ready</dt><dd>No</dd></div>
+      <div><dt>Match classification</dt><dd>{readableCode(selected.matchClassification)}</dd></div>
+      <div><dt>Profile report</dt><dd>{profileDispatchFamily ? readableCode(profileDispatchFamily) : "Unavailable"}</dd></div>
+      <div><dt>Steam-backed report</dt><dd>{steamEligible ? "Eligible after explicit binding" : "Unavailable for this selection"}</dd></div>
     </dl>
-    <Typography component="p">This selection is volatile scope, not evidence.</Typography>
-    <Button className={[buttonStyles.button, buttonStyles.secondary].join(" ")} onClick={onClear} type="button">
-      Clear selected game
-    </Button>
+    <details className={styles.originalRecords}>
+      <summary>Technical identity details</summary>
+      <dl className={styles.detailList}>
+        <div><dt>Match ID</dt><dd><code>{selected.selectedMatchId}</code></dd></div>
+        <div><dt>Aggregation revision</dt><dd><code>{selected.aggregationRevision}</code></dd></div>
+        <div><dt>Selection revision</dt><dd>{selected.selectionRevision}</dd></div>
+        <div><dt>Source references</dt><dd>{selected.sourceReferences.map((reference) =>
+          `${providerLabel(reference.provider)} ${String(reference.providerRecordId)}`).join(" · ")}</dd></div>
+      </dl>
+    </details>
+    <Typography component="p">This volatile identity scope is not report evidence.</Typography>
+    <div className={styles.actions}>
+      <Button className={[buttonStyles.button, buttonStyles.secondary].join(" ")} onClick={onChange} type="button">Change game</Button>
+      <Button className={[buttonStyles.button, buttonStyles.secondary].join(" ")} onClick={onClear} type="button">Clear game research</Button>
+      <Button className={[buttonStyles.button, buttonStyles.secondary].join(" ")} onClick={onUseManualResearch} type="button">Use selected game for Manual research</Button>
+    </div>
   </Card>;
 }
 
-export function GameMatchTechnicalPreviewWorkspace({ active }: { active: boolean }) {
+export function GameResearchWorkspace({
+  active,
+  onDiagnosticsChange = () => undefined,
+  onUseManualResearch
+}: GameResearchWorkspaceProps) {
   const [values, setValues] = useState<GameIdentityMatchInputValues>(INITIAL_VALUES);
   const [inputErrors, setInputErrors] = useState<GameIdentityMatchInputErrors>({});
   const [state, setState] = useState<SearchState>("idle");
@@ -261,6 +379,13 @@ export function GameMatchTechnicalPreviewWorkspace({ active }: { active: boolean
     SelectedIgdbWikidataAutomaticResearchReportRunData
   > | null>(null);
   const [reportTargetKey, setReportTargetKey] = useState<string | null>(null);
+  const [steamBinding, setSteamBinding] = useState<ProviderNeutralSteamBinding | null>(null);
+  const [steamResult, setSteamResult] = useState<
+    SelectedIgdbSteamPlayerFeedbackResearchReportRunData |
+    SelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData | null
+  >(null);
+  const [visibleResultFamily, setVisibleResultFamily] =
+    useState<VisibleResultFamily>("profile");
   const [activeReportTab, setActiveReportTab] = useState<AutomaticReportResultTab>("report");
   const [inspectedClaimId, setInspectedClaimId] = useState<string | null>(null);
   const controllerRef = useRef<AbortController | null>(null);
@@ -268,11 +393,13 @@ export function GameMatchTechnicalPreviewWorkspace({ active }: { active: boolean
   const requestRevision = useRef(0);
   const reportRequestRevision = useRef(0);
   const selectionRevision = useRef(0);
+  const bindingRevision = useRef(0);
   const resultsHeading = useRef<HTMLHeadingElement>(null);
   const selectedHeading = useRef<HTMLHeadingElement>(null);
   const resolveButton = useRef<HTMLButtonElement>(null);
   const lastSelectButton = useRef<HTMLButtonElement | null>(null);
   const inspectorOpener = useRef<HTMLButtonElement | null>(null);
+  const manualScopeActionRevision = useRef(0);
 
   useEffect(() => () => {
     requestRevision.current += 1;
@@ -299,7 +426,14 @@ export function GameMatchTechnicalPreviewWorkspace({ active }: { active: boolean
     setEnvelope(null);
     setSelected(null);
     clearReport(true);
-    setAnnouncement("Preview inputs changed. Resolve game matches again.");
+    clearSteamState();
+    setAnnouncement("Search inputs changed. Search games again.");
+  }
+
+  function clearSteamState(): void {
+    bindingRevision.current += 1;
+    setSteamBinding(null);
+    setSteamResult(null);
   }
 
   function clearReport(clearCompleted: boolean): void {
@@ -333,6 +467,7 @@ export function GameMatchTechnicalPreviewWorkspace({ active }: { active: boolean
       controllerRef.current?.abort();
       setSelected(null);
       clearReport(true);
+      clearSteamState();
       setResult(null);
       setEnvelope(null);
       setState("failed");
@@ -345,6 +480,7 @@ export function GameMatchTechnicalPreviewWorkspace({ active }: { active: boolean
     const revision = ++requestRevision.current;
     setSelected(null);
     clearReport(true);
+    clearSteamState();
     setState("pending");
     setAnnouncement("Searching Wikidata and IGDB through one aggregate request.");
     try {
@@ -360,6 +496,10 @@ export function GameMatchTechnicalPreviewWorkspace({ active }: { active: boolean
         setAnnouncement(
           `${nextEnvelope.data.matches.length} provider-neutral match results ready.`
         );
+      } else if (nextEnvelope.errors.some((error) =>
+        error.category === "source_identity_mismatch")) {
+        invalidateWholeSelection(nextEnvelope.errors.find((error) =>
+          error.category === "source_identity_mismatch")?.field ?? null);
       } else {
         setState("failed");
         setAnnouncement("The match search failed safely. A prior result remains reviewable.");
@@ -381,7 +521,7 @@ export function GameMatchTechnicalPreviewWorkspace({ active }: { active: boolean
     setSelected(null);
     clearReport(true);
     setState("canceled");
-    setAnnouncement("Match search canceled. The prior result remains reviewable.");
+    setAnnouncement("Game search canceled. The prior result remains reviewable.");
     globalThis.setTimeout(() => resolveButton.current?.focus(), 0);
   }
 
@@ -396,7 +536,8 @@ export function GameMatchTechnicalPreviewWorkspace({ active }: { active: boolean
     setEnvelope(null);
     setSelected(null);
     clearReport(true);
-    setAnnouncement("Game match technical preview cleared.");
+    clearSteamState();
+    setAnnouncement("Game research cleared.");
     globalThis.setTimeout(() => resolveButton.current?.focus(), 0);
   }
 
@@ -406,18 +547,43 @@ export function GameMatchTechnicalPreviewWorkspace({ active }: { active: boolean
     selectionRevision.current += 1;
     const next = buildSelectedGameIdentity(result, match, selectionRevision.current);
     clearReport(true);
+    clearSteamState();
     setSelected(next);
     setAnnouncement(`${next.displayTitle} selected as volatile game identity scope.`);
   }
 
-  function clearSelected(): void {
+  function changeGame(): void {
     clearReport(true);
+    clearSteamState();
     setSelected(null);
-    setAnnouncement("Selected game identity cleared.");
+    setAnnouncement("Selected game cleared. Search results were preserved.");
     globalThis.setTimeout(() => {
       if (lastSelectButton.current?.isConnected) lastSelectButton.current.focus();
       else resultsHeading.current?.focus();
     }, 0);
+  }
+
+  function invalidateWholeSelection(field: string | null): void {
+    requestRevision.current += 1;
+    controllerRef.current?.abort();
+    setState("idle");
+    setResult(null);
+    setEnvelope(null);
+    setSelected(null);
+    clearReport(true);
+    clearSteamState();
+    setAnnouncement(
+      `Fresh source identity no longer matches ${field ?? "the selected game"}. Search and select again.`
+    );
+    queueMicrotask(() => resolveButton.current?.focus());
+  }
+
+  function invalidateSteamBinding(field: string | null): void {
+    clearSteamState();
+    setAnnouncement(
+      `The Steam binding no longer matches ${field ?? "the selected product"}. Review the binding again.`
+    );
+    queueMicrotask(() => document.getElementById("steam-store-app-id")?.focus());
   }
 
   function igdbReportSelection(): SelectedAutomaticReportResearchObject | null {
@@ -524,12 +690,17 @@ export function GameMatchTechnicalPreviewWorkspace({ active }: { active: boolean
         setReportResult(nextEnvelope.data);
         setReportTargetKey(key);
         setReportState("completed");
+        setVisibleResultFamily("profile");
         setActiveReportTab("report");
         setInspectedClaimId(null);
         inspectorOpener.current = null;
         setAnnouncement("IGDB-only automatic report ready.");
         globalThis.setTimeout(() =>
           document.getElementById("automatic-report-result-heading")?.focus(), 0);
+      } else if (nextEnvelope.errors.some((error) =>
+        error.category === "source_identity_mismatch")) {
+        invalidateWholeSelection(nextEnvelope.errors.find((error) =>
+          error.category === "source_identity_mismatch")?.field ?? null);
       } else {
         setReportState("failed");
         setAnnouncement(failureAnnouncement);
@@ -571,12 +742,17 @@ export function GameMatchTechnicalPreviewWorkspace({ active }: { active: boolean
         setReportResult(nextEnvelope.data);
         setReportTargetKey(key);
         setReportState("completed");
+        setVisibleResultFamily("profile");
         setActiveReportTab("report");
         setInspectedClaimId(null);
         inspectorOpener.current = null;
         setAnnouncement("Wikidata-only automatic report ready.");
         globalThis.setTimeout(() =>
           document.getElementById("automatic-report-result-heading")?.focus(), 0);
+      } else if (nextEnvelope.errors.some((error) =>
+        error.category === "source_identity_mismatch")) {
+        invalidateWholeSelection(nextEnvelope.errors.find((error) =>
+          error.category === "source_identity_mismatch")?.field ?? null);
       } else {
         setReportState("failed");
         setAnnouncement(failureAnnouncement);
@@ -589,32 +765,6 @@ export function GameMatchTechnicalPreviewWorkspace({ active }: { active: boolean
     } finally {
       if (revision === reportRequestRevision.current) reportControllerRef.current = null;
     }
-  }
-
-  function invalidateCombinedSelection(): void {
-    requestRevision.current += 1;
-    controllerRef.current?.abort();
-    controllerRef.current = null;
-    reportRequestRevision.current += 1;
-    reportControllerRef.current?.abort();
-    reportControllerRef.current = null;
-    setState("idle");
-    setResult(null);
-    setEnvelope(null);
-    setSelected(null);
-    lastSelectButton.current = null;
-    setReportState("idle");
-    setReportEnvelope(null);
-    setReportResult(null);
-    setReportTargetKey(null);
-    setActiveReportTab("report");
-    setInspectedClaimId(null);
-    inspectorOpener.current = null;
-    setAnnouncement(
-      "Fresh source identity no longer matches the selected game. " +
-      "Resolve game matches and select again."
-    );
-    globalThis.setTimeout(() => resolveButton.current?.focus(), 0);
   }
 
   async function generateCombinedReport(): Promise<void> {
@@ -644,6 +794,7 @@ export function GameMatchTechnicalPreviewWorkspace({ active }: { active: boolean
         setReportResult(nextEnvelope.data);
         setReportTargetKey(key);
         setReportState("completed");
+        setVisibleResultFamily("profile");
         setActiveReportTab("report");
         setInspectedClaimId(null);
         inspectorOpener.current = null;
@@ -652,7 +803,8 @@ export function GameMatchTechnicalPreviewWorkspace({ active }: { active: boolean
           document.getElementById("automatic-report-result-heading")?.focus(), 0);
       } else if (nextEnvelope.errors.some((error) =>
         error.category === "source_identity_mismatch")) {
-        invalidateCombinedSelection();
+        invalidateWholeSelection(nextEnvelope.errors.find((error) =>
+          error.category === "source_identity_mismatch")?.field ?? null);
       } else {
         setReportState("failed");
         setAnnouncement(failureAnnouncement);
@@ -685,6 +837,61 @@ export function GameMatchTechnicalPreviewWorkspace({ active }: { active: boolean
     globalThis.setTimeout(() => opener?.isConnected && opener.focus(), 0);
   }
 
+  function generateProfileReport(): void {
+    if (igdbReportSelection()) void generateIgdbReport();
+    else if (wikidataReportSelection()) void generateWikidataReport();
+    else if (combinedReportSelection()) void generateCombinedReport();
+  }
+
+  function confirmSteamBinding(steamAppId: number, steamExpectedTitle: string): void {
+    if (!selected || selected.igdbId === null) return;
+    const igdbReference = selected.sourceReferences.find((reference) =>
+      reference.provider === "igdb" && typeof reference.providerRecordId === "number");
+    if (!igdbReference) return;
+    bindingRevision.current += 1;
+    setSteamResult(null);
+    setSteamBinding({
+      selectedMatchId: selected.selectedMatchId,
+      aggregationRevision: selected.aggregationRevision,
+      selectionRevision: selected.selectionRevision,
+      igdbMemberRecordId: igdbReference.recordId,
+      igdbId: selected.igdbId,
+      selectedIgdbTitle: igdbReference.selectedRecordTitle,
+      steamAppId,
+      steamExpectedTitle,
+      bindingRevision: bindingRevision.current
+    });
+    setAnnouncement("Steam binding confirmed locally. No provider request was sent.");
+  }
+
+  function clearSteamBinding(): void {
+    clearSteamState();
+    setAnnouncement("Steam binding and Steam-backed current result cleared.");
+  }
+
+  function useSelectedForManualResearch(): void {
+    if (!selected) return;
+    onUseManualResearch(
+      selected.displayTitle,
+      `selection:${selected.selectionRevision}`
+    );
+  }
+
+  function useEnteredTitleForManualResearch(): void {
+    const title = values.gameName.normalize("NFC").trim();
+    if (!title) return;
+    manualScopeActionRevision.current += 1;
+    onUseManualResearch(title, `entered:${manualScopeActionRevision.current}`);
+  }
+
+  function changeVisibleResultFamily(family: VisibleResultFamily): void {
+    setInspectedClaimId(null);
+    inspectorOpener.current = null;
+    setActiveReportTab("report");
+    setVisibleResultFamily(family);
+    queueMicrotask(() => document.getElementById("automatic-report-result-heading")?.focus());
+  }
+
   const pendingStatuses: ProviderStatus[] = ["wikidata", "igdb"].map((provider) => ({
     provider: provider as "wikidata" | "igdb",
     status: "empty",
@@ -698,6 +905,31 @@ export function GameMatchTechnicalPreviewWorkspace({ active }: { active: boolean
   const igdbSelection = igdbReportSelection();
   const wikidataSelection = wikidataReportSelection();
   const combinedSelection = combinedReportSelection();
+  const profileDispatchFamily = igdbSelection
+    ? "igdb" as const
+    : wikidataSelection
+      ? "wikidata" as const
+      : combinedSelection
+        ? "igdb_wikidata" as const
+        : null;
+  const steamEligible = selected?.igdbId !== null && selected?.igdbId !== undefined;
+  const selectedIgdbReference = selected?.sourceReferences.find((reference) =>
+    reference.provider === "igdb" && typeof reference.providerRecordId === "number") ?? null;
+  const selectedSteamResearchObject: SelectedIgdbSteamAutomaticReportResearchObject | null =
+    steamBinding ? {
+      igdbId: steamBinding.igdbId,
+      selectedTitle: steamBinding.selectedIgdbTitle,
+      steamAppId: steamBinding.steamAppId,
+      steamExpectedTitle: steamBinding.steamExpectedTitle,
+      researchObjectRevision: steamBinding.bindingRevision
+    } : null;
+  const selectedSteamProfileObject: SelectedAutomaticReportResearchObject | null =
+    selected && selectedIgdbReference && selected.igdbId !== null ? {
+      provider: "igdb",
+      sourceGameId: selected.igdbId,
+      title: selectedIgdbReference.selectedRecordTitle,
+      selectionRevision: selected.selectionRevision
+    } : null;
   const currentReportKey = igdbSelection && selected ?
     igdbReportSelectionKey(igdbSelection, selected) :
     wikidataSelection ? wikidataReportSelectionKey(wikidataSelection) :
@@ -709,31 +941,42 @@ export function GameMatchTechnicalPreviewWorkspace({ active }: { active: boolean
   const compatibleReport = reportResult && currentReportKey && expectedReportOperation &&
     reportResult.operation === expectedReportOperation && reportTargetKey === currentReportKey ?
     reportResult : null;
+  const visibleReport: AutomaticReportResultData | null =
+    visibleResultFamily === "steam" ? steamResult : compatibleReport;
+
+  useEffect(() => {
+    onDiagnosticsChange({
+      request: values,
+      result,
+      selected,
+      profileDispatchFamily,
+      steamEligible
+    });
+  }, [onDiagnosticsChange, profileDispatchFamily, result, selected, steamEligible, values]);
 
   return <section
-    aria-labelledby="game-match-technical-preview-heading"
+    aria-labelledby="game-research-workspace-heading"
     className={styles.workspace}
     hidden={!active}
   >
     <Card className={[cardStyles.panel, styles.introduction].join(" ")} component="section">
-      <Typography className={styles.eyebrow} component="p">Isolated technical preview</Typography>
-      <Typography component="h2" id="game-match-technical-preview-heading" tabIndex={-1} variant="h2">
-        Provider-neutral game match technical preview
+      <Typography className={styles.eyebrow} component="p">Provider-neutral current research</Typography>
+      <Typography component="h2" id="game-research-workspace-heading" tabIndex={-1} variant="h2">
+        Find and select one game
       </Typography>
       <Typography component="p">
-        This deterministic-only workspace calls the current bounded Wikidata and IGDB identity services through one backend operation. It does not change the primary Research a game route.
+        Search the bounded IGDB and Wikidata identity providers together, select one unified game, then explicitly generate the lawful profile report.
       </Typography>
       <ul className={styles.boundaries}>
-        <li>Match aggregation itself makes no agent, LLM, or report call.</li>
-        <li>Original provider records remain inspectable; discovery records are not evidence.</li>
-        <li>Explicit IGDB-only and Wikidata-only selections can run their existing bounded G4 and G11B report paths in this preview.</li>
-        <li>An explicit selectable IGDB + Wikidata match can run the G11C conflict-aware report. Selection and report remain volatile current-response state.</li>
+        <li>Search and selection make no agent, LLM, or report call.</li>
+        <li>Identity records scope research; they are not report evidence.</li>
+        <li>Reports and bindings are volatile current-response state with no history or persistence.</li>
       </ul>
     </Card>
 
     <Card className={[cardStyles.panel, styles.formCard].join(" ")} component="section">
-      <Typography component="h3" variant="h3">Resolve bounded identity matches</Typography>
-      <form aria-label="Resolve provider-neutral game matches" className={styles.form} onSubmit={(event) => void submit(event)}>
+      <Typography component="h3" variant="h3">Search games</Typography>
+      <form aria-label="Search provider-neutral game matches" className={styles.form} onSubmit={(event) => void submit(event)}>
         <label htmlFor="game-match-name">Game name</label>
         <input
           aria-describedby={inputErrors.gameName ? "game-match-name-error" : undefined}
@@ -755,7 +998,7 @@ export function GameMatchTechnicalPreviewWorkspace({ active }: { active: boolean
         {inputErrors.language ? <p className={styles.fieldError} id="game-match-language-error">{inputErrors.language}</p> : null}
 
         <details className={styles.hints}>
-          <summary>Optional IGDB hints</summary>
+          <summary>Advanced search hints</summary>
           <div className={styles.hintGrid}>
             <div>
               <label htmlFor="game-match-platform">Platform</label>
@@ -776,15 +1019,20 @@ export function GameMatchTechnicalPreviewWorkspace({ active }: { active: boolean
         </details>
         <div className={styles.actions}>
           <Button className={[buttonStyles.button, buttonStyles.primary].join(" ")} disabled={state === "pending"} ref={resolveButton} type="submit" variant="contained">
-            Resolve game matches
+            Search games
           </Button>
           {state === "pending" ? <Button className={[buttonStyles.button, buttonStyles.secondary].join(" ")} onClick={cancel} type="button">
-            Cancel match search
+            Cancel game search
           </Button> : null}
-          <Button className={[buttonStyles.button, buttonStyles.secondary].join(" ")} disabled={state === "pending"} onClick={clearPreview} type="button">
-            Clear preview
+          <Button className={[buttonStyles.button, buttonStyles.secondary].join(" ")} disabled={state === "pending"} hidden={Boolean(selected)} onClick={clearPreview} type="button">
+            Clear game research
           </Button>
         </div>
+        <details className={styles.hints}>
+          <summary>Can't find the right game?</summary>
+          <Typography component="p">Use only the entered title as analyst-supplied Manual research scope. This sends no request and does not create an automatic-report selection.</Typography>
+          <Button disabled={!values.gameName.trim()} onClick={useEnteredTitleForManualResearch} type="button">Use entered title for Manual research</Button>
+        </details>
       </form>
     </Card>
 
@@ -798,7 +1046,7 @@ export function GameMatchTechnicalPreviewWorkspace({ active }: { active: boolean
         statuses={result.provider_statuses}
       />
     </> : null}
-    <EnvelopeMessages errors={envelope?.errors ?? []} label="Game match preview messages" warnings={envelope?.warnings ?? []} />
+    <EnvelopeMessages errors={envelope?.errors ?? []} label="Game search messages" warnings={envelope?.warnings ?? []} />
 
     {result ? <section aria-labelledby="game-match-results-heading" className={styles.results}>
       <div className={styles.resultHeading}>
@@ -821,73 +1069,52 @@ export function GameMatchTechnicalPreviewWorkspace({ active }: { active: boolean
       </section>
     </section> : null}
 
-    {selected ? <SelectedSummary headingRef={selectedHeading} onClear={clearSelected} selected={selected} /> : null}
-    {igdbSelection ? <Card className={[cardStyles.panel, styles.selected].join(" ")} component="section">
-      <Typography component="h3" variant="h3">IGDB-only automatic report</Typography>
+    {selected ? <SelectedSummary
+      headingRef={selectedHeading}
+      onChange={changeGame}
+      onClear={clearPreview}
+      onUseManualResearch={useSelectedForManualResearch}
+      profileDispatchFamily={profileDispatchFamily}
+      selected={selected}
+      steamEligible={steamEligible}
+    /> : null}
+    {selected && profileDispatchFamily ? <Card className={[cardStyles.panel, styles.selected].join(" ")} component="section">
+      <Typography component="h3" variant="h3">Profile report</Typography>
       <Typography component="p">
-        Uses the existing G4 fresh exact-ID IGDB profile path and configured bounded two-call automatic-report path. It adds no Wikidata, Steam, or another source and remains volatile and current-response-only.
+        Dispatches the existing {profileDispatchFamily === "igdb" ? "IGDB-only" : profileDispatchFamily === "wikidata" ? "Wikidata-only" : "combined IGDB + Wikidata"} current-response report for this exact selected identity.
       </Typography>
-      <Button
-        className={[buttonStyles.button, buttonStyles.primary].join(" ")}
-        disabled={reportState === "pending"}
-        onClick={() => void generateIgdbReport()}
-        type="button"
-        variant="contained"
-      >{reportState === "pending" ? "Generating IGDB report…" : "Generate IGDB-only report"}</Button>
-      {reportState === "pending" && compatibleReport ? <Typography component="p">
-        The previous compatible report remains reviewable while this attempt runs.
-      </Typography> : null}
-      {reportState === "failed" ? <EnvelopeMessages
-        errors={reportEnvelope?.errors ?? []}
-        label="IGDB report messages"
-        warnings={reportEnvelope?.warnings ?? []}
-      /> : null}
+      <Button className={[buttonStyles.button, buttonStyles.primary].join(" ")} disabled={reportState === "pending"} onClick={generateProfileReport} type="button" variant="contained">
+        {reportState === "pending" ? "Generating profile report…" : "Generate profile report"}
+      </Button>
+      {reportState === "pending" && compatibleReport ? <Typography component="p">The previous compatible profile report remains reviewable while this attempt runs.</Typography> : null}
+      {reportState === "failed" ? <EnvelopeMessages errors={reportEnvelope?.errors ?? []} label="Profile report messages" warnings={reportEnvelope?.warnings ?? []} /> : null}
     </Card> : null}
-    {wikidataSelection ? <Card className={[cardStyles.panel, styles.selected].join(" ")} component="section">
-      <Typography component="h3" variant="h3">Wikidata-only automatic report</Typography>
-      <Typography component="p">
-        Uses one fresh exact-QID Wikidata entity snapshot and the configured bounded two-call OpenAI report path. It does not combine IGDB or any second source.
-      </Typography>
-      <Button
-        className={[buttonStyles.button, buttonStyles.primary].join(" ")}
-        disabled={reportState === "pending"}
-        onClick={() => void generateWikidataReport()}
-        type="button"
-        variant="contained"
-      >{reportState === "pending" ? "Generating Wikidata report…" : "Generate Wikidata-only report"}</Button>
-      {reportState === "pending" && reportResult ? <Typography component="p">
-        The previous compatible report remains reviewable while this attempt runs.
-      </Typography> : null}
-      {reportState === "failed" ? <EnvelopeMessages
-        errors={reportEnvelope?.errors ?? []}
-        label="Wikidata report messages"
-        warnings={reportEnvelope?.warnings ?? []}
-      /> : null}
+    {selected && !steamEligible ? <Card className={[cardStyles.panel, styles.selected].join(" ")} component="section">
+      <Typography component="h3" variant="h3">Steam-backed report unavailable</Typography>
+      <Typography component="p">Steam-backed reporting currently requires an exact IGDB member because the shipped report reacquires IGDB before collecting Steam Store and bounded player-feedback sources. Wikidata-only Steam attachment remains separately gated.</Typography>
     </Card> : null}
-    {combinedSelection ? <Card className={[cardStyles.panel, styles.selected].join(" ")} component="section">
-      <Typography component="h3" variant="h3">Combined IGDB + Wikidata automatic report</Typography>
-      <Typography component="p">
-        Fresh exact-ID IGDB and exact-QID Wikidata profiles remain separate sources. Ordinary failure may publish a truthful one-source partial; source-local drift or a contradicted strong relation publishes no report.
-      </Typography>
-      <Button
-        className={[buttonStyles.button, buttonStyles.primary].join(" ")}
-        disabled={reportState === "pending"}
-        onClick={() => void generateCombinedReport()}
-        type="button"
-        variant="contained"
-      >{reportState === "pending" ? "Generating combined report…" : "Generate combined report"}</Button>
-      {reportState === "pending" && compatibleReport ? <Typography component="p">
-        The previous compatible report remains reviewable while this attempt runs.
-      </Typography> : null}
-      {reportState === "failed" ? <EnvelopeMessages
-        errors={reportEnvelope?.errors ?? []}
-        label="Combined report messages"
-        warnings={reportEnvelope?.warnings ?? []}
-      /> : null}
-    </Card> : null}
-    {compatibleReport ? <AutomaticResearchReportResult
+    {selected && steamEligible && selectedSteamProfileObject ? <AutomaticResearchReportWorkspace
+      onClearSteamBinding={clearSteamBinding}
+      onConfirmSteamBinding={confirmSteamBinding}
+      onSteamBindingIdentityMismatch={invalidateSteamBinding}
+      onSteamReportResultChange={(next) => {
+        setSteamResult(next);
+        if (next) setVisibleResultFamily("steam");
+      }}
+      onWholeSelectionIdentityMismatch={invalidateWholeSelection}
+      renderCompletedResult={false}
+      selectedIgdbSteamResearchObject={selectedSteamResearchObject}
+      selectedResearchObject={selectedSteamProfileObject}
+      steamOnly
+      surface="selected"
+    /> : null}
+    {compatibleReport && steamResult ? <nav aria-label="Current report family" className={styles.actions}>
+      <Button disabled={visibleResultFamily === "profile"} onClick={() => changeVisibleResultFamily("profile")} type="button">Review profile report</Button>
+      <Button disabled={visibleResultFamily === "steam"} onClick={() => changeVisibleResultFamily("steam")} type="button">Review Steam-backed report</Button>
+    </nav> : null}
+    {visibleReport ? <AutomaticResearchReportResult
         activeTab={activeReportTab}
-        data={compatibleReport}
+        data={visibleReport}
         inspectedClaimId={inspectedClaimId}
         onCloseInspector={closeReportInspector}
         onInspect={inspectReportEvidence}
@@ -897,4 +1124,9 @@ export function GameMatchTechnicalPreviewWorkspace({ active }: { active: boolean
       {announcement}
     </p>
   </section>;
+}
+
+/** @deprecated G11D mounts GameResearchWorkspace on the primary route. */
+export function GameMatchTechnicalPreviewWorkspace({ active }: { active: boolean }) {
+  return <GameResearchWorkspace active={active} onUseManualResearch={() => undefined} />;
 }

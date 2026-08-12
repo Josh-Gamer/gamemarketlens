@@ -47,8 +47,12 @@ It adds `POST /api/research-reports/wikidata-game-profile` as operation twenty-t
   one allowlisted `wbgetentities` profile source, and one current response. G11C is
   now implemented as operation twenty-three with stateless combined selection
   binding, fresh exact-source revalidation, truthful one-source partial coverage,
-  and conservative deterministic differences. None of these slices alters the
-  G7.1 primary route.
+  and conservative deterministic differences. The later approved
+  [Phase 6G-G11D](phase_6g_g11d_provider_neutral_primary_route_cutover_and_steam_binding_continuity_contract.md)
+  runtime cuts the provider-neutral owner over to the ordinary primary route,
+  reuses the three existing profile-report dispatches, and carries the existing
+  Steam-backed path through a volatile exact-IGDB-member binding. It adds no API
+  operation, provider request shape, report schema, persistence, or history.
 
 ## 2. Planning baseline before G11A
 
@@ -581,6 +585,7 @@ bytes or source order.
 | Phase 6G-G11B — Exact-QID Wikidata Profile Source and Wikidata-Only Report MVP | implemented backend/report-source/frontend bounded runtime / exact selected QID / one strict community-maintained structured source / deterministic projection / Wikidata-only automatic profile report | Generate a bounded Wikidata-only profile report from an explicitly selected exact QID | Preview/report path only; no general primary-route cutover |
 | Phase 6G-G11B.1 — Bounded Wikidata Linked-Item Label Resolution and Readability Hardening | implemented backend/report-source hardening / at most one 32-ID same-source labels-only batch / deterministic requested-language-English-QID fallback | Read linked item values as safe labels plus retained QIDs when available, with QID-only fallback | Same G11B preview/report path; no cutover |
 | Phase 6G-G11C — Combined IGDB + Wikidata Conflict-Aware Report Foundation | implemented Advanced-tools bounded runtime / provider-neutral selected game / two separate structured profile sources / partial coverage / visible differences | Explicitly generate a conflict-aware combined or partial current-response report | Technical preview only; no cutover or Steam migration |
+| Phase 6G-G11D — Provider-Neutral Primary-Route Cutover and Steam-Binding Continuity | implemented frontend-led bounded runtime plus narrow capability/error alignment / one ordinary provider-neutral state owner / existing profile dispatches / exact-IGDB-member Steam binding | Search, select, generate, inspect, download, and optionally bind Steam through one ordinary game workspace | Provider-neutral primary owner; no new operation, schema, source, persistence, or history |
 
 ### 15.1 G11A execution contract
 

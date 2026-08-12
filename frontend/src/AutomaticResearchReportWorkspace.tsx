@@ -28,7 +28,9 @@ import {
   type ResearchReportExampleSummary,
   type ResearchReportExamplesData,
   type SelectedAutomaticReportResearchObject,
-  type SelectedIgdbSteamAutomaticReportResearchObject
+  type SelectedIgdbSteamAutomaticReportResearchObject,
+  type SelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData,
+  type SelectedIgdbSteamPlayerFeedbackResearchReportRunData
 } from "./automaticResearchReport";
 import {
   AutomaticResearchReportResult,
@@ -89,7 +91,12 @@ export function AutomaticResearchReportWorkspace({
   active,
   onClearSteamBinding = () => undefined,
   onConfirmSteamBinding = () => undefined,
+  onSteamBindingIdentityMismatch = () => undefined,
+  onSteamReportResultChange = () => undefined,
+  onWholeSelectionIdentityMismatch = () => undefined,
   onReportRunStart = () => undefined,
+  renderCompletedResult = true,
+  steamOnly = false,
   selectedIgdbSteamResearchObject = null,
   selectedResearchObject = null,
   surface
@@ -97,7 +104,15 @@ export function AutomaticResearchReportWorkspace({
   active?: boolean;
   onClearSteamBinding?: () => void;
   onConfirmSteamBinding?: (steamAppId: number, steamExpectedTitle: string) => void;
+  onSteamBindingIdentityMismatch?: (field: string | null) => void;
+  onSteamReportResultChange?: (
+    result: SelectedIgdbSteamPlayerFeedbackResearchReportRunData |
+      SelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData | null
+  ) => void;
+  onWholeSelectionIdentityMismatch?: (field: string | null) => void;
   onReportRunStart?: () => void;
+  renderCompletedResult?: boolean;
+  steamOnly?: boolean;
   selectedIgdbSteamResearchObject?: SelectedIgdbSteamAutomaticReportResearchObject | null;
   selectedResearchObject?: SelectedAutomaticReportResearchObject | null;
   surface?: AutomaticResearchReportSurface;
@@ -142,6 +157,17 @@ export function AutomaticResearchReportWorkspace({
   const steamReviewOpener = useRef<HTMLButtonElement | null>(null);
   const lastSelectedKey = useRef<string | null>(null);
   const mounted = useRef(true);
+
+  function handleIdentityMismatch(errors: Array<{ category: string; field: string | null }>): boolean {
+    const mismatch = errors.find((error) => error.category === "source_identity_mismatch");
+    if (!mismatch) return false;
+    if (mismatch.field === "igdb_id" || mismatch.field === "selected_title") {
+      onWholeSelectionIdentityMismatch(mismatch.field);
+    } else {
+      onSteamBindingIdentityMismatch(mismatch.field);
+    }
+    return true;
+  }
 
   const loadCatalogue = useCallback(async () => {
     catalogueController.current?.abort();
@@ -276,6 +302,7 @@ export function AutomaticResearchReportWorkspace({
       if (envelope.data) {
         inspectorOpener.current = null;
         setCompletedResult(envelope.data);
+        onSteamReportResultChange(envelope.data);
         setActiveResultTab("report");
         setInspectedClaimId(null);
         setRunStatus("completed");
@@ -287,7 +314,7 @@ export function AutomaticResearchReportWorkspace({
         setRunStatus("idle");
         setHandoffStatus("source_age_gate_required");
         requestAnimationFrame(() => handoffHeading.current?.focus());
-      } else {
+      } else if (!handleIdentityMismatch(envelope.errors)) {
         setRunStatus("failed");
       }
     } catch (error) {
@@ -466,13 +493,17 @@ export function AutomaticResearchReportWorkspace({
           if (envelope.data) {
             inspectorOpener.current = null;
             setCompletedResult(envelope.data);
+            if (envelope.data.operation ===
+                "research_report_igdb_steam_store_player_feedback_browser_page_run") {
+              onSteamReportResultChange(envelope.data);
+            }
             setActiveResultTab("report");
             setInspectedClaimId(null);
             setRunStatus("completed");
             setHandoffStatus("completed");
             requestAnimationFrame(() =>
               document.getElementById("automatic-report-result-heading")?.focus());
-          } else {
+          } else if (!handleIdentityMismatch(envelope.errors)) {
             setHandoffStatus("failed");
           }
         } catch (error) {
@@ -754,7 +785,7 @@ export function AutomaticResearchReportWorkspace({
       </ul>
     </Card> : null}
 
-    {showSelected ? <Card className={[cardStyles.panel, styles.selectedGamePanel].join(" ")} component="section">
+    {showSelected && !steamOnly ? <Card className={[cardStyles.panel, styles.selectedGamePanel].join(" ")} component="section">
       <div className={styles.sectionHeading}>
         <div>
           <Typography component="h2" id="automatic-report-scope-heading" tabIndex={-1} variant="h2">One-source game profile</Typography>
@@ -1084,14 +1115,14 @@ export function AutomaticResearchReportWorkspace({
         The completed report below is the previous successful result. It does not belong to the failed latest attempt.
       </Typography> : null}
     </Card> : null}
-    {compatibleResult ? <AutomaticResearchReportResult
+    {renderCompletedResult && compatibleResult ? <AutomaticResearchReportResult
       activeTab={activeResultTab}
       data={compatibleResult}
       inspectedClaimId={inspectedClaimId}
       onCloseInspector={closeInspector}
       onInspect={inspectEvidence}
       onTabChange={changeResultTab}
-    /> : currentRunVisible && (runStatus === "running" || runStatus === "failed") ? null : <Card className={[cardStyles.panel, styles.emptyResult].join(" ")} component="section">
+    /> : !renderCompletedResult || currentRunVisible && (runStatus === "running" || runStatus === "failed") ? null : <Card className={[cardStyles.panel, styles.emptyResult].join(" ")} component="section">
       <StatusChip label="No completed automatic report yet" tone="neutral" />
       <Typography component="p">{emptyResultGuidance}</Typography>
     </Card>}

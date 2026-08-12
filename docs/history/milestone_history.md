@@ -31,6 +31,15 @@ This file is historical, not current runtime authority.
 
 ## Release anchors
 
+## Phase 6G-G11D delivery pending
+
+Phase 6G-G11D implements the provider-neutral ordinary-route ownership and
+exact-IGDB-member Steam-binding continuity described by its repository contract.
+It starts from pushed `main` `21777ff325c09699586767d89cead59471ea1a2c` and is
+not recorded as pushed until direct fast-forward delivery and authority
+reconciliation complete. The post-push compact correction is restricted to this
+file and `PROJECT_HANDOFF.md`.
+
 | Tag | Peeled target | Historical meaning |
 | --- | --- | --- |
 | `v0.1-mvp` | `dd349a2e718183c3444bbf7da50c491f7b80620b` | First offline MVP portfolio checkpoint. |

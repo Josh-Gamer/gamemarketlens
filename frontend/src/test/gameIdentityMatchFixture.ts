@@ -114,9 +114,9 @@ export function createGameIdentityMatchResolveData(): GameIdentityMatchResolveDa
           "This deterministic identity match may be selected explicitly.",
         runtime_report_supported: true,
         runtime_report_reason_code:
-          "current_igdb_wikidata_profile_report_in_technical_preview",
+          "current_igdb_wikidata_profile_report_on_primary_route",
         runtime_report_explanation:
-          "The combined exact-ID IGDB and exact-QID Wikidata profile report is available after explicit combined selection in this technical preview.",
+          "The combined exact-ID IGDB and exact-QID Wikidata profile report is available after explicit combined selection on the primary Research a game route.",
         source_coverage_available: ["wikidata", "igdb"],
         report_generation_ready: false,
         report_generation_reason_code: "explicit_generate_preflight_required",

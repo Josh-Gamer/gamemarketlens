@@ -7,8 +7,9 @@ understand the current product. The goal is to demonstrate a bounded,
 evidence-backed game-market workflow, not to recount implementation phases.
 
 This walkthrough demonstrates shipped behavior: the primary React path is now one
-continuous `Research a game` journey—Search games → confirm an IGDB title → review
-the report scope → explicitly generate → inspect/download the current response.
+continuous provider-neutral `Research a game` journey—Search games → select one
+unified match → explicitly generate its eligible profile report, or bind Steam
+when an exact IGDB member exists → inspect/download the current response.
 G1 ships an offline CLI proof over one synthetic checked-in packet, G2 exposes that
 foundation only as an Advanced technical demo, and G4 supplies the selected exact-
 ID IGDB one-source report. G9B optionally binds one analyst-reviewed known Steam
@@ -33,8 +34,10 @@ provider acceptance. It does not alter either G9B or G9B.2.
 Current delivery surfaces are Streamlit, CLI, a local-only FastAPI wrapper with
 exactly twenty-three backend operations, and the React `Research a game` primary route
 with a secondary `Advanced tools` area. Initial mount requests backend health
-only. Manual research, Custom analysis, Saved analysis records, and Examples and
-technical demos are the four Advanced tools. The analysis and synthetic report
+only. Game identity diagnostics, Exact-ID IGDB compatibility, Manual research,
+Custom analysis, Saved analysis records, and Examples and technical demos are
+secondary Advanced tools. Diagnostics are request-free and state-read-only; the
+exact-ID compatibility tool does not mutate ordinary selection. The analysis and synthetic report
 catalogues load once only after entering their own explicit leaf; Project Records
 and Manual Intake draft discovery are likewise deferred to their owning tool.
 Project Records requires a backend-configured explicit root; list/show remain
@@ -396,12 +399,12 @@ never expose credentials or make live IGDB/Twitch/Steam/OpenAI calls merely for 
 demo.
 
 1. **Primary identity — 0:50.** Start on `Research a game` and confirm the
-   request ledger contains health only. Search a synthetic title and narrate the
-   independent Wikidata and IGDB states. Compare IGDB release/version context and
-   its request-free disclosure, then explicitly confirm an IGDB candidate. Search
-   and confirmation do not generate a report.
-2. **Bound scope and Generate — 0:55.** Activate **Continue to profile report**
-   and show zero request. Enter a synthetic known AppID/title, Review and Confirm
+   request ledger contains health only. Search a synthetic title through the one
+   aggregate operation, inspect preserved provider records, and explicitly select
+   one unified match. Search and selection do not generate a report.
+2. **Bound scope and Generate — 0:55.** Show the selected identity and truthful
+   IGDB-only, Wikidata-only, or combined profile dispatch. For an exact-IGDB-member
+   selection, enter a synthetic known AppID/title, Review and Confirm
    the Steam binding, and verify the ledger still has no report request. Show that
    **Generate profile report** is replaced by one **Generate report** action. Read
    the exact IGDB/Steam base scope, bounded English/Simplified-Chinese review
@@ -417,7 +420,7 @@ demo.
    credibility judgment, or provider acceptance. Unavailable review pairs remain
    in the same report workflow and never cause a G9B fallback.
 4. **Advanced shell — 0:45.** Open **Advanced tools**, confirm heading focus and
-   the four cards, then return to research and confirm the selected report, current
+   the six cards, then return to research and confirm the selected report, current
    tab, and inspector state remain valid. Navigation makes no request and writes no
    URL, history, or browser storage.
 5. **Manual research and Custom Analysis — 1:20.** Open Advanced → Manual research.
@@ -430,12 +433,13 @@ demo.
    before explicit tool entry. Open Saved analysis records and state that it is
    existing Custom Analysis metadata plus optional read-only D1 decision context,
    not automatic-report history or latest-five reports.
-7. **Examples and technical demos — 1:20.** Open its three leaves separately.
+7. **Diagnostics, compatibility, and examples — 1:20.** Confirm Game identity
+   diagnostics renders the ordinary snapshot without requests or mutations, then
+   confirm Exact-ID IGDB compatibility remains isolated. Open the example leaves.
    Analysis examples alone loads Hades/Trails. Automatic report technical demo
-   alone loads the synthetic G1/G2 catalogue and never auto-runs. Game match
-   technical preview opens request-free and only its explicit Resolve sends the one
-   G11A aggregate POST. Close on the boundary: G7.1 remains the primary route;
-   G11A has no report handoff, agent/LLM call, persistence, or history.
+   alone loads the synthetic G1/G2 catalogue and never auto-runs. Close on the
+   boundary: G11D reuses the existing 23 operations and adds no provider request
+   shape, report schema, agent assistance, persistence, or history.
 
 The proof is the simpler primary route plus explicit secondary tools while all
 existing ownership, request, evidence, and retention contracts remain bounded.

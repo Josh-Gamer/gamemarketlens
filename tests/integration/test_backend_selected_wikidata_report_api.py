@@ -360,6 +360,7 @@ def test_service_blocks_title_mismatch_before_openai_and_releases_on_cancel() ->
     with pytest.raises(SelectedWikidataResearchReportError) as mismatch:
         asyncio.run(service.run(request))
     assert mismatch.value.category == "source_identity_mismatch"
+    assert mismatch.value.field == "selected_title"
     assert source.calls == [("Q42", "en")]
     assert openai.responses.calls == []
 

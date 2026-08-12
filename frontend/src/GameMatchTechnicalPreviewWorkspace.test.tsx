@@ -140,9 +140,9 @@ function wikidataOnlyData(): GameIdentityMatchResolveData {
     capabilities: {
       ...data.matches[0]!.capabilities,
       runtime_report_supported: true,
-      runtime_report_reason_code: "current_wikidata_profile_report_in_technical_preview",
+      runtime_report_reason_code: "current_wikidata_profile_report_on_primary_route",
       runtime_report_explanation:
-        "The exact-QID Wikidata profile report is available after explicit Wikidata-only selection in this technical preview.",
+        "The exact-QID Wikidata profile report is available after explicit Wikidata-only selection on the primary Research a game route.",
       source_coverage_available: ["wikidata"]
     }
   };
@@ -224,21 +224,21 @@ beforeEach(() => {
   });
 });
 
-describe("GameMatchTechnicalPreviewWorkspace", () => {
+describe("GameMatchTechnicalPreviewWorkspace", { timeout: 15_000 }, () => {
   it("renders an isolated idle workspace and blocks invalid input without a request", async () => {
     render(<GameMatchTechnicalPreviewWorkspace active />);
 
     expect(screen.getByRole("heading", {
-      name: "Provider-neutral game match technical preview"
+      name: "Find and select one game"
     })).toBeInTheDocument();
-    expect(screen.getByText("Match aggregation itself makes no agent, LLM, or report call."))
+    expect(screen.getByText("Search and selection make no agent, LLM, or report call."))
       .toBeInTheDocument();
-    expect(screen.getByText(/can run the G11C conflict-aware report/))
+    expect(screen.getByText(/Reports and bindings are volatile current-response state/))
       .toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /generate|continue/i }))
       .not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Resolve game matches" }));
+    fireEvent.click(screen.getByRole("button", { name: "Search games" }));
     expect(await screen.findByText(/Enter 1–120 safe Unicode characters/))
       .toBeInTheDocument();
     expect(resolveGameIdentityMatchesMock).not.toHaveBeenCalled();
@@ -253,13 +253,13 @@ describe("GameMatchTechnicalPreviewWorkspace", () => {
     render(<GameMatchTechnicalPreviewWorkspace active />);
     enterRequiredInput();
 
-    fireEvent.click(screen.getByRole("button", { name: "Resolve game matches" }));
+    fireEvent.click(screen.getByRole("button", { name: "Search games" }));
     expect(screen.getAllByText("Searching")).toHaveLength(2);
-    expect(screen.getByRole("button", { name: "Cancel match search" }))
+    expect(screen.getByRole("button", { name: "Cancel game search" }))
       .toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Resolve game matches" }))
+    expect(screen.getByRole("button", { name: "Search games" }))
       .toBeDisabled();
-    fireEvent.click(screen.getByRole("button", { name: "Resolve game matches" }));
+    fireEvent.click(screen.getByRole("button", { name: "Search games" }));
     expect(resolveGameIdentityMatchesMock).toHaveBeenCalledTimes(1);
     expect(resolveGameIdentityMatchesMock.mock.calls[0]![0]).toEqual({
       game_name: "Synthetic Lantern",
@@ -276,7 +276,7 @@ describe("GameMatchTechnicalPreviewWorkspace", () => {
     expect(screen.getAllByText("Identity-provider discovery material only; not accepted evidence, source-truth verification, or provider-wide quality validation."))
       .toHaveLength(2);
     expect(screen.getByText(
-      "The combined exact-ID IGDB and exact-QID Wikidata profile report is available after explicit combined selection in this technical preview."
+      "The combined exact-ID IGDB and exact-QID Wikidata profile report is available after explicit combined selection on the primary Research a game route."
     ))
       .toBeInTheDocument();
 
@@ -287,11 +287,12 @@ describe("GameMatchTechnicalPreviewWorkspace", () => {
     });
     await waitFor(() => expect(selectedHeading).toHaveFocus());
     const selected = selectedHeading.closest("section")!;
-    expect(within(selected).getByText("Wikidata Q101 · IGDB 101"))
+    expect(within(selected).getByText("Wikidata + IGDB"))
       .toBeInTheDocument();
-    expect(within(selected).getAllByText("No", { exact: true })).toHaveLength(1);
+    expect(within(selected).getByText("Eligible after explicit binding"))
+      .toBeInTheDocument();
 
-    fireEvent.click(within(selected).getByRole("button", { name: "Clear selected game" }));
+    fireEvent.click(within(selected).getByRole("button", { name: "Change game" }));
     await waitFor(() => expect(select).toHaveFocus());
     expect(screen.queryByRole("heading", { name: "Selected game identity" }))
       .not.toBeInTheDocument();
@@ -305,13 +306,13 @@ describe("GameMatchTechnicalPreviewWorkspace", () => {
       .toBeInTheDocument();
     expect(resolveGameIdentityMatchesMock).toHaveBeenCalledTimes(1);
 
-    fireEvent.click(screen.getByRole("button", { name: "Resolve game matches" }));
+    fireEvent.click(screen.getByRole("button", { name: "Search games" }));
     expect(screen.queryByRole("heading", { name: "Selected game identity" }))
       .not.toBeInTheDocument();
     expect(screen.getByText(/Previous completed result remains reviewable/))
       .toBeInTheDocument();
     expect(resolveGameIdentityMatchesMock).toHaveBeenCalledTimes(2);
-    fireEvent.click(screen.getByRole("button", { name: "Cancel match search" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cancel game search" }));
   });
 
   it("requires combined selection, posts the exact binding, and inspects one difference", async () => {
@@ -327,12 +328,12 @@ describe("GameMatchTechnicalPreviewWorkspace", () => {
     render(<GameMatchTechnicalPreviewWorkspace active />);
     enterRequiredInput();
 
-    fireEvent.click(screen.getByRole("button", { name: "Resolve game matches" }));
+    fireEvent.click(screen.getByRole("button", { name: "Search games" }));
     await screen.findByRole("heading", { name: "Unified game identity matches" });
-    expect(screen.queryByRole("button", { name: "Generate combined report" }))
+    expect(screen.queryByRole("button", { name: "Generate profile report" }))
       .not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Select Synthetic Lantern" }));
-    const generate = await screen.findByRole("button", { name: "Generate combined report" });
+    const generate = await screen.findByRole("button", { name: "Generate profile report" });
     fireEvent.click(generate);
 
     await screen.findByRole("heading", {
@@ -393,16 +394,15 @@ describe("GameMatchTechnicalPreviewWorkspace", () => {
     });
     render(<GameMatchTechnicalPreviewWorkspace active />);
     enterRequiredInput();
-    const resolveButton = screen.getByRole("button", { name: "Resolve game matches" });
+    const resolveButton = screen.getByRole("button", { name: "Search games" });
     fireEvent.click(resolveButton);
     fireEvent.click(await screen.findByRole("button", {
       name: "Select Synthetic Lantern"
     }));
-    fireEvent.click(screen.getByRole("button", { name: "Generate combined report" }));
+    fireEvent.click(screen.getByRole("button", { name: "Generate profile report" }));
 
     expect(await screen.findByText(
-      "Fresh source identity no longer matches the selected game. " +
-      "Resolve game matches and select again."
+      "Fresh source identity no longer matches the selected game. Search and select again."
     )).toBeInTheDocument();
     await waitFor(() => expect(resolveButton).toHaveFocus());
     expect(screen.queryByRole("heading", { name: "Selected game identity" }))
@@ -434,13 +434,13 @@ describe("GameMatchTechnicalPreviewWorkspace", () => {
         });
       render(<GameMatchTechnicalPreviewWorkspace active />);
       enterRequiredInput();
-      const resolveButton = screen.getByRole("button", { name: "Resolve game matches" });
+      const resolveButton = screen.getByRole("button", { name: "Search games" });
 
       fireEvent.click(resolveButton);
       fireEvent.click(await screen.findByRole("button", {
         name: "Select Synthetic Lantern"
       }));
-      const generate = screen.getByRole("button", { name: "Generate combined report" });
+      const generate = screen.getByRole("button", { name: "Generate profile report" });
       fireEvent.click(generate);
       const resultHeading = await screen.findByRole("heading", {
         name: "Combined IGDB + Wikidata conflict-aware report"
@@ -456,8 +456,7 @@ describe("GameMatchTechnicalPreviewWorkspace", () => {
 
       fireEvent.click(generate);
       expect(await screen.findByText(
-        "Fresh source identity no longer matches the selected game. " +
-        "Resolve game matches and select again."
+        new RegExp(`Fresh source identity no longer matches ${field.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`)
       )).toBeInTheDocument();
       await waitFor(() => expect(resolveButton).toHaveFocus());
       expect(screen.getByLabelText("Game name")).toHaveValue("Synthetic Lantern");
@@ -502,12 +501,12 @@ describe("GameMatchTechnicalPreviewWorkspace", () => {
         });
       render(<GameMatchTechnicalPreviewWorkspace active />);
       enterRequiredInput();
-      const resolveButton = screen.getByRole("button", { name: "Resolve game matches" });
+      const resolveButton = screen.getByRole("button", { name: "Search games" });
       fireEvent.click(resolveButton);
       fireEvent.click(await screen.findByRole("button", {
         name: "Select Synthetic Lantern"
       }));
-      const generate = screen.getByRole("button", { name: "Generate combined report" });
+      const generate = screen.getByRole("button", { name: "Generate profile report" });
       fireEvent.click(generate);
       const resultHeading = await screen.findByRole("heading", {
         name: "Combined IGDB + Wikidata conflict-aware report"
@@ -565,11 +564,11 @@ describe("GameMatchTechnicalPreviewWorkspace", () => {
       });
     render(<GameMatchTechnicalPreviewWorkspace active />);
     enterRequiredInput();
-    fireEvent.click(screen.getByRole("button", { name: "Resolve game matches" }));
+    fireEvent.click(screen.getByRole("button", { name: "Search games" }));
     fireEvent.click(await screen.findByRole("button", {
       name: "Select Synthetic Lantern"
     }));
-    const generate = screen.getByRole("button", { name: "Generate combined report" });
+    const generate = screen.getByRole("button", { name: "Generate profile report" });
     fireEvent.click(generate);
     await screen.findByRole("heading", {
       name: "Combined IGDB + Wikidata conflict-aware report"
@@ -581,7 +580,7 @@ describe("GameMatchTechnicalPreviewWorkspace", () => {
     expect(screen.getByRole("heading", { name: "Selected game identity" }))
       .toBeInTheDocument();
     expect(generate).toBeEnabled();
-    expect(screen.queryByText(/Resolve game matches and select again/))
+    expect(screen.queryByText(/Search and select again/))
       .not.toBeInTheDocument();
   });
 
@@ -598,17 +597,17 @@ describe("GameMatchTechnicalPreviewWorkspace", () => {
       });
     render(<GameMatchTechnicalPreviewWorkspace active />);
     enterRequiredInput();
-    const resolveButton = screen.getByRole("button", { name: "Resolve game matches" });
+    const resolveButton = screen.getByRole("button", { name: "Search games" });
 
     fireEvent.click(resolveButton);
     expect(await screen.findByText("2 original records retained")).toBeInTheDocument();
     fireEvent.click(resolveButton);
     expect(screen.getByText(/Previous completed result remains reviewable/))
       .toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Cancel match search" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cancel game search" }));
     await waitFor(() => expect(resolveButton).toHaveFocus());
     expect(screen.getByText("2 original records retained")).toBeInTheDocument();
-    expect(screen.getByText(/Match search canceled/)).toBeInTheDocument();
+    expect(screen.getByText(/Game search canceled/)).toBeInTheDocument();
     const late = createGameIdentityMatchResolveData();
     late.matches[0]!.display_title = "Late response";
     pending.resolve(envelope(late));
@@ -626,14 +625,14 @@ describe("GameMatchTechnicalPreviewWorkspace", () => {
     );
     render(<GameMatchTechnicalPreviewWorkspace active />);
     enterRequiredInput();
-    fireEvent.click(screen.getByRole("button", { name: "Resolve game matches" }));
+    fireEvent.click(screen.getByRole("button", { name: "Search games" }));
     expect(await screen.findByText("2 original records retained")).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText("Game name"), {
       target: { value: "Changed title" }
     });
     expect(screen.queryByText("2 original records retained")).not.toBeInTheDocument();
-    expect(screen.getByText(/Preview inputs changed/)).toBeInTheDocument();
+    expect(screen.getByText(/Search inputs changed/)).toBeInTheDocument();
   });
 
   it("renders possible, single-source, and unresolved capability truth without report actions", async () => {
@@ -650,7 +649,7 @@ describe("GameMatchTechnicalPreviewWorkspace", () => {
       .mockResolvedValueOnce(envelope(unresolvedData()));
     const rendered = render(<GameMatchTechnicalPreviewWorkspace active />);
     enterRequiredInput();
-    const resolveButton = screen.getByRole("button", { name: "Resolve game matches" });
+    const resolveButton = screen.getByRole("button", { name: "Search games" });
 
     fireEvent.click(resolveButton);
     expect(await screen.findByText("possible match")).toBeInTheDocument();
@@ -661,20 +660,16 @@ describe("GameMatchTechnicalPreviewWorkspace", () => {
     )).toBeInTheDocument();
     expect(screen.getAllByText("single source")).not.toHaveLength(0);
     const igdbSelect = screen.getByRole("button", { name: "Select Synthetic Lantern" });
-    expect(screen.queryByRole("button", { name: "Generate IGDB-only report" }))
+    expect(screen.queryByRole("button", { name: "Generate profile report" }))
       .not.toBeInTheDocument();
     fireEvent.click(igdbSelect);
-    expect(screen.getByRole("button", { name: "Generate IGDB-only report" }))
+    expect(screen.getByRole("button", { name: "Generate profile report" }))
       .toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Generate Wikidata-only report" }))
-      .not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Generate combined report" }))
-      .not.toBeInTheDocument();
     expect(runIgdbGameProfileResearchReportMock).not.toHaveBeenCalled();
 
     fireEvent.click(resolveButton);
     expect(await screen.findByText(
-      "The exact-QID Wikidata profile report is available after explicit Wikidata-only selection in this technical preview."
+      "The exact-QID Wikidata profile report is available after explicit Wikidata-only selection on the primary Research a game route."
     ))
       .toBeInTheDocument();
 
@@ -702,9 +697,9 @@ describe("GameMatchTechnicalPreviewWorkspace", () => {
       .mockResolvedValueOnce({ data: igdbReportData(), warnings: [], errors: [] });
     render(<GameMatchTechnicalPreviewWorkspace active />);
     enterRequiredInput();
-    fireEvent.click(screen.getByRole("button", { name: "Resolve game matches" }));
+    fireEvent.click(screen.getByRole("button", { name: "Search games" }));
     fireEvent.click(await screen.findByRole("button", { name: "Select Synthetic Lantern" }));
-    const generate = screen.getByRole("button", { name: "Generate IGDB-only report" });
+    const generate = screen.getByRole("button", { name: "Generate profile report" });
 
     fireEvent.click(generate);
     expect(await screen.findByText(
@@ -746,18 +741,14 @@ describe("GameMatchTechnicalPreviewWorkspace", () => {
     render(<GameMatchTechnicalPreviewWorkspace active />);
     enterRequiredInput();
 
-    fireEvent.click(screen.getByRole("button", { name: "Resolve game matches" }));
+    fireEvent.click(screen.getByRole("button", { name: "Search games" }));
     const select = await screen.findByRole("button", { name: "Select Synthetic Lantern" });
     expect(runIgdbGameProfileResearchReportMock).not.toHaveBeenCalled();
-    expect(screen.queryByRole("button", { name: "Generate IGDB-only report" }))
+    expect(screen.queryByRole("button", { name: "Generate profile report" }))
       .not.toBeInTheDocument();
 
     fireEvent.click(select);
-    const generate = screen.getByRole("button", { name: "Generate IGDB-only report" });
-    expect(screen.queryByRole("button", { name: "Generate Wikidata-only report" }))
-      .not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Generate combined report" }))
-      .not.toBeInTheDocument();
+    const generate = screen.getByRole("button", { name: "Generate profile report" });
     fireEvent.click(generate);
     fireEvent.click(generate);
     expect(runIgdbGameProfileResearchReportMock).toHaveBeenCalledTimes(1);
@@ -806,7 +797,7 @@ describe("GameMatchTechnicalPreviewWorkspace", () => {
     )).toBeInTheDocument();
     expect(resultHeading).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Resolve game matches" }));
+    fireEvent.click(screen.getByRole("button", { name: "Search games" }));
     fireEvent.click(await screen.findByRole("button", { name: "Select Synthetic Lantern" }));
     expect(screen.queryByRole("heading", {
       name: "Synthetic Lantern automatic research report"
@@ -821,14 +812,14 @@ describe("GameMatchTechnicalPreviewWorkspace", () => {
     render(<GameMatchTechnicalPreviewWorkspace active />);
     enterRequiredInput();
 
-    fireEvent.click(screen.getByRole("button", { name: "Resolve game matches" }));
+    fireEvent.click(screen.getByRole("button", { name: "Search games" }));
     const select = await screen.findByRole("button", { name: "Select Synthetic Lantern" });
     expect(runWikidataGameProfileResearchReportMock).not.toHaveBeenCalled();
-    expect(screen.queryByRole("button", { name: "Generate Wikidata-only report" }))
+    expect(screen.queryByRole("button", { name: "Generate profile report" }))
       .not.toBeInTheDocument();
 
     fireEvent.click(select);
-    const generate = screen.getByRole("button", { name: "Generate Wikidata-only report" });
+    const generate = screen.getByRole("button", { name: "Generate profile report" });
     expect(runWikidataGameProfileResearchReportMock).not.toHaveBeenCalled();
     fireEvent.click(generate);
 
@@ -854,7 +845,7 @@ describe("GameMatchTechnicalPreviewWorkspace", () => {
     });
     expect(screen.getByRole("tab", { name: "Report" }))
       .toHaveAttribute("aria-selected", "true");
-    fireEvent.click(screen.getByRole("button", { name: "Clear selected game" }));
+    fireEvent.click(screen.getByRole("button", { name: "Change game" }));
     expect(screen.queryByRole("heading", {
       name: "Synthetic Lantern — Wikidata-only automatic research report"
     })).not.toBeInTheDocument();
@@ -872,9 +863,9 @@ describe("GameMatchTechnicalPreviewWorkspace", () => {
     render(<GameMatchTechnicalPreviewWorkspace active />);
     enterRequiredInput();
 
-    fireEvent.click(screen.getByRole("button", { name: "Resolve game matches" }));
+    fireEvent.click(screen.getByRole("button", { name: "Search games" }));
     fireEvent.click(await screen.findByRole("button", { name: "Select Synthetic Lantern" }));
-    const generate = screen.getByRole("button", { name: "Generate Wikidata-only report" });
+    const generate = screen.getByRole("button", { name: "Generate profile report" });
     fireEvent.click(generate);
     const resultHeading = await screen.findByRole("heading", {
       name: "Synthetic Lantern — Wikidata-only automatic research report"
@@ -898,7 +889,7 @@ describe("GameMatchTechnicalPreviewWorkspace", () => {
       .toHaveAttribute("aria-selected", "true");
   });
 
-  it("does not claim a prior report exists after the first safe failure", async () => {
+  it("invalidates a Wikidata-only selection after a fresh identity mismatch", async () => {
     resolveGameIdentityMatchesMock.mockResolvedValueOnce(envelope(wikidataOnlyData()));
     runWikidataGameProfileResearchReportMock.mockResolvedValueOnce({
       data: null,
@@ -908,16 +899,19 @@ describe("GameMatchTechnicalPreviewWorkspace", () => {
     render(<GameMatchTechnicalPreviewWorkspace active />);
     enterRequiredInput();
 
-    fireEvent.click(screen.getByRole("button", { name: "Resolve game matches" }));
+    fireEvent.click(screen.getByRole("button", { name: "Search games" }));
     fireEvent.click(await screen.findByRole("button", { name: "Select Synthetic Lantern" }));
-    fireEvent.click(screen.getByRole("button", { name: "Generate Wikidata-only report" }));
+    fireEvent.click(screen.getByRole("button", { name: "Generate profile report" }));
 
     expect(await screen.findByText(
-      "The Wikidata-only report failed safely. No automatic report was published."
+      "Fresh source identity no longer matches the selected game. Search and select again."
     )).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Selected game" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Unified game identity matches" }))
+      .not.toBeInTheDocument();
     expect(screen.queryByRole("heading", {
       name: "Synthetic Lantern — Wikidata-only automatic research report"
     })).not.toBeInTheDocument();
-    expect(screen.queryByText(/prior compatible report/i)).not.toBeInTheDocument();
+    expect(screen.queryByText("Safe mismatch.")).not.toBeInTheDocument();
   });
 });

@@ -1311,7 +1311,7 @@ def create_app(
             data = selected_igdb_research_report_run_data(report_request, result)
         except SelectedIgdbResearchReportError as exc:
             return _json_response(
-                _error(exc.category, exc.message),
+                _error(exc.category, exc.message, field=exc.field),
                 status_code=exc.status_code,
             )
         except IgdbGameProfileSourceError as exc:
@@ -1359,7 +1359,8 @@ def create_app(
             data = selected_wikidata_research_report_run_data(report_request, result)
         except SelectedWikidataResearchReportError as exc:
             return _json_response(
-                _error(exc.category, exc.message), status_code=exc.status_code
+                _error(exc.category, exc.message, field=exc.field),
+                status_code=exc.status_code,
             )
         except WikidataGameProfileSourceError as exc:
             return _json_response(
@@ -1484,7 +1485,7 @@ def create_app(
             )
         except SteamStoreProductPageError as exc:
             return _json_response(
-                _error(cast(ErrorCategory, exc.category), exc.message),
+                _error(cast(ErrorCategory, exc.category), exc.message, field=exc.field),
                 status_code=exc.status_code,
             )
         except IgdbGameProfileSourceError as exc:
@@ -1554,7 +1555,7 @@ def create_app(
             data = steam_browser_report_run_data(submission, result)
         except SteamBrowserHandoffError as exc:
             return _json_response(
-                _error(cast(ErrorCategory, exc.category), exc.message),
+                _error(cast(ErrorCategory, exc.category), exc.message, field=exc.field),
                 status_code=exc.status_code,
             )
         except SelectedIgdbSteamBrowserResearchReportError as exc:
@@ -1564,12 +1565,12 @@ def create_app(
             )
         except SteamBrowserPageError as exc:
             return _json_response(
-                _error(cast(ErrorCategory, exc.category), exc.message),
+                _error(cast(ErrorCategory, exc.category), exc.message, field=exc.field),
                 status_code=exc.status_code,
             )
         except SteamStoreHtmlProjectionError as exc:
             return _json_response(
-                _error(cast(ErrorCategory, exc.category), exc.message),
+                _error(cast(ErrorCategory, exc.category), exc.message, field=exc.field),
                 status_code=(
                     409 if exc.category == "source_identity_mismatch" else 502
                 ),
@@ -1632,12 +1633,12 @@ def create_app(
             )
         except SelectedIgdbSteamPlayerFeedbackResearchReportError as exc:
             return _json_response(
-                _error(cast(ErrorCategory, exc.category), exc.message),
+                _error(cast(ErrorCategory, exc.category), exc.message, field=exc.field),
                 status_code=exc.status_code,
             )
         except SteamStoreProductPageError as exc:
             return _json_response(
-                _error(cast(ErrorCategory, exc.category), exc.message),
+                _error(cast(ErrorCategory, exc.category), exc.message, field=exc.field),
                 status_code=exc.status_code,
             )
         except IgdbGameProfileSourceError as exc:
@@ -1716,22 +1717,22 @@ def create_app(
             data = player_feedback_browser_report_run_data(submission, result)
         except SteamBrowserHandoffError as exc:
             return _json_response(
-                _error(cast(ErrorCategory, exc.category), exc.message),
+                _error(cast(ErrorCategory, exc.category), exc.message, field=exc.field),
                 status_code=exc.status_code,
             )
         except SelectedIgdbSteamPlayerFeedbackResearchReportError as exc:
             return _json_response(
-                _error(cast(ErrorCategory, exc.category), exc.message),
+                _error(cast(ErrorCategory, exc.category), exc.message, field=exc.field),
                 status_code=exc.status_code,
             )
         except SteamBrowserPageError as exc:
             return _json_response(
-                _error(cast(ErrorCategory, exc.category), exc.message),
+                _error(cast(ErrorCategory, exc.category), exc.message, field=exc.field),
                 status_code=exc.status_code,
             )
         except SteamStoreHtmlProjectionError as exc:
             return _json_response(
-                _error(cast(ErrorCategory, exc.category), exc.message),
+                _error(cast(ErrorCategory, exc.category), exc.message, field=exc.field),
                 status_code=(
                     409 if exc.category == "source_identity_mismatch" else 502
                 ),

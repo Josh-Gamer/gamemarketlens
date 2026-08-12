@@ -48,9 +48,17 @@ fall back to QID-only text, and label-stage failure does not invalidate the
   completes the same technical-preview handoff for eligible IGDB-only selections by
   reusing the existing G4 operation and shared result presenter. Only a current
   combined `source_identity_mismatch` invalidates the volatile match and requires a
-  new Resolve/Select; ordinary report/source failures preserve it. The primary route
-  remains G7.1, inventory remains twenty-three operations and twenty-two health
-  capabilities, and G11D remains separately gated.
+  new Resolve/Select; ordinary report/source failures preserve it.
+  [Phase 6G-G11D](docs/phase_6g_g11d_provider_neutral_primary_route_cutover_and_steam_binding_continuity_contract.md)
+  cuts this provider-neutral aggregation and selection owner over to the ordinary
+  `Research a game` route. Eligible IGDB-only, Wikidata-only, and combined
+  selections dispatch their existing report operation from one primary workspace.
+  An exact IGDB member can separately create one volatile Steam compatibility
+  binding for the existing Steam-backed report family; Wikidata-only selection
+  remains truthfully ineligible. Manual research receives only explicit
+  title/scope-revision handoff, while Advanced diagnostics and exact-ID IGDB
+  compatibility remain isolated from ordinary state. Inventory remains exactly
+  twenty-three operations and twenty-two health capabilities.
 
 `Phase 6G-G1 — Generalized Evidence and LLM-Synthesized Automatic Report
 Foundation MVP` ships the checked-in-packet, fixed-report foundation: strict

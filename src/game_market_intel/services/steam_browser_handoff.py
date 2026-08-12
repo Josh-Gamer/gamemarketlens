@@ -170,6 +170,7 @@ SteamBrowserHandoffErrorCategory = Literal[
     "source_browser_handoff_expired",
     "source_browser_handoff_replayed",
     "source_browser_handoff_stale",
+    "source_identity_mismatch",
     "research_report_busy",
 ]
 
@@ -179,6 +180,7 @@ class SteamBrowserHandoffError(Exception):
     category: SteamBrowserHandoffErrorCategory
     message: str
     status_code: int = 409
+    field: str | None = None
 
 
 @dataclass(frozen=True)
@@ -188,6 +190,21 @@ class SteamBrowserPairingIssue:
     bridge_nonce: str
     expires_at: datetime
     composite: SteamBrowserResearchComposite
+
+
+def _mismatched_composite_field(
+    expected: SteamBrowserResearchComposite,
+    submitted: SteamBrowserResearchComposite,
+) -> str | None:
+    if expected.igdb_id != submitted.igdb_id:
+        return "igdb_id"
+    if expected.selected_title != submitted.selected_title:
+        return "selected_title"
+    if expected.steam_app_id != submitted.steam_app_id:
+        return "steam_app_id"
+    if expected.steam_expected_title != submitted.steam_expected_title:
+        return "steam_expected_title"
+    return None
 
 
 @dataclass(frozen=True)
@@ -375,9 +392,20 @@ class SteamBrowserHandoffCoordinator:
                 )
             if not hmac.compare_digest(pairing.token_digest, presented_digest):
                 raise self._not_eligible()
+            composite_field = _mismatched_composite_field(
+                pairing.composite, submission.composite
+            )
+            if composite_field is not None:
+                raise SteamBrowserHandoffError(
+                    "source_identity_mismatch",
+                    "The Steam browser-handoff binding no longer matches the "
+                    "confirmed selection.",
+                    field=composite_field,
+                )
             if (
                 pairing.bridge_nonce != submission.bridge_nonce
-                or pairing.composite != submission.composite
+                or pairing.composite.research_object_revision
+                != submission.composite.research_object_revision
                 or pairing.capture_protocol != submission.capture_protocol
                 or pairing.handoff_protocol != HANDOFF_PROTOCOL
             ):
@@ -390,9 +418,20 @@ class SteamBrowserHandoffCoordinator:
         if tombstone is not None:
             if not hmac.compare_digest(tombstone.token_digest, presented_digest):
                 raise self._not_eligible()
+            composite_field = _mismatched_composite_field(
+                tombstone.composite, submission.composite
+            )
+            if composite_field is not None:
+                raise SteamBrowserHandoffError(
+                    "source_identity_mismatch",
+                    "The Steam browser-handoff binding no longer matches the "
+                    "confirmed selection.",
+                    field=composite_field,
+                )
             if (
                 tombstone.bridge_nonce != submission.bridge_nonce
-                or tombstone.composite != submission.composite
+                or tombstone.composite.research_object_revision
+                != submission.composite.research_object_revision
                 or tombstone.capture_protocol != submission.capture_protocol
                 or tombstone.handoff_protocol != HANDOFF_PROTOCOL
             ):

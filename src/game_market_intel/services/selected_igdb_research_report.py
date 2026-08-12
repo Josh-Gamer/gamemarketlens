@@ -98,9 +98,12 @@ class SelectedIgdbResearchReportResult:
 
 @dataclass(frozen=True)
 class SelectedIgdbResearchReportError(Exception):
-    category: Literal["research_report_input", "identity_busy"]
+    category: Literal[
+        "research_report_input", "identity_busy", "source_identity_mismatch"
+    ]
     message: str
     status_code: int
+    field: str | None = None
 
 
 _URL_ADAPTER: TypeAdapter[AnyHttpUrl] = TypeAdapter(AnyHttpUrl)
@@ -267,10 +270,11 @@ class SelectedIgdbResearchReportService:
                 profile.title
             ):
                 raise SelectedIgdbResearchReportError(
-                    "research_report_input",
+                    "source_identity_mismatch",
                     "The selected game no longer matches the exact IGDB source. Search "
                     "and confirm the game again before generating a report.",
                     409,
+                    "selected_title",
                 )
             research_object, material = build_igdb_validated_material(
                 profile,

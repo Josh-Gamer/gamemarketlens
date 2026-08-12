@@ -52,11 +52,13 @@ _VOID_TAGS = frozenset({"link", "meta", "br"})
 class SteamBrowserPageError(ValueError):
     category: Literal[
         "source_browser_handoff_wrong_page",
+        "source_identity_mismatch",
         "source_response_too_large",
         "source_structure_changed",
     ]
     message: str
     status_code: int
+    field: str | None = None
 
     def __str__(self) -> str:
         return self.message
@@ -93,7 +95,7 @@ def validate_steam_browser_product_page_url(candidate: str, app_id: int) -> str:
         if matched is None:
             raise ValueError
         parsed_app_id = int(matched.group(1), 10)
-        if parsed_app_id > UINT32_MAX or parsed_app_id != app_id:
+        if parsed_app_id > UINT32_MAX:
             raise ValueError
     except (TypeError, ValueError):
         raise SteamBrowserPageError(
@@ -101,6 +103,13 @@ def validate_steam_browser_product_page_url(candidate: str, app_id: int) -> str:
             "The captured tab was not the exact paired Steam product page.",
             409,
         ) from None
+    if parsed_app_id != app_id:
+        raise SteamBrowserPageError(
+            "source_identity_mismatch",
+            "The captured Steam product did not match the confirmed AppID.",
+            409,
+            "steam_app_id",
+        )
     return candidate
 
 

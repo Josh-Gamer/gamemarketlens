@@ -89,7 +89,7 @@ describe("provider-neutral game match contract", () => {
         runtime_report_supported: true,
         runtime_report_reason_code: "current_igdb_profile_report_on_primary_route",
         runtime_report_explanation:
-          "The current IGDB profile report exists on the primary Research a game route.",
+          "The exact-ID IGDB profile report is available after explicit IGDB-only selection on the primary Research a game route.",
         source_coverage_available: ["igdb"]
       }
     };

@@ -31,8 +31,8 @@ MAX_REASON_ITEMS = 12
 ProviderName = Literal["wikidata", "igdb"]
 RuntimeReportReasonCode = Literal[
     "current_igdb_profile_report_on_primary_route",
-    "current_wikidata_profile_report_in_technical_preview",
-    "current_igdb_wikidata_profile_report_in_technical_preview",
+    "current_wikidata_profile_report_on_primary_route",
+    "current_igdb_wikidata_profile_report_on_primary_route",
     "identity_not_selectable",
     "runtime_report_not_supported",
 ]
@@ -371,17 +371,17 @@ class GameIdentityMatchCapabilities(StrictGameMatchModel):
             )
         runtime_pairs: dict[RuntimeReportReasonCode, str] = {
             "current_igdb_profile_report_on_primary_route": (
-                "The current IGDB profile report exists on the primary Research a "
-                "game route."
+                "The exact-ID IGDB profile report is available after explicit "
+                "IGDB-only selection on the primary Research a game route."
             ),
-            "current_wikidata_profile_report_in_technical_preview": (
+            "current_wikidata_profile_report_on_primary_route": (
                 "The exact-QID Wikidata profile report is available after explicit "
-                "Wikidata-only selection in this technical preview."
+                "Wikidata-only selection on the primary Research a game route."
             ),
-            "current_igdb_wikidata_profile_report_in_technical_preview": (
+            "current_igdb_wikidata_profile_report_on_primary_route": (
                 "The combined exact-ID IGDB and exact-QID Wikidata profile report "
-                "is available after explicit combined selection in this technical "
-                "preview."
+                "is available after explicit combined selection on the primary "
+                "Research a game route."
             ),
             "identity_not_selectable": (
                 "This identity is not selectable, so no report route is available."
@@ -398,12 +398,10 @@ class GameIdentityMatchCapabilities(StrictGameMatchModel):
         elif self.source_coverage_available == ("igdb",):
             expected_runtime_code = "current_igdb_profile_report_on_primary_route"
         elif self.source_coverage_available == ("wikidata",):
-            expected_runtime_code = (
-                "current_wikidata_profile_report_in_technical_preview"
-            )
+            expected_runtime_code = "current_wikidata_profile_report_on_primary_route"
         else:
             expected_runtime_code = (
-                "current_igdb_wikidata_profile_report_in_technical_preview"
+                "current_igdb_wikidata_profile_report_on_primary_route"
             )
         if (
             self.runtime_report_reason_code != expected_runtime_code

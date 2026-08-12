@@ -143,6 +143,7 @@ class SelectedWikidataResearchReportError(Exception):
     category: Literal["identity_busy", "source_identity_mismatch"]
     message: str
     status_code: int
+    field: str | None = None
 
 
 ProviderFactory = Callable[
@@ -302,6 +303,7 @@ class SelectedWikidataResearchReportService:
                     "The selected game no longer matches the exact Wikidata entity. "
                     "Resolve and select the game again before generating a report.",
                     409,
+                    "selected_title",
                 )
             research_object, material = build_wikidata_validated_material(
                 profile,

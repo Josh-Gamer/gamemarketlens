@@ -1726,11 +1726,19 @@ The delivery seams remain separately gated:
   continuity and one-source partial responses remain successful publications.
 
 G11A, G11B, G11C, and G11C.1 are implemented only to their named runtime
-contracts. The API remains exactly twenty-three operations and health remains
-exactly twenty-two capabilities. G7.1 remains the primary route. G11D,
-provider-neutral primary-route cutover, Steam binding migration, a third source,
-agent assistance, and persistence/history require separate implementation
-approval.
+contracts. [G11D](phase_6g_g11d_provider_neutral_primary_route_cutover_and_steam_binding_continuity_contract.md)
+now makes that provider-neutral aggregate plus one volatile selected identity the
+ordinary `Research a game` owner. The same owner dispatches existing IGDB-only,
+Wikidata-only, and combined profile operations. A separate volatile binding may
+attach an exact IGDB member to the existing Steam-backed operation; mismatched
+Steam identity invalidates only that binding, while fresh profile-source identity
+mismatch invalidates the whole selection. Advanced diagnostics are read-only,
+exact-ID IGDB compatibility is state-isolated, and explicit Manual research
+handoff carries only title plus a local scope revision. The API remains exactly
+twenty-three operations, health remains exactly twenty-two capabilities, and all
+public report schemas remain unchanged. A third source, Wikidata-only Steam
+attachment, true three-source reports, agent assistance, and persistence/history
+remain separately gated.
 
 ## Future boundaries and history
 

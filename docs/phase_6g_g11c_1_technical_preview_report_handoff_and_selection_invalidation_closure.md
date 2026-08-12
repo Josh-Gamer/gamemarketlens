@@ -130,3 +130,10 @@ native/direct/GitHub reconciliation are recorded in `PROJECT_HANDOFF.md` and
 `docs/history/milestone_history.md` after successful delivery. No remote feature
 branch, pull request, merge commit, tag, GitHub Release, or Release metadata is
 created.
+## G11D current-runtime follow-through
+
+[G11D](phase_6g_g11d_provider_neutral_primary_route_cutover_and_steam_binding_continuity_contract.md)
+later superseded this Advanced-preview state owner with one ordinary provider-
+neutral `Research a game` owner. It retains G11C.1's exact existing G4 request
+reuse and compatible-result continuity while applying fresh profile-source
+identity mismatch to the whole current selection.

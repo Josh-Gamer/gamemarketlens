@@ -14,8 +14,6 @@ import Typography from "@mui/material/Typography";
 
 import { fetchSteamNewsCandidates, isAbortError } from "./api";
 import { StatusChip } from "./components/StatusChip";
-import { ProgressiveGameIdentityPanel } from "./ProgressiveGameIdentityPanel";
-import type { SelectedAutomaticReportResearchObject } from "./automaticResearchReport";
 import {
   RESEARCH_OBJECTIVE_MAX_CODE_UNITS,
   validateResearchObjective,
@@ -121,6 +119,7 @@ import {
   type ManualIntakeConfirmedIdentityInstance,
   type ManualIntakeWorkspaceAssociation
 } from "./manualIntakeWorkspaceScope";
+import type { ManualResearchGameScope } from "./manualResearchScope";
 
 function candidateFilterLabel(filter: ManualIntakeCandidateFilter): string {
   return MANUAL_INTAKE_FILTER_OPTIONS.find((option) => option.key === filter)?.label ?? filter;
@@ -194,20 +193,13 @@ interface ManualIntakeCandidateCollections {
 }
 
 interface ManualIntakeWorkspaceProps {
-  active?: boolean;
   draftDiscoveryEnabled?: boolean;
   handoffAppliedRevision?: number;
   handoffDisabled?: boolean;
   handoffDisabledReason?: string;
-  onExploreExamples?: () => void;
-  onOpenAutomaticReport?: () => void;
-  onOpenManualResearch?: () => void;
   onRequestHandoff: (handoff: ManualIntakeHandoffRequest, focusTarget?: HTMLElement) => void;
-  onSelectedAutomaticReportResearchObjectChange?: (
-    selected: SelectedAutomaticReportResearchObject | null
-  ) => void;
-  selectedAutomaticReportResearchObject?: SelectedAutomaticReportResearchObject | null;
-  surface?: "advanced" | "combined" | "hidden" | "primary";
+  manualResearchGameScope?: ManualResearchGameScope | null;
+  surface?: "advanced" | "combined" | "hidden";
 }
 
 type ManualIntakeDraftConflictReason = "changed" | "cleared" | "invalid" | "moved";
@@ -255,17 +247,12 @@ function sameDraftTarget(
 }
 
 export function ManualIntakeWorkspace({
-  active = true,
   draftDiscoveryEnabled = true,
   handoffAppliedRevision = 0,
   handoffDisabled = false,
   handoffDisabledReason,
-  onExploreExamples,
-  onOpenAutomaticReport,
-  onOpenManualResearch,
   onRequestHandoff,
-  onSelectedAutomaticReportResearchObjectChange = () => undefined,
-  selectedAutomaticReportResearchObject = null,
+  manualResearchGameScope = null,
   surface = "combined"
 }: ManualIntakeWorkspaceProps) {
   const [candidateCollections, setCandidateCollectionsState] =
@@ -303,6 +290,7 @@ export function ManualIntakeWorkspace({
   const [confirmedIdentityInstance, setConfirmedIdentityInstance] =
     useState<ManualIntakeConfirmedIdentityInstance | null>(null);
   const confirmedIdentityInstanceRef = useRef<ManualIntakeConfirmedIdentityInstance | null>(null);
+  const appliedManualScopeRevisionRef = useRef<number | null>(null);
   const confirmedGameIdentity = confirmedIdentityInstance?.identity ?? null;
   const [workspaceAssociation, setWorkspaceAssociation] =
     useState<ManualIntakeWorkspaceAssociation | null>(null);
@@ -369,6 +357,17 @@ export function ManualIntakeWorkspace({
     confirmedIdentityInstanceRef.current = instance;
     setConfirmedIdentityInstance(instance);
   }
+
+  useEffect(() => {
+    if (!manualResearchGameScope ||
+        appliedManualScopeRevisionRef.current === manualResearchGameScope.scopeRevision) return;
+    appliedManualScopeRevisionRef.current = manualResearchGameScope.scopeRevision;
+    handleConfirmedIdentityChange({
+      title: manualResearchGameScope.title,
+      confirmationKind: "analyst_supplied",
+      revision: manualResearchGameScope.scopeRevision
+    });
+  }, [manualResearchGameScope]);
 
   function commitCandidateCollections(
     update: ManualIntakeCandidateCollections |
@@ -2307,29 +2306,9 @@ export function ManualIntakeWorkspace({
   const canSaveAsNew =
     draftConflict === "cleared" && draftSnapshot?.kind === "absent" && workspaceHasCandidates;
 
-  const showPrimary = surface === "combined" || surface === "primary";
   const showAdvanced = surface === "advanced" || surface === "combined";
 
   return <div className={workspaceStyles.workspace}>
-    <div hidden={!showPrimary}>
-    <ProgressiveGameIdentityPanel
-      active={active && showPrimary}
-      confirmedIdentity={confirmedGameIdentity}
-      onConfirmedIdentityChange={handleConfirmedIdentityChange}
-      onExploreExamples={surface === "combined" ? onExploreExamples : undefined}
-      onOpenAutomaticReport={onOpenAutomaticReport}
-      onOpenManualResearch={onOpenManualResearch}
-      onOpenManualTools={surface === "combined" ? () => setManualToolsOpen(true) : undefined}
-      onResearchObjectiveChange={setResearchObjective}
-      onSelectedAutomaticReportResearchObjectChange={
-        onSelectedAutomaticReportResearchObjectChange
-      }
-      researchObjective={researchObjective}
-      resetRevision={identityResetRevision}
-      selectedAutomaticReportResearchObject={selectedAutomaticReportResearchObject}
-      showResearchObjective={surface === "combined"}
-    />
-    </div>
     {showAdvanced ? <div>
     {showAdvanced && associationDialogTarget ? <Dialog
       aria-describedby="manual-intake-association-description"

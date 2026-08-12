@@ -571,9 +571,16 @@ creates no second Source Record or model input, and changes no operation, public
   no new operation, while only a current combined `source_identity_mismatch`
   clears the volatile selection, aggregate result, prior report, and inspectors
   and returns focus to Resolve. Ordinary failures and successful one-source partial
-  reports retain their existing continuity. G7.1 remains the primary route; the
-  runtime remains exactly twenty-three operations and twenty-two health
-  capabilities, and G11D remains separately gated.
+  reports retain their existing continuity. `Phase 6G-G11D — Provider-Neutral
+  Primary-Route Cutover and Steam-Binding Continuity` later makes the G11A
+  aggregate plus one volatile provider-neutral selection the ordinary `Research
+  a game` owner and dispatches only the existing G4/G11B/G11C profile operations.
+  A selection with an exact IGDB member may separately bind the existing G10B
+  Steam-backed path; Wikidata-only Steam attachment and a true IGDB + Wikidata +
+  Steam report remain separately gated. Advanced diagnostics are read-only,
+  exact-ID IGDB compatibility is isolated, and explicit Manual research handoff
+  carries only title scope. The runtime remains exactly twenty-three operations
+  and twenty-two health capabilities.
 Phase 6G-G8A — Deterministic
 Structured-Fact Projection and Text-Only Extraction Runtime Foundation hardens
 that unchanged one-source G4 path: the adapter now returns its existing canonical

@@ -51,22 +51,15 @@ internal capabilities rather than peer primary actions.
 Game Market Intelligence Agent turns a small, supplied set of competitor and
 player-feedback inputs into a decision-ready, inspectable brief. React—the primary
 product surface—now opens on one continuous `Research a game` path with compact
-backend health. One game name and one explicit `Search games` action start
-credential-free Wikidata and configured IGDB
-independently. Each source reports its own state, and nonempty groups append in
-completion order without cross-provider merge, deduplication, ranking, fallback,
-or automatic confirmation. Current IGDB cards show the first-release year and
-version/parent context, with ordered alternative/localized titles, match reasons,
-and ambiguity notes in a request-free disclosure. Provider-wide About links remain
-separate from exact QID and optional strict IGDB game-record links. A manual zero-
-request fallback remains available in a secondary disclosure and opens Manual
-research; Wikidata currently follows the same title-only route. Advanced options
-contain language, IGDB hints, and exact-ID-only lookup. The analyst confirms one
-title. Only IGDB confirmation reveals the report scope;
-Continue focuses it with zero request. Without a Steam binding,
-`Generate profile report` retains the one-source exact-ID IGDB path. Reviewing and
-confirming a known Steam AppID/expected title also makes zero report request and
-replaces that CTA with one **Generate report** action. The action invokes G10B:
+backend health. One game name and one explicit `Search games` action call the
+provider-neutral aggregate operation, which reuses credential-free Wikidata and
+configured IGDB, preserves every strict provider record, and presents
+deterministic unified matches without automatic confirmation. The analyst
+explicitly selects one volatile game identity. IGDB-only, Wikidata-only, and
+combined selections expose one truthful profile-report action that dispatches the
+existing G4, G11B, or G11C operation. Only a selection with an exact IGDB member
+can review and confirm a known Steam AppID/expected title; that zero-request
+binding switches the visible family to the existing G10B **Generate report** path:
 it reacquires IGDB, cleans up its token, fetches one fixed bounded Steam Store page,
 and attempts four fixed recent English/Simplified-Chinese recommendation strata
 before the configured report-provider stages. Unavailable review pairs remain
@@ -75,10 +68,14 @@ geography and the bounded sample is not representative sentiment. Selected one-
 source, selected Steam-bound, and checked-in demo
 results use the same status, section, Top-finding, inspector, and exact current-
 response download presenter, but incompatible results are not displayed on the
-other surface.
+other surface. Advanced Game identity diagnostics are read-only, provider-specific
+exact-ID IGDB compatibility is isolated, and Manual research receives only an
+explicit title/scope-revision handoff rather than provider records or automatic-
+report evidence.
 
-One secondary `Advanced tools` area contains Manual research, Custom analysis,
-Saved analysis records, and Examples and technical demos. The optional research
+One secondary `Advanced tools` area contains Game identity diagnostics, Exact-ID
+IGDB compatibility, Manual research, Custom analysis, Saved analysis records, and
+Examples and technical demos. The optional research
 objective appears only in Manual research and causes no provider request or identity
 invalidation. Manual inputs, mapping review, and draft recovery remain part of the
 existing Custom Analysis preparation path; they do not refine the automatic profile

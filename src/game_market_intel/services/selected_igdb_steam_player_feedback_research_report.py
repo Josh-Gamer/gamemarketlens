@@ -84,10 +84,12 @@ class SelectedIgdbSteamPlayerFeedbackResearchReportError(Exception):
     category: Literal[
         "research_report_input",
         "research_report_busy",
+        "source_identity_mismatch",
         "source_timeout",
     ]
     message: str
     status_code: int
+    field: str | None = None
 
 
 class SelectedIgdbSteamPlayerFeedbackResearchReportService:
@@ -176,9 +178,10 @@ class SelectedIgdbSteamPlayerFeedbackResearchReportService:
             profile = await self._igdb_source_service.acquire(request.igdb_id)
             if request.selected_title != profile.title:
                 raise SelectedIgdbSteamPlayerFeedbackResearchReportError(
-                    "research_report_input",
+                    "source_identity_mismatch",
                     "The selected game no longer matches the exact IGDB source.",
                     409,
+                    "selected_title",
                 )
             try:
                 steam_projection = await self._steam_source_service.acquire(
@@ -220,16 +223,23 @@ class SelectedIgdbSteamPlayerFeedbackResearchReportService:
     ) -> SelectedIgdbSteamPlayerFeedbackResearchReportResult:
         """Shared post-product-page review, trust, and publication core."""
 
-        if (
-            profile.source_game_id != request.igdb_id
-            or profile.title != request.selected_title
-            or steam_projection.steam_app_id != request.steam_app_id
-            or steam_projection.validated_title != request.steam_expected_title
-        ):
+        mismatched_field = (
+            "igdb_id"
+            if profile.source_game_id != request.igdb_id
+            else "selected_title"
+            if profile.title != request.selected_title
+            else "steam_app_id"
+            if steam_projection.steam_app_id != request.steam_app_id
+            else "steam_expected_title"
+            if steam_projection.validated_title != request.steam_expected_title
+            else None
+        )
+        if mismatched_field is not None:
             raise SelectedIgdbSteamPlayerFeedbackResearchReportError(
-                "research_report_input",
+                "source_identity_mismatch",
                 "The selected IGDB and Steam binding no longer matches its sources.",
                 409,
+                mismatched_field,
             )
         try:
             collection = await self._review_source_service.collect(

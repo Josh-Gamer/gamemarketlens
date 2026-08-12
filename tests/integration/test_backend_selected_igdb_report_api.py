@@ -390,6 +390,8 @@ def test_service_preflights_before_source_and_blocks_title_drift_before_llm() ->
         )
     except SelectedIgdbResearchReportError as error:
         assert error.status_code == 409
+        assert error.category == "source_identity_mismatch"
+        assert error.field == "selected_title"
     else:
         raise AssertionError("Title drift must fail closed.")
     assert drifted_source.calls == [1942]

@@ -165,6 +165,7 @@ class SteamStoreProductPageProjectionV1:
 class SteamStoreHtmlProjectionError(ValueError):
     category: SteamStoreHtmlErrorCategory
     message: str
+    field: str | None = None
 
     def __str__(self) -> str:
         return self.message
@@ -374,6 +375,7 @@ def _validate_title(value: str, expected_title: str) -> str:
         raise SteamStoreHtmlProjectionError(
             "source_identity_mismatch",
             "The Steam Store display title did not match the confirmed binding.",
+            "steam_expected_title",
         )
     return value
 
@@ -403,6 +405,7 @@ def validate_steam_store_canonical_url(candidate: str, app_id: int) -> str:
         raise SteamStoreHtmlProjectionError(
             "source_identity_mismatch",
             "The Steam Store page identity did not match the confirmed AppID.",
+            "steam_app_id",
         ) from None
     return candidate
 
@@ -537,6 +540,7 @@ def project_steam_store_html(
         raise SteamStoreHtmlProjectionError(
             "source_identity_mismatch",
             "The Steam Store display title was ambiguous.",
+            "steam_expected_title",
         )
     if (
         parser.short_count != 1

@@ -10,6 +10,32 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G11D — Provider-Neutral Primary-Route Cutover and Steam-Binding Continuity
+
+G11D is implemented on the local feature branch and awaiting verified direct
+fast-forward delivery from starting pushed `main`
+`21777ff325c09699586767d89cead59471ea1a2c`. Its repository-owned execution
+authority is
+[the G11D contract](docs/phase_6g_g11d_provider_neutral_primary_route_cutover_and_steam_binding_continuity_contract.md).
+
+The ordinary `Research a game` route now owns one aggregate request, one unified
+result set, and one volatile provider-neutral selection. It dispatches only the
+existing G4 IGDB-only, G11B Wikidata-only, or G11C combined profile operation.
+Selections with an exact IGDB member may separately create one volatile Steam
+compatibility binding for the existing G10B report; Wikidata-only selections
+remain Steam-ineligible. Profile-source identity mismatch invalidates the whole
+selection, Steam identity mismatch invalidates only that binding, and ordinary
+failures preserve compatible current-response results.
+
+Advanced Game identity diagnostics are read-only. Exact-ID IGDB compatibility
+remains an isolated provider-specific tool. Manual research accepts only an
+explicit title and local scope revision. The API remains exactly twenty-three
+operations and twenty-two health capabilities; public report schemas, provider
+queries, source/report core behavior, persistence/history, and WebExtension
+production code are unchanged. Material commit and push/reconciliation facts are
+intentionally pending until their commands complete; the compact correction will
+update only this file and `docs/history/milestone_history.md`.
+
 Baseline used to prepare Phase 5A-A4:
 `1d6ee8b43936f2eff61e289a5098eba414d23d11` (`docs: record Windows Vitest worker contract push status`)
 
