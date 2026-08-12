@@ -29,6 +29,18 @@ MAX_LIST_ITEMS = 12
 MAX_REASON_ITEMS = 12
 
 ProviderName = Literal["wikidata", "igdb"]
+RuntimeReportReasonCode = Literal[
+    "current_igdb_profile_report_on_primary_route",
+    "current_wikidata_profile_report_in_technical_preview",
+    "current_igdb_wikidata_profile_report_in_technical_preview",
+    "identity_not_selectable",
+    "runtime_report_not_supported",
+]
+ReportGenerationReasonCode = Literal[
+    "identity_not_selectable",
+    "runtime_report_not_supported",
+    "explicit_generate_preflight_required",
+]
 ProviderTerminalState = Literal[
     "completed", "empty", "unavailable", "failed", "canceled"
 ]
@@ -315,22 +327,17 @@ class GameIdentityMatchCapabilities(StrictGameMatchModel):
     identity_selectability_reason_code: str
     identity_selectability_explanation: str
     runtime_report_supported: bool
-    runtime_report_reason_code: str
+    runtime_report_reason_code: RuntimeReportReasonCode
     runtime_report_explanation: str
     source_coverage_available: tuple[ProviderName, ...] = Field(
         min_length=1, max_length=2
     )
     report_generation_ready: Literal[False] = False
-    report_generation_reason_code: Literal["technical_preview_no_report_handoff"] = (
-        "technical_preview_no_report_handoff"
-    )
-    report_generation_explanation: Literal[
-        "This isolated technical preview does not hand off to or generate a report."
-    ] = "This isolated technical preview does not hand off to or generate a report."
+    report_generation_reason_code: ReportGenerationReasonCode
+    report_generation_explanation: str
 
     @field_validator(
         "identity_selectability_reason_code",
-        "runtime_report_reason_code",
     )
     @classmethod
     def validate_reason_code(cls, value: str) -> str:
@@ -339,6 +346,7 @@ class GameIdentityMatchCapabilities(StrictGameMatchModel):
     @field_validator(
         "identity_selectability_explanation",
         "runtime_report_explanation",
+        "report_generation_explanation",
     )
     @classmethod
     def validate_explanation(cls, value: str) -> str:
@@ -353,14 +361,81 @@ class GameIdentityMatchCapabilities(StrictGameMatchModel):
         )
         if self.source_coverage_available != expected:
             raise ValueError("source coverage must use fixed provider order")
-        expected_runtime_support = (
-            self.identity_selectable
-            and self.source_coverage_available in {("wikidata",), ("igdb",)}
+        expected_runtime_support = self.identity_selectable and (
+            self.source_coverage_available
+            in {("wikidata",), ("igdb",), ("wikidata", "igdb")}
         )
         if self.runtime_report_supported != expected_runtime_support:
             raise ValueError(
-                "current report support must equal selectable single-provider coverage"
+                "current report support must equal selectable shipped coverage"
             )
+        runtime_pairs: dict[RuntimeReportReasonCode, str] = {
+            "current_igdb_profile_report_on_primary_route": (
+                "The current IGDB profile report exists on the primary Research a "
+                "game route."
+            ),
+            "current_wikidata_profile_report_in_technical_preview": (
+                "The exact-QID Wikidata profile report is available after explicit "
+                "Wikidata-only selection in this technical preview."
+            ),
+            "current_igdb_wikidata_profile_report_in_technical_preview": (
+                "The combined exact-ID IGDB and exact-QID Wikidata profile report "
+                "is available after explicit combined selection in this technical "
+                "preview."
+            ),
+            "identity_not_selectable": (
+                "This identity is not selectable, so no report route is available."
+            ),
+            "runtime_report_not_supported": (
+                "No shipped report operation supports this selected source combination."
+            ),
+        }
+        expected_runtime_code: RuntimeReportReasonCode
+        if not self.identity_selectable:
+            expected_runtime_code = "identity_not_selectable"
+        elif not self.runtime_report_supported:
+            expected_runtime_code = "runtime_report_not_supported"
+        elif self.source_coverage_available == ("igdb",):
+            expected_runtime_code = "current_igdb_profile_report_on_primary_route"
+        elif self.source_coverage_available == ("wikidata",):
+            expected_runtime_code = (
+                "current_wikidata_profile_report_in_technical_preview"
+            )
+        else:
+            expected_runtime_code = (
+                "current_igdb_wikidata_profile_report_in_technical_preview"
+            )
+        if (
+            self.runtime_report_reason_code != expected_runtime_code
+            or self.runtime_report_explanation != runtime_pairs[expected_runtime_code]
+        ):
+            raise ValueError("runtime report reason pair is invalid")
+        generation_pairs: dict[ReportGenerationReasonCode, str] = {
+            "identity_not_selectable": (
+                "This identity is not selectable, so report generation is unavailable."
+            ),
+            "runtime_report_not_supported": (
+                "No shipped report operation supports this selected source combination."
+            ),
+            "explicit_generate_preflight_required": (
+                "An explicit Generate action must complete current provider, "
+                "source, identity, guard, and binding preflight before report "
+                "publication."
+            ),
+        }
+        expected_generation_code: ReportGenerationReasonCode = (
+            "identity_not_selectable"
+            if not self.identity_selectable
+            else "explicit_generate_preflight_required"
+            if self.runtime_report_supported
+            else "runtime_report_not_supported"
+        )
+        if (
+            self.report_generation_reason_code != expected_generation_code
+            or self.report_generation_explanation
+            != generation_pairs[expected_generation_code]
+        ):
+            raise ValueError("report generation reason pair is invalid")
         return self
 
 

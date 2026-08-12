@@ -9,6 +9,7 @@ import {
   isAutomaticResearchReportRunData,
   isResearchReportExamplesData,
   isSelectedIgdbAutomaticResearchReportRunData,
+  isSelectedIgdbWikidataAutomaticResearchReportRunData,
   isSelectedIgdbSteamAutomaticResearchReportRunData,
   isSelectedIgdbSteamBrowserAutomaticResearchReportRunData,
   isSelectedWikidataAutomaticResearchReportRunData,
@@ -23,6 +24,8 @@ import {
   type ResearchReportExamplesData,
   type SelectedAutomaticReportResearchObject,
   type SelectedIgdbAutomaticResearchReportRunData,
+  type SelectedIgdbWikidataAutomaticReportResearchObject,
+  type SelectedIgdbWikidataAutomaticResearchReportRunData,
   type SelectedIgdbSteamAutomaticReportResearchObject,
   type SelectedIgdbSteamAutomaticResearchReportRunData,
   type SelectedIgdbSteamBrowserAutomaticResearchReportRunData,
@@ -421,6 +424,37 @@ export function runWikidataGameProfileResearchReport(
     },
     (data): data is SelectedWikidataAutomaticResearchReportRunData =>
       isSelectedWikidataAutomaticResearchReportRunData(data, selected),
+    true
+  );
+}
+
+export function runIgdbWikidataGameProfileResearchReport(
+  selected: SelectedIgdbWikidataAutomaticReportResearchObject,
+  signal?: AbortSignal
+) {
+  return apiRequest<SelectedIgdbWikidataAutomaticResearchReportRunData>(
+    "/api/research-reports/igdb-wikidata-game-profile",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        selected_match_id: selected.selectedMatchId,
+        selected_title: selected.selectedTitle,
+        match_classification: selected.matchClassification,
+        aggregation_revision: selected.aggregationRevision,
+        selection_revision: selected.selectionRevision,
+        member_source_references: selected.memberSourceReferences.map((reference) => ({
+          provider: reference.provider,
+          record_id: reference.recordId,
+          provider_record_id: reference.providerRecordId,
+          selected_record_title: reference.selectedRecordTitle
+        })),
+        requested_language: selected.requestedLanguage
+      }),
+      signal
+    },
+    (data): data is SelectedIgdbWikidataAutomaticResearchReportRunData =>
+      isSelectedIgdbWikidataAutomaticResearchReportRunData(data, selected),
     true
   );
 }

@@ -31,7 +31,7 @@ paraphrases, count-only coverage, no raw-review/report persistence, and no live-
 provider acceptance. It does not alter either G9B or G9B.2.
 
 Current delivery surfaces are Streamlit, CLI, a local-only FastAPI wrapper with
-exactly twenty-two backend operations, and the React `Research a game` primary route
+exactly twenty-three backend operations, and the React `Research a game` primary route
 with a secondary `Advanced tools` area. Initial mount requests backend health
 only. Manual research, Custom analysis, Saved analysis records, and Examples and
 technical demos are the four Advanced tools. The analysis and synthetic report
@@ -499,7 +499,7 @@ Start the local-only FastAPI delivery wrapper:
 python -m uvicorn game_market_intel.api.app:app --reload
 ```
 
-The twenty-two current backend operations are:
+The twenty-three current backend operations are:
 
 ```text
 GET /api/health
@@ -509,6 +509,7 @@ GET /api/research-report-examples
 POST /api/research-report-examples/{example_id}/run
 POST /api/research-reports/igdb-game-profile
 POST /api/research-reports/wikidata-game-profile
+POST /api/research-reports/igdb-wikidata-game-profile
 POST /api/research-reports/igdb-steam-store-profile
 POST /api/research-reports/igdb-steam-store-profile/user-page
 POST /api/research-reports/igdb-steam-store-player-feedback
@@ -530,7 +531,7 @@ Set `GMI_PROJECT_STORAGE_ROOT` to an explicit local directory in the backend
 process before startup when demonstrating Project Records. Do not enter or show
 the root in the browser. IGDB is independently optional and requires backend-only
 `GMI_IGDB_CLIENT_ID` and `GMI_IGDB_CLIENT_SECRET`; blank values make IGDB identity
-and the separately guarded G4/G9B/G10B IGDB source unavailable. All six selected-
+and the separately guarded G4/G9B/G10B/G11C IGDB source unavailable. All seven selected-
 game report operations require `GMI_RESEARCH_REPORT_PROVIDER=openai`, its explicit
 report model, and `OPENAI_API_KEY`; missing report configuration fails before any
 selected source call. G9B additionally performs only its fixed public
@@ -866,7 +867,9 @@ scope, deterministic analyzers, and normalized current-run `cmp-*` / `fb-*`
 evidence remain unchanged. G1 adds the separate checked-in-packet foundation and
 `automatic_research_report_v1`; G2 adds one checked-in example catalogue/run pair
 and a current-response React preview. G4 adds one selected exact-ID IGDB game-
-profile source through the same report core/presenter. G9B adds only one explicitly
+profile source through the same report core/presenter. G11B adds one exact-QID
+Wikidata-only report and G11C adds one Advanced-only combined/partial exact-source
+profile report with conservative visible differences. G9B adds only one explicitly
 bound fixed Steam Store page beside that reacquired profile in a separate limited
 run. Any additional source, broader player reviews, competitor/market/recent-announcement
 research, representative-market interpretation, end-to-end multi-source
@@ -878,7 +881,7 @@ run history, decision edit/resave/history, cross-run identity/inheritance,
 comparison, replay, historical or multi-record analyst decision export, draft
 history/migration/export, full generated report retention, copied raw upload
 files, application-layer encryption, secure erase, or backend/API behavior beyond
-the twenty-two current operations. The context handoff remains display-safe; Custom
+the twenty-three current operations. The context handoff remains display-safe; Custom
 retains fresh-file preview/run and unchanged C10A/C10A.1 multipart contracts.
 
 Do not imply automatic analysis from saved metadata. Streamlit and React

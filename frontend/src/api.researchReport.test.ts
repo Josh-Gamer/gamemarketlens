@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   listResearchReportExamples,
   runIgdbGameProfileResearchReport,
+  runIgdbWikidataGameProfileResearchReport,
   runIgdbSteamStoreResearchReport,
   runWikidataGameProfileResearchReport,
   runResearchReportExample
@@ -10,10 +11,12 @@ import {
 import {
   createAutomaticResearchReportRunData,
   createSelectedIgdbResearchReportRunData,
+  createSelectedIgdbWikidataResearchReportRunData,
   createSelectedIgdbSteamResearchReportRunData,
   createSelectedWikidataResearchReportRunData,
   researchReportCatalogueData,
   selectedIgdbResearchObject,
+  selectedIgdbWikidataResearchObject,
   selectedIgdbSteamResearchObject,
   selectedWikidataResearchObject
 } from "./test/automaticResearchReportFixture";
@@ -112,6 +115,51 @@ describe("automatic research-report API boundary", () => {
       aggregation_revision: "agr-0123456789ab",
       selection_revision: 3,
       requested_language: "en"
+    });
+  });
+
+  it("posts the exact seven-field combined binding with Wikidata before IGDB", async () => {
+    const controller = new AbortController();
+    const run = createSelectedIgdbWikidataResearchReportRunData();
+    const fetchMock = vi.fn((_input: RequestInfo | URL, _init?: RequestInit) =>
+      Promise.resolve(response({ data: run, warnings: [], errors: [] }))
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const envelope = await runIgdbWikidataGameProfileResearchReport(
+      selectedIgdbWikidataResearchObject, controller.signal
+    );
+
+    expect(envelope.data).toEqual(run);
+    const [path, init] = fetchMock.mock.calls[0];
+    expect(path).toBe("/api/research-reports/igdb-wikidata-game-profile");
+    const body = JSON.parse(String(init?.body));
+    expect(Object.keys(body)).toEqual([
+      "selected_match_id", "selected_title", "match_classification",
+      "aggregation_revision", "selection_revision", "member_source_references",
+      "requested_language"
+    ]);
+    expect(body).toEqual({
+      selected_match_id: "gim-ce910eef4171",
+      selected_title: "Synthetic Lantern",
+      match_classification: "strong_match",
+      aggregation_revision: "agr-cc47f7c25ddb",
+      selection_revision: 1,
+      member_source_references: [
+        {
+          provider: "wikidata",
+          record_id: "pir-66634e9aea43",
+          provider_record_id: "Q101",
+          selected_record_title: "Synthetic Lantern"
+        },
+        {
+          provider: "igdb",
+          record_id: "pir-a1bfa815b160",
+          provider_record_id: 101,
+          selected_record_title: "Synthetic Lantern"
+        }
+      ],
+      requested_language: "en-US"
     });
   });
 

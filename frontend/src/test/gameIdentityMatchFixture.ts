@@ -112,15 +112,16 @@ export function createGameIdentityMatchResolveData(): GameIdentityMatchResolveDa
         identity_selectability_reason_code: "deterministic_match_identity_selectable",
         identity_selectability_explanation:
           "This deterministic identity match may be selected explicitly.",
-        runtime_report_supported: false,
-        runtime_report_reason_code: "combined_report_not_implemented",
+        runtime_report_supported: true,
+        runtime_report_reason_code:
+          "current_igdb_wikidata_profile_report_in_technical_preview",
         runtime_report_explanation:
-          "G11C combined IGDB and Wikidata report support is not implemented.",
+          "The combined exact-ID IGDB and exact-QID Wikidata profile report is available after explicit combined selection in this technical preview.",
         source_coverage_available: ["wikidata", "igdb"],
         report_generation_ready: false,
-        report_generation_reason_code: "technical_preview_no_report_handoff",
+        report_generation_reason_code: "explicit_generate_preflight_required",
         report_generation_explanation:
-          "This isolated technical preview does not hand off to or generate a report."
+          "An explicit Generate action must complete current provider, source, identity, guard, and binding preflight before report publication."
       }
     }],
     relations: [],

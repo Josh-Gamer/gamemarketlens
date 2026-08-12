@@ -33,6 +33,8 @@ from game_market_intel.identity.game_match_models import (
     ProviderRelationContext,
     ProviderTerminalState,
     ProviderTerminalStatus,
+    ReportGenerationReasonCode,
+    RuntimeReportReasonCode,
     WikidataProviderIdentityRecord,
     WikidataRecordProvenance,
 )
@@ -807,7 +809,11 @@ def _capabilities(
             "The available identity material is not sufficient to classify this "
             "as a game."
         )
-    runtime_supported = selectable and providers in {("wikidata",), ("igdb",)}
+    runtime_supported = selectable and providers in {
+        ("wikidata",),
+        ("igdb",),
+        ("wikidata", "igdb"),
+    }
     if runtime_supported and providers == ("igdb",):
         runtime_code = "current_igdb_profile_report_on_primary_route"
         runtime_text = (
@@ -820,22 +826,49 @@ def _capabilities(
             "The exact-QID Wikidata profile report is available after explicit "
             "Wikidata-only selection in this technical preview."
         )
-    elif providers == ("wikidata", "igdb"):
-        runtime_code = "combined_report_not_implemented"
+    elif runtime_supported and providers == ("wikidata", "igdb"):
+        runtime_code = "current_igdb_wikidata_profile_report_in_technical_preview"
         runtime_text = (
-            "G11C combined IGDB and Wikidata report support is not implemented."
+            "The combined exact-ID IGDB and exact-QID Wikidata profile report is "
+            "available after explicit combined selection in this technical preview."
+        )
+    elif not selectable:
+        runtime_code = "identity_not_selectable"
+        runtime_text = (
+            "This identity is not selectable, so no report route is available."
         )
     else:
-        runtime_code = "non_selectable_identity_has_no_report_support"
-        runtime_text = "A non-selectable identity has no current report support."
+        runtime_code = "runtime_report_not_supported"
+        runtime_text = (
+            "No shipped report operation supports this selected source combination."
+        )
+    generation_code = (
+        "identity_not_selectable"
+        if not selectable
+        else "explicit_generate_preflight_required"
+        if runtime_supported
+        else "runtime_report_not_supported"
+    )
+    generation_text = (
+        "This identity is not selectable, so report generation is unavailable."
+        if generation_code == "identity_not_selectable"
+        else (
+            "An explicit Generate action must complete current provider, source, "
+            "identity, guard, and binding preflight before report publication."
+        )
+        if generation_code == "explicit_generate_preflight_required"
+        else "No shipped report operation supports this selected source combination."
+    )
     return GameIdentityMatchCapabilities(
         identity_selectable=selectable,
         identity_selectability_reason_code=select_code,
         identity_selectability_explanation=select_text,
         runtime_report_supported=runtime_supported,
-        runtime_report_reason_code=runtime_code,
+        runtime_report_reason_code=cast(RuntimeReportReasonCode, runtime_code),
         runtime_report_explanation=runtime_text,
         source_coverage_available=cast(tuple[ProviderName, ...], providers),
+        report_generation_reason_code=cast(ReportGenerationReasonCode, generation_code),
+        report_generation_explanation=generation_text,
     )
 
 

@@ -50,6 +50,10 @@ from game_market_intel.api.igdb_steam_store_user_page import (
     steam_browser_pairing_data,
     steam_browser_report_run_data,
 )
+from game_market_intel.api.igdb_wikidata_game_profile_report import (
+    IGDB_WIKIDATA_GAME_PROFILE_REPORT_PATH,
+    selected_igdb_wikidata_research_report_run_data,
+)
 from game_market_intel.api.project_records import (
     ProjectCreateRequest,
     create_project_data,
@@ -142,6 +146,11 @@ from game_market_intel.services.selected_igdb_steam_research_report import (
     SelectedIgdbSteamResearchReportError,
     SelectedIgdbSteamResearchReportRequest,
     SelectedIgdbSteamResearchReportService,
+)
+from game_market_intel.services.selected_igdb_wikidata_research_report import (
+    SelectedIgdbWikidataResearchReportError,
+    SelectedIgdbWikidataResearchReportRequest,
+    SelectedIgdbWikidataResearchReportService,
 )
 from game_market_intel.services.selected_wikidata_research_report import (
     SelectedWikidataResearchReportError,
@@ -861,6 +870,9 @@ def create_app(
     selected_wikidata_report_service: (
         SelectedWikidataResearchReportService | None
     ) = None,
+    selected_igdb_wikidata_report_service: (
+        SelectedIgdbWikidataResearchReportService | None
+    ) = None,
     steam_store_transport: SteamStoreTransport | None = None,
     selected_igdb_steam_report_service: (
         SelectedIgdbSteamResearchReportService | None
@@ -924,15 +936,43 @@ def create_app(
             runtime_settings,
         )
     )
+    resolved_wikidata_profile_source_service: (
+        WikidataGameProfileSourceService | None
+    ) = None
+
+    def resolve_wikidata_profile_source_service() -> WikidataGameProfileSourceService:
+        nonlocal resolved_wikidata_profile_source_service
+        if resolved_wikidata_profile_source_service is None:
+            resolved_wikidata_profile_source_service = WikidataGameProfileSourceService(
+                wikidata_game_profile_client or HttpxWikidataGameProfileClient()
+            )
+        return resolved_wikidata_profile_source_service
+
     resolved_selected_wikidata_report_service = (
         selected_wikidata_report_service
         or SelectedWikidataResearchReportService(
-            WikidataGameProfileSourceService(
-                wikidata_game_profile_client or HttpxWikidataGameProfileClient()
-            ),
+            resolve_wikidata_profile_source_service(),
             runtime_settings,
         )
     )
+    resolved_selected_igdb_wikidata_report_service = (
+        selected_igdb_wikidata_report_service
+    )
+
+    def resolve_selected_igdb_wikidata_report_service() -> (
+        SelectedIgdbWikidataResearchReportService
+    ):
+        nonlocal resolved_selected_igdb_wikidata_report_service
+        if resolved_selected_igdb_wikidata_report_service is None:
+            resolved_selected_igdb_wikidata_report_service = (
+                SelectedIgdbWikidataResearchReportService(
+                    resolve_igdb_profile_source_service(),
+                    resolve_wikidata_profile_source_service(),
+                    runtime_settings,
+                )
+            )
+        return resolved_selected_igdb_wikidata_report_service
+
     resolved_steam_browser_handoff_coordinator = steam_browser_handoff_coordinator or (
         selected_igdb_steam_report_service.handoff_coordinator
         if selected_igdb_steam_report_service is not None
@@ -1033,6 +1073,7 @@ def create_app(
             RESEARCH_REPORT_EXAMPLES_PATH,
             IGDB_GAME_PROFILE_REPORT_PATH,
             WIKIDATA_GAME_PROFILE_REPORT_PATH,
+            IGDB_WIKIDATA_GAME_PROFILE_REPORT_PATH,
             IGDB_STEAM_STORE_REPORT_PATH,
             IGDB_STEAM_STORE_USER_PAGE_PATH,
             IGDB_STEAM_PLAYER_FEEDBACK_REPORT_PATH,
@@ -1052,6 +1093,7 @@ def create_app(
         if request.method == "POST" and request.url.path in {
             IGDB_GAME_PROFILE_REPORT_PATH,
             WIKIDATA_GAME_PROFILE_REPORT_PATH,
+            IGDB_WIKIDATA_GAME_PROFILE_REPORT_PATH,
             IGDB_STEAM_STORE_REPORT_PATH,
             IGDB_STEAM_PLAYER_FEEDBACK_REPORT_PATH,
         }:
@@ -1170,6 +1212,7 @@ def create_app(
                     "research_report_example_run",
                     "research_report_igdb_game_profile_run",
                     "research_report_wikidata_game_profile_run",
+                    "research_report_igdb_wikidata_game_profile_run",
                     "research_report_igdb_steam_store_profile_run",
                     "research_report_igdb_steam_store_browser_page_handoff",
                     "research_report_igdb_steam_store_player_feedback_run",
@@ -1343,6 +1386,74 @@ def create_app(
                 status_code=500,
             )
         return _success(data)
+
+    @backend.post(
+        IGDB_WIKIDATA_GAME_PROFILE_REPORT_PATH,
+        response_model=ApiEnvelope,
+    )
+    async def run_selected_igdb_wikidata_game_profile_report(
+        report_request: SelectedIgdbWikidataResearchReportRequest,
+        http_request: Request,
+    ) -> JSONResponse:
+        if http_request.query_params:
+            return _json_response(
+                _error(
+                    "research_report_input",
+                    "Unexpected query parameters are not allowed for the combined "
+                    "exact-source automatic report.",
+                ),
+                status_code=400,
+            )
+        try:
+            result = await resolve_selected_igdb_wikidata_report_service().run(
+                report_request
+            )
+            data = selected_igdb_wikidata_research_report_run_data(
+                report_request, result
+            )
+        except SelectedIgdbWikidataResearchReportError as exc:
+            return _json_response(
+                _error(
+                    cast(ErrorCategory, exc.category),
+                    exc.message,
+                    field=exc.field,
+                ),
+                status_code=exc.status_code,
+            )
+        except ResearchReportPipelineError as exc:
+            return _research_report_error_response(
+                exc,
+                unexpected_message=(
+                    "The combined exact-source automatic report failed safely."
+                ),
+            )
+        envelope = ApiEnvelope(
+            data=data,
+            warnings=[
+                ApiWarning(
+                    category=warning,
+                    message=(
+                        "The fresh cross-source relation could not be revalidated; "
+                        "source-local report coverage remains explicit."
+                    ),
+                )
+                for warning in result.warnings
+            ],
+        )
+        try:
+            response_size = len(envelope.model_dump_json().encode("utf-8", "strict"))
+        except (TypeError, ValueError, UnicodeError):
+            response_size = MAX_RESEARCH_REPORT_API_RESPONSE_BYTES + 1
+        if response_size > MAX_RESEARCH_REPORT_API_RESPONSE_BYTES:
+            return _json_response(
+                _error(
+                    "invalid_export",
+                    "The combined exact-source automatic-report response exceeded "
+                    "its bounded size.",
+                ),
+                status_code=500,
+            )
+        return _json_response(envelope, status_code=200)
 
     @backend.post(IGDB_STEAM_STORE_REPORT_PATH, response_model=ApiEnvelope)
     async def run_selected_igdb_steam_store_report(

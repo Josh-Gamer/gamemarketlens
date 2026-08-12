@@ -205,6 +205,26 @@ export interface SelectedWikidataAutomaticReportResearchObject {
   requestedLanguage: string;
 }
 
+export interface SelectedIgdbWikidataMemberSourceReference {
+  provider: "wikidata" | "igdb";
+  recordId: string;
+  providerRecordId: string | number;
+  selectedRecordTitle: string;
+}
+
+export interface SelectedIgdbWikidataAutomaticReportResearchObject {
+  selectedMatchId: string;
+  selectedTitle: string;
+  matchClassification: "strong_match" | "possible_match";
+  aggregationRevision: string;
+  selectionRevision: number;
+  memberSourceReferences: [
+    SelectedIgdbWikidataMemberSourceReference,
+    SelectedIgdbWikidataMemberSourceReference
+  ];
+  requestedLanguage: string;
+}
+
 export interface SelectedWikidataResearchSource {
   provider: "wikidata";
   wikidata_qid: string;
@@ -332,6 +352,79 @@ export interface SelectedWikidataAutomaticResearchReportRunData {
   run_metadata: AutomaticResearchReportRunMetadata;
 }
 
+export interface G11cSourceRevalidation {
+  provider: "igdb" | "wikidata";
+  status: "revalidated" | "unavailable" | "failed";
+  source_error_code:
+    | "identity_authentication"
+    | "source_timeout"
+    | "source_rate_limited"
+    | "source_upstream"
+    | "source_response_invalid"
+    | null;
+}
+
+export interface G11cSelectionBinding {
+  binding_mode: "stateless_self_consistency_and_fresh_source_revalidation";
+  selected_match_id: string;
+  selected_title: string;
+  match_classification: "strong_match" | "possible_match";
+  aggregation_revision: string;
+  selection_revision: number;
+  source_revalidation_status: [G11cSourceRevalidation, G11cSourceRevalidation];
+  fresh_cross_source_relation: "revalidated" | "relation_unverified";
+  historical_aggregation_revalidated: false;
+}
+
+export interface G11cSourceCoverageItem {
+  provider: "igdb" | "wikidata";
+  status: "collected" | "unavailable" | "failed";
+  source_id: string | null;
+  source_error_code: G11cSourceRevalidation["source_error_code"];
+  explanation: string;
+}
+
+export interface G11cSourceCoverage {
+  requested_source_count: 2;
+  collected_source_count: 1 | 2;
+  publication_mode: "combined" | "igdb_partial" | "wikidata_partial";
+  independent_triangulation: false;
+  sources: [G11cSourceCoverageItem, G11cSourceCoverageItem];
+  limitation_codes: Array<"source_local_fact_representation_incomplete">;
+}
+
+export interface G11cConflictObservation {
+  provider: "igdb" | "wikidata";
+  source_id: string;
+  locator: string;
+  canonical_values: string[];
+  language: string | null;
+  precision: number[] | null;
+}
+
+export interface G11cConflictGroup {
+  conflict_group_id: string;
+  comparison_field: "release_date" | "platform" | "game_mode";
+  status: "unresolved_difference";
+  observations: [G11cConflictObservation, G11cConflictObservation];
+}
+
+export interface SelectedIgdbWikidataResearchReportJsonExport {
+  schema_version: "selected_igdb_wikidata_research_report_v1";
+  selection_binding: G11cSelectionBinding;
+  source_coverage: G11cSourceCoverage;
+  conflict_groups: G11cConflictGroup[];
+  report: AutomaticResearchReportExport;
+  markdown: string;
+}
+
+export interface SelectedIgdbWikidataAutomaticResearchReportRunData {
+  operation: "research_report_igdb_wikidata_game_profile_run";
+  rendered_markdown: string;
+  json_export: SelectedIgdbWikidataResearchReportJsonExport;
+  run_metadata: AutomaticResearchReportRunMetadata;
+}
+
 export interface SelectedIgdbSteamAutomaticResearchReportRunData {
   operation: "research_report_igdb_steam_store_profile_run";
   research_sources: SelectedIgdbSteamResearchSources;
@@ -427,6 +520,7 @@ export type AutomaticReportResultData =
   | AutomaticResearchReportRunData
   | SelectedIgdbAutomaticResearchReportRunData
   | SelectedWikidataAutomaticResearchReportRunData
+  | SelectedIgdbWikidataAutomaticResearchReportRunData
   | SelectedIgdbSteamAutomaticResearchReportRunData
   | SelectedIgdbSteamBrowserAutomaticResearchReportRunData
   | SelectedIgdbSteamPlayerFeedbackResearchReportRunData
@@ -820,6 +914,218 @@ export function isSelectedWikidataAutomaticResearchReportRunData(
       "openai-research-selected-wikidata-profile-fact-extractor-v1" &&
     value.rendered_markdown === report.markdown &&
     runMetadataMatchesReport(value.run_metadata, report);
+}
+
+const G11C_SOURCE_ERROR_CODES = new Set([
+  "identity_authentication", "source_timeout", "source_rate_limited",
+  "source_upstream", "source_response_invalid"
+]);
+const G11C_FIELDS = ["release_date", "platform", "game_mode"] as const;
+
+function isG11cSourceErrorCode(value: unknown): boolean {
+  return value === null ||
+    (typeof value === "string" && G11C_SOURCE_ERROR_CODES.has(value));
+}
+
+function isG11cRevalidation(value: unknown, provider: "igdb" | "wikidata"): boolean {
+  return hasExactKeys(value, ["provider", "status", "source_error_code"]) &&
+    value.provider === provider &&
+    ["revalidated", "unavailable", "failed"].includes(String(value.status)) &&
+    isG11cSourceErrorCode(value.source_error_code) &&
+    ((value.status === "revalidated" && value.source_error_code === null) ||
+      (value.status !== "revalidated" && value.source_error_code !== null));
+}
+
+function isG11cCoverageItem(
+  value: unknown,
+  provider: "igdb" | "wikidata"
+): value is G11cSourceCoverageItem {
+  if (!hasExactKeys(value, [
+    "provider", "status", "source_id", "source_error_code", "explanation"
+  ]) || value.provider !== provider ||
+      !["collected", "unavailable", "failed"].includes(String(value.status)) ||
+      !isG11cSourceErrorCode(value.source_error_code) ||
+      !isNonEmptyString(value.explanation)) return false;
+  return value.status === "collected"
+    ? typeof value.source_id === "string" && SOURCE_ID.test(value.source_id) &&
+      value.source_error_code === null
+    : value.source_id === null && value.source_error_code !== null;
+}
+
+function isG11cObservation(
+  value: unknown,
+  provider: "igdb" | "wikidata",
+  field: G11cConflictGroup["comparison_field"]
+): value is G11cConflictObservation {
+  const pointer = field === "release_date"
+    ? provider === "igdb" ? "first_release_date" : "publication_dates"
+    : field === "platform" ? "platforms" : "game_modes";
+  const schema = provider === "igdb"
+    ? "igdb_game_profile_source_v1"
+    : "wikidata_game_profile_source_v1";
+  if (!hasExactKeys(value, [
+    "provider", "source_id", "locator", "canonical_values", "language", "precision"
+  ]) || value.provider !== provider || typeof value.source_id !== "string" ||
+      !SOURCE_ID.test(value.source_id) ||
+      value.locator !== `json:${schema}#/${pointer}` ||
+      !isBoundedArray(value.canonical_values, 1, 24) ||
+      !isStringArray(value.canonical_values) ||
+      !value.canonical_values.every(isNonEmptyString) ||
+      !hasUniqueValues(value.canonical_values) ||
+      !arraysEqual(value.canonical_values, [...value.canonical_values].sort()) ||
+      !(value.language === null || isNonEmptyString(value.language))) return false;
+  if (value.precision !== null &&
+      (!isBoundedArray(value.precision, 1, 24) ||
+       !value.precision.every((item) =>
+         typeof item === "number" && Number.isInteger(item)))) return false;
+  if (field === "release_date") {
+    return value.language === null && Array.isArray(value.precision) &&
+      value.precision.every((item) =>
+        typeof item === "number" && [9, 10, 11].includes(item));
+  }
+  return value.precision === null &&
+    value.language === (provider === "igdb" ? "und" : "en");
+}
+
+function isG11cConflictGroup(value: unknown): value is G11cConflictGroup {
+  if (!hasExactKeys(value, [
+    "conflict_group_id", "comparison_field", "status", "observations"
+  ]) || typeof value.conflict_group_id !== "string" ||
+      !/^cfg-[0-9a-f]{12}$/.test(value.conflict_group_id) ||
+      !G11C_FIELDS.includes(value.comparison_field as typeof G11C_FIELDS[number]) ||
+      value.status !== "unresolved_difference" ||
+      !Array.isArray(value.observations) || value.observations.length !== 2) return false;
+  const field = value.comparison_field as G11cConflictGroup["comparison_field"];
+  return isG11cObservation(value.observations[0], "igdb", field) &&
+    isG11cObservation(value.observations[1], "wikidata", field);
+}
+
+export function isSelectedIgdbWikidataAutomaticResearchReportRunData(
+  value: unknown,
+  expected: SelectedIgdbWikidataAutomaticReportResearchObject
+): value is SelectedIgdbWikidataAutomaticResearchReportRunData {
+  if (!hasExactKeys(value, [
+    "operation", "rendered_markdown", "json_export", "run_metadata"
+  ]) || value.operation !== "research_report_igdb_wikidata_game_profile_run" ||
+      !isNonEmptyString(value.rendered_markdown) ||
+      !isRunMetadata(value.run_metadata) ||
+      !hasExactKeys(value.json_export, [
+        "schema_version", "selection_binding", "source_coverage",
+        "conflict_groups", "report", "markdown"
+      ]) || value.json_export.schema_version !==
+        "selected_igdb_wikidata_research_report_v1" ||
+      !isNonEmptyString(value.json_export.markdown) ||
+      value.rendered_markdown !== value.json_export.markdown ||
+      !isExportShape(value.json_export.report) ||
+      !relationshipsAreValid(value.json_export.report)) return false;
+  const outer = value.json_export as unknown as
+    SelectedIgdbWikidataResearchReportJsonExport;
+  const binding = outer.selection_binding;
+  if (!hasExactKeys(binding, [
+    "binding_mode", "selected_match_id", "selected_title", "match_classification",
+    "aggregation_revision", "selection_revision", "source_revalidation_status",
+    "fresh_cross_source_relation", "historical_aggregation_revalidated"
+  ]) || binding.binding_mode !==
+      "stateless_self_consistency_and_fresh_source_revalidation" ||
+      binding.selected_match_id !== expected.selectedMatchId ||
+      binding.selected_title !== expected.selectedTitle ||
+      binding.match_classification !== expected.matchClassification ||
+      binding.aggregation_revision !== expected.aggregationRevision ||
+      binding.selection_revision !== expected.selectionRevision ||
+      !Array.isArray(binding.source_revalidation_status) ||
+      binding.source_revalidation_status.length !== 2 ||
+      !isG11cRevalidation(binding.source_revalidation_status[0], "igdb") ||
+      !isG11cRevalidation(binding.source_revalidation_status[1], "wikidata") ||
+      !["revalidated", "relation_unverified"].includes(
+        String(binding.fresh_cross_source_relation)
+      ) || binding.historical_aggregation_revalidated !== false) return false;
+  const coverage = outer.source_coverage;
+  if (!hasExactKeys(coverage, [
+    "requested_source_count", "collected_source_count", "publication_mode",
+    "independent_triangulation", "sources", "limitation_codes"
+  ]) || coverage.requested_source_count !== 2 ||
+      ![1, 2].includes(Number(coverage.collected_source_count)) ||
+      !["combined", "igdb_partial", "wikidata_partial"].includes(
+        String(coverage.publication_mode)
+      ) || coverage.independent_triangulation !== false ||
+      !Array.isArray(coverage.sources) || coverage.sources.length !== 2 ||
+      !isG11cCoverageItem(coverage.sources[0], "igdb") ||
+      !isG11cCoverageItem(coverage.sources[1], "wikidata") ||
+      !Array.isArray(coverage.limitation_codes) ||
+      !coverage.limitation_codes.every((code) =>
+        code === "source_local_fact_representation_incomplete") ||
+      !hasUniqueValues(coverage.limitation_codes)) return false;
+  const collected = coverage.sources.filter((item) => item.status === "collected");
+  if (collected.length !== coverage.collected_source_count ||
+      (coverage.publication_mode === "combined" && collected.length !== 2) ||
+      (coverage.publication_mode === "igdb_partial" &&
+       coverage.sources[0].status !== "collected") ||
+      (coverage.publication_mode === "wikidata_partial" &&
+       coverage.sources[1].status !== "collected")) return false;
+  if (!Array.isArray(outer.conflict_groups) || outer.conflict_groups.length > 3 ||
+      !outer.conflict_groups.every(isG11cConflictGroup) ||
+      !hasUniqueValues(outer.conflict_groups.map((group) => group.conflict_group_id)) ||
+      !arraysEqual(
+        outer.conflict_groups.map((group) => group.comparison_field),
+        G11C_FIELDS.filter((field) =>
+          outer.conflict_groups.some((group) => group.comparison_field === field))
+      )) return false;
+  const report = outer.report;
+  const wikidata = expected.memberSourceReferences[0];
+  const igdb = expected.memberSourceReferences[1];
+  if (wikidata.provider !== "wikidata" || igdb.provider !== "igdb" ||
+      typeof wikidata.providerRecordId !== "string" ||
+      !/^Q[1-9][0-9]*$/.test(wikidata.providerRecordId) ||
+      typeof igdb.providerRecordId !== "number" ||
+      !isPositiveInteger(igdb.providerRecordId) ||
+      report.research_object.canonical_source !==
+        "Provider-neutral selected game identity" ||
+      report.research_object.canonical_source_id !== expected.selectedMatchId ||
+      report.research_object.title !== expected.selectedTitle ||
+      report.research_object.revision !== expected.selectionRevision ||
+      !isExactWikidataEntityUrl(
+        report.research_object.canonical_url, wikidata.providerRecordId
+      )) return false;
+  const expectedTypes = coverage.publication_mode === "combined"
+    ? ["igdb_game_profile", "wikidata_game_profile"]
+    : coverage.publication_mode === "igdb_partial"
+      ? ["igdb_game_profile"] : ["wikidata_game_profile"];
+  if (!arraysEqual(report.source_records.map((source) => source.source_type), expectedTypes) ||
+      !arraysEqual(
+        report.source_records.map((source) => source.source_id),
+        collected.map((item) => item.source_id as string)
+      )) return false;
+  const factsByGroup = new Map<string, AutomaticReportStructuredFact[]>();
+  for (const fact of report.structured_facts) {
+    if (!fact.conflict_group) continue;
+    factsByGroup.set(fact.conflict_group, [
+      ...(factsByGroup.get(fact.conflict_group) ?? []), fact
+    ]);
+  }
+  if (!arraysEqual([...factsByGroup.keys()].sort(),
+      outer.conflict_groups.map((group) => group.conflict_group_id).sort())) return false;
+  for (const group of outer.conflict_groups) {
+    const facts = factsByGroup.get(group.conflict_group_id) ?? [];
+    if (facts.length !== 2 || group.observations.some((observation) =>
+      !facts.some((fact) => fact.source_references.some((reference) =>
+        reference.source_id === observation.source_id &&
+        reference.locator === observation.locator)))) return false;
+  }
+  return report.provider_metadata.provider === "openai" &&
+    report.provider_metadata.mode === "online" &&
+    report.provider_metadata.provider_call_count === 2 &&
+    report.provider_metadata.extractor_prompt_version ===
+      "openai-research-selected-igdb-wikidata-profile-fact-extractor-v1" &&
+    outer.markdown.endsWith(report.markdown) &&
+    runMetadataMatchesReport(value.run_metadata, report);
+}
+
+export function automaticResearchReportExport(
+  data: AutomaticReportResultData
+): AutomaticResearchReportExport {
+  return data.operation === "research_report_igdb_wikidata_game_profile_run"
+    ? data.json_export.report
+    : data.json_export;
 }
 
 function isExactSteamStoreAppUrl(value: string, appId: number): boolean {

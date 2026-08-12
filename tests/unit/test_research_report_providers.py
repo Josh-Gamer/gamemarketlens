@@ -1842,6 +1842,9 @@ def test_report_synthesizer_prompt_assets_and_internal_schema_are_aligned() -> N
         "fact_extractor_selected_wikidata_profile_v1.txt": (
             "e22d38de76efd68047a069c8924ae70979d1d283ebc2d56bdd46b14c4d4e2a3a"
         ),
+        "fact_extractor_selected_igdb_wikidata_profile_v1.txt": (
+            "cafc12bcc540091b9dff180978e5a54ef441de3493efad98362a29025c9bd729"
+        ),
         "fact_extractor_selected_profile_player_feedback_v1.txt": (
             "e0503e8ed7569ea34f998a6a52dac3c79344effa6dda2eebf94d14a6cfa82057"
         ),

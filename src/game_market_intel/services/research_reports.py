@@ -147,6 +147,7 @@ def run_research_report_from_validated_materials(
     report_id_factory: Callable[[], str] = _default_report_id_factory,
     review_collection: SteamUserReviewsCollection | None = None,
     cancellation_check: Callable[[], None] | None = None,
+    deterministic_drafts_override: tuple[OwnedFactDraft, ...] | None = None,
 ) -> ResearchReportResult:
     """Run the sole fact/claim/render/export pipeline over trusted materials."""
 
@@ -170,7 +171,17 @@ def run_research_report_from_validated_materials(
 
     try:
         deterministic_drafts: tuple[OwnedFactDraft, ...] = ()
-        if budget_plan.preset_id == "selected_igdb_profile_v1":
+        if budget_plan.preset_id == "selected_igdb_wikidata_profile_v1":
+            if deterministic_drafts_override is None:
+                raise FactProjectionValidationError(
+                    "G11C requires the finalized deterministic source comparison."
+                )
+            deterministic_drafts = deterministic_drafts_override
+        elif deterministic_drafts_override is not None:
+            raise FactProjectionValidationError(
+                "A deterministic draft override is forbidden for this preset."
+            )
+        elif budget_plan.preset_id == "selected_igdb_profile_v1":
             if len(materials) != 1:
                 raise FactProjectionValidationError(
                     "Selected IGDB projection requires exactly one source."
@@ -273,7 +284,8 @@ def run_research_report_from_validated_materials(
     selector_private_fact_ids = {
         create_fact_id(research_object, owned.draft)
         for owned in deterministic_drafts
-        if budget_plan.preset_id == "selected_wikidata_profile_v1"
+        if budget_plan.preset_id
+        in {"selected_wikidata_profile_v1", "selected_igdb_wikidata_profile_v1"}
         and owned.owner_key in WIKIDATA_SELECTOR_PRIVATE_OWNER_KEYS
     }
     try:
@@ -374,6 +386,8 @@ def run_research_report_from_validated_materials(
                 "limited_igdb_steam_store_player_feedback"
                 if budget_plan.preset_id
                 == "selected_igdb_steam_store_player_feedback_v1"
+                else "g11c_igdb_wikidata"
+                if budget_plan.preset_id == "selected_igdb_wikidata_profile_v1"
                 else "limited_igdb_steam_store"
                 if budget_plan.preset_id == "selected_igdb_steam_store_v1"
                 else "default"

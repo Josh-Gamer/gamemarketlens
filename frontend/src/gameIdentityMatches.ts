@@ -16,6 +16,37 @@ export type MatchClassification =
   | "possible_match"
   | "single_source"
   | "unresolved";
+export type RuntimeReportReasonCode =
+  | "current_igdb_profile_report_on_primary_route"
+  | "current_wikidata_profile_report_in_technical_preview"
+  | "current_igdb_wikidata_profile_report_in_technical_preview"
+  | "identity_not_selectable"
+  | "runtime_report_not_supported";
+export type ReportGenerationReasonCode =
+  | "identity_not_selectable"
+  | "runtime_report_not_supported"
+  | "explicit_generate_preflight_required";
+
+const RUNTIME_REPORT_EXPLANATIONS: Record<RuntimeReportReasonCode, string> = {
+  current_igdb_profile_report_on_primary_route:
+    "The current IGDB profile report exists on the primary Research a game route.",
+  current_wikidata_profile_report_in_technical_preview:
+    "The exact-QID Wikidata profile report is available after explicit Wikidata-only selection in this technical preview.",
+  current_igdb_wikidata_profile_report_in_technical_preview:
+    "The combined exact-ID IGDB and exact-QID Wikidata profile report is available after explicit combined selection in this technical preview.",
+  identity_not_selectable:
+    "This identity is not selectable, so no report route is available.",
+  runtime_report_not_supported:
+    "No shipped report operation supports this selected source combination."
+};
+const REPORT_GENERATION_EXPLANATIONS: Record<ReportGenerationReasonCode, string> = {
+  identity_not_selectable:
+    "This identity is not selectable, so report generation is unavailable.",
+  runtime_report_not_supported:
+    "No shipped report operation supports this selected source combination.",
+  explicit_generate_preflight_required:
+    "An explicit Generate action must complete current provider, source, identity, guard, and binding preflight before report publication."
+};
 
 export interface GameIdentityMatchResolveRequest {
   game_name: string;
@@ -112,13 +143,12 @@ export interface GameIdentityMatchCapabilities {
   identity_selectability_reason_code: string;
   identity_selectability_explanation: string;
   runtime_report_supported: boolean;
-  runtime_report_reason_code: string;
+  runtime_report_reason_code: RuntimeReportReasonCode;
   runtime_report_explanation: string;
   source_coverage_available: GameIdentityProvider[];
   report_generation_ready: false;
-  report_generation_reason_code: "technical_preview_no_report_handoff";
-  report_generation_explanation:
-    "This isolated technical preview does not hand off to or generate a report.";
+  report_generation_reason_code: ReportGenerationReasonCode;
+  report_generation_explanation: string;
 }
 
 export interface GameIdentityMatch {
@@ -172,12 +202,14 @@ export interface SelectedGameIdentitySourceReference {
   recordId: string;
   sourceCandidateId: string;
   providerRecordId: number | string;
+  selectedRecordTitle: string;
   entityUrl: string | null;
 }
 
 export interface SelectedGameIdentity {
   selectedMatchId: string;
   displayTitle: string;
+  matchClassification: MatchClassification;
   sourceReferences: SelectedGameIdentitySourceReference[];
   igdbId: number | null;
   wikidataQid: string | null;
@@ -423,31 +455,56 @@ function isProviderStatus(value: unknown, provider: GameIdentityProvider): value
 }
 
 function isCapabilities(value: unknown): value is GameIdentityMatchCapabilities {
-  return hasExactKeys(value, CAPABILITY_KEYS) &&
-    typeof value.identity_selectable === "boolean" &&
-    isSafeText(value.identity_selectability_reason_code, 80) &&
-    isSafeText(value.identity_selectability_explanation, 400) &&
-    typeof value.runtime_report_supported === "boolean" &&
-    isSafeText(value.runtime_report_reason_code, 80) &&
-    isSafeText(value.runtime_report_explanation, 400) &&
-    Array.isArray(value.source_coverage_available) &&
-    value.source_coverage_available.length >= 1 &&
-    value.source_coverage_available.length <= 2 &&
-    value.source_coverage_available.every((provider) => provider === "wikidata" || provider === "igdb") &&
-    new Set(value.source_coverage_available).size === value.source_coverage_available.length &&
-    value.source_coverage_available.join(",") ===
-      ["wikidata", "igdb"].filter((provider) =>
-        (value.source_coverage_available as GameIdentityProvider[]).includes(
-          provider as GameIdentityProvider
-        )).join(",") &&
-    value.report_generation_ready === false &&
-    value.report_generation_reason_code === "technical_preview_no_report_handoff" &&
-    value.report_generation_explanation ===
-      "This isolated technical preview does not hand off to or generate a report." &&
-    value.runtime_report_supported ===
-      (value.identity_selectable && value.source_coverage_available.length === 1 &&
-       (value.source_coverage_available[0] === "igdb" ||
-        value.source_coverage_available[0] === "wikidata"));
+  if (!hasExactKeys(value, CAPABILITY_KEYS)) return false;
+  if (typeof value.identity_selectable !== "boolean" ||
+      !isSafeText(value.identity_selectability_reason_code, 80) ||
+      !isSafeText(value.identity_selectability_explanation, 400) ||
+      typeof value.runtime_report_supported !== "boolean" ||
+      typeof value.runtime_report_reason_code !== "string" ||
+      !(value.runtime_report_reason_code in RUNTIME_REPORT_EXPLANATIONS) ||
+      value.runtime_report_explanation !== RUNTIME_REPORT_EXPLANATIONS[
+        value.runtime_report_reason_code as RuntimeReportReasonCode
+      ] ||
+      !isSafeText(value.runtime_report_explanation, 400) ||
+      value.report_generation_ready !== false ||
+      typeof value.report_generation_reason_code !== "string" ||
+      !(value.report_generation_reason_code in REPORT_GENERATION_EXPLANATIONS) ||
+      value.report_generation_explanation !== REPORT_GENERATION_EXPLANATIONS[
+        value.report_generation_reason_code as ReportGenerationReasonCode
+      ] || !isSafeText(value.report_generation_explanation, 400) ||
+      !Array.isArray(value.source_coverage_available) ||
+      value.source_coverage_available.length < 1 ||
+      value.source_coverage_available.length > 2 ||
+      !value.source_coverage_available.every((provider) =>
+        provider === "wikidata" || provider === "igdb") ||
+      new Set(value.source_coverage_available).size !==
+        value.source_coverage_available.length ||
+      value.source_coverage_available.join(",") !==
+        ["wikidata", "igdb"].filter((provider) =>
+          (value.source_coverage_available as GameIdentityProvider[]).includes(
+            provider as GameIdentityProvider
+          )).join(",")) return false;
+  const providers = value.source_coverage_available as GameIdentityProvider[];
+  const supported = value.identity_selectable &&
+    (providers.join(",") === "igdb" || providers.join(",") === "wikidata" ||
+     providers.join(",") === "wikidata,igdb");
+  if (value.runtime_report_supported !== supported) return false;
+  const runtimeCode: RuntimeReportReasonCode = !value.identity_selectable
+    ? "identity_not_selectable"
+    : !supported
+      ? "runtime_report_not_supported"
+      : providers.join(",") === "igdb"
+        ? "current_igdb_profile_report_on_primary_route"
+        : providers.join(",") === "wikidata"
+          ? "current_wikidata_profile_report_in_technical_preview"
+          : "current_igdb_wikidata_profile_report_in_technical_preview";
+  const generationCode: ReportGenerationReasonCode = !value.identity_selectable
+    ? "identity_not_selectable"
+    : supported
+      ? "explicit_generate_preflight_required"
+      : "runtime_report_not_supported";
+  return value.runtime_report_reason_code === runtimeCode &&
+    value.report_generation_reason_code === generationCode;
 }
 
 function isMatch(value: unknown): value is GameIdentityMatch {
@@ -601,11 +658,13 @@ export function buildSelectedGameIdentity(
   return {
     selectedMatchId: match.match_id,
     displayTitle: match.display_title,
+    matchClassification: match.match_classification,
     sourceReferences: records.map((record) => ({
       provider: record.provider,
       recordId: record.record_id,
       sourceCandidateId: record.source_candidate_id,
       providerRecordId: record.provider_record_id,
+      selectedRecordTitle: record.display_title,
       entityUrl: record.entity_url
     })),
     igdbId: igdb?.provider === "igdb" ? igdb.provider_record_id : null,

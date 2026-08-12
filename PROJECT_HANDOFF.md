@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-08-11
+Last updated: 2026-08-12
 
 ## Authority and repository baseline
 
@@ -3893,6 +3893,95 @@ Environment, Git/Windows/Clash/DNS/SSH configuration, remote URL, dependency,
 helper/script, provider traffic, credential/private artifact, tag, GitHub Release,
 or Release metadata.
 
+### Phase 6G-G11C — Combined IGDB + Wikidata Conflict-Aware Report Foundation
+
+This completed `Advanced-tools technical-preview runtime / exact-ID IGDB plus
+exact-QID Wikidata source coordination / conflict-aware combined and truthful
+partial publication` slice started from exact pushed `main`
+`d54d10a044581599cac009a57741a9390944084f`, tree
+`08220dd01ea028e9ba950c990cbee87acc5089bf`. Native local, fetched
+`origin/main`, fresh `FETCH_HEAD`, direct remote `main`, and GitHub read-back
+aligned before implementation. The material commit containing this record adds
+the sole twenty-third FastAPI operation,
+`POST /api/research-reports/igdb-wikidata-game-profile`, and the sole twenty-
+second health capability. Its exact SHA, tree, parent, and diff scope are recorded
+by the compact pushed-status correction after first push.
+
+G11C is isolated under **Advanced tools** → **Examples and technical demos** →
+**Game match technical preview**. One explicit combined selection is bound
+statelessly to its selected match ID, aggregation revision, selection revision,
+ordered Wikidata/IGDB member references, and selected title. A run preflights the
+existing OpenAI report provider, freshly reacquires exact-ID IGDB and exact-QID
+Wikidata source-local profiles under one bounded source stage, and classifies the
+fresh cross-source relation as `revalidated`, `relation_unverified`, or
+`contradicted`. Only source-local member drift or a contradicted strong relation
+invalidates the whole selection. Ordinary single-source failure may publish an
+`igdb_partial` or `wikidata_partial` report with explicit outer coverage and
+`cross_source_relation_unverified`; two ordinary failures publish nothing.
+
+Every successful publication uses the stable provider-neutral research object and
+G11C-specific Source Records, time scopes, reuse notes, deterministic scope facts,
+and foundation disclosure. The implementation deliberately removes the G4 one-
+source and G11B no-second-provider language from combined and partial G11C source
+content while leaving those original paths unchanged. Wikidata label resolution
+retains the existing selector-private owner-key boundary. Deterministic Python may
+compare only `release_date`, `platform`, and `game_mode`, in that order, and only
+when the associated source-local facts completely represent the compared values.
+Each unresolved group owns complete `SourceReference.locator` observations and is
+created before fact IDs from a no-cycle selected-binding payload; conflict facts
+migrate deterministically while the research object, collected source, and
+unaffected fact IDs retain only their contracted conditional continuity.
+
+The shared report core retains `available` → `conflicting_sources` → coverage
+section-status precedence. Existing source-error and linked-label limitation codes
+remain aligned. Runtime and report-generation reason codes and explanations are
+identical across the Python API and TypeScript frontend. G11C owns one private
+OpenAI preset, prompt, segment/slot registry, source-specific owner budgets, and
+exactly two no-tools `store=False` Responses calls on every successful combined or
+partial publication. The operation-specific Markdown/JSON wrapper owns coverage,
+selection binding, relation status, warnings, and unresolved groups; the public
+automatic-report schema and its twelve-section presenter remain unchanged.
+
+Final static and automated gates passed `git diff --check`, Ruff format/check over
+275 files, strict mypy over 179 source files, and the complete 1,641-test pytest
+suite with only the existing Starlette deprecation warning. Frontend typecheck,
+the default-parallel 46-file / 782-test Vitest suite, and the 610-module production
+build passed with only the known chunk-size advisory. The unchanged WebExtension
+passed typecheck, 12-file / 64-test Vitest, and both production and acceptance
+builds. The first managed-sandbox Python attempts failed only while creating or
+traversing temporary fixture directories; the valid identical full run outside
+that filesystem restriction passed. The first full frontend attempt stopped at an
+outer 244-second wait with no terminal result; its two exact residual Vitest
+processes were removed, and the identical unchanged suite passed with a larger
+outer wait. No assertion, worker, retry, timeout, pool, isolation, or configuration
+contract was weakened.
+
+Independent fake/offline Chrome acceptance passed combined success, the expected
+synthetic provider failure, compatible-result continuity, recovery, 2/2 coverage,
+`revalidated`, three deterministic unresolved groups, complete IGDB/Wikidata
+locators, inspector close/focus return, Report/Evidence/Markdown/JSON presentation,
+download actions, clean console, loopback-only page network, and exact 320/390/640
+CSS-pixel containment. User-established real Chrome 200% was measured as DPR 2.5,
+768 CSS-pixel inner width, and 760/760 document containment against the 1,536-
+pixel outer width; the full combined path, report, difference inspector, complete
+locators, downloads, clean console, zero root/body horizontal overflow, and zero
+visible-button overlap passed. Browser automation could not reset that user-
+established site zoom, so Chrome remains at the user-selected 200% rather than
+claiming a false restoration. Independent Edge acceptance passed combined success,
+an expected 502 with prior-compatible-report continuity, recovery, conflict
+inspection, exact locator display, focus return, clean console, and loopback-only
+network.
+
+All source, OpenAI, identity, and browser-acceptance ledgers were synthetic or
+fake. No live IGDB, Wikidata, Steam, Twitch, or OpenAI acceptance occurred; no
+credential, `.env`, provider dashboard, raw private artifact, source snapshot,
+Project Record, report history, or persistence was read or retained. G11C adds no
+primary-route cutover, agent assistance, third source, Steam binding migration,
+public automatic-report schema migration, analysis `3c.3` change, WebExtension
+change, deployment, auth, remote feature branch, pull request, tag, or GitHub
+Release. The feature branch remains local-only. Acceptance services were stopped
+and their loopback ports released before delivery.
+
 ### Phase 6G-G11B.1.1 — Wikidata Composite-Request Docstring Terminology Correction
 
 This completed `one-file comment-only source terminology correction / post-
@@ -4095,8 +4184,9 @@ technical preview adds only the explicit **Generate Wikidata-only report** actio
 for a selected Wikidata-only match and reuses the current Report/Evidence/
 Markdown/JSON presenter, evidence inspector, focus continuity, and browser-local
 downloads. Selection alone makes no report request; IGDB-only behavior remains
-unchanged, combined matches remain unsupported, and compatible prior results are
-preserved on a failed rerun.
+unchanged, combined matches were unsupported at G11B delivery, and compatible
+prior results are preserved on a failed rerun. G11C has since added only its
+separate combined-match action under the contract recorded above.
 
 Final automated verification passed Ruff formatting over 268 files and lint,
 strict mypy over 174 source files, 155 focused Python tests, and clean plus
@@ -4190,7 +4280,8 @@ identity selectability from current report support and generation readiness. It
 does not mutate the G7.1 primary route, create report/evidence state, call an agent
 or LLM, persist history, or hand a selection to any report operation. At G11A
 delivery, neither later slice had shipped. G11B has since shipped only its
-Wikidata-only action, while G11C remains separately gated and unimplemented.
+Wikidata-only action, and G11C has since shipped only its separate combined-match
+conflict-aware action recorded above.
 
 Final verification passed Ruff format over 261 files and lint, strict mypy over
 168 source files, 44 focused backend tests, clean and hostile full Python runs at
@@ -9549,9 +9640,9 @@ Current positioning:
   aggregate English paraphrases and count-only coverage, not representative-market
   evidence, and retains no raw review or report history;
 - an isolated Advanced technical preview can aggregate current IGDB/Wikidata
-  identity candidates, hold one volatile provider-neutral selection, and explicitly
-  generate a one-source Wikidata-only report only when the selected match is
-  Wikidata-only;
+  identity candidates, hold one volatile provider-neutral selection, explicitly
+  generate a one-source Wikidata-only report when the match is Wikidata-only, or
+  generate a conflict-aware combined/partial report from a combined match;
 - small, traceable competitor and player-feedback inputs become a
   decision-ready brief;
 - normalized evidence and citation validation make claims inspectable;
@@ -9625,7 +9716,7 @@ The CLI does not provide project load/rerun or full project management.
 
 ### Local FastAPI wrapper
 
-The local-only FastAPI wrapper exposes exactly twenty-two current method/path
+The local-only FastAPI wrapper exposes exactly twenty-three current method/path
 operations:
 
 - `GET /api/health`;
@@ -9639,6 +9730,7 @@ operations:
 - `POST /api/research-reports/igdb-steam-store-player-feedback`;
 - `POST /api/research-reports/igdb-steam-store-player-feedback/user-page`;
 - `POST /api/research-reports/wikidata-game-profile`;
+- `POST /api/research-reports/igdb-wikidata-game-profile`;
 - `POST /api/custom/preview`;
 - `POST /api/custom/run`;
 - `POST /api/source-candidates/steam-news/fetch`;
@@ -9684,10 +9776,13 @@ live-provider acceptance.
 G11A owns only the strict provider-neutral identity-match aggregate operation and
 Advanced technical preview with one volatile selection. G11B owns only the
 separate no-store exact-QID Wikidata game-profile report operation for a selected
-Wikidata-only match. It makes one strict source request, publishes one Source
-Record through the shared automatic-report core and presenter, and retains no raw
-entity response, source snapshot, report history, or Project Record. Combined
-IGDB + Wikidata reports remain unsupported.
+Wikidata-only match. G11C owns only the separate no-store combined IGDB +
+Wikidata game-profile report operation for a selected combined match. It freshly
+revalidates both exact source-local identities, permits truthful one-source
+partial publication after an ordinary source failure, and publishes bounded
+release-date, platform, and game-mode comparisons only when the associated
+source-local facts completely represent the compared values. Neither operation
+retains raw responses, source snapshots, report history, or Project Records.
 The sole current-analysis Source Candidate acquisition operation is the fixed,
 public, bounded, no-store A1
 Steam News candidate fetch. The separate no-store C1 identity operation uses
@@ -9849,7 +9944,7 @@ CLI / G2 FastAPI example run
 
 React
         -> current-memory Manual Intake + one explicit browser-local saved draft
-        -> twenty-two current local FastAPI operations only
+        -> twenty-three current local FastAPI operations only
         -> G2 current-response report/evidence/download view with no storage edge
         -> G4 selected exact-ID IGDB one-source report with no storage edge
         -> G9B volatile Steam binding + limited two-source report with no storage edge
@@ -9858,6 +9953,7 @@ React
         -> G10B capability-matched browser continuation -> twentieth route; no persistence edge
         -> G11A provider-neutral match preview -> operation 21; no persistence edge
         -> G11B exact-QID Wikidata report -> operation 22; no persistence edge
+        -> G11C IGDB + Wikidata combined/partial report -> operation 23; no persistence edge
         -> analysis paths or metadata-default project create + optional continuity
         -> display-safe list/show/delete + one explicit sensitive decision read
         -> no duplicated analysis, evidence interpretation, or backend storage path
@@ -10205,7 +10301,7 @@ The repository does not currently implement or approve runtime for:
 - copied raw input or raw source snapshot retention, full local path retention/
   display, Custom input/result, general generated snapshot or full report archive/
   export snapshot retention, or server persistence beyond the narrow D1 sidecars;
-- backend/API behavior beyond the twenty-two current local operations;
+- backend/API behavior beyond the twenty-three current local operations;
 - auth, Docker, deployment, queues, schedules, notifications, multi-user behavior,
   or stronger collaborative/distributed concurrency;
 - provider, analyzer, accepted-evidence, or schema changes outside G1's isolated
@@ -10348,12 +10444,15 @@ raw-review/report retention, persistence, history, representative-market claim, 
 live-provider acceptance. G11A owns the isolated provider-neutral identity-match
 operation twenty-one and volatile Advanced preview; G11B owns only the exact-QID
 Wikidata-only report operation twenty-two for an explicitly selected Wikidata-only
-match. Combined IGDB + Wikidata reporting, primary-route cutover, and history
-remain unimplemented. A2, broader Reviews ingestion, crawlers, SteamKit,
+match. G11C owns only the conflict-aware combined/partial IGDB + Wikidata report
+operation twenty-three for an explicitly selected combined match. Primary-route
+cutover and history remain unimplemented. A2, broader Reviews ingestion, crawlers,
+SteamKit,
 identity persistence, additional source families, broader provider/API behavior,
-and every operation beyond the current twenty-two remain unapproved. No live
+and every operation beyond the current twenty-three remain unapproved. No live
 Wikidata/IGDB/Twitch provider verification is accepted from E3 or C1 delivery,
-and no live credentialed G4, G9B, or G10B provider verification was performed.
+and no live credentialed G4, G9B, G10B, G11B, or G11C provider verification was
+performed.
 
 D1.5.1 remains closed only as the synthetic/fake-only bounded taxonomy technical
 contract Pass. D1.6 remains the canonical decision authority for explicit current

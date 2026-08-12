@@ -40,8 +40,12 @@ hardens readability inside that same source: one optional labels-only batch
 resolves at most the first 32 stable unique linked QIDs using requested-language
 then English labels. Exact QIDs and entity URLs always remain, unresolved values
 fall back to QID-only text, and label-stage failure does not invalidate the
-primary source. This is still one community-maintained Wikidata Source Record,
-not independent verification or combined reporting; G11C remains unimplemented.
+  primary source. This is still one community-maintained Wikidata Source Record.
+  [Phase 6G-G11C](docs/phase_6g_g11c_combined_igdb_wikidata_conflict_aware_report_foundation_contract.md)
+  separately adds one explicit Advanced-tools combined action with fresh exact-ID
+  IGDB and exact-QID Wikidata Source Records, truthful one-source partial coverage,
+  and conservative visible differences. It does not cut over the primary route or
+  claim independent verification.
 
 `Phase 6G-G1 — Generalized Evidence and LLM-Synthesized Automatic Report
 Foundation MVP` ships the checked-in-packet, fixed-report foundation: strict
@@ -254,7 +258,7 @@ Python services. Streamlit is the stable credential-free demo and reference
 analysis surface; the React `Research a game` primary route plus its secondary
 four-tool `Advanced tools` area is the broader current analyst workspace
 and the primary product-evolution surface. CLI remains
-the headless shared-service proof. FastAPI remains a local twenty-two-operation
+the headless shared-service proof. FastAPI remains a local twenty-three-operation
 delivery wrapper. The implementation stays a modular monolith rather than
 introducing separate analysis logic or evidence semantics.
 
@@ -484,7 +488,7 @@ CLI project load/rerun is not implemented. Saved metadata never becomes
 accepted evidence or automatic analysis input.
 
 **Local FastAPI** is a delivery wrapper, not a separate backend analysis
-platform. It exposes exactly twenty-two current backend operations:
+platform. It exposes exactly twenty-three current backend operations:
 
 ```text
 GET /api/health
@@ -494,6 +498,7 @@ GET /api/research-report-examples
 POST /api/research-report-examples/{example_id}/run
 POST /api/research-reports/igdb-game-profile
 POST /api/research-reports/wikidata-game-profile
+POST /api/research-reports/igdb-wikidata-game-profile
 POST /api/research-reports/igdb-steam-store-profile
 POST /api/research-reports/igdb-steam-store-profile/user-page
 POST /api/research-reports/igdb-steam-store-player-feedback
@@ -1255,15 +1260,16 @@ The current product does not include:
 - multiple or named Manual Intake drafts, autosave, automatic restore, draft history/migration/export, durable candidate registry, automatic mapping approval, arbitrary project editing, saved-file recovery, automatic saved-record rerun, run-history downloads, or full generated report snapshot retention;
 - decision edit/resave/history, cross-run matching or inheritance, comparison, replay, historical or multi-record analyst decision export, or a general run-history interface;
 - CLI load/rerun, automatic analysis from saved metadata, copied raw input retention, or full project management;
-- backend/API behavior beyond the twenty-two current backend operations;
+- backend/API behavior beyond the twenty-three current backend operations;
 - auth, Docker, deployment, background jobs, generated clients, or multi-user infrastructure;
 - manual HTML fallback, Firefox or Safari packaging, extension-store distribution,
   browser-session import, or deployed/distributed pairing;
 - provider expansion beyond the current competitor-summary and automatic-report
   extraction/primary-selection stages, analyzer or accepted-evidence expansion,
   or public report/schema changes beyond the isolated current contracts;
-- any automatic-report source beyond the exact-ID IGDB profile, the explicitly
-  bound fixed Steam Store page, and G10B's bounded recent English/Simplified-
+- any automatic-report source beyond the exact-ID IGDB profile, exact-QID
+  Wikidata profile, their bounded G11C combined/partial profile operation, the
+  explicitly bound fixed Steam Store page, and G10B's bounded recent English/Simplified-
   Chinese Steam review samples; broader player-review, competitor/market/recent-
   announcement research, end-to-end game-name-to-report orchestration, automatic
   report history, latest-five retention/eviction, or report persistence/reopen.

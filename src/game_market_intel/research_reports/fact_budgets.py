@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections import Counter
 from dataclasses import dataclass
 from typing import Literal
@@ -111,6 +112,19 @@ _SELECTED_WIKIDATA_SECTION_CAPS: tuple[tuple[ContentSectionId, int], ...] = (
     ("agent_summary_and_next_checks", 0),
     ("evidence_and_limitations", 2),
 )
+_SELECTED_IGDB_WIKIDATA_SECTION_CAPS: tuple[tuple[ContentSectionId, int], ...] = (
+    ("game_profile", 14),
+    ("product_positioning", 2),
+    ("core_experience_and_differentiation", 6),
+    ("strengths", 0),
+    ("weaknesses_and_player_pain_points", 0),
+    ("player_feedback_themes", 0),
+    ("competitor_comparison", 0),
+    ("recent_developments", 0),
+    ("opportunities_and_risks", 0),
+    ("agent_summary_and_next_checks", 0),
+    ("evidence_and_limitations", 4),
+)
 _SELECTED_PLAYER_FEEDBACK_SECTION_CAPS: tuple[tuple[ContentSectionId, int], ...] = (
     ("game_profile", 7),
     ("product_positioning", 4),
@@ -173,6 +187,7 @@ class ResearchFactBudgetPlanV1:
         "checked_in_fixture_v1",
         "selected_igdb_profile_v1",
         "selected_wikidata_profile_v1",
+        "selected_igdb_wikidata_profile_v1",
         "selected_igdb_steam_store_v1",
         "selected_igdb_steam_store_player_feedback_v1",
     ]
@@ -213,6 +228,8 @@ class ResearchFactBudgetPlanV1:
         maximums = dict(
             _SELECTED_PLAYER_FEEDBACK_SECTION_CAPS
             if self.preset_id == "selected_igdb_steam_store_player_feedback_v1"
+            else _SELECTED_IGDB_WIKIDATA_SECTION_CAPS
+            if self.preset_id == "selected_igdb_wikidata_profile_v1"
             else GENERAL_SECTION_CAPS
         )
         if any(
@@ -437,6 +454,41 @@ SELECTED_WIKIDATA_OWNER_SLOTS: tuple[OwnerSlotBudget, ...] = (
 )
 
 
+def _replace_owner_slot(
+    slots: tuple[OwnerSlotBudget, ...],
+    owner_key: str,
+    replacement: OwnerSlotBudget,
+) -> tuple[OwnerSlotBudget, ...]:
+    if sum(slot.owner_key == owner_key for slot in slots) != 1:
+        raise FactProjectionValidationError("Owner slot replacement is ambiguous.")
+    return tuple(replacement if slot.owner_key == owner_key else slot for slot in slots)
+
+
+G11C_IGDB_OWNER_SLOTS: tuple[OwnerSlotBudget, ...] = _replace_owner_slot(
+    SELECTED_OWNER_SLOTS,
+    "igdb.source_scope_limitation",
+    OwnerSlotBudget(
+        "igdb.g11c_source_scope_limitation",
+        "limitation",
+        "observation",
+        1,
+        (_json_locator("/source_game_id"), _json_locator("/canonical_url")),
+    ),
+)
+G11C_WIKIDATA_OWNER_SLOTS: tuple[OwnerSlotBudget, ...] = _replace_owner_slot(
+    SELECTED_WIKIDATA_OWNER_SLOTS,
+    "wikidata.source_scope_limitation",
+    OwnerSlotBudget(
+        "wikidata.g11c_source_scope_limitation",
+        "limitation",
+        "observation",
+        1,
+        (_wikidata_locator("/qid"), _wikidata_locator("/canonical_url")),
+    ),
+)
+G11cPublicationMode = Literal["combined", "igdb_partial", "wikidata_partial"]
+
+
 SELECTED_IGDB_STEAM_OWNER_SLOTS: tuple[OwnerSlotBudget, ...] = (
     *SELECTED_OWNER_SLOTS[:10],
     OwnerSlotBudget(
@@ -519,6 +571,70 @@ def selected_wikidata_profile_budget() -> ResearchFactBudgetPlanV1:
         publishable_ordinary_fact_cap=11,
         checked_in_fixture_cap=64,
         coverage=selected_wikidata_profile_coverage(),
+    )
+
+
+def selected_igdb_wikidata_profile_budget(
+    publication_mode: G11cPublicationMode = "combined",
+) -> ResearchFactBudgetPlanV1:
+    source_slots: tuple[SourceSlotBudget, ...]
+    owner_slots: tuple[OwnerSlotBudget, ...]
+    section_caps: tuple[tuple[ContentSectionId, int], ...]
+    coverage: ReportCoveragePlan
+    if publication_mode == "combined":
+        source_slots = (
+            SourceSlotBudget(
+                "igdb_game_profile",
+                "identity_official_metadata",
+                "igdb_game_profile",
+                IGDB_PROJECTION_SCHEMA,
+            ),
+            SourceSlotBudget(
+                "wikidata_game_profile",
+                "identity_official_metadata",
+                "wikidata_game_profile",
+                WIKIDATA_PROJECTION_SCHEMA,
+            ),
+        )
+        owner_slots = (*G11C_IGDB_OWNER_SLOTS, *G11C_WIKIDATA_OWNER_SLOTS)
+        section_caps = _SELECTED_IGDB_WIKIDATA_SECTION_CAPS
+        total_cap = publishable_cap = 26
+        coverage = selected_igdb_profile_coverage()
+    elif publication_mode == "igdb_partial":
+        source_slots = (
+            SourceSlotBudget(
+                "igdb_game_profile",
+                "identity_official_metadata",
+                "igdb_game_profile",
+                IGDB_PROJECTION_SCHEMA,
+            ),
+        )
+        owner_slots = G11C_IGDB_OWNER_SLOTS
+        section_caps = _SELECTED_SECTION_CAPS
+        total_cap = publishable_cap = 15
+        coverage = selected_igdb_profile_coverage()
+    else:
+        source_slots = (
+            SourceSlotBudget(
+                "wikidata_game_profile",
+                "identity_official_metadata",
+                "wikidata_game_profile",
+                WIKIDATA_PROJECTION_SCHEMA,
+            ),
+        )
+        owner_slots = G11C_WIKIDATA_OWNER_SLOTS
+        section_caps = _SELECTED_WIKIDATA_SECTION_CAPS
+        total_cap = publishable_cap = 11
+        coverage = selected_wikidata_profile_coverage()
+    return ResearchFactBudgetPlanV1(
+        preset_id="selected_igdb_wikidata_profile_v1",
+        source_slots=source_slots,
+        owner_slots=owner_slots,
+        section_caps=section_caps,
+        total_draft_cap=total_cap,
+        publishable_ordinary_fact_cap=publishable_cap,
+        checked_in_fixture_cap=64,
+        coverage=coverage,
     )
 
 
@@ -708,6 +824,7 @@ def bind_extracted_drafts(
     if plan.preset_id in {
         "selected_igdb_profile_v1",
         "selected_wikidata_profile_v1",
+        "selected_igdb_wikidata_profile_v1",
         "selected_igdb_steam_store_v1",
         "selected_igdb_steam_store_player_feedback_v1",
     }:
@@ -872,15 +989,24 @@ def validate_owned_drafts(
         "selected_wikidata_profile_v1": selected_wikidata_profile_coverage,
         "selected_igdb_steam_store_v1": selected_igdb_steam_store_coverage,
     }.get(plan.preset_id)
-    resolved_coverage = (
-        selected_igdb_steam_player_feedback_coverage(
-            any_review_pair_collected=any(
-                slot.source_family == "player_feedback" for slot in plan.source_slots
-            )
+    if plan.preset_id == "selected_igdb_wikidata_profile_v1":
+        source_types = tuple(slot.source_type for slot in plan.source_slots)
+        resolved_coverage = (
+            selected_wikidata_profile_coverage()
+            if source_types == ("wikidata_game_profile",)
+            else selected_igdb_profile_coverage()
         )
-        if expected_coverage is None
-        else expected_coverage()
-    )
+    else:
+        resolved_coverage = (
+            selected_igdb_steam_player_feedback_coverage(
+                any_review_pair_collected=any(
+                    slot.source_family == "player_feedback"
+                    for slot in plan.source_slots
+                )
+            )
+            if expected_coverage is None
+            else expected_coverage()
+        )
     if plan.coverage != resolved_coverage:
         raise FactProjectionValidationError("Budget coverage binding is invalid.")
     source_by_id = {
@@ -925,6 +1051,7 @@ def validate_owned_drafts(
     segment_counts: Counter[tuple[str, str]] = Counter()
     fixture_count = 0
     canonical_drafts: set[str] = set()
+    conflict_owners: dict[str, list[str]] = {}
     for owned in drafts:
         signature = canonical_payload(owned.draft.model_dump(mode="json"))
         if signature in canonical_drafts:
@@ -934,7 +1061,14 @@ def validate_owned_drafts(
             fixture_count += 1
             continue
         if owned.owner == "structured_projector":
-            _validate_structured_draft(owned, source_by_id, slot_by_key, slot_counts)
+            _validate_structured_draft(
+                owned,
+                source_by_id,
+                slot_by_key,
+                slot_counts,
+                plan,
+                conflict_owners,
+            )
             continue
         _validate_unstructured_draft(
             owned, sources, source_by_id, slot_by_key, slot_counts, segment_counts, plan
@@ -944,6 +1078,18 @@ def validate_owned_drafts(
     for key, count in slot_counts.items():
         if count > slot_by_key[key].maximum:
             raise FactProjectionValidationError("Owner slot budget was exceeded.")
+    allowed_conflict_owner_pairs = {
+        frozenset(("igdb.first_release", "wikidata.publication")),
+        frozenset(("igdb.platforms", "wikidata.platforms")),
+        frozenset(("igdb.game_modes", "wikidata.game_modes")),
+    }
+    if any(
+        len(owners) != 2
+        or len(set(owners)) != 2
+        or frozenset(owners) not in allowed_conflict_owner_pairs
+        for owners in conflict_owners.values()
+    ):
+        raise FactProjectionValidationError("Conflict-group owner pairing is invalid.")
     _validate_section_budgets(drafts, source_by_id, plan)
 
 
@@ -952,18 +1098,23 @@ def _validate_structured_draft(
     source_by_id: dict[str, ValidatedProjectedSourceMaterial],
     slot_by_key: dict[str, OwnerSlotBudget],
     slot_counts: Counter[str],
+    plan: ResearchFactBudgetPlanV1,
+    conflict_owners: dict[str, list[str]],
 ) -> None:
     slot = slot_by_key.get(owned.owner_key)
     if slot is None:
         raise FactProjectionValidationError("Structured owner slot is unknown.")
     slot_counts[owned.owner_key] += 1
     draft = owned.draft
-    if (
-        draft.fact_type != slot.fact_type
-        or draft.classification != slot.classification
-        or draft.conflict_group is not None
-    ):
+    if draft.fact_type != slot.fact_type or draft.classification != slot.classification:
         raise FactProjectionValidationError("Structured owner contract is invalid.")
+    if draft.conflict_group is not None:
+        if (
+            plan.preset_id != "selected_igdb_wikidata_profile_v1"
+            or re.fullmatch(r"cfg-[0-9a-f]{12}", draft.conflict_group) is None
+        ):
+            raise FactProjectionValidationError("Structured conflict group is invalid.")
+        conflict_owners.setdefault(draft.conflict_group, []).append(owned.owner_key)
     for reference in draft.source_references:
         source = source_by_id.get(reference.source_id)
         if source is None or reference.locator not in slot.allowed_locators:
@@ -991,6 +1142,8 @@ def _validate_unstructured_draft(
     draft = owned.draft
     if plan.preset_id in {
         "selected_igdb_profile_v1",
+        "selected_wikidata_profile_v1",
+        "selected_igdb_wikidata_profile_v1",
         "selected_igdb_steam_store_v1",
         "selected_igdb_steam_store_player_feedback_v1",
     }:

@@ -548,14 +548,23 @@ technical-preview action for a selectable Wikidata-only match: provider prefligh
 one strict exact-QID `wbgetentities` profile acquisition, deterministic allowlisted
 projection, one source-local current-response report, and the shared evidence/
 download presenter. It adds no combined report, primary-route cutover, persistence,
-history, schema migration, or live-provider acceptance. G11C remains unimplemented
-and requires separate approval. `Phase 6G-G11B.1 — Bounded Wikidata Linked-Item
+  history, schema migration, or live-provider acceptance. `Phase 6G-G11B.1 — Bounded Wikidata Linked-Item
 Label Resolution and Readability Hardening` retains that one-source report while
 resolving at most the first 32 stable unique linked QIDs through one optional
 same-source labels-only batch. Requested-language, English, then exact-QID fallback
 is deterministic; QIDs and entity URLs always remain. Label-stage failure is soft,
 creates no second Source Record or model input, and changes no operation, public
-schema, property allowlist, primary route, persistence, history, or G11C status.
+  schema, property allowlist, primary route, persistence, or history. `Phase
+  6G-G11C — Combined IGDB + Wikidata Conflict-Aware Report Foundation` adds only
+  one explicit Advanced-tools combined action for a selectable two-provider match:
+  stateless selection binding, fresh exact-ID IGDB then exact-QID Wikidata source
+  revalidation, truthful ordinary-failure one-source partial publication, and at
+  most three complete-representation deterministic unresolved-difference groups.
+  The sources remain separate records and neither is a truth winner or independent
+  triangulation. The existing nested automatic-report schema and shared status
+  priority remain unchanged; successful publication uses exactly two `store=False`
+  OpenAI calls. G11C adds no primary-route cutover, third source, Steam migration,
+  persistence/history, agent assistance, or live-provider acceptance.
 Phase 6G-G8A — Deterministic
 Structured-Fact Projection and Text-Only Extraction Runtime Foundation hardens
 that unchanged one-source G4 path: the adapter now returns its existing canonical
@@ -670,7 +679,7 @@ deployment, authentication, and multi-user operation remain separately gated.
   requires an explicit contract slice to change. Current examples include
   public schema `3c.3`, deterministic current-analysis mock default, optional
   current-analysis OpenAI limited to competitor-summary generation, deterministic
-  analyzers, exactly twenty-two local method/path API operations, bounded local
+  analyzers, exactly twenty-three local method/path API operations, bounded local
   Manual Intake candidate find, bounded candidate file import, bounded process-
   memory candidate sorting, accepted evidence limited to normalized current-run
   `cmp-*` / `fb-*`, and no raw-input retention. D1's explicit run-scoped decision-
@@ -802,7 +811,7 @@ The durable runtime baseline is:
 - bounded, manually supplied competitor CSV and player-feedback TXT/CSV;
 - checked-in Hades and Trails example packs;
 - thin Streamlit and CLI delivery layers over shared services;
-- a local-only FastAPI wrapper with exactly twenty-two current method/path operations;
+- a local-only FastAPI wrapper with exactly twenty-three current method/path operations;
   D1's explicit run-scoped decision-context read is the sole tenth operation,
   A1's bounded Steam News candidate fetch is the sole eleventh operation, C1's
   bounded IGDB identity-only resolver is the sole twelfth operation, E3's bounded
@@ -815,7 +824,9 @@ The durable runtime baseline is:
   explicit direct bilingual player-feedback run is the sole nineteenth and its
   capability-isolated user-page route is the sole twentieth operation, and G11A's
   provider-neutral game-match resolve is the sole twenty-first operation; G11B's
-  selected exact-QID Wikidata profile report is the sole twenty-second operation;
+  selected exact-QID Wikidata profile report is the sole twenty-second operation,
+  and G11C's selected exact-ID IGDB plus exact-QID Wikidata conflict-aware report
+  is the sole twenty-third operation;
 - one explicit, fixed, public `ISteamNews/GetNewsForApp/v2/` source request for
   1–5 user-supplied AppIDs, with fixed count/maxlength, fail-closed validation,
   bounded concurrency/time/bytes, no redirects/retries/auth/pagination, and
@@ -1044,7 +1055,7 @@ the current product boundary:
 - copied raw input or raw source snapshot retention, Custom input/result,
   general generated snapshot or full report archive/export snapshot retention,
   or full local path retention/display;
-- backend/API expansion beyond the current twenty-two operations, generated clients,
+- backend/API expansion beyond the current twenty-three operations, generated clients,
   auth, Docker, deployment, background jobs, multi-user features, or stronger
   collaborative/distributed concurrency;
 - provider expansion beyond the current competitor-summary and G1 extraction/

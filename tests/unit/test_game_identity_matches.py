@@ -227,7 +227,13 @@ async def test_exact_shared_qid_creates_strong_match_and_preserves_records() -> 
     assert match.match_classification == "strong_match"
     assert match.match_reason_codes == ("exact_shared_wikidata_identifier",)
     assert match.capabilities.identity_selectable is True
-    assert match.capabilities.runtime_report_supported is False
+    assert match.capabilities.runtime_report_supported is True
+    assert match.capabilities.runtime_report_reason_code == (
+        "current_igdb_wikidata_profile_report_in_technical_preview"
+    )
+    assert match.capabilities.report_generation_reason_code == (
+        "explicit_generate_preflight_required"
+    )
     assert match.capabilities.report_generation_ready is False
     assert match.capabilities.source_coverage_available == ("wikidata", "igdb")
     assert {record.provider for record in result.data.provider_records} == {

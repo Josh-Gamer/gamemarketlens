@@ -4,11 +4,19 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ApiEnvelope } from "./types";
 import type { SelectedWikidataAutomaticResearchReportRunData } from "./automaticResearchReport";
 import type { GameIdentityMatchResolveData } from "./gameIdentityMatches";
-import { createAutomaticResearchReportRunData } from "./test/automaticResearchReportFixture";
+import {
+  createAutomaticResearchReportRunData,
+  createSelectedIgdbWikidataResearchReportRunData
+} from "./test/automaticResearchReportFixture";
 import { createGameIdentityMatchResolveData } from "./test/gameIdentityMatchFixture";
 
-const { resolveGameIdentityMatchesMock, runWikidataGameProfileResearchReportMock } = vi.hoisted(() => ({
+const {
+  resolveGameIdentityMatchesMock,
+  runIgdbWikidataGameProfileResearchReportMock,
+  runWikidataGameProfileResearchReportMock
+} = vi.hoisted(() => ({
   resolveGameIdentityMatchesMock: vi.fn(),
+  runIgdbWikidataGameProfileResearchReportMock: vi.fn(),
   runWikidataGameProfileResearchReportMock: vi.fn()
 }));
 
@@ -16,6 +24,8 @@ vi.mock("./api", () => ({
   isAbortError: (error: unknown) =>
     error instanceof DOMException && error.name === "AbortError",
   resolveGameIdentityMatches: resolveGameIdentityMatchesMock,
+  runIgdbWikidataGameProfileResearchReport:
+    runIgdbWikidataGameProfileResearchReportMock,
   runWikidataGameProfileResearchReport: runWikidataGameProfileResearchReportMock
 }));
 
@@ -131,8 +141,9 @@ function unresolvedData(): GameIdentityMatchResolveData {
         identity_selectability_explanation:
           "Resolve the deterministic conflict or ambiguity before selection.",
         runtime_report_supported: false,
-        runtime_report_reason_code: "wikidata_report_not_implemented",
-        runtime_report_explanation: "G11B Wikidata report support is not implemented.",
+        runtime_report_reason_code: "identity_not_selectable",
+        runtime_report_explanation:
+          "This identity is not selectable, so no report route is available.",
         source_coverage_available: ["wikidata"]
       }
     },
@@ -153,9 +164,9 @@ function unresolvedData(): GameIdentityMatchResolveData {
         identity_selectability_explanation:
           "Resolve the deterministic conflict or ambiguity before selection.",
         runtime_report_supported: false,
-        runtime_report_reason_code: "non_selectable_identity_has_no_report_support",
+        runtime_report_reason_code: "identity_not_selectable",
         runtime_report_explanation:
-          "A non-selectable identity has no current report support.",
+          "This identity is not selectable, so no report route is available.",
         source_coverage_available: ["igdb"]
       }
     }
@@ -174,6 +185,7 @@ function enterRequiredInput(): void {
 
 beforeEach(() => {
   resolveGameIdentityMatchesMock.mockReset();
+  runIgdbWikidataGameProfileResearchReportMock.mockReset();
   runWikidataGameProfileResearchReportMock.mockReset();
   Object.defineProperty(HTMLElement.prototype, "scrollIntoView", {
     configurable: true,
@@ -190,7 +202,7 @@ describe("GameMatchTechnicalPreviewWorkspace", () => {
     })).toBeInTheDocument();
     expect(screen.getByText("Match aggregation itself makes no agent, LLM, or report call."))
       .toBeInTheDocument();
-    expect(screen.getByText(/Combined G11C reports are not implemented/))
+    expect(screen.getByText(/can run the G11C conflict-aware report/))
       .toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /generate|continue/i }))
       .not.toBeInTheDocument();
@@ -232,7 +244,9 @@ describe("GameMatchTechnicalPreviewWorkspace", () => {
     expect(screen.getByText("2 original records retained")).toBeInTheDocument();
     expect(screen.getAllByText("Identity-provider discovery material only; not accepted evidence, source-truth verification, or provider-wide quality validation."))
       .toHaveLength(2);
-    expect(screen.getByText("G11C combined IGDB and Wikidata report support is not implemented."))
+    expect(screen.getByText(
+      "The combined exact-ID IGDB and exact-QID Wikidata profile report is available after explicit combined selection in this technical preview."
+    ))
       .toBeInTheDocument();
 
     const select = screen.getByRole("button", { name: "Select Synthetic Lantern" });
@@ -244,7 +258,7 @@ describe("GameMatchTechnicalPreviewWorkspace", () => {
     const selected = selectedHeading.closest("section")!;
     expect(within(selected).getByText("Wikidata Q101 · IGDB 101"))
       .toBeInTheDocument();
-    expect(within(selected).getAllByText("No", { exact: true })).toHaveLength(2);
+    expect(within(selected).getAllByText("No", { exact: true })).toHaveLength(1);
 
     fireEvent.click(within(selected).getByRole("button", { name: "Clear selected game" }));
     await waitFor(() => expect(select).toHaveFocus());
@@ -267,6 +281,70 @@ describe("GameMatchTechnicalPreviewWorkspace", () => {
       .toBeInTheDocument();
     expect(resolveGameIdentityMatchesMock).toHaveBeenCalledTimes(2);
     fireEvent.click(screen.getByRole("button", { name: "Cancel match search" }));
+  });
+
+  it("requires combined selection, posts the exact binding, and inspects one difference", async () => {
+    resolveGameIdentityMatchesMock.mockResolvedValue(
+      envelope(createGameIdentityMatchResolveData())
+    );
+    const run = createSelectedIgdbWikidataResearchReportRunData();
+    runIgdbWikidataGameProfileResearchReportMock.mockResolvedValue({
+      data: run,
+      warnings: [],
+      errors: []
+    });
+    render(<GameMatchTechnicalPreviewWorkspace active />);
+    enterRequiredInput();
+
+    fireEvent.click(screen.getByRole("button", { name: "Resolve game matches" }));
+    await screen.findByRole("heading", { name: "Unified game identity matches" });
+    expect(screen.queryByRole("button", { name: "Generate combined report" }))
+      .not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Select Synthetic Lantern" }));
+    const generate = await screen.findByRole("button", { name: "Generate combined report" });
+    fireEvent.click(generate);
+
+    await screen.findByRole("heading", {
+      name: "Combined IGDB + Wikidata conflict-aware report"
+    });
+    const [selection, signal] =
+      runIgdbWikidataGameProfileResearchReportMock.mock.calls[0]!;
+    expect(selection).toMatchObject({
+      selectedMatchId: "gim-ce910eef4171",
+      selectedTitle: "Synthetic Lantern",
+      matchClassification: "strong_match",
+      aggregationRevision: "agr-cc47f7c25ddb",
+      selectionRevision: 1,
+      memberSourceReferences: [
+        {
+          provider: "wikidata",
+          recordId: "pir-66634e9aea43",
+          providerRecordId: "Q101",
+          selectedRecordTitle: "Synthetic Lantern"
+        },
+        {
+          provider: "igdb",
+          recordId: "pir-a1bfa815b160",
+          providerRecordId: 101,
+          selectedRecordTitle: "Synthetic Lantern"
+        }
+      ],
+      requestedLanguage: "en-US"
+    });
+    expect(signal).toBeInstanceOf(AbortSignal);
+    expect(screen.getByText("combined")).toBeInTheDocument();
+    const inspect = screen.getByRole("button", {
+      name: "Inspect release_date difference"
+    });
+    fireEvent.click(inspect);
+    const inspector = await screen.findByRole("heading", {
+      name: "release_date unresolved difference"
+    });
+    await waitFor(() => expect(inspector).toHaveFocus());
+    expect(screen.getByText("json:igdb_game_profile_source_v1#/first_release_date"))
+      .toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Close difference inspector" }));
+    await waitFor(() => expect(inspect).toHaveFocus());
   });
 
   it("preserves a prior result on cancellation and safe failure", async () => {

@@ -368,7 +368,7 @@
   Files and empty title/question, or Reset. The association is not verification or
   evidence and, with identity/objective/epoch, remains excluded from the unchanged
   single browser-local draft v1. Custom still requires a fresh successful Preview.
-- The local FastAPI wrapper has exactly twenty-two operations: D1's run-scoped
+- The local FastAPI wrapper has exactly twenty-three operations: D1's run-scoped
   decision-context read is the tenth, A1 Steam News Source Candidate fetch is the
   eleventh, C1 IGDB identity resolution is the twelfth, Wikidata identity
   resolution is the thirteenth, G2's checked-in automatic-report catalogue and run

@@ -1,4 +1,11 @@
-import { useEffect, useMemo, useRef, type KeyboardEvent, type RefObject } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type RefObject
+} from "react";
 
 import Button from "@mui/material/Button";
 import Card from "@mui/material/Card";
@@ -6,9 +13,11 @@ import Typography from "@mui/material/Typography";
 
 import {
   resolveAutomaticReportEvidence,
+  automaticResearchReportExport,
   type AutomaticReportClaim,
   type AutomaticReportSectionStatus,
   type AutomaticReportResultData,
+  type SelectedIgdbWikidataAutomaticResearchReportRunData,
   type SelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData,
   type SelectedIgdbSteamPlayerFeedbackResearchReportRunData
 } from "./automaticResearchReport";
@@ -39,6 +48,9 @@ function resultLabel(data: AutomaticReportResultData): string {
   if (data.operation === "research_report_wikidata_game_profile_run") {
     return `${data.research_source.title} — Wikidata-only automatic research report`;
   }
+  if (data.operation === "research_report_igdb_wikidata_game_profile_run") {
+    return `${data.json_export.selection_binding.selected_title} — IGDB + Wikidata conflict-aware report`;
+  }
   return `${data.research_source.title} automatic research report`;
 }
 
@@ -68,6 +80,10 @@ function downloadFileName(
   }
   if (data.operation === "research_report_wikidata_game_profile_run") {
     return `${safeTitle(data.research_source.title)}-wikidata-${data.research_source.wikidata_qid}-automatic-report.${extension}`;
+  }
+  if (data.operation === "research_report_igdb_wikidata_game_profile_run") {
+    const binding = data.json_export.selection_binding;
+    return `${safeTitle(binding.selected_title)}-${binding.selected_match_id}-igdb-wikidata-report.${extension}`;
   }
   return `${safeTitle(data.research_source.title)}-igdb-${data.research_source.source_game_id}-automatic-report.${extension}`;
 }
@@ -222,7 +238,9 @@ function EvidenceInspector({
   headingRef: RefObject<HTMLHeadingElement | null>;
   onClose: () => void;
 }) {
-  const evidence = resolveAutomaticReportEvidence(data.json_export, claimId);
+  const evidence = resolveAutomaticReportEvidence(
+    automaticResearchReportExport(data), claimId
+  );
   if (!evidence) return null;
   return <Card aria-label={`Evidence for ${evidence.claim.title}`} className={[cardStyles.panel, styles.inspector].join(" ")} component="section">
     <div className={styles.sectionHeading}>
@@ -297,6 +315,97 @@ function EvidenceInspector({
   </Card>;
 }
 
+function G11cCoveragePanel({
+  data
+}: {
+  data: SelectedIgdbWikidataAutomaticResearchReportRunData;
+}) {
+  const [activeGroupId, setActiveGroupId] = useState<string | null>(null);
+  const openerRef = useRef<HTMLButtonElement | null>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const outer = data.json_export;
+  const activeGroup = outer.conflict_groups.find((group) =>
+    group.conflict_group_id === activeGroupId) ?? null;
+
+  useEffect(() => {
+    if (!activeGroup) return;
+    headingRef.current?.focus();
+  }, [activeGroup]);
+
+  function close(): void {
+    setActiveGroupId(null);
+    const opener = openerRef.current;
+    openerRef.current = null;
+    globalThis.setTimeout(() => opener?.isConnected && opener.focus(), 0);
+  }
+
+  return <Card
+    aria-labelledby="g11c-source-coverage-heading"
+    className={[cardStyles.panel, styles.disclosure].join(" ")}
+    component="section"
+  >
+    <Typography component="h3" id="g11c-source-coverage-heading" variant="h3">
+      Source coverage and unresolved differences
+    </Typography>
+    <dl className={styles.metadataGrid}>
+      <div><dt>Publication mode</dt><dd>{outer.source_coverage.publication_mode}</dd></div>
+      <div><dt>Sources collected</dt><dd>{outer.source_coverage.collected_source_count} of 2</dd></div>
+      <div><dt>Fresh relation</dt><dd>{outer.selection_binding.fresh_cross_source_relation}</dd></div>
+      <div><dt>Independent triangulation</dt><dd>No</dd></div>
+    </dl>
+    <div className={styles.registerList}>{outer.source_coverage.sources.map((source) =>
+      <article className={styles.registerItem} key={source.provider}>
+        <Typography component="h4" variant="h3">{source.provider.toUpperCase()}</Typography>
+        <p>{source.status} · {source.explanation}</p>
+        {source.source_error_code ? <p>Error code: <code>{source.source_error_code}</code></p> : null}
+      </article>)}</div>
+    {outer.source_coverage.limitation_codes.length ? <p>
+      Comparison limitation: <code>{outer.source_coverage.limitation_codes.join(", ")}</code>
+    </p> : null}
+    <Typography component="h4" variant="h3">Deterministic unresolved differences</Typography>
+    {outer.conflict_groups.length ? <ul className={styles.referenceList}>
+      {outer.conflict_groups.map((group) => <li key={group.conflict_group_id}>
+        <Button
+          className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
+          onClick={(event) => {
+            openerRef.current = event.currentTarget;
+            setActiveGroupId(group.conflict_group_id);
+          }}
+          type="button"
+          variant="outlined"
+        >Inspect {group.comparison_field} difference</Button>
+      </li>)}
+    </ul> : <Typography component="p">
+      No deterministic unresolved-difference groups were emitted.
+    </Typography>}
+    {activeGroup ? <section
+      aria-labelledby="g11c-conflict-inspector-heading"
+      className={styles.evidenceInspector}
+    >
+      <Typography
+        component="h4"
+        id="g11c-conflict-inspector-heading"
+        ref={headingRef}
+        tabIndex={-1}
+        variant="h3"
+      >{activeGroup.comparison_field} unresolved difference</Typography>
+      <p><code>{activeGroup.conflict_group_id}</code> · {activeGroup.status}</p>
+      <div className={styles.registerList}>{activeGroup.observations.map((observation) =>
+        <article className={styles.registerItem} key={observation.provider}>
+          <Typography component="h5" variant="h3">{observation.provider.toUpperCase()}</Typography>
+          <p>{observation.canonical_values.join(", ")}</p>
+          <p><code>{observation.locator}</code></p>
+        </article>)}</div>
+      <Button
+        className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
+        onClick={close}
+        type="button"
+        variant="outlined"
+      >Close difference inspector</Button>
+    </section> : null}
+  </Card>;
+}
+
 function ReportView({
   data,
   onInspect
@@ -304,7 +413,7 @@ function ReportView({
   data: AutomaticReportResultData;
   onInspect: (claimId: string, opener: HTMLButtonElement) => void;
 }) {
-  const report = data.json_export;
+  const report = automaticResearchReportExport(data);
   const claims = new Map(report.report_claims.map((claim) => [claim.claim_id, claim]));
   const topFindingIds = new Set(report.top_finding_claim_ids);
   const statusCounts: Record<AutomaticReportSectionStatus, number> = {
@@ -364,6 +473,14 @@ function ReportView({
         </Typography>
         <Typography component="p">
           Automation/reuse terms remain unresolved; technical availability is not Valve permission. This result is current-response-only with no history or persistence.
+        </Typography>
+      </> : data.operation === "research_report_igdb_wikidata_game_profile_run" ? <>
+        <Typography component="h3" variant="h2">Combined IGDB + Wikidata conflict-aware report</Typography>
+        <Typography component="p">
+          Fresh exact-ID IGDB and exact-QID Wikidata profiles remain separate Source Records. Neither source is a fallback, truth winner, or independent triangulation.
+        </Typography>
+        <Typography component="p">
+          Source coverage, relation status, and conservative unresolved differences are shown in the operation-specific panel. The nested twelve-section report and evidence contract remain unchanged.
         </Typography>
       </> : data.operation === "research_report_wikidata_game_profile_run" ? <>
         <Typography component="h3" variant="h2">Selected Wikidata game-profile report</Typography>
@@ -491,7 +608,7 @@ function ReportView({
 }
 
 function EvidenceView({ data }: { data: AutomaticReportResultData }) {
-  const report = data.json_export;
+  const report = automaticResearchReportExport(data);
   return <div className={styles.resultStack}>
     <Card className={[cardStyles.panel, styles.evidencePrimer].join(" ")} component="section">
       <Typography component="h3" variant="h2">Evidence contract</Typography>
@@ -625,6 +742,8 @@ export function AutomaticResearchReportResult({
         Store copy remains developer/publisher-controlled marketing material. Technical success does not establish permission, truth, credibility, freshness, representativeness, usefulness, or provider-wide support.
       </Typography>
     </section> : null}
+    {data.operation === "research_report_igdb_wikidata_game_profile_run"
+      ? <G11cCoveragePanel data={data} /> : null}
     <div aria-label="Automatic report views" className={styles.tabList} role="tablist">
       {RESULT_TABS.map((tab) => <button
         aria-controls={`automatic-report-panel-${tab.id}`}

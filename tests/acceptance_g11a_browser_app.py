@@ -1,4 +1,4 @@
-"""Loopback fake-provider app for Phase 6G-G11A/G11B/G11B.1 acceptance."""
+"""Loopback fake-provider app for Phase 6G-G11A/G11B/G11B.1/G11C acceptance."""
 
 from __future__ import annotations
 
@@ -39,6 +39,10 @@ from game_market_intel.identity.wikidata_models import (
     WikidataIdentityResolveRequest,
 )
 from game_market_intel.services.research_reports import ResearchReportPipelineError
+from game_market_intel.services.selected_igdb_wikidata_research_report import (
+    SelectedIgdbWikidataResearchReportRequest,
+    SelectedIgdbWikidataResearchReportService,
+)
 from game_market_intel.services.selected_wikidata_research_report import (
     SelectedWikidataResearchReportRequest,
     SelectedWikidataResearchReportService,
@@ -153,6 +157,8 @@ class _FakeIgdbIdentityService:
             )
         if request.game_name in {"Strong Match", "Delayed Match"}:
             return _igdb_result(_igdb_candidate(4242, _STRONG_TITLE, qid="Q4242"))
+        if request.game_name == "Combined Report":
+            return _igdb_result(_igdb_candidate(1942, "Synthetic Quest", qid="Q42"))
         if request.game_name == "Hard Conflict":
             return _igdb_result(_igdb_candidate(5101, "Conflict Lantern"))
         if request.game_name == "Ambiguous Match":
@@ -178,6 +184,11 @@ class _FakeWikidataIdentityService:
             return _wikidata_result(
                 request.language,
                 _wikidata_candidate("Q4242", _STRONG_TITLE, "video game"),
+            )
+        if request.game_name == "Combined Report":
+            return _wikidata_result(
+                request.language,
+                _wikidata_candidate("Q42", "Synthetic Quest", "video game"),
             )
         if request.game_name == "Partial Provider":
             return _wikidata_result(
@@ -235,6 +246,9 @@ _fake_igdb = _FakeIgdbIdentityService()
 _fake_wikidata = _FakeWikidataIdentityService()
 _wikidata_report_test_module = import_module(
     "tests.integration.test_backend_selected_wikidata_report_api"
+)
+_g11c_report_test_module = import_module(
+    "tests.integration.test_backend_selected_igdb_wikidata_report_api"
 )
 _wikidata_report_service = cast(
     Callable[[Any | None], tuple[Any, Any, Any]],
@@ -408,6 +422,49 @@ class _AcceptanceSelectedWikidataReportService:
 
 
 _selected_wikidata_report = _AcceptanceSelectedWikidataReportService()
+_g11c_settings = cast(
+    Callable[[], AppSettings], getattr(_g11c_report_test_module, "_settings")
+)()
+_g11c_igdb_source_type = cast(
+    type[Any], getattr(_g11c_report_test_module, "FakeIgdbSource")
+)
+_g11c_wikidata_source_type = cast(
+    type[Any], getattr(_g11c_report_test_module, "FakeWikidataSource")
+)
+_g11c_openai_type = cast(
+    type[Any], getattr(_g11c_report_test_module, "FakeOpenAIClient")
+)
+_g11c_openai = _g11c_openai_type()
+_g11c_report = SelectedIgdbWikidataResearchReportService(
+    _g11c_igdb_source_type(),
+    _g11c_wikidata_source_type(),
+    _g11c_settings,
+    openai_client=_g11c_openai,
+)
+
+
+class _AcceptanceSelectedIgdbWikidataReportService:
+    def __init__(self) -> None:
+        self.attempts = 0
+
+    async def run(self, request: SelectedIgdbWikidataResearchReportRequest) -> Any:
+        self.attempts += 1
+        if self.attempts == 2:
+            raise ResearchReportPipelineError(
+                "Synthetic combined report-provider failure for continuity acceptance.",
+                kind="provider_execution",
+            )
+        result = await _g11c_report.run(request)
+        print(
+            "G11C_ACCEPTANCE_LEDGER "
+            f"attempt={self.attempts} "
+            f"openai_calls={len(_g11c_openai.responses.calls)}",
+            flush=True,
+        )
+        return result
+
+
+_selected_igdb_wikidata_report = _AcceptanceSelectedIgdbWikidataReportService()
 _settings = AppSettings(  # type: ignore[call-arg]
     _env_file=None,
     provider="mock",
@@ -427,5 +484,9 @@ app = create_app(
     selected_wikidata_report_service=cast(
         SelectedWikidataResearchReportService,
         _selected_wikidata_report,
+    ),
+    selected_igdb_wikidata_report_service=cast(
+        SelectedIgdbWikidataResearchReportService,
+        _selected_igdb_wikidata_report,
     ),
 )

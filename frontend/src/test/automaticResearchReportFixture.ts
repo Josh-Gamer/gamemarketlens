@@ -6,6 +6,8 @@ import {
   type SelectedIgdbAutomaticResearchReportRunData,
   type SelectedWikidataAutomaticReportResearchObject,
   type SelectedWikidataAutomaticResearchReportRunData,
+  type SelectedIgdbWikidataAutomaticReportResearchObject,
+  type SelectedIgdbWikidataAutomaticResearchReportRunData,
   type SelectedIgdbSteamAutomaticReportResearchObject,
   type SelectedIgdbSteamBrowserAutomaticResearchReportRunData,
   type SelectedIgdbSteamAutomaticResearchReportRunData,
@@ -282,6 +284,192 @@ export function createSelectedWikidataResearchReportRunData(): SelectedWikidataA
       extractor_prompt_version:
         "openai-research-selected-wikidata-profile-fact-extractor-v1"
     }
+  };
+}
+
+export const selectedIgdbWikidataResearchObject:
+SelectedIgdbWikidataAutomaticReportResearchObject = {
+  selectedMatchId: "gim-ce910eef4171",
+  selectedTitle: "Synthetic Lantern",
+  matchClassification: "strong_match",
+  aggregationRevision: "agr-cc47f7c25ddb",
+  selectionRevision: 1,
+  memberSourceReferences: [
+    {
+      provider: "wikidata",
+      recordId: "pir-66634e9aea43",
+      providerRecordId: "Q101",
+      selectedRecordTitle: "Synthetic Lantern"
+    },
+    {
+      provider: "igdb",
+      recordId: "pir-a1bfa815b160",
+      providerRecordId: 101,
+      selectedRecordTitle: "Synthetic Lantern"
+    }
+  ],
+  requestedLanguage: "en-US"
+};
+
+export function createSelectedIgdbWikidataResearchReportRunData():
+SelectedIgdbWikidataAutomaticResearchReportRunData {
+  const selected = createSelectedIgdbResearchReportRunData();
+  const report = structuredClone(selected.json_export);
+  const igdbSourceId = report.source_records[0].source_id;
+  const wikidataSourceId = "src-666666666666";
+  const conflictGroupId = "cfg-777777777777";
+  const objectId = report.research_object.research_object_id;
+  report.research_object = {
+    ...report.research_object,
+    title: selectedIgdbWikidataResearchObject.selectedTitle,
+    canonical_source: "Provider-neutral selected game identity",
+    canonical_source_id: selectedIgdbWikidataResearchObject.selectedMatchId,
+    canonical_url: "https://www.wikidata.org/wiki/Q101",
+    revision: selectedIgdbWikidataResearchObject.selectionRevision
+  };
+  const igdbSource = {
+    ...report.source_records[0],
+    research_object_id: objectId,
+    research_object_revision: selectedIgdbWikidataResearchObject.selectionRevision,
+    source_type: "igdb_game_profile",
+    provider_source_id: "101",
+    canonical_url: "https://www.igdb.com/games/synthetic-lantern",
+    source_label: "IGDB Synthetic Lantern"
+  };
+  report.source_records = [igdbSource, {
+    ...igdbSource,
+    source_id: wikidataSourceId,
+    source_type: "wikidata_game_profile",
+    source_label: "Wikidata Synthetic Lantern",
+    canonical_url: "https://www.wikidata.org/wiki/Q101",
+    provider_source_id: "Q101",
+    attribution: "Wikidata — community-maintained structured data (CC0)",
+    content_sha256: "b".repeat(64)
+  }];
+  report.structured_facts[0] = {
+    ...report.structured_facts[0],
+    subject: selectedIgdbWikidataResearchObject.selectedTitle,
+    statement: "IGDB records the release date as 2023-01-01.",
+    source_references: [{
+      source_id: igdbSourceId,
+      locator: "json:igdb_game_profile_source_v1#/first_release_date"
+    }],
+    conflict_group: conflictGroupId,
+    research_object_id: objectId,
+    research_object_revision: selectedIgdbWikidataResearchObject.selectionRevision
+  };
+  report.structured_facts.push({
+    ...report.structured_facts[0],
+    fact_id: "fact-777777777777",
+    statement: "Wikidata records the release date as 2024-01-01.",
+    source_references: [{
+      source_id: wikidataSourceId,
+      locator: "json:wikidata_game_profile_source_v1#/publication_dates"
+    }]
+  });
+  report.report_claims = report.report_claims.map((claim) => ({
+    ...claim,
+    research_object_id: objectId,
+    research_object_revision: selectedIgdbWikidataResearchObject.selectionRevision
+  }));
+  report.claim_evidence_audit[0] = {
+    ...report.claim_evidence_audit[0],
+    resolved_source_ids: [igdbSourceId]
+  };
+  report.provider_metadata = {
+    ...report.provider_metadata,
+    extractor_prompt_version:
+      "openai-research-selected-igdb-wikidata-profile-fact-extractor-v1",
+    provider_call_count: 2
+  };
+  const reportMarkdown = "# Synthetic Lantern combined automatic research report\n";
+  const outerMarkdown = [
+    "## Source coverage",
+    "",
+    "IGDB and Wikidata collected.",
+    "",
+    "## Unresolved source differences",
+    "",
+    "Release date differs.",
+    "",
+    reportMarkdown
+  ].join("\n");
+  report.markdown = reportMarkdown;
+  const runMetadata = {
+    ...selected.run_metadata,
+    extractor_prompt_version:
+      "openai-research-selected-igdb-wikidata-profile-fact-extractor-v1",
+    provider_call_count: 2
+  };
+  return {
+    operation: "research_report_igdb_wikidata_game_profile_run",
+    rendered_markdown: outerMarkdown,
+    json_export: {
+      schema_version: "selected_igdb_wikidata_research_report_v1",
+      selection_binding: {
+        binding_mode: "stateless_self_consistency_and_fresh_source_revalidation",
+        selected_match_id: selectedIgdbWikidataResearchObject.selectedMatchId,
+        selected_title: selectedIgdbWikidataResearchObject.selectedTitle,
+        match_classification: selectedIgdbWikidataResearchObject.matchClassification,
+        aggregation_revision: selectedIgdbWikidataResearchObject.aggregationRevision,
+        selection_revision: selectedIgdbWikidataResearchObject.selectionRevision,
+        source_revalidation_status: [
+          { provider: "igdb", status: "revalidated", source_error_code: null },
+          { provider: "wikidata", status: "revalidated", source_error_code: null }
+        ],
+        fresh_cross_source_relation: "revalidated",
+        historical_aggregation_revalidated: false
+      },
+      source_coverage: {
+        requested_source_count: 2,
+        collected_source_count: 2,
+        publication_mode: "combined",
+        independent_triangulation: false,
+        sources: [
+          {
+            provider: "igdb",
+            status: "collected",
+            source_id: igdbSourceId,
+            source_error_code: null,
+            explanation: "Fresh exact-ID IGDB profile collected."
+          },
+          {
+            provider: "wikidata",
+            status: "collected",
+            source_id: wikidataSourceId,
+            source_error_code: null,
+            explanation: "Fresh exact-QID Wikidata profile collected."
+          }
+        ],
+        limitation_codes: []
+      },
+      conflict_groups: [{
+        conflict_group_id: conflictGroupId,
+        comparison_field: "release_date",
+        status: "unresolved_difference",
+        observations: [
+          {
+            provider: "igdb",
+            source_id: igdbSourceId,
+            locator: "json:igdb_game_profile_source_v1#/first_release_date",
+            canonical_values: ["2023-01-01"],
+            language: null,
+            precision: [11]
+          },
+          {
+            provider: "wikidata",
+            source_id: wikidataSourceId,
+            locator: "json:wikidata_game_profile_source_v1#/publication_dates",
+            canonical_values: ["2024-01-01"],
+            language: null,
+            precision: [11]
+          }
+        ]
+      }],
+      report,
+      markdown: outerMarkdown
+    },
+    run_metadata: runMetadata
   };
 }
 export const selectedIgdbSteamResearchObject: SelectedIgdbSteamAutomaticReportResearchObject = {

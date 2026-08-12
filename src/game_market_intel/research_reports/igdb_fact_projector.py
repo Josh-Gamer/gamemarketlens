@@ -197,7 +197,11 @@ class IgdbStructuredFactProjector:
     """Project the exact selected-IGDB slot registry in deterministic order."""
 
     def __init__(
-        self, *, scope: Literal["one_source", "igdb_steam_store"] = "one_source"
+        self,
+        *,
+        scope: Literal[
+            "one_source", "igdb_steam_store", "g11c_combined", "g11c_partial"
+        ] = "one_source",
     ) -> None:
         self._scope = scope
 
@@ -308,8 +312,31 @@ class IgdbStructuredFactProjector:
                 )
             )
             self._append_projection_limitation(facts, source)
-        else:
+        elif self._scope == "igdb_steam_store":
             self._append_two_source_projection_limitation(facts, source)
+        else:
+            facts.append(
+                _owned(
+                    source,
+                    "igdb.g11c_source_scope_limitation",
+                    fact_type="limitation",
+                    subject="IGDB G11C source scope",
+                    statement=(
+                        "This G11C run collected one exact-ID IGDB profile alongside "
+                        "one separately acquired exact-QID Wikidata profile. Each "
+                        "remains a separate Source Record; neither is a fallback, "
+                        "truth winner, or independent triangulation."
+                        if self._scope == "g11c_combined"
+                        else "This G11C two-profile-source attempt collected the "
+                        "exact-ID IGDB profile while the selected Wikidata profile "
+                        "was unavailable and remains explicit in outer coverage. "
+                        "IGDB did not substitute for it, and the fresh cross-source "
+                        "relation is unverified."
+                    ),
+                    pointers=("/source_game_id", "/canonical_url"),
+                )
+            )
+            self._append_projection_limitation(facts, source)
         return tuple(facts)
 
     def _append_version_relationship(

@@ -61,6 +61,7 @@ def render_automatic_research_report(
         "default",
         "limited_igdb_steam_store",
         "limited_igdb_steam_store_player_feedback",
+        "g11c_igdb_wikidata",
     ] = "default",
 ) -> str:
     """Render one already-validated report without raw source bodies."""
@@ -118,6 +119,38 @@ def render_automatic_research_report(
                 "> Automation/reuse terms remain unresolved; technical availability "
                 "is not Valve permission. This is a current-response-only report "
                 "with no history or persistence.",
+            )
+        )
+    elif presentation_policy == "g11c_igdb_wikidata":
+        source_types = {source.source_type for source in source_records}
+        has_igdb = "igdb_game_profile" in source_types
+        has_wikidata = "wikidata_game_profile" in source_types
+        if has_igdb and has_wikidata:
+            coverage = (
+                "Collected: one exact-ID IGDB profile and one exact-QID Wikidata "
+                "profile as separate Source Records."
+            )
+        elif has_igdb:
+            coverage = (
+                "Collected: the exact-ID IGDB profile. The selected exact-QID "
+                "Wikidata profile was unavailable and remains explicit in outer "
+                "source coverage."
+            )
+        else:
+            coverage = (
+                "Collected: the exact-QID Wikidata profile. The selected exact-ID "
+                "IGDB profile was unavailable and remains explicit in outer source "
+                "coverage."
+            )
+        lines.extend(
+            (
+                "> **G11C selected-profile research report**",
+                f"> {coverage}",
+                "> Outer source coverage and fresh relation status are authoritative; "
+                "the sources remain source-local and unresolved differences do not "
+                "select a truth winner.",
+                "> Neither source is a fallback or independent triangulation. Two "
+                "bounded OpenAI calls ran only after collected source validation.",
             )
         )
     elif provider_metadata.provider == "mock":

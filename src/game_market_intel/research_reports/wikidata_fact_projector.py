@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from typing import Literal
 
 from game_market_intel.research_reports.fact_budgets import (
     FactProjectionValidationError,
@@ -122,6 +123,13 @@ def _linked_label_limitation_text(
 
 class WikidataStructuredFactProjector:
     """Project the fixed G11B slots with bounded same-source label readability."""
+
+    def __init__(
+        self,
+        *,
+        scope: Literal["one_source", "g11c_combined", "g11c_partial"] = "one_source",
+    ) -> None:
+        self._scope = scope
 
     def project(
         self, source: ValidatedProjectedSourceMaterial
@@ -284,16 +292,30 @@ class WikidataStructuredFactProjector:
             (
                 _owned(
                     source,
-                    "wikidata.source_scope_limitation",
+                    (
+                        "wikidata.source_scope_limitation"
+                        if self._scope == "one_source"
+                        else "wikidata.g11c_source_scope_limitation"
+                    ),
                     fact_type="limitation",
                     subject="Wikidata source scope",
                     statement=(
                         "One community-maintained exact-QID Wikidata entity snapshot "
                         "was collected with at most one same-source linked-item label "
                         "batch; no second provider source, SPARQL, recursive "
-                        "expansion, "
-                        "provider fallback, or linked claims, descriptions, or aliases "
-                        "were acquired."
+                        "expansion, provider fallback, or linked claims, descriptions, "
+                        "or aliases were acquired."
+                        if self._scope == "one_source"
+                        else "This G11C run collected one exact-QID Wikidata profile "
+                        "alongside one separately acquired exact-ID IGDB profile. Each "
+                        "remains a separate Source Record; neither is a fallback, "
+                        "truth winner, or independent triangulation."
+                        if self._scope == "g11c_combined"
+                        else "This G11C two-profile-source attempt collected the "
+                        "exact-QID Wikidata profile while the selected IGDB profile "
+                        "was unavailable and remains explicit in outer coverage. "
+                        "Wikidata did not substitute for it, and the fresh "
+                        "cross-source relation is unverified."
                     ),
                     pointers=("/qid", "/canonical_url"),
                 ),
