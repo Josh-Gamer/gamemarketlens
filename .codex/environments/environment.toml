@@ -9,47 +9,610 @@ script = ""
 script = '''
 $ErrorActionPreference = "Stop"
 
-if ([string]::IsNullOrWhiteSpace($env:CODEX_WORKTREE_PATH)) {
-    throw "CODEX_WORKTREE_PATH is not available."
+function Resolve-GmiEnvironmentRoot {
+    if ([string]::IsNullOrWhiteSpace($env:CODEX_WORKTREE_PATH)) {
+        throw "CODEX_WORKTREE_PATH is not available."
+    }
+
+    try {
+        $resolved = Resolve-Path `
+            -LiteralPath $env:CODEX_WORKTREE_PATH `
+            -ErrorAction Stop
+    } catch {
+        throw "Unable to resolve CODEX_WORKTREE_PATH."
+    }
+
+    if ($resolved.Provider.Name -ne "FileSystem") {
+        throw "CODEX_WORKTREE_PATH is not a filesystem path."
+    }
+
+    $root = [IO.Path]::GetFullPath($resolved.ProviderPath).TrimEnd(
+        [IO.Path]::DirectorySeparatorChar,
+        [IO.Path]::AltDirectorySeparatorChar
+    )
+
+    if (-not (Test-Path -LiteralPath $root -PathType Container)) {
+        throw "CODEX_WORKTREE_PATH is not a directory."
+    }
+
+    $requiredPaths = @(
+        ".git",
+        "pyproject.toml",
+        "frontend\package.json",
+        "frontend\package-lock.json",
+        "webextension\package.json",
+        "webextension\package-lock.json"
+    )
+    foreach ($relativePath in $requiredPaths) {
+        if (-not (Test-Path -LiteralPath (Join-Path $root $relativePath))) {
+            throw "The worktree root is missing a required repository path."
+        }
+    }
+
+    $gitRootOutput = & git -C $root rev-parse --show-toplevel
+    if ($LASTEXITCODE -ne 0 -or $gitRootOutput.Count -ne 1) {
+        throw "Git could not resolve one exact worktree root."
+    }
+
+    try {
+        $gitRootResolved = Resolve-Path `
+            -LiteralPath ([string]$gitRootOutput) `
+            -ErrorAction Stop
+    } catch {
+        throw "Git returned an unresolvable worktree root."
+    }
+
+    if ($gitRootResolved.Provider.Name -ne "FileSystem") {
+        throw "Git returned a non-filesystem worktree root."
+    }
+
+    $gitRoot = [IO.Path]::GetFullPath(
+        $gitRootResolved.ProviderPath
+    ).TrimEnd(
+        [IO.Path]::DirectorySeparatorChar,
+        [IO.Path]::AltDirectorySeparatorChar
+    )
+    if (-not [string]::Equals(
+        $root,
+        $gitRoot,
+        [StringComparison]::OrdinalIgnoreCase
+    )) {
+        throw "CODEX_WORKTREE_PATH does not exactly match the Git worktree root."
+    }
+
+    return $root
 }
 
-$root = $env:CODEX_WORKTREE_PATH
-$python = Join-Path $root ".venv\Scripts\python.exe"
-$frontend = Join-Path $root "frontend"
+function Resolve-GmiDescendantPath {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$Root,
+        [Parameter(Mandatory = $true)]
+        [string]$RelativePath
+    )
 
-Set-Location -LiteralPath $root
+    if ([IO.Path]::IsPathRooted($RelativePath) -or
+        $RelativePath.Split(@("\", "/")).Contains("..")) {
+        throw "An Environment-owned path is not a safe relative path."
+    }
 
-if (-not (Test-Path -LiteralPath $python)) {
-    python -m venv .venv
-    if ($LASTEXITCODE -ne 0) {
-        throw "Failed to create the Python virtual environment."
+    $target = [IO.Path]::GetFullPath((Join-Path $Root $RelativePath))
+    $prefix = $Root + [IO.Path]::DirectorySeparatorChar
+    if (-not $target.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase)) {
+        throw "An Environment-owned path is not a strict worktree descendant."
+    }
+    if ([string]::Equals(
+        $target,
+        $Root,
+        [StringComparison]::OrdinalIgnoreCase
+    )) {
+        throw "The worktree root cannot be an Environment-owned target."
+    }
+    return $target
+}
+
+function Get-GmiSha256 {
+    param([Parameter(Mandatory = $true)][string]$LiteralPath)
+
+    return (Get-FileHash -LiteralPath $LiteralPath -Algorithm SHA256).Hash.ToLowerInvariant()
+}
+
+function Get-GmiRootHash {
+    param([Parameter(Mandatory = $true)][string]$Root)
+
+    $normalized = $Root.Replace(
+        [IO.Path]::AltDirectorySeparatorChar,
+        [IO.Path]::DirectorySeparatorChar
+    ).ToLowerInvariant()
+    $sha = [Security.Cryptography.SHA256]::Create()
+    try {
+        $bytes = [Text.Encoding]::UTF8.GetBytes($normalized)
+        return ([BitConverter]::ToString(
+            $sha.ComputeHash($bytes)
+        )).Replace("-", "").ToLowerInvariant()
+    } finally {
+        $sha.Dispose()
     }
 }
 
-& $python -m pip install --upgrade pip
-if ($LASTEXITCODE -ne 0) {
-    throw "Failed to upgrade pip."
+function Enter-GmiEnvironmentMutex {
+    param([Parameter(Mandatory = $true)][string]$Root)
+
+    $name = "Local\GmiCodexEnvironment-$(Get-GmiRootHash -Root $Root)"
+    $mutex = [Threading.Mutex]::new($false, $name)
+    $acquired = $false
+    try {
+        try {
+            $acquired = $mutex.WaitOne([TimeSpan]::FromSeconds(15))
+        } catch [Threading.AbandonedMutexException] {
+            Write-Warning "An abandoned worktree Environment mutex was safely acquired."
+            $acquired = $true
+        }
+        if (-not $acquired) {
+            throw "Timed out waiting for another Setup or Cleanup operation to finish."
+        }
+        return $mutex
+    } catch {
+        $mutex.Dispose()
+        throw
+    }
 }
 
-& $python -m pip install -e ".[dev]"
-if ($LASTEXITCODE -ne 0) {
-    throw "Failed to install Python dependencies."
+function Remove-GmiOwnedPath {
+    param(
+        [Parameter(Mandatory = $true)][string]$Root,
+        [Parameter(Mandatory = $true)][string]$RelativePath
+    )
+
+    $target = Resolve-GmiDescendantPath -Root $Root -RelativePath $RelativePath
+    if (Test-Path -LiteralPath $target) {
+        Remove-Item -LiteralPath $target -Recurse -Force -ErrorAction Stop
+    }
+    if (Test-Path -LiteralPath $target) {
+        throw "An Environment-owned path remained after deletion."
+    }
 }
 
-# Fail during setup rather than later during browser acceptance.
-& $python -c "import game_market_intel; import game_market_intel.api.app"
-if ($LASTEXITCODE -ne 0) {
-    throw "The editable game_market_intel installation could not be imported."
+function Get-GmiPackageHashes {
+    param([Parameter(Mandatory = $true)][string]$Root)
+
+    return [ordered]@{
+        pyproject_sha256 = Get-GmiSha256 -LiteralPath (
+            Join-Path $Root "pyproject.toml"
+        )
+        frontend_package_json_sha256 = Get-GmiSha256 -LiteralPath (
+            Join-Path $Root "frontend\package.json"
+        )
+        frontend_package_lock_sha256 = Get-GmiSha256 -LiteralPath (
+            Join-Path $Root "frontend\package-lock.json"
+        )
+        webextension_package_json_sha256 = Get-GmiSha256 -LiteralPath (
+            Join-Path $Root "webextension\package.json"
+        )
+        webextension_package_lock_sha256 = Get-GmiSha256 -LiteralPath (
+            Join-Path $Root "webextension\package-lock.json"
+        )
+    }
 }
 
-Set-Location -LiteralPath $frontend
+function Assert-GmiHashesEqual {
+    param(
+        [Parameter(Mandatory = $true)]$Expected,
+        [Parameter(Mandatory = $true)]$Actual
+    )
 
-npm.cmd ci --no-audit --no-fund
-if ($LASTEXITCODE -ne 0) {
-    throw "Failed to install frontend dependencies."
+    foreach ($name in $Expected.Keys) {
+        if (-not [string]::Equals(
+            [string]$Expected[$name],
+            [string]$Actual[$name],
+            [StringComparison]::Ordinal
+        )) {
+            throw "A package manifest or lockfile changed during Setup."
+        }
+    }
 }
 
-Set-Location -LiteralPath $root'''
+function Get-GmiBasePython {
+    param([Parameter(Mandatory = $true)][string]$Root)
+
+    $command = Get-Command python.exe -CommandType Application -ErrorAction SilentlyContinue |
+        Select-Object -First 1
+    if ($null -eq $command) {
+        throw "A supported base Python 3.12 or 3.13 interpreter is required."
+    }
+
+    $candidate = [IO.Path]::GetFullPath($command.Source)
+    $rootPrefix = $Root + [IO.Path]::DirectorySeparatorChar
+    if ($candidate.StartsWith(
+        $rootPrefix,
+        [StringComparison]::OrdinalIgnoreCase
+    )) {
+        throw "The resolved base Python belongs to the current worktree."
+    }
+
+    $versionJson = & $candidate -c (
+        "import json,sys; print(json.dumps({" +
+        "'major':sys.version_info.major,'minor':sys.version_info.minor," +
+        "'prefix':sys.prefix,'base_prefix':sys.base_prefix}))"
+    )
+    if ($LASTEXITCODE -ne 0) {
+        throw "The base Python version probe failed."
+    }
+    try {
+        $version = $versionJson | ConvertFrom-Json -ErrorAction Stop
+    } catch {
+        throw "The base Python version probe returned invalid JSON."
+    }
+    if ($version.major -ne 3 -or $version.minor -notin @(12, 13)) {
+        throw "Only Python 3.12 or 3.13 is supported."
+    }
+    if (-not [string]::Equals(
+        [string]$version.prefix,
+        [string]$version.base_prefix,
+        [StringComparison]::OrdinalIgnoreCase
+    )) {
+        throw "The resolved base Python is itself a virtual environment."
+    }
+    return $candidate
+}
+
+function Get-GmiPythonProbe {
+    param(
+        [Parameter(Mandatory = $true)][string]$Root,
+        [Parameter(Mandatory = $true)][string]$Python
+    )
+
+    $probeCode = @"
+import importlib
+import importlib.metadata
+import json
+import pathlib
+import site
+import sys
+import urllib.parse
+import urllib.request
+
+root = pathlib.Path(sys.argv[1]).resolve()
+package = importlib.import_module("game_market_intel")
+app = importlib.import_module("game_market_intel.api.app")
+for module_name in ("ruff", "mypy", "pytest"):
+    importlib.import_module(module_name)
+distribution = importlib.metadata.distribution("game-market-intelligence-agent")
+direct_entries = [entry for entry in (distribution.files or ()) if entry.name == "direct_url.json"]
+if len(direct_entries) != 1:
+    raise RuntimeError("Expected one direct_url.json")
+direct_path = pathlib.Path(distribution.locate_file(direct_entries[0])).resolve()
+direct_data = json.loads(direct_path.read_text(encoding="utf-8"))
+url_path = urllib.request.url2pathname(urllib.parse.urlparse(direct_data["url"]).path)
+if len(url_path) >= 3 and url_path[0] in ("/", "\\") and url_path[2] == ":":
+    url_path = url_path[1:]
+editable_root = pathlib.Path(url_path).resolve()
+payload = {
+    "executable": str(pathlib.Path(sys.executable).resolve()),
+    "major": sys.version_info.major,
+    "minor": sys.version_info.minor,
+    "prefix": str(pathlib.Path(sys.prefix).resolve()),
+    "package_file": str(pathlib.Path(package.__file__).resolve()),
+    "app_file": str(pathlib.Path(app.__file__).resolve()),
+    "distribution_path": str(pathlib.Path(distribution.locate_file("")).resolve()),
+    "direct_url_path": str(direct_path),
+    "editable": direct_data.get("dir_info", {}).get("editable") is True,
+    "editable_root": str(editable_root),
+    "site_packages": [str(pathlib.Path(value).resolve()) for value in site.getsitepackages()],
+}
+print(json.dumps(payload))
+"@
+    $probeJson = & $Python -c $probeCode $Root
+    if ($LASTEXITCODE -ne 0) {
+        throw "The Python authority probe failed."
+    }
+    try {
+        return $probeJson | ConvertFrom-Json -ErrorAction Stop
+    } catch {
+        throw "The Python authority probe returned invalid JSON."
+    }
+}
+
+function Assert-GmiPythonAuthority {
+    param(
+        [Parameter(Mandatory = $true)][string]$Root,
+        [Parameter(Mandatory = $true)][string]$Python
+    )
+
+    if (-not (Test-Path -LiteralPath $Python -PathType Leaf)) {
+        throw "The worktree Python interpreter is missing."
+    }
+    $probe = Get-GmiPythonProbe -Root $Root -Python $Python
+    $expectedPython = [IO.Path]::GetFullPath($Python)
+    if (-not [string]::Equals(
+        $expectedPython,
+        [IO.Path]::GetFullPath($probe.executable),
+        [StringComparison]::OrdinalIgnoreCase
+    )) {
+        throw "sys.executable does not match the current worktree interpreter."
+    }
+    if ($probe.major -ne 3 -or $probe.minor -notin @(12, 13)) {
+        throw "The worktree Python version is unsupported."
+    }
+
+    $venv = Resolve-GmiDescendantPath -Root $Root -RelativePath ".venv"
+    $venvPrefix = $venv + [IO.Path]::DirectorySeparatorChar
+    foreach ($path in @(
+        $probe.prefix,
+        $probe.distribution_path,
+        $probe.direct_url_path
+    ) + @($probe.site_packages)) {
+        $canonical = [IO.Path]::GetFullPath([string]$path)
+        if (-not $canonical.StartsWith(
+            $venvPrefix,
+            [StringComparison]::OrdinalIgnoreCase
+        )) {
+            throw "Python metadata or site-packages escaped the current .venv."
+        }
+    }
+
+    $sourceRoot = Resolve-GmiDescendantPath -Root $Root -RelativePath "src"
+    $sourcePrefix = $sourceRoot + [IO.Path]::DirectorySeparatorChar
+    foreach ($path in @($probe.package_file, $probe.app_file)) {
+        $canonical = [IO.Path]::GetFullPath([string]$path)
+        if (-not $canonical.StartsWith(
+            $sourcePrefix,
+            [StringComparison]::OrdinalIgnoreCase
+        )) {
+            throw "Package imports do not resolve to the current worktree source."
+        }
+    }
+
+    if (-not $probe.editable -or -not [string]::Equals(
+        [IO.Path]::GetFullPath([string]$probe.editable_root),
+        $Root,
+        [StringComparison]::OrdinalIgnoreCase
+    )) {
+        throw "The editable distribution root does not match this worktree."
+    }
+
+    & $Python -m pip --version | Out-Host
+    if ($LASTEXITCODE -ne 0) {
+        throw "The worktree pip version probe failed."
+    }
+    & $Python -m pip check
+    if ($LASTEXITCODE -ne 0) {
+        throw "pip check reported an unhealthy worktree environment."
+    }
+    return $probe
+}
+
+function Assert-GmiNodeWorkspaceHealth {
+    param(
+        [Parameter(Mandatory = $true)][string]$Root,
+        [Parameter(Mandatory = $true)][string]$RelativePath
+    )
+
+    $workspace = Resolve-GmiDescendantPath -Root $Root -RelativePath $RelativePath
+    $nodeModules = Resolve-GmiDescendantPath `
+        -Root $Root `
+        -RelativePath "$RelativePath\node_modules"
+    if (-not (Test-Path -LiteralPath $nodeModules -PathType Container)) {
+        throw "A Node workspace is missing node_modules."
+    }
+
+    Set-Location -LiteralPath $workspace
+    npm.cmd ls --depth=0 --json | Out-Null
+    if ($LASTEXITCODE -ne 0) {
+        throw "A Node workspace failed its lockfile-local installation health check."
+    }
+    $scriptsJson = npm.cmd pkg get scripts --json
+    if ($LASTEXITCODE -ne 0) {
+        throw "A Node workspace package scripts probe failed."
+    }
+    try {
+        $scripts = $scriptsJson | ConvertFrom-Json -ErrorAction Stop
+    } catch {
+        throw "A Node workspace package scripts probe returned invalid JSON."
+    }
+    if ($null -eq $scripts -or $scripts.PSObject.Properties.Count -eq 0) {
+        throw "A Node workspace has no resolvable package scripts."
+    }
+}
+
+function Test-GmiExistingEnvironment {
+    param(
+        [Parameter(Mandatory = $true)][string]$Root,
+        [Parameter(Mandatory = $true)][string]$Python,
+        [Parameter(Mandatory = $true)][string]$Marker,
+        [Parameter(Mandatory = $true)]$Hashes,
+        [Parameter(Mandatory = $true)][string]$RootHash
+    )
+
+    if (-not (Test-Path -LiteralPath $Marker -PathType Leaf)) {
+        return $false
+    }
+    try {
+        $markerData = Get-Content -LiteralPath $Marker -Raw |
+            ConvertFrom-Json -ErrorAction Stop
+        if ($markerData.schema_version -ne 1 -or
+            -not [string]::Equals(
+                [string]$markerData.normalized_root_sha256,
+                $RootHash,
+                [StringComparison]::Ordinal
+            )) {
+            return $false
+        }
+        foreach ($name in $Hashes.Keys) {
+            if (-not [string]::Equals(
+                [string]$markerData.$name,
+                [string]$Hashes[$name],
+                [StringComparison]::Ordinal
+            )) {
+                return $false
+            }
+        }
+        $probe = Assert-GmiPythonAuthority -Root $Root -Python $Python
+        if (-not [string]::Equals(
+            [string]$markerData.python_major_minor,
+            "$($probe.major).$($probe.minor)",
+            [StringComparison]::Ordinal
+        )) {
+            return $false
+        }
+        Assert-GmiNodeWorkspaceHealth -Root $Root -RelativePath "frontend"
+        Assert-GmiNodeWorkspaceHealth -Root $Root -RelativePath "webextension"
+        return $true
+    } catch {
+        Write-Warning "The existing worktree Environment is incomplete and will be rebuilt."
+        return $false
+    }
+}
+
+function Write-GmiCompletionMarker {
+    param(
+        [Parameter(Mandatory = $true)][string]$Marker,
+        [Parameter(Mandatory = $true)]$Payload
+    )
+
+    $temporary = "$Marker.tmp-$PID-$([Guid]::NewGuid().ToString('N'))"
+    try {
+        $json = $Payload | ConvertTo-Json -Depth 4
+        [IO.File]::WriteAllText(
+            $temporary,
+            $json + [Environment]::NewLine,
+            [Text.UTF8Encoding]::new($false)
+        )
+        Get-Content -LiteralPath $temporary -Raw |
+            ConvertFrom-Json -ErrorAction Stop | Out-Null
+        Move-Item -LiteralPath $temporary -Destination $Marker -Force
+        Get-Content -LiteralPath $Marker -Raw |
+            ConvertFrom-Json -ErrorAction Stop | Out-Null
+    } finally {
+        if (Test-Path -LiteralPath $temporary) {
+            Remove-Item -LiteralPath $temporary -Force
+        }
+    }
+}
+
+$root = Resolve-GmiEnvironmentRoot
+$mutex = $null
+$mutexAcquired = $false
+$marker = Resolve-GmiDescendantPath `
+    -Root $root `
+    -RelativePath ".venv\.gmi-codex-environment-complete.json"
+$stage = "mutex acquisition"
+
+try {
+    $mutex = Enter-GmiEnvironmentMutex -Root $root
+    $mutexAcquired = $true
+    $stage = "initial authority capture"
+    Set-Location -LiteralPath $root
+    $initialHashes = Get-GmiPackageHashes -Root $root
+    $rootHash = Get-GmiRootHash -Root $root
+    $python = Resolve-GmiDescendantPath `
+        -Root $root `
+        -RelativePath ".venv\Scripts\python.exe"
+
+    $pythonIsComplete = Test-GmiExistingEnvironment `
+        -Root $root `
+        -Python $python `
+        -Marker $marker `
+        -Hashes $initialHashes `
+        -RootHash $rootHash
+
+    $stage = "completion marker invalidation"
+    if (Test-Path -LiteralPath $marker) {
+        Remove-Item -LiteralPath $marker -Force -ErrorAction Stop
+    }
+
+    if (-not $pythonIsComplete) {
+        $stage = "incomplete Python environment removal"
+        Remove-GmiOwnedPath -Root $root -RelativePath ".venv"
+
+        $stage = "base Python resolution"
+        $basePython = Get-GmiBasePython -Root $root
+
+        $stage = "Python virtual environment creation"
+        & $basePython -m venv (Join-Path $root ".venv")
+        if ($LASTEXITCODE -ne 0) {
+            throw "Failed to create the Python virtual environment."
+        }
+
+        $stage = "pip availability probe"
+        & $python -m pip --version | Out-Host
+        if ($LASTEXITCODE -ne 0) {
+            throw "The new Python virtual environment does not contain pip."
+        }
+
+        $stage = "editable Python dependency installation"
+        Set-Location -LiteralPath $root
+        & $python -m pip install --disable-pip-version-check -e ".[dev]"
+        if ($LASTEXITCODE -ne 0) {
+            throw "Failed to install Python dependencies."
+        }
+    }
+
+    $stage = "frontend lockfile hydration"
+    Set-Location -LiteralPath (Join-Path $root "frontend")
+    npm.cmd ci --no-audit --no-fund
+    if ($LASTEXITCODE -ne 0) {
+        throw "Failed to install frontend dependencies."
+    }
+    Assert-GmiHashesEqual `
+        -Expected $initialHashes `
+        -Actual (Get-GmiPackageHashes -Root $root)
+
+    $stage = "WebExtension lockfile hydration"
+    Set-Location -LiteralPath (Join-Path $root "webextension")
+    npm.cmd ci --no-audit --no-fund
+    if ($LASTEXITCODE -ne 0) {
+        throw "Failed to install WebExtension dependencies."
+    }
+    Assert-GmiHashesEqual `
+        -Expected $initialHashes `
+        -Actual (Get-GmiPackageHashes -Root $root)
+
+    $stage = "final Python authority probe"
+    $pythonProbe = Assert-GmiPythonAuthority -Root $root -Python $python
+    $stage = "final frontend authority probe"
+    Assert-GmiNodeWorkspaceHealth -Root $root -RelativePath "frontend"
+    $stage = "final WebExtension authority probe"
+    Assert-GmiNodeWorkspaceHealth -Root $root -RelativePath "webextension"
+
+    $stage = "repository invariants"
+    $finalHashes = Get-GmiPackageHashes -Root $root
+    Assert-GmiHashesEqual -Expected $initialHashes -Actual $finalHashes
+    Set-Location -LiteralPath $root
+    & git diff --quiet --
+    if ($LASTEXITCODE -ne 0) {
+        throw "Setup created an unstaged tracked repository diff."
+    }
+    & git diff --cached --quiet --
+    if ($LASTEXITCODE -ne 0) {
+        throw "Setup changed the staged repository tree."
+    }
+
+    $stage = "atomic completion marker publication"
+    $markerPayload = [ordered]@{
+        schema_version = 1
+        normalized_root_sha256 = $rootHash
+        python_major_minor = "$($pythonProbe.major).$($pythonProbe.minor)"
+    }
+    foreach ($name in $finalHashes.Keys) {
+        $markerPayload[$name] = $finalHashes[$name]
+    }
+    Write-GmiCompletionMarker -Marker $marker -Payload $markerPayload
+    Write-Host "Codex Environment Setup completed for Python, frontend, and WebExtension."
+} catch {
+    if (Test-Path -LiteralPath $marker) {
+        Remove-Item -LiteralPath $marker -Force -ErrorAction SilentlyContinue
+    }
+    throw "Codex Environment Setup failed during ${stage}: $($_.Exception.Message)"
+} finally {
+    Set-Location -LiteralPath $root
+    if ($mutexAcquired) {
+        $mutex.ReleaseMutex()
+    }
+    if ($null -ne $mutex) {
+        $mutex.Dispose()
+    }
+}'''
 
 [cleanup]
 script = ""
@@ -58,27 +621,221 @@ script = ""
 script = '''
 $ErrorActionPreference = "Stop"
 
-if ([string]::IsNullOrWhiteSpace($env:CODEX_WORKTREE_PATH)) {
-    throw "CODEX_WORKTREE_PATH is not available."
+function Resolve-GmiEnvironmentRoot {
+    if ([string]::IsNullOrWhiteSpace($env:CODEX_WORKTREE_PATH)) {
+        throw "CODEX_WORKTREE_PATH is not available."
+    }
+
+    try {
+        $resolved = Resolve-Path `
+            -LiteralPath $env:CODEX_WORKTREE_PATH `
+            -ErrorAction Stop
+    } catch {
+        throw "Unable to resolve CODEX_WORKTREE_PATH."
+    }
+
+    if ($resolved.Provider.Name -ne "FileSystem") {
+        throw "CODEX_WORKTREE_PATH is not a filesystem path."
+    }
+
+    $root = [IO.Path]::GetFullPath($resolved.ProviderPath).TrimEnd(
+        [IO.Path]::DirectorySeparatorChar,
+        [IO.Path]::AltDirectorySeparatorChar
+    )
+
+    if (-not (Test-Path -LiteralPath $root -PathType Container)) {
+        throw "CODEX_WORKTREE_PATH is not a directory."
+    }
+
+    $requiredPaths = @(
+        ".git",
+        "pyproject.toml",
+        "frontend\package.json",
+        "frontend\package-lock.json",
+        "webextension\package.json",
+        "webextension\package-lock.json"
+    )
+    foreach ($relativePath in $requiredPaths) {
+        if (-not (Test-Path -LiteralPath (Join-Path $root $relativePath))) {
+            throw "The worktree root is missing a required repository path."
+        }
+    }
+
+    $gitRootOutput = & git -C $root rev-parse --show-toplevel
+    if ($LASTEXITCODE -ne 0 -or $gitRootOutput.Count -ne 1) {
+        throw "Git could not resolve one exact worktree root."
+    }
+
+    try {
+        $gitRootResolved = Resolve-Path `
+            -LiteralPath ([string]$gitRootOutput) `
+            -ErrorAction Stop
+    } catch {
+        throw "Git returned an unresolvable worktree root."
+    }
+
+    if ($gitRootResolved.Provider.Name -ne "FileSystem") {
+        throw "Git returned a non-filesystem worktree root."
+    }
+
+    $gitRoot = [IO.Path]::GetFullPath(
+        $gitRootResolved.ProviderPath
+    ).TrimEnd(
+        [IO.Path]::DirectorySeparatorChar,
+        [IO.Path]::AltDirectorySeparatorChar
+    )
+    if (-not [string]::Equals(
+        $root,
+        $gitRoot,
+        [StringComparison]::OrdinalIgnoreCase
+    )) {
+        throw "CODEX_WORKTREE_PATH does not exactly match the Git worktree root."
+    }
+
+    return $root
 }
 
-$root = $env:CODEX_WORKTREE_PATH
-Set-Location -LiteralPath $root
+function Resolve-GmiDescendantPath {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$Root,
+        [Parameter(Mandatory = $true)]
+        [string]$RelativePath
+    )
 
-$paths = @(
+    if ([IO.Path]::IsPathRooted($RelativePath) -or
+        $RelativePath.Split(@("\", "/")).Contains("..")) {
+        throw "An Environment-owned path is not a safe relative path."
+    }
+
+    $target = [IO.Path]::GetFullPath((Join-Path $Root $RelativePath))
+    $prefix = $Root + [IO.Path]::DirectorySeparatorChar
+    if (-not $target.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase)) {
+        throw "An Environment-owned path is not a strict worktree descendant."
+    }
+    if ([string]::Equals(
+        $target,
+        $Root,
+        [StringComparison]::OrdinalIgnoreCase
+    )) {
+        throw "The worktree root cannot be an Environment-owned target."
+    }
+    return $target
+}
+
+function Get-GmiRootHash {
+    param([Parameter(Mandatory = $true)][string]$Root)
+
+    $normalized = $Root.Replace(
+        [IO.Path]::AltDirectorySeparatorChar,
+        [IO.Path]::DirectorySeparatorChar
+    ).ToLowerInvariant()
+    $sha = [Security.Cryptography.SHA256]::Create()
+    try {
+        $bytes = [Text.Encoding]::UTF8.GetBytes($normalized)
+        return ([BitConverter]::ToString(
+            $sha.ComputeHash($bytes)
+        )).Replace("-", "").ToLowerInvariant()
+    } finally {
+        $sha.Dispose()
+    }
+}
+
+function Enter-GmiEnvironmentMutex {
+    param([Parameter(Mandatory = $true)][string]$Root)
+
+    $name = "Local\GmiCodexEnvironment-$(Get-GmiRootHash -Root $Root)"
+    $mutex = [Threading.Mutex]::new($false, $name)
+    $acquired = $false
+    try {
+        try {
+            $acquired = $mutex.WaitOne([TimeSpan]::FromSeconds(15))
+        } catch [Threading.AbandonedMutexException] {
+            Write-Warning "An abandoned worktree Environment mutex was safely acquired."
+            $acquired = $true
+        }
+        if (-not $acquired) {
+            throw "Timed out waiting for another Setup or Cleanup operation to finish."
+        }
+        return $mutex
+    } catch {
+        $mutex.Dispose()
+        throw
+    }
+}
+
+function Remove-GmiOwnedPath {
+    param(
+        [Parameter(Mandatory = $true)][string]$Root,
+        [Parameter(Mandatory = $true)][string]$RelativePath
+    )
+
+    $target = Resolve-GmiDescendantPath -Root $Root -RelativePath $RelativePath
+    if (Test-Path -LiteralPath $target) {
+        Remove-Item -LiteralPath $target -Recurse -Force -ErrorAction Stop
+    }
+    if (Test-Path -LiteralPath $target) {
+        throw "An Environment-owned path remained after deletion."
+    }
+}
+
+$root = Resolve-GmiEnvironmentRoot
+$mutex = $null
+$mutexAcquired = $false
+$marker = Resolve-GmiDescendantPath `
+    -Root $root `
+    -RelativePath ".venv\.gmi-codex-environment-complete.json"
+$stage = "mutex acquisition"
+$ownedPaths = @(
     ".venv",
     ".ruff_cache",
     ".mypy_cache",
     ".pytest_cache",
     "frontend\node_modules",
     "frontend\dist",
-    "frontend\coverage"
+    "frontend\coverage",
+    "webextension\node_modules",
+    "webextension\dist",
+    "webextension\coverage"
 )
 
-foreach ($path in $paths) {
-    $target = Join-Path $root $path
-    if (Test-Path -LiteralPath $target) {
-        Remove-Item -LiteralPath $target -Recurse -Force
+try {
+    $mutex = Enter-GmiEnvironmentMutex -Root $root
+    $mutexAcquired = $true
+    $stage = "completion marker invalidation"
+    if (Test-Path -LiteralPath $marker) {
+        Remove-Item -LiteralPath $marker -Force -ErrorAction Stop
+    }
+    if (Test-Path -LiteralPath $marker) {
+        throw "The completion marker remained after invalidation."
+    }
+
+    foreach ($relativePath in $ownedPaths) {
+        $stage = "owned-path cleanup"
+        Remove-GmiOwnedPath -Root $root -RelativePath $relativePath
+    }
+
+    foreach ($relativePath in $ownedPaths) {
+        $target = Resolve-GmiDescendantPath `
+            -Root $root `
+            -RelativePath $relativePath
+        if (Test-Path -LiteralPath $target) {
+            throw "An Environment-owned path remained after Cleanup."
+        }
+    }
+    Write-Host "Codex Environment Cleanup removed Python, frontend, and WebExtension artifacts."
+} catch {
+    if (Test-Path -LiteralPath $marker) {
+        Remove-Item -LiteralPath $marker -Force -ErrorAction SilentlyContinue
+    }
+    throw "Codex Environment Cleanup failed during ${stage}: $($_.Exception.Message)"
+} finally {
+    Set-Location -LiteralPath $root
+    if ($mutexAcquired) {
+        $mutex.ReleaseMutex()
+    }
+    if ($null -ne $mutex) {
+        $mutex.Dispose()
     }
 }'''
 
