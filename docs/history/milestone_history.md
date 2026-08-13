@@ -31,6 +31,72 @@ This file is historical, not current runtime authority.
 
 ## Release anchors
 
+## Maintenance.2 — Current-Authority Reconciliation and Public README Information-Architecture Correction delivered
+
+This docs-only current-authority reconciliation and public information-
+architecture correction is completed and pushed. Material commit
+`96c04acdb7cbebe430374dc1864f9d2bae39de72` (`docs: reconcile current authority
+and README`) has tree `51ec38cca009fb3d4c4d050459a28bcf3f28cf8e`, sole
+parent `e7dc5a7daaca6eabcf44055a6da1ba0b3d05d41b`, and exact five-file /
+595-insertion / 1,401-deletion scope: `AGENTS.md` (+73/-83), `README.md`
+(+425/-1226), `docs/architecture.md` (+31/-29), `docs/demo_walkthrough.md`
+(+57/-55), and `docs/project-positioning.md` (+9/-8). README changed from
+82,607 bytes / 1,328 lines to 25,175 bytes / 527 lines, reducing it by 57,432
+bytes and 801 lines while rebuilding it as the public product entrance.
+
+The material reconciles stable/current documentation with delivered G11D and
+G11D.2B runtime truth. Ordinary React Search sends one provider-neutral aggregate
+request, one explicitly selected provider-neutral identity owns current report
+eligibility, and existing G4 IGDB-only, G11B Wikidata-only, or G11C combined
+profile dispatch follows that selection. An exact IGDB member may separately bind
+Steam, while the G10B Steam-backed player-feedback result remains a separate
+family with no implied Wikidata participation. Advanced tools has the six current
+cards, and Manual research remains a secondary analyst-supplied Custom Analysis
+preparation path rather than ordinary provider-search owner. E5/G7.1 ownership is
+preserved as historical delivery-time truth.
+
+The always-visible ordinary `Search & metadata language` control remains limited
+to English (`en`) and Simplified Chinese (`zh-Hans`) identity/profile metadata;
+English interface/report language and independent bilingual Steam sampling remain
+unchanged. Public trust/release truth remains exact: 23 FastAPI operations, 22
+health capabilities, current-analysis public schema `3c.3`, automatic-report
+`src-*` -> `fact-*` -> `claim-*` traceability, structural rather than quality/
+completeness/credibility/freshness five-state status, and no independent source-
+truth or provider-wide-accuracy verification from relationship trace. Automatic
+reports remain current-response-only with no history/reopen support. Streamlit is
+the credential-free reference surface, React the primary product-evolution
+surface, CLI the headless shared-service proof, fixed historical Release
+`v0.8 — Evidence-to-Decision Workflow` remains unchanged, and pushed `main`
+remains current product authority. Maintenance.2 is documentation, not a runtime
+milestone.
+
+Proportional static verification passed exact five-file scope, complete diff
+review, `git diff --check`, strict UTF-8 without BOM, LF/final LF, zero trailing
+whitespace, heading/fence/table consistency, 63 relative links, seven image
+targets, required G11D/G11B/G11C/G10B contract and screenshot paths, zero stale-
+current-language gates, historical/superseded wording classification, privacy/
+secret/credential/proxy-endpoint/conflict-marker exclusion, unchanged modes, and
+staged-tree/blob equality. Ruff/Python formatting and lint, mypy, pytest, frontend
+typecheck, Vitest, frontend build, browser acceptance, real Chrome 200%,
+WebExtension, and live-provider gates were **OMITTED — NOT PASSED** because this
+was a pure Markdown docs-only correction.
+
+Fresh pre-delivery native/direct/GitHub authority remained at the sole parent.
+The clean existing local Maintenance.2 branch was safely reused at the expected
+starting `main` with no branch-only commit or diff and without delete, reset, or
+force-move. Material fast-forwarded `e7dc5a7..96c04ac`; the push advanced only
+`main` as `e7dc5a7..96c04ac main -> main`, with no merge commit or force push.
+Final primary HEAD, local `main`, `origin/main`, fresh `FETCH_HEAD`, direct remote
+`main`, GitHub current `main`, and the local material branch all reconciled at the
+material SHA with ahead/behind 0/0; primary and maintenance worktrees were clean,
+and the remote feature branch was absent. The first sandboxed native fetch lacked
+permission to write shared `FETCH_HEAD`; the approved native-Git read succeeded
+on the authorized execution surface. This was a file-permission/execution-surface
+issue, not a network/proxy failure, and no command-scoped proxy recovery was used.
+No PR, tag, GitHub Release, or Release metadata action occurred. This compact
+pushed-status correction is exactly this file and `PROJECT_HANDOFF.md`; its own
+final pushed SHA is intentionally not self-recorded.
+
 ## Phase 6G-G11D.2B — Primary Search Controls and Automatic-Report Readability Hardening delivered
 
 This frontend-led bounded runtime-hardening slice adds one always-visible native

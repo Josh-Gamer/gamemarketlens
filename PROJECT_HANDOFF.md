@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-08-13
+Last updated: 2026-08-14
 
 ## Authority and repository baseline
 
@@ -9,6 +9,81 @@ Repository: [Josh-Gamer/game-market-intelligence-agent](https://github.com/Josh-
 Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
+
+## Maintenance.2 — Current-Authority Reconciliation and Public README Information-Architecture Correction
+
+Maintenance.2 is completed, statically verified, fast-forwarded, and pushed as a
+docs-only current-authority reconciliation and public information-architecture
+correction. Material commit `96c04acdb7cbebe430374dc1864f9d2bae39de72`
+(`docs: reconcile current authority and README`) has tree
+`51ec38cca009fb3d4c4d050459a28bcf3f28cf8e`, sole parent
+`e7dc5a7daaca6eabcf44055a6da1ba0b3d05d41b`, and exact five-file scope:
+`AGENTS.md` (+73/-83), `README.md` (+425/-1226), `docs/architecture.md`
+(+31/-29), `docs/demo_walkthrough.md` (+57/-55), and
+`docs/project-positioning.md` (+9/-8), for 595 insertions and 1,401 deletions.
+README was rebuilt as the public product entrance and reduced from 82,607 bytes /
+1,328 lines to 25,175 bytes / 527 lines, a reduction of 57,432 bytes and 801
+lines.
+
+Current authority now consistently says that ordinary React Search sends one
+provider-neutral aggregate request rather than independently fanning out to IGDB
+and Wikidata. One explicit provider-neutral selected identity owns current report
+eligibility and dispatches the existing G4 IGDB-only, G11B Wikidata-only, or G11C
+combined profile operation. An exact-IGDB-member selection may separately bind
+Steam; the G10B Steam-backed player-feedback result remains a separate result
+family and implies no Wikidata participation. Advanced tools has exactly six
+current cards: Game identity diagnostics, Exact-ID IGDB compatibility, Manual
+research, Custom analysis, Saved analysis records, and Examples and technical
+demos. Manual research is the secondary analyst-supplied preparation route for
+Custom Analysis, while E5/G7.1 provider-specific ownership remains historical
+delivery-time truth.
+
+The always-visible ordinary-form `Search & metadata language` control remains
+fixed to English (`en`) and Simplified Chinese (`zh-Hans`) and affects only
+identity/profile metadata. Interface and report language remain English, and
+Steam bilingual sampling is independent. README retains the exact 23 FastAPI
+operations, 22 health capabilities, current-analysis public schema `3c.3`, and
+automatic-report `src-*` -> `fact-*` -> `claim-*` traceability. Five-state
+`available` status remains structural rather than a quality, completeness,
+credibility, or freshness judgment; relationship trace does not independently
+verify source truth, credibility, freshness, or provider-wide accuracy.
+Automatic reports remain current-response-only with no history/reopen support.
+Streamlit remains the credential-free reference surface, React the primary
+product-evolution surface, and CLI the headless shared-service proof. Fixed
+historical Release `v0.8 — Evidence-to-Decision Workflow` remains unchanged, and
+current pushed `main` remains current product authority. This documentation
+correction is not a runtime milestone.
+
+Material verification was proportional Markdown/static verification. It passed
+the exact five-file scope and complete diff review; `git diff --check`; strict
+UTF-8 without BOM, LF/final-LF, zero trailing whitespace, unchanged modes, and
+staged-tree/blob equality; heading, fence, and table consistency; all 63 relative
+links and all seven image targets; required G11D/G11B/G11C/G10B contract paths and
+screenshot paths; zero stale-current-language gates; historical/superseded
+provider-specific wording classification; and private-path, secret, credential,
+proxy-endpoint, and conflict-marker exclusion. Ruff/Python formatting and lint,
+mypy, pytest, frontend typecheck, Vitest, frontend build, browser acceptance,
+real Chrome 200%, WebExtension gates, and live-provider gates were **OMITTED — NOT PASSED**
+because Maintenance.2 was a pure Markdown docs-only correction.
+
+Fresh pre-delivery native, direct, and GitHub authority remained at
+`e7dc5a7daaca6eabcf44055a6da1ba0b3d05d41b`. The existing local Maintenance.2
+branch was safely reused because it was not checked out elsewhere at preflight,
+pointed exactly to that starting `main`, and had neither a branch-only commit nor
+a diff; no branch delete, reset, or force-move occurred. Material fast-forwarded
+`e7dc5a7..96c04ac`, and the push advanced only `main` as
+`e7dc5a7..96c04ac main -> main`, with no merge commit or force push. Final primary
+HEAD, local `main`, `origin/main`, fresh `FETCH_HEAD`, direct remote `main`, GitHub
+current `main`, and the local material branch all resolved to the material SHA;
+ahead/behind was 0/0, both primary and maintenance worktrees were clean, and the
+remote Maintenance.2 feature branch was absent. The first sandboxed native fetch
+lacked permission to write shared `FETCH_HEAD`; the same approved native-Git read
+succeeded on the authorized native execution surface. This was an execution-
+surface/file-permission issue, not a network/proxy failure, and
+no command-scoped proxy recovery was used. No pull request, tag, GitHub Release, or Release metadata
+action occurred. This pushed-status correction changes only this file and
+`docs/history/milestone_history.md`; it does not self-record its own final pushed
+SHA.
 
 ## Phase 6G-G11D.2B — Primary Search Controls and Automatic-Report Readability Hardening
 
