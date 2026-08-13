@@ -10,6 +10,58 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Maintenance — Codex Environment Lifecycle Atomicity and Self-Healing Hardening
+
+This maintenance is implemented, verified, fast-forwarded, and first-pushed from
+starting pushed `main` `fd8492922106b6a898599f8541c84431ee81ab8a`, tree
+`192e0c6292216eac86a5b1e460c4056ebe750dbd`. Primary commit
+`e676ad7f96ecc83df2912c5edc6a57d4e0bc0420` (`chore: validate Codex
+environment lifecycle hardening`) has tree
+`6faa19e3dbf78f7d2791a87e510a495934c627e1` and the starting baseline as its
+sole parent. Corrective commit `546f70343b0522351f4fa0ba8f21ea6266f57d8c`
+(`fix: accept virtual environment root in authority probe`) has tree
+`a96b6887c22e7f46cb1beca1e70748542b4401f7` and the primary commit as its sole
+parent. Combined scope is exactly one `.codex/environments/environment.toml`
+file / 795 insertions / 34 deletions.
+
+Windows Setup now resolves and verifies the exact Git worktree, serializes
+Setup/Cleanup per normalized root, records package-manifest and lockfile hashes,
+and accepts only Python 3.12 or 3.13 from a non-worktree base interpreter. It
+validates the worktree-local executable, virtual-environment metadata and root,
+editable distribution root, package import roots, pip health, and both Node
+workspaces. An incomplete or mismatched environment is rebuilt; the completion
+marker is invalidated before work and atomically published only after both
+lockfile-fixed installs and final authority/invariant probes succeed. Cleanup
+uses the same mutex and removes only its exact allowlisted worktree descendants.
+The corrective commit permits the virtual-environment root itself where Python
+reports `sys.prefix`, while retaining strict descendant checks for its metadata
+and site-packages.
+
+TOML and all eight embedded PowerShell programs parsed successfully. Real
+lifecycle verification passed existing-environment Setup, repeated idempotent
+Setup with a stable marker payload, missing-marker Python self-healing, Cleanup
+with all ten owned paths absent, and a fresh zero-state Setup restoring Python,
+frontend, WebExtension, and the atomic marker. All runs left tracked files clean
+and all five package/lock hashes unchanged. Final-tree quality gates passed Ruff
+format/lint over 279 files, strict mypy over 179 sources, and 1,719 pytest tests;
+frontend typecheck, default-parallel 46-file / 793-test Vitest, and the 607-module
+production build; and WebExtension typecheck, 12-file / 64-test Vitest,
+production build, and acceptance build. The existing frontend chunk-size and
+test-client deprecation warnings remain informational.
+
+The clean primary `main` fast-forwarded without a merge commit and first-pushed
+only the two material commits as `fd84929..546f703`. Ordinary native HTTPS fetch
+and push succeeded without recovery. Fresh `HEAD`, `FETCH_HEAD`, fetched
+`origin/main`, direct remote `main`, and GitHub connector read-back aligned at
+material with ahead/behind zero/zero. No runtime, API, schema, provider,
+analyzer, evidence, persistence, frontend, or WebExtension production behavior
+changed. Browser, real-Chrome 200%, and live-provider gates were omitted—not
+passed because this is execution-environment maintenance. No credential or
+`.env` access occurred. No remote feature branch, pull request, tag, Release, or
+Release metadata was created or changed. This compact correction changes only
+this file and `docs/history/milestone_history.md`; its own final pushed SHA is
+intentionally not self-recorded.
+
 ## Phase 6G-G11D.2A — Cross-Operation Requested-Language Canonicalization Alignment
 
 G11D.2A is implemented, verified, fast-forwarded, and first-pushed from starting

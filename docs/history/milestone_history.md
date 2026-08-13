@@ -31,6 +31,35 @@ This file is historical, not current runtime authority.
 
 ## Release anchors
 
+## Maintenance — Codex Environment Lifecycle Atomicity and Self-Healing Hardening delivered
+
+This maintenance hardens only the Windows Codex Environment lifecycle. Primary
+commit `e676ad7f96ecc83df2912c5edc6a57d4e0bc0420` has tree
+`6faa19e3dbf78f7d2791a87e510a495934c627e1` and starting pushed `main`
+`fd8492922106b6a898599f8541c84431ee81ab8a` as its sole parent. Corrective
+commit `546f70343b0522351f4fa0ba8f21ea6266f57d8c` has tree
+`a96b6887c22e7f46cb1beca1e70748542b4401f7` and the primary commit as its sole
+parent. Combined scope is exactly one Environment file / 795 insertions / 34
+deletions. Setup now owns exact-root validation, per-worktree mutexing,
+manifest/lock hashing, strict worktree-local Python/editable/import authority,
+Node workspace health, incomplete-state rebuilding, and atomic completion-marker
+publication. Cleanup owns only its exact allowlisted worktree descendants. The
+correction accepts the virtual-environment root itself as a lawful `sys.prefix`
+while retaining descendant enforcement for metadata and site-packages.
+
+Real lifecycle gates passed existing and repeated Setup, stable marker payload,
+missing-marker self-healing, exact Cleanup, and fresh zero-state Setup. Static
+TOML and eight embedded PowerShell parses passed; tracked state and five package/
+lock hashes remained unchanged. Final gates passed Ruff over 279 files, strict
+mypy over 179 sources, 1,719 pytest tests, frontend typecheck plus 46-file /
+793-test Vitest and 607-module build, and WebExtension typecheck plus 12-file /
+64-test Vitest and both builds. The two commits were fast-forwarded and
+first-pushed to `main`; ordinary HTTPS native Git and GitHub connector read-back
+aligned at `546f703` with ahead/behind zero/zero. Runtime/product and live/browser
+gates were unchanged or omitted—not passed. No PR, tag, or Release action
+occurred. The post-push compact correction is restricted to this file and
+`PROJECT_HANDOFF.md`; its own SHA is intentionally not self-recorded.
+
 ## Phase 6G-G11D.2A delivered
 
 Phase 6G-G11D.2A aligns the provider-neutral requested-language handoff into the
