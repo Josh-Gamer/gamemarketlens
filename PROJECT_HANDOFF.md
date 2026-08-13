@@ -10,6 +10,114 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G11D.2B — Primary Search Controls and Automatic-Report Readability Hardening
+
+G11D.2B is implemented, verified, fast-forwarded, and first-pushed as a
+frontend-led bounded runtime-hardening slice with narrow current-authority
+documentation alignment and current-main screenshot refresh. It started from
+pushed `main` `fa8681e9130533f03f63314ebe5c5f10e32fde1b` (`docs: record Codex
+environment governance closure status`), tree
+`f537975ba1d82a6e5c039c5d9f5304d09223a936`, sole parent
+`11c0f13c2bca6cde1d02d3f6371128e850f2da6e`. The delivered G11D.2A material
+`300a40924f25978d8af1d7eea4394bf434ddbf93` is the requested-language
+prerequisite. Material commit `5e767401ed89a2ce22ce41fc87ca862297a61e16`
+(`fix: improve primary search and report readability`) has tree
+`82a4bfe8863bf98d1b0d8a8f6d220d9f58cc1d11`, that starting `main` as its sole
+parent, and exact 17-file / 800-insertion / 166-deletion scope. Its subject
+authority is the [G11D.2B contract](docs/phase_6g_g11d_2b_primary_search_controls_and_automatic_report_readability_hardening.md).
+
+The ordinary primary route now presents one always-visible native
+`Search & metadata language` select beside Game name on wide layouts and below it
+on constrained layouts. Its exact options are English (`en`, default) and
+`简体中文 (Simplified Chinese)` (`zh-Hans`); Platform, Region, and Release or
+edition remain in Advanced search hints. The control selects preferred identity
+labels and profile metadata only: the interface and generated reports remain
+English, Steam review sampling remains fixed to English and Simplified Chinese, and the value is
+not nationality, residence, region, market, or representativeness. Editing it
+remains request-free, invalidates stale aggregate/selection/report state, and the
+next explicit Search plus eligible Wikidata-only or combined dispatch carries the
+exact selected/canonical aggregate-returned language.
+
+Every automatic-report family now keeps its concise scope and critical limitation
+visible while preserving secondary source, sampling, retention, provenance,
+missing-dimension, no-fallback, and truth/credibility/freshness qualifications in
+the native closed-by-default `Source, sampling, and retention details` disclosure.
+Primary metadata shows Research object, actual nested
+`report.source_records.length` as Sources collected, and Generated; Canonical
+source, Report ID, Provider mode, and Provider calls remain under `Technical
+report details`. Player-feedback coverage uses readable English and
+Simplified-Chinese pair cards with explicit collected/source-unavailable status
+and projected counts. All five non-scoring section-status categories, including
+zeros, remain visible. The exact ordered twelve-section index reflows
+three/two/one columns, while claims, evidence, tabs, focus round trips, downloads,
+export bytes, and current-response-only semantics remain unchanged.
+
+Final candidate verification passed Ruff format/lint over 280 files, strict mypy
+over 179 sources, 573 focused Python tests, and clean plus seven-variable-hostile
+1,719-test full pytest runs. Frontend typecheck, 77 focused tests,
+default-parallel 46-file/809-test Vitest, and the 607-module build passed;
+unchanged WebExtension typecheck, 12-file/64-test Vitest, production build, and
+acceptance build passed. Exact inventory remained 23 FastAPI method/path
+operations and 22 health capabilities. Public/current-analysis and
+automatic-report schemas, backend APIs, request fields, sources, providers,
+report core, prompts/budgets, persistence/history, packages/locks, Environment,
+AGENTS, and WebExtension production behavior remained unchanged.
+
+Responsive loopback-only Chrome acceptance passed at 320, 390, 640, 768, 1024,
+1280, and 1440 CSS px without overflow or overlap and with the exact section-index
+reflow. The user manually established and visibly confirmed real Chrome page zoom
+at exactly 200%; the coding agent then observed authoritative zoom `2` and verified
+reflow, request-free keyboard language invalidation, combined-report readability,
+tabs, index/back and inspector focus, download activation, clean page console,
+unchanged URL, and request-free downloads without changing that zoom. The same
+automated browser acceptance outside the manual zoom step proved exact `zh-Hans`
+Search and combined request bodies. Native Windows Save As/filesystem completion
+was omitted as allowed; automated tests own exact filenames, MIME types, bytes,
+and URL revocation. No live IGDB/Twitch, Wikidata, Steam, or OpenAI request and no
+credential, `.env`, Cookie, session, account, payment, user MHTML, or
+private-browser read occurred.
+
+The refreshed synthetic-only PNGs are
+`docs/assets/current/react-provider-neutral-research-route.png` (1425 × 1583,
+991928 bytes, SHA-256
+`3b2ce255c6c8a7358d183ebfbabecef24600c4eae309f410654b569dc6ebc93b`) and
+`docs/assets/current/react-profile-and-steam-result-families.png` (1425 × 1583,
+946647 bytes, SHA-256
+`29436689d911c33e6e75d8e1e0297dad3e4489fbc85d6fc14fe8a7d599a31f5a`). PNG
+signature/dimensions/metadata/privacy checks passed.
+
+Automatic Codex Environment Setup had already supplied the exact worktree
+completion marker, worktree-local Python 3.13 interpreter/editable metadata/direct
+URL, and both Node dependency trees; live authority probes passed with no
+cross-worktree import. No `pip install`, `npm ci`, manual hydration, Environment
+change, or persistent npm/proxy change occurred. One validated GUID-scoped
+repository-external temporary root held test/cache/browser artifacts and was
+deleted exactly after verification; task-owned loopback services were stopped and
+their ports released.
+
+The clean primary `main` fast-forwarded without a merge commit and first-pushed
+only material as `fa8681e..5e76740`. Fresh `HEAD`, `FETCH_HEAD`, local `main`,
+fetched `origin/main`, direct remote `main`, and GitHub connector read-back aligned
+at material with ahead/behind zero/zero. An initial HTTPS native-Git authority read
+failed at the ordinary transport layer; allowlisted diagnosis found generic and
+Git-specific Process proxy signals unset, no relevant Git proxy configuration or
+SSH override, unchanged persistent Windows/Git scopes, and independent DNS
+resolution. One read-only-discovered, exact-remote/ref-validated user-controlled
+loopback proxy-core candidate was used command-scoped only for the already-approved
+Git read/fetch recovery. Later material fetch/read/push succeeded ordinarily.
+Invalid failed attempts were excluded; no repository, Windows, Git, proxy
+application, DNS, Environment, provider, browser, npm, or transport persistence
+occurred, and no live-source permission was implied.
+
+The G11D.2B feature branch remains local-only and absent remotely. Preserved
+stopped G11D.2 and G11D.2A worktrees remained clean and unmodified. No pull
+request,
+merge commit, tag, Release, or Release metadata was created or changed; eight tag
+refs and latest Release `v0.8 — Evidence-to-Decision Workflow` remain unchanged.
+This compact status correction changes only this file and
+`docs/history/milestone_history.md`; its own final pushed SHA is intentionally not
+self-recorded.
+
 ## Maintenance.1 — Codex Environment Governance and Delivery-Record Closure
 
 Maintenance.1 is implemented, verified, fast-forwarded, and first-pushed from
@@ -202,11 +310,12 @@ starting baseline. No remote feature branch, pull request, tag, Release, or Rele
 metadata was created or changed; eight tag refs remain and the latest published
 Release remains `v0.8 — Evidence-to-Decision Workflow`.
 
-G11D.2B frontend search controls and report readability remain unimplemented. Its
-execution contract must be regenerated from the new pushed `main`; the stopped
-attempt's old baseline must not be reused. This compact correction changes only
-this file and `docs/history/milestone_history.md`; its own final pushed SHA is
-intentionally not self-recorded.
+At G11D.2A delivery, G11D.2B remained unimplemented and required regeneration
+from the then-new pushed `main`; that delivery-time fact remains historical. G11D.2B
+is now delivered from the later authoritative baseline and recorded above. The
+stopped earlier attempt's old baseline was not reused. This compact correction
+changes only this file and `docs/history/milestone_history.md`; its own final
+pushed SHA is intentionally not self-recorded.
 
 ## Phase 6G-G11D.1 — Primary-Shell Trust Copy, Current-Authority Reconciliation, and Header Layout Correction
 
