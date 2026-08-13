@@ -343,7 +343,11 @@ function Assert-GmiPythonAuthority {
         $probe.direct_url_path
     ) + @($probe.site_packages)) {
         $canonical = [IO.Path]::GetFullPath([string]$path)
-        if (-not $canonical.StartsWith(
+        if (-not [string]::Equals(
+            $canonical,
+            $venv,
+            [StringComparison]::OrdinalIgnoreCase
+        ) -and -not $canonical.StartsWith(
             $venvPrefix,
             [StringComparison]::OrdinalIgnoreCase
         )) {
