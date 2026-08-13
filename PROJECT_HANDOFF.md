@@ -10,6 +10,77 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Maintenance.1 — Codex Environment Governance and Delivery-Record Closure
+
+Maintenance.1 is implemented, verified, fast-forwarded, and first-pushed from
+starting `main` `21a584ea8b7223c0f909d1048038383cec4c5f35`, tree
+`b11ccde6c77d35e5277a814a2fea95d5c98ec6bf`, sole parent
+`546f70343b0522351f4fa0ba8f21ea6266f57d8c`. Material commit
+`11c0f13c2bca6cde1d02d3f6371128e850f2da6e` (`docs: close Codex
+environment governance gaps`) has tree
+`9d0774abde500aefd0551abd8b95055aac6c3e11`, that starting `main` as its sole
+parent, and exact two-file / 315-insertion / 44-deletion scope:
+
+- `AGENTS.md` now makes automatic Codex Environment Setup the normal exclusive
+  owner of worktree-local Python, frontend, and WebExtension dependency
+  preparation. Ordinary slices cannot repair missing dependencies with manual
+  venv creation, pip installation, or frontend/WebExtension `npm ci`; missing or
+  unhealthy unproven Setup state is an Environment blocker. A separately approved
+  Environment-maintenance slice or explicit one-task user recovery remains the
+  only manual exception, and never proves automatic Setup or client dispatch.
+- The stable HTTPS native-Git recovery rule now activates for an already approved
+  Git action after an ordinary transport failure without a second user
+  confirmation. Every affected task must rerun allowlisted diagnosis, rediscover
+  an unambiguous loopback proxy-core candidate, and validate it with the exact
+  command-scoped `ls-remote` before Git-only fetch/read/push/reconciliation use.
+  It cannot persist an endpoint or mutate Windows, Git, repository,
+  Clash/Mihomo, DNS, TUN, PAC, `NO_PROXY`, Environment, or transport settings,
+  and it cannot be reused for npm, pip, browsers, providers, live sources, other
+  repositories, or unrelated network access.
+- The new [maintenance subject record](docs/maintenance_codex_environment_setup_atomicity_and_self_healing_hardening.md)
+  records the full Setup/Cleanup contract, evidence classification, historical
+  task-specific npm hydration, stable Git recovery boundary, and immutable
+  delivery deviation without changing the Environment blob.
+
+The record corrects the preceding maintenance's evidence classification. Existing,
+repeated, missing-marker, Cleanup, and zero-state results were exact checked-in
+Setup/Cleanup body exercises recorded by the pushed status; shared mutex and
+atomic marker design are statically confirmed. Actual fresh task-start automatic
+Setup and actual task-end automatic Cleanup were not independently verified.
+Created client tasks exposed neither the expected project/lifecycle binding nor
+the dependency/marker artifacts. Exact-body evidence must not be described as
+client automatic-dispatch evidence, and the record does not promote an
+unpreserved standalone concurrency run into a passed gate.
+
+The approved original delivery design intended
+`e676ad7f96ecc83df2912c5edc6a57d4e0bc0420` to remain a local-only validation
+commit followed by independent material-branch blob transfer. Actual pushed
+history instead contains that commit directly after starting
+`fd8492922106b6a898599f8541c84431ee81ab8a`, then corrective
+`546f70343b0522351f4fa0ba8f21ea6266f57d8c`, then status
+`21a584ea8b7223c0f909d1048038383cec4c5f35`. Maintenance.1 records that
+deviation and does not rewrite history.
+
+Static verification passed required/stale phrase gates, complete and staged diff
+review, staged-tree equality, Markdown headings/fences/table/three relative links,
+UTF-8 without BOM, LF/final LF, trailing-whitespace, private-path/endpoint,
+file-mode, and `git diff --check` checks. Environment blob
+`218bbeac5b4525f2074235a835d9bdb6791a4efd`, `pyproject.toml`, all manifests and
+lockfiles, application/runtime/source/test trees, exact 23-operation contract,
+and exact 22-capability assertions remained byte-identical. Python, React,
+WebExtension, browser, real-Chrome 200%, and live-provider gates were omitted—not
+passed—for this governance/documentation-only correction.
+
+The clean primary `main` fast-forwarded without a merge commit and first-pushed
+only material as `21a584e..11c0f13`. Ordinary native HTTPS fetch/read/push
+succeeded without recovery. Fresh `HEAD`, `FETCH_HEAD`, local `main`, fetched
+`origin/main`, direct remote `main`, and GitHub connector read-back aligned at
+material with ahead/behind zero/zero. The correction branch remains local-only
+and absent remotely; no pull request, tag, Release, or Release metadata was
+created or changed. This compact status correction changes only this file and
+`docs/history/milestone_history.md`; its own final pushed SHA is intentionally not
+self-recorded.
+
 ## Maintenance — Codex Environment Lifecycle Atomicity and Self-Healing Hardening
 
 This maintenance is implemented, verified, fast-forwarded, and first-pushed from
@@ -37,12 +108,15 @@ The corrective commit permits the virtual-environment root itself where Python
 reports `sys.prefix`, while retaining strict descendant checks for its metadata
 and site-packages.
 
-TOML and all eight embedded PowerShell programs parsed successfully. Real
-lifecycle verification passed existing-environment Setup, repeated idempotent
-Setup with a stable marker payload, missing-marker Python self-healing, Cleanup
-with all ten owned paths absent, and a fresh zero-state Setup restoring Python,
-frontend, WebExtension, and the atomic marker. All runs left tracked files clean
-and all five package/lock hashes unchanged. Final-tree quality gates passed Ruff
+TOML and all eight embedded PowerShell programs parsed successfully. The pushed
+status recorded exact checked-in body exercises for existing-environment Setup,
+repeated idempotent Setup with a stable marker payload, missing-marker Python
+self-healing, Cleanup with all ten owned paths absent, and a fresh zero-state
+Setup restoring Python, frontend, WebExtension, and the atomic marker. Those
+results are not independent evidence of actual task-start or task-end client
+dispatch; both automatic client lifecycle surfaces remained unverified. All runs
+left tracked files clean and all five package/lock hashes unchanged. Final-tree
+quality gates passed Ruff
 format/lint over 279 files, strict mypy over 179 sources, and 1,719 pytest tests;
 frontend typecheck, default-parallel 46-file / 793-test Vitest, and the 607-module
 production build; and WebExtension typecheck, 12-file / 64-test Vitest,
@@ -50,7 +124,10 @@ production build, and acceptance build. The existing frontend chunk-size and
 test-client deprecation warnings remain informational.
 
 The clean primary `main` fast-forwarded without a merge commit and first-pushed
-only the two material commits as `fd84929..546f703`. Ordinary native HTTPS fetch
+the actual immutable Environment ancestry as `fd84929..546f703`. Although the
+delivery design intended `e676ad7` to remain a local-only validation commit, it
+was pushed as the direct parent of `546f703`; Maintenance.1 records this deviation
+without rewriting history. Ordinary native HTTPS fetch
 and push succeeded without recovery. Fresh `HEAD`, `FETCH_HEAD`, fetched
 `origin/main`, direct remote `main`, and GitHub connector read-back aligned at
 material with ahead/behind zero/zero. No runtime, API, schema, provider,
@@ -88,8 +165,10 @@ normalization remains unchanged.
 
 Final-tree verification passed Ruff format/lint over 279 files, strict mypy over
 179 sources, 360 focused tests, and clean plus seven-variable-hostile 1,719-test
-full pytest runs. Frontend and WebExtension dependencies were lockfile-hydrated
-without manifest or lockfile change; unchanged frontend typecheck,
+full pytest runs. Frontend and WebExtension dependencies were task-specifically
+lockfile-hydrated without manifest or lockfile change; this was not automatic
+Setup evidence and grants no standing ordinary-slice recovery permission.
+Unchanged frontend typecheck,
 default-parallel 46-file / 793-test Vitest, and 607-module build passed.
 Two outer-wait interruptions left precisely attributable frontend Vitest trees;
 each tree was cleaned, zero matching residue was proved, and the identical
@@ -155,11 +234,12 @@ Verification passed Ruff format/lint, strict mypy over 179 sources, 55 focused p
 two exact inventory pytest tests, clean and seven-variable-hostile 1,641-test full
 pytest runs, frontend typecheck / 14 focused tests / default-parallel 46-file and
 793-test Vitest / 607-module build, and unchanged WebExtension typecheck / 12-file
-and 64-test Vitest / production and acceptance builds. A lockfile-fixed
-WebExtension `npm ci` restored the otherwise absent isolated-worktree dependencies;
-package manifests and lockfiles remained byte-unchanged. Requiring only pre-existing
-prepared dependencies is not a viable isolated-worktree verification contract;
-lockfile-fixed `npm ci` must be permitted when that worktree has no `node_modules`.
+and 64-test Vitest / production and acceptance builds. A task-specific
+lockfile-fixed WebExtension `npm ci` restored the otherwise absent isolated-
+worktree dependencies; package manifests and lockfiles remained byte-unchanged.
+That manual historical recovery was not automatic Setup evidence and grants no
+standing ordinary-slice hydration permission; after Maintenance.1, normal
+dependency preparation is owned by automatic Codex Environment Setup.
 Markdown, link, table, Mermaid, encoding, privacy, PNG, mode, and exact scope checks
 passed. Fake-only Chrome acceptance covered the provider-neutral Search/Select and
 IGDB/Wikidata/combined/partial profile paths, separate Steam binding/result,
