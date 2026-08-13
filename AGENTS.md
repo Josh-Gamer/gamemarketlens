@@ -347,44 +347,52 @@ Use this recovery order:
 
 1. First use a supported, network-authorized execution path explicitly provided
    by the current Codex or Environment configuration.
-2. A command-scoped proxy override is permitted only when all of the following
-   are true:
-   - the current slice explicitly authorizes native Git remote delivery;
-   - the configured remote scheme is HTTPS and the failure evidence shows that
-     an HTTP(S) proxy path is relevant;
-   - read-only diagnosis confirmed command-runner Process proxy injection;
-   - Windows User/Machine and Git persistent scopes contain no corresponding
-     erroneous configuration;
-   - the user explicitly provided or confirmed a user-controlled local proxy
-     endpoint for the current task;
-   - that endpoint is currently available;
-   - the override applies only to the exact required native Git remote command;
-   - the override complies with current platform security and network-denial
-     policy; and
-   - it cannot propagate into tests, providers, browsers, or unrelated child
-     processes.
+2. For an already approved native Git remote read or delivery action over HTTPS,
+   the stable command-scoped recovery authority below may be used after an
+   ordinary transport failure. It does not require a second task-specific user
+   confirmation.
 3. If no supported and authorized path exists, or command-scoped recovery fails,
    stop before merge or push. Report the exact required Git action and blocker,
    preserve all authority checks, do not substitute connector-only evidence,
    and do not claim delivery complete.
 
-When the user explicitly authorizes inspection of available local ports for the
-current task, a read-only Windows listener-table query may precede step 2. Use
-`Get-NetTCPConnection -State Listen`, restrict results to loopback listeners, and
-inspect only address, port, owning process ID, and process basename. This is not
-active port scanning. Do not read proxy configuration, process command lines,
-credentials, or unrelated application state, and do not report unrelated
-listeners. A recognizable user-controlled proxy listener is still only a
-candidate, not recovery authority by itself.
+Stable recovery authority activates only when all of the following are true:
 
-The same user instruction must authorize using the discovered candidate for the
-current Git task. First test it through one exact command-scoped native
-`git -c http.proxy=<sanitized-loopback-endpoint> ls-remote ...` read against the
-configured HTTPS remote. Only that successful exact read establishes current
-availability and HTTP(S) transport compatibility. Then apply the endpoint only
-to the required Git fetch, direct-read, or push command. An injected endpoint
-that is not listening, an unavailable or ambiguous listener, and any non-loopback
-or non-proxy listener remain evidence or non-candidates, not recovery endpoints.
+- the current slice already authorizes the exact native Git remote read or
+  delivery action;
+- the configured remote uses HTTPS and an ordinary attempt failed for a network
+  or transport reason, not authentication, MFA, permission, ref, ancestry,
+  non-fast-forward, or repository-integrity reasons;
+- the allowlisted diagnosis above found no repository defect or corresponding
+  persistent Windows or Git configuration defect that must instead be stopped
+  and reported;
+- the current platform does not prohibit outbound network access; and
+- recovery remains limited to the already approved Git action.
+
+For each affected task, rediscover candidates through one read-only
+`Get-NetTCPConnection -State Listen` query. Restrict the result to loopback
+listeners and inspect only address, port, owning process ID, and process basename.
+Do not inspect process command lines, proxy configuration, credentials, or
+unrelated listeners, and do not perform active port scanning. Only a clearly
+recognizable user-controlled local proxy-core process may be a candidate. If no
+such candidate exists, multiple candidates remain ambiguous, a candidate is not
+loopback-only, or credentials would be required, stop.
+
+Evaluate a deterministic, bounded candidate order and validate candidates one at
+a time with the exact current remote and expected ref:
+`git -c http.proxy=<sanitized-loopback-endpoint> ls-remote <configured-https-remote> <expected-ref>`.
+The first successful exact read is the only endpoint authorized for that task;
+stop after it succeeds. An endpoint that is merely present or that worked in an
+earlier task has no authority. If every bounded candidate fails, stop. Never
+record an endpoint, port, process ID, process basename, or availability result as
+stable repository authority; the stable authority is this rediscovery and
+validation procedure.
+
+Apply the validated endpoint only through `git -c http.proxy=...` on the exact
+required native Git `fetch`, `ls-remote` or equivalent direct read, `push`, and
+post-action reconciliation commands for the current repository and slice. Never
+apply it to npm, pip, a provider or live source, a browser, `curl`, another
+repository, or any unrelated network command.
 
 Do not guess a recovery endpoint, select one through port scanning, persist it in
 the repository, expose proxy credentials in command output, or set a blanket
@@ -394,8 +402,11 @@ provider or live-source request.
 An HTTPS Git proxy recovery must be applied only to the exact authorized Git
 remote command. Do not mutate the Process environment, set a shell-wide variable,
 persist Git configuration, apply the path to npm, pip, a browser, or a provider,
-or reuse it as a general network tunnel. Do not apply an HTTPS proxy override to
-an SSH or `git://` remote; use a supported network-authorized path or stop and
+or reuse it as a general network tunnel. Do not modify Windows Process, User, or
+Machine environment; Windows or Git proxy configuration; repository settings;
+Clash or Mihomo configuration; DNS, TUN, PAC, or `NO_PROXY`; the Codex
+Environment; or the remote transport scheme. Do not apply an HTTPS proxy override
+to an SSH or `git://` remote; use a supported network-authorized path or stop and
 report the blocker.
 
 After any successful command-scoped recovery, repeat the applicable delivery
@@ -1683,6 +1694,47 @@ problem.
 
 ## Codex Environment repository workflow
 
+### Automatic Codex Environment dependency ownership
+
+The tracked automatic Codex Environment Setup is the normal and exclusive owner
+of worktree-local Python, frontend, and WebExtension dependency preparation.
+Setup creates or repairs the current worktree `.venv`, installs the editable
+Python development environment, and runs lockfile-fixed `npm ci` for both Node
+workspaces. Cleanup symmetrically owns those dependency trees and its allowlisted
+generated artifacts. Package manifests and lockfiles remain authoritative and
+must not change as a side effect of either lifecycle action.
+
+Ordinary implementation, test, documentation, governance, review, and
+verification slices must not manually create or rebuild `.venv`; run `pip
+install`, `pip install -e`, or dependency upgrades; or run frontend or
+WebExtension `npm ci` as recovery. This supersedes any historical wording that
+treated task-local `npm ci` as a standing isolated-worktree permission. A
+historical record that a particular delivered slice ran `npm ci` remains a fact
+about that task only; it grants no current recovery authority.
+
+Before the first Python or Node invocation in a task, use filesystem and
+repository checks to establish the exact current worktree and confirm that the
+automatic Setup completion marker exists, the worktree-local Python executable
+exists, and both `frontend/node_modules` and `webextension/node_modules` exist.
+Then run the existing exact current-worktree Python authority preflight as the
+first Python invocation and use package-manager metadata or script-listing probes
+before the first project Node script when required by the task. The completion
+marker is supporting evidence, not a substitute for live authority and health
+probes.
+
+If `.venv`, either `node_modules`, the completion marker, editable metadata,
+imports, or a required health probe is missing or unhealthy and successful
+automatic Setup for that exact worktree cannot be proved, stop and report an
+Environment blocker. Do not repair it within an ordinary slice. Manual dependency
+recovery is allowed only inside an explicitly approved Environment-maintenance
+slice or when the user explicitly authorizes one task-specific recovery. Such a
+one-time recovery must be reported as manual and is never evidence that automatic
+Setup or client lifecycle dispatch passed.
+
+The native-Git loopback recovery authority above is Git-only. Its discovered or
+validated endpoint must never be reused for Environment Setup, npm, pip, or any
+other dependency operation.
+
 ### Tracked configuration and generated-file boundary
 
 `.codex/environments/environment.toml` is Git-tracked, project-level
@@ -1741,16 +1793,16 @@ worktree acceptance.
 
 ### Fresh-worktree acceptance
 
-According to the affected scope, confirm before any manual installation that
-`.venv` and `frontend/node_modules` already exist. Verify Python editable
-distribution metadata, confirm `direct_url.json` proves an editable
-installation, and prove imports resolve to the current validation worktree
-rather than the primary checkout or another worktree. Exercise affected Python
-and frontend quality Actions; affected FastAPI, React, and Streamlit launch
+According to the affected scope and without manual dependency installation,
+confirm automatic Setup created `.venv`, `frontend/node_modules`,
+`webextension/node_modules`, and its completion marker. Verify Python editable
+distribution metadata, confirm `direct_url.json` proves an editable installation,
+and prove imports resolve to the current validation worktree rather than the
+primary checkout or another worktree. Exercise affected Python, frontend, and
+WebExtension quality Actions; affected FastAPI, React, and Streamlit launch
 behavior; backend, frontend, and proxy health; configured ports; React strict
-port behavior; FastAPI without reload; Cleanup; and final clean Git status.
-Never install missing dependencies manually and then claim automatic Setup
-passed.
+port behavior; FastAPI without reload; Cleanup; and final clean Git status. Never
+install missing dependencies manually and then claim automatic Setup passed.
 
 A validation-only worktree may be detached at the expected exact commit.
 Detached HEAD is not a blocker when HEAD matches that commit, the worktree is
