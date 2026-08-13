@@ -449,28 +449,28 @@ to read File contents; it retains fresh multipart uploads and current successful
 preview gating, while the backend remains ingestion and analysis authority.
 
 At E5/G7.1 delivery, Manual Intake owned the progressive provider-specific identity
-workflow and React independently called the two identity routes. G11D later moved
-ordinary Search to the aggregate owner described above. Advanced retains preferred
-language and isolated exact-ID IGDB compatibility, and the zero-request manual
-fallback still opens Manual research. G3 keeps the historical IGDB card and candidate order
-while making first-release year and version/parent context visible and putting
-alternative/localized titles, match reasons, and ambiguity notes inside one
-request-free per-candidate disclosure. Its trust copy labels that material as
+workflow and React independently called the two identity routes. That remains
+historical delivery-time truth. G11D moved ordinary Search to the aggregate owner
+above, and G11D.2B placed the fixed English/Simplified-Chinese language selector on
+the ordinary primary form. Advanced retains only platform, region, and release/
+edition search hints plus isolated exact-ID IGDB compatibility; the zero-request
+manual fallback still opens Manual research. G3 keeps the historical IGDB card and
+candidate order while making first-release year and version/parent context visible
+and putting alternative/localized titles, match reasons, and ambiguity notes inside
+one request-free per-candidate disclosure. Its trust copy labels that material as
 IGDB/repository-projected context rather than verification, evidence, or scoring.
 
-React stores confirmed identity as title, confirmation kind, and revision only.
-App separately owns the G4 automatic-report-only IGDB ID/title/selection revision.
-Only IGDB confirmation creates it. Within that selection, G9B Review and Confirm
-may create one volatile Steam AppID/expected-title binding with a monotonic
-composite research-object revision and zero request. Binding change/clear aborts
-and clears stale composite work; selection invalidation clears both. Manual/
-Wikidata confirmation and every identity-invalidating edit/search/change/clear/
-reset/restore/applied-handoff lifecycle clear them, while objective edits and
-ordinary shell switching preserve them. `Continue to profile report` is zero-
-request, scrolls/focuses the report scope, and does not generate. The selected and
-composite objects have no edge to the identity public shape, handoff, draft, dirty
-calculation, URL/history, browser storage, Custom, Project Records, D1, evidence,
-or persistence.
+The ordinary route owns one volatile provider-neutral selected identity with its
+selection revision and preserved provider members. IGDB-only, Wikidata-only, and
+combined selections dispatch G4, G11B, and G11C respectively; selection itself
+requests no report. An exact-IGDB-member selection may separately own one volatile
+Steam AppID/expected-title binding and monotonic composite revision. Binding
+change/clear aborts and clears only stale Steam work; ordinary selection
+invalidation clears the selected identity and dependent binding. Profile-source
+identity mismatch invalidates the whole selection, while Steam identity mismatch
+invalidates only the binding. The selected identity and binding have no edge to
+Manual Intake association, Custom handoff, browser draft, dirty calculation, URL/
+history, browser storage, Project Records, D1, accepted evidence, or persistence.
 `ManualIntakeWorkspace` additionally owns one monotonically increasing, process-
 memory confirmation epoch and one volatile association for the complete current
 candidate workspace. The epoch increments only for a new explicit non-null
@@ -1155,15 +1155,17 @@ G2.1 adds only React-derived status counts and local focus transitions over that
 same envelope. Its section and Top-finding navigation and inspector lifecycle issue
 zero requests and mutate no URL, history, local storage, or session storage.
 
-The separate G4 sequence begins only after explicit IGDB confirmation and explicit
-Generate. React posts only ID, selected title, and revision. FastAPI preflights
-research-report OpenAI configuration, then the independent source service acquires
-and validates one token, performs one fixed exact-ID Games query, strictly projects
-the upstream item/URL, revokes the token, and only after cleanup passes one validated
-material to the shared core for exactly one extraction and one synthesis call.
-Strict API/TypeScript cross-checks publish the same current-response presenter and
-downloads. A same-selection failure preserves the prior valid result; a new
-selection aborts/invalidates only stale selected runs/results.
+The separate G4 operation sequence begins only after the ordinary aggregate has
+published an IGDB-only selected identity and the analyst explicitly chooses
+Generate. React posts only the selected IGDB ID, title, and selection revision.
+FastAPI preflights research-report OpenAI configuration, then the independent source
+service acquires and validates one token, performs one fixed exact-ID Games query,
+strictly projects the upstream item/URL, revokes the token, and only after cleanup
+passes one validated material to the shared core for exactly one extraction and one
+primary selection call. Strict API/TypeScript cross-checks publish the same current-
+response presenter and downloads. A same-selection failure preserves the prior
+valid result; a new aggregate Search or selection aborts/invalidates only stale
+selected runs/results.
 
 The separate G9B sequence begins only after that selected object receives an
 explicitly reviewed Steam AppID/expected-title binding. Review and Confirm performs

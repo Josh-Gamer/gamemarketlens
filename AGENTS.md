@@ -750,11 +750,12 @@ deployment, authentication, and multi-user operation remain separately gated.
   route is the sole nineteenth operation, and its capability-isolated strict
   user-page begin/submit/cancel route is the sole twentieth. Both reuse the
   selected IGDB + Steam guard and report presenter without changing G9B/G9B.2;
-  only the backend requests the four fixed Steam review strata. React starts
-  Wikidata and configured
-  IGDB independently
-  from one explicit game-name Search, appends nonempty groups in completion order,
-  and performs no cross-provider merge, ranking, automatic confirmation, or
+  only the backend requests the four fixed Steam review strata. The ordinary React
+  route sends one explicit game-name Search to the G11A aggregate operation; React
+  does not call the IGDB and Wikidata identity routes itself. The aggregate reuses
+  those bounded services, preserves every strict provider record, publishes
+  provider-neutral matches, and still requires explicit local selection. It creates
+  no cross-provider truth winner, quality score, automatic confirmation, or
   automatic fallback. G3 keeps IGDB provider-local order and uses only the current
   public candidate response to show UTC first-release year, version/parent context,
   ordered alternative/localized titles, match reasons, and ambiguity notes; its
@@ -928,84 +929,73 @@ The durable runtime baseline is:
   selector. Raw review text, author/account identity, and browser capsules are
   not retained, and language is not a nationality, region, or market proxy;
 - a local React + TypeScript workspace whose default is one continuous
-  `Research a game` path: the existing progressive identity flow, a visible
-  one-source IGDB profile scope, explicit `Continue to profile report` focus,
-  explicit `Generate profile report`, and the selected current response.
-  One secondary `Advanced tools` action opens exactly four tools: `Manual
-  research`, `Custom analysis`, `Saved analysis records`, and
-  `Examples and technical demos`. Manual research feeds only the existing
-  Custom Analysis workflow, Saved analysis records is not automatic-report
-  history, and the checked-in synthetic automatic-report catalogue lives only
-  under the explicit Automatic report technical demo leaf. The compact health
-  state is independent from catalogue and run state; initial mount requests
-  health only. The analysis-example and automatic-report catalogues each load
-  once only after entry into their own explicit leaf, and Project Records remains
-  unrequested until its tool is opened. App owns one automatic-report-only
-  volatile IGDB ID/title/selection revision created only by explicit IGDB
-  confirmation. Within that selection, an explicit zero-request Review and
-  Confirm flow may create one volatile Steam AppID/expected-title binding and a
-  monotonic composite research-object revision. Changing or clearing the binding
-  aborts and invalidates only stale composite work; selection invalidation clears
-  both objects. Manual/Wikidata confirmation and identity-invalidating edit/
-  search/change/clear/reset/restore/applied-handoff lifecycle clear the selected
-  object and binding; objective edits and ordinary shell switching preserve them.
-  The one-source Generate action remains separate and byte-compatible; the bound
-  two-source action starts with the seventeenth direct operation, and only an exact
-  eligible age-gate plus explicit Prepare/extension Send uses the eighteenth
-  user-page operation. A separate explicit bilingual action uses the nineteenth
-  direct operation and, after its own isolated grant, the twentieth user-page
-  operation; it preserves prior current-response state on pending/failure and
-  shows only pair status and aggregate counts. Continue, opening
-  Advanced, and ordinary back navigation make no request and mutate no URL,
-  history, or browser storage. G7.1 keeps provider-wide `About Wikidata` and
-  `About IGDB` links in one stable source-introduction location. Candidate links
-  use only the exact Wikidata QID URL or the optional strictly derived IGDB game
-  URL; a missing/non-linkable IGDB slug leaves the candidate confirmable and shows
-  neutral link-unavailable text without falling back to the IGDB homepage. Manual
-  and Wikidata actions state their current Manual research role and invoke App-owned
-  focus-managed navigation; the IGDB action states report selection and performs no
-  report request until the later explicit Generate action.
-  The shared MUI theme/primitives foundation supports a
-  search-first Manual Intake workbench: `Find and confirm game` is the first and
-  always-visible layer, while manual research tools, mapping review, and draft
-  recovery are explicit secondary disclosures and `Send to analysis` remains
-  discoverable. The workbench retains bounded atomic competitor and feedback
-  batch entry, bounded explicit competitor CSV and feedback TXT/CSV candidate file
-  import, review-state filtering, card-density controls, selected review actions,
-  bounded process-memory candidate find, and independent bounded process-memory
-  competitor/feedback candidate sorting. Manual Intake owns the sole top-level
-  volatile provider-neutral identity workflow with one game-name field and one
-  explicit `Search games` action that starts Wikidata and configured IGDB
-  independently. Nonempty source groups append in completion order, which is not
-  a quality ranking; provider failures are isolated, duplicates remain separate,
-  and every candidate requires explicit confirmation. A manual entered-title
-  action remains the zero-request terminal fallback inside the secondary `Can't
-  find the right game?` disclosure and continues directly to Advanced → Manual
-  research; exact IGDB ID and provider-specific hints remain inside collapsed
-  Advanced options. Manual Intake owns the
-  confirmed identity and optional research objective as separate volatile values,
-  plus the sole workspace-level, process-memory-only candidate-to-game association.
-  A workspace-owned monotonic confirmation epoch—not title or panel revision—owns
-  association identity. The first candidate commit in an empty workspace associates
-  with the then-current confirmation; candidate work and any prior association are
-  preserved across identity changes, while a nonempty unbound/stale workspace never
-  binds automatically. A new confirmation, including the same title, requires a
-  fresh explicit association before title/objective-bearing handoff. The analyst may
-  instead continue explicitly with the same fresh approved Files and empty title and
-  business question, or Reset Manual Intake. Objective editing never invalidates a
-  current association. Association is an analyst-controlled page-session scope
-  decision, not game/source/mapping verification or evidence. Identity, objective,
-  confirmation epoch, and association stay outside browser draft v1 and its dirty
-  calculation, while confirmation classification plus all provider identity metadata
-  remain excluded from every handoff, Custom request, Project Record, D1 path,
-  current-analysis report/export, and decision brief. G4's separate selected object
-  contains only confirmed IGDB ID/title/revision and never uses the association or
-  handoff. Title and objective are user-supplied scope,
-  not accepted evidence or external verification. `CompletedResultPanel`
-  owns the authoritative current-response Structured Review shortlist and
-  volatile decision triage over opportunities, risks, and recommendation
-  candidates, plus the explicit disclosure-gated `decision_brief_v1` Markdown
-  download generated only from one valid current response and its live triage;
+  `Research a game` path. One explicit Search sends one aggregate request,
+  preserves the original IGDB/Wikidata provider records, presents provider-
+  neutral matches, and requires explicit selection. Its always-visible native
+  `Search & metadata language` selector offers only English (`en`, default) and
+  Simplified Chinese (`zh-Hans`); platform, region, and release/edition remain
+  under `Advanced search hints`. Search and selection do not acquire a profile,
+  create evidence, or generate a report. The selected identity dispatches the
+  existing IGDB-only, Wikidata-only, or combined profile operation. A successful
+  combined one-source partial remains publication; an exact profile-source
+  identity mismatch invalidates the whole selected identity;
+- an exact-IGDB-member selection may separately create one volatile Steam
+  AppID/expected-title binding with zero request. The compatible profile action
+  and result remain available. The separate normal Steam action uses only G10B
+  and never presents Wikidata as part of that result. Binding identity mismatch
+  clears only the binding; ordinary failures preserve lawful selection,
+  binding, and compatible current responses. Only the exact eligible same-AppID
+  age-gate outcome exposes the existing explicit Prepare/extension continuation;
+- one secondary `Advanced tools` action opens exactly six tools: `Game identity
+  diagnostics`, `Exact-ID IGDB compatibility`, `Manual research`, `Custom
+  analysis`, `Saved analysis records`, and `Examples and technical demos`.
+  Diagnostics is read-only and request-free; exact-ID compatibility is isolated
+  from ordinary selection. Initial mount requests health only. The analysis and
+  automatic-report catalogues load only from their own explicit leaves, Project
+  Records mounts only after its tool is entered, and Manual Intake draft
+  discovery remains owned by Manual research. Ordinary navigation, language
+  editing, selection, binding review, inspector use, and downloads add no URL,
+  history, or browser-storage state;
+- one strict automatic-report current-response owner and shared presenter keep
+  compatible checked-in, profile, and Steam results isolated while preserving
+  concise visible scope and critical limitations, actual nested Source Record
+  count, all five non-scoring status counts, the exact responsive twelve-section
+  index, deterministic Top-finding and inspector focus round trips, Report /
+  Evidence / Markdown / JSON tabs, and exact browser-local downloads. Secondary
+  source, sampling, retention, provenance, no-fallback, and truth/credibility/
+  freshness qualifications remain available in native disclosures;
+- Advanced Manual research retains the search-first Manual Intake workbench for
+  analyst-supplied material, not ordinary provider search. The zero-request
+  entered-title fallback remains under `Can't find the right game?` and opens
+  Manual research; the optional research objective, candidate forms, mapping
+  review, Steam News Source Candidates, and browser-draft recovery feed only the
+  existing Custom Analysis workflow. The workbench retains bounded atomic
+  competitor and feedback batch entry, bounded explicit candidate file import,
+  review-state filtering, card-density controls, selected review actions,
+  bounded process-memory find, and independent bounded process-memory sorting.
+  Manual Intake owns its confirmed manual scope and optional research objective
+  separately from one volatile whole-workspace candidate association. A
+  workspace-owned monotonic confirmation epoch—not title or panel revision—owns
+  association identity. The first candidate commit in an empty workspace
+  associates with the then-current manual confirmation; candidate work and any
+  prior association are preserved across identity changes, while a nonempty
+  unbound/stale workspace never binds automatically. A new confirmation,
+  including the same title, requires a fresh explicit association before
+  title/objective-bearing handoff. The analyst may instead continue with the
+  same fresh approved Files and empty title/business question, or Reset Manual
+  Intake. Objective editing never invalidates a current association.
+  Association is an analyst-controlled page-session scope decision, not game,
+  source, mapping, or evidence verification. Identity, objective, confirmation
+  epoch, association, and provider metadata remain outside browser draft v1,
+  Custom requests, Project Records, D1, accepted evidence, current-analysis
+  reports/exports, and the decision brief. Ordinary selected-game provider IDs
+  and revisions likewise never use the Manual Intake association or handoff.
+  Title and objective are user-supplied scope, not accepted evidence or
+  external verification. `CompletedResultPanel` owns the authoritative current-
+  response Structured Review shortlist and volatile decision triage over
+  opportunities, risks, and recommendation candidates, plus the disclosure-
+  gated `decision_brief_v1` Markdown download generated only from one valid
+  current response and its live triage;
 - React generally does not read externally selected File contents. The sole
   exception is an explicit, bounded, Manual Intake-only local candidate import
   action used to create non-evidence Candidate rows. Custom Analysis continues

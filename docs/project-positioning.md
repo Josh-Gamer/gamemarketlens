@@ -518,14 +518,15 @@ Only an exact age-gate outcome exposes explicit Prepare, cancel, and
 user-declared unsupported-assurance actions, while an accepted extension bridge
 triggers the paired submit through the ordinary React API client. The token remains
 outside rendered state, and no handoff state is written to URL or browser storage.
-Manual Intake owns progressive
-volatile identity search, per-provider states, explicit confirmation, a separately
-controlled research objective, the Steam News Source Candidate panel, mapping
-forms, analyst notes, and one explicit same-origin saved draft. It also owns the
-whole-workspace association and monotonic confirmation epoch that guard title-
-bearing reuse without deleting candidate work. Identity, objective, epoch, and
-association remain excluded from draft v1. App receives only the unchanged fresh
-Files/counts/title/question allowlist; it never receives association state.
+Manual research no longer owns the ordinary provider search. It retains the
+zero-request entered-title fallback, a separately controlled research objective,
+the Steam News Source Candidate panel, mapping forms, analyst notes, and one
+explicit same-origin saved draft for Custom Analysis preparation. Manual Intake
+also owns the whole-workspace association and monotonic confirmation epoch that
+guard title-bearing reuse without deleting candidate work. Identity, objective,
+epoch, and association remain excluded from draft v1. App receives only the
+unchanged fresh Files/counts/title/question allowlist; it never receives association
+state or ordinary provider records.
 `CompletedResultPanel` owns live triage, its disclosure-gated current-
 response brief, and only a narrow explicit save capture. App coordinates typed
 handoffs, navigation, and overwrite confirmation. Custom owns Files and the

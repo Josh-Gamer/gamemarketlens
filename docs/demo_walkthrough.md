@@ -261,52 +261,53 @@ Inventory remains 23 operations and 22 health capabilities. G11D changes fronten
 ownership only; persistence/history, live-provider acceptance, and wider source
 orchestration remain separately gated.
 
-## Optional selected Wikidata-only profile report demo
+## Optional selected Wikidata-only primary-route report demo
 
-Use only injected fake `wbgetentities` and OpenAI dependencies; do not read `.env`
-or make a live request. In **Advanced tools → Examples and technical demos →
-Game match technical preview**, resolve a synthetic Wikidata-only likely-game
-match and choose **Select**. Confirm that selection makes no profile or report
-request, that `runtime_report_supported` is true only for this Wikidata-only
-combination, and that combined IGDB + Wikidata remains unsupported.
+Use only injected fake aggregate, `wbgetentities`, and OpenAI dependencies; do
+not read `.env` or make a live request. Start on **Research a game**, choose the
+desired **Search & metadata language**, and run one aggregate Search. Select a
+synthetic Wikidata-only likely-game match. Confirm that Search and selection
+make no profile or report request, that the selected identity is report-
+eligible, and that combined IGDB + Wikidata selection is a separately supported
+primary-route case rather than an unsupported state.
 
-Choose **Generate Wikidata-only report**. The fake backend receives exactly one
+Choose **Generate profile report**. The fake backend receives exactly one
 six-field `POST /api/research-reports/wikidata-game-profile`, preflights the fake
-report provider, reacquires the exact selected QID with the fixed `wbgetentities`
-request, and makes the bounded two-call report path. Show the one Wikidata Source
-Record, readable linked-item labels with their retained QIDs, any unresolved
-QID-only fallbacks, exact entity URLs in evidence, explicit count-based
-limitations, section status, evidence inspector, keyboard/focus round trip, and
-Markdown/JSON downloads. The fake G11B.1 source may make at most one labels-only
-batch for the first 32 stable unique linked QIDs; this remains the same
-community-maintained source. State that only the bounded description can reach
+report provider, reacquires the exact selected QID with the fixed
+`wbgetentities` request, and makes the bounded two-call report path. Show the one
+Wikidata Source Record, readable linked-item labels with retained QIDs, any
+unresolved QID-only fallbacks, exact entity URLs in evidence, explicit count-
+based limitations, section status, evidence inspector, keyboard/focus round
+trip, and Markdown/JSON downloads. The fake G11B.1 source may make at most one
+labels-only batch for the first 32 stable unique linked QIDs; this remains the
+same community-maintained source. Only the bounded description can reach
 extraction; raw claims, search candidates, linked QIDs, linked labels, and
 label-stage details cannot.
 
-Exercise a synthetic source failure and title-drift failure. Confirm the prior
-compatible result remains reviewable after a failed retry, while input edit,
-selection change, clear, Resolve, cancel, or unmount invalidates or ignores stale
-work. Leave and return to the leaf to prove mounted volatile continuity without a
-new request. Close with the boundary: G11B is the sole twenty-second operation and
-one current-response Wikidata source, not G11C, primary-route cutover, report
-history, persistence, or live-provider acceptance.
+Exercise a synthetic source failure and title-drift failure. Confirm that an
+ordinary failed retry preserves the prior compatible result, while an input
+edit, new Search, selection change, or explicit clear invalidates stale work.
+Open Advanced tools and return to prove ordinary mounted continuity without a
+new report request. Close with the boundary: G11B remains the sole twenty-second
+operation and one current-response Wikidata source. G11D changes only ordinary
+dispatch ownership; it adds no combined source to this result, report history,
+persistence, or live-provider acceptance.
 
 ## Optional selected IGDB game-profile report demo
 
-Use only injected fake Twitch/IGDB/OpenAI dependencies; do not read `.env` or make
-a live request for this walkthrough. On `Research a game`, run the fake
-identity search and explicitly confirm an IGDB candidate. Point out that
-confirmation makes a volatile automatic-report-only ID/title/revision available,
-but sends no report request. `Continue to profile report` only moves focus to
-the scope heading.
+Use only injected fake aggregate, Twitch/IGDB, and OpenAI dependencies; do not
+read `.env` or make a live request for this walkthrough. On **Research a game**,
+run one fake aggregate Search and select an IGDB-only match. Point out that Search
+and selection preserve the exact IGDB member and selection revision but send no
+profile or report request.
 
 Before generation, show the selected title/ID and disclosures: one third-party
 exact-ID IGDB game-profile source, current-response-only retention, and no player
 feedback, competitors, market context, or recent announcements. Choose
 **Generate profile report** exactly once and show the exact existing G4 POST. The
 fake backend demonstrates token → validate → one Games request → revoke before one
-extractor and one synthesizer invocation; it is contract behavior, not a live-
-provider quality claim.
+extractor and one primary-selector invocation; it is contract behavior, not a
+live-provider quality claim.
 
 Use the same section summary, twelve-section index, Top findings, evidence
 inspector, tabs, and exact downloads. In the Source Record, show third-party IGDB
@@ -876,35 +877,36 @@ Chrome/Edge handoff only after the exact eligible redirect; it is not challenge
 automation, live-provider acceptance, manual HTML upload, Firefox/Safari support,
 or a broad browser connector. C1 IGDB and E5 one-call Wikidata remain identity-only.
 
-The demo may show one name Search starting both existing routes independently,
-source states and completion-ordered groups, lightweight CC0 Wikidata cards, rich
-IGDB cards when configured, their current-response release/relation context and
-request-free detail disclosures, Advanced exact-ID-only lookup, manual zero-call
-fallback, explicit confirmation, and identity/objective separation. Do not imply
-completion order is quality, that either backend calls the other, or that the UI
-merges, deduplicates, reconciles, or ranks candidates across providers. G3 does not
-add candidate-specific IGDB links, deterministic non-game filtering, response
-reconciliation, scoring, automatic selection, enrichment, or provider validation.
-That link statement is historical: G7.1 later adds only the strictly derived
-request-free IGDB record anchor while preserving every other listed boundary.
+The demo may show one name Search sending one aggregate request, visible provider
+states, preserved lightweight Wikidata and rich IGDB provider records, explicit
+provider-neutral selection, current-response release/relation context, request-free
+detail disclosures, isolated Advanced exact-ID lookup, the manual zero-call
+fallback, and identity/objective separation. React does not call the two provider
+routes itself. Do not imply that provider status or record order is a quality
+ranking, that either provider calls the other, or that aggregation creates a truth
+winner, credibility score, automatic confirmation, or fallback. G3 does not add
+deterministic non-game filtering, scoring, automatic selection, enrichment, or
+provider validation. G7.1 adds only the strictly derived request-free IGDB record
+anchor.
 
 Do not claim credentials or tokens exist in the repository, that automated tests
 made live provider calls, that bounded Hades acceptance validates broad candidate
 quality, or that confirmation starts acquisition, creates evidence, or persists
-identity. Do not claim identity export, provider registry, backend aggregation,
-automatic fallback, post-selection enrichment, or additional provider support.
-Schema `3c.3`, current-analysis mock default and OpenAI competitor-summary-only
-scope, deterministic analyzers, and normalized current-run `cmp-*` / `fb-*`
-evidence remain unchanged. G1 adds the separate checked-in-packet foundation and
+identity. Do not claim an identity catalogue/registry, automatic fallback, post-
+selection enrichment, or providers beyond the current bounded operations. Schema
+`3c.3`, current-analysis mock default and OpenAI competitor-summary-only scope,
+deterministic analyzers, and normalized current-run `cmp-*` / `fb-*` evidence
+remain unchanged. G1 adds the separate checked-in-packet foundation and
 `automatic_research_report_v1`; G2 adds one checked-in example catalogue/run pair
-and a current-response React preview. G4 adds one selected exact-ID IGDB game-
-profile source through the same report core/presenter. G11B adds one exact-QID
-Wikidata-only report and G11C adds one Advanced-only combined/partial exact-source
-profile report with conservative visible differences. G9B adds only one explicitly
-bound fixed Steam Store page beside that reacquired profile in a separate limited
-run. Any additional source, broader player reviews, competitor/market/recent-announcement
-research, representative-market interpretation, end-to-end multi-source
-orchestration, cache, background job, history, and generic connectors remain absent.
+and a current-response React preview. G4 adds one selected exact-ID IGDB profile;
+G11B adds one exact-QID Wikidata-only profile; and G11C adds the primary-route
+combined/partial exact-source profile with conservative visible differences. G9B
+adds only one explicitly bound fixed Steam Store page beside a reacquired IGDB
+profile in a separate limited internal run, while G10B owns the normal bounded
+Steam player-feedback result. Any additional source, broader player reviews,
+competitor/market/recent-announcement research, representative-market
+interpretation, true IGDB + Wikidata + Steam orchestration, cache, background job,
+history, and generic connectors remain absent.
 
 Do not imply a durable candidate registry, multiple or named drafts, autosave,
 arbitrary React project editing, saved-file recovery, automatic rerun, general
