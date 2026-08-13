@@ -166,8 +166,15 @@ The current React workflow opens on one continuous **Research a game** path. One
 explicit **Search games** action sends one
 `POST /api/game-identities/matches/resolve`, presents one provider-neutral aggregate
 result, preserves its IGDB/Wikidata provider records, and requires the analyst to
-select one game. Search and selection do not acquire a profile, create evidence, or
-generate a report. The selected identity then dispatches the existing G4 IGDB-only,
+select one game. The always-visible **Search & metadata language** selector offers
+only **English** (`en`) and **简体中文 (Simplified Chinese)** (`zh-Hans`), with English
+the default. It controls preferred identity labels and profile metadata; the
+interface and generated reports remain English, Steam review sampling keeps its
+independent fixed English/Simplified-Chinese pair contract, and the selector is not
+nationality, residence, region, market, or representativeness. Platform, region,
+and release/edition hints remain under **Advanced search hints**. Search and
+selection do not acquire a profile, create evidence, or generate a report. The
+selected identity then dispatches the existing G4 IGDB-only,
 G11B Wikidata-only, or G11C combined profile operation. A successful G11C one-source
 partial response is truthful publication, while a profile-source identity mismatch
 invalidates the whole selection.
@@ -185,9 +192,11 @@ Configured selected-profile research-report OpenAI extracts only source-local
 facts with exactly one declared-segment reference per draft and the exact current
 per-fact-type owner-slot quotas, the second call selects primary fact IDs without
 prose, and shared Python
-constructs the current response. The shared presenter shows all twelve sections,
-a non-scoring
-five-state status summary, exact section/top-finding focus round trips, an
+constructs the current response. The shared presenter keeps a concise scope and
+critical limitation visible, moves secondary trust detail into native disclosures,
+shows actual nested Source Record count as primary metadata, keeps all five exact
+non-scoring status counts visible, and uses a three/two/one-column section index.
+It preserves all twelve sections, exact section/top-finding focus round trips, an
 immediate focus-managed claim → fact → source inspector, and browser-local
 Markdown/JSON downloads. Its Evidence view distinguishes IGDB and Steam Store
 records and states that relationship resolution does not independently verify
@@ -304,15 +313,15 @@ still the current preparation path before Custom Analysis; its planned future
 role is refinement, correction, private input, and analyst override after or
 beside an automatic report, not an already-shipped redesign.
 
-Manual Intake now owns one provider-neutral volatile identity workflow. One game-
-name field and one explicit Search start Wikidata and configured IGDB
-independently; each source reports its own status, and nonempty source groups
-append in completion order without cross-provider merge, deduplication, ranking,
-or automatic confirmation. Completion order records timing, not quality. The
-manual entered-title action remains the zero-request credential-free terminal
-fallback inside the secondary **Can't find the right game?** disclosure and opens
-Advanced → Manual research. Preferred language, IGDB hints, and exact IGDB ID live inside
-collapsed Advanced options; exact ID calls only the unchanged IGDB operation.
+Historically, Phase 6E-E5 made Manual Intake own one progressive identity workflow:
+one Search started Wikidata and configured IGDB independently, and provider groups
+appeared in completion order. That delivery-time behavior remains historical. G11D
+later moved ordinary ownership to one backend provider-neutral aggregate Search and
+one explicit unified-game selection. The current always-visible **Search & metadata
+language** selector offers only English (`en`) and Simplified Chinese (`zh-Hans`),
+while platform, region, and release/edition remain under **Advanced search hints**.
+The manual entered-title fallback remains in **Can't find the right game?** and
+opens Advanced → Manual research; exact-ID IGDB compatibility remains isolated.
 
 `POST /api/game-identities/resolve` remains the sole twelfth operation and keeps
 its strict models, at-most-five rich candidate response, Model D token lifecycle,
@@ -423,9 +432,10 @@ remains an experimental or optional bounded helper rather than the primary game-
 name-first happy path, and all runtime boundaries remain unchanged.
 
 There is no identity persistence, catalogue, index, cache, background job,
-generic connector framework, backend provider aggregation, cross-provider
-reconciliation, automatic provider fallback, or automatic Steam fallback. The
-current multi-source behavior is bounded React fan-out over two existing routes.
+generic connector framework, cross-provider truth winner, automatic provider
+fallback, or automatic Steam fallback. The ordinary route uses one bounded backend
+provider-neutral aggregate over the existing identity services; its selected game
+then dispatches only the eligible existing profile operation.
 
 ## Current capabilities
 
@@ -850,13 +860,14 @@ Analysis, saved-analysis, examples, and diagnostics remain secondary.
 
 ![Current provider-neutral Research a game route](docs/assets/current/react-provider-neutral-research-route.png)
 
-This current-main image shows the ordinary unified game-match and explicit
-selection journey.
+This current-main image shows the wide Search card, visible fixed language selector,
+one aggregate result, and explicit unified-game selection.
 
 ![Current profile and Steam result families](docs/assets/current/react-profile-and-steam-result-families.png)
 
-This current-main image shows the compatible profile action/result and the
-separate exact-IGDB-member Steam-backed family without implying Wikidata
+This current-main image shows compatible profile and Steam result families plus the
+readable current-response scope, primary metadata, bounded bilingual coverage,
+non-scoring five-state summary, and report navigation without implying Wikidata
 participation in the Steam result.
 
 ![Current Structured Review and analyst decision workflow evidence](docs/assets/current/react-structured-review-decision-workflow.png)
@@ -914,7 +925,10 @@ API base for a built frontend.
 The ordinary **Research a game** route owns the G11A aggregate. One explicit
 **Search games** sends one no-store `POST /api/game-identities/matches/resolve`,
 preserves every original provider record, and lets the user explicitly select one
-volatile game identity. A separate Generate action dispatches the eligible existing
+volatile game identity. **Search & metadata language** is always visible with only
+English (`en`, default) and **简体中文 (Simplified Chinese)** (`zh-Hans`); platform,
+region, and release/edition remain under **Advanced search hints**. A separate
+Generate action dispatches the eligible existing
 IGDB-only, Wikidata-only, or combined profile operation; Search and selection make
 no report request.
 

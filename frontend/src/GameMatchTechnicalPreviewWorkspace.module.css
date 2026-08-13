@@ -35,9 +35,24 @@
 
 .form {
   display: grid;
-  gap: 8px;
+  gap: 12px;
   margin-top: 12px;
-  max-width: 48rem;
+  width: 100%;
+}
+
+.primarySearchFields {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr) minmax(14rem, 18rem);
+  min-width: 0;
+}
+
+.searchField,
+.languageField {
+  align-content: start;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
 }
 
 .form label,
@@ -46,6 +61,7 @@
 }
 
 .form input,
+.form select,
 .hintGrid input {
   background: var(--gmi-color-surface);
   border: 1px solid var(--gmi-color-border);
@@ -60,11 +76,20 @@
 }
 
 .form input:focus-visible,
+.form select:focus-visible,
 .hints summary:focus-visible,
 .originalRecords summary:focus-visible,
 .record a:focus-visible {
   outline: 3px solid var(--gmi-focus-ring-color);
   outline-offset: 2px;
+}
+
+.fieldHelper {
+  color: var(--gmi-color-ink-muted);
+  font-size: 0.88rem;
+  line-height: 1.45;
+  margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .fieldError,
@@ -209,9 +234,15 @@
   overflow: hidden;
 }
 
+@media (max-width: 52rem) {
+  .primarySearchFields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 640px) {
-  .hintGrid,
-  .recordGrid {
+  .recordGrid,
+  .hintGrid {
     grid-template-columns: 1fr;
   }
 

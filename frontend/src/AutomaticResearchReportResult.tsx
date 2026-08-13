@@ -151,12 +151,12 @@ function PlayerFeedbackCoverage({ data }: { data: PlayerFeedbackResult }) {
     <Typography component="p">
       These are bounded sample counts, not a sentiment score, prevalence estimate, or representative market measure.
     </Typography>
-    <div className={styles.registerList}>{data.coverage.player_feedback.language_pairs.map((pair) => {
+    <div className={styles.reviewPairGrid}>{data.coverage.player_feedback.language_pairs.map((pair) => {
       const positive = pair.strata.find((stratum) => stratum.polarity === "positive");
       const negative = pair.strata.find((stratum) => stratum.polarity === "negative");
-      return <article className={styles.registerItem} key={pair.language_code}>
+      return <article className={styles.reviewPairCard} key={pair.language_code}>
         <Typography component="h4" variant="h3">{pair.display_language} pair</Typography>
-        <dl className={styles.detailList}>
+        <dl className={styles.reviewPairMetrics}>
           <div><dt>Status</dt><dd>{pair.status === "collected" ? "Collected" : "Source unavailable"}</dd></div>
           <div><dt>Positive projected</dt><dd>{positive?.projected_count ?? 0}</dd></div>
           <div><dt>Negative projected</dt><dd>{negative?.projected_count ?? 0}</dd></div>
@@ -201,7 +201,7 @@ function ClaimCard({
         <StatusChip label={claim.importance === "primary" ? "Primary" : "Supporting"} tone="neutral" />
       </div>
     </div>
-    <Typography component="p">{claim.statement}</Typography>
+    <Typography className={styles.claimStatement} component="p">{claim.statement}</Typography>
     <div className={styles.claimActions}>
       <Button
         aria-label={`Inspect evidence for ${claim.title}`}
@@ -436,85 +436,145 @@ function ReportView({
   }
 
   return <div className={styles.resultStack}>
-    <Card className={[cardStyles.panel, styles.disclosure].join(" ")} component="section">
+    <Card className={[cardStyles.panel, styles.reportScopeSummary].join(" ")} component="section">
       {data.operation === "research_report_example_run" ? <>
         <Typography component="h3" variant="h2">Synthetic checked-in foundation</Typography>
         <Typography component="p">{data.example.disclosure}</Typography>
-        <Typography component="p">No live source acquisition occurred. This result remains current-response-only.</Typography>
+        <Typography className={styles.criticalLimitation} component="p">
+          No live source acquisition occurred. This result remains current-response-only.
+        </Typography>
+        <details className={styles.reportScopeDetails}>
+          <summary>Source, sampling, and retention details</summary>
+          <Typography component="p">
+            This checked-in synthetic result demonstrates the fixed report and evidence contract; it does not establish source truth, credibility, freshness, or provider-wide factual accuracy, and it creates no report history or persistence.
+          </Typography>
+        </details>
       </> : isPlayerFeedbackResult(data) ? <>
         <Typography component="h3" variant="h2">Limited bilingual player-feedback research report</Typography>
         <Typography component="p">
-          Collected: exact IGDB identity/profile metadata, one exact Steam Store product description, and whichever fixed recent English and Simplified Chinese positive/negative review pairs were available.
+          This bounded bilingual report combines exact IGDB identity/profile metadata, one exact Steam Store product description, and whichever fixed recent English and Simplified Chinese positive/negative review pairs were available.
         </Typography>
-        <Typography component="p">
-          Each stratum projects at most four reviews. The samples are non-representative and support no sentiment percentage, score, prevalence, nationality, residence, region, or market inference.
+        <Typography className={styles.criticalLimitation} component="p">
+          Samples are non-representative, findings are English aggregate paraphrases, and this result is current-response-only.
         </Typography>
-        <Typography component="p">
-          Review findings are English aggregate paraphrases. Raw reviews and reviewer identity are not retained; this result is current-response-only with no history or persistence.
-        </Typography>
+        <details className={styles.reportScopeDetails}>
+          <summary>Source, sampling, and retention details</summary>
+          <Typography component="p">
+            Collected: exact IGDB identity/profile metadata, one exact Steam Store product description, and whichever fixed recent English and Simplified Chinese positive/negative review pairs were available.
+          </Typography>
+          <Typography component="p">
+            Each stratum projects at most four reviews. The samples support no sentiment percentage, score, prevalence, nationality, residence, region, or market inference.
+          </Typography>
+          <Typography component="p">
+            Raw reviews and reviewer identity are not retained; this result creates no history or persistence.
+          </Typography>
+        </details>
       </> : data.operation === "research_report_igdb_steam_store_browser_page_run" ? <>
         <Typography component="h3" variant="h2">Limited multi-source browser-assisted research report</Typography>
         <Typography component="p">
-          Collected: IGDB identity/profile metadata and one user-supplied, request-scoped Steam official product description. Not collected: player feedback, competitor context, recent official developments, or commercial market context.
+          Collected: IGDB identity/profile metadata and one user-supplied, request-scoped Steam official product description.
         </Typography>
-        <Typography component="p">
-          You manually completed provider access outside GMI and explicitly sent the current product page. GMI did not fetch the accepted page, automate the challenge, or import Cookie, session, account, or payment state.
+        <Typography className={styles.criticalLimitation} component="p">
+          Store copy is developer/publisher-controlled marketing material—not independent verification. This result is current-response-only.
         </Typography>
-        <Typography component="p">
-          Store copy is developer/publisher-controlled marketing material—not independent verification. The raw capsule was not retained, and this result is current-response-only with no history or persistence.
-        </Typography>
+        <details className={styles.reportScopeDetails}>
+          <summary>Source, sampling, and retention details</summary>
+          <Typography component="p">
+            Not collected: player feedback, competitor context, recent official developments, or commercial market context.
+          </Typography>
+          <Typography component="p">
+            You manually completed provider access outside GMI and explicitly sent the current product page. GMI did not fetch the accepted page, automate the challenge, or import Cookie, session, account, or payment state.
+          </Typography>
+          <Typography component="p">
+            The raw capsule was not retained, and this result creates no history or persistence.
+          </Typography>
+        </details>
       </> : data.operation === "research_report_igdb_steam_store_profile_run" ? <>
         <Typography component="h3" variant="h2">Limited multi-source research report</Typography>
         <Typography component="p">
-          Collected: IGDB identity/profile metadata and one Steam official product description. Not collected: player feedback, competitor context, recent official developments, or commercial market context.
+          Collected: IGDB identity/profile metadata and one Steam official product description.
         </Typography>
-        <Typography component="p">
-          The Steam Store page is Valve-hosted, but Store copy is developer/publisher-controlled marketing material—not independent verification, player sentiment, or market-performance evidence.
+        <Typography className={styles.criticalLimitation} component="p">
+          Store copy is developer/publisher-controlled marketing material—not independent verification, player sentiment, or market-performance evidence. This result is current-response-only.
         </Typography>
-        <Typography component="p">
-          Automation/reuse terms remain unresolved; technical availability is not Valve permission. This result is current-response-only with no history or persistence.
-        </Typography>
+        <details className={styles.reportScopeDetails}>
+          <summary>Source, sampling, and retention details</summary>
+          <Typography component="p">
+            Not collected: player feedback, competitor context, recent official developments, or commercial market context.
+          </Typography>
+          <Typography component="p">
+            The Steam Store page is Valve-hosted. Automation/reuse terms remain unresolved; technical availability is not Valve permission.
+          </Typography>
+          <Typography component="p">This result creates no history or persistence.</Typography>
+        </details>
       </> : data.operation === "research_report_igdb_wikidata_game_profile_run" ? <>
         <Typography component="h3" variant="h2">Combined IGDB + Wikidata conflict-aware report</Typography>
         <Typography component="p">
-          Fresh exact-ID IGDB and exact-QID Wikidata profiles remain separate Source Records. Neither source is a fallback, truth winner, or independent triangulation.
+          Fresh exact-ID IGDB and exact-QID Wikidata profiles remain separate Source Records.
         </Typography>
-        <Typography component="p">
-          Source coverage, relation status, and conservative unresolved differences are shown in the operation-specific panel. The nested twelve-section report and evidence contract remain unchanged.
+        <Typography className={styles.criticalLimitation} component="p">
+          Neither source is a fallback, truth winner, or independent triangulation; this report is current-response-only.
         </Typography>
+        <details className={styles.reportScopeDetails}>
+          <summary>Source, sampling, and retention details</summary>
+          <Typography component="p">
+            Source coverage, relation status, and conservative unresolved differences are shown in the operation-specific panel. Source-local conflict handling does not establish source truth, credibility, freshness, or provider-wide accuracy.
+          </Typography>
+          <Typography component="p">
+            The nested twelve-section report and evidence contract remain unchanged, with no report history or persistence.
+          </Typography>
+        </details>
       </> : data.operation === "research_report_wikidata_game_profile_run" ? <>
         <Typography component="h3" variant="h2">Selected Wikidata game-profile report</Typography>
         <Typography component="p">
           One live exact-QID Wikidata source was used. Wikidata is community-maintained data, not an official developer or publisher statement.
         </Typography>
-        <Typography component="p">
-          This report used configured OpenAI only after bounded source validation and token cleanup. No second source, fallback, persistence, or report history was used.
+        <Typography className={styles.criticalLimitation} component="p">
+          No second source or fallback was used; this report is current-response-only.
         </Typography>
-        <Typography component="p">
-          This one-source profile does not collect player reviews, competitor research, market data, or recent announcements.
-        </Typography>
+        <details className={styles.reportScopeDetails}>
+          <summary>Source, sampling, and retention details</summary>
+          <Typography component="p">
+            This report used configured OpenAI only after bounded source validation and token cleanup. It does not independently establish source truth, credibility, freshness, or provider-wide factual accuracy.
+          </Typography>
+          <Typography component="p">
+            This one-source profile does not collect player reviews, competitor research, market data, or recent announcements, and it creates no persistence or report history.
+          </Typography>
+        </details>
       </> : <>
         <Typography component="h3" variant="h2">Selected IGDB game-profile report</Typography>
         <Typography component="p">
           One live exact-ID IGDB source was used. IGDB is a third-party database, not an official developer or publisher statement.
         </Typography>
-        <Typography component="p">
-          This report used configured OpenAI only after bounded source validation and token cleanup. No second source, fallback, persistence, or report history was used.
+        <Typography className={styles.criticalLimitation} component="p">
+          No second source or fallback was used; this report is current-response-only.
         </Typography>
-        <Typography component="p">
-          This one-source profile does not collect player reviews, competitor research, market data, or recent announcements.
-        </Typography>
+        <details className={styles.reportScopeDetails}>
+          <summary>Source, sampling, and retention details</summary>
+          <Typography component="p">
+            This report used configured OpenAI only after bounded source validation and token cleanup. It does not independently establish source truth, credibility, freshness, or provider-wide factual accuracy.
+          </Typography>
+          <Typography component="p">
+            This one-source profile does not collect player reviews, competitor research, market data, or recent announcements, and it creates no persistence or report history.
+          </Typography>
+        </details>
       </>}
     </Card>
     {isPlayerFeedbackResult(data) ? <PlayerFeedbackCoverage data={data} /> : null}
-    <dl aria-label="Automatic report metadata" className={styles.metadataGrid}>
+    <dl aria-label="Primary automatic report metadata" className={styles.primaryMetadata}>
       <div><dt>Research object</dt><dd>{report.research_object.title}</dd></div>
-      <div><dt>Canonical source</dt><dd>{report.research_object.canonical_source}</dd></div>
-      <div><dt>Report ID</dt><dd>{report.report_id}</dd></div>
+      <div><dt>Sources collected</dt><dd>{report.source_records.length}</dd></div>
       <div><dt>Generated</dt><dd>{report.generated_at}</dd></div>
-      <div><dt>Provider mode</dt><dd>{report.provider_metadata.provider} / {report.provider_metadata.mode}</dd></div>
-      <div><dt>Provider calls</dt><dd>{report.provider_metadata.provider_call_count}</dd></div>
     </dl>
+    <details className={styles.technicalReportDetails}>
+      <summary>Technical report details</summary>
+      <dl aria-label="Technical automatic report metadata" className={styles.technicalMetadata}>
+        <div><dt>Canonical source</dt><dd>{report.research_object.canonical_source}</dd></div>
+        <div><dt>Report ID</dt><dd>{report.report_id}</dd></div>
+        <div><dt>Provider mode</dt><dd>{report.provider_metadata.provider} / {report.provider_metadata.mode}</dd></div>
+        <div><dt>Provider calls</dt><dd>{report.provider_metadata.provider_call_count}</dd></div>
+      </dl>
+    </details>
     <section aria-labelledby="automatic-report-status-summary" className={styles.statusSummary}>
       <Typography component="h3" id="automatic-report-status-summary" variant="h2">Section status summary</Typography>
       <ul className={styles.statusSummaryList}>{sectionStatusSummary.map(({ status, label }) => <li key={status}>

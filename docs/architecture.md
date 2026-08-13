@@ -396,7 +396,13 @@ The React shell exposes one default continuous `Research a game` route and
 one secondary `Advanced tools` action rather than peer product destinations.
 The primary route sends one aggregate Search request, presents provider-neutral
 matches with preserved provider records, and lets the user explicitly select one
-game. The selected identity dispatches the existing IGDB-only, Wikidata-only, or
+game. Its always-visible native `Search & metadata language` selector is fixed to
+English (`en`, default) and Simplified Chinese (`zh-Hans`); platform, region, and
+release/edition remain in `Advanced search hints`. Language edits reuse the existing
+zero-request invalidation contract. The interface and generated reports remain
+English, Steam review sampling remains independently fixed to English/Simplified-
+Chinese pairs, and language is not geography or representativeness. The selected
+identity dispatches the existing IGDB-only, Wikidata-only, or
 combined profile operation. If it contains an exact IGDB member, a separate zero-
 request Steam binding can enable the existing G10B result family without hiding the
 compatible profile action or claiming Wikidata in the Steam result. Initial mount
@@ -422,7 +428,13 @@ sent Wikidata confirmation to Manual research. G11D supersedes that ordinary-rou
 ownership: one aggregate result and explicit provider-neutral selection now own the
 profile actions, while explicit Manual research handoff carries only title and a
 local scope revision. Generation remains separately explicit.
-G2.1 derives the non-scoring five-state section summary from that current
+The shared current presenter keeps operation scope and critical limitations visible,
+places secondary source/sampling/retention detail and technical metadata in closed-
+by-default native disclosures, and derives `Sources collected` from the actual
+nested `report.source_records.length`. It keeps all five non-scoring section-status
+counts visible, uses a maximum three/two/one-column responsive section index, and
+preserves exact facts, claims, sections, evidence relationships, tabs, and download
+bytes. G2.1 derives that non-scoring five-state section summary from the current
 response and exposes the exact twelve exported sections in report order. Section
 index actions and Back controls provide deterministic focus round trips; ordered
 Top findings move to their authoritative section claims and return likewise. The
@@ -1627,9 +1639,11 @@ Current and planned ownership remain thin at delivery edges:
 Phase 6B-B4 historically formalized **Outcome 1 — Approve a Bounded Future
 Implementation Slice** at moderate-high confidence. Phase 6C-C1 then made
 `POST /api/game-identities/resolve` the twelfth operation, and E3 made the
-separately explicit Wikidata route the thirteenth. E5 adds no route: it migrates
-that Wikidata route to lightweight one-call discovery and makes React the sole
-owner of the explicit progressive fan-out over both existing routes. G2 later
+separately explicit Wikidata route the thirteenth. E5 added no route: it migrated
+that Wikidata route to lightweight one-call discovery and made React own the then-
+current explicit progressive fan-out over both existing routes. G11D later
+superseded that delivery-time ownership with one backend provider-neutral aggregate
+Search for the ordinary route. G2 later
 adds only the separate fourteenth and fifteenth checked-in automatic-report
 example operations. G4's selected IGDB game-profile run is the sole sixteenth;
 G9B's explicitly bound IGDB + Steam Store limited-report run is the sole
@@ -1646,12 +1660,13 @@ successfully revoke, discard, then atomically publish. React receives no
 credential or token. `GMI_IGDB_CLIENT_ID` and `GMI_IGDB_CLIENT_SECRET` are
 backend-only; missing values disable only the identity operation.
 
-The current routes and React fan-out add no generic framework, adapter registry,
-automatic fallback, backend aggregation, cross-provider reconciliation, identity
-persistence, source acquisition, accepted evidence, analysis input, browser draft
-content, Project Records, D1, report/export, public schema, provider/analyzer
-change, catalogue, index, cache, or background work. Historical B3/B4 inputs do
-not widen the current E5 contract.
+The current routes add no generic framework, adapter registry, automatic fallback,
+cross-provider truth winner, identity persistence, source acquisition, accepted
+evidence, analysis input, browser draft content, Project Records, D1, report/export,
+public schema, provider/analyzer change, catalogue, index, cache, or background
+work. Historical E5 progressive React fan-out remains delivery-time truth; the
+ordinary route now uses the bounded G11D backend aggregate without widening the
+underlying identity-provider query or transport contracts.
 
 G0 supersedes B0 only as the future north-star and architecture-direction
 authority. B0 remains historical authority for the earlier guided-autonomy

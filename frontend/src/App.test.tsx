@@ -242,7 +242,7 @@ function installFetchMock(
 ): void {
   vi.stubGlobal(
     "fetch",
-    vi.fn((input: RequestInfo | URL) => {
+    vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
       const path = String(input);
 
       if (path === "/api/health") {
@@ -262,8 +262,11 @@ function installFetchMock(
       }
 
       if (path === "/api/game-identities/matches/resolve") {
+        const request = JSON.parse(String(init?.body)) as { language?: string };
+        const data = createGameIdentityMatchResolveData();
+        data.requested_language = request.language ?? "en";
         return Promise.resolve(jsonResponse({
-          data: createGameIdentityMatchResolveData(),
+          data,
           warnings: [],
           errors: []
         }));
@@ -575,9 +578,6 @@ describe("App", { timeout: 15_000 }, () => {
     fireEvent.change(screen.getByLabelText("Game name"), {
       target: { value: "Synthetic Lantern" }
     });
-    fireEvent.change(screen.getByLabelText("Preferred language"), {
-      target: { value: "en-US" }
-    });
     fireEvent.click(screen.getByRole("button", { name: "Search games" }));
     const selectMatch = await screen.findByRole("button", {
       name: "Select Synthetic Lantern"
@@ -637,7 +637,6 @@ describe("App", { timeout: 15_000 }, () => {
     render(<App />);
     await screen.findByText("Backend available");
     fireEvent.change(screen.getByLabelText("Game name"), { target: { value: "Synthetic Lantern" } });
-    fireEvent.change(screen.getByLabelText("Preferred language"), { target: { value: "en-US" } });
     fireEvent.click(screen.getByRole("button", { name: "Search games" }));
     fireEvent.click(await screen.findByRole("button", { name: "Select Synthetic Lantern" }));
 

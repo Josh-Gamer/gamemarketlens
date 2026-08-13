@@ -55,8 +55,13 @@ product surface—now opens on one continuous `Research a game` path with compac
 backend health. One game name and one explicit `Search games` action call the
 provider-neutral aggregate operation, which reuses credential-free Wikidata and
 configured IGDB, preserves every strict provider record, and presents
-deterministic unified matches without automatic confirmation. The analyst
-explicitly selects one volatile game identity. IGDB-only, Wikidata-only, and
+deterministic unified matches without automatic confirmation. The always-visible
+`Search & metadata language` selector offers only English (`en`, default) and
+Simplified Chinese (`zh-Hans`); the interface and reports remain English, Steam
+review sampling keeps its independent fixed bilingual contract, and language is
+not market or geography. Provider-specific platform, region, and release/edition
+hints remain Advanced. The analyst explicitly selects one volatile game identity.
+IGDB-only, Wikidata-only, and
 combined selections expose one truthful profile-report action that dispatches the
 existing G4, G11B, or G11C operation. Only a selection with an exact IGDB member
 can review and confirm a known Steam AppID/expected title; that zero-request
@@ -66,11 +71,13 @@ it reacquires IGDB, cleans up its token, fetches one fixed bounded Steam Store p
 and attempts four fixed recent English/Simplified-Chinese recommendation strata
 before the configured report-provider stages. Unavailable review pairs remain
 explicit two-, four-, or six-record coverage with no G9B fallback; language is not
-geography and the bounded sample is not representative sentiment. Selected one-
-source, selected Steam-bound, and checked-in demo
-results use the same status, section, Top-finding, inspector, and exact current-
-response download presenter, but incompatible results are not displayed on the
-other surface. Advanced Game identity diagnostics are read-only, provider-specific
+geography and the bounded sample is not representative sentiment. Selected one-source, selected Steam-bound, and checked-in demo results use the same
+presenter: concise scope and critical limitations stay visible, secondary trust
+and technical metadata sit in native disclosures, actual nested Source Record
+count is primary metadata, all five non-scoring statuses remain visible, and the
+section index reflows three/two/one columns. Exact sections, Top-finding and
+inspector focus, evidence, and current-response download contracts remain intact;
+incompatible results are not displayed on the other surface. Advanced Game identity diagnostics are read-only, provider-specific
 exact-ID IGDB compatibility is isolated, and Manual research receives only an
 explicit title/scope-revision handoff rather than provider records or automatic-
 report evidence.
@@ -377,7 +384,9 @@ and multi-user infrastructure remain outside current runtime scope.
   the interaction.
 - **What does React support now?** One continuous `Research a game` primary route
   supports one aggregate Search, unified matches, explicit game selection, and
-  IGDB-only, Wikidata-only, or combined profile dispatch. An exact-IGDB-member
+  IGDB-only, Wikidata-only, or combined profile dispatch. The visible fixed
+  `Search & metadata language` selector owns only `en` and `zh-Hans`; reports stay
+  English and Steam sampling stays independently bilingual. An exact-IGDB-member
   selection may separately bind Steam for the G10B bounded bilingual result while
   preserving the compatible profile action/result. G9B remains available through its
   backend/API regression boundary rather than a peer React action. Advanced tools
@@ -492,9 +501,11 @@ Manual research, Custom Analysis, Project Records, Examples, and demos under one
 secondary Advanced area. One volatile provider-neutral selected identity and one
 optional exact-IGDB-member Steam binding appear on the primary surface; the lazy
 checked-in catalogue appears only in the automatic-report demo leaf. Explicit profile/Steam/
-example runs use strict compatible current-result ownership, derived status/index,
-deterministic local focus navigation, a focus-managed evidence inspector, and
-browser-local downloads. Initial mount is health-only; catalogue, project, draft,
+example runs use strict compatible current-result ownership, concise scope plus
+progressive trust detail, actual nested Source Record metadata, the always-visible
+five-state summary, a three/two/one-column section index, deterministic local focus
+navigation, a focus-managed evidence inspector, and browser-local downloads.
+Initial mount is health-only; catalogue, project, draft,
 selection, Continue, and navigation contracts remain request-scoped and lazy.
 Binding Review/Confirm, selection/open/navigation, and downloads have no URL,
 history, or browser-storage edge. The compatible profile and bound Steam scopes

@@ -9,7 +9,7 @@ import {
   createSelectedIgdbResearchReportRunData,
   createSelectedIgdbWikidataResearchReportRunData
 } from "./test/automaticResearchReportFixture";
-import { createGameIdentityMatchResolveData } from "./test/gameIdentityMatchFixture";
+import { createGameIdentityMatchResolveData as createGameIdentityMatchResolveFixture } from "./test/gameIdentityMatchFixture";
 
 const {
   resolveGameIdentityMatchesMock,
@@ -37,6 +37,14 @@ import { GameMatchTechnicalPreviewWorkspace } from "./GameMatchTechnicalPreviewW
 
 function envelope(data: GameIdentityMatchResolveData): ApiEnvelope<GameIdentityMatchResolveData> {
   return { data, warnings: [], errors: [] };
+}
+
+function createGameIdentityMatchResolveData(
+  requestedLanguage: "en" | "zh-Hans" = "en"
+): GameIdentityMatchResolveData {
+  const data = createGameIdentityMatchResolveFixture();
+  data.requested_language = requestedLanguage;
+  return data;
 }
 
 function deferred<T>() {
@@ -208,9 +216,6 @@ function enterRequiredInput(): void {
   fireEvent.change(screen.getByLabelText("Game name"), {
     target: { value: "Synthetic Lantern" }
   });
-  fireEvent.change(screen.getByLabelText("Preferred language"), {
-    target: { value: "en-US" }
-  });
 }
 
 beforeEach(() => {
@@ -237,11 +242,97 @@ describe("GameMatchTechnicalPreviewWorkspace", { timeout: 15_000 }, () => {
       .toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /generate|continue/i }))
       .not.toBeInTheDocument();
+    const language = screen.getByRole("combobox", {
+      name: "Search & metadata language"
+    });
+    expect(language).toHaveValue("en");
+    expect(within(language).getAllByRole("option")).toHaveLength(2);
+    expect(within(language).getByRole("option", { name: "English" }))
+      .toHaveValue("en");
+    expect(within(language).getByRole("option", {
+      name: "简体中文 (Simplified Chinese)"
+    })).toHaveValue("zh-Hans");
+    expect(screen.queryByLabelText("Preferred language")).not.toBeInTheDocument();
+    expect(screen.getByText(/The interface and generated reports remain in English/))
+      .toBeInTheDocument();
+    expect(screen.getByText(/Steam review sampling stays fixed to English and Simplified Chinese/))
+      .toBeInTheDocument();
+    expect(language).toHaveAttribute("aria-describedby", "game-match-language-helper");
+    const advanced = screen.getByText("Advanced search hints").parentElement as HTMLDetailsElement;
+    expect(within(advanced).getByLabelText("Platform")).toBeInTheDocument();
+    expect(within(advanced).getByLabelText("Region")).toBeInTheDocument();
+    expect(within(advanced).getByLabelText("Release or edition")).toBeInTheDocument();
+    expect(within(advanced).queryByRole("combobox")).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Search games" }));
     expect(await screen.findByText(/Enter 1–120 safe Unicode characters/))
       .toBeInTheDocument();
     expect(resolveGameIdentityMatchesMock).not.toHaveBeenCalled();
+  });
+
+  it("keeps exact canonical language ownership request-free until the next explicit search", async () => {
+    resolveGameIdentityMatchesMock
+      .mockResolvedValueOnce(envelope(createGameIdentityMatchResolveData("en")))
+      .mockResolvedValueOnce(envelope(createGameIdentityMatchResolveData("zh-Hans")));
+    runIgdbWikidataGameProfileResearchReportMock.mockResolvedValue({
+      data: createSelectedIgdbWikidataResearchReportRunData(),
+      warnings: [],
+      errors: []
+    });
+    const localStorageSpy = vi.spyOn(window.localStorage, "setItem");
+    const sessionStorageSpy = vi.spyOn(window.sessionStorage, "setItem");
+    const pushStateSpy = vi.spyOn(window.history, "pushState");
+    const replaceStateSpy = vi.spyOn(window.history, "replaceState");
+    const startingUrl = window.location.href;
+    const startingHistoryLength = window.history.length;
+    render(<GameMatchTechnicalPreviewWorkspace active />);
+    enterRequiredInput();
+
+    fireEvent.click(screen.getByRole("button", { name: "Search games" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Select Synthetic Lantern" }));
+    fireEvent.click(screen.getByRole("button", { name: "Generate profile report" }));
+    await screen.findByRole("heading", { name: "Combined IGDB + Wikidata conflict-aware report" });
+    const searchCallsBeforeChange = resolveGameIdentityMatchesMock.mock.calls.length;
+    const reportCallsBeforeChange = runIgdbWikidataGameProfileResearchReportMock.mock.calls.length;
+
+    fireEvent.change(screen.getByRole("combobox", {
+      name: "Search & metadata language"
+    }), { target: { value: "zh-Hans" } });
+
+    expect(resolveGameIdentityMatchesMock).toHaveBeenCalledTimes(searchCallsBeforeChange);
+    expect(runIgdbWikidataGameProfileResearchReportMock)
+      .toHaveBeenCalledTimes(reportCallsBeforeChange);
+    expect(screen.getByText("Search inputs changed. Search games again."))
+      .toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Selected game identity" }))
+      .not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Unified game identity matches" }))
+      .not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Combined IGDB + Wikidata conflict-aware report" }))
+      .not.toBeInTheDocument();
+    expect(window.location.href).toBe(startingUrl);
+    expect(window.history.length).toBe(startingHistoryLength);
+    expect(pushStateSpy).not.toHaveBeenCalled();
+    expect(replaceStateSpy).not.toHaveBeenCalled();
+    expect(localStorageSpy).not.toHaveBeenCalled();
+    expect(sessionStorageSpy).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Search games" }));
+    expect(resolveGameIdentityMatchesMock.mock.calls[1]![0]).toEqual({
+      game_name: "Synthetic Lantern",
+      language: "zh-Hans"
+    });
+    fireEvent.click(await screen.findByRole("button", { name: "Select Synthetic Lantern" }));
+    fireEvent.click(screen.getByRole("button", { name: "Generate profile report" }));
+    await waitFor(() => expect(runIgdbWikidataGameProfileResearchReportMock)
+      .toHaveBeenCalledTimes(2));
+    expect(runIgdbWikidataGameProfileResearchReportMock.mock.calls[1]![0])
+      .toMatchObject({ requestedLanguage: "zh-Hans" });
+
+    fireEvent.click(screen.getByRole("button", { name: "Change game" }));
+    fireEvent.click(screen.getByRole("button", { name: "Clear game research" }));
+    expect(screen.getByRole("combobox", { name: "Search & metadata language" }))
+      .toHaveValue("en");
   });
 
   it("shows provider progress, preserves original records, and owns volatile selection focus", async () => {
@@ -263,7 +354,7 @@ describe("GameMatchTechnicalPreviewWorkspace", { timeout: 15_000 }, () => {
     expect(resolveGameIdentityMatchesMock).toHaveBeenCalledTimes(1);
     expect(resolveGameIdentityMatchesMock.mock.calls[0]![0]).toEqual({
       game_name: "Synthetic Lantern",
-      language: "en-US"
+      language: "en"
     });
 
     pending.resolve(envelope(createGameIdentityMatchResolveData()));
@@ -361,7 +452,7 @@ describe("GameMatchTechnicalPreviewWorkspace", { timeout: 15_000 }, () => {
           selectedRecordTitle: "Synthetic Lantern"
         }
       ],
-      requestedLanguage: "en-US"
+      requestedLanguage: "en"
     });
     expect(signal).toBeInstanceOf(AbortSignal);
     expect(screen.getByText("combined")).toBeInTheDocument();
@@ -460,7 +551,7 @@ describe("GameMatchTechnicalPreviewWorkspace", { timeout: 15_000 }, () => {
       )).toBeInTheDocument();
       await waitFor(() => expect(resolveButton).toHaveFocus());
       expect(screen.getByLabelText("Game name")).toHaveValue("Synthetic Lantern");
-      expect(screen.getByLabelText("Preferred language")).toHaveValue("en-US");
+      expect(screen.getByLabelText("Search & metadata language")).toHaveValue("en");
       expect(screen.queryByRole("heading", { name: "Selected game identity" }))
         .not.toBeInTheDocument();
       expect(screen.queryByRole("heading", {
@@ -841,7 +932,7 @@ describe("GameMatchTechnicalPreviewWorkspace", { timeout: 15_000 }, () => {
       selectedMatchId: "gim-ce910eef4171",
       aggregationRevision: "agr-cc47f7c25ddb",
       selectionRevision: 1,
-      requestedLanguage: "en-US"
+      requestedLanguage: "en"
     });
     expect(screen.getByRole("tab", { name: "Report" }))
       .toHaveAttribute("aria-selected", "true");

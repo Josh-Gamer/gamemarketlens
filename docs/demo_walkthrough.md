@@ -29,7 +29,12 @@ and no nationality, region, market, prevalence, or representative-sentiment clai
 G10B now implements that bounded method as an optional fake/offline demo below:
 four fixed recent review requests, pair-level atomicity, aggregate English
 paraphrases, count-only coverage, no raw-review/report persistence, and no live-
-provider acceptance. It does not alter either G9B or G9B.2.
+provider acceptance. The ordinary route's visible `Search & metadata language`
+selector is separately fixed to English (`en`, default) and Simplified Chinese
+(`zh-Hans`): the interface and generated reports remain English, Steam review
+sampling stays on its independent bilingual pair contract, and the selector is not
+nationality, residence, region, market, or representativeness. It does not alter
+either G9B or G9B.2.
 
 Current delivery surfaces are Streamlit, CLI, a local-only FastAPI wrapper with
 exactly twenty-three backend operations, and the React `Research a game` primary route
@@ -112,15 +117,16 @@ strength remained inconsistent, so the demo presents A1 only as an auxiliary
 provenance beat; the implementation is retained as-is and expansion is held
 pending human validation.
 
-Phase 6E-E5 makes the Manual Intake identity path progressive and provider-neutral.
-One game name and one explicit Search start credential-free Wikidata and configured
-IGDB independently. Each source reports its own state, and nonempty source groups
-append in completion order without cross-provider merge, deduplication, ranking,
-fallback, or automatic confirmation. The zero-request manual action remains
-available in the secondary `Can't find the right game?` disclosure and opens
-Advanced → Manual research; Advanced search options contain preferred language,
-IGDB hints, and exact-ID-only
-lookup. The analyst confirms only one title. Research objective is separate, makes
+Historically, Phase 6E-E5 made the Manual Intake identity path progressive: one
+Search started credential-free Wikidata and configured IGDB independently, and
+provider groups appeared in completion order. G11D later superseded that ordinary-
+route owner with one backend provider-neutral aggregate Search plus explicit unified-
+game selection. The current always-visible `Search & metadata language` selector
+contains only English (`en`) and Simplified Chinese (`zh-Hans`); `Advanced search
+hints` contains only platform, region, and release/edition. The zero-request manual
+action remains in `Can't find the right game?` and opens Advanced → Manual research;
+exact-ID IGDB compatibility stays isolated. The analyst confirms only one title.
+Research objective is separate, makes
 no provider request, and does not invalidate identity. Approved-only handoff
 combines confirmed title and current objective with fresh Files; without confirmed
 identity both Custom fields stay empty. All identity data remains non-evidence.
@@ -211,25 +217,32 @@ Use only injected in-memory IGDB and Wikidata fakes. Start on **Research a game*
 and confirm initial mount requested health only. State that G11D promotes G11A's
 deterministic aggregate into the ordinary route; identity is still not evidence.
 
-Enter the synthetic game name and choose **Resolve game matches**. The browser
-sends one `POST /api/game-identities/matches/resolve`; React does not call the two
-provider routes itself. Show both local Searching rows, the terminal provider
-states, one strong exact-QID match, both source badges, and **Original provider
-records retained**. Expand it and inspect the exact candidate URLs without opening
-them. Point out that no provider value is removed or treated as report evidence.
+Enter the synthetic game name. Show the visible **Search & metadata language**
+selector, keyboard-change it from English to Simplified Chinese, and confirm that
+this edit sends no request and invalidates stale search/selection ownership. Point
+out that the helper keeps UI/report language and Steam sampling semantics separate;
+platform, region, and release/edition alone remain under **Advanced search hints**.
+Choose **Search games**. The browser sends one
+`POST /api/game-identities/matches/resolve` carrying exact `zh-Hans`; React does not
+call the two provider routes itself. Show both local Searching rows, the terminal
+provider states, one strong exact-QID match, both source badges, and **Original
+provider records retained**. Expand it and inspect exact candidate URLs without
+opening them. No provider value becomes report evidence.
 
-Choose **Select** and confirm focus reaches **Selected game identity**. Show the
+Choose **Select Synthetic Lantern** and confirm focus reaches **Selected game
+identity**. Show the
 page-session selection revision, exact IGDB/QID references, and truthful report
 eligibility. IGDB-only dispatches G4, Wikidata-only dispatches G11B, and a combined
-selection dispatches G11C. Selection itself sends no report request. Use **Clear
-selected game** to show exact focus return.
+selection dispatches G11C. Selection itself sends no report request. Use **Clear game research** to show exact focus return.
 
 Repeat with the synthetic partial-provider, hard-conflict, one-to-many ambiguity,
 and IGDB-only fixtures. Partial coverage retains the valid Wikidata result; conflict
 and ambiguity remain visible and non-selectable. Select IGDB-only and confirm that
-selection sends no report request, then choose **Generate profile report**. The
-route reuses the existing G4 exact-ID POST and shared Report/Evidence/Markdown/JSON
-presenter; G11D adds no operation or source. Start a deferred match request after a
+selection sends no report request, then choose **Generate profile report**. For
+Wikidata-only or combined selection, confirm the report request receives the exact
+aggregate-returned `requested_language`. The route reuses the existing profile POST
+and shared Report/Evidence/Markdown/JSON presenter; G11D adds no operation or source.
+Start a deferred match request after a
 successful result, cancel it, and show the prior match result remains reviewable
 with focus returned to Search. Open Advanced tools and return to prove ordinary
 mounted continuity without primary-route mutation.
@@ -238,9 +251,9 @@ For the combined fixture, publish one success, then show that an ordinary report
 failure preserves the selected identity, aggregate result, compatible report, and
 retry action. A later exact `source_identity_mismatch` is different: the preview
 clears the volatile selection, aggregate result, prior report, and open inspector,
-preserves the entered values, announces that Resolve/Select is required, and moves
-focus to **Resolve game matches**. Resolve and select again; a one-source partial
-response is a successful replacement, not terminal invalidation.
+preserves the entered values, announces that Search and selection are required, and moves
+focus to **Search games**. Search and select again; a one-source partial response
+is a successful replacement, not terminal invalidation.
 
 Close with the boundary: G11A adds the sole twenty-first API operation, G11B the
 sole twenty-second, and G11C the sole twenty-third. G11C.1 and G11D add none.
@@ -411,10 +424,15 @@ demo.
    attempt, explicit unavailable-coverage semantics, missing competitor/market/
    recent-announcement dimensions, and Current response only retention. Then
    activate **Generate report** once.
-3. **Current report and evidence — 1:20.** Show the five-state summary, twelve-
-   section index, Top-finding focus round trip, immediate claim → fact → source
-   inspector, Markdown/JSON tabs, and both browser download actions. Inspect both
-   ordered Source Records, review-pair coverage, and one Steam-backed claim. State
+3. **Current report and evidence — 1:20.** Show the concise always-visible scope and
+   critical limitation, then keyboard-open **Source, sampling, and retention
+   details**. Confirm the primary metadata shows actual nested Source Record count
+   and the closed technical disclosure contains canonical source, report ID,
+   provider mode, and provider calls. Show both readable review-pair cards, every
+   non-scoring five-state count including zero, the responsive twelve-section index,
+   Top-finding focus round trip, immediate claim → fact → source inspector,
+   Markdown/JSON tabs, and both browser download actions. Inspect ordered Source
+   Records and one Steam-backed claim. State
    that this is a bounded IGDB profile plus storefront page and non-representative
    review sample—not general multi-source research, representative market evidence,
    credibility judgment, or provider acceptance. Unavailable review pairs remain

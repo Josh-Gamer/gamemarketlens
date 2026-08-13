@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { ApiEnvelope } from "./types";
 import type {
+  AutomaticReportResultData,
   AutomaticResearchReportRunData,
   ResearchReportExamplesData,
   SelectedIgdbAutomaticResearchReportRunData,
@@ -12,7 +13,12 @@ import type {
 import {
   createAutomaticResearchReportRunData,
   createSelectedIgdbResearchReportRunData,
+  createSelectedIgdbSteamBrowserResearchReportRunData,
+  createSelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData,
   createSelectedIgdbSteamPlayerFeedbackResearchReportRunData,
+  createSelectedIgdbSteamResearchReportRunData,
+  createSelectedIgdbWikidataResearchReportRunData,
+  createSelectedWikidataResearchReportRunData,
   researchReportCatalogueData,
   selectedIgdbResearchObject,
   selectedIgdbSteamResearchObject
@@ -51,6 +57,7 @@ vi.mock("./api", () => ({
   submitSteamPlayerFeedbackBrowserPageHandoff: submitSteamPlayerFeedbackBrowserPageHandoffMock
 }));
 
+import { AutomaticResearchReportResult } from "./AutomaticResearchReportResult";
 import { AutomaticResearchReportWorkspace } from "./AutomaticResearchReportWorkspace";
 
 function envelope<T>(data: T): ApiEnvelope<T> {
@@ -161,6 +168,40 @@ function readBlob(blob: Blob): Promise<string> {
   });
 }
 
+function ReportResultHarness({ data }: { data: AutomaticReportResultData }) {
+  const [activeTab, setActiveTab] = useState<"report" | "evidence" | "markdown" | "json">("report");
+  const [inspectedClaimId, setInspectedClaimId] = useState<string | null>(null);
+  return <AutomaticResearchReportResult
+    activeTab={activeTab}
+    data={data}
+    inspectedClaimId={inspectedClaimId}
+    onCloseInspector={() => setInspectedClaimId(null)}
+    onInspect={(claimId) => setInspectedClaimId(claimId)}
+    onTabChange={setActiveTab}
+  />;
+}
+
+function createCombinedPartialRun(): AutomaticReportResultData {
+  const data = createSelectedIgdbWikidataResearchReportRunData();
+  const collectedSource = data.json_export.report.source_records[0]!;
+  data.json_export.report.source_records = [collectedSource];
+  data.json_export.source_coverage.publication_mode = "igdb_partial";
+  data.json_export.source_coverage.collected_source_count = 1;
+  data.json_export.source_coverage.sources[1] = {
+    provider: "wikidata",
+    status: "failed",
+    source_id: null,
+    source_error_code: "source_upstream",
+    explanation: "Fresh exact-QID Wikidata profile was unavailable."
+  };
+  data.json_export.selection_binding.fresh_cross_source_relation = "relation_unverified";
+  data.json_export.conflict_groups = [];
+  data.json_export.report.structured_facts = data.json_export.report.structured_facts.filter((fact) =>
+    fact.source_references.every((reference) => reference.source_id === collectedSource.source_id)
+  );
+  return data;
+}
+
 beforeEach(() => {
   listResearchReportExamplesMock.mockReset();
   beginSteamPlayerFeedbackBrowserPageHandoffMock.mockReset();
@@ -232,6 +273,48 @@ describe("AutomaticResearchReportWorkspace", () => {
     expect(await screen.findByRole("region", { name: "Synthetic automatic-report foundation result" })).toBeInTheDocument();
   });
 
+  it.each([
+    ["checked-in synthetic", createAutomaticResearchReportRunData()],
+    ["selected IGDB-only", createSelectedIgdbResearchReportRunData()],
+    ["selected Wikidata-only", createSelectedWikidataResearchReportRunData()],
+    ["combined G11C success", createSelectedIgdbWikidataResearchReportRunData()],
+    ["G11C one-source partial", createCombinedPartialRun()],
+    ["direct Steam profile", createSelectedIgdbSteamResearchReportRunData()],
+    ["browser-assisted Steam profile", createSelectedIgdbSteamBrowserResearchReportRunData()],
+    ["direct player feedback", createSelectedIgdbSteamPlayerFeedbackResearchReportRunData()],
+    ["browser-assisted player feedback", createSelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData()]
+  ] satisfies Array<[string, AutomaticReportResultData]>)(
+    "keeps %s critical scope visible and secondary trust detail request-free",
+    async (_label, data) => {
+      const fetchSpy = vi.fn();
+      vi.stubGlobal("fetch", fetchSpy);
+      const setItemSpy = vi.spyOn(Storage.prototype, "setItem");
+      const pushStateSpy = vi.spyOn(window.history, "pushState");
+      const replaceStateSpy = vi.spyOn(window.history, "replaceState");
+      const startingUrl = window.location.href;
+      const startingHistoryLength = window.history.length;
+      render(<ReportResultHarness data={structuredClone(data)} />);
+
+      const scopeDetails = screen.getByText("Source, sampling, and retention details")
+        .parentElement as HTMLDetailsElement;
+      expect(scopeDetails.open).toBe(false);
+      expect(screen.getByText(/current-response-only/)).toBeInTheDocument();
+      expect(fetchSpy).not.toHaveBeenCalled();
+      fireEvent.click(within(scopeDetails).getByText("Source, sampling, and retention details"));
+      expect(scopeDetails.open).toBe(true);
+      expect(within(scopeDetails).getByText(/history or persistence|no persistence or report history|no report history or persistence/))
+        .toBeInTheDocument();
+      expect(fetchSpy).not.toHaveBeenCalled();
+      expect(window.location.href).toBe(startingUrl);
+      expect(window.history.length).toBe(startingHistoryLength);
+      expect(setItemSpy).not.toHaveBeenCalled();
+      expect(pushStateSpy).not.toHaveBeenCalled();
+      expect(replaceStateSpy).not.toHaveBeenCalled();
+      expect(screen.getByRole("tab", { name: "Report" }))
+        .toHaveAttribute("aria-selected", "true");
+    }
+  );
+
   it("renders top findings in exact order, all sections and statuses, and every contract label", async () => {
     const result = await loadAndRun();
     const topFindings = within(result).getByRole("region", { name: "Automatic top findings" });
@@ -246,12 +329,62 @@ describe("AutomaticResearchReportWorkspace", () => {
     for (const label of ["Observation", "Source summary", "Analysis / inference", "Primary", "Supporting"]) {
       expect(within(result).getAllByText(label).length).toBeGreaterThan(0);
     }
-    expect(within(result).getByText("mock / offline")).toBeInTheDocument();
-    expect(within(result).getByText("0")).toBeInTheDocument();
+    const primaryMetadata = within(result).getByLabelText(
+      "Primary automatic report metadata"
+    );
+    expect(within(primaryMetadata).getByText("Research object")).toBeInTheDocument();
+    expect(within(primaryMetadata).getByText("Sources collected")).toBeInTheDocument();
+    expect(within(primaryMetadata).getByText("Generated")).toBeInTheDocument();
+    expect(within(primaryMetadata).getByText(String(createRichRun().json_export.source_records.length)))
+      .toBeInTheDocument();
+    const technicalDetails = within(result).getByText("Technical report details")
+      .parentElement as HTMLDetailsElement;
+    expect(technicalDetails.open).toBe(false);
+    fireEvent.click(within(technicalDetails).getByText("Technical report details"));
+    expect(technicalDetails.open).toBe(true);
+    for (const label of ["Canonical source", "Report ID", "Provider mode", "Provider calls"]) {
+      expect(within(technicalDetails).getByText(label)).toBeInTheDocument();
+    }
+    expect(within(technicalDetails).getByText("mock / offline")).toBeInTheDocument();
+    expect(within(technicalDetails).getByText("0")).toBeInTheDocument();
     expect(within(result).getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
       "Report", "Evidence", "Markdown", "JSON"
     ]);
   });
+
+  it.each([1, 2, 4, 6])(
+    "derives the primary Sources collected value from exactly %i nested Source Records",
+    async (sourceCount) => {
+      const data = createSelectedIgdbSteamPlayerFeedbackResearchReportRunData();
+      const seed = structuredClone(data.json_export.source_records[0]!);
+      data.json_export.source_records = Array.from({ length: sourceCount }, (_, index) => ({
+        ...seed,
+        source_id: `src-${String(index + 1).padStart(12, "0")}`,
+        provider_source_id: String(index + 1),
+        canonical_url: `https://example.com/source-${index + 1}`,
+        source_label: `Synthetic source ${index + 1}`
+      }));
+      render(<ReportResultHarness data={data} />);
+      const metadata = screen.getByLabelText("Primary automatic report metadata");
+      expect(within(metadata).getByText("Sources collected")).toBeInTheDocument();
+      expect(within(metadata).getByText(String(sourceCount))).toBeInTheDocument();
+    }
+  );
+
+  it.each([
+    ["G11C combined success", createSelectedIgdbWikidataResearchReportRunData(), 2],
+    ["G11C one-source partial", createCombinedPartialRun(), 1]
+  ] satisfies Array<[string, AutomaticReportResultData, number]>)(
+    "derives the %s Sources collected value from its actual nested Source Records",
+    (_label, data, sourceCount) => {
+      render(<ReportResultHarness data={data} />);
+      const metadata = screen.getByLabelText("Primary automatic report metadata");
+      expect(within(metadata).getByText(String(sourceCount))).toBeInTheDocument();
+      expect(data.operation === "research_report_igdb_wikidata_game_profile_run"
+        ? data.json_export.report.source_records
+        : data.json_export.source_records).toHaveLength(sourceCount);
+    }
+  );
 
   it("derives all five section status counts and keeps zero-count statuses visible without scoring", async () => {
     const run = createRichRun();

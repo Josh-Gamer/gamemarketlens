@@ -1,4 +1,4 @@
-"""Loopback fake-provider app for Phase 6G-G11A/G11B/G11B.1/G11C/G11C.1 acceptance."""
+"""Loopback fake-provider app for Phase 6G-G11A through G11D.2B acceptance."""
 
 from __future__ import annotations
 
@@ -62,7 +62,10 @@ from game_market_intel.services.selected_wikidata_research_report import (
 from game_market_intel.sources.steam_store_product_page import (
     SteamStoreProductPageError,
 )
-from game_market_intel.sources.steam_user_reviews import SteamUserReviewsService
+from game_market_intel.sources.steam_user_reviews import (
+    SteamUserReviewsError,
+    SteamUserReviewsService,
+)
 from game_market_intel.sources.wikidata_game_profile import (
     ProjectedWikidataGameProfile,
     WikidataItemValue,
@@ -599,14 +602,46 @@ class _AcceptanceSteamSource:
                     "The synthetic Steam Store source is temporarily unavailable.",
                     502,
                 )
+        if steam_app_id in {1_145_364, 1_145_365}:
+            projection = await self._delegate.acquire(1_145_360, expected_title)
+            return replace(
+                projection,
+                steam_app_id=steam_app_id,
+                canonical_source_url=(
+                    "https://store.steampowered.com/app/"
+                    f"{steam_app_id}/synthetic_quest/"
+                ),
+            )
         return await self._delegate.acquire(steam_app_id, expected_title)
+
+
+class _AcceptanceReviewsTransport:
+    def __init__(self) -> None:
+        self._delegate = getattr(_steam_feedback_test_module, "_ReviewsTransport")(
+            _steam_events,
+            set(),
+        )
+
+    async def fetch_reviews(
+        self,
+        steam_app_id: int,
+        language: Any,
+        polarity: Any,
+    ) -> Any:
+        unavailable = (
+            steam_app_id == 1_145_364 and language == "schinese"
+        ) or steam_app_id == 1_145_365
+        if unavailable:
+            _steam_events.append(f"review:{language}:{polarity}")
+            raise SteamUserReviewsError("synthetic source unavailable")
+        return await self._delegate.fetch_reviews(1_145_360, language, polarity)
 
 
 _steam_feedback_report = SelectedIgdbSteamPlayerFeedbackResearchReportService(
     getattr(_steam_feedback_test_module, "_IgdbSource")(_steam_events),
     _AcceptanceSteamSource(),
     SteamUserReviewsService(
-        getattr(_steam_feedback_test_module, "_ReviewsTransport")(_steam_events, set()),
+        _AcceptanceReviewsTransport(),
         utc_clock=lambda: getattr(_steam_feedback_test_module, "_NOW"),
     ),
     _steam_settings,

@@ -100,3 +100,7 @@ Both contain synthetic loopback material only. No private path, username,
 credential, cookie, browser state, provider response, or live-provider content is
 visible. Exact material and post-delivery commit identities remain owned by the two
 status surfaces after push.
+
+## Later current-main screenshot follow-through
+
+The two hashes above remain frozen historical evidence for G11D.1 material commit `980a06791b63c795ef865c9fa3b471755ff8d55d`. The approved later G11D.2B slice refreshes the current-main bytes at the same two asset paths and owns their new dimensions, byte counts, and hashes; this historical G11D.1 evidence is not rewritten.

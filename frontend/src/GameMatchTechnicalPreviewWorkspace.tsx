@@ -458,6 +458,11 @@ export function GameResearchWorkspace({
     };
   }
 
+  function updateLanguage(event: ChangeEvent<HTMLSelectElement>): void {
+    invalidateForInputEdit();
+    setValues((current) => ({ ...current, language: event.target.value }));
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
     const validation = validateGameIdentityMatchInput(values);
@@ -977,25 +982,37 @@ export function GameResearchWorkspace({
     <Card className={[cardStyles.panel, styles.formCard].join(" ")} component="section">
       <Typography component="h3" variant="h3">Search games</Typography>
       <form aria-label="Search provider-neutral game matches" className={styles.form} onSubmit={(event) => void submit(event)}>
-        <label htmlFor="game-match-name">Game name</label>
-        <input
-          aria-describedby={inputErrors.gameName ? "game-match-name-error" : undefined}
-          aria-invalid={Boolean(inputErrors.gameName)}
-          id="game-match-name"
-          onChange={updateValue("gameName")}
-          value={values.gameName}
-        />
-        {inputErrors.gameName ? <p className={styles.fieldError} id="game-match-name-error">{inputErrors.gameName}</p> : null}
+        <div className={styles.primarySearchFields}>
+          <div className={styles.searchField}>
+            <label htmlFor="game-match-name">Game name</label>
+            <input
+              aria-describedby={inputErrors.gameName ? "game-match-name-error" : undefined}
+              aria-invalid={Boolean(inputErrors.gameName)}
+              id="game-match-name"
+              onChange={updateValue("gameName")}
+              value={values.gameName}
+            />
+            {inputErrors.gameName ? <p className={styles.fieldError} id="game-match-name-error">{inputErrors.gameName}</p> : null}
+          </div>
 
-        <label htmlFor="game-match-language">Preferred language</label>
-        <input
-          aria-describedby={inputErrors.language ? "game-match-language-error" : undefined}
-          aria-invalid={Boolean(inputErrors.language)}
-          id="game-match-language"
-          onChange={updateValue("language")}
-          value={values.language}
-        />
-        {inputErrors.language ? <p className={styles.fieldError} id="game-match-language-error">{inputErrors.language}</p> : null}
+          <div className={styles.languageField}>
+            <label htmlFor="game-match-language">Search &amp; metadata language</label>
+            <select
+              aria-describedby={["game-match-language-helper", inputErrors.language ? "game-match-language-error" : null].filter(Boolean).join(" ")}
+              aria-invalid={Boolean(inputErrors.language)}
+              id="game-match-language"
+              onChange={updateLanguage}
+              value={values.language}
+            >
+              <option value="en">English</option>
+              <option value="zh-Hans">简体中文 (Simplified Chinese)</option>
+            </select>
+            <p className={styles.fieldHelper} id="game-match-language-helper">
+              Controls preferred identity labels and profile metadata. The interface and generated reports remain in English; Steam review sampling stays fixed to English and Simplified Chinese. Language does not select nationality, residence, region, market, or representativeness.
+            </p>
+            {inputErrors.language ? <p className={styles.fieldError} id="game-match-language-error">{inputErrors.language}</p> : null}
+          </div>
+        </div>
 
         <details className={styles.hints}>
           <summary>Advanced search hints</summary>

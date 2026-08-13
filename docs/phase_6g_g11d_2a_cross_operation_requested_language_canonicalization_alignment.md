@@ -86,3 +86,7 @@ The material commit and pushed delivery facts are recorded only after their corr
 This phase does not implement G11D.2B frontend search controls or report readability, a preferred-language selector, English/Simplified-Chinese UI options, UI or report translation, persisted language preference, browser-locale detection, Steam review-language changes, Wikidata search or linked-label method changes, IGDB transport changes, new sources/providers/routes/fields/schemas, Markdown escaping, G11E, unified IGDB/Wikidata/Steam reporting, persistence/history/reopen/refinement/regeneration/comparison, Project Records, WebExtension behavior, dependency changes, tags, or GitHub Releases.
 
 G11D.2B must be regenerated and executed from the new pushed main after this prerequisite is delivered; the stopped attempt's old baseline must not be reused.
+
+## Later-runtime follow-through
+
+The canonicalization correction and original G11D.2A baseline above remain frozen historical facts. The approved later G11D.2B material scope limits the ordinary UI to English (`en`) and Simplified Chinese (`zh-Hans`), while backend canonical language support remains broader. That presentation slice changes no backend validator, API operation, schema, source, or provider, and does not rewrite this phase's original tests or delivery-time scope.
