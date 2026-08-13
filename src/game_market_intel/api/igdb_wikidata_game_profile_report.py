@@ -47,8 +47,50 @@ def _invalid_export(message: str) -> ResearchReportPipelineError:
     return ResearchReportPipelineError(message, kind="invalid_export")
 
 
-def _cell(value: str) -> str:
-    return value.replace("|", "\\|").replace("\r", " ").replace("\n", " ")
+def _single_line(value: str) -> str:
+    return value.replace("\r\n", " ").replace("\r", " ").replace("\n", " ")
+
+
+def _table_cell_literal(value: str) -> str:
+    escaped = {
+        "&": "&amp;",
+        "\\": "&#92;",
+        "|": "&#124;",
+        "`": "&#96;",
+        "*": "&#42;",
+        "_": "&#95;",
+        "[": "&#91;",
+        "]": "&#93;",
+        "(": "&#40;",
+        ")": "&#41;",
+        "!": "&#33;",
+        "<": "&lt;",
+        ">": "&gt;",
+        "~": "&#126;",
+    }
+    return "".join(
+        escaped.get(character, character) for character in _single_line(value)
+    )
+
+
+def _optional_table_cell_literal(value: str | None) -> str:
+    return "—" if value is None else _table_cell_literal(value)
+
+
+def _inline_code_literal(value: str) -> str:
+    content = _single_line(value)
+    longest_run = 0
+    current_run = 0
+    for character in content:
+        if character == "`":
+            current_run += 1
+            longest_run = max(longest_run, current_run)
+        else:
+            current_run = 0
+    fence = "`" * (longest_run + 1)
+    padded = content.startswith(("`", " ")) or content.endswith(("`", " "))
+    interior_padding = " " if padded else ""
+    return f"{fence}{interior_padding}{content}{interior_padding}{fence}"
 
 
 def _render_outer_markdown(
@@ -58,7 +100,7 @@ def _render_outer_markdown(
     nested_markdown: str,
 ) -> str:
     lines = [
-        "# Source coverage and unresolved differences",
+        "## Source coverage and unresolved differences",
         "",
         (
             "This technical-preview wrapper records fresh exact-source coverage, "
@@ -66,37 +108,47 @@ def _render_outer_markdown(
             "The nested automatic-report contract remains unchanged."
         ),
         "",
-        f"- Publication mode: `{coverage.publication_mode}`",
-        (f"- Fresh cross-source relation: `{binding.fresh_cross_source_relation}`"),
+        "### Requested-source coverage",
+        "",
+        f"- Publication mode: {_inline_code_literal(coverage.publication_mode)}",
         "- Independent triangulation: `false`",
         "",
-        "## Source coverage",
-        "",
-        "| Source | Status | Error code | Explanation |",
-        "|---|---|---|---|",
+        "| Source | Status | Source ID | Error code | Explanation |",
+        "|---|---|---|---|---|",
     ]
     lines.extend(
-        f"| {item.provider.upper()} | {item.status} | "
-        f"{item.source_error_code or '—'} | {_cell(item.explanation)} |"
+        f"| {_table_cell_literal(item.provider.upper())} | "
+        f"{_table_cell_literal(item.status)} | "
+        f"{_optional_table_cell_literal(item.source_id)} | "
+        f"{_optional_table_cell_literal(item.source_error_code)} | "
+        f"{_table_cell_literal(item.explanation)} |"
         for item in coverage.sources
     )
-    lines.extend(("", "## Unresolved differences", ""))
+    lines.extend(("", "### Unresolved material differences", ""))
     if groups:
         for group in groups:
             lines.extend(
                 (
-                    f"### {group.comparison_field} — {group.conflict_group_id}",
+                    "#### Difference: "
+                    f"{_inline_code_literal(group.comparison_field)} — "
+                    f"{_inline_code_literal(group.conflict_group_id)}",
                     "",
-                    f"- Status: `{group.status}`",
+                    f"- Status: {_inline_code_literal(group.status)}",
                 )
             )
             for observation in group.observations:
-                values = ", ".join(
-                    f"`{_cell(value)}`" for value in observation.canonical_values
+                values = (
+                    ", ".join(
+                        _inline_code_literal(value)
+                        for value in observation.canonical_values
+                    )
+                    if observation.canonical_values
+                    else "None observed"
                 )
                 lines.append(
-                    f"- {observation.provider.upper()}: {values}; locator "
-                    f"`{observation.locator}`"
+                    "- Provider "
+                    f"{_inline_code_literal(observation.provider.upper())}: "
+                    f"{values}; locator {_inline_code_literal(observation.locator)}"
                 )
             lines.append("")
     else:
@@ -107,11 +159,31 @@ def _render_outer_markdown(
         lines.extend(
             (
                 "Comparison limitation codes: "
-                + ", ".join(f"`{code}`" for code in coverage.limitation_codes),
+                + ", ".join(
+                    _inline_code_literal(code) for code in coverage.limitation_codes
+                ),
                 "",
             )
         )
-    lines.extend(("---", "", nested_markdown.rstrip("\n")))
+    lines.extend(
+        (
+            "### Selection binding",
+            "",
+            f"- Selected match ID: {_inline_code_literal(binding.selected_match_id)}",
+            f"- Selected title: {_inline_code_literal(binding.selected_title)}",
+            f"- Classification: {_inline_code_literal(binding.match_classification)}",
+            "- Aggregation revision: "
+            f"{_inline_code_literal(binding.aggregation_revision)}",
+            "- Selection revision: "
+            f"{_inline_code_literal(str(binding.selection_revision))}",
+            "- Fresh cross-source relation: "
+            f"{_inline_code_literal(binding.fresh_cross_source_relation)}",
+            "",
+            "---",
+            "",
+            nested_markdown.strip(),
+        )
+    )
     return "\n".join(lines) + "\n"
 
 

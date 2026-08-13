@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import json
 from dataclasses import replace
@@ -11,6 +12,9 @@ from fastapi.testclient import TestClient
 from pydantic import BaseModel, ValidationError
 
 from game_market_intel.api.app import create_app
+from game_market_intel.api.igdb_wikidata_game_profile_report import (
+    selected_igdb_wikidata_research_report_run_data,
+)
 from game_market_intel.config import AppSettings
 from game_market_intel.services.selected_igdb_wikidata_research_report import (
     SelectedIgdbWikidataResearchReportRequest,
@@ -430,6 +434,9 @@ def test_combined_report_has_three_deterministic_groups_and_two_calls() -> None:
     assert all(len(group["observations"]) == 2 for group in export["conflict_groups"])
     assert data["rendered_markdown"] == export["markdown"]
     assert export["markdown"].endswith(export["report"]["markdown"])
+    assert "| IGDB | collected | src-" in export["markdown"]
+    assert "| WIKIDATA | collected | src-" in export["markdown"]
+    assert "Synthetic Quest" in export["markdown"]
     assert len(openai.responses.calls) == 2
     assert [call["store"] for call in openai.responses.calls] == [False, False]
     assert data["run_metadata"]["provider_call_count"] == 2
@@ -461,6 +468,179 @@ def test_combined_report_has_three_deterministic_groups_and_two_calls() -> None:
         if "G11C" in fact["subject"] or "G11C" in fact["statement"]
     ]
     assert len(scope_facts) == 2
+
+
+def test_outer_markdown_escapes_hostile_text_without_changing_json() -> None:
+    hostile_explanation = (
+        "pipe | creates column; backslash \\ value; **forged bold**; "
+        "_forged emphasis_; [forged link](https://example.invalid); "
+        "![forged image](https://example.invalid/image.png); "
+        "<script>alert(1)</script>; <https://example.invalid>; "
+        "ampersand & entity\r\n## forged subheading\r- forged list item"
+        "\n> forged quote"
+    )
+    hostile_title = (
+        "`single backtick` ``double backtick run`` ```triple fence``` "
+        "````longest run`\r\n# forged heading\r1. forged ordered item"
+        "\n> forged quote"
+    )
+    hostile_values = (
+        "ordinary-safe",
+        "`single backtick`",
+        "``double backtick run``",
+        "```triple fence```",
+        "leading space ",
+        "`edge backtick`",
+    )
+    hostile_locator = (
+        "`loc````` | [brackets](https://example.invalid) "
+        "<https://example.invalid>\n> forged quote"
+    )
+    request = SelectedIgdbWikidataResearchReportRequest.model_validate(_request())
+    openai = FakeOpenAIClient()
+    service = SelectedIgdbWikidataResearchReportService(
+        FakeIgdbSource(),
+        FakeWikidataSource(),
+        _settings(),
+        openai_client=openai,
+    )
+    baseline_result = asyncio.run(service.run(request))
+    inner_markdown = baseline_result.report_result.markdown
+    first_group = baseline_result.conflict_groups[0]
+    first_observation = first_group.observations[0]
+    hostile_observation = first_observation.model_copy(
+        update={
+            "canonical_values": hostile_values,
+            "locator": hostile_locator,
+        }
+    )
+    hostile_group = first_group.model_copy(
+        update={
+            "observations": (hostile_observation, first_group.observations[1]),
+        }
+    )
+    hostile_groups = (hostile_group, *baseline_result.conflict_groups[1:])
+    hostile_facts = tuple(
+        fact.model_copy(
+            update={
+                "source_references": tuple(
+                    reference.model_copy(update={"locator": hostile_locator})
+                    if reference.source_id == first_observation.source_id
+                    and reference.locator == first_observation.locator
+                    else reference
+                    for reference in fact.source_references
+                )
+            }
+        )
+        for fact in baseline_result.report_result.report.structured_facts
+    )
+    research_object = baseline_result.report_result.report.research_object.model_copy(
+        update={"title": hostile_title}
+    )
+    hostile_report = baseline_result.report_result.report.model_copy(
+        update={
+            "research_object": research_object,
+            "structured_facts": hostile_facts,
+        }
+    )
+    hostile_result = replace(
+        baseline_result,
+        selection_binding=baseline_result.selection_binding.model_copy(
+            update={"selected_title": hostile_title}
+        ),
+        source_coverage=baseline_result.source_coverage.model_copy(
+            update={
+                "sources": (
+                    baseline_result.source_coverage.sources[0].model_copy(
+                        update={"explanation": hostile_explanation}
+                    ),
+                    baseline_result.source_coverage.sources[1],
+                )
+            }
+        ),
+        conflict_groups=hostile_groups,
+        report_result=baseline_result.report_result.model_copy(
+            update={
+                "report": hostile_report,
+                "json_export": hostile_report.model_dump_json(),
+            }
+        ),
+    )
+    hostile_request = request.model_copy(update={"selected_title": hostile_title})
+
+    data = selected_igdb_wikidata_research_report_run_data(
+        hostile_request, hostile_result
+    )
+    export = data["json_export"]
+    assert export["source_coverage"]["sources"][0]["explanation"] == (
+        hostile_explanation
+    )
+    assert export["selection_binding"]["selected_title"] == hostile_title
+    assert export["conflict_groups"][0]["observations"][0]["canonical_values"] == list(
+        hostile_values
+    )
+    assert export["conflict_groups"][0]["observations"][0]["locator"] == (
+        hostile_locator
+    )
+
+    markdown = data["rendered_markdown"]
+    outer, rendered_inner = markdown.split("\n---\n\n", maxsplit=1)
+    assert outer.count("## Source coverage and unresolved differences") == 1
+    assert outer.count("### Requested-source coverage") == 1
+    assert outer.count("### Unresolved material differences") == 1
+    assert outer.count("### Selection binding") == 1
+    assert (
+        outer.count("| Source | Status | Source ID | Error code | Explanation |") == 1
+    )
+    assert outer.count("|---|---|---|---|---|") == 1
+    assert len([line for line in outer.splitlines() if line.startswith("| ")]) == 3
+    assert outer.count("#### Difference: ") == len(hostile_groups)
+    assert outer.count("- Provider ") == sum(
+        len(group.observations) for group in hostile_groups
+    )
+    assert "pipe &#124; creates column" in outer
+    assert "backslash &#92; value" in outer
+    assert "&#42;&#42;forged bold&#42;&#42;" in outer
+    assert "&#95;forged emphasis&#95;" in outer
+    assert "&#91;forged link&#93;&#40;https://example.invalid&#41;" in outer
+    assert (
+        "&#33;&#91;forged image&#93;&#40;https://example.invalid/image.png&#41;"
+        in outer
+    )
+    assert "&lt;script&gt;alert&#40;1&#41;&lt;/script&gt;" in outer
+    assert "&lt;https://example.invalid&gt;" in outer
+    assert "ampersand &amp; entity ## forged subheading - forged list item" in outer
+    assert "`ordinary-safe`" in outer
+    assert "`` `single backtick` ``" in outer
+    assert "``` ``double backtick run`` ```" in outer
+    assert "```` ```triple fence``` ````" in outer
+    assert "` leading space  `" in outer
+    assert "`` `edge backtick` ``" in outer
+    expected_title_span = (
+        "````` `single backtick` ``double backtick run`` ```triple fence``` "
+        "````longest run` # forged heading 1. forged ordered item "
+        "> forged quote `````"
+    )
+    expected_locator_span = (
+        "`````` `loc````` | [brackets](https://example.invalid) "
+        "<https://example.invalid> > forged quote ``````"
+    )
+    assert f"- Selected title: {expected_title_span}" in outer
+    assert f"; locator {expected_locator_span}" in outer
+    for active_raw in (
+        "\n## forged",
+        "\n- forged",
+        "\n> forged",
+        "[forged link](",
+        "![forged image](",
+        "<script",
+    ):
+        assert active_raw not in outer
+    assert outer.count("<https://") == 1
+    assert "\r" not in markdown
+    assert rendered_inner == inner_markdown.strip() + "\n"
+    assert markdown.endswith("\n") and not markdown.endswith("\n\n")
+    assert data["rendered_markdown"] == export["markdown"]
 
 
 def test_exact_script_tag_reaches_wikidata_source_without_changing_igdb() -> None:
@@ -499,6 +679,12 @@ def test_ordinary_wikidata_failure_publishes_truthful_igdb_partial() -> None:
     assert coverage["collected_source_count"] == 1
     assert coverage["sources"][1]["status"] == "failed"
     assert coverage["sources"][1]["source_error_code"] == "source_upstream"
+    markdown = export["markdown"]
+    assert (
+        "| WIKIDATA | failed | — | source&#95;upstream | "
+        "Wikidata is temporarily unavailable. |" in markdown
+    )
+    assert markdown.endswith(export["report"]["markdown"])
     assert export["selection_binding"]["fresh_cross_source_relation"] == (
         "relation_unverified"
     )

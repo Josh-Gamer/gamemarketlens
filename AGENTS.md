@@ -588,7 +588,14 @@ creates no second Source Record or model input, and changes no operation, public
   no new operation, while only a current combined `source_identity_mismatch`
   clears the volatile selection, aggregate result, prior report, and inspectors
   and returns focus to Resolve. Ordinary failures and successful one-source partial
-  reports retain their existing continuity. `Phase 6G-G11D — Provider-Neutral
+  reports retain their existing continuity. `Phase 6G-G11C.2 — Combined-Report
+  Outer Markdown Hostile-Text Escaping Hardening` changes only the G11C outer
+  Markdown render boundary: dynamic table cells use context-specific literal
+  escaping and arbitrary inline literals use balanced backtick fences longer than
+  their content. Public JSON retains the validated original values exactly, while
+  the inner automatic-report Markdown and all G11C selection, source, comparison,
+  report, provider, schema, and current-response semantics remain unchanged.
+  `Phase 6G-G11D — Provider-Neutral
   Primary-Route Cutover and Steam-Binding Continuity` makes the G11A
   aggregate plus one volatile provider-neutral selection the ordinary `Research
   a game` owner and dispatches only the existing G4/G11B/G11C profile operations.

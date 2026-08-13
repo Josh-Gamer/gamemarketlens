@@ -1749,8 +1749,15 @@ The delivery history and current follow-through are:
   `source_identity_mismatch` clears its volatile selection, aggregate result,
   report, and inspectors and returns focus to Resolve; ordinary failures preserve
   continuity and one-source partial responses remain successful publications.
+- [G11C.2](phase_6g_g11c_2_combined_report_outer_markdown_hostile_text_escaping_hardening.md)
+  makes the G11C API projection and outer-render boundary the sole owner of
+  context-specific table-cell literal escaping and balanced inline-code spans.
+  Source validation and every public JSON field retain validated original values;
+  only the G11C-owned outer Markdown prefix is escaped. The nested automatic-
+  report Markdown, shared report core, source acquisition, comparison, provider,
+  schema, current-response behavior, and modular-monolith seams are unchanged.
 
-G11A, G11B, G11C, and G11C.1 are implemented only to their named runtime
+G11A, G11B, G11C, G11C.1, and G11C.2 are implemented only to their named runtime
 contracts. [G11D](phase_6g_g11d_provider_neutral_primary_route_cutover_and_steam_binding_continuity_contract.md)
 now makes that provider-neutral aggregate plus one volatile selected identity the
 ordinary `Research a game` owner. The same owner dispatches existing IGDB-only,
