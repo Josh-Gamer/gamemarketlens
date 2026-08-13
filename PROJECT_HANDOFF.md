@@ -10,6 +10,73 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G11C.2 — Combined-Report Outer Markdown Hostile-Text Escaping Hardening
+
+G11C.2 is delivered as a backend-only runtime/export-safety hardening slice with
+narrow current-authority alignment. Material commit
+`f0933562586516ee0501b8896ebf6d02c4549465` (`fix: escape G11C outer Markdown
+text`) has tree `14aed98f9beb5e205806ec7ad44d20799eab44dd`, sole parent
+`3b3ffce3a4f2c93ce7639c94472a2c552637c968`, and exact five-file /
+429-insertion / 23-deletion scope: `AGENTS.md` (+8/-1),
+`docs/architecture.md` (+9/-2), the new G11C.2 subject contract (+134/-0), the
+G11C API/export module (+92/-20), and its owning integration test (+186/-0).
+
+The authoritative baseline reproduced the defect offline: hostile typed data
+preserved valid JSON but failed the intended outer-structure assertion because
+the prior wrapper exposed a different heading/table shape and fixed single-
+backtick spans. `_render_outer_markdown` remains the sole owner. It now performs
+single-line normalization, table-cell character-reference escaping, and balanced
+inline-code spans with fences longer than internal backtick runs. Public JSON
+receives the original typed values without any escaping-helper call. Only the
+G11C-owned prefix is escaped; the existing `.strip()` result of the inner
+automatic-report Markdown is appended byte-for-byte and the completed output has
+exactly one final LF. Source acquisition, comparison, identity, fact/claim/report
+semantics, combined and lawful one-source-partial publication, schemas, providers,
+prompts, budgets, two-call `store=False` path, and current-response-only/no-history
+behavior remain unchanged.
+
+The hostile regression covers pipes, backslashes, one- through five-backtick
+runs, forged headings/lists/quotes, emphasis, links/images, raw HTML, autolinks,
+ampersands, CRLF/lone CR/lone LF, edge spaces/backticks, multiple canonical values,
+and a hostile locator. It proves exact JSON-original/Markdown-escaped behavior,
+static structure, balanced spans, ordinary-safe one-backtick compatibility, inner-
+report preservation, no carriage return, and the final-LF contract. Verification
+passed Ruff format and lint over 282 files, strict mypy over 179 source files, the
+32-test owning integration file, the 77-test focused matrix, and both clean and
+seven-variable-hostile 1,720-test full offline pytest runs. Frontend unchanged
+checks passed typecheck, default-parallel 46-file/809-test Vitest, and the 607-
+module build. WebExtension unchanged checks passed typecheck, 12-file/64-test
+Vitest, production build, and acceptance build. Exact inventory remains 23 FastAPI
+method/path operations and 22 health capabilities; public schema hashes, request/
+response order, source/provider/prompt/preset/call bounds, analysis schema `3c.3`,
+samples/fixtures, manifests/locks, Environment, frontend/WebExtension trees,
+screenshot assets, and the original G11C/G11C.1 contracts remained byte-stable.
+The validated repository-external test root was removed exactly after verification.
+
+Browser functional acceptance, real Chrome 200%, native Windows Save As/filesystem
+completion, screenshot refresh, and live-provider gates were **OMITTED — NOT PASSED**.
+No live provider request or credential/private-state read occurred. The clean
+local-only feature branch was created exactly from the expected pushed authority;
+material fast-forwarded and first-pushed only `main` as `3b3ffce..f093356` with no
+merge commit or force push. Primary HEAD, local `main`, `origin/main`, fresh
+`FETCH_HEAD`, direct remote `main`, and GitHub connector then reconciled at the
+material SHA with ahead/behind 0/0 and clean worktrees.
+
+An ordinary HTTPS direct read failed through an invalid Process-scoped loopback
+proxy path and was excluded. The HTTPS-relevant generic and Git-specific Process
+proxy variables were present, no relevant Git proxy configuration or persistent
+User/Machine proxy state existed, the SSH override was irrelevant to the HTTPS
+remote, and DNS resolved independently. A read-only-rediscovered, exact-remote/ref-
+validated user-controlled loopback proxy core was used only for command-scoped Git
+direct reads; fetches and both approved pushes used the ordinary authorized native
+surface. No repository, Windows, Git, Clash/Mihomo, DNS, or Environment setting was
+persisted or modified. Native, direct, and GitHub read-back was repeated; failed
+attempts were excluded, and no provider/live-source permission was implied. No
+pull request, remote feature branch, tag, GitHub Release, or Release-metadata action
+occurred. The compact pushed-status correction changes only this file and
+`docs/history/milestone_history.md`; it intentionally does not record its own final
+pushed SHA.
+
 ## Maintenance.2 — Current-Authority Reconciliation and Public README Information-Architecture Correction
 
 Maintenance.2 is completed, statically verified, fast-forwarded, and pushed as a

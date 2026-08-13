@@ -31,6 +31,60 @@ This file is historical, not current runtime authority.
 
 ## Release anchors
 
+## Phase 6G-G11C.2 — Combined-Report Outer Markdown Hostile-Text Escaping Hardening delivered
+
+This backend-only runtime/export-safety hardening is completed and first-pushed.
+Material commit `f0933562586516ee0501b8896ebf6d02c4549465` (`fix: escape G11C
+outer Markdown text`) has tree `14aed98f9beb5e205806ec7ad44d20799eab44dd`, sole
+parent `3b3ffce3a4f2c93ce7639c94472a2c552637c968`, and exact five-file /
+429-insertion / 23-deletion scope: `AGENTS.md` (+8/-1), `docs/architecture.md`
+(+9/-2), the new G11C.2 subject contract (+134/-0), the G11C API/export module
+(+92/-20), and its owning integration test (+186/-0).
+
+The baseline hostile typed-result/API-projection regression preserved valid JSON
+but failed the intended outer Markdown structure. G11C.2 keeps
+`_render_outer_markdown` as sole final owner and adds only single-line
+normalization, table-cell character-reference escaping, and content-length-aware
+balanced inline-code spans. JSON retains original validated hostile values and no
+escaping helper participates in JSON construction. Only the G11C outer prefix is
+escaped; the stripped inner automatic-report Markdown remains byte-identical and
+the combined bytes retain exactly one final LF. G11C selection, source,
+comparison, identity, fact/claim/report, combined/partial publication, schema,
+provider, prompt, budget, two-call `store=False`, current-response, and no-history
+semantics remain unchanged.
+
+The deterministic offline matrix covers table, link/image/emphasis/HTML/autolink,
+physical-line, one- through five-backtick, edge-space/backtick, canonical-value,
+locator, and ordinary-safe cases. Verification passed Ruff format/lint over 282
+files, strict mypy over 179 sources, 32 owning and 77 focused tests, and clean plus
+seven-variable-hostile 1,720-test full pytest. Unchanged frontend passed typecheck,
+46-file/809-test Vitest, and its 607-module build; unchanged WebExtension passed
+typecheck, 12-file/64-test Vitest, production build, and acceptance build. Static
+parity confirmed 23 operations / 22 capabilities, request/response order, public
+schema hashes, analysis schema `3c.3`, source/provider/prompt/preset/call contracts,
+samples/fixtures, packages/locks, Environment, UI trees, screenshot assets, and
+original G11C/G11C.1 blobs. The external task root was removed.
+
+Browser acceptance, real Chrome 200%, native Windows Save As, screenshot refresh,
+and live-provider gates were **OMITTED — NOT PASSED**. No live request, credential,
+or private-state read occurred. The local-only feature branch started exactly at
+expected authority. Clean `main` fast-forwarded and first-pushed material as
+`3b3ffce..f093356`; primary/native/fetched/direct/GitHub views reconciled at
+material with ahead/behind 0/0 and clean worktrees.
+
+One ordinary HTTPS direct read failed through an invalid Process-scoped loopback
+proxy and was excluded. Relevant generic and Git-specific Process proxy variables
+were set, persistent User/Machine and Git proxy scopes were unchanged, an SSH
+override was irrelevant to HTTPS, and DNS resolved independently. A read-only-
+rediscovered user-controlled loopback proxy core passed the exact remote/ref test
+and was used only for command-scoped direct Git reads; native fetches and approved
+pushes succeeded ordinarily. No repository, Windows, Git, Clash/Mihomo, DNS, or
+Environment persistence occurred; native/direct/GitHub reconciliation was
+repeated; no provider permission was implied. No PR, remote feature branch, merge
+commit, force push, tag, Release, or Release metadata action occurred. This compact
+status correction is exactly this file and `PROJECT_HANDOFF.md` and does not
+self-record its final pushed SHA.
+
 ## Maintenance.2 — Current-Authority Reconciliation and Public README Information-Architecture Correction delivered
 
 This docs-only current-authority reconciliation and public information-
