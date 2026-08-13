@@ -10,6 +10,73 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G11D.2A — Cross-Operation Requested-Language Canonicalization Alignment
+
+G11D.2A is implemented, verified, fast-forwarded, and first-pushed from starting
+pushed `main` `fb25390113dc622523cea1e7d9d300d7ce945ac6`, tree
+`89d37e241f852b4508c877662e4765464d50b1a8`, sole parent
+`980a06791b63c795ef865c9fa3b471755ff8d55d`. Material commit
+`300a40924f25978d8af1d7eea4394bf434ddbf93` (`fix: align selected report
+language canonicalization`) has tree
+`2b7360ab0fbefaee3ada59af8f9ad55d13a2f55d`, the starting baseline as its sole
+parent, and exact 9-file / 454-insertion / 12-deletion scope. Its subject authority
+is the [G11D.2A contract](docs/phase_6g_g11d_2a_cross_operation_requested_language_canonicalization_alignment.md).
+
+The baseline synthetic reproduction proved that provider-neutral aggregate
+identity accepted and retained exact canonical `zh-Hans` while both existing
+selected Wikidata-only and combined report requests rejected it. One shared
+`validate_canonical_language_tag` helper now delegates syntax and casing to the
+unchanged `normalize_language_tag`, accepts only exact canonical equality, returns
+that value unchanged, and maps malformed or normalizable-but-non-canonical input
+to a safe fail-closed error. G11B and G11C removed their independent lower-case-
+only language rules and call that shared helper. Exact `zh-Hans` now crosses
+aggregate selection into both requests and reaches Wikidata acquisition unchanged;
+`zh-hans` remains rejected with zero source or model call. Aggregate user-input
+normalization remains unchanged.
+
+Final-tree verification passed Ruff format/lint over 279 files, strict mypy over
+179 sources, 360 focused tests, and clean plus seven-variable-hostile 1,719-test
+full pytest runs. Frontend and WebExtension dependencies were lockfile-hydrated
+without manifest or lockfile change; unchanged frontend typecheck,
+default-parallel 46-file / 793-test Vitest, and 607-module build passed.
+Two outer-wait interruptions left precisely attributable frontend Vitest trees;
+each tree was cleaned, zero matching residue was proved, and the identical
+canonical command ultimately passed with only a larger
+repository-external wait. Unchanged WebExtension typecheck, 12-file / 64-test
+Vitest, production build, and acceptance build passed. Exact 23-operation /
+22-capability inventory, request-field order, public automatic-report hashes,
+current-analysis `3c.3` hash, samples, fixtures, prompts, budgets, source
+signatures, frontend/WebExtension production trees, packages, locks, and
+Environment remained unchanged. Markdown/static/privacy checks and exact
+repository-external temp cleanup passed.
+
+Browser functional, responsive, real Chrome 200%, screenshot, and native-download
+gates were omitted—not passed because frontend/browser production behavior is
+unchanged. Live Wikidata, IGDB/Twitch, Steam, OpenAI, and real-game gates were
+omitted—not passed; no live provider request, credential, or `.env` access occurred.
+
+The clean primary `main` fast-forwarded without a merge commit and first-pushed only
+material as `fb25390..300a409`. The initial ordinary native HTTPS fetch failed with
+a connection reset and was excluded from successful authority evidence. Read-only
+diagnosis found no Process/User/Machine generic or Git-specific proxy state, no Git
+proxy configuration, no SSH override, and successful DNS resolution. Under explicit
+user authorization, a read-only loopback listener query identified a user-controlled
+proxy-core candidate; one exact command-scoped `ls-remote` validated it, and only
+required native Git fetch/read/push commands used it. No repository, Windows, Git,
+proxy application, DNS, Environment, npm, browser, provider, or persistent setting
+was changed. Fresh local, fetched, `FETCH_HEAD`, direct-remote, and GitHub read-back
+aligned at material with ahead/behind zero/zero. The 2A feature branch remains
+local-only; the stopped clean G11D.2 frontend branch remains unchanged at the
+starting baseline. No remote feature branch, pull request, tag, Release, or Release
+metadata was created or changed; eight tag refs remain and the latest published
+Release remains `v0.8 — Evidence-to-Decision Workflow`.
+
+G11D.2B frontend search controls and report readability remain unimplemented. Its
+execution contract must be regenerated from the new pushed `main`; the stopped
+attempt's old baseline must not be reused. This compact correction changes only
+this file and `docs/history/milestone_history.md`; its own final pushed SHA is
+intentionally not self-recorded.
+
 ## Phase 6G-G11D.1 — Primary-Shell Trust Copy, Current-Authority Reconciliation, and Header Layout Correction
 
 G11D.1 is implemented, verified, fast-forwarded, and first-pushed from starting

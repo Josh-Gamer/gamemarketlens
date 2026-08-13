@@ -31,6 +31,35 @@ This file is historical, not current runtime authority.
 
 ## Release anchors
 
+## Phase 6G-G11D.2A delivered
+
+Phase 6G-G11D.2A aligns the provider-neutral requested-language handoff into the
+existing Wikidata-only and combined selected-report operations without expanding
+an API, source, provider, report, schema, frontend, or user story. Material commit
+`300a40924f25978d8af1d7eea4394bf434ddbf93` has tree
+`2b7360ab0fbefaee3ada59af8f9ad55d13a2f55d`, starting pushed `main`
+`fb25390113dc622523cea1e7d9d300d7ce945ac6` as its sole parent, and exact 9-file /
+454-insertion / 12-deletion scope. Starting authority had tree
+`89d37e241f852b4508c877662e4765464d50b1a8` and sole parent
+`980a06791b63c795ef865c9fa3b471755ff8d55d`. It was fast-forwarded and
+first-pushed to `main`; fresh native fetched/direct and GitHub read-back aligned
+at material with ahead/behind zero/zero. The initial ordinary native HTTPS fetch
+failed with a connection reset and was excluded. User-authorized command-scoped
+recovery used one read-only-discovered and exact-read-validated user-controlled
+loopback proxy only for required Git fetch/read/push commands; no persistent
+or provider setting changed. Final gates passed Ruff over 279 files, strict mypy
+over 179 sources, 360 focused tests, clean/hostile 1,719-test pytest, unchanged
+frontend typecheck plus
+46-file / 793-test Vitest and build, unchanged WebExtension typecheck plus 12-file /
+64-test Vitest and both builds, exact 23/22 inventory, schema/static parity, and temp
+cleanup. Browser/real-200% and live-provider gates were omitted—not passed. The
+stopped G11D.2 frontend branch remained clean at the starting baseline; 2A remained
+local-only with no remote feature branch or PR. Eight tag refs and latest Release
+`v0.8 — Evidence-to-Decision Workflow` remained unchanged. G11D.2B is unimplemented
+and must be regenerated from the new pushed main. The post-push compact correction
+is restricted to this file and `PROJECT_HANDOFF.md`; its own SHA is intentionally
+not self-recorded.
+
 ## Phase 6G-G11D.1 delivered
 
 Phase 6G-G11D.1 corrects the primary-shell trust copy and header reflow, reconciles
