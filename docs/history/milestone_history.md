@@ -77,13 +77,16 @@ proxy and was excluded. Relevant generic and Git-specific Process proxy variable
 were set, persistent User/Machine and Git proxy scopes were unchanged, an SSH
 override was irrelevant to HTTPS, and DNS resolved independently. A read-only-
 rediscovered user-controlled loopback proxy core passed the exact remote/ref test
-and was used only for command-scoped direct Git reads; native fetches and approved
-pushes succeeded ordinarily. No repository, Windows, Git, Clash/Mihomo, DNS, or
-Environment persistence occurred; native/direct/GitHub reconciliation was
-repeated; no provider permission was implied. No PR, remote feature branch, merge
-commit, force push, tag, Release, or Release metadata action occurred. This compact
-status correction is exactly this file and `PROJECT_HANDOFF.md` and does not
-self-record its final pushed SHA.
+and supported command-scoped direct reads. Native fetches and the first push
+succeeded ordinarily. The second ordinary push failed with a connection reset; an
+exact direct read confirmed remote `main` remained at material, then the second
+push and final fetch/direct reconciliation succeeded through command-scoped
+recovery only. No repository, Windows, Git, Clash/Mihomo, DNS, or Environment
+persistence occurred; native/direct/GitHub reconciliation was repeated; failed
+attempts were excluded and no provider permission was implied. No PR, remote
+feature branch, merge commit, force push, tag, Release, or Release metadata action
+occurred. This separately authorized factual correction is exactly this file and
+`PROJECT_HANDOFF.md` and does not self-record its final pushed SHA.
 
 ## Maintenance.2 — Current-Authority Reconciliation and Public README Information-Architecture Correction delivered
 

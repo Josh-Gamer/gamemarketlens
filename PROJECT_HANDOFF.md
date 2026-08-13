@@ -67,15 +67,18 @@ proxy path and was excluded. The HTTPS-relevant generic and Git-specific Process
 proxy variables were present, no relevant Git proxy configuration or persistent
 User/Machine proxy state existed, the SSH override was irrelevant to the HTTPS
 remote, and DNS resolved independently. A read-only-rediscovered, exact-remote/ref-
-validated user-controlled loopback proxy core was used only for command-scoped Git
-direct reads; fetches and both approved pushes used the ordinary authorized native
-surface. No repository, Windows, Git, Clash/Mihomo, DNS, or Environment setting was
-persisted or modified. Native, direct, and GitHub read-back was repeated; failed
-attempts were excluded, and no provider/live-source permission was implied. No
-pull request, remote feature branch, tag, GitHub Release, or Release-metadata action
-occurred. The compact pushed-status correction changes only this file and
-`docs/history/milestone_history.md`; it intentionally does not record its own final
-pushed SHA.
+validated user-controlled loopback proxy core was used for command-scoped direct
+reads. Native fetches and the first approved push succeeded on the ordinary
+authorized surface. The second ordinary push failed with a connection reset; an
+exact direct read proved that remote `main` still held the material commit, and the
+second push plus final fetch/direct reconciliation then succeeded through command-
+scoped recovery only. No repository, Windows, Git, Clash/Mihomo, DNS, or Environment
+setting was persisted or modified. Native, direct, and GitHub read-back was
+repeated; failed attempts were excluded, and no provider/live-source permission
+was implied. No pull request, remote feature branch, tag, GitHub Release, or
+Release-metadata action occurred. This separately authorized factual correction
+changes only this file and `docs/history/milestone_history.md`; it intentionally
+does not record its own final pushed SHA.
 
 ## Maintenance.2 — Current-Authority Reconciliation and Public README Information-Architecture Correction
 
