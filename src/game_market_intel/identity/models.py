@@ -130,6 +130,16 @@ def normalize_language_tag(value: Any) -> str:
     return "-".join(canonical)
 
 
+def validate_canonical_language_tag(value: Any) -> str:
+    try:
+        canonical = normalize_language_tag(value)
+    except ValueError as exc:
+        raise ValueError("invalid normalized language") from exc
+    if canonical != value:
+        raise ValueError("invalid normalized language")
+    return canonical
+
+
 class NameIdentityRequest(StrictIdentityModel):
     mode: Literal["name"]
     game_name: str

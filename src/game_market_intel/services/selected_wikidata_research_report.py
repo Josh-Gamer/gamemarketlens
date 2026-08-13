@@ -19,7 +19,10 @@ from pydantic import (
 )
 
 from game_market_intel.config import AppSettings
-from game_market_intel.identity.models import normalize_bounded_text
+from game_market_intel.identity.models import (
+    normalize_bounded_text,
+    validate_canonical_language_tag,
+)
 from game_market_intel.llm.base import ProviderConfigurationError
 from game_market_intel.research_reports.fact_budgets import (
     selected_wikidata_profile_budget,
@@ -60,7 +63,6 @@ from game_market_intel.sources.wikidata_game_profile import (
 _QID = re.compile(r"^Q[1-9][0-9]*$")
 _MATCH_ID = re.compile(r"^gim-[0-9a-f]{12}$")
 _AGGREGATION_REVISION = re.compile(r"^agr-[0-9a-f]{12}$")
-_LANGUAGE = re.compile(r"^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{1,8})*$")
 _URL_ADAPTER: TypeAdapter[AnyHttpUrl] = TypeAdapter(AnyHttpUrl)
 
 
@@ -110,9 +112,7 @@ class SelectedWikidataResearchReportRequest(BaseModel):
     @field_validator("requested_language")
     @classmethod
     def validate_requested_language(cls, value: str) -> str:
-        if _LANGUAGE.fullmatch(value) is None or value != value.lower():
-            raise ValueError("invalid normalized language")
-        return value
+        return validate_canonical_language_tag(value)
 
 
 class WikidataGameProfileSource(Protocol):

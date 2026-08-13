@@ -25,6 +25,8 @@ from game_market_intel.identity.models import (
     IdentityResolveRequest,
     IgdbIdIdentityRequest,
     NameIdentityRequest,
+    normalize_language_tag,
+    validate_canonical_language_tag,
 )
 from game_market_intel.identity.service import (
     IdentityCredentials,
@@ -305,6 +307,61 @@ def test_name_request_normalizes_unicode_and_language_without_coercion() -> None
     assert request.region == "EU"
     assert request.language == "zh-Hans-CN"
     assert request.release_or_edition == "Deluxe"
+
+
+@pytest.mark.parametrize(
+    "value",
+    ("en", "en-US", "zh-Hans", "zh-Hant-TW", "sr-Latn-RS"),
+)
+def test_exact_canonical_language_validator_accepts_canonical_tags(
+    value: str,
+) -> None:
+    assert validate_canonical_language_tag(value) == value
+
+
+@pytest.mark.parametrize(
+    "value",
+    (
+        "EN",
+        "en-us",
+        "zh-hans",
+        "zh-HANS",
+        "zh-hant-tw",
+        "sr-latn-rs",
+        " zh-Hans",
+        "zh-Hans ",
+        "",
+        "a",
+        "zh--Hans",
+        "zh_Hans",
+        "中文",
+        "zh-\x00Hans",
+        "en-abcdefgh-abcdefgh-abcdefgh-abcdef",
+        123,
+    ),
+)
+def test_exact_canonical_language_validator_rejects_noncanonical_or_malformed(
+    value: Any,
+) -> None:
+    with pytest.raises(ValueError, match="^invalid normalized language$"):
+        validate_canonical_language_tag(value)
+
+
+@pytest.mark.parametrize(
+    ("value", "canonical"),
+    (
+        ("EN", "en"),
+        ("en-us", "en-US"),
+        ("zh-hans", "zh-Hans"),
+        ("zh-HANS", "zh-Hans"),
+        ("zh-hant-tw", "zh-Hant-TW"),
+        ("sr-latn-rs", "sr-Latn-RS"),
+    ),
+)
+def test_language_normalization_behavior_remains_unchanged(
+    value: str, canonical: str
+) -> None:
+    assert normalize_language_tag(value) == canonical
 
 
 def test_queries_use_one_fixed_corrected_allowlist_and_escape_name() -> None:

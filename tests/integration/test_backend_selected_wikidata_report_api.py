@@ -8,7 +8,7 @@ from typing import Any, cast
 
 import pytest
 from fastapi.testclient import TestClient
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from game_market_intel.api.app import create_app
 from game_market_intel.config import AppSettings
@@ -311,6 +311,64 @@ def _service(
     )
 
 
+@pytest.mark.parametrize("language", ["en", "en-US", "zh-Hans", "zh-Hant-TW"])
+def test_request_accepts_only_exact_canonical_language_values(language: str) -> None:
+    request = SelectedWikidataResearchReportRequest.model_validate(
+        {**_REQUEST, "requested_language": language}
+    )
+
+    assert request.requested_language == language
+    assert tuple(SelectedWikidataResearchReportRequest.model_fields) == (
+        "wikidata_qid",
+        "selected_title",
+        "selected_match_id",
+        "aggregation_revision",
+        "selection_revision",
+        "requested_language",
+    )
+
+
+@pytest.mark.parametrize(
+    "language",
+    [
+        "EN",
+        "en-us",
+        "zh-hans",
+        "zh-HANS",
+        "zh-hant-tw",
+        "sr-latn-rs",
+        " zh-Hans",
+        "zh-Hans ",
+        "",
+        "a",
+        "zh--Hans",
+        "zh_Hans",
+        "中文",
+        "zh-\x00Hans",
+        "x" * 36,
+        7,
+    ],
+)
+def test_request_rejects_noncanonical_malformed_and_nonstrict_language(
+    language: object,
+) -> None:
+    with pytest.raises(ValidationError):
+        SelectedWikidataResearchReportRequest.model_validate(
+            {**_REQUEST, "requested_language": language}
+        )
+
+
+def test_request_remains_strict_and_forbids_unknown_fields() -> None:
+    with pytest.raises(ValidationError):
+        SelectedWikidataResearchReportRequest.model_validate(
+            {**_REQUEST, "selection_revision": "3"}
+        )
+    with pytest.raises(ValidationError):
+        SelectedWikidataResearchReportRequest.model_validate(
+            {**_REQUEST, "unknown": True}
+        )
+
+
 def test_service_preflights_then_accepts_exact_alias_and_uses_two_calls() -> None:
     source = FakeSource()
     unconfigured = SelectedWikidataResearchReportService(
@@ -350,6 +408,31 @@ def test_service_preflights_then_accepts_exact_alias_and_uses_two_calls() -> Non
     assert sections["core_experience_and_differentiation"] == "available"
     assert sections["strengths"] == "not_collected"
     assert sections["agent_summary_and_next_checks"] == "not_collected"
+
+
+def test_exact_script_tag_reaches_wikidata_source_once_through_api() -> None:
+    service, source, openai = _service()
+    client = TestClient(
+        create_app(settings=_settings(), selected_wikidata_report_service=service)
+    )
+
+    response = client.post(
+        _PATH,
+        json={**_REQUEST, "requested_language": "zh-Hans"},
+    )
+
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "no-store"
+    assert source.calls == [("Q42", "zh-Hans")]
+    assert [call["stage"] for call in openai.responses.calls] == [
+        "extraction",
+        "selection",
+    ]
+    assert all(call["store"] is False for call in openai.responses.calls)
+    envelope = response.json()
+    assert envelope["warnings"] == [] and envelope["errors"] == []
+    assert len(envelope["data"]["json_export"]["source_records"]) == 1
+    assert len(response.content) <= 1_048_576
 
 
 def test_service_blocks_title_mismatch_before_openai_and_releases_on_cancel() -> None:
@@ -503,6 +586,8 @@ def test_label_unavailable_is_200_and_primary_failure_publishes_none() -> None:
         {**_REQUEST, "wikidata_qid": "q42"},
         {**_REQUEST, "selected_match_id": "gim-bad"},
         {**_REQUEST, "requested_language": "EN"},
+        {**_REQUEST, "requested_language": "zh-hans"},
+        {**_REQUEST, "requested_language": "zh_Hans"},
         {**_REQUEST, "extra": True},
     ],
 )
@@ -515,6 +600,7 @@ def test_api_rejects_malformed_selected_binding_without_source_call(
     )
     response = client.post(_PATH, json=body)
     assert response.status_code == 400
+    assert response.headers["cache-control"] == "no-store"
     assert response.json()["errors"][0]["category"] == "research_report_input"
     assert source.calls == [] and openai.responses.calls == []
 

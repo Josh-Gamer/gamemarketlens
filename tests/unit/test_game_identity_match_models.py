@@ -35,6 +35,14 @@ from game_market_intel.identity.wikidata_models import (
     WikidataIdentityProvenance,
     WikidataIdentityResolveData,
 )
+from game_market_intel.services.selected_igdb_wikidata_research_report import (
+    G11cIgdbMemberSourceReference,
+    G11cWikidataMemberSourceReference,
+    SelectedIgdbWikidataResearchReportRequest,
+)
+from game_market_intel.services.selected_wikidata_research_report import (
+    SelectedWikidataResearchReportRequest,
+)
 
 
 class _StaticIgdb:
@@ -140,6 +148,61 @@ def test_request_delegates_normalization_to_current_provider_contracts() -> None
     assert igdb.mode == "name"
     assert wikidata.game_name == "Synthetic Lantern"
     assert wikidata.language == "en-US"
+
+
+def test_request_preserves_exact_canonical_script_tag_for_both_providers() -> None:
+    request = GameIdentityMatchResolveRequest(
+        game_name="Synthetic Lantern",
+        language="zh-Hans",
+    )
+
+    assert request.language == "zh-Hans"
+    igdb, wikidata = request.provider_requests()
+    assert igdb.language == "zh-Hans"
+    assert wikidata.language == "zh-Hans"
+
+
+def test_exact_canonical_language_crosses_aggregate_and_selected_report_requests() -> (
+    None
+):
+    aggregate = GameIdentityMatchResolveRequest(
+        game_name="Synthetic Lantern",
+        language="zh-Hans",
+    )
+    wikidata_only = SelectedWikidataResearchReportRequest(
+        wikidata_qid="Q101",
+        selected_title="Synthetic Lantern",
+        selected_match_id="gim-0123456789ab",
+        aggregation_revision="agr-0123456789ab",
+        selection_revision=1,
+        requested_language=aggregate.language,
+    )
+    combined = SelectedIgdbWikidataResearchReportRequest(
+        selected_match_id="gim-0123456789ab",
+        selected_title="Synthetic Lantern",
+        match_classification="strong_match",
+        aggregation_revision="agr-0123456789ab",
+        selection_revision=1,
+        member_source_references=(
+            G11cWikidataMemberSourceReference(
+                provider="wikidata",
+                record_id="pir-0123456789ab",
+                provider_record_id="Q101",
+                selected_record_title="Synthetic Lantern",
+            ),
+            G11cIgdbMemberSourceReference(
+                provider="igdb",
+                record_id="pir-abcdef012345",
+                provider_record_id=101,
+                selected_record_title="Synthetic Lantern",
+            ),
+        ),
+        requested_language=aggregate.language,
+    )
+
+    assert aggregate.language == "zh-Hans"
+    assert wikidata_only.requested_language == "zh-Hans"
+    assert combined.requested_language == "zh-Hans"
 
 
 @pytest.mark.parametrize(

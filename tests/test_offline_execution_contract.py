@@ -212,6 +212,33 @@ def test_checked_in_api_owns_offline_settings_under_hostile_environment(
     assert transport_calls == {"igdb": 0}
 
 
+def test_selected_report_language_validation_has_one_shared_authority() -> None:
+    identity_models = (
+        ROOT / "src" / "game_market_intel" / "identity" / "models.py"
+    ).read_text(encoding="utf-8")
+    selected_services = (
+        ROOT
+        / "src"
+        / "game_market_intel"
+        / "services"
+        / "selected_wikidata_research_report.py",
+        ROOT
+        / "src"
+        / "game_market_intel"
+        / "services"
+        / "selected_igdb_wikidata_research_report.py",
+    )
+
+    assert identity_models.count("def validate_canonical_language_tag(") == 1
+    assert "canonical = normalize_language_tag(value)" in identity_models
+    for path in selected_services:
+        source = path.read_text(encoding="utf-8")
+        assert source.count("validate_canonical_language_tag") == 2
+        assert source.count("return validate_canonical_language_tag(value)") == 1
+        assert "_LANGUAGE =" not in source
+        assert "value.lower()" not in source
+
+
 def test_current_analysis_mock_is_immune_to_hostile_environment(
     monkeypatch: MonkeyPatch,
 ) -> None:

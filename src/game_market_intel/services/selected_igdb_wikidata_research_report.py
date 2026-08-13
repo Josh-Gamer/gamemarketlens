@@ -22,7 +22,10 @@ from pydantic import (
 )
 
 from game_market_intel.config import AppSettings
-from game_market_intel.identity.models import normalize_bounded_text
+from game_market_intel.identity.models import (
+    normalize_bounded_text,
+    validate_canonical_language_tag,
+)
 from game_market_intel.llm.base import ProviderConfigurationError
 from game_market_intel.research_reports.fact_budgets import (
     G11cPublicationMode,
@@ -86,7 +89,6 @@ _QID = re.compile(r"^Q[1-9][0-9]*$")
 _MATCH_ID = re.compile(r"^gim-[0-9a-f]{12}$")
 _RECORD_ID = re.compile(r"^pir-[0-9a-f]{12}$")
 _AGGREGATION_REVISION = re.compile(r"^agr-[0-9a-f]{12}$")
-_LANGUAGE = re.compile(r"^[a-z]{2,3}(?:-[a-z0-9]{1,8})*$")
 _URL_ADAPTER: TypeAdapter[AnyHttpUrl] = TypeAdapter(AnyHttpUrl)
 _G11C_IGDB_PROJECTION_SCOPE = (
     "Exact-ID IGDB game-profile metadata is bounded to the typed projection; "
@@ -202,9 +204,7 @@ class SelectedIgdbWikidataResearchReportRequest(BaseModel):
     @field_validator("requested_language")
     @classmethod
     def validate_requested_language(cls, value: str) -> str:
-        if _LANGUAGE.fullmatch(value) is None:
-            raise ValueError("invalid normalized language")
-        return value
+        return validate_canonical_language_tag(value)
 
     @property
     def wikidata_member(self) -> G11cWikidataMemberSourceReference:

@@ -6,12 +6,14 @@ from dataclasses import replace
 from datetime import UTC, datetime
 from typing import Any
 
+import pytest
 from fastapi.testclient import TestClient
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from game_market_intel.api.app import create_app
 from game_market_intel.config import AppSettings
 from game_market_intel.services.selected_igdb_wikidata_research_report import (
+    SelectedIgdbWikidataResearchReportRequest,
     SelectedIgdbWikidataResearchReportService,
 )
 from game_market_intel.sources.igdb_game_profile import (
@@ -339,6 +341,72 @@ def _client(
     ), openai
 
 
+@pytest.mark.parametrize("language", ["en", "en-US", "zh-Hans", "zh-Hant-TW"])
+def test_request_accepts_only_exact_canonical_language_values(language: str) -> None:
+    payload = _request()
+    payload["requested_language"] = language
+
+    request = SelectedIgdbWikidataResearchReportRequest.model_validate(payload)
+
+    assert request.requested_language == language
+    assert tuple(SelectedIgdbWikidataResearchReportRequest.model_fields) == (
+        "selected_match_id",
+        "selected_title",
+        "match_classification",
+        "aggregation_revision",
+        "selection_revision",
+        "member_source_references",
+        "requested_language",
+    )
+    assert [member.provider for member in request.member_source_references] == [
+        "wikidata",
+        "igdb",
+    ]
+    assert request.match_classification == "strong_match"
+
+
+@pytest.mark.parametrize(
+    "language",
+    [
+        "EN",
+        "en-us",
+        "zh-hans",
+        "zh-HANS",
+        "zh-hant-tw",
+        "sr-latn-rs",
+        " zh-Hans",
+        "zh-Hans ",
+        "",
+        "a",
+        "zh--Hans",
+        "zh_Hans",
+        "中文",
+        "zh-\x00Hans",
+        "x" * 36,
+        7,
+    ],
+)
+def test_request_rejects_noncanonical_malformed_and_nonstrict_language(
+    language: object,
+) -> None:
+    payload = _request()
+    payload["requested_language"] = language
+    with pytest.raises(ValidationError):
+        SelectedIgdbWikidataResearchReportRequest.model_validate(payload)
+
+
+def test_request_remains_strict_and_forbids_unknown_fields() -> None:
+    strict_payload = _request()
+    strict_payload["selection_revision"] = "3"
+    with pytest.raises(ValidationError):
+        SelectedIgdbWikidataResearchReportRequest.model_validate(strict_payload)
+
+    extra_payload = _request()
+    extra_payload["unknown"] = True
+    with pytest.raises(ValidationError):
+        SelectedIgdbWikidataResearchReportRequest.model_validate(extra_payload)
+
+
 def test_combined_report_has_three_deterministic_groups_and_two_calls() -> None:
     client, openai = _client()
     response = client.post(_PATH, json=_request())
@@ -395,6 +463,30 @@ def test_combined_report_has_three_deterministic_groups_and_two_calls() -> None:
     assert len(scope_facts) == 2
 
 
+def test_exact_script_tag_reaches_wikidata_source_without_changing_igdb() -> None:
+    igdb = FakeIgdbSource()
+    wikidata = FakeWikidataSource()
+    client, openai = _client(igdb=igdb, wikidata=wikidata)
+    request = _request()
+    request["requested_language"] = "zh-Hans"
+
+    response = client.post(_PATH, json=request)
+
+    assert response.status_code == 200, response.text
+    assert response.headers["cache-control"] == "no-store"
+    assert igdb.calls == [1942]
+    assert wikidata.calls == [("Q42", "zh-Hans")]
+    assert [call["stage"] for call in openai.responses.calls] == [
+        "extraction",
+        "selection",
+    ]
+    assert all(call["store"] is False for call in openai.responses.calls)
+    export = response.json()["data"]["json_export"]
+    assert export["source_coverage"]["publication_mode"] == "combined"
+    assert len(export["report"]["source_records"]) == 2
+    assert len(response.content) <= 1_048_576
+
+
 def test_ordinary_wikidata_failure_publishes_truthful_igdb_partial() -> None:
     client, openai = _client(wikidata=FakeWikidataSource(fail=True))
     response = client.post(_PATH, json=_request())
@@ -435,6 +527,25 @@ def test_strong_relation_contradiction_invalidates_whole_selection() -> None:
         ),
         "field": "fresh_cross_source_relation",
     }
+    assert openai.responses.calls == []
+
+
+@pytest.mark.parametrize("language", ["zh-hans", "zh_Hans"])
+def test_api_rejects_invalid_language_without_any_source_or_model_call(
+    language: str,
+) -> None:
+    igdb = FakeIgdbSource()
+    wikidata = FakeWikidataSource()
+    client, openai = _client(igdb=igdb, wikidata=wikidata)
+    request = _request()
+    request["requested_language"] = language
+
+    response = client.post(_PATH, json=request)
+
+    assert response.status_code == 400
+    assert response.headers["cache-control"] == "no-store"
+    assert response.json()["errors"][0]["category"] == "research_report_input"
+    assert igdb.calls == [] and wikidata.calls == []
     assert openai.responses.calls == []
 
 
