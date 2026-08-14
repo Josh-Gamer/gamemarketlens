@@ -8,15 +8,8 @@ from typing import NoReturn
 import openai
 import pytest
 
-PROVIDER_ENV_NAMES = (
-    "GMI_PROVIDER",
-    "OPENAI_MODEL",
-    "GMI_RESEARCH_REPORT_PROVIDER",
-    "GMI_RESEARCH_REPORT_OPENAI_MODEL",
-    "OPENAI_API_KEY",
-    "GMI_IGDB_CLIENT_ID",
-    "GMI_IGDB_CLIENT_SECRET",
-)
+from tools.verification.offline_isolation import PROVIDER_ENV_NAMES
+
 NETWORK_BLOCK_MESSAGE = "Outbound network is disabled during pytest."
 OPENAI_BLOCK_MESSAGE = "Real OpenAI client construction is disabled during pytest."
 

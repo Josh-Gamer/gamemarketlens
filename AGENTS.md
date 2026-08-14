@@ -1216,6 +1216,27 @@ Current phase and approval details belong in `PROJECT_HANDOFF.md`, not here.
   Baseline type debt is not an exemption, and focused mypy cannot substitute for
   the repository-wide gate.
 
+### Canonical offline CLI verification
+
+Ordinary maintenance and Release acceptance for credential-free CLI behavior
+MUST use the repository-owned verifier from `backend/`:
+
+```powershell
+.\.venv\Scripts\python.exe -m tools.verification.offline_cli_smoke `
+  --output-root <repository-external-task-owned-GUID-root>
+```
+
+Do not execute its seven acceptance commands directly under ambient provider
+configuration and describe that execution as offline acceptance. Raw CLI execution
+is reserved for explicitly approved product or provider behavior. The canonical
+verifier owns an external empty child working directory for each command, reads no
+repository `.env`, scrubs all child `GMI_*` and `OPENAI_*` values before setting
+the two mock authorities, runs network and OpenAI-constructor guard probes before
+importing the CLI, requires zero provider calls and zero outbound network, stops on
+the first failure, and never retries. Accepted attempts and excluded attempts must
+remain explicit. Any accidental provider activity is a hard stop, not a warning.
+Isolation must not remove or disable normal user-configured OpenAI product behavior.
+
 Canonical commands, subject to the Windows policy and interpreter preflight
 below. Resolve the backend from the current worktree repository root, then run
 Python gates from `backend/`:

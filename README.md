@@ -355,6 +355,24 @@ npm test -- --run
 npm run build
 ```
 
+For ordinary maintenance or Release acceptance of the credential-free CLI paths,
+use the repository-owned offline verifier rather than running the seven commands
+under ambient provider configuration:
+
+```powershell
+cd backend
+.\.venv\Scripts\python.exe -m tools.verification.offline_cli_smoke `
+  --output-root C:\tmp\gmi-offline-cli-<guid>
+```
+
+The output root must be repository-external, task-owned, empty, and GUID-scoped.
+The verifier runs seven existing CLI paths in separate child processes and writes
+eight final Markdown/JSON files. It forces mock/fixture authority, uses an empty
+external child working directory so no repository `.env` is read, and blocks
+outbound network and real OpenAI construction. Inspect the files, then delete the
+caller-owned output root. This verification tool is not a product feature; normal
+CLI commands and explicitly configured provider behavior are unchanged.
+
 Automated tests are offline and isolate ambient provider configuration.
 
 ## Inputs and outputs

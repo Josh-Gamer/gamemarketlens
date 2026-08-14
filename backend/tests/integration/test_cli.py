@@ -1,5 +1,4 @@
 import json
-import os
 import re
 import subprocess
 import sys
@@ -10,6 +9,7 @@ from typing import Any
 from pytest import MonkeyPatch
 
 from game_market_intel.services.projects import ProjectPersistenceService
+from tools.verification.offline_isolation import build_offline_child_environment
 
 ROOT = Path(__file__).resolve().parents[2]
 SAMPLE_DIR = ROOT / "data" / "sample"
@@ -62,11 +62,10 @@ def _run_cli(
     *,
     provider: str = "mock",
 ) -> subprocess.CompletedProcess[str]:
-    monkeypatch.setenv("GMI_PROVIDER", provider)
-    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
-    monkeypatch.delenv("OPENAI_MODEL", raising=False)
-    env = os.environ.copy()
-    env["PYTHONPATH"] = str(ROOT / "src")
+    env = build_offline_child_environment(
+        ROOT,
+        provider_overrides={"GMI_PROVIDER": provider},
+    )
 
     return subprocess.run(
         [sys.executable, "-m", "game_market_intel.cli", *args],

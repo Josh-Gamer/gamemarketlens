@@ -14,17 +14,9 @@ from pytest import MonkeyPatch
 from game_market_intel.cli import _write_research_report_result
 from game_market_intel.config import AppSettings
 from game_market_intel.services.research_reports import run_research_report_example
+from tools.verification.offline_isolation import build_offline_child_environment
 
 ROOT = Path(__file__).resolve().parents[2]
-RESEARCH_ENV_NAMES = (
-    "GMI_PROVIDER",
-    "OPENAI_MODEL",
-    "GMI_RESEARCH_REPORT_PROVIDER",
-    "GMI_RESEARCH_REPORT_OPENAI_MODEL",
-    "OPENAI_API_KEY",
-    "GMI_IGDB_CLIENT_ID",
-    "GMI_IGDB_CLIENT_SECRET",
-)
 
 
 def _offline_settings() -> AppSettings:
@@ -41,12 +33,10 @@ def _run_cli(
     *,
     env_updates: dict[str, str] | None = None,
 ) -> subprocess.CompletedProcess[str]:
-    env = os.environ.copy()
-    for name in RESEARCH_ENV_NAMES:
-        env.pop(name, None)
-    env["PYTHONPATH"] = str(ROOT / "src")
-    if env_updates:
-        env.update(env_updates)
+    env = build_offline_child_environment(
+        ROOT,
+        provider_overrides=env_updates,
+    )
     return subprocess.run(
         [sys.executable, "-m", "game_market_intel.cli", *args],
         cwd=ROOT,

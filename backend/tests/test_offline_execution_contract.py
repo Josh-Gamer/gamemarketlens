@@ -4,15 +4,11 @@
 
 import os
 
-PROVIDER_ENV_NAMES = (
-    "GMI_PROVIDER",
-    "OPENAI_MODEL",
-    "GMI_RESEARCH_REPORT_PROVIDER",
-    "GMI_RESEARCH_REPORT_OPENAI_MODEL",
-    "OPENAI_API_KEY",
-    "GMI_IGDB_CLIENT_ID",
-    "GMI_IGDB_CLIENT_SECRET",
+from tools.verification.offline_isolation import (
+    HOSTILE_SYNTHETIC_PROVIDER_ENV,
+    PROVIDER_ENV_NAMES,
 )
+
 COLLECTION_ENV_ABSENT = {
     name: os.environ.get(name) is None for name in PROVIDER_ENV_NAMES
 }
@@ -49,15 +45,6 @@ REPOSITORY_ROOT = BACKEND_ROOT.parent
 ROOT = BACKEND_ROOT
 NETWORK_BLOCK_MESSAGE = "Outbound network is disabled during pytest."
 OPENAI_BLOCK_MESSAGE = "Real OpenAI client construction is disabled during pytest."
-HOSTILE_SYNTHETIC_ENV = {
-    "GMI_PROVIDER": "openai",
-    "OPENAI_MODEL": "synthetic-analysis-model",
-    "GMI_RESEARCH_REPORT_PROVIDER": "openai",
-    "GMI_RESEARCH_REPORT_OPENAI_MODEL": "synthetic-report-model",
-    "OPENAI_API_KEY": "synthetic-not-a-secret",
-    "GMI_IGDB_CLIENT_ID": "synthetic-client",
-    "GMI_IGDB_CLIENT_SECRET": "synthetic-secret",
-}
 
 
 def _offline_settings() -> AppSettings:
@@ -70,7 +57,7 @@ def _offline_settings() -> AppSettings:
 
 
 def _set_hostile_synthetic_environment(monkeypatch: MonkeyPatch) -> None:
-    for name, value in HOSTILE_SYNTHETIC_ENV.items():
+    for name, value in HOSTILE_SYNTHETIC_PROVIDER_ENV.items():
         monkeypatch.setenv(name, value)
 
 
@@ -98,11 +85,11 @@ def test_test_local_synthetic_environment_is_scoped(
 ) -> None:
     assert all(os.environ.get(name) is None for name in PROVIDER_ENV_NAMES)
     with monkeypatch.context() as scoped:
-        for name, value in HOSTILE_SYNTHETIC_ENV.items():
+        for name, value in HOSTILE_SYNTHETIC_PROVIDER_ENV.items():
             scoped.setenv(name, value)
         assert {
             name: os.environ.get(name) for name in PROVIDER_ENV_NAMES
-        } == HOSTILE_SYNTHETIC_ENV
+        } == HOSTILE_SYNTHETIC_PROVIDER_ENV
     assert all(os.environ.get(name) is None for name in PROVIDER_ENV_NAMES)
 
 
