@@ -10,6 +10,87 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Maintenance.4 — nanoid Security Lock and Verification-Tooling Governance
+
+Maintenance.4 is delivered as a bounded transitive-development-dependency
+security update and stable verification-governance slice. Material commit
+`f6134013993b55c0125f616848fd48cd73162d18` (`chore: secure nanoid and
+verification governance`) has tree
+`b1aa199c3c9dc33e5c151b37069f0f3e96bf401d`, sole parent
+`96ed8721dca3d296df739eb589f14e2f1ae36d63`, and exact three-file /
+145-insertion / 3-deletion scope: `AGENTS.md`, the new Maintenance.4 subject
+contract, and `webextension/package-lock.json`.
+
+The vulnerable WebExtension development-tooling path was
+`vite@7.3.6 -> postcss@8.5.26 -> nanoid@3.3.17`. npm's lock-only audit fix
+selected patched `nanoid` 3.3.18 inside the unchanged PostCSS `^3.3.17` range
+and replaced only that lock entry's version, registry artifact, and integrity.
+`package.json`, direct dependencies, Vite/PostCSS versions, application source,
+and Environment configuration remain unchanged. The automatic Codex Environment
+remains the exclusive owner of fresh lockfile-fixed `npm ci`; this slice did not
+mutate the existing generated `node_modules` tree or its ignored completion
+marker. The corrected checked-in lock graph audits with zero vulnerabilities.
+
+Stable governance now gives the first canonical full-frontend Vitest invocation
+at least a 30-minute repository-external outer wait because the current Windows
+suite routinely takes more than ten minutes. This is caller observation time,
+not a changed Vitest/test timeout, worker, pool, parallelism, retry, reporter,
+assertion, script, dependency, or configuration. An early external wait expiry
+remains an incomplete environment execution and retains the exact existing
+process-attribution, observation, zero-residual, exact-command-rerun, and real-
+failure stop rules.
+
+Required browser PNG evidence is now governed by persisted signature and
+structure rather than extension, requested format, MIME label, or tool claim.
+JPEG-signature bytes targeting `.png` are rejected and never renamed, converted,
+retained as final evidence, or passed downstream. The preferred path is same-tab
+CDP native-PNG capture; the bounded Windows compositor fallback is verified,
+DPR-calibrated native-PNG segments and deterministic stitching with no JPEG
+intermediate. Segments and final output require signature, first `IHDR`, exact
+dimensions, chunk/metadata, visual/privacy, and SHA-256 checks, and the delivery
+record must disclose the segmented method.
+
+The two unavailable-`jest-dom` matcher failures were already corrected during
+Maintenance.3 with native `getAttribute` assertions, so Maintenance.4 made no
+duplicate test change and added no `jest-dom`. Verification passed the exact lock
+graph check, npm lockfile audit with zero vulnerabilities, WebExtension
+typecheck, default-parallel 12-file / 69-test Vitest, production build, offline-
+acceptance build, absence of `toHaveAttribute` from WebExtension sources, exact
+three-path scope, and `git diff --check`. The unrelated 46-file frontend full
+suite was **OMITTED — NOT PASSED** because this slice changes caller-side
+governance only and touches no frontend code, tests, dependency, or configuration.
+
+Clean `main` fast-forwarded `96ed872..f613401` without a merge commit and
+first-pushed only `main`. Primary HEAD, local `main`, feature head,
+`origin/main`, fresh `FETCH_HEAD`, direct remote `main`, and GitHub connector
+reconciled at material with the exact tree/parent/files/stats, ahead/behind 0/0,
+and clean worktrees. A pre-implementation HTTPS authority read used the bounded
+command-scoped Git recovery path after the command runner's Process-scoped proxy
+path was unusable; persistent Windows User/Machine and Git proxy scopes remained
+unchanged. Later pre-merge fetch/direct read, first push, and material read-back
+succeeded through the ordinary native path. No repository, Windows, Git,
+proxy-core, DNS, or Environment setting was persisted or modified. The ordinary
+refresh immediately before the status push then failed once with an HTTPS
+receive reset. In that command runner, generic and Git-specific Process proxy
+variables, persistent Windows User/Machine proxy state, relevant Git proxy
+configuration, and SSH overrides were all absent; DNS independently returned a
+non-loopback GitHub address and Git reported no effective proxy endpoint. A
+freshly rediscovered user-controlled loopback proxy core was validated against
+the exact HTTPS remote and material `main`, then applied command-scoped only to
+the already authorized status push and final Git reconciliation. Failed
+transport evidence was excluded and no provider/live-source permission was
+implied.
+
+The compact status commit then fast-forwarded and second-pushed only `main`;
+final native/direct/GitHub views reconcile at that status commit with ahead/
+behind 0/0 and clean primary/status worktrees. No remote feature branch, pull
+request, merge commit, force push, repository metadata/visibility/license, tag,
+GitHub Release, or Release-metadata action occurred. Delivery was authorized,
+but no executable tag or Release contract was part of this slice. The compact
+pushed-status correction changes exactly this file and
+`docs/history/milestone_history.md`; it intentionally does not self-record its
+own final pushed SHA.
+
 ## Maintenance.3 — Portfolio Identity, Favicon, and Cross-Surface Brand Foundation
 
 Maintenance.3 is delivered as a bounded frontend/WebExtension presentation and

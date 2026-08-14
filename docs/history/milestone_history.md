@@ -31,6 +31,66 @@ This file is historical, not current runtime authority.
 
 ## Release anchors
 
+## Maintenance.4 — nanoid Security Lock and Verification-Tooling Governance delivered
+
+This bounded transitive-development-dependency security and stable-governance
+slice is completed and first-pushed. Material commit
+`f6134013993b55c0125f616848fd48cd73162d18` (`chore: secure nanoid and
+verification governance`) has tree
+`b1aa199c3c9dc33e5c151b37069f0f3e96bf401d`, sole parent
+`96ed8721dca3d296df739eb589f14e2f1ae36d63`, and exact three-file /
+145-insertion / 3-deletion scope: `AGENTS.md`, the Maintenance.4 contract, and
+`webextension/package-lock.json`.
+
+The WebExtension development-tooling lock path
+`vite@7.3.6 -> postcss@8.5.26 -> nanoid@3.3.17` now resolves patched `nanoid`
+3.3.18 within the unchanged `^3.3.17` parent range. npm changed only that
+transitive lock entry's version, artifact, and integrity. No manifest, direct
+dependency, Vite/PostCSS version, runtime source, test, or Environment file
+changed. Fresh automatic Setup owns installation from the corrected lock; the
+pre-existing generated dependency tree was not rebuilt in this slice.
+
+The first canonical full-frontend Vitest process now receives at least 30 minutes
+of repository-external outer wait without changing any Vitest/test timeout,
+worker, parallelism, retry, assertion, script, or checked-in configuration.
+Persisted screenshot bytes, not extension/MIME/tool claims, now own image-format
+authority. Required PNGs use verified native bytes; unexpected JPEG bytes are
+rejected and removed, while a bounded same-tab CDP native-PNG segmented/DPR-
+calibrated stitching fallback is permitted for repeated or clipped Windows
+compositor frames with no JPEG intermediate and full final structural, visual,
+privacy, dimension, and hash verification.
+
+Maintenance.3 had already replaced both unavailable `toHaveAttribute` matchers
+with native DOM assertions, so no duplicate test edit or `jest-dom` dependency
+was added. Verification passed the exact lock graph, zero-vulnerability npm
+lockfile audit, WebExtension typecheck, 12-file/69-test default-parallel Vitest,
+both builds, matcher absence in WebExtension sources, exact scope, and diff
+checks. The unrelated frontend full suite was **OMITTED — NOT PASSED**.
+
+Clean `main` fast-forwarded and first-pushed only `96ed872..f613401`; native,
+direct, and GitHub material views matched exact tree/parent/files/stats with
+ahead/behind 0/0 and clean worktrees. One pre-implementation HTTPS authority read
+used the bounded command-scoped Git recovery path after an unusable Process-
+scoped proxy path; persistent Windows User/Machine and Git proxy scopes were
+unchanged. Subsequent pre-merge read, first push, and material reconciliation
+succeeded ordinarily. No repository, Windows, Git, proxy-core, DNS, Environment,
+provider, or live-source setting or permission changed. The ordinary pre-status-
+push refresh then failed once with an HTTPS receive reset in a command runner
+whose generic/Git-specific Process proxy variables, persistent proxy scopes,
+relevant Git proxy configuration, and SSH overrides were absent while DNS
+resolved independently and Git reported no effective proxy endpoint. A freshly
+rediscovered user-controlled loopback proxy core was exact-remote/ref validated
+and used command-scoped only for the authorized status push and final Git
+reconciliation; the failed read was excluded.
+
+The compact status commit then fast-forwarded and second-pushed only `main`;
+final native/direct/GitHub views reconcile at that status commit with ahead/
+behind 0/0 and clean primary/status worktrees. No remote feature branch, PR,
+merge commit, force push, repository metadata, tag, GitHub Release, or Release
+metadata changed. Delivery was authorized, but no executable tag or Release
+contract was part of this slice. This compact correction is exactly this file
+plus `PROJECT_HANDOFF.md` and does not self-record its final pushed SHA.
+
 ## Maintenance.3 — Portfolio Identity, Favicon, and Cross-Surface Brand Foundation delivered
 
 This bounded frontend/WebExtension presentation and repository-owned brand-asset
