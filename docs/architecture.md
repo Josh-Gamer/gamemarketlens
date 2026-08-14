@@ -15,6 +15,12 @@ report, and export boundaries:
 The optional Chrome/Edge WebExtension is an auxiliary exact-local-origin Steam
 handoff into React, not a fourth analysis implementation.
 
+The top-level `backend/` workspace is the explicit Python build and workspace
+boundary. It contains the unchanged `game_market_intel` modular monolith,
+FastAPI wrapper, CLI, tests, checked-in runtime data, and diagnostics. React and
+the WebExtension remain sibling delivery workspaces at repository root. This
+layout creates no service split and adds no Docker or deployment behavior.
+
 The current runtime has two bounded paths. Custom Analysis accepts the checked-in
 Hades and Trails packs or manually supplied title/context, competitor CSV, and
 player-feedback TXT/CSV. The selected-game automatic-report path uses one explicit
@@ -155,8 +161,8 @@ operations are list/show/delete only; G1 report output is not project or history
 persistence.
 
 Checked-in Hades and Trails examples plus the repository-owned, format-only
-starter templates under `data/templates/` remain shared-service inputs rather
-than UI-owned assets. Saved metadata is not accepted evidence or analysis input,
+starter templates under `backend/data/templates/` remain shared-service inputs
+rather than UI-owned assets. Saved metadata is not accepted evidence or analysis input,
 and CLI saved-record load/rerun remains unavailable.
 
 ### Local FastAPI delivery wrapper

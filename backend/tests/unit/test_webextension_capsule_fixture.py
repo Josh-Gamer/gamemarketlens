@@ -8,7 +8,9 @@ from game_market_intel.sources.steam_store_browser_capsule import (
 )
 from game_market_intel.sources.steam_store_html import project_steam_store_html
 
-FIXTURE_ROOT = Path(__file__).resolve().parents[2] / "webextension" / "test-fixtures"
+BACKEND_ROOT = Path(__file__).resolve().parents[2]
+REPOSITORY_ROOT = BACKEND_ROOT.parent
+FIXTURE_ROOT = REPOSITORY_ROOT / "webextension" / "test-fixtures"
 
 
 def test_webextension_fixture_capsule_uses_the_production_python_parser() -> None:

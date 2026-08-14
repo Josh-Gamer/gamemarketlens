@@ -20,7 +20,9 @@ import pytest
 
 from tools.diagnostics import steam_store_html_structure_harness as harness
 
-ROOT = Path(__file__).resolve().parents[2]
+BACKEND_ROOT = Path(__file__).resolve().parents[2]
+REPOSITORY_ROOT = BACKEND_ROOT.parent
+ROOT = BACKEND_ROOT
 FIXED_URL = "https://store.steampowered.com/app/1145360/"
 FIXED_TIME = datetime(2026, 8, 6, 12, 0, tzinfo=UTC)
 PROTOCOL_HASH = "1" * 64
@@ -1762,10 +1764,10 @@ def test_sentinels_never_enter_sidecar_output_exception_or_changed_files(
         ROOT / "tools" / "diagnostics" / "__init__.py",
         ROOT / "tools" / "diagnostics" / "steam_store_html_structure_harness.py",
         ROOT / "tests" / "unit" / "test_steam_store_html_structure_harness.py",
-        ROOT
+        REPOSITORY_ROOT
         / "docs"
         / "phase_6g_g9a_2_1_steam_store_diagnostic_harness_integrity_correction.md",
-        ROOT / "docs" / "source_intake_planning_index.md",
+        REPOSITORY_ROOT / "docs" / "source_intake_planning_index.md",
     )
     changed_text = "".join(
         path.read_text(encoding="utf-8") for path in approved_paths if path.exists()

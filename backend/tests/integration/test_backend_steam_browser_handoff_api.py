@@ -64,8 +64,10 @@ _CAPSULE = (
     '<div id="game_area_description"><h2>About This Game</h2>'
     "<p>Hades is a rogue-like dungeon crawler.</p></div></body></html>"
 )
+BACKEND_ROOT = Path(__file__).resolve().parents[2]
+REPOSITORY_ROOT = BACKEND_ROOT.parent
 _PARSER_PARITY_MANIFEST = (
-    Path(__file__).resolve().parents[2]
+    REPOSITORY_ROOT
     / "webextension"
     / "test-fixtures"
     / "parser-parity"

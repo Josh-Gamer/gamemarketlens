@@ -166,10 +166,12 @@ verification or evidence, and changes no backend operation or schema.
 
 ## Optional 60-second G1 CLI foundation proof
 
-This optional proof supplements rather than replaces the React demo. It requires
-no credentials or network access:
+This optional proof supplements rather than replaces the React demo. From the
+repository root, enter the backend workspace; it requires no credentials or
+network access:
 
 ```powershell
+cd backend
 python -m game_market_intel.cli research-report list
 python -m game_market_intel.cli research-report run synthetic-foundation `
   --markdown-out C:\tmp\gmi-g1-report.md `
@@ -468,11 +470,12 @@ Do not read every result section, test case, or milestone aloud.
 
 ### Shortest credential-free CLI proof
 
-Run this single command from the repository root. It uses the checked-in Hades
-example and mock provider, requires no credentials or network access, and writes
-both outputs outside the repository:
+From the repository root, enter the backend workspace and run this single
+command. It uses the checked-in Hades example and mock provider, requires no
+credentials or network access, and writes both outputs outside the repository:
 
 ```powershell
+cd backend
 python -m game_market_intel.cli examples run hades --markdown-out C:\tmp\hades-report.md --json-out C:\tmp\hades-report.json
 ```
 
@@ -488,7 +491,7 @@ pack is live or statistically representative research.
 
 Optionally run `custom-preview` with the checked-in sample competitor CSV and
 feedback TXT to show display-safe recognition facts. The repository-owned,
-format-only starter templates remain under `data/templates/`; the CLI does not
+format-only starter templates remain under `backend/data/templates/`; the CLI does not
 claim a separate template-download UI.
 
 Do not run the optional persistence flow during the core path. Preview facts are
@@ -528,9 +531,11 @@ accessible confirmation dialog. Repository-authored visuals stay in external CSS
 Modules. The v0.7 screenshot remains historical Release evidence and is not
 rewritten to claim that the later foundation existed at the fixed tag.
 
-Start the local-only FastAPI delivery wrapper:
+From the repository root, enter the backend workspace and start the local-only
+FastAPI delivery wrapper:
 
 ```powershell
+cd backend
 python -m uvicorn game_market_intel.api.app:app --reload
 ```
 
@@ -796,9 +801,11 @@ Save As dialog.
 
 ## Optional CLI flow
 
-Named example-pack commands expose the same shared example registry:
+From the repository root, enter `backend/`. Named example-pack commands expose
+the same shared example registry:
 
 ```powershell
+cd backend
 python -m game_market_intel.cli examples list
 python -m game_market_intel.cli examples run hades --markdown-out hades-report.md --json-out hades-report.json
 python -m game_market_intel.cli examples run trails-first-chapter --markdown-out trails-report.md --json-out trails-report.json

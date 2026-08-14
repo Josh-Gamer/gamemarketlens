@@ -44,7 +44,9 @@ from game_market_intel.services.research_reports import run_research_report_exam
 
 api_app = importlib.import_module("game_market_intel.api.app")
 
-ROOT = Path(__file__).resolve().parents[1]
+BACKEND_ROOT = Path(__file__).resolve().parents[1]
+REPOSITORY_ROOT = BACKEND_ROOT.parent
+ROOT = BACKEND_ROOT
 NETWORK_BLOCK_MESSAGE = "Outbound network is disabled during pytest."
 OPENAI_BLOCK_MESSAGE = "Real OpenAI client construction is disabled during pytest."
 HOSTILE_SYNTHETIC_ENV = {
@@ -123,9 +125,9 @@ def test_fixture_report_ignores_hostile_test_local_environment(
         report_id_factory=lambda: "report-0123456789ab",
     )
 
-    expected = (ROOT / "docs" / "sample_automatic_research_report.md").read_text(
-        encoding="utf-8"
-    )
+    expected = (
+        REPOSITORY_ROOT / "docs" / "sample_automatic_research_report.md"
+    ).read_text(encoding="utf-8")
     assert result.markdown == expected
     assert result.report.provider_metadata.provider == "mock"
     assert result.report.provider_metadata.provider_call_count == 0
@@ -184,7 +186,7 @@ def test_checked_in_api_owns_offline_settings_under_hostile_environment(
         == "mock"
     )
     assert response.json()["data"]["rendered_markdown"] == (
-        ROOT / "docs" / "sample_automatic_research_report.md"
+        REPOSITORY_ROOT / "docs" / "sample_automatic_research_report.md"
     ).read_text(encoding="utf-8")
     assert len(operations) == 23
     assert ("POST", "/api/game-identities/matches/resolve") in operations

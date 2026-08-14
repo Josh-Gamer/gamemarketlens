@@ -54,12 +54,9 @@ class ParserParityCase(TypedDict):
     candidate_expectation: CandidateExpectation
 
 
-FIXTURE_ROOT = (
-    Path(__file__).resolve().parents[2]
-    / "webextension"
-    / "test-fixtures"
-    / "parser-parity"
-)
+BACKEND_ROOT = Path(__file__).resolve().parents[2]
+REPOSITORY_ROOT = BACKEND_ROOT.parent
+FIXTURE_ROOT = REPOSITORY_ROOT / "webextension" / "test-fixtures" / "parser-parity"
 FIXED_NOW = datetime(2026, 8, 8, 1, 2, 3, tzinfo=UTC)
 _URL_ADAPTER: TypeAdapter[AnyHttpUrl] = TypeAdapter(AnyHttpUrl)
 _MANIFEST_OBJECT = cast(

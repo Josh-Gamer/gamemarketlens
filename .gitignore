@@ -1,11 +1,11 @@
 .env
-.venv/
+backend/.venv/
 __pycache__/
 *.pyc
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-data/projects/
+backend/.pytest_cache/
+backend/.mypy_cache/
+backend/.ruff_cache/
+backend/data/projects/
 .DS_Store
 frontend/node_modules/
 frontend/dist/

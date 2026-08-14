@@ -37,7 +37,12 @@ function Resolve-GmiEnvironmentRoot {
 
     $requiredPaths = @(
         ".git",
-        "pyproject.toml",
+        "backend\pyproject.toml",
+        "backend\README.md",
+        "backend\src\game_market_intel",
+        "backend\tests",
+        "backend\data",
+        "backend\tools",
         "frontend\package.json",
         "frontend\package-lock.json",
         "webextension\package.json",
@@ -177,8 +182,11 @@ function Get-GmiPackageHashes {
     param([Parameter(Mandatory = $true)][string]$Root)
 
     return [ordered]@{
-        pyproject_sha256 = Get-GmiSha256 -LiteralPath (
-            Join-Path $Root "pyproject.toml"
+        backend_pyproject_sha256 = Get-GmiSha256 -LiteralPath (
+            Join-Path $Root "backend\pyproject.toml"
+        )
+        backend_readme_sha256 = Get-GmiSha256 -LiteralPath (
+            Join-Path $Root "backend\README.md"
         )
         frontend_package_json_sha256 = Get-GmiSha256 -LiteralPath (
             Join-Path $Root "frontend\package.json"
@@ -422,6 +430,7 @@ function Assert-GmiNodeWorkspaceHealth {
 function Test-GmiExistingEnvironment {
     param(
         [Parameter(Mandatory = $true)][string]$Root,
+        [Parameter(Mandatory = $true)][string]$RepositoryRoot,
         [Parameter(Mandatory = $true)][string]$Python,
         [Parameter(Mandatory = $true)][string]$Marker,
         [Parameter(Mandatory = $true)]$Hashes,
@@ -434,7 +443,7 @@ function Test-GmiExistingEnvironment {
     try {
         $markerData = Get-Content -LiteralPath $Marker -Raw |
             ConvertFrom-Json -ErrorAction Stop
-        if ($markerData.schema_version -ne 1 -or
+        if ($markerData.schema_version -ne 2 -or
             -not [string]::Equals(
                 [string]$markerData.normalized_root_sha256,
                 $RootHash,
@@ -459,8 +468,8 @@ function Test-GmiExistingEnvironment {
         )) {
             return $false
         }
-        Assert-GmiNodeWorkspaceHealth -Root $Root -RelativePath "frontend"
-        Assert-GmiNodeWorkspaceHealth -Root $Root -RelativePath "webextension"
+        Assert-GmiNodeWorkspaceHealth -Root $RepositoryRoot -RelativePath "frontend"
+        Assert-GmiNodeWorkspaceHealth -Root $RepositoryRoot -RelativePath "webextension"
         return $true
     } catch {
         Write-Warning "The existing worktree Environment is incomplete and will be rebuilt."
@@ -495,11 +504,24 @@ function Write-GmiCompletionMarker {
 }
 
 $root = Resolve-GmiEnvironmentRoot
+$backend = Resolve-GmiDescendantPath -Root $root -RelativePath "backend"
+if (-not (Test-Path -LiteralPath $backend -PathType Container)) {
+    throw "The resolved backend root is not a directory."
+}
 $mutex = $null
 $mutexAcquired = $false
 $marker = Resolve-GmiDescendantPath `
+    -Root $backend `
+    -RelativePath ".venv\.gmi-codex-environment-complete.json"
+$legacyMarker = Resolve-GmiDescendantPath `
     -Root $root `
     -RelativePath ".venv\.gmi-codex-environment-complete.json"
+$legacyOwnedPaths = @(
+    ".venv",
+    ".ruff_cache",
+    ".mypy_cache",
+    ".pytest_cache"
+)
 $stage = "mutex acquisition"
 
 try {
@@ -509,31 +531,57 @@ try {
     Set-Location -LiteralPath $root
     $initialHashes = Get-GmiPackageHashes -Root $root
     $rootHash = Get-GmiRootHash -Root $root
+    $initialUnstagedDiff = @(& git diff --binary --no-ext-diff --)
+    if ($LASTEXITCODE -ne 0) {
+        throw "Git could not capture the initial unstaged diff."
+    }
+    $initialStagedDiff = @(& git diff --cached --binary --no-ext-diff --)
+    if ($LASTEXITCODE -ne 0) {
+        throw "Git could not capture the initial staged diff."
+    }
     $python = Resolve-GmiDescendantPath `
-        -Root $root `
+        -Root $backend `
         -RelativePath ".venv\Scripts\python.exe"
 
     $pythonIsComplete = Test-GmiExistingEnvironment `
-        -Root $root `
+        -Root $backend `
+        -RepositoryRoot $root `
         -Python $python `
         -Marker $marker `
         -Hashes $initialHashes `
         -RootHash $rootHash
 
     $stage = "completion marker invalidation"
-    if (Test-Path -LiteralPath $marker) {
-        Remove-Item -LiteralPath $marker -Force -ErrorAction Stop
+    foreach ($candidateMarker in @($marker, $legacyMarker)) {
+        if (Test-Path -LiteralPath $candidateMarker) {
+            Remove-Item -LiteralPath $candidateMarker -Force -ErrorAction Stop
+        }
+        if (Test-Path -LiteralPath $candidateMarker) {
+            throw "A completion marker remained after invalidation."
+        }
+    }
+
+    $stage = "legacy root artifact removal"
+    foreach ($relativePath in $legacyOwnedPaths) {
+        Remove-GmiOwnedPath -Root $root -RelativePath $relativePath
     }
 
     if (-not $pythonIsComplete) {
-        $stage = "incomplete Python environment removal"
-        Remove-GmiOwnedPath -Root $root -RelativePath ".venv"
+        $stage = "incomplete backend Python artifact removal"
+        foreach ($relativePath in @(
+            ".venv",
+            ".ruff_cache",
+            ".mypy_cache",
+            ".pytest_cache"
+        )) {
+            Remove-GmiOwnedPath -Root $backend -RelativePath $relativePath
+        }
 
         $stage = "base Python resolution"
         $basePython = Get-GmiBasePython -Root $root
 
         $stage = "Python virtual environment creation"
-        & $basePython -m venv (Join-Path $root ".venv")
+        & $basePython -m venv (Join-Path $backend ".venv")
         if ($LASTEXITCODE -ne 0) {
             throw "Failed to create the Python virtual environment."
         }
@@ -545,7 +593,7 @@ try {
         }
 
         $stage = "editable Python dependency installation"
-        Set-Location -LiteralPath $root
+        Set-Location -LiteralPath $backend
         & $python -m pip install --disable-pip-version-check -e ".[dev]"
         if ($LASTEXITCODE -ne 0) {
             throw "Failed to install Python dependencies."
@@ -573,7 +621,7 @@ try {
         -Actual (Get-GmiPackageHashes -Root $root)
 
     $stage = "final Python authority probe"
-    $pythonProbe = Assert-GmiPythonAuthority -Root $root -Python $python
+    $pythonProbe = Assert-GmiPythonAuthority -Root $backend -Python $python
     $stage = "final frontend authority probe"
     Assert-GmiNodeWorkspaceHealth -Root $root -RelativePath "frontend"
     $stage = "final WebExtension authority probe"
@@ -583,18 +631,32 @@ try {
     $finalHashes = Get-GmiPackageHashes -Root $root
     Assert-GmiHashesEqual -Expected $initialHashes -Actual $finalHashes
     Set-Location -LiteralPath $root
-    & git diff --quiet --
+    $finalUnstagedDiff = @(& git diff --binary --no-ext-diff --)
     if ($LASTEXITCODE -ne 0) {
-        throw "Setup created an unstaged tracked repository diff."
+        throw "Git could not capture the final unstaged diff."
     }
-    & git diff --cached --quiet --
+    $finalStagedDiff = @(& git diff --cached --binary --no-ext-diff --)
     if ($LASTEXITCODE -ne 0) {
+        throw "Git could not capture the final staged diff."
+    }
+    if (-not [string]::Equals(
+        ($initialUnstagedDiff -join "`n"),
+        ($finalUnstagedDiff -join "`n"),
+        [StringComparison]::Ordinal
+    )) {
+        throw "Setup changed the unstaged tracked repository diff."
+    }
+    if (-not [string]::Equals(
+        ($initialStagedDiff -join "`n"),
+        ($finalStagedDiff -join "`n"),
+        [StringComparison]::Ordinal
+    )) {
         throw "Setup changed the staged repository tree."
     }
 
     $stage = "atomic completion marker publication"
     $markerPayload = [ordered]@{
-        schema_version = 1
+        schema_version = 2
         normalized_root_sha256 = $rootHash
         python_major_minor = "$($pythonProbe.major).$($pythonProbe.minor)"
     }
@@ -604,8 +666,13 @@ try {
     Write-GmiCompletionMarker -Marker $marker -Payload $markerPayload
     Write-Host "Codex Environment Setup completed for Python, frontend, and WebExtension."
 } catch {
-    if (Test-Path -LiteralPath $marker) {
-        Remove-Item -LiteralPath $marker -Force -ErrorAction SilentlyContinue
+    foreach ($candidateMarker in @($marker, $legacyMarker)) {
+        if (Test-Path -LiteralPath $candidateMarker) {
+            Remove-Item `
+                -LiteralPath $candidateMarker `
+                -Force `
+                -ErrorAction SilentlyContinue
+        }
     }
     throw "Codex Environment Setup failed during ${stage}: $($_.Exception.Message)"
 } finally {
@@ -653,7 +720,12 @@ function Resolve-GmiEnvironmentRoot {
 
     $requiredPaths = @(
         ".git",
-        "pyproject.toml",
+        "backend\pyproject.toml",
+        "backend\README.md",
+        "backend\src\game_market_intel",
+        "backend\tests",
+        "backend\data",
+        "backend\tools",
         "frontend\package.json",
         "frontend\package-lock.json",
         "webextension\package.json",
@@ -784,34 +856,47 @@ function Remove-GmiOwnedPath {
 }
 
 $root = Resolve-GmiEnvironmentRoot
+$backend = Resolve-GmiDescendantPath -Root $root -RelativePath "backend"
+if (-not (Test-Path -LiteralPath $backend -PathType Container)) {
+    throw "The resolved backend root is not a directory."
+}
 $mutex = $null
 $mutexAcquired = $false
 $marker = Resolve-GmiDescendantPath `
+    -Root $backend `
+    -RelativePath ".venv\.gmi-codex-environment-complete.json"
+$legacyMarker = Resolve-GmiDescendantPath `
     -Root $root `
     -RelativePath ".venv\.gmi-codex-environment-complete.json"
 $stage = "mutex acquisition"
 $ownedPaths = @(
-    ".venv",
-    ".ruff_cache",
-    ".mypy_cache",
-    ".pytest_cache",
+    "backend\.venv",
+    "backend\.ruff_cache",
+    "backend\.mypy_cache",
+    "backend\.pytest_cache",
     "frontend\node_modules",
     "frontend\dist",
     "frontend\coverage",
     "webextension\node_modules",
     "webextension\dist",
-    "webextension\coverage"
+    "webextension\coverage",
+    ".venv",
+    ".ruff_cache",
+    ".mypy_cache",
+    ".pytest_cache"
 )
 
 try {
     $mutex = Enter-GmiEnvironmentMutex -Root $root
     $mutexAcquired = $true
     $stage = "completion marker invalidation"
-    if (Test-Path -LiteralPath $marker) {
-        Remove-Item -LiteralPath $marker -Force -ErrorAction Stop
-    }
-    if (Test-Path -LiteralPath $marker) {
-        throw "The completion marker remained after invalidation."
+    foreach ($candidateMarker in @($marker, $legacyMarker)) {
+        if (Test-Path -LiteralPath $candidateMarker) {
+            Remove-Item -LiteralPath $candidateMarker -Force -ErrorAction Stop
+        }
+        if (Test-Path -LiteralPath $candidateMarker) {
+            throw "A completion marker remained after invalidation."
+        }
     }
 
     foreach ($relativePath in $ownedPaths) {
@@ -829,8 +914,13 @@ try {
     }
     Write-Host "Codex Environment Cleanup removed Python, frontend, and WebExtension artifacts."
 } catch {
-    if (Test-Path -LiteralPath $marker) {
-        Remove-Item -LiteralPath $marker -Force -ErrorAction SilentlyContinue
+    foreach ($candidateMarker in @($marker, $legacyMarker)) {
+        if (Test-Path -LiteralPath $candidateMarker) {
+            Remove-Item `
+                -LiteralPath $candidateMarker `
+                -Force `
+                -ErrorAction SilentlyContinue
+        }
     }
     throw "Codex Environment Cleanup failed during ${stage}: $($_.Exception.Message)"
 } finally {
@@ -888,10 +978,10 @@ function Resolve-GmiActionRoot {
 
     if (-not (
         Test-Path `
-            -LiteralPath (Join-Path $root "pyproject.toml") `
+            -LiteralPath (Join-Path $root "backend\pyproject.toml") `
             -PathType Leaf
     )) {
-        throw "The resolved Action root is missing pyproject.toml."
+        throw "The resolved Action root is missing backend/pyproject.toml."
     }
 
     Write-Host "Repository root resolved from ${source}: $root"
@@ -899,8 +989,9 @@ function Resolve-GmiActionRoot {
 }
 
 $root = Resolve-GmiActionRoot
-$python = Join-Path $root ".venv\Scripts\python.exe"
-$sourceRoot = Join-Path $root "src"
+$backend = Join-Path $root "backend"
+$python = Join-Path $backend ".venv\Scripts\python.exe"
+$sourceRoot = Join-Path $backend "src"
 $runToken = "$PID-$([DateTime]::UtcNow.ToString('yyyyMMddHHmmssfff'))"
 
 if (-not (Test-Path -LiteralPath $python -PathType Leaf)) {
@@ -908,10 +999,10 @@ if (-not (Test-Path -LiteralPath $python -PathType Leaf)) {
 }
 
 if (-not (Test-Path -LiteralPath $sourceRoot -PathType Container)) {
-    throw "The resolved repository root is missing the src directory."
+    throw "The resolved backend root is missing the src directory."
 }
 
-Set-Location -LiteralPath $root
+Set-Location -LiteralPath $backend
 New-Item -ItemType Directory -Force -Path "C:\tmp" | Out-Null
 
 & $python -m ruff format --check .
@@ -975,10 +1066,10 @@ function Resolve-GmiActionRoot {
 
     if (-not (
         Test-Path `
-            -LiteralPath (Join-Path $root "pyproject.toml") `
+            -LiteralPath (Join-Path $root "backend\pyproject.toml") `
             -PathType Leaf
     )) {
-        throw "The resolved Action root is missing pyproject.toml."
+        throw "The resolved Action root is missing backend/pyproject.toml."
     }
 
     Write-Host "Repository root resolved from ${source}: $root"
@@ -1054,10 +1145,10 @@ function Resolve-GmiActionRoot {
 
     if (-not (
         Test-Path `
-            -LiteralPath (Join-Path $root "pyproject.toml") `
+            -LiteralPath (Join-Path $root "backend\pyproject.toml") `
             -PathType Leaf
     )) {
-        throw "The resolved Action root is missing pyproject.toml."
+        throw "The resolved Action root is missing backend/pyproject.toml."
     }
 
     Write-Host "Repository root resolved from ${source}: $root"
@@ -1065,23 +1156,24 @@ function Resolve-GmiActionRoot {
 }
 
 $root = Resolve-GmiActionRoot
-$python = Join-Path $root ".venv\Scripts\python.exe"
-$appDir = Join-Path $root "src"
-$appFile = Join-Path $root "src\game_market_intel\api\app.py"
+$backend = Join-Path $root "backend"
+$python = Join-Path $backend ".venv\Scripts\python.exe"
+$appDir = Join-Path $backend "src"
+$appFile = Join-Path $backend "src\game_market_intel\api\app.py"
 
 if (-not (Test-Path -LiteralPath $python -PathType Leaf)) {
     throw "Missing worktree virtual environment. Run the setup script first."
 }
 
 if (-not (Test-Path -LiteralPath $appDir -PathType Container)) {
-    throw "The resolved repository root is missing the src directory."
+    throw "The resolved backend root is missing the src directory."
 }
 
 if (-not (Test-Path -LiteralPath $appFile -PathType Leaf)) {
-    throw "The resolved repository root is missing the FastAPI app module."
+    throw "The resolved backend root is missing the FastAPI app module."
 }
 
-Set-Location -LiteralPath $root
+Set-Location -LiteralPath $backend
 
 & $python -m uvicorn `
     game_market_intel.api.app:app `
@@ -1137,10 +1229,10 @@ function Resolve-GmiActionRoot {
 
     if (-not (
         Test-Path `
-            -LiteralPath (Join-Path $root "pyproject.toml") `
+            -LiteralPath (Join-Path $root "backend\pyproject.toml") `
             -PathType Leaf
     )) {
-        throw "The resolved Action root is missing pyproject.toml."
+        throw "The resolved Action root is missing backend/pyproject.toml."
     }
 
     Write-Host "Repository root resolved from ${source}: $root"

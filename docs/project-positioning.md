@@ -208,6 +208,9 @@ gated.
 
 ### Architecture and delivery discipline
 
+- the top-level `backend/` workspace makes the Python build boundary explicit
+  while retaining one modular monolith; it is not Docker, cloud, or production
+  readiness;
 - the modular monolith keeps domain logic independent of delivery layers;
 - CLI, local FastAPI, and React reuse shared services without a second analysis
   path;

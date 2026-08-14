@@ -518,13 +518,15 @@ in `<primary_fact_selection_input>` and contains no complete source bodies or
 source-record fields.
 ## CLI and lifecycle
 
-List the sole checked-in synthetic proof without loading provider settings:
+From the repository root, enter `backend/`, then list the sole checked-in
+synthetic proof without loading provider settings:
 
 ```powershell
+cd backend
 python -m game_market_intel.cli research-report list
 ```
 
-Produce a current-response pair:
+From `backend/`, produce a current-response pair:
 
 ```powershell
 python -m game_market_intel.cli research-report run synthetic-foundation `

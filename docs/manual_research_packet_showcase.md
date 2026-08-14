@@ -186,9 +186,10 @@ After a human converts approved packet material into the current input files,
 run the existing Streamlit **Custom upload** path or CLI `custom` path. This
 showcase document is not imported by the app.
 
-CLI template:
+From the repository root, enter `backend/` before using the CLI template:
 
 ```powershell
+cd backend
 python -m game_market_intel.cli custom --title "Mythic Forge" --target-market "North America" --platforms "PC; PlayStation; Xbox" --genre "Action RPG" --audience "Players interested in replayable combat and progression" --business-question "Which supplied positioning signals and risks should be reviewed?" --competitors converted-competitors.csv --feedback converted-feedback.csv --markdown-out packet-showcase-report.md --json-out packet-showcase-report.json
 ```
 

@@ -56,7 +56,9 @@ from game_market_intel.services.research_reports import (
     run_research_report_example,
 )
 
-ROOT = Path(__file__).resolve().parents[2]
+BACKEND_ROOT = Path(__file__).resolve().parents[2]
+REPOSITORY_ROOT = BACKEND_ROOT.parent
+ROOT = BACKEND_ROOT
 
 EXPECTED_SECTION_IDS = (
     "executive_summary",
@@ -369,9 +371,9 @@ def result_text(payload: dict[str, Any], markdown: str) -> str:
 
 def test_fixed_sample_document_is_exactly_synchronized() -> None:
     _, markdown = _run_fixed()
-    sample = (ROOT / "docs" / "sample_automatic_research_report.md").read_text(
-        encoding="utf-8"
-    )
+    sample = (
+        REPOSITORY_ROOT / "docs" / "sample_automatic_research_report.md"
+    ).read_text(encoding="utf-8")
 
     assert sample == markdown
     assert "synthetic checked-in G1 foundation output" in sample

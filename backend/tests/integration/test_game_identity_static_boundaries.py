@@ -2,17 +2,20 @@ from __future__ import annotations
 
 from pathlib import Path
 
-_ROOT = Path(__file__).resolve().parents[2]
+BACKEND_ROOT = Path(__file__).resolve().parents[2]
+REPOSITORY_ROOT = BACKEND_ROOT.parent
 
 
-def _read(relative_path: str) -> str:
-    return (_ROOT / relative_path).read_text(encoding="utf-8")
+def _read(root: Path, relative_path: str) -> str:
+    return (root / relative_path).read_text(encoding="utf-8")
 
 
 def test_identity_domain_has_no_analysis_evidence_or_persistence_dependency() -> None:
     identity_source = "\n".join(
         path.read_text(encoding="utf-8")
-        for path in sorted((_ROOT / "src/game_market_intel/identity").glob("*.py"))
+        for path in sorted(
+            (BACKEND_ROOT / "src/game_market_intel/identity").glob("*.py")
+        )
     )
     for forbidden in (
         "accepted_evidence",
@@ -30,8 +33,8 @@ def test_identity_domain_has_no_analysis_evidence_or_persistence_dependency() ->
 
 
 def test_identity_ui_has_no_browser_or_project_persistence_path() -> None:
-    panel_source = _read("frontend/src/GameIdentityPanel.tsx")
-    draft_source = _read("frontend/src/manualIntakeDraft.ts")
+    panel_source = _read(REPOSITORY_ROOT, "frontend/src/GameIdentityPanel.tsx")
+    draft_source = _read(REPOSITORY_ROOT, "frontend/src/manualIntakeDraft.ts")
     for forbidden in (
         "localStorage",
         "sessionStorage",
@@ -47,7 +50,7 @@ def test_identity_ui_has_no_browser_or_project_persistence_path() -> None:
 
 
 def test_igdb_allowlist_excludes_content_scoring_and_media_fields() -> None:
-    adapter_source = _read("src/game_market_intel/identity/igdb.py")
+    adapter_source = _read(BACKEND_ROOT, "src/game_market_intel/identity/igdb.py")
     field_literal = adapter_source.split("IGDB_FIELDS = (", 1)[1].split(")\n\n", 1)[0]
     for forbidden in (
         "summary",
@@ -68,8 +71,8 @@ def test_igdb_allowlist_excludes_content_scoring_and_media_fields() -> None:
 
 
 def test_identity_uses_one_explicit_adapter_without_a_provider_registry() -> None:
-    service_source = _read("src/game_market_intel/identity/service.py")
-    adapter_source = _read("src/game_market_intel/identity/igdb.py")
+    service_source = _read(BACKEND_ROOT, "src/game_market_intel/identity/service.py")
+    adapter_source = _read(BACKEND_ROOT, "src/game_market_intel/identity/igdb.py")
     assert "class IgdbIdentityAdapter" in adapter_source
     assert "self._adapter = adapter or IgdbIdentityAdapter()" in service_source
     assert "provider_registry" not in service_source.casefold()

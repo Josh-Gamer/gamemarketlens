@@ -10,8 +10,9 @@ from pydantic import TypeAdapter
 from game_market_intel.identity.igdb import project_igdb_candidates
 from game_market_intel.identity.models import IdentityResolveRequest
 
-_ROOT = Path(__file__).resolve().parents[2]
-_FIXTURE = _ROOT / "frontend" / "src" / "fixtures" / "igdbIdentityCases.json"
+BACKEND_ROOT = Path(__file__).resolve().parents[2]
+REPOSITORY_ROOT = BACKEND_ROOT.parent
+_FIXTURE = REPOSITORY_ROOT / "frontend" / "src" / "fixtures" / "igdbIdentityCases.json"
 _ADAPTER: TypeAdapter[IdentityResolveRequest] = TypeAdapter(IdentityResolveRequest)
 _EVALUATION_INSTANT = 1_800_000_000.0
 _EXPECTED_COUNTS = {

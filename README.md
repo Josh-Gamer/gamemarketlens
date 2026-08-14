@@ -247,11 +247,13 @@ analyst-decision workflow.
 
 ### Shortest credential-free proof
 
-Run one headless CLI command from the repository root. It uses the checked-in
-Hades example and deterministic mock provider, requires no credentials or
-network access, and writes the current Markdown/JSON pair outside the repository:
+From the repository root, enter the backend workspace and run one headless CLI
+command. It uses the checked-in Hades example and deterministic mock provider,
+requires no credentials or network access, and writes the current Markdown/JSON
+pair outside the repository:
 
 ```powershell
+cd backend
 python -m game_market_intel.cli examples run hades --markdown-out C:\tmp\hades-report.md --json-out C:\tmp\hades-report.json
 ```
 
@@ -273,7 +275,14 @@ Python 3.12 or 3.13 is required.
 
 ### Install the Python package
 
+The top-level `backend/` directory owns the Python modular monolith, tests,
+checked-in runtime data, and diagnostics. React and the WebExtension remain
+independent sibling workspaces.
+
+From the repository root:
+
 ```powershell
+cd backend
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 python -m pip install -e ".[dev]"
@@ -281,13 +290,13 @@ python -m pip install -e ".[dev]"
 
 ### Start FastAPI and React
 
-From the repository root:
+Run FastAPI from the `backend/` working directory:
 
 ```powershell
 python -m uvicorn game_market_intel.api.app:app --reload
 ```
 
-In a second terminal:
+In a second terminal from the repository root:
 
 ```powershell
 cd frontend
@@ -301,6 +310,8 @@ backend process only when demonstrating Project Records; the browser never
 selects or receives that root.
 
 ### Run CLI proofs
+
+Run these commands from `backend/`:
 
 ```powershell
 python -m game_market_intel.cli examples list
@@ -328,13 +339,17 @@ or account/payment state.
 
 ### Developer verification
 
+From the repository root, use the backend-local interpreter and working
+directory for Python gates; run Node gates from their sibling workspaces:
+
 ```powershell
+cd backend
 .venv\Scripts\python.exe -m ruff format --check .
 .venv\Scripts\python.exe -m ruff check .
 .venv\Scripts\python.exe -m mypy src tests
 .venv\Scripts\python.exe -m pytest
 
-cd frontend
+cd ..\frontend
 npm run typecheck
 npm test -- --run
 npm run build
@@ -376,7 +391,7 @@ complete **Approved for mapping** rows as fresh in-memory Files; approval
 controls file inclusion, not evidence acceptance.
 
 Repository-owned, format-only starter templates are checked in under
-`data/templates/`:
+`backend/data/templates/`:
 
 - `competitors_template.csv`;
 - `player_feedback_template.txt`;
@@ -422,7 +437,8 @@ fresh files and a new preview are required for another analysis run.
 | Automatic-report OpenAI | No | At most one extraction and one primary-selection call | Selected-profile and explicitly configured automatic-report runs |
 
 Optional local configuration uses environment variables; values remain outside
-the repository:
+the repository. If used, the optional local file lives at `backend/.env`; the
+tracked sample is `backend/.env.example`:
 
 ```dotenv
 GMI_PROVIDER=mock

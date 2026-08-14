@@ -18,7 +18,9 @@ from game_market_intel.examples import (
 from game_market_intel.models import AnalysisResult
 from game_market_intel.services.analysis import run_custom_analysis
 
-ROOT = Path(__file__).resolve().parents[2]
+BACKEND_ROOT = Path(__file__).resolve().parents[2]
+REPOSITORY_ROOT = BACKEND_ROOT.parent
+ROOT = BACKEND_ROOT
 SAMPLE_DIR = ROOT / "data" / "sample"
 
 _EVIDENCE_ID_PATTERN = re.compile(r"(cmp|fb)-[0-9a-f]{12}")
@@ -462,6 +464,43 @@ def test_legacy_custom_competitor_csv_and_feedback_txt_contract(
         for feedback in payload["normalized_inputs"]["player_feedback"]
     )
     _assert_json_runtime_boundary(result, payload)
+
+
+def test_top_level_backend_workspace_target_layout() -> None:
+    repository_root = REPOSITORY_ROOT
+    backend_root = BACKEND_ROOT
+    environment_path = repository_root / ".codex" / "environments" / "environment.toml"
+    environment_text = environment_path.read_text(encoding="utf-8")
+
+    assert (backend_root / "pyproject.toml").is_file()
+    assert (backend_root / "src" / "game_market_intel").is_dir()
+    assert (backend_root / "tests").is_dir()
+    assert (backend_root / "data").is_dir()
+    assert (backend_root / "tools").is_dir()
+    assert (backend_root / ".env.example").is_file()
+    assert not (repository_root / "pyproject.toml").exists()
+    for legacy_root_path in (
+        "src",
+        "tests",
+        "data",
+        "tools",
+        "conftest.py",
+        ".env.example",
+    ):
+        assert not (repository_root / legacy_root_path).exists()
+    assert 'Join-Path $root "backend"' in environment_text
+    assert 'Join-Path $backend ".venv\\Scripts\\python.exe"' in environment_text
+    assert "Set-Location -LiteralPath $backend" in environment_text
+    assert "Assert-GmiPythonAuthority -Root $backend" in environment_text
+    assert 'RelativePath "src"' in environment_text
+    assert (repository_root / "frontend").is_dir()
+    assert (repository_root / "webextension").is_dir()
+
+    import game_market_intel
+    from game_market_intel.api.app import app
+
+    assert game_market_intel.__name__ == "game_market_intel"
+    assert app.title == "Game Market Intelligence Agent Local Backend"
 
 
 @pytest.mark.parametrize("cli_id", ("hades", "trails-first-chapter"))
