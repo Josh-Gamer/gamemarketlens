@@ -520,11 +520,13 @@ analyst-controlled fallback and correction paths.
 ## Releases and roadmap
 
 The latest published checkpoint is
-[`v0.8 — Evidence-to-Decision Workflow`](https://github.com/Josh-Gamer/game-market-intelligence-agent/releases/tag/v0.8-evidence-to-decision),
-fixed at peeled target `e9479b22df34756aa5e90702290fbe61b3efd5bb`.
-That tag remains historical evidence and does not contain the current G11D
-provider-neutral route or G11D.2B report-readability work. GitHub pushed
-`main` is the authority for the present product tip.
+[`v0.9 — Provider-Neutral Game Research`](https://github.com/Josh-Gamer/game-market-intelligence-agent/releases/tag/v0.9-provider-neutral-game-research),
+represented by annotated tag `v0.9-provider-neutral-game-research` at fixed
+Maintenance.7 material target `6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`.
+The fixed `v0.8-evidence-to-decision` Release remains historical evidence at
+peeled target `e9479b22df34756aa5e90702290fbe61b3efd5bb`. Post-Release authority
+sync does not move either tag; GitHub pushed `main` is the later authority for
+the present repository state.
 
 The approved future direction remains:
 

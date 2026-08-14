@@ -67,12 +67,12 @@ after the cleaned-up IGDB material and one title-matched bounded Steam Store
 material have both been validated.
 
 The latest published Release checkpoint is
-[`v0.8 — Evidence-to-Decision Workflow`](https://github.com/Josh-Gamer/game-market-intelligence-agent/releases/tag/v0.8-evidence-to-decision),
-represented by annotated tag `v0.8-evidence-to-decision` at fixed peeled target
-`e9479b22df34756aa5e90702290fbe61b3efd5bb`. It does not contain the current G11D
-provider-neutral ordinary journey. Post-Release evolution and authority sync do not
-move that tag; current pushed `main` is the present product authority. The fixed
-v0.7 checkpoint remains historical Release evidence.
+[`v0.9 — Provider-Neutral Game Research`](https://github.com/Josh-Gamer/game-market-intelligence-agent/releases/tag/v0.9-provider-neutral-game-research),
+represented by annotated tag `v0.9-provider-neutral-game-research` at fixed
+Maintenance.7 material target `6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`.
+Post-Release authority sync does not move that tag; current pushed `main` is the
+later present-product authority. The fixed v0.8 Evidence-to-Decision and v0.7
+Analyst Intake and Continuity checkpoints remain historical Release evidence.
 
 Use the CLI as the shortest credential-free, headless shared-service proof. Use
 React for the complete current reviewer workflow and primary product surface.

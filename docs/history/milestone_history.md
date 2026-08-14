@@ -31,6 +31,33 @@ This file is historical, not current runtime authority.
 
 ## Release anchors
 
+## Maintenance.8 — v0.9 Annotated Tag, GitHub Release Publication, and Post-Release Authority Sync delivered
+
+| Release | Annotated tag | Peeled target | GitHub Release | Published state |
+| --- | --- | --- | --- | --- |
+| v0.9 — Provider-Neutral Game Research | `v0.9-provider-neutral-game-research` | `6f0f503a7367d5b3b5ccaf8d12fa8e583872c005` | ID `370723421` | `2026-08-14T17:27:25Z`; latest; non-draft; non-prerelease; no uploaded assets |
+
+The annotated tag object is
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`. Native, direct-remote, and GitHub
+read-back agreed that it peels to the exact Maintenance.7 material commit, whose
+tree is `e649219c70964fafbcc0f2371a9a50ee2a9063a7` and sole parent is
+`f7d652e1526865595e4e56c52cd2f475136fb4a3`. The Release title is
+[`v0.9 — Provider-Neutral Game Research`](https://github.com/Josh-Gamer/game-market-intelligence-agent/releases/tag/v0.9-provider-neutral-game-research).
+It was created at `2026-08-14T17:12:47Z`, published at
+`2026-08-14T17:27:25Z`, and read back as latest, published, non-draft,
+non-prerelease, and `assets=[]`, with only GitHub-generated source archives.
+
+The published 10,049-character body matched Maintenance.7 canonical Section 9
+exactly after CRLF-to-LF-only normalization; its SHA-256 is
+`0dbf967b617167e0aaa88b1e4c129f44e59f7a0c1a507c08532468a7963d415d`.
+Maintenance.7 exact-target acceptance remains the Release-quality verification
+authority. The later status commit
+`c986c3a5d87aff2283b2c17abdc2c4efde569b3d` and this five-file docs-only
+authority sync do not move the tag. No runtime, API, schema, provider, persistence,
+asset, Docker/container, deployment, live-provider acceptance, or native Windows
+Save As capability changed. The fixed v0.8 and all earlier Release anchors remain
+unchanged.
+
 ## Maintenance.7 — v0.9 Provider-Neutral Game Research Release Preparation and Exact-Target Acceptance delivered
 
 This bounded documentation-only preparation and exact-target acceptance slice is

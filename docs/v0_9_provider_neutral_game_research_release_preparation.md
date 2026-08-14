@@ -4,10 +4,11 @@
 
 This document is the canonical repository record for `Maintenance.7 — v0.9
 Provider-Neutral Game Research Release Preparation and Exact-Target Acceptance`.
-It freezes one release identity and prepares one exact candidate, but it does not
-create a tag, a draft or published GitHub Release, Release metadata, or an uploaded
-asset. The actual tag and Release require a separately approved Release-qualified
-action after this preparation is delivered.
+It freezes one release identity and prepares one exact candidate. Maintenance.7
+itself created no tag, draft or published GitHub Release, Release metadata, or
+uploaded asset. The separately authorized Maintenance.8 Release-qualified
+follow-through later published that exact fixed candidate and completed the bounded
+post-Release authority sync recorded in Section 13.
 
 GitHub pushed `main` at an explicitly resolved commit remains the primary
 repository authority. `AGENTS.md` and `PROJECT_HANDOFF.md` remain higher authority
@@ -598,3 +599,33 @@ following:
 - an approved compact post-Release authority-sync contract.
 
 Maintenance.7 itself performs none of those tag or Release writes.
+
+## 13. Published Release follow-through
+
+The separately authorized `Maintenance.8 — v0.9 Annotated Tag, GitHub Release
+Publication, and Post-Release Authority Sync` completed the Release action without
+changing the fixed Maintenance.7 candidate or any text in canonical Sections 8
+and 9.
+
+- Annotated tag: `v0.9-provider-neutral-game-research`.
+- Annotated tag object: `3146118e5184a0ed50e0f26ab17e54443a47faa1`.
+- Peeled target: `6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`.
+- Target tree: `e649219c70964fafbcc0f2371a9a50ee2a9063a7`.
+- Target sole parent: `f7d652e1526865595e4e56c52cd2f475136fb4a3`.
+- GitHub Release: ID `370723421`, title
+  [`v0.9 — Provider-Neutral Game Research`](https://github.com/Josh-Gamer/game-market-intelligence-agent/releases/tag/v0.9-provider-neutral-game-research).
+- Created: `2026-08-14T17:12:47Z`; published: `2026-08-14T17:27:25Z`.
+- State: `latest=true`, `draft=false`, `prerelease=false`, and `assets=[]`.
+- GitHub-generated source ZIP and tar archives are available; no custom Release
+  asset was uploaded.
+- The live 10,049-character Release body matched canonical Section 9 exactly after
+  CRLF-to-LF-only normalization, with SHA-256
+  `0dbf967b617167e0aaa88b1e4c129f44e59f7a0c1a507c08532468a7963d415d`.
+
+The post-Release sync changes only `PROJECT_HANDOFF.md`, `README.md`,
+`docs/demo_walkthrough.md`, `docs/history/milestone_history.md`, and this document.
+It adds no runtime, API, schema, provider, analyzer, evidence, persistence,
+dependency, configuration, asset, Docker/container, deployment, or product
+capability. Maintenance.7 exact-target acceptance remains the Release-quality
+verification authority; its later status commit and this authority-sync commit do
+not move the annotated tag.

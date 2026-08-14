@@ -10,6 +10,39 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Maintenance.8 — v0.9 Annotated Tag, GitHub Release Publication, and Post-Release Authority Sync
+
+Maintenance.8 completed the separately approved Release-qualified follow-through
+for the exact Maintenance.7 material candidate. Annotated tag
+`v0.9-provider-neutral-game-research` has tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1` and peels permanently to material
+commit `6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, tree
+`e649219c70964fafbcc0f2371a9a50ee2a9063a7`, sole parent
+`f7d652e1526865595e4e56c52cd2f475136fb4a3`. The exact Section 8 tag message was
+verified locally, through direct native Git read-back, and through GitHub. The tag
+does not point to the later status commit or this authority-sync commit.
+
+GitHub Release
+[`v0.9 — Provider-Neutral Game Research`](https://github.com/Josh-Gamer/game-market-intelligence-agent/releases/tag/v0.9-provider-neutral-game-research)
+is Release ID `370723421`, created at `2026-08-14T17:12:47Z` and published at
+`2026-08-14T17:27:25Z`. Live read-back reported `latest=true`, `draft=false`,
+`prerelease=false`, and `assets=[]`; GitHub-generated source ZIP and tar archives
+remain available and no custom asset was uploaded. After CRLF-to-LF-only
+normalization, the published 10,049-character body matched canonical Section 9
+exactly with SHA-256
+`0dbf967b617167e0aaa88b1e4c129f44e59f7a0c1a507c08532468a7963d415d`.
+
+Maintenance.7 exact-target acceptance remains the Release-quality verification
+authority for the fixed material target. Status commit
+`c986c3a5d87aff2283b2c17abdc2c4efde569b3d` and this docs-only authority-sync
+commit are later than that fixed target and do not move the tag. Maintenance.8
+changes no runtime, API, schema, provider, analyzer, evidence, persistence,
+dependency, configuration, asset, Docker/container, deployment, or product
+capability. It performs no live-provider acceptance and makes no native Windows
+Save As/filesystem-completion claim. Python, frontend, WebExtension, browser,
+real-Chrome-200%, live-provider, and deployment gates were **OMITTED — NOT
+PASSED** for this Release-publication action.
+
 ## Maintenance.7 — v0.9 Provider-Neutral Game Research Release Preparation and Exact-Target Acceptance
 
 Maintenance.7 is delivered as bounded documentation-only Release preparation and
@@ -11291,6 +11324,7 @@ Known tag anchors:
 | `v0.6-local-workspace` | `c2b5c7c3293324b69b8ee983b43271b87d8f45b7` |
 | `v0.7-intake-continuity` | `708caad3a40cf64ba0ba70d930e79aa153af55f2` |
 | `v0.8-evidence-to-decision` | `e9479b22df34756aa5e90702290fbe61b3efd5bb` |
+| `v0.9-provider-neutral-game-research` | `6f0f503a7367d5b3b5ccaf8d12fa8e583872c005` |
 
 `v0.5-portfolio-demo` is the historical Phase 2 portfolio release and does not
 contain Phase 4C or C10B. `v0.6-local-workspace` is the Local Analysis Workspace
@@ -11301,11 +11335,14 @@ generated-snapshot retention.
 
 `v0.7-intake-continuity` remains the fixed historical Analyst Intake and
 Continuity Release checkpoint at peeled target
-`708caad3a40cf64ba0ba70d930e79aa153af55f2`. The current Release checkpoint is
-`v0.8-evidence-to-decision`, fixed at material peeled target
-`e9479b22df34756aa5e90702290fbe61b3efd5bb`; its later post-Release authority
-sync does not move the tag. Current pushed `main` remains the authority for
-present repository state and is later than every fixed Release anchor.
+`708caad3a40cf64ba0ba70d930e79aa153af55f2`. The v0.8 checkpoint remains fixed
+historical Release evidence at peeled target
+`e9479b22df34756aa5e90702290fbe61b3efd5bb`. The current/latest Release checkpoint
+is `v0.9-provider-neutral-game-research`, fixed at Maintenance.7 material target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`; the later status and post-Release
+authority-sync commits do not move that tag. Current pushed `main` remains the
+authority for present repository state and is later than every fixed Release
+anchor.
 
 Verification must follow the mandatory Windows widened-execution policy in
 [AGENTS.md](AGENTS.md).
