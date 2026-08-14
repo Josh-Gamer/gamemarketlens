@@ -29,6 +29,44 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Maintenance.9 — Offline CLI Verification Provider-Isolation Hardening delivered
+
+This test/tooling/governance-only slice first-pushed material commit
+`eb87563a2c961e0931e4b80f63914aed79b54103`, tree
+`da8ff1d7e0e861bbb33cbf7395ceaedef6ebb062`, sole parent
+`fc5ca6cfe5aa2e62abf204282f7169aa8917f7a6`, with 11 approved files, 1,641
+insertions, and 50 deletions. Native/direct/GitHub read-back agreed and main was
+0/0 ahead/behind with clean worktrees.
+
+The new repository-owned verifier runs seven existing credential-free CLI paths
+in separate fail-closed children and accepts exactly eight output files. Shared
+provider authority owns the exact seven configured names; children scrub broader
+`GMI_*`/`OPENAI_*` state, use external empty `.env`-free working directories,
+install and probe network/OpenAI guards before CLI import, set mock/fixture-only
+authority, perform zero provider calls and zero outbound network, and never retry.
+Normal explicit product CLI provider behavior remains unchanged.
+
+Ruff passed 184 files, strict mypy passed 182 files, focused pytest passed 71
+tests, and clean plus exact-hostile full pytest each passed 1,719 tests with only
+the existing Starlette/httpx warning. Clean and compliant hostile canonical runs
+each passed 7 paths / 8 files / 0 provider calls with exact schemas, LF/final-LF,
+embedded Markdown, citation and claim → fact → source integrity, and no Project
+Record/history. Temporary roots and accepted outputs were removed. Excluded
+pre-acceptance environment/tool-wrapper attempts are disclosed in the subject
+contract and supplied no accepted evidence.
+
+The slice changed no production source, API, 23-operation/22-capability inventory,
+schema, report, provider, persistence, dependency, Environment, data, frontend,
+WebExtension, package/lock, asset, Docker/deployment, authentication, or multi-user
+surface. Frontend/WebExtension/browser/real-Chrome/native-Save-As/live-provider/
+deployment gates were **OMITTED — NOT PASSED**. Accepted runs used no credential
+and accessed no repository `.env`; there was no live request, remote feature
+branch, PR, merge commit, force push, tag, Release, custom asset, or repository-
+metadata action. Fixed v0.9 tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and Release ID `370723421` remain
+unchanged.
+
 ## Release anchors
 
 ## Maintenance.8 — v0.9 Annotated Tag, GitHub Release Publication, and Post-Release Authority Sync delivered

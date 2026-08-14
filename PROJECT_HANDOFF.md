@@ -10,6 +10,54 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Maintenance.9 — Offline CLI Verification Provider-Isolation Hardening
+
+Maintenance.9 is delivered as a test/tooling/governance-only slice. Material
+commit `eb87563a2c961e0931e4b80f63914aed79b54103` (`test: harden offline CLI
+verification isolation`) has tree
+`da8ff1d7e0e861bbb33cbf7395ceaedef6ebb062`, sole parent
+`fc5ca6cfe5aa2e62abf204282f7169aa8917f7a6`, and exact 11-file scope: 1,641
+insertions and 50 deletions. Native/direct/GitHub first-push read-back agreed on
+that commit, tree, parent, and file set; local `main`, `origin/main`, and fresh
+`FETCH_HEAD` were 0/0 ahead/behind and clean.
+
+The canonical command from `backend/` is
+`.\.venv\Scripts\python.exe -m tools.verification.offline_cli_smoke
+--output-root <repository-external-task-owned-GUID-root>`. Shared authority fixes
+the ordered names `GMI_PROVIDER`, `OPENAI_MODEL`,
+`GMI_RESEARCH_REPORT_PROVIDER`, `GMI_RESEARCH_REPORT_OPENAI_MODEL`,
+`OPENAI_API_KEY`, `GMI_IGDB_CLIENT_ID`, and `GMI_IGDB_CLIENT_SECRET`. Each child
+also scrubs all `GMI_*`/`OPENAI_*`, uses an empty external `.env`-free cwd, sets
+only mock authorities, installs and probes DNS/socket and OpenAI-constructor
+guards before CLI import, uses no shell, and stops without retry. Normal explicit
+product CLI provider behavior is unchanged.
+
+Ruff passed over 184 files; strict mypy passed 182 `src tests tools` files with
+zero errors; focused pytest passed 71 tests; clean and exact hostile full pytest
+each passed 1,719 tests. All reported only the existing Starlette/httpx warning.
+Fresh clean and compliant hostile verifier runs each passed 7 CLI paths, exactly 8
+LF/final-LF output files, schemas `3c.3`, `automatic_research_report_v1`, and
+`general_game_report_v1`, mock/fixture-only authority, zero provider calls, guarded
+zero outbound network, resolved citations and claim → fact → source relationships,
+and no Project Record or history. Task-owned outputs, basetemps, caches, and child
+directories were deleted and proved absent. The subject contract records the two
+excluded pre-acceptance wrapper/environment attempts separately; neither reached a
+provider, network, `.env`, credential use, or accepted artifact.
+
+FastAPI remains exactly 23 operations and health remains exactly 22 capabilities.
+Production source, pyproject/dependencies, Environment, data, package/lock files,
+frontend, WebExtension, assets, API/schema/report/provider/persistence behavior,
+and normal CLI arguments have zero change. Frontend, WebExtension, browser, real
+Chrome 200%, native Save As, live-provider, Docker/container, deployment,
+authentication, multi-user, and tag/Release gates were **OMITTED — NOT PASSED**.
+Accepted runs used no credential and accessed no repository `.env`; no live
+request, remote feature branch, PR, merge commit, force push, tag, Release, custom
+asset, or repository-metadata action occurred. The fixed v0.9 tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and latest Release ID `370723421`
+remain unchanged. Full details are in
+[`docs/maintenance_9_offline_cli_verification_provider_isolation_hardening.md`](docs/maintenance_9_offline_cli_verification_provider_isolation_hardening.md).
+
 ## Maintenance.8 — v0.9 Annotated Tag, GitHub Release Publication, and Post-Release Authority Sync
 
 Maintenance.8 completed the separately approved Release-qualified follow-through
