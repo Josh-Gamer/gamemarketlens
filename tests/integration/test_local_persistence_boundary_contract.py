@@ -85,8 +85,6 @@ _FORBIDDEN_PUBLIC_TEXT_MARKERS = (
     "project save/load",
     "save/load ux",
     "source connector",
-    "streamlit project management",
-    "streamlit project save/load",
     "user-facing persistence",
 )
 _STORAGE_INTERNAL_VALUE_MARKERS = (
@@ -472,28 +470,11 @@ def test_internal_service_path_errors_are_safe_and_not_public_export_fields(
     _assert_public_export_boundary(result.markdown, payload)
 
 
-def test_streamlit_wires_only_c1_project_persistence_service() -> None:
+def test_cli_wires_only_project_persistence_service() -> None:
     cli_source = (ROOT / "src" / "game_market_intel" / "cli.py").read_text(
         encoding="utf-8"
     )
-    streamlit_source = (
-        ROOT / "src" / "game_market_intel" / "ui" / "streamlit_app.py"
-    ).read_text(encoding="utf-8")
 
     assert "ProjectPersistenceService" in cli_source
     assert re.search(r'add_parser\(\s*["\']projects["\']', cli_source) is not None
     assert "LocalJsonStorage" not in cli_source
-
-    assert "ProjectPersistenceService" in streamlit_source
-    assert "streamlit-upload-labels" in streamlit_source
-    for unsupported_marker in (
-        "load_project",
-        "rerun_project",
-        "Load saved project",
-        "Rerun saved project",
-        "generated_snapshot",
-        "copied_raw_input",
-    ):
-        assert unsupported_marker not in streamlit_source
-    assert "LocalJsonStorage" not in streamlit_source
-    assert "game_market_intel.storage" not in streamlit_source

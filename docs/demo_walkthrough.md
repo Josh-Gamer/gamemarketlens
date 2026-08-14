@@ -36,9 +36,11 @@ sampling stays on its independent bilingual pair contract, and the selector is n
 nationality, residence, region, market, or representativeness. It does not alter
 either G9B or G9B.2.
 
-Current delivery surfaces are Streamlit, CLI, a local-only FastAPI wrapper with
-exactly twenty-three backend operations, and the React `Research a game` primary route
-with a secondary `Advanced tools` area. Initial mount requests backend health
+Current delivery surfaces are the CLI, a local-only FastAPI wrapper with exactly
+twenty-three backend operations, and the complete React product/reviewer UI: the
+`Research a game` primary route with a secondary `Advanced tools` area. The
+optional Chrome/Edge WebExtension remains an auxiliary exact-local-origin Steam
+handoff. Initial mount requests backend health
 only. Game identity diagnostics, Exact-ID IGDB compatibility, Manual research,
 Custom analysis, Saved analysis records, and Examples and technical demos are
 secondary Advanced tools. Diagnostics are request-free and state-read-only; the
@@ -72,9 +74,9 @@ provider-neutral ordinary journey. Post-Release evolution and authority sync do 
 move that tag; current pushed `main` is the present product authority. The fixed
 v0.7 checkpoint remains historical Release evidence.
 
-Use Streamlit as the shortest credential-free evidence proof and stable reference
-analysis surface. Use React for the current analyst workflow and as the primary
-product-evolution surface. Phase 5A-A1 gives React the bounded MUI
+Use the CLI as the shortest credential-free, headless shared-service proof. Use
+React for the complete current reviewer workflow and primary product surface.
+Phase 5A-A1 gives React the bounded MUI
 theme/shared-primitives foundation; Phase 5A-A2 uses it for symmetric bounded
 competitor and feedback batch panels; Phase 5A-A3A migrates candidate cards;
 Phase 5A-A3B migrates the Manual Intake workspace chrome and review controls;
@@ -93,9 +95,9 @@ current first missing field without changing candidate, review, sort, storage,
 network, URL/history, or handoff authority. Phase 5B-B4 adds the current
 Review's analyst-owned, current-response-only shortlist for explicit follow-up
 selection over opportunities, risks, and recommendation candidates. These
-frontend slices preserve Streamlit and existing backend/workflow contracts. This
-division does not require automatic feature parity or approve a full redesign or
-any adjacent runtime behavior.
+frontend slices preserved the then-current Streamlit and existing backend/workflow
+contracts when they shipped. Maintenance.5 later retires that convenience surface;
+the historical delivery fact grants no current support or parity obligation.
 
 Phase 6A-A1 adds the experimental provenance-assistance beat: an analyst enters
 1–5 known AppIDs, explicitly fetches at most five current official Steam News
@@ -464,29 +466,30 @@ The proof is the simpler primary route plus explicit secondary tools while all
 existing ownership, request, evidence, and retention contracts remain bounded.
 Do not read every result section, test case, or milestone aloud.
 
-### Optional Short Example proof
+### Shortest credential-free CLI proof
 
-Run from the repository root:
+Run this single command from the repository root. It uses the checked-in Hades
+example and mock provider, requires no credentials or network access, and writes
+both outputs outside the repository:
 
 ```powershell
-python -m streamlit run src/game_market_intel/ui/streamlit_app.py
+python -m game_market_intel.cli examples run hades --markdown-out C:\tmp\hades-report.md --json-out C:\tmp\hades-report.json
 ```
 
-Keep **Example pack** selected and run **Hades bundled sample**. Point out the
-supplied project context, scope/limitations, executive snapshot, competitor
-matrix, cited summary, deterministic player themes, opportunities/risks,
-recommendation candidates, evidence audit, source register, normalized evidence,
-analysis trace, and Markdown/JSON downloads.
+Inspect the supplied project context, scope/limitations, executive snapshot,
+competitor matrix, cited summary, deterministic player themes,
+opportunities/risks, recommendation candidates, evidence audit, source register,
+normalized evidence, analysis trace, and the Markdown/JSON pair.
 
-Switch to **Trails in the Sky 1st Chapter offline example pack**. Explain that it
-is a second illustrative checked-in dataset using the same ingestion, evidence,
-analysis, citation-validation, report, and export boundaries. Neither pack is
-live or statistically representative research.
+For a second illustrative checked-in dataset, run `examples run
+trails-first-chapter` with separate output paths. It uses the same ingestion,
+evidence, analysis, citation-validation, report, and export boundaries. Neither
+pack is live or statistically representative research.
 
-Briefly switch to **Custom upload**. Show title/context, competitor CSV,
-feedback TXT/CSV, and starter templates. Once title and both files are present,
-show the display-safe preview facts: recognized kinds, counts, required columns,
-metadata presence, source-label coverage, and supplied context.
+Optionally run `custom-preview` with the checked-in sample competitor CSV and
+feedback TXT to show display-safe recognition facts. The repository-owned,
+format-only starter templates remain under `data/templates/`; the CLI does not
+claim a separate template-download UI.
 
 Do not run the optional persistence flow during the core path. Preview facts are
 display-only and are not analysis, accepted evidence, diagnostics, validation
@@ -793,7 +796,7 @@ Save As dialog.
 
 ## Optional CLI flow
 
-Named example-pack commands mirror Streamlit Examples:
+Named example-pack commands expose the same shared example registry:
 
 ```powershell
 python -m game_market_intel.cli examples list
@@ -810,19 +813,12 @@ python -m game_market_intel.cli custom --title "Custom Hades" --competitors data
 
 `custom-preview` prints display-safe recognition facts without provider
 execution, analysis, report files, or persistence. `custom` uses the same
-ingestion, analysis, citation-validation, and export boundaries as Streamlit.
+shared ingestion, analysis, citation-validation, and export boundaries.
 
 ## Optional persistence flow
 
 Keep persistence outside the core demo. Use it only after the ordinary
-report/export path is clear.
-
-In Streamlit Custom mode, complete a run, open **Optional local project
-records**, provide an explicit storage root, and show save/list/view/delete.
-The selected saved record may restore display-safe title/context fields, but a
-rerun requires fresh competitor and feedback uploads.
-
-The CLI equivalent is opt-in:
+report/export path is clear. CLI persistence is opt-in:
 
 ```powershell
 python -m game_market_intel.cli custom --title "Custom Hades" --competitors data\sample\competitors.csv --feedback data\sample\player_feedback.txt --markdown-out custom-report.md --json-out custom-report.json --save-project --project-storage-root .gmi-projects-demo
@@ -831,7 +827,8 @@ python -m game_market_intel.cli projects show <project_id> --project-storage-roo
 python -m game_market_intel.cli projects delete <project_id> --project-storage-root .gmi-projects-demo
 ```
 
-CLI records remain metadata-only and explicit-root. React can add one metadata-
+CLI records remain metadata-only and explicit-root, with no saved-record
+load/rerun. React can add one metadata-
 only record or explicitly include the bounded private decision projection. No
 surface copies raw upload files or full paths, stores full generated Markdown/JSON
 reports, makes saved decisions analysis input, or provides CLI load/rerun, saved-
@@ -917,9 +914,9 @@ files, application-layer encryption, secure erase, or backend/API behavior beyon
 the twenty-three current operations. The context handoff remains display-safe; Custom
 retains fresh-file preview/run and unchanged C10A/C10A.1 multipart contracts.
 
-Do not imply automatic analysis from saved metadata. Streamlit and React
-saved-context flows require fresh competitor and feedback uploads; CLI has no
-load/rerun. Preview and saved review facts remain display-only.
+Do not imply automatic analysis from saved metadata. React saved-context flows
+require fresh competitor and feedback uploads; CLI has no load/rerun. Preview
+and saved review facts remain display-only.
 
 `v0.5-portfolio-demo` is the historical Phase 2 portfolio release. It does
 not contain Phase 4C, the local-only FastAPI delivery wrapper, React, or C10B.

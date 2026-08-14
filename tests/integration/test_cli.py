@@ -86,9 +86,15 @@ def _load_cli_outputs(
     assert json_out.is_file()
     assert markdown_out.stat().st_size > 0
     assert json_out.stat().st_size > 0
+    markdown_bytes = markdown_out.read_bytes()
+    json_bytes = json_out.read_bytes()
+    assert markdown_bytes.endswith(b"\n")
+    assert json_bytes.endswith(b"\n")
+    assert b"\r" not in markdown_bytes
+    assert b"\r" not in json_bytes
     return (
-        markdown_out.read_text(encoding="utf-8"),
-        json.loads(json_out.read_text(encoding="utf-8")),
+        markdown_bytes.decode("utf-8"),
+        json.loads(json_bytes.decode("utf-8")),
     )
 
 

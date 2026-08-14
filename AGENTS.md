@@ -861,7 +861,8 @@ The durable runtime baseline is:
 
 - bounded, manually supplied competitor CSV and player-feedback TXT/CSV;
 - checked-in Hades and Trails example packs;
-- thin Streamlit and CLI delivery layers over shared services;
+- React as the primary product and reviewer surface;
+- CLI as the shortest credential-free headless proof over shared services;
 - a local-only FastAPI wrapper with exactly twenty-three current method/path operations;
   D1's explicit run-scoped decision-context read is the sole tenth operation,
   A1's bounded Steam News candidate fetch is the sole eleventh operation, C1's
@@ -1025,7 +1026,7 @@ The durable runtime baseline is:
 - ordinary Project Records list/show remains display-safe; sensitive decision
   context is fetched only through explicit `Open saved decision`, and the
   historical view is read-only;
-- Streamlit and CLI persistence remain explicit-root and metadata-only; D1 does
+- CLI persistence remains explicit-root and metadata-only; D1 does
   not reuse or widen the separate C1 Manual Intake browser draft;
 - project-record persistence retains no raw uploads or full generated
   Markdown/JSON report snapshots;
@@ -1114,7 +1115,7 @@ Current phase and approval details belong in `PROJECT_HANDOFF.md`, not here.
 
 - Prefer the smallest implementation that satisfies the approved slice.
 - Keep domain logic independent of UI, provider SDKs, and storage details.
-- Keep Streamlit, CLI, FastAPI, and React as thin delivery layers; do not create
+- Keep CLI, FastAPI, and React as thin delivery layers; do not create
   a second analysis path.
 - Use typed boundaries and validate imported and model-generated data.
 - Make prompts versioned files and test their contracts.
@@ -1311,7 +1312,7 @@ temporary patch root. Report the environment blocker.
 For ordinary coding-agent execution in an already prepared Codex worktree,
 every Python invocation MUST directly call the current worktree's
 `.venv\Scripts\python.exe`. This applies to ordinary shell commands, manual
-verification, Ruff, mypy, pytest, FastAPI, Streamlit, Python scripts, import
+verification, Ruff, mypy, pytest, FastAPI, Python scripts, import
 probes, and any task-specific Python execution. Resolve the interpreter from the
 current repository root as shown in `Tests and quality gates`; do not rely on
 `PATH` or virtual-environment activation alone.
@@ -1844,7 +1845,7 @@ confirm automatic Setup created `.venv`, `frontend/node_modules`,
 distribution metadata, confirm `direct_url.json` proves an editable installation,
 and prove imports resolve to the current validation worktree rather than the
 primary checkout or another worktree. Exercise affected Python, frontend, and
-WebExtension quality Actions; affected FastAPI, React, and Streamlit launch
+WebExtension quality Actions; affected FastAPI and React launch
 behavior; backend, frontend, and proxy health; configured ports; React strict
 port behavior; FastAPI without reload; Cleanup; and final clean Git status. Never
 install missing dependencies manually and then claim automatic Setup passed.
@@ -2063,7 +2064,7 @@ Every implementation slice must review at least:
 - `docs/demo_walkthrough.md`.
 
 Only affected documentation needs modification. Update docs in the same slice
-when behavior, CLI usage, Streamlit, FastAPI, React, report/export contracts,
+when behavior, CLI usage, delivery-surface ownership, FastAPI, React, report/export contracts,
 schema, providers, architecture, positioning, run commands, quality checks, or
 material milestone state changes.
 

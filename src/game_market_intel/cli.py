@@ -19,7 +19,7 @@ from game_market_intel.examples import (
     run_example_pack_analysis,
 )
 from game_market_intel.ingestion import CustomInputPreview, preview_custom_inputs
-from game_market_intel.models import AnalysisResult, ProviderMode
+from game_market_intel.models import AnalysisExport, AnalysisResult, ProviderMode
 from game_market_intel.research_report_examples import RESEARCH_REPORT_EXAMPLES
 from game_market_intel.research_reports.models import ResearchReportResult
 from game_market_intel.services.analysis import (
@@ -262,14 +262,25 @@ def _read_required_bytes(path: Path, label: str) -> bytes:
 def _write_output(path: Path, contents: str, label: str) -> None:
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(contents, encoding="utf-8")
+        path.write_text(contents, encoding="utf-8", newline="\n")
     except OSError as exc:
         raise RuntimeError(f"Could not write {label} to {path}: {exc}") from exc
 
 
+def _with_final_lf(contents: str) -> str:
+    return contents.rstrip("\r\n") + "\n"
+
+
 def _write_result(result: AnalysisResult, markdown_out: Path, json_out: Path) -> None:
-    _write_output(markdown_out, result.markdown, "Markdown report")
-    _write_output(json_out, result.json_export, "JSON export")
+    markdown = _with_final_lf(result.markdown)
+    export = AnalysisExport.model_validate_json(result.json_export)
+    if export.markdown != result.markdown:
+        raise RuntimeError("Analysis result Markdown and JSON export do not match.")
+    json_export = _with_final_lf(
+        export.model_copy(update={"markdown": markdown}).model_dump_json(indent=2)
+    )
+    _write_output(markdown_out, markdown, "Markdown report")
+    _write_output(json_out, json_export, "JSON export")
 
 
 def _stage_output(path: Path, contents: str) -> Path:

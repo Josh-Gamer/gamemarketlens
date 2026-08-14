@@ -141,10 +141,9 @@ explicit opt-in can capture one immutable read-only decision projection.
 
 | Surface | Current role |
 | --- | --- |
-| React | Primary selected-game workflow and broader analyst workspace |
+| React | Complete current product/reviewer UI: primary selected-game workflow and broader analyst workspace |
 | FastAPI | Local thin delivery wrapper with exactly 23 method/path operations and 22 health capabilities |
-| Streamlit | Supported credential-free reference/demo for Hades, Trails, and bounded Custom inputs; feature expansion frozen by default |
-| CLI | Headless shared-service proof for examples, Custom preview/run, synthetic automatic reports, and metadata-only project operations |
+| CLI | Shortest credential-free/headless shared-service proof for examples, Custom preview/run, synthetic automatic reports, and metadata-only project operations |
 | Chrome/Edge WebExtension | Optional explicit active-tab Steam product-page handoff after the exact eligible age-gate outcome |
 
 The implementation remains a Python modular monolith with thin delivery
@@ -248,14 +247,24 @@ analyst-decision workflow.
 
 ### Shortest credential-free proof
 
-Run the Hades bundled sample in Streamlit mock mode, inspect one cited
-`cmp-*` or `fb-*` item, then download the current Markdown and JSON output.
+Run one headless CLI command from the repository root. It uses the checked-in
+Hades example and deterministic mock provider, requires no credentials or
+network access, and writes the current Markdown/JSON pair outside the repository:
 
-![Streamlit credential-free reference demo](docs/assets/streamlit-demo.png)
+```powershell
+python -m game_market_intel.cli examples run hades --markdown-out C:\tmp\hades-report.md --json-out C:\tmp\hades-report.json
+```
 
-Historical v0.6/v0.7 screenshots and fixed Release evidence remain in their
-original asset and Release locations. They are not pictures of the current
-G11D route; chronology belongs in the
+Inspect one cited `cmp-*` or `fb-*` item in either output. The optional synthetic
+automatic-report foundation is available through the separate
+`research-report run synthetic-foundation` CLI command below.
+
+![Historical v0.8 Streamlit credential-free proof](docs/assets/releases/v0.8/streamlit-demo.png)
+
+The image above preserves the retired v0.8 Streamlit proof as historical
+evidence. Historical v0.6/v0.7 screenshots and every fixed Release tree remain
+in their original Release locations. They are not pictures of the current G11D
+route; chronology belongs in the
 [milestone history](docs/history/milestone_history.md).
 
 ## Run locally
@@ -290,16 +299,6 @@ Vite serves `http://127.0.0.1:5173` and proxies `/api` to
 `http://127.0.0.1:8000` by default. Set `GMI_PROJECT_STORAGE_ROOT` in the
 backend process only when demonstrating Project Records; the browser never
 selects or receives that root.
-
-### Run the Streamlit reference surface
-
-```powershell
-python -m streamlit run src/game_market_intel/ui/streamlit_app.py
-```
-
-Streamlit remains the supported credential-free reference/demo surface. It is
-frozen for feature expansion by default and does not receive automatic React
-feature parity.
 
 ### Run CLI proofs
 
@@ -376,7 +375,8 @@ stale. Manual Intake may create candidate rows locally and hand off only
 complete **Approved for mapping** rows as fresh in-memory Files; approval
 controls file inclusion, not evidence acceptance.
 
-Starter templates are available under `data/templates/`:
+Repository-owned, format-only starter templates are checked in under
+`data/templates/`:
 
 - `competitors_template.csv`;
 - `player_feedback_template.txt`;

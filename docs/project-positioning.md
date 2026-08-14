@@ -151,10 +151,11 @@ owns public text projection, IDs, citation validation, and publication. This pro
 claim-to-fact semantic identity, not source truth or provider-wide accuracy, and it
 does not repair extractor omissions or misclassification. No raw manual diagnostic
 is retained.
-React drives product evolution,
-Streamlit remains the stable
-reference surface, and thin delivery layers reuse typed shared services. This is
-not general live research, crawling, or representative market measurement.
+React is the complete current product and reviewer surface, the CLI is the
+shortest credential-free headless proof, and local FastAPI remains a thin wrapper
+over typed shared services. The optional WebExtension is only an auxiliary local
+handoff. This is not general live research, crawling, or representative market
+measurement.
 
 The approved G0 evolution direction changes the future default journey to Select
 game → Generate report → Inspect evidence → Download or reopen → Refine only
@@ -208,7 +209,10 @@ gated.
 ### Architecture and delivery discipline
 
 - the modular monolith keeps domain logic independent of delivery layers;
-- Streamlit, CLI, local FastAPI, and React reuse shared services;
+- CLI, local FastAPI, and React reuse shared services without a second analysis
+  path;
+- the optional WebExtension hands one exact-local-origin Steam capsule to React
+  without becoming an analysis owner;
 - the React MUI foundation centralizes theme and shared primitive presentation
   while external CSS Modules preserve an inspectable styling boundary;
 - `CompletedResultPanel` alone owns the live shortlist and the pure confirm-time
@@ -336,12 +340,12 @@ and the G1 fixture proof without credentials, cost, or provider availability.
 Optional OpenAI remains explicitly selected and narrowly stage-bounded in both
 isolated pipelines.
 
-**Metadata continuity over raw retention.** Streamlit/CLI local records and the
-React completed-run save improve continuity without copying uploads or retaining
-report snapshots. Streamlit and React can copy saved display-safe context into a
-new draft, but both require fresh files and a new review before rerun. React
-does not recover saved files, preview, evidence, outputs, or general run history;
-CLI saved-record rerun remains unavailable.
+**Metadata continuity over raw retention.** CLI local records and the React
+completed-run save improve continuity without copying uploads or retaining report
+snapshots. React can copy saved display-safe context into a new draft, but it
+requires fresh files and a new review before rerun. React does not recover saved
+files, preview, evidence, outputs, or general run history; CLI saved-record rerun
+remains unavailable.
 
 **Explicit current-response handoff over export persistence.** The disclosure-
 gated decision brief is created from one valid live response and its current
@@ -410,7 +414,7 @@ and multi-user infrastructure remain outside current runtime scope.
   In React, only an explicit bounded Manual Intake Import action reads a selected
   File locally to create non-evidence Candidate rows. Custom does not read File
   contents; Manual Intake handoff constructs new Files from approved mappings.
-- **What persists?** Streamlit/CLI remain explicit-root metadata-only. A completed
+- **What persists?** CLI remains explicit-root and metadata-only. A completed
   React run may also opt into private snapshot/decision sidecars containing only
   shortlisted generated context, referenced normalized evidence, disposition,
   and note. Those sidecars are plaintext JSON retained until explicit deletion.

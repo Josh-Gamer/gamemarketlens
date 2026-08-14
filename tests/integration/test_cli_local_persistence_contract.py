@@ -731,9 +731,6 @@ def test_cli_persistence_non_goal_guards_remain_unwired() -> None:
     cli_source = (ROOT / "src" / "game_market_intel" / "cli.py").read_text(
         encoding="utf-8"
     )
-    streamlit_source = (
-        ROOT / "src" / "game_market_intel" / "ui" / "streamlit_app.py"
-    ).read_text(encoding="utf-8")
     projects_service_source = (
         ROOT / "src" / "game_market_intel" / "services" / "projects.py"
     ).read_text(encoding="utf-8")
@@ -748,12 +745,6 @@ def test_cli_persistence_non_goal_guards_remain_unwired() -> None:
     ]
 
     assert "ProjectPersistenceService" in cli_source
-    assert "ProjectPersistenceService" in streamlit_source
-    assert "streamlit-upload-labels" in streamlit_source
-    assert "LocalJsonStorage" not in streamlit_source
-    assert "game_market_intel.storage" not in streamlit_source
-    assert "--save-project" not in streamlit_source
-    assert "--project-storage-root" not in streamlit_source
 
     assert "projects_list_parser" in project_parser_section
     assert "projects_show_parser" in project_parser_section
@@ -772,7 +763,6 @@ def test_cli_persistence_non_goal_guards_remain_unwired() -> None:
 
     for source in (
         cli_source,
-        streamlit_source,
         projects_service_source,
         storage_source,
     ):

@@ -253,7 +253,7 @@ Repository-wide Markdown search found five references to three image assets: all
 three are embedded by `README.md`, while `docs/demo_walkthrough.md` also links the
 two React assets.
 
-### `docs/assets/streamlit-demo.png`
+### `docs/assets/releases/v0.8/streamlit-demo.png`
 
 - **Dimensions:** 1280 × 720, 24-bit RGB.
 - **Introduction/latest asset commits:** introduced at `dd349a2` on 2026-06-22;

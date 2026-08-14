@@ -2,16 +2,18 @@
 
 ## System overview
 
-Game Market Intelligence Agent is a Python modular monolith with four thin
+Game Market Intelligence Agent is a Python modular monolith with three direct
 delivery surfaces over shared application, ingestion, analysis, validation,
 report, and export boundaries:
 
-- Streamlit Examples and Custom workflows;
 - CLI `examples`, `sample`, `custom`, `custom-preview`, and the isolated G1
   `research-report` proof;
 - a local-only FastAPI delivery wrapper;
 - the React `Research a game` primary route and secondary `Advanced tools`
   workspace.
+
+The optional Chrome/Edge WebExtension is an auxiliary exact-local-origin Steam
+handoff into React, not a fourth analysis implementation.
 
 The current runtime has two bounded paths. Custom Analysis accepts the checked-in
 Hades and Trails packs or manually supplied title/context, competitor CSV, and
@@ -142,12 +144,7 @@ packaging do not change the modular-monolith service seams, React request/state/
 selection/report ownership, WebExtension capture protocol, runtime operations,
 schemas, sources, providers, persistence, or history.
 
-### Streamlit and CLI
-
-Streamlit runs Hades, Trails, or Custom uploads. Custom mode provides starter
-templates, display-safe preview facts, completed-result presentation,
-current-response Markdown/JSON downloads, and optional explicit-root,
-metadata-only local project records.
+### CLI and repository-owned examples
 
 The CLI reuses the current-analysis boundaries through `examples list`,
 `examples run <id>`, `sample`, `custom`, and `custom-preview`. Its independent
@@ -157,9 +154,10 @@ be saved only with explicit opt-in flags and an explicit storage root. CLI proje
 operations are list/show/delete only; G1 report output is not project or history
 persistence.
 
-Streamlit-only saved context restoration can prefill display-safe title/context
-fields, but fresh competitor and feedback uploads are required before rerun.
-Saved metadata is not accepted evidence or analysis input.
+Checked-in Hades and Trails examples plus the repository-owned, format-only
+starter templates under `data/templates/` remain shared-service inputs rather
+than UI-owned assets. Saved metadata is not accepted evidence or analysis input,
+and CLI saved-record load/rerun remains unavailable.
 
 ### Local FastAPI delivery wrapper
 
@@ -595,8 +593,8 @@ confirmation, resolves unique referenced normalized evidence, and formats fixed
 no request, application persistence, report/schema field, or historical/D1
 export. Raw Markdown/JSON tabs and downloads remain unchanged. The structured
 Review does not reproduce the report's competitor matrix; the complete matrix
-and report limitation wording remain in raw Markdown. Streamlit and CLI result
-presentation are unchanged. The local FastAPI wrapper now exposes exactly twenty-three
+and report limitation wording remain in raw Markdown. CLI result presentation is
+unchanged. The local FastAPI wrapper now exposes exactly twenty-three
 operations; the D1 read is Project Records-only and current-response downloads
 still do not add full Markdown/JSON snapshot retention.
 
@@ -803,8 +801,8 @@ replace delivery clients and provider calls while exercising the same domain
 path used by the running product.
 
 The shared boundary is deliberately asymmetric: every delivery layer may call
-the application services, but domain modules do not import Streamlit, FastAPI,
-React, CLI parsing, or storage presentation concerns. Likewise, React consumes
+the application services, but domain modules do not import FastAPI, React, CLI
+parsing, or storage presentation concerns. Likewise, React consumes
 backend envelopes rather than reimplementing evidence normalization, analysis,
 or export logic in TypeScript. This keeps one authoritative path from supplied
 input to validated output.
@@ -820,20 +818,6 @@ ends at the twenty-three local backend operations and the shipped delivery surfa
 
 ```mermaid
 flowchart TD
-    subgraph SL["Streamlit"]
-        SLEX["Examples: Hades or Trails"]
-        SLCU["Custom: title/context + fresh uploads"]
-        SLPRE["Display-safe preview facts"]
-        SLREC["Optional metadata-only local project records"]
-        SLREST["Streamlit-only saved context restore"]
-        SLEX --> EXROUTE
-        SLCU --> PREVIEW
-        SLCU --> CURUN
-        SLCU -->|"completed Custom run + explicit root"| SLREC
-        SLREC --> SLREST
-        SLREST -->|"restore context only; fresh re-upload required"| SLCU
-    end
-
     subgraph CL["CLI"]
         CLEX["examples list / examples run"]
         CLSAMPLE["sample"]
@@ -888,6 +872,8 @@ flowchart TD
         RXMANUAL["Ephemeral Manual Intake batch/import/candidates/review states"]
         RXSETUP["Volatile analyst-confirmed title and research objective"]
         RXDIAGNOSTICS["Read-only Game identity diagnostics"]
+        RXIDENTITY["IGDB identity-only candidates"]
+        RXWIKIDATA["Wikidata identity-only candidates"]
         RXEXACT["Isolated Exact-ID IGDB compatibility"]
         RXSELECTED["Provider-neutral selected identity"]
         RXCOMPOSITE["Volatile reviewed Steam binding + monotonic composite revision"]
@@ -1023,7 +1009,6 @@ flowchart TD
         IDENTITY -->|"revoke succeeds, then publish"| RXIDENTITY
         EXROUTE --> NORM
         CURUN --> NORM
-        PREVIEW --> SLPRE
         RRSERVICE --> RRCORE
         G4RUN --> G4SERVICE
         G4SERVICE -->|"OpenAI config preflight"| G4SOURCE
@@ -1074,8 +1059,6 @@ flowchart TD
         SOURCES --> JSON
     end
 
-    MARKDOWN --> SLRETURN["Return to Streamlit"]
-    JSON --> SLRETURN
     MARKDOWN --> CLRETURN["Return/write through CLI"]
     JSON --> CLRETURN
     MARKDOWN --> ENVELOPE["Safe FastAPI envelope"]
@@ -1146,7 +1129,7 @@ The separate Custom Analysis sequence is:
 7. The validated result is rendered as Markdown and serialized as public JSON
    schema `3c.3`, including safe trace, snapshot, audit, register, provider,
    timestamp, and normalized input metadata.
-8. The exact outputs return to Streamlit, CLI, or the safe FastAPI envelope.
+8. The exact outputs return through CLI or the safe FastAPI envelope.
    React renders the envelope through shared result views and may save one frozen
    metadata-only capture or explicitly add current triage for backend projection.
    For continuity, the backend canonicalizes completed Custom context once, then
@@ -1157,7 +1140,7 @@ The separate Custom Analysis sequence is:
    new create is therefore not exposed as a partial or unreadable project. Project
    Records does not fetch the private context during list/show; availability is
    true only for a complete bundle that passes the same semantic validation as the
-   explicit historical read. Optional Streamlit/CLI local records remain
+   explicit historical read. Optional CLI local records remain
    metadata-only, and any new analysis still requires fresh uploads.
 
 The separate G2 sequence begins only when the analyst enters Advanced tools →
@@ -1249,17 +1232,15 @@ account, storage, history, URL-state, or persistence edge.
 | `api/` | Twenty-three-operation local-only FastAPI wrapper with strict source, identity, G11A aggregate match, G11B exact-QID Wikidata profile report, G11C combined/partial IGDB + Wikidata profile report, project, G2 example-report, G4 selected-report, G9B/G10B direct reports, and user-page mappings |
 | `frontend/` | One continuous provider-neutral `Research a game` default path, explicit selected identity, IGDB-only/Wikidata-only/combined profile dispatch, compatible separate Steam binding/result family, six secondary `Advanced tools`, read-only diagnostics, isolated exact-ID IGDB compatibility, process-memory-only browser pairing, current-response review, live triage, read-only Custom Analysis history, MUI foundation, bounded Manual Intake mapping, and separate browser-local draft |
 | `webextension/` | Shared browser-neutral TypeScript contracts plus Chromium production/offline-test adapters for one explicit active-tab capsule handoff through React; generated builds remain untracked |
-| `ui/streamlit_app.py` | Streamlit Examples, Custom, results, downloads, and optional local records |
 | `cli.py` | Non-interactive Examples, Custom, preview, outputs, and optional record commands |
 
 Domain and analysis modules do not import delivery-layer code. The shared
 application service owns provider selection, deterministic analyzer sequencing,
 citation validation, and output assembly. The same validated result object feeds
-Markdown, JSON, FastAPI response data, Streamlit rendering, CLI output, and React
+Markdown, JSON, FastAPI response data, CLI output, and React
 result views.
 
 Delivery layers are responsible only for transport and presentation concerns.
-Streamlit manages widgets, uploads, downloads, and optional metadata records.
 The CLI parses explicit commands and file paths. FastAPI maps local requests to
 existing helpers/services, uses only its startup-configured project root, and
 returns the safe envelope. React manages browser form state, preview staleness,
@@ -1397,7 +1378,7 @@ the automatic schema and current-analysis schema `3c.3` are unchanged.
 ## Persistence and privacy boundary
 
 `LocalJsonStorage` and `ProjectPersistenceService` remain the only backend owner.
-Streamlit and CLI records stay metadata-only. React D1 may additionally publish:
+CLI records stay metadata-only. React D1 may additionally publish:
 
 ```text
 projects/<project_id>/
@@ -1452,8 +1433,7 @@ All automated verification remains offline. Coverage is organized by contract:
 - deterministic matrix, themes, opportunities/risks, recommendations, snapshot,
   evidence audit, source register, report, and export;
 - mock-default and fake-client OpenAI provider behavior;
-- Streamlit Examples, Custom preview/run, results, downloads, and metadata-only
-  records;
+- checked-in Hades/Trails examples and repository-owned Custom format templates;
 - CLI Examples, Custom, preview, output, and explicit-root record commands;
 - FastAPI app creation, exactly twenty-three current operations, safe envelopes,
   shared-service reuse, multipart limits, metadata/continuity create idempotency
