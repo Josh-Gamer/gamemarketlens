@@ -1,5 +1,8 @@
 // @vitest-environment jsdom
 
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const permissionRequest = vi.fn();
@@ -28,6 +31,25 @@ beforeEach(() => {
 });
 
 describe("popup explicit action", () => {
+  it("keeps the canonical product label and decorative mark around the workflow", () => {
+    const popupHtml = readFileSync(
+      resolve(process.cwd(), "popup.html"),
+      "utf8"
+    );
+    const popup = new DOMParser().parseFromString(popupHtml, "text/html");
+    const brandMarks = popup.querySelectorAll("img[data-gmi-brand-mark]");
+
+    expect(popup.querySelector("[data-gmi-brand-label]")?.textContent)
+      .toBe("Game Market Intelligence Agent");
+    expect(popup.querySelector("h1")?.textContent).toBe("Steam Page Handoff");
+    expect(brandMarks).toHaveLength(1);
+    expect(brandMarks[0]?.getAttribute("src")).toBe("icons/gmi-mark-48.png");
+    expect(brandMarks[0]?.getAttribute("alt")).toBe("");
+    expect(brandMarks[0]?.getAttribute("aria-hidden")).toBe("true");
+    expect(popup.querySelector("#send-page")).toBeInstanceOf(HTMLButtonElement);
+    expect(popup.querySelector("#status")?.getAttribute("role")).toBe("status");
+  });
+
   it("performs no permission request, capture, or send when merely opened", async () => {
     installPopupDom();
     await import("../src/popup/main");

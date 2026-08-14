@@ -20,6 +20,21 @@
   min-width: 0;
 }
 
+.brandTitle {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+  min-width: 0;
+}
+
+.brandMark {
+  block-size: 48px;
+  display: block;
+  flex: 0 0 48px;
+  inline-size: 48px;
+  pointer-events: none;
+}
+
 .eyebrow {
   color: var(--gmi-color-ink-muted);
   font-size: 0.76rem;
@@ -32,6 +47,7 @@
 .title {
   color: var(--gmi-color-primary-dark);
   margin: 0;
+  min-width: 0;
 }
 
 .slogan {
@@ -275,6 +291,16 @@
 }
 
 @media (max-width: 640px) {
+  .brandTitle {
+    gap: 10px;
+  }
+
+  .brandMark {
+    block-size: 42px;
+    flex-basis: 42px;
+    inline-size: 42px;
+  }
+
   .header,
   .sectionHeading,
   .advancedHeading {

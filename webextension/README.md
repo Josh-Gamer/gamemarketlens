@@ -1,6 +1,8 @@
-# GMI Steam Page Handoff WebExtension
+# GMI — Steam Page Handoff WebExtension
 
-`GMI Steam Page Handoff` 0.1.0 is a local, unpacked Chromium Manifest V3 extension shared by Google Chrome and Microsoft Edge. It transfers one sanitized, request-scoped parser capsule from the active user-completed Steam product page to exactly one paired GMI React tab at `http://127.0.0.1:5173`. It never calls the backend directly.
+`GMI — Steam Page Handoff` 0.1.0 is a local, unpacked Chromium Manifest V3 extension shared by Google Chrome and Microsoft Edge. It transfers one sanitized, request-scoped parser capsule from the active user-completed Steam product page to exactly one paired GMI React tab at `http://127.0.0.1:5173`. It never calls the backend directly.
+
+**Game Market Intelligence Agent** is the canonical public product name, and **GMI** is its approved short form. Both unpacked packages include repository-owned raster icons derived from the canonical [`frontend/public/gmi-mark.svg`](../frontend/public/gmi-mark.svg) vector source; the mark is decorative and visible text remains the product-name authority.
 
 ## Build
 
@@ -21,9 +23,9 @@ Generated and untracked directories:
 
 ## Load unpacked
 
-In Chrome, open `chrome://extensions`; in Edge, open `edge://extensions`. Enable Developer mode, choose **Load unpacked**, and select the absolute `webextension/dist/chromium` directory. The production extension must display name `GMI Steam Page Handoff`, version `0.1.0`, permissions `activeTab` and `scripting`, plus optional site access only for `http://127.0.0.1:5173/*`.
+In Chrome, open `chrome://extensions`; in Edge, open `edge://extensions`. Enable Developer mode, choose **Load unpacked**, and select the absolute `webextension/dist/chromium` directory. The production extension must display name `GMI — Steam Page Handoff`, version `0.1.0`, permissions `activeTab` and `scripting`, plus optional site access only for `http://127.0.0.1:5173/*`.
 
-The offline harness is loaded separately from `webextension/dist/chromium-test` only for local fake acceptance. It has the same permission ceiling and must display `Offline Acceptance Harness` in its name. It accepts only `http://127.0.0.1:4179/offline-steam-product/1145360` and maps that fixture identity to a synthetic Steam final-page URL. The test adapter and fixture are absent from the production bundle.
+The offline harness is loaded separately from `webextension/dist/chromium-test` only for local fake acceptance. It has the same permission ceiling and must display `GMI — Steam Page Handoff — Offline Acceptance Harness`. It accepts only `http://127.0.0.1:4179/offline-steam-product/1145360` and maps that fixture identity to a synthetic Steam final-page URL. The test adapter and fixture are absent from the production bundle.
 
 ## User flow
 

@@ -605,6 +605,15 @@ creates no second Source Record or model input, and changes no operation, public
   exact-ID IGDB compatibility is isolated, and explicit Manual research handoff
   carries only title scope. The runtime remains exactly twenty-three operations
   and twenty-two health capabilities.
+`Maintenance.3 — Portfolio Identity, Favicon, and Cross-Surface Brand Foundation`
+is the current stable presentation authority for the canonical public product name
+`Game Market Intelligence Agent` and approved short form `GMI`.
+`frontend/public/gmi-mark.svg` is the canonical repository-owned vector source for
+the decorative React header mark and favicon; the four `webextension/icons/`
+PNGs are derived raster assets packaged into both Chromium builds. Visible text
+remains the accessible product-name authority, the current React screenshot bytes
+are Maintenance.3-owned, and the slice adds no motion or runtime, API, schema,
+provider, source, report, persistence, or history behavior.
 Phase 6G-G8A — Deterministic
 Structured-Fact Projection and Text-Only Extraction Runtime Foundation hardens
 that unchanged one-source G4 path: the adapter now returns its existing canonical

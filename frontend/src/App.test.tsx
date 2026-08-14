@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -482,6 +485,23 @@ async function renderCompletedHadesExample(): Promise<void> {
 // Windows full-parallel worker and heavy-DOM scheduling delay without changing
 // assertions, production behavior, or parallel configuration.
 describe("App", { timeout: 15_000 }, () => {
+  it("declares the canonical document identity and a safe SVG favicon", () => {
+    const indexHtml = readFileSync(resolve(process.cwd(), "index.html"), "utf8");
+    const markSvg = readFileSync(resolve(process.cwd(), "public/gmi-mark.svg"), "utf8");
+
+    expect(indexHtml).toContain("<title>Game Market Intelligence Agent</title>");
+    expect(indexHtml).toContain(
+      '<link rel="icon" type="image/svg+xml" href="/gmi-mark.svg" />'
+    );
+    expect(markSvg).toContain('viewBox="0 0 64 64"');
+    expect(markSvg).not.toMatch(/<script\b/i);
+    expect(markSvg).not.toMatch(/<foreignObject\b/i);
+    expect(markSvg).not.toMatch(/\b(?:href|xlink:href)\s*=/i);
+    expect(markSvg).not.toMatch(/<image\b|data:image/i);
+    expect(markSvg).not.toMatch(/<text\b/i);
+    expect(markSvg).not.toMatch(/<(?:animate|animateMotion|animateTransform|set)\b/i);
+  });
+
   it("starts on the primary research route and loads secondary catalogues only from explicit leaves", async () => {
     installFetchMock();
     const getItemSpy = vi.spyOn(Storage.prototype, "getItem");
@@ -489,11 +509,20 @@ describe("App", { timeout: 15_000 }, () => {
     const replaceStateSpy = vi.spyOn(history, "replaceState");
     const pushStateSpy = vi.spyOn(history, "pushState");
 
-    render(<App />);
+    const { container } = render(<App />);
 
     expect(await screen.findByText("Backend available")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Game Market Intelligence" }))
+    expect(screen.getByRole("heading", { name: "Game Market Intelligence Agent" }))
       .toBeInTheDocument();
+    const header = container.querySelector("header");
+    const brandMark = header?.querySelector('img[src="/gmi-mark.svg"]');
+    expect(header?.querySelectorAll("img")).toHaveLength(1);
+    expect(brandMark).toHaveAttribute("alt", "");
+    expect(brandMark).toHaveAttribute("aria-hidden", "true");
+    expect(brandMark).toHaveAttribute("width", "48");
+    expect(brandMark).toHaveAttribute("height", "48");
+    expect(brandMark).toHaveAttribute("tabindex", "-1");
+    expect(brandMark?.closest("a, button")).toBeNull();
     expect(screen.getByText(
       "Research one game through a traceable, current-response path."
     )).toBeInTheDocument();

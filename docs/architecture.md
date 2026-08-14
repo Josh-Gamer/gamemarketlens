@@ -124,6 +124,24 @@ and the shipped G4/G9B/G9B.2/G10B paths remain current-response-only.
 
 ## Delivery layers
 
+### Presentation identity assets
+
+Maintenance.3 establishes `frontend/public/gmi-mark.svg` as the sole canonical
+vector owner for the repository-owned source → fact → claim mark. React consumes
+that exact SVG as a decorative header image and the browser favicon. The
+WebExtension cannot use the SVG in Chromium manifest icon fields, so four verified
+16/32/48/128-pixel PNG derivatives live under `webextension/icons/`; the existing
+Vite build copies only those exact files into both production and offline-
+acceptance packages and both manifests reference the same icon map.
+
+These are presentation delivery assets, not application state. The visible
+`Game Market Intelligence Agent` text remains the accessible product-name
+authority, while `GMI` is the approved short form. The decorative mark creates no
+focus target or accessible-name duplicate and adds no motion. Asset loading and
+packaging do not change the modular-monolith service seams, React request/state/
+selection/report ownership, WebExtension capture protocol, runtime operations,
+schemas, sources, providers, persistence, or history.
+
 ### Streamlit and CLI
 
 Streamlit runs Hades, Trails, or Custom uploads. Custom mode provides starter

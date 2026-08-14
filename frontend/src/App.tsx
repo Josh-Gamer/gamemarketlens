@@ -408,7 +408,19 @@ export default function App() {
   return <Container className={shellStyles.appShell} component="main" maxWidth={false}>
     <header className={shellStyles.header}>
       <div className={shellStyles.headerLead}>
-        <Typography className={shellStyles.title} component="h1" variant="h1">Game Market Intelligence</Typography>
+        <div className={shellStyles.brandTitle}>
+          <img
+            alt=""
+            aria-hidden="true"
+            className={shellStyles.brandMark}
+            draggable="false"
+            height="48"
+            src="/gmi-mark.svg"
+            tabIndex={-1}
+            width="48"
+          />
+          <Typography className={shellStyles.title} component="h1" variant="h1">Game Market Intelligence Agent</Typography>
+        </div>
         <Typography className={shellStyles.slogan} component="p">Research one game through a traceable, current-response path.</Typography>
         <Typography className={shellStyles.trustLine} component="p">Select one game, then generate its supported IGDB, Wikidata, or combined profile. Selections with an exact IGDB member may also bind Steam for a bounded English/Simplified-Chinese player-feedback report.</Typography>
       </div>
