@@ -31,6 +31,73 @@ This file is historical, not current runtime authority.
 
 ## Release anchors
 
+## Maintenance.6 — Top-Level Python Backend Workspace Migration and Root-Orchestration Rebaseline delivered
+
+This bounded repository-structure and Python workspace migration is completed and
+first-pushed. Material commit `e36063c9e2bd394154e3f395ca4509a62d4fb050`
+(`refactor: move Python runtime into backend`) has tree
+`0cfee1dcb03c3e90567586d3fa21944ef3291455`, sole parent
+`a0d03516c9d64fabd12fc9108716b9a27ee28377`, and exact 225-file /
+529-insertion / 143-deletion scope with 213 detected renames.
+
+The complete Python modular monolith, FastAPI/CLI delivery wrappers, tests,
+checked-in data, and diagnostics now live in the top-level `backend/` workspace.
+React and the WebExtension remain unchanged sibling workspaces. The migration
+manifest records 204 byte-identical moves plus nine test-only path corrections;
+production source is 119/119 byte-identical, data 11/11, and tools 3/3. Package
+name, version, dependencies, imports, entrypoints, API, schemas, providers,
+sources, reports, persistence/history, browser handoff, React, WebExtension,
+locks, screenshots, assets, tags, Releases, and repository metadata are unchanged.
+The backend-specific README now satisfies unchanged package metadata, and the
+byte-identical configuration sample is `backend/.env.example`.
+
+Final-tree exact Setup and Cleanup bodies passed with respective SHA-256 values
+`1d2f73dd2ecf6ad171a99d8dde50a014e606073d3c8c4e5bebc7b7d48dac8f1c` and
+`eacc2381d8dfad54bd155d2c72ae6564ebda0d657b3e280f248063f2844b5397`.
+These were exact checked-in body executions, not observed automatic dispatches.
+Fresh Setup created only `backend/.venv`, proved Python 3.13 with backend-local
+interpreter, prefix, site-packages, editable root and `backend/src` imports,
+passed `pip check`, preserved fixed Node locks, installed only `nanoid` 3.3.18,
+and atomically published the schema-2 marker. Cleanup covered backend artifacts
+and transition-only legacy root Python artifacts without broad deletion.
+
+The isolated tracked-backend-only offline build produced the equivalent 122-file
+wheel with SHA-256
+`4cb5a503741c1dc75e41135c86ab695143a88e6aea8523973d7c5850dca7b595`.
+Metadata, FastAPI, CLI, package file count, and no-Streamlit/no-`ui` boundaries
+were preserved. The wheel alone still does not make external checked-in
+`backend/data/` portable.
+
+Verification passed Ruff over 180 Python files, strict mypy over 175 source files,
+311 focused tests, clean and exact seven-variable-hostile 1,706-test offline
+pytest runs, all seven required CLI paths and eight LF/exact-final-LF output files,
+23 operations / 22 health capabilities, and schema/runtime parity. Frontend
+passed typecheck, 46-file/810-test Vitest, and its 607-module build; WebExtension
+passed typecheck, 12-file/69-test Vitest, production build, and test build.
+
+Synthetic/fake-only loopback browser acceptance covered health, provider-neutral
+Search presentation, Examples, Custom preview/run, the synthetic automatic report,
+Report/Evidence/Markdown/JSON views, inspector focus return, download-button
+activation, unchanged SPA URL, clean console, loopback-only requests, and desktop/
+narrow zero-overflow checks. It did not establish native filesystem completion;
+no credential, provider, private browser content, live source, or persistence was
+used, and task-owned servers were stopped.
+
+Real Chrome 200%, native Windows Save As/filesystem completion, screenshot refresh,
+WebExtension real-browser handoff, live-provider, Docker/container/deployment, and
+automatic task-start/task-end Environment dispatch were each **OMITTED — NOT
+PASSED**. The exact Cleanup/Setup bodies themselves passed separately.
+
+Clean `main` fast-forwarded and first-pushed only `a0d0351..e36063c`; native,
+direct, and GitHub material views matched exact SHA/tree/parent/stats with
+ahead/behind 0/0 and all 47 worktrees clean. No command-scoped Git recovery or
+persistent proxy/configuration change occurred. No remote feature branch, PR,
+merge commit, force push, repository metadata, tag, GitHub Release, or Release
+metadata changed. The compact two-file status commit then fast-forwards and
+second-pushes only `main`; it intentionally does not self-record its own final
+SHA. Delivery was authorized, but no executable tag or Release contract was part
+of this slice. Docker, deployment, and Release preparation did not start.
+
 ## Maintenance.5 — Streamlit Retirement and Credential-Free Reviewer Path Rebaseline delivered
 
 This bounded retirement and reviewer-path rebaseline is completed and

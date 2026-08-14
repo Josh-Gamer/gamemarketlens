@@ -10,6 +10,90 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Maintenance.6 — Top-Level Python Backend Workspace Migration and Root-Orchestration Rebaseline
+
+Maintenance.6 is delivered as a repository-structure and Python workspace-boundary
+refactor. Material commit `e36063c9e2bd394154e3f395ca4509a62d4fb050`
+(`refactor: move Python runtime into backend`) has tree
+`0cfee1dcb03c3e90567586d3fa21944ef3291455`, sole parent
+`a0d03516c9d64fabd12fc9108716b9a27ee28377`, and exact 225-file /
+529-insertion / 143-deletion scope with 213 detected renames.
+
+The root Python boundary is now one `backend/` modular-monolith workspace owning
+`.env.example`, `README.md`, `pyproject.toml`, `conftest.py`, `data/`, `src/`,
+`tests/`, and `tools/`. React and the WebExtension remain unchanged root siblings.
+The 213-row migration manifest proves 204 byte-identical moves and nine approved
+moved-test path corrections. Production `game_market_intel` is 119/119
+byte-identical, checked-in data is 11/11 byte-identical, and tools are 3/3
+byte-identical; no production Python, frontend, WebExtension, lockfile, screenshot,
+or asset byte changed. Imports remain `game_market_intel`, FastAPI remains
+`game_market_intel.api.app:app`, CLI remains `game_market_intel.cli`, and package
+metadata/dependencies/version remain unchanged. The new backend README satisfies
+`readme = "README.md"`; the configuration sample is now `backend/.env.example`,
+and an optional local file belongs at `backend/.env`.
+
+The exact checked-in Setup body SHA-256 is
+`1d2f73dd2ecf6ad171a99d8dde50a014e606073d3c8c4e5bebc7b7d48dac8f1c`;
+the exact Cleanup body SHA-256 is
+`eacc2381d8dfad54bd155d2c72ae6564ebda0d657b3e280f248063f2844b5397`.
+Exact-body Cleanup then Setup passed on the final tree. Cleanup removed backend
+artifacts and transition-only legacy root Python artifacts; Setup created only
+`backend/.venv`, published one atomic schema-2 marker, kept fixed-lock Node
+hydration, and proved Python 3.13, backend-local interpreter/prefix/site-packages,
+editable root exactly `backend`, imports exactly under `backend/src`, healthy
+`pip check`, unchanged package hashes, and only patched `nanoid` 3.3.18. This was
+exact-body execution, not observed automatic task-start or task-end dispatch.
+
+An isolated repository-external copy containing only the tracked `backend/` tree
+built offline with already available Setup build-backend bytes. The resulting
+122-file wheel has SHA-256
+`4cb5a503741c1dc75e41135c86ab695143a88e6aea8523973d7c5850dca7b595`,
+keeps name/version/dependency metadata, includes FastAPI and CLI modules, and has
+no Streamlit or retired `ui` package. The wheel alone still does not establish
+portability of external checked-in `backend/data/`.
+
+Verification passed Ruff format/lint over 180 Python files, strict mypy over 175
+source files, 311 focused tests, and clean plus exact seven-variable-hostile
+1,706-test full offline pytest runs. Seven credential-free CLI paths passed from
+`backend/`; all eight Markdown/JSON outputs were LF-only with exactly one final
+LF, embedded analysis Markdown matched its file bytes, schemas remained `3c.3`,
+`automatic_research_report_v1`, and `general_game_report_v1`, and no unrequested
+Project Record/history or repository output appeared. FastAPI remained exactly 23
+method/path operations and 22 health capabilities with unchanged field, schema,
+provider/source/report, no-store, browser-handoff, and current-response-only
+contracts. Frontend typecheck, 46-file/810-test Vitest, and its 607-module build
+passed; WebExtension typecheck, 12-file/69-test Vitest, production build, and test
+build passed with version, permissions, local origin, and dependency bytes
+unchanged.
+
+Bounded in-app loopback acceptance used synthetic/fake-only authority and passed
+health, provider-neutral Search presentation, checked-in Examples, Custom Analysis
+preview/run, synthetic automatic report, Report/Evidence/Markdown/JSON views,
+evidence-inspector focus return, automatic-report download-button activation,
+unchanged SPA URL, a clean console, loopback-only requests, and zero horizontal
+overflow at desktop and narrow viewports. No credential, live provider, private
+browser content, or repository persistence participated; task-owned servers were
+stopped. The in-app download event was not treated as native filesystem or Windows
+Save As completion.
+
+Real Chrome 200%, native Windows Save As/filesystem completion, screenshot refresh,
+WebExtension real-browser handoff, live-provider acceptance, Docker/container/
+deployment acceptance, and automatic Codex task-start/task-end Environment
+dispatch were each **OMITTED — NOT PASSED**. Exact checked-in Cleanup/Setup body
+execution itself passed separately.
+
+Clean `main` fast-forwarded `a0d0351..e36063c` without a merge commit and
+first-pushed only `main`. Primary HEAD, feature HEAD, local `main`, `origin/main`,
+fresh `FETCH_HEAD`, direct remote `main`, and GitHub connector reconciled at the
+material SHA/tree/parent/stats with ahead/behind 0/0 and all 47 worktrees clean.
+No command-scoped Git recovery was needed and no proxy, Git, repository, Windows,
+DNS, Clash/Mihomo, or Environment persistence changed. No remote feature branch,
+pull request, merge commit, force push, repository metadata/visibility/license,
+tag, GitHub Release, or Release metadata changed. The compact status commit then
+fast-forwards and second-pushes only `main`; this section intentionally does not
+self-record that status commit's final SHA. Delivery was authorized, but no
+executable tag or Release contract was part of this slice.
+
 ## Maintenance.5 — Streamlit Retirement and Credential-Free Reviewer Path Rebaseline
 
 Maintenance.5 is delivered as a bounded retirement and reviewer-path rebaseline.
