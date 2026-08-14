@@ -10,6 +10,98 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Maintenance.5 — Streamlit Retirement and Credential-Free Reviewer Path Rebaseline
+
+Maintenance.5 is delivered as a bounded retirement and reviewer-path rebaseline.
+Material commit `2d8627657cca85af066d581611ac9afdee9e173c` (`refactor: retire
+Streamlit reference surface`) has tree
+`f1bdfb2f036d302bcc68d8d7859fbc58cb049fd7`, sole parent
+`ad3032a7e1f7a621ccddcda5073ad9812b569658`, and exact 19-file /
+299-insertion / 2,220-deletion scope. It removes the retired
+`src/game_market_intel/ui` package, its two Streamlit-only integration suites,
+the Streamlit dependency, and the Streamlit-only Environment actions; no
+replacement UI, endpoint, schema, provider, analyzer, persistence capability,
+history, auth, deployment, or live-source path was added.
+
+Current public and architecture guidance now identifies React plus FastAPI as the
+interactive reviewer path and the CLI as the credential-free offline fallback.
+The historical demo image moved byte-for-byte to
+`docs/assets/releases/v0.8/streamlit-demo.png`; its PNG is 1,280 by 720 with
+SHA-256 `24978eac979bf5e42c3059540b8b0d03b04ad2ec419ac0243f7d7be8cb624d98`.
+Historical narrative remains historical: only the image path changed in the
+post-v0.7 checkpoint, while current Streamlit setup/run claims were retired.
+
+The approved persistence-contract correction removes only reads and assertions
+owned exclusively by the retired `streamlit_app.py`, plus the obsolete
+`streamlit_source` non-goal participant. CLI, `ProjectPersistenceService`,
+storage, persistence boundaries, and all remaining non-goal protections stay
+intact. The separately approved CLI newline correction makes current-analysis
+Markdown and JSON writes LF-only with exactly one final LF and keeps the JSON
+`markdown` value byte-identical to the Markdown file. It changes no report
+content, schema, automatic-report writer, persistence service, provider, or
+operation contract.
+
+The exact checked-in Setup body (SHA-256
+`415d28507f941393baa5b6756e8f994b205f170b1a79db1406b19e18f63d727c`)
+and exact checked-in Cleanup body (SHA-256
+`fa7555f0c894731ff1c0f7b1e0c70a44ace1e9e95ea3a923c286e67d84c09d7d`)
+both passed against the final tree. These were exact-body executions, not an
+observed automatic client dispatch. Fresh Setup proved Python 3.13.11, a
+worktree-local editable install, healthy `pip check`, absent Streamlit import and
+distribution, fixed frontend/WebExtension installs, the completion marker, and
+only patched `nanoid` 3.3.18. Wheel verification used only exact Hatchling-related
+wheel bytes already downloaded by that fresh Setup, exposed through a
+command-scoped offline `PYTHONPATH`; it did not manually hydrate the final venv,
+use an index, persist configuration, or retain cache/task artifacts. The built
+0.1.0 wheel has SHA-256
+`7326e369c026b5fcd626f54abf12c5fbcbd5180695606ec01370b9054e9f7f67`,
+contains 122 files and the CLI/application packages, excludes the retired UI,
+and declares no Streamlit requirement.
+
+Verification passed Ruff format and lint over 281 Python files, strict mypy over
+175 source files, 283 focused tests, and clean plus seven-variable-hostile
+1,705-test full offline pytest runs. The only Python warning was the existing
+Starlette/httpx deprecation. All seven required CLI smoke paths passed offline;
+all eight generated Markdown/JSON files were LF-only with one final LF, analysis
+JSON embedded Markdown matched its file bytes, schemas remained `3c.3` and
+`automatic_research_report_v1`, and no project/history record or repository
+output appeared. Frontend typecheck, default-parallel 46-file / 810-test Vitest
+in 622.18 seconds, and the 607-module production build passed with only the
+existing large-chunk warning. WebExtension typecheck, 12-file / 69-test Vitest,
+production build, and offline-acceptance build passed. Inventory remains exactly
+23 FastAPI method/path operations and 22 health capabilities.
+
+In-app loopback browser acceptance passed the two checked-in analysis examples,
+checked-in Custom Analysis preview/run, synthetic automatic-report review, all
+report/evidence/Markdown/JSON surfaces, evidence-inspector close/focus return,
+zero horizontal overflow, unchanged SPA URL, clean console, and only 11 expected
+local requests. Automatic-report Markdown and JSON Blob actions activated. The
+in-app browser did not expose a native filesystem completion event for the Hades
+Blob click, so no disk-download or Windows Save As completion is claimed. Local
+servers/processes, the detached validation worktree, task root, and exact pip
+cache artifact were removed; no live provider, credential, private browser data,
+network source, or repository persistence participated.
+
+Real Chrome 200% acceptance was **OMITTED — NOT PASSED**. Native Windows Save As
+was **OMITTED — NOT PASSED**. Screenshot refresh was **OMITTED — NOT PASSED**.
+Live-provider acceptance was **OMITTED — NOT PASSED**. Docker/deployment
+acceptance was **OMITTED — NOT PASSED**. Automatic task-end Cleanup dispatch was
+**OMITTED — NOT PASSED**; the exact checked-in Cleanup-body execution itself
+passed and left no task artifacts.
+
+Clean `main` fast-forwarded `ad3032a..2d86276` without a merge commit and
+first-pushed only `main`. Primary HEAD, feature head, `origin/main`, fresh
+`FETCH_HEAD`, direct remote `main`, and GitHub connector reconciled at material
+with exact tree/parent/files/stats, ahead/behind 0/0, and all 46 worktrees clean.
+No remote feature branch, pull request, merge commit, force push, repository
+metadata/visibility/license, tag, GitHub Release, or Release metadata changed.
+The compact status commit then fast-forwarded and second-pushed only `main`;
+final native/direct/GitHub views reconcile at that status commit with
+ahead/behind 0/0 and clean worktrees. Delivery was authorized, but no executable
+tag or Release contract was part of this slice. This compact correction changes
+exactly this file and `docs/history/milestone_history.md`; it intentionally does
+not self-record its own final pushed SHA.
+
 ## Maintenance.4 — nanoid Security Lock and Verification-Tooling Governance
 
 Maintenance.4 is delivered as a bounded transitive-development-dependency

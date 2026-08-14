@@ -31,6 +31,76 @@ This file is historical, not current runtime authority.
 
 ## Release anchors
 
+## Maintenance.5 — Streamlit Retirement and Credential-Free Reviewer Path Rebaseline delivered
+
+This bounded retirement and reviewer-path rebaseline is completed and
+first-pushed. Material commit `2d8627657cca85af066d581611ac9afdee9e173c`
+(`refactor: retire Streamlit reference surface`) has tree
+`f1bdfb2f036d302bcc68d8d7859fbc58cb049fd7`, sole parent
+`ad3032a7e1f7a621ccddcda5073ad9812b569658`, and exact 19-file /
+299-insertion / 2,220-deletion scope.
+
+The retired Streamlit UI package, its two Streamlit-only integration suites, its
+dependency, and its Environment actions are gone. Current guidance now presents
+React/FastAPI as the interactive reviewer route and CLI as the credential-free
+offline fallback. The v0.8 Streamlit image moved byte-for-byte to the historical
+release-assets directory; its 1,280-by-720 PNG SHA-256 is
+`24978eac979bf5e42c3059540b8b0d03b04ad2ec419ac0243f7d7be8cb624d98`.
+Historical prose was not rewritten beyond its approved asset-path correction.
+
+The approved persistence-test adjustment removed only retired
+`streamlit_app.py` reads, Streamlit-only assertions, and the obsolete
+`streamlit_source` non-goal participant. CLI, `ProjectPersistenceService`,
+storage, persistence, and all remaining non-goal protections remain. The
+separately approved minimal CLI writer correction guarantees LF-only
+current-analysis Markdown/JSON files with exactly one final LF and byte-identical
+embedded Markdown, without changing report content, schemas, automatic-report
+writes, providers, persistence, or operations.
+
+Final-tree exact Setup and Cleanup bodies passed with respective SHA-256 values
+`415d28507f941393baa5b6756e8f994b205f170b1a79db1406b19e18f63d727c` and
+`fa7555f0c894731ff1c0f7b1e0c70a44ace1e9e95ea3a923c286e67d84c09d7d`.
+These were exact checked-in body executions, not observed automatic dispatches.
+Fresh Setup proved Python 3.13.11, worktree-local editable installation, healthy
+`pip check`, absent Streamlit import/distribution, fixed npm installations and
+marker, and only `nanoid` 3.3.18. Command-scoped offline wheel verification reused
+only build-backend wheel bytes downloaded by Setup, without manual final-venv
+hydration, index access, persistence, or retained cache. The 122-file wheel SHA is
+`7326e369c026b5fcd626f54abf12c5fbcbd5180695606ec01370b9054e9f7f67`;
+it contains the application/CLI, excludes `ui`, and has no Streamlit requirement.
+
+Verification passed Ruff over 281 Python files, strict mypy over 175 sources, 283
+focused tests, clean and seven-variable-hostile 1,705-test full pytest runs, all
+seven required offline CLI smoke paths and their eight LF-normalized output
+files, frontend typecheck, 46-file/810-test default-parallel Vitest in 622.18
+seconds, the 607-module build, WebExtension typecheck, 12-file/69-test Vitest, and
+both extension builds. Existing warnings were limited to Starlette/httpx
+deprecation and Vite chunk size. Inventory remains 23 operations / 22
+capabilities; analysis schema `3c.3`, automatic-report schema, providers,
+services, storage, persistence, source and history boundaries remain unchanged.
+
+Loopback in-app browser acceptance passed both analysis examples, checked-in
+Custom Analysis, the synthetic automatic-report review, report/evidence/export
+surfaces, inspector focus return, layout, console, and exact local-request bounds.
+Blob actions activated, but no native Hades disk-download event was observable,
+so Windows Save As completion is not claimed. Servers, process tree, validation
+worktree, task root, and exact cache artifact were removed; no provider,
+credential, private browser state, live source, or persistence participated.
+
+Real Chrome 200%, native Windows Save As, screenshot refresh, live-provider,
+Docker/deployment, and automatic task-end Cleanup dispatch were each **OMITTED —
+NOT PASSED**. The exact Cleanup body itself passed and left no task artifacts.
+
+Clean `main` fast-forwarded and first-pushed only `ad3032a..2d86276`; native,
+direct, and GitHub material views matched exact tree/parent/files/stats with
+ahead/behind 0/0 and all 46 worktrees clean. No remote feature branch, PR, merge
+commit, force push, repository metadata, tag, GitHub Release, or Release metadata
+changed. The compact status commit then fast-forwarded and second-pushed only
+`main`; final native/direct/GitHub views reconcile at that status commit with
+ahead/behind 0/0 and clean worktrees. Delivery was authorized, but no executable
+tag or Release contract was part of this slice. This correction is exactly this
+file plus `PROJECT_HANDOFF.md` and does not self-record its final pushed SHA.
+
 ## Maintenance.4 — nanoid Security Lock and Verification-Tooling Governance delivered
 
 This bounded transitive-development-dependency security and stable-governance
