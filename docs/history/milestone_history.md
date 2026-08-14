@@ -31,6 +31,89 @@ This file is historical, not current runtime authority.
 
 ## Release anchors
 
+## Maintenance.3 — Portfolio Identity, Favicon, and Cross-Surface Brand Foundation delivered
+
+This bounded frontend/WebExtension presentation and repository-owned brand-asset
+slice is completed and first-pushed. Material commit
+`2485ba6fc7b82659987d65a70735568f065f1e98` (`feat: establish GMI brand
+foundation`) has tree `574ccf4bb4a07dae9e1eda1e1a92c93f41beef93`, sole
+parent `4e792e8bbc1d6316039cdfed58c1423f9bdffe14`, and exact 23-file /
+465-insertion / 30-deletion scope: stable `AGENTS.md` and architecture authority,
+the Maintenance.3 contract, three current screenshots, the React index/canonical
+SVG/App/test/shell CSS, the WebExtension README/popup/CSS/two manifests/Vite
+finalizer/two tests, and four raster icons.
+
+The canonical public name is `Game Market Intelligence Agent`; `GMI` is the short
+form. `frontend/public/gmi-mark.svg` is the 440-byte canonical source -> fact ->
+claim vector with SHA-256
+`849ecb5b87c7712256c4e9fd885ba37bd0350f5809e0ef8caa752f8188c5c680`.
+Installed Chrome rendered a repository-external transparent 500-by-500 master and
+Windows GDI+ `SourceCopy` plus high-quality bicubic resampling derived the four
+manifest PNGs: 16 px / 641 bytes /
+`9affbe0088663b9feb03ccc4fd391a0d6c1b584a6d765cf0d893c95ee5c89e34`;
+32 px / 1,200 bytes /
+`7f63737ff5c85812735e07a78944faca941fc0364029d3ad18a579eb40d71c96`;
+48 px / 1,770 bytes /
+`a2a4d69ce66f7e9870196cc04b55ff0d3eeda83a9bb3c14fc3585714728f98d7`;
+and 128 px / 4,730 bytes /
+`b394c6173f5212458187b33c5c3f7efb2579c6f0b134829e1e652260226ae593`.
+All retain exact signature/IHDR dimensions and contain no text/private metadata.
+
+React now owns the exact SVG favicon and decorative responsive header mark while
+full visible text remains the accessible name. Both version-`0.1.0` unpacked
+Manifest V3 packages retain the exact permission ceiling and local optional host,
+share the icon map, and display distinguishable production/acceptance names. The
+popup shows the mark, full brand label, existing workflow heading, explicit Send,
+and live status without changing open/send/capture behavior. No new motion,
+permission, dependency, external resource, runtime, request, state, schema,
+provider, source, report, persistence, or history behavior was added.
+
+The refreshed true-PNG screenshots are: provider-neutral route, 1,440 by 1,600 /
+196,675 bytes /
+`bb94e39bcbd79f41543b2eb219008a194a5463cf7083f79fc5a270a2cb232772`;
+profile and Steam families, 1,440 by 1,600 / 183,503 bytes /
+`e8b7a802bf12332e11135411330b59d52cf6dee5f144b156d70fdeff1b6e9f46`;
+and structured review workflow, 1,920 by 1,440 / 737,720 bytes /
+`98d10bab4d4cbe5dfad875703554258d0b667f8d0be6b4dd1866f0d6cd85a248`.
+JPEG-signature bytes returned for an initial `.png` target were detected,
+excluded, and removed. Final same-tab CDP native-PNG evidence used segmented
+capture/DPR calibration where required; dimensions, chunks, hashes, visual
+content, overflow, and privacy passed with no private metadata.
+
+Verification passed Ruff over 283 files, strict mypy over 179 sources, clean and
+hostile 1,720-test pytest, frontend typecheck, 46-file/810-test default-parallel
+Vitest in 710.24 seconds, the 607-module build, WebExtension typecheck,
+12-file/69-test Vitest, and both exact builds. Responsive acceptance passed
+320/390/640/768/1024/1280/1440 CSS pixels. User-established real Chrome 200%
+reported zoom 2, DPR 2.5, equal 760-pixel client/scroll widths, and passed
+keyboard/focus/search/report/tab/inspector/download/console/network checks. Both
+unpacked packages passed final popup/icon/name/layout/focus/open-only inspection;
+wrong AppID failed closed and corrected explicit offline Send succeeded. Native
+Save As/filesystem completion and live-provider acceptance remained **OMITTED —
+NOT PASSED**.
+
+Exact inventory remains 23 operations / 22 capabilities; schemas, field order,
+analysis `3c.3`, provider/source/prompt/model/budget/call/store/retention,
+packages/locks, Environment, backend, protected frontend/extension behavior,
+tags, and Releases remain unchanged. The external task root and exact acceptance
+servers were removed. Clean `main` fast-forwarded and first-pushed only
+`4e792e8..2485ba6`; native, direct, and GitHub material read-back matched exact
+tree/parent/files/stats with ahead/behind 0/0 and clean worktrees.
+
+An invalid Process-scoped loopback proxy path affected HTTPS Git. Persistent
+Windows User/Machine and Git proxy scopes remained unchanged; the SSH override
+was irrelevant to HTTPS and DNS resolved. One rediscovered, exact-ref-validated
+user-owned loopback proxy core was used command-scoped only for approved Git
+fetch/direct-read/push/reconciliation. No repository, Windows, Git, proxy-core,
+DNS, or Environment persistence occurred; failed attempts were excluded, read-
+back was repeated, and no provider permission was implied. The compact status
+commit then fast-forwarded and second-pushed only `main`; final native/direct/
+GitHub views reconcile at the status commit with ahead/behind 0/0 and clean
+primary/status worktrees. No remote feature branch, PR, merge commit, force push,
+repository metadata/visibility/license, tag, Release, or Release metadata changed;
+Release preparation did not start. This compact correction is exactly this file
+plus `PROJECT_HANDOFF.md` and does not self-record its own final pushed SHA.
+
 ## Phase 6G-G11C.2 — Combined-Report Outer Markdown Hostile-Text Escaping Hardening delivered
 
 This backend-only runtime/export-safety hardening is completed and first-pushed.

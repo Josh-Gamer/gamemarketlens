@@ -10,6 +10,117 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Maintenance.3 — Portfolio Identity, Favicon, and Cross-Surface Brand Foundation
+
+Maintenance.3 is delivered as a bounded frontend/WebExtension presentation and
+repository-owned brand-asset slice. Material commit
+`2485ba6fc7b82659987d65a70735568f065f1e98` (`feat: establish GMI brand
+foundation`) has tree `574ccf4bb4a07dae9e1eda1e1a92c93f41beef93`, sole
+parent `4e792e8bbc1d6316039cdfed58c1423f9bdffe14`, and exact 23-file /
+465-insertion / 30-deletion scope: `AGENTS.md`, `docs/architecture.md`, the new
+Maintenance.3 subject contract, the three current React screenshots,
+`frontend/index.html`, `frontend/public/gmi-mark.svg`, `frontend/src/App.tsx`,
+`frontend/src/App.test.tsx`, `frontend/src/styles/app-shell.module.css`,
+`webextension/README.md`, `webextension/popup.html`, popup CSS, both source
+manifests, `webextension/vite.config.ts`, the two owning extension tests, and the
+four `webextension/icons/gmi-mark-{16,32,48,128}.png` files.
+
+`Game Market Intelligence Agent` is the canonical full public name and `GMI` is
+the approved short form. `frontend/public/gmi-mark.svg` is the sole canonical
+vector source for the three-node source -> fact -> claim mark; it is 440 bytes
+with SHA-256 `849ecb5b87c7712256c4e9fd885ba37bd0350f5809e0ef8caa752f8188c5c680`.
+The installed Chrome renderer produced one repository-external transparent
+500-by-500 master from that SVG, and Windows built-in GDI+ `SourceCopy` plus
+high-quality bicubic resampling produced the exact manifest PNGs without a new
+dependency or committed generator: 16 px / 641 bytes /
+`9affbe0088663b9feb03ccc4fd391a0d6c1b584a6d765cf0d893c95ee5c89e34`;
+32 px / 1,200 bytes /
+`7f63737ff5c85812735e07a78944faca941fc0364029d3ad18a579eb40d71c96`;
+48 px / 1,770 bytes /
+`a2a4d69ce66f7e9870196cc04b55ff0d3eeda83a9bb3c14fc3585714728f98d7`;
+and 128 px / 4,730 bytes /
+`b394c6173f5212458187b33c5c3f7efb2579c6f0b134829e1e652260226ae593`.
+All four have exact PNG signature/IHDR dimensions, no text/private metadata, and
+retain the three-node chain under individual visual inspection.
+
+React now uses the exact SVG for its favicon and decorative 48/42-pixel header
+mark while the full text `h1` remains the accessible name. The mark has empty alt
+text, `aria-hidden`, no link/action, and no keyboard tab stop. Title, slogan,
+trust copy, health, navigation, focus, request, state, history, and storage
+behavior remain intact. Both Manifest V3 packages remain version `0.1.0`, retain
+only `activeTab` plus `scripting` and the optional exact local GMI origin, share
+one exact top-level/action icon map, and package all four PNGs. Their names are
+`GMI — Steam Page Handoff` and `GMI — Steam Page Handoff — Offline Acceptance
+Harness`; the popup adds the decorative 48-pixel mark and full brand label while
+retaining the workflow `h1`, IDs, explicit Send behavior, live status, and
+production/acceptance isolation. No new motion, transition, keyframe, external
+resource, permission, dependency, or behavior was added.
+
+The refreshed current screenshots are true PNGs: provider-neutral research route,
+1,440 by 1,600 / 196,675 bytes /
+`bb94e39bcbd79f41543b2eb219008a194a5463cf7083f79fc5a270a2cb232772`;
+profile and Steam result families, 1,440 by 1,600 / 183,503 bytes /
+`e8b7a802bf12332e11135411330b59d52cf6dee5f144b156d70fdeff1b6e9f46`;
+and structured review decision workflow, 1,920 by 1,440 / 737,720 bytes /
+`98d10bab4d4cbe5dfad875703554258d0b667f8d0be6b4dd1866f0d6cd85a248`.
+A generic screenshot surface returned JPEG-signature bytes for a `.png` target;
+those bytes were detected, excluded, and removed. Final evidence used same-tab
+CDP native-PNG capture with bounded segmented capture/DPR calibration where the
+Windows compositor repeated a large single frame. Signature, IHDR, dimensions,
+standard metadata chunks, hashes, visual content, overflow, and privacy were
+checked; no private data or local path appears in the delivered pixels or PNG
+metadata.
+
+Verification passed Ruff format/lint over 283 files, strict mypy over 179 source
+files, clean and seven-variable-hostile 1,720-test full offline pytest runs,
+frontend typecheck, the default-parallel 46-file / 810-test Vitest suite in
+710.24 seconds, and the 607-module production build. The WebExtension passed
+typecheck, its 12-file / 69-test Vitest suite, and exact production plus offline-
+acceptance builds. Test-first presentation regressions failed only for the new
+missing foundation and passed after implementation. Built title/favicon and both
+package inventories passed; package/lockfiles, Environment, backend, frontend
+API/data/state/report modules, extension capture/bridge/background/core/adapters,
+schemas, field order, provider/source/prompt/model/budget/call/store/retention
+contracts, and tags/Releases remain unchanged. Inventory remains exactly 23
+FastAPI method/path operations and 22 health capabilities.
+
+Synthetic loopback browser acceptance passed 320, 390, 640, 768, 1,024, 1,280,
+and 1,440 CSS-pixel layouts with intact full title/mark, favicon, Advanced/focus
+round trips, health wrapping, and zero page overflow. User-established real Chrome
+200% reported zoom 2, DPR 2.5, and equal 760-pixel client/scroll widths; keyboard
+Search, combined report, tabs, evidence-inspector focus return, backend details,
+and browser-local Blob download activation passed with stable URL/history and
+only expected local requests. Both final unpacked extension packages displayed
+distinguishable names and the non-generic mark; popup open remained action-free,
+its focus/layout passed, a wrong AppID failed closed, and one corrected explicit
+offline Send completed through the local synthetic handoff. No live provider or
+private browser state participated.
+
+Clean local `main` fast-forwarded `4e792e8..2485ba6` without a merge commit and
+first-pushed only `main`. Primary HEAD, local `main`, feature head,
+`origin/main`, fresh `FETCH_HEAD`, direct remote `main`, and GitHub connector
+reconciled at material with exact tree/parent/files/stats, ahead/behind 0/0, and
+clean worktrees. The HTTPS command runner exposed an invalid Process-scoped
+loopback proxy path; persistent Windows User/Machine and Git proxy scopes remained
+unchanged, the SSH override was irrelevant to HTTPS, and DNS resolved
+independently. One read-only-rediscovered, exact-remote/ref-validated user-owned
+loopback proxy core was used only through command-scoped native Git fetch/direct-
+read/push/reconciliation. No repository, Windows, Git, proxy-core, DNS, or
+Environment setting was persisted or modified; failed transport attempts were
+excluded, read-back was repeated, and no provider/live-source permission was
+implied. The compact status commit then fast-forwarded and second-pushed only
+`main`; final native/direct/GitHub views reconcile at that status commit with
+ahead/behind 0/0 and clean primary/status worktrees.
+
+Native Windows Save As/filesystem completion and live-provider acceptance remain
+**OMITTED — NOT PASSED**. The validated repository-external task root and exact
+4179/5173/8011 task servers were removed. No remote feature branch, pull request,
+merge commit, force push, repository metadata/visibility/license, tag, GitHub
+Release, or Release-metadata action occurred, and Release preparation was not
+started. The compact pushed-status correction changes exactly this file and
+`docs/history/milestone_history.md`; it intentionally does not self-record its
+own final pushed SHA.
+
 ## Phase 6G-G11C.2 — Combined-Report Outer Markdown Hostile-Text Escaping Hardening
 
 G11C.2 is delivered as a backend-only runtime/export-safety hardening slice with
