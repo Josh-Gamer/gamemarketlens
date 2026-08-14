@@ -1404,6 +1404,15 @@ version. Focused test commands remain slice-specific.
 For ordinary frontend runtime and test slices, one complete successful
 default-parallel Vitest full-suite run is sufficient.
 
+The first canonical full-frontend Vitest invocation in a task MUST receive a
+repository-external outer waiting allowance of at least 30 minutes. The current
+Windows suite routinely takes more than ten minutes, so a shorter orchestration,
+tool, or shell wait is not the default contract. This allowance governs only how
+long the caller waits for the existing process; it does not change Vitest or
+per-test timeouts, workers, `maxWorkers`, pool, isolation, file parallelism,
+retry, reporter, assertions, package scripts, or checked-in configuration.
+Focused and WebExtension commands may retain proportional outer waits.
+
 The run must complete with exit code 0 under the repository's checked-in
 default worker pool, isolation, file parallelism, timeout, retry, and reporter
 contract.
@@ -1542,6 +1551,36 @@ product runtime defaults or repository configuration.
 - Preserve existing user browser windows, tabs, profiles, and session state.
   Close separate test windows and clean up temporary processes and artifacts
   after the smoke.
+
+### Screenshot byte-format and native-PNG evidence
+
+A screenshot filename, extension, requested format, returned MIME label, or tool
+description is never sufficient evidence of its actual byte format. Inspect the
+persisted signature before the image participates in visual review, stitching,
+hashing, documentation, a commit, or handoff. A required PNG must have the exact
+eight-byte PNG signature, a structurally valid first `IHDR` chunk, positive
+expected dimensions, a bounded successful chunk/metadata inventory, and a
+recorded SHA-256 digest. Treat a JPEG `FF D8 FF` signature or any other mismatch
+as invalid regardless of a `.png` target name.
+
+For required browser PNG evidence, prefer the same controlled tab's CDP
+`Page.captureScreenshot` with `format: "png"`. Verify the persisted bytes rather
+than trusting the request. Never rename a JPEG to `.png`, convert the unexpected
+JPEG into the required PNG, retain the mismatched bytes as final evidence, or
+pass them to a later image step. Keep a mismatch only long enough inside the
+validated task-owned temporary root to classify it, then overwrite it through a
+fresh native-PNG capture or remove it with that task root.
+
+If the Windows compositor repeats, clips, or corrupts a large single-frame
+capture, a bounded same-tab fallback may use native-PNG segmented captures with
+explicit scroll or clip positions and device-pixel-ratio calibration. Verify
+every segment before deterministic stitching, use no JPEG intermediate, restore
+any transient emulation or page style, and verify the final PNG signature,
+`IHDR`, exact expected dimensions, chunk/metadata inventory, visual continuity,
+and SHA-256. Record that segmented capture and stitching were used; do not
+misdescribe the result as one untouched CDP frame. Required screenshots are
+captured only after the production tree is frozen and must pass privacy review
+before repository delivery.
 
 ### Browser zoom, reflow, and responsive acceptance
 
