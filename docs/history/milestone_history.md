@@ -31,6 +31,75 @@ This file is historical, not current runtime authority.
 
 ## Release anchors
 
+## Maintenance.7 — v0.9 Provider-Neutral Game Research Release Preparation and Exact-Target Acceptance delivered
+
+This bounded documentation-only preparation and exact-target acceptance slice is
+completed and first-pushed. Material commit
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005` (`docs: prepare v0.9
+provider-neutral game research release`) has tree
+`e649219c70964fafbcc0f2371a9a50ee2a9063a7`, sole parent
+`f7d652e1526865595e4e56c52cd2f475136fb4a3`, and exact one-file / 600-insertion
+scope. It adds the v0.9 preparation document and changes no runtime, tests,
+schemas, providers, persistence, deployment, assets, or repository metadata.
+
+The document records scope, limitations, reviewer flow, compatibility, source-
+archive expectations, exact future tag targeting, canonical annotated-tag message,
+canonical Release body, acceptance evidence, and later Release prerequisites. The
+future annotated tag `v0.9-provider-neutral-game-research` must target the material
+commit—not the status tip—and use Section 8 exactly. A future Release must use
+title `v0.9 — Provider-Neutral Game Research` and Section 9 exactly. No tag or
+Release was created by Maintenance.7.
+
+The exact material source archive matched all 509 tracked paths, 63 directories,
+all 11 `backend/data` files, zero executable files, zero forbidden paths, and zero
+path differences. Its SHA-256 was
+`5576c5ce389a4b33e997acf853f2cb56b69012021964823b4b2bda52863166fb`;
+it remained a temporary verification artifact rather than a Release asset.
+
+Verification passed Ruff over 180 Python files, strict mypy over 175 sources,
+1,242 focused tests, clean and exact seven-variable-hostile 1,706-test offline
+pytest runs, seven isolated fixture-default CLI paths with eight normalized files
+and zero accepted provider calls, a 122-file wheel with SHA-256
+`aab716b729bda2ab3165b64a11b4fc19ec9e15232bcc4dca8cb0fcfb79d2fc53`,
+and unchanged 23-operation / 22-capability FastAPI inventory. Frontend passed
+typecheck, 46-file/810-test Vitest, and a 607-module build. WebExtension passed
+typecheck, 12-file/69-test Vitest, production build, and isolated acceptance
+build.
+
+The in-app browser passed 33 synthetic/fake-only categories. At the unchanged,
+user-established real Chrome 200% setting, the ordinary research flow, generated
+report, navigation/focus continuity, download activation, stable URL, clean
+console, and zero-overflow boundary passed. Two unpacked extensions were loaded.
+The production popup correctly rejected the local fixture; the acceptance build
+proved unsupported, exact-AppID-mismatch, no-waiting-tab, and exact paired-tab
+outcomes. Successful handoff produced a 6-source / 13-fact / 14-claim / 12-section
+report with four English and four `zh-CN` feedback pairs, no backend page fetch,
+no retained raw capture, and a consumed marker.
+
+One initial CLI diagnostic inherited ambient provider configuration and made two
+OpenAI calls; it was stopped, excluded, destroyed, and replaced only after
+explicit approval by an isolated fixture-default offline rerun. A redirecting
+static harness and an insufficient test-only marker lifetime were also excluded
+and corrected only in task-owned acceptance infrastructure. No repository runtime
+behavior changed.
+
+Native Save As/filesystem completion, live providers, Docker/container/deployment,
+screenshot refresh, extension-store review, production observability, and
+provider-wide evidence quality were each **OMITTED — NOT PASSED**. Tag/Release/
+asset writes and latest-state change were also **OMITTED — NOT PASSED**.
+
+Clean `main` fast-forwarded and first-pushed only `f7d652e..6f0f503`; local,
+fetched, direct, and GitHub views matched the exact material SHA/tree/parent with
+ahead/behind 0/0 and all 48 worktrees clean. The HTTPS command runner's
+Process-scoped proxy condition required exact-ref validation of a recognized local
+proxy core after one invalid candidate was excluded. Recovery stayed command-
+scoped to authorized Git reads and delivery; persistent repository, Windows, Git,
+proxy application, DNS, and Environment state stayed unchanged, and no provider
+permission followed. No remote feature branch, PR, merge commit, force push, tag,
+Release, asset, or Release metadata changed. The compact two-file status commit
+then fast-forwards and second-pushes only `main`; it intentionally does not
+self-record its own final SHA.
+
 ## Maintenance.6 — Top-Level Python Backend Workspace Migration and Root-Orchestration Rebaseline delivered
 
 This bounded repository-structure and Python workspace migration is completed and

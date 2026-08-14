@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-08-14
+Last updated: 2026-08-15
 
 ## Authority and repository baseline
 
@@ -9,6 +9,87 @@ Repository: [Josh-Gamer/game-market-intelligence-agent](https://github.com/Josh-
 Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
+
+## Maintenance.7 — v0.9 Provider-Neutral Game Research Release Preparation and Exact-Target Acceptance
+
+Maintenance.7 is delivered as bounded documentation-only Release preparation and
+exact-target acceptance. Material commit
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005` (`docs: prepare v0.9
+provider-neutral game research release`) has tree
+`e649219c70964fafbcc0f2371a9a50ee2a9063a7`, sole parent
+`f7d652e1526865595e4e56c52cd2f475136fb4a3`, and exact one-file / 600-insertion
+scope. It adds
+[`docs/v0_9_provider_neutral_game_research_release_preparation.md`](docs/v0_9_provider_neutral_game_research_release_preparation.md)
+without changing runtime, tests, schemas, providers, persistence, deployment,
+assets, or repository metadata.
+
+The preparation document freezes the v0.9 scope and limitations, reviewer flow,
+compatibility notes, source-archive expectations, canonical annotated-tag message,
+canonical GitHub Release body, and future Release prerequisites. A future
+annotated tag named `v0.9-provider-neutral-game-research` must target the material
+commit above, never this later status-record tip, and must use the document's
+Section 8 message exactly. A future Release must use the exact
+title `v0.9 — Provider-Neutral Game Research` and the exact Section 9 body.
+Maintenance.7 creates neither the tag nor a GitHub Release.
+
+Exact material-commit source-archive verification passed with 509 Git files and
+509 archive files, 63 directories, all 11 tracked `backend/data` files, zero
+executable files, zero forbidden paths, and zero path differences. The archive
+SHA-256 was
+`5576c5ce389a4b33e997acf853f2cb56b69012021964823b4b2bda52863166fb`.
+The archive was a task-owned verification artifact, not a Release asset.
+
+Verification passed Ruff format/lint over 180 Python files, strict mypy over 175
+source files, 1,242 focused tests, and clean plus exact seven-variable-hostile
+1,706-test full offline pytest runs. Seven isolated fixture-default CLI paths and
+eight LF/exact-final-LF outputs passed with zero accepted provider calls. The
+122-file wheel has SHA-256
+`aab716b729bda2ab3165b64a11b4fc19ec9e15232bcc4dca8cb0fcfb79d2fc53`.
+FastAPI remained exactly 23 method/path operations and 22 health capabilities.
+Frontend typecheck, 46-file/810-test Vitest, and the 607-module build passed;
+WebExtension typecheck, 12-file/69-test Vitest, production build, and isolated
+acceptance build passed. Existing warnings remained limited to the known
+Starlette/httpx deprecation and Vite large-chunk notice.
+
+The in-app browser completed 33 synthetic/fake-only categories. User-established
+real Chrome zoom remained exactly 200%; at that setting the provider-neutral
+search/select/generate flow, report navigation, inspector focus continuity,
+downloads activation, stable URL, clean console, and zero horizontal overflow
+passed. Both unpacked extension builds were loaded. Production-popup rejection of
+the loopback fixture proved that the test adapter was absent there; the isolated
+acceptance build then proved unsupported-page rejection, exact AppID mismatch
+rejection, no-waiting-tab rejection, and successful one-shot delivery to the exact
+paired GMI tab. The resulting report contained 6 sources, 13 facts, 14 claims,
+and 12 sections, including four English and four `zh-CN` Steam feedback pairs;
+the handoff performed no backend page fetch, retained no raw capture, and consumed
+its marker.
+
+An initial non-accepted CLI diagnostic inherited ambient provider configuration
+and made two OpenAI calls before it was stopped; its outputs were excluded and
+destroyed. The accepted rerun was explicitly approved, isolated, fixture-default,
+and offline. A static-server trailing-slash redirect and a too-short test-only
+marker lifetime were likewise corrected only in task-owned acceptance harnesses;
+neither changed repository product behavior.
+
+Native Windows Save As/filesystem completion, live-provider acceptance, Docker/
+container/deployment acceptance, screenshot refresh, extension-store or signed-
+package review, production observability, and provider-wide evidence quality are
+each **OMITTED — NOT PASSED**. Tag creation, tag push, GitHub Release creation or
+publication, latest-state change, and asset upload are also **OMITTED — NOT
+PASSED**.
+
+Clean `main` fast-forwarded `f7d652e..6f0f503` without a merge commit and
+first-pushed only `main`. Local, fetched, direct-remote, and GitHub material views
+reconciled at the exact SHA/tree/parent with ahead/behind 0/0 and all 48 worktrees
+clean. An ordinary HTTPS Git transport attempt was affected by Process-scoped
+proxy state. One invalid local candidate was excluded; a recognized local proxy
+core passed exact-ref validation and was used only through command-scoped Git
+reads and delivery. No repository, Windows, Git, proxy application, DNS, or Codex
+Environment persistence changed, and no provider or live-source permission was
+implied. No remote feature branch, pull request, merge commit, force push, tag,
+GitHub Release, Release asset, or Release metadata changed. The compact status
+commit then fast-forwards and second-pushes only `main`; this section intentionally
+does not self-record that status commit's final SHA.
 
 ## Maintenance.6 — Top-Level Python Backend Workspace Migration and Root-Orchestration Rebaseline
 
