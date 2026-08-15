@@ -5,6 +5,7 @@ from collections.abc import Iterable, Mapping
 from pathlib import Path
 from typing import Any
 
+import httpx2
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -312,6 +313,10 @@ def _assert_example_run_contract(data: Mapping[str, Any], example_id: str) -> No
     assert data["source_register"]
     _assert_no_forbidden_backend_fields(data)
     _assert_safe_serialized_payload(data)
+
+
+def test_fastapi_testclient_uses_current_starlette_http_client() -> None:
+    assert issubclass(TestClient, httpx2.Client)
 
 
 def test_backend_app_imports_and_reports_local_health(
