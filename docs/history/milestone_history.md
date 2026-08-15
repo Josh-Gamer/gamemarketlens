@@ -29,6 +29,50 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Maintenance.10B — Frontend Feature-Boundary Lazy Loading delivered
+
+This frontend performance-only maintenance started from pushed `main`
+`032705127ca1970ab1b717232337dd313997aa9c`, tree
+`0c3ecfc06f7e7d366c41ebb2e86a3ffcaa81b9d7`, sole parent
+`1dc6716fea80a97f15cdceaa8e8d9657d7a580d9`. First-pushed material commit
+`ed340cd1dfae67621a50eea09dd63dd22b966fb1`, tree
+`bd825ce8a35b737ff321015ea77a02c569bc0d06`, has that starting SHA as its sole
+parent and exactly 46 files / 2,203 insertions / 941 deletions. Local `main`
+fast-forwarded without a merge commit; fresh native/direct first-push read-back
+aligned at 0/0 ahead/behind.
+
+Primary research and automatic-report presentation remain eager. Saved work,
+Advanced tools, nested Project Records, and explicit Advanced/example leaves now
+have real first-entry dynamic owners while visited state remains mounted. Static
+feature-chunk fetches remain distinct from API/provider/storage requests, and
+Recent reports still has no React module or history request. Loading, safe scoped
+failure, exact focus return, URL/history, storage, and state-continuity contracts
+were preserved.
+
+The final build transformed 630 modules with 11 source dynamic-import edges. Its
+605,491 B raw / 179,801 B gzip eager primary/vendor entry is 31.1% / 27.0%
+smaller than pushed main and owns zero forbidden secondary modules. Exactly one
+default >500 kB advisory remains visible and unsuppressed; no threshold,
+`manualChunks`, dependency, or build-configuration workaround was used.
+
+Verification passed frontend typecheck, 824/824 default-parallel tests across 47
+files, the final build, Ruff format/lint, strict mypy, 67 focused backend tests,
+clean and hostile full offline pytest at 1,888/1,888 each, clean/hostile CLI
+verification at 7 paths / 8 outputs with zero provider calls, and unchanged
+WebExtension typecheck/69 tests/two builds. Fake-backed browser acceptance passed
+all primary/lazy request, report, state, focus, URL, failure, console, and seven-
+width no-overflow gates. The user verified real Chrome `200%`; task-owned services
+and all four temporary directories were removed. Native Save As and live providers
+were **OMITTED — NOT PASSED**.
+
+Backend/API/provider/storage/schema, dependencies/package locks/Vite config,
+production WebExtension, screenshots, fixed v0.9 tag/Release, and G12.3 scope
+remain unchanged. The feature branch is local-only; no PR, remote feature branch,
+merge commit, force push, tag, or Release action occurred. This two-file status
+correction intentionally does not self-record its final SHA. Classification:
+`Closed with a measured non-blocking primary/vendor residual advisory`. Delivery
+was authorized, but no executable tag or Release contract was part of this slice.
+
 ## Phase 6G-G12.2 — Automatic-Report History Capture and API delivered
 
 This backend-led runtime/configuration/API and minimal frontend-contract slice

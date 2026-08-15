@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-08-15
+Last updated: 2026-08-16
 
 ## Authority and repository baseline
 
@@ -9,6 +9,75 @@ Repository: [Josh-Gamer/game-market-intelligence-agent](https://github.com/Josh-
 Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
+
+## Maintenance.10B — Frontend Feature-Boundary Lazy Loading
+
+Maintenance.10B is delivered as frontend performance-only maintenance. Starting
+pushed `main` was `032705127ca1970ab1b717232337dd313997aa9c`, tree
+`0c3ecfc06f7e7d366c41ebb2e86a3ffcaa81b9d7`, sole parent
+`1dc6716fea80a97f15cdceaa8e8d9657d7a580d9`. First-pushed material commit
+`ed340cd1dfae67621a50eea09dd63dd22b966fb1` (`perf: lazy-load secondary
+frontend workspaces`) has tree `bd825ce8a35b737ff321015ea77a02c569bc0d06`,
+that starting SHA as its sole parent, and exactly 46 files / 2,203 insertions /
+941 deletions. Clean local `main` fast-forwarded without a merge commit; the
+first push advanced only `main`, and fresh native plus direct-remote read-back
+aligned on the material SHA with 0/0 ahead/behind.
+
+The primary `Research a game` route and automatic-report presenter remain eager.
+Saved work and Advanced tools load only on first explicit entry; Project Records
+is a nested Saved work leaf; and the five Advanced leaves plus the two nested
+example/demo leaves have explicit dynamic owners. Visited owners remain mounted
+but hidden, preserving lawful primary, Saved work, records, Manual Intake, Custom
+Analysis, example, and report state. Loading and scoped safe failure are semantic,
+focus-managed, request-free, and do not expose chunk, URL, stack, or local-path
+details. Recent reports has no React runtime module and no history request.
+
+The final production build transformed 630 modules and retained 11 source dynamic-
+import edges. The eager primary/vendor entry is 605,491 B raw / 179,801 B gzip and
+326 modules, down 31.1% raw / 27.0% gzip and 44 modules from pushed main. Total
+JavaScript is 891,380 B raw / 259,428 B gzip; total CSS is 63,967 B raw / 13,024 B
+gzip. Exactly one JavaScript chunk remains over Vite's default 500 kB advisory,
+and programmatic ownership proves zero secondary-workspace leakage. The warning
+remains visible and unsuppressed; no threshold, `manualChunks`, dependency,
+minifier, target, or build-configuration workaround was introduced.
+
+Verification passed frontend typecheck, final 18-test lazy/App focus regression,
+canonical default-parallel Vitest at 824/824 tests across 47 files, and the final
+production build. Ruff format covered 197 files; Ruff lint, strict mypy over 189
+source/test files, 67 focused backend preservation tests, and clean plus exact
+seven-variable-hostile full offline pytest at 1,888/1,888 each passed. Clean and
+hostile canonical CLI verification each passed 7 paths / 8 outputs with the
+outbound guard, zero provider calls, and no Project Records or report-history
+side effect. The unchanged WebExtension passed typecheck, 69 tests across 12
+files, and production plus offline-acceptance builds.
+
+Fake-backed loopback browser acceptance passed initial/static/API request
+ownership; all lazy leaves; IGDB, Wikidata, combined/partial, Steam and browser-
+handoff paths; report tabs, evidence, download activation, focus/URL/state
+continuity, scoped failure, and clean console. Native Windows Save As was
+**OMITTED — NOT PASSED**; automated filename/MIME/byte/revocation coverage passed.
+The user showed real Chrome at exact visible `200%`; extension inspection measured
+device pixel ratio 2.5, no horizontal overflow, and zero console errors/warnings.
+Exact CSS widths 320/390/640/768/1024/1280/1440 also had no horizontal overflow,
+and the temporary viewport override was reset. All four task-owned temporary
+directories and local acceptance services were removed.
+
+Backend/API/provider/storage/report schemas, dependencies and package/lock/Vite
+configuration, production WebExtension files, and screenshots remain unchanged.
+Live providers, native Save As, Docker/deployment, auth/multi-user, and G12.3
+Recent reports were **OMITTED — NOT PASSED**. The fixed v0.9 tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and Release ID `370723421` remain
+unchanged. The feature branch remains local-only; no PR, remote feature branch,
+merge commit, force push, tag, Release, asset, or repository-metadata action
+occurred. This compact correction changes only this handoff and the milestone
+history and intentionally does not self-record its final pushed SHA.
+
+Classification: `Closed with a measured non-blocking primary/vendor residual
+advisory`.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
 
 ## Phase 6G-G12.2 — Automatic-Report History Capture and API
 
