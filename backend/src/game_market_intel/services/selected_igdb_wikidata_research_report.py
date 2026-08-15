@@ -59,6 +59,13 @@ from game_market_intel.research_reports.providers.factory import (
     create_openai_selected_profile_research_report_providers,
 )
 from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
+from game_market_intel.research_reports.selected_igdb_wikidata_export import (
+    G11cSelectionBinding,
+    G11cSourceCoverage,
+    G11cSourceCoverageItem,
+    G11cSourceErrorCode,
+    G11cSourceRevalidation,
+)
 from game_market_intel.research_reports.source_projection import (
     ValidatedIgdbProjectedSourceMaterial,
     ValidatedProjectedSourceMaterial,
@@ -95,14 +102,6 @@ _G11C_IGDB_PROJECTION_SCOPE = (
     "G11C outer source coverage and relation status state whether the selected "
     "Wikidata member was also collected."
 )
-
-G11cSourceErrorCode = Literal[
-    "identity_authentication",
-    "source_timeout",
-    "source_rate_limited",
-    "source_upstream",
-    "source_response_invalid",
-]
 
 
 class G11cWikidataMemberSourceReference(BaseModel):
@@ -213,53 +212,6 @@ class SelectedIgdbWikidataResearchReportRequest(BaseModel):
     @property
     def igdb_member(self) -> G11cIgdbMemberSourceReference:
         return self.member_source_references[1]
-
-
-class G11cSourceCoverageItem(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
-
-    provider: Literal["igdb", "wikidata"]
-    status: Literal["collected", "unavailable", "failed"]
-    source_id: str | None = Field(default=None, pattern=r"^src-[0-9a-f]{12}$")
-    source_error_code: G11cSourceErrorCode | None = None
-    explanation: str = Field(min_length=1, max_length=400)
-
-
-class G11cSourceCoverage(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
-
-    requested_source_count: Literal[2] = 2
-    collected_source_count: Literal[1, 2]
-    publication_mode: G11cPublicationMode
-    independent_triangulation: Literal[False] = False
-    sources: tuple[G11cSourceCoverageItem, G11cSourceCoverageItem]
-    limitation_codes: tuple[
-        Literal["source_local_fact_representation_incomplete"], ...
-    ] = ()
-
-
-class G11cSourceRevalidation(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
-
-    provider: Literal["igdb", "wikidata"]
-    status: Literal["revalidated", "unavailable", "failed"]
-    source_error_code: G11cSourceErrorCode | None = None
-
-
-class G11cSelectionBinding(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
-
-    binding_mode: Literal[
-        "stateless_self_consistency_and_fresh_source_revalidation"
-    ] = "stateless_self_consistency_and_fresh_source_revalidation"
-    selected_match_id: str
-    selected_title: str
-    match_classification: Literal["strong_match", "possible_match"]
-    aggregation_revision: str
-    selection_revision: int
-    source_revalidation_status: tuple[G11cSourceRevalidation, G11cSourceRevalidation]
-    fresh_cross_source_relation: Literal["revalidated", "relation_unverified"]
-    historical_aggregation_revalidated: Literal[False] = False
 
 
 @dataclass(frozen=True)

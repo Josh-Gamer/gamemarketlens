@@ -1,4 +1,4 @@
-"""Path-safe storage exceptions for local project records."""
+"""Separate path-safe exception families for local backend storage."""
 
 
 class StorageError(RuntimeError):
@@ -23,3 +23,31 @@ class StorageVersionError(StorageError):
 
 class StorageWriteError(StorageError):
     """Raised when a storage write or delete operation fails."""
+
+
+class AutomaticReportHistoryError(RuntimeError):
+    """Base class for safe automatic-report history failures."""
+
+
+class AutomaticReportHistoryNotFoundError(AutomaticReportHistoryError):
+    """Raised when an active automatic report does not exist."""
+
+
+class AutomaticReportHistoryValidationError(AutomaticReportHistoryError):
+    """Raised when history state or a save candidate is invalid."""
+
+
+class AutomaticReportHistoryVersionError(AutomaticReportHistoryValidationError):
+    """Raised when a history artifact uses an unsupported version."""
+
+
+class AutomaticReportHistoryConflictError(AutomaticReportHistoryValidationError):
+    """Raised when an active report ID is replayed with different content."""
+
+
+class AutomaticReportHistoryWriteError(AutomaticReportHistoryError):
+    """Raised when a history mutation cannot be committed safely."""
+
+
+class AutomaticReportHistoryCleanupError(AutomaticReportHistoryWriteError):
+    """Raised when committed cleanup cannot be reconciled before mutation."""
