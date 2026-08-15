@@ -10,6 +10,85 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G12.0 — Saved Work Information Architecture Shell and Custom Analysis Records Repositioning
+
+Phase 6G-G12.0 is delivered as a frontend-only information-architecture,
+existing-record repositioning, current-documentation alignment, and current-
+screenshot refresh slice. Starting pushed `main` was
+`e4c03504a987dbbe317d4cc9346a5aae0f8da7b5`. Material commit
+`a270d41085030d80db6b68890383927766fef00e` (`feat: add Saved work
+information architecture`) has tree
+`82931b4ad521383e7f90b9cb8e4e58ee6d5a8f24`, that starting SHA as its sole
+parent, and exactly 16 files / 662 insertions / 126 deletions. The paths are
+`AGENTS.md`, `README.md`, `docs/architecture.md`, the three current React PNGs,
+`docs/demo_walkthrough.md`, the G12.0 subject contract,
+`docs/project-positioning.md`, `frontend/src/App.test.tsx`,
+`frontend/src/App.tsx`, `frontend/src/CustomAnalysis.test.tsx`,
+`frontend/src/ProjectRecordsWorkspace.test.tsx`,
+`frontend/src/ProjectRecordsWorkspace.tsx`,
+`frontend/src/SavedWorkWorkspace.tsx`, and
+`frontend/src/styles/app-shell.module.css`. Clean local `main` fast-forwarded
+without a merge commit; the first push advanced only `main`, and native,
+direct-remote, and GitHub read-back agreed on the material SHA, tree, parent,
+paths, and 0/0 ahead/behind state.
+
+The React header now exposes `Saved work` beside `Advanced tools`. A dedicated
+`SavedWorkWorkspace` owns an exactly two-card overview and local focus return,
+while composing the existing `ProjectRecordsWorkspace`. `Recent reports` is a
+non-interactive `Not available yet` boundary: selected-game automatic reports
+remain current-response-only, and no report-history runtime exists. `Custom
+Analysis records` is the available leaf for display-safe supplied-input
+metadata and optional analyst decision continuity; it stores neither raw inputs
+nor full report exports and remains separate from automatic-report history.
+Advanced tools now contains only its five existing non-record workflows.
+
+Initial mount still requests health only. Opening the Saved work overview adds
+zero requests, and `/api/projects` is first requested only after explicit
+opening of Custom Analysis records; no history path, fake history data, URL or
+browser-history mutation, or Saved-work browser-storage fallback was added.
+Research selection/report state, Custom Analysis draft state, and record state
+survive destination changes. Heading/open/back focus return, decision-context
+open/close, delete confirmation, late-response guards, replacement confirmation,
+fresh-file handoff, and Advanced tools -> Custom analysis continuity passed.
+
+Frontend verification passed 86/86 focused tests across 3 files, the first
+canonical default-parallel full Vitest run at 810/810 tests across 46 files,
+typecheck, and the production build over 608 modules. Build output was
+`index.html` 0.48 kB (gzip 0.31), CSS 63.96 kB (gzip 11.17), and JavaScript
+878.02 kB (gzip 246.57); the existing greater-than-500-kB chunk advisory remains
+and was not suppressed. Focused backend preservation passed 4/4 with the
+Starlette warning promoted to an error, proving exactly 23 FastAPI operations,
+22 health capabilities, unchanged Project Records routes, and no recurrence of
+the Maintenance.10A warning.
+
+Loopback-only, synthetic browser acceptance passed at 320, 390, 640, 768, 1024,
+1280, and 1440 CSS pixels with no horizontal overflow, unexpected request,
+history request, storage write, URL change, or console error. Real Chrome at
+user-visible 200% passed the header, Saved work cards, records list/detail,
+decision context, delete, handoff, Advanced tools, focus/state continuity,
+overflow, URL, and console gates. The three refreshed real-Chrome native PNGs
+are each 1765x1500, contain only PNG structural chunks, and have SHA-256 hashes
+`90214412f3a1b65689a9551d9f097b9cfe44555ce67ec0f1b8f925c78c8262f0`,
+`eab84e7cb48ba8cc620642ceff2300daa43b7a3e37c98130593037ce427d3ff4`, and
+`a01740a07609cf1d2f5d9d8f61fef226605975d30e5808fec2196fd88d24d34b` in
+research-route, profile/Steam-family, and structured-review order.
+
+There is no backend source/API/storage/schema, Project Records contract,
+provider/source/report contract, package/lock, Vite config, Environment, data,
+or WebExtension change. Schemas `3c.3`, `automatic_research_report_v1`, and
+`general_game_report_v1`, `/api/projects`, `GMI_PROJECT_STORAGE_ROOT`, and the
+fixed v0.9 authority remain unchanged. Backend full/hostile pytest, the
+canonical CLI verifier, WebExtension gates, live providers, native Windows Save
+As, G12.1-G12.4, Maintenance.10B, Docker/deployment, auth/multi-user, and tag or
+Release action were **OMITTED — NOT PASSED**. No `.env`, credential, private
+browser state, or live provider request was used. The feature branch remains
+local-only; no PR, remote feature branch, merge commit, force push, tag, Release,
+asset, or repository-metadata action occurred. Fixed tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and Release ID `370723421`
+remain unchanged. This two-file status correction intentionally does not record
+its own final pushed SHA.
+
 ## Maintenance.10A — Starlette/httpx Deprecation Warning Diagnosis and Compatible Correction
 
 Maintenance.10A is delivered as a bounded dependency-compatibility,

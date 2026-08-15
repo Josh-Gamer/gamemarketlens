@@ -29,6 +29,67 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G12.0 — Saved Work Information Architecture Shell and Custom Analysis Records Repositioning delivered
+
+This frontend-only information-architecture, record-repositioning,
+documentation, and current-screenshot slice started from pushed `main`
+`e4c03504a987dbbe317d4cc9346a5aae0f8da7b5`. First-pushed material commit
+`a270d41085030d80db6b68890383927766fef00e`, tree
+`82931b4ad521383e7f90b9cb8e4e58ee6d5a8f24`, has that starting SHA as its sole
+parent and exactly 16 files / 662 insertions / 126 deletions: `AGENTS.md`,
+`README.md`, `docs/architecture.md`, three current React PNGs,
+`docs/demo_walkthrough.md`, the G12.0 subject contract,
+`docs/project-positioning.md`, the App, Custom Analysis, and Project Records
+tests, `frontend/src/App.tsx`, `frontend/src/ProjectRecordsWorkspace.tsx`, new
+`frontend/src/SavedWorkWorkspace.tsx`, and the app-shell stylesheet. Local
+`main` fast-forwarded without a merge commit; native/direct/GitHub first-push
+read-back agreed with 0/0 ahead/behind.
+
+The current React information architecture is `Research a game`, `Saved work`,
+and `Advanced tools`. Saved work has exactly two distinct branches. `Recent
+reports` truthfully reports `Not available yet`; selected-game automatic reports
+remain current-response-only and no history storage/API/runtime shipped. `Custom
+Analysis records` composes the existing technical Project Records workspace for
+display-safe supplied-input metadata and optional decision continuity, not raw
+inputs or full report exports. Advanced tools no longer duplicates saved records
+and retains its five other workflows.
+
+Initial mount remained health-only, Saved work overview navigation made zero
+additional requests, and `/api/projects` first loaded only after explicit record
+opening. No history path, fake history, browser-storage fallback, URL/history
+mutation, or storage-model merge was added. Research, Custom Analysis, and
+record state survived navigation; focus return, abort/identity guards,
+decision/delete flows, replacement confirmation, fresh-file handoff, and the
+Advanced -> Custom analysis transition remained intact.
+
+Verification passed 86/86 focused tests in 3 files, 810/810 full Vitest tests in
+46 files on the first canonical default-parallel run, typecheck, and a 608-module
+production build. The output remained 0.48-kB HTML, 63.96-kB CSS, and 878.02-kB
+JavaScript, with the existing chunk-size advisory retained. The focused backend
+preservation gate passed 4/4 with the Starlette warning treated as an error and
+confirmed 23 operations, 22 capabilities, and unchanged Project Records routes.
+
+Synthetic loopback-only browser acceptance passed at 320/390/640/768/1024/1280/
+1440 widths, and user-visible real Chrome 200% passed navigation, records,
+decision/delete/handoff, focus/state, overflow, clean-console, and unchanged-URL
+gates. The three native PNG refreshes are each 1765x1500, structurally clean,
+and hash to `90214412f3a1b65689a9551d9f097b9cfe44555ce67ec0f1b8f925c78c8262f0`,
+`eab84e7cb48ba8cc620642ceff2300daa43b7a3e37c98130593037ce427d3ff4`, and
+`a01740a07609cf1d2f5d9d8f61fef226605975d30e5808fec2196fd88d24d34b`.
+
+Backend/API/storage/schema, Project Records technical names and contract,
+providers, report schemas, package/lock/Vite config, Environment, data, and
+WebExtension remained unchanged. Backend full/hostile pytest, canonical CLI,
+WebExtension, live-provider, native-Windows-Save-As, G12.1-G12.4,
+Maintenance.10B, Docker/deployment, auth/multi-user, and tag/Release gates were
+**OMITTED — NOT PASSED**. No `.env`, credential, private browser state, or live
+request was used. Fixed v0.9 tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and Release ID `370723421`
+remain unchanged. The feature branch is local-only; no PR, remote feature branch,
+merge commit, force push, tag, Release, asset, or metadata action occurred. This
+two-file status correction intentionally does not self-record its final SHA.
+
 ## Maintenance.10A — Starlette/httpx Deprecation Warning Diagnosis and Compatible Correction delivered
 
 This bounded dependency-compatibility/test/governance slice first-pushed material
