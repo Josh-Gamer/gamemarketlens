@@ -38,12 +38,16 @@ either G9B or G9B.2.
 
 Current delivery surfaces are the CLI, a local-only FastAPI wrapper with exactly
 twenty-three backend operations, and the complete React product/reviewer UI: the
-`Research a game` primary route with a secondary `Advanced tools` area. The
+`Research a game` primary route with top-level `Saved work` and `Advanced tools`
+destinations. The
 optional Chrome/Edge WebExtension remains an auxiliary exact-local-origin Steam
 handoff. Initial mount requests backend health
-only. Game identity diagnostics, Exact-ID IGDB compatibility, Manual research,
-Custom analysis, Saved analysis records, and Examples and technical demos are
-secondary Advanced tools. Diagnostics are request-free and state-read-only; the
+only. Saved work presents Recent reports and Custom Analysis records; Recent
+reports is explicitly unavailable because selected-game automatic reports remain
+current-response-only. Custom Analysis records uses the existing Project Records
+contract and loads only after explicit entry. Game identity diagnostics, Exact-ID
+IGDB compatibility, Manual research, Custom analysis, and Examples and technical
+demos are secondary Advanced tools. Diagnostics are request-free and state-read-only; the
 exact-ID compatibility tool does not mutate ordinary selection. The analysis and synthetic report
 catalogues load once only after entering their own explicit leaf; Project Records
 and Manual Intake draft discovery are likewise deferred to their owning tool.
@@ -442,20 +446,25 @@ demo.
    review sample—not general multi-source research, representative market evidence,
    credibility judgment, or provider acceptance. Unavailable review pairs remain
    in the same report workflow and never cause a G9B fallback.
-4. **Advanced shell — 0:45.** Open **Advanced tools**, confirm heading focus and
-   the six cards, then return to research and confirm the selected report, current
+4. **Saved work — 0:50.** Open **Saved work**, confirm heading focus and zero
+   additional requests. Show exactly two cards. Recent reports must say **Not
+   available yet** and explain that automatic reports remain current-response-only;
+   it has no action and is not an empty implemented history. Open **Custom Analysis
+   records** only after noting that this is supplied-input metadata plus optional
+   analyst decision continuity, not full reports, raw uploads, or report history.
+5. **Advanced shell — 0:45.** Open **Advanced tools**, confirm heading focus and
+   the five cards, then return to research and confirm the selected report, current
    tab, and inspector state remain valid. Navigation makes no request and writes no
    URL, history, or browser storage.
-5. **Manual research and Custom Analysis — 1:20.** Open Advanced → Manual research.
+6. **Manual research and Custom Analysis — 1:20.** Open Advanced → Manual research.
    Draft discovery occurs only now. Show the confirmed-game summary, optional
    objective, bounded candidate/review/draft tools, and explicit handoff. Explain
    that this material feeds the existing Custom Analysis workflow; it does not
    refine the automatic profile report. Open Custom analysis and retain the current
    Preview-before-Run, `cmp-*`/`fb-*` evidence, review, triage, and save story.
-6. **Saved analysis records — 0:45.** Show that Project Records was not requested
-   before explicit tool entry. Open Saved analysis records and state that it is
-   existing Custom Analysis metadata plus optional read-only D1 decision context,
-   not automatic-report history or latest-five reports.
+   Return to Saved work → Custom Analysis records, inspect display-safe metadata and
+   optionally open/close saved decision context. The existing context handoff still
+   requires fresh files and preserves its replacement confirmation.
 7. **Diagnostics, compatibility, and examples — 1:20.** Confirm Game identity
    diagnostics renders the ordinary snapshot without requests or mutations, then
    confirm Exact-ID IGDB compatibility remains isolated. Open the example leaves.

@@ -253,15 +253,16 @@ function buttonById(id: string): HTMLButtonElement {
   return button;
 }
 function tabButton(label: string): HTMLElement {
+  if (label === "Custom Analysis records") {
+    fireEvent.click(buttonById("saved-work-button"));
+    return buttonById("saved-work-open-custom-analysis-records");
+  }
   fireEvent.click(buttonById("advanced-tools-button"));
   if (label === "Manual Intake") {
     return buttonById("advanced-tool-manual-research");
   }
   if (label === "Custom Analysis") {
     return buttonById("advanced-tool-custom-analysis");
-  }
-  if (label === "Project Records") {
-    return buttonById("advanced-tool-saved-analysis-records");
   }
   if (label === "Examples") {
     fireEvent.click(buttonById("advanced-tool-examples-and-demos"));
@@ -299,7 +300,7 @@ async function openCustom() {
 }
 async function openProject(projectName = "Saved Alpha") {
   await screen.findByText("Backend available");
-  fireEvent.click(tabButton("Project Records"));
+  fireEvent.click(tabButton("Custom Analysis records"));
   fireEvent.click(await screen.findByRole("button", { name: new RegExp(projectName) }));
   await screen.findByRole("heading", { name: projectName });
 }
@@ -388,7 +389,8 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
   it("preserves draft state across workspace navigation without exposing raw File contents", async () => {
     await renderCustomDraftWithFiles();
 
-    fireEvent.click(tabButton("Examples"));
+    fireEvent.click(buttonById("saved-work-button"));
+    expect(await screen.findByRole("heading", { name: "Saved work" })).toHaveFocus();
     fireEvent.click(tabButton("Custom Analysis"));
 
     expect(screen.getByLabelText("Title")).toHaveValue("Custom test");
@@ -673,7 +675,7 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     expect(textButton("Download Markdown")).toBeEnabled();
     expect(bodies).toHaveLength(1);
 
-    fireEvent.click(tabButton("Project Records"));
+    fireEvent.click(tabButton("Custom Analysis records"));
     fireEvent.click(await screen.findByRole("button", { name: /Saved Alpha/ }));
     await screen.findByRole("heading", { name: "Saved Alpha" });
     expect(textButton("Use context in Custom Analysis")).toBeDisabled();
@@ -1570,7 +1572,7 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     await screen.findByRole("heading", { name: /Saved reference/ });
     await openProject();
     fireEvent.click(screen.getByRole("checkbox", { name: /Confirm deletion/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Delete project record" }));
+    fireEvent.click(screen.getByRole("button", { name: "Delete Custom Analysis record" }));
     await waitFor(() => expect(screen.queryByRole("heading", { name: "Saved Alpha" })).not.toBeInTheDocument());
     fireEvent.click(tabButton("Custom Analysis"));
     expect(screen.getByLabelText("Title")).toHaveValue("Saved Alpha");
@@ -1578,21 +1580,22 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     expect(screen.getByRole("heading", { name: /Saved reference/ })).toBeInTheDocument();
   });
 
-  it("preserves a pending Project detail request across a Custom round trip", async () => {
+  it("aborts a pending record detail request while its Saved work leaf is inactive", async () => {
     const pending = deferred<Response>(); let signal: AbortSignal | undefined;
     installFetch(undefined, undefined, { projectAlpha: async (init) => { signal = init.signal as AbortSignal; return pending.promise; } });
     render(<App />); await screen.findByText("Backend available");
-    fireEvent.click(tabButton("Project Records"));
+    fireEvent.click(tabButton("Custom Analysis records"));
     fireEvent.click(await screen.findByRole("button", { name: /Saved Alpha/ }));
     await waitFor(() => expect(signal).toBeDefined());
     expect(screen.queryByRole("button", { name: "Use context in Custom Analysis" })).not.toBeInTheDocument();
     fireEvent.click(tabButton("Custom Analysis"));
-    expect(signal?.aborted).toBe(false);
+    expect(signal?.aborted).toBe(true);
     await act(async () => {
       pending.resolve(response({ data: projectShow(), warnings: [], errors: [] }));
     });
-    fireEvent.click(tabButton("Project Records"));
-    expect(await screen.findByRole("heading", { name: "Saved Alpha" })).toBeInTheDocument();
+    fireEvent.click(tabButton("Custom Analysis records"));
+    expect(screen.queryByRole("heading", { name: "Saved Alpha" })).not.toBeInTheDocument();
+    expect(screen.getByText("Select a Custom Analysis record to inspect it.")).toBeInTheDocument();
     expect(screen.queryByText(/network_error/)).not.toBeInTheDocument();
   });
 

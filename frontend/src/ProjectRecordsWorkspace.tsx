@@ -26,7 +26,7 @@ function ProjectList({ projects, selectedId, disabled, onSelect }: {
   onSelect: (projectId: string) => void;
 }) {
   if (projects.length === 0) {
-    return <div className="empty-state project-empty">No saved project metadata records were found.</div>;
+    return <div className="empty-state project-empty">No Custom Analysis records were found.</div>;
   }
   return <div className="project-list">{projects.map((project) =>
     <button className={selectedId === project.project_id ? "project-card selected" : "project-card"}
@@ -95,12 +95,14 @@ function ProjectDetailPanel({ project, decisionLoading, decisionLoadingRunId, on
 }
 
 interface ProjectRecordsWorkspaceProps {
+  active?: boolean;
   handoffDisabled?: boolean;
   handoffDisabledReason?: string;
   onRequestContextHandoff?: (project: ProjectDetail) => void;
 }
 
 export function ProjectRecordsWorkspace({
+  active = true,
   handoffDisabled = false,
   handoffDisabledReason,
   onRequestContextHandoff
@@ -118,6 +120,9 @@ export function ProjectRecordsWorkspace({
   const [loadingDecision, setLoadingDecision] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const mounted = useRef(true);
+  const activeWorkspace = useRef(active);
+  const wasActive = useRef(active);
+  const listHasSettled = useRef(false);
   const listSequence = useRef(0);
   const detailSequence = useRef(0);
   const decisionSequence = useRef(0);
@@ -132,6 +137,7 @@ export function ProjectRecordsWorkspace({
   const projectListHeading = useRef<HTMLHeadingElement>(null);
   const historicalHeading = useRef<HTMLHeadingElement>(null);
   const decisionStatus = useRef<HTMLDivElement>(null);
+  activeWorkspace.current = active;
 
   function invalidateDecisionView(restoreFocus = false): void {
     decisionSequence.current += 1;
@@ -154,7 +160,8 @@ export function ProjectRecordsWorkspace({
     setLoadingList(true); setDeleteEnvelope(null);
     try {
       const envelope = await listProjects(controller.signal);
-      if (!mounted.current || sequence !== listSequence.current) return;
+      if (!mounted.current || !activeWorkspace.current || sequence !== listSequence.current) return;
+      listHasSettled.current = true;
       setListEnvelope(envelope);
       const available = new Set(envelope.data?.projects.map((project) => project.project_id) ?? []);
       const currentProjectId = activeProjectId.current;
@@ -168,7 +175,7 @@ export function ProjectRecordsWorkspace({
     } catch (error) {
       if (!isAbortError(error)) throw error;
     } finally {
-      if (mounted.current && sequence === listSequence.current) setLoadingList(false);
+      if (mounted.current && activeWorkspace.current && sequence === listSequence.current) setLoadingList(false);
     }
   }
 
@@ -184,6 +191,21 @@ export function ProjectRecordsWorkspace({
     };
   }, []);
 
+  useEffect(() => {
+    const previouslyActive = wasActive.current;
+    wasActive.current = active;
+    if (active) {
+      if (!previouslyActive && !listHasSettled.current) void refreshProjects();
+      return;
+    }
+    listSequence.current += 1; detailSequence.current += 1;
+    decisionSequence.current += 1; deleteSequence.current += 1;
+    listController.current?.abort(); detailController.current?.abort();
+    decisionController.current?.abort(); deleteController.current?.abort();
+    setLoadingList(false); setLoadingDetail(false);
+    setLoadingDecision(false); setDeleting(false);
+  }, [active]);
+
   async function openProject(projectId: string) {
     const sequence = ++detailSequence.current;
     detailController.current?.abort();
@@ -194,12 +216,12 @@ export function ProjectRecordsWorkspace({
     setSelectedId(projectId); setConfirmDelete(false); setDeleteEnvelope(null); setDetailEnvelope(null); setLoadingDetail(true);
     try {
       const envelope = await showProject(projectId, controller.signal);
-      if (mounted.current && sequence === detailSequence.current &&
+      if (mounted.current && activeWorkspace.current && sequence === detailSequence.current &&
           activeProjectId.current === projectId) setDetailEnvelope(envelope);
     } catch (error) {
       if (!isAbortError(error)) throw error;
     } finally {
-      if (mounted.current && sequence === detailSequence.current &&
+      if (mounted.current && activeWorkspace.current && sequence === detailSequence.current &&
           activeProjectId.current === projectId) setLoadingDetail(false);
     }
   }
@@ -219,7 +241,7 @@ export function ProjectRecordsWorkspace({
     setLoadingDecision(true);
     try {
       const envelope = await showProjectDecisionContext(projectId, runId, controller.signal);
-      if (!mounted.current || sequence !== decisionSequence.current ||
+      if (!mounted.current || !activeWorkspace.current || sequence !== decisionSequence.current ||
           activeProjectId.current !== projectId || activeDecisionIdentity.current !== identity) return;
       const guardedEnvelope = envelope.data && (
         envelope.data.project.project_id !== projectId || envelope.data.run.run_id !== runId
@@ -239,7 +261,7 @@ export function ProjectRecordsWorkspace({
     } catch (error) {
       if (!isAbortError(error)) throw error;
     } finally {
-      if (mounted.current && sequence === decisionSequence.current &&
+      if (mounted.current && activeWorkspace.current && sequence === decisionSequence.current &&
           activeProjectId.current === projectId && activeDecisionIdentity.current === identity) {
         setLoadingDecision(false);
       }
@@ -256,7 +278,7 @@ export function ProjectRecordsWorkspace({
     setDeleting(true); setDeleteEnvelope(null);
     try {
       const envelope = await deleteProject(projectId, controller.signal);
-      if (!mounted.current || sequence !== deleteSequence.current) return;
+      if (!mounted.current || !activeWorkspace.current || sequence !== deleteSequence.current) return;
       setDeleteEnvelope(envelope);
       if (envelope.data) {
         detailSequence.current += 1; detailController.current?.abort();
@@ -269,7 +291,7 @@ export function ProjectRecordsWorkspace({
     } catch (error) {
       if (!isAbortError(error)) throw error;
     } finally {
-      if (mounted.current && sequence === deleteSequence.current) setDeleting(false);
+      if (mounted.current && activeWorkspace.current && sequence === deleteSequence.current) setDeleting(false);
     }
   }
 
@@ -289,19 +311,19 @@ export function ProjectRecordsWorkspace({
 
   return <div className="layout project-workspace">
     <aside className="sidebar"><section aria-labelledby="project-list-heading" className="panel">
-      <div className="section-heading"><h2 id="project-list-heading" ref={projectListHeading} tabIndex={-1}>Saved analysis records</h2>
+      <div className="section-heading"><h2 id="project-list-heading" ref={projectListHeading} tabIndex={-1}>Custom Analysis records</h2>
         <button disabled={loadingList || deleting} onClick={() => void refreshProjects()} type="button">{loadingList ? "Loading" : "Refresh"}</button></div>
-      <p className="boundary-note">Bounded local Custom Analysis records. Decision context is requested only when you explicitly open it; the browser never receives the backend storage root. This is not automatic-report history.</p>
+      <p className="boundary-note">These records store display-safe supplied-input metadata and optional analyst decision continuity. They do not store raw inputs or full report exports and are separate from automatic-report history. Decision context is requested only when you explicitly open it; the browser never receives the backend storage root.</p>
       <ProjectList disabled={deleting} onSelect={(id) => void openProject(id)} projects={projects} selectedId={selectedId} />
-      <EnvelopeMessages errors={listEnvelope?.errors ?? []} label="Project list messages" warnings={listEnvelope?.warnings ?? []} />
+      <EnvelopeMessages errors={listEnvelope?.errors ?? []} label="Custom Analysis record list messages" warnings={listEnvelope?.warnings ?? []} />
     </section></aside>
     <section aria-labelledby="project-detail-heading" className="panel result-panel">
-      <div className="section-heading"><div><p className="eyebrow">Display-safe metadata</p><h2 id="project-detail-heading">{guardedProject?.title ?? "Project detail"}</h2></div>
+      <div className="section-heading"><div><p className="eyebrow">Display-safe metadata</p><h2 id="project-detail-heading">{guardedProject?.title ?? "Custom Analysis record detail"}</h2></div>
         {guardedProject ? <span className="pill muted">{guardedProject.runs.length} run{guardedProject.runs.length === 1 ? "" : "s"}</span> : null}</div>
       {loadingDetail ? <div className="empty-state">Loading project metadata</div> : guardedProject ?
         <ProjectDetailPanel decisionLoading={loadingDecision} decisionLoadingRunId={selectedDecisionRunId} onOpenDecision={(runId, opener) => void openDecisionContext(runId, opener)} project={guardedProject} /> :
-        <div className="empty-state">Select a project metadata record to inspect it.</div>}
-      <EnvelopeMessages errors={detailEnvelope?.errors ?? []} label="Project detail messages" warnings={detailEnvelope?.warnings ?? []} />
+        <div className="empty-state">Select a Custom Analysis record to inspect it.</div>}
+      <EnvelopeMessages errors={detailEnvelope?.errors ?? []} label="Custom Analysis record detail messages" warnings={detailEnvelope?.warnings ?? []} />
       {loadingDecision ? <div className="empty-state" role="status">Opening saved decision context</div> : null}
       {decisionEnvelope && !decisionEnvelope.data ? <div ref={decisionStatus} tabIndex={-1}>
         <EnvelopeMessages errors={decisionEnvelope.errors} label="Saved decision messages" warnings={decisionEnvelope.warnings} />
@@ -314,10 +336,10 @@ export function ProjectRecordsWorkspace({
         <button className="primary-button" disabled={handoffDisabled || loadingDecision} id="project-context-handoff-trigger" onClick={() => onRequestContextHandoff(guardedProject)} type="button">Use context in Custom Analysis</button>
         {handoffDisabled && handoffDisabledReason ? <p className="boundary-note" role="status">{handoffDisabledReason}</p> : null}
       </section> : null}
-      {guardedProject ? <section aria-labelledby="delete-project-heading" className="delete-panel"><h3 id="delete-project-heading">Delete project record</h3>
-        <p>This removes the storage-owned project directory, including run metadata and any saved decision context. Original input files are not deleted, and secure erase is not guaranteed.</p>
-        <label><input checked={confirmDelete} disabled={deleting} onChange={(event) => setConfirmDelete(event.target.checked)} type="checkbox" /> Confirm deletion of {guardedProject.title}</label>
-        <button className="danger-button" disabled={!confirmDelete || deleting} onClick={() => void removeProject()} type="button">{deleting ? "Deleting" : "Delete project record"}</button>
+      {guardedProject ? <section aria-labelledby="delete-project-heading" className="delete-panel"><h3 id="delete-project-heading">Delete Custom Analysis record</h3>
+        <p>This removes the storage-owned record directory, including run metadata and any saved decision context. Original input files are not deleted, and secure erase is not guaranteed.</p>
+        <label><input checked={confirmDelete} disabled={deleting} onChange={(event) => setConfirmDelete(event.target.checked)} type="checkbox" /> Confirm deletion of Custom Analysis record {guardedProject.title}</label>
+        <button className="danger-button" disabled={!confirmDelete || deleting} onClick={() => void removeProject()} type="button">{deleting ? "Deleting" : "Delete Custom Analysis record"}</button>
       </section> : null}
       <EnvelopeMessages errors={deleteEnvelope?.errors ?? []} label="Project deletion messages" warnings={deleteEnvelope?.warnings ?? []} />
     </section>

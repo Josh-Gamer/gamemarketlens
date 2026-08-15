@@ -539,17 +539,43 @@ describe("App", { timeout: 15_000 }, () => {
     expect(getItemSpy.mock.calls.filter(([key]) => key === "gmi.manual-intake-draft"))
       .toHaveLength(0);
 
+    const destinationNavigation = screen.getByRole("navigation", { name: "Product destinations" });
+    expect(within(destinationNavigation).getAllByRole("button").map((button) => button.textContent))
+      .toEqual(["Saved work", "Advanced tools"]);
+    const savedWorkButton = within(destinationNavigation).getByRole("button", { name: "Saved work" });
+    const startingUrl = location.href;
+    const startingHistoryLength = history.length;
+    fireEvent.click(savedWorkButton);
+    expect(await screen.findByRole("heading", { name: "Saved work" })).toHaveFocus();
+    expect(savedWorkButton).toHaveAttribute("aria-current", "page");
+    const savedWorkOverview = document.getElementById("saved-work-overview");
+    expect(savedWorkOverview).not.toBeNull();
+    expect(within(savedWorkOverview!).getAllByRole("article")).toHaveLength(2);
+    const recentReportsCard = screen.getByRole("heading", { name: "Recent reports" }).closest("article");
+    expect(recentReportsCard).not.toBeNull();
+    expect(within(recentReportsCard!).getByText("Not available yet")).toBeInTheDocument();
+    expect(within(recentReportsCard!).queryByRole("button")).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Custom Analysis records" })).toBeInTheDocument();
+    expect(vi.mocked(fetch).mock.calls.map(([path]) => String(path))).toEqual(["/api/health"]);
+    expect(vi.mocked(fetch).mock.calls.some(([path]) => String(path).includes("history"))).toBe(false);
+    expect(location.href).toBe(startingUrl);
+    expect(history.length).toBe(startingHistoryLength);
+    expect(setItemSpy).not.toHaveBeenCalled();
+    expect(replaceStateSpy).not.toHaveBeenCalled();
+    expect(pushStateSpy).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Back to research" }));
+    expect(savedWorkButton).toHaveFocus();
+
     await openAdvancedOverview();
     expect(screen.getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent)).toEqual([
       "Game identity diagnostics",
       "Exact-ID IGDB compatibility",
       "Manual research",
       "Custom analysis",
-      "Saved analysis records",
       "Examples and technical demos"
     ]);
     expect(screen.getByText(/It does not refine the automatic profile report/)).toBeInTheDocument();
-    expect(screen.getByText(/This is not automatic-report history/)).toBeInTheDocument();
+    expect(screen.queryByText("Saved analysis records")).not.toBeInTheDocument();
     expect(vi.mocked(fetch)).toHaveBeenCalledTimes(1);
 
     fireEvent.click(screen.getByRole("button", { name: "Open Examples and technical demos" }));
@@ -615,8 +641,16 @@ describe("App", { timeout: 15_000 }, () => {
     expect(await screen.findByRole("heading", { name: "Selected game identity" }))
       .toHaveFocus();
 
-    await openAdvancedOverview();
     const requestCount = vi.mocked(fetch).mock.calls.length;
+    const savedWorkButton = screen.getByRole("button", { name: "Saved work" });
+    fireEvent.click(savedWorkButton);
+    expect(await screen.findByRole("heading", { name: "Saved work" })).toHaveFocus();
+    expect(vi.mocked(fetch)).toHaveBeenCalledTimes(requestCount);
+    fireEvent.click(screen.getByRole("button", { name: "Back to research" }));
+    expect(savedWorkButton).toHaveFocus();
+    expect(screen.getByRole("heading", { name: "Selected game identity" })).toBeInTheDocument();
+
+    await openAdvancedOverview();
     fireEvent.click(screen.getByRole("button", { name: "Open Game identity diagnostics" }));
     expect(await screen.findByRole("heading", { name: "Current selected identity" }))
       .toBeInTheDocument();
@@ -942,12 +976,18 @@ describe("App", { timeout: 15_000 }, () => {
     expect(document.body.textContent).not.toContain("OPENAI_API_KEY");
   });
 
-  it("preserves Saved analysis record state across ordinary shell round trips", async () => {
+  it("loads Custom Analysis records only from Saved work and preserves record state across shell round trips", async () => {
     const fetchMock = installProjectLifecycleFetchMock();
     render(<App />);
     await screen.findByText("Backend available");
-    await openAdvancedOverview();
-    fireEvent.click(screen.getByRole("button", { name: "Open Saved analysis records" }));
+    expect(fetchMock.mock.calls.map(([path]) => String(path))).toEqual(["/api/health"]);
+    fireEvent.click(screen.getByRole("button", { name: "Saved work" }));
+    expect(await screen.findByRole("heading", { name: "Saved work" })).toHaveFocus();
+    expect(fetchMock.mock.calls.filter(([path]) => String(path) === "/api/projects")).toHaveLength(0);
+    const recordsOpener = screen.getByRole("button", { name: "Open Custom Analysis records" });
+    fireEvent.click(recordsOpener);
+    expect(await screen.findByRole("heading", { name: "Custom Analysis records" })).toHaveFocus();
+    expect(fetchMock.mock.calls.filter(([path]) => String(path) === "/api/projects")).toHaveLength(1);
     fireEvent.click(await screen.findByRole("button", { name: /Project Alpha/ }));
     fireEvent.click(await screen.findByRole("button", {
       name: "Open saved decision for run run-alpha"
@@ -958,15 +998,20 @@ describe("App", { timeout: 15_000 }, () => {
     fireEvent.change(firstFind, { target: { value: "Historical app lifecycle note" } });
     expect(firstFind).toHaveValue("Historical app lifecycle note");
 
-    fireEvent.click(screen.getByRole("button", { name: "Back to Advanced tools" }));
+    fireEvent.click(screen.getByRole("button", { name: "Back to Saved work" }));
+    expect(recordsOpener).toHaveFocus();
     expect(screen.queryByRole("searchbox", { name: "Find within saved decision context" }))
       .not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Open Saved analysis records" }));
+    fireEvent.click(screen.getByRole("button", { name: "Advanced tools" }));
+    expect(screen.queryByText("Saved analysis records")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Saved work" }));
+    fireEvent.click(screen.getByRole("button", { name: "Open Custom Analysis records" }));
     expect(await screen.findByRole("searchbox", {
       name: "Find within saved decision context"
     })).toHaveValue("Historical app lifecycle note");
     expect(fetchMock.mock.calls.filter(([path]) => String(path).endsWith("/decision-context")))
       .toHaveLength(1);
+    expect(fetchMock.mock.calls.some(([path]) => String(path).includes("history"))).toBe(false);
   });
 
   it("provides focus-managed Advanced navigation without the old five-peer shell", async () => {

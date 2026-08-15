@@ -82,13 +82,18 @@ exact-ID IGDB compatibility is isolated, and Manual research receives only an
 explicit title/scope-revision handoff rather than provider records or automatic-
 report evidence.
 
-One secondary `Advanced tools` area contains Game identity diagnostics, Exact-ID
-IGDB compatibility, Manual research, Custom analysis, Saved analysis records, and
-Examples and technical demos. The optional research
+One top-level `Saved work` destination groups two user concepts without merging
+their storage contracts. Custom Analysis records is available over the existing
+technical Project Records API/storage and remains a bounded analyst decision-log
+capability. Recent reports is a future selected-game automatic-report history path
+and is explicitly unavailable in the current build. One secondary `Advanced tools`
+area contains Game identity diagnostics, Exact-ID IGDB compatibility, Manual
+research, Custom analysis, and Examples and technical demos. The optional research
 objective appears only in Manual research and causes no provider request or identity
 invalidation. Manual inputs, mapping review, and draft recovery remain part of the
 existing Custom Analysis preparation path; they do not refine the automatic profile
-report. Saved analysis records is not report history. Analysis examples and the
+report. Custom Analysis records is not a full project/report archive: it stores no
+raw inputs or full report exports and cannot rerun automatically. Analysis examples and the
 synthetic automatic-report catalogue each load only from their own explicit leaf;
 initial mount remains health-only.
 
@@ -396,9 +401,10 @@ and multi-user infrastructure remain outside current runtime scope.
   English and Steam sampling stays independently bilingual. An exact-IGDB-member
   selection may separately bind Steam for the G10B bounded bilingual result while
   preserving the compatible profile action/result. G9B remains available through its
-  backend/API regression boundary rather than a peer React action. Advanced tools
-  contains six cards: read-only diagnostics, isolated exact-ID compatibility,
-  Manual research, Custom analysis, Saved analysis records, and Examples/technical
+   backend/API regression boundary rather than a peer React action. Saved work
+  contains the truthful unavailable Recent reports card and the current Custom
+  Analysis records leaf. Advanced tools contains five cards: read-only diagnostics,
+  isolated exact-ID compatibility, Manual research, Custom analysis, and Examples/technical
   demos. Selected profiles, the compatible Steam result, and checked-in proof use the shared
   five-state summary, exact twelve-section/Top-finding navigation, focus-managed
   evidence inspection, and downloads; the shell also retains one
@@ -503,16 +509,19 @@ startup configuration, and explicit display models keep list/show private-
 content-free.
 
 React proves that a typed local UI can compose one continuous provider-neutral
-`Research a game` primary route while keeping diagnostics, exact-ID compatibility,
-Manual research, Custom Analysis, Project Records, Examples, and demos under one
-secondary Advanced area. One volatile provider-neutral selected identity and one
+`Research a game` primary route, one Saved work umbrella for the current Custom
+Analysis records leaf and unavailable Recent reports boundary, and one Advanced
+area for diagnostics, exact-ID compatibility, Manual research, Custom Analysis,
+Examples, and demos. The existing Project Records backend remains the technical
+owner of Custom Analysis records; it is not automatic-report history. One volatile provider-neutral selected identity and one
 optional exact-IGDB-member Steam binding appear on the primary surface; the lazy
 checked-in catalogue appears only in the automatic-report demo leaf. Explicit profile/Steam/
 example runs use strict compatible current-result ownership, concise scope plus
 progressive trust detail, actual nested Source Record metadata, the always-visible
 five-state summary, a three/two/one-column section index, deterministic local focus
 navigation, a focus-managed evidence inspector, and browser-local downloads.
-Initial mount is health-only; catalogue, project, draft,
+Initial mount is health-only; opening the Saved work overview is request-free;
+catalogue, project, draft,
 selection, Continue, and navigation contracts remain request-scoped and lazy.
 Binding Review/Confirm, selection/open/navigation, and downloads have no URL,
 history, or browser-storage edge. The compatible profile and bound Steam scopes

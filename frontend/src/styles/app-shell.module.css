@@ -181,11 +181,19 @@
   min-width: 0;
 }
 
-.headerActions > button {
+.headerNavigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.headerNavigation > button {
   white-space: nowrap;
 }
 
 .primaryRoute,
+.savedWorkOverview,
 .advancedOverview,
 .demoOverview {
   display: grid;
@@ -226,6 +234,14 @@
 
 .toolCard button {
   justify-self: start;
+}
+
+.cardTitleRow {
+  align-items: flex-start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
 }
 
 .navigationActions,
@@ -273,6 +289,10 @@
     grid-template-columns: max-content minmax(0, 1fr);
     justify-items: start;
     width: 100%;
+  }
+
+  .headerNavigation {
+    justify-content: flex-start;
   }
 
   .healthSummary {
@@ -325,7 +345,15 @@
     width: 100%;
   }
 
-  .headerActions > button {
+  .headerNavigation {
+    align-items: stretch;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: stretch;
+    width: 100%;
+  }
+
+  .headerNavigation > button {
     justify-self: start;
   }
 

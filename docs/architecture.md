@@ -414,8 +414,8 @@ the explicit read returns one complete validated historical context with
 
 ### React workspace
 
-The React shell exposes one default continuous `Research a game` route and
-one secondary `Advanced tools` action rather than peer product destinations.
+The React shell exposes one default continuous `Research a game` route plus
+top-level `Saved work` and `Advanced tools` destinations without URL routing.
 The primary route sends one aggregate Search request, presents provider-neutral
 matches with preserved provider records, and lets the user explicitly select one
 game. Its always-visible native `Search & metadata language` selector is fixed to
@@ -429,16 +429,23 @@ combined profile operation. If it contains an exact IGDB member, a separate zero
 request Steam binding can enable the existing G10B result family without hiding the
 compatible profile action or claiming Wikidata in the Steam result. Initial mount
 requests backend health only. The primary route never
-requests either checked-in catalogue, Project Records, or the saved Manual Intake
+requests either checked-in catalogue, Custom Analysis records, or the saved Manual Intake
 draft.
 
-Advanced opens an overview with exactly six tools: Game identity diagnostics,
-Exact-ID IGDB compatibility, Manual research, Custom analysis, Saved analysis
-records, and Examples and technical demos. Diagnostics is read-only and request-
-free; exact-ID compatibility is isolated from ordinary selection. The Manual,
+Saved work opens an exactly two-card overview without requesting storage. Recent
+reports is non-interactive and explicitly unavailable: selected-game automatic
+reports remain current-response-only. Custom Analysis records is the available
+leaf and composes the existing `ProjectRecordsWorkspace`; its first explicit open
+may issue the unchanged `GET /api/projects`. It stores display-safe supplied-input
+metadata and optional analyst decision continuity, not raw inputs or full report
+exports. It is separate from future automatic-report history.
+
+Advanced opens an overview with exactly five tools: Game identity diagnostics,
+Exact-ID IGDB compatibility, Manual research, Custom analysis, and Examples and
+technical demos. Diagnostics is read-only and request-free; exact-ID compatibility is isolated from ordinary selection. The Manual,
 Custom, and automatic-report owners remain single mounted instances, so ordinary
-primary/Advanced round trips preserve their lawful state. Project Records mounts
-only after its first explicit tool entry and remains mounted thereafter. The
+destination round trips preserve their lawful state. Custom Analysis records mounts
+only after its first explicit Saved work leaf entry and remains mounted thereafter. The
 checked-in analysis catalogue loads once only from the Analysis examples leaf; the
 synthetic automatic-report catalogue loads once only from the Automatic report
 technical demo leaf. Neither catalogue auto-runs. One strict automatic-report
@@ -732,7 +739,9 @@ abort, failure, and `409` preserve live triage; retry reuses the same capture ID
 mode, and payload. Duplicate submission is blocked, and edit, reset, and both
 handoff replacements remain unavailable while a save is pending.
 
-Project Records loads summaries and display-safe context/input/run metadata
+The user-facing Custom Analysis records leaf uses the existing technical Project
+Records API/storage contract. It loads summaries and display-safe
+context/input/run metadata
 without fetching sensitive context. Ordinary detail exposes only
 `decision_continuity_available`; **Open saved decision** performs the sole
 run-scoped read and renders a separate historical view in React process memory.
@@ -746,15 +755,22 @@ to Scope and capture metadata, Saved shortlist and decisions, Referenced normali
 evidence, or Retention and privacy; each section returns focus to its own index
 button. Typing, Clear, index, Back, and filtering add zero requests and no URL,
 history, or storage state. There is no highlighting, sorting, ranking, general
-Project Records search, or general run history. It offers no edit, resave, rerun,
+Project Records search, automatic-report history, or general run history. It offers no edit, resave, rerun,
 comparison, download, raw tabs, or live-triage injection, and changes no API,
 storage, private/public schema, provider, analyzer, or evidence contract. A guarded
 current detail can still produce a typed one-time handoff
 containing only title/context and the most recent saved review summary. Runtime
 guards reject unknown payloads, while AbortController, sequence, project/run
-identity, mode/unmount, switch, and deletion invalidation prevent stale sensitive
+identity, active-leaf, mode/unmount, switch, and deletion invalidation prevent stale sensitive
 views. Confirmed project deletion atomically hides the whole directory under a
 private tombstone before recursive cleanup.
+
+Saved work is presentation composition only. It does not create a shared storage
+root or reinterpret `GMI_PROJECT_STORAGE_ROOT`. Future Recent reports requires a
+separately approved report-history model and runtime; it cannot reuse Project
+Records or browser storage as an implementation shortcut. The FastAPI inventory
+therefore remains exactly twenty-three method/path operations and twenty-two
+health capabilities.
 
 App owns only cross-mode navigation, typed one-time handoff identity, and
 accessible overwrite confirmation. The Manual Intake handoff retains the exact

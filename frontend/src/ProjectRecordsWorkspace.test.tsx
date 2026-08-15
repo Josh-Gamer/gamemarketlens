@@ -186,7 +186,7 @@ describe("Project Records workspace", () => {
 
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response(envelope({ operation: "project_list", projects: [] }))));
     render(<ProjectRecordsWorkspace />);
-    expect(await screen.findByText("No saved project metadata records were found.")).toBeInTheDocument();
+    expect(await screen.findByText("No Custom Analysis records were found.")).toBeInTheDocument();
   });
 
   it("loads guarded detail and hands off that exact safe record without a second request", async () => {
@@ -310,16 +310,16 @@ describe("Project Records workspace", () => {
     fireEvent.change(screen.getByRole("searchbox", { name: "Find within saved decision context" }), {
       target: { value: "Historical note sentinel" }
     });
-    const deleteButton = await screen.findByRole("button", { name: "Delete project record" });
+    const deleteButton = await screen.findByRole("button", { name: "Delete Custom Analysis record" });
     expect(deleteButton).toBeDisabled();
     fireEvent.click(screen.getByRole("checkbox", { name: /Confirm deletion/ }));
     expect(deleteButton).toBeEnabled();
     fireEvent.click(deleteButton);
-    expect(await screen.findByText("No saved project metadata records were found.")).toBeInTheDocument();
+    expect(await screen.findByText("No Custom Analysis records were found.")).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Project Alpha" })).not.toBeInTheDocument();
     expect(screen.queryByRole("searchbox", { name: "Find within saved decision context" }))
       .not.toBeInTheDocument();
-    await waitFor(() => expect(screen.getByRole("heading", { name: "Saved analysis records" })).toHaveFocus());
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Custom Analysis records" })).toHaveFocus());
   });
 
   it("keeps the selected project visible after a failed delete", async () => {
@@ -335,7 +335,7 @@ describe("Project Records workspace", () => {
     fireEvent.click(await screen.findByRole("button", { name: /Project Alpha/ }));
     await screen.findByRole("heading", { name: "Project Alpha" });
     fireEvent.click(screen.getByRole("checkbox", { name: /Confirm deletion/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Delete project record" }));
+    fireEvent.click(screen.getByRole("button", { name: "Delete Custom Analysis record" }));
     expect(await screen.findByText("The project record could not be deleted safely.")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Project Alpha" })).toBeInTheDocument();
   });

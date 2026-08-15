@@ -24,7 +24,7 @@ import {
 import { ManualIntakeWorkspace } from "./ManualIntakeWorkspace";
 import type { ManualIntakeHandoffRequest } from "./manualIntake";
 import type { ManualResearchGameScope } from "./manualResearchScope";
-import { ProjectRecordsWorkspace } from "./ProjectRecordsWorkspace";
+import { SavedWorkWorkspace } from "./SavedWorkWorkspace";
 import { StatusChip } from "./components/StatusChip";
 import { buildSavedProjectContextHandoff } from "./savedContextHandoff";
 import shellStyles from "./styles/app-shell.module.css";
@@ -41,15 +41,14 @@ import type {
 type BackendHealthStatus = "checking" | "available" | "unavailable";
 type ExamplesCatalogueStatus = "idle" | "loading" | "ready" | "failed";
 type ExampleRunStatus = "idle" | "running" | "completed" | "failed";
-type AppDestination = "advanced" | "research";
+type AppDestination = "advanced" | "research" | "saved-work";
 type AdvancedTool =
   | "custom-analysis"
   | "examples-and-demos"
   | "exact-igdb-compatibility"
   | "game-identity-diagnostics"
   | "manual-research"
-  | "overview"
-  | "saved-analysis-records";
+  | "overview";
 type DemoTool =
   | "analysis-examples"
   | "automatic-report-demo"
@@ -160,7 +159,7 @@ export default function App() {
   const [advancedTool, setAdvancedTool] = useState<AdvancedTool>("overview");
   const [demoTool, setDemoTool] = useState<DemoTool>("overview");
   const [manualResearchVisited, setManualResearchVisited] = useState(false);
-  const [projectsVisited, setProjectsVisited] = useState(false);
+  const [savedWorkOverviewRevision, setSavedWorkOverviewRevision] = useState(0);
   const [navigationAnnouncement, setNavigationAnnouncement] = useState("Research a game is open.");
   const [focusRevision, setFocusRevision] = useState(0);
   const [backendHealthStatus, setBackendHealthStatus] = useState<BackendHealthStatus>("checking");
@@ -186,6 +185,7 @@ export default function App() {
   const handoffRequestFocus = useRef<HTMLElement | null>(null);
   const confirmReplacementButton = useRef<HTMLButtonElement>(null);
   const examplesLoadStarted = useRef(false);
+  const savedWorkOpener = useRef<HTMLButtonElement>(null);
   const advancedOpener = useRef<HTMLButtonElement>(null);
   const advancedToolOpener = useRef<HTMLElement | null>(null);
   const demoToolOpener = useRef<HTMLElement | null>(null);
@@ -333,10 +333,15 @@ export default function App() {
     setNavigationAnnouncement("Advanced tools opened. Choose one secondary workflow.");
     scheduleNavigationFocus(null, "advanced-tools-heading");
   }
-  function backToResearch(): void {
+  function openSavedWork(): void {
+    setDestination("saved-work");
+    setSavedWorkOverviewRevision((current) => current + 1);
+    setNavigationAnnouncement("Saved work opened. Choose one retained-work category.");
+  }
+  function backToResearch(opener: HTMLElement | null): void {
     setDestination("research");
     setNavigationAnnouncement("Research a game is open. Current workspace state was preserved.");
-    scheduleNavigationFocus(advancedOpener.current, "research-heading");
+    scheduleNavigationFocus(opener, "research-heading");
   }
   function openAdvancedTool(tool: Exclude<AdvancedTool, "overview">, opener?: HTMLElement): void {
     advancedToolOpener.current = opener ?? null;
@@ -344,11 +349,9 @@ export default function App() {
     setAdvancedTool(tool);
     setDemoTool("overview");
     if (tool === "manual-research") setManualResearchVisited(true);
-    if (tool === "saved-analysis-records") setProjectsVisited(true);
     const focusTargets: Record<Exclude<AdvancedTool, "overview">, string> = {
       "manual-research": "manual-intake-heading",
       "custom-analysis": "custom-form-heading",
-      "saved-analysis-records": "project-list-heading",
       "examples-and-demos": "examples-demos-heading",
       "exact-igdb-compatibility": "exact-igdb-compatibility-heading",
       "game-identity-diagnostics": "game-identity-diagnostics-heading"
@@ -356,7 +359,6 @@ export default function App() {
     const labels: Record<Exclude<AdvancedTool, "overview">, string> = {
       "manual-research": "Manual research",
       "custom-analysis": "Custom analysis",
-      "saved-analysis-records": "Saved analysis records",
       "examples-and-demos": "Examples and technical demos",
       "exact-igdb-compatibility": "Exact-ID IGDB compatibility",
       "game-identity-diagnostics": "Game identity diagnostics"
@@ -425,13 +427,24 @@ export default function App() {
         <Typography className={shellStyles.trustLine} component="p">Select one game, then generate its supported IGDB, Wikidata, or combined profile. Selections with an exact IGDB member may also bind Steam for a bounded English/Simplified-Chinese player-feedback report.</Typography>
       </div>
       <div className={shellStyles.headerActions}>
-        <Button
-          className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
-          id="advanced-tools-button"
-          onClick={openAdvancedTools}
-          ref={advancedOpener}
-          type="button"
-        >Advanced tools</Button>
+        <nav aria-label="Product destinations" className={shellStyles.headerNavigation}>
+          <Button
+            aria-current={destination === "saved-work" ? "page" : undefined}
+            className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
+            id="saved-work-button"
+            onClick={openSavedWork}
+            ref={savedWorkOpener}
+            type="button"
+          >Saved work</Button>
+          <Button
+            aria-current={destination === "advanced" ? "page" : undefined}
+            className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
+            id="advanced-tools-button"
+            onClick={openAdvancedTools}
+            ref={advancedOpener}
+            type="button"
+          >Advanced tools</Button>
+        </nav>
         <BackendHealthSummary healthEnvelope={healthEnvelope} status={backendHealthStatus} />
       </div>
     </header>
@@ -510,7 +523,7 @@ export default function App() {
           <Typography component="h2" id="advanced-tools-heading" tabIndex={-1} variant="h2">Advanced tools</Typography>
           <Typography component="p">Open a focused workflow without changing the current research selection or report.</Typography>
         </div>
-        <Button className={[buttonStyles.button, buttonStyles.secondary].join(" ")} onClick={backToResearch} type="button">
+        <Button className={[buttonStyles.button, buttonStyles.secondary].join(" ")} onClick={() => backToResearch(advancedOpener.current)} type="button">
           Back to research
         </Button>
       </div>
@@ -536,11 +549,6 @@ export default function App() {
           <Button id="advanced-tool-custom-analysis" onClick={(event) => openAdvancedTool("custom-analysis", event.currentTarget)} type="button">Open Custom analysis</Button>
         </Card>
         <Card className={[cardStyles.panel, shellStyles.toolCard].join(" ")} component="article">
-          <Typography component="h3" variant="h3">Saved analysis records</Typography>
-          <Typography component="p">Review existing Custom Analysis metadata and separately saved decision context. This is not automatic-report history.</Typography>
-          <Button id="advanced-tool-saved-analysis-records" onClick={(event) => openAdvancedTool("saved-analysis-records", event.currentTarget)} type="button">Open Saved analysis records</Button>
-        </Card>
-        <Card className={[cardStyles.panel, shellStyles.toolCard].join(" ")} component="article">
           <Typography component="h3" variant="h3">Examples and technical demos</Typography>
           <Typography component="p">Open checked-in analysis examples or the synthetic automatic-report foundation.</Typography>
           <Button id="advanced-tool-examples-and-demos" onClick={(event) => openAdvancedTool("examples-and-demos", event.currentTarget)} type="button">Open Examples and technical demos</Button>
@@ -552,7 +560,7 @@ export default function App() {
       <Button className={[buttonStyles.button, buttonStyles.secondary].join(" ")} onClick={backToAdvancedTools} type="button">
         Back to Advanced tools
       </Button>
-      <Button className={[buttonStyles.button, buttonStyles.secondary].join(" ")} onClick={backToResearch} type="button">
+      <Button className={[buttonStyles.button, buttonStyles.secondary].join(" ")} onClick={() => backToResearch(advancedOpener.current)} type="button">
         Back to research
       </Button>
     </nav>
@@ -561,6 +569,16 @@ export default function App() {
       active={destination === "research"}
       onDiagnosticsChange={handleGameResearchDiagnosticsChange}
       onUseManualResearch={useGameForManualResearch}
+    />
+
+    <SavedWorkWorkspace
+      active={destination === "saved-work"}
+      handoffDisabled={customState.saveBlocking}
+      handoffDisabledReason="Finish the in-progress metadata save before replacing Custom Analysis context."
+      onBackToResearch={() => backToResearch(savedWorkOpener.current)}
+      onNavigationAnnouncement={setNavigationAnnouncement}
+      onRequestContextHandoff={requestContextHandoff}
+      overviewRevision={savedWorkOverviewRevision}
     />
 
     <GameIdentityDiagnostics
@@ -590,12 +608,6 @@ export default function App() {
       <CustomAnalysisWorkspace manualIntakeHandoff={pendingManualIntakeHandoff} onHandoffApplied={acknowledgeHandoff}
         onManualIntakeHandoffApplied={acknowledgeManualIntakeHandoff} onStateDescriptorChange={handleCustomStateDescriptor}
         savedContextHandoff={pendingHandoff} />
-    </section>
-
-    <section aria-labelledby="project-list-heading" hidden={destination !== "advanced" || advancedTool !== "saved-analysis-records"}>
-      {projectsVisited ? <ProjectRecordsWorkspace handoffDisabled={customState.saveBlocking}
-        handoffDisabledReason="Finish the in-progress metadata save before replacing Custom Analysis context."
-        onRequestContextHandoff={requestContextHandoff} /> : null}
     </section>
 
     <section

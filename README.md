@@ -107,14 +107,22 @@ Every current automatic-report family uses the same presenter:
   work; the provider-neutral selection and compatible profile result remain.
 - A lawful combined one-source partial is a successful replacement, not an error
   or automatic fallback.
-- Primary/Advanced navigation preserves lawful mounted state and adds no request,
+- Research/Saved work/Advanced navigation preserves lawful mounted state and adds no request,
   URL/history entry, local storage, session storage, or IndexedDB state.
 
-**Advanced tools** contains exactly six secondary tools: Game identity
-diagnostics, Exact-ID IGDB compatibility, Manual research, Custom analysis,
-Saved analysis records, and Examples and technical demos. Initial mount
-requests health only. Catalogues, Project Records, and Manual Intake draft
-discovery remain lazy and isolated from ordinary selection.
+The current top-level information architecture is **Research a game**, **Saved
+work**, and **Advanced tools**. Saved work is a frontend umbrella, not a new
+persistence service: **Custom Analysis records** is the available leaf over the
+existing Project Records API/storage contract, while **Recent reports** truthfully
+states that automatic-report history is not available in this build. Initial mount
+requests health only; opening the Saved work overview sends no additional request,
+and `/api/projects` is first requested only after explicitly opening Custom
+Analysis records.
+
+**Advanced tools** contains exactly five secondary tools: Game identity
+diagnostics, Exact-ID IGDB compatibility, Manual research, Custom analysis, and
+Examples and technical demos. Catalogues and Manual Intake draft discovery remain
+lazy and isolated from ordinary selection.
 
 ### Custom Analysis and analyst decisions
 
@@ -209,9 +217,10 @@ automatic-report OpenAI path is stage-bounded, uses structured output,
 injected fakes and make no live provider requests.
 
 Automatic reports are current-response-only and create no Project Record or
-report history. Custom Project Records retain metadata by default and may
-optionally retain one bounded decision projection; raw uploads and full report
-snapshots remain excluded.
+report history. User-facing Custom Analysis records use the existing technical
+Project Records contract: they retain supplied-input metadata by default and may
+optionally retain one bounded decision projection. They contain no raw uploads or
+full report snapshots and do not share a storage model with future Recent reports.
 
 ## Quick demo
 
@@ -227,8 +236,9 @@ story is:
 5. Inspect scope, limitations, section status, and claim → fact → source
    evidence.
 6. Download the current Markdown/JSON response.
-7. Open secondary Manual research, Custom Analysis, Saved analysis records,
-   diagnostics, or examples only when needed.
+7. Open Saved work to review Custom Analysis records or the truthful Recent
+   reports unavailable state; open Advanced tools for diagnostics, Manual
+   research, Custom Analysis, or examples only when needed.
 
 ![Current provider-neutral Research a game route](docs/assets/current/react-provider-neutral-research-route.png)
 
@@ -439,11 +449,17 @@ Browser downloads are current-response-only. The separate
 decisions, and referenced normalized evidence after an explicit disclosure.
 It makes no request and is not retained by the application.
 
-Project Records are metadata-only by default. An explicit opt-in may save one
+Custom Analysis records use the existing Project Records API/storage contract,
+which remains metadata-only by default. An explicit opt-in may save one
 immutable shortlist/decision projection and its referenced normalized evidence
 as plaintext JSON under a backend-configured local root. Raw uploads, full
 local paths, and full generated Markdown/JSON report snapshots are not retained;
 fresh files and a new preview are required for another analysis run.
+
+Saved work does not merge persistence models. Recent reports is not implemented;
+selected-game automatic reports remain current-response-only. Bounded local
+retention, read-only reopen, exact Markdown/JSON download, and delete require
+separately approved report-history storage and API slices.
 
 ## Configuration and provider boundaries
 

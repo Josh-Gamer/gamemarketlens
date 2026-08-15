@@ -963,13 +963,23 @@ The durable runtime baseline is:
   clears only the binding; ordinary failures preserve lawful selection,
   binding, and compatible current responses. Only the exact eligible same-AppID
   age-gate outcome exposes the existing explicit Prepare/extension continuation;
-- one secondary `Advanced tools` action opens exactly six tools: `Game identity
+- one top-level `Saved work` action opens a frontend information-architecture
+  overview without making a persistence request. `Recent reports` is explicitly
+  unavailable in the current build because selected-game automatic reports remain
+  current-response-only. The available `Custom Analysis records` leaf reuses the
+  unchanged technical Project Records API/storage contract and requests
+  `/api/projects` only after explicit entry. Saved work does not merge storage
+  models, and future automatic-report history must not be implemented through
+  `/api/projects`, `ProjectPersistenceService`, or a hidden localStorage,
+  sessionStorage, or IndexedDB fallback. Recent reports requires separately
+  approved storage, API, capture, and frontend runtime slices;
+- one secondary `Advanced tools` action opens exactly five tools: `Game identity
   diagnostics`, `Exact-ID IGDB compatibility`, `Manual research`, `Custom
-  analysis`, `Saved analysis records`, and `Examples and technical demos`.
+  analysis`, and `Examples and technical demos`.
   Diagnostics is read-only and request-free; exact-ID compatibility is isolated
   from ordinary selection. Initial mount requests health only. The analysis and
-  automatic-report catalogues load only from their own explicit leaves, Project
-  Records mounts only after its tool is entered, and Manual Intake draft
+  automatic-report catalogues load only from their own explicit leaves, Custom
+  Analysis records mounts only after its Saved work leaf is entered, and Manual Intake draft
   discovery remains owned by Manual research. Ordinary navigation, language
   editing, selection, binding review, inspector use, and downloads add no URL,
   history, or browser-storage state;
