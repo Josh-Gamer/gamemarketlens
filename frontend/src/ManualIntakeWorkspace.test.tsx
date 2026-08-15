@@ -279,9 +279,13 @@ function openDraftRecoveryTools(): void {
 async function openMode(name: "Custom Analysis" | "Manual Intake"): Promise<void> {
   await screen.findByText("Backend available");
   fireEvent.click(screen.getByRole("button", { name: "Advanced tools" }));
-  fireEvent.click(screen.getByRole("button", {
+  await screen.findByRole("heading", { name: "Advanced tools" });
+  fireEvent.click(await screen.findByRole("button", {
     name: name === "Manual Intake" ? "Open Manual research" : "Open Custom analysis"
   }));
+  await screen.findByRole("heading", {
+    name: name === "Manual Intake" ? "Manual research" : "Custom analysis"
+  });
 }
 
 const REVIEW_LABELS: Record<ManualIntakeReviewState, string> = {

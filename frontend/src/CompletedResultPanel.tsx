@@ -36,6 +36,7 @@ import {
 } from "./resultDecisionTriage";
 import type { ResultShortlistKey } from "./resultShortlist";
 import { StructuredResultReview } from "./StructuredResultReview";
+import { downloadText } from "./downloadText";
 import briefStyles from "./styles/result-review.module.css";
 import buttonStyles from "./styles/shared/button.module.css";
 import dialogStyles from "./styles/shared/dialog.module.css";
@@ -84,17 +85,6 @@ function analystDecisionBriefUnavailableMessage(reason: AnalystDecisionBriefUnav
     return "Analyst decision brief unavailable because Structured Review is unavailable for this response.";
   }
   return "Analyst decision brief unavailable because the current response, triage, or referenced evidence is incomplete.";
-}
-export function downloadText(filename: string, contents: string, mimeType: string): void {
-  const url = URL.createObjectURL(new Blob([contents], { type: mimeType }));
-  const link = document.createElement("a");
-  link.href = url; link.download = filename; document.body.append(link);
-  try {
-    link.click();
-  } finally {
-    link.remove();
-    URL.revokeObjectURL(url);
-  }
 }
 function JsonBlock({ value }: { value: unknown }) { return <pre className="json-block">{formatJson(value)}</pre>; }
 function ResultTabs({

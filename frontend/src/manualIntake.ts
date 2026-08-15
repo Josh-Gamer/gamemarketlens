@@ -1,12 +1,18 @@
+import {
+  createCompetitorCandidate,
+  type CompetitorMappingCandidate,
+  type ManualIntakeReviewState
+} from "./competitorCandidate";
+
+export { createCompetitorCandidate } from "./competitorCandidate";
+export type {
+  CompetitorMappingCandidate,
+  ManualIntakeReviewState
+} from "./competitorCandidate";
+
 export const COMPETITOR_CSV_HEADER =
   "name,genre,platforms,positioning,differentiators,source_label,source_url,source_type";
 export const FEEDBACK_CSV_HEADER = "source_label,source_url,source_type,feedback";
-
-export type ManualIntakeReviewState =
-  | "candidate"
-  | "approved_for_mapping"
-  | "deferred"
-  | "excluded";
 
 export type ManualIntakeCandidateFilter =
   | "all"
@@ -37,19 +43,6 @@ interface ManualCandidateNotes {
   boundary_reuse_note: string;
   review_note: string;
   decision_reason: string;
-}
-
-export interface CompetitorMappingCandidate extends ManualCandidateNotes {
-  id: string;
-  review_state: ManualIntakeReviewState;
-  name: string;
-  genre: string;
-  platforms: string;
-  positioning: string;
-  differentiators: string;
-  source_label: string;
-  source_url: string;
-  source_type: string;
 }
 
 export interface FeedbackMappingCandidate extends ManualCandidateNotes {
@@ -364,22 +357,6 @@ const EMPTY_NOTES: ManualCandidateNotes = {
   review_note: "",
   decision_reason: ""
 };
-
-export function createCompetitorCandidate(id: string): CompetitorMappingCandidate {
-  return {
-    id,
-    review_state: "candidate",
-    name: "",
-    genre: "",
-    platforms: "",
-    positioning: "",
-    differentiators: "",
-    source_label: "",
-    source_url: "",
-    source_type: "",
-    ...EMPTY_NOTES
-  };
-}
 
 export function createCompetitorCandidateFromBatchRecord(
   record: CompetitorBatchRecord,

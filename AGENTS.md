@@ -618,6 +618,15 @@ bringing current inventory to exactly twenty-six operations and twenty-six
 capabilities. Its independent optional `GMI_REPORT_HISTORY_ROOT` never reuses
 Project Records. React displays capture status only; Recent reports remains
 non-interactive with no history request, browse, reopen, download, or delete UI.
+`Maintenance.10B — Frontend Feature-Boundary Lazy Loading` keeps the primary
+`Research a game` route and automatic-report presenter eager while loading Saved
+work and Advanced tools on first explicit entry. Project Records is a nested lazy
+Saved work leaf and remains the only owner of its existing list request. First-
+visit same-origin static feature chunks are not backend/API/provider requests;
+Recent reports still has no React runtime module. The production build retains one
+unsuppressed measured >500 kB primary/vendor advisory with zero secondary-workspace
+leakage; no threshold, `manualChunks`, dependency, or build-configuration workaround
+is part of that maintenance authority.
 `Maintenance.3 — Portfolio Identity, Favicon, and Cross-Surface Brand Foundation`
 is the current stable presentation authority for the canonical public product name
 `Game Market Intelligence Agent` and approved short form `GMI`.

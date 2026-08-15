@@ -252,21 +252,42 @@ function buttonById(id: string): HTMLButtonElement {
   }
   return button;
 }
-function tabButton(label: string): HTMLElement {
+async function tabButton(label: string): Promise<HTMLElement> {
   if (label === "Custom Analysis records") {
     fireEvent.click(buttonById("saved-work-button"));
-    return buttonById("saved-work-open-custom-analysis-records");
+    await screen.findByRole("heading", { name: "Saved work" }, { timeout: 5_000 });
+    return screen.findByRole(
+      "button",
+      { name: "Open Custom Analysis records" },
+      { timeout: 5_000 }
+    );
   }
   fireEvent.click(buttonById("advanced-tools-button"));
+  await screen.findByRole("heading", { name: "Advanced tools" }, { timeout: 5_000 });
   if (label === "Manual Intake") {
-    return buttonById("advanced-tool-manual-research");
+    return screen.findByRole(
+      "button",
+      { name: "Open Manual research" },
+      { timeout: 5_000 }
+    );
   }
   if (label === "Custom Analysis") {
-    return buttonById("advanced-tool-custom-analysis");
+    return screen.findByRole(
+      "button",
+      { name: "Open Custom analysis" },
+      { timeout: 5_000 }
+    );
   }
   if (label === "Examples") {
-    fireEvent.click(buttonById("advanced-tool-examples-and-demos"));
-    return buttonById("demo-tool-analysis-examples");
+    fireEvent.click(await screen.findByRole("button", {
+      name: "Open Examples and technical demos"
+    }, { timeout: 5_000 }));
+    await screen.findByRole(
+      "heading",
+      { name: "Examples and technical demos" },
+      { timeout: 5_000 }
+    );
+    return screen.findByRole("button", { name: "Analysis examples" }, { timeout: 5_000 });
   }
   throw new Error("Unknown G7 navigation target: " + label);
 }
@@ -296,11 +317,12 @@ function fillApprovedManualPair(): void {
 }
 async function openCustom() {
   await screen.findByText("Backend available");
-  fireEvent.click(tabButton("Custom Analysis"));
+  fireEvent.click(await tabButton("Custom Analysis"));
+  await screen.findByRole("heading", { name: "Custom analysis" }, { timeout: 5_000 });
 }
 async function openProject(projectName = "Saved Alpha") {
   await screen.findByText("Backend available");
-  fireEvent.click(tabButton("Custom Analysis records"));
+  fireEvent.click(await tabButton("Custom Analysis records"));
   fireEvent.click(await screen.findByRole("button", { name: new RegExp(projectName) }));
   await screen.findByRole("heading", { name: projectName });
 }
@@ -391,7 +413,7 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
 
     fireEvent.click(buttonById("saved-work-button"));
     expect(await screen.findByRole("heading", { name: "Saved work" })).toHaveFocus();
-    fireEvent.click(tabButton("Custom Analysis"));
+    fireEvent.click(await tabButton("Custom Analysis"));
 
     expect(screen.getByLabelText("Title")).toHaveValue("Custom test");
     expect(document.body.textContent).not.toContain("BROWSER_RAW_SENTINEL");
@@ -675,9 +697,13 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     expect(textButton("Download Markdown")).toBeEnabled();
     expect(bodies).toHaveLength(1);
 
-    fireEvent.click(tabButton("Custom Analysis records"));
-    fireEvent.click(await screen.findByRole("button", { name: /Saved Alpha/ }));
-    await screen.findByRole("heading", { name: "Saved Alpha" });
+    fireEvent.click(await tabButton("Custom Analysis records"));
+    fireEvent.click(await screen.findByRole(
+      "button",
+      { name: /Saved Alpha/ },
+      { timeout: 5_000 }
+    ));
+    await screen.findByRole("heading", { name: "Saved Alpha" }, { timeout: 5_000 });
     expect(textButton("Use context in Custom Analysis")).toBeDisabled();
     expect(screen.getByText(/Finish the in-progress metadata save/)).toBeInTheDocument();
 
@@ -1369,7 +1395,8 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     expect(customArrayBuffer).not.toHaveBeenCalled();
     const requestCountBeforeManualImport = fetchMock.mock.calls.length;
 
-    fireEvent.click(tabButton("Manual Intake"));
+    fireEvent.click(await tabButton("Manual Intake"));
+    await screen.findByRole("heading", { name: "Manual research" }, { timeout: 5_000 });
     openManualResearchTools();
     const payload = new TextEncoder().encode(
       "name,genre,platforms,positioning,differentiators,source_label,source_url,source_type\r\n" +
@@ -1415,7 +1442,7 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     await waitFor(() => expect(dialog).not.toBeInTheDocument());
     await waitFor(() => expect(handoffButton).toHaveFocus());
 
-    fireEvent.click(tabButton("Custom Analysis"));
+    fireEvent.click(await tabButton("Custom Analysis"));
     expect(screen.getByRole("textbox", { name: "Title" })).toHaveValue("Unsaved draft");
   });
 
@@ -1453,7 +1480,7 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     await waitFor(() => expect(handoffButton).toHaveFocus());
     expect(screen.getByRole("heading", { name: "Saved Alpha" })).toBeInTheDocument();
 
-    fireEvent.click(tabButton("Custom Analysis"));
+    fireEvent.click(await tabButton("Custom Analysis"));
     expect(screen.getByLabelText("Title")).toHaveValue("Custom test");
     expect(competitorInput.files).toHaveLength(1); expect(feedbackInput.files).toHaveLength(1);
     expect(screen.getByText("Current preview")).toBeInTheDocument();
@@ -1525,7 +1552,8 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     });
     expect(screen.getByText("1 selected, 1 assessed, 0 not assessed")).toBeInTheDocument();
 
-    fireEvent.click(tabButton("Manual Intake"));
+    fireEvent.click(await tabButton("Manual Intake"));
+    await screen.findByRole("heading", { name: "Manual research" });
     openManualResearchTools();
     fillApprovedManualPair();
     const requestCountBeforeHandoff = fetchMock.mock.calls.length;
@@ -1574,7 +1602,7 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     fireEvent.click(screen.getByRole("checkbox", { name: /Confirm deletion/ }));
     fireEvent.click(screen.getByRole("button", { name: "Delete Custom Analysis record" }));
     await waitFor(() => expect(screen.queryByRole("heading", { name: "Saved Alpha" })).not.toBeInTheDocument());
-    fireEvent.click(tabButton("Custom Analysis"));
+    fireEvent.click(await tabButton("Custom Analysis"));
     expect(screen.getByLabelText("Title")).toHaveValue("Saved Alpha");
     expect(screen.getByLabelText("Target market")).toHaveValue("Europe");
     expect(screen.getByRole("heading", { name: /Saved reference/ })).toBeInTheDocument();
@@ -1584,16 +1612,16 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     const pending = deferred<Response>(); let signal: AbortSignal | undefined;
     installFetch(undefined, undefined, { projectAlpha: async (init) => { signal = init.signal as AbortSignal; return pending.promise; } });
     render(<App />); await screen.findByText("Backend available");
-    fireEvent.click(tabButton("Custom Analysis records"));
+    fireEvent.click(await tabButton("Custom Analysis records"));
     fireEvent.click(await screen.findByRole("button", { name: /Saved Alpha/ }));
     await waitFor(() => expect(signal).toBeDefined());
     expect(screen.queryByRole("button", { name: "Use context in Custom Analysis" })).not.toBeInTheDocument();
-    fireEvent.click(tabButton("Custom Analysis"));
+    fireEvent.click(await tabButton("Custom Analysis"));
     expect(signal?.aborted).toBe(true);
     await act(async () => {
       pending.resolve(response({ data: projectShow(), warnings: [], errors: [] }));
     });
-    fireEvent.click(tabButton("Custom Analysis records"));
+    fireEvent.click(await tabButton("Custom Analysis records"));
     expect(screen.queryByRole("heading", { name: "Saved Alpha" })).not.toBeInTheDocument();
     expect(screen.getByText("Select a Custom Analysis record to inspect it.")).toBeInTheDocument();
     expect(screen.queryByText(/network_error/)).not.toBeInTheDocument();

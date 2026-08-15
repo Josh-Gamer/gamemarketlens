@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import App from "./App";
@@ -460,15 +460,24 @@ function installProjectLifecycleFetchMock() {
 
 async function openAdvancedOverview(): Promise<void> {
   fireEvent.click(screen.getByRole("button", { name: "Advanced tools" }));
-  expect(await screen.findByRole("heading", { name: "Advanced tools" })).toHaveFocus();
+  expect(await screen.findByRole(
+    "heading",
+    { name: "Advanced tools" },
+    { timeout: 5_000 }
+  )).toHaveFocus();
 }
 
 async function openExamples(): Promise<void> {
   await openAdvancedOverview();
   fireEvent.click(screen.getByRole("button", { name: "Open Examples and technical demos" }));
-  expect(await screen.findByRole("heading", { name: "Examples and technical demos" })).toHaveFocus();
+  expect(await screen.findByRole(
+    "heading",
+    { name: "Examples and technical demos" },
+    { timeout: 5_000 }
+  )).toHaveFocus();
   fireEvent.click(screen.getByRole("button", { name: "Analysis examples" }));
-  expect(await screen.findByText("Hades bundled sample")).toBeInTheDocument();
+  expect(await screen.findByText("Hades bundled sample", {}, { timeout: 5_000 }))
+    .toBeInTheDocument();
 }
 
 async function renderCompletedHadesExample(): Promise<void> {
@@ -500,6 +509,49 @@ describe("App", { timeout: 15_000 }, () => {
     expect(markSvg).not.toMatch(/<image\b|data:image/i);
     expect(markSvg).not.toMatch(/<text\b/i);
     expect(markSvg).not.toMatch(/<(?:animate|animateMotion|animateTransform|set)\b/i);
+  });
+
+  it("keeps secondary feature owners behind explicit static lazy entry modules", () => {
+    const appSource = readFileSync(resolve(process.cwd(), "src/App.tsx"), "utf8");
+    const savedWorkSource = readFileSync(
+      resolve(process.cwd(), "src/SavedWorkWorkspace.tsx"),
+      "utf8"
+    );
+    const advancedSource = readFileSync(
+      resolve(process.cwd(), "src/AdvancedToolsWorkspace.tsx"),
+      "utf8"
+    );
+    const primarySource = readFileSync(
+      resolve(process.cwd(), "src/GameMatchTechnicalPreviewWorkspace.tsx"),
+      "utf8"
+    );
+    const lazyBoundarySource = readFileSync(
+      resolve(process.cwd(), "src/LazyWorkspaceBoundary.tsx"),
+      "utf8"
+    );
+    const viteConfigSource = readFileSync(
+      resolve(process.cwd(), "vite.config.ts"),
+      "utf8"
+    );
+
+    expect(appSource).toContain('lazy(() => import("./lazy/SavedWorkEntry"))');
+    expect(appSource).toContain('lazy(() => import("./lazy/AdvancedToolsEntry"))');
+    expect(appSource).not.toContain('from "./SavedWorkWorkspace"');
+    expect(appSource).not.toContain('from "./AdvancedToolsWorkspace"');
+    expect(savedWorkSource).toContain('lazy(() => import("./lazy/ProjectRecordsEntry"))');
+    expect(savedWorkSource).not.toContain('from "./ProjectRecordsWorkspace"');
+    expect(advancedSource).toContain('import("./lazy/GameIdentityDiagnosticsEntry")');
+    expect(advancedSource).toContain('import("./lazy/ManualResearchEntry")');
+    expect(advancedSource).toContain('import("./lazy/CustomAnalysisEntry")');
+    expect(advancedSource).not.toContain('from "./ManualIntakeWorkspace"');
+    expect(advancedSource).not.toContain('from "./CustomAnalysisWorkspace"');
+    expect(advancedSource).not.toContain('from "./ExactIgdbCompatibilityWorkspace"');
+    expect(primarySource).not.toContain("function GameIdentityDiagnostics");
+    expect(appSource).not.toMatch(/from\s+["'][^"']*recent[^"']*["']/i);
+    expect(viteConfigSource).not.toContain("manualChunks");
+    expect(viteConfigSource).not.toContain("chunkSizeWarningLimit");
+    expect(`${lazyBoundarySource}\n${savedWorkSource}\n${advancedSource}`)
+      .not.toMatch(/localStorage|sessionStorage|requestIdleCallback|setTimeout|setInterval/);
   });
 
   it("starts on the primary research route and loads secondary catalogues only from explicit leaves", async () => {
@@ -546,7 +598,8 @@ describe("App", { timeout: 15_000 }, () => {
     const startingUrl = location.href;
     const startingHistoryLength = history.length;
     fireEvent.click(savedWorkButton);
-    expect(await screen.findByRole("heading", { name: "Saved work" })).toHaveFocus();
+    expect(await screen.findByRole("heading", { name: "Saved work" }, { timeout: 5_000 }))
+      .toHaveFocus();
     expect(savedWorkButton).toHaveAttribute("aria-current", "page");
     const savedWorkOverview = document.getElementById("saved-work-overview");
     expect(savedWorkOverview).not.toBeNull();
@@ -581,17 +634,26 @@ describe("App", { timeout: 15_000 }, () => {
     expect(vi.mocked(fetch)).toHaveBeenCalledTimes(1);
 
     fireEvent.click(screen.getByRole("button", { name: "Open Examples and technical demos" }));
-    expect(await screen.findByRole("heading", { name: "Examples and technical demos" })).toHaveFocus();
+    expect(await screen.findByRole(
+      "heading",
+      { name: "Examples and technical demos" },
+      { timeout: 5_000 }
+    )).toHaveFocus();
     expect(vi.mocked(fetch)).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole("button", { name: "Analysis examples" }));
-    expect(await screen.findByText("Hades bundled sample")).toBeInTheDocument();
+    expect(await screen.findByText("Hades bundled sample", {}, { timeout: 5_000 }))
+      .toBeInTheDocument();
     expect(vi.mocked(fetch).mock.calls.filter(([path]) => String(path) === "/api/examples"))
       .toHaveLength(1);
 
     fireEvent.click(screen.getByRole("button", { name: "Advanced tools" }));
     fireEvent.click(screen.getByRole("button", { name: "Open Examples and technical demos" }));
     fireEvent.click(screen.getByRole("button", { name: "Automatic report technical demo" }));
-    expect(await screen.findByRole("heading", { name: "Automatic report technical demo" })).toHaveFocus();
+    expect(await screen.findByRole(
+      "heading",
+      { name: "Automatic report technical demo" },
+      { timeout: 5_000 }
+    )).toHaveFocus();
     expect(await screen.findByRole("heading", { name: "Synthetic automatic-report foundation" }))
       .toBeInTheDocument();
     expect(vi.mocked(fetch).mock.calls.filter(([path]) => String(path) === "/api/research-report-examples"))
@@ -602,9 +664,10 @@ describe("App", { timeout: 15_000 }, () => {
     const requestCountBeforeDiagnostics = vi.mocked(fetch).mock.calls.length;
     fireEvent.click(screen.getByRole("button", { name: "Advanced tools" }));
     fireEvent.click(screen.getByRole("button", { name: "Open Game identity diagnostics" }));
-    expect(await screen.findByRole("heading", {
+    const diagnosticsHeading = await screen.findByRole("heading", {
       name: "Game identity diagnostics"
-    })).toHaveFocus();
+    }, { timeout: 5_000 });
+    await waitFor(() => expect(diagnosticsHeading).toHaveFocus(), { timeout: 5_000 });
     expect(screen.getByText(/sends no search or report request/))
       .toBeInTheDocument();
     expect(vi.mocked(fetch)).toHaveBeenCalledTimes(requestCountBeforeDiagnostics);
@@ -615,7 +678,11 @@ describe("App", { timeout: 15_000 }, () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Advanced tools" }));
     fireEvent.click(screen.getByRole("button", { name: "Open Manual research" }));
-    expect(await screen.findByRole("heading", { name: "Manual research" })).toHaveFocus();
+    expect(await screen.findByRole(
+      "heading",
+      { name: "Manual research" },
+      { timeout: 5_000 }
+    )).toHaveFocus();
     expect(getItemSpy.mock.calls.filter(([key]) => key === "gmi.manual-intake-draft"))
       .toHaveLength(1);
     expect(setItemSpy).not.toHaveBeenCalled();
@@ -646,7 +713,8 @@ describe("App", { timeout: 15_000 }, () => {
     const requestCount = vi.mocked(fetch).mock.calls.length;
     const savedWorkButton = screen.getByRole("button", { name: "Saved work" });
     fireEvent.click(savedWorkButton);
-    expect(await screen.findByRole("heading", { name: "Saved work" })).toHaveFocus();
+    expect(await screen.findByRole("heading", { name: "Saved work" }, { timeout: 5_000 }))
+      .toHaveFocus();
     expect(vi.mocked(fetch)).toHaveBeenCalledTimes(requestCount);
     fireEvent.click(screen.getByRole("button", { name: "Back to research" }));
     expect(savedWorkButton).toHaveFocus();
@@ -677,7 +745,11 @@ describe("App", { timeout: 15_000 }, () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "Use entered title for Manual research" }));
 
-    expect(await screen.findByRole("heading", { name: "Manual research" })).toHaveFocus();
+    expect(await screen.findByRole(
+      "heading",
+      { name: "Manual research" },
+      { timeout: 5_000 }
+    )).toHaveFocus();
     expect(
       screen.getByText("Manual research opened.", { selector: '[role="status"]' }),
     ).toBeInTheDocument();
@@ -829,11 +901,15 @@ describe("App", { timeout: 15_000 }, () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Advanced tools" }));
     fireEvent.click(screen.getByRole("button", { name: "Open Custom analysis" }));
-    expect(screen.getByRole("heading", { name: "Custom analysis" })).toBeInTheDocument();
+    expect(await screen.findByRole(
+      "heading",
+      { name: "Custom analysis" },
+      { timeout: 5_000 }
+    )).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Advanced tools" }));
     fireEvent.click(screen.getByRole("button", { name: "Open Examples and technical demos" }));
     fireEvent.click(screen.getByRole("button", { name: "Analysis examples" }));
-    const restored = within(screen.getByRole("region", { name: "Hades bundled sample result" }));
+    const restored = within(await screen.findByRole("region", { name: "Hades bundled sample result" }));
     expect(restored.getByRole("checkbox", {
       name: 'Remove opportunity 1 "Validate combat variety" from Analyst shortlist and discard its current-response disposition and analyst note'
     })).toBeChecked();
@@ -984,7 +1060,8 @@ describe("App", { timeout: 15_000 }, () => {
     await screen.findByText("Backend available");
     expect(fetchMock.mock.calls.map(([path]) => String(path))).toEqual(["/api/health"]);
     fireEvent.click(screen.getByRole("button", { name: "Saved work" }));
-    expect(await screen.findByRole("heading", { name: "Saved work" })).toHaveFocus();
+    expect(await screen.findByRole("heading", { name: "Saved work" }, { timeout: 5_000 }))
+      .toHaveFocus();
     expect(fetchMock.mock.calls.filter(([path]) => String(path) === "/api/projects")).toHaveLength(0);
     const recordsOpener = screen.getByRole("button", { name: "Open Custom Analysis records" });
     fireEvent.click(recordsOpener);
@@ -1024,10 +1101,12 @@ describe("App", { timeout: 15_000 }, () => {
     expect(screen.queryByRole("tablist")).not.toBeInTheDocument();
     const advancedButton = screen.getByRole("button", { name: "Advanced tools" });
     fireEvent.click(advancedButton);
-    expect(screen.getByRole("heading", { name: "Advanced tools" })).toHaveFocus();
+    expect(await screen.findByRole("heading", { name: "Advanced tools" }, { timeout: 5_000 }))
+      .toHaveFocus();
     const customOpener = screen.getByRole("button", { name: "Open Custom analysis" });
     fireEvent.click(customOpener);
-    expect(screen.getByRole("heading", { name: "Custom analysis" })).toHaveFocus();
+    expect(await screen.findByRole("heading", { name: "Custom analysis" }, { timeout: 5_000 }))
+      .toHaveFocus();
     fireEvent.click(screen.getByRole("button", { name: "Back to Advanced tools" }));
     expect(customOpener).toHaveFocus();
     fireEvent.click(screen.getByRole("button", { name: "Back to research" }));

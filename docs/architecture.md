@@ -170,7 +170,7 @@ and CLI saved-record load/rerun remains unavailable.
 
 ### Local FastAPI delivery wrapper
 
-The wrapper exposes exactly twenty-three current backend operations:
+The wrapper exposes exactly twenty-six current backend operations:
 
 ```text
 GET /api/health
@@ -196,6 +196,9 @@ POST /api/research-reports/igdb-steam-store-profile
 POST /api/research-reports/igdb-steam-store-profile/user-page
 POST /api/research-reports/igdb-steam-store-player-feedback
 POST /api/research-reports/igdb-steam-store-player-feedback/user-page
+GET /api/research-reports/history
+GET /api/research-reports/history/{report_id}
+DELETE /api/research-reports/history/{report_id}
 ```
 
 It reuses the example registry, custom preview/ingestion helpers, shared
@@ -222,7 +225,10 @@ unchanged core invocation. G10B's direct service owns the separate four-request
 review acquisition and 32-draft trust boundary. Its browser service consumes only a
 player-feedback pairing, reuses the same accepted Store capsule parser, then invokes
 that G10B coordinator; pairings cannot cross the G9B.2/G10B capability boundary.
-All seven report operations are no-store and have no project/history storage edge.
+All seven selected-game report operations keep their existing provider/model
+`store=False` boundary. After final public projection and worst-case envelope
+validation, eligible successes may separately publish through G12.2's independent
+optional report-history service; no report operation writes Project Records.
 The Steam News source operation accepts only 1–5 unique AppIDs and owns one fixed keyless
 `ISteamNews/GetNewsForApp/v2/` request per AppID with `count=5` and
 `maxlength=1200`, redirects/retries/auth/pagination disabled, bounded
@@ -839,9 +845,19 @@ approval. Historical chronology is maintained in
 [the milestone history](history/milestone_history.md). Backend/API and React
 planning remain useful for deferred operation families, project records,
 retention, deployment, and production questions, but the current architecture
-ends at the twenty-three local backend operations and the shipped delivery surfaces.
+ends at the twenty-six local backend operations and the shipped delivery surfaces.
 
 ## Current runtime flow
+
+Maintenance.10B changes only the React delivery graph: `Research a game` and its
+automatic-report presenter remain in the eager entry; Saved work and Advanced
+tools become first-entry dynamic owners; Project Records is a nested Saved work
+leaf; and Advanced leaves keep independent dynamic owners. A same-origin static
+feature-chunk fetch is distinct from a backend/API/provider/storage request.
+Recent reports has no React runtime module and makes no history request. The final
+build retains one unsuppressed measured >500 kB eager primary/vendor advisory with
+zero secondary-workspace leakage and no threshold, `manualChunks`, dependency, or
+build-configuration change.
 
 ```mermaid
 flowchart TD
@@ -860,7 +876,7 @@ flowchart TD
         CLCUSTOM -->|"--save-project + explicit root"| CLREC
     end
 
-    subgraph HTTP["Local-only FastAPI delivery wrapper: twenty-three current backend operations"]
+    subgraph HTTP["Local-only FastAPI delivery wrapper: twenty-six current backend operations"]
         HEALTH["GET /api/health"]
         CATALOG["GET /api/examples"]
         EXRUN["POST /api/examples/{example_id}/run"]
@@ -884,6 +900,9 @@ flowchart TD
         G9BUSERPAGE["POST /api/research-reports/igdb-steam-store-profile/user-page"]
         G10BRUN["POST /api/research-reports/igdb-steam-store-player-feedback"]
         G10BUSERPAGE["POST /api/research-reports/igdb-steam-store-player-feedback/user-page"]
+        RHISTORY["GET /api/research-reports/history"]
+        RHISTORYREAD["GET /api/research-reports/history/{report_id}"]
+        RHISTORYDELETE["DELETE /api/research-reports/history/{report_id}"]
         EXRUN --> EXROUTE
         CUPRE --> PREVIEW
         CURHTTP --> CURUN

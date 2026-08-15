@@ -533,6 +533,14 @@ Eligible selected-game results expose `saved`, `not_configured`, or `save_failed
 without a React history request. Initial mount is health-only; opening the Saved work overview is request-free;
 catalogue, project, draft,
 selection, Continue, and navigation contracts remain request-scoped and lazy.
+Maintenance.10B makes that ownership visible in the production graph: the primary
+Research route and automatic-report presenter remain eager, Saved work and
+Advanced tools load on first explicit entry, and Project Records loads only after
+the Custom Analysis records leaf opens. Those first-visit same-origin static chunk
+fetches are not backend/API/provider/storage requests. Recent reports remains
+unavailable in React. One measured >500 kB eager primary/vendor Vite advisory
+remains visible and unsuppressed with zero secondary-workspace leakage; no warning
+threshold, `manualChunks`, dependency, or build-configuration workaround is used.
 Binding Review/Confirm, selection/open/navigation, and downloads have no URL,
 history, or browser-storage edge. The compatible profile and bound Steam scopes
 expose separate Generate actions and current-result families; the Steam action

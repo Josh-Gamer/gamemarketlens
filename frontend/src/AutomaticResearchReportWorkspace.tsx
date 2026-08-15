@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { lazy, useCallback, useEffect, useRef, useState } from "react";
 
 import Button from "@mui/material/Button";
 import Card from "@mui/material/Card";
@@ -16,17 +16,13 @@ import {
   cancelSteamBrowserPageHandoff,
   cancelSteamPlayerFeedbackBrowserPageHandoff,
   isAbortError,
-  listResearchReportExamples,
   runIgdbGameProfileResearchReport,
   runIgdbSteamPlayerFeedbackResearchReport,
-  runResearchReportExample,
   submitSteamBrowserPageHandoff,
   submitSteamPlayerFeedbackBrowserPageHandoff
 } from "./api";
 import {
   type AutomaticReportResultData,
-  type ResearchReportExampleSummary,
-  type ResearchReportExamplesData,
   type SelectedAutomaticReportResearchObject,
   type SelectedIgdbSteamAutomaticReportResearchObject,
   type SelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData,
@@ -37,6 +33,7 @@ import {
   type AutomaticReportResultTab
 } from "./AutomaticResearchReportResult";
 import { EnvelopeMessages } from "./EnvelopeMessages";
+import { LazyWorkspaceBoundary } from "./LazyWorkspaceBoundary";
 import { StatusChip } from "./components/StatusChip";
 import {
   isSteamBrowserCaptureMessage,
@@ -50,7 +47,6 @@ import cardStyles from "./styles/shared/card.module.css";
 import dialogStyles from "./styles/shared/dialog.module.css";
 import type { ApiEnvelope } from "./types";
 
-type CatalogueStatus = "idle" | "loading" | "ready" | "failed";
 type RunStatus = "idle" | "running" | "completed" | "failed";
 type SteamHandoffStatus =
   | "idle"
@@ -67,6 +63,10 @@ type SteamHandoffStatus =
   | "age_assurance_unsupported";
 type SteamReportCapability = "limited" | "player_feedback";
 export type AutomaticResearchReportSurface = "combined" | "examples" | "hidden" | "selected";
+
+const AutomaticReportTechnicalDemoEntry = lazy(
+  () => import("./lazy/AutomaticReportTechnicalDemoEntry")
+);
 
 function selectedResearchKey(value: SelectedAutomaticReportResearchObject | null): string | null {
   return value
@@ -120,12 +120,10 @@ export function AutomaticResearchReportWorkspace({
   const resolvedSurface = surface ?? (active === false ? "hidden" : "combined");
   const showExamples = resolvedSurface === "combined" || resolvedSurface === "examples";
   const showSelected = resolvedSurface === "combined" || resolvedSurface === "selected";
-  const [catalogueStatus, setCatalogueStatus] = useState<CatalogueStatus>("idle");
-  const [catalogueEnvelope, setCatalogueEnvelope] = useState<ApiEnvelope<ResearchReportExamplesData> | null>(null);
+  const [examplesVisited, setExamplesVisited] = useState(showExamples);
   const [runStatus, setRunStatus] = useState<RunStatus>("idle");
   const [runEnvelope, setRunEnvelope] = useState<ApiEnvelope<AutomaticReportResultData> | null>(null);
   const [completedResult, setCompletedResult] = useState<AutomaticReportResultData | null>(null);
-  const [selectedExampleId, setSelectedExampleId] = useState<string | null>(null);
   const [activeResultTab, setActiveResultTab] = useState<AutomaticReportResultTab>("report");
   const [inspectedClaimId, setInspectedClaimId] = useState<string | null>(null);
   const [steamAppIdInput, setSteamAppIdInput] = useState("");
@@ -139,16 +137,14 @@ export function AutomaticResearchReportWorkspace({
     steamAppId: number;
     steamExpectedTitle: string;
   } | null>(null);
-  const catalogueSequence = useRef(0);
   const runSequence = useRef(0);
-  const catalogueController = useRef<AbortController | null>(null);
   const runController = useRef<AbortController | null>(null);
   const handoffController = useRef<AbortController | null>(null);
   const handoffSequence = useRef(0);
   const pairingToken = useRef<string | null>(null);
   const captureConsumed = useRef(false);
   const runContext = useRef<{
-    kind: "example" | "selected" | "two_source" | "player_feedback";
+    kind: "selected" | "two_source" | "player_feedback";
     key: string;
   } | null>(null);
   const inspectorOpener = useRef<HTMLButtonElement | null>(null);
@@ -169,75 +165,22 @@ export function AutomaticResearchReportWorkspace({
     return true;
   }
 
-  const loadCatalogue = useCallback(async () => {
-    catalogueController.current?.abort();
-    const controller = new AbortController();
-    catalogueController.current = controller;
-    const sequence = ++catalogueSequence.current;
-    setCatalogueStatus("loading");
-    setCatalogueEnvelope(null);
-    try {
-      const envelope = await listResearchReportExamples(controller.signal);
-      if (!mounted.current || sequence !== catalogueSequence.current) return;
-      setCatalogueEnvelope(envelope);
-      setCatalogueStatus(envelope.data ? "ready" : "failed");
-    } catch (error) {
-      if (!isAbortError(error) && mounted.current && sequence === catalogueSequence.current) {
-        setCatalogueStatus("failed");
-      }
-    }
-  }, []);
-
   useEffect(() => {
-    if (showExamples && catalogueStatus === "idle") void loadCatalogue();
-  }, [catalogueStatus, loadCatalogue, showExamples]);
+    if (showExamples) setExamplesVisited(true);
+  }, [showExamples]);
 
   useEffect(() => {
     mounted.current = true;
     return () => {
       mounted.current = false;
-      catalogueSequence.current += 1;
       runSequence.current += 1;
       handoffSequence.current += 1;
-      catalogueController.current?.abort();
       runController.current?.abort();
       handoffController.current?.abort();
       pairingToken.current = null;
       captureConsumed.current = true;
     };
   }, []);
-
-  const runExample = useCallback(async (example: ResearchReportExampleSummary) => {
-    if (runStatus === "running") return;
-    onReportRunStart();
-    runController.current?.abort();
-    const controller = new AbortController();
-    runController.current = controller;
-    const sequence = ++runSequence.current;
-    setSelectedExampleId(example.id);
-    runContext.current = { kind: "example", key: example.id };
-    setRunStatus("running");
-    setRunEnvelope(null);
-    try {
-      const envelope = await runResearchReportExample(example.id, controller.signal, example);
-      if (!mounted.current || sequence !== runSequence.current) return;
-      setRunEnvelope(envelope);
-      if (envelope.data) {
-        inspectorOpener.current = null;
-        setCompletedResult(envelope.data);
-        setActiveResultTab("report");
-        setInspectedClaimId(null);
-        setRunStatus("completed");
-      } else {
-        setRunStatus("failed");
-      }
-    } catch (error) {
-      if (!isAbortError(error) && mounted.current && sequence === runSequence.current) {
-        setRunStatus("failed");
-      }
-    }
-  }, [onReportRunStart, runStatus]);
-
   const runSelectedGame = useCallback(async () => {
     if (!selectedResearchObject || runStatus === "running") return;
     onReportRunStart();
@@ -698,41 +641,28 @@ export function AutomaticResearchReportWorkspace({
     setActiveResultTab(tab);
   }, []);
 
-  const examples = catalogueEnvelope?.data?.examples ?? [];
-  const resultIsSelected = completedResult !== null &&
-    completedResult.operation !== "research_report_example_run";
-  const compatibleResult = completedResult && (
-    resolvedSurface === "combined" ||
-    (showSelected && resultIsSelected) ||
-    (showExamples && !resultIsSelected)
-  ) ? completedResult : null;
+  const compatibleResult = showSelected ? completedResult : null;
   const currentRun = runContext.current;
-  const currentRunVisible = currentRun !== null && (
-    resolvedSurface === "combined" ||
-    (showSelected && currentRun.kind === "selected" && currentRun.key === selectedKey) ||
+  const currentRunVisible = showSelected && currentRun !== null && (
+    (currentRun.kind === "selected" && currentRun.key === selectedKey) ||
     (showSelected && (currentRun.kind === "two_source" || currentRun.kind === "player_feedback") &&
-      currentRun.key === twoSourceKey) ||
-    (showExamples && currentRun.kind === "example" && currentRun.key === selectedExampleId)
+      currentRun.key === twoSourceKey)
   );
   const currentRunKind = currentRunVisible ? currentRun?.kind ?? null : null;
   const handoffBusy = [
     "pairing_beginning", "extension_status_unknown", "waiting_for_capture",
     "capture_received", "browser_page_running"
   ].includes(handoffStatus);
-  const emptyResultGuidance = showSelected
-    ? !selectedResearchObject
-      ? "Confirm an IGDB candidate to make automatic report generation available."
-      : selectedIgdbSteamResearchObject
-        ? "Use Generate report for the confirmed IGDB selection and Steam binding to review Report, Evidence, Markdown, and JSON."
-        : "Generate the selected one-source profile report, or confirm a Steam binding to make Generate report available."
-    : "Explicitly run a checked-in example to review Report, Evidence, Markdown, and JSON.";
+  const emptyResultGuidance = !selectedResearchObject
+    ? "Confirm an IGDB candidate to make automatic report generation available."
+    : selectedIgdbSteamResearchObject
+      ? "Use Generate report for the confirmed IGDB selection and Steam binding to review Report, Evidence, Markdown, and JSON."
+      : "Generate the selected one-source profile report, or confirm a Steam binding to make Generate report available.";
   const failureGuidance = currentRunKind === "player_feedback"
     ? "The latest bounded bilingual player-feedback report attempt failed. The confirmed IGDB selection and Steam binding remain available for another explicit attempt."
     : currentRunKind === "two_source"
       ? "The latest limited IGDB plus Steam Store report attempt failed. The confirmed IGDB selection and Steam binding remain available for another explicit attempt."
-      : currentRunKind === "selected"
-        ? "The latest one-source profile report attempt failed. The confirmed IGDB selection remains available for another explicit attempt."
-        : "The latest checked-in automatic report attempt failed. The checked-in example remains available for another explicit attempt.";
+      : "The latest one-source profile report attempt failed. The confirmed IGDB selection remains available for another explicit attempt.";
 
   return <div className={styles.workspace} hidden={resolvedSurface === "hidden"}>
     {pendingSteamReview ? <Dialog
@@ -771,19 +701,23 @@ export function AutomaticResearchReportWorkspace({
         >Cancel</Button>
       </DialogActions>
     </Dialog> : null}
-    {showExamples ? <Card className={[cardStyles.panel, styles.introduction].join(" ")} component="section">
-      <Typography className={styles.eyebrow} component="p">Technical demo</Typography>
-      <Typography component="h2" id="automatic-report-demo-heading" tabIndex={-1} variant="h2">Automatic report technical demo</Typography>
-      <Typography component="p">
-        Run the unchanged checked-in synthetic automatic-report foundation.
-      </Typography>
-      <ul className={styles.boundaryList}>
-        <li>Checked-in examples remain synthetic and offline by default</li>
-        <li>The catalogue and each example run stay explicit</li>
-        <li>Every result is current-response-only with no report history or persistence</li>
-        <li>No automatic identity confirmation, fallback, or second research source</li>
-      </ul>
-    </Card> : null}
+    {examplesVisited ? <LazyWorkspaceBoundary
+      active={showExamples}
+      boundaryId="automatic-report-technical-demo"
+      label="Automatic report technical demo"
+      onReturn={() => {
+        setExamplesVisited(false);
+        queueMicrotask(() => {
+          document.getElementById("automatic-report-scope-heading")?.focus();
+        });
+      }}
+      returnLabel="Return to report workspace"
+    >
+      <AutomaticReportTechnicalDemoEntry
+        onReportRunStart={onReportRunStart}
+        surface={showExamples ? "examples" : "hidden"}
+      />
+    </LazyWorkspaceBoundary> : null}
 
     {showSelected && !steamOnly ? <Card className={[cardStyles.panel, styles.selectedGamePanel].join(" ")} component="section">
       <div className={styles.sectionHeading}>
@@ -1055,51 +989,13 @@ export function AutomaticResearchReportWorkspace({
       </Typography>
     </Card> : null}
 
-    {showExamples ? <section aria-labelledby="automatic-report-catalogue-heading">
-      <div className={styles.sectionHeading}>
-        <div>
-          <Typography component="h2" id="automatic-report-catalogue-heading" variant="h2">Checked-in report examples</Typography>
-          <Typography component="p">Choose and explicitly run one registry-owned synthetic example.</Typography>
-        </div>
-        <StatusChip
-          label={catalogueStatus === "ready" ? `${examples.length} available` : catalogueStatus === "loading" ? "Loading" : catalogueStatus === "failed" ? "Unavailable" : "Not loaded"}
-          tone={catalogueStatus === "failed" ? "error" : catalogueStatus === "ready" ? "success" : "neutral"}
-        />
-      </div>
-      {catalogueStatus === "loading" ? <p aria-live="polite" role="status">Loading checked-in automatic-report catalogue.</p> : null}
-      {catalogueStatus === "failed" ? <Card className={cardStyles.panel} component="section">
-        <EnvelopeMessages errors={catalogueEnvelope?.errors ?? []} label="Automatic report catalogue messages" warnings={catalogueEnvelope?.warnings ?? []} />
-        <Button className={[buttonStyles.button, buttonStyles.primary].join(" ")} onClick={() => void loadCatalogue()} type="button" variant="contained">
-          Retry catalogue
-        </Button>
-      </Card> : null}
-      {catalogueStatus === "ready" ? <div className={styles.catalogue}>{examples.map((example) => <Card
-        className={[cardStyles.panel, styles.exampleCard, selectedExampleId === example.id ? styles.selectedExample : ""].join(" ")}
-        component="article"
-        key={example.id}
-      >
-        <Typography component="h3" variant="h3">{example.label}</Typography>
-        <Typography component="p">{example.description}</Typography>
-        <Typography className={styles.disclosureText} component="p">{example.disclosure}</Typography>
-        <Button
-          className={[buttonStyles.button, buttonStyles.primary].join(" ")}
-          disabled={runStatus === "running"}
-          onClick={() => void runExample(example)}
-          type="button"
-          variant="contained"
-        >Run automatic report</Button>
-      </Card>)}</div> : null}
-    </section> : null}
-
     {currentRunVisible && runStatus === "running" ? <Card className={[cardStyles.panel, styles.running].join(" ")} component="section">
       <p aria-live="polite" role="status">
         {currentRunKind === "selected"
           ? `Generating one-source profile report for ${selectedResearchObject?.title ?? "the current selection"}.`
           : currentRunKind === "player_feedback"
             ? `Generating a bounded bilingual player-feedback report for ${selectedResearchObject?.title ?? "the current selection"}.`
-          : currentRunKind === "two_source"
-            ? `Generating a limited IGDB plus Steam Store report for ${selectedResearchObject?.title ?? "the current selection"}.`
-            : `Running checked-in automatic report for ${selectedExampleId}.`}
+            : `Generating a limited IGDB plus Steam Store report for ${selectedResearchObject?.title ?? "the current selection"}.`}
       </p>
       {compatibleResult ? <Typography className={styles.disclosureText} component="p">
         The completed report below is the previous successful result. It is not the result of the running attempt.
@@ -1115,7 +1011,7 @@ export function AutomaticResearchReportWorkspace({
         The completed report below is the previous successful result. It does not belong to the failed latest attempt.
       </Typography> : null}
     </Card> : null}
-    {renderCompletedResult && compatibleResult ? <AutomaticResearchReportResult
+    {showSelected && (renderCompletedResult && compatibleResult ? <AutomaticResearchReportResult
       activeTab={activeResultTab}
       data={compatibleResult}
       inspectedClaimId={inspectedClaimId}
@@ -1125,6 +1021,6 @@ export function AutomaticResearchReportWorkspace({
     /> : !renderCompletedResult || currentRunVisible && (runStatus === "running" || runStatus === "failed") ? null : <Card className={[cardStyles.panel, styles.emptyResult].join(" ")} component="section">
       <StatusChip label="No completed automatic report yet" tone="neutral" />
       <Typography component="p">{emptyResultGuidance}</Typography>
-    </Card>}
+    </Card>)}
   </div>;
 }

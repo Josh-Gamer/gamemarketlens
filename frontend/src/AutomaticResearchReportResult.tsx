@@ -21,8 +21,8 @@ import {
   type SelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData,
   type SelectedIgdbSteamPlayerFeedbackResearchReportRunData
 } from "./automaticResearchReport";
-import { downloadText } from "./CompletedResultPanel";
 import { StatusChip } from "./components/StatusChip";
+import { downloadText } from "./downloadText";
 import styles from "./AutomaticResearchReportWorkspace.module.css";
 import buttonStyles from "./styles/shared/button.module.css";
 import cardStyles from "./styles/shared/card.module.css";

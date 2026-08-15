@@ -52,6 +52,14 @@ demos are secondary Advanced tools. Diagnostics are request-free and state-read-
 exact-ID compatibility tool does not mutate ordinary selection. The analysis and synthetic report
 catalogues load once only after entering their own explicit leaf; Project Records
 and Manual Intake draft discovery are likewise deferred to their owning tool.
+At Maintenance.10B, the primary Research route and automatic-report presenter stay
+eager. Saved work and Advanced tools load their same-origin static chunks only on
+first explicit entry, and Project Records loads only after the Custom Analysis
+records leaf opens. Treat those static feature requests separately from backend,
+API, provider, and storage calls. Recent reports remains unavailable in React. The
+build deliberately keeps one visible, unsuppressed >500 kB primary/vendor advisory
+with zero secondary-workspace leakage; no warning threshold, `manualChunks`,
+dependency, or build-configuration workaround is used.
 Project Records requires a backend-configured explicit root; list/show remain
 display-safe and sensitive D1 context is fetched only after an explicit run-scoped
 Open action. The browser never selects or sees the root. Current-analysis mock

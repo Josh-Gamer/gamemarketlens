@@ -1,7 +1,7 @@
 import {
   createCompetitorCandidate,
   type CompetitorMappingCandidate
-} from "./manualIntake";
+} from "./competitorCandidate";
 import type {
   SteamNewsAppResult,
   SteamNewsCandidateFetchData,

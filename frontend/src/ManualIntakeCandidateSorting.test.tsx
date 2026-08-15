@@ -636,16 +636,22 @@ describe("Manual Intake candidate sorting integration", { timeout: 60_000 }, () 
     await screen.findByText("Backend available");
     const initialRequestCount = fetchMock.mock.calls.length;
     fireEvent.click(screen.getByRole("button", { name: "Advanced tools" }));
-    fireEvent.click(screen.getByRole("button", { name: "Open Manual research" }));
-    fireEvent.click(screen.getByRole("button", { name: "Open manual research tools" }));
+    await screen.findByRole("heading", { name: "Advanced tools" });
+    fireEvent.click(await screen.findByRole("button", { name: "Open Manual research" }));
+    await screen.findByRole("heading", { name: "Manual research" });
+    fireEvent.click(await screen.findByRole("button", { name: "Open manual research tools" }));
     submitCompetitorBatch(["Mode rival"]);
     submitFeedbackBatch(["Mode feedback"]);
     chooseSort("Sort competitor candidates", "review_state");
     chooseSort("Sort feedback candidates", "mapping_readiness");
     fireEvent.click(screen.getByRole("button", { name: "Advanced tools" }));
-    fireEvent.click(screen.getByRole("button", { name: "Open Custom analysis" }));
+    await screen.findByRole("heading", { name: "Advanced tools" });
+    fireEvent.click(await screen.findByRole("button", { name: "Open Custom analysis" }));
+    await screen.findByRole("heading", { name: "Custom analysis" });
     fireEvent.click(screen.getByRole("button", { name: "Advanced tools" }));
-    fireEvent.click(screen.getByRole("button", { name: "Open Manual research" }));
+    await screen.findByRole("heading", { name: "Advanced tools" });
+    fireEvent.click(await screen.findByRole("button", { name: "Open Manual research" }));
+    await screen.findByRole("heading", { name: "Manual research" });
 
     expect(screen.getByRole("combobox", { name: "Sort competitor candidates" }))
       .toHaveValue("review_state");

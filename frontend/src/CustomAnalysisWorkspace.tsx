@@ -3,11 +3,11 @@ import TextField from "@mui/material/TextField";
 
 import {
   buildProjectCreateRequest,
-  createProjectMetadata,
-  isAbortError,
   previewCustom,
   runCustom
-} from "./api";
+} from "./customAnalysisApi";
+import { isAbortError } from "./api";
+import { createProjectMetadata } from "./projectRecordsApi";
 import {
   CompletedResultPanel,
   type CompletedResultPanelHandle,

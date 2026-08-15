@@ -126,6 +126,16 @@ diagnostics, Exact-ID IGDB compatibility, Manual research, Custom analysis, and
 Examples and technical demos. Catalogues and Manual Intake draft discovery remain
 lazy and isolated from ordinary selection.
 
+The primary `Research a game` route and automatic-report presenter remain eager.
+Saved work and Advanced tools load their same-origin static feature chunks only on
+first explicit entry; Project Records loads only after opening the Custom Analysis
+records leaf in Saved work. A first-visit static chunk request is not a backend,
+API, provider, or storage request. Recent reports remains unavailable in React.
+The production build intentionally retains one measured, unsuppressed Vite
+over-500 kB advisory owned only by the eager primary/vendor entry, with zero
+secondary-workspace leakage and no threshold, `manualChunks`, dependency, or build-
+configuration workaround.
+
 ### Custom Analysis and analyst decisions
 
 Custom Analysis accepts a small supplied competitor/feedback dataset and

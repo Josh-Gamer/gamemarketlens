@@ -1,11 +1,15 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, useEffect, useRef, useState } from "react";
 
 import Button from "@mui/material/Button";
 import Card from "@mui/material/Card";
 import Typography from "@mui/material/Typography";
 
-import { ProjectRecordsWorkspace } from "./ProjectRecordsWorkspace";
 import { StatusChip } from "./components/StatusChip";
+import {
+  LazyWorkspaceBoundary,
+  type NavigationFocusRequest,
+  useNavigationFocusRequest
+} from "./LazyWorkspaceBoundary";
 import shellStyles from "./styles/app-shell.module.css";
 import buttonStyles from "./styles/shared/button.module.css";
 import cardStyles from "./styles/shared/card.module.css";
@@ -13,8 +17,11 @@ import type { ProjectDetail } from "./types";
 
 type SavedWorkView = "custom-analysis-records" | "overview";
 
+const ProjectRecordsEntry = lazy(() => import("./lazy/ProjectRecordsEntry"));
+
 interface SavedWorkWorkspaceProps {
   active: boolean;
+  focusRequest: NavigationFocusRequest | null;
   handoffDisabled?: boolean;
   handoffDisabledReason?: string;
   onBackToResearch: () => void;
@@ -25,6 +32,7 @@ interface SavedWorkWorkspaceProps {
 
 export function SavedWorkWorkspace({
   active,
+  focusRequest,
   handoffDisabled = false,
   handoffDisabledReason,
   onBackToResearch,
@@ -34,45 +42,39 @@ export function SavedWorkWorkspace({
 }: SavedWorkWorkspaceProps) {
   const [view, setView] = useState<SavedWorkView>("overview");
   const [recordsVisited, setRecordsVisited] = useState(false);
-  const [focusRevision, setFocusRevision] = useState(0);
+  const [recordsFocusRequest, setRecordsFocusRequest] =
+    useState<NavigationFocusRequest | null>(null);
+  const nextFocusRevision = useRef(0);
   const recordsOpener = useRef<HTMLButtonElement | null>(null);
-  const pendingFocus = useRef<{ element: HTMLElement | null; fallbackId: string } | null>(null);
 
-  function scheduleFocus(element: HTMLElement | null, fallbackId: string): void {
-    pendingFocus.current = { element, fallbackId };
-    setFocusRevision((current) => current + 1);
+  function requestFocus(fallbackId: string, preferredElement?: HTMLElement | null): void {
+    setRecordsFocusRequest({
+      fallbackId,
+      preferredElement,
+      revision: ++nextFocusRevision.current
+    });
   }
 
   useEffect(() => {
     if (!active) return;
     setView("overview");
-    scheduleFocus(null, "saved-work-heading");
   }, [active, overviewRevision]);
 
-  useEffect(() => {
-    const request = pendingFocus.current;
-    if (!active || !request) return;
-    pendingFocus.current = null;
-    const requested = request.element;
-    const target = requested?.isConnected && !requested.closest("[hidden]")
-      ? requested
-      : document.getElementById(request.fallbackId);
-    if (!target || target.closest("[hidden]")) return;
-    target.focus();
-  }, [active, focusRevision, view]);
+  useNavigationFocusRequest(active && view === "overview", focusRequest);
+  useNavigationFocusRequest(active && view === "overview", recordsFocusRequest);
 
   function openCustomAnalysisRecords(opener: HTMLButtonElement): void {
     recordsOpener.current = opener;
     setRecordsVisited(true);
     setView("custom-analysis-records");
     onNavigationAnnouncement("Custom Analysis records opened.");
-    scheduleFocus(null, "project-list-heading");
+    requestFocus("project-list-heading");
   }
 
   function backToOverview(): void {
     setView("overview");
     onNavigationAnnouncement("Saved work overview opened. Current record state was preserved.");
-    scheduleFocus(recordsOpener.current, "saved-work-heading");
+    requestFocus("saved-work-heading", recordsOpener.current);
   }
 
   const recordsActive = active && view === "custom-analysis-records";
@@ -150,13 +152,20 @@ export function SavedWorkWorkspace({
       </Button>
     </nav>
 
-    <section aria-labelledby="project-list-heading" hidden={!recordsActive}>
-      {recordsVisited ? <ProjectRecordsWorkspace
+    {recordsVisited ? <LazyWorkspaceBoundary
+      active={recordsActive}
+      boundaryId="project-records"
+      focusRequest={recordsFocusRequest}
+      label="Custom Analysis records"
+      onReturn={backToOverview}
+      returnLabel="Back to Saved work"
+    >
+      <ProjectRecordsEntry
         active={recordsActive}
         handoffDisabled={handoffDisabled}
         handoffDisabledReason={handoffDisabledReason}
         onRequestContextHandoff={onRequestContextHandoff}
-      /> : null}
-    </section>
+      />
+    </LazyWorkspaceBoundary> : null}
   </>;
 }
