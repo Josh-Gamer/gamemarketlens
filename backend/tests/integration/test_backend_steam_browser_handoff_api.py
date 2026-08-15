@@ -356,7 +356,9 @@ def test_exact_age_gate_begin_submit_flow_is_atomic_and_distinct() -> None:
         "rendered_markdown",
         "json_export",
         "run_metadata",
+        "history_capture",
     ]
+    assert data["history_capture"] == "not_configured"
     assert data["operation"] == "research_report_igdb_steam_store_browser_page_run"
     assert list(data["research_sources"]) == [
         "igdb_game_profile",

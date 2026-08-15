@@ -80,8 +80,8 @@ Every current automatic-report family uses the same presenter:
 - the exact twelve-section index reflows three/two/one columns;
 - Top findings and claim → fact → source inspection preserve deterministic
   focus round trips;
-- Report, Evidence, Markdown, and JSON views plus browser-local downloads are
-  current-response-only.
+- Report, Evidence, Markdown, and JSON views plus browser-local downloads operate
+  on the current response.
 
 ### Selected-game report scope matrix
 
@@ -114,8 +114,10 @@ The current top-level information architecture is **Research a game**, **Saved
 work**, and **Advanced tools**. Saved work is a frontend umbrella, not a new
 persistence service: **Custom Analysis records** is the available leaf over the
 existing Project Records API/storage contract, while **Recent reports** truthfully
-states that automatic-report history is not available in this build. Initial mount
-requests health only; opening the Saved work overview sends no additional request,
+states that its browse/reopen/download/delete interface is not available yet.
+Eligible selected-game reports can be retained only when the backend has an
+explicit independent report-history root. Initial mount requests health only;
+opening the Saved work overview sends no additional request or history API call,
 and `/api/projects` is first requested only after explicitly opening Custom
 Analysis records.
 
@@ -150,7 +152,7 @@ explicit opt-in can capture one immutable read-only decision projection.
 | Surface | Current role |
 | --- | --- |
 | React | Complete current product/reviewer UI: primary selected-game workflow and broader analyst workspace |
-| FastAPI | Local thin delivery wrapper with exactly 23 method/path operations and 22 health capabilities |
+| FastAPI | Local thin delivery wrapper with exactly 26 method/path operations and 26 health capabilities |
 | CLI | Shortest credential-free/headless shared-service proof for examples, Custom preview/run, synthetic automatic reports, and metadata-only project operations |
 | Chrome/Edge WebExtension | Optional explicit active-tab Steam product-page handoff after the exact eligible age-gate outcome |
 
@@ -161,7 +163,7 @@ citation validation, report assembly, or persistence semantics.
 The local FastAPI wrapper is a delivery boundary, not a separate analysis
 platform. The exact route inventory and module ownership live in the
 [current architecture](docs/architecture.md); the README intentionally reports
-only the stable 23-operation / 22-capability summary so public product guidance
+only the stable 26-operation / 26-capability summary so public product guidance
 does not duplicate the route contract.
 
 ## Trust and evidence
@@ -216,11 +218,14 @@ automatic-report OpenAI path is stage-bounded, uses structured output,
 `store=False`, no tools, no retry, and no silent fallback. Tests use fixtures or
 injected fakes and make no live provider requests.
 
-Automatic reports are current-response-only and create no Project Record or
-report history. User-facing Custom Analysis records use the existing technical
-Project Records contract: they retain supplied-input metadata by default and may
+Eligible selected-game automatic reports create no Project Record. With no
+`GMI_REPORT_HISTORY_ROOT` they remain current-response-only; with an explicit
+backend-only root, the successful public Markdown/JSON publication can be captured
+in the separate immutable global-latest-five automatic-report history. User-facing
+Custom Analysis records retain supplied-input metadata by default and may
 optionally retain one bounded decision projection. They contain no raw uploads or
-full report snapshots and do not share a storage model with future Recent reports.
+full report snapshots and do not share a storage model with automatic-report
+history.
 
 ## Quick demo
 
@@ -317,7 +322,9 @@ npm run dev
 Vite serves `http://127.0.0.1:5173` and proxies `/api` to
 `http://127.0.0.1:8000` by default. Set `GMI_PROJECT_STORAGE_ROOT` in the
 backend process only when demonstrating Project Records; the browser never
-selects or receives that root.
+selects or receives that root. Separately set `GMI_REPORT_HISTORY_ROOT` only to
+enable selected-report capture and the backend history list/read/delete API. A
+blank or unset report root disables capture and makes those routes unavailable.
 
 ### Run CLI proofs
 
@@ -456,10 +463,10 @@ as plaintext JSON under a backend-configured local root. Raw uploads, full
 local paths, and full generated Markdown/JSON report snapshots are not retained;
 fresh files and a new preview are required for another analysis run.
 
-Saved work does not merge persistence models. Recent reports is not implemented;
-selected-game automatic reports remain current-response-only. Bounded local
-retention, read-only reopen, exact Markdown/JSON download, and delete require
-separately approved report-history storage and API slices.
+Saved work does not merge persistence models. Backend automatic-report capture
+and list/read/delete API are implemented, but the Recent reports UI remains
+non-interactive: browsing, reopening, downloading historical artifacts, and
+deleting them from React require the separately approved G12.3 slice.
 
 ## Configuration and provider boundaries
 
@@ -484,12 +491,21 @@ GMI_RESEARCH_REPORT_OPENAI_MODEL=
 
 GMI_IGDB_CLIENT_ID=
 GMI_IGDB_CLIENT_SECRET=
+
+GMI_PROJECT_STORAGE_ROOT=
+GMI_REPORT_HISTORY_ROOT=
 ```
 
 Missing optional configuration disables only the affected operation. Provider
 failure never silently falls back to mock. Credentials, tokens, Cookies,
 `.env` contents, raw provider responses, private paths, and stack traces are not
 published in reports or exports.
+
+`GMI_REPORT_HISTORY_ROOT` is optional, backend-only, and independent from
+`GMI_PROJECT_STORAGE_ROOT`. It retains eligible exact public report artifacts as
+plaintext local files with a global latest-five policy. There is no automatic TTL,
+application-layer encryption, or secure-erase guarantee; deletion is best-effort,
+and operating-system backup or cloud-sync behavior is outside the application.
 
 The current automatic-report source methods are deliberately narrow:
 

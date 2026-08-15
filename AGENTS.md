@@ -603,8 +603,21 @@ creates no second Source Record or model input, and changes no operation, public
   Steam-backed path; Wikidata-only Steam attachment and a true IGDB + Wikidata +
   Steam report remain separately gated. Advanced diagnostics are read-only,
   exact-ID IGDB compatibility is isolated, and explicit Manual research handoff
-  carries only title scope. The runtime remains exactly twenty-three operations
-  and twenty-two health capabilities.
+  carries only title scope. At G11D delivery the runtime remained exactly twenty-
+  three operations and twenty-two health capabilities.
+`Phase 6G-G12.1 — Automatic-Report History Storage Foundation` adds the
+independent backend-only immutable global-latest-five storage/service contract for
+eligible public automatic reports, including canonical bytes, lineage,
+transaction/reconciliation, cleanup-pending, and explicit plaintext-retention
+semantics. It exposes no API or React behavior. `Phase 6G-G12.2 — Automatic-
+Report History Capture and API` wires only the seven selected-game success paths
+to that service after final public projection and worst-case envelope validation,
+using `saved`, `not_configured`, or `save_failed` as the appended delivery status.
+It adds backend list/read/delete history operations and four health capabilities,
+bringing current inventory to exactly twenty-six operations and twenty-six
+capabilities. Its independent optional `GMI_REPORT_HISTORY_ROOT` never reuses
+Project Records. React displays capture status only; Recent reports remains
+non-interactive with no history request, browse, reopen, download, or delete UI.
 `Maintenance.3 — Portfolio Identity, Favicon, and Cross-Surface Brand Foundation`
 is the current stable presentation authority for the canonical public product name
 `Game Market Intelligence Agent` and approved short form `GMI`.
@@ -965,14 +978,15 @@ The durable runtime baseline is:
   age-gate outcome exposes the existing explicit Prepare/extension continuation;
 - one top-level `Saved work` action opens a frontend information-architecture
   overview without making a persistence request. `Recent reports` is explicitly
-  unavailable in the current build because selected-game automatic reports remain
-  current-response-only. The available `Custom Analysis records` leaf reuses the
+  unavailable as a React browse/reopen/delete surface even though eligible reports
+  may now be retained by a backend configured with an explicit independent history
+  root. The overview makes no history request. The available `Custom Analysis records` leaf reuses the
   unchanged technical Project Records API/storage contract and requests
   `/api/projects` only after explicit entry. Saved work does not merge storage
-  models, and future automatic-report history must not be implemented through
+  models, and automatic-report history must not be implemented through
   `/api/projects`, `ProjectPersistenceService`, or a hidden localStorage,
-  sessionStorage, or IndexedDB fallback. Recent reports requires separately
-  approved storage, API, capture, and frontend runtime slices;
+  sessionStorage, or IndexedDB fallback. Recent reports browsing requires the
+  separately approved G12.3 frontend runtime slice;
 - one secondary `Advanced tools` action opens exactly five tools: `Game identity
   diagnostics`, `Exact-ID IGDB compatibility`, `Manual research`, `Custom
   analysis`, and `Examples and technical demos`.

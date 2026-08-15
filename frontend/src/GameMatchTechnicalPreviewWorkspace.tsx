@@ -975,7 +975,7 @@ export function GameResearchWorkspace({
       <ul className={styles.boundaries}>
         <li>Search and selection make no agent, LLM, or report call.</li>
         <li>Identity records scope research; they are not report evidence.</li>
-        <li>Reports and bindings are volatile current-response state with no history or persistence.</li>
+        <li>Report capture status is returned after generation; identity selection and Steam binding remain volatile browser state.</li>
       </ul>
     </Card>
 
@@ -1104,7 +1104,7 @@ export function GameResearchWorkspace({
         {reportState === "pending" ? "Generating profile report…" : "Generate profile report"}
       </Button>
       {reportState === "pending" && compatibleReport ? <Typography component="p">The previous compatible profile report remains reviewable while this attempt runs.</Typography> : null}
-      {reportState === "failed" ? <EnvelopeMessages errors={reportEnvelope?.errors ?? []} label="Profile report messages" warnings={reportEnvelope?.warnings ?? []} /> : null}
+      {reportEnvelope && (reportEnvelope.errors.length > 0 || reportEnvelope.warnings.length > 0) ? <EnvelopeMessages errors={reportEnvelope.errors} label="Profile report messages" warnings={reportEnvelope.warnings} /> : null}
     </Card> : null}
     {selected && !steamEligible ? <Card className={[cardStyles.panel, styles.selected].join(" ")} component="section">
       <Typography component="h3" variant="h3">Steam-backed report unavailable</Typography>

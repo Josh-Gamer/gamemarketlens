@@ -478,6 +478,7 @@ def test_api_returns_exact_current_response_contract_and_no_store() -> None:
     assert envelope["warnings"] == [] and envelope["errors"] == []
     data = envelope["data"]
     assert data["operation"] == "research_report_wikidata_game_profile_run"
+    assert data["history_capture"] == "not_configured"
     assert data["research_source"] == {
         "provider": "wikidata",
         "wikidata_qid": "Q42",
@@ -614,7 +615,7 @@ def test_route_inventory_and_health_publish_only_the_new_operation() -> None:
         if method in {"GET", "POST", "DELETE"}
     }
     assert ("POST", _PATH) in method_paths
-    assert len(method_paths) == 23
+    assert len(method_paths) == 26
     capabilities = client.get("/api/health").json()["data"]["capabilities"]
     assert "research_report_wikidata_game_profile_run" in capabilities
-    assert len(capabilities) == 22
+    assert len(capabilities) == 26

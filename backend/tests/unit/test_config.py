@@ -10,6 +10,8 @@ PROVIDER_ENV_NAMES = (
     "OPENAI_API_KEY",
     "GMI_IGDB_CLIENT_ID",
     "GMI_IGDB_CLIENT_SECRET",
+    "GMI_PROJECT_STORAGE_ROOT",
+    "GMI_REPORT_HISTORY_ROOT",
 )
 
 
@@ -42,6 +44,7 @@ def test_settings_load_committed_env_example(monkeypatch: MonkeyPatch) -> None:
     assert settings.openai_model is None
     assert settings.research_report_provider == "mock"
     assert settings.research_report_openai_model is None
+    assert settings.report_history_root is None
 
 
 def test_environment_configures_openai_and_masks_key(
@@ -69,12 +72,27 @@ def test_blank_optional_provider_values_are_unset(
     monkeypatch.setenv("OPENAI_API_KEY", "   ")
     monkeypatch.setenv("OPENAI_MODEL", "   ")
     monkeypatch.setenv("GMI_RESEARCH_REPORT_OPENAI_MODEL", "   ")
+    monkeypatch.setenv("GMI_REPORT_HISTORY_ROOT", "   ")
 
     settings = load_settings(None)
 
     assert settings.openai_api_key is None
     assert settings.openai_model is None
     assert settings.research_report_openai_model is None
+    assert settings.report_history_root is None
+
+
+def test_report_history_root_is_explicit_and_independent(
+    monkeypatch: MonkeyPatch,
+) -> None:
+    _clear_provider_environment(monkeypatch)
+    monkeypatch.setenv("GMI_PROJECT_STORAGE_ROOT", "project-records")
+    monkeypatch.setenv("GMI_REPORT_HISTORY_ROOT", "automatic-report-history")
+
+    settings = load_settings(None)
+
+    assert str(settings.project_storage_root) == "project-records"
+    assert str(settings.report_history_root) == "automatic-report-history"
 
 
 def test_research_report_provider_is_independent(

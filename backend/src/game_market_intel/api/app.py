@@ -63,6 +63,20 @@ from game_market_intel.api.project_records import (
     list_projects_data,
     show_project_data,
 )
+from game_market_intel.api.report_history import (
+    MAX_REPORT_HISTORY_DELETE_RESPONSE_BYTES,
+    MAX_REPORT_HISTORY_DETAIL_RESPONSE_BYTES,
+    MAX_REPORT_HISTORY_LIST_RESPONSE_BYTES,
+    REPORT_HISTORY_PATH,
+    AutomaticReportHistoryApiProjectionError,
+    AutomaticReportHistoryEnvelopeSizeError,
+    capture_successful_automatic_report,
+    history_delete_data,
+    history_list_data,
+    history_read_data,
+    is_valid_report_id,
+    project_history_api_error,
+)
 from game_market_intel.api.research_report_examples import (
     MAX_RESEARCH_REPORT_API_RESPONSE_BYTES,
     RESEARCH_REPORT_EXAMPLE_RUN_PATH,
@@ -122,6 +136,7 @@ from game_market_intel.services.projects import (
     ProjectCaptureConflictError,
     ProjectPersistenceService,
 )
+from game_market_intel.services.report_history import AutomaticReportHistoryService
 from game_market_intel.services.research_reports import (
     ResearchReportPipelineError,
     run_research_report_example,
@@ -206,6 +221,7 @@ from game_market_intel.storage import (
     StorageVersionError,
     StorageWriteError,
 )
+from game_market_intel.storage.errors import AutomaticReportHistoryError
 
 _CUSTOM_PATHS = frozenset({"/api/custom/preview", "/api/custom/run"})
 _PROJECT_CREATE_PATH = "/api/projects"
@@ -240,6 +256,9 @@ type ErrorCategory = Literal[
     "citation_validation",
     "persistence_root",
     "project_record",
+    "report_history_input",
+    "report_history_root",
+    "report_history_record",
     "source_input",
     "source_timeout",
     "source_rate_limited",
@@ -891,10 +910,24 @@ def create_app(
     selected_igdb_steam_player_feedback_browser_report_service: (
         SelectedIgdbSteamPlayerFeedbackBrowserResearchReportService | None
     ) = None,
+    report_history_service: AutomaticReportHistoryService | None = None,
 ) -> FastAPI:
     """Create the local backend wrapper without requiring credentials."""
 
     runtime_settings = settings or load_settings(env_file=None)
+    resolved_report_history_service = report_history_service
+
+    def resolve_report_history_service() -> AutomaticReportHistoryService | None:
+        nonlocal resolved_report_history_service
+        if (
+            resolved_report_history_service is None
+            and runtime_settings.report_history_root is not None
+        ):
+            resolved_report_history_service = AutomaticReportHistoryService(
+                runtime_settings.report_history_root
+            )
+        return resolved_report_history_service
+
     resolved_research_report_runner = research_report_runner or (
         lambda example_id: run_research_report_example(
             example_id,
@@ -1059,28 +1092,150 @@ def create_app(
         openapi_url=None,
     )
 
+    def captured_report_response(
+        data: dict[str, Any],
+        *,
+        response_too_large_message: str,
+        warnings: Sequence[ApiWarning] = (),
+    ) -> JSONResponse:
+        existing_warnings = tuple(
+            warning.model_dump(mode="json") for warning in warnings
+        )
+        try:
+            outcome = capture_successful_automatic_report(
+                data,
+                existing_warnings=existing_warnings,
+                service=resolve_report_history_service(),
+                response_byte_limit=MAX_RESEARCH_REPORT_API_RESPONSE_BYTES,
+            )
+        except AutomaticReportHistoryEnvelopeSizeError:
+            return _json_response(
+                _error("invalid_export", response_too_large_message),
+                status_code=500,
+            )
+        projected_warnings = list(warnings)
+        if outcome.warning is not None:
+            projected_warnings.append(ApiWarning(**outcome.warning.public_dict()))
+        return _json_response(
+            ApiEnvelope(data=outcome.data, warnings=projected_warnings),
+            status_code=200,
+        )
+
+    async def history_request_input_error(
+        request: Request,
+        *,
+        report_id: str | None = None,
+    ) -> JSONResponse | None:
+        if report_id is not None and not is_valid_report_id(report_id):
+            return _json_response(
+                _error(
+                    "report_history_input",
+                    "The automatic-report history ID is invalid.",
+                    field="report_id",
+                ),
+                status_code=400,
+            )
+        if request.query_params:
+            return _json_response(
+                _error(
+                    "report_history_input",
+                    "Automatic-report history operations accept no query parameters.",
+                ),
+                status_code=400,
+            )
+        if request.headers.get("content-type") is not None:
+            return _json_response(
+                _error(
+                    "report_history_input",
+                    "Automatic-report history operations accept no request body.",
+                ),
+                status_code=400,
+            )
+        async for chunk in request.stream():
+            if chunk:
+                return _json_response(
+                    _error(
+                        "report_history_input",
+                        "Automatic-report history operations accept no request body.",
+                    ),
+                    status_code=400,
+                )
+        return None
+
+    def required_report_history_service() -> AutomaticReportHistoryService:
+        service = resolve_report_history_service()
+        if service is None:
+            raise _ApiRequestError(
+                category="report_history_root",
+                message=(
+                    "Automatic report history requires restarting the local backend "
+                    "with an explicit report history root."
+                ),
+                status_code=503,
+            )
+        return service
+
+    def history_success_response(
+        data: dict[str, Any], *, response_byte_limit: int
+    ) -> JSONResponse:
+        envelope = _success(data)
+        try:
+            response_bytes = len(envelope.model_dump_json().encode("utf-8", "strict"))
+        except (TypeError, ValueError, UnicodeError):
+            response_bytes = response_byte_limit + 1
+        if response_bytes > response_byte_limit:
+            return _json_response(
+                _error(
+                    "report_history_record",
+                    "Automatic-report history could not be read safely.",
+                ),
+                status_code=409,
+            )
+        return _json_response(envelope, status_code=200)
+
+    def history_error_response(
+        error: AutomaticReportHistoryError,
+        *,
+        action: Literal["list", "read", "delete"],
+    ) -> JSONResponse:
+        projected = project_history_api_error(error, action=action)
+        return _json_response(
+            _error(
+                projected.category,
+                projected.message,
+                field=projected.field,
+            ),
+            status_code=projected.status_code,
+        )
+
     @backend.middleware("http")
     async def _volatile_operations_no_store(
         request: Request,
         call_next: Callable[[Request], Awaitable[Response]],
     ) -> Response:
         response = await call_next(request)
-        if request.url.path in {
-            _STEAM_NEWS_LOCAL_PATH,
-            _IDENTITY_LOCAL_PATH,
-            _WIKIDATA_IDENTITY_LOCAL_PATH,
-            GAME_IDENTITY_MATCH_RESOLVE_PATH,
-            RESEARCH_REPORT_EXAMPLES_PATH,
-            IGDB_GAME_PROFILE_REPORT_PATH,
-            WIKIDATA_GAME_PROFILE_REPORT_PATH,
-            IGDB_WIKIDATA_GAME_PROFILE_REPORT_PATH,
-            IGDB_STEAM_STORE_REPORT_PATH,
-            IGDB_STEAM_STORE_USER_PAGE_PATH,
-            IGDB_STEAM_PLAYER_FEEDBACK_REPORT_PATH,
-            IGDB_STEAM_PLAYER_FEEDBACK_USER_PAGE_PATH,
-        } or (
-            request.url.path.startswith(f"{RESEARCH_REPORT_EXAMPLES_PATH}/")
-            and request.url.path.endswith("/run")
+        if (
+            request.url.path
+            in {
+                _STEAM_NEWS_LOCAL_PATH,
+                _IDENTITY_LOCAL_PATH,
+                _WIKIDATA_IDENTITY_LOCAL_PATH,
+                GAME_IDENTITY_MATCH_RESOLVE_PATH,
+                RESEARCH_REPORT_EXAMPLES_PATH,
+                IGDB_GAME_PROFILE_REPORT_PATH,
+                WIKIDATA_GAME_PROFILE_REPORT_PATH,
+                IGDB_WIKIDATA_GAME_PROFILE_REPORT_PATH,
+                IGDB_STEAM_STORE_REPORT_PATH,
+                IGDB_STEAM_STORE_USER_PAGE_PATH,
+                IGDB_STEAM_PLAYER_FEEDBACK_REPORT_PATH,
+                IGDB_STEAM_PLAYER_FEEDBACK_USER_PAGE_PATH,
+            }
+            or request.url.path == REPORT_HISTORY_PATH
+            or request.url.path.startswith(f"{REPORT_HISTORY_PATH}/")
+            or (
+                request.url.path.startswith(f"{RESEARCH_REPORT_EXAMPLES_PATH}/")
+                and request.url.path.endswith("/run")
+            )
         ):
             response.headers["Cache-Control"] = "no-store"
         return response
@@ -1217,6 +1372,10 @@ def create_app(
                     "research_report_igdb_steam_store_browser_page_handoff",
                     "research_report_igdb_steam_store_player_feedback_run",
                     "research_report_igdb_steam_store_player_feedback_browser_page_handoff",
+                    "research_report_history_capture",
+                    "research_report_history_list",
+                    "research_report_history_read",
+                    "research_report_history_delete",
                 ],
             }
         )
@@ -1326,19 +1485,12 @@ def create_app(
                     "The selected-game automatic report failed safely."
                 ),
             )
-        if (
-            projected_success_envelope_size(data)
-            > MAX_RESEARCH_REPORT_API_RESPONSE_BYTES
-        ):
-            return _json_response(
-                _error(
-                    "invalid_export",
-                    "The selected-game automatic-report response exceeded its bounded "
-                    "size.",
-                ),
-                status_code=500,
-            )
-        return _success(data)
+        return captured_report_response(
+            data,
+            response_too_large_message=(
+                "The selected-game automatic-report response exceeded its bounded size."
+            ),
+        )
 
     @backend.post(WIKIDATA_GAME_PROFILE_REPORT_PATH, response_model=ApiEnvelope)
     async def run_selected_wikidata_game_profile_report(
@@ -1374,19 +1526,13 @@ def create_app(
                     "The exact-QID Wikidata automatic report failed safely."
                 ),
             )
-        if (
-            projected_success_envelope_size(data)
-            > MAX_RESEARCH_REPORT_API_RESPONSE_BYTES
-        ):
-            return _json_response(
-                _error(
-                    "invalid_export",
-                    "The exact-QID Wikidata automatic-report response exceeded its "
-                    "bounded size.",
-                ),
-                status_code=500,
-            )
-        return _success(data)
+        return captured_report_response(
+            data,
+            response_too_large_message=(
+                "The exact-QID Wikidata automatic-report response exceeded its "
+                "bounded size."
+            ),
+        )
 
     @backend.post(
         IGDB_WIKIDATA_GAME_PROFILE_REPORT_PATH,
@@ -1428,33 +1574,24 @@ def create_app(
                     "The combined exact-source automatic report failed safely."
                 ),
             )
-        envelope = ApiEnvelope(
-            data=data,
-            warnings=[
-                ApiWarning(
-                    category=warning,
-                    message=(
-                        "The fresh cross-source relation could not be revalidated; "
-                        "source-local report coverage remains explicit."
-                    ),
-                )
-                for warning in result.warnings
-            ],
-        )
-        try:
-            response_size = len(envelope.model_dump_json().encode("utf-8", "strict"))
-        except (TypeError, ValueError, UnicodeError):
-            response_size = MAX_RESEARCH_REPORT_API_RESPONSE_BYTES + 1
-        if response_size > MAX_RESEARCH_REPORT_API_RESPONSE_BYTES:
-            return _json_response(
-                _error(
-                    "invalid_export",
-                    "The combined exact-source automatic-report response exceeded "
-                    "its bounded size.",
+        warnings = [
+            ApiWarning(
+                category=warning,
+                message=(
+                    "The fresh cross-source relation could not be revalidated; "
+                    "source-local report coverage remains explicit."
                 ),
-                status_code=500,
             )
-        return _json_response(envelope, status_code=200)
+            for warning in result.warnings
+        ]
+        return captured_report_response(
+            data,
+            response_too_large_message=(
+                "The combined exact-source automatic-report response exceeded "
+                "its bounded size."
+            ),
+            warnings=warnings,
+        )
 
     @backend.post(IGDB_STEAM_STORE_REPORT_PATH, response_model=ApiEnvelope)
     async def run_selected_igdb_steam_store_report(
@@ -1500,19 +1637,13 @@ def create_app(
                     "The limited multi-source automatic report failed safely."
                 ),
             )
-        if (
-            projected_success_envelope_size(data)
-            > MAX_RESEARCH_REPORT_API_RESPONSE_BYTES
-        ):
-            return _json_response(
-                _error(
-                    "invalid_export",
-                    "The limited multi-source automatic-report response exceeded "
-                    "its bounded size.",
-                ),
-                status_code=500,
-            )
-        return _success(data)
+        return captured_report_response(
+            data,
+            response_too_large_message=(
+                "The limited multi-source automatic-report response exceeded "
+                "its bounded size."
+            ),
+        )
 
     @backend.post(IGDB_STEAM_STORE_USER_PAGE_PATH, response_model=ApiEnvelope)
     async def run_selected_igdb_steam_store_user_page(
@@ -1587,19 +1718,13 @@ def create_app(
                     "The browser-assisted limited report failed safely."
                 ),
             )
-        if (
-            projected_success_envelope_size(data)
-            > MAX_RESEARCH_REPORT_API_RESPONSE_BYTES
-        ):
-            return _json_response(
-                _error(
-                    "invalid_export",
-                    "The browser-assisted automatic-report response exceeded its "
-                    "bounded size.",
-                ),
-                status_code=500,
-            )
-        return _success(data)
+        return captured_report_response(
+            data,
+            response_too_large_message=(
+                "The browser-assisted automatic-report response exceeded its "
+                "bounded size."
+            ),
+        )
 
     @backend.post(
         IGDB_STEAM_PLAYER_FEEDBACK_REPORT_PATH,
@@ -1653,18 +1778,12 @@ def create_app(
                     "The bilingual player-feedback report failed safely."
                 ),
             )
-        if (
-            projected_success_envelope_size(data)
-            > MAX_RESEARCH_REPORT_API_RESPONSE_BYTES
-        ):
-            return _json_response(
-                _error(
-                    "invalid_export",
-                    "The bilingual player-feedback response exceeded its bounded size.",
-                ),
-                status_code=500,
-            )
-        return _success(data)
+        return captured_report_response(
+            data,
+            response_too_large_message=(
+                "The bilingual player-feedback response exceeded its bounded size."
+            ),
+        )
 
     @backend.post(
         IGDB_STEAM_PLAYER_FEEDBACK_USER_PAGE_PATH,
@@ -1750,19 +1869,13 @@ def create_app(
                     "safely."
                 ),
             )
-        if (
-            projected_success_envelope_size(data)
-            > MAX_RESEARCH_REPORT_API_RESPONSE_BYTES
-        ):
-            return _json_response(
-                _error(
-                    "invalid_export",
-                    "The browser-assisted bilingual player-feedback response "
-                    "exceeded its bounded size.",
-                ),
-                status_code=500,
-            )
-        return _success(data)
+        return captured_report_response(
+            data,
+            response_too_large_message=(
+                "The browser-assisted bilingual player-feedback response "
+                "exceeded its bounded size."
+            ),
+        )
 
     @backend.post(_IDENTITY_LOCAL_PATH, response_model=ApiEnvelope)
     async def resolve_game_identity(
@@ -1875,6 +1988,83 @@ def create_app(
             ],
         )
         return _json_response(envelope, status_code=result.status_code)
+
+    @backend.get(REPORT_HISTORY_PATH, response_model=ApiEnvelope)
+    async def list_report_history(http_request: Request) -> JSONResponse:
+        input_error = await history_request_input_error(http_request)
+        if input_error is not None:
+            return input_error
+        try:
+            result = required_report_history_service().list()
+            data = history_list_data(result).model_dump(mode="json")
+        except _ApiRequestError as exc:
+            return _api_request_error_response(exc)
+        except AutomaticReportHistoryError as exc:
+            return history_error_response(exc, action="list")
+        except AutomaticReportHistoryApiProjectionError:
+            return _json_response(
+                _error(
+                    "report_history_record",
+                    "Automatic-report history could not be read safely.",
+                ),
+                status_code=409,
+            )
+        return history_success_response(
+            data,
+            response_byte_limit=MAX_REPORT_HISTORY_LIST_RESPONSE_BYTES,
+        )
+
+    @backend.get(f"{REPORT_HISTORY_PATH}/{{report_id}}", response_model=ApiEnvelope)
+    async def read_report_history(
+        report_id: str,
+        http_request: Request,
+    ) -> JSONResponse:
+        input_error = await history_request_input_error(
+            http_request, report_id=report_id
+        )
+        if input_error is not None:
+            return input_error
+        try:
+            result = required_report_history_service().read(report_id)
+            data = history_read_data(result).model_dump(mode="json")
+        except _ApiRequestError as exc:
+            return _api_request_error_response(exc)
+        except AutomaticReportHistoryError as exc:
+            return history_error_response(exc, action="read")
+        except AutomaticReportHistoryApiProjectionError:
+            return _json_response(
+                _error(
+                    "report_history_record",
+                    "Automatic-report history could not be read safely.",
+                ),
+                status_code=409,
+            )
+        return history_success_response(
+            data,
+            response_byte_limit=MAX_REPORT_HISTORY_DETAIL_RESPONSE_BYTES,
+        )
+
+    @backend.delete(f"{REPORT_HISTORY_PATH}/{{report_id}}", response_model=ApiEnvelope)
+    async def delete_report_history(
+        report_id: str,
+        http_request: Request,
+    ) -> JSONResponse:
+        input_error = await history_request_input_error(
+            http_request, report_id=report_id
+        )
+        if input_error is not None:
+            return input_error
+        try:
+            result = required_report_history_service().delete(report_id)
+            data = history_delete_data(result).model_dump(mode="json")
+        except _ApiRequestError as exc:
+            return _api_request_error_response(exc)
+        except AutomaticReportHistoryError as exc:
+            return history_error_response(exc, action="delete")
+        return history_success_response(
+            data,
+            response_byte_limit=MAX_REPORT_HISTORY_DELETE_RESPONSE_BYTES,
+        )
 
     @backend.post("/api/projects", response_model=ApiEnvelope)
     def create_project(

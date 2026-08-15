@@ -426,7 +426,9 @@ def test_api_returns_exact_atomic_two_source_contract() -> None:
         "rendered_markdown",
         "json_export",
         "run_metadata",
+        "history_capture",
     ]
+    assert data["history_capture"] == "not_configured"
     assert data["operation"] == "research_report_igdb_steam_store_profile_run"
     assert list(data["research_sources"]) == [
         "igdb_game_profile",
@@ -919,11 +921,17 @@ def test_route_inventory_and_health_include_g10b_capabilities() -> None:
         if route.path.startswith("/api/")
     }
 
-    assert len(method_paths) == 23
+    assert len(method_paths) == 26
     assert ("POST", _PATH) in method_paths
     capabilities = client.get("/api/health").json()["data"]["capabilities"]
-    assert capabilities[-2:] == [
+    assert capabilities[-6:-4] == [
         "research_report_igdb_steam_store_player_feedback_run",
         "research_report_igdb_steam_store_player_feedback_browser_page_handoff",
     ]
-    assert len(capabilities) == 22
+    assert capabilities[-4:] == [
+        "research_report_history_capture",
+        "research_report_history_list",
+        "research_report_history_read",
+        "research_report_history_delete",
+    ]
+    assert len(capabilities) == 26

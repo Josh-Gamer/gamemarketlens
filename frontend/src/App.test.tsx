@@ -554,6 +554,8 @@ describe("App", { timeout: 15_000 }, () => {
     const recentReportsCard = screen.getByRole("heading", { name: "Recent reports" }).closest("article");
     expect(recentReportsCard).not.toBeNull();
     expect(within(recentReportsCard!).getByText("Not available yet")).toBeInTheDocument();
+    expect(within(recentReportsCard!).getByText(/Eligible reports may now be retained by a configured backend/))
+      .toBeInTheDocument();
     expect(within(recentReportsCard!).queryByRole("button")).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Custom Analysis records" })).toBeInTheDocument();
     expect(vi.mocked(fetch).mock.calls.map(([path]) => String(path))).toEqual(["/api/health"]);

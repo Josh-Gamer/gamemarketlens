@@ -4,8 +4,11 @@ import {
   isAutomaticResearchReportRunData,
   isResearchReportExamplesData,
   isSelectedIgdbAutomaticResearchReportRunData,
+  isSelectedIgdbSteamBrowserAutomaticResearchReportRunData,
   isSelectedIgdbSteamAutomaticResearchReportRunData,
+  isSelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData,
   isSelectedIgdbSteamPlayerFeedbackResearchReportRunData,
+  isSelectedIgdbWikidataAutomaticResearchReportRunData,
   isSelectedWikidataAutomaticResearchReportRunData,
   resolveAutomaticReportEvidence,
   type AutomaticResearchReportRunData,
@@ -14,12 +17,16 @@ import {
 import {
   createAutomaticResearchReportRunData,
   createSelectedIgdbResearchReportRunData,
+  createSelectedIgdbSteamBrowserResearchReportRunData,
   createSelectedIgdbSteamResearchReportRunData,
+  createSelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData,
   createSelectedIgdbSteamPlayerFeedbackResearchReportRunData,
+  createSelectedIgdbWikidataResearchReportRunData,
   createSelectedWikidataResearchReportRunData,
   researchReportCatalogueData,
   selectedIgdbResearchObject,
   selectedIgdbSteamResearchObject,
+  selectedIgdbWikidataResearchObject,
   selectedWikidataResearchObject
 } from "./test/automaticResearchReportFixture";
 
@@ -172,6 +179,52 @@ describe("automatic research-report contract", () => {
     )).toBe(false);
   });
 
+  it.each([
+    ["IGDB", createSelectedIgdbResearchReportRunData,
+      (value: unknown) => isSelectedIgdbAutomaticResearchReportRunData(
+        value, selectedIgdbResearchObject
+      )],
+    ["Wikidata", createSelectedWikidataResearchReportRunData,
+      (value: unknown) => isSelectedWikidataAutomaticResearchReportRunData(
+        value, selectedWikidataResearchObject
+      )],
+    ["combined", createSelectedIgdbWikidataResearchReportRunData,
+      (value: unknown) => isSelectedIgdbWikidataAutomaticResearchReportRunData(
+        value, selectedIgdbWikidataResearchObject
+      )],
+    ["Steam direct", createSelectedIgdbSteamResearchReportRunData,
+      (value: unknown) => isSelectedIgdbSteamAutomaticResearchReportRunData(
+        value, selectedIgdbSteamResearchObject
+      )],
+    ["Steam browser", createSelectedIgdbSteamBrowserResearchReportRunData,
+      (value: unknown) => isSelectedIgdbSteamBrowserAutomaticResearchReportRunData(
+        value, selectedIgdbSteamResearchObject
+      )],
+    ["player feedback direct", createSelectedIgdbSteamPlayerFeedbackResearchReportRunData,
+      (value: unknown) => isSelectedIgdbSteamPlayerFeedbackResearchReportRunData(
+        value, selectedIgdbSteamResearchObject
+      )],
+    ["player feedback browser", createSelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData,
+      (value: unknown) => isSelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData(
+        value, selectedIgdbSteamResearchObject
+      )]
+  ] satisfies Array<[string, () => object, (value: unknown) => boolean]>)(
+    "requires one exact history-capture status for %s results",
+    (_label, createRun, guard) => {
+      for (const status of ["saved", "not_configured", "save_failed"] as const) {
+        const run = createRun() as unknown as Record<string, unknown>;
+        run.history_capture = status;
+        expect(guard(run)).toBe(true);
+      }
+      const missing = createRun() as unknown as Record<string, unknown>;
+      delete missing.history_capture;
+      expect(guard(missing)).toBe(false);
+      const unknown = createRun() as unknown as Record<string, unknown>;
+      unknown.history_capture = "unknown";
+      expect(guard(unknown)).toBe(false);
+    }
+  );
+
   it("accepts exact bilingual aggregate coverage and rejects review-detail leakage", () => {
     const base = createSelectedIgdbSteamResearchReportRunData();
     const report = structuredClone(base.json_export);
@@ -260,7 +313,8 @@ describe("automatic research-report contract", () => {
       },
       rendered_markdown: report.markdown,
       json_export: report,
-      run_metadata: structuredClone(base.run_metadata)
+      run_metadata: structuredClone(base.run_metadata),
+      history_capture: "not_configured"
     };
     expect(isSelectedIgdbSteamPlayerFeedbackResearchReportRunData(
       run, selectedIgdbSteamResearchObject

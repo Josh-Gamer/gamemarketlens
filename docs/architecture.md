@@ -70,9 +70,10 @@ the flat primary-fact selector. G9B supplies that same core with exactly two
 validated materials in IGDB-then-Steam order under an 18-draft preset. It requires
 at least one publishable Steam Store fact and fails atomically if either source,
 title parity, cleanup, extraction, selection, or publication fails. All result
-kinds reuse the same current-response report, evidence, Markdown, JSON, download,
-navigation, and inspector presenter. None creates report history or a Project
-Record.
+kinds reuse the same report, evidence, Markdown, JSON, download, navigation, and
+inspector presenter. Checked-in examples remain current-response-only. G12.2 may
+capture the seven eligible selected-game public results in the independent
+automatic-report history after final validation; none creates a Project Record.
 
 G10B adds a separate direct report operation and a capability-isolated browser-
 continuation operation without widening G9B or G9B.2. After the same explicit
@@ -127,8 +128,10 @@ paraphrases, no author identity/raw-review retention, and explicit non-
 representativeness. The four records remain one Valve endpoint/source family, not
 independent triangulation; language is not market or nationality. Implemented G10B
 uses the required separate multi-reference review schema and explicit capability;
-it does not silently widen G9B. The current architecture ends at twenty-three operations
-and the shipped G4/G9B/G9B.2/G10B paths remain current-response-only.
+it does not silently widen G9B. G12.2 later adds three history operations and
+capture delivery status without changing these source/report contracts. The
+current architecture therefore has twenty-six operations and twenty-six health
+capabilities.
 
 ## Delivery layers
 
@@ -433,12 +436,13 @@ requests either checked-in catalogue, Custom Analysis records, or the saved Manu
 draft.
 
 Saved work opens an exactly two-card overview without requesting storage. Recent
-reports is non-interactive and explicitly unavailable: selected-game automatic
-reports remain current-response-only. Custom Analysis records is the available
+reports is non-interactive and explicitly unavailable as a frontend history
+surface: the backend may retain eligible selected-game reports only with an
+explicit history root, but React makes no history request. Custom Analysis records is the available
 leaf and composes the existing `ProjectRecordsWorkspace`; its first explicit open
 may issue the unchanged `GET /api/projects`. It stores display-safe supplied-input
 metadata and optional analyst decision continuity, not raw inputs or full report
-exports. It is separate from future automatic-report history.
+exports. It is separate from automatic-report history.
 
 Advanced opens an overview with exactly five tools: Game identity diagnostics,
 Exact-ID IGDB compatibility, Manual research, Custom analysis, and Examples and
@@ -766,11 +770,12 @@ views. Confirmed project deletion atomically hides the whole directory under a
 private tombstone before recursive cleanup.
 
 Saved work is presentation composition only. It does not create a shared storage
-root or reinterpret `GMI_PROJECT_STORAGE_ROOT`. Future Recent reports requires a
-separately approved report-history model and runtime; it cannot reuse Project
-Records or browser storage as an implementation shortcut. The FastAPI inventory
-therefore remains exactly twenty-three method/path operations and twenty-two
-health capabilities.
+root or reinterpret `GMI_PROJECT_STORAGE_ROOT`. G12.2's independent optional
+`GMI_REPORT_HISTORY_ROOT` owns backend capture and history list/read/delete; React
+does not call those operations yet. Recent reports browse/reopen/download/delete
+requires G12.3 and cannot reuse Project Records or browser storage. The FastAPI
+inventory is exactly twenty-six method/path operations and twenty-six health
+capabilities.
 
 App owns only cross-mode navigation, typed one-time handoff identity, and
 accessible overwrite confirmation. The Manual Intake handoff retains the exact
@@ -1564,7 +1569,7 @@ flowchart TD
     SYNTH["G1: fixture/OpenAI fixed-report synthesizer"]
     CLAIMS["G1: validated Report Claims, claim-*"]
     REPORT["G1: current-run Markdown/JSON report"]
-    HISTORY["Planned latest-five recent-report history"]
+    HISTORY["G12.1/G12.2: latest-five storage, capture, and API"]
     REFINE["Planned optional refinement / analyst override"]
     CURRENT["Existing analysis service: Examples, Custom, cmp-* / fb-*, schema 3c.3"]
 
@@ -1635,6 +1640,12 @@ Current and planned ownership remain thin at delivery edges:
   private multi-reference trust boundary and the unchanged generic report core;
   G9B/G9B.2 behavior, the WebExtension package, public report schema, retention,
   and history remain unchanged.
+- G12.1 adds one independent backend-only immutable latest-five storage/service
+  boundary. G12.2 appends capture status to seven selected-game public successes
+  only after public projection, relationship checks, and the worst-case response
+  cap; it exposes bounded no-store list/read/delete API projections. The optional
+  report-history root is independent from Project Records. React displays status
+  but still has no history client, list, reopen, historical download, or delete UI.
 - The future G0 UI collects game selection, starts or cancels generation, and
   presents progress, reports, evidence, history, and optional refinement; it does
   not create a second source, evidence, or analysis path.
@@ -1652,8 +1663,9 @@ Current and planned ownership remain thin at delivery edges:
 - The shipped G1 report-synthesis boundary validates the fixed report contract and
   assembles cited current-run Markdown/JSON without filling missing facts from
   model memory.
-- A planned recent-report history service owns immutable publication,
-  reopen/download/delete, latest-five eviction, and private-material disclosure.
+- The shipped G12.1/G12.2 report-history service owns immutable publication,
+  global latest-five eviction, capture, and bounded backend list/read/delete.
+  G12.3 remains the planned React browse/reopen/exact-download/delete owner.
 - The existing analysis service remains authoritative during migration for
   Examples, Custom Analysis, normalized `cmp-*` / `fb-*`, deterministic analyzers,
   citation validation, and schema `3c.3` output.

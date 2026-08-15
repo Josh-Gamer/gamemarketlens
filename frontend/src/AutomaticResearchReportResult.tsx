@@ -54,6 +54,14 @@ function resultLabel(data: AutomaticReportResultData): string {
   return `${data.research_source.title} automatic research report`;
 }
 
+function captureStatusLabel(data: AutomaticReportResultData): string {
+  if (data.operation === "research_report_example_run" ||
+      data.history_capture === "not_configured") return "Current response only";
+  return data.history_capture === "saved"
+    ? "Saved to automatic-report history"
+    : "Current response available; history save failed";
+}
+
 function safeTitle(value: string): string {
   return value.normalize("NFKD").toLowerCase()
     .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80) || "igdb-game";
@@ -455,7 +463,7 @@ function ReportView({
           This bounded bilingual report combines exact IGDB identity/profile metadata, one exact Steam Store product description, and whichever fixed recent English and Simplified Chinese positive/negative review pairs were available.
         </Typography>
         <Typography className={styles.criticalLimitation} component="p">
-          Samples are non-representative, findings are English aggregate paraphrases, and this result is current-response-only.
+          Samples are non-representative, findings are English aggregate paraphrases, and the current interface presents this response only.
         </Typography>
         <details className={styles.reportScopeDetails}>
           <summary>Source, sampling, and retention details</summary>
@@ -466,7 +474,7 @@ function ReportView({
             Each stratum projects at most four reviews. The samples support no sentiment percentage, score, prevalence, nationality, residence, region, or market inference.
           </Typography>
           <Typography component="p">
-            Raw reviews and reviewer identity are not retained; this result creates no history or persistence.
+            Raw reviews and reviewer identity are not retained.
           </Typography>
         </details>
       </> : data.operation === "research_report_igdb_steam_store_browser_page_run" ? <>
@@ -475,7 +483,7 @@ function ReportView({
           Collected: IGDB identity/profile metadata and one user-supplied, request-scoped Steam official product description.
         </Typography>
         <Typography className={styles.criticalLimitation} component="p">
-          Store copy is developer/publisher-controlled marketing material—not independent verification. This result is current-response-only.
+          Store copy is developer/publisher-controlled marketing material—not independent verification. The current interface presents this response only.
         </Typography>
         <details className={styles.reportScopeDetails}>
           <summary>Source, sampling, and retention details</summary>
@@ -486,7 +494,7 @@ function ReportView({
             You manually completed provider access outside GMI and explicitly sent the current product page. GMI did not fetch the accepted page, automate the challenge, or import Cookie, session, account, or payment state.
           </Typography>
           <Typography component="p">
-            The raw capsule was not retained, and this result creates no history or persistence.
+            The raw capsule was not retained.
           </Typography>
         </details>
       </> : data.operation === "research_report_igdb_steam_store_profile_run" ? <>
@@ -495,7 +503,7 @@ function ReportView({
           Collected: IGDB identity/profile metadata and one Steam official product description.
         </Typography>
         <Typography className={styles.criticalLimitation} component="p">
-          Store copy is developer/publisher-controlled marketing material—not independent verification, player sentiment, or market-performance evidence. This result is current-response-only.
+          Store copy is developer/publisher-controlled marketing material—not independent verification, player sentiment, or market-performance evidence. The current interface presents this response only.
         </Typography>
         <details className={styles.reportScopeDetails}>
           <summary>Source, sampling, and retention details</summary>
@@ -505,7 +513,7 @@ function ReportView({
           <Typography component="p">
             The Steam Store page is Valve-hosted. Automation/reuse terms remain unresolved; technical availability is not Valve permission.
           </Typography>
-          <Typography component="p">This result creates no history or persistence.</Typography>
+          <Typography component="p">Raw provider material is not retained.</Typography>
         </details>
       </> : data.operation === "research_report_igdb_wikidata_game_profile_run" ? <>
         <Typography component="h3" variant="h2">Combined IGDB + Wikidata conflict-aware report</Typography>
@@ -513,7 +521,7 @@ function ReportView({
           Fresh exact-ID IGDB and exact-QID Wikidata profiles remain separate Source Records.
         </Typography>
         <Typography className={styles.criticalLimitation} component="p">
-          Neither source is a fallback, truth winner, or independent triangulation; this report is current-response-only.
+          Neither source is a fallback, truth winner, or independent triangulation; the current interface presents this response only.
         </Typography>
         <details className={styles.reportScopeDetails}>
           <summary>Source, sampling, and retention details</summary>
@@ -521,7 +529,7 @@ function ReportView({
             Source coverage, relation status, and conservative unresolved differences are shown in the operation-specific panel. Source-local conflict handling does not establish source truth, credibility, freshness, or provider-wide accuracy.
           </Typography>
           <Typography component="p">
-            The nested twelve-section report and evidence contract remain unchanged, with no report history or persistence.
+            The nested twelve-section report and evidence contract remain unchanged.
           </Typography>
         </details>
       </> : data.operation === "research_report_wikidata_game_profile_run" ? <>
@@ -530,7 +538,7 @@ function ReportView({
           One live exact-QID Wikidata source was used. Wikidata is community-maintained data, not an official developer or publisher statement.
         </Typography>
         <Typography className={styles.criticalLimitation} component="p">
-          No second source or fallback was used; this report is current-response-only.
+          No second source or fallback was used; the current interface presents this response only.
         </Typography>
         <details className={styles.reportScopeDetails}>
           <summary>Source, sampling, and retention details</summary>
@@ -538,7 +546,7 @@ function ReportView({
             This report used configured OpenAI only after bounded source validation and token cleanup. It does not independently establish source truth, credibility, freshness, or provider-wide factual accuracy.
           </Typography>
           <Typography component="p">
-            This one-source profile does not collect player reviews, competitor research, market data, or recent announcements, and it creates no persistence or report history.
+            This one-source profile does not collect player reviews, competitor research, market data, or recent announcements. Raw provider material is not retained.
           </Typography>
         </details>
       </> : <>
@@ -547,7 +555,7 @@ function ReportView({
           One live exact-ID IGDB source was used. IGDB is a third-party database, not an official developer or publisher statement.
         </Typography>
         <Typography className={styles.criticalLimitation} component="p">
-          No second source or fallback was used; this report is current-response-only.
+          No second source or fallback was used; the current interface presents this response only.
         </Typography>
         <details className={styles.reportScopeDetails}>
           <summary>Source, sampling, and retention details</summary>
@@ -555,10 +563,13 @@ function ReportView({
             This report used configured OpenAI only after bounded source validation and token cleanup. It does not independently establish source truth, credibility, freshness, or provider-wide factual accuracy.
           </Typography>
           <Typography component="p">
-            This one-source profile does not collect player reviews, competitor research, market data, or recent announcements, and it creates no persistence or report history.
+            This one-source profile does not collect player reviews, competitor research, market data, or recent announcements. Raw provider material is not retained.
           </Typography>
         </details>
       </>}
+      {data.operation !== "research_report_example_run" ? <Typography component="p">
+        The capture status above is authoritative. Eligible public-report storage occurs only when the local backend starts with an explicit report-history root; browser storage is not used. Raw provider, review, and browser material is not retained, and this interface cannot browse or reopen automatic-report history.
+      </Typography> : null}
     </Card>
     {isPlayerFeedbackResult(data) ? <PlayerFeedbackCoverage data={data} /> : null}
     <dl aria-label="Primary automatic report metadata" className={styles.primaryMetadata}>
@@ -749,7 +760,7 @@ export function AutomaticResearchReportResult({
   return <section aria-label={`${resultLabel(data)} result`} className={styles.resultSurface}>
     <div className={styles.resultHeader}>
       <div>
-        <Typography className={styles.eyebrow} component="p">Current response only</Typography>
+        <Typography className={styles.eyebrow} component="p">{captureStatusLabel(data)}</Typography>
         <Typography
           className={styles.navigationTarget}
           component="h2"

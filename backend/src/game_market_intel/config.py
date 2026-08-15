@@ -42,6 +42,10 @@ class AppSettings(BaseSettings):
         default=None,
         validation_alias="GMI_PROJECT_STORAGE_ROOT",
     )
+    report_history_root: Path | None = Field(
+        default=None,
+        validation_alias="GMI_REPORT_HISTORY_ROOT",
+    )
 
     @field_validator(
         "openai_api_key",
@@ -50,6 +54,7 @@ class AppSettings(BaseSettings):
         "igdb_client_id",
         "igdb_client_secret",
         "project_storage_root",
+        "report_history_root",
         mode="before",
     )
     @classmethod

@@ -298,12 +298,13 @@ describe("AutomaticResearchReportWorkspace", () => {
       const scopeDetails = screen.getByText("Source, sampling, and retention details")
         .parentElement as HTMLDetailsElement;
       expect(scopeDetails.open).toBe(false);
-      expect(screen.getByText(/current-response-only/)).toBeInTheDocument();
+      expect(screen.getByText("Current response only")).toBeInTheDocument();
+      if (data.operation !== "research_report_example_run") {
+        expect(screen.getByText(/capture status above is authoritative/)).toBeInTheDocument();
+      }
       expect(fetchSpy).not.toHaveBeenCalled();
       fireEvent.click(within(scopeDetails).getByText("Source, sampling, and retention details"));
       expect(scopeDetails.open).toBe(true);
-      expect(within(scopeDetails).getByText(/history or persistence|no persistence or report history|no report history or persistence/))
-        .toBeInTheDocument();
       expect(fetchSpy).not.toHaveBeenCalled();
       expect(window.location.href).toBe(startingUrl);
       expect(window.history.length).toBe(startingHistoryLength);
@@ -314,6 +315,26 @@ describe("AutomaticResearchReportWorkspace", () => {
         .toHaveAttribute("aria-selected", "true");
     }
   );
+
+  it.each([
+    ["saved", "Saved to automatic-report history"],
+    ["save_failed", "Current response available; history save failed"]
+  ] as const)("shows the authoritative %s capture status without client persistence", (
+    status, label
+  ) => {
+    const data = createSelectedIgdbResearchReportRunData();
+    data.history_capture = status;
+    const setItemSpy = vi.spyOn(Storage.prototype, "setItem");
+    const fetchSpy = vi.fn();
+    vi.stubGlobal("fetch", fetchSpy);
+
+    render(<ReportResultHarness data={data} />);
+
+    expect(screen.getByText(label)).toBeInTheDocument();
+    expect(screen.getByText(/capture status above is authoritative/)).toBeInTheDocument();
+    expect(setItemSpy).not.toHaveBeenCalled();
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
 
   it("renders top findings in exact order, all sections and statuses, and every contract label", async () => {
     const result = await loadAndRun();
@@ -937,6 +958,38 @@ describe("AutomaticResearchReportWorkspace", () => {
     expect(revokeObjectURL.mock.calls).toEqual([["blob:selected-markdown"], ["blob:selected-json"]]);
   });
 
+  it("keeps a generated report visible when history capture fails and shows the warning", async () => {
+    const run = createSelectedIgdbResearchReportRunData();
+    run.history_capture = "save_failed";
+    runIgdbGameProfileResearchReportMock.mockResolvedValue({
+      data: run,
+      warnings: [{
+        category: "report_history_capture",
+        message: "The report was generated successfully, but it could not be saved to automatic-report history."
+      }],
+      errors: []
+    });
+    const setItemSpy = vi.spyOn(Storage.prototype, "setItem");
+    render(<AutomaticResearchReportWorkspace
+      active
+      selectedResearchObject={selectedIgdbResearchObject}
+    />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Generate profile report" }));
+
+    const result = await screen.findByRole("region", {
+      name: "Synthetic Quest automatic research report result"
+    });
+    expect(within(result).getByText("Current response available; history save failed"))
+      .toBeInTheDocument();
+    expect(screen.getByText(
+      "The report was generated successfully, but it could not be saved to automatic-report history."
+    )).toBeInTheDocument();
+    expect(within(result).getByText("Synthetic Quest automatic research report"))
+      .toBeInTheDocument();
+    expect(setItemSpy).not.toHaveBeenCalled();
+  });
+
   it("aborts and clears only a stale selected-game result when selection revision changes", async () => {
     const pending = deferred<ApiEnvelope<SelectedIgdbAutomaticResearchReportRunData>>();
     runIgdbGameProfileResearchReportMock.mockReturnValueOnce(pending.promise);
@@ -992,7 +1045,9 @@ describe("AutomaticResearchReportWorkspace", () => {
     expect(screen.getByRole("heading", { name: "One-source game profile" })).toBeInTheDocument();
     expect(screen.getByText("One exact-ID IGDB game profile")).toBeInTheDocument();
     expect(screen.getByText(/Player feedback, competitor research, market data/)).toBeInTheDocument();
-    expect(screen.getByText("Current response only")).toBeInTheDocument();
+    expect(screen.getByText(/Capture status is returned after generation/)).toBeInTheDocument();
+    expect(screen.getByText(/may capture only the validated final public report/))
+      .toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Generate profile report" })).toBeEnabled();
     expect(screen.queryByRole("button", { name: "Generate report" })).not.toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Automatic report technical demo" }))

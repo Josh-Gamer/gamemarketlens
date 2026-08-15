@@ -175,6 +175,11 @@ export interface AutomaticResearchReportRunMetadata {
   provider_call_count: number;
 }
 
+export type AutomaticReportHistoryCaptureStatus =
+  | "saved"
+  | "not_configured"
+  | "save_failed";
+
 export interface AutomaticResearchReportRunData {
   operation: "research_report_example_run";
   example: ResearchReportExampleSummary;
@@ -342,6 +347,7 @@ export interface SelectedIgdbAutomaticResearchReportRunData {
   rendered_markdown: string;
   json_export: AutomaticResearchReportExport;
   run_metadata: AutomaticResearchReportRunMetadata;
+  history_capture: AutomaticReportHistoryCaptureStatus;
 }
 
 export interface SelectedWikidataAutomaticResearchReportRunData {
@@ -350,6 +356,7 @@ export interface SelectedWikidataAutomaticResearchReportRunData {
   rendered_markdown: string;
   json_export: AutomaticResearchReportExport;
   run_metadata: AutomaticResearchReportRunMetadata;
+  history_capture: AutomaticReportHistoryCaptureStatus;
 }
 
 export interface G11cSourceRevalidation {
@@ -423,6 +430,7 @@ export interface SelectedIgdbWikidataAutomaticResearchReportRunData {
   rendered_markdown: string;
   json_export: SelectedIgdbWikidataResearchReportJsonExport;
   run_metadata: AutomaticResearchReportRunMetadata;
+  history_capture: AutomaticReportHistoryCaptureStatus;
 }
 
 export interface SelectedIgdbSteamAutomaticResearchReportRunData {
@@ -432,6 +440,7 @@ export interface SelectedIgdbSteamAutomaticResearchReportRunData {
   rendered_markdown: string;
   json_export: AutomaticResearchReportExport;
   run_metadata: AutomaticResearchReportRunMetadata;
+  history_capture: AutomaticReportHistoryCaptureStatus;
 }
 
 export interface SelectedIgdbSteamPlayerFeedbackResearchReportRunData {
@@ -441,6 +450,7 @@ export interface SelectedIgdbSteamPlayerFeedbackResearchReportRunData {
   rendered_markdown: string;
   json_export: AutomaticResearchReportExport;
   run_metadata: AutomaticResearchReportRunMetadata;
+  history_capture: AutomaticReportHistoryCaptureStatus;
 }
 
 export interface SteamBrowserHandoffResearchObject {
@@ -504,6 +514,7 @@ export interface SelectedIgdbSteamBrowserAutomaticResearchReportRunData {
   rendered_markdown: string;
   json_export: AutomaticResearchReportExport;
   run_metadata: AutomaticResearchReportRunMetadata;
+  history_capture: AutomaticReportHistoryCaptureStatus;
 }
 
 export interface SelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData {
@@ -514,6 +525,7 @@ export interface SelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData {
   rendered_markdown: string;
   json_export: AutomaticResearchReportExport;
   run_metadata: AutomaticResearchReportRunMetadata;
+  history_capture: AutomaticReportHistoryCaptureStatus;
 }
 
 export type AutomaticReportResultData =
@@ -544,6 +556,9 @@ const SECTION_STATUSES = new Set<AutomaticReportSectionStatus>([
 const IMPORTANCE = new Set<AutomaticReportImportance>(["primary", "supporting"]);
 const PROVIDERS = new Set(["mock", "openai"]);
 const PROVIDER_MODES = new Set(["offline", "online"]);
+const HISTORY_CAPTURE_STATUSES = new Set<AutomaticReportHistoryCaptureStatus>([
+  "saved", "not_configured", "save_failed"
+]);
 const REPORT_ID = /^report-[0-9a-f]{12}$/;
 const GAME_ID = /^game-[0-9a-f]{12}$/;
 const SOURCE_ID = /^src-[0-9a-f]{12}$/;
@@ -558,6 +573,11 @@ const hasExactKeys = (value: unknown, keys: readonly string[]): value is Record<
   keys.every((key) => Object.prototype.hasOwnProperty.call(value, key));
 const isNonEmptyString = (value: unknown): value is string =>
   typeof value === "string" && value.length > 0;
+const isHistoryCaptureStatus = (
+  value: unknown
+): value is AutomaticReportHistoryCaptureStatus =>
+  typeof value === "string" &&
+  HISTORY_CAPTURE_STATUSES.has(value as AutomaticReportHistoryCaptureStatus);
 const isNullableString = (value: unknown): value is string | null =>
   value === null || isNonEmptyString(value);
 const isPositiveInteger = (value: unknown): value is number =>
@@ -830,14 +850,16 @@ export function isSelectedIgdbAutomaticResearchReportRunData(
   expected: SelectedAutomaticReportResearchObject
 ): value is SelectedIgdbAutomaticResearchReportRunData {
   if (!hasExactKeys(value, [
-    "operation", "research_source", "rendered_markdown", "json_export", "run_metadata"
+    "operation", "research_source", "rendered_markdown", "json_export", "run_metadata",
+    "history_capture"
   ]) || value.operation !== "research_report_igdb_game_profile_run" ||
       !hasExactKeys(value.research_source, ["provider", "source_game_id", "title"]) ||
       value.research_source.provider !== "igdb" ||
       !isPositiveInteger(value.research_source.source_game_id) ||
       !isNonEmptyString(value.research_source.title) ||
       !isNonEmptyString(value.rendered_markdown) || !isExportShape(value.json_export) ||
-      !isRunMetadata(value.run_metadata) || !relationshipsAreValid(value.json_export)) return false;
+      !isRunMetadata(value.run_metadata) || !isHistoryCaptureStatus(value.history_capture) ||
+      !relationshipsAreValid(value.json_export)) return false;
   const source = value.research_source;
   const report = value.json_export;
   const object = report.research_object;
@@ -873,7 +895,8 @@ export function isSelectedWikidataAutomaticResearchReportRunData(
   expected: SelectedWikidataAutomaticReportResearchObject
 ): value is SelectedWikidataAutomaticResearchReportRunData {
   if (!hasExactKeys(value, [
-    "operation", "research_source", "rendered_markdown", "json_export", "run_metadata"
+    "operation", "research_source", "rendered_markdown", "json_export", "run_metadata",
+    "history_capture"
   ]) || value.operation !== "research_report_wikidata_game_profile_run" ||
       !hasExactKeys(value.research_source, [
         "provider", "wikidata_qid", "title", "selected_match_id",
@@ -888,7 +911,8 @@ export function isSelectedWikidataAutomaticResearchReportRunData(
       !/^agr-[0-9a-f]{12}$/.test(value.research_source.aggregation_revision) ||
       !isPositiveInteger(value.research_source.selection_revision) ||
       !isNonEmptyString(value.rendered_markdown) || !isExportShape(value.json_export) ||
-      !isRunMetadata(value.run_metadata) || !relationshipsAreValid(value.json_export)) return false;
+      !isRunMetadata(value.run_metadata) || !isHistoryCaptureStatus(value.history_capture) ||
+      !relationshipsAreValid(value.json_export)) return false;
   const source = value.research_source;
   const report = value.json_export;
   const object = report.research_object;
@@ -1005,10 +1029,11 @@ export function isSelectedIgdbWikidataAutomaticResearchReportRunData(
   expected: SelectedIgdbWikidataAutomaticReportResearchObject
 ): value is SelectedIgdbWikidataAutomaticResearchReportRunData {
   if (!hasExactKeys(value, [
-    "operation", "rendered_markdown", "json_export", "run_metadata"
+    "operation", "rendered_markdown", "json_export", "run_metadata", "history_capture"
   ]) || value.operation !== "research_report_igdb_wikidata_game_profile_run" ||
       !isNonEmptyString(value.rendered_markdown) ||
       !isRunMetadata(value.run_metadata) ||
+      !isHistoryCaptureStatus(value.history_capture) ||
       !hasExactKeys(value.json_export, [
         "schema_version", "selection_binding", "source_coverage",
         "conflict_groups", "report", "markdown"
@@ -1151,7 +1176,8 @@ export function isSelectedIgdbSteamAutomaticResearchReportRunData(
   expected: SelectedIgdbSteamAutomaticReportResearchObject
 ): value is SelectedIgdbSteamAutomaticResearchReportRunData {
   const topKeys = [
-    "operation", "research_sources", "coverage", "rendered_markdown", "json_export", "run_metadata"
+    "operation", "research_sources", "coverage", "rendered_markdown", "json_export",
+    "run_metadata", "history_capture"
   ];
   if (!hasExactKeys(value, topKeys) || !arraysEqual(Object.keys(value), topKeys) ||
       value.operation !== "research_report_igdb_steam_store_profile_run" ||
@@ -1167,7 +1193,8 @@ export function isSelectedIgdbSteamAutomaticResearchReportRunData(
         "report_label", "source_count", "collected_dimensions", "not_collected_dimensions",
         "independent_triangulation"
       ]) || !isNonEmptyString(value.rendered_markdown) || !isExportShape(value.json_export) ||
-      !isRunMetadata(value.run_metadata) || !relationshipsAreValid(value.json_export)) return false;
+      !isRunMetadata(value.run_metadata) || !isHistoryCaptureStatus(value.history_capture) ||
+      !relationshipsAreValid(value.json_export)) return false;
 
   const igdb = value.research_sources.igdb_game_profile;
   const steam = value.research_sources.steam_store_product_page;
@@ -1310,7 +1337,7 @@ export function isSelectedIgdbSteamBrowserAutomaticResearchReportRunData(
 ): value is SelectedIgdbSteamBrowserAutomaticResearchReportRunData {
   const topKeys = [
     "operation", "research_sources", "coverage", "source_handoff",
-    "rendered_markdown", "json_export", "run_metadata"
+    "rendered_markdown", "json_export", "run_metadata", "history_capture"
   ];
   const handoffKeys = [
     "method", "capture_protocol", "explicit_user_action",
@@ -1337,7 +1364,8 @@ export function isSelectedIgdbSteamBrowserAutomaticResearchReportRunData(
     coverage: value.coverage,
     rendered_markdown: value.rendered_markdown,
     json_export: value.json_export,
-    run_metadata: value.run_metadata
+    run_metadata: value.run_metadata,
+    history_capture: value.history_capture
   };
   if (!isSelectedIgdbSteamAutomaticResearchReportRunData(directCandidate, expected)) {
     return false;
@@ -1501,12 +1529,13 @@ function isPlayerFeedbackRunData(
 ): boolean {
   const browser = operation.endsWith("browser_page_run");
   const topKeys = browser
-    ? ["operation", "research_sources", "coverage", "source_handoff", "rendered_markdown", "json_export", "run_metadata"]
-    : ["operation", "research_sources", "coverage", "rendered_markdown", "json_export", "run_metadata"];
+    ? ["operation", "research_sources", "coverage", "source_handoff", "rendered_markdown", "json_export", "run_metadata", "history_capture"]
+    : ["operation", "research_sources", "coverage", "rendered_markdown", "json_export", "run_metadata", "history_capture"];
   if (!hasExactKeys(value, topKeys) || !arraysEqual(Object.keys(value), topKeys) ||
       value.operation !== operation || !isPlayerFeedbackResearchSources(value.research_sources, expected) ||
       !isPlayerFeedbackCoverage(value.coverage) || !isNonEmptyString(value.rendered_markdown) ||
       !isExportShape(value.json_export) || !isRunMetadata(value.run_metadata) ||
+      !isHistoryCaptureStatus(value.history_capture) ||
       !relationshipsAreValid(value.json_export)) return false;
   const report = value.json_export;
   if (report.research_object.canonical_source !== "IGDB" ||

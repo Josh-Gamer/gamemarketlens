@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import sys
 from collections.abc import Callable
 from dataclasses import replace
@@ -575,6 +576,14 @@ class _AcceptanceSteamSource:
         self._normal_attempts = 0
 
     async def acquire(self, steam_app_id: int, expected_title: str) -> Any:
+        if os.environ.get("GMI_BROWSER_ACCEPTANCE_FORCE_AGE_GATE_APP_ID") == str(
+            steam_app_id
+        ):
+            raise SteamStoreProductPageError(
+                "source_age_gate_required",
+                "The synthetic Steam Store page requires browser continuation.",
+                409,
+            )
         if steam_app_id == 1_145_361:
             raise SteamStoreProductPageError(
                 "source_identity_mismatch",

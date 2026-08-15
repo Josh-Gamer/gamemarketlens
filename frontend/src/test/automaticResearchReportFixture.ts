@@ -220,7 +220,8 @@ export function createSelectedIgdbResearchReportRunData(): SelectedIgdbAutomatic
       synthesizer_model: providerMetadata.synthesizer_model,
       synthesizer_prompt_version: providerMetadata.synthesizer_prompt_version,
       provider_call_count: 2
-    }
+    },
+    history_capture: "not_configured"
   };
 }
 
@@ -283,7 +284,8 @@ export function createSelectedWikidataResearchReportRunData(): SelectedWikidataA
       ...selected.run_metadata,
       extractor_prompt_version:
         "openai-research-selected-wikidata-profile-fact-extractor-v1"
-    }
+    },
+    history_capture: "not_configured"
   };
 }
 
@@ -469,7 +471,8 @@ SelectedIgdbWikidataAutomaticResearchReportRunData {
       report,
       markdown: outerMarkdown
     },
-    run_metadata: runMetadata
+    run_metadata: runMetadata,
+    history_capture: "not_configured"
   };
 }
 export const selectedIgdbSteamResearchObject: SelectedIgdbSteamAutomaticReportResearchObject = {
@@ -592,7 +595,8 @@ export function createSelectedIgdbSteamResearchReportRunData(): SelectedIgdbStea
     run_metadata: {
       ...selected.run_metadata,
       provider_call_count: 2
-    }
+    },
+    history_capture: "not_configured"
   };
 }
 
@@ -618,7 +622,8 @@ export function createSelectedIgdbSteamBrowserResearchReportRunData(): SelectedI
     },
     rendered_markdown: direct.rendered_markdown,
     json_export: direct.json_export,
-    run_metadata: direct.run_metadata
+    run_metadata: direct.run_metadata,
+    history_capture: "not_configured"
   };
 }
 
@@ -724,7 +729,8 @@ export function createSelectedIgdbSteamPlayerFeedbackResearchReportRunData(): Se
     },
     rendered_markdown: report.markdown,
     json_export: report,
-    run_metadata: structuredClone(base.run_metadata)
+    run_metadata: structuredClone(base.run_metadata),
+    history_capture: "not_configured"
   };
 }
 
@@ -748,6 +754,7 @@ export function createSelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunDat
     },
     rendered_markdown: direct.rendered_markdown,
     json_export: direct.json_export,
-    run_metadata: direct.run_metadata
+    run_metadata: direct.run_metadata,
+    history_capture: "not_configured"
   };
 }

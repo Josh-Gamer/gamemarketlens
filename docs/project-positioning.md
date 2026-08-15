@@ -27,9 +27,11 @@ architecture; G7 implements only the frontend shell
 portion of that architecture. At G7.1 delivery, provider About links were separate
 from candidate record links, and only IGDB selection enabled the report path. G11D
 later supersedes that ordinary-route ownership with one provider-neutral aggregate
-and selected identity. The current reports remain bounded profile
-work, not representative market evidence, the end-to-end multi-source Route 4
-journey, or report history. G10A retains the player-feedback source-method
+and selected identity. The current reports remain bounded profile work, not
+representative market evidence or the end-to-end multi-source Route 4 journey.
+G12.1/G12.2 separately provide optional backend-only immutable latest-five capture
+and history list/read/delete for eligible public reports; React history browsing is
+not shipped. G10A retains the player-feedback source-method
 planning authority: Valve's documented Steam User Reviews Get List endpoint and
 its bounded UGC/trust base. G10A.1 freezes the language and sampling contract read
 with it: four fixed English/Simplified-Chinese positive/
@@ -41,9 +43,10 @@ and global English users without treating review language as nationality, region
 sales market, or market representation. G10B implements that exact bounded method
 through a direct operation and a capability-isolated browser continuation. It adds
 four recent review strata to the exact IGDB + Steam Store report, publishes
-aggregate English paraphrases and count-only coverage, retains no
-raw reviews or report history, and has no representative-market or live-provider-
-acceptance claim. G10B.3 makes this the one normal Steam-bound **Generate report**
+aggregate English paraphrases and count-only coverage, retains no raw reviews, and
+has no representative-market or live-provider-acceptance claim. Its successful
+public result is now eligible for the same optional G12.2 history capture. G10B.3
+makes this the one normal Steam-bound **Generate report**
 path in React; G9B and G9B.2 remain separate backend/API and regression-compatible
 internal capabilities rather than peer primary actions.
 
@@ -85,8 +88,9 @@ report evidence.
 One top-level `Saved work` destination groups two user concepts without merging
 their storage contracts. Custom Analysis records is available over the existing
 technical Project Records API/storage and remains a bounded analyst decision-log
-capability. Recent reports is a future selected-game automatic-report history path
-and is explicitly unavailable in the current build. One secondary `Advanced tools`
+capability. The backend can retain eligible automatic reports only under its
+independent explicit history root, while Recent reports browse/reopen/download/
+delete remains explicitly unavailable in React. One secondary `Advanced tools`
 area contains Game identity diagnostics, Exact-ID IGDB compatibility, Manual
 research, Custom analysis, and Examples and technical demos. The optional research
 objective appears only in Manual research and causes no provider request or identity
@@ -379,18 +383,22 @@ candidate method, two bounded identity-only resolvers, metadata continuity, one
   sixteenth operation; direct G9B owns the sole seventeenth; the strict G9B.2 user-
   page route owns the sole eighteenth; direct G10B owns the sole nineteenth; and the
   G10B browser route owns the sole twentieth; G11A aggregation, G11B Wikidata-only
-  reporting, and G11C combined/partial reporting own operations 21–23.
+  reporting, and G11C combined/partial reporting own operations 21–23. G12.2 owns
+  operations 24–26: history list, read, and delete, plus a capture capability over
+  the existing seven selected-game report successes.
 These experimental paths are
 not Route 4, provider-wide acceptance, or representative market/player/competitor
-evidence, and they persist no report. Auth, deployment, broader live research or
+evidence. Eligible public reports persist only when the independent backend history
+root is explicitly configured. Auth, deployment, broader live research or
 multi-source acquisition, broader APIs, generated clients, general run history,
 and multi-user infrastructure remain outside current runtime scope.
 
 ## Interview answer map
 
 - **What is the product?** Today, a bounded selected-game automatic-report journey
-  plus a separate supplied-input Custom Analysis workflow; durable automatic-
-  report history and refinement remain future work.
+  plus a separate supplied-input Custom Analysis workflow. Backend immutable
+  latest-five report capture/list/read/delete is shipped; React history browsing
+  and refinement remain future work.
 - **Why is it not a chatbot wrapper?** Structured inputs, typed contracts,
   deterministic analyzers, citation validation, and exportable outputs define
   the interaction.
@@ -402,7 +410,7 @@ and multi-user infrastructure remain outside current runtime scope.
   selection may separately bind Steam for the G10B bounded bilingual result while
   preserving the compatible profile action/result. G9B remains available through its
    backend/API regression boundary rather than a peer React action. Saved work
-  contains the truthful unavailable Recent reports card and the current Custom
+  contains the truthful unavailable Recent reports UI card and the current Custom
   Analysis records leaf. Advanced tools contains five cards: read-only diagnostics,
   isolated exact-ID compatibility, Manual research, Custom analysis, and Examples/technical
   demos. Selected profiles, the compatible Steam result, and checked-in proof use the shared
@@ -502,15 +510,16 @@ seventeenth, G9B.2 the sole eighteenth, direct G10B the sole nineteenth, and the
 G10B browser continuation the sole twentieth, and G11A aggregate game matching the
 sole twenty-first. G11B's Wikidata-only report is the sole twenty-second and
 G11C's combined/partial report is the sole twenty-third. G11C.1 reuses G4 and
-therefore changes neither that operation inventory nor the exact twenty-two
-health capabilities.
+therefore changes neither that delivery-time operation inventory nor its health
+capabilities. G12.2 later adds history list/read/delete as operations 24–26 and
+four history capabilities, making current inventory exactly 26/26.
 Project create retains compatible metadata-only and opt-in atomic continuity modes. The project root exists only in backend
 startup configuration, and explicit display models keep list/show private-
 content-free.
 
 React proves that a typed local UI can compose one continuous provider-neutral
 `Research a game` primary route, one Saved work umbrella for the current Custom
-Analysis records leaf and unavailable Recent reports boundary, and one Advanced
+Analysis records leaf and unavailable Recent reports frontend boundary, and one Advanced
 area for diagnostics, exact-ID compatibility, Manual research, Custom Analysis,
 Examples, and demos. The existing Project Records backend remains the technical
 owner of Custom Analysis records; it is not automatic-report history. One volatile provider-neutral selected identity and one
@@ -520,7 +529,8 @@ example runs use strict compatible current-result ownership, concise scope plus
 progressive trust detail, actual nested Source Record metadata, the always-visible
 five-state summary, a three/two/one-column section index, deterministic local focus
 navigation, a focus-managed evidence inspector, and browser-local downloads.
-Initial mount is health-only; opening the Saved work overview is request-free;
+Eligible selected-game results expose `saved`, `not_configured`, or `save_failed`
+without a React history request. Initial mount is health-only; opening the Saved work overview is request-free;
 catalogue, project, draft,
 selection, Continue, and navigation contracts remain request-scoped and lazy.
 Binding Review/Confirm, selection/open/navigation, and downloads have no URL,

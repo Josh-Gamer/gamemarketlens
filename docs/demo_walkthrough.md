@@ -28,8 +28,9 @@ bounded aggregate English paraphrases, no author identity or raw review retentio
 and no nationality, region, market, prevalence, or representative-sentiment claim.
 G10B now implements that bounded method as an optional fake/offline demo below:
 four fixed recent review requests, pair-level atomicity, aggregate English
-paraphrases, count-only coverage, no raw-review/report persistence, and no live-
-provider acceptance. The ordinary route's visible `Search & metadata language`
+paraphrases, count-only coverage, no raw-review persistence, and no live-provider
+acceptance. Its successful public report is eligible for optional backend history
+capture. The ordinary route's visible `Search & metadata language`
 selector is separately fixed to English (`en`, default) and Simplified Chinese
 (`zh-Hans`): the interface and generated reports remain English, Steam review
 sampling stays on its independent bilingual pair contract, and the selector is not
@@ -37,14 +38,14 @@ nationality, residence, region, market, or representativeness. It does not alter
 either G9B or G9B.2.
 
 Current delivery surfaces are the CLI, a local-only FastAPI wrapper with exactly
-twenty-three backend operations, and the complete React product/reviewer UI: the
+twenty-six backend operations and twenty-six health capabilities, and the complete React product/reviewer UI: the
 `Research a game` primary route with top-level `Saved work` and `Advanced tools`
 destinations. The
 optional Chrome/Edge WebExtension remains an auxiliary exact-local-origin Steam
 handoff. Initial mount requests backend health
 only. Saved work presents Recent reports and Custom Analysis records; Recent
-reports is explicitly unavailable because selected-game automatic reports remain
-current-response-only. Custom Analysis records uses the existing Project Records
+reports browsing is explicitly unavailable even though a configured backend can
+capture eligible public reports. The overview makes no history request. Custom Analysis records uses the existing Project Records
 contract and loads only after explicit entry. Game identity diagnostics, Exact-ID
 IGDB compatibility, Manual research, Custom analysis, and Examples and technical
 demos are secondary Advanced tools. Diagnostics are request-free and state-read-only; the
@@ -263,11 +264,11 @@ preserves the entered values, announces that Search and selection are required, 
 focus to **Search games**. Search and select again; a one-source partial response
 is a successful replacement, not terminal invalidation.
 
-Close with the boundary: G11A adds the sole twenty-first API operation, G11B the
+Close with the chronology: G11A adds the sole twenty-first API operation, G11B the
 sole twenty-second, and G11C the sole twenty-third. G11C.1 and G11D add none.
-Inventory remains 23 operations and 22 health capabilities. G11D changes frontend
-ownership only; persistence/history, live-provider acceptance, and wider source
-orchestration remain separately gated.
+G12.2 later adds history list/read/delete as operations 24–26 and four history
+capabilities, so current inventory is 26/26. Recent reports UI, refinement,
+live-provider acceptance, and wider source orchestration remain separately gated.
 
 ## Optional selected Wikidata-only primary-route report demo
 
@@ -310,8 +311,9 @@ and selection preserve the exact IGDB member and selection revision but send no
 profile or report request.
 
 Before generation, show the selected title/ID and disclosures: one third-party
-exact-ID IGDB game-profile source, current-response-only retention, and no player
-feedback, competitors, market context, or recent announcements. Choose
+exact-ID IGDB game-profile source, capture disabled unless the backend has an
+explicit history root, and no player feedback, competitors, market context, or
+recent announcements. Choose
 **Generate profile report** exactly once and show the exact existing G4 POST. The
 fake backend demonstrates token → validate → one Games request → revoke before one
 extractor and one primary-selector invocation; it is contract behavior, not a
@@ -431,7 +433,8 @@ demo.
    report** Steam action appears. Read
    the exact IGDB/Steam base scope, bounded English/Simplified-Chinese review
    attempt, explicit unavailable-coverage semantics, missing competitor/market/
-   recent-announcement dimensions, and Current response only retention. Then
+   recent-announcement dimensions, and the capture status (`Current response only`
+   in the default unconfigured walkthrough). Then
    activate **Generate report** once.
 3. **Current report and evidence — 1:20.** Show the concise always-visible scope and
    critical limitation, then keyboard-open **Source, sampling, and retention
@@ -448,8 +451,9 @@ demo.
    in the same report workflow and never cause a G9B fallback.
 4. **Saved work — 0:50.** Open **Saved work**, confirm heading focus and zero
    additional requests. Show exactly two cards. Recent reports must say **Not
-   available yet** and explain that automatic reports remain current-response-only;
-   it has no action and is not an empty implemented history. Open **Custom Analysis
+   available yet** and explain that eligible reports may be retained by a configured
+   backend but this React surface cannot browse, reopen, download, or delete them;
+   it has no action and sends no history request. Open **Custom Analysis
    records** only after noting that this is supplied-input metadata plus optional
    analyst decision continuity, not full reports, raw uploads, or report history.
 5. **Advanced shell — 0:45.** Open **Advanced tools**, confirm heading focus and
@@ -470,8 +474,9 @@ demo.
    confirm Exact-ID IGDB compatibility remains isolated. Open the example leaves.
    Analysis examples alone loads Hades/Trails. Automatic report technical demo
    alone loads the synthetic G1/G2 catalogue and never auto-runs. Close on the
-   boundary: G11D reuses the existing 23 operations and adds no provider request
-   shape, report schema, agent assistance, persistence, or history.
+   boundary: G11D itself added no provider request shape or report schema; G12.2
+   later brings the current inventory to 26 operations and 26 capabilities without
+   adding a React history client.
 
 The proof is the simpler primary route plus explicit secondary tools while all
 existing ownership, request, evidence, and retention contracts remain bounded.

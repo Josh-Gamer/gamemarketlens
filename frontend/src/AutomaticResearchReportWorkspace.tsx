@@ -798,11 +798,11 @@ export function AutomaticResearchReportWorkspace({
               <div><dt>Source</dt><dd>One exact-ID IGDB game profile</dd></div>
               <div><dt>May include</dt><dd>Profile, release, platform, and core-experience facts when extracted</dd></div>
               <div><dt>Not collected</dt><dd>Player feedback, competitor research, market data, or recent announcements</dd></div>
-              <div><dt>Retention</dt><dd>Current response only</dd></div>
+              <div><dt>Retention</dt><dd>Capture status is returned after generation; retention requires an explicit backend report-history root</dd></div>
             </dl>
             <details className={styles.technicalDetails}>
               <summary>Technical details</summary>
-              <p>Generation cleans up the source token before the configured extraction and primary-selection calls. No report history is created.</p>
+              <p>Generation cleans up the source token before the configured extraction and primary-selection calls. A configured backend may capture only the validated final public report.</p>
             </details>
           </> : <Typography component="p">
             Confirm an IGDB candidate above to make this one-source profile report eligible. Manual or Wikidata confirmation does not create a report selection.
@@ -886,7 +886,7 @@ export function AutomaticResearchReportWorkspace({
             <div><dt>Base report sources</dt><dd>Exact-ID IGDB game profile and confirmed Steam Store product page</dd></div>
             <div><dt>Player feedback</dt><dd>Generate report attempts bounded recent English and Simplified Chinese Steam review samples; coverage may be unavailable</dd></div>
             <div><dt>Still not collected</dt><dd>Competitor context, recent official developments, or commercial market context</dd></div>
-            <div><dt>Retention</dt><dd>Current response only; no report history or persistence</dd></div>
+            <div><dt>Retention</dt><dd>Capture status is returned after generation; retention requires an explicit backend report-history root</dd></div>
             <div><dt>Independent triangulation</dt><dd>False</dd></div>
           </dl>
         </div>
@@ -913,7 +913,7 @@ export function AutomaticResearchReportWorkspace({
             The samples are non-representative and provide no sentiment percentage, review score, prevalence, nationality, residence, region, or market inference. Language is not a market proxy.
           </Typography>
           <Typography component="p">
-            Findings are English aggregate paraphrases only. Raw review text and reviewer identity are not retained; the report remains current-response-only.
+            Findings are English aggregate paraphrases only. Raw review text and reviewer identity are not retained; report capture status is shown after generation.
           </Typography>
         </Card>
         <div className={styles.bindingActions}>

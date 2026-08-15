@@ -4,6 +4,7 @@ import asyncio
 import json
 import re
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -36,6 +37,7 @@ from game_market_intel.research_reports.synthesis import (
     ReportFactSelectionPlan,
     ReportPrimaryFactCandidate,
 )
+from game_market_intel.services.report_history import AutomaticReportHistoryService
 from game_market_intel.services.research_reports import ResearchReportPipelineError
 from game_market_intel.services.selected_igdb_research_report import (
     SelectedIgdbResearchReportError,
@@ -446,7 +448,9 @@ def test_api_returns_exact_selected_source_report_contract_and_no_store(
         "rendered_markdown",
         "json_export",
         "run_metadata",
+        "history_capture",
     }
+    assert data["history_capture"] == "not_configured"
     assert data["operation"] == "research_report_igdb_game_profile_run"
     assert data["research_source"] == {
         "provider": "igdb",
@@ -481,6 +485,63 @@ def test_api_returns_exact_selected_source_report_contract_and_no_store(
     assert source.cleanup_complete
     assert extractor.calls == 1
     assert synthesizer.calls == 1
+
+
+def test_configured_history_saves_exact_successful_public_report(
+    tmp_path: Path,
+) -> None:
+    service, _, _ = _service(FakeSource(), primary_count=1)
+    history = AutomaticReportHistoryService(tmp_path / "history")
+    client = TestClient(
+        create_app(
+            settings=_settings(),
+            selected_igdb_report_service=service,
+            report_history_service=history,
+        )
+    )
+
+    response = client.post(_PATH, json=_REQUEST)
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["data"]["history_capture"] == "saved"
+    assert payload["warnings"] == []
+    report_id = payload["data"]["json_export"]["report_id"]
+    detail = history.read(report_id)
+    assert json.loads(detail.report_json) == payload["data"]["json_export"]
+    assert detail.report_markdown == payload["data"]["rendered_markdown"]
+
+
+def test_history_save_failure_preserves_success_and_returns_safe_warning(
+    tmp_path: Path,
+) -> None:
+    service, _, _ = _service(FakeSource(), primary_count=1)
+    invalid_root = tmp_path / "history-root-is-a-file"
+    invalid_root.write_text("not a directory", encoding="utf-8")
+    client = TestClient(
+        create_app(
+            settings=_settings(),
+            selected_igdb_report_service=service,
+            report_history_service=AutomaticReportHistoryService(invalid_root),
+        )
+    )
+
+    response = client.post(_PATH, json=_REQUEST)
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["data"]["history_capture"] == "save_failed"
+    assert payload["data"]["json_export"]["report_id"].startswith("report-")
+    assert payload["warnings"] == [
+        {
+            "category": "report_history_capture",
+            "message": (
+                "The report was generated successfully, but it could not be saved "
+                "to automatic-report history."
+            ),
+        }
+    ]
+    assert str(tmp_path) not in json.dumps(payload)
 
 
 def test_api_accepts_flat_primary_selection_output_without_fallback() -> None:

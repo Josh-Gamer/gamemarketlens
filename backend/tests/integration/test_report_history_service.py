@@ -203,10 +203,13 @@ def test_two_service_instances_share_serialized_latest_five(tmp_path: Path) -> N
     assert len(listed.reports) == 5
 
 
-def test_service_has_explicit_path_only_and_no_settings_wiring(tmp_path: Path) -> None:
+def test_service_keeps_explicit_path_ownership_with_separate_settings_wiring(
+    tmp_path: Path,
+) -> None:
     with pytest.raises(TypeError):
         AutomaticReportHistoryService(str(tmp_path))  # type: ignore[arg-type]
 
     settings_fields = {name.casefold() for name in AppSettings.model_fields}
     assert "gmi_report_history_root" not in settings_fields
-    assert all("report_history" not in name for name in settings_fields)
+    assert "report_history_root" in settings_fields
+    assert "project_storage_root" in settings_fields

@@ -107,7 +107,7 @@ export function SavedWorkWorkspace({
             <StatusChip label="Not available yet" tone="neutral" />
           </div>
           <Typography component="p">
-            Not available in this build. Current selected-game automatic reports remain current-response-only. Bounded read-only reopen, download, and delete require the separately approved report-history storage and API slices.
+            Eligible reports may now be retained by a configured backend. Browsing, reopening, downloading, and deleting them from Saved work are not available in this interface yet.
           </Typography>
         </Card>
         <Card className={[cardStyles.panel, shellStyles.toolCard].join(" ")} component="article">

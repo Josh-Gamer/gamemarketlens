@@ -419,6 +419,7 @@ def test_combined_report_has_three_deterministic_groups_and_two_calls() -> None:
     assert payload["warnings"] == []
     data = payload["data"]
     assert data["operation"] == "research_report_igdb_wikidata_game_profile_run"
+    assert data["history_capture"] == "not_configured"
     export = data["json_export"]
     assert export["schema_version"] == "selected_igdb_wikidata_research_report_v1"
     assert export["source_coverage"]["publication_mode"] == "combined"

@@ -67,7 +67,8 @@ function wikidataReportData(): SelectedWikidataAutomaticResearchReportRunData {
     },
     rendered_markdown: base.rendered_markdown,
     json_export: base.json_export,
-    run_metadata: base.run_metadata
+    run_metadata: base.run_metadata,
+    history_capture: "not_configured"
   };
 }
 
@@ -238,7 +239,7 @@ describe("GameMatchTechnicalPreviewWorkspace", { timeout: 15_000 }, () => {
     })).toBeInTheDocument();
     expect(screen.getByText("Search and selection make no agent, LLM, or report call."))
       .toBeInTheDocument();
-    expect(screen.getByText(/Reports and bindings are volatile current-response state/))
+    expect(screen.getByText(/Report capture status is returned after generation/))
       .toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /generate|continue/i }))
       .not.toBeInTheDocument();
@@ -806,6 +807,34 @@ describe("GameMatchTechnicalPreviewWorkspace", { timeout: 15_000 }, () => {
       name: "Synthetic Lantern automatic research report"
     })).toBeInTheDocument();
     expect(runIgdbGameProfileResearchReportMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps the primary-route report and safe history warning visible after capture failure", async () => {
+    resolveGameIdentityMatchesMock.mockResolvedValue(envelope(igdbOnlyData()));
+    const data = igdbReportData();
+    data.history_capture = "save_failed";
+    runIgdbGameProfileResearchReportMock.mockResolvedValue({
+      data,
+      warnings: [{
+        category: "report_history_capture",
+        message: "The report was generated successfully, but it could not be saved to automatic-report history."
+      }],
+      errors: []
+    });
+    render(<GameMatchTechnicalPreviewWorkspace active />);
+    enterRequiredInput();
+
+    fireEvent.click(screen.getByRole("button", { name: "Search games" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Select Synthetic Lantern" }));
+    fireEvent.click(screen.getByRole("button", { name: "Generate profile report" }));
+
+    expect(await screen.findByText(
+      "The report was generated successfully, but it could not be saved to automatic-report history."
+    )).toBeInTheDocument();
+    expect(screen.getByText("Current response available; history save failed"))
+      .toBeInTheDocument();
+    expect(screen.getByRole("region", { name: /automatic research report result/ }))
+      .toBeInTheDocument();
   });
 
   it("reuses the existing G4 action for an explicit IGDB-only selection", async () => {

@@ -501,7 +501,9 @@ def test_direct_api_returns_exact_six_source_count_only_contract() -> None:
         "rendered_markdown",
         "json_export",
         "run_metadata",
+        "history_capture",
     ]
+    assert data["history_capture"] == "not_configured"
     assert data["operation"] == ("research_report_igdb_steam_store_player_feedback_run")
     assert list(data["research_sources"]) == [
         "igdb_game_profile",
@@ -752,6 +754,7 @@ def test_browser_submit_reuses_new_core_once_and_replay_fails_closed() -> None:
     assert data["operation"] == (
         "research_report_igdb_steam_store_player_feedback_browser_page_run"
     )
+    assert data["history_capture"] == "not_configured"
     assert data["source_handoff"] == {
         "method": "webextension_active_tab",
         "capture_protocol": "steam_store_browser_parser_capsule_v1",
