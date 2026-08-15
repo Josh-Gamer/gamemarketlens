@@ -10,6 +10,79 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Maintenance.10A — Starlette/httpx Deprecation Warning Diagnosis and Compatible Correction
+
+Maintenance.10A is delivered as a bounded dependency-compatibility,
+test/regression, and governance correction with no intended product behavior
+change. Material commit `71608b4dd78c20778ac73e0f3468ccfe5d20ce43`
+(`test: remove Starlette HTTPX deprecation warning`) has tree
+`34657d0743d4f1891b622841f34602c3b354817a`, sole parent
+`5553b6179b7d39528b301d897775406209bd0ba1`, and exact 7-file /
+156-insertion / 4-deletion scope. Clean local `main` fast-forwarded without a
+merge commit; the first push advanced only `main`, and native/direct/GitHub
+read-back agreed on the material SHA, tree, parent, and 0/0 ahead/behind state.
+
+The pre-correction clean full suite passed 1,719 tests with exactly one
+`starlette.exceptions.StarletteDeprecationWarning`:
+``Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.``
+The summary surfaced through installed `fastapi/testclient.py:1`; installed
+Starlette emitted it from `starlette/testclient.py:47` after its `httpx2`
+import failed and it selected the legacy `httpx` fallback. The minimal trigger
+was
+`tests/integration/test_backend_api.py::test_backend_app_imports_and_reports_local_health`;
+the exact warning-as-error run failed before correction. This was a direct
+test-dependency compatibility boundary, not a project-owned deprecated API call.
+
+The correction adds only `httpx2>=2,<3` to the backend `dev` extra, aligns four
+integration-test `Response` annotations with that TestClient backend, and adds
+one inheritance regression. Exact Cleanup to Setup retained FastAPI 0.141.1,
+Starlette 1.6.0, HTTPX 0.28.1, HTTP Core 1.0.9, AnyIO 4.14.2, Pydantic 2.13.4,
+and pytest 8.4.2 while resolving HTTPX2 2.10.0, HTTP Core 2 2.10.0, and
+Truststore 0.10.4. The schema-2 marker matches the manifest and `pip check`
+passes. There is no production-source change, direct Starlette pin, lockfile,
+major upgrade, pip upgrade, warning suppression, removed/skipped test, or
+weakened assertion.
+
+Verification passed the exact post-correction trigger plus regression at 2/2
+normally and 2/2 with the Starlette warning as an error; 347 focused tests; Ruff
+format/lint over 184 files; strict mypy over 182 source files; and four complete
+offline suites: clean and exact seven-variable hostile normal plus clean and
+hostile warning-as-error, each at 1,720/1,720 with no warning summary. Clean and
+hostile canonical CLI verification each passed 7 paths / 8 outputs,
+mock/fixture-only, zero provider calls, and the active outbound-network guard.
+The no-index/no-install 122-entry wheel has SHA-256
+`8e7abbaa6aad28373af3768c66ff23d83197427e28404b64424b683a82519e0a`;
+its metadata adds HTTPX2 only to `dev`. FastAPI remains exactly 23 operations
+and 22 health capabilities; schemas `3c.3`,
+`automatic_research_report_v1`, and `general_game_report_v1`, request/response
+order, Project Records, history, providers, and sources remain unchanged.
+
+An early native HTTPS authority read encountered command-runner Process-scoped
+generic and Git-specific proxy values directed to a non-working loopback
+endpoint. User/Machine persistent proxy scopes and Git proxy configuration had
+no matching entry; the SSH override was irrelevant to the HTTPS remote, and DNS
+resolved independently. One recognizable user-controlled local proxy core was
+dynamically rediscovered and exact-ref validated for command-scoped Git reads
+only. No repository, Windows, Git, Clash, DNS, or Environment persistence
+occurred; invalid failed attempts were excluded, and later native/direct/GitHub
+authority read-back was repeated. This granted no provider or live-source
+permission.
+
+Frontend, WebExtension, browser, real Chrome 200%, native Windows Save As,
+screenshot, live-provider, Docker/container, deployment, authentication,
+multi-user, Phase 6G-G12 runtime, tag, and Release gates were **OMITTED — NOT
+PASSED**. No credential or repository `.env` was read and no live provider
+request occurred. The feature branch remains local-only and absent remotely; no
+PR, merge commit, force push, tag, Release, asset, or repository-metadata action
+occurred. Fixed v0.9 tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and Release ID `370723421`
+remain unchanged. Full detail is in
+[`docs/maintenance_10a_starlette_httpx_deprecation_warning_diagnosis_and_compatible_correction.md`](docs/maintenance_10a_starlette_httpx_deprecation_warning_diagnosis_and_compatible_correction.md).
+This compact status correction changes only this handoff and the milestone
+history; its final pushed SHA is intentionally resolved after the second push
+rather than recorded recursively here.
+
 ## Maintenance.9 — Offline CLI Verification Provider-Isolation Hardening
 
 Maintenance.9 is delivered as a test/tooling/governance-only slice. Material

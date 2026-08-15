@@ -29,6 +29,57 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Maintenance.10A — Starlette/httpx Deprecation Warning Diagnosis and Compatible Correction delivered
+
+This bounded dependency-compatibility/test/governance slice first-pushed material
+commit `71608b4dd78c20778ac73e0f3468ccfe5d20ce43`, tree
+`34657d0743d4f1891b622841f34602c3b354817a`, sole parent
+`5553b6179b7d39528b301d897775406209bd0ba1`, with exactly 7 files, 156
+insertions, and 4 deletions. Local `main` fast-forwarded without a merge commit;
+native/direct/GitHub read-back aligned at the material SHA with ahead/behind 0/0,
+and the feature branch remained local-only.
+
+The exact pre-correction warning category was
+`starlette.exceptions.StarletteDeprecationWarning` and its message was
+``Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.``
+Installed Starlette emitted it after `httpx2` import failure selected the legacy
+`httpx` TestClient fallback. The minimal backend health trigger reproduced the
+warning normally and failed under the exact warning-as-error gate. The selected
+outcome-B correction adds only `httpx2>=2,<3` to the `dev` extra, aligns four
+test-only response annotations, and asserts the current TestClient backend. No
+production source, runtime `httpx` dependency, direct Starlette pin, lockfile,
+warning filter, skipped test, API, or product behavior changed.
+
+Exact Cleanup to Setup retained FastAPI 0.141.1, Starlette 1.6.0, HTTPX 0.28.1,
+HTTP Core 1.0.9, AnyIO 4.14.2, Pydantic 2.13.4, and pytest 8.4.2 while adding
+only HTTPX2 2.10.0 and its necessary HTTP Core 2 2.10.0 / Truststore 0.10.4
+resolution. The marker and `pip check` passed. Verification passed 2/2 exact
+normal and warning-as-error regressions, 347 focused tests, Ruff over 184 files,
+strict mypy over 182 sources, and clean/hostile normal plus clean/hostile
+warning-as-error full pytest at 1,720 each with no warning summary. Both
+canonical CLI runs passed 7 paths / 8 outputs / zero provider calls with
+mock/fixture-only authority and the outbound guard. A no-index/no-install
+122-entry wheel passed with SHA-256
+`8e7abbaa6aad28373af3768c66ff23d83197427e28404b64424b683a82519e0a`.
+
+The 23-operation / 22-capability inventory, schemas `3c.3`,
+`automatic_research_report_v1`, and `general_game_report_v1`, field order,
+Project Records, history, providers, sources, frontend, WebExtension, data,
+assets, fixed tag, and Release remain unchanged. Frontend/WebExtension/browser/
+real-Chrome/native-Save-As/live-provider/Docker/deployment/auth/multi-user/G12/
+tag/Release gates were **OMITTED — NOT PASSED**. No repository `.env`,
+credential, or live provider was used.
+
+An early HTTPS Git read exposed non-working command-runner Process proxy values;
+persistent Windows and Git proxy configuration remained unchanged. One
+recognizable local proxy core was rediscovered and exact-ref validated for
+command-scoped Git reads only. Invalid attempts were excluded, native/direct/
+GitHub authority was repeated, no repository/Windows/Git/Clash/DNS/Environment
+persistence occurred, and no provider permission followed. No remote feature
+branch, PR, merge commit, force push, tag, Release, asset, or metadata action
+occurred. This two-file status correction intentionally does not self-record its
+own final pushed SHA.
+
 ## Maintenance.9 — Offline CLI Verification Provider-Isolation Hardening delivered
 
 This test/tooling/governance-only slice first-pushed material commit
