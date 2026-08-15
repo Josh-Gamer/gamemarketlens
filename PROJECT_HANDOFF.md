@@ -10,6 +10,135 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G12.2 — Automatic-Report History Capture and API
+
+Phase 6G-G12.2 is delivered as a backend-led runtime slice with configuration,
+successful-report capture, three history API operations, minimal React response-
+contract/status alignment, and offline-only provider verification. Starting
+pushed `main` was `39641cc22dd115dc9f9d1a27357940e69b0670e7`, tree
+`8cf6aa3e077e33278780861c738eff4c7170b180`, sole parent
+`b40f7bc56d18263d23c1b39fd127161d9e18ad68`. First-pushed material commit
+`1dc6716fea80a97f15cdceaa8e8d9657d7a580d9` (`feat: capture automatic report
+history through API`) has tree `2ac606ad1eaae85e6c6075768eb9edea01007a37`,
+that starting SHA as its sole parent, and exactly 38 files / 2,369 insertions /
+247 deletions. Clean local `main` fast-forwarded without a merge commit; the
+first push advanced only `main`, and native plus direct-remote read-back aligned
+on the material SHA with 0/0 ahead/behind.
+
+The exact material paths are `AGENTS.md`, `README.md`, `backend/.env.example`,
+`backend/src/game_market_intel/api/app.py`,
+`backend/src/game_market_intel/api/report_history.py`,
+`backend/src/game_market_intel/config.py`,
+`backend/tests/acceptance_g11a_browser_app.py`,
+`backend/tests/integration/test_backend_api.py`,
+`backend/tests/integration/test_backend_decision_continuity_api.py`,
+`backend/tests/integration/test_backend_game_identity_matches_api.py`,
+`backend/tests/integration/test_backend_igdb_steam_store_report_api.py`,
+`backend/tests/integration/test_backend_project_records_api.py`,
+`backend/tests/integration/test_backend_report_history_api.py`,
+`backend/tests/integration/test_backend_selected_igdb_report_api.py`,
+`backend/tests/integration/test_backend_selected_igdb_wikidata_report_api.py`,
+`backend/tests/integration/test_backend_selected_wikidata_report_api.py`,
+`backend/tests/integration/test_backend_steam_browser_handoff_api.py`,
+`backend/tests/integration/test_backend_steam_news_api.py`,
+`backend/tests/integration/test_backend_steam_player_feedback_report_api.py`,
+`backend/tests/integration/test_report_history_service.py`,
+`backend/tests/integration/test_research_report_pipeline.py`,
+`backend/tests/test_offline_execution_contract.py`,
+`backend/tests/unit/test_config.py`,
+`backend/tests/unit/test_report_history_api_projection.py`,
+`docs/architecture.md`, `docs/demo_walkthrough.md`,
+`docs/phase_6g_g12_2_automatic_report_history_capture_and_api.md`,
+`docs/project-positioning.md`, `frontend/src/App.test.tsx`,
+`frontend/src/AutomaticResearchReportResult.tsx`,
+`frontend/src/AutomaticResearchReportWorkspace.test.tsx`,
+`frontend/src/AutomaticResearchReportWorkspace.tsx`,
+`frontend/src/GameMatchTechnicalPreviewWorkspace.test.tsx`,
+`frontend/src/GameMatchTechnicalPreviewWorkspace.tsx`,
+`frontend/src/SavedWorkWorkspace.tsx`,
+`frontend/src/automaticResearchReport.test.ts`,
+`frontend/src/automaticResearchReport.ts`, and
+`frontend/src/test/automaticResearchReportFixture.ts`.
+
+`GMI_REPORT_HISTORY_ROOT` is an optional explicit backend-local root; blank or
+unset means no service construction, no directory creation, successful reports
+return `history_capture: not_configured`, and history routes return safe 503.
+The app lazily shares one typed `AutomaticReportHistoryService` between capture
+and list/read/delete, while injected tests can supply the same seam. The root is
+never exposed or derived from `GMI_PROJECT_STORAGE_ROOT`; Automatic Report
+History and Project Records remain independently owned.
+
+Exactly seven existing successful selected-game generation operations now append
+the required top-level `history_capture` value `saved`, `not_configured`, or
+`save_failed`. Capture occurs only after operation-specific public projection,
+inner/outer relationship validation, and worst-case final-envelope size
+validation. Save failure preserves HTTP 200 and the current report with one safe
+warning; committed cleanup-pending remains `saved` with its distinct safe
+warning. No retry, provider/source rerun, Project Records fallback, raw provider/
+review/browser-capsule retention, or refinement lineage was added. Lawful
+combined partials and the two browser-assisted success operations use the same
+typed final-public-data construction and strict handoff/metadata validation.
+
+The API inventory is exactly 26 method/path operations and 26 health
+capabilities. New routes are `GET /api/research-reports/history`, `GET
+/api/research-reports/history/{report_id}`, and `DELETE
+/api/research-reports/history/{report_id}`; there is no public save route. Strict
+bounded projections expose only list metadata, exact stored Markdown/canonical
+public JSON plus safe metadata on read, and minimal delete confirmation. All
+three reject query/body/content-type misuse, use independent safe history error
+categories, return `Cache-Control: no-store`, and reveal no root, path, manifest,
+hash, transaction, stack, or private payload.
+
+React's seven selected-report contracts and guards now require the three-value
+capture status. Result headers truthfully render `Saved to automatic-report
+history`, `Current response only`, or `Current response available; history save
+failed`; the checked-in example remains current-response-only. Saved work still
+has exactly two cards, Recent reports remains `Not available yet` with no action
+or history request, Custom Analysis records remain lazy, and no G12.3 browse,
+reopen, exact-download, delete, URL/history, or browser-storage state was added.
+
+Verification passed Ruff format over 197 files, Ruff lint, strict mypy over 189
+source/test files, final focused backend coverage at 45 tests, clean and exact
+seven-variable-hostile full offline pytest at 1,888 tests each, and clean plus
+hostile canonical CLI verification at 7 paths / 8 outputs with fixture/mock-only
+execution, zero provider calls, and the outbound guard. Frontend passed
+typecheck, final 122 focused tests across four files, canonical default-parallel
+Vitest at 821 tests across 46 files, and the 608-module production build. Build
+output remained `index.html` 0.48 kB (gzip 0.31), CSS 63.96 kB (gzip 11.17), and
+JavaScript 879.11 kB (gzip 246.91); the existing greater-than-500-kB advisory
+remains and was not suppressed. The unchanged WebExtension passed typecheck, 69
+tests across 12 files, and both production and offline-acceptance builds.
+
+Loopback-only browser acceptance passed unconfigured, configured, save-failure,
+and browser-assisted selected success; Saved work zero-history-request and lazy
+records behavior; evidence-inspector focus return; clean console; stable URL;
+and 320/390/640/768/1024/1280/1440 no-overflow gates. The user explicitly
+confirmed real Chrome's visible menu at 200%, while runtime metrics showed exact
+2.0 page scaling and no horizontal overflow. Browser storage mutation remained
+covered by the automated acceptance contract. All task-owned external temporary
+artifacts and local acceptance services/tabs were cleaned.
+
+Schema `3c.3`, `automatic_research_report_v1`, `general_game_report_v1`,
+`selected_igdb_wikidata_research_report_v1`, inner and combined report Markdown/
+JSON bytes, Project Records, provider requests, model-call counts, dependencies,
+package/lock files, and production WebExtension behavior remain unchanged.
+History is explicit-root plaintext local filesystem storage with no application-
+layer encryption, automatic TTL, or secure-erase guarantee; deletion is best-
+effort and backup/cloud-sync retention remains outside application control.
+
+Live IGDB/Twitch, Wikidata, Steam, OpenAI, Metacritic/RAWG/HowLongToBeat,
+native Windows Save As, Docker/container, deployment, and auth/multi-user gates
+were **OMITTED — NOT PASSED**. The fixed v0.9 tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and Release ID `370723421`
+remain unchanged. The feature branch remains local-only; no PR, remote feature
+branch, merge commit, force push, tag, Release, asset, or repository-metadata
+action occurred. This compact correction changes only this handoff and the
+milestone history and intentionally does not self-record its final pushed SHA.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G12.1 — Immutable Automatic-Report History Storage Foundation
 
 Phase 6G-G12.1 is delivered as a backend-only storage/service foundation with

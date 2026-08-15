@@ -29,6 +29,60 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G12.2 — Automatic-Report History Capture and API delivered
+
+This backend-led runtime/configuration/API and minimal frontend-contract slice
+started from pushed `main` `39641cc22dd115dc9f9d1a27357940e69b0670e7`, tree
+`8cf6aa3e077e33278780861c738eff4c7170b180`, sole parent
+`b40f7bc56d18263d23c1b39fd127161d9e18ad68`. First-pushed material commit
+`1dc6716fea80a97f15cdceaa8e8d9657d7a580d9`, tree
+`2ac606ad1eaae85e6c6075768eb9edea01007a37`, has that starting SHA as its sole
+parent and exactly 38 files / 2,369 insertions / 247 deletions. Exact paths are
+recorded in the current handoff and material commit. Local `main` fast-forwarded
+without a merge commit; the first push advanced only `main`, and native plus
+direct-remote read-back aligned at 0/0 ahead/behind.
+
+An optional explicit `GMI_REPORT_HISTORY_ROOT` now lazily owns one shared G12.1
+history service; blank/unset leaves successful generation current-response-only
+and returns safe 503 from history routes without directory creation. The root is
+never exposed or derived from Project Records configuration. Seven eligible
+selected-report successes append `history_capture` as `saved`, `not_configured`,
+or `save_failed` only after strict final public/relationship/worst-case-envelope
+validation. Safe cleanup/capture warnings preserve successful reports without
+retry, provider rerun, Project Records fallback, extra raw retention, or
+refinement lineage.
+
+The new list/read/delete history routes produce a 26-operation / 26-capability
+inventory, use bounded strict no-store public projections and independent safe
+errors, and expose no storage internals; there is no public save route. React's
+seven selected-report guards and status copy accept the new required field. The
+checked-in example remains current-response-only, while Saved work still exposes
+no Recent reports action or history request and adds no G12.3 UI, reopen,
+download, delete, URL/history, or browser-storage behavior.
+
+Verification passed Ruff over 197 files, strict mypy over 189 files, final 45-
+test focused backend coverage, clean and seven-variable-hostile full offline
+pytest at 1,888 tests each, and clean/hostile canonical CLI checks at 7 paths / 8
+outputs with zero provider calls. Frontend passed typecheck, 122 focused tests,
+821 default-parallel tests across 46 files, and a 608-module build with the
+existing unsuppressed chunk advisory. The unchanged WebExtension passed
+typecheck, 69 tests, and both builds. Loopback acceptance passed all requested
+capture outcomes, browser-assisted success, Saved work request boundaries,
+focus/URL/console/storage contracts, seven viewport widths, and user-confirmed
+real Chrome 200%; task-owned external artifacts were removed.
+
+Schemas and report bytes, Project Records, provider/model contracts,
+dependencies/package locks, and production WebExtension behavior remained
+unchanged. History remains explicit-root plaintext with no application-layer
+encryption, automatic TTL, or secure-erase guarantee. Live providers, native
+Windows Save As, Docker/deployment, and auth/multi-user were **OMITTED — NOT
+PASSED**. Fixed v0.9 tag object `3146118e5184a0ed50e0f26ab17e54443a47faa1`,
+peeled target `6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and Release ID `370723421`
+remain unchanged. The feature branch is local-only; no PR, remote feature branch,
+merge commit, force push, tag, or Release action occurred. This two-file status
+correction intentionally does not self-record its final SHA. Delivery was
+authorized, but no executable tag or Release contract was part of this slice.
+
 ## Phase 6G-G12.1 — Immutable Automatic-Report History Storage Foundation delivered
 
 This backend-only storage/service foundation started from pushed `main`
