@@ -29,6 +29,68 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G12.1 — Immutable Automatic-Report History Storage Foundation delivered
+
+This backend-only storage/service foundation started from pushed `main`
+`f83d61c565d9b90b16bf2ccdbaf8f1e4b26a5bff`, tree
+`a499df90420e46753f2028a3b84cf5ab5bb50c16`, sole parent
+`a270d41085030d80db6b68890383927766fef00e`. First-pushed material commit
+`b40f7bc56d18263d23c1b39fd127161d9e18ad68`, tree
+`9b6ec0b25bd015813313ba7251e24a3acd30bf1b`, has that starting SHA as its sole
+parent and exactly 14 files / 5,368 insertions / 222 deletions: five new
+production history/public-export modules, three minimal existing production
+module changes, five focused test/support files, and the G12.1 subject contract.
+The exact paths
+are recorded in the current handoff and material commit. Local `main`
+fast-forwarded without a merge commit; native/direct/GitHub first-push read-back
+aligned at 0/0 ahead/behind with no open PR or remote feature branch.
+
+Automatic Report History now has separate strict models, storage, service,
+errors, explicit-root layout, and tests. It accepts only seven successful
+selected-game public operations through typed normalization; Project Records,
+`LocalJsonStorage`, `/api/projects`, and `GMI_PROJECT_STORAGE_ROOT` remain
+separate and unchanged. Bundles contain exactly manifest, safe result metadata,
+published Markdown, and canonical public-order JSON. Strict bounded reads,
+UTF-8/BOM/LF policy, SHA-256 and byte counts, cross-file validation, ordinary/
+combined outer-wrapper parity, and exact browser-download JSON bytes are
+enforced.
+
+The index is the sole active authority and retains the global latest five.
+Exact replay is a no-op, conflicting replay fails, and IDs may be saved anew
+after completed delete/eviction. Immutable save/delete transactions use atomic
+index replacement as the commit point, exact rollback, tombstoning, visible
+cleanup-pending results, explicit reconciliation, and fail-closed orphan or
+contradictory-state handling. Initial and same-scope-rerun lineage preserve
+bounded parent snapshots without cascade. A canonical-root process-local lock
+serializes multiple instances; Windows containment, namespace, symlink/reparse,
+rename, and path-swap boundaries are checked. Cross-process and distributed
+locking remain non-goals.
+
+Verification passed 139 new focused tests, 204 public/API/Project-Records
+focused regressions, 80 G11C/inventory focused regressions, and a final 32-test
+G11C parity check; Ruff format/lint over 194 files; strict mypy over 186 files;
+task-specific tracked Windows Setup recovery plus exact worktree-local
+interpreter/editable-install authority; and clean plus seven-variable-hostile
+full offline pytest at 1,861 tests each.
+Clean and hostile canonical CLI verification each passed 7 paths / 8 outputs,
+fixture/mock only, zero provider calls, with the outbound guard. Exactly 23
+operations, 22 capabilities, schema `3c.3`, all three current automatic-report
+schema identifiers/public bytes, and Project Records behavior remained
+unchanged. All repository-external task-owned GUID artifacts were removed.
+
+Frontend, WebExtension, browser/real-Chrome/screenshots/native-Save-As, live
+provider, and Docker/deployment gates were **OMITTED — NOT PASSED**. No API,
+config, dependency, React, provider, capture, credential, `.env`, or Project
+Records migration occurred. Storage is explicit-root plaintext with no
+application-layer encryption, TTL, or secure-erase guarantee. Fixed v0.9 tag
+object `3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and Release ID `370723421`
+remain unchanged. The feature branch is local-only; no PR, remote feature
+branch, merge commit, force push, tag, or Release action occurred. This two-file
+status correction intentionally does not self-record its final SHA. Delivery
+was authorized, but no executable tag or Release contract was part of this
+slice.
+
 ## Phase 6G-G12.0 — Saved Work Information Architecture Shell and Custom Analysis Records Repositioning delivered
 
 This frontend-only information-architecture, record-repositioning,

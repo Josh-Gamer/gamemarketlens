@@ -10,6 +10,114 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G12.1 — Immutable Automatic-Report History Storage Foundation
+
+Phase 6G-G12.1 is delivered as a backend-only storage/service foundation with
+offline-only tests, zero API, zero React, zero provider request, and zero
+configuration wiring. Starting pushed `main` was
+`f83d61c565d9b90b16bf2ccdbaf8f1e4b26a5bff`, tree
+`a499df90420e46753f2028a3b84cf5ab5bb50c16`, sole parent
+`a270d41085030d80db6b68890383927766fef00e`. Material commit
+`b40f7bc56d18263d23c1b39fd127161d9e18ad68` (`feat: add automatic report
+history storage foundation`) has tree
+`9b6ec0b25bd015813313ba7251e24a3acd30bf1b`, that starting SHA as its sole
+parent, and exactly 14 files / 5,368 insertions / 222 deletions. Clean local
+`main` fast-forwarded without a merge commit; the first push advanced only
+`main`, and native/direct/GitHub read-back agreed on the material SHA, tree,
+parent, open-PR count zero, absent remote feature branch, and 0/0 ahead/behind.
+
+The exact material paths are
+`backend/src/game_market_intel/api/igdb_wikidata_game_profile_report.py`,
+`backend/src/game_market_intel/research_reports/published_results.py`,
+`backend/src/game_market_intel/research_reports/selected_igdb_wikidata_export.py`,
+`backend/src/game_market_intel/services/report_history.py`,
+`backend/src/game_market_intel/services/selected_igdb_wikidata_research_report.py`,
+`backend/src/game_market_intel/storage/errors.py`,
+`backend/src/game_market_intel/storage/report_history_local_json.py`,
+`backend/src/game_market_intel/storage/report_history_models.py`,
+`backend/tests/integration/test_report_history_service.py`,
+`backend/tests/unit/report_history_test_support.py`,
+`backend/tests/unit/test_published_automatic_report_results.py`,
+`backend/tests/unit/test_report_history_local_json.py`,
+`backend/tests/unit/test_report_history_models.py`, and
+`docs/phase_6g_g12_1_immutable_automatic_report_history_storage_foundation.md`.
+
+Automatic Report History is independently owned by strict storage models,
+`AutomaticReportHistoryStorage`, `AutomaticReportHistoryService`, and its own
+error family. It requires an explicit constructor root, has no default or
+environment/configuration wiring, and stores only the seven allowlisted
+successful selected-game public-result operations. Project Records remain owned
+by `ProjectPersistenceService` and `LocalJsonStorage`; their models, directory,
+service, API, configuration, and error semantics were neither reused nor
+migrated.
+
+The immutable bundle is exactly `manifest.json`, `result-metadata.json`,
+`report.md`, and `report.json`. Typed normalization revalidates ordinary
+`automatic_research_report_v1` exports and the preserved
+`selected_igdb_wikidata_research_report_v1` outer wrapper, including run
+metadata, lineage, safe bounded operation metadata, and exact Markdown
+relationships. Markdown is exact published UTF-8/LF/final-LF bytes; report JSON
+is backend-canonical, public-field-order, two-space UTF-8 JSON with one final LF
+and byte-for-byte parity with the browser download contract. Bounded reads,
+SHA-256, byte counts, UTF-8/BOM checks, strict models, and cross-file validation
+fail closed at 64-KiB manifest, 256-KiB metadata, and 1-MiB Markdown/JSON limits.
+
+`index.json` is the sole active authority and enforces the global latest five by
+`saved_at DESC, report_id ASC`. Exact active-ID replay is a no-write no-op;
+different content conflicts. A sixth save atomically commits a five-entry index
+before eviction cleanup. Save and delete use immutable transaction manifests,
+same-root staging/tombstones, exact-task rollback, atomic index replacement as
+the sole commit point, explicit hash-based reconciliation, and visible
+`cleanup_pending` after committed cleanup failures. Orphans, contradictory
+transactions, unknown tombstones, extra bundle files, and unverifiable cleanup
+targets fail closed.
+
+Lineage supports only `initial` and active-parent `rerun_same_scope`, with exact
+root/generation/scope inheritance and bounded parent snapshots; later parent
+eviction or deletion neither cascades nor corrupts a child. A canonical-root-
+keyed process-local `RLock` serializes save/list/read/delete/reconcile across
+instances. Cross-process, multi-worker, network-filesystem, and distributed
+locking remain explicit non-goals. Containment, unsafe Windows namespace,
+symlink, reparse/junction, path-swap, same-volume rename, flush/fsync, and
+no-open-handle directory-rename cases are fail-closed/tested.
+
+Verification passed 139 report-history focused tests, 204 existing public-
+projection/API/Project-Records focused regressions, 80 exact G11C/inventory
+focused regressions, and a final 32-test G11C parity recheck. Ruff format covered
+194 files, Ruff lint passed, and strict mypy passed all 186 source/test files.
+Task-specific execution of the tracked Windows Setup body restored the exact
+worktree-local `.venv`; interpreter, editable metadata, `direct_url.json`,
+package imports, and site-packages authority then passed for that worktree.
+The clean and exact seven-variable-hostile full offline suites each passed
+1,861/1,861 tests. Clean and hostile canonical CLI verification each passed 7
+paths and 8 outputs with fixture/mock-only execution, zero provider calls, and
+the outbound-network guard. Ordinary and combined Python/browser JSON golden
+bytes matched exactly. Exactly 23 FastAPI operations, 22 capabilities, schema
+`3c.3`, `automatic_research_report_v1`, `general_game_report_v1`,
+`selected_igdb_wikidata_research_report_v1`, current selected-report public
+bytes, and Project Records behavior were preserved. Repository-external,
+task-owned GUID temporary artifacts were removed.
+
+Frontend typecheck/tests/build, WebExtension tests/build, browser acceptance,
+real Chrome at 200%, screenshots, native Save As, live providers, and Docker/
+deployment were **OMITTED — NOT PASSED**. No dependency, package/lock, config,
+frontend, WebExtension, provider, credential, `.env`, API route, automatic
+capture, or Project Records change occurred. The storage retention contract is
+plaintext local filesystem storage: no application-layer encryption, automatic
+TTL, or secure-erase guarantee; deletion is best effort and backup/cloud-sync
+retention is outside application control.
+
+The fixed v0.9 tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and Release ID `370723421`
+remain unchanged. The feature branch remains local-only; no PR, remote feature
+branch, merge commit, force push, tag, Release, asset, or repository-metadata
+action occurred. This compact correction changes only this handoff and the
+milestone history and intentionally does not self-record its final pushed SHA.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G12.0 — Saved Work Information Architecture Shell and Custom Analysis Records Repositioning
 
 Phase 6G-G12.0 is delivered as a frontend-only information-architecture,
