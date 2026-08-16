@@ -36,13 +36,19 @@ from game_market_intel.research_reports.source_projection import (
     SegmentKind,
     ValidatedProjectedSourceMaterial,
 )
+from game_market_intel.research_reports.steam_user_review_fact_filtering import (
+    STEAM_USER_REVIEW_OWNER_SLOT_ORDER,
+    SteamUserReviewFactCandidate,
+    SteamUserReviewOwnerSlot,
+    SteamUserReviewStructuralExtractionResult,
+    filter_steam_user_review_facts,
+)
 from game_market_intel.research_reports.steam_user_review_trust import (
     STEAM_USER_REVIEW_CROSS_LANGUAGE_SUPPORT_POLICY,
     STEAM_USER_REVIEW_WORDING_POLICY,
     ReviewSupportMode,
     steam_user_review_pair_availability,
     steam_user_review_quotation_overlap_metadata,
-    validate_steam_user_review_extraction,
 )
 from game_market_intel.research_reports.synthesis import (
     ReportFactSelectionPlan,
@@ -192,10 +198,16 @@ class OpenAISelectedIgdbSteamStoreFactExtractionContent(ContractModel):
     fact_slots: OpenAISelectedIgdbSteamStoreFactSlots
 
 
-class OpenAIPlayerFeedbackFactDraft(FactDraft):
+class OpenAIPlayerFeedbackFactDraft(ContractModel):
     """Provider-only aggregate review fact with explicit support semantics."""
 
+    fact_type: FactType
+    subject: str = Field(min_length=1, max_length=200)
+    statement: str = Field(min_length=1, max_length=800)
     classification: Literal["quotation_summary"]
+    source_references: tuple[SourceReference, ...] = Field(min_length=1, max_length=8)
+    conflict_group: str | None = Field(default=None, min_length=1, max_length=200)
+    limitation: str | None = Field(default=None, min_length=1, max_length=500)
     support_mode: ReviewSupportMode
 
 
@@ -679,14 +691,8 @@ def _convert_selected_profile_result(
     return FactExtractionResult(facts=tuple(flattened))
 
 
-_PLAYER_FEEDBACK_REVIEW_SLOTS = (
-    "english_strength_signals",
-    "schinese_strength_signals",
-    "english_weakness_signals",
-    "schinese_weakness_signals",
-    "english_player_feedback_signals",
-    "schinese_player_feedback_signals",
-    "cross_language_player_feedback_signals",
+_PLAYER_FEEDBACK_REVIEW_SLOTS: tuple[SteamUserReviewOwnerSlot, ...] = (
+    STEAM_USER_REVIEW_OWNER_SLOT_ORDER
 )
 _PLAYER_FEEDBACK_BASE_SLOTS = (
     "igdb_summary_product_positioning",
@@ -869,11 +875,10 @@ _PREFIXES_FOR_PROVIDER = {
 }
 
 
-def _convert_player_feedback_result(
+def _convert_player_feedback_structural_result(
     parsed: OpenAISelectedPlayerFeedbackFactExtractionContent,
-    research_object: ResearchObject,
     sources: tuple[ValidatedProjectedSourceMaterial, ...],
-) -> FactExtractionResult:
+) -> SteamUserReviewStructuralExtractionResult:
     _validated_player_feedback_contract(sources)
     base_slots = OpenAISelectedIgdbSteamStoreFactSlots(
         **{
@@ -886,29 +891,31 @@ def _convert_player_feedback_result(
         "selected_igdb_steam_store_v1",
         sources,
     )
-    review_drafts: list[FactDraft] = []
-    support_modes: dict[int, ReviewSupportMode] = {}
+    review_candidates: list[SteamUserReviewFactCandidate] = []
     for slot_name in _PLAYER_FEEDBACK_REVIEW_SLOTS:
-        for fact in getattr(parsed.fact_slots, slot_name):
-            support_modes[len(review_drafts)] = fact.support_mode
-            review_drafts.append(
-                FactDraft.model_validate(
-                    fact.model_dump(mode="python", exclude={"support_mode"})
+        for within_slot_ordinal, fact in enumerate(
+            getattr(parsed.fact_slots, slot_name)
+        ):
+            review_candidates.append(
+                SteamUserReviewFactCandidate(
+                    declared_owner_slot=slot_name,
+                    within_slot_ordinal=within_slot_ordinal,
+                    draft=FactDraft.model_construct(
+                        fact_type=fact.fact_type,
+                        subject=fact.subject,
+                        statement=fact.statement,
+                        classification=fact.classification,
+                        source_references=fact.source_references,
+                        conflict_group=fact.conflict_group,
+                        limitation=fact.limitation,
+                    ),
+                    support_mode=fact.support_mode,
                 )
             )
-    review_result = FactExtractionResult(facts=tuple(review_drafts))
-    review_sources = tuple(
-        source
-        for source in sources
-        if isinstance(source.structured_projection, SteamUserReviewStratumProjectionV1)
+    return SteamUserReviewStructuralExtractionResult(
+        base_facts=base.facts,
+        review_candidates=tuple(review_candidates),
     )
-    validate_steam_user_review_extraction(
-        review_result,
-        review_sources,
-        research_title=research_object.title,
-        support_modes=support_modes,
-    )
-    return FactExtractionResult(facts=(*base.facts, *review_result.facts))
 
 
 def _serialize_synthesizer_input(
@@ -1099,6 +1106,24 @@ class OpenAIPlayerFeedbackStructuredFactExtractor:
         research_object: ResearchObject,
         sources: tuple[ValidatedProjectedSourceMaterial, ...],
     ) -> FactExtractionResult:
+        structural = self.extract_player_feedback_structural(
+            research_object,
+            sources,
+        )
+        filtering = filter_steam_user_review_facts(
+            structural,
+            sources,
+            research_title=research_object.title,
+        )
+        return FactExtractionResult(
+            facts=(*filtering.base_facts, *filtering.surviving_facts)
+        )
+
+    def extract_player_feedback_structural(
+        self,
+        research_object: ResearchObject,
+        sources: tuple[ValidatedProjectedSourceMaterial, ...],
+    ) -> SteamUserReviewStructuralExtractionResult:
         _validated_player_feedback_contract(sources)
         parsed = _parse(
             self._client,
@@ -1112,7 +1137,7 @@ class OpenAIPlayerFeedbackStructuredFactExtractor:
             stage="fact-extraction",
             validation_error_message=_FACT_EXTRACTION_OUTPUT_INVALID_MESSAGE,
         )
-        return _convert_player_feedback_result(parsed, research_object, sources)
+        return _convert_player_feedback_structural_result(parsed, sources)
 
 
 class OpenAIResearchReportSynthesizer:

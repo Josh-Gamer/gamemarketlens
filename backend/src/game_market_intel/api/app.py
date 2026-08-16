@@ -30,6 +30,7 @@ from game_market_intel.api.igdb_game_profile_report import (
 )
 from game_market_intel.api.igdb_steam_player_feedback_report import (
     IGDB_STEAM_PLAYER_FEEDBACK_REPORT_PATH,
+    player_feedback_trust_filtering_warning,
     selected_igdb_steam_player_feedback_run_data,
 )
 from game_market_intel.api.igdb_steam_player_feedback_user_page import (
@@ -1756,6 +1757,7 @@ def create_app(
                 report_request,
                 result,
             )
+            filtering_warning = player_feedback_trust_filtering_warning(result)
         except SelectedIgdbSteamPlayerFeedbackResearchReportError as exc:
             return _json_response(
                 _error(cast(ErrorCategory, exc.category), exc.message, field=exc.field),
@@ -1782,6 +1784,16 @@ def create_app(
             data,
             response_too_large_message=(
                 "The bilingual player-feedback response exceeded its bounded size."
+            ),
+            warnings=(
+                ()
+                if filtering_warning is None
+                else (
+                    ApiWarning(
+                        category=filtering_warning[0],
+                        message=filtering_warning[1],
+                    ),
+                )
             ),
         )
 
@@ -1834,6 +1846,7 @@ def create_app(
             del handoff_request
             result = await browser_run
             data = player_feedback_browser_report_run_data(submission, result)
+            filtering_warning = player_feedback_trust_filtering_warning(result)
         except SteamBrowserHandoffError as exc:
             return _json_response(
                 _error(cast(ErrorCategory, exc.category), exc.message, field=exc.field),
@@ -1874,6 +1887,16 @@ def create_app(
             response_too_large_message=(
                 "The browser-assisted bilingual player-feedback response "
                 "exceeded its bounded size."
+            ),
+            warnings=(
+                ()
+                if filtering_warning is None
+                else (
+                    ApiWarning(
+                        category=filtering_warning[0],
+                        message=filtering_warning[1],
+                    ),
+                )
             ),
         )
 

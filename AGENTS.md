@@ -740,6 +740,19 @@ and complete-extraction fail-closed behavior remain fixed. Only the G10B extract
 advances to prompt v6. The correction adds no source, operation, schema, model call,
 retry, repair, fallback, retention, history, persistence, or live-provider authority.
 
+`Phase 6G-G10B.1.5 — Fact-Local Player-Feedback Trust Filtering and Browser-
+Assisted Failure-Semantics Alignment` adds one private two-pass boundary to the
+G10B extractor only. Whole-response structure, owner, source, locator, base-fact,
+and conversion failures remain fatal; uniquely attributable review-content and
+support violations are excluded before trusted IDs while lawful same-slot and
+other-slot facts survive in stable provider order. Lawful all-review-filtered runs
+may publish from the unchanged IGDB/Steam Store base coverage with a bounded safe
+warning and an existing deterministic review limitation. Direct and browser routes
+reuse one report core; React distinguishes genuine handoff failures, proven
+downstream report failures, and ambiguous assisted failures. The slice changes no
+source request, operation, capability, public schema, model-call budget, retry,
+repair, fallback, history layout, Project Record, or WebExtension boundary.
+
 `Phase 6G-G9B — Explicit Steam AppID Binding and IGDB + Steam Store Two-Source
 Limited Research Report MVP` adds one analyst-reviewed, zero-request Steam AppID/
 expected-title binding to the confirmed IGDB selection and one separate bounded

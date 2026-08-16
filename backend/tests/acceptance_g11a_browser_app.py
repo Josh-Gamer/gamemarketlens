@@ -42,6 +42,7 @@ from game_market_intel.identity.wikidata_models import (
     WikidataIdentityResolveData,
     WikidataIdentityResolveRequest,
 )
+from game_market_intel.llm.base import ProviderExecutionError
 from game_market_intel.services.research_reports import ResearchReportPipelineError
 from game_market_intel.services.selected_igdb_research_report import (
     SelectedIgdbResearchReportRequest,
@@ -62,6 +63,7 @@ from game_market_intel.services.selected_wikidata_research_report import (
     SelectedWikidataResearchReportRequest,
     SelectedWikidataResearchReportService,
 )
+from game_market_intel.sources.steam_store_browser_capsule import SteamBrowserPageError
 from game_market_intel.sources.steam_store_product_page import (
     SteamStoreProductPageError,
 )
@@ -639,6 +641,7 @@ _steam_events: list[str] = []
 class _AcceptanceSteamExtractor:
     def __init__(self, events: list[str]) -> None:
         self._delegate = getattr(_steam_feedback_test_module, "_EmptyExtractor")(events)
+        self._provider_source_attempts: dict[str, int] = {}
 
     @property
     def metadata(self) -> Any:
@@ -648,16 +651,41 @@ class _AcceptanceSteamExtractor:
     def calls(self) -> int:
         return cast(int, self._delegate.calls)
 
-    def extract(self, research_object: Any, sources: tuple[Any, ...]) -> Any:
+    def extract_player_feedback_structural(
+        self,
+        research_object: Any,
+        sources: tuple[Any, ...],
+    ) -> Any:
         provider_source_id = sources[1].material.source_record.provider_source_id
-        invalid_overlap = provider_source_id == "1145366"
+        self._provider_source_attempts[provider_source_id] = (
+            self._provider_source_attempts.get(provider_source_id, 0) + 1
+        )
+        attempt = self._provider_source_attempts[provider_source_id]
+        if (provider_source_id == "1145368" and attempt == 2) or (
+            provider_source_id == "1145360" and attempt == 2
+        ):
+            raise ProviderExecutionError(
+                "Synthetic report-provider failure after accepted browser access."
+            )
+        invalid_overlap = provider_source_id in {"1145366", "1145369"} or (
+            provider_source_id == "1145360" and attempt >= 3
+        )
+        partial_filtering = provider_source_id in {"1145367", "1145368"} or (
+            provider_source_id == "1145360" and attempt == 1
+        )
         self._delegate.invalid_overlap = invalid_overlap
-        result = self._delegate.extract(research_object, sources)
+        self._delegate.partial_filtering = partial_filtering
+        result = self._delegate.extract_player_feedback_structural(
+            research_object,
+            sources,
+        )
         print(
-            "G10B14_ACCEPTANCE_LEDGER "
+            "G10B15_ACCEPTANCE_LEDGER "
             f"steam_app_id={provider_source_id} extraction_calls={self.calls} "
             f"selector_calls={_steam_selector.calls} "
-            f"invalid_overlap={invalid_overlap}",
+            f"provider_source_attempt={attempt} "
+            f"invalid_overlap={invalid_overlap} "
+            f"partial_filtering={partial_filtering}",
             flush=True,
         )
         return result
@@ -712,6 +740,12 @@ class _AcceptanceSteamSource:
                 "The synthetic Steam Store page requires browser continuation.",
                 409,
             )
+        if steam_app_id in {1_145_368, 1_145_369}:
+            raise SteamStoreProductPageError(
+                "source_age_gate_required",
+                "The synthetic Steam Store page requires browser continuation.",
+                409,
+            )
         if steam_app_id == 1_145_360:
             self._normal_attempts += 1
             if self._normal_attempts == 2:
@@ -720,7 +754,7 @@ class _AcceptanceSteamSource:
                     "The synthetic Steam Store source is temporarily unavailable.",
                     502,
                 )
-        if steam_app_id in {1_145_364, 1_145_365, 1_145_366}:
+        if steam_app_id in {1_145_364, 1_145_365, 1_145_366, 1_145_367}:
             projection = await self._delegate.acquire(1_145_360, expected_title)
             return replace(
                 projection,
@@ -765,7 +799,27 @@ _steam_feedback_report = SelectedIgdbSteamPlayerFeedbackResearchReportService(
     _steam_settings,
     provider_factory=_steam_providers,
 )
-_steam_feedback_browser_report = (
+
+
+class _AcceptanceSteamFeedbackBrowserReport:
+    def __init__(
+        self,
+        delegate: SelectedIgdbSteamPlayerFeedbackBrowserResearchReportService,
+    ) -> None:
+        self._delegate = delegate
+
+    async def run(self, *args: Any, **kwargs: Any) -> Any:
+        if os.environ.get("GMI_BROWSER_ACCEPTANCE_FORCE_HANDOFF_FAILURE") == "1":
+            raise SteamBrowserPageError(
+                "source_structure_changed",
+                "The synthetic accepted page failed bounded structure validation.",
+                502,
+                "page_html",
+            )
+        return await self._delegate.run(*args, **kwargs)
+
+
+_steam_feedback_browser_report = _AcceptanceSteamFeedbackBrowserReport(
     SelectedIgdbSteamPlayerFeedbackBrowserResearchReportService(
         getattr(_steam_feedback_test_module, "_IgdbSource")(_steam_events),
         _steam_feedback_report.handoff_coordinator,
@@ -809,6 +863,9 @@ app = create_app(
     ),
     selected_igdb_steam_player_feedback_report_service=_steam_feedback_report,
     selected_igdb_steam_player_feedback_browser_report_service=(
-        _steam_feedback_browser_report
+        cast(
+            SelectedIgdbSteamPlayerFeedbackBrowserResearchReportService,
+            _steam_feedback_browser_report,
+        )
     ),
 )

@@ -2,13 +2,14 @@ from __future__ import annotations
 
 import json
 from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any, cast
 
 import pytest
 from fastapi.testclient import TestClient
 
 from game_market_intel.api.app import create_app
 from game_market_intel.config import AppSettings
-from game_market_intel.research_reports.fact_budgets import FactExtractionResult
 from game_market_intel.research_reports.models import (
     FactDraft,
     ProviderStageMetadata,
@@ -20,8 +21,13 @@ from game_market_intel.research_reports.source_projection import (
     STEAM_SHORT_DESCRIPTION_LOCATOR,
     ValidatedProjectedSourceMaterial,
 )
-from game_market_intel.research_reports.steam_user_review_trust import (
-    validate_steam_user_review_extraction,
+from game_market_intel.research_reports.steam_user_review_fact_filtering import (
+    ALL_REVIEW_FACTS_FILTERED_LIMITATION,
+    ALL_REVIEW_FACTS_FILTERED_WARNING,
+    PARTIAL_FILTERING_LIMITATION,
+    PARTIAL_FILTERING_WARNING,
+    SteamUserReviewFactCandidate,
+    SteamUserReviewStructuralExtractionResult,
 )
 from game_market_intel.research_reports.synthesis import (
     ReportFactSelectionPlan,
@@ -77,16 +83,17 @@ _BROWSER_CAPSULE = (
 )
 
 
-def _settings() -> AppSettings:
-    return AppSettings.model_validate(
-        {
-            "GMI_RESEARCH_REPORT_PROVIDER": "openai",
-            "GMI_RESEARCH_REPORT_OPENAI_MODEL": "bounded-model",
-            "OPENAI_API_KEY": "synthetic-key",
-            "GMI_IGDB_CLIENT_ID": "synthetic-client",
-            "GMI_IGDB_CLIENT_SECRET": "synthetic-secret",
-        }
-    )
+def _settings(history_root: Path | None = None) -> AppSettings:
+    payload: dict[str, object] = {
+        "GMI_RESEARCH_REPORT_PROVIDER": "openai",
+        "GMI_RESEARCH_REPORT_OPENAI_MODEL": "bounded-model",
+        "OPENAI_API_KEY": "synthetic-key",
+        "GMI_IGDB_CLIENT_ID": "synthetic-client",
+        "GMI_IGDB_CLIENT_SECRET": "synthetic-secret",
+    }
+    if history_root is not None:
+        payload["GMI_REPORT_HISTORY_ROOT"] = history_root
+    return AppSettings.model_validate(payload)
 
 
 def _profile() -> ProjectedIgdbGameProfile:
@@ -248,11 +255,15 @@ class _EmptyExtractor:
         invalid_review: bool = False,
         invalid_support_mode: bool = False,
         invalid_overlap: bool = False,
+        partial_filtering: bool = False,
+        structural_failure: bool = False,
     ) -> None:
         self.events = events
         self.invalid_review = invalid_review
         self.invalid_support_mode = invalid_support_mode
         self.invalid_overlap = invalid_overlap
+        self.partial_filtering = partial_filtering
+        self.structural_failure = structural_failure
         self.calls = 0
         self.source_types: list[str] = []
 
@@ -267,18 +278,18 @@ class _EmptyExtractor:
             mode="online",
         )
 
-    def extract(
+    def extract_player_feedback_structural(
         self,
         research_object: ResearchObject,
         sources: tuple[ValidatedProjectedSourceMaterial, ...],
-    ) -> FactExtractionResult:
+    ) -> SteamUserReviewStructuralExtractionResult:
         assert research_object.title == "Synthetic Quest"
         self.events.append("extract")
         self.calls += 1
         self.source_types = [
             source.material.source_record.source_type for source in sources
         ]
-        facts = [
+        base_facts = [
             FactDraft(
                 fact_type="product_positioning",
                 subject="Synthetic Quest profile positioning",
@@ -308,34 +319,44 @@ class _EmptyExtractor:
                 ),
             ),
         ]
+        review_candidates: list[SteamUserReviewFactCandidate] = []
         if self.invalid_review:
             english_positive = sources[2]
             schinese_positive = sources[4]
-            facts.append(
-                FactDraft(
-                    fact_type="player_feedback_signal",
-                    subject="Invalid fake cross-language concentration",
-                    statement=(
-                        "Observed in both the recent English and Simplified Chinese "
-                        "Steam review samples, the cited items support a shared fake "
-                        "interaction theme."
-                    ),
-                    classification="quotation_summary",
-                    source_references=(
-                        SourceReference(
-                            source_id=(
-                                english_positive.material.source_record.source_id
-                            ),
-                            locator=english_positive.unstructured_segments[0].locator,
+            review_candidates.append(
+                SteamUserReviewFactCandidate(
+                    declared_owner_slot="cross_language_player_feedback_signals",
+                    within_slot_ordinal=0,
+                    support_mode="positive",
+                    draft=FactDraft(
+                        fact_type="player_feedback_signal",
+                        subject="Invalid fake cross-language concentration",
+                        statement=(
+                            "Observed in both the recent English and Simplified "
+                            "Chinese Steam review samples, the cited items support "
+                            "a shared fake interaction theme."
                         ),
-                        *tuple(
+                        classification="quotation_summary",
+                        source_references=(
                             SourceReference(
                                 source_id=(
-                                    schinese_positive.material.source_record.source_id
+                                    english_positive.material.source_record.source_id
                                 ),
-                                locator=segment.locator,
-                            )
-                            for segment in schinese_positive.unstructured_segments[:3]
+                                locator=english_positive.unstructured_segments[
+                                    0
+                                ].locator,
+                            ),
+                            *tuple(
+                                SourceReference(
+                                    source_id=(
+                                        schinese_positive.material.source_record.source_id
+                                    ),
+                                    locator=segment.locator,
+                                )
+                                for segment in schinese_positive.unstructured_segments[
+                                    :3
+                                ]
+                            ),
                         ),
                     ),
                 )
@@ -344,82 +365,169 @@ class _EmptyExtractor:
             english_positive = sources[2]
             schinese_positive = sources[4]
             schinese_negative = sources[5]
-            facts.append(
-                FactDraft(
-                    fact_type="player_feedback_signal",
-                    subject="Invalid fake cross-language polarity distribution",
-                    statement=(
-                        "Observed in both the recent English and Simplified Chinese "
-                        "Steam review samples, the cited items support a bounded "
-                        "synthetic mixed theme."
-                    ),
-                    classification="quotation_summary",
-                    source_references=(
-                        SourceReference(
-                            source_id=(
-                                english_positive.material.source_record.source_id
-                            ),
-                            locator=english_positive.unstructured_segments[0].locator,
+            review_candidates.append(
+                SteamUserReviewFactCandidate(
+                    declared_owner_slot="cross_language_player_feedback_signals",
+                    within_slot_ordinal=0,
+                    support_mode="contested",
+                    draft=FactDraft(
+                        fact_type="player_feedback_signal",
+                        subject="Invalid fake cross-language polarity distribution",
+                        statement=(
+                            "Observed in both the recent English and Simplified "
+                            "Chinese Steam review samples, the cited items support "
+                            "a bounded synthetic mixed theme."
                         ),
-                        SourceReference(
-                            source_id=(
-                                english_positive.material.source_record.source_id
+                        classification="quotation_summary",
+                        source_references=(
+                            SourceReference(
+                                source_id=(
+                                    english_positive.material.source_record.source_id
+                                ),
+                                locator=english_positive.unstructured_segments[
+                                    0
+                                ].locator,
                             ),
-                            locator=english_positive.unstructured_segments[1].locator,
-                        ),
-                        SourceReference(
-                            source_id=(
-                                schinese_positive.material.source_record.source_id
+                            SourceReference(
+                                source_id=(
+                                    english_positive.material.source_record.source_id
+                                ),
+                                locator=english_positive.unstructured_segments[
+                                    1
+                                ].locator,
                             ),
-                            locator=schinese_positive.unstructured_segments[0].locator,
-                        ),
-                        SourceReference(
-                            source_id=(
-                                schinese_negative.material.source_record.source_id
+                            SourceReference(
+                                source_id=(
+                                    schinese_positive.material.source_record.source_id
+                                ),
+                                locator=schinese_positive.unstructured_segments[
+                                    0
+                                ].locator,
                             ),
-                            locator=schinese_negative.unstructured_segments[1].locator,
+                            SourceReference(
+                                source_id=(
+                                    schinese_negative.material.source_record.source_id
+                                ),
+                                locator=schinese_negative.unstructured_segments[
+                                    1
+                                ].locator,
+                            ),
                         ),
                     ),
                 )
             )
-            extraction = FactExtractionResult(facts=tuple(facts))
-            validate_steam_user_review_extraction(
-                extraction,
-                sources,
-                research_title=research_object.title,
-                support_modes={len(facts) - 1: "contested"},
-            )
-            return extraction
         if self.invalid_overlap:
             english_positive = sources[2]
             collision = english_positive.unstructured_segments[0].text[:20]
-            facts.append(
-                FactDraft(
-                    fact_type="strength_signal",
-                    subject=collision,
-                    statement=(
-                        "Within the recent English Steam review sample, the cited "
-                        "positive items support an abstract synthetic theme."
-                    ),
-                    classification="quotation_summary",
-                    source_references=tuple(
-                        SourceReference(
-                            source_id=(
-                                english_positive.material.source_record.source_id
-                            ),
-                            locator=segment.locator,
-                        )
-                        for segment in english_positive.unstructured_segments[:2]
+            review_candidates.append(
+                SteamUserReviewFactCandidate(
+                    declared_owner_slot="english_strength_signals",
+                    within_slot_ordinal=0,
+                    support_mode="positive",
+                    draft=FactDraft(
+                        fact_type="strength_signal",
+                        subject=collision,
+                        statement=(
+                            "Within the recent English Steam review sample, the cited "
+                            "positive items support an abstract synthetic theme."
+                        ),
+                        classification="quotation_summary",
+                        source_references=tuple(
+                            SourceReference(
+                                source_id=(
+                                    english_positive.material.source_record.source_id
+                                ),
+                                locator=segment.locator,
+                            )
+                            for segment in english_positive.unstructured_segments[:2]
+                        ),
                     ),
                 )
             )
-        return FactExtractionResult(facts=tuple(facts))
+        if self.partial_filtering:
+            english_positive = sources[2]
+            references = tuple(
+                SourceReference(
+                    source_id=english_positive.material.source_record.source_id,
+                    locator=segment.locator,
+                )
+                for segment in english_positive.unstructured_segments[:2]
+            )
+            review_candidates.extend(
+                (
+                    SteamUserReviewFactCandidate(
+                        declared_owner_slot="english_strength_signals",
+                        within_slot_ordinal=0,
+                        support_mode="positive",
+                        draft=FactDraft(
+                            fact_type="strength_signal",
+                            subject="Rejected synthetic aggregate",
+                            statement=(
+                                "Within the recent English Steam review sample, "
+                                "players generally prefer a rejected synthetic "
+                                "interaction theme."
+                            ),
+                            classification="quotation_summary",
+                            source_references=references,
+                        ),
+                    ),
+                    SteamUserReviewFactCandidate(
+                        declared_owner_slot="english_strength_signals",
+                        within_slot_ordinal=1,
+                        support_mode="positive",
+                        draft=FactDraft(
+                            fact_type="strength_signal",
+                            subject="Surviving synthetic aggregate",
+                            statement=(
+                                "Within the recent English Steam review sample, the "
+                                "cited positive items support a surviving bounded "
+                                "interaction theme."
+                            ),
+                            classification="quotation_summary",
+                            source_references=references,
+                        ),
+                    ),
+                )
+            )
+        if self.structural_failure:
+            review_candidates.append(
+                SteamUserReviewFactCandidate(
+                    declared_owner_slot="english_strength_signals",
+                    within_slot_ordinal=0,
+                    support_mode="positive",
+                    draft=FactDraft(
+                        fact_type="strength_signal",
+                        subject="Structurally invalid synthetic aggregate",
+                        statement=(
+                            "Within the recent English Steam review sample, the "
+                            "cited positive items support a bounded interaction "
+                            "theme."
+                        ),
+                        classification="quotation_summary",
+                        source_references=(
+                            SourceReference(
+                                source_id="src-000000000000",
+                                locator="reviews[english:positive:01]",
+                            ),
+                            SourceReference(
+                                source_id="src-000000000000",
+                                locator="reviews[english:positive:02]",
+                            ),
+                        ),
+                    ),
+                )
+            )
+        return SteamUserReviewStructuralExtractionResult(
+            base_facts=tuple(base_facts),
+            review_candidates=tuple(review_candidates),
+        )
 
 
 class _FirstSelector:
     def __init__(self, events: list[str]) -> None:
         self.events = events
         self.calls = 0
+        self.seen_candidates: tuple[ReportPrimaryFactCandidate, ...] = ()
 
     @property
     def metadata(self) -> ProviderStageMetadata:
@@ -439,6 +547,7 @@ class _FirstSelector:
         assert primary_candidates
         self.events.append("select")
         self.calls += 1
+        self.seen_candidates = primary_candidates
         return ReportFactSelectionPlan(
             primary_fact_ids=(primary_candidates[0].fact_id,)
         )
@@ -451,6 +560,9 @@ def _runtime(
     invalid_review: bool = False,
     invalid_support_mode: bool = False,
     invalid_overlap: bool = False,
+    partial_filtering: bool = False,
+    history_root: Path | None = None,
+    structural_failure: bool = False,
 ) -> tuple[TestClient, _EmptyExtractor, _FirstSelector, list[str]]:
     events: list[str] = []
     extractor = _EmptyExtractor(
@@ -458,8 +570,11 @@ def _runtime(
         invalid_review=invalid_review,
         invalid_support_mode=invalid_support_mode,
         invalid_overlap=invalid_overlap,
+        partial_filtering=partial_filtering,
+        structural_failure=structural_failure,
     )
     selector = _FirstSelector(events)
+    settings = _settings(history_root)
 
     def providers(_settings: AppSettings) -> tuple[_EmptyExtractor, _FirstSelector]:
         events.append("provider_preflight")
@@ -473,8 +588,8 @@ def _runtime(
             _ReviewsTransport(events, unavailable or set()),
             utc_clock=lambda: _NOW,
         ),
-        _settings(),
-        provider_factory=providers,
+        settings,
+        provider_factory=cast(Any, providers),
     )
     browser_service = SelectedIgdbSteamPlayerFeedbackBrowserResearchReportService(
         igdb,
@@ -486,7 +601,7 @@ def _runtime(
     return (
         TestClient(
             create_app(
-                settings=_settings(),
+                settings=settings,
                 selected_igdb_steam_player_feedback_report_service=service,
                 selected_igdb_steam_player_feedback_browser_report_service=(
                     browser_service
@@ -509,6 +624,29 @@ def _section_statuses(data: dict[str, object]) -> dict[str, str]:
         for section in sections
         if isinstance(section, dict)
     }
+
+
+def _assert_all_filtered_success(response: Any) -> dict[str, object]:
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "no-store"
+    payload = response.json()
+    assert payload["warnings"] == [
+        {
+            "category": "review_fact_trust_filtering",
+            "message": ALL_REVIEW_FACTS_FILTERED_WARNING,
+        }
+    ]
+    data = payload["data"]
+    assert isinstance(data, dict)
+    assert ALL_REVIEW_FACTS_FILTERED_LIMITATION in data["rendered_markdown"]
+    assert ALL_REVIEW_FACTS_FILTERED_LIMITATION in json.dumps(
+        data["json_export"], ensure_ascii=False
+    )
+    statuses = _section_statuses(data)
+    assert statuses["strengths"] == "insufficient_evidence"
+    assert statuses["weaknesses_and_player_pain_points"] == ("insufficient_evidence")
+    assert statuses["player_feedback_themes"] == "insufficient_evidence"
+    return data
 
 
 def test_direct_api_returns_exact_six_source_count_only_contract() -> None:
@@ -641,89 +779,233 @@ def test_direct_api_strict_request_failures_are_no_store_and_zero_call() -> None
     assert extractor.calls == selector.calls == 0
 
 
-def test_invalid_review_extraction_rejects_all_output_before_selector() -> None:
+def test_structural_failure_returns_safe_502_before_ids_selector_or_history(
+    tmp_path: Path,
+) -> None:
+    client, extractor, selector, events = _runtime(
+        structural_failure=True,
+        history_root=tmp_path / "unused-history",
+    )
+    response = client.post(_PATH, json=_REQUEST)
+
+    assert response.status_code == 502
+    assert response.headers["cache-control"] == "no-store"
+    assert response.json() == {
+        "data": None,
+        "warnings": [],
+        "errors": [
+            {
+                "category": "provider_execution",
+                "message": (
+                    "The fact-extraction output did not satisfy the required "
+                    "structured contract."
+                ),
+                "field": None,
+            }
+        ],
+    }
+    assert extractor.calls == 1
+    assert selector.calls == 0
+    assert events[-1] == "extract"
+    assert "Structurally invalid synthetic aggregate" not in response.text
+    assert "src-000000000000" not in response.text
+    assert "fact_id" not in response.text
+    assert not (tmp_path / "unused-history").exists()
+
+
+def test_cross_language_distribution_failure_filters_to_base_only_success() -> None:
     client, extractor, selector, events = _runtime(invalid_review=True)
     response = client.post(_PATH, json=_REQUEST)
-    assert response.status_code == 502
-    assert response.headers["cache-control"] == "no-store"
-    assert response.json() == {
-        "data": None,
-        "warnings": [],
-        "errors": [
-            {
-                "category": "provider_execution",
-                "message": (
-                    "The fact-extraction output did not satisfy the required "
-                    "structured contract."
-                ),
-                "field": None,
-            }
-        ],
-    }
+    _assert_all_filtered_success(response)
     assert extractor.calls == 1
-    assert selector.calls == 0
-    assert events[-1] == "extract"
+    assert selector.calls == 1
+    assert events[-1] == "select"
     assert "two references per language" not in response.text
     assert "cross-language concentration" not in response.text
-    assert "fact_id" not in response.text
-    assert "structured_facts" not in response.text
 
 
-def test_invalid_review_support_mode_rejects_all_output_before_selector() -> None:
+def test_contested_support_failure_filters_to_base_only_success() -> None:
     client, extractor, selector, events = _runtime(invalid_support_mode=True)
     response = client.post(_PATH, json=_REQUEST)
-    assert response.status_code == 502
-    assert response.headers["cache-control"] == "no-store"
-    assert response.json() == {
-        "data": None,
-        "warnings": [],
-        "errors": [
-            {
-                "category": "provider_execution",
-                "message": (
-                    "The fact-extraction output did not satisfy the required "
-                    "structured contract."
-                ),
-                "field": None,
-            }
-        ],
-    }
+    _assert_all_filtered_success(response)
     assert extractor.calls == 1
-    assert selector.calls == 0
-    assert events[-1] == "extract"
+    assert selector.calls == 1
+    assert events[-1] == "select"
     assert "both polarities" not in response.text
     assert "polarity distribution" not in response.text
-    assert "fact_id" not in response.text
-    assert "structured_facts" not in response.text
 
 
-def test_exact_threshold_overlap_rejects_all_output_before_selector() -> None:
+def test_exact_threshold_overlap_filters_to_base_only_success() -> None:
     client, extractor, selector, events = _runtime(invalid_overlap=True)
     response = client.post(_PATH, json=_REQUEST)
-    assert response.status_code == 502
-    assert response.headers["cache-control"] == "no-store"
-    assert response.json() == {
-        "data": None,
-        "warnings": [],
-        "errors": [
-            {
-                "category": "provider_execution",
-                "message": (
-                    "The fact-extraction output did not satisfy the required "
-                    "structured contract."
-                ),
-                "field": None,
-            }
-        ],
-    }
+    _assert_all_filtered_success(response)
     assert extractor.calls == 1
-    assert selector.calls == 0
-    assert events[-1] == "extract"
-    assert "quotation" not in response.text
+    assert selector.calls == 1
+    assert events[-1] == "select"
     assert "overlap" not in response.text
     assert "threshold" not in response.text
+    assert "abstract synthetic theme" not in response.text
     assert "review:english:positive:01" not in response.text
-    assert "history_capture" not in response.text
+    assert '"history_capture":"not_configured"' in response.text
+
+
+def test_partial_filtering_publishes_only_survivor_with_safe_warning() -> None:
+    client, extractor, selector, events = _runtime(partial_filtering=True)
+    response = client.post(_PATH, json=_REQUEST)
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["warnings"] == [
+        {
+            "category": "review_fact_trust_filtering",
+            "message": PARTIAL_FILTERING_WARNING,
+        }
+    ]
+    data = payload["data"]
+    assert PARTIAL_FILTERING_LIMITATION in data["rendered_markdown"]
+    serialized_export = json.dumps(data["json_export"], ensure_ascii=False)
+    assert PARTIAL_FILTERING_LIMITATION in serialized_export
+    assert "surviving bounded interaction theme" in response.text
+    assert "Rejected synthetic aggregate" not in response.text
+    assert "players generally prefer" not in response.text
+    candidate_text = json.dumps(
+        [candidate.model_dump(mode="json") for candidate in selector.seen_candidates],
+        ensure_ascii=False,
+    )
+    assert "surviving bounded interaction theme" in candidate_text
+    assert "Rejected synthetic aggregate" not in candidate_text
+    assert extractor.calls == selector.calls == 1
+    assert events[-2:] == ["extract", "select"]
+
+
+@pytest.mark.parametrize("partial", [True, False])
+def test_filtered_report_history_reopens_exact_final_public_artifacts(
+    tmp_path: Path,
+    partial: bool,
+) -> None:
+    client, extractor, selector, _events = _runtime(
+        partial_filtering=partial,
+        invalid_overlap=not partial,
+        history_root=tmp_path / "synthetic-history",
+    )
+    response = client.post(_PATH, json=_REQUEST)
+    assert response.status_code == 200
+    payload = response.json()
+    data = payload["data"]
+    assert data["history_capture"] == "saved"
+    report_id = data["json_export"]["report_id"]
+
+    reopened = client.get(f"/api/research-reports/history/{report_id}")
+    assert reopened.status_code == 200
+    detail = reopened.json()["data"]
+    assert detail["rendered_markdown"] == data["rendered_markdown"]
+    assert detail["json_export"] == data["json_export"]
+    limitation = (
+        PARTIAL_FILTERING_LIMITATION
+        if partial
+        else ALL_REVIEW_FACTS_FILTERED_LIMITATION
+    )
+    serialized = json.dumps(detail, ensure_ascii=False)
+    assert limitation in serialized
+    assert "Rejected synthetic aggregate" not in serialized
+    assert "abstract synthetic theme" not in serialized
+    assert "players generally prefer" not in serialized
+    assert "quotation overlap" not in serialized
+    assert extractor.calls == selector.calls == 1
+
+
+def test_filtering_warning_precedes_history_owned_warning_and_stays_private(
+    tmp_path: Path,
+) -> None:
+    invalid_root = tmp_path / "history-root-is-a-file"
+    invalid_root.write_text("synthetic blocker", encoding="utf-8")
+    client, extractor, selector, _events = _runtime(
+        partial_filtering=True,
+        history_root=invalid_root,
+    )
+    response = client.post(_PATH, json=_REQUEST)
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["data"]["history_capture"] == "save_failed"
+    assert payload["warnings"] == [
+        {
+            "category": "review_fact_trust_filtering",
+            "message": PARTIAL_FILTERING_WARNING,
+        },
+        {
+            "category": "report_history_capture",
+            "message": (
+                "The report was generated successfully, but it could not be saved "
+                "to automatic-report history."
+            ),
+        },
+    ]
+    serialized = json.dumps(payload, ensure_ascii=False)
+    assert "Rejected synthetic aggregate" not in serialized
+    assert "players generally prefer" not in serialized
+    assert str(tmp_path) not in serialized
+    assert extractor.calls == selector.calls == 1
+
+
+def test_direct_and_browser_partial_filtering_share_one_report_contract() -> None:
+    direct_client, direct_extractor, direct_selector, _direct_events = _runtime(
+        partial_filtering=True
+    )
+    direct_response = direct_client.post(_PATH, json=_REQUEST)
+    assert direct_response.status_code == 200
+
+    browser_client, browser_extractor, browser_selector, _browser_events = _runtime(
+        steam_error=SteamStoreProductPageError(
+            "source_age_gate_required",
+            "Steam requires user-completed age verification in a normal browser.",
+            409,
+        ),
+        partial_filtering=True,
+    )
+    assert browser_client.post(_PATH, json=_REQUEST).status_code == 409
+    pairing = browser_client.post(
+        _USER_PAGE_PATH,
+        json={"handoff_stage": "begin", **_REQUEST},
+    ).json()["data"]
+    browser_response = browser_client.post(
+        _USER_PAGE_PATH,
+        json={
+            "handoff_stage": "submit",
+            **_REQUEST,
+            "pairing_id": pairing["pairing_id"],
+            "pairing_token": pairing["pairing_token"],
+            "bridge_nonce": pairing["bridge_nonce"],
+            "capture_method": "webextension_active_tab",
+            "capture_protocol": "steam_store_browser_parser_capsule_v1",
+            "page_url": ("https://store.steampowered.com/app/1145360/synthetic_quest/"),
+            "page_html": _BROWSER_CAPSULE,
+        },
+    )
+    assert browser_response.status_code == 200
+
+    direct_payload = direct_response.json()
+    browser_payload = browser_response.json()
+    assert direct_payload["warnings"] == browser_payload["warnings"]
+    direct_data = direct_payload["data"]
+    browser_data = browser_payload["data"]
+    assert _section_statuses(direct_data) == _section_statuses(browser_data)
+    for data in (direct_data, browser_data):
+        serialized = json.dumps(data["json_export"], ensure_ascii=False)
+        assert PARTIAL_FILTERING_LIMITATION in serialized
+        assert "surviving bounded interaction theme" in serialized
+        assert "Rejected synthetic aggregate" not in serialized
+    direct_candidates = tuple(
+        (candidate.section_id, candidate.statement)
+        for candidate in direct_selector.seen_candidates
+    )
+    browser_candidates = tuple(
+        (candidate.section_id, candidate.statement)
+        for candidate in browser_selector.seen_candidates
+    )
+    assert direct_candidates == browser_candidates
+    assert direct_extractor.calls == direct_selector.calls == 1
+    assert browser_extractor.calls == browser_selector.calls == 1
 
 
 def test_age_gate_uses_only_new_capability_grant_and_zero_reviews_or_models() -> None:
@@ -832,7 +1114,7 @@ def test_browser_submit_reuses_new_core_once_and_replay_fails_closed() -> None:
     assert events == before_replay
 
 
-def test_browser_submit_exact_threshold_overlap_returns_same_safe_failure() -> None:
+def test_browser_submit_exact_threshold_overlap_returns_base_only_success() -> None:
     client, extractor, selector, events = _runtime(
         steam_error=SteamStoreProductPageError(
             "source_age_gate_required",
@@ -863,26 +1145,11 @@ def test_browser_submit_exact_threshold_overlap_returns_same_safe_failure() -> N
             "page_html": _BROWSER_CAPSULE,
         },
     )
-    assert response.status_code == 502
-    assert response.headers["cache-control"] == "no-store"
-    assert response.json() == {
-        "data": None,
-        "warnings": [],
-        "errors": [
-            {
-                "category": "provider_execution",
-                "message": (
-                    "The fact-extraction output did not satisfy the required "
-                    "structured contract."
-                ),
-                "field": None,
-            }
-        ],
-    }
+    _assert_all_filtered_success(response)
     assert extractor.calls == 1
-    assert selector.calls == 0
-    assert events[-1] == "extract"
-    assert "quotation" not in response.text
+    assert selector.calls == 1
+    assert events[-1] == "select"
     assert "overlap" not in response.text
     assert "threshold" not in response.text
-    assert "history_capture" not in response.text
+    assert "abstract synthetic theme" not in response.text
+    assert '"history_capture":"not_configured"' in response.text

@@ -7,7 +7,7 @@ import unicodedata
 from collections import Counter
 from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Literal, TypedDict
+from typing import Literal, NoReturn, TypedDict
 
 from game_market_intel.research_reports.fact_budgets import (
     FactExtractionResult,
@@ -25,6 +25,21 @@ from game_market_intel.sources.steam_user_reviews import (
 )
 
 ReviewSupportMode = Literal["positive", "negative", "contested"]
+DeclaredSteamUserReviewOwnerSlot = Literal[
+    "english_strength_signals",
+    "schinese_strength_signals",
+    "english_weakness_signals",
+    "schinese_weakness_signals",
+    "english_player_feedback_signals",
+    "schinese_player_feedback_signals",
+    "cross_language_player_feedback_signals",
+]
+
+
+class SteamUserReviewFactTrustValidationError(FactProjectionValidationError):
+    """Uniquely attributable content/support rejection for one review fact."""
+
+
 QuotationOverlapCheckedField = Literal[
     "subject",
     "statement",
@@ -271,7 +286,46 @@ def validate_steam_user_review_extraction(
             research_title=research_title,
             support_mode=support_modes.get(ordinal) if support_modes else None,
             pair_availability=pair_availability,
+            declared_owner_slot=None,
         )
+
+
+def validate_steam_user_review_fact(
+    draft: FactDraft,
+    sources: tuple[ValidatedProjectedSourceMaterial, ...],
+    *,
+    research_title: str,
+    support_mode: ReviewSupportMode,
+    declared_owner_slot: DeclaredSteamUserReviewOwnerSlot,
+) -> None:
+    """Validate one structurally preflighted review fact in isolation."""
+
+    source_by_id = {
+        source.material.source_record.source_id: source for source in sources
+    }
+    projections: list[SteamUserReviewStratumProjectionV1] = []
+    review_texts: list[str] = []
+    for reference in draft.source_references:
+        source = source_by_id.get(reference.source_id)
+        if source is None or not isinstance(
+            source.structured_projection, SteamUserReviewStratumProjectionV1
+        ):
+            _fail("Review fact source ownership is invalid.")
+        segment = validate_declared_segment_locator(
+            reference.locator,
+            source.unstructured_segments,
+        )
+        projections.append(source.structured_projection)
+        review_texts.append(segment.text)
+    _validate_review_fact(
+        draft,
+        projections,
+        tuple(review_texts),
+        research_title=research_title,
+        support_mode=support_mode,
+        pair_availability=steam_user_review_pair_availability(sources),
+        declared_owner_slot=declared_owner_slot,
+    )
 
 
 def _validate_review_fact(
@@ -282,10 +336,21 @@ def _validate_review_fact(
     research_title: str,
     support_mode: ReviewSupportMode | None,
     pair_availability: Mapping[SteamReviewLanguage, bool],
+    declared_owner_slot: DeclaredSteamUserReviewOwnerSlot | None,
 ) -> None:
     references = draft.source_references
     languages = {projection.language_code for projection in projections}
     polarities = [projection.polarity for projection in projections]
+    if declared_owner_slot is not None:
+        expected_languages = (
+            {"english", "schinese"}
+            if declared_owner_slot == "cross_language_player_feedback_signals"
+            else {"english"}
+            if declared_owner_slot.startswith("english_")
+            else {"schinese"}
+        )
+        if languages != expected_languages:
+            _fail("Review fact language support does not match its declared slot.")
     if (
         draft.classification != "quotation_summary"
         or draft.fact_type
@@ -499,5 +564,5 @@ def _projection_hashes(
     }
 
 
-def _fail(message: str) -> None:
-    raise FactProjectionValidationError(message)
+def _fail(message: str) -> NoReturn:
+    raise SteamUserReviewFactTrustValidationError(message)

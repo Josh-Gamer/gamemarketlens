@@ -28,6 +28,10 @@ from game_market_intel.research_reports.steam_store_browser_source_projection im
 from game_market_intel.research_reports.steam_store_source_projection import (
     build_steam_store_validated_material,
 )
+from game_market_intel.research_reports.steam_user_review_fact_filtering import (
+    SteamUserReviewFactFilteringExtractor,
+    SteamUserReviewFactFilteringResult,
+)
 from game_market_intel.research_reports.steam_user_review_source_projection import (
     build_steam_user_review_validated_material,
 )
@@ -77,6 +81,7 @@ class SelectedIgdbSteamPlayerFeedbackResearchReportResult:
     research_sources: SelectedIgdbSteamResearchSources
     review_collection: SteamUserReviewsCollection
     report_result: ResearchReportResult
+    review_fact_filtering: SteamUserReviewFactFilteringResult
 
 
 @dataclass(frozen=True)
@@ -271,10 +276,11 @@ class SelectedIgdbSteamPlayerFeedbackResearchReportService:
         )
         materials = (igdb_material, steam_material, *review_materials)
         plan = selected_igdb_steam_player_feedback_budget(review_materials)
+        filtering_extractor = SteamUserReviewFactFilteringExtractor(providers[0])
         result = run_research_report_from_validated_materials(
             research_object,
             materials,
-            providers[0],
+            filtering_extractor,
             providers[1],
             budget_plan=plan,
             review_collection=collection,
@@ -296,6 +302,7 @@ class SelectedIgdbSteamPlayerFeedbackResearchReportService:
             ),
             review_collection=collection,
             report_result=result,
+            review_fact_filtering=filtering_extractor.filtering_result,
         )
 
 

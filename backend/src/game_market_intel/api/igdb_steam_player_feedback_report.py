@@ -11,6 +11,10 @@ from game_market_intel.api.research_report_examples import (
     research_report_run_metadata,
     validated_research_report_export,
 )
+from game_market_intel.research_reports.steam_user_review_fact_filtering import (
+    ALL_REVIEW_FACTS_FILTERED_WARNING,
+    PARTIAL_FILTERING_WARNING,
+)
 from game_market_intel.services.research_reports import ResearchReportPipelineError
 from game_market_intel.services.selected_igdb_research_report import (
     SelectedIgdbResearchSource,
@@ -216,6 +220,19 @@ def selected_igdb_steam_player_feedback_run_data(
         "json_export": export.model_dump(mode="json"),
         "run_metadata": research_report_run_metadata(export),
     }
+
+
+def player_feedback_trust_filtering_warning(
+    result: SelectedIgdbSteamPlayerFeedbackResearchReportResult,
+) -> tuple[str, str] | None:
+    """Project only the bounded public warning category and safe message."""
+
+    filtering = result.review_fact_filtering
+    if filtering.partial_filtering:
+        return "review_fact_trust_filtering", PARTIAL_FILTERING_WARNING
+    if filtering.all_emitted_review_facts_filtered:
+        return "review_fact_trust_filtering", ALL_REVIEW_FACTS_FILTERED_WARNING
+    return None
 
 
 def projection_source_type(projection: SteamUserReviewStratumProjectionV1) -> str:

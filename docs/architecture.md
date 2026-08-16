@@ -1576,10 +1576,16 @@ live-provider acceptance. G10B.1.4 exposes the unchanged deterministic quotation
 overlap validator boundary through one Python-owned provider metadata policy and
 the G10B-only v6 extractor prompt: cited English review runs reject at 20 Unicode
 scalar values and cited Simplified-Chinese review runs reject at 12, before trusted
-fact IDs or primary selection. Steam discovery/auto-match,
-representative market evidence, non-game filtering, candidate source-detail links,
-Wikidata detail, additional live sources, persistence, and latest-five history
-remain separately gated.
+fact IDs or primary selection. G10B.1.5 keeps whole-response structural failures
+fatal but filters uniquely attributable review trust failures before trusted IDs,
+then publishes only survivors or the unchanged lawful IGDB/Steam base coverage.
+The same post-product-page core owns direct and browser-assisted filtering,
+warnings, persistent limitations, selector input, and history eligibility. React
+now separates genuine handoff failures from proven downstream report failures and
+neutral ambiguous failures. G12.1–G12.3 separately own the current immutable
+latest-five capture/reopen surface. Steam discovery/auto-match, representative
+market evidence, non-game filtering, candidate source-detail links, Wikidata
+detail, and additional live sources remain separately gated.
 
 [Phase 6D-D0](igdb_real_data_product_checkpoint_protocol_planning.md) remains the
 historical protocol authority that froze evaluation cases, call budgets,

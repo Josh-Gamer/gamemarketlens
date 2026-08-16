@@ -58,11 +58,64 @@ type SteamHandoffStatus =
   | "browser_page_running"
   | "completed"
   | "failed"
+  | "report_failed"
+  | "assisted_report_failed"
   | "cancelled"
   | "expired"
   | "age_assurance_unsupported";
 type SteamReportCapability = "limited" | "player_feedback";
 export type AutomaticResearchReportSurface = "combined" | "examples" | "hidden" | "selected";
+
+const HANDOFF_FAILURE_CATEGORIES = new Set([
+  "research_report_input",
+  "source_browser_handoff_not_eligible",
+  "source_browser_handoff_expired",
+  "source_browser_handoff_replayed",
+  "source_browser_handoff_stale",
+  "source_browser_handoff_wrong_page",
+  "source_response_too_large",
+  "source_structure_changed",
+  "source_parser_contract"
+]);
+const DOWNSTREAM_REPORT_FAILURE_CATEGORIES = new Set([
+  "provider_execution",
+  "citation_validation",
+  "invalid_export",
+  "source_timeout",
+  "source_rate_limited",
+  "source_upstream",
+  "source_response_invalid",
+  "source_unavailable",
+  "source_http_status",
+  "source_content_type",
+  "source_content_encoding",
+  "source_utf8_invalid",
+  "source_redirect_rejected"
+]);
+
+function classifyBrowserSubmitFailure(
+  errors: ApiEnvelope<unknown>["errors"]
+): Extract<SteamHandoffStatus, "failed" | "report_failed" | "assisted_report_failed"> {
+  if (errors.length === 0) return "assisted_report_failed";
+  const classifications = errors.map((error) => {
+    if (HANDOFF_FAILURE_CATEGORIES.has(error.category) ||
+        (error.category === "source_identity_mismatch" &&
+          ["steam_app_id", "steam_expected_title"].includes(error.field ?? ""))) {
+      return "failed" as const;
+    }
+    if (DOWNSTREAM_REPORT_FAILURE_CATEGORIES.has(error.category) ||
+        (error.category === "source_identity_mismatch" &&
+          ["igdb_id", "selected_title"].includes(error.field ?? ""))) {
+      return "report_failed" as const;
+    }
+    return "assisted_report_failed" as const;
+  });
+  return classifications.every((value) => value === "failed")
+    ? "failed"
+    : classifications.every((value) => value === "report_failed")
+      ? "report_failed"
+      : "assisted_report_failed";
+}
 
 const AutomaticReportTechnicalDemoEntry = lazy(
   () => import("./lazy/AutomaticReportTechnicalDemoEntry")
@@ -256,7 +309,6 @@ export function AutomaticResearchReportWorkspace({
         error.category === "source_age_gate_required")) {
         setRunStatus("idle");
         setHandoffStatus("source_age_gate_required");
-        requestAnimationFrame(() => handoffHeading.current?.focus());
       } else if (!handleIdentityMismatch(envelope.errors)) {
         setRunStatus("failed");
       }
@@ -266,6 +318,12 @@ export function AutomaticResearchReportWorkspace({
       }
     }
   }, [onReportRunStart, runStatus, selectedIgdbSteamResearchObject]);
+
+  useEffect(() => {
+    if (handoffStatus === "source_age_gate_required") {
+      handoffHeading.current?.focus();
+    }
+  }, [handoffStatus]);
 
   async function prepareSteamBrowserHandoff(): Promise<void> {
     if (!selectedIgdbSteamResearchObject || handoffStatus !== "source_age_gate_required") {
@@ -444,17 +502,19 @@ export function AutomaticResearchReportWorkspace({
             setInspectedClaimId(null);
             setRunStatus("completed");
             setHandoffStatus("completed");
-            requestAnimationFrame(() =>
-              document.getElementById("automatic-report-workspace-result-heading")?.focus());
+            requestAnimationFrame(() => requestAnimationFrame(() =>
+              document.getElementById("automatic-report-workspace-result-heading")?.focus()));
           } else if (!handleIdentityMismatch(envelope.errors)) {
-            setHandoffStatus("failed");
+            setHandoffStatus(classifyBrowserSubmitFailure(envelope.errors));
+            requestAnimationFrame(() => handoffHeading.current?.focus());
           }
         } catch (error) {
           if (!isAbortError(error) && mounted.current &&
               sequence === handoffSequence.current) {
             pairingToken.current = null;
             setPairingMarker(null);
-            setHandoffStatus("failed");
+            setHandoffStatus("assisted_report_failed");
+            requestAnimationFrame(() => handoffHeading.current?.focus());
           }
         } finally {
           pageHtml = undefined;
@@ -901,9 +961,11 @@ export function AutomaticResearchReportWorkspace({
                   handoffStatus === "completed" ? "Completed" :
                     handoffStatus === "cancelled" ? "Cancelled" :
                       handoffStatus === "expired" ? "Expired" :
-                        handoffStatus === "age_assurance_unsupported" ? "Unsupported assurance" : "Handoff failed"}
+                        handoffStatus === "age_assurance_unsupported" ? "Unsupported assurance" :
+                          handoffStatus === "report_failed" ? "Browser access completed; report generation failed" :
+                            handoffStatus === "assisted_report_failed" ? "Browser-assisted report failed" : "Handoff failed"}
           tone={handoffStatus === "completed" ? "success" :
-            ["failed", "expired", "age_assurance_unsupported"].includes(handoffStatus) ? "error" : "neutral"}
+            ["failed", "report_failed", "assisted_report_failed", "expired", "age_assurance_unsupported"].includes(handoffStatus) ? "error" : "neutral"}
         />
       </div>
       <p aria-atomic="true" aria-live="polite" role="status">
@@ -923,7 +985,11 @@ export function AutomaticResearchReportWorkspace({
                       ? "The browser handoff expired. Run the direct report again to create new eligibility."
                       : handoffStatus === "age_assurance_unsupported"
                         ? "Account- or payment-linked age assurance is unsupported."
-                        : "The browser handoff failed safely. Run the direct report again to create new eligibility."}
+                        : handoffStatus === "report_failed"
+                          ? "The browser handoff completed, but the report could not be generated safely. Run the direct report again to create new browser eligibility for another explicit attempt."
+                          : handoffStatus === "assisted_report_failed"
+                            ? "The browser-assisted report could not be completed safely. Run the direct report again to create new browser eligibility for another explicit attempt."
+                            : "The browser handoff failed safely. Run the direct report again to create new eligibility."}
       </p>
       {handoffStatus === "source_age_gate_required" ? <Button
         className={[buttonStyles.button, buttonStyles.primary].join(" ")}

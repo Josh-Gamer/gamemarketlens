@@ -62,11 +62,12 @@ from game_market_intel.research_reports.source_projection import (
 from game_market_intel.research_reports.steam_store_fact_projector import (
     SteamStoreStructuredFactProjector,
 )
+from game_market_intel.research_reports.steam_user_review_fact_filtering import (
+    SteamUserReviewFactFilteringExtractor,
+    bind_filtered_player_feedback_drafts,
+)
 from game_market_intel.research_reports.steam_user_review_fact_projector import (
     SteamUserReviewLimitationProjector,
-)
-from game_market_intel.research_reports.steam_user_review_trust import (
-    validate_steam_user_review_extraction,
 )
 from game_market_intel.research_reports.synthesis import (
     build_report_projection_inventory,
@@ -211,6 +212,19 @@ def run_research_report_from_validated_materials(
                 raise FactProjectionValidationError(
                     "Player-feedback projection requires exact base and pair sources."
                 )
+        if cancellation_check is not None:
+            cancellation_check()
+        extraction = extractor.extract(research_object, materials)
+        if budget_plan.preset_id == "selected_igdb_steam_store_player_feedback_v1":
+            if review_collection is None:
+                raise FactProjectionValidationError(
+                    "Player-feedback review collection is missing."
+                )
+            if not isinstance(extractor, SteamUserReviewFactFilteringExtractor):
+                raise FactProjectionValidationError(
+                    "Player-feedback extraction bypassed its filtering boundary."
+                )
+            review_filtering = extractor.filtering_result
             review_materials = materials[2:]
             deterministic_drafts = (
                 *IgdbStructuredFactProjector(scope="igdb_steam_store").project(
@@ -220,26 +234,24 @@ def run_research_report_from_validated_materials(
                 *SteamUserReviewLimitationProjector().project(
                     review_collection,
                     review_materials,
+                    filtering=review_filtering,
                 ),
             )
-        if cancellation_check is not None:
-            cancellation_check()
-        extraction = extractor.extract(research_object, materials)
-        if budget_plan.preset_id == "selected_igdb_steam_store_player_feedback_v1":
-            validate_steam_user_review_extraction(
-                extraction,
-                materials[2:],
-                research_title=research_object.title,
+            extracted_drafts = bind_filtered_player_feedback_drafts(
+                review_filtering,
+                materials,
+                budget_plan,
             )
-        extracted_drafts = bind_extracted_drafts(
-            extraction,
-            materials,
-            budget_plan,
-            fixture_owner=(
-                budget_plan.preset_id == "checked_in_fixture_v1"
-                and metadata.provider == "mock"
-            ),
-        )
+        else:
+            extracted_drafts = bind_extracted_drafts(
+                extraction,
+                materials,
+                budget_plan,
+                fixture_owner=(
+                    budget_plan.preset_id == "checked_in_fixture_v1"
+                    and metadata.provider == "mock"
+                ),
+            )
         merged = merge_owned_drafts(
             deterministic_drafts,
             extracted_drafts,

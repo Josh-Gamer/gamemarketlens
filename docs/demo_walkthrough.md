@@ -426,6 +426,22 @@ the explicit extension Send is accepted, show the stable **Steam page received**
 status, its keep-this-tab-open validation/generation message, and the one-time
 focus/scroll return to the handoff heading before the final result receives focus.
 
+Inject one synthetic response with one invalid and one lawful review fact in the
+same private slot. Verify the report succeeds with only the lawful fact, the bounded
+trust-filtering warning, and the persistent sampling limitation. Repeat with all
+emitted review facts invalid and verify the same player-feedback result publishes
+only when the existing IGDB/Steam Store base coverage remains lawful; collected
+review coverage stays visible and review-derived sections read
+`insufficient_evidence`.
+
+Finally, inject `provider_execution` after accepted browser-page submission. The
+status must read **Browser access completed; report generation failed**, retain the
+confirmed binding and compatible prior report, and require a new direct attempt for
+new eligibility. A synthetic pairing/capsule/page failure must still read
+**Handoff failed**. An ambiguous safe failure must make neither handoff-failed nor
+handoff-completed claims. Keep the URL, browser storage, WebExtension production
+bytes, and one-use pairing boundary unchanged.
+
 ## 5-8 minute core path
 
 Use this seven-beat path. The target timings total about seven minutes. Use injected

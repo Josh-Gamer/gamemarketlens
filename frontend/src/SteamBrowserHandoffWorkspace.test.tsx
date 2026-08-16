@@ -58,6 +58,14 @@ function failure<T>(message: string): ApiEnvelope<T> {
   };
 }
 
+function categorizedFailure<T>(
+  category: ApiEnvelope<unknown>["errors"][number]["category"],
+  message: string,
+  field: string | null = null
+): ApiEnvelope<T> {
+  return { data: null, warnings: [], errors: [{ category, field, message }] };
+}
+
 function deferred<T>() {
   let resolve!: (value: T) => void;
   const promise = new Promise<T>((resolvePromise) => {
@@ -121,10 +129,11 @@ async function expectHandoffHeadingFocused() {
 }
 
 async function prepareBrowserHandoff() {
+  const callsBeforePrepare = playerBeginMock.mock.calls.length;
   fireEvent.click(screen.getByRole("button", { name: "Prepare browser handoff" }));
   await screen.findByText(/Extension not yet confirmed/);
   await waitFor(() => {
-    expect(playerBeginMock).toHaveBeenCalledTimes(1);
+    expect(playerBeginMock).toHaveBeenCalledTimes(callsBeforePrepare + 1);
     expect(document.getElementById("gmi-steam-page-handoff-marker")).not.toBeNull();
   });
   await expectHandoffHeadingFocused();
@@ -338,7 +347,15 @@ describe("Automatic report Steam browser handoff lifecycle", () => {
     expect(await screen.findByText(
       "The browser-assisted player-feedback report failed safely."
     )).toBeInTheDocument();
-    expect(screen.getByText("Handoff failed")).toBeInTheDocument();
+    expect(screen.getByText(
+      "Browser access completed; report generation failed"
+    )).toBeInTheDocument();
+    expect(screen.getByText(
+      "The browser handoff completed, but the report could not be generated safely. Run the direct report again to create new browser eligibility for another explicit attempt."
+    )).toBeInTheDocument();
+    expect(screen.queryByText("Handoff failed")).not.toBeInTheDocument();
+    expect(screen.getByText("Steam binding confirmed")).toBeInTheDocument();
+    await waitFor(() => expect(handoffHeading).toHaveFocus());
     expect(screen.queryByText(ageGate.errors[0].message)).not.toBeInTheDocument();
     expect(result).toBeInTheDocument();
     expect(jsonTab).toHaveAttribute("aria-selected", "true");
@@ -376,6 +393,69 @@ describe("Automatic report Steam browser handoff lifecycle", () => {
     expect(inspector).toBeInTheDocument();
     expect(screen.queryByText(ageGate.errors[0].message)).not.toBeInTheDocument();
   }, 10_000);
+
+  it("keeps genuine handoff failures distinct from ambiguous assisted failures", async () => {
+    playerDirectMock
+      .mockResolvedValueOnce(ageGate)
+      .mockResolvedValueOnce(ageGate);
+    playerSubmitMock
+      .mockResolvedValueOnce(categorizedFailure(
+        "source_structure_changed",
+        "The submitted synthetic page did not satisfy its bounded structure."
+      ))
+      .mockResolvedValueOnce(categorizedFailure(
+        "unknown_internal",
+        "The browser-assisted synthetic attempt failed safely."
+      ));
+    renderWorkspace();
+
+    fireEvent.click(screen.getByRole("button", { name: "Generate report" }));
+    await screen.findByText(ageGate.errors[0].message);
+    await prepareBrowserHandoff();
+    dispatchPlayerCapture();
+    expect(await screen.findByText("Handoff failed")).toBeInTheDocument();
+    expect(screen.queryByText(
+      "Browser access completed; report generation failed"
+    )).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Generate report" }));
+    await expectHandoffHeadingFocused();
+    await prepareBrowserHandoff();
+    dispatchPlayerCapture();
+    expect(await screen.findByText("Browser-assisted report failed"))
+      .toBeInTheDocument();
+    expect(screen.queryByText("Handoff failed")).not.toBeInTheDocument();
+    expect(screen.queryByText(
+      "Browser access completed; report generation failed"
+    )).not.toBeInTheDocument();
+  }, 10_000);
+
+  it("renders a filtered browser report as completed with its bounded warning", async () => {
+    playerDirectMock.mockResolvedValueOnce(ageGate);
+    playerSubmitMock.mockResolvedValueOnce({
+      data: createSelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData(),
+      warnings: [{
+        category: "review_fact_trust_filtering",
+        message: "One or more model-produced player-feedback facts were excluded by deterministic trust validation. The published report contains only surviving validated facts."
+      }],
+      errors: []
+    });
+    renderWorkspace();
+
+    fireEvent.click(screen.getByRole("button", { name: "Generate report" }));
+    await screen.findByText(ageGate.errors[0].message);
+    await prepareBrowserHandoff();
+    dispatchPlayerCapture();
+
+    expect(await screen.findByText("Completed")).toBeInTheDocument();
+    expect(screen.getByText(
+      "One or more model-produced player-feedback facts were excluded by deterministic trust validation. The published report contains only surviving validated facts."
+    )).toBeInTheDocument();
+    expect(screen.queryByText("Handoff failed")).not.toBeInTheDocument();
+    expect(screen.queryByText(
+      "Browser access completed; report generation failed"
+    )).not.toBeInTheDocument();
+  });
 
   it("opens only the exact Steam URL, accepts one same-window message, and publishes provenance", async () => {
     const openMock = vi.spyOn(window, "open").mockReturnValue(null);

@@ -1042,7 +1042,14 @@ export function GameResearchWorkspace({
       onSteamBindingIdentityMismatch={invalidateSteamBinding}
       onSteamReportResultChange={(next) => {
         setSteamResult(next);
-        if (next) setVisibleResultFamily("steam");
+        if (next) {
+          setVisibleResultFamily("steam");
+          setAnnouncement("Steam-backed automatic report ready.");
+          requestAnimationFrame(() => requestAnimationFrame(() =>
+            document.getElementById(
+              "primary-game-research-report-result-heading"
+            )?.focus()));
+        }
       }}
       onWholeSelectionIdentityMismatch={invalidateWholeSelection}
       renderCompletedResult={false}

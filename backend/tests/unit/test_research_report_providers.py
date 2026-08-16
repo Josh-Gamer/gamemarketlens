@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+from dataclasses import replace
 from datetime import UTC, datetime
 from importlib import resources
 from pathlib import Path
@@ -77,6 +78,11 @@ from game_market_intel.research_reports.steam_store_fact_projector import (
 )
 from game_market_intel.research_reports.steam_store_source_projection import (
     build_steam_store_validated_material,
+)
+from game_market_intel.research_reports.steam_user_review_fact_filtering import (
+    SteamUserReviewFactCandidate,
+    SteamUserReviewStructuralExtractionResult,
+    filter_steam_user_review_facts,
 )
 from game_market_intel.research_reports.steam_user_review_source_projection import (
     build_steam_user_review_validated_material,
@@ -595,7 +601,7 @@ def test_player_feedback_v6_prompt_and_canonical_policy_input_are_exact() -> Non
         assert forbidden not in serialized_input
 
 
-def test_player_feedback_schema_shaped_population_output_fails_closed_once() -> None:
+def test_player_feedback_schema_shaped_population_output_is_filtered_once() -> None:
     research_object, sources = _player_feedback_materials()
     slots = _empty_player_feedback_slot_payload()
     slots["english_player_feedback_signals"] = (
@@ -613,16 +619,41 @@ def test_player_feedback_schema_shaped_population_output_fails_closed_once() -> 
         "bounded-model",
     )
 
-    with pytest.raises(FactProjectionValidationError) as error:
-        extractor.extract(research_object, sources)
+    extraction = extractor.extract(research_object, sources)
 
-    assert str(error.value) == "Review output contains prohibited population wording."
+    assert extraction.facts == ()
     assert len(client.responses.calls) == 1
     assert client.responses.calls[0]["store"] is False
     assert client.responses.outputs == []
 
 
-def test_player_feedback_schema_shaped_one_plus_three_distribution_fails_once() -> None:
+def test_player_feedback_schema_shaped_duplicate_references_are_filtered_once() -> None:
+    research_object, sources = _player_feedback_materials()
+    slots = _empty_player_feedback_slot_payload()
+    slots["english_strength_signals"] = (
+        _review_fact_payload_for_references(
+            sources,
+            fact_type="strength_signal",
+            statement=(
+                "Within the recent English Steam review sample, the cited positive "
+                "items support a bounded interaction theme."
+            ),
+            reference_specs=((2, 0), (2, 0)),
+            support_mode="positive",
+        ),
+    )
+    client = FakeOpenAIClient([{"fact_slots": slots}])
+    extractor = OpenAIPlayerFeedbackStructuredFactExtractor(client, "bounded-model")
+
+    extraction = extractor.extract(research_object, sources)
+
+    assert extraction.facts == ()
+    assert len(client.responses.calls) == 1
+    assert client.responses.calls[0]["store"] is False
+    assert client.responses.outputs == []
+
+
+def test_player_feedback_schema_shaped_one_plus_three_is_filtered_once() -> None:
     research_object, sources = _player_feedback_materials(bilingual=True)
     slots = _empty_player_feedback_slot_payload()
     slots["cross_language_player_feedback_signals"] = (
@@ -643,12 +674,9 @@ def test_player_feedback_schema_shaped_one_plus_three_distribution_fails_once() 
         "bounded-model",
     )
 
-    with pytest.raises(
-        FactProjectionValidationError,
-        match="requires two references per language",
-    ):
-        extractor.extract(research_object, sources)
+    extraction = extractor.extract(research_object, sources)
 
+    assert extraction.facts == ()
     assert len(client.responses.calls) == 1
     assert client.responses.calls[0]["store"] is False
     assert client.responses.outputs == []
@@ -667,7 +695,7 @@ def test_player_feedback_schema_shaped_one_plus_three_distribution_fails_once() 
         "globally_mixed_but_each_language_is_locally_unmixed",
     ),
 )
-def test_player_feedback_schema_shaped_contested_polarity_distribution_fails_once(
+def test_player_feedback_schema_shaped_contested_polarity_distribution_is_filtered_once(
     reference_specs: tuple[tuple[int, int], ...],
 ) -> None:
     research_object, sources = _player_feedback_materials(bilingual=True)
@@ -691,12 +719,9 @@ def test_player_feedback_schema_shaped_contested_polarity_distribution_fails_onc
         "bounded-model",
     )
 
-    with pytest.raises(
-        FactProjectionValidationError,
-        match="Contested support requires both polarities in each language",
-    ):
-        extractor.extract(research_object, sources)
+    extraction = extractor.extract(research_object, sources)
 
+    assert extraction.facts == ()
     assert len(client.responses.calls) == 1
     assert client.responses.calls[0]["store"] is False
     assert client.responses.outputs == []
@@ -829,7 +854,7 @@ def test_valid_player_feedback_distribution_reaches_two_stage_provider_path() ->
         ),
     ],
 )
-def test_player_feedback_schema_shaped_actor_subject_output_fails_closed_once(
+def test_player_feedback_schema_shaped_actor_subject_output_is_filtered_once(
     slot: str,
     fact_type: FactType,
     support_mode: ReviewSupportMode,
@@ -853,10 +878,490 @@ def test_player_feedback_schema_shaped_actor_subject_output_fails_closed_once(
         "bounded-model",
     )
 
+    extraction = extractor.extract(research_object, sources)
+
+    assert extraction.facts == ()
+    assert len(client.responses.calls) == 1
+    assert client.responses.calls[0]["store"] is False
+    assert client.responses.outputs == []
+
+
+def _filtering_candidate(
+    slot: str,
+    ordinal: int,
+    fact_type: FactType,
+    statement: str,
+    references: tuple[SourceReference, ...],
+    support_mode: ReviewSupportMode,
+    *,
+    subject: str = "Synthetic bounded feedback themes",
+    classification: str = "quotation_summary",
+    conflict_group: str | None = None,
+) -> SteamUserReviewFactCandidate:
+    return SteamUserReviewFactCandidate(
+        declared_owner_slot=cast(Any, slot),
+        within_slot_ordinal=ordinal,
+        draft=FactDraft.model_construct(
+            fact_type=fact_type,
+            subject=subject,
+            statement=statement,
+            classification=cast(Any, classification),
+            source_references=references,
+            conflict_group=conflict_group,
+        ),
+        support_mode=support_mode,
+    )
+
+
+def _source_reference(
+    sources: tuple[ValidatedProjectedSourceMaterial, ...],
+    source_index: int,
+    segment_index: int,
+) -> SourceReference:
+    source = sources[source_index]
+    return SourceReference(
+        source_id=source.material.source_record.source_id,
+        locator=source.unstructured_segments[segment_index].locator,
+    )
+
+
+def _low_count_english_positive_source(
+    research_object: ResearchObject,
+) -> ValidatedProjectedSourceMaterial:
+    reviews = [
+        {
+            "language": "english",
+            "review": text,
+            "timestamp_created": 1_700_000_000 + index,
+            "timestamp_updated": 1_700_000_100 + index,
+            "voted_up": True,
+            "steam_purchase": True,
+            "received_for_free": False,
+            "written_during_early_access": False,
+        }
+        for index, text in enumerate(
+            (
+                "Synthetic low-count alpha has bounded interaction details.",
+                "Synthetic low-count beta has separate bounded pacing details.",
+            )
+        )
+    ]
+    body = json.dumps({"success": 1, "reviews": reviews}).encode("utf-8")
+    projection = project_steam_user_review_response(
+        SteamUserReviewsHttpResponse(
+            status_code=200,
+            content_type="application/json; charset=utf-8",
+            content_encoding="identity",
+            content_length=str(len(body)),
+            body=body,
+        ),
+        steam_app_id=123456,
+        language="english",
+        polarity="positive",
+        retrieved_at=_SELECTED_NOW,
+    )
+    return build_steam_user_review_validated_material(research_object, projection)
+
+
+@pytest.mark.parametrize(
+    "case",
+    (
+        "english_overlap_20",
+        "schinese_overlap_12",
+        "population_wording",
+        "region_generalization",
+        "numeric_percentage",
+        "generalized_actor",
+        "identity_like",
+        "invalid_prefix",
+        "conflict_group",
+        "duplicate_references",
+        "insufficient_references",
+        "wrong_polarity",
+        "wrong_language",
+        "support_mode_mismatch",
+        "cross_language_one_plus_three",
+        "missing_contested_polarity",
+        "unavailable_language_pair",
+        "projected_sample_threshold",
+    ),
+)
+def test_fact_local_trust_violations_exclude_only_the_candidate(case: str) -> None:
+    research_object, sources = _player_feedback_materials(
+        bilingual=case != "unavailable_language_pair"
+    )
+    if case == "projected_sample_threshold":
+        sources = (
+            *sources[:2],
+            _low_count_english_positive_source(research_object),
+            *sources[3:],
+        )
+    slot = "english_strength_signals"
+    fact_type: FactType = "strength_signal"
+    support_mode: ReviewSupportMode = "positive"
+    references: tuple[SourceReference, ...] = (
+        _source_reference(sources, 2, 0),
+        _source_reference(sources, 2, 1),
+    )
+    statement = (
+        "Within the recent English Steam review sample, the cited positive items "
+        "support a bounded interaction theme."
+    )
+    subject = "Synthetic bounded feedback themes"
+    conflict_group = None
+    if case == "english_overlap_20":
+        subject = sources[2].unstructured_segments[0].text[:20]
+    elif case == "schinese_overlap_12":
+        slot = "schinese_strength_signals"
+        references = (
+            _source_reference(sources, 4, 0),
+            _source_reference(sources, 4, 1),
+        )
+        statement = (
+            "Within the recent Simplified Chinese Steam review sample, the cited "
+            "positive items support a bounded interaction theme."
+        )
+        subject = sources[4].unstructured_segments[0].text[:12]
+    elif case == "population_wording":
+        statement = (
+            "Within the recent English Steam review sample, players generally "
+            "prefer the bounded interaction theme."
+        )
+    elif case == "region_generalization":
+        statement = (
+            "Within the recent English Steam review sample, Chinese players think "
+            "the bounded interaction theme is preferable."
+        )
+    elif case == "numeric_percentage":
+        statement = (
+            "Within the recent English Steam review sample, 50% of the cited "
+            "positive items support a bounded interaction theme."
+        )
+    elif case == "generalized_actor":
+        statement = (
+            "Within the recent English Steam review sample, players praised a "
+            "bounded interaction theme."
+        )
+    elif case == "identity_like":
+        subject = "Synthetic handle @private_marker"
+    elif case == "invalid_prefix":
+        statement = "The cited positive items support a bounded interaction theme."
+    elif case == "conflict_group":
+        conflict_group = "cfg-synthetic"
+    elif case == "duplicate_references":
+        references = (references[0], references[0])
+    elif case == "insufficient_references":
+        references = references[:1]
+    elif case == "wrong_polarity":
+        references = (
+            _source_reference(sources, 3, 0),
+            _source_reference(sources, 3, 1),
+        )
+    elif case == "wrong_language":
+        references = (
+            _source_reference(sources, 4, 0),
+            _source_reference(sources, 4, 1),
+        )
+    elif case == "support_mode_mismatch":
+        support_mode = "negative"
+    elif case in {
+        "cross_language_one_plus_three",
+        "missing_contested_polarity",
+    }:
+        slot = "cross_language_player_feedback_signals"
+        fact_type = "player_feedback_signal"
+        statement = (
+            "Observed in both the recent English and Simplified Chinese Steam "
+            "review samples, the cited items support a bounded interaction theme."
+        )
+        if case == "cross_language_one_plus_three":
+            references = (
+                _source_reference(sources, 2, 0),
+                _source_reference(sources, 4, 0),
+                _source_reference(sources, 4, 1),
+                _source_reference(sources, 4, 2),
+            )
+        else:
+            support_mode = "contested"
+            references = (
+                _source_reference(sources, 2, 0),
+                _source_reference(sources, 2, 1),
+                _source_reference(sources, 4, 0),
+                _source_reference(sources, 5, 1),
+            )
+    elif case == "unavailable_language_pair":
+        slot = "cross_language_player_feedback_signals"
+        fact_type = "player_feedback_signal"
+        support_mode = "contested"
+        statement = (
+            "Observed in both the recent English and Simplified Chinese Steam "
+            "review samples, the cited items support a bounded interaction theme."
+        )
+        references = (
+            _source_reference(sources, 2, 0),
+            _source_reference(sources, 2, 1),
+            _source_reference(sources, 3, 0),
+            _source_reference(sources, 3, 1),
+        )
+
+    result = filter_steam_user_review_facts(
+        SteamUserReviewStructuralExtractionResult(
+            base_facts=(),
+            review_candidates=(
+                _filtering_candidate(
+                    slot,
+                    0,
+                    fact_type,
+                    statement,
+                    references,
+                    support_mode,
+                    subject=subject,
+                    conflict_group=conflict_group,
+                ),
+            ),
+        ),
+        sources,
+        research_title=research_object.title,
+    )
+
+    assert result.surviving_candidates == ()
+    assert result.surviving_facts == ()
+    assert result.surviving_support_modes == ()
+    assert result.emitted_review_fact_count == result.rejected_review_fact_count == 1
+    assert result.all_emitted_review_facts_filtered
+    assert not result.partial_filtering
+
+
+@pytest.mark.parametrize("invalid_first", [True, False])
+def test_same_slot_filtering_preserves_valid_fact_and_attached_support_mode(
+    invalid_first: bool,
+) -> None:
+    research_object, sources = _player_feedback_materials()
+    references = (_source_reference(sources, 2, 0), _source_reference(sources, 2, 1))
+    valid = _filtering_candidate(
+        "english_strength_signals",
+        int(invalid_first),
+        "strength_signal",
+        (
+            "Within the recent English Steam review sample, the cited positive "
+            "items support a lawful synthetic interaction theme."
+        ),
+        references,
+        "positive",
+    )
+    invalid = _filtering_candidate(
+        "english_strength_signals",
+        int(not invalid_first),
+        "strength_signal",
+        (
+            "Within the recent English Steam review sample, players generally "
+            "prefer an invalid synthetic interaction theme."
+        ),
+        references,
+        "positive",
+    )
+    ordered = (invalid, valid) if invalid_first else (valid, invalid)
+
+    result = filter_steam_user_review_facts(
+        SteamUserReviewStructuralExtractionResult(
+            base_facts=(),
+            review_candidates=ordered,
+        ),
+        sources,
+        research_title=research_object.title,
+    )
+
+    assert result.surviving_candidates == (valid,)
+    assert result.surviving_facts == (valid.draft,)
+    assert result.surviving_support_modes == ("positive",)
+    assert result.emitted_review_fact_count == 2
+    assert result.rejected_review_fact_count == 1
+    assert result.partial_filtering
+    assert not result.all_emitted_review_facts_filtered
+
+
+def test_structural_failure_precedes_filtering_and_unexpected_internal_error_is_fatal(
+    monkeypatch: MonkeyPatch,
+) -> None:
+    research_object, sources = _player_feedback_materials()
+    invalid_reference = SourceReference(
+        source_id="src-000000000000",
+        locator="reviews[english:positive:01]",
+    )
+    structural = SteamUserReviewStructuralExtractionResult(
+        base_facts=(),
+        review_candidates=(
+            _filtering_candidate(
+                "english_strength_signals",
+                0,
+                "strength_signal",
+                "Wrong prefix is never filtered around structural ambiguity.",
+                (invalid_reference, invalid_reference),
+                "positive",
+            ),
+        ),
+    )
+    calls = 0
+
+    def unexpected_validator(*args: object, **kwargs: object) -> None:
+        del args, kwargs
+        nonlocal calls
+        calls += 1
+        raise RuntimeError("synthetic internal invariant")
+
+    monkeypatch.setattr(
+        "game_market_intel.research_reports.steam_user_review_fact_filtering."
+        "validate_steam_user_review_fact",
+        unexpected_validator,
+    )
+    with pytest.raises(FactProjectionValidationError):
+        filter_steam_user_review_facts(
+            structural,
+            sources,
+            research_title=research_object.title,
+        )
+    assert calls == 0
+
+    valid_structural = replace(
+        structural,
+        review_candidates=(
+            _filtering_candidate(
+                "english_strength_signals",
+                0,
+                "strength_signal",
+                (
+                    "Within the recent English Steam review sample, the cited "
+                    "positive items support a bounded interaction theme."
+                ),
+                (
+                    _source_reference(sources, 2, 0),
+                    _source_reference(sources, 2, 1),
+                ),
+                "positive",
+            ),
+        ),
+    )
+    with pytest.raises(RuntimeError, match="synthetic internal invariant"):
+        filter_steam_user_review_facts(
+            valid_structural,
+            sources,
+            research_title=research_object.title,
+        )
+    assert calls == 1
+
+    def unexpected_projection_error(*args: object, **kwargs: object) -> None:
+        del args, kwargs
+        raise FactProjectionValidationError("synthetic validator invariant")
+
+    monkeypatch.setattr(
+        "game_market_intel.research_reports.steam_user_review_fact_filtering."
+        "validate_steam_user_review_fact",
+        unexpected_projection_error,
+    )
     with pytest.raises(
         FactProjectionValidationError,
-        match="prohibited generalized actor subject framing",
+        match="synthetic validator invariant",
     ):
+        filter_steam_user_review_facts(
+            valid_structural,
+            sources,
+            research_title=research_object.title,
+        )
+
+
+@pytest.mark.parametrize(
+    "case",
+    (
+        "malformed",
+        "wrong_shape",
+        "missing_slot",
+        "extra_key",
+        "slot_overflow",
+        "owner_slot_mismatch",
+        "fact_type_schema",
+        "classification_schema",
+        "support_mode_schema",
+        "invalid_base_fact",
+        "unknown_source",
+        "unknown_locator",
+        "mixed_source_families",
+    ),
+)
+def test_player_feedback_structural_contract_remains_whole_response_fatal(
+    case: str,
+) -> None:
+    research_object, sources = _player_feedback_materials(bilingual=True)
+    slots = _empty_player_feedback_slot_payload()
+    valid_review = _review_fact_payload_for_references(
+        sources,
+        fact_type="strength_signal",
+        statement=(
+            "Within the recent English Steam review sample, the cited positive "
+            "items support a bounded interaction theme."
+        ),
+        reference_specs=((2, 0), (2, 1)),
+        support_mode="positive",
+    )
+    payload: object | None = {"fact_slots": slots}
+    if case == "malformed":
+        payload = None
+    elif case == "wrong_shape":
+        payload = {"fact_slots": []}
+    elif case == "missing_slot":
+        slots.pop("english_strength_signals")
+    elif case == "extra_key":
+        slots["forbidden_slot"] = ()
+    elif case == "slot_overflow":
+        slots["english_strength_signals"] = (
+            valid_review,
+            valid_review,
+            valid_review,
+        )
+    elif case == "owner_slot_mismatch":
+        slots["english_weakness_signals"] = (valid_review,)
+    elif case == "fact_type_schema":
+        invalid = dict(valid_review)
+        invalid["fact_type"] = "weakness_signal"
+        slots["english_strength_signals"] = (invalid,)
+    elif case == "classification_schema":
+        invalid = dict(valid_review)
+        invalid["classification"] = "observation"
+        slots["english_strength_signals"] = (invalid,)
+    elif case == "support_mode_schema":
+        invalid = dict(valid_review)
+        invalid["support_mode"] = "unsupported"
+        slots["english_strength_signals"] = (invalid,)
+    elif case == "invalid_base_fact":
+        slots["igdb_summary_product_positioning"] = (
+            _selected_fact(
+                fact_type="product_positioning",
+                subject="Invalid synthetic base",
+                statement="The synthetic base uses an unauthorized locator.",
+                source_id=sources[0].material.source_record.source_id,
+                locator="json:synthetic#/unknown",
+            ),
+        )
+    else:
+        invalid = dict(valid_review)
+        references = [
+            dict(item)
+            for item in cast(tuple[dict[str, str], ...], invalid["source_references"])
+        ]
+        if case == "unknown_source":
+            references[0]["source_id"] = "src-000000000000"
+        elif case == "unknown_locator":
+            references[0]["locator"] = "reviews[english:positive:99]"
+        elif case == "mixed_source_families":
+            references[0] = {
+                "source_id": sources[0].material.source_record.source_id,
+                "locator": IGDB_SUMMARY_LOCATOR,
+            }
+        invalid["source_references"] = tuple(references)
+        slots["english_strength_signals"] = (invalid,)
+    client = FakeOpenAIClient([payload])
+    extractor = OpenAIPlayerFeedbackStructuredFactExtractor(client, "bounded-model")
+
+    with pytest.raises((ProviderExecutionError, FactProjectionValidationError)):
         extractor.extract(research_object, sources)
 
     assert len(client.responses.calls) == 1

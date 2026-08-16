@@ -107,6 +107,15 @@ Every current automatic-report family uses the same presenter:
   work; the provider-neutral selection and compatible profile result remain.
 - A lawful combined one-source partial is a successful replacement, not an error
   or automatic fallback.
+- A player-feedback trust violation that is uniquely attributable to one review
+  fact excludes only that fact before trusted IDs; lawful survivors remain
+  publishable, and lawful all-review-filtered runs may remain successful from the
+  existing IGDB and Steam Store base coverage with a safe warning and persistent
+  limitation.
+- Browser-assisted `provider_execution` failures after accepted submission use
+  **Browser access completed; report generation failed**. Pairing, capsule, page,
+  parser, and browser-source acceptance failures retain **Handoff failed**;
+  ambiguous failures make neither claim.
 - Research/Saved work/Advanced navigation preserves lawful mounted state and adds no request,
   URL/history entry, local storage, session storage, or IndexedDB state.
 
