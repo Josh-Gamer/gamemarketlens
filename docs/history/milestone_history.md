@@ -29,6 +29,86 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G12.3 — React Recent Reports / Reopen / Download / Delete delivered
+
+This frontend-only, history-API-consuming, nested-lazy Saved work runtime slice
+started from pushed `main` `74bb7e36651f69164289a7a04e9751c10bc69a2e`,
+tree `fce23c25c115ee158b8b9a6359908b1cb4ea59bb`, sole parent
+`ed340cd1dfae67621a50eea09dd63dd22b966fb1`. First-pushed material commit
+`4ed53b1feac35aba491d46b1bb95df6b127cc616`, tree
+`3c1496a25c4dd25093315885a99bd54584a99584`, has that starting SHA as its
+sole parent and exactly 31 files / 3,855 insertions / 247 deletions. The exact
+paths are listed in the current handoff and material commit. Local `main`
+fast-forwarded without a merge commit; native/direct/GitHub first-push read-back
+aligned at 0/0 ahead/behind.
+
+Saved work retains exactly two Available branches: nested-lazy Recent reports and
+the independently nested Project Records leaf. The overview makes zero history or
+projects requests; explicit leaf entry owns its chunk/API request and preserves
+lawful mounted state, focus return, and top-level overview re-entry. Strict typed
+history guards validate exact list/read/delete shapes, all seven operation-family
+pairs, latest-five order/retention, ordinary/combined JSON and Markdown
+relationships, safe metadata, lineage, sources, and section counts. Invalid data
+fails closed without repair, partial rendering, or fabricated current-run fields.
+
+The existing API is consumed without a backend route or contract change. Recent
+reports shows the global latest five in backend order, explicit refresh, read-only
+reopen, safe root/empty/corrupt/network/cleanup states, and cancellation/race/
+eviction reconciliation. A shared presenter core now has distinct current/history
+adapters and stable owner-specific ID prefixes. Ordinary history keeps inner JSON;
+combined history keeps the exact outer selection/coverage/conflict wrapper;
+player-feedback and browser-assisted history exposes only safe stored summaries.
+
+Markdown download bytes are exact stored bytes. JSON preserves parsed backend
+field order with two-space indentation and exactly one final LF; ordinary and
+combined golden tests passed. Accessible exactly-once confirmed delete is
+non-cascading, does not touch Project Records, treats cleanup-pending as committed,
+and discloses plaintext storage, no application encryption/TTL/secure erase,
+best-effort deletion, and backup/cloud-sync limits.
+
+The final build transformed 636 modules with 12 dynamic-import edges. The eager
+primary/vendor entry is 609,428 B raw / 180,588 B gzip and 326 modules, a bounded
+0.650% / 0.438% increase from Maintenance.10B. Recent reports is 32,423 B /
+8,508 B gzip JavaScript plus 1,959 B / 727 B gzip CSS. Programmatic analysis found
+zero history-only initial leakage and zero Recent reports/Project Records cross-
+leakage. Exactly one default >500 kB advisory remains: the existing eager primary/
+vendor owner; it remains visible and unsuppressed with package, lock, Vite, limit,
+`manualChunks`, minifier, and dependency authority unchanged.
+
+Verification passed frontend typecheck, focused tests, 856/856 default-parallel
+tests across 52 files, production build, Ruff format/lint, strict mypy, focused
+backend preservation, clean and exact seven-variable-hostile offline pytest at
+1,888/1,888 each, clean/hostile CLI at 7 paths / 8 outputs with outbound guard and
+zero provider/storage side effects, and unchanged WebExtension typecheck/69 tests/
+two builds. Synthetic browser acceptance passed the required request ledger,
+ordinary/combined reopen/download, delete, error/cleanup, state/race/focus, clean
+console, and all seven widths. The user completed real Chrome at visible exact
+`200%`. Native Windows Save As was **OMITTED — NOT PASSED**; automated filename,
+MIME, byte, object-URL, activation, and revocation proof passed.
+
+The provider-neutral route screenshot was refreshed from synthetic loopback data
+at 1765x1500 with SHA-256
+`4a9762c286b72d6ac99e90ef0434df7440a27db127f05a2ed4b41432546f814a`;
+the other two current screenshots are byte-identical. Task-owned temporary roots,
+analysis/build artifacts, and services were removed.
+
+The runtime remains exactly 26 operations / 26 capabilities. G12.2 capture and
+history API, G12.1 storage and canonical bytes, Project Records, schemas, current-
+result bytes, primary eager Research, backend production, dependencies, and
+production WebExtension remain unchanged. History reopen/delete makes no provider,
+source, or model request; refinement/regeneration is not shipped.
+
+The feature branch remains local-only; no PR, remote feature branch, merge commit,
+force push, tag, Release, asset, or repository-metadata action occurred. Fixed v0.9
+tag object `3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and published latest Release ID
+`370723421` remain unchanged. Live providers, deployment, native Save As, and
+future G12.4/G12.5 were omitted. This two-file correction intentionally does not
+self-record its final SHA. Classification: `Closed`.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Maintenance.10B — Frontend Feature-Boundary Lazy Loading delivered
 
 This frontend performance-only maintenance started from pushed `main`

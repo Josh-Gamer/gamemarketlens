@@ -10,6 +10,144 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G12.3 — React Recent Reports / Reopen / Download / Delete
+
+Phase 6G-G12.3 is delivered as a `frontend-only runtime slice`,
+`history-API-consuming`, nested-lazy Saved work feature with zero backend
+production, provider/source/model, storage-contract, or public report-schema
+change. Starting pushed `main` was `74bb7e36651f69164289a7a04e9751c10bc69a2e`,
+tree `fce23c25c115ee158b8b9a6359908b1cb4ea59bb`, sole parent
+`ed340cd1dfae67621a50eea09dd63dd22b966fb1`. First-pushed material commit
+`4ed53b1feac35aba491d46b1bb95df6b127cc616` (`feat: add React recent report
+history`) has tree `3c1496a25c4dd25093315885a99bd54584a99584`, that
+starting SHA as its sole parent, and exactly 31 files / 3,855 insertions / 247
+deletions. Clean local `main` fast-forwarded without a merge commit; the first
+push advanced only `main`, and native, direct-remote, and GitHub read-back aligned
+on the material SHA with 0/0 ahead/behind.
+
+The exact material paths are `AGENTS.md`, `README.md`,
+`backend/tests/acceptance_g11a_browser_app.py`, `docs/architecture.md`,
+`docs/assets/current/react-provider-neutral-research-route.png`,
+`docs/demo_walkthrough.md`,
+`docs/phase_6g_g12_3_react_recent_reports_reopen_download_delete.md`,
+`docs/project-positioning.md`, `frontend/src/App.test.tsx`,
+`frontend/src/AutomaticReportTechnicalDemoWorkspace.tsx`,
+`frontend/src/AutomaticResearchReportResult.tsx`,
+`frontend/src/AutomaticResearchReportWorkspace.test.tsx`,
+`frontend/src/AutomaticResearchReportWorkspace.tsx`,
+`frontend/src/ExactIgdbCompatibilityWorkspace.tsx`,
+`frontend/src/GameMatchTechnicalPreviewWorkspace.tsx`,
+`frontend/src/HistoricalAutomaticResearchReportResult.test.tsx`,
+`frontend/src/HistoricalAutomaticResearchReportResult.tsx`,
+`frontend/src/ManualIntakeCandidateFind.test.tsx`,
+`frontend/src/RecentReportsWorkspace.module.css`,
+`frontend/src/RecentReportsWorkspace.test.tsx`,
+`frontend/src/RecentReportsWorkspace.tsx`,
+`frontend/src/SavedWorkWorkspace.test.tsx`,
+`frontend/src/SavedWorkWorkspace.tsx`,
+`frontend/src/SteamBrowserHandoffWorkspace.test.tsx`,
+`frontend/src/automaticReportHistory.test.ts`,
+`frontend/src/automaticReportHistory.ts`,
+`frontend/src/automaticReportHistoryApi.test.ts`,
+`frontend/src/automaticReportHistoryApi.ts`,
+`frontend/src/automaticResearchReport.ts`,
+`frontend/src/lazy/RecentReportsEntry.tsx`, and
+`frontend/src/test/automaticReportHistoryFixture.ts`.
+
+Saved work still has exactly two branches, now both Available: Recent reports
+and Custom Analysis records. Its shell owns separate visited, focus, and opener
+state and dynamically imports Recent reports only after the explicit leaf action.
+Opening the overview makes zero history and Project Records requests; the Recent
+reports and Project Records leaves retain separate chunks, APIs, mounted state,
+and storage ownership. Top-level re-entry returns to the overview while lawful
+leaf list/detail/tab/inspector state remains mounted.
+
+The new typed history authority strictly validates exact list/read/delete shapes,
+the seven frozen operation-to-family pairs, UTC/order/uniqueness/latest-five
+retention, ordinary versus combined public JSON, exact stored outer Markdown,
+inner report and safe metadata relationships, section counts, source summaries,
+operation metadata, and lineage. Invalid or corrupt responses fail closed without
+partial rendering or repair. The independent API client issues only the exact
+existing list, encoded read, and encoded delete operations with abort signals,
+no body/query/retry/fallback, and no provider, Project Records, or download route.
+
+Recent reports presents the backend's global latest-five order, deterministic UTC
+metadata, explicit refresh, configured-empty/root-unset/corrupt/network/cleanup-
+pending states, read-only reopen, and race-safe cancellation/reconciliation. The
+shared evidence-first presenter now has current and history adapters plus required
+owner-specific ID prefixes, keeping tabs, sections, claims, inspectors, focus, and
+downloads local even when other hidden presenters remain mounted. Historical
+ordinary reports use the inner export for JSON; combined reports retain the exact
+stored outer selection/coverage/conflict wrapper. Safe player-feedback and browser-
+assisted summaries never fabricate current-run coverage or handoff fields.
+
+History Markdown downloads use the exact stored response bytes. History JSON is
+the parsed stored public object serialized with two-space indentation and exactly
+one final LF, preserving ordinary-inner and combined-outer contracts; golden tests
+cover both. Confirmed delete is exactly-once, non-cascading, leaves Project Records
+untouched, commits active deletion even when cleanup remains pending, and explains
+plaintext local storage, no application-layer encryption or TTL, best-effort
+filesystem deletion, no secure-erase guarantee, and backup/cloud-sync limits.
+
+The final build transformed 636 modules and retained 12 source dynamic-import
+edges. The eager primary/vendor entry is 609,428 B raw / 180,588 B gzip and 326
+modules, only 0.650% raw / 0.438% gzip above Maintenance.10B. Saved work shell is
+4,607 B / 1,605 B gzip; Recent reports JavaScript is 32,423 B / 8,508 B gzip and
+CSS 1,959 B / 727 B gzip. Total JavaScript is 928,799 B / 268,921 B gzip and CSS
+65,926 B / 13,751 B gzip. Programmatic ownership proves zero history-only initial
+leakage and zero cross-leakage between Recent reports and Project Records. Exactly
+one JavaScript chunk remains over Vite's default 500 kB advisory: the existing
+eager primary/vendor owner. The warning remains visible and unsuppressed; package,
+lock, Vite configuration, threshold, `manualChunks`, minifier, and dependency
+authority are unchanged.
+
+Verification passed frontend typecheck, focused history/Saved work/presenter/App
+tests, canonical default-parallel Vitest at 856/856 tests across 52 files, and the
+production build. Ruff format covered 197 files; Ruff lint, strict mypy over 189
+source/test files, focused history/capture/storage/API/Project Records/canonical-
+byte preservation, and clean plus exact seven-variable-hostile full offline pytest
+at 1,888/1,888 each passed. Clean and hostile canonical CLI checks each passed 7
+paths / 8 outputs with outbound guard, zero provider calls, and no history or
+Project Records side effect. The byte-identical production WebExtension passed
+typecheck, 69 tests across 12 files, and production plus offline-acceptance builds.
+
+Synthetic loopback browser acceptance passed initial/overview/list/detail/delete/
+records network ownership, exact ordinary/combined downloads, evidence inspector,
+refresh/eviction/race/focus/URL/storage continuity, root/empty/corrupt/cleanup
+states, clean console, and widths 320/390/640/768/1024/1280/1440 without horizontal
+overflow. The user completed real Chrome at visible exact `200%`, including Recent
+reports lazy load, list/detail, download activation, delete cancel/confirm, focus,
+state continuity, unchanged URL/storage, clean console, and the required network
+ledger. Native Windows Save As was **OMITTED — NOT PASSED**; automated filename,
+MIME, exact-byte, object-URL, activation, and revocation coverage passed.
+
+The provider-neutral research-route screenshot was refreshed from the final
+synthetic loopback tree at 1765x1500; SHA-256 is
+`4a9762c286b72d6ac99e90ef0434df7440a27db127f05a2ed4b41432546f814a`.
+The other two current screenshots remain byte-identical. All task-owned external
+roots, analyzer/build artifacts, and acceptance services were removed.
+
+The runtime remains exactly 26 FastAPI operations and 26 health capabilities.
+G12.2 capture/list/read/delete, G12.1 service/storage/latest-five/immutable-byte
+authority, Project Records, schemas, canonical report/history bytes, primary eager
+Research, and current-result downloads remain unchanged. Backend production has
+zero diff; provider/source/model calls remain zero for history; no dependency or
+production WebExtension change occurred. Refinement/regeneration is not shipped.
+
+The feature branch remains local-only; no PR, remote feature branch, merge commit,
+force push, tag, Release, asset, or repository-metadata action occurred. The fixed
+v0.9 annotated-tag object `3146118e5184a0ed50e0f26ab17e54443a47faa1`,
+peeled target `6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and published latest
+Release ID `370723421` (`v0.9 — Provider-Neutral Game Research`, draft false,
+prerelease false, zero custom assets) remain unchanged. Live providers,
+Docker/deployment, auth/multi-user, and future G12.4/G12.5 work were omitted. This
+two-file compact correction intentionally does not self-record its final SHA.
+
+Classification: `Closed`.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Maintenance.10B — Frontend Feature-Boundary Lazy Loading
 
 Maintenance.10B is delivered as frontend performance-only maintenance. Starting
