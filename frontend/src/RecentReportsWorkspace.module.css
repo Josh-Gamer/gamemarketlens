@@ -1,0 +1,135 @@
+.workspace {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+  padding-block: 24px 48px;
+}
+
+.workspaceHeading,
+.reportCardHeading,
+.detailNavigation {
+  align-items: flex-start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: space-between;
+}
+
+.workspaceHeading > div,
+.listPane,
+.detailPane,
+.reportCard,
+.reportSummary dd {
+  min-width: 0;
+}
+
+.eyebrow {
+  color: var(--gmi-color-primary-dark);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.announcement {
+  min-height: 1.5em;
+}
+
+.cleanupNotice,
+.errorState {
+  border: 1px solid var(--gmi-color-border);
+  border-radius: 12px;
+  display: grid;
+  gap: 4px;
+  padding: 16px;
+}
+
+.cleanupNotice {
+  background: var(--gmi-color-warning-soft);
+}
+
+.errorState {
+  background: var(--gmi-color-error-soft);
+  color: var(--gmi-color-error);
+}
+
+.retentionSummary {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.layout {
+  align-items: start;
+  display: grid;
+  gap: 24px;
+  grid-template-columns: minmax(260px, 0.75fr) minmax(0, 1.75fr);
+  min-width: 0;
+}
+
+.listPane,
+.detailPane,
+.reportList {
+  display: grid;
+  gap: 16px;
+}
+
+.reportCard {
+  overflow-wrap: anywhere;
+}
+
+.reportSummary,
+.dialogSummary {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.reportSummary > div,
+.dialogSummary > div {
+  display: grid;
+  gap: 2px;
+}
+
+.reportSummary dt,
+.dialogSummary dt {
+  font-weight: 800;
+}
+
+.reportSummary dd,
+.dialogSummary dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.detailPane {
+  scroll-margin-top: 24px;
+}
+
+.emptyState,
+.detailPlaceholder,
+.deletePanel,
+.privacyPanel {
+  display: grid;
+  gap: 12px;
+}
+
+@media (max-width: 767px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .workspaceHeading > button,
+  .detailNavigation > button,
+  .reportCard > button,
+  .deletePanel > button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 390px) {
+  .workspace {
+    gap: 16px;
+  }
+}

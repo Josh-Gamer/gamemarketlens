@@ -174,6 +174,7 @@ function ReportResultHarness({ data }: { data: AutomaticReportResultData }) {
   return <AutomaticResearchReportResult
     activeTab={activeTab}
     data={data}
+    idPrefix="test-automatic-report"
     inspectedClaimId={inspectedClaimId}
     onCloseInspector={() => setInspectedClaimId(null)}
     onInspect={(claimId) => setInspectedClaimId(claimId)}
@@ -452,7 +453,7 @@ describe("AutomaticResearchReportWorkspace", () => {
     });
 
     const targetSection = run.json_export.sections[4];
-    const targetHeading = document.getElementById(`automatic-report-section-${targetSection.section_id}`);
+    const targetHeading = document.getElementById(`automatic-report-demo-section-${targetSection.section_id}`);
     fireEvent.click(items[4]);
     expect(scrollIntoViewMock).toHaveBeenLastCalledWith({ behavior: "auto", block: "start" });
     expect(targetHeading).toHaveFocus();
@@ -476,7 +477,7 @@ describe("AutomaticResearchReportWorkspace", () => {
       expect(scrollIntoViewMock).toHaveBeenCalledWith({ behavior: "auto", block: "start" });
       expect(indexItems[sectionIndex]).toHaveAttribute(
         "id",
-        `automatic-report-section-index-${run.json_export.sections[sectionIndex].section_id}`
+        `automatic-report-demo-section-index-${run.json_export.sections[sectionIndex].section_id}`
       );
     }
   });
@@ -494,7 +495,7 @@ describe("AutomaticResearchReportWorkspace", () => {
     ));
 
     const claimId = run.json_export.top_finding_claim_ids[0];
-    const sectionClaim = document.getElementById(`automatic-report-section-claim-${claimId}`);
+    const sectionClaim = document.getElementById(`automatic-report-demo-section-claim-${claimId}`);
     fireEvent.click(reviewActions[0]);
     expect(sectionClaim).toHaveFocus();
     expect(scrollIntoViewMock).toHaveBeenLastCalledWith({ behavior: "auto", block: "start" });
@@ -503,7 +504,7 @@ describe("AutomaticResearchReportWorkspace", () => {
     if (!sectionArticle) throw new Error("Expected the authoritative section claim card.");
     fireEvent.click(within(sectionArticle).getByRole("button", { name: "Back to top finding" }));
     expect(reviewActions[0]).toHaveFocus();
-    expect(reviewActions[0]).toHaveAttribute("id", `automatic-report-top-finding-${claimId}`);
+    expect(reviewActions[0]).toHaveAttribute("id", `automatic-report-demo-top-finding-${claimId}`);
 
     const nonTopFinding = within(result).getByRole("heading", {
       name: "The fictional source describes cooperative discovery",
@@ -563,7 +564,7 @@ describe("AutomaticResearchReportWorkspace", () => {
 
   it("returns evidence focus to a section opener and falls back safely when the opener disconnects", async () => {
     const result = await loadAndRun();
-    const sectionClaim = document.getElementById("automatic-report-section-claim-claim-999999999999");
+    const sectionClaim = document.getElementById("automatic-report-demo-section-claim-claim-999999999999");
     const sectionArticle = sectionClaim?.closest("article");
     if (!sectionArticle) throw new Error("Expected the section claim card.");
     const sectionOpener = within(sectionArticle).getByRole("button", {

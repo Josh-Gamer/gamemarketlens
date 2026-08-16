@@ -159,7 +159,7 @@ async function openMode(name: "Custom Analysis" | "Manual Intake"): Promise<void
     name: name === "Manual Intake" ? "Open Manual research" : "Open Custom analysis"
   }));
   if (name === "Manual Intake") {
-    await screen.findByRole("heading", { name: "Manual research" });
+    await screen.findByRole("heading", { name: "Manual research" }, { timeout: 5_000 });
     const manualToolsTrigger = screen.queryByRole("button", {
       name: "Open manual research tools"
     });

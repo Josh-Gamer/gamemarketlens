@@ -797,14 +797,21 @@ function relationshipsAreValid(report: AutomaticResearchReportExport): boolean {
   return true;
 }
 
+export function isAutomaticResearchReportExport(
+  value: unknown
+): value is AutomaticResearchReportExport {
+  return isExportShape(value) && relationshipsAreValid(value);
+}
+
 export function isAutomaticResearchReportRunData(
   value: unknown,
   expectedExample?: ResearchReportExampleSummary | string
 ): value is AutomaticResearchReportRunData {
   if (!hasExactKeys(value, ["operation", "example", "rendered_markdown", "json_export", "run_metadata"]) ||
       value.operation !== "research_report_example_run" || !isExampleSummary(value.example) ||
-      !isNonEmptyString(value.rendered_markdown) || !isExportShape(value.json_export) ||
-      !isRunMetadata(value.run_metadata) || !relationshipsAreValid(value.json_export)) return false;
+      !isNonEmptyString(value.rendered_markdown) ||
+      !isAutomaticResearchReportExport(value.json_export) ||
+      !isRunMetadata(value.run_metadata)) return false;
   const expectedId = typeof expectedExample === "string" ? expectedExample : expectedExample?.id;
   if (expectedId !== undefined && value.example.id !== expectedId) return false;
   if (typeof expectedExample === "object" && (
@@ -857,9 +864,10 @@ export function isSelectedIgdbAutomaticResearchReportRunData(
       value.research_source.provider !== "igdb" ||
       !isPositiveInteger(value.research_source.source_game_id) ||
       !isNonEmptyString(value.research_source.title) ||
-      !isNonEmptyString(value.rendered_markdown) || !isExportShape(value.json_export) ||
-      !isRunMetadata(value.run_metadata) || !isHistoryCaptureStatus(value.history_capture) ||
-      !relationshipsAreValid(value.json_export)) return false;
+      !isNonEmptyString(value.rendered_markdown) ||
+      !isAutomaticResearchReportExport(value.json_export) ||
+      !isRunMetadata(value.run_metadata) ||
+      !isHistoryCaptureStatus(value.history_capture)) return false;
   const source = value.research_source;
   const report = value.json_export;
   const object = report.research_object;
@@ -910,9 +918,10 @@ export function isSelectedWikidataAutomaticResearchReportRunData(
       typeof value.research_source.aggregation_revision !== "string" ||
       !/^agr-[0-9a-f]{12}$/.test(value.research_source.aggregation_revision) ||
       !isPositiveInteger(value.research_source.selection_revision) ||
-      !isNonEmptyString(value.rendered_markdown) || !isExportShape(value.json_export) ||
-      !isRunMetadata(value.run_metadata) || !isHistoryCaptureStatus(value.history_capture) ||
-      !relationshipsAreValid(value.json_export)) return false;
+      !isNonEmptyString(value.rendered_markdown) ||
+      !isAutomaticResearchReportExport(value.json_export) ||
+      !isRunMetadata(value.run_metadata) ||
+      !isHistoryCaptureStatus(value.history_capture)) return false;
   const source = value.research_source;
   const report = value.json_export;
   const object = report.research_object;
@@ -1024,6 +1033,127 @@ function isG11cConflictGroup(value: unknown): value is G11cConflictGroup {
     isG11cObservation(value.observations[1], "wikidata", field);
 }
 
+export function isSelectedIgdbWikidataResearchReportJsonExport(
+  value: unknown
+): value is SelectedIgdbWikidataResearchReportJsonExport {
+  if (!hasExactKeys(value, [
+    "schema_version", "selection_binding", "source_coverage",
+    "conflict_groups", "report", "markdown"
+  ]) || value.schema_version !== "selected_igdb_wikidata_research_report_v1" ||
+      !isNonEmptyString(value.markdown) ||
+      !isAutomaticResearchReportExport(value.report)) return false;
+
+  const binding = value.selection_binding;
+  if (!hasExactKeys(binding, [
+    "binding_mode", "selected_match_id", "selected_title", "match_classification",
+    "aggregation_revision", "selection_revision", "source_revalidation_status",
+    "fresh_cross_source_relation", "historical_aggregation_revalidated"
+  ]) || binding.binding_mode !==
+      "stateless_self_consistency_and_fresh_source_revalidation" ||
+      typeof binding.selected_match_id !== "string" ||
+      !/^gim-[0-9a-f]{12}$/.test(binding.selected_match_id) ||
+      !isBoundedNormalizedTitle(binding.selected_title) ||
+      !["strong_match", "possible_match"].includes(String(binding.match_classification)) ||
+      typeof binding.aggregation_revision !== "string" ||
+      !/^agr-[0-9a-f]{12}$/.test(binding.aggregation_revision) ||
+      !isPositiveInteger(binding.selection_revision) ||
+      !Array.isArray(binding.source_revalidation_status) ||
+      binding.source_revalidation_status.length !== 2 ||
+      !isG11cRevalidation(binding.source_revalidation_status[0], "igdb") ||
+      !isG11cRevalidation(binding.source_revalidation_status[1], "wikidata") ||
+      !["revalidated", "relation_unverified"].includes(
+        String(binding.fresh_cross_source_relation)
+      ) || binding.historical_aggregation_revalidated !== false) return false;
+
+  const coverage = value.source_coverage;
+  if (!hasExactKeys(coverage, [
+    "requested_source_count", "collected_source_count", "publication_mode",
+    "independent_triangulation", "sources", "limitation_codes"
+  ]) || coverage.requested_source_count !== 2 ||
+      ![1, 2].includes(Number(coverage.collected_source_count)) ||
+      !["combined", "igdb_partial", "wikidata_partial"].includes(
+        String(coverage.publication_mode)
+      ) || coverage.independent_triangulation !== false ||
+      !Array.isArray(coverage.sources) || coverage.sources.length !== 2 ||
+      !isG11cCoverageItem(coverage.sources[0], "igdb") ||
+      !isG11cCoverageItem(coverage.sources[1], "wikidata") ||
+      !Array.isArray(coverage.limitation_codes) ||
+      !coverage.limitation_codes.every((code) =>
+        code === "source_local_fact_representation_incomplete") ||
+      !hasUniqueValues(coverage.limitation_codes)) return false;
+
+  const collected = coverage.sources.filter((item) => item.status === "collected");
+  if (collected.length !== coverage.collected_source_count ||
+      (coverage.publication_mode === "combined" && collected.length !== 2) ||
+      (coverage.publication_mode === "igdb_partial" &&
+       coverage.sources[0].status !== "collected") ||
+      (coverage.publication_mode === "wikidata_partial" &&
+       coverage.sources[1].status !== "collected")) return false;
+
+  if (!Array.isArray(value.conflict_groups)) return false;
+  const conflictGroups = value.conflict_groups;
+  if (conflictGroups.length > 3 ||
+      !conflictGroups.every(isG11cConflictGroup) ||
+      !hasUniqueValues(conflictGroups.map((group) => group.conflict_group_id)) ||
+      !arraysEqual(
+        conflictGroups.map((group) => group.comparison_field),
+        G11C_FIELDS.filter((field) =>
+          conflictGroups.some((group) => group.comparison_field === field))
+      )) return false;
+
+  const report = value.report;
+  if (report.research_object.canonical_source !==
+        "Provider-neutral selected game identity" ||
+      report.research_object.canonical_source_id !== binding.selected_match_id ||
+      report.research_object.title !== binding.selected_title ||
+      report.research_object.revision !== binding.selection_revision) return false;
+  const expectedTypes = coverage.publication_mode === "combined"
+    ? ["igdb_game_profile", "wikidata_game_profile"]
+    : coverage.publication_mode === "igdb_partial"
+      ? ["igdb_game_profile"] : ["wikidata_game_profile"];
+  const collectedSourceIds = collected.map((item) => item.source_id);
+  if (!collectedSourceIds.every(
+    (sourceId): sourceId is string => typeof sourceId === "string"
+  )) return false;
+  if (!arraysEqual(report.source_records.map((source) => source.source_type), expectedTypes) ||
+      !arraysEqual(
+        report.source_records.map((source) => source.source_id),
+        collectedSourceIds
+      )) return false;
+
+  const factsByGroup = new Map<string, AutomaticReportStructuredFact[]>();
+  for (const fact of report.structured_facts) {
+    if (!fact.conflict_group) continue;
+    factsByGroup.set(fact.conflict_group, [
+      ...(factsByGroup.get(fact.conflict_group) ?? []), fact
+    ]);
+  }
+  if (!arraysEqual([...factsByGroup.keys()].sort(),
+      conflictGroups.map((group) => group.conflict_group_id).sort())) return false;
+  for (const group of conflictGroups) {
+    const facts = factsByGroup.get(group.conflict_group_id) ?? [];
+    if (facts.length !== 2 || group.observations.some((observation) =>
+      !facts.some((fact) => fact.source_references.some((reference) =>
+        reference.source_id === observation.source_id &&
+        reference.locator === observation.locator)))) return false;
+  }
+
+  return report.provider_metadata.provider === "openai" &&
+    report.provider_metadata.mode === "online" &&
+    report.provider_metadata.provider_call_count === 2 &&
+    report.provider_metadata.extractor_prompt_version ===
+      "openai-research-selected-igdb-wikidata-profile-fact-extractor-v1" &&
+    value.markdown.endsWith(report.markdown);
+}
+
+export function isPublishedAutomaticReportJson(
+  value: unknown
+): value is AutomaticResearchReportExport |
+  SelectedIgdbWikidataResearchReportJsonExport {
+  return isAutomaticResearchReportExport(value) ||
+    isSelectedIgdbWikidataResearchReportJsonExport(value);
+}
+
 export function isSelectedIgdbWikidataAutomaticResearchReportRunData(
   value: unknown,
   expected: SelectedIgdbWikidataAutomaticReportResearchObject
@@ -1034,17 +1164,9 @@ export function isSelectedIgdbWikidataAutomaticResearchReportRunData(
       !isNonEmptyString(value.rendered_markdown) ||
       !isRunMetadata(value.run_metadata) ||
       !isHistoryCaptureStatus(value.history_capture) ||
-      !hasExactKeys(value.json_export, [
-        "schema_version", "selection_binding", "source_coverage",
-        "conflict_groups", "report", "markdown"
-      ]) || value.json_export.schema_version !==
-        "selected_igdb_wikidata_research_report_v1" ||
-      !isNonEmptyString(value.json_export.markdown) ||
-      value.rendered_markdown !== value.json_export.markdown ||
-      !isExportShape(value.json_export.report) ||
-      !relationshipsAreValid(value.json_export.report)) return false;
-  const outer = value.json_export as unknown as
-    SelectedIgdbWikidataResearchReportJsonExport;
+      !isSelectedIgdbWikidataResearchReportJsonExport(value.json_export) ||
+      value.rendered_markdown !== value.json_export.markdown) return false;
+  const outer = value.json_export;
   const binding = outer.selection_binding;
   if (!hasExactKeys(binding, [
     "binding_mode", "selected_match_id", "selected_title", "match_classification",
@@ -1115,10 +1237,14 @@ export function isSelectedIgdbWikidataAutomaticResearchReportRunData(
     ? ["igdb_game_profile", "wikidata_game_profile"]
     : coverage.publication_mode === "igdb_partial"
       ? ["igdb_game_profile"] : ["wikidata_game_profile"];
+  const collectedSourceIds = collected.map((item) => item.source_id);
+  if (!collectedSourceIds.every(
+    (sourceId): sourceId is string => typeof sourceId === "string"
+  )) return false;
   if (!arraysEqual(report.source_records.map((source) => source.source_type), expectedTypes) ||
       !arraysEqual(
         report.source_records.map((source) => source.source_id),
-        collected.map((item) => item.source_id as string)
+        collectedSourceIds
       )) return false;
   const factsByGroup = new Map<string, AutomaticReportStructuredFact[]>();
   for (const fact of report.structured_facts) {
@@ -1192,9 +1318,10 @@ export function isSelectedIgdbSteamAutomaticResearchReportRunData(
       ]) || !arraysEqual(Object.keys(value.coverage), [
         "report_label", "source_count", "collected_dimensions", "not_collected_dimensions",
         "independent_triangulation"
-      ]) || !isNonEmptyString(value.rendered_markdown) || !isExportShape(value.json_export) ||
-      !isRunMetadata(value.run_metadata) || !isHistoryCaptureStatus(value.history_capture) ||
-      !relationshipsAreValid(value.json_export)) return false;
+      ]) || !isNonEmptyString(value.rendered_markdown) ||
+      !isAutomaticResearchReportExport(value.json_export) ||
+      !isRunMetadata(value.run_metadata) ||
+      !isHistoryCaptureStatus(value.history_capture)) return false;
 
   const igdb = value.research_sources.igdb_game_profile;
   const steam = value.research_sources.steam_store_product_page;
@@ -1534,9 +1661,9 @@ function isPlayerFeedbackRunData(
   if (!hasExactKeys(value, topKeys) || !arraysEqual(Object.keys(value), topKeys) ||
       value.operation !== operation || !isPlayerFeedbackResearchSources(value.research_sources, expected) ||
       !isPlayerFeedbackCoverage(value.coverage) || !isNonEmptyString(value.rendered_markdown) ||
-      !isExportShape(value.json_export) || !isRunMetadata(value.run_metadata) ||
-      !isHistoryCaptureStatus(value.history_capture) ||
-      !relationshipsAreValid(value.json_export)) return false;
+      !isAutomaticResearchReportExport(value.json_export) ||
+      !isRunMetadata(value.run_metadata) ||
+      !isHistoryCaptureStatus(value.history_capture)) return false;
   const report = value.json_export;
   if (report.research_object.canonical_source !== "IGDB" ||
       report.research_object.canonical_source_id !== String(expected.igdbId) ||

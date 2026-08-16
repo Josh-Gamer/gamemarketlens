@@ -15,8 +15,9 @@ import buttonStyles from "./styles/shared/button.module.css";
 import cardStyles from "./styles/shared/card.module.css";
 import type { ProjectDetail } from "./types";
 
-type SavedWorkView = "custom-analysis-records" | "overview";
+type SavedWorkView = "custom-analysis-records" | "overview" | "recent-reports";
 
+const RecentReportsEntry = lazy(() => import("./lazy/RecentReportsEntry"));
 const ProjectRecordsEntry = lazy(() => import("./lazy/ProjectRecordsEntry"));
 
 interface SavedWorkWorkspaceProps {
@@ -41,17 +42,36 @@ export function SavedWorkWorkspace({
   overviewRevision
 }: SavedWorkWorkspaceProps) {
   const [view, setView] = useState<SavedWorkView>("overview");
+  const [recentReportsVisited, setRecentReportsVisited] = useState(false);
   const [recordsVisited, setRecordsVisited] = useState(false);
+  const [recentReportsFocusRequest, setRecentReportsFocusRequest] =
+    useState<NavigationFocusRequest | null>(null);
   const [recordsFocusRequest, setRecordsFocusRequest] =
     useState<NavigationFocusRequest | null>(null);
-  const nextFocusRevision = useRef(0);
+  const recentReportsFocusRevision = useRef(0);
+  const recordsFocusRevision = useRef(0);
+  const recentReportsOpener = useRef<HTMLButtonElement | null>(null);
   const recordsOpener = useRef<HTMLButtonElement | null>(null);
 
-  function requestFocus(fallbackId: string, preferredElement?: HTMLElement | null): void {
+  function requestRecentReportsFocus(
+    fallbackId: string,
+    preferredElement?: HTMLElement | null
+  ): void {
+    setRecentReportsFocusRequest({
+      fallbackId,
+      preferredElement,
+      revision: ++recentReportsFocusRevision.current
+    });
+  }
+
+  function requestRecordsFocus(
+    fallbackId: string,
+    preferredElement?: HTMLElement | null
+  ): void {
     setRecordsFocusRequest({
       fallbackId,
       preferredElement,
-      revision: ++nextFocusRevision.current
+      revision: ++recordsFocusRevision.current
     });
   }
 
@@ -61,23 +81,38 @@ export function SavedWorkWorkspace({
   }, [active, overviewRevision]);
 
   useNavigationFocusRequest(active && view === "overview", focusRequest);
+  useNavigationFocusRequest(active && view === "overview", recentReportsFocusRequest);
   useNavigationFocusRequest(active && view === "overview", recordsFocusRequest);
+
+  function openRecentReports(opener: HTMLButtonElement): void {
+    recentReportsOpener.current = opener;
+    setRecentReportsVisited(true);
+    setView("recent-reports");
+    onNavigationAnnouncement("Recent reports opened.");
+    requestRecentReportsFocus("recent-reports-heading");
+  }
 
   function openCustomAnalysisRecords(opener: HTMLButtonElement): void {
     recordsOpener.current = opener;
     setRecordsVisited(true);
     setView("custom-analysis-records");
     onNavigationAnnouncement("Custom Analysis records opened.");
-    requestFocus("project-list-heading");
+    requestRecordsFocus("project-list-heading");
   }
 
-  function backToOverview(): void {
+  function backToOverview(owner: "recent-reports" | "custom-analysis-records"): void {
     setView("overview");
-    onNavigationAnnouncement("Saved work overview opened. Current record state was preserved.");
-    requestFocus("saved-work-heading", recordsOpener.current);
+    onNavigationAnnouncement("Saved work overview opened. Current leaf state was preserved.");
+    if (owner === "recent-reports") {
+      requestRecentReportsFocus("saved-work-heading", recentReportsOpener.current);
+    } else {
+      requestRecordsFocus("saved-work-heading", recordsOpener.current);
+    }
   }
 
+  const recentReportsActive = active && view === "recent-reports";
   const recordsActive = active && view === "custom-analysis-records";
+  const detailActive = recentReportsActive || recordsActive;
 
   return <>
     <section
@@ -106,11 +141,16 @@ export function SavedWorkWorkspace({
         <Card className={[cardStyles.panel, shellStyles.toolCard].join(" ")} component="article">
           <div className={shellStyles.cardTitleRow}>
             <Typography component="h3" variant="h3">Recent reports</Typography>
-            <StatusChip label="Not available yet" tone="neutral" />
+            <StatusChip label="Available" tone="success" />
           </div>
           <Typography component="p">
-            Eligible reports may now be retained by a configured backend. Browsing, reopening, downloading, and deleting them from Saved work are not available in this interface yet.
+            Review up to five eligible automatic reports retained by a backend started with an explicit report-history root. Reopening makes no provider, source, or model request and remains separate from Custom Analysis records.
           </Typography>
+          <Button
+            id="saved-work-open-recent-reports"
+            onClick={(event) => openRecentReports(event.currentTarget)}
+            type="button"
+          >Open Recent reports</Button>
         </Card>
         <Card className={[cardStyles.panel, shellStyles.toolCard].join(" ")} component="article">
           <div className={shellStyles.cardTitleRow}>
@@ -132,13 +172,15 @@ export function SavedWorkWorkspace({
     </section>
 
     <nav
-      aria-label="Custom Analysis records navigation"
+      aria-label="Saved work detail navigation"
       className={shellStyles.navigationActions}
-      hidden={!recordsActive}
+      hidden={!detailActive}
     >
       <Button
         className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
-        onClick={backToOverview}
+        onClick={() => backToOverview(
+          recentReportsActive ? "recent-reports" : "custom-analysis-records"
+        )}
         type="button"
       >
         Back to Saved work
@@ -152,12 +194,23 @@ export function SavedWorkWorkspace({
       </Button>
     </nav>
 
+    {recentReportsVisited ? <LazyWorkspaceBoundary
+      active={recentReportsActive}
+      boundaryId="recent-reports"
+      focusRequest={recentReportsFocusRequest}
+      label="Recent reports"
+      onReturn={() => backToOverview("recent-reports")}
+      returnLabel="Back to Saved work"
+    >
+      <RecentReportsEntry active={recentReportsActive} />
+    </LazyWorkspaceBoundary> : null}
+
     {recordsVisited ? <LazyWorkspaceBoundary
       active={recordsActive}
       boundaryId="project-records"
       focusRequest={recordsFocusRequest}
       label="Custom Analysis records"
-      onReturn={backToOverview}
+      onReturn={() => backToOverview("custom-analysis-records")}
       returnLabel="Back to Saved work"
     >
       <ProjectRecordsEntry

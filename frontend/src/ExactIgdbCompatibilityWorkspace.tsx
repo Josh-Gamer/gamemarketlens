@@ -121,6 +121,6 @@ export function ExactIgdbCompatibilityWorkspace({ active }: { active: boolean })
       </Card> : null}
       <EnvelopeMessages errors={resultEnvelope?.errors ?? []} label="Exact IGDB report messages" warnings={resultEnvelope?.warnings ?? []} />
     </Card>
-    {result ? <AutomaticResearchReportResult activeTab={activeTab} data={result} inspectedClaimId={inspectedClaimId} onCloseInspector={() => setInspectedClaimId(null)} onInspect={(claimId) => setInspectedClaimId(claimId)} onTabChange={(tab) => { setInspectedClaimId(null); setActiveTab(tab); }} /> : null}
+    {result ? <AutomaticResearchReportResult activeTab={activeTab} data={result} idPrefix="exact-igdb-compatibility-report" inspectedClaimId={inspectedClaimId} onCloseInspector={() => setInspectedClaimId(null)} onInspect={(claimId) => setInspectedClaimId(claimId)} onTabChange={(tab) => { setInspectedClaimId(null); setActiveTab(tab); }} /> : null}
   </section>;
 }

@@ -212,7 +212,7 @@ describe("Automatic report Steam browser handoff lifecycle", () => {
     await screen.findByRole("heading", {
       name: "Synthetic Quest — Limited bilingual player-feedback research report"
     });
-    const resultHeading = document.getElementById("automatic-report-result-heading");
+    const resultHeading = document.getElementById("automatic-report-workspace-result-heading");
     expect(resultHeading).not.toBeNull();
     await waitFor(() => expect(resultHeading).toHaveFocus());
     expect(playerSubmitMock).toHaveBeenCalledTimes(1);

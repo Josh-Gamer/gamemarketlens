@@ -30,8 +30,10 @@ later supersedes that ordinary-route ownership with one provider-neutral aggrega
 and selected identity. The current reports remain bounded profile work, not
 representative market evidence or the end-to-end multi-source Route 4 journey.
 G12.1/G12.2 separately provide optional backend-only immutable latest-five capture
-and history list/read/delete for eligible public reports; React history browsing is
-not shipped. G10A retains the player-feedback source-method
+and history list/read/delete for eligible public reports. G12.3 ships the nested-
+lazy React Recent reports leaf over those unchanged APIs: read-only reopen, exact
+stored downloads, and confirmed one-record deletion make report continuity usable
+without a provider/source/model request. G10A retains the player-feedback source-method
 planning authority: Valve's documented Steam User Reviews Get List endpoint and
 its bounded UGC/trust base. G10A.1 freezes the language and sampling contract read
 with it: four fixed English/Simplified-Chinese positive/
@@ -89,8 +91,10 @@ One top-level `Saved work` destination groups two user concepts without merging
 their storage contracts. Custom Analysis records is available over the existing
 technical Project Records API/storage and remains a bounded analyst decision-log
 capability. The backend can retain eligible automatic reports only under its
-independent explicit history root, while Recent reports browse/reopen/download/
-delete remains explicitly unavailable in React. One secondary `Advanced tools`
+independent explicit history root. Recent reports is the separate available leaf:
+it preserves the backend global latest-five order, reopens immutable history,
+downloads exact stored Markdown/JSON, and confirms best-effort non-cascading
+deletion. One secondary `Advanced tools`
 area contains Game identity diagnostics, Exact-ID IGDB compatibility, Manual
 research, Custom analysis, and Examples and technical demos. The optional research
 objective appears only in Manual research and causes no provider request or identity
@@ -397,8 +401,8 @@ and multi-user infrastructure remain outside current runtime scope.
 
 - **What is the product?** Today, a bounded selected-game automatic-report journey
   plus a separate supplied-input Custom Analysis workflow. Backend immutable
-  latest-five report capture/list/read/delete is shipped; React history browsing
-  and refinement remain future work.
+  latest-five report capture/list/read/delete and the nested-lazy React Recent
+  reports continuity surface are shipped; refinement remains future work.
 - **Why is it not a chatbot wrapper?** Structured inputs, typed contracts,
   deterministic analyzers, citation validation, and exportable outputs define
   the interaction.
@@ -410,8 +414,8 @@ and multi-user infrastructure remain outside current runtime scope.
   selection may separately bind Steam for the G10B bounded bilingual result while
   preserving the compatible profile action/result. G9B remains available through its
    backend/API regression boundary rather than a peer React action. Saved work
-  contains the truthful unavailable Recent reports UI card and the current Custom
-  Analysis records leaf. Advanced tools contains five cards: read-only diagnostics,
+  contains the available Recent reports and Custom Analysis records leaves without
+  merging their storage contracts. Advanced tools contains five cards: read-only diagnostics,
   isolated exact-ID compatibility, Manual research, Custom analysis, and Examples/technical
   demos. Selected profiles, the compatible Steam result, and checked-in proof use the shared
   five-state summary, exact twelve-section/Top-finding navigation, focus-managed
@@ -519,7 +523,7 @@ content-free.
 
 React proves that a typed local UI can compose one continuous provider-neutral
 `Research a game` primary route, one Saved work umbrella for the current Custom
-Analysis records leaf and unavailable Recent reports frontend boundary, and one Advanced
+Analysis records and Recent reports leaves, and one Advanced
 area for diagnostics, exact-ID compatibility, Manual research, Custom Analysis,
 Examples, and demos. The existing Project Records backend remains the technical
 owner of Custom Analysis records; it is not automatic-report history. One volatile provider-neutral selected identity and one
@@ -529,16 +533,18 @@ example runs use strict compatible current-result ownership, concise scope plus
 progressive trust detail, actual nested Source Record metadata, the always-visible
 five-state summary, a three/two/one-column section index, deterministic local focus
 navigation, a focus-managed evidence inspector, and browser-local downloads.
-Eligible selected-game results expose `saved`, `not_configured`, or `save_failed`
-without a React history request. Initial mount is health-only; opening the Saved work overview is request-free;
+Eligible selected-game results expose `saved`, `not_configured`, or `save_failed`.
+Initial mount is health-only; opening the Saved work overview is request-free;
+only explicit Recent reports entry requests the history list, and only explicit
+report/delete actions read or delete one record;
 catalogue, project, draft,
 selection, Continue, and navigation contracts remain request-scoped and lazy.
 Maintenance.10B makes that ownership visible in the production graph: the primary
 Research route and automatic-report presenter remain eager, Saved work and
-Advanced tools load on first explicit entry, and Project Records loads only after
-the Custom Analysis records leaf opens. Those first-visit same-origin static chunk
-fetches are not backend/API/provider/storage requests. Recent reports remains
-unavailable in React. One measured >500 kB eager primary/vendor Vite advisory
+Advanced tools load on first explicit entry, and Recent reports plus Project
+Records have independent nested owners loaded only after their respective Saved
+work leaves open. Those first-visit same-origin static chunk fetches are not
+backend/API/provider/storage requests. One measured >500 kB eager primary/vendor Vite advisory
 remains visible and unsuppressed with zero secondary-workspace leakage; no warning
 threshold, `manualChunks`, dependency, or build-configuration workaround is used.
 Binding Review/Confirm, selection/open/navigation, and downloads have no URL,

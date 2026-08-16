@@ -627,7 +627,7 @@ export function GameResearchWorkspace({
         inspectorOpener.current = null;
         setAnnouncement("IGDB-only automatic report ready.");
         globalThis.setTimeout(() =>
-          document.getElementById("automatic-report-result-heading")?.focus(), 0);
+          document.getElementById("primary-game-research-report-result-heading")?.focus(), 0);
       } else if (nextEnvelope.errors.some((error) =>
         error.category === "source_identity_mismatch")) {
         invalidateWholeSelection(nextEnvelope.errors.find((error) =>
@@ -679,7 +679,7 @@ export function GameResearchWorkspace({
         inspectorOpener.current = null;
         setAnnouncement("Wikidata-only automatic report ready.");
         globalThis.setTimeout(() =>
-          document.getElementById("automatic-report-result-heading")?.focus(), 0);
+          document.getElementById("primary-game-research-report-result-heading")?.focus(), 0);
       } else if (nextEnvelope.errors.some((error) =>
         error.category === "source_identity_mismatch")) {
         invalidateWholeSelection(nextEnvelope.errors.find((error) =>
@@ -731,7 +731,7 @@ export function GameResearchWorkspace({
         inspectorOpener.current = null;
         setAnnouncement("Combined IGDB and Wikidata automatic report ready.");
         globalThis.setTimeout(() =>
-          document.getElementById("automatic-report-result-heading")?.focus(), 0);
+          document.getElementById("primary-game-research-report-result-heading")?.focus(), 0);
       } else if (nextEnvelope.errors.some((error) =>
         error.category === "source_identity_mismatch")) {
         invalidateWholeSelection(nextEnvelope.errors.find((error) =>
@@ -820,7 +820,7 @@ export function GameResearchWorkspace({
     inspectorOpener.current = null;
     setActiveReportTab("report");
     setVisibleResultFamily(family);
-    queueMicrotask(() => document.getElementById("automatic-report-result-heading")?.focus());
+    queueMicrotask(() => document.getElementById("primary-game-research-report-result-heading")?.focus());
   }
 
   const pendingStatuses: ProviderStatus[] = ["wikidata", "igdb"].map((provider) => ({
@@ -1058,6 +1058,7 @@ export function GameResearchWorkspace({
     {visibleReport ? <AutomaticResearchReportResult
         activeTab={activeReportTab}
         data={visibleReport}
+        idPrefix="primary-game-research-report"
         inspectedClaimId={inspectedClaimId}
         onCloseInspector={closeReportInspector}
         onInspect={inspectReportEvidence}

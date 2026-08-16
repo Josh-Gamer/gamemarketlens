@@ -114,12 +114,13 @@ The current top-level information architecture is **Research a game**, **Saved
 work**, and **Advanced tools**. Saved work is a frontend umbrella, not a new
 persistence service: **Custom Analysis records** is the available leaf over the
 existing Project Records API/storage contract, while **Recent reports** truthfully
-states that its browse/reopen/download/delete interface is not available yet.
-Eligible selected-game reports can be retained only when the backend has an
-explicit independent report-history root. Initial mount requests health only;
-opening the Saved work overview sends no additional request or history API call,
-and `/api/projects` is first requested only after explicitly opening Custom
-Analysis records.
+lists up to the global latest five active eligible automatic reports when the
+backend has an explicit independent report-history root. Reopening is read-only
+and makes no provider, source, model, or generation request; exact stored
+Markdown/JSON downloads stay browser-local, and one-record deletion is confirmed
+and best-effort. Initial mount requests health only; opening the Saved work
+overview sends no history or Project Records request. The history list and
+`/api/projects` are first requested only after their respective explicit leaves.
 
 **Advanced tools** contains exactly five secondary tools: Game identity
 diagnostics, Exact-ID IGDB compatibility, Manual research, Custom analysis, and
@@ -129,8 +130,9 @@ lazy and isolated from ordinary selection.
 The primary `Research a game` route and automatic-report presenter remain eager.
 Saved work and Advanced tools load their same-origin static feature chunks only on
 first explicit entry; Project Records loads only after opening the Custom Analysis
-records leaf in Saved work. A first-visit static chunk request is not a backend,
-API, provider, or storage request. Recent reports remains unavailable in React.
+records leaf, while Recent reports has an independent nested lazy owner loaded only
+after opening that leaf. A first-visit static chunk request is not a backend, API,
+provider, or storage request.
 The production build intentionally retains one measured, unsuppressed Vite
 over-500 kB advisory owned only by the eager primary/vendor entry, with zero
 secondary-workspace leakage and no threshold, `manualChunks`, dependency, or build-
@@ -251,8 +253,10 @@ story is:
 5. Inspect scope, limitations, section status, and claim → fact → source
    evidence.
 6. Download the current Markdown/JSON response.
-7. Open Saved work to review Custom Analysis records or the truthful Recent
-   reports unavailable state; open Advanced tools for diagnostics, Manual
+7. Open Saved work → Recent reports to reopen the saved result, inspect the same
+   evidence, download its exact stored artifacts, and review confirmed deletion;
+   Custom Analysis records remains a separate continuity path. Open Advanced
+   tools for diagnostics, Manual
    research, Custom Analysis, or examples only when needed.
 
 ![Current provider-neutral Research a game route](docs/assets/current/react-provider-neutral-research-route.png)
@@ -474,9 +478,11 @@ local paths, and full generated Markdown/JSON report snapshots are not retained;
 fresh files and a new preview are required for another analysis run.
 
 Saved work does not merge persistence models. Backend automatic-report capture
-and list/read/delete API are implemented, but the Recent reports UI remains
-non-interactive: browsing, reopening, downloading historical artifacts, and
-deleting them from React require the separately approved G12.3 slice.
+and list/read/delete API are consumed by the nested-lazy Recent reports UI.
+Browsing preserves backend order, reopening is read-only, exact stored artifact
+bytes download without a new backend route, and confirmed deletion affects one
+active history record with best-effort filesystem cleanup. Refinement and
+same-scope regeneration remain future work.
 
 ## Configuration and provider boundaries
 

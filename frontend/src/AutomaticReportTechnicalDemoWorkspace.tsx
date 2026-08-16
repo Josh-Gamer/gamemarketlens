@@ -133,9 +133,9 @@ export function AutomaticReportTechnicalDemoWorkspace({
     queueMicrotask(() => {
       const fallbackTargets = [
         opener,
-        document.getElementById("automatic-report-result-heading"),
-        document.getElementById("automatic-report-section-index-heading"),
-        document.querySelector<HTMLElement>('button[id^="automatic-report-section-index-"]')
+        document.getElementById("automatic-report-demo-result-heading"),
+        document.getElementById("automatic-report-demo-section-index-heading"),
+        document.querySelector<HTMLElement>('button[id^="automatic-report-demo-section-index-"]')
       ];
       fallbackTargets.find(canReceiveNavigationFocus)?.focus({ preventScroll: true });
     });
@@ -253,6 +253,7 @@ export function AutomaticReportTechnicalDemoWorkspace({
     {completedResult ? <AutomaticResearchReportResult
       activeTab={activeResultTab}
       data={completedResult}
+      idPrefix="automatic-report-demo"
       inspectedClaimId={inspectedClaimId}
       onCloseInspector={closeInspector}
       onInspect={inspectEvidence}

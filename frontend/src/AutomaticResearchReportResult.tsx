@@ -4,6 +4,7 @@ import {
   useRef,
   useState,
   type KeyboardEvent,
+  type ReactNode,
   type RefObject
 } from "react";
 
@@ -15,8 +16,10 @@ import {
   resolveAutomaticReportEvidence,
   automaticResearchReportExport,
   type AutomaticReportClaim,
+  type AutomaticResearchReportExport,
   type AutomaticReportSectionStatus,
   type AutomaticReportResultData,
+  type SelectedIgdbWikidataResearchReportJsonExport,
   type SelectedIgdbWikidataAutomaticResearchReportRunData,
   type SelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData,
   type SelectedIgdbSteamPlayerFeedbackResearchReportRunData
@@ -62,7 +65,7 @@ function captureStatusLabel(data: AutomaticReportResultData): string {
     : "Current response available; history save failed";
 }
 
-function safeTitle(value: string): string {
+export function safeAutomaticReportTitle(value: string): string {
   return value.normalize("NFKD").toLowerCase()
     .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80) || "igdb-game";
 }
@@ -78,22 +81,22 @@ function downloadFileName(
       data.operation === "research_report_igdb_steam_store_player_feedback_browser_page_run") {
     const igdb = data.research_sources.igdb_game_profile;
     const steam = data.research_sources.steam_store_product_page;
-    return `${safeTitle(igdb.title)}-igdb-${igdb.source_game_id}-steam-${steam.steam_app_id}-bilingual-player-feedback-report.${extension}`;
+    return `${safeAutomaticReportTitle(igdb.title)}-igdb-${igdb.source_game_id}-steam-${steam.steam_app_id}-bilingual-player-feedback-report.${extension}`;
   }
   if (data.operation === "research_report_igdb_steam_store_profile_run" ||
       data.operation === "research_report_igdb_steam_store_browser_page_run") {
     const igdb = data.research_sources.igdb_game_profile;
     const steam = data.research_sources.steam_store_product_page;
-    return `${safeTitle(igdb.title)}-igdb-${igdb.source_game_id}-steam-${steam.steam_app_id}-limited-report.${extension}`;
+    return `${safeAutomaticReportTitle(igdb.title)}-igdb-${igdb.source_game_id}-steam-${steam.steam_app_id}-limited-report.${extension}`;
   }
   if (data.operation === "research_report_wikidata_game_profile_run") {
-    return `${safeTitle(data.research_source.title)}-wikidata-${data.research_source.wikidata_qid}-automatic-report.${extension}`;
+    return `${safeAutomaticReportTitle(data.research_source.title)}-wikidata-${data.research_source.wikidata_qid}-automatic-report.${extension}`;
   }
   if (data.operation === "research_report_igdb_wikidata_game_profile_run") {
     const binding = data.json_export.selection_binding;
-    return `${safeTitle(binding.selected_title)}-${binding.selected_match_id}-igdb-wikidata-report.${extension}`;
+    return `${safeAutomaticReportTitle(binding.selected_title)}-${binding.selected_match_id}-igdb-wikidata-report.${extension}`;
   }
-  return `${safeTitle(data.research_source.title)}-igdb-${data.research_source.source_game_id}-automatic-report.${extension}`;
+  return `${safeAutomaticReportTitle(data.research_source.title)}-igdb-${data.research_source.source_game_id}-automatic-report.${extension}`;
 }
 
 const classificationLabels = {
@@ -116,20 +119,20 @@ const sectionStatusSummary = [
   { status: "conflicting_sources", label: "Conflicting sources" }
 ] as const satisfies ReadonlyArray<{ status: AutomaticReportSectionStatus; label: string }>;
 
-function sectionTargetId(sectionId: string): string {
-  return `automatic-report-section-${sectionId}`;
+function sectionTargetId(idPrefix: string, sectionId: string): string {
+  return `${idPrefix}-section-${sectionId}`;
 }
 
-function sectionIndexTargetId(sectionId: string): string {
-  return `automatic-report-section-index-${sectionId}`;
+function sectionIndexTargetId(idPrefix: string, sectionId: string): string {
+  return `${idPrefix}-section-index-${sectionId}`;
 }
 
-function sectionClaimTargetId(claimId: string): string {
-  return `automatic-report-section-claim-${claimId}`;
+function sectionClaimTargetId(idPrefix: string, claimId: string): string {
+  return `${idPrefix}-section-claim-${claimId}`;
 }
 
-function topFindingTargetId(claimId: string): string {
-  return `automatic-report-top-finding-${claimId}`;
+function topFindingTargetId(idPrefix: string, claimId: string): string {
+  return `${idPrefix}-top-finding-${claimId}`;
 }
 
 function focusAndScrollToTarget(target: HTMLElement | null): void {
@@ -181,6 +184,7 @@ type ClaimPresentation = "top_finding" | "section";
 
 function ClaimCard({
   claim,
+  idPrefix,
   presentation,
   isTopFinding,
   onInspect,
@@ -188,6 +192,7 @@ function ClaimCard({
   onBackToTopFinding
 }: {
   claim: AutomaticReportClaim;
+  idPrefix: string;
   presentation: ClaimPresentation;
   isTopFinding: boolean;
   onInspect: (claimId: string, opener: HTMLButtonElement) => void;
@@ -200,7 +205,7 @@ function ClaimCard({
       <Typography
         className={sectionPresentation ? styles.navigationTarget : undefined}
         component="h4"
-        id={sectionPresentation ? sectionClaimTargetId(claim.claim_id) : undefined}
+        id={sectionPresentation ? sectionClaimTargetId(idPrefix, claim.claim_id) : undefined}
         tabIndex={sectionPresentation ? -1 : undefined}
         variant="h3"
       >{claim.title}</Typography>
@@ -220,7 +225,7 @@ function ClaimCard({
       >Inspect evidence</Button>
       {!sectionPresentation && onReviewInSection ? <Button
         className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
-        id={topFindingTargetId(claim.claim_id)}
+        id={topFindingTargetId(idPrefix, claim.claim_id)}
         onClick={() => onReviewInSection(claim)}
         type="button"
         variant="outlined"
@@ -236,19 +241,19 @@ function ClaimCard({
 }
 
 function EvidenceInspector({
-  data,
+  report,
   claimId,
+  idPrefix,
   headingRef,
   onClose
 }: {
-  data: AutomaticReportResultData;
+  report: AutomaticResearchReportExport;
   claimId: string;
+  idPrefix: string;
   headingRef: RefObject<HTMLHeadingElement | null>;
   onClose: () => void;
 }) {
-  const evidence = resolveAutomaticReportEvidence(
-    automaticResearchReportExport(data), claimId
-  );
+  const evidence = resolveAutomaticReportEvidence(report, claimId);
   if (!evidence) return null;
   return <Card aria-label={`Evidence for ${evidence.claim.title}`} className={[cardStyles.panel, styles.inspector].join(" ")} component="section">
     <div className={styles.sectionHeading}>
@@ -257,7 +262,7 @@ function EvidenceInspector({
         <Typography
           className={styles.navigationTarget}
           component="h3"
-          id="automatic-report-inspector-heading"
+          id={`${idPrefix}-inspector-heading`}
           ref={headingRef}
           tabIndex={-1}
           variant="h2"
@@ -270,8 +275,8 @@ function EvidenceInspector({
     <p aria-live="polite" className={styles.inspectorAnnouncement} role="status">
       Evidence opened for {evidence.claim.title}.
     </p>
-    <section aria-labelledby="automatic-report-inspector-claim">
-      <Typography component="h4" id="automatic-report-inspector-claim" variant="h3">Claim</Typography>
+    <section aria-labelledby={`${idPrefix}-inspector-claim`}>
+      <Typography component="h4" id={`${idPrefix}-inspector-claim`} variant="h3">Claim</Typography>
       <dl className={styles.detailList}>
         <div><dt>Claim ID</dt><dd>{evidence.claim.claim_id}</dd></div>
         <div><dt>Section</dt><dd>{evidence.claim.section_id}</dd></div>
@@ -280,8 +285,8 @@ function EvidenceInspector({
         <div><dt>Statement</dt><dd>{evidence.claim.statement}</dd></div>
       </dl>
     </section>
-    <section aria-labelledby="automatic-report-inspector-facts">
-      <Typography component="h4" id="automatic-report-inspector-facts" variant="h3">Structured facts</Typography>
+    <section aria-labelledby={`${idPrefix}-inspector-facts`}>
+      <Typography component="h4" id={`${idPrefix}-inspector-facts`} variant="h3">Structured facts</Typography>
       <div className={styles.registerList}>{evidence.facts.map((fact) => <article className={styles.registerItem} key={fact.fact_id}>
         <Typography component="h5" variant="h3">{fact.fact_id}</Typography>
         <dl className={styles.detailList}>
@@ -297,8 +302,8 @@ function EvidenceInspector({
         </li>)}</ul>
       </article>)}</div>
     </section>
-    <section aria-labelledby="automatic-report-inspector-sources">
-      <Typography component="h4" id="automatic-report-inspector-sources" variant="h3">Source records</Typography>
+    <section aria-labelledby={`${idPrefix}-inspector-sources`}>
+      <Typography component="h4" id={`${idPrefix}-inspector-sources`} variant="h3">Source records</Typography>
       <div className={styles.registerList}>{evidence.sources.map((source) => <article className={styles.registerItem} key={source.source_id}>
         <Typography component="h5" variant="h3">{source.source_label}</Typography>
         <dl className={styles.detailList}>
@@ -324,14 +329,15 @@ function EvidenceInspector({
 }
 
 function G11cCoveragePanel({
-  data
+  idPrefix,
+  outer
 }: {
-  data: SelectedIgdbWikidataAutomaticResearchReportRunData;
+  idPrefix: string;
+  outer: SelectedIgdbWikidataResearchReportJsonExport;
 }) {
   const [activeGroupId, setActiveGroupId] = useState<string | null>(null);
   const openerRef = useRef<HTMLButtonElement | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const outer = data.json_export;
   const activeGroup = outer.conflict_groups.find((group) =>
     group.conflict_group_id === activeGroupId) ?? null;
 
@@ -348,11 +354,11 @@ function G11cCoveragePanel({
   }
 
   return <Card
-    aria-labelledby="g11c-source-coverage-heading"
+    aria-labelledby={`${idPrefix}-source-coverage-heading`}
     className={[cardStyles.panel, styles.disclosure].join(" ")}
     component="section"
   >
-    <Typography component="h3" id="g11c-source-coverage-heading" variant="h3">
+    <Typography component="h3" id={`${idPrefix}-source-coverage-heading`} variant="h3">
       Source coverage and unresolved differences
     </Typography>
     <dl className={styles.metadataGrid}>
@@ -387,12 +393,12 @@ function G11cCoveragePanel({
       No deterministic unresolved-difference groups were emitted.
     </Typography>}
     {activeGroup ? <section
-      aria-labelledby="g11c-conflict-inspector-heading"
+      aria-labelledby={`${idPrefix}-conflict-inspector-heading`}
       className={styles.evidenceInspector}
     >
       <Typography
         component="h4"
-        id="g11c-conflict-inspector-heading"
+        id={`${idPrefix}-conflict-inspector-heading`}
         ref={headingRef}
         tabIndex={-1}
         variant="h3"
@@ -416,12 +422,19 @@ function G11cCoveragePanel({
 
 function ReportView({
   data,
+  idPrefix,
+  report,
+  scopeContent,
+  supplementaryReportContent,
   onInspect
 }: {
-  data: AutomaticReportResultData;
+  data?: AutomaticReportResultData;
+  idPrefix: string;
+  report: AutomaticResearchReportExport;
+  scopeContent?: ReactNode;
+  supplementaryReportContent?: ReactNode;
   onInspect: (claimId: string, opener: HTMLButtonElement) => void;
 }) {
-  const report = automaticResearchReportExport(data);
   const claims = new Map(report.report_claims.map((claim) => [claim.claim_id, claim]));
   const topFindingIds = new Set(report.top_finding_claim_ids);
   const statusCounts: Record<AutomaticReportSectionStatus, number> = {
@@ -436,16 +449,18 @@ function ReportView({
   function reviewInReportSection(claim: AutomaticReportClaim): void {
     const section = report.sections.find((item) => item.section_id === claim.section_id);
     if (!section?.claim_ids.includes(claim.claim_id)) return;
-    focusAndScrollToTarget(document.getElementById(sectionClaimTargetId(claim.claim_id)));
+    focusAndScrollToTarget(
+      document.getElementById(sectionClaimTargetId(idPrefix, claim.claim_id))
+    );
   }
 
   function returnToTopFinding(claimId: string): void {
-    focusAndScrollToTarget(document.getElementById(topFindingTargetId(claimId)));
+    focusAndScrollToTarget(document.getElementById(topFindingTargetId(idPrefix, claimId)));
   }
 
   return <div className={styles.resultStack}>
     <Card className={[cardStyles.panel, styles.reportScopeSummary].join(" ")} component="section">
-      {data.operation === "research_report_example_run" ? <>
+      {data ? data.operation === "research_report_example_run" ? <>
         <Typography component="h3" variant="h2">Synthetic checked-in foundation</Typography>
         <Typography component="p">{data.example.disclosure}</Typography>
         <Typography className={styles.criticalLimitation} component="p">
@@ -566,12 +581,13 @@ function ReportView({
             This one-source profile does not collect player reviews, competitor research, market data, or recent announcements. Raw provider material is not retained.
           </Typography>
         </details>
-      </>}
-      {data.operation !== "research_report_example_run" ? <Typography component="p">
-        The capture status above is authoritative. Eligible public-report storage occurs only when the local backend starts with an explicit report-history root; browser storage is not used. Raw provider, review, and browser material is not retained, and this interface cannot browse or reopen automatic-report history.
+      </> : scopeContent}
+      {data && data.operation !== "research_report_example_run" ? <Typography component="p">
+        The capture status above is authoritative. When the configured backend saved this report, it can be reopened from Saved work → Recent reports. Browser storage is not used. Raw provider, review, and browser material is not retained.
       </Typography> : null}
     </Card>
-    {isPlayerFeedbackResult(data) ? <PlayerFeedbackCoverage data={data} /> : null}
+    {data && isPlayerFeedbackResult(data) ? <PlayerFeedbackCoverage data={data} /> : null}
+    {supplementaryReportContent}
     <dl aria-label="Primary automatic report metadata" className={styles.primaryMetadata}>
       <div><dt>Research object</dt><dd>{report.research_object.title}</dd></div>
       <div><dt>Sources collected</dt><dd>{report.source_records.length}</dd></div>
@@ -586,8 +602,8 @@ function ReportView({
         <div><dt>Provider calls</dt><dd>{report.provider_metadata.provider_call_count}</dd></div>
       </dl>
     </details>
-    <section aria-labelledby="automatic-report-status-summary" className={styles.statusSummary}>
-      <Typography component="h3" id="automatic-report-status-summary" variant="h2">Section status summary</Typography>
+    <section aria-labelledby={`${idPrefix}-status-summary`} className={styles.statusSummary}>
+      <Typography component="h3" id={`${idPrefix}-status-summary`} variant="h2">Section status summary</Typography>
       <ul className={styles.statusSummaryList}>{sectionStatusSummary.map(({ status, label }) => <li key={status}>
         <strong>{statusCounts[status]}</strong> {label}
       </li>)}</ul>
@@ -595,12 +611,13 @@ function ReportView({
         These counts describe section availability in this report. They are not a confidence, credibility, quality, or source-coverage score.
       </Typography>
     </section>
-    <section aria-labelledby="automatic-report-top-findings">
-      <Typography component="h3" id="automatic-report-top-findings" variant="h2">Automatic top findings</Typography>
+    <section aria-labelledby={`${idPrefix}-top-findings`}>
+      <Typography component="h3" id={`${idPrefix}-top-findings`} variant="h2">Automatic top findings</Typography>
       <div className={styles.claimList}>{report.top_finding_claim_ids.map((claimId) => {
         const claim = claims.get(claimId);
         return claim ? <ClaimCard
           claim={claim}
+          idPrefix={idPrefix}
           isTopFinding
           key={claim.claim_id}
           onInspect={onInspect}
@@ -609,21 +626,23 @@ function ReportView({
         /> : null;
       })}</div>
     </section>
-    <nav aria-labelledby="automatic-report-section-index-heading" className={styles.sectionIndex}>
+    <nav aria-labelledby={`${idPrefix}-section-index-heading`} className={styles.sectionIndex}>
       <Typography
         className={styles.navigationTarget}
         component="h3"
-        id="automatic-report-section-index-heading"
+        id={`${idPrefix}-section-index-heading`}
         tabIndex={-1}
         variant="h2"
       >Report sections</Typography>
       <ol className={styles.sectionIndexList}>{report.sections.map((section, index) => <li key={section.section_id}>
         <button
-          aria-controls={sectionTargetId(section.section_id)}
+          aria-controls={sectionTargetId(idPrefix, section.section_id)}
           aria-label={`Go to section ${index + 1}: ${section.title} — ${statusLabels[section.status]}`}
           className={styles.sectionIndexButton}
-          id={sectionIndexTargetId(section.section_id)}
-          onClick={() => focusAndScrollToTarget(document.getElementById(sectionTargetId(section.section_id)))}
+          id={sectionIndexTargetId(idPrefix, section.section_id)}
+          onClick={() => focusAndScrollToTarget(
+            document.getElementById(sectionTargetId(idPrefix, section.section_id))
+          )}
           type="button"
         >
           <span className={styles.sectionIndexNumber}>Section {index + 1}</span>
@@ -632,10 +651,10 @@ function ReportView({
         </button>
       </li>)}</ol>
     </nav>
-    <section aria-labelledby="automatic-report-sections">
-      <Typography component="h3" id="automatic-report-sections" variant="h2">All twelve report sections</Typography>
+    <section aria-labelledby={`${idPrefix}-sections`}>
+      <Typography component="h3" id={`${idPrefix}-sections`} variant="h2">All twelve report sections</Typography>
       <div className={styles.sectionList}>{report.sections.map((section, index) => <Card
-        aria-labelledby={sectionTargetId(section.section_id)}
+        aria-labelledby={sectionTargetId(idPrefix, section.section_id)}
         className={[cardStyles.panel, styles.reportSection].join(" ")}
         component="article"
         key={section.section_id}
@@ -646,7 +665,7 @@ function ReportView({
             <Typography
               className={styles.navigationTarget}
               component="h4"
-              id={sectionTargetId(section.section_id)}
+              id={sectionTargetId(idPrefix, section.section_id)}
               tabIndex={-1}
               variant="h3"
             >{section.title}</Typography>
@@ -659,6 +678,7 @@ function ReportView({
             const claim = claims.get(claimId);
             return claim ? <ClaimCard
               claim={claim}
+              idPrefix={idPrefix}
               isTopFinding={topFindingIds.has(claim.claim_id)}
               key={claim.claim_id}
               onBackToTopFinding={returnToTopFinding}
@@ -669,7 +689,9 @@ function ReportView({
         </> : <Typography className={styles.limitation} component="p">{section.limitation}</Typography>}
         <Button
           className={[buttonStyles.button, buttonStyles.secondary, styles.sectionBack].join(" ")}
-          onClick={() => focusAndScrollToTarget(document.getElementById(sectionIndexTargetId(section.section_id)))}
+          onClick={() => focusAndScrollToTarget(
+            document.getElementById(sectionIndexTargetId(idPrefix, section.section_id))
+          )}
           type="button"
           variant="outlined"
         >Back to report sections</Button>
@@ -678,8 +700,13 @@ function ReportView({
   </div>;
 }
 
-function EvidenceView({ data }: { data: AutomaticReportResultData }) {
-  const report = automaticResearchReportExport(data);
+function EvidenceView({
+  idPrefix,
+  report
+}: {
+  idPrefix: string;
+  report: AutomaticResearchReportExport;
+}) {
   return <div className={styles.resultStack}>
     <Card className={[cardStyles.panel, styles.evidencePrimer].join(" ")} component="section">
       <Typography component="h3" variant="h2">Evidence contract</Typography>
@@ -690,8 +717,8 @@ function EvidenceView({ data }: { data: AutomaticReportResultData }) {
         <li>Inference, when present, remains explicitly labeled and supporting-only under the report contract.</li>
       </ul>
     </Card>
-    <section aria-labelledby="automatic-report-audit-register">
-      <Typography component="h3" id="automatic-report-audit-register" variant="h2">Claim evidence audit</Typography>
+    <section aria-labelledby={`${idPrefix}-audit-register`}>
+      <Typography component="h3" id={`${idPrefix}-audit-register`} variant="h2">Claim evidence audit</Typography>
       <div className={styles.registerList}>{report.claim_evidence_audit.map((row) => <Card className={[cardStyles.panel, cardStyles.compact].join(" ")} component="article" key={row.claim_id}>
         <Typography component="h4" variant="h3">{row.claim_id}</Typography>
         <p>Section: {row.section_id}</p>
@@ -699,16 +726,16 @@ function EvidenceView({ data }: { data: AutomaticReportResultData }) {
         <p>Sources: {row.resolved_source_ids.join(", ")}</p>
       </Card>)}</div>
     </section>
-    <section aria-labelledby="automatic-report-fact-register">
-      <Typography component="h3" id="automatic-report-fact-register" variant="h2">Structured fact register</Typography>
+    <section aria-labelledby={`${idPrefix}-fact-register`}>
+      <Typography component="h3" id={`${idPrefix}-fact-register`} variant="h2">Structured fact register</Typography>
       <div className={styles.registerList}>{report.structured_facts.map((fact) => <Card className={[cardStyles.panel, cardStyles.compact].join(" ")} component="article" key={fact.fact_id}>
         <Typography component="h4" variant="h3">{fact.fact_id}</Typography>
         <p>{fact.statement}</p>
         <p>{classificationLabels[fact.classification]} · {fact.fact_type}</p>
       </Card>)}</div>
     </section>
-    <section aria-labelledby="automatic-report-source-register">
-      <Typography component="h3" id="automatic-report-source-register" variant="h2">Safe Source Record register</Typography>
+    <section aria-labelledby={`${idPrefix}-source-register`}>
+      <Typography component="h3" id={`${idPrefix}-source-register`} variant="h2">Safe Source Record register</Typography>
       <div className={styles.registerList}>{report.source_records.map((source) => <Card className={[cardStyles.panel, cardStyles.compact].join(" ")} component="article" key={source.source_id}>
         <Typography component="h4" variant="h3">{source.source_label}</Typography>
         <p>{source.source_id} · {source.source_family}</p>
@@ -719,22 +746,48 @@ function EvidenceView({ data }: { data: AutomaticReportResultData }) {
   </div>;
 }
 
-export function AutomaticResearchReportResult({
-  data,
-  activeTab,
-  inspectedClaimId,
-  onTabChange,
-  onInspect,
-  onCloseInspector
-}: {
-  data: AutomaticReportResultData;
+export interface AutomaticResearchReportPresenterProps {
   activeTab: AutomaticReportResultTab;
+  currentData?: AutomaticReportResultData;
+  downloadJsonFileName: string;
+  downloadMarkdownFileName: string;
+  eyebrow: string;
+  idPrefix: string;
   inspectedClaimId: string | null;
-  onTabChange: (tab: AutomaticReportResultTab) => void;
-  onInspect: (claimId: string, opener: HTMLButtonElement) => void;
+  label: string;
   onCloseInspector: () => void;
-}) {
-  const jsonText = useMemo(() => JSON.stringify(data.json_export, null, 2), [data]);
+  onInspect: (claimId: string, opener: HTMLButtonElement) => void;
+  onTabChange: (tab: AutomaticReportResultTab) => void;
+  preTabsContent?: ReactNode;
+  publishedJson:
+    | AutomaticResearchReportExport
+    | SelectedIgdbWikidataResearchReportJsonExport;
+  renderedMarkdown: string;
+  report: AutomaticResearchReportExport;
+  scopeContent?: ReactNode;
+  supplementaryReportContent?: ReactNode;
+}
+
+export function AutomaticResearchReportPresenter({
+  activeTab,
+  currentData,
+  downloadJsonFileName,
+  downloadMarkdownFileName,
+  eyebrow,
+  idPrefix,
+  inspectedClaimId,
+  label,
+  onCloseInspector,
+  onInspect,
+  onTabChange,
+  preTabsContent,
+  publishedJson,
+  renderedMarkdown,
+  report,
+  scopeContent,
+  supplementaryReportContent
+}: AutomaticResearchReportPresenterProps) {
+  const jsonText = useMemo(() => JSON.stringify(publishedJson, null, 2), [publishedJson]);
   const inspectorHeadingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -755,26 +808,26 @@ export function AutomaticResearchReportResult({
     else return;
     event.preventDefault();
     onTabChange(RESULT_TABS[next].id);
-    document.getElementById(`automatic-report-tab-${RESULT_TABS[next].id}`)?.focus();
+    document.getElementById(`${idPrefix}-tab-${RESULT_TABS[next].id}`)?.focus();
   }
-  return <section aria-label={`${resultLabel(data)} result`} className={styles.resultSurface}>
+  return <section aria-label={`${label} result`} className={styles.resultSurface}>
     <div className={styles.resultHeader}>
       <div>
-        <Typography className={styles.eyebrow} component="p">{captureStatusLabel(data)}</Typography>
+        <Typography className={styles.eyebrow} component="p">{eyebrow}</Typography>
         <Typography
           className={styles.navigationTarget}
           component="h2"
-          id="automatic-report-result-heading"
+          id={`${idPrefix}-result-heading`}
           tabIndex={-1}
           variant="h2"
-        >{resultLabel(data)}</Typography>
+        >{label}</Typography>
       </div>
       <div className={styles.downloadActions}>
         <Button
           className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
           onClick={() => downloadText(
-            downloadFileName(data, "md"),
-            data.rendered_markdown,
+            downloadMarkdownFileName,
+            renderedMarkdown,
             "text/markdown;charset=utf-8"
           )}
           type="button"
@@ -783,7 +836,7 @@ export function AutomaticResearchReportResult({
         <Button
           className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
           onClick={() => downloadText(
-            downloadFileName(data, "json"),
+            downloadJsonFileName,
             `${jsonText}\n`,
             "application/json;charset=utf-8"
           )}
@@ -792,35 +845,13 @@ export function AutomaticResearchReportResult({
         >Download automatic report JSON</Button>
       </div>
     </div>
-    {data.operation === "research_report_igdb_steam_store_browser_page_run" ||
-        data.operation === "research_report_igdb_steam_store_player_feedback_browser_page_run" ? <section
-      aria-labelledby="steam-browser-handoff-provenance-heading"
-      className={styles.disclosure}
-    >
-      <Typography component="h3" id="steam-browser-handoff-provenance-heading" variant="h3">
-        Browser-assisted source handoff
-      </Typography>
-      <Typography component="p">
-        You manually completed provider access outside GMI and explicitly sent the current Steam page through the WebExtension. The backend did not fetch the accepted page, observe or automate the challenge, or import Cookie, session, account, or payment state.
-      </Typography>
-      <dl className={styles.metadataGrid}>
-        <div><dt>Method</dt><dd>{data.source_handoff.method}</dd></div>
-        <div><dt>Capture protocol</dt><dd>{data.source_handoff.capture_protocol}</dd></div>
-        <div><dt>Explicit action</dt><dd>{data.source_handoff.explicit_user_action}</dd></div>
-        <div><dt>Raw capture retained</dt><dd>{data.source_handoff.raw_capture_retained ? "Yes" : "No"}</dd></div>
-      </dl>
-      <Typography component="p">
-        Store copy remains developer/publisher-controlled marketing material. Technical success does not establish permission, truth, credibility, freshness, representativeness, usefulness, or provider-wide support.
-      </Typography>
-    </section> : null}
-    {data.operation === "research_report_igdb_wikidata_game_profile_run"
-      ? <G11cCoveragePanel data={data} /> : null}
+    {preTabsContent}
     <div aria-label="Automatic report views" className={styles.tabList} role="tablist">
       {RESULT_TABS.map((tab) => <button
-        aria-controls={`automatic-report-panel-${tab.id}`}
+        aria-controls={`${idPrefix}-panel-${tab.id}`}
         aria-selected={activeTab === tab.id}
         className={activeTab === tab.id ? styles.activeTab : styles.tab}
-        id={`automatic-report-tab-${tab.id}`}
+        id={`${idPrefix}-tab-${tab.id}`}
         key={tab.id}
         onClick={() => onTabChange(tab.id)}
         onKeyDown={handleTabKeyDown}
@@ -831,23 +862,97 @@ export function AutomaticResearchReportResult({
     </div>
     {inspectedClaimId ? <EvidenceInspector
       claimId={inspectedClaimId}
-      data={data}
       headingRef={inspectorHeadingRef}
+      idPrefix={idPrefix}
       onClose={onCloseInspector}
+      report={report}
     /> : null}
     {RESULT_TABS.map((tab) => <div
-      aria-labelledby={`automatic-report-tab-${tab.id}`}
+      aria-labelledby={`${idPrefix}-tab-${tab.id}`}
       className={styles.tabPanel}
       hidden={activeTab !== tab.id}
-      id={`automatic-report-panel-${tab.id}`}
+      id={`${idPrefix}-panel-${tab.id}`}
       key={tab.id}
       role="tabpanel"
       tabIndex={0}
     >
-      {tab.id === "report" ? <ReportView data={data} onInspect={onInspect} /> : null}
-      {tab.id === "evidence" ? <EvidenceView data={data} /> : null}
-      {tab.id === "markdown" ? <pre className={styles.textBlock}>{data.rendered_markdown}</pre> : null}
+      {tab.id === "report" ? <ReportView
+        data={currentData}
+        idPrefix={idPrefix}
+        onInspect={onInspect}
+        report={report}
+        scopeContent={scopeContent}
+        supplementaryReportContent={supplementaryReportContent}
+      /> : null}
+      {tab.id === "evidence" ? <EvidenceView idPrefix={idPrefix} report={report} /> : null}
+      {tab.id === "markdown" ? <pre className={styles.textBlock}>{renderedMarkdown}</pre> : null}
       {tab.id === "json" ? <pre className={styles.textBlock}>{jsonText}</pre> : null}
     </div>)}
   </section>;
+}
+
+export function AutomaticResearchReportResult({
+  data,
+  idPrefix,
+  activeTab,
+  inspectedClaimId,
+  onTabChange,
+  onInspect,
+  onCloseInspector
+}: {
+  data: AutomaticReportResultData;
+  idPrefix: string;
+  activeTab: AutomaticReportResultTab;
+  inspectedClaimId: string | null;
+  onTabChange: (tab: AutomaticReportResultTab) => void;
+  onInspect: (claimId: string, opener: HTMLButtonElement) => void;
+  onCloseInspector: () => void;
+}) {
+  const report = automaticResearchReportExport(data);
+  const browserAssisted = data.operation ===
+      "research_report_igdb_steam_store_browser_page_run" ||
+    data.operation ===
+      "research_report_igdb_steam_store_player_feedback_browser_page_run";
+  return <AutomaticResearchReportPresenter
+    activeTab={activeTab}
+    currentData={data}
+    downloadJsonFileName={downloadFileName(data, "json")}
+    downloadMarkdownFileName={downloadFileName(data, "md")}
+    eyebrow={captureStatusLabel(data)}
+    idPrefix={idPrefix}
+    inspectedClaimId={inspectedClaimId}
+    label={resultLabel(data)}
+    onCloseInspector={onCloseInspector}
+    onInspect={onInspect}
+    onTabChange={onTabChange}
+    preTabsContent={<>
+      {browserAssisted ? <section
+        aria-labelledby={`${idPrefix}-steam-browser-handoff-provenance-heading`}
+        className={styles.disclosure}
+      >
+        <Typography
+          component="h3"
+          id={`${idPrefix}-steam-browser-handoff-provenance-heading`}
+          variant="h3"
+        >Browser-assisted source handoff</Typography>
+        <Typography component="p">
+          You manually completed provider access outside GMI and explicitly sent the current Steam page through the WebExtension. The backend did not fetch the accepted page, observe or automate the challenge, or import Cookie, session, account, or payment state.
+        </Typography>
+        <dl className={styles.metadataGrid}>
+          <div><dt>Method</dt><dd>{data.source_handoff.method}</dd></div>
+          <div><dt>Capture protocol</dt><dd>{data.source_handoff.capture_protocol}</dd></div>
+          <div><dt>Explicit action</dt><dd>{data.source_handoff.explicit_user_action}</dd></div>
+          <div><dt>Raw capture retained</dt><dd>{data.source_handoff.raw_capture_retained ? "Yes" : "No"}</dd></div>
+        </dl>
+        <Typography component="p">
+          Store copy remains developer/publisher-controlled marketing material. Technical success does not establish permission, truth, credibility, freshness, representativeness, usefulness, or provider-wide support.
+        </Typography>
+      </section> : null}
+      {data.operation === "research_report_igdb_wikidata_game_profile_run"
+        ? <G11cCoveragePanel idPrefix={idPrefix} outer={data.json_export} /> : null}
+    </>}
+    publishedJson={data.json_export}
+    renderedMarkdown={data.rendered_markdown}
+    report={report}
+  />;
 }

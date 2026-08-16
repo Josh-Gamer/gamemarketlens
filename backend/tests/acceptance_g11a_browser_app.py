@@ -9,6 +9,7 @@ import sys
 from collections.abc import Callable
 from dataclasses import replace
 from importlib import import_module
+from pathlib import Path
 from typing import Any, cast
 
 from game_market_intel.api.app import create_app
@@ -675,6 +676,11 @@ _settings = AppSettings(  # type: ignore[call-arg]
     igdb_client_id=None,
     igdb_client_secret=None,
     project_storage_root=None,
+    report_history_root=(
+        Path(os.environ["GMI_BROWSER_ACCEPTANCE_REPORT_HISTORY_ROOT"])
+        if os.environ.get("GMI_BROWSER_ACCEPTANCE_REPORT_HISTORY_ROOT")
+        else None
+    ),
 )
 
 app = create_app(

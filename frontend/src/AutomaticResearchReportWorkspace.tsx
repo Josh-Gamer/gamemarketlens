@@ -250,7 +250,7 @@ export function AutomaticResearchReportWorkspace({
         setInspectedClaimId(null);
         setRunStatus("completed");
         requestAnimationFrame(() =>
-          document.getElementById("automatic-report-result-heading")?.focus()
+          document.getElementById("automatic-report-workspace-result-heading")?.focus()
         );
       } else if (envelope.errors.some((error) =>
         error.category === "source_age_gate_required")) {
@@ -445,7 +445,7 @@ export function AutomaticResearchReportWorkspace({
             setRunStatus("completed");
             setHandoffStatus("completed");
             requestAnimationFrame(() =>
-              document.getElementById("automatic-report-result-heading")?.focus());
+              document.getElementById("automatic-report-workspace-result-heading")?.focus());
           } else if (!handleIdentityMismatch(envelope.errors)) {
             setHandoffStatus("failed");
           }
@@ -627,9 +627,9 @@ export function AutomaticResearchReportWorkspace({
     queueMicrotask(() => {
       const fallbackTargets = [
         opener,
-        document.getElementById("automatic-report-result-heading"),
-        document.getElementById("automatic-report-section-index-heading"),
-        document.querySelector<HTMLElement>('button[id^="automatic-report-section-index-"]')
+        document.getElementById("automatic-report-workspace-result-heading"),
+        document.getElementById("automatic-report-workspace-section-index-heading"),
+        document.querySelector<HTMLElement>('button[id^="automatic-report-workspace-section-index-"]')
       ];
       const target = fallbackTargets.find(canReceiveNavigationFocus);
       target?.focus({ preventScroll: true });
@@ -1014,6 +1014,7 @@ export function AutomaticResearchReportWorkspace({
     {showSelected && (renderCompletedResult && compatibleResult ? <AutomaticResearchReportResult
       activeTab={activeResultTab}
       data={compatibleResult}
+      idPrefix="automatic-report-workspace"
       inspectedClaimId={inspectedClaimId}
       onCloseInspector={closeInspector}
       onInspect={inspectEvidence}

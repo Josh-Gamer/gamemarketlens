@@ -44,8 +44,10 @@ destinations. The
 optional Chrome/Edge WebExtension remains an auxiliary exact-local-origin Steam
 handoff. Initial mount requests backend health
 only. Saved work presents Recent reports and Custom Analysis records; Recent
-reports browsing is explicitly unavailable even though a configured backend can
-capture eligible public reports. The overview makes no history request. Custom Analysis records uses the existing Project Records
+reports is an available nested-lazy continuity leaf over the configured backend's
+global latest five active eligible reports. The overview makes no history request;
+only explicit Recent reports entry lists history, and explicit item/delete actions
+read or delete one record. Reopen makes no provider/source/model request. Custom Analysis records uses the existing Project Records
 contract and loads only after explicit entry. Game identity diagnostics, Exact-ID
 IGDB compatibility, Manual research, Custom analysis, and Examples and technical
 demos are secondary Advanced tools. Diagnostics are request-free and state-read-only; the
@@ -55,8 +57,9 @@ and Manual Intake draft discovery are likewise deferred to their owning tool.
 At Maintenance.10B, the primary Research route and automatic-report presenter stay
 eager. Saved work and Advanced tools load their same-origin static chunks only on
 first explicit entry, and Project Records loads only after the Custom Analysis
-records leaf opens. Treat those static feature requests separately from backend,
-API, provider, and storage calls. Recent reports remains unavailable in React. The
+records leaf opens. Recent reports has a separate nested dynamic owner loaded only
+after its own leaf opens. Treat those static feature requests separately from
+backend, API, provider, and storage calls. The
 build deliberately keeps one visible, unsuppressed >500 kB primary/vendor advisory
 with zero secondary-workspace leakage; no warning threshold, `manualChunks`,
 dependency, or build-configuration workaround is used.
@@ -275,8 +278,9 @@ is a successful replacement, not terminal invalidation.
 Close with the chronology: G11A adds the sole twenty-first API operation, G11B the
 sole twenty-second, and G11C the sole twenty-third. G11C.1 and G11D add none.
 G12.2 later adds history list/read/delete as operations 24–26 and four history
-capabilities, so current inventory is 26/26. Recent reports UI, refinement,
-live-provider acceptance, and wider source orchestration remain separately gated.
+capabilities, so current inventory is 26/26. G12.3 consumes those unchanged APIs
+in React without adding an operation or capability. Refinement, live-provider
+acceptance, and wider source orchestration remain separately gated.
 
 ## Optional selected Wikidata-only primary-route report demo
 
@@ -457,13 +461,18 @@ demo.
    review sample—not general multi-source research, representative market evidence,
    credibility judgment, or provider acceptance. Unavailable review pairs remain
    in the same report workflow and never cause a G9B fallback.
-4. **Saved work — 0:50.** Open **Saved work**, confirm heading focus and zero
-   additional requests. Show exactly two cards. Recent reports must say **Not
-   available yet** and explain that eligible reports may be retained by a configured
-   backend but this React surface cannot browse, reopen, download, or delete them;
-   it has no action and sends no history request. Open **Custom Analysis
-   records** only after noting that this is supplied-input metadata plus optional
-   analyst decision continuity, not full reports, raw uploads, or report history.
+4. **Saved work and report continuity — 1:20.** Open **Saved work**, confirm
+   heading focus, exactly two available cards, and zero additional requests. Open
+   **Recent reports** explicitly; only now should the global latest-five list load.
+   Reopen the just-generated report, confirm the same Report/Evidence/Markdown/JSON
+   content and read-only lineage, then activate the exact stored Markdown/JSON
+   downloads. State that reopen made no provider, source, model, save, or generation
+   request. Open the delete confirmation to show one-record, non-cascading,
+   best-effort deletion and privacy copy; cancel for the standard demo, or confirm
+   only in a disposable synthetic history. Return to Saved work and open **Custom
+   Analysis records** only after noting that it is supplied-input metadata plus
+   optional analyst decision continuity, not full reports, raw uploads, or report
+   history.
 5. **Advanced shell — 0:45.** Open **Advanced tools**, confirm heading focus and
    the five cards, then return to research and confirm the selected report, current
    tab, and inspector state remain valid. Navigation makes no request and writes no
@@ -483,8 +492,8 @@ demo.
    Analysis examples alone loads Hades/Trails. Automatic report technical demo
    alone loads the synthetic G1/G2 catalogue and never auto-runs. Close on the
    boundary: G11D itself added no provider request shape or report schema; G12.2
-   later brings the current inventory to 26 operations and 26 capabilities without
-   adding a React history client.
+   brings the current inventory to 26 operations and 26 capabilities, while G12.3
+   adds only the nested-lazy React history client and read-only continuity surface.
 
 The proof is the simpler primary route plus explicit secondary tools while all
 existing ownership, request, evidence, and retention contracts remain bounded.

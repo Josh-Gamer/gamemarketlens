@@ -617,13 +617,23 @@ It adds backend list/read/delete history operations and four health capabilities
 bringing current inventory to exactly twenty-six operations and twenty-six
 capabilities. Its independent optional `GMI_REPORT_HISTORY_ROOT` never reuses
 Project Records. React displays capture status only; Recent reports remains
-non-interactive with no history request, browse, reopen, download, or delete UI.
+non-interactive at the G12.2 checkpoint. `Phase 6G-G12.3 — React Recent Reports /
+Reopen / Download / Delete` adds the separately nested-lazy Saved work leaf over
+those unchanged APIs. It lists the global latest five active eligible reports,
+reopens one immutable report without a provider/source/model request, reuses the
+evidence-first presenter through a history-specific adapter, downloads the exact
+stored Markdown and canonical public JSON, and confirms one-record best-effort
+deletion. Project Records remains separate; G12.3 adds no backend operation,
+storage/schema change, regeneration, refinement, search, pagination, or browser
+storage.
 `Maintenance.10B — Frontend Feature-Boundary Lazy Loading` keeps the primary
 `Research a game` route and automatic-report presenter eager while loading Saved
 work and Advanced tools on first explicit entry. Project Records is a nested lazy
 Saved work leaf and remains the only owner of its existing list request. First-
-visit same-origin static feature chunks are not backend/API/provider requests;
-Recent reports still has no React runtime module. The production build retains one
+visit same-origin static feature chunks are not backend/API/provider requests.
+G12.3 preserves that boundary by adding Recent reports as its own nested Saved
+work dynamic owner; opening the Saved work overview still requests neither
+history nor Project Records. The production build retains one
 unsuppressed measured >500 kB primary/vendor advisory with zero secondary-workspace
 leakage; no threshold, `manualChunks`, dependency, or build-configuration workaround
 is part of that maintenance authority.
@@ -986,23 +996,28 @@ The durable runtime baseline is:
   binding, and compatible current responses. Only the exact eligible same-AppID
   age-gate outcome exposes the existing explicit Prepare/extension continuation;
 - one top-level `Saved work` action opens a frontend information-architecture
-  overview without making a persistence request. `Recent reports` is explicitly
-  unavailable as a React browse/reopen/delete surface even though eligible reports
-  may now be retained by a backend configured with an explicit independent history
-  root. The overview makes no history request. The available `Custom Analysis records` leaf reuses the
+  overview without making a persistence request. Its exactly two available leaves
+  are `Recent reports` and `Custom Analysis records`. Recent reports first requests
+  the global latest-five list only after explicit leaf entry; an explicit report
+  open reads immutable history, exact stored Markdown/JSON downloads are local,
+  and confirmed delete affects only that record. Reopen makes no provider/source/
+  model request and creates no current report. The overview makes no history
+  request. The `Custom Analysis records` leaf reuses the
   unchanged technical Project Records API/storage contract and requests
   `/api/projects` only after explicit entry. Saved work does not merge storage
   models, and automatic-report history must not be implemented through
   `/api/projects`, `ProjectPersistenceService`, or a hidden localStorage,
-  sessionStorage, or IndexedDB fallback. Recent reports browsing requires the
-  separately approved G12.3 frontend runtime slice;
+  sessionStorage, or IndexedDB fallback. The history root/path, manifests, hashes,
+  byte counts, transactions, raw provider/review/browser material, and private
+  errors are never presented;
 - one secondary `Advanced tools` action opens exactly five tools: `Game identity
   diagnostics`, `Exact-ID IGDB compatibility`, `Manual research`, `Custom
   analysis`, and `Examples and technical demos`.
   Diagnostics is read-only and request-free; exact-ID compatibility is isolated
   from ordinary selection. Initial mount requests health only. The analysis and
   automatic-report catalogues load only from their own explicit leaves, Custom
-  Analysis records mounts only after its Saved work leaf is entered, and Manual Intake draft
+  Analysis records and Recent reports mount only after their independent Saved
+  work leaves are entered, and Manual Intake draft
   discovery remains owned by Manual research. Ordinary navigation, language
   editing, selection, binding review, inspector use, and downloads add no URL,
   history, or browser-storage state;

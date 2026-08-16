@@ -7,6 +7,10 @@ import { describe, expect, it, vi } from "vitest";
 import App from "./App";
 import type { SelectedAutomaticReportResearchObject } from "./automaticResearchReport";
 import { researchReportCatalogueData } from "./test/automaticResearchReportFixture";
+import {
+  createHistoryListData,
+  createIgdbHistoryReadData
+} from "./test/automaticReportHistoryFixture";
 import { createGameIdentityMatchResolveData } from "./test/gameIdentityMatchFixture";
 import type {
   ApiEnvelope,
@@ -458,6 +462,28 @@ function installProjectLifecycleFetchMock() {
   return fetchMock;
 }
 
+function installSavedWorkLifecycleFetchMock() {
+  const detail = createIgdbHistoryReadData();
+  const fetchMock = vi.fn((input: RequestInfo | URL) => {
+    const path = String(input);
+    if (path === "/api/health") return Promise.resolve(jsonResponse(healthEnvelope));
+    if (path === "/api/research-reports/history") {
+      return Promise.resolve(jsonResponse({
+        data: createHistoryListData([detail]), warnings: [], errors: []
+      }));
+    }
+    if (path === `/api/research-reports/history/${detail.history.report_id}`) {
+      return Promise.resolve(jsonResponse({ data: detail, warnings: [], errors: [] }));
+    }
+    if (path === "/api/projects") {
+      return Promise.resolve(jsonResponse({ data: appProjects, warnings: [], errors: [] }));
+    }
+    return Promise.resolve(jsonResponse({ data: null, warnings: [], errors: [] }, 404));
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  return { detail, fetchMock };
+}
+
 async function openAdvancedOverview(): Promise<void> {
   fireEvent.click(screen.getByRole("button", { name: "Advanced tools" }));
   expect(await screen.findByRole(
@@ -539,7 +565,11 @@ describe("App", { timeout: 15_000 }, () => {
     expect(appSource).not.toContain('from "./SavedWorkWorkspace"');
     expect(appSource).not.toContain('from "./AdvancedToolsWorkspace"');
     expect(savedWorkSource).toContain('lazy(() => import("./lazy/ProjectRecordsEntry"))');
+    expect(savedWorkSource).toContain('lazy(() => import("./lazy/RecentReportsEntry"))');
     expect(savedWorkSource).not.toContain('from "./ProjectRecordsWorkspace"');
+    expect(savedWorkSource).not.toContain('from "./RecentReportsWorkspace"');
+    expect(savedWorkSource).not.toContain("automaticReportHistoryApi");
+    expect(savedWorkSource).not.toContain("automaticReportHistory");
     expect(advancedSource).toContain('import("./lazy/GameIdentityDiagnosticsEntry")');
     expect(advancedSource).toContain('import("./lazy/ManualResearchEntry")');
     expect(advancedSource).toContain('import("./lazy/CustomAnalysisEntry")');
@@ -606,10 +636,11 @@ describe("App", { timeout: 15_000 }, () => {
     expect(within(savedWorkOverview!).getAllByRole("article")).toHaveLength(2);
     const recentReportsCard = screen.getByRole("heading", { name: "Recent reports" }).closest("article");
     expect(recentReportsCard).not.toBeNull();
-    expect(within(recentReportsCard!).getByText("Not available yet")).toBeInTheDocument();
-    expect(within(recentReportsCard!).getByText(/Eligible reports may now be retained by a configured backend/))
+    expect(within(recentReportsCard!).getByText("Available")).toBeInTheDocument();
+    expect(within(recentReportsCard!).getByText(/Review up to five eligible automatic reports/))
       .toBeInTheDocument();
-    expect(within(recentReportsCard!).queryByRole("button")).not.toBeInTheDocument();
+    expect(within(recentReportsCard!).getByRole("button", { name: "Open Recent reports" }))
+      .toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Custom Analysis records" })).toBeInTheDocument();
     expect(vi.mocked(fetch).mock.calls.map(([path]) => String(path))).toEqual(["/api/health"]);
     expect(vi.mocked(fetch).mock.calls.some(([path]) => String(path).includes("history"))).toBe(false);
@@ -1091,6 +1122,47 @@ describe("App", { timeout: 15_000 }, () => {
     expect(fetchMock.mock.calls.filter(([path]) => String(path).endsWith("/decision-context")))
       .toHaveLength(1);
     expect(fetchMock.mock.calls.some(([path]) => String(path).includes("history"))).toBe(false);
+  });
+
+  it("loads Recent reports only after its explicit Saved work leaf action", async () => {
+    const { detail, fetchMock } = installSavedWorkLifecycleFetchMock();
+    render(<App />);
+    await screen.findByText("Backend available");
+    expect(fetchMock.mock.calls.map(([path]) => String(path))).toEqual(["/api/health"]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Saved work" }));
+    const savedHeading = await screen.findByRole("heading", { name: "Saved work" });
+    await waitFor(() => expect(savedHeading).toHaveFocus());
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const recentOpener = screen.getByRole("button", { name: "Open Recent reports" });
+    fireEvent.click(recentOpener);
+    const recentHeading = await screen.findByRole(
+      "heading", { name: "Recent reports" }, { timeout: 5_000 }
+    );
+    await waitFor(() => expect(recentHeading).toHaveFocus());
+    expect(fetchMock.mock.calls.filter(([path]) =>
+      String(path) === "/api/research-reports/history")).toHaveLength(1);
+    expect(fetchMock.mock.calls.some(([path]) => String(path) === "/api/projects"))
+      .toBe(false);
+
+    fireEvent.click(screen.getByRole("button", {
+      name: `Open saved report: ${detail.history.research_object.title}`
+    }));
+    expect(await screen.findByText("Read-only history metadata")).toBeInTheDocument();
+    expect(fetchMock.mock.calls.filter(([path]) => String(path).includes("history")))
+      .toHaveLength(2);
+    expect(fetchMock.mock.calls.some(([path]) =>
+      /provider|openai|run/.test(String(path)))).toBe(false);
+
+    fireEvent.click(screen.getByRole("button", { name: "Back to Saved work" }));
+    await waitFor(() => expect(recentOpener).toHaveFocus());
+    fireEvent.click(screen.getByRole("button", { name: "Open Custom Analysis records" }));
+    expect(await screen.findByRole("heading", { name: "Custom Analysis records" }))
+      .toHaveFocus();
+    expect(fetchMock.mock.calls.filter(([path]) => String(path) === "/api/projects"))
+      .toHaveLength(1);
+    expect(fetchMock.mock.calls.filter(([path]) => String(path).includes("history")))
+      .toHaveLength(2);
   });
 
   it("provides focus-managed Advanced navigation without the old five-peer shell", async () => {

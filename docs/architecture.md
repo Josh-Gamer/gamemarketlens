@@ -442,10 +442,14 @@ requests either checked-in catalogue, Custom Analysis records, or the saved Manu
 draft.
 
 Saved work opens an exactly two-card overview without requesting storage. Recent
-reports is non-interactive and explicitly unavailable as a frontend history
-surface: the backend may retain eligible selected-game reports only with an
-explicit history root, but React makes no history request. Custom Analysis records is the available
-leaf and composes the existing `ProjectRecordsWorkspace`; its first explicit open
+reports and Custom Analysis records are both available but independently nested-
+lazy. The overview requests neither API. The first explicit Recent reports open
+loads only its leaf and issues `GET /api/research-reports/history`; the first
+explicit Custom Analysis records open loads only Project Records and may issue
+`GET /api/projects`. Recent reports consumes the unchanged optional explicit
+history root, preserves backend latest-five order, and keeps its settled list/
+detail state mounted across lawful overview round trips. Custom Analysis records
+composes the existing `ProjectRecordsWorkspace`; its first explicit open
 may issue the unchanged `GET /api/projects`. It stores display-safe supplied-input
 metadata and optional analyst decision continuity, not raw inputs or full report
 exports. It is separate from automatic-report history.
@@ -456,6 +460,10 @@ technical demos. Diagnostics is read-only and request-free; exact-ID compatibili
 Custom, and automatic-report owners remain single mounted instances, so ordinary
 destination round trips preserve their lawful state. Custom Analysis records mounts
 only after its first explicit Saved work leaf entry and remains mounted thereafter. The
+Recent reports leaf follows the same mounted-but-hidden continuity while owning
+independent visited, focus, abort, and refresh state. Its strict client accepts
+only exact list/read/delete data, cross-validates ordinary and combined public
+reports, and fails the entire detail closed on any relationship error. The
 checked-in analysis catalogue loads once only from the Analysis examples leaf; the
 synthetic automatic-report catalogue loads once only from the Automatic report
 technical demo leaf. Neither catalogue auto-runs. One strict automatic-report
@@ -777,9 +785,13 @@ private tombstone before recursive cleanup.
 
 Saved work is presentation composition only. It does not create a shared storage
 root or reinterpret `GMI_PROJECT_STORAGE_ROOT`. G12.2's independent optional
-`GMI_REPORT_HISTORY_ROOT` owns backend capture and history list/read/delete; React
-does not call those operations yet. Recent reports browse/reopen/download/delete
-requires G12.3 and cannot reuse Project Records or browser storage. The FastAPI
+`GMI_REPORT_HISTORY_ROOT` owns backend capture and history list/read/delete.
+G12.3's nested-lazy React client calls those unchanged operations only after
+explicit Recent reports actions. Reopen makes no provider/source/model call and
+does not replace the primary current result. Downloads use the stored Markdown
+and `JSON.stringify(json_export, null, 2) + "\n"`; confirmed deletion is one-
+record, non-cascading, and best-effort. It cannot reuse Project Records or browser
+storage. The FastAPI
 inventory is exactly twenty-six method/path operations and twenty-six health
 capabilities.
 
@@ -851,13 +863,15 @@ ends at the twenty-six local backend operations and the shipped delivery surface
 
 Maintenance.10B changes only the React delivery graph: `Research a game` and its
 automatic-report presenter remain in the eager entry; Saved work and Advanced
-tools become first-entry dynamic owners; Project Records is a nested Saved work
-leaf; and Advanced leaves keep independent dynamic owners. A same-origin static
+tools become first-entry dynamic owners; Project Records and G12.3 Recent reports
+are separate nested Saved work leaves; and Advanced leaves keep independent
+dynamic owners. A same-origin static
 feature-chunk fetch is distinct from a backend/API/provider/storage request.
-Recent reports has no React runtime module and makes no history request. The final
-build retains one unsuppressed measured >500 kB eager primary/vendor advisory with
-zero secondary-workspace leakage and no threshold, `manualChunks`, dependency, or
-build-configuration change.
+Recent reports history models, client, adapter, and workspace exist only in its
+leaf closure and never enter the initial static closure or Project Records owner.
+The final build retains one unsuppressed measured >500 kB eager primary/vendor
+advisory with zero secondary-workspace leakage and no threshold, `manualChunks`,
+dependency, or build-configuration change.
 
 ```mermaid
 flowchart TD
