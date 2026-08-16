@@ -29,6 +29,71 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G10B.1.4 and Maintenance.10C delivered
+
+This coordinated backend contract-correction and maintenance delivery started
+from pushed `main` `dcf1a485a005a69c5bc6d21a9ec77096262d7702`, tree
+`0c7456b93b7a77915784458e9951eb538decbda8`, sole parent
+`4ed53b1feac35aba491d46b1bb95df6b127cc616`. G10B.1.4 material commit
+`60540e8181026522a9ee8ffe27d7a8b9f6d79362`, tree
+`027fa5230e42a1882756787d32345336111f49fd`, has that starting SHA as its sole
+parent and 10 files / 742 insertions / 56 deletions. Maintenance.10C material
+commit `587783d20923e5233045771308e4b1fec53903ee`, tree
+`6d3d51f0781a41654a3d2486e99b41f597eee000`, has the G10B.1.4 commit as its
+sole parent and 14 files / 722 insertions / 73 deletions. Local `main`
+fast-forwarded without a merge commit; first push and native/direct/GitHub
+read-back aligned at 0/0 ahead/behind.
+
+G10B.1.4 makes exact quotation overlap one frozen Python authority shared by
+validation and strict provider metadata. It checks cited reviews only across the
+four generic text fields, rejects contiguous Unicode-scalar runs at English 20
+and Simplified-Chinese 12, preserves the 19/11 below-threshold distinction and
+all existing title/normalization/case/support/sampling rules, and advances only
+the player-feedback extractor to v6 while v1-v5 stay byte-identical. Invalid
+overlap remains one extraction / zero selector / safe 502 / zero report-history-
+Project Record publication, with no retry, repair, fallback, or partial output.
+No raw manual review, model prose, provider log, locator, source ID, credential,
+or live response entered the repository.
+
+Maintenance.10C separates token-stage timeout, upstream/no-trusted-response,
+invalid-response, and trusted authentication-rejection semantics without adding
+a public category. The existing token-uncertainty latch now retains fixed no-
+retry/restart guidance through the aggregate; only allowlisted typed messages are
+projected. Provider labels are canonical `Wikidata`/`IGDB`, and zero matches now
+requires a truthful completed/empty provider before `identity_no_matches` is
+lawful. Local `.env` remains opt-in via Uvicorn `--env-file .env`; the app keeps
+`env_file=None`. No provider request, timeout, proxy, `trust_env`, retry,
+credential-lifecycle, operation, capability, schema, history, or persistence
+contract changed.
+
+Verification passed 168 and 297 focused backend tests respectively, Ruff format/
+lint, strict repository-wide mypy, clean and exact seven-variable-hostile full
+pytest at 1,920/1,920 each, clean/hostile CLI at 7 paths / 8 outputs and zero
+provider calls, frontend typecheck/147 focused/856 full/build, and byte-identical
+WebExtension typecheck/69 tests/two builds. Exactly one visible unsuppressed
+609.43 kB primary/vendor advisory remains. Synthetic browser acceptance passed
+all identity and player-feedback states, clean console, unchanged URL/state/focus,
+and all seven responsive widths. The user established visible real Chrome 200%;
+the agent observed zoom 2 on the same page and completed the exact ledger.
+
+The user-authorized provider-neutral route screenshot is now 1765x1500 with
+SHA-256 `b0ad046b84029f6dbda28aed11d0fceb54e2df897a289ace4af0c36559bd1d3b`;
+the other two current screenshots remain byte-identical. Task-owned roots and
+services were removed. Live providers and native Save As were **OMITTED — NOT
+PASSED**. Runtime stays exactly 26 operations / 26 capabilities; schemas,
+sources/requests, valid report bytes, history, Project Records, dependencies, and
+Environment remain unchanged.
+
+The feature branch remains local-only; no PR, remote feature branch, merge
+commit, force push, tag, Release, asset, or repository-metadata action occurred.
+Fixed v0.9 remains tag object `3146118e5184a0ed50e0f26ab17e54443a47faa1`,
+peeled target `6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and published latest Release
+ID `370723421`. This two-file correction intentionally does not self-record its
+final SHA. Phase 6G-G10B.1.4 and Maintenance.10C are `Closed`.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G12.3 — React Recent Reports / Reopen / Download / Delete delivered
 
 This frontend-only, history-API-consuming, nested-lazy Saved work runtime slice

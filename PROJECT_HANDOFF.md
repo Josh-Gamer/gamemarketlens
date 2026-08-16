@@ -10,6 +10,109 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G10B.1.4 and Maintenance.10C — coordinated contract corrections
+
+This coordinated delivery started from pushed `main`
+`dcf1a485a005a69c5bc6d21a9ec77096262d7702`, tree
+`0c7456b93b7a77915784458e9951eb538decbda8`, sole parent
+`4ed53b1feac35aba491d46b1bb95df6b127cc616`. Material commit
+`60540e8181026522a9ee8ffe27d7a8b9f6d79362` (`fix: align player feedback
+quotation overlap contract`) has tree
+`027fa5230e42a1882756787d32345336111f49fd`, that starting SHA as its sole
+parent, and 10 files / 742 insertions / 56 deletions. Material commit
+`587783d20923e5233045771308e4b1fec53903ee` (`fix: clarify identity network
+failures and local startup`) has tree
+`6d3d51f0781a41654a3d2486e99b41f597eee000`, the G10B.1.4 commit as its sole
+parent, and 14 files / 722 insertions / 73 deletions. Clean local `main`
+fast-forwarded without a merge commit; the first push advanced only `main`, and
+native, direct-remote, and GitHub read-back aligned on the two-commit material
+chain with 0/0 ahead/behind.
+
+G10B.1.4 introduces one frozen Python-owned quotation-overlap policy shared by
+validation and strict provider metadata. Only cited reviews are checked across
+`subject`, `statement`, non-null `limitation`, and non-null `conflict_group`;
+the current review contract still requires `conflict_group = null`. English
+rejects shared runs of 20 or more contiguous Unicode scalar values and
+Simplified Chinese rejects 12 or more; 19 and 11 are below those respective
+boundaries but do not bypass any other wording/support rule. The existing title
+exception, CRLF normalization, case/NFKC behavior, sampling, pair atomicity, and
+fact/support/distribution contracts remain fixed. Only the player-feedback
+extractor advances to prompt v6; v1-v5 remain byte-identical. If no supported
+compliant paraphrase exists, the owning slot is empty. An invalid extraction
+still produces the same safe `provider_execution` 502 after exactly one
+extraction and before any selector, report, history, or Project Record; there is
+no retry, repair, fallback, partial publication, or third model call.
+
+Maintenance.10C classifies token-stage no-trusted-response transport failures as
+`identity_upstream`, timeouts as `identity_timeout`, and invalid bounded token
+responses as `identity_response_invalid`; only trusted HTTP authentication
+rejection remains `identity_authentication`. Token issuance/cleanup uncertainty
+keeps the existing service-instance latch, zero-call follow-up, no-retry rule,
+and backend-restart caveat. The aggregate projects only allowlisted typed service
+messages, uses canonical `Wikidata`/`IGDB` labels, and emits
+`identity_no_matches` only when zero matches coexist with at least one truthful
+completed or empty provider. The app still calls `load_settings(env_file=None)`:
+local `backend/.env` use is the explicit Uvicorn `--env-file .env` path. Provider
+methods, forms, queries, timeouts, response caps, redirect/cookie policy,
+`trust_env=False`, and retry count zero are unchanged.
+
+The material paths are, for G10B.1.4, `AGENTS.md`,
+`backend/src/game_market_intel/research_reports/providers/openai_provider.py`,
+the new player-feedback v6 prompt,
+`backend/src/game_market_intel/research_reports/steam_user_review_trust.py`,
+`backend/tests/acceptance_g11a_browser_app.py`, the player-feedback API/provider/
+trust tests, `docs/architecture.md`, and the G10B.1.4 subject document. For
+Maintenance.10C they are `AGENTS.md`, `README.md`, `backend/README.md`, the two
+identity service/aggregate sources, the acceptance harness, identity unit/API/
+static tests, `docs/architecture.md`, `docs/demo_walkthrough.md`, the Maintenance
+subject document, and the authorized refreshed provider-neutral route screenshot.
+
+Verification passed 168 focused G10B.1.4 tests and 297 focused Maintenance.10C
+tests; Ruff format over 189 Python files, Ruff lint, strict mypy over all 189
+source/test files, and clean plus exact seven-variable-hostile full offline pytest
+at 1,920/1,920 each. Clean and hostile canonical CLI verification each passed 7
+paths / 8 outputs with outbound guard, fixture/mock only, and zero provider calls.
+Frontend production stayed byte-identical and passed typecheck, 147 focused tests
+across 10 files, 856/856 default-parallel tests across 52 files, and a 636-module
+build with exactly one visible unsuppressed 609.43 kB primary/vendor advisory.
+The byte-identical WebExtension passed typecheck, 69/69 tests across 12 files, and
+production plus offline-acceptance builds.
+
+Synthetic loopback browser acceptance covered all-provider upstream failure,
+latched zero-transport follow-up, trusted authentication rejection, partial
+selectable success, truthful empty, exact-threshold player-feedback rejection,
+lawful player-feedback publication, focus/URL/state continuity, clean console,
+and widths 320/390/640/768/1024/1280/1440 without horizontal overflow. The user
+established visible real Chrome `200%`; the agent independently observed the same
+page at zoom 2 and passed all-failed, latched, partial-success, and safe player-
+feedback failure states with the exact request ledger. Live providers and native
+Windows Save As were **OMITTED — NOT PASSED**.
+
+After explicit user authorization, only
+`docs/assets/current/react-provider-neutral-research-route.png` was refreshed from
+synthetic loopback state. It is a 1765x1500 PNG with only IHDR/IDAT/IEND chunks and
+SHA-256 `b0ad046b84029f6dbda28aed11d0fceb54e2df897a289ace4af0c36559bd1d3b`.
+The other two current screenshots remain byte-identical. All task-owned external
+roots and acceptance services were removed.
+
+The runtime remains exactly 26 FastAPI operations and 26 health capabilities.
+Schemas `3c.3`, `automatic_research_report_v1`, `general_game_report_v1`, and
+`selected_igdb_wikidata_research_report_v1`; sources/requests; report bytes for
+lawful fixtures; G12 history; Project Records; dependencies; and Environment
+configuration remain unchanged. No PR, remote feature branch, merge commit, force
+push, repository-metadata, tag, or Release action occurred. Fixed v0.9 remains tag
+object `3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and published latest asset-free
+Release ID `370723421`. This two-file compact correction intentionally does not
+self-record its final SHA.
+
+Phase 6G-G10B.1.4: `Closed`.
+
+Maintenance.10C: `Closed`.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G12.3 — React Recent Reports / Reopen / Download / Delete
 
 Phase 6G-G12.3 is delivered as a `frontend-only runtime slice`,
