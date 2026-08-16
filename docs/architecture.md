@@ -284,6 +284,15 @@ classifies a small deterministic Wikidata description allowlist, applies exact-Q
 then unique exact-title/alias matching, preserves every original record exactly
 once, and publishes explicit relation and capability truth. The service has no
 transport, credential, report, agent/LLM, persistence, or browser-state ownership.
+Maintenance.10C keeps those transport and aggregation boundaries fixed while making
+their public terminal semantics precise. Token-stage timeout, no-trusted-response
+transport failure, and invalid bounded response retain separate existing categories
+and the existing uncertainty latch; fixed service-owned no-retry/restart guidance is
+projected through the aggregate under canonical `IGDB` labeling. An aggregate with
+zero matches emits `identity_no_matches` only when at least one provider truthfully
+completed or returned empty, never when every provider failed, canceled, or was
+unavailable. The module app continues to call `load_settings(env_file=None)`;
+loading `backend/.env` is an explicit Uvicorn `--env-file .env` startup choice.
 
 Phase 6D-D1.4 makes the adapter the authoritative owner of the current public
 taxonomy projection and fixed taxonomy ambiguity notes. `Main Game`, generic

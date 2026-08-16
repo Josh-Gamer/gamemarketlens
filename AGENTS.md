@@ -637,6 +637,17 @@ history nor Project Records. The production build retains one
 unsuppressed measured >500 kB primary/vendor advisory with zero secondary-workspace
 leakage; no threshold, `manualChunks`, dependency, or build-configuration workaround
 is part of that maintenance authority.
+`Maintenance.10C — Provider-Neutral Identity Network/Error Semantics and Local
+Configuration Guidance` preserves the identity transport and aggregate contracts
+while classifying token-stage no-trusted-response failures as timeout, upstream, or
+invalid-response rather than credential rejection. Token issuance/cleanup
+uncertainty still latches and now retains fixed no-retry and backend-restart guidance
+through the aggregate response. Provider labels are canonical `Wikidata`/`IGDB`, and
+`identity_no_matches` requires at least one truthful completed or empty provider.
+The module app still uses `load_settings(env_file=None)`; local `backend/.env` use is
+an explicit Uvicorn `--env-file .env` choice. The maintenance changes no endpoint,
+query, timeout, retry, `trust_env`, schema, operation, capability, persistence, or
+live-provider authority.
 `Maintenance.3 — Portfolio Identity, Favicon, and Cross-Surface Brand Foundation`
 is the current stable presentation authority for the canonical public product name
 `Game Market Intelligence Agent` and approved short form `GMI`.

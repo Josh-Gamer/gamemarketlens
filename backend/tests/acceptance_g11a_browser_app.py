@@ -32,6 +32,7 @@ from game_market_intel.identity.service import (
 )
 from game_market_intel.identity.wikidata import (
     WikidataIdentityService,
+    WikidataIdentityServiceError,
     WikidataIdentityServiceResult,
 )
 from game_market_intel.identity.wikidata_models import (
@@ -154,13 +155,74 @@ def _wikidata_result(
 
 
 class _FakeIgdbIdentityService:
+    def __init__(self) -> None:
+        self._network_failure_latched = False
+        self._token_transport_calls = 0
+        self._service_calls = 0
+
     async def resolve(self, request: IdentityResolveRequest) -> IdentityServiceResult:
+        self._service_calls += 1
         if not isinstance(request, NameIdentityRequest):
             raise AssertionError("G11A browser acceptance permits name mode only.")
         if request.game_name == "Delayed Match":
             await asyncio.sleep(60)
         else:
             await asyncio.sleep(2)
+        if request.game_name == "All Provider Network Failure":
+            if not self._network_failure_latched:
+                self._network_failure_latched = True
+                self._token_transport_calls += 1
+                print(
+                    "MAINT10C_IDENTITY_LEDGER scenario=network_first "
+                    f"service_calls={self._service_calls} "
+                    f"token_transport_calls={self._token_transport_calls}",
+                    flush=True,
+                )
+                raise IdentityServiceError(
+                    "identity_upstream",
+                    (
+                        "IGDB could not obtain a trusted upstream token issuance "
+                        "response. No retry was attempted. Restart the backend process "
+                        "before another lookup. Restart does not prove that an "
+                        "uncertain upstream token was revoked or expired."
+                    ),
+                    503,
+                )
+            print(
+                "MAINT10C_IDENTITY_LEDGER scenario=network_latched "
+                f"service_calls={self._service_calls} "
+                f"token_transport_calls={self._token_transport_calls}",
+                flush=True,
+            )
+            raise IdentityServiceError(
+                "identity_cleanup_uncertain",
+                (
+                    "Game identity lookup is disabled because token issuance or "
+                    "cleanup could not be confirmed safely. Restart the backend "
+                    "process before another lookup. Restart does not prove that an "
+                    "uncertain upstream token was revoked or expired."
+                ),
+                503,
+            )
+        if request.game_name == "Trusted Auth Rejection":
+            raise IdentityServiceError(
+                "identity_authentication",
+                "The identity provider rejected the backend authentication request.",
+                502,
+            )
+        if request.game_name == "Partial Network Failure":
+            raise IdentityServiceError(
+                "identity_upstream",
+                (
+                    "IGDB could not obtain a trusted upstream token issuance response. "
+                    "No retry was attempted. Restart the backend process before "
+                    "another lookup. Restart does not prove that an uncertain upstream "
+                    "token was revoked or expired."
+                ),
+                503,
+            )
+        if request.game_name == "Truthful Empty":
+            return _igdb_result()
         if request.game_name in {
             "Partial Provider",
             "Delayed Report",
@@ -200,6 +262,25 @@ class _FakeWikidataIdentityService:
             await asyncio.sleep(60)
         else:
             await asyncio.sleep(2)
+        if request.game_name == "All Provider Network Failure":
+            raise WikidataIdentityServiceError(
+                "identity_upstream",
+                "Synthetic bounded Wikidata upstream failure.",
+                503,
+            )
+        if request.game_name == "Trusted Auth Rejection":
+            return _wikidata_result(request.language)
+        if request.game_name == "Partial Network Failure":
+            return _wikidata_result(
+                request.language,
+                _wikidata_candidate(
+                    "Q9910",
+                    "Synthetic Partial Network Beacon",
+                    "video game",
+                ),
+            )
+        if request.game_name == "Truthful Empty":
+            return _wikidata_result(request.language)
         if request.game_name in {"Strong Match", "Delayed Match"}:
             return _wikidata_result(
                 request.language,

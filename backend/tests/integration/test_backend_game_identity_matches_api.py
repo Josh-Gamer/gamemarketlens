@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from importlib import import_module
-from typing import cast
+from typing import Any, cast
 
 import pytest
 from fastapi.routing import APIRoute
@@ -249,6 +249,71 @@ def test_partial_and_all_failed_provider_attempts_still_return_http_200_data() -
     assert failed.json()["errors"] == []
     assert failed.json()["data"]["provider_records"] == []
     assert failed.json()["data"]["matches"] == []
+    assert [warning["category"] for warning in failed.json()["warnings"]] == [
+        "identity_provider_failure_count"
+    ]
+    assert "identity_no_matches" not in failed.text
+
+
+@pytest.mark.parametrize(
+    ("category", "message", "required", "forbidden"),
+    [
+        (
+            "identity_upstream",
+            "IGDB could not obtain a trusted upstream token issuance response. No "
+            "retry was attempted. Restart the backend process before another lookup. "
+            "Restart does not prove that an uncertain upstream token was revoked or "
+            "expired.",
+            "Restart the backend process before another lookup",
+            "authentication",
+        ),
+        (
+            "identity_authentication",
+            "The identity provider rejected the backend authentication request.",
+            "rejected the backend authentication request",
+            "network",
+        ),
+        (
+            "identity_cleanup_uncertain",
+            "Game identity lookup is disabled because token issuance or cleanup could "
+            "not be confirmed safely. Restart the backend process before another "
+            "lookup. Restart does not prove that an uncertain upstream token was "
+            "revoked or expired.",
+            "token issuance or cleanup",
+            "synthetic private",
+        ),
+    ],
+)
+def test_api_preserves_fixed_igdb_recovery_guidance_without_shape_change(
+    category: str,
+    message: str,
+    required: str,
+    forbidden: str,
+) -> None:
+    with _client(
+        _FakeIgdb(error=IdentityServiceError(cast(Any, category), message, 503)),
+        _FakeWikidata(_wikidata_result()),
+    ) as client:
+        response = client.post(
+            _PATH,
+            json={"game_name": "Synthetic Lantern", "language": "en-US"},
+        )
+    assert response.status_code == 200
+    payload = response.json()
+    assert set(payload) == {"data", "warnings", "errors"}
+    assert payload["errors"] == []
+    statuses = payload["data"]["provider_statuses"]
+    assert [status["provider"] for status in statuses] == ["wikidata", "igdb"]
+    assert statuses[1]["error_category"] == category
+    assert statuses[1]["message"] == f"IGDB: {message}"
+    assert required in response.text
+    assert forbidden.casefold() not in statuses[1]["message"].casefold()
+    assert "Igdb" not in response.text
+    assert payload["data"]["matches"]
+    assert [warning["category"] for warning in payload["warnings"]] == [
+        "identity_partial",
+        "identity_provider_failure_count",
+    ]
 
 
 def test_strict_request_query_and_body_fail_with_safe_identity_input() -> None:

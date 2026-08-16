@@ -9,10 +9,12 @@ import pytest
 
 from game_market_intel.identity.game_match_models import (
     GameIdentityMatchResolveRequest,
+    ProviderTerminalStatus,
 )
 from game_market_intel.identity.game_matches import (
     GameIdentityMatchService,
     GameIdentityMatchServiceError,
+    _aggregate_warnings,
     classify_wikidata_game_likeness,
 )
 from game_market_intel.identity.models import (
@@ -240,6 +242,11 @@ async def test_exact_shared_qid_creates_strong_match_and_preserves_records() -> 
         "igdb",
         "wikidata",
     }
+    assert [status.message for status in result.data.provider_statuses] == [
+        "Wikidata returned 1 bounded identity record(s).",
+        "IGDB returned 1 bounded identity record(s).",
+    ]
+    assert "Igdb" not in result.data.model_dump_json()
 
 
 @_async_test
@@ -475,10 +482,9 @@ async def test_both_failed_returns_valid_empty_data_not_global_error() -> None:
         "failed",
         "failed",
     ]
-    assert {warning.category for warning in result.warnings} == {
-        "identity_no_matches",
-        "identity_provider_failure_count",
-    }
+    assert [warning.category for warning in result.warnings] == [
+        "identity_provider_failure_count"
+    ]
 
 
 @_async_test
@@ -490,6 +496,11 @@ async def test_empty_busy_and_upstream_states_are_terminal_without_retry() -> No
         "empty",
         "empty",
     ]
+    assert [status.message for status in empty.data.provider_statuses] == [
+        "Wikidata returned no bounded identity records.",
+        "IGDB returned no bounded identity records.",
+    ]
+    assert [warning.category for warning in empty.warnings] == ["identity_no_matches"]
     assert empty_igdb.calls == empty_wikidata.calls == 1
 
     for category in ("identity_busy", "identity_upstream"):
@@ -504,6 +515,150 @@ async def test_empty_busy_and_upstream_states_are_terminal_without_retry() -> No
         assert partial.data.provider_statuses[1].error_category == category
         assert len(partial.data.provider_records) == 1
         assert igdb.calls == wikidata.calls == 1
+
+
+def test_aggregate_projects_only_fixed_igdb_service_recovery_messages() -> None:
+    safe_cases = (
+        (
+            "identity_upstream",
+            "IGDB could not obtain a trusted upstream token issuance response. No "
+            "retry was attempted. Restart the backend process before another lookup. "
+            "Restart does not prove that an uncertain upstream token was revoked or "
+            "expired.",
+        ),
+        (
+            "identity_authentication",
+            "The identity provider rejected the backend authentication request.",
+        ),
+        (
+            "identity_cleanup_uncertain",
+            "Game identity lookup is disabled because token issuance or cleanup could "
+            "not be confirmed safely. Restart the backend process before another "
+            "lookup. Restart does not prove that an uncertain upstream token was "
+            "revoked or expired.",
+        ),
+    )
+    for category, message in safe_cases:
+        result = asyncio.run(
+            _service(
+                _FakeIgdbService(
+                    error=IdentityServiceError(cast(Any, category), message, 503)
+                ),
+                _FakeWikidataService(_wikidata_result()),
+            ).resolve(_request())
+        )
+        igdb_status = result.data.provider_statuses[1]
+        assert igdb_status.message == f"IGDB: {message}"
+        assert "Igdb" not in (igdb_status.message or "")
+        assert "private" not in (igdb_status.message or "")
+
+    private = asyncio.run(
+        _service(
+            _FakeIgdbService(
+                error=IdentityServiceError(
+                    "identity_upstream",
+                    "synthetic private transport https://private.invalid proxy detail",
+                    503,
+                )
+            ),
+            _FakeWikidataService(_wikidata_result()),
+        ).resolve(_request())
+    )
+    private_message = private.data.provider_statuses[1].message or ""
+    assert private_message == "IGDB could not complete the bounded identity request."
+    assert "private" not in private_message
+    assert "https://" not in private_message
+    assert "proxy" not in private_message
+
+
+def _terminal_status(
+    provider: Literal["wikidata", "igdb"],
+    status: Literal["completed", "empty", "unavailable", "failed", "canceled"],
+    *,
+    record_count: int = 0,
+) -> ProviderTerminalStatus:
+    return ProviderTerminalStatus(
+        provider=provider,
+        status=status,
+        record_count=record_count,
+        warning_categories=(),
+        error_category=(
+            None
+            if status in {"completed", "empty"}
+            else "identity_configuration"
+            if status == "unavailable"
+            else "identity_upstream"
+        ),
+        message="Synthetic bounded status.",
+    )
+
+
+@pytest.mark.parametrize(
+    ("statuses", "match_count", "expected"),
+    [
+        (("empty", "empty"), 0, ("identity_no_matches",)),
+        (
+            ("empty", "failed"),
+            0,
+            ("identity_no_matches", "identity_provider_failure_count"),
+        ),
+        (
+            ("completed", "failed"),
+            0,
+            (
+                "identity_no_matches",
+                "identity_partial",
+                "identity_provider_failure_count",
+            ),
+        ),
+        (("failed", "failed"), 0, ("identity_provider_failure_count",)),
+        (
+            ("failed", "unavailable"),
+            0,
+            (
+                "identity_provider_failure_count",
+                "identity_provider_unavailable_count",
+            ),
+        ),
+        (
+            ("completed", "failed"),
+            1,
+            ("identity_partial", "identity_provider_failure_count"),
+        ),
+        (("completed", "completed"), 1, ()),
+        (("canceled", "canceled"), 0, ("identity_provider_failure_count",)),
+        (
+            ("unavailable", "unavailable"),
+            0,
+            ("identity_provider_unavailable_count",),
+        ),
+    ],
+)
+def test_aggregate_warning_matrix_requires_a_truthful_terminal_result_for_no_match(
+    statuses: tuple[str, str],
+    match_count: int,
+    expected: tuple[str, ...],
+) -> None:
+    first_count = 1 if statuses[0] == "completed" else 0
+    second_count = 1 if statuses[1] == "completed" else 0
+    projected = (
+        _terminal_status(
+            "wikidata",
+            cast(Any, statuses[0]),
+            record_count=first_count,
+        ),
+        _terminal_status(
+            "igdb",
+            cast(Any, statuses[1]),
+            record_count=second_count,
+        ),
+    )
+    assert (
+        tuple(
+            warning.category for warning in _aggregate_warnings(projected, match_count)
+        )
+        == expected
+    )
 
 
 def test_aggregate_deadline_publishes_timeout_without_retry(

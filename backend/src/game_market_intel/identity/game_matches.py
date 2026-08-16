@@ -49,6 +49,7 @@ from game_market_intel.identity.service import (
     IdentityResolverService,
     IdentityServiceError,
     IdentityServiceResult,
+    project_identity_service_error_message,
 )
 from game_market_intel.identity.wikidata import (
     WikidataIdentityService,
@@ -233,7 +234,7 @@ class GameIdentityMatchService:
                 data=None,
                 warning_categories=(),
                 error_category=exc.category,
-                message=_provider_error_message("igdb", status, exc.category),
+                message=_igdb_service_error_message(exc),
             )
         return _successful_attempt("igdb", result)
 
@@ -261,11 +262,11 @@ def _successful_attempt(
     result: IdentityServiceResult | WikidataIdentityServiceResult,
 ) -> _ProviderAttempt:
     status: ProviderTerminalState = "completed" if result.data.candidates else "empty"
+    label = _provider_label(provider)
     message = (
-        f"{provider.title()} returned {len(result.data.candidates)} bounded "
-        "identity record(s)."
+        f"{label} returned {len(result.data.candidates)} bounded identity record(s)."
         if result.data.candidates
-        else f"{provider.title()} returned no bounded identity records."
+        else f"{label} returned no bounded identity records."
     )
     return _ProviderAttempt(
         provider=provider,
@@ -282,7 +283,7 @@ def _provider_error_message(
     status: ProviderTerminalState,
     category: IdentityErrorCategory,
 ) -> str:
-    label = "Wikidata" if provider == "wikidata" else "IGDB"
+    label = _provider_label(provider)
     if status == "unavailable":
         return f"{label} identity lookup is not configured for this backend process."
     messages: dict[IdentityErrorCategory, str] = {
@@ -307,6 +308,22 @@ def _provider_error_message(
     return messages[category]
 
 
+def _provider_label(provider: ProviderName) -> str:
+    return "Wikidata" if provider == "wikidata" else "IGDB"
+
+
+def _igdb_service_error_message(error: IdentityServiceError) -> str:
+    """Project only the typed service-owned safe message with a canonical label."""
+
+    safe_message = project_identity_service_error_message(error)
+    if safe_message is not None:
+        return f"{_provider_label('igdb')}: {safe_message}"
+    status: ProviderTerminalState = (
+        "unavailable" if error.category == "identity_configuration" else "failed"
+    )
+    return _provider_error_message("igdb", status, error.category)
+
+
 def _timeout_attempt(provider: ProviderName) -> _ProviderAttempt:
     return _ProviderAttempt(
         provider=provider,
@@ -325,7 +342,10 @@ def _canceled_attempt(provider: ProviderName) -> _ProviderAttempt:
         data=None,
         warning_categories=(),
         error_category="identity_upstream",
-        message=f"{provider.title()} canceled its request without publishing records.",
+        message=(
+            f"{_provider_label(provider)} canceled its request without publishing "
+            "records."
+        ),
     )
 
 
@@ -1110,7 +1130,9 @@ def _aggregate_warnings(
     match_count: int,
 ) -> tuple[GameIdentityMatchServiceWarning, ...]:
     warnings: list[GameIdentityMatchServiceWarning] = []
-    if match_count == 0:
+    if match_count == 0 and any(
+        status.status in {"completed", "empty"} for status in statuses
+    ):
         warnings.append(
             GameIdentityMatchServiceWarning(
                 "identity_no_matches",

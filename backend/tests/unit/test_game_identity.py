@@ -37,7 +37,9 @@ from game_market_intel.identity.service import (
 )
 from game_market_intel.identity.transport import (
     IdentityHttpResponse,
+    IdentityTransportResponseInvalidError,
     IdentityTransportTimeoutError,
+    IdentityTransportUpstreamError,
 )
 
 _REQUEST_ADAPTER: TypeAdapter[IdentityResolveRequest] = TypeAdapter(
@@ -1788,24 +1790,36 @@ def test_malformed_http_200_token_latches_and_later_calls_are_zero() -> None:
     transport.token_response = _json_response({"access_token": _TOKEN})
     service = IdentityResolverService(transport, _CREDENTIALS)
     request = NameIdentityRequest(mode="name", game_name="Synthetic Quest")
-    with pytest.raises(IdentityServiceError):
+    with pytest.raises(IdentityServiceError) as first:
         asyncio.run(service.resolve(request))
+    assert first.value.category == "identity_response_invalid"
+    assert "invalid bounded token-stage response" in first.value.message
+    assert "No retry was attempted" in first.value.message
+    assert "Restart the backend process before another lookup" in first.value.message
     assert transport.calls == ["token"]
     with pytest.raises(IdentityServiceError) as captured:
         asyncio.run(service.resolve(request))
     assert captured.value.category == "identity_cleanup_uncertain"
+    assert "token issuance or cleanup" in captured.value.message
+    assert "Restart the backend process before another lookup" in captured.value.message
+    assert "Restart does not prove" in captured.value.message
     assert transport.calls == ["token"]
 
 
-def test_definitive_token_rejection_does_not_latch_or_retry() -> None:
+@pytest.mark.parametrize("status_code", [400, 401, 403])
+def test_definitive_token_rejection_does_not_latch_or_retry(
+    status_code: int,
+) -> None:
     transport = FakeIdentityTransport()
-    transport.token_response = _json_response({}, status_code=401)
+    transport.token_response = _json_response({}, status_code=status_code)
     service = IdentityResolverService(transport, _CREDENTIALS)
     request = NameIdentityRequest(mode="name", game_name="Synthetic Quest")
     for expected_calls in (1, 2):
         with pytest.raises(IdentityServiceError) as captured:
             asyncio.run(service.resolve(request))
         assert captured.value.category == "identity_authentication"
+        assert "rejected" in captured.value.message
+        assert "network" not in captured.value.message.casefold()
         assert transport.calls == ["token"] * expected_calls
 
 
@@ -1909,11 +1923,65 @@ def test_token_timeout_latches_and_later_lookup_makes_zero_calls() -> None:
     with pytest.raises(IdentityServiceError) as captured:
         asyncio.run(service.resolve(request))
     assert captured.value.category == "identity_timeout"
+    assert "trusted token issuance result" in captured.value.message
+    assert "No retry was attempted" in captured.value.message
+    assert "Restart the backend process before another lookup" in captured.value.message
+    assert "Restart does not prove" in captured.value.message
     assert transport.calls == ["token"]
     with pytest.raises(IdentityServiceError) as latched:
         asyncio.run(service.resolve(request))
     assert latched.value.category == "identity_cleanup_uncertain"
+    assert "token issuance or cleanup" in latched.value.message
     assert transport.calls == ["token"]
+
+
+@pytest.mark.parametrize(
+    ("transport_error", "expected_category", "message_fragment"),
+    [
+        (
+            IdentityTransportUpstreamError(),
+            "identity_upstream",
+            "trusted upstream token issuance response",
+        ),
+        (
+            IdentityTransportResponseInvalidError(),
+            "identity_response_invalid",
+            "invalid bounded token-stage response",
+        ),
+    ],
+)
+def test_token_transport_uncertainty_is_typed_latched_and_restart_scoped(
+    transport_error: BaseException,
+    expected_category: str,
+    message_fragment: str,
+) -> None:
+    transport = FakeIdentityTransport()
+    transport.token_error = transport_error
+    service = IdentityResolverService(transport, _CREDENTIALS)
+    request = NameIdentityRequest(mode="name", game_name="Synthetic Quest")
+
+    with pytest.raises(IdentityServiceError) as first:
+        asyncio.run(service.resolve(request))
+    assert first.value.category == expected_category
+    assert message_fragment in first.value.message
+    assert "No retry was attempted" in first.value.message
+    assert "Restart the backend process before another lookup" in first.value.message
+    assert "Restart does not prove" in first.value.message
+    assert "synthetic-secret" not in str(first.value)
+    assert _TOKEN not in str(first.value)
+    assert transport.calls == ["token"]
+
+    with pytest.raises(IdentityServiceError) as latched:
+        asyncio.run(service.resolve(request))
+    assert latched.value.category == "identity_cleanup_uncertain"
+    assert "token issuance or cleanup" in latched.value.message
+    assert transport.calls == ["token"]
+
+    restarted_transport = FakeIdentityTransport()
+    restarted_service = IdentityResolverService(restarted_transport, _CREDENTIALS)
+    restarted = asyncio.run(restarted_service.resolve(request))
+    assert restarted.data.candidates
+    assert restarted_transport.calls == ["token", "validate", "query", "revoke"]
 
 
 def test_revoke_timeout_discards_candidates_and_latches() -> None:
@@ -1939,7 +2007,9 @@ def test_unexpected_token_transport_failure_latches_and_blocks_later_calls() -> 
     with pytest.raises(IdentityServiceError) as captured:
         asyncio.run(service.resolve(request))
 
-    assert captured.value.category == "identity_authentication"
+    assert captured.value.category == "identity_upstream"
+    assert "No retry was attempted" in captured.value.message
+    assert "Restart the backend process before another lookup" in captured.value.message
     assert "synthetic transport detail" not in str(captured.value)
     assert transport.calls == ["token"]
     with pytest.raises(IdentityServiceError) as latched:

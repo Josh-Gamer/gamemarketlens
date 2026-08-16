@@ -38,6 +38,51 @@ GAMES_TIMEOUT_SECONDS = 8.0
 REVOKE_TIMEOUT_SECONDS = 4.0
 OVERALL_TIMEOUT_SECONDS = 20.0
 
+_TOKEN_LATCHED_MESSAGE = (
+    "Game identity lookup is disabled because token issuance or cleanup could not "
+    "be confirmed safely. Restart the backend process before another lookup. Restart "
+    "does not prove that an uncertain upstream token was revoked or expired."
+)
+_TOKEN_TIMEOUT_MESSAGE = (
+    "IGDB could not obtain a trusted token issuance result before the bounded timeout. "
+    "No retry was attempted. Restart the backend process before another lookup. "
+    "Restart does not prove that an uncertain upstream token was revoked or expired."
+)
+_TOKEN_UPSTREAM_MESSAGE = (
+    "IGDB could not obtain a trusted upstream token issuance response. No retry was "
+    "attempted. Restart the backend process before another lookup. Restart does not "
+    "prove that an uncertain upstream token was revoked or expired."
+)
+_TOKEN_RESPONSE_INVALID_MESSAGE = (
+    "IGDB received an invalid bounded token-stage response, so token issuance could "
+    "not be confirmed safely. No retry was attempted. Restart the backend process "
+    "before another lookup. Restart does not prove that an uncertain upstream token "
+    "was revoked or expired."
+)
+_TOKEN_UNEXPECTED_MESSAGE = (
+    "IGDB could not obtain a trusted token-stage result. No retry was attempted. "
+    "Restart the backend process before another lookup. Restart does not prove that "
+    "an uncertain upstream token was revoked or expired."
+)
+_AUTHENTICATION_REJECTED_MESSAGE = (
+    "The identity provider rejected the backend authentication request."
+)
+_CLEANUP_UNCERTAIN_MESSAGE = (
+    "Token cleanup could not be confirmed. No identity candidates were published, "
+    "and lookup is disabled until the backend process is restarted."
+)
+_AGGREGATE_SAFE_ERROR_MESSAGES = frozenset(
+    {
+        _TOKEN_LATCHED_MESSAGE,
+        _TOKEN_TIMEOUT_MESSAGE,
+        _TOKEN_UPSTREAM_MESSAGE,
+        _TOKEN_RESPONSE_INVALID_MESSAGE,
+        _TOKEN_UNEXPECTED_MESSAGE,
+        _AUTHENTICATION_REJECTED_MESSAGE,
+        _CLEANUP_UNCERTAIN_MESSAGE,
+    }
+)
+
 
 @dataclass(frozen=True)
 class IdentityCredentials:
@@ -99,14 +144,7 @@ class IdentityResolverService:
             if self._authentication_uncertain:
                 raise IdentityServiceError(
                     "identity_cleanup_uncertain",
-                    (
-                        "Game identity lookup is disabled because token cleanup "
-                        "could not be "
-                        "confirmed. Restart the backend process before another "
-                        "lookup; restart "
-                        "does not prove that an uncertain upstream token was revoked "
-                        "or expired."
-                    ),
+                    _TOKEN_LATCHED_MESSAGE,
                     503,
                 )
             if self._credentials is None:
@@ -174,37 +212,29 @@ class IdentityResolverService:
             self._latch()
             raise IdentityServiceError(
                 "identity_timeout",
-                (
-                    "Token acquisition did not complete with a trusted response. "
-                    "Game identity "
-                    "lookup is disabled until the backend process is restarted."
-                ),
+                _TOKEN_TIMEOUT_MESSAGE,
                 503,
             ) from exc
-        except (
-            IdentityTransportUpstreamError,
-            IdentityTransportResponseInvalidError,
-        ) as exc:
+        except IdentityTransportUpstreamError as exc:
             self._latch()
             raise IdentityServiceError(
-                "identity_authentication",
-                (
-                    "Token acquisition ended without a trusted issuance result. "
-                    "Game identity "
-                    "lookup is disabled until the backend process is restarted."
-                ),
+                "identity_upstream",
+                _TOKEN_UPSTREAM_MESSAGE,
+                503,
+            ) from exc
+        except IdentityTransportResponseInvalidError as exc:
+            self._latch()
+            raise IdentityServiceError(
+                "identity_response_invalid",
+                _TOKEN_RESPONSE_INVALID_MESSAGE,
                 502,
             ) from exc
         except Exception as exc:
             self._latch()
             raise IdentityServiceError(
-                "identity_authentication",
-                (
-                    "Token acquisition ended without a trusted issuance result. "
-                    "Game identity "
-                    "lookup is disabled until the backend process is restarted."
-                ),
-                502,
+                "identity_upstream",
+                _TOKEN_UNEXPECTED_MESSAGE,
+                503,
             ) from exc
         if response.status_code != 200:
             _validate_response_bytes(response, TOKEN_RESPONSE_BYTES)
@@ -213,9 +243,13 @@ class IdentityResolverService:
             _validate_response_bytes(response, TOKEN_RESPONSE_BYTES)
             payload = _json_payload(response)
             token = _validate_token_payload(payload)
-        except IdentityServiceError:
+        except IdentityServiceError as exc:
             self._latch()
-            raise
+            raise IdentityServiceError(
+                "identity_response_invalid",
+                _TOKEN_RESPONSE_INVALID_MESSAGE,
+                502,
+            ) from exc
         return token
 
     async def _validate_token(
@@ -354,22 +388,14 @@ class IdentityResolverService:
             self._latch()
             raise IdentityServiceError(
                 "identity_cleanup_uncertain",
-                (
-                    "Token cleanup could not be confirmed. No identity candidates were "
-                    "published, and lookup is disabled until the backend process is "
-                    "restarted."
-                ),
+                _CLEANUP_UNCERTAIN_MESSAGE,
                 503,
             ) from exc
         except Exception as exc:
             self._latch()
             raise IdentityServiceError(
                 "identity_cleanup_uncertain",
-                (
-                    "Token cleanup could not be confirmed. No identity candidates were "
-                    "published, and lookup is disabled until the backend process is "
-                    "restarted."
-                ),
+                _CLEANUP_UNCERTAIN_MESSAGE,
                 503,
             ) from exc
 
@@ -521,28 +547,28 @@ def _json_payload(response: IdentityHttpResponse) -> Any:
 def _validate_token_string(value: Any) -> str:
     if type(value) is not str or not value or value != value.strip():
         raise IdentityServiceError(
-            "identity_authentication",
-            "Twitch returned an invalid app-token response.",
+            "identity_response_invalid",
+            "Twitch returned an invalid bounded app-token response.",
             502,
         )
     try:
         encoded = value.encode("utf-8", "strict")
     except UnicodeEncodeError as exc:
         raise IdentityServiceError(
-            "identity_authentication",
-            "Twitch returned an invalid app-token response.",
+            "identity_response_invalid",
+            "Twitch returned an invalid bounded app-token response.",
             502,
         ) from exc
     if len(value) > 2048 or len(encoded) > 8192:
         raise IdentityServiceError(
-            "identity_authentication",
-            "Twitch returned an invalid app-token response.",
+            "identity_response_invalid",
+            "Twitch returned an invalid bounded app-token response.",
             502,
         )
     if any(ord(character) <= 0x20 or ord(character) == 0x7F for character in value):
         raise IdentityServiceError(
-            "identity_authentication",
-            "Twitch returned an invalid app-token response.",
+            "identity_response_invalid",
+            "Twitch returned an invalid bounded app-token response.",
             502,
         )
     return value
@@ -553,15 +579,15 @@ def _validate_token_payload(payload: Any) -> str:
         {"access_token", "expires_in", "token_type"}
     ):
         raise IdentityServiceError(
-            "identity_authentication",
-            "Twitch returned an invalid app-token response.",
+            "identity_response_invalid",
+            "Twitch returned an invalid bounded app-token response.",
             502,
         )
     token = _validate_token_string(payload["access_token"])
     if type(payload["expires_in"]) is not int or payload["expires_in"] < 1:
         raise IdentityServiceError(
-            "identity_authentication",
-            "Twitch returned an invalid app-token response.",
+            "identity_response_invalid",
+            "Twitch returned an invalid bounded app-token response.",
             502,
         )
     if (
@@ -569,11 +595,19 @@ def _validate_token_payload(payload: Any) -> str:
         or payload["token_type"].casefold() != "bearer"
     ):
         raise IdentityServiceError(
-            "identity_authentication",
-            "Twitch returned an invalid app-token response.",
+            "identity_response_invalid",
+            "Twitch returned an invalid bounded app-token response.",
             502,
         )
     return token
+
+
+def project_identity_service_error_message(error: IdentityServiceError) -> str | None:
+    """Return only a fixed service-owned message approved for aggregate display."""
+
+    if error.message in _AGGREGATE_SAFE_ERROR_MESSAGES:
+        return error.message
+    return None
 
 
 def _validate_validation_payload(payload: Any, expected_client_id: str) -> None:
@@ -661,7 +695,7 @@ def _raise_http_failure(
     if stage in {"token", "validate"} and status in {400, 401, 403}:
         raise IdentityServiceError(
             "identity_authentication",
-            "The identity provider rejected the backend authentication request.",
+            _AUTHENTICATION_REJECTED_MESSAGE,
             502,
         )
     if stage == "games" and status in {401, 403}:

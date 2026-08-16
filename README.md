@@ -321,9 +321,26 @@ python -m pip install -e ".[dev]"
 
 Run FastAPI from the `backend/` working directory:
 
+Without a local environment file, this reads only the current backend process
+environment:
+
 ```powershell
 python -m uvicorn game_market_intel.api.app:app --reload
 ```
+
+To load an optional untracked `backend/.env`, opt in explicitly from `backend/`:
+
+```powershell
+python -m uvicorn `
+  game_market_intel.api.app:app `
+  --reload `
+  --env-file .env
+```
+
+The application factory does not automatically read `.env`; the file is ignored by
+Git and must not be committed or displayed. `GMI_IGDB_CLIENT_ID` and
+`GMI_IGDB_CLIENT_SECRET` must belong to the same Twitch application. OpenAI,
+Project Records, and Report History remain independently configured.
 
 In a second terminal from the repository root:
 
@@ -339,6 +356,9 @@ backend process only when demonstrating Project Records; the browser never
 selects or receives that root. Separately set `GMI_REPORT_HISTORY_ROOT` only to
 enable selected-report capture and the backend history list/read/delete API. A
 blank or unset report root disables capture and makes those routes unavailable.
+Uvicorn defaults to port 8000. If another local process owns that port, choose an
+available loopback port and set `VITE_GMI_BACKEND_ORIGIN` in the frontend process
+to the same origin.
 
 ### Run CLI proofs
 
@@ -511,6 +531,10 @@ GMI_IGDB_CLIENT_SECRET=
 GMI_PROJECT_STORAGE_ROOT=
 GMI_REPORT_HISTORY_ROOT=
 ```
+
+The module application reads the backend process environment by default. It reads
+`backend/.env` only when Uvicorn is started explicitly with `--env-file .env`, as
+shown above.
 
 Missing optional configuration disables only the affected operation. Provider
 failure never silently falls back to mock. Credentials, tokens, Cookies,

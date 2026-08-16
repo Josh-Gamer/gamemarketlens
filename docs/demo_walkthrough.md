@@ -570,6 +570,21 @@ cd backend
 python -m uvicorn game_market_intel.api.app:app --reload
 ```
 
+That command reads only the backend process environment. To use an optional,
+untracked `backend/.env`, add the explicit Uvicorn file option from `backend/`:
+
+```powershell
+python -m uvicorn `
+  game_market_intel.api.app:app `
+  --reload `
+  --env-file .env
+```
+
+The application factory does not load `.env` implicitly. Keep the file untracked
+and never show its values. If port 8000 is already owned, select an available
+loopback port and set `VITE_GMI_BACKEND_ORIGIN` for the frontend process to the
+same origin.
+
 The twenty-three current backend operations are:
 
 ```text

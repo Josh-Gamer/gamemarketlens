@@ -77,3 +77,19 @@ def test_identity_uses_one_explicit_adapter_without_a_provider_registry() -> Non
     assert "self._adapter = adapter or IgdbIdentityAdapter()" in service_source
     assert "provider_registry" not in service_source.casefold()
     assert "fallback" not in service_source.casefold()
+
+
+def test_local_env_loading_is_explicit_documented_and_untracked() -> None:
+    root_readme = _read(REPOSITORY_ROOT, "README.md")
+    backend_readme = _read(BACKEND_ROOT, "README.md")
+    demo = _read(REPOSITORY_ROOT, "docs/demo_walkthrough.md")
+    app_source = _read(BACKEND_ROOT, "src/game_market_intel/api/app.py")
+    gitignore = _read(REPOSITORY_ROOT, ".gitignore").splitlines()
+
+    for documentation in (root_readme, backend_readme, demo):
+        assert "--env-file .env" in documentation
+        assert "does not automatically" in documentation or (
+            "does not load `.env` implicitly" in documentation
+        )
+    assert "load_settings(env_file=None)" in app_source
+    assert ".env" in gitignore

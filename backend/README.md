@@ -9,6 +9,29 @@ this directory. The editable development environment lives at `.venv/`, and an
 optional local configuration file would live at `.env` beside the tracked
 `.env.example` sample.
 
+Start the module application without a local environment file to read only the
+current backend process environment:
+
+```powershell
+python -m uvicorn game_market_intel.api.app:app --reload
+```
+
+To use this directory's optional `.env`, opt in explicitly:
+
+```powershell
+python -m uvicorn `
+  game_market_intel.api.app:app `
+  --reload `
+  --env-file .env
+```
+
+The application factory does not automatically load `.env`. The file is ignored by
+Git and must not be committed or displayed. IGDB client ID and secret settings must
+come from the same Twitch application; OpenAI, Project Records, and Report History
+remain independently configured. Uvicorn defaults to port 8000. If another local
+process owns it, use an available loopback port and set
+`VITE_GMI_BACKEND_ORIGIN` in the frontend process to that same origin.
+
 Checked-in examples, research-report fixtures, sample inputs, and format-only
 templates live under `data/`. Backend diagnostics live under `tools/`.
 
