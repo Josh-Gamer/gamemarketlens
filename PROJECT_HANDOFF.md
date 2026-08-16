@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-08-16
+Last updated: 2026-08-17
 
 ## Authority and repository baseline
 
@@ -9,6 +9,106 @@ Repository: [Josh-Gamer/game-market-intelligence-agent](https://github.com/Josh-
 Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
+
+## Phase 6G-G10B.1.5 — Fact-Local Player-Feedback Trust Filtering and Browser-Assisted Failure-Semantics Alignment
+
+This bounded runtime-hardening delivery started from pushed `main`
+`2292f8d282132eafa7a220e0ba14b4bcc9d15c45`, tree
+`38477ac89a4c7eac31bf42e3f4ef0be921f43e55`, sole parent
+`587783d20923e5233045771308e4b1fec53903ee`. First-pushed material commit
+`6a34c65ff92179e0e90a777ebeaeb33097fcdefa` (`fix: filter invalid player
+feedback facts`) has tree `94c836382062b919831425833bc34e8e77f89ef2`,
+that starting SHA as its sole parent, and exactly 19 files / 1,953 insertions /
+265 deletions. Clean local `main` fast-forwarded without a merge commit; the
+first push advanced only `main`, and native, direct-remote, and authenticated
+GitHub read-back aligned on the material commit with 0/0 ahead/behind.
+
+Player-feedback extraction now separates complete-response structural authority
+from fact-local trust validation. Malformed response shape, missing or extra
+slots, owner/type/classification/support mismatch, invalid source/locator/base
+fact structure, unknown source ownership, and unexpected internal errors still
+fail the entire operation before selector, report, history, or Project Record.
+Only the dedicated review-trust validation error is filterable. Surviving facts
+retain declared review slot, within-slot ordinal, support mode, deterministic
+ordering, exact source/locator ownership, and lawful selector membership; there
+is no retry, repair, fallback model call, redistribution, or promotion into a
+different slot.
+
+Partial filtering publishes the surviving lawful facts and adds the exact safe
+filtering warning plus a report sampling limitation. If every review fact is
+filtered, the bounded Steam Store and coverage facts may still publish while
+Strengths, Weaknesses, and Player themes remain insufficient and the report
+states the stronger all-filtered limitation. Direct and browser-assisted routes
+share the same filtering core, warning order, selector behavior, stored history,
+and reopened/downloaded report bytes. Typed filtering counts and rejected fact
+content remain process-local; no rejected fact text, raw review, source locator,
+model prose, or private diagnostic is projected into the public response or
+history.
+
+Browser-assisted failure presentation now distinguishes a genuine handoff/input
+failure from downstream report-generation failure. A completed browser transfer
+followed by `provider_execution` or another downstream report failure uses
+`Browser access completed; report generation failed`, preserves the prior result,
+binding, and explicit retry path, and does not falsely say `Handoff failed`.
+Recognized Steam page/identity/capsule contract failures retain `Handoff failed`;
+unknown or mixed failures use the neutral `Browser-assisted report failed`.
+Successful main-route completion and all failure states retain deterministic
+heading focus and announcement ownership.
+
+Verification passed the 308-test focused backend contract set before the final
+acceptance-harness-only failure injection, the 120-test provider/API focus after
+that injection, Ruff format over 198 Python files, Ruff lint, strict mypy over
+190 source/test files, and clean plus exact seven-variable-hostile full offline
+pytest at 1,961/1,961 each. Clean and hostile canonical CLI verification each
+passed 7 paths / 8 outputs with fixture/mock only, outbound guard, and zero live
+provider calls. Inventory remained 26/26, and the player-feedback/synthesis v6
+prompt hashes stayed byte-identical.
+
+Frontend verification passed typecheck, 81 focused tests across 5 files,
+858/858 default-parallel tests across 52 files, and a 636-module production
+build. The eager entry is 611,398 B raw; exactly one visible unsuppressed Vite
+size advisory remains. The production WebExtension stayed byte-identical and
+passed typecheck, 69/69 tests across 12 files, and 13-module production plus
+15-module acceptance builds.
+
+Synthetic and user-driven real Chrome acceptance used only loopback services,
+synthetic source pages, and injected fake providers. At real Chrome 200%, direct
+and real unpacked-extension browser-assisted flows passed partial filtering,
+all-review-facts-filtered base-only publication, latest-five capture/reopen,
+exact stored limitations, survivor-only selection, stable URL/state, focus, and
+clean page console. Browser access followed by a provider failure showed the
+new downstream wording, while an injected typed source-structure failure showed
+the genuine `Handoff failed` state. Responsive widths 320/390/640 passed without
+horizontal overflow. Native Windows Save As and live providers were **OMITTED —
+NOT PASSED**.
+
+The user separately identified three visual-density issues at Chrome 100%:
+unified-match card spacing, the Search games form balance, and Provider status
+row alignment. They were reproduced as one independent low-risk frontend
+hardening candidate and intentionally were not included in G10B.1.5; they need
+separate explicit approval and milestone assignment.
+
+The runtime remains exactly 26 FastAPI operations and 26 health capabilities.
+Schemas `3c.3`, `automatic_research_report_v1`, `general_game_report_v1`, and
+`selected_igdb_wikidata_research_report_v1`; provider/source request contracts;
+generic report paths; dependencies and locks; Environment configuration; and
+storage ownership remain unchanged. No PR, remote feature branch, merge commit,
+force push, repository-metadata, tag, or Release action occurred. Fixed v0.9
+remains tag object `3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and published latest Release ID
+`370723421` with no uploaded assets. This two-file compact correction
+intentionally does not self-record its final SHA.
+
+Phase 6G-G10B.1.5: `Closed`.
+
+Phase 6G-G12.4A: eligible next, not started.
+
+Phase 6G-G12.4B: not started.
+
+Phase 6G-G12.5: not started.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
 
 ## Phase 6G-G10B.1.4 and Maintenance.10C — coordinated contract corrections
 

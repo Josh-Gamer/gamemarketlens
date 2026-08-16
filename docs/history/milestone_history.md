@@ -29,6 +29,62 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G10B.1.5 delivered
+
+This fact-local player-feedback trust-filtering and browser-assisted failure-
+semantics hardening delivery started from pushed `main`
+`2292f8d282132eafa7a220e0ba14b4bcc9d15c45`. First-pushed material commit
+`6a34c65ff92179e0e90a777ebeaeb33097fcdefa`, tree
+`94c836382062b919831425833bc34e8e77f89ef2`, has that starting SHA as its sole
+parent and exactly 19 files / 1,953 insertions / 265 deletions. Local `main`
+fast-forwarded without a merge commit; native, direct-remote, and authenticated
+GitHub first-push read-back aligned at 0/0 ahead/behind.
+
+The player-feedback provider now exposes a private complete structural result.
+Structural/ownership/base-fact violations and unexpected internal errors remain
+fatal before selection or publication. Only the dedicated review-trust error is
+filtered per fact. Survivors preserve declared slot, ordinal, support mode,
+source/locator ownership, and deterministic order; there is no retry, repair,
+fallback model call, redistribution, or slot promotion. Partial and all-filtered
+successes add exact safe warnings and sampling limitations; the latter may retain
+only lawful base/coverage facts while Strengths, Weaknesses, and Player themes
+remain insufficient. Direct and browser routes share filtering, warning order,
+history capture/reopen, and download bytes. Rejected text and typed filtering
+diagnostics remain process-local.
+
+Browser UI semantics now keep genuine typed handoff/input failures under
+`Handoff failed`, classify completed browser access followed by downstream report
+failure as `Browser access completed; report generation failed`, and use a neutral
+fallback for unknown or mixed failures. Prior result/binding/retry continuity,
+heading focus, announcement ownership, URL, and browser storage remain bounded.
+
+Verification passed focused backend sets of 308 tests before the final harness-
+only injection and 120 provider/API tests after it; Ruff format/lint; strict mypy;
+clean and exact seven-variable-hostile full pytest at 1,961/1,961 each; clean and
+hostile CLI at 7 paths / 8 outputs with zero live calls; inventory 26/26;
+frontend typecheck, 81 focused and 858 full tests, and a 636-module build with one
+visible unsuppressed advisory; and byte-identical WebExtension typecheck, 69
+tests, and both builds. Synthetic and real Chrome 200% acceptance passed direct
+and unpacked-extension partial/all-filtered success, history reopen, downstream
+provider failure, genuine typed handoff failure, focus, clean console, and
+320/390/640 reflow. Native Windows Save As and live providers were **OMITTED —
+NOT PASSED**.
+
+Public schemas, report IDs, prompt v6 hashes, exactly 26 operations/capabilities,
+provider/source requests, dependencies, Environment, and storage ownership remain
+unchanged. Three user-reported 100%-zoom identity-search spacing/alignment issues
+were recorded as one separately gated frontend candidate and not implemented in
+this slice. The feature branch stayed local-only; no PR, remote feature branch,
+merge commit, force push, metadata, tag, Release, or asset action occurred. Fixed
+v0.9 remains tag object `3146118e5184a0ed50e0f26ab17e54443a47faa1`,
+peeled target `6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and published latest Release
+ID `370723421` with no uploaded assets. This two-file correction intentionally
+does not self-record its final SHA. Phase 6G-G10B.1.5 is `Closed`; G12.4A is
+eligible next but not started, and G12.4B/G12.5 are not started.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G10B.1.4 and Maintenance.10C delivered
 
 This coordinated backend contract-correction and maintenance delivery started
