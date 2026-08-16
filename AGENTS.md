@@ -719,6 +719,16 @@ output still rejects the complete extraction before trusted IDs or primary
 selection. It adds no source, operation, schema, model call, retry, repair,
 frontend, retention, history, persistence, or live-provider authority.
 
+`Phase 6G-G10B.1.4 — Player-Feedback Quotation-Overlap Prompt and Validator
+Contract Alignment` preserves the same runtime while making the existing exact
+overlap boundary one frozen Python-owned policy shared by deterministic validation
+and provider-visible metadata. English rejects cited-review shared runs of 20 or
+more Unicode scalar values and Simplified Chinese rejects 12 or more; all checked
+fields, cited-review scope, title exception, line-ending behavior, case sensitivity,
+and complete-extraction fail-closed behavior remain fixed. Only the G10B extractor
+advances to prompt v6. The correction adds no source, operation, schema, model call,
+retry, repair, fallback, retention, history, persistence, or live-provider authority.
+
 `Phase 6G-G9B — Explicit Steam AppID Binding and IGDB + Steam Store Two-Source
 Limited Research Report MVP` adds one analyst-reviewed, zero-request Steam AppID/
 expected-title binding to the confirmed IGDB selection and one separate bounded

@@ -7,7 +7,7 @@ import unicodedata
 from collections import Counter
 from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Literal
+from typing import Literal, TypedDict
 
 from game_market_intel.research_reports.fact_budgets import (
     FactExtractionResult,
@@ -25,6 +25,42 @@ from game_market_intel.sources.steam_user_reviews import (
 )
 
 ReviewSupportMode = Literal["positive", "negative", "contested"]
+QuotationOverlapCheckedField = Literal[
+    "subject",
+    "statement",
+    "limitation",
+    "conflict_group",
+]
+
+
+class SteamUserReviewQuotationOverlapThresholds(TypedDict):
+    """Strict JSON-safe language thresholds for provider metadata."""
+
+    english: int
+    schinese: int
+
+
+class SteamUserReviewQuotationOverlapMetadata(TypedDict):
+    """Strict JSON-safe projection of the canonical overlap policy."""
+
+    comparison_unit: Literal["contiguous_unicode_scalars"]
+    checked_fields: list[QuotationOverlapCheckedField]
+    rejection_thresholds: SteamUserReviewQuotationOverlapThresholds
+    cited_reviews_only: bool
+    research_title_exception: bool
+    empty_slot_when_no_compliant_paraphrase: bool
+
+
+@dataclass(frozen=True)
+class SteamUserReviewQuotationOverlapPolicy:
+    """Canonical provider-visible and validator-enforced quotation boundary."""
+
+    comparison_unit: Literal["contiguous_unicode_scalars"]
+    checked_fields: tuple[QuotationOverlapCheckedField, ...]
+    rejection_thresholds: tuple[tuple[SteamReviewLanguage, int], ...]
+    cited_reviews_only: bool
+    research_title_exception: bool
+    empty_slot_when_no_compliant_paraphrase: bool
 
 
 @dataclass(frozen=True)
@@ -36,6 +72,7 @@ class SteamUserReviewWordingPolicy:
     forbidden_generalized_actor_subjects: tuple[str, ...]
     numeric_percentage_claims_forbidden: bool
     preferred_sample_centric_subjects: tuple[str, ...]
+    quotation_overlap_policy: SteamUserReviewQuotationOverlapPolicy
 
 
 @dataclass(frozen=True)
@@ -51,6 +88,21 @@ STEAM_USER_REVIEW_CROSS_LANGUAGE_SUPPORT_POLICY = (
         minimum_references_per_language=(("english", 2), ("schinese", 2)),
         required_language_pairs=("english", "schinese"),
     )
+)
+
+
+STEAM_USER_REVIEW_QUOTATION_OVERLAP_POLICY = SteamUserReviewQuotationOverlapPolicy(
+    comparison_unit="contiguous_unicode_scalars",
+    checked_fields=(
+        "subject",
+        "statement",
+        "limitation",
+        "conflict_group",
+    ),
+    rejection_thresholds=(("english", 20), ("schinese", 12)),
+    cited_reviews_only=True,
+    research_title_exception=True,
+    empty_slot_when_no_compliant_paraphrase=True,
 )
 
 
@@ -92,6 +144,7 @@ STEAM_USER_REVIEW_WORDING_POLICY = SteamUserReviewWordingPolicy(
         "the cited negative items",
         "the cited English and Simplified Chinese items",
     ),
+    quotation_overlap_policy=STEAM_USER_REVIEW_QUOTATION_OVERLAP_POLICY,
 )
 
 _PREFIXES = {
@@ -120,6 +173,41 @@ _GENERALIZED_ACTOR_SUBJECT = re.compile(
     )
     + r")(?=\s|[,:;.!?]|\Z)"
 )
+
+
+def steam_user_review_quotation_overlap_threshold(
+    language: SteamReviewLanguage,
+) -> int:
+    """Return the sole canonical rejection threshold for one review language."""
+
+    for (
+        configured_language,
+        threshold,
+    ) in STEAM_USER_REVIEW_QUOTATION_OVERLAP_POLICY.rejection_thresholds:
+        if configured_language == language:
+            return threshold
+    raise AssertionError("Steam review quotation-overlap language is not configured.")
+
+
+def steam_user_review_quotation_overlap_metadata() -> (
+    SteamUserReviewQuotationOverlapMetadata
+):
+    """Serialize the canonical policy without introducing a second authority."""
+
+    policy = STEAM_USER_REVIEW_QUOTATION_OVERLAP_POLICY
+    return SteamUserReviewQuotationOverlapMetadata(
+        comparison_unit=policy.comparison_unit,
+        checked_fields=list(policy.checked_fields),
+        rejection_thresholds=SteamUserReviewQuotationOverlapThresholds(
+            english=steam_user_review_quotation_overlap_threshold("english"),
+            schinese=steam_user_review_quotation_overlap_threshold("schinese"),
+        ),
+        cited_reviews_only=policy.cited_reviews_only,
+        research_title_exception=policy.research_title_exception,
+        empty_slot_when_no_compliant_paraphrase=(
+            policy.empty_slot_when_no_compliant_paraphrase
+        ),
+    )
 
 
 def steam_user_review_pair_availability(
@@ -273,16 +361,18 @@ def _validate_review_fact(
     prefix_key = "cross" if len(languages) == 2 else next(iter(languages))
     if not draft.statement.startswith(_PREFIXES[prefix_key]):
         _fail("Review statement scope prefix is invalid.")
-    fields = tuple(
-        (field_name, value)
-        for field_name, value in (
-            ("subject", draft.subject),
-            ("statement", draft.statement),
-            ("limitation", draft.limitation),
-            ("conflict_group", draft.conflict_group),
-        )
-        if value is not None
-    )
+    field_values: dict[QuotationOverlapCheckedField, str | None] = {
+        "subject": draft.subject,
+        "statement": draft.statement,
+        "limitation": draft.limitation,
+        "conflict_group": draft.conflict_group,
+    }
+    checked_fields: list[tuple[QuotationOverlapCheckedField, str]] = []
+    for field_name in STEAM_USER_REVIEW_QUOTATION_OVERLAP_POLICY.checked_fields:
+        value = field_values[field_name]
+        if value is not None:
+            checked_fields.append((field_name, value))
+    fields = tuple(checked_fields)
     for field_name, value in fields:
         statement_scope_prefix = (
             _PREFIXES[prefix_key] if field_name == "statement" else None
@@ -303,7 +393,9 @@ def _validate_review_fact(
         .replace("\r", "\n")
     )
     for projection, review_text in zip(projections, review_texts, strict=True):
-        threshold = 20 if projection.language_code == "english" else 12
+        threshold = steam_user_review_quotation_overlap_threshold(
+            projection.language_code
+        )
         _validate_overlap(combined, review_text, threshold, research_title)
 
 

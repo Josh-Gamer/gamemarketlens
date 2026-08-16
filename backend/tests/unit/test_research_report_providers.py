@@ -85,6 +85,7 @@ from game_market_intel.research_reports.steam_user_review_trust import (
     STEAM_USER_REVIEW_CROSS_LANGUAGE_SUPPORT_POLICY,
     STEAM_USER_REVIEW_WORDING_POLICY,
     ReviewSupportMode,
+    steam_user_review_quotation_overlap_metadata,
 )
 from game_market_intel.research_reports.synthesis import (
     ReportCoveragePlan,
@@ -467,7 +468,7 @@ def _review_fact_payload_for_references(
     }
 
 
-def test_player_feedback_v5_prompt_and_canonical_policy_input_are_exact() -> None:
+def test_player_feedback_v6_prompt_and_canonical_policy_input_are_exact() -> None:
     research_object, sources = _player_feedback_materials()
     slots = _empty_player_feedback_slot_payload()
     slots["english_player_feedback_signals"] = (
@@ -496,7 +497,7 @@ def test_player_feedback_v5_prompt_and_canonical_policy_input_are_exact() -> Non
     assert (
         extractor.metadata.prompt_version
         == PLAYER_FEEDBACK_FACT_EXTRACTOR_PROMPT_VERSION
-        == "openai-research-selected-profile-player-feedback-fact-extractor-v5"
+        == "openai-research-selected-profile-player-feedback-fact-extractor-v6"
     )
     assert len(client.responses.calls) == 1
     call = client.responses.calls[0]
@@ -506,7 +507,7 @@ def test_player_feedback_v5_prompt_and_canonical_policy_input_are_exact() -> Non
         "game_market_intel.research_reports.providers.prompts"
     )
     assert call["instructions"] == prompt_root.joinpath(
-        "fact_extractor_selected_profile_player_feedback_v5.txt"
+        "fact_extractor_selected_profile_player_feedback_v6.txt"
     ).read_text(encoding="utf-8")
     serialized_input = str(call["input"])
     payload = json.loads(serialized_input.split("\n", 1)[1].rsplit("\n", 1)[0])
@@ -532,6 +533,7 @@ def test_player_feedback_v5_prompt_and_canonical_policy_input_are_exact() -> Non
         "preferred_sample_centric_subjects": list(
             STEAM_USER_REVIEW_WORDING_POLICY.preferred_sample_centric_subjects
         ),
+        "quotation_overlap_policy": steam_user_review_quotation_overlap_metadata(),
     }
     assert payload["pair_availability"] == {
         "english": True,
@@ -1860,6 +1862,9 @@ def test_report_synthesizer_prompt_assets_and_internal_schema_are_aligned() -> N
         "fact_extractor_selected_profile_player_feedback_v5.txt": (
             "6f7426ee4fc2db9ab0e9c03b5328ffac5909d36ac115c549d7514c3f0af369c8"
         ),
+        "fact_extractor_selected_profile_player_feedback_v6.txt": (
+            "77d727c958e555cb6bf854f1d3f137a9f59b46496913585052ef48ae32d105ec"
+        ),
         "report_synthesizer_v1.txt": (
             "8428e567f7cff8fc4dbec14c443a0bbc89fa4320ea2962a51b25a9cd84e55eac"
         ),
@@ -2055,6 +2060,37 @@ def test_report_synthesizer_prompt_assets_and_internal_schema_are_aligned() -> N
         assert required in normalized_player_feedback_v5
     assert "C:\\" not in player_feedback_v5_text
     assert "/Users/" not in player_feedback_v5_text
+
+    player_feedback_v6_text = prompt_root.joinpath(
+        "fact_extractor_selected_profile_player_feedback_v6.txt"
+    ).read_text(encoding="utf-8")
+    normalized_player_feedback_v6 = " ".join(player_feedback_v6_text.split())
+    for required in (
+        "Every non-null model-owned review fact text field is checked against",
+        "subject, statement, limitation, and conflict_group",
+        "contiguous Unicode scalar values",
+        "only reviews cited by that fact are checked",
+        "shared contiguous run of 20 or more Unicode characters is rejected",
+        "shared contiguous run of 12 or more Unicode characters is rejected",
+        "exactly 19 characters",
+        "exactly 20 characters",
+        "exactly 11 characters",
+        "exactly 12 characters",
+        (
+            "fixed research-object title exception remains controlled only by "
+            "deterministic Python"
+        ),
+        "punctuation-only changes, article changes, or near-verbatim phrase reuse",
+        "return the owning slot as an empty array",
+        "Never repair, retry, rewrite, truncate, or substitute another slot",
+        (
+            "every other support, ownership, wording, identity, and distribution "
+            "rule still applies"
+        ),
+    ):
+        assert required in normalized_player_feedback_v6
+    assert "C:\\" not in player_feedback_v6_text
+    assert "/Users/" not in player_feedback_v6_text
 
     v6_text = prompt_root.joinpath("report_synthesizer_v6.txt").read_text(
         encoding="utf-8"

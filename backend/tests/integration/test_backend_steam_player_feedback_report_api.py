@@ -247,10 +247,12 @@ class _EmptyExtractor:
         *,
         invalid_review: bool = False,
         invalid_support_mode: bool = False,
+        invalid_overlap: bool = False,
     ) -> None:
         self.events = events
         self.invalid_review = invalid_review
         self.invalid_support_mode = invalid_support_mode
+        self.invalid_overlap = invalid_overlap
         self.calls = 0
         self.source_types: list[str] = []
 
@@ -260,7 +262,7 @@ class _EmptyExtractor:
             provider="openai",
             model="bounded-model",
             prompt_version=(
-                "openai-research-selected-profile-player-feedback-fact-extractor-v5"
+                "openai-research-selected-profile-player-feedback-fact-extractor-v6"
             ),
             mode="online",
         )
@@ -388,6 +390,29 @@ class _EmptyExtractor:
                 support_modes={len(facts) - 1: "contested"},
             )
             return extraction
+        if self.invalid_overlap:
+            english_positive = sources[2]
+            collision = english_positive.unstructured_segments[0].text[:20]
+            facts.append(
+                FactDraft(
+                    fact_type="strength_signal",
+                    subject=collision,
+                    statement=(
+                        "Within the recent English Steam review sample, the cited "
+                        "positive items support an abstract synthetic theme."
+                    ),
+                    classification="quotation_summary",
+                    source_references=tuple(
+                        SourceReference(
+                            source_id=(
+                                english_positive.material.source_record.source_id
+                            ),
+                            locator=segment.locator,
+                        )
+                        for segment in english_positive.unstructured_segments[:2]
+                    ),
+                )
+            )
         return FactExtractionResult(facts=tuple(facts))
 
 
@@ -425,12 +450,14 @@ def _runtime(
     steam_error: SteamStoreProductPageError | None = None,
     invalid_review: bool = False,
     invalid_support_mode: bool = False,
+    invalid_overlap: bool = False,
 ) -> tuple[TestClient, _EmptyExtractor, _FirstSelector, list[str]]:
     events: list[str] = []
     extractor = _EmptyExtractor(
         events,
         invalid_review=invalid_review,
         invalid_support_mode=invalid_support_mode,
+        invalid_overlap=invalid_overlap,
     )
     selector = _FirstSelector(events)
 
@@ -670,6 +697,35 @@ def test_invalid_review_support_mode_rejects_all_output_before_selector() -> Non
     assert "structured_facts" not in response.text
 
 
+def test_exact_threshold_overlap_rejects_all_output_before_selector() -> None:
+    client, extractor, selector, events = _runtime(invalid_overlap=True)
+    response = client.post(_PATH, json=_REQUEST)
+    assert response.status_code == 502
+    assert response.headers["cache-control"] == "no-store"
+    assert response.json() == {
+        "data": None,
+        "warnings": [],
+        "errors": [
+            {
+                "category": "provider_execution",
+                "message": (
+                    "The fact-extraction output did not satisfy the required "
+                    "structured contract."
+                ),
+                "field": None,
+            }
+        ],
+    }
+    assert extractor.calls == 1
+    assert selector.calls == 0
+    assert events[-1] == "extract"
+    assert "quotation" not in response.text
+    assert "overlap" not in response.text
+    assert "threshold" not in response.text
+    assert "review:english:positive:01" not in response.text
+    assert "history_capture" not in response.text
+
+
 def test_age_gate_uses_only_new_capability_grant_and_zero_reviews_or_models() -> None:
     client, extractor, selector, events = _runtime(
         steam_error=SteamStoreProductPageError(
@@ -774,3 +830,59 @@ def test_browser_submit_reuses_new_core_once_and_replay_fails_closed() -> None:
     assert replay.headers["cache-control"] == "no-store"
     assert replay.json()["data"] is None
     assert events == before_replay
+
+
+def test_browser_submit_exact_threshold_overlap_returns_same_safe_failure() -> None:
+    client, extractor, selector, events = _runtime(
+        steam_error=SteamStoreProductPageError(
+            "source_age_gate_required",
+            "Steam requires user-completed age verification in a normal browser.",
+            409,
+        ),
+        invalid_overlap=True,
+    )
+    grant = client.post(_PATH, json=_REQUEST)
+    assert grant.status_code == 409
+    begin = client.post(
+        _USER_PAGE_PATH,
+        json={"handoff_stage": "begin", **_REQUEST},
+    )
+    assert begin.status_code == 200
+    pairing = begin.json()["data"]
+    response = client.post(
+        _USER_PAGE_PATH,
+        json={
+            "handoff_stage": "submit",
+            **_REQUEST,
+            "pairing_id": pairing["pairing_id"],
+            "pairing_token": pairing["pairing_token"],
+            "bridge_nonce": pairing["bridge_nonce"],
+            "capture_method": "webextension_active_tab",
+            "capture_protocol": "steam_store_browser_parser_capsule_v1",
+            "page_url": ("https://store.steampowered.com/app/1145360/synthetic_quest/"),
+            "page_html": _BROWSER_CAPSULE,
+        },
+    )
+    assert response.status_code == 502
+    assert response.headers["cache-control"] == "no-store"
+    assert response.json() == {
+        "data": None,
+        "warnings": [],
+        "errors": [
+            {
+                "category": "provider_execution",
+                "message": (
+                    "The fact-extraction output did not satisfy the required "
+                    "structured contract."
+                ),
+                "field": None,
+            }
+        ],
+    }
+    assert extractor.calls == 1
+    assert selector.calls == 0
+    assert events[-1] == "extract"
+    assert "quotation" not in response.text
+    assert "overlap" not in response.text
+    assert "threshold" not in response.text
+    assert "history_capture" not in response.text

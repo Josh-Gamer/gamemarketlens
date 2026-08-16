@@ -553,9 +553,36 @@ class _AcceptanceSelectedIgdbWikidataReportService:
 
 _selected_igdb_wikidata_report = _AcceptanceSelectedIgdbWikidataReportService()
 _steam_events: list[str] = []
-_steam_extractor = getattr(_steam_feedback_test_module, "_EmptyExtractor")(
-    _steam_events
-)
+
+
+class _AcceptanceSteamExtractor:
+    def __init__(self, events: list[str]) -> None:
+        self._delegate = getattr(_steam_feedback_test_module, "_EmptyExtractor")(events)
+
+    @property
+    def metadata(self) -> Any:
+        return self._delegate.metadata
+
+    @property
+    def calls(self) -> int:
+        return cast(int, self._delegate.calls)
+
+    def extract(self, research_object: Any, sources: tuple[Any, ...]) -> Any:
+        provider_source_id = sources[1].material.source_record.provider_source_id
+        invalid_overlap = provider_source_id == "1145366"
+        self._delegate.invalid_overlap = invalid_overlap
+        result = self._delegate.extract(research_object, sources)
+        print(
+            "G10B14_ACCEPTANCE_LEDGER "
+            f"steam_app_id={provider_source_id} extraction_calls={self.calls} "
+            f"selector_calls={_steam_selector.calls} "
+            f"invalid_overlap={invalid_overlap}",
+            flush=True,
+        )
+        return result
+
+
+_steam_extractor = _AcceptanceSteamExtractor(_steam_events)
 _steam_selector = getattr(_steam_feedback_test_module, "_FirstSelector")(_steam_events)
 
 
@@ -612,7 +639,7 @@ class _AcceptanceSteamSource:
                     "The synthetic Steam Store source is temporarily unavailable.",
                     502,
                 )
-        if steam_app_id in {1_145_364, 1_145_365}:
+        if steam_app_id in {1_145_364, 1_145_365, 1_145_366}:
             projection = await self._delegate.acquire(1_145_360, expected_title)
             return replace(
                 projection,

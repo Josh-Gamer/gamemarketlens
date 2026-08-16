@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from dataclasses import FrozenInstanceError, replace
 from datetime import UTC, datetime
 
 import pytest
@@ -32,8 +33,12 @@ from game_market_intel.research_reports.steam_user_review_source_projection impo
 )
 from game_market_intel.research_reports.steam_user_review_trust import (
     STEAM_USER_REVIEW_CROSS_LANGUAGE_SUPPORT_POLICY,
+    STEAM_USER_REVIEW_QUOTATION_OVERLAP_POLICY,
     STEAM_USER_REVIEW_WORDING_POLICY,
     ReviewSupportMode,
+    _validate_overlap,
+    steam_user_review_quotation_overlap_metadata,
+    steam_user_review_quotation_overlap_threshold,
     validate_steam_user_review_extraction,
 )
 from game_market_intel.sources.steam_user_reviews import (
@@ -150,15 +155,19 @@ def _fact(
     fact_type: FactType,
     statement: str,
     references: tuple[SourceReference, ...],
+    *,
+    subject: str = "Bounded fake review aggregate",
+    limitation: str | None = None,
+    conflict_group: str | None = None,
 ) -> FactDraft:
     return FactDraft(
         fact_type=fact_type,
-        subject="Bounded fake review aggregate",
+        subject=subject,
         statement=statement,
         classification="quotation_summary",
         source_references=references,
-        conflict_group=None,
-        limitation=None,
+        conflict_group=conflict_group,
+        limitation=limitation,
     )
 
 
@@ -825,40 +834,238 @@ def test_original_and_nfkc_identity_patterns_are_rejected(identity_text: str) ->
         )
 
 
-def test_overlap_bounds_and_title_allowlist_are_exact_for_both_languages() -> None:
-    cases: tuple[tuple[SteamReviewLanguage, int, str], ...] = (
-        (
-            "english",
-            20,
-            "Within the recent English Steam review sample, ",
-        ),
-        (
-            "schinese",
-            12,
-            "Within the recent Simplified Chinese Steam review sample, ",
-        ),
+def test_quotation_overlap_policy_is_exact_json_safe_and_immutable() -> None:
+    policy = STEAM_USER_REVIEW_QUOTATION_OVERLAP_POLICY
+    assert policy.comparison_unit == "contiguous_unicode_scalars"
+    assert policy.checked_fields == (
+        "subject",
+        "statement",
+        "limitation",
+        "conflict_group",
     )
-    for language, threshold, prefix in cases:
-        material = _material(language, "positive")
-        overlap = material.unstructured_segments[0].text[:threshold]
-        fact = _fact(
-            "strength_signal",
-            prefix + overlap,
-            (_reference(material, 0), _reference(material, 1)),
+    assert policy.rejection_thresholds == (("english", 20), ("schinese", 12))
+    assert policy.cited_reviews_only
+    assert policy.research_title_exception
+    assert policy.empty_slot_when_no_compliant_paraphrase
+    assert steam_user_review_quotation_overlap_threshold("english") == 20
+    assert steam_user_review_quotation_overlap_threshold("schinese") == 12
+    assert steam_user_review_quotation_overlap_metadata() == {
+        "comparison_unit": "contiguous_unicode_scalars",
+        "checked_fields": [
+            "subject",
+            "statement",
+            "limitation",
+            "conflict_group",
+        ],
+        "rejection_thresholds": {"english": 20, "schinese": 12},
+        "cited_reviews_only": True,
+        "research_title_exception": True,
+        "empty_slot_when_no_compliant_paraphrase": True,
+    }
+    with pytest.raises(FrozenInstanceError):
+        policy.comparison_unit = "contiguous_unicode_scalars"  # type: ignore[misc]
+
+
+def _synthetic_overlap_material(
+    language: SteamReviewLanguage,
+    shared_fragment: str,
+    *,
+    first_text: str | None = None,
+) -> ValidatedSteamUserReviewProjectedSourceMaterial:
+    if language == "english":
+        texts = (
+            first_text
+            or f"Synthetic alpha carries#{shared_fragment} after its marker.",
+            "Synthetic beta contains a distinct bounded observation.",
+            "Synthetic gamma contains an uncited isolated observation.",
+            "Synthetic delta contains another unrelated observation.",
         )
-        with pytest.raises(FactProjectionValidationError):
-            validate_steam_user_review_extraction(
-                FactExtractionResult(facts=(fact,)),
-                (material,),
-                research_title="Synthetic Quest",
-                support_modes={0: "positive"},
+    else:
+        texts = (
+            first_text or f"虚构甲在标记后包含井号{shared_fragment}并保持足够长度",
+            "虚构乙包含完全不同的有界观察内容并且保持足够长度",
+            "虚构丙包含未引用的独立观察内容并且保持足够长度",
+            "虚构丁包含另一个不相关观察内容并且保持足够长度",
+        )
+    return _material(language, "positive", texts=texts)
+
+
+def _validate_overlap_fact(
+    material: ValidatedSteamUserReviewProjectedSourceMaterial,
+    *,
+    shared_text: str,
+    field_name: str = "statement",
+    research_title: str = "Synthetic Quest",
+    cited_indexes: tuple[int, int] = (0, 1),
+) -> None:
+    language = material.structured_projection.language_code
+    prefix = (
+        "Within the recent English Steam review sample, "
+        if language == "english"
+        else "Within the recent Simplified Chinese Steam review sample, "
+    )
+    subject = "Bounded synthetic aggregate"
+    statement = prefix + "the cited items support an abstract theme."
+    limitation = None
+    if field_name == "subject":
+        subject = shared_text
+    elif field_name == "statement":
+        statement = prefix + shared_text
+    elif field_name == "limitation":
+        limitation = shared_text
+    else:
+        raise AssertionError("Unsupported synthetic overlap field.")
+    fact = _fact(
+        "strength_signal",
+        statement,
+        tuple(_reference(material, index) for index in cited_indexes),
+        subject=subject,
+        limitation=limitation,
+    )
+    validate_steam_user_review_extraction(
+        FactExtractionResult(facts=(fact,)),
+        (material,),
+        research_title=research_title,
+        support_modes={0: "positive"},
+    )
+
+
+@pytest.mark.parametrize(
+    ("language", "fragment", "lawful_length", "threshold"),
+    [
+        ("english", "ABCDEFGHIJKLMNOPQRSTU", 19, 20),
+        ("schinese", "甲乙丙丁戊己庚辛壬癸子丑寅", 11, 12),
+    ],
+)
+def test_overlap_exact_boundaries_and_longer_runs_fail_closed(
+    language: SteamReviewLanguage,
+    fragment: str,
+    lawful_length: int,
+    threshold: int,
+) -> None:
+    material = _synthetic_overlap_material(language, fragment)
+    _validate_overlap_fact(material, shared_text=fragment[:lawful_length])
+    for rejected_length in (threshold, threshold + 1):
+        with pytest.raises(
+            FactProjectionValidationError,
+            match="overlaps cited review text beyond its quotation bound",
+        ):
+            _validate_overlap_fact(
+                material,
+                shared_text=fragment[:rejected_length],
             )
-        validate_steam_user_review_extraction(
-            FactExtractionResult(facts=(fact,)),
-            (material,),
-            research_title=overlap,
-            support_modes={0: "positive"},
+
+
+@pytest.mark.parametrize("language", ["english", "schinese"])
+@pytest.mark.parametrize("field_name", ["subject", "statement", "limitation"])
+def test_overlap_checks_every_lawful_non_null_review_text_field(
+    language: SteamReviewLanguage,
+    field_name: str,
+) -> None:
+    threshold = steam_user_review_quotation_overlap_threshold(language)
+    fragment = (
+        "ABCDEFGHIJKLMNOPQRSTUV"
+        if language == "english"
+        else "甲乙丙丁戊己庚辛壬癸子丑寅卯"
+    )
+    material = _synthetic_overlap_material(language, fragment)
+    with pytest.raises(
+        FactProjectionValidationError,
+        match="overlaps cited review text beyond its quotation bound",
+    ):
+        _validate_overlap_fact(
+            material,
+            shared_text=fragment[:threshold],
+            field_name=field_name,
         )
+
+
+@pytest.mark.parametrize(
+    ("language", "fragment"),
+    [
+        ("english", "ABCDEFGHIJKLMNOPQRSTUV"),
+        ("schinese", "甲乙丙丁戊己庚辛壬癸子丑寅卯"),
+    ],
+)
+def test_overlap_scope_is_cited_reviews_only_and_title_exception_is_unchanged(
+    language: SteamReviewLanguage,
+    fragment: str,
+) -> None:
+    threshold = steam_user_review_quotation_overlap_threshold(language)
+    material = _synthetic_overlap_material(language, fragment)
+    collision = fragment[:threshold]
+    _validate_overlap_fact(
+        material,
+        shared_text=collision,
+        research_title=collision,
+        field_name="subject",
+    )
+
+    uncited_texts = (
+        "Synthetic alpha contains a safe bounded observation.",
+        "Synthetic beta contains a separate bounded observation.",
+        f"Synthetic uncited item carries {fragment}. ",
+        "Synthetic delta contains an unrelated bounded observation.",
+    )
+    if language == "schinese":
+        uncited_texts = (
+            "虚构甲包含安全的有界观察内容并且保持足够长度",
+            "虚构乙包含另一个有界观察内容并且保持足够长度",
+            f"虚构未引用项包含{fragment}并且保持足够长度",
+            "虚构丁包含不相关的有界观察内容并且保持足够长度",
+        )
+    uncited_material = _material(language, "positive", texts=uncited_texts)
+    _validate_overlap_fact(
+        uncited_material,
+        shared_text=collision,
+        cited_indexes=(0, 1),
+    )
+
+
+def test_overlap_preserves_crlf_case_and_nfkc_behavior() -> None:
+    with pytest.raises(
+        FactProjectionValidationError,
+        match="overlaps cited review text beyond its quotation bound",
+    ):
+        _validate_overlap(
+            "ABCDEFGHIJ\nKLMNOPQRS",
+            "ABCDEFGHIJ\r\nKLMNOPQRSTU",
+            20,
+            "Synthetic Quest",
+        )
+
+    uppercase = "ABCDEFGHIJKLMNOPQRSTUV"
+    uppercase_material = _synthetic_overlap_material("english", uppercase)
+    _validate_overlap_fact(
+        uppercase_material,
+        shared_text=uppercase[:20].lower(),
+    )
+
+    fullwidth = "ＡＢＣＤＥＦＧＨＩＪＫＬＭＮＯＰＱＲＳＴＵＶ"
+    fullwidth_material = _synthetic_overlap_material("english", fullwidth)
+    _validate_overlap_fact(
+        fullwidth_material,
+        shared_text="ABCDEFGHIJKLMNOPQRST",
+    )
+
+
+def test_validator_thresholds_follow_the_canonical_policy_authority(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from game_market_intel.research_reports import steam_user_review_trust
+
+    original = STEAM_USER_REVIEW_QUOTATION_OVERLAP_POLICY
+    monkeypatch.setattr(
+        steam_user_review_trust,
+        "STEAM_USER_REVIEW_QUOTATION_OVERLAP_POLICY",
+        replace(original, rejection_thresholds=(("english", 21), ("schinese", 12))),
+    )
+    material = _synthetic_overlap_material("english", "ABCDEFGHIJKLMNOPQRSTU")
+    _validate_overlap_fact(
+        material,
+        shared_text="ABCDEFGHIJKLMNOPQRST",
+        field_name="subject",
+    )
 
 
 def test_cross_language_support_requires_both_atomic_language_pairs() -> None:

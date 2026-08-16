@@ -41,6 +41,7 @@ from game_market_intel.research_reports.steam_user_review_trust import (
     STEAM_USER_REVIEW_WORDING_POLICY,
     ReviewSupportMode,
     steam_user_review_pair_availability,
+    steam_user_review_quotation_overlap_metadata,
     validate_steam_user_review_extraction,
 )
 from game_market_intel.research_reports.synthesis import (
@@ -63,7 +64,7 @@ SELECTED_IGDB_WIKIDATA_PROFILE_FACT_EXTRACTOR_PROMPT_VERSION = (
     "openai-research-selected-igdb-wikidata-profile-fact-extractor-v1"
 )
 PLAYER_FEEDBACK_FACT_EXTRACTOR_PROMPT_VERSION = (
-    "openai-research-selected-profile-player-feedback-fact-extractor-v5"
+    "openai-research-selected-profile-player-feedback-fact-extractor-v6"
 )
 REPORT_SYNTHESIZER_PROMPT_VERSION = "openai-research-report-synthesizer-v6"
 _FACT_EXTRACTION_OUTPUT_INVALID_MESSAGE = (
@@ -844,6 +845,9 @@ def _serialize_player_feedback_extractor_input(
             "preferred_sample_centric_subjects": list(
                 STEAM_USER_REVIEW_WORDING_POLICY.preferred_sample_centric_subjects
             ),
+            "quotation_overlap_policy": (
+                steam_user_review_quotation_overlap_metadata()
+            ),
         },
         "sources": serialized_sources,
     }
@@ -1077,7 +1081,7 @@ class OpenAIPlayerFeedbackStructuredFactExtractor:
         self._client = client
         self._model = model
         self._instructions = _load_prompt(
-            "fact_extractor_selected_profile_player_feedback_v5.txt"
+            "fact_extractor_selected_profile_player_feedback_v6.txt"
         )
         self._metadata = ProviderStageMetadata(
             provider="openai",

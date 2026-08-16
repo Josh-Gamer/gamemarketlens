@@ -1563,7 +1563,11 @@ direct operation and sole twentieth browser-continuation operation for bounded
 recent English/Simplified-Chinese player-feedback samples over the same explicit
 identity binding. It publishes aggregate English paraphrases and count-only
 coverage without report history, persistence, representative-market meaning, or
-live-provider acceptance. Steam discovery/auto-match,
+live-provider acceptance. G10B.1.4 exposes the unchanged deterministic quotation-
+overlap validator boundary through one Python-owned provider metadata policy and
+the G10B-only v6 extractor prompt: cited English review runs reject at 20 Unicode
+scalar values and cited Simplified-Chinese review runs reject at 12, before trusted
+fact IDs or primary selection. Steam discovery/auto-match,
 representative market evidence, non-game filtering, candidate source-detail links,
 Wikidata detail, additional live sources, persistence, and latest-five history
 remain separately gated.
