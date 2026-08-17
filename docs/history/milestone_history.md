@@ -29,6 +29,66 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G11D.2B.1 delivered
+
+This frontend-only primary-search presentation hardening started from pushed
+`main` `80b550d165a5e49b508e724c0f484a861b65d88b`. First-pushed material commit
+`c572f3169f3bc2c65daddbfb0e7921ae2af7c958`, tree
+`c90f8e3163a2b3ce9c54f3adeb88e683e1798997`, has that starting SHA as its sole
+parent and exactly 4 files / 183 insertions / 6 deletions. Local `main`
+fast-forwarded without a merge commit; native, direct-remote, and authenticated
+GitHub first-push read-back aligned at 0/0 ahead/behind.
+
+The Search fields now top-align without the stretched empty band and their direct
+disclosures/actions retain one coherent rhythm. Unified-match cards use an
+explicit 16 px outer grid, stable title/badge/action grouping, and bounded wide
+Select action. Provider status uses its own label and chip/message grid with a
+24 px aligned wide first line and narrow stacking. During acceptance the user
+explicitly added the shared header issue to this slice: constrained closed actions
+now form one column, and open Backend details uses a full-width state-aware header
+column instead of bottom-aligning a tall right side beside a large blank region.
+Only the two owning CSS modules changed; no TSX, wording, semantics, request,
+state, workflow, backend, schema, provider, model, storage, dependency, or
+WebExtension production behavior changed.
+
+The exact 320/390/640/768/1024/1280/1440 matrix passed selectable,
+non-selectable, partial-provider, and closed/open-header states without overflow,
+duplicate IDs, critical clipping, or rhythm failure. Real Chrome 100% and
+user-established 200% passed form, status, long-card, header, keyboard disclosure,
+focus, console, URL, and empty browser-storage checks. Selection focused the
+selected-identity heading; Clear returned focus to Search; both actions emitted no
+request.
+
+Frontend verification passed typecheck, 39 focused tests, 858/858
+default-parallel tests across 52 files, and a 636-module build. The final bundle
+retained 398 unique modules, 326 initial modules, 12 dynamic edges, 611,398 B raw
+entry, no secondary leakage, and exactly one existing unsuppressed size advisory;
+JS raw stayed byte-equal while bounded CSS grew by 1,942 B raw / 241 B gzip.
+Byte-identical backend preservation passed Ruff, strict mypy, 131 focused tests,
+clean/hostile pytest at 1,961/1,961, and both canonical CLI runs. Byte-identical
+WebExtension preservation passed typecheck, 69 tests, both builds, and production-
+tree comparison.
+
+The refreshed synthetic-only primary screenshot is 1765 x 1500, 261,950 bytes,
+SHA-256 `1fbdfff47bfa921e0253f8da748bb050c0dfa863339c4ee320a0a73d3b0b339b`;
+metadata/privacy checks passed and the other two current screenshots stayed
+byte-identical. Native Windows Save As and live providers were **OMITTED — NOT
+PASSED**.
+
+The feature branch stayed local-only; no PR, remote feature branch, merge commit,
+force push, metadata, tag, or Release action occurred. The exact prior external
+cache root was already absent; task services/ports were stopped/released, and the
+new exact GUID root was removed from its original location to the Windows Recycle
+Bin. Runtime remains 26 operations / 26 health capabilities. Fixed v0.9 remains
+tag object `3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and published latest asset-free
+Release `370723421`. This two-file correction intentionally does not self-record
+its final SHA. Phase 6G-G11D.2B.1 is `Closed`; G12.4A is eligible next but not
+started, and G12.4B/G12.5 are not started.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G10B.1.5 delivered
 
 This fact-local player-feedback trust-filtering and browser-assisted failure-

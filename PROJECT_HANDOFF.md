@@ -10,6 +10,105 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G11D.2B.1 — Primary Search Density, Unified-Match Card Spacing, and Provider-Status Alignment Hardening
+
+This frontend-only bounded presentation-hardening delivery started from pushed
+`main` `80b550d165a5e49b508e724c0f484a861b65d88b`, tree
+`582d74c2a98de78bc42416aa31738aaf9bb22cad`, sole parent
+`6a34c65ff92179e0e90a777ebeaeb33097fcdefa`. First-pushed material commit
+`c572f3169f3bc2c65daddbfb0e7921ae2af7c958` (`fix: tighten primary search
+presentation`) has tree `c90f8e3163a2b3ce9c54f3adeb88e683e1798997`, that
+starting SHA as its sole parent, and exactly 4 files / 183 insertions / 6
+deletions. Clean local `main` fast-forwarded without a merge commit; the first
+push advanced only `main`, and native, direct-remote, and authenticated GitHub
+read-back aligned on the material commit with 0/0 ahead/behind.
+
+The Search form now top-aligns its primary controls, gives the language field a
+bounded readable width, and removes only the direct disclosure/action top-margin
+duplication, eliminating the prior stretched empty band. Unified-match cards now
+own an explicit 16 px outer rhythm, a stable title/badge/action group, and a
+bounded wide Select action while retaining narrow full-width wrapping. Provider
+status owns a fixed wide label column plus chip/message grid; labels use a 24 px
+centered first-line box and retain the existing narrow stack. The user separately
+approved the same slice to correct the awkward shared header action cluster at
+real Chrome 200% and the large blank region produced by open Backend details at
+100%; the existing shared header CSS now uses a coherent constrained action
+column and a full-width, state-aware open-details column. Production changes are
+limited to
+`frontend/src/GameMatchTechnicalPreviewWorkspace.module.css` and
+`frontend/src/styles/app-shell.module.css`; no TSX change was needed.
+
+Visible wording, DOM and focus order, native form/details semantics, `dl`/`dt`/
+`dd`, status announcements, provider/match order, capability truth, eligibility,
+request ownership, selection, report dispatch, URL, and browser storage remain
+unchanged. The request ledger retained health-only mount; one explicit Search
+sent one exact aggregate POST; edits, disclosures, selection, and Clear sent no
+request. Pending/cancel and all-provider-failure presentations remained bounded.
+
+The final synthetic loopback matrix passed selectable, non-selectable, and
+one-provider-partial states at exact widths 320/390/640/768/1024/1280/1440 with
+zero horizontal overflow, duplicate IDs, critical clipping, or card-gap drift.
+Header closed/open containment passed at all seven widths. Real Chrome 100%
+(DPR 1.25, 1536 CSS px) passed the Search, status, card, and header states; the
+header measured 161.2 px closed and 504 px open. User-established real Chrome
+200% (DPR 2.5, 768 CSS px, screen/CSS ratio 2) passed field stacking, 334 px
+closed and 668.8 px open headers, full-width details, no overflow, keyboard
+details operation and visible focus ring. Selection focused `Selected game
+identity`; Clear returned focus to `Search games`. Both zoom states retained a
+clean console, stable URL, and empty local/session/IndexedDB state.
+
+Frontend verification passed typecheck, 39 focused tests across 2 files,
+858/858 default-parallel tests across 52 files, and a 636-module production
+build. One obsolete intermediate-tree full run was intentionally interrupted
+after the user added the header issue and is excluded. Bundle inspection retained
+398 unique modules, 326 initial static-closure modules, 12 dynamic-import edges,
+611,398 B raw eager entry, and zero secondary-entry leakage. Total JS stayed
+930,769 B raw (269,338 B to 269,365 B gzip); total CSS moved from 65,926 B /
+13,751 B gzip to 67,868 B / 13,992 B gzip. Exactly one existing visible
+unsuppressed primary/vendor greater-than-500-kB advisory remains.
+
+Backend production stayed byte-identical and passed Ruff format/lint, strict
+mypy over 190 files, 131 focused tests, clean and exact seven-variable-hostile
+full pytest at 1,961/1,961 each, and clean/hostile canonical CLI verification at
+7 paths / 8 outputs with zero provider calls. WebExtension production,
+configuration, manifest, and lock remained byte-identical and passed typecheck,
+69/69 tests across 12 files, production build, acceptance build, and reproduced
+production-tree comparison.
+
+The current primary-route screenshot was refreshed from the final synthetic-only
+100% Chrome state at 1765 x 1500, 261,950 bytes, SHA-256
+`1fbdfff47bfa921e0253f8da748bb050c0dfa863339c4ee320a0a73d3b0b339b`.
+It contains only IHDR/IDAT/IEND chunks and no local path, credential, private
+browser/account state, real provider response, raw review, or model output. The
+profile/Steam and Structured Review current screenshots remained byte-identical.
+Native Windows Save As and live providers were **OMITTED — NOT PASSED**.
+
+Automatic Environment authority remained healthy; no installation or persistent
+configuration change occurred. The exact prior task-owned external cache root was
+already absent. Task-owned ports 5177/8017 were released, the in-app test tab and
+synthetic backend were stopped, and the exact new GUID-scoped artifact root was
+removed from its original location to the Windows Recycle Bin after validation.
+
+Runtime remains exactly 26 FastAPI operations and 26 health capabilities. No
+backend/API/schema/provider/model/history/dependency/lock/Vite/WebExtension
+production change, PR, remote feature branch, merge commit, force push, metadata,
+tag, or Release action occurred. Fixed v0.9 remains annotated tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and published latest Release ID
+`370723421` with no uploaded assets. This two-file compact correction
+intentionally does not self-record its final SHA.
+
+Phase 6G-G11D.2B.1: `Closed`.
+
+Phase 6G-G12.4A: eligible next, not started.
+
+Phase 6G-G12.4B: not started.
+
+Phase 6G-G12.5: not started.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G10B.1.5 — Fact-Local Player-Feedback Trust Filtering and Browser-Assisted Failure-Semantics Alignment
 
 This bounded runtime-hardening delivery started from pushed `main`
