@@ -6,7 +6,12 @@ from pathlib import Path
 from typing import Any, cast
 
 import pytest
-from report_history_test_support import ELIGIBLE_OPERATIONS, make_request
+from report_history_test_support import (
+    ELIGIBLE_OPERATIONS,
+    make_descriptor,
+    make_request,
+    write_exact_v1_bundle,
+)
 
 from game_market_intel.api.report_history import (
     CAPTURE_FAILURE_WARNING,
@@ -83,6 +88,10 @@ def _public_data(request: AutomaticReportHistorySaveRequest) -> dict[str, Any]:
     return data
 
 
+def _descriptor_for_data(data: dict[str, Any]) -> Any:
+    return make_descriptor(cast(Any, data["operation"]))
+
+
 @pytest.mark.parametrize("operation", ELIGIBLE_OPERATIONS)
 def test_all_seven_public_success_shapes_build_the_exact_save_request(
     operation: str,
@@ -90,23 +99,31 @@ def test_all_seven_public_success_shapes_build_the_exact_save_request(
 ) -> None:
     expected = make_request("report-a11111111111", operation=cast(Any, operation))
 
-    actual = automatic_report_history_save_request(_public_data(expected))
+    actual = automatic_report_history_save_request(
+        _public_data(expected), expected.regeneration_descriptor
+    )
 
     assert actual == expected
     data = _public_data(expected)
     history = AutomaticReportHistoryService(tmp_path / operation)
     unconfigured = capture_successful_automatic_report(
-        data, existing_warnings=(), service=None, response_byte_limit=4 * 1024 * 1024
+        data,
+        existing_warnings=(),
+        regeneration_descriptor=_descriptor_for_data(data),
+        service=None,
+        response_byte_limit=4 * 1024 * 1024,
     )
     saved = capture_successful_automatic_report(
         data,
         existing_warnings=(),
+        regeneration_descriptor=_descriptor_for_data(data),
         service=history,
         response_byte_limit=4 * 1024 * 1024,
     )
     replay = capture_successful_automatic_report(
         data,
         existing_warnings=(),
+        regeneration_descriptor=_descriptor_for_data(data),
         service=history,
         response_byte_limit=4 * 1024 * 1024,
     )
@@ -128,13 +145,16 @@ def test_combined_publication_modes_project_only_collected_source_ids(
         combined_publication_mode=cast(Any, mode),
     )
 
-    actual = automatic_report_history_save_request(_public_data(expected))
+    actual = automatic_report_history_save_request(
+        _public_data(expected), expected.regeneration_descriptor
+    )
 
     assert actual == expected
     history = AutomaticReportHistoryService(tmp_path / mode)
     capture = capture_successful_automatic_report(
         _public_data(expected),
         existing_warnings=(),
+        regeneration_descriptor=expected.regeneration_descriptor,
         service=history,
         response_byte_limit=4 * 1024 * 1024,
     )
@@ -152,11 +172,16 @@ def test_capture_statuses_are_explicit_and_capture_failure_is_non_fatal(
     data = _public_data(request)
 
     unconfigured = capture_successful_automatic_report(
-        data, existing_warnings=(), service=None, response_byte_limit=4 * 1024 * 1024
+        data,
+        existing_warnings=(),
+        regeneration_descriptor=_descriptor_for_data(data),
+        service=None,
+        response_byte_limit=4 * 1024 * 1024,
     )
     saved = capture_successful_automatic_report(
         data,
         existing_warnings=(),
+        regeneration_descriptor=_descriptor_for_data(data),
         service=AutomaticReportHistoryService(tmp_path / "history"),
         response_byte_limit=4 * 1024 * 1024,
     )
@@ -168,6 +193,7 @@ def test_capture_statuses_are_explicit_and_capture_failure_is_non_fatal(
     failed = capture_successful_automatic_report(
         data,
         existing_warnings=(),
+        regeneration_descriptor=_descriptor_for_data(data),
         service=cast(AutomaticReportHistoryService, FailingService()),
         response_byte_limit=4 * 1024 * 1024,
     )
@@ -185,6 +211,7 @@ def test_capture_statuses_are_explicit_and_capture_failure_is_non_fatal(
     cleanup_pending = capture_successful_automatic_report(
         data,
         existing_warnings=(),
+        regeneration_descriptor=_descriptor_for_data(data),
         service=cast(AutomaticReportHistoryService, CleanupPendingService()),
         response_byte_limit=4 * 1024 * 1024,
     )
@@ -215,6 +242,7 @@ def test_worst_case_envelope_is_checked_before_storage(tmp_path: Path) -> None:
         capture_successful_automatic_report(
             data,
             existing_warnings=(),
+            regeneration_descriptor=_descriptor_for_data(data),
             service=cast(AutomaticReportHistoryService, service),
             response_byte_limit=1,
         )
@@ -233,6 +261,7 @@ def test_capture_conflict_is_one_safe_failure_without_retry(tmp_path: Path) -> N
     outcome = capture_successful_automatic_report(
         _public_data(conflict),
         existing_warnings=(),
+        regeneration_descriptor=conflict.regeneration_descriptor,
         service=history,
         response_byte_limit=4 * 1024 * 1024,
     )
@@ -301,6 +330,29 @@ def test_projection_rejects_unknown_operations_and_malformed_browser_handoff() -
     data["source_handoff"] = {**data["source_handoff"], "raw_capture_retained": True}
 
     with pytest.raises(AutomaticReportHistoryApiProjectionError):
-        automatic_report_history_save_request(data)
+        automatic_report_history_save_request(
+            data, make_descriptor(cast(Any, data["operation"]))
+        )
     with pytest.raises(AutomaticReportHistoryApiProjectionError):
-        automatic_report_history_save_request({**data, "operation": "unknown"})
+        automatic_report_history_save_request(
+            {**data, "operation": "unknown"},
+            make_descriptor(cast(Any, data["operation"])),
+        )
+
+
+def test_v1_history_read_download_projection_remains_public_and_unchanged(
+    tmp_path: Path,
+) -> None:
+    root = tmp_path / "history"
+    request = make_request("report-a88888888888")
+    write_exact_v1_bundle(root, request)
+    service = AutomaticReportHistoryService(root)
+
+    projected = history_read_data(
+        service.read(request.run_metadata.report_id)
+    ).model_dump(mode="json")
+
+    assert projected["rendered_markdown"] == request.rendered_markdown
+    assert projected["json_export"] == request.json_export.model_dump(mode="json")
+    assert "regeneration_descriptor" not in projected
+    assert "metadata_version" not in projected

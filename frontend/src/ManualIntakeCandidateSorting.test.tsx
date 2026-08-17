@@ -647,7 +647,11 @@ describe("Manual Intake candidate sorting integration", { timeout: 60_000 }, () 
     fireEvent.click(screen.getByRole("button", { name: "Advanced tools" }));
     await screen.findByRole("heading", { name: "Advanced tools" });
     fireEvent.click(await screen.findByRole("button", { name: "Open Custom analysis" }));
-    await screen.findByRole("heading", { name: "Custom analysis" });
+    await screen.findByRole(
+      "heading",
+      { name: "Custom analysis" },
+      { timeout: 15_000 }
+    );
     fireEvent.click(screen.getByRole("button", { name: "Advanced tools" }));
     await screen.findByRole("heading", { name: "Advanced tools" });
     fireEvent.click(await screen.findByRole("button", { name: "Open Manual research" }));

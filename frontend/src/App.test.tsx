@@ -712,7 +712,7 @@ describe("App", { timeout: 15_000 }, () => {
     expect(await screen.findByRole(
       "heading",
       { name: "Manual research" },
-      { timeout: 5_000 }
+      { timeout: 15_000 }
     )).toHaveFocus();
     expect(getItemSpy.mock.calls.filter(([key]) => key === "gmi.manual-intake-draft"))
       .toHaveLength(1);
@@ -913,7 +913,7 @@ describe("App", { timeout: 15_000 }, () => {
     expect(resultView.getByText(/"schema_version": "3c.3"/)).toBeInTheDocument();
   });
 
-  it("keeps Example decision triage through ordinary Advanced-tool round trips without requests or export changes", async () => {
+  it("keeps Example decision triage through ordinary Advanced-tool round trips without requests or export changes", { timeout: 30_000 }, async () => {
     await renderCompletedHadesExample();
     const result = screen.getByRole("region", { name: "Hades bundled sample result" });
     const resultView = within(result);

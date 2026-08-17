@@ -19,12 +19,18 @@ from game_market_intel.research_reports.published_results import (
     EligibleAutomaticReportOperation,
     RefinementKind,
 )
+from game_market_intel.research_reports.regeneration_descriptors import (
+    AutomaticReportRegenerationDescriptor,
+    regeneration_scope_sha256,
+)
 
 CURRENT_REPORT_HISTORY_INDEX_VERSION: Literal[1] = 1
 CURRENT_REPORT_HISTORY_MANIFEST_VERSION: Literal[1] = 1
-CURRENT_REPORT_HISTORY_METADATA_VERSION: Literal[1] = 1
+REPORT_HISTORY_METADATA_V1: Literal[1] = 1
+CURRENT_REPORT_HISTORY_METADATA_VERSION: Literal[2] = 2
 CURRENT_REPORT_HISTORY_TRANSACTION_VERSION: Literal[1] = 1
-CURRENT_REPORT_HISTORY_LINEAGE_VERSION: Literal[1] = 1
+REPORT_HISTORY_LINEAGE_V1: Literal[1] = 1
+CURRENT_REPORT_HISTORY_LINEAGE_VERSION: Literal[2] = 2
 REPORT_HISTORY_RETENTION_LIMIT: Literal[5] = 5
 
 Sha256 = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
@@ -67,8 +73,7 @@ class AutomaticReportHistoryParentSnapshot(_HistoryModel):
         return self
 
 
-class AutomaticReportHistoryLineage(_HistoryModel):
-    lineage_version: Literal[1] = CURRENT_REPORT_HISTORY_LINEAGE_VERSION
+class _AutomaticReportHistoryLineageBase(_HistoryModel):
     parent_report_id: ReportId | None
     root_report_id: ReportId
     generation_number: int = Field(ge=0, le=1_000_000)
@@ -78,7 +83,7 @@ class AutomaticReportHistoryLineage(_HistoryModel):
     scope_sha256: Sha256
 
     @model_validator(mode="after")
-    def validate_shape(self) -> AutomaticReportHistoryLineage:
+    def validate_shape(self) -> _AutomaticReportHistoryLineageBase:
         if self.refinement_kind == "initial":
             if (
                 self.parent_report_id is not None
@@ -100,6 +105,24 @@ class AutomaticReportHistoryLineage(_HistoryModel):
         return self
 
 
+class AutomaticReportHistoryLineageV1(_AutomaticReportHistoryLineageBase):
+    lineage_version: Literal[1] = REPORT_HISTORY_LINEAGE_V1
+
+
+class AutomaticReportHistoryLineageV2(_AutomaticReportHistoryLineageBase):
+    lineage_version: Literal[2] = CURRENT_REPORT_HISTORY_LINEAGE_VERSION
+
+
+type AutomaticReportHistoryLineageRecord = Annotated[
+    AutomaticReportHistoryLineageV1 | AutomaticReportHistoryLineageV2,
+    Field(discriminator="lineage_version"),
+]
+
+# Compatibility name for checked-in v1 fixtures and callers that intentionally
+# construct an old bundle. Production saves use the explicit v2 class.
+AutomaticReportHistoryLineage = AutomaticReportHistoryLineageV1
+
+
 class AutomaticReportHistoryRetentionMetadata(_HistoryModel):
     policy: Literal["global_latest_five"] = "global_latest_five"
     retention_limit: Literal[5] = REPORT_HISTORY_RETENTION_LIMIT
@@ -111,8 +134,7 @@ class AutomaticReportHistoryRetentionMetadata(_HistoryModel):
     )
 
 
-class AutomaticReportHistoryResultMetadata(_HistoryModel):
-    metadata_version: Literal[1] = CURRENT_REPORT_HISTORY_METADATA_VERSION
+class _AutomaticReportHistoryResultMetadataBase(_HistoryModel):
     report_id: ReportId
     operation: EligibleAutomaticReportOperation
     report_family: AutomaticReportFamily
@@ -128,23 +150,62 @@ class AutomaticReportHistoryResultMetadata(_HistoryModel):
     section_statuses: AutomaticReportSectionStatusSummary
     provider: AutomaticReportProviderSummary
     operation_metadata: AutomaticReportSafeOperationMetadata
-    lineage: AutomaticReportHistoryLineage
     retention: AutomaticReportHistoryRetentionMetadata
 
-    @model_validator(mode="after")
-    def validate_relationships(self) -> AutomaticReportHistoryResultMetadata:
+    def _validate_common_relationships(
+        self, lineage: AutomaticReportHistoryLineageRecord
+    ) -> None:
         _require_utc(self.saved_at, "saved_at")
         _require_utc(self.generated_at, "generated_at")
         if self.operation_metadata.report_family != self.report_family:
             raise ValueError("operation metadata report family is inconsistent")
         if (
-            self.lineage.refinement_kind == "initial"
-            and self.lineage.root_report_id != self.report_id
+            lineage.refinement_kind == "initial"
+            and lineage.root_report_id != self.report_id
         ):
             raise ValueError("initial lineage root must equal the report ID")
-        if self.report_id == self.lineage.parent_report_id:
+        if self.report_id == lineage.parent_report_id:
             raise ValueError("a report cannot be its own direct parent")
+
+
+class AutomaticReportHistoryResultMetadataV1(_AutomaticReportHistoryResultMetadataBase):
+    metadata_version: Literal[1] = REPORT_HISTORY_METADATA_V1
+    lineage: AutomaticReportHistoryLineageV1
+
+    @model_validator(mode="after")
+    def validate_relationships(self) -> AutomaticReportHistoryResultMetadataV1:
+        self._validate_common_relationships(self.lineage)
         return self
+
+
+class AutomaticReportHistoryResultMetadataV2(_AutomaticReportHistoryResultMetadataBase):
+    metadata_version: Literal[2] = CURRENT_REPORT_HISTORY_METADATA_VERSION
+    regeneration_descriptor: AutomaticReportRegenerationDescriptor
+    lineage: AutomaticReportHistoryLineageV2
+
+    @model_validator(mode="after")
+    def validate_relationships(self) -> AutomaticReportHistoryResultMetadataV2:
+        self._validate_common_relationships(self.lineage)
+        if (
+            self.regeneration_descriptor.operation != self.operation
+            or self.regeneration_descriptor.report_family != self.report_family
+        ):
+            raise ValueError("regeneration descriptor report identity is inconsistent")
+        if (
+            regeneration_scope_sha256(self.regeneration_descriptor)
+            != self.lineage.scope_sha256
+        ):
+            raise ValueError("regeneration descriptor scope digest is inconsistent")
+        return self
+
+
+type AutomaticReportHistoryResultMetadataRecord = Annotated[
+    AutomaticReportHistoryResultMetadataV1 | AutomaticReportHistoryResultMetadataV2,
+    Field(discriminator="metadata_version"),
+]
+
+# Compatibility name for explicit v1 fixture construction.
+AutomaticReportHistoryResultMetadata = AutomaticReportHistoryResultMetadataV1
 
 
 class AutomaticReportHistoryArtifactDescriptor(_HistoryModel):

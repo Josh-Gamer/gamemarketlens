@@ -22,6 +22,17 @@ from game_market_intel.research_reports.models import (
     SourceFamily,
     SourceId,
 )
+from game_market_intel.research_reports.regeneration_descriptors import (
+    AutomaticReportRegenerationDescriptor,
+    IgdbGameProfileRegenerationDescriptor,
+    IgdbSteamPlayerFeedbackBrowserRegenerationDescriptor,
+    IgdbSteamPlayerFeedbackRegenerationDescriptor,
+    IgdbSteamStoreBrowserRegenerationDescriptor,
+    IgdbSteamStoreRegenerationDescriptor,
+    IgdbWikidataGameProfileRegenerationDescriptor,
+    WikidataGameProfileRegenerationDescriptor,
+    regeneration_scope_sha256,
+)
 from game_market_intel.research_reports.selected_igdb_wikidata_export import (
     SelectedIgdbWikidataResearchReportJsonExport,
     render_selected_igdb_wikidata_outer_markdown,
@@ -233,9 +244,19 @@ class AutomaticReportHistorySaveRequest(_PublishedModel):
     json_export: PublishedAutomaticReportJson
     run_metadata: AutomaticReportRunMetadata
     operation_metadata: AutomaticReportSafeOperationMetadata
+    regeneration_descriptor: AutomaticReportRegenerationDescriptor
     lineage: AutomaticReportHistoryLineageRequest = Field(
         default_factory=AutomaticReportHistoryLineageRequest
     )
+
+
+class _LegacyAutomaticReportHistoryValidationRequest(_PublishedModel):
+    operation: EligibleAutomaticReportOperation
+    rendered_markdown: str = Field(min_length=1, max_length=1_048_576)
+    json_export: PublishedAutomaticReportJson
+    run_metadata: AutomaticReportRunMetadata
+    operation_metadata: AutomaticReportSafeOperationMetadata
+    lineage: AutomaticReportHistoryLineageRequest
 
 
 class AutomaticReportResearchObjectSummary(_PublishedModel):
@@ -300,6 +321,7 @@ class PersistedAutomaticReportCandidate:
     outer_report: SelectedIgdbWikidataResearchReportJsonExport | None
     run_metadata: AutomaticReportRunMetadata
     operation_metadata: AutomaticReportSafeOperationMetadata
+    regeneration_descriptor: AutomaticReportRegenerationDescriptor | None
     lineage_request: AutomaticReportHistoryLineageRequest
     research_object: AutomaticReportResearchObjectSummary
     sources: tuple[AutomaticReportSourceSummary, ...]
@@ -334,8 +356,38 @@ def canonical_public_json_bytes(value: PublishedAutomaticReportJson) -> bytes:
 def normalize_published_automatic_report(
     request: AutomaticReportHistorySaveRequest,
 ) -> PersistedAutomaticReportCandidate:
-    """Validate and reduce one public result to a storage-safe immutable candidate."""
+    """Validate and reduce one v2 save request to a storage-safe candidate."""
 
+    return _normalize_published_automatic_report(request)
+
+
+def normalize_legacy_published_automatic_report(
+    *,
+    operation: EligibleAutomaticReportOperation,
+    rendered_markdown: str,
+    json_export: PublishedAutomaticReportJson,
+    run_metadata: AutomaticReportRunMetadata,
+    operation_metadata: AutomaticReportSafeOperationMetadata,
+    lineage: AutomaticReportHistoryLineageRequest,
+) -> PersistedAutomaticReportCandidate:
+    """Revalidate one already persisted v1 bundle without inventing intent."""
+
+    return _normalize_published_automatic_report(
+        _LegacyAutomaticReportHistoryValidationRequest(
+            operation=operation,
+            rendered_markdown=rendered_markdown,
+            json_export=json_export,
+            run_metadata=run_metadata,
+            operation_metadata=operation_metadata,
+            lineage=lineage,
+        )
+    )
+
+
+def _normalize_published_automatic_report(
+    request: AutomaticReportHistorySaveRequest
+    | _LegacyAutomaticReportHistoryValidationRequest,
+) -> PersistedAutomaticReportCandidate:
     family = OPERATION_REPORT_FAMILY[request.operation]
     if request.operation_metadata.report_family != family:
         raise PublishedAutomaticReportValidationError(
@@ -389,6 +441,20 @@ def normalize_published_automatic_report(
             "The published automatic-report JSON exceeds its storage bound."
         )
     _validate_operation_metadata(request.operation_metadata, report, outer)
+    regeneration_descriptor = (
+        request.regeneration_descriptor
+        if isinstance(request, AutomaticReportHistorySaveRequest)
+        else None
+    )
+    if regeneration_descriptor is not None:
+        _validate_regeneration_descriptor(
+            regeneration_descriptor,
+            request.operation,
+            family,
+            request.operation_metadata,
+            report,
+            outer,
+        )
 
     statuses: dict[SectionStatus, int] = {
         "available": 0,
@@ -429,7 +495,11 @@ def normalize_published_automatic_report(
         synthesizer_prompt_version=metadata.synthesizer_prompt_version,
         provider_call_count=metadata.provider_call_count,
     )
-    scope_sha256 = _scope_sha256(family, research_object, request.operation_metadata)
+    scope_sha256 = (
+        regeneration_scope_sha256(regeneration_descriptor)
+        if regeneration_descriptor is not None
+        else legacy_scope_sha256(family, research_object, request.operation_metadata)
+    )
     return PersistedAutomaticReportCandidate(
         report_id=report.report_id,
         operation=request.operation,
@@ -438,6 +508,7 @@ def normalize_published_automatic_report(
         outer_report=outer,
         run_metadata=request.run_metadata,
         operation_metadata=request.operation_metadata,
+        regeneration_descriptor=regeneration_descriptor,
         lineage_request=request.lineage,
         research_object=research_object,
         sources=sources,
@@ -447,6 +518,88 @@ def normalize_published_automatic_report(
         report_markdown_bytes=markdown_bytes,
         report_json_bytes=json_bytes,
     )
+
+
+def _validate_regeneration_descriptor(
+    descriptor: AutomaticReportRegenerationDescriptor,
+    operation: EligibleAutomaticReportOperation,
+    family: AutomaticReportFamily,
+    metadata: AutomaticReportSafeOperationMetadata,
+    report: AutomaticResearchReportExport,
+    outer: SelectedIgdbWikidataResearchReportJsonExport | None,
+) -> None:
+    if descriptor.operation != operation or descriptor.report_family != family:
+        raise PublishedAutomaticReportValidationError(
+            "The regeneration descriptor does not match the report operation."
+        )
+    revision = report.research_object.revision
+    if isinstance(descriptor, IgdbGameProfileRegenerationDescriptor):
+        compatible = (
+            isinstance(metadata, IgdbGameProfileOperationMetadata)
+            and str(descriptor.igdb_id) == metadata.igdb_source_id
+            and descriptor.research_object_revision == revision
+        )
+    elif isinstance(descriptor, WikidataGameProfileRegenerationDescriptor):
+        compatible = (
+            isinstance(metadata, WikidataGameProfileOperationMetadata)
+            and descriptor.wikidata_qid == metadata.wikidata_qid
+            and descriptor.selected_match_id == metadata.selected_match_id
+            and descriptor.aggregation_revision == metadata.aggregation_revision
+            and descriptor.selection_revision == metadata.selection_revision
+            and descriptor.selection_revision == revision
+        )
+    elif isinstance(descriptor, IgdbWikidataGameProfileRegenerationDescriptor):
+        binding = outer.selection_binding if outer is not None else None
+        compatible = (
+            isinstance(metadata, IgdbWikidataGameProfileOperationMetadata)
+            and binding is not None
+            and descriptor.selected_match_id == binding.selected_match_id
+            and descriptor.selected_title == binding.selected_title
+            and descriptor.match_classification == binding.match_classification
+            and descriptor.aggregation_revision == binding.aggregation_revision
+            and descriptor.selection_revision == binding.selection_revision
+            and descriptor.selection_revision == revision
+            and descriptor.member_source_references[0].provider_record_id
+            == (
+                metadata.wikidata_qid
+                or descriptor.member_source_references[0].provider_record_id
+            )
+            and str(descriptor.member_source_references[1].provider_record_id)
+            == (
+                metadata.igdb_source_id
+                or str(descriptor.member_source_references[1].provider_record_id)
+            )
+        )
+    elif isinstance(
+        descriptor,
+        (
+            IgdbSteamStoreRegenerationDescriptor,
+            IgdbSteamStoreBrowserRegenerationDescriptor,
+            IgdbSteamPlayerFeedbackRegenerationDescriptor,
+            IgdbSteamPlayerFeedbackBrowserRegenerationDescriptor,
+        ),
+    ):
+        compatible = (
+            isinstance(
+                metadata,
+                (
+                    IgdbSteamStoreOperationMetadata,
+                    IgdbSteamStoreBrowserOperationMetadata,
+                    IgdbSteamPlayerFeedbackOperationMetadata,
+                    IgdbSteamPlayerFeedbackBrowserOperationMetadata,
+                ),
+            )
+            and str(descriptor.igdb_id) == metadata.igdb_source_id
+            and descriptor.steam_app_id == metadata.steam_app_id
+            and descriptor.steam_expected_title == metadata.steam_expected_title
+            and descriptor.research_object_revision == revision
+        )
+    else:
+        compatible = False
+    if not compatible:
+        raise PublishedAutomaticReportValidationError(
+            "The regeneration descriptor is incompatible with the public report."
+        )
 
 
 def _validate_run_metadata(
@@ -603,7 +756,7 @@ def _validate_operation_metadata(
         )
 
 
-def _scope_sha256(
+def legacy_scope_sha256(
     family: AutomaticReportFamily,
     research_object: AutomaticReportResearchObjectSummary,
     metadata: AutomaticReportSafeOperationMetadata,

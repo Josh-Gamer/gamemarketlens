@@ -25,7 +25,11 @@ from game_market_intel.research_reports.published_results import (
     PersistedAutomaticReportCandidate,
     PublishedAutomaticReportJson,
     canonical_public_json_bytes,
+    normalize_legacy_published_automatic_report,
     normalize_published_automatic_report,
+)
+from game_market_intel.research_reports.regeneration_descriptors import (
+    AutomaticReportRegenerationDescriptor,
 )
 from game_market_intel.research_reports.selected_igdb_wikidata_export import (
     SelectedIgdbWikidataResearchReportJsonExport,
@@ -34,6 +38,7 @@ from game_market_intel.storage.errors import (
     AutomaticReportHistoryCleanupError,
     AutomaticReportHistoryConflictError,
     AutomaticReportHistoryNotFoundError,
+    AutomaticReportHistoryRegenerationUnavailableError,
     AutomaticReportHistoryValidationError,
     AutomaticReportHistoryVersionError,
     AutomaticReportHistoryWriteError,
@@ -41,16 +46,17 @@ from game_market_intel.storage.errors import (
 from game_market_intel.storage.report_history_models import (
     CURRENT_REPORT_HISTORY_INDEX_VERSION,
     CURRENT_REPORT_HISTORY_MANIFEST_VERSION,
-    CURRENT_REPORT_HISTORY_METADATA_VERSION,
     CURRENT_REPORT_HISTORY_TRANSACTION_VERSION,
     REPORT_HISTORY_RETENTION_LIMIT,
     AutomaticReportHistoryArtifactDescriptor,
     AutomaticReportHistoryIndex,
     AutomaticReportHistoryIndexEntry,
-    AutomaticReportHistoryLineage,
+    AutomaticReportHistoryLineageV2,
     AutomaticReportHistoryManifest,
     AutomaticReportHistoryParentSnapshot,
-    AutomaticReportHistoryResultMetadata,
+    AutomaticReportHistoryResultMetadataRecord,
+    AutomaticReportHistoryResultMetadataV1,
+    AutomaticReportHistoryResultMetadataV2,
     AutomaticReportHistoryRetentionMetadata,
     AutomaticReportHistoryTransactionManifest,
 )
@@ -108,7 +114,7 @@ def _windows_path_for_containment(path: PureWindowsPath) -> PureWindowsPath:
 @dataclass(frozen=True)
 class StoredAutomaticReportBundle:
     manifest: AutomaticReportHistoryManifest
-    metadata: AutomaticReportHistoryResultMetadata
+    metadata: AutomaticReportHistoryResultMetadataRecord
     report_markdown_bytes: bytes
     report_json_bytes: bytes
 
@@ -116,7 +122,7 @@ class StoredAutomaticReportBundle:
 @dataclass(frozen=True)
 class StoredAutomaticReportSummary:
     entry: AutomaticReportHistoryIndexEntry
-    metadata: AutomaticReportHistoryResultMetadata
+    metadata: AutomaticReportHistoryResultMetadataRecord
 
 
 @dataclass(frozen=True)
@@ -317,6 +323,17 @@ class AutomaticReportHistoryStorage:
                 bundle=bundle,
                 cleanup_pending=state.cleanup_pending,
             )
+
+    def read_regeneration_descriptor(
+        self, report_id: str
+    ) -> AutomaticReportRegenerationDescriptor:
+        detail = self.read(report_id)
+        metadata = detail.bundle.metadata
+        if not isinstance(metadata, AutomaticReportHistoryResultMetadataV2):
+            raise AutomaticReportHistoryRegenerationUnavailableError(
+                "Same-scope regeneration is unavailable for this history record."
+            )
+        return metadata.regeneration_descriptor
 
     def delete(self, report_id: str) -> AutomaticReportHistoryStorageDeleteResult:
         self._validate_report_id(report_id)
@@ -547,13 +564,7 @@ class AutomaticReportHistoryStorage:
             raise AutomaticReportHistoryValidationError(
                 "The history bundle content digest is invalid."
             )
-        metadata = self._parse_internal_model(
-            artifact_bytes["result-metadata.json"],
-            AutomaticReportHistoryResultMetadata,
-            "metadata_version",
-            CURRENT_REPORT_HISTORY_METADATA_VERSION,
-            "result metadata",
-        )
+        metadata = self._parse_result_metadata(artifact_bytes["result-metadata.json"])
         self._validate_manifest_metadata(manifest, metadata)
         markdown = self._strict_text(
             artifact_bytes["report.md"], "stored report Markdown"
@@ -600,8 +611,20 @@ class AutomaticReportHistoryStorage:
             refinement_note=metadata.lineage.refinement_note,
         )
         try:
-            normalized = normalize_published_automatic_report(
-                AutomaticReportHistorySaveRequest(
+            if isinstance(metadata, AutomaticReportHistoryResultMetadataV2):
+                normalized = normalize_published_automatic_report(
+                    AutomaticReportHistorySaveRequest(
+                        operation=metadata.operation,
+                        rendered_markdown=markdown,
+                        json_export=published,
+                        run_metadata=run_metadata,
+                        operation_metadata=metadata.operation_metadata,
+                        regeneration_descriptor=metadata.regeneration_descriptor,
+                        lineage=lineage_request,
+                    )
+                )
+            else:
+                normalized = normalize_legacy_published_automatic_report(
                     operation=metadata.operation,
                     rendered_markdown=markdown,
                     json_export=published,
@@ -609,7 +632,6 @@ class AutomaticReportHistoryStorage:
                     operation_metadata=metadata.operation_metadata,
                     lineage=lineage_request,
                 )
-            )
         except (ValidationError, ValueError):
             raise AutomaticReportHistoryValidationError(
                 "Stored report relationships failed defensive validation."
@@ -639,10 +661,15 @@ class AutomaticReportHistoryStorage:
         self,
         candidate: PersistedAutomaticReportCandidate,
         state: _LoadedState,
-    ) -> AutomaticReportHistoryLineage:
+    ) -> AutomaticReportHistoryLineageV2:
+        descriptor = candidate.regeneration_descriptor
+        if descriptor is None:
+            raise AutomaticReportHistoryValidationError(
+                "A new automatic-report save requires a regeneration descriptor."
+            )
         request = candidate.lineage_request
         if request.refinement_kind == "initial":
-            return AutomaticReportHistoryLineage(
+            return AutomaticReportHistoryLineageV2(
                 parent_report_id=None,
                 root_report_id=candidate.report_id,
                 generation_number=0,
@@ -662,7 +689,16 @@ class AutomaticReportHistoryStorage:
                 "A rerun parent must be active and fully valid."
             )
         parent = parent_bundle.metadata
-        if candidate.scope_sha256 != parent.lineage.scope_sha256:
+        if isinstance(parent, AutomaticReportHistoryResultMetadataV1):
+            raise AutomaticReportHistoryRegenerationUnavailableError(
+                "Same-scope regeneration is unavailable for this history record."
+            )
+        if (
+            candidate.operation != parent.operation
+            or candidate.report_family != parent.report_family
+            or descriptor != parent.regeneration_descriptor
+            or candidate.scope_sha256 != parent.lineage.scope_sha256
+        ):
             raise AutomaticReportHistoryValidationError(
                 "A same-scope rerun changed its bounded research scope."
             )
@@ -678,7 +714,7 @@ class AutomaticReportHistoryStorage:
             research_object_title=parent.research_object.title,
             scope_sha256=parent.lineage.scope_sha256,
         )
-        return AutomaticReportHistoryLineage(
+        return AutomaticReportHistoryLineageV2(
             parent_report_id=parent.report_id,
             root_report_id=parent.lineage.root_report_id,
             generation_number=parent.lineage.generation_number + 1,
@@ -692,9 +728,14 @@ class AutomaticReportHistoryStorage:
         self,
         candidate: PersistedAutomaticReportCandidate,
         saved_at: datetime,
-        lineage: AutomaticReportHistoryLineage,
-    ) -> AutomaticReportHistoryResultMetadata:
-        return AutomaticReportHistoryResultMetadata(
+        lineage: AutomaticReportHistoryLineageV2,
+    ) -> AutomaticReportHistoryResultMetadataV2:
+        descriptor = candidate.regeneration_descriptor
+        if descriptor is None:
+            raise AutomaticReportHistoryValidationError(
+                "A new automatic-report save requires a regeneration descriptor."
+            )
+        return AutomaticReportHistoryResultMetadataV2(
             report_id=candidate.report_id,
             operation=candidate.operation,
             report_family=candidate.report_family,
@@ -712,6 +753,7 @@ class AutomaticReportHistoryStorage:
             section_statuses=candidate.section_statuses,
             provider=candidate.provider,
             operation_metadata=candidate.operation_metadata,
+            regeneration_descriptor=descriptor,
             lineage=lineage,
             retention=AutomaticReportHistoryRetentionMetadata(),
         )
@@ -719,7 +761,7 @@ class AutomaticReportHistoryStorage:
     def _bundle_bytes(
         self,
         candidate: PersistedAutomaticReportCandidate,
-        metadata: AutomaticReportHistoryResultMetadata,
+        metadata: AutomaticReportHistoryResultMetadataV2,
     ) -> tuple[dict[str, bytes], AutomaticReportHistoryManifest]:
         metadata_bytes = _internal_json_bytes(metadata)
         if len(metadata_bytes) > RESULT_METADATA_MAX_BYTES:
@@ -985,10 +1027,13 @@ class AutomaticReportHistoryStorage:
         existing: StoredAutomaticReportBundle,
     ) -> bool:
         metadata = existing.metadata
+        if not isinstance(metadata, AutomaticReportHistoryResultMetadataV2):
+            return False
         return (
             candidate.operation == metadata.operation
             and candidate.report_family == metadata.report_family
             and candidate.operation_metadata == metadata.operation_metadata
+            and candidate.regeneration_descriptor == metadata.regeneration_descriptor
             and candidate.research_object == metadata.research_object
             and candidate.sources == metadata.sources
             and candidate.section_statuses == metadata.section_statuses
@@ -1212,6 +1257,54 @@ class AutomaticReportHistoryStorage:
             )
         return payload
 
+    def _parse_result_metadata(
+        self, payload: bytes
+    ) -> AutomaticReportHistoryResultMetadataRecord:
+        label = "result metadata"
+        raw = self._strict_json_object(payload, label)
+        metadata_version = raw.get("metadata_version")
+        if metadata_version not in {1, 2}:
+            if type(metadata_version) is int:
+                raise AutomaticReportHistoryVersionError(
+                    "The result metadata uses an unsupported version."
+                )
+            raise AutomaticReportHistoryValidationError(
+                "The result metadata has no valid version."
+            )
+        lineage = raw.get("lineage")
+        if not isinstance(lineage, dict):
+            raise AutomaticReportHistoryValidationError(
+                "The result metadata has no valid lineage."
+            )
+        lineage_version = lineage.get("lineage_version")
+        if lineage_version not in {1, 2}:
+            if type(lineage_version) is int:
+                raise AutomaticReportHistoryVersionError(
+                    "The result metadata lineage uses an unsupported version."
+                )
+            raise AutomaticReportHistoryValidationError(
+                "The result metadata lineage has no valid version."
+            )
+        model: type[
+            AutomaticReportHistoryResultMetadataV1
+            | AutomaticReportHistoryResultMetadataV2
+        ] = (
+            AutomaticReportHistoryResultMetadataV1
+            if metadata_version == 1
+            else AutomaticReportHistoryResultMetadataV2
+        )
+        try:
+            validated = model.model_validate_json(payload, strict=True)
+        except ValidationError:
+            raise AutomaticReportHistoryValidationError(
+                "The result metadata failed strict validation."
+            ) from None
+        if _internal_json_bytes(validated) != payload:
+            raise AutomaticReportHistoryValidationError(
+                "The result metadata is not canonical."
+            )
+        return validated
+
     def _parse_internal_model(
         self,
         payload: bytes,
@@ -1314,7 +1407,7 @@ class AutomaticReportHistoryStorage:
     def _validate_manifest_metadata(
         self,
         manifest: AutomaticReportHistoryManifest,
-        metadata: AutomaticReportHistoryResultMetadata,
+        metadata: AutomaticReportHistoryResultMetadataRecord,
     ) -> None:
         if (
             manifest.report_id != metadata.report_id

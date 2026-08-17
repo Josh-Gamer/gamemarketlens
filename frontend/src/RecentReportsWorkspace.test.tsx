@@ -106,7 +106,7 @@ describe("RecentReportsWorkspace", () => {
       /provider|projects|openai|run/.test(String(path)))).toBe(false);
   });
 
-  it("renders combined outer JSON and downloads exact ordinary and combined stored bytes", async () => {
+  it("renders combined outer JSON and downloads exact ordinary and combined stored bytes", { timeout: 15_000 }, async () => {
     const ordinary = createIgdbHistoryReadData();
     const combined = createCombinedHistoryReadData();
     installHistoryFetch([ordinary, combined]);

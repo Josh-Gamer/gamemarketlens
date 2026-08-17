@@ -22,6 +22,9 @@ from game_market_intel.research_reports.published_results import (
     AutomaticReportRunMetadata,
     IgdbGameProfileOperationMetadata,
 )
+from game_market_intel.research_reports.regeneration_descriptors import (
+    IgdbGameProfileRegenerationDescriptor,
+)
 from game_market_intel.services.report_history import AutomaticReportHistoryService
 from game_market_intel.services.research_reports import run_research_report_example
 from game_market_intel.storage.errors import (
@@ -80,6 +83,11 @@ def _request(report_id: str) -> AutomaticReportHistorySaveRequest:
             provider_call_count=provider.provider_call_count,
         ),
         operation_metadata=IgdbGameProfileOperationMetadata(igdb_source_id="123"),
+        regeneration_descriptor=IgdbGameProfileRegenerationDescriptor(
+            igdb_id=123,
+            selected_title="Example",
+            research_object_revision=1,
+        ),
         lineage=AutomaticReportHistoryLineageRequest(
             refinement_kind="initial",
             parent_report_id=None,

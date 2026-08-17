@@ -129,6 +129,9 @@ from game_market_intel.ingestion import (
 )
 from game_market_intel.models import AnalysisExport, AnalysisResult
 from game_market_intel.research_reports.models import ResearchReportResult
+from game_market_intel.research_reports.regeneration_descriptors import (
+    AutomaticReportRegenerationDescriptor,
+)
 from game_market_intel.services.analysis import (
     AnalysisPipelineError,
     run_custom_analysis,
@@ -138,6 +141,15 @@ from game_market_intel.services.projects import (
     ProjectPersistenceService,
 )
 from game_market_intel.services.report_history import AutomaticReportHistoryService
+from game_market_intel.services.report_regeneration_descriptors import (
+    build_igdb_game_profile_descriptor,
+    build_igdb_steam_player_feedback_browser_descriptor,
+    build_igdb_steam_player_feedback_descriptor,
+    build_igdb_steam_store_browser_descriptor,
+    build_igdb_steam_store_descriptor,
+    build_igdb_wikidata_game_profile_descriptor,
+    build_wikidata_game_profile_descriptor,
+)
 from game_market_intel.services.research_reports import (
     ResearchReportPipelineError,
     run_research_report_example,
@@ -1096,6 +1108,7 @@ def create_app(
     def captured_report_response(
         data: dict[str, Any],
         *,
+        regeneration_descriptor: AutomaticReportRegenerationDescriptor,
         response_too_large_message: str,
         warnings: Sequence[ApiWarning] = (),
     ) -> JSONResponse:
@@ -1106,6 +1119,7 @@ def create_app(
             outcome = capture_successful_automatic_report(
                 data,
                 existing_warnings=existing_warnings,
+                regeneration_descriptor=regeneration_descriptor,
                 service=resolve_report_history_service(),
                 response_byte_limit=MAX_RESEARCH_REPORT_API_RESPONSE_BYTES,
             )
@@ -1466,6 +1480,7 @@ def create_app(
                 ),
                 status_code=400,
             )
+        regeneration_descriptor = build_igdb_game_profile_descriptor(report_request)
         try:
             result = await resolved_selected_igdb_report_service.run(report_request)
             data = selected_igdb_research_report_run_data(report_request, result)
@@ -1488,6 +1503,7 @@ def create_app(
             )
         return captured_report_response(
             data,
+            regeneration_descriptor=regeneration_descriptor,
             response_too_large_message=(
                 "The selected-game automatic-report response exceeded its bounded size."
             ),
@@ -1507,6 +1523,7 @@ def create_app(
                 ),
                 status_code=400,
             )
+        regeneration_descriptor = build_wikidata_game_profile_descriptor(report_request)
         try:
             result = await resolved_selected_wikidata_report_service.run(report_request)
             data = selected_wikidata_research_report_run_data(report_request, result)
@@ -1529,6 +1546,7 @@ def create_app(
             )
         return captured_report_response(
             data,
+            regeneration_descriptor=regeneration_descriptor,
             response_too_large_message=(
                 "The exact-QID Wikidata automatic-report response exceeded its "
                 "bounded size."
@@ -1552,6 +1570,9 @@ def create_app(
                 ),
                 status_code=400,
             )
+        regeneration_descriptor = build_igdb_wikidata_game_profile_descriptor(
+            report_request
+        )
         try:
             result = await resolve_selected_igdb_wikidata_report_service().run(
                 report_request
@@ -1587,6 +1608,7 @@ def create_app(
         ]
         return captured_report_response(
             data,
+            regeneration_descriptor=regeneration_descriptor,
             response_too_large_message=(
                 "The combined exact-source automatic-report response exceeded "
                 "its bounded size."
@@ -1608,6 +1630,7 @@ def create_app(
                 ),
                 status_code=400,
             )
+        regeneration_descriptor = build_igdb_steam_store_descriptor(report_request)
         try:
             result = await resolved_selected_igdb_steam_report_service.run(
                 report_request
@@ -1640,6 +1663,7 @@ def create_app(
             )
         return captured_report_response(
             data,
+            regeneration_descriptor=regeneration_descriptor,
             response_too_large_message=(
                 "The limited multi-source automatic-report response exceeded "
                 "its bounded size."
@@ -1678,6 +1702,9 @@ def create_app(
             if not isinstance(handoff_request, SteamBrowserHandoffSubmitRequest):
                 raise RuntimeError("Unexpected Steam browser handoff stage")
             submission = SteamBrowserSubmission.from_request(handoff_request)
+            regeneration_descriptor = build_igdb_steam_store_browser_descriptor(
+                submission.composite
+            )
             browser_run = resolved_selected_igdb_steam_browser_report_service.run(
                 submission,
                 handoff_request.page_html,
@@ -1721,6 +1748,7 @@ def create_app(
             )
         return captured_report_response(
             data,
+            regeneration_descriptor=regeneration_descriptor,
             response_too_large_message=(
                 "The browser-assisted automatic-report response exceeded its "
                 "bounded size."
@@ -1748,6 +1776,9 @@ def create_app(
         async def disconnected() -> bool:
             return await http_request.is_disconnected()
 
+        regeneration_descriptor = build_igdb_steam_player_feedback_descriptor(
+            report_request
+        )
         try:
             result = await resolve_player_feedback_report_service().run(
                 report_request,
@@ -1782,6 +1813,7 @@ def create_app(
             )
         return captured_report_response(
             data,
+            regeneration_descriptor=regeneration_descriptor,
             response_too_large_message=(
                 "The bilingual player-feedback response exceeded its bounded size."
             ),
@@ -1834,6 +1866,11 @@ def create_app(
             if not isinstance(handoff_request, SteamBrowserHandoffSubmitRequest):
                 raise RuntimeError("Unexpected Steam browser handoff stage")
             submission = SteamBrowserSubmission.from_request(handoff_request)
+            regeneration_descriptor = (
+                build_igdb_steam_player_feedback_browser_descriptor(
+                    submission.composite
+                )
+            )
 
             async def disconnected() -> bool:
                 return await http_request.is_disconnected()
@@ -1884,6 +1921,7 @@ def create_app(
             )
         return captured_report_response(
             data,
+            regeneration_descriptor=regeneration_descriptor,
             response_too_large_message=(
                 "The browser-assisted bilingual player-feedback response "
                 "exceeded its bounded size."

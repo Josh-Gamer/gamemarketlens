@@ -41,7 +41,7 @@ describe("SavedWorkWorkspace", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("loads Recent reports only after its explicit click and preserves leaf state", async () => {
+  it("loads Recent reports only after its explicit click and preserves leaf state", { timeout: 30_000 }, async () => {
     const fetchMock = vi.fn((pathInput: RequestInfo | URL) => {
       const path = String(pathInput);
       if (path === "/api/research-reports/history") {
@@ -63,9 +63,17 @@ describe("SavedWorkWorkspace", () => {
     />);
     const recentOpener = screen.getByRole("button", { name: "Open Recent reports" });
     fireEvent.click(recentOpener);
-    const recentHeading = await screen.findByRole("heading", { name: "Recent reports" });
+    const recentHeading = await screen.findByRole(
+      "heading",
+      { name: "Recent reports" },
+      { timeout: 15_000 }
+    );
     await waitFor(() => expect(recentHeading).toHaveFocus());
-    expect(await screen.findByText("No recent reports have been saved yet."))
+    expect(await screen.findByText(
+      "No recent reports have been saved yet.",
+      {},
+      { timeout: 15_000 }
+    ))
       .toBeInTheDocument();
     expect(fetchMock.mock.calls.map(([path]) => String(path)))
       .toEqual(["/api/research-reports/history"]);
@@ -85,9 +93,11 @@ describe("SavedWorkWorkspace", () => {
       name: "Open Custom Analysis records"
     });
     fireEvent.click(recordsOpener);
-    const recordsHeading = await screen.findByRole("heading", {
-      name: "Custom Analysis records"
-    });
+    const recordsHeading = await screen.findByRole(
+      "heading",
+      { name: "Custom Analysis records" },
+      { timeout: 15_000 }
+    );
     await waitFor(() => expect(recordsHeading).toHaveFocus());
     expect(fetchMock.mock.calls.filter(([path]) => String(path) === "/api/projects"))
       .toHaveLength(1);

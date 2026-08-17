@@ -5,7 +5,8 @@
 **Current demonstrated product:** search one game, inspect unified provider-neutral
 matches, select it, generate its supported IGDB-only, Wikidata-only, or combined
 profile, optionally bind Steam when an exact IGDB member exists, inspect evidence,
-and download the current response; bounded Custom Analysis remains secondary.
+and download the current response or reopen an eligible captured report; bounded
+Custom Analysis remains secondary.
 
 **Approved evolution direction:** enter a game name and receive a trustworthy,
 traceable, downloadable game research report that can be refined when needed.
@@ -33,8 +34,10 @@ G12.1/G12.2 separately provide optional backend-only immutable latest-five captu
 and history list/read/delete for eligible public reports. G12.3 ships the nested-
 lazy React Recent reports leaf over those unchanged APIs: read-only reopen, exact
 stored downloads, and confirmed one-record deletion make report continuity usable
-without a provider/source/model request. G10A retains the player-feedback source-method
-planning authority: Valve's documented Steam User Reviews Get List endpoint and
+without a provider/source/model request. G12.4A adds private backend-owned
+regeneration descriptors and metadata/lineage v2 for new saves while keeping exact
+v1 bundles readable; it adds no public regeneration action. G10A retains the
+player-feedback source-method planning authority: Valve's documented Steam User Reviews Get List endpoint and
 its bounded UGC/trust base. G10A.1 freezes the language and sampling contract read
 with it: four fixed English/Simplified-Chinese positive/
 negative strata, no more than four projected reviews per stratum and sixteen
@@ -178,8 +181,9 @@ Markdown/JSON foundation. G2 makes that checked-in proof visible and downloadabl
 G4 implements the selected-game exact-ID IGDB profile branch of Route 3, and G9B
 adds only one explicitly bound Steam Store page in a separate limited branch. G0's
 additional controlled sources, end-to-end multi-source Route 4 orchestration,
-optional refinement, and latest-five history remain unimplemented and separately
-gated.
+and optional refinement remain unimplemented and separately gated. The bounded
+global latest-five automatic-report history and React reopen path are shipped;
+G12.4A only prepares private same-scope request intent for a future approved action.
 
 ## What the project demonstrates
 
@@ -206,7 +210,8 @@ gated.
 - G2.1 derives section status and focus movement locally with no extra request,
   URL/history mutation, or browser-storage mutation;
 - G4 creates exactly one bounded third-party IGDB Source Record, then reuses the
-  same fact/claim/citation pipeline and current-response presenter without history;
+  same fact/claim/citation pipeline and current-response presenter; an eligible
+  success may now be captured by the separately configured generic history layer;
 - G9B preserves that record and adds one bounded official-product-page Steam Store
   record in fixed order; title parity and a required publishable Steam fact gate
   atomic publication, while UI copy rejects representative-market interpretation;
@@ -435,12 +440,14 @@ and multi-user infrastructure remain outside current runtime scope.
   In React, only an explicit bounded Manual Intake Import action reads a selected
   File locally to create non-evidence Candidate rows. Custom does not read File
   contents; Manual Intake handoff constructs new Files from approved mappings.
-- **What persists?** CLI remains explicit-root and metadata-only. A completed
-  React run may also opt into private snapshot/decision sidecars containing only
-  shortlisted generated context, referenced normalized evidence, disposition,
-  and note. Those sidecars are plaintext JSON retained until explicit deletion.
-  The separately consented Manual Intake browser draft remains independent; raw
-  uploads and full generated report snapshots are never retained.
+- **What persists?** CLI Project Records remain explicit-root and metadata-only. A
+  completed Custom Analysis run may also opt into private snapshot/decision
+  sidecars containing only shortlisted generated context, referenced normalized
+  evidence, disposition, and note. Independently, an explicitly configured
+  automatic-report history retains exact eligible public artifacts under a global
+  latest-five policy; new entries also retain the private G12.4A descriptor. The
+  separately consented Manual Intake browser draft remains independent. Raw uploads
+  and provider/browser source material are never retained.
 - **What does OpenAI do?** In current analysis, optional competitor-summary
   generation only. In the independent G1 automatic-report path, optional
   structured fact extraction and fact-reference/primary-membership planning only,

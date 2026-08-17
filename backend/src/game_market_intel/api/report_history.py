@@ -30,6 +30,9 @@ from game_market_intel.research_reports.published_results import (
     WikidataGameProfileOperationMetadata,
     canonical_public_json_bytes,
 )
+from game_market_intel.research_reports.regeneration_descriptors import (
+    AutomaticReportRegenerationDescriptor,
+)
 from game_market_intel.services.report_history import (
     AutomaticReportHistoryDeleteResult,
     AutomaticReportHistoryDetail,
@@ -227,6 +230,7 @@ def capture_successful_automatic_report(
     data: dict[str, Any],
     *,
     existing_warnings: tuple[dict[str, str], ...],
+    regeneration_descriptor: AutomaticReportRegenerationDescriptor,
     service: AutomaticReportHistoryService | None,
     response_byte_limit: int,
 ) -> AutomaticReportHistoryCaptureOutcome:
@@ -252,7 +256,7 @@ def capture_successful_automatic_report(
         )
 
     try:
-        request = automatic_report_history_save_request(data)
+        request = automatic_report_history_save_request(data, regeneration_descriptor)
         result = service.save(request)
     except (
         AutomaticReportHistoryApiProjectionError,
@@ -289,6 +293,7 @@ def projected_history_success_envelope_size(
 
 def automatic_report_history_save_request(
     data: dict[str, Any],
+    regeneration_descriptor: AutomaticReportRegenerationDescriptor,
 ) -> AutomaticReportHistorySaveRequest:
     operation_value = data.get("operation")
     if (
@@ -304,6 +309,7 @@ def automatic_report_history_save_request(
         "json_export": data.get("json_export"),
         "run_metadata": data.get("run_metadata"),
         "operation_metadata": operation_metadata.model_dump(mode="json"),
+        "regeneration_descriptor": regeneration_descriptor.model_dump(mode="json"),
         "lineage": AutomaticReportHistoryLineageRequest(
             refinement_kind="initial",
             parent_report_id=None,

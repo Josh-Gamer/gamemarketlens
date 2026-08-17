@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 from datetime import UTC, datetime
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
 from game_market_intel.config import AppSettings
@@ -24,6 +27,19 @@ from game_market_intel.research_reports.published_results import (
     IgdbSteamStoreOperationMetadata,
     IgdbWikidataGameProfileOperationMetadata,
     WikidataGameProfileOperationMetadata,
+    normalize_legacy_published_automatic_report,
+)
+from game_market_intel.research_reports.regeneration_descriptors import (
+    AutomaticReportRegenerationDescriptor,
+    IgdbGameProfileRegenerationDescriptor,
+    IgdbMemberSourceReferenceDescriptor,
+    IgdbSteamPlayerFeedbackBrowserRegenerationDescriptor,
+    IgdbSteamPlayerFeedbackRegenerationDescriptor,
+    IgdbSteamStoreBrowserRegenerationDescriptor,
+    IgdbSteamStoreRegenerationDescriptor,
+    IgdbWikidataGameProfileRegenerationDescriptor,
+    WikidataGameProfileRegenerationDescriptor,
+    WikidataMemberSourceReferenceDescriptor,
 )
 from game_market_intel.research_reports.selected_igdb_wikidata_export import (
     G11cSelectionBinding,
@@ -156,6 +172,7 @@ def make_request(
             json_export=outer,
             run_metadata=run_metadata,
             operation_metadata=metadata,
+            regeneration_descriptor=make_descriptor(operation),
             lineage=lineage,
         )
     elif operation == "research_report_igdb_steam_store_profile_run":
@@ -192,8 +209,221 @@ def make_request(
         json_export=report,
         run_metadata=run_metadata,
         operation_metadata=metadata,
+        regeneration_descriptor=make_descriptor(operation),
         lineage=lineage,
     )
+
+
+def make_descriptor(
+    operation: EligibleAutomaticReportOperation,
+) -> AutomaticReportRegenerationDescriptor:
+    if operation == "research_report_igdb_game_profile_run":
+        return IgdbGameProfileRegenerationDescriptor(
+            igdb_id=123,
+            selected_title="Example",
+            research_object_revision=1,
+        )
+    if operation == "research_report_wikidata_game_profile_run":
+        return WikidataGameProfileRegenerationDescriptor(
+            wikidata_qid="Q456",
+            selected_title="Example",
+            selected_match_id="gim-111111111111",
+            aggregation_revision="agr-222222222222",
+            selection_revision=1,
+            requested_language="en",
+        )
+    if operation == "research_report_igdb_wikidata_game_profile_run":
+        return IgdbWikidataGameProfileRegenerationDescriptor(
+            selected_match_id="gim-111111111111",
+            selected_title="Example",
+            match_classification="strong_match",
+            aggregation_revision="agr-222222222222",
+            selection_revision=1,
+            member_source_references=(
+                WikidataMemberSourceReferenceDescriptor(
+                    record_id="pir-111111111111",
+                    provider_record_id="Q456",
+                    selected_record_title="Example",
+                ),
+                IgdbMemberSourceReferenceDescriptor(
+                    record_id="pir-222222222222",
+                    provider_record_id=123,
+                    selected_record_title="Example",
+                ),
+            ),
+            requested_language="en",
+        )
+    if operation == "research_report_igdb_steam_store_profile_run":
+        return IgdbSteamStoreRegenerationDescriptor(
+            igdb_id=123,
+            selected_title="Example",
+            steam_app_id=570,
+            steam_expected_title="Example",
+            research_object_revision=1,
+        )
+    if operation == "research_report_igdb_steam_store_browser_page_run":
+        return IgdbSteamStoreBrowserRegenerationDescriptor(
+            igdb_id=123,
+            selected_title="Example",
+            steam_app_id=570,
+            steam_expected_title="Example",
+            research_object_revision=1,
+        )
+    if operation == "research_report_igdb_steam_store_player_feedback_run":
+        return IgdbSteamPlayerFeedbackRegenerationDescriptor(
+            igdb_id=123,
+            selected_title="Example",
+            steam_app_id=570,
+            steam_expected_title="Example",
+            research_object_revision=1,
+        )
+    return IgdbSteamPlayerFeedbackBrowserRegenerationDescriptor(
+        igdb_id=123,
+        selected_title="Example",
+        steam_app_id=570,
+        steam_expected_title="Example",
+        research_object_revision=1,
+    )
+
+
+def write_exact_v1_bundle(
+    storage_root: Path,
+    request: AutomaticReportHistorySaveRequest,
+    *,
+    saved_at: datetime = datetime(2026, 8, 15, tzinfo=UTC),
+) -> None:
+    """Write one deterministic metadata-v1 bundle without the production writer."""
+
+    candidate = normalize_legacy_published_automatic_report(
+        operation=request.operation,
+        rendered_markdown=request.rendered_markdown,
+        json_export=request.json_export,
+        run_metadata=request.run_metadata,
+        operation_metadata=request.operation_metadata,
+        lineage=request.lineage,
+    )
+    report_id = candidate.report_id
+    scope_sha256 = candidate.scope_sha256
+    metadata = {
+        "metadata_version": 1,
+        "report_id": report_id,
+        "operation": candidate.operation,
+        "report_family": candidate.report_family,
+        "saved_at": _utc_json(saved_at),
+        "generated_at": _utc_json(candidate.report.generated_at),
+        "public_schema_version": candidate.report.schema_version,
+        "report_contract_version": candidate.report.report_contract_version,
+        "outer_schema_version": (
+            candidate.outer_report.schema_version
+            if candidate.outer_report is not None
+            else None
+        ),
+        "research_object": candidate.research_object.model_dump(mode="json"),
+        "sources": [item.model_dump(mode="json") for item in candidate.sources],
+        "section_statuses": candidate.section_statuses.model_dump(mode="json"),
+        "provider": candidate.provider.model_dump(mode="json"),
+        "operation_metadata": candidate.operation_metadata.model_dump(mode="json"),
+        "lineage": {
+            "lineage_version": 1,
+            "parent_report_id": None,
+            "root_report_id": report_id,
+            "generation_number": 0,
+            "refinement_kind": "initial",
+            "refinement_note": request.lineage.refinement_note,
+            "parent_snapshot": None,
+            "scope_sha256": scope_sha256,
+        },
+        "retention": {
+            "policy": "global_latest_five",
+            "retention_limit": 5,
+            "automatic_ttl": False,
+            "application_layer_encryption": False,
+            "secure_erase_guaranteed": False,
+            "deletion_mode": "best_effort_filesystem_delete",
+        },
+    }
+    metadata_bytes = _exact_internal_bytes(metadata)
+    artifacts = [
+        _artifact("result-metadata.json", "application/json", metadata_bytes),
+        _artifact(
+            "report.md",
+            "text/markdown; charset=utf-8",
+            candidate.report_markdown_bytes,
+        ),
+        _artifact("report.json", "application/json", candidate.report_json_bytes),
+    ]
+    content_digest = "".join(
+        f"{item['filename']}\0{item['media_type']}\0{item['sha256']}\0"
+        f"{item['byte_count']}\n"
+        for item in artifacts
+    ).encode("utf-8")
+    manifest = {
+        "manifest_version": 1,
+        "report_id": report_id,
+        "operation": candidate.operation,
+        "report_family": candidate.report_family,
+        "saved_at": _utc_json(saved_at),
+        "generated_at": _utc_json(candidate.report.generated_at),
+        "root_report_id": report_id,
+        "parent_report_id": None,
+        "generation_number": 0,
+        "artifacts": artifacts,
+        "bundle_content_sha256": hashlib.sha256(content_digest).hexdigest(),
+    }
+    manifest_bytes = _exact_internal_bytes(manifest)
+    index = {
+        "index_version": 1,
+        "retention_limit": 5,
+        "active_records": [
+            {
+                "report_id": report_id,
+                "operation": candidate.operation,
+                "report_family": candidate.report_family,
+                "saved_at": _utc_json(saved_at),
+                "generated_at": _utc_json(candidate.report.generated_at),
+                "manifest_sha256": hashlib.sha256(manifest_bytes).hexdigest(),
+                "manifest_byte_count": len(manifest_bytes),
+                "root_report_id": report_id,
+                "parent_report_id": None,
+                "generation_number": 0,
+            }
+        ],
+    }
+    history_root = storage_root / "automatic-reports"
+    bundle = history_root / "reports" / report_id
+    bundle.mkdir(parents=True)
+    (bundle / "result-metadata.json").write_bytes(metadata_bytes)
+    (bundle / "report.md").write_bytes(candidate.report_markdown_bytes)
+    (bundle / "report.json").write_bytes(candidate.report_json_bytes)
+    (bundle / "manifest.json").write_bytes(manifest_bytes)
+    (history_root / "index.json").write_bytes(_exact_internal_bytes(index))
+
+
+def _artifact(filename: str, media_type: str, payload: bytes) -> dict[str, object]:
+    return {
+        "filename": filename,
+        "media_type": media_type,
+        "sha256": hashlib.sha256(payload).hexdigest(),
+        "byte_count": len(payload),
+    }
+
+
+def _exact_internal_bytes(value: dict[str, object]) -> bytes:
+    return (
+        json.dumps(
+            value,
+            ensure_ascii=False,
+            indent=2,
+            sort_keys=True,
+            allow_nan=False,
+        )
+        + "\n"
+    ).encode("utf-8", "strict")
+
+
+def _utc_json(value: datetime) -> str:
+    text = value.isoformat()
+    return text[:-6] + "Z" if text.endswith("+00:00") else text
 
 
 def _combined_binding() -> G11cSelectionBinding:

@@ -13,16 +13,24 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from report_history_test_support import ELIGIBLE_OPERATIONS, make_request
+from report_history_test_support import (
+    ELIGIBLE_OPERATIONS,
+    make_request,
+    write_exact_v1_bundle,
+)
 
 from game_market_intel.research_reports.published_results import (
     PersistedAutomaticReportCandidate,
     normalize_published_automatic_report,
 )
+from game_market_intel.research_reports.regeneration_descriptors import (
+    regeneration_scope_sha256,
+)
 from game_market_intel.storage.errors import (
     AutomaticReportHistoryCleanupError,
     AutomaticReportHistoryConflictError,
     AutomaticReportHistoryNotFoundError,
+    AutomaticReportHistoryRegenerationUnavailableError,
     AutomaticReportHistoryValidationError,
     AutomaticReportHistoryVersionError,
     AutomaticReportHistoryWriteError,
@@ -510,7 +518,7 @@ def test_each_storage_owned_unsupported_version_fails_closed(
     elif artifact == "metadata":
         metadata_path = bundle / "result-metadata.json"
         metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
-        metadata["metadata_version"] = 2
+        metadata["metadata_version"] = 3
         _rewrite_artifact_with_valid_authorities(
             history, _id(35), "result-metadata.json", _internal_bytes(metadata)
         )
@@ -1115,3 +1123,236 @@ def test_bundle_contains_no_private_storage_or_raw_material(tmp_path: Path) -> N
         os.fsencode(str(tmp_path)).lower(),
     )
     assert all(term not in content for term in forbidden)
+
+
+@pytest.mark.parametrize("operation", ELIGIBLE_OPERATIONS)
+def test_new_saves_use_exact_descriptor_owned_metadata_v2_scope(
+    tmp_path: Path, operation: str
+) -> None:
+    store = _store(tmp_path)
+    request = make_request(_id(200), operation=operation)  # type: ignore[arg-type]
+    candidate = normalize_published_automatic_report(request)
+
+    saved = store.save(candidate)
+    metadata = saved.record.metadata
+
+    assert metadata.metadata_version == 2
+    assert metadata.lineage.lineage_version == 2
+    assert metadata.regeneration_descriptor == request.regeneration_descriptor
+    expected_payload = {
+        "scope_version": 2,
+        "regeneration_descriptor": request.regeneration_descriptor.model_dump(
+            mode="json"
+        ),
+    }
+    canonical = json.dumps(
+        expected_payload,
+        ensure_ascii=False,
+        sort_keys=True,
+        allow_nan=False,
+        separators=(",", ":"),
+    ).encode("utf-8", "strict")
+    assert metadata.lineage.scope_sha256 == _sha(canonical)
+    assert metadata.lineage.scope_sha256 == regeneration_scope_sha256(
+        request.regeneration_descriptor
+    )
+
+
+def test_combined_partial_modes_keep_the_exact_same_requested_descriptor(
+    tmp_path: Path,
+) -> None:
+    descriptors = []
+    for value, mode in enumerate(
+        ("combined", "igdb_partial", "wikidata_partial"), start=210
+    ):
+        request = make_request(
+            _id(value),
+            operation="research_report_igdb_wikidata_game_profile_run",
+            combined_publication_mode=mode,  # type: ignore[arg-type]
+        )
+        metadata = (
+            _store(tmp_path / mode)
+            .save(normalize_published_automatic_report(request))
+            .record.metadata
+        )
+        assert metadata.metadata_version == 2
+        descriptors.append(metadata.regeneration_descriptor)
+
+    assert descriptors[0] == descriptors[1] == descriptors[2]
+
+
+def test_browser_descriptors_exclude_ephemeral_handoff_material(tmp_path: Path) -> None:
+    forbidden = {
+        "pairing_id",
+        "pairing_token",
+        "bridge_nonce",
+        "page_url",
+        "page_html",
+        "capture_protocol",
+        "source_handoff",
+        "browser_capsule",
+    }
+    for value, operation in enumerate(
+        (
+            "research_report_igdb_steam_store_browser_page_run",
+            "research_report_igdb_steam_store_player_feedback_browser_page_run",
+        ),
+        start=220,
+    ):
+        metadata = (
+            _store(tmp_path / str(value))
+            .save(_candidate(value, operation=operation))
+            .record.metadata
+        )
+        assert metadata.metadata_version == 2
+        keys = set(metadata.regeneration_descriptor.model_dump(mode="json"))
+        assert not (keys & forbidden)
+
+
+def test_exact_v1_bundle_is_read_only_compatible_and_regeneration_unavailable(
+    tmp_path: Path,
+) -> None:
+    root = tmp_path / "explicit-root"
+    report_id = _id(230)
+    request = make_request(report_id)
+    write_exact_v1_bundle(root, request)
+    history = root / "automatic-reports"
+    before = {
+        path.relative_to(history).as_posix(): path.read_bytes()
+        for path in history.rglob("*")
+        if path.is_file()
+    }
+    store = AutomaticReportHistoryStorage(root, clock=AdvancingClock())
+
+    listed = store.list()
+    detail = store.read(report_id)
+
+    assert listed.records[0].metadata.metadata_version == 1
+    assert detail.bundle.metadata.lineage.lineage_version == 1
+    assert detail.bundle.report_markdown_bytes == request.rendered_markdown.encode()
+    after = {
+        path.relative_to(history).as_posix(): path.read_bytes()
+        for path in history.rglob("*")
+        if path.is_file()
+    }
+    assert after == before
+    with pytest.raises(
+        AutomaticReportHistoryRegenerationUnavailableError,
+        match="Same-scope regeneration is unavailable for this history record.",
+    ) as raised:
+        store.read_regeneration_descriptor(report_id)
+    assert report_id not in str(raised.value)
+    assert str(tmp_path) not in str(raised.value)
+
+
+def test_v1_parent_is_valid_but_typed_regeneration_unavailable(tmp_path: Path) -> None:
+    root = tmp_path / "explicit-root"
+    parent_id = _id(231)
+    write_exact_v1_bundle(root, make_request(parent_id))
+    store = AutomaticReportHistoryStorage(root, clock=AdvancingClock())
+
+    with pytest.raises(AutomaticReportHistoryRegenerationUnavailableError):
+        store.save(
+            _candidate(
+                232,
+                parent_report_id=parent_id,
+                refinement_kind="rerun_same_scope",
+            )
+        )
+
+
+def test_v2_rerun_requires_descriptor_and_hash_equality(tmp_path: Path) -> None:
+    store = _store(tmp_path)
+    parent = store.save(_candidate(233))
+    request = make_request(
+        _id(234),
+        parent_report_id=parent.record.entry.report_id,
+        refinement_kind="rerun_same_scope",
+    )
+    changed_descriptor = request.regeneration_descriptor.model_copy(
+        update={"selected_title": "Different bounded intent"}
+    )
+    changed = normalize_published_automatic_report(
+        request.model_copy(update={"regeneration_descriptor": changed_descriptor})
+    )
+
+    with pytest.raises(AutomaticReportHistoryValidationError, match="same-scope"):
+        store.save(changed)
+
+
+def test_cross_version_same_report_id_is_conflict_not_upgrade(tmp_path: Path) -> None:
+    root = tmp_path / "explicit-root"
+    report_id = _id(235)
+    request = make_request(report_id)
+    write_exact_v1_bundle(root, request)
+    store = AutomaticReportHistoryStorage(root, clock=AdvancingClock())
+    before = (root / "automatic-reports" / "index.json").read_bytes()
+
+    with pytest.raises(AutomaticReportHistoryConflictError):
+        store.save(normalize_published_automatic_report(request))
+
+    assert (root / "automatic-reports" / "index.json").read_bytes() == before
+    assert store.read(report_id).bundle.metadata.metadata_version == 1
+
+
+def test_mixed_v1_v2_latest_five_order_delete_and_eviction(tmp_path: Path) -> None:
+    root = tmp_path / "explicit-root"
+    v1_id = _id(236)
+    write_exact_v1_bundle(
+        root,
+        make_request(v1_id),
+        saved_at=datetime(2026, 8, 14, tzinfo=UTC),
+    )
+    store = AutomaticReportHistoryStorage(root, clock=AdvancingClock())
+    v2_id = _id(237)
+    store.save(_candidate(237))
+
+    assert tuple(item.entry.report_id for item in store.list().records) == (
+        v2_id,
+        v1_id,
+    )
+    store.delete(v2_id)
+    assert store.read(v1_id).bundle.metadata.metadata_version == 1
+    for value in range(238, 243):
+        store.save(_candidate(value))
+    assert len(store.list().records) == 5
+    with pytest.raises(AutomaticReportHistoryNotFoundError):
+        store.read(v1_id)
+
+
+def test_v1_delete_cleanup_pending_and_reconcile_remain_supported(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = tmp_path / "explicit-root"
+    report_id = _id(243)
+    write_exact_v1_bundle(root, make_request(report_id))
+    store = AutomaticReportHistoryStorage(root, clock=AdvancingClock())
+    original = store._complete_postcommit
+
+    def fail_cleanup(*_args: object) -> None:
+        raise OSError("injected")
+
+    monkeypatch.setattr(store, "_complete_postcommit", fail_cleanup)
+    assert store.delete(report_id).cleanup_pending is True
+    assert store.list().cleanup_pending is True
+    monkeypatch.setattr(store, "_complete_postcommit", original)
+    assert store.reconcile().completed_postcommit_count == 1
+    assert store.list().records == ()
+
+
+def test_unknown_metadata_v2_lineage_version_is_typed_version_error(
+    tmp_path: Path,
+) -> None:
+    store = _store(tmp_path)
+    report_id = _id(244)
+    store.save(_candidate(244))
+    history = _history_root(tmp_path)
+    metadata_path = history / "reports" / report_id / "result-metadata.json"
+    metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+    metadata["lineage"]["lineage_version"] = 99
+    _rewrite_artifact_with_valid_authorities(
+        history, report_id, "result-metadata.json", _internal_bytes(metadata)
+    )
+
+    with pytest.raises(AutomaticReportHistoryVersionError):
+        store.read(report_id)

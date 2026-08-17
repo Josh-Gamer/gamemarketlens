@@ -45,6 +45,12 @@ class AutomaticReportHistoryConflictError(AutomaticReportHistoryValidationError)
     """Raised when an active report ID is replayed with different content."""
 
 
+class AutomaticReportHistoryRegenerationUnavailableError(
+    AutomaticReportHistoryValidationError
+):
+    """Raised when a valid history record has no persisted rerun descriptor."""
+
+
 class AutomaticReportHistoryWriteError(AutomaticReportHistoryError):
     """Raised when a history mutation cannot be committed safely."""
 

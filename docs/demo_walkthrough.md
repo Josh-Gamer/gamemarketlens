@@ -47,8 +47,10 @@ only. Saved work presents Recent reports and Custom Analysis records; Recent
 reports is an available nested-lazy continuity leaf over the configured backend's
 global latest five active eligible reports. The overview makes no history request;
 only explicit Recent reports entry lists history, and explicit item/delete actions
-read or delete one record. Reopen makes no provider/source/model request. Custom Analysis records uses the existing Project Records
-contract and loads only after explicit entry. Game identity diagnostics, Exact-ID
+read or delete one record. Reopen makes no provider/source/model request. New
+history saves contain G12.4A's private backend-owned same-scope descriptor, but
+there is no public regenerate/refine action. Custom Analysis records uses the
+existing Project Records contract and loads only after explicit entry. Game identity diagnostics, Exact-ID
 IGDB compatibility, Manual research, Custom analysis, and Examples and technical
 demos are secondary Advanced tools. Diagnostics are request-free and state-read-only; the
 exact-ID compatibility tool does not mutate ordinary selection. The analysis and synthetic report
@@ -311,8 +313,9 @@ edit, new Search, selection change, or explicit clear invalidates stale work.
 Open Advanced tools and return to prove ordinary mounted continuity without a
 new report request. Close with the boundary: G11B remains the sole twenty-second
 operation and one current-response Wikidata source. G11D changes only ordinary
-dispatch ownership; it adds no combined source to this result, report history,
-persistence, or live-provider acceptance.
+dispatch ownership; it adds no combined source to this result or live-provider
+acceptance. A successful eligible public report may be captured only by the
+separate configured history layer.
 
 ## Optional selected IGDB game-profile report demo
 
@@ -338,8 +341,9 @@ outcome, and one-source limitation. Explain unavailable sections as an explicit
 insufficient-source outcome, not a confidence score. Demonstrate that a failed
 same-selection retry leaves the prior result/tab/inspector valid and that a new
 selection invalidates the old selected result without clearing an unrelated
-checked-in result. Close with no Project Record/history/browser-storage write and
-unchanged URL.
+checked-in result. Close with no Project Record or browser-storage write and an
+unchanged URL; configured automatic-report history may independently capture only
+the successful eligible public result.
 
 ## Optional internal/API G9B compatibility demo
 
@@ -363,9 +367,10 @@ review, competitor, representative-market, or broad multi-source evidence.
 Demonstrate same-composite failure preserving the prior result. Then change or
 clear the binding during a fake pending run and show abort plus stale composite
 result invalidation without damaging the separate one-source result. Close with
-no HTML/source snapshot/binding/report retention, no Project Record or history,
-no browser storage/URL mutation, and no Steam search, discovery, auto-match, or
-fallback.
+no HTML/source snapshot/binding retention, no Project Record, no browser storage/
+URL mutation, and no Steam search, discovery, auto-match, or fallback. If the
+independent history root is configured, only the eligible public report artifacts
+and private stable request descriptor may be captured.
 
 ## Optional fully fake/offline G9B.2 browser-handoff demo
 
@@ -413,7 +418,9 @@ the valid 4-record partial-language shape, and with both pairs absent for the va
 2-record profile/store-only shape. A failure within either language pair must fail
 that pair atomically; there is no quota borrowing, pagination, retry, author identity,
 raw review text in public output, nationality/region inference, prevalence estimate,
-representative-sentiment claim, persistence, report history, or live-provider proof.
+representative-sentiment claim, raw-source persistence, or live-provider proof. A
+successful eligible public report may be captured by the separately configured
+history layer.
 
 For the age-gate branch, use the unchanged test WebExtension and synthetic local
 product page but activate the player-feedback-specific handoff. Verify React submits
@@ -601,7 +608,7 @@ and never show its values. If port 8000 is already owned, select an available
 loopback port and set `VITE_GMI_BACKEND_ORIGIN` for the frontend process to the
 same origin.
 
-The twenty-three current backend operations are:
+The twenty-six current backend operations are:
 
 ```text
 GET /api/health
@@ -627,11 +634,15 @@ GET /api/projects
 GET /api/projects/{project_id}
 GET /api/projects/{project_id}/runs/{run_id}/decision-context
 DELETE /api/projects/{project_id}
+GET /api/research-reports/history
+GET /api/research-reports/history/{report_id}
+DELETE /api/research-reports/history/{report_id}
 ```
 
 Set `GMI_PROJECT_STORAGE_ROOT` to an explicit local directory in the backend
-process before startup when demonstrating Project Records. Do not enter or show
-the root in the browser. IGDB is independently optional and requires backend-only
+process before startup when demonstrating Project Records. Set the independent
+`GMI_REPORT_HISTORY_ROOT` only for an explicit Recent reports demo; never enter or
+show either root in the browser. IGDB is independently optional and requires backend-only
 `GMI_IGDB_CLIENT_ID` and `GMI_IGDB_CLIENT_SECRET`; blank values make IGDB identity
 and the separately guarded G4/G9B/G10B/G11C IGDB source unavailable. All seven selected-
 game report operations require `GMI_RESEARCH_REPORT_PROVIDER=openai`, its explicit
@@ -896,13 +907,14 @@ python -m game_market_intel.cli projects show <project_id> --project-storage-roo
 python -m game_market_intel.cli projects delete <project_id> --project-storage-root .gmi-projects-demo
 ```
 
-CLI records remain metadata-only and explicit-root, with no saved-record
-load/rerun. React can add one metadata-
-only record or explicitly include the bounded private decision projection. No
-surface copies raw upload files or full paths, stores full generated Markdown/JSON
-reports, makes saved decisions analysis input, or provides CLI load/rerun, saved-
-file recovery, automatic rerun, decision editing/history, general durable run
-history, or full project management.
+CLI Project Records remain metadata-only and explicit-root, with no saved-record
+load/rerun. React can add one metadata-only record or explicitly include the
+bounded private decision projection. Separately, configured automatic-report
+history retains exact eligible public artifacts under the global latest-five
+policy. No surface copies raw upload files or full paths, makes saved decisions
+analysis input, or provides CLI load/rerun, saved-file recovery, automatic rerun,
+decision editing/history, general run history beyond that bounded report history,
+or full project management.
 
 ## What to inspect
 
@@ -972,15 +984,15 @@ profile in a separate limited internal run, while G10B owns the normal bounded
 Steam player-feedback result. Any additional source, broader player reviews,
 competitor/market/recent-announcement research, representative-market
 interpretation, true IGDB + Wikidata + Steam orchestration, cache, background job,
-history, and generic connectors remain absent.
+public regeneration/refinement, and generic connectors remain absent.
 
 Do not imply a durable candidate registry, multiple or named drafts, autosave,
 arbitrary React project editing, saved-file recovery, automatic rerun, general
 run history, decision edit/resave/history, cross-run identity/inheritance,
 comparison, replay, historical or multi-record analyst decision export, draft
-history/migration/export, full generated report retention, copied raw upload
-files, application-layer encryption, secure erase, or backend/API behavior beyond
-the twenty-three current operations. The context handoff remains display-safe; Custom
+history/migration/export, retention beyond the automatic global latest five,
+copied raw upload files, application-layer encryption, secure erase, or backend/
+API behavior beyond the twenty-six current operations. The context handoff remains display-safe; Custom
 retains fresh-file preview/run and unchanged C10A/C10A.1 multipart contracts.
 
 Do not imply automatic analysis from saved metadata. React saved-context flows

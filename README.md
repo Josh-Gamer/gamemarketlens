@@ -494,10 +494,11 @@ Python-owned `src-*` / `fact-*` / `claim-*` relationships, twelve ordered
 sections, top findings, and a claim-evidence audit. These outputs do not embed
 or migrate schema `3c.3`.
 
-Browser downloads are current-response-only. The separate
-`decision_brief_v1` download contains only the current analyst shortlist,
-decisions, and referenced normalized evidence after an explicit disclosure.
-It makes no request and is not retained by the application.
+Current-result downloads use current-response bytes. Separately, Recent reports
+downloads the exact stored artifacts for eligible captured selected-game reports.
+The `decision_brief_v1` download contains only the current analyst shortlist,
+decisions, and referenced normalized evidence after an explicit disclosure. It
+makes no request and is not retained by the application.
 
 Custom Analysis records use the existing Project Records API/storage contract,
 which remains metadata-only by default. An explicit opt-in may save one
@@ -510,8 +511,9 @@ Saved work does not merge persistence models. Backend automatic-report capture
 and list/read/delete API are consumed by the nested-lazy Recent reports UI.
 Browsing preserves backend order, reopening is read-only, exact stored artifact
 bytes download without a new backend route, and confirmed deletion affects one
-active history record with best-effort filesystem cleanup. Refinement and
-same-scope regeneration remain future work.
+active history record with best-effort filesystem cleanup. G12.4A privately saves
+a strict backend-owned regeneration descriptor in new metadata-v2 bundles while
+preserving old v1 bundles; no public regeneration or refinement action exists.
 
 ## Configuration and provider boundaries
 
@@ -586,10 +588,10 @@ Current runtime does not provide:
   confirmation;
 - a true IGDB + Wikidata + Steam report, Wikidata-only Steam attachment, or
   broad competitor/market/recent-announcement orchestration;
-- automatic-report persistence, latest-five history, reopen, regeneration,
-  refinement, comparison, replay, or deletion;
-- saved-file recovery, automatic rerun from saved metadata, full generated
-  report retention, multiple Manual Intake drafts, autosave, or draft history;
+- public automatic-report regeneration, refinement, comparison, replay, bulk
+  history actions, or retention beyond the configured global latest five;
+- saved-file recovery, automatic rerun from saved metadata, multiple Manual
+  Intake drafts, autosave, or draft history;
 - source truth, credibility, completeness, usefulness, or representative
   sentiment scoring;
 - GTM strategy, localization advice, market sizing, revenue forecasting,
@@ -608,6 +610,7 @@ analyst-controlled fallback and correction paths.
 
 - [Five-to-eight-minute portfolio walkthrough](docs/demo_walkthrough.md)
 - [Current architecture](docs/architecture.md)
+- [G12.4A regeneration-descriptor and metadata-v2 foundation](docs/phase_6g_g12_4a_backend_owned_same_scope_regeneration_descriptor_and_history_metadata_v2_foundation.md)
 - [Interview positioning](docs/project-positioning.md)
 - [Canonical current-analysis schema `3c.3` sample](docs/sample_report.md)
 - [Synthetic automatic-report sample](docs/sample_automatic_research_report.md)
@@ -637,8 +640,9 @@ Select game
 → Refine only when needed
 ```
 
-Durable automatic-report reopen/history, refinement, comparison, broader
-source orchestration, deployment, and multi-user operation remain future work
-that requires separate planning and approval. See the
+Automatic-report latest-five capture/reopen/delete is shipped, and G12.4A stores
+private same-scope request intent for new history entries. A public regeneration
+or refinement action, comparison, broader source orchestration, deployment, and
+multi-user operation remain future work requiring separate approval. See the
 [G0 north-star planning](docs/game_name_to_automatic_research_report_north_star_rebaseline_planning.md)
 and [milestone history](docs/history/milestone_history.md).

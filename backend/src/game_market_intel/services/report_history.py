@@ -17,6 +17,9 @@ from game_market_intel.research_reports.published_results import (
     PublishedAutomaticReportValidationError,
     normalize_published_automatic_report,
 )
+from game_market_intel.research_reports.regeneration_descriptors import (
+    AutomaticReportRegenerationDescriptor,
+)
 from game_market_intel.storage.errors import (
     AutomaticReportHistoryValidationError,
 )
@@ -26,7 +29,7 @@ from game_market_intel.storage.report_history_local_json import (
 )
 from game_market_intel.storage.report_history_models import (
     AutomaticReportHistoryManifest,
-    AutomaticReportHistoryResultMetadata,
+    AutomaticReportHistoryResultMetadataRecord,
 )
 
 
@@ -67,7 +70,7 @@ class AutomaticReportHistoryDetail(_ServiceModel):
     report: AutomaticReportHistorySummary
     report_markdown_bytes: bytes = Field(min_length=1, max_length=1_048_576)
     report_json_bytes: bytes = Field(min_length=1, max_length=1_048_576)
-    result_metadata: AutomaticReportHistoryResultMetadata
+    result_metadata: AutomaticReportHistoryResultMetadataRecord
     manifest: AutomaticReportHistoryManifest
     cleanup_pending: bool
 
@@ -144,6 +147,11 @@ class AutomaticReportHistoryService:
             manifest=detail.bundle.manifest,
             cleanup_pending=detail.cleanup_pending,
         )
+
+    def read_regeneration_descriptor(
+        self, report_id: str
+    ) -> AutomaticReportRegenerationDescriptor:
+        return self._storage.read_regeneration_descriptor(report_id)
 
     def delete(self, report_id: str) -> AutomaticReportHistoryDeleteResult:
         result = self._storage.delete(report_id)

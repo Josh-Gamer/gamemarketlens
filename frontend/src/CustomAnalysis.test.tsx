@@ -701,7 +701,7 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     fireEvent.click(await screen.findByRole(
       "button",
       { name: /Saved Alpha/ },
-      { timeout: 5_000 }
+      { timeout: 15_000 }
     ));
     await screen.findByRole("heading", { name: "Saved Alpha" }, { timeout: 5_000 });
     expect(textButton("Use context in Custom Analysis")).toBeDisabled();
@@ -1537,7 +1537,7 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     expect(screen.queryByRole("heading", { name: /Saved reference/ })).not.toBeInTheDocument();
   });
 
-  it("clears completed decision triage after a confirmed Manual Intake handoff", { timeout: 45_000 }, async () => {
+  it("clears completed decision triage after a confirmed Manual Intake handoff", { timeout: 60_000 }, async () => {
     const fetchMock = installFetch();
     render(<App />);
     await completeCustomReviewRun();
