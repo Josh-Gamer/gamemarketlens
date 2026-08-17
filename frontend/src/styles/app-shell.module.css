@@ -192,6 +192,38 @@
   white-space: nowrap;
 }
 
+.header:has(.healthDetails[open]) {
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.header:has(.healthDetails[open]) .headerActions {
+  align-items: stretch;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: stretch;
+  width: 100%;
+}
+
+.header:has(.healthDetails[open]) .headerNavigation,
+.header:has(.healthDetails[open]) .healthSummary > :first-child {
+  justify-self: end;
+}
+
+.header:has(.healthDetails[open]) .healthSummary {
+  align-items: stretch;
+  justify-items: stretch;
+  max-width: none;
+  width: 100%;
+}
+
+.header:has(.healthDetails[open]) .healthDetails {
+  width: 100%;
+}
+
+.header:has(.healthDetails[open]) .healthDetails summary {
+  text-align: right;
+}
+
 .primaryRoute,
 .savedWorkOverview,
 .advancedOverview,
@@ -286,7 +318,7 @@
 
   .headerActions {
     align-items: start;
-    grid-template-columns: max-content minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     justify-items: start;
     width: 100%;
   }
@@ -298,10 +330,17 @@
   .healthSummary {
     align-items: flex-start;
     justify-items: start;
+    max-width: none;
     width: 100%;
   }
 
-  .healthDetails summary {
+  .header:has(.healthDetails[open]) .headerNavigation,
+  .header:has(.healthDetails[open]) .healthSummary > :first-child {
+    justify-self: start;
+  }
+
+  .healthDetails summary,
+  .header:has(.healthDetails[open]) .healthDetails summary {
     text-align: left;
   }
 

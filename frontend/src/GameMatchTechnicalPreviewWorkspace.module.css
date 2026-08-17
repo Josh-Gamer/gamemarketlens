@@ -41,9 +41,10 @@
 }
 
 .primarySearchFields {
+  align-items: start;
   display: grid;
   gap: 16px;
-  grid-template-columns: minmax(0, 1fr) minmax(14rem, 18rem);
+  grid-template-columns: minmax(0, 1fr) minmax(20rem, 24rem);
   min-width: 0;
 }
 
@@ -136,6 +137,11 @@
   margin-top: 12px;
 }
 
+.form > .actions,
+.form > .hints {
+  margin-top: 0;
+}
+
 .providerStatus {
   min-width: 0;
 }
@@ -148,7 +154,14 @@
   margin: 0;
 }
 
-.statusRow,
+.statusRow {
+  align-items: start;
+  display: grid;
+  gap: 8px;
+  grid-template-columns: minmax(6.5rem, 8rem) minmax(0, 1fr);
+  min-width: 0;
+}
+
 .detailList > div,
 .capabilities > div {
   align-items: start;
@@ -164,7 +177,26 @@
   font-weight: 700;
 }
 
-.statusRow dd,
+.statusRow dt {
+  align-items: center;
+  display: flex;
+  min-block-size: 1.5rem;
+}
+
+.statusRow dd {
+  align-items: start;
+  display: grid;
+  gap: 8px;
+  grid-template-columns: 10rem minmax(0, 1fr);
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.statusRow dd > :first-child {
+  justify-self: start;
+}
+
 .detailList dd,
 .capabilities dd {
   display: flex;
@@ -192,6 +224,19 @@
   min-width: 0;
 }
 
+.matchCard {
+  display: grid;
+  gap: 16px;
+}
+
+.matchCard > .originalRecords {
+  margin-top: 0;
+}
+
+.matchCard > .reasonList:empty {
+  display: none;
+}
+
 .secondary {
   border-block-start: 1px solid var(--gmi-color-border);
   padding-top: 16px;
@@ -209,7 +254,17 @@
 }
 
 .matchHeading > div {
+  display: grid;
+  flex: 1 1 32rem;
+  gap: 8px;
   min-width: 0;
+}
+
+.matchHeading > button {
+  align-self: start;
+  flex: 0 1 28rem;
+  max-inline-size: 100%;
+  white-space: normal;
 }
 
 .matchHeading h4,
@@ -252,8 +307,16 @@
     grid-template-columns: 1fr;
   }
 
-  .actions > *,
+  .statusRow dd {
+    grid-template-columns: 1fr;
+  }
+
+  .actions > * {
+    inline-size: 100%;
+  }
+
   .matchHeading > button {
+    flex-basis: 100%;
     inline-size: 100%;
   }
 }
