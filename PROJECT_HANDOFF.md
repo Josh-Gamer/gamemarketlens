@@ -10,6 +10,124 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G12.4A — Backend-Owned Same-Scope Regeneration Descriptor and History Metadata v2 Foundation
+
+This backend-owned private history-contract foundation started from pushed
+`main` `c20614309f006fc701495f3eaa8cd18467a9dcb7`, tree
+`79dad45a1f4cbea3e03295626d83fd47d1c84b11`, sole parent
+`c572f316a38947c3fb2fdc773566ddad504400d4`. First-pushed material commit
+`c1439ee6c7fb78e8f92cf6e8a374e7b5c2c764a7` (`feat: add regeneration
+descriptor foundation`) has tree
+`79a7250d8d38d4ca0834c9c1174a8bf31ba1b6c7`, that starting SHA as its sole
+parent, and exactly 25 files / 1,830 insertions / 151 deletions. Clean local
+`main` fast-forwarded without a merge commit; only `main` was pushed. Native
+fresh-fetch, direct-remote, GitHub connector, and authenticated GitHub page
+read-back aligned on the material commit with 0/0 ahead/behind after the first
+push.
+
+Seven frozen, strict, extra-forbid descriptor models now privately capture only
+the already validated stable request intent for the seven eligible selected-game
+report operations. Exact operation/report-family identity, selected IDs/titles
+and revisions, canonical language where applicable, fixed Wikidata-then-IGDB
+combined member references, and stable Steam binding are retained. Full and
+lawful partial combined outcomes share the same input-scope descriptor. Browser
+capsule, pairing/token/nonce, URL, HTML, handoff lifecycle, raw provider/review
+material, credentials, prompts, paths, and account/session/payment state are
+excluded. Side-effect-free builders run before provider/source acquisition, but
+capture occurs only after successful public validation and the existing
+worst-case response-size gate.
+
+New saves write explicit metadata v2 and lineage v2. Their scope digest is
+SHA-256 over exactly the compact sorted UTF-8 JSON object containing
+`scope_version: 2` and the descriptor. The index, manifest, transaction,
+four-file bundle, global latest-five retention, ordering, list/read/download/
+delete, reconciliation, cleanup-pending, and public API contracts remain
+unchanged. Existing metadata-v1/lineage-v1 bundles are independently revalidated
+with their original hash formula, remain byte-exact and readable, and are never
+upgraded or rewritten. Mixed v1/v2 records retain the same global ordering and
+eviction.
+
+The private lineage path now permits a future `rerun_same_scope` save only for a
+fully valid active v2 parent with a distinct report ID and exact operation,
+family, descriptor, and descriptor-derived scope match. A lawful child inherits
+the root and increments generation. A v1 parent returns the dedicated safe
+regeneration-unavailable error; changed v2 scope and cross-version ID reuse are
+rejected, while an exact same-version v2 replay remains a no-op. The smallest
+private `read_regeneration_descriptor` service/storage method performs a full
+validated read, returns v2 intent, and safely rejects v1. No FastAPI operation,
+capability, public field, frontend client/action, provider/model call, or
+regeneration/refinement behavior was added. Runtime remains exactly 26 operations
+and 26 health capabilities.
+
+Backend verification passed Ruff format/lint over 201 files, strict mypy over
+193 source/test files, 155 focused descriptor/history/API/service tests, clean
+full pytest at 1,981/1,981, exact seven-variable-hostile full pytest at
+1,981/1,981, exact 26/26 inventory assertions, and clean/hostile canonical CLI
+verification at 7 paths / 8 outputs with fixture/mock authority, outbound guard,
+and zero provider calls. Invalid command-input attempts were excluded before
+being counted as gates.
+
+The frontend production tree stayed byte-identical. During mandatory full-load
+verification, unchanged lazy-view tests exposed only insufficient local wait
+budgets; the user explicitly authorized stabilization until success. Five test
+files received bounded per-query or per-test timeout increases only. Assertions,
+workers, pool, retries, global configuration, and production behavior remained
+unchanged. Owning tests passed 98/98; the final default-parallel suite passed
+858/858 across 52 files, typecheck passed, and the 636-module production build
+retained exactly one visible unsuppressed over-500-kB advisory. Programmatic
+bundle verification retained 398 unique modules, 326 initial modules, 12 dynamic
+edges, zero secondary-owner leakage, 611,398 initial raw bytes, 930,769 total JS
+raw bytes, and 269,365 total JS gzip bytes. WebExtension stayed byte-identical
+and passed typecheck, 69/69 tests across 12 files, both builds, and exact
+production-tree reproduction. Screenshots stayed byte-identical. Browser,
+real-Chrome responsive/200%, native Windows Save As, and live-provider gates were
+**OMITTED — NOT PASSED**.
+
+All material files passed UTF-8-no-BOM, LF, final-newline, whitespace, mode,
+privacy, and staged-diff checks. No package, lock, Environment, screenshot,
+frontend production, WebExtension production, credential, private path, or raw
+material changed. The exact external GUID-scoped verification root was
+revalidated under the dynamic temporary directory, outside every Git worktree,
+permanently deleted, and verified absent. The prior task's Recycle Bin item was
+not safely identifiable and remained untouched.
+
+One pre-merge native HTTPS fetch was reset. The HTTPS remote, allowlisted
+Process/User/Machine generic proxy state, Git-specific transport and SSH override
+state, Git system/global/local proxy configuration and origins, exact error, and
+DNS were inspected without credentials: all proxy/override/configuration signals
+were unset or absent, DNS resolved, and Git reported no effective proxy endpoint.
+One clearly recognizable loopback proxy-core candidate was rediscovered; its
+exact current-main validation failed with a 404 CONNECT tunnel and was excluded.
+No repository, Windows, Git, Clash, DNS, or Environment persistence occurred, and
+the candidate was never used for a provider or live source. After the user
+resumed, ordinary native HTTPS recovered; fresh fetch/direct reads, first push,
+and native/direct/GitHub read-back all succeeded without proxy override. The
+failed attempts are not authority evidence and imply no provider permission.
+
+No PR, remote feature branch, merge commit, force push, repository metadata,
+tag, Release, or asset action occurred. Fixed v0.9 remains annotated tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, tag
+`v0.9-provider-neutral-game-research`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and published latest, non-draft,
+non-prerelease Release ID `370723421` titled
+`v0.9 — Provider-Neutral Game Research` with no custom uploaded assets. This
+two-file compact correction intentionally does not self-record its final SHA.
+
+Phase 6G-G12.4A: `Closed`.
+
+Phase 6G-G12.4B: eligible next, not started.
+
+Phase 6G-G12.5: not started.
+
+Stage B: not started.
+
+Public transition: not started.
+
+v1.0 implementation: not started.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G11D.2B.1 — Primary Search Density, Unified-Match Card Spacing, and Provider-Status Alignment Hardening
 
 This frontend-only bounded presentation-hardening delivery started from pushed

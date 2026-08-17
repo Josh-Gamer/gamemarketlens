@@ -29,6 +29,77 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G12.4A delivered
+
+This private backend-owned same-scope descriptor and history metadata-v2
+foundation started from pushed `main`
+`c20614309f006fc701495f3eaa8cd18467a9dcb7`. First-pushed material commit
+`c1439ee6c7fb78e8f92cf6e8a374e7b5c2c764a7`, tree
+`79a7250d8d38d4ca0834c9c1174a8bf31ba1b6c7`, has that starting SHA as its sole
+parent and exactly 25 files / 1,830 insertions / 151 deletions. Local `main`
+fast-forwarded without a merge commit; first-push native, direct-remote, GitHub
+connector, and authenticated GitHub page read-back aligned at 0/0 ahead/behind.
+
+Seven frozen strict descriptors now privately retain only stable validated
+request intent for the seven eligible selected-game report operations. They
+discriminate exact operation/family, preserve canonical language and fixed
+Wikidata-then-IGDB member order where applicable, and exclude browser ephemeral
+state, raw provider/review material, credentials, prompts, and paths. Builders
+are side-effect-free and run before acquisition; only an already successful,
+validated, response-size-safe publication can be captured.
+
+New bundles write metadata v2 and lineage v2 with a descriptor-only canonical
+scope-v2 SHA-256. Metadata-v1/lineage-v1 bundles keep their original formula and
+exact bytes and remain listable, readable, downloadable, deletable, evictable,
+and reconcilable without upgrade or rewrite. Index/manifest/transaction schemas,
+four-file bundles, mixed-version ordering, cleanup behavior, and global
+latest-five retention remain v1/current and unchanged.
+
+Private same-scope lineage now requires an active valid v2 parent, distinct ID,
+and exact operation/family/descriptor/hash equality; a lawful child inherits the
+root and increments generation. V1 parents fail with one safe unavailable error,
+changed v2 scope and cross-version ID reuse fail, and an exact v2 replay remains
+a no-op. A private fully validating descriptor read exists with no route, health
+capability, public field, frontend action, provider call, or public regeneration
+behavior. Runtime stays 26 operations / 26 capabilities.
+
+Verification passed Ruff over 201 files, strict mypy over 193 files, 155 focused
+tests, clean and exact seven-variable-hostile full pytest at 1,981/1,981 each,
+26/26 inventory, and both canonical offline CLI runs at 7 paths / 8 outputs with
+zero provider calls. The user-approved frontend test stabilization changed only
+five test files' local wait budgets; all assertions and production/configuration
+behavior stayed unchanged. Frontend passed typecheck, 98 owning tests, 858/858
+full tests across 52 files, the 636-module build, and bundle-isolation checks with
+one unchanged visible advisory. Byte-identical WebExtension passed typecheck,
+69 tests, both builds, and production-tree reproduction. Production frontend,
+screenshots, dependencies, locks, Environment, public schemas/API, provider
+requests, and source behavior remained unchanged. Browser, real Chrome,
+responsive/200%, native Save As, and live providers were **OMITTED — NOT PASSED**.
+
+The external GUID verification root was validated outside all worktrees,
+permanently deleted, and verified absent. The prior Recycle Bin item was not
+safely identifiable and was untouched. One ordinary HTTPS fetch reset; all
+allowlisted generic/Git-specific/SSH proxy signals and Git proxy configuration
+were absent, DNS resolved, and no effective endpoint was reported. The sole
+bounded loopback candidate failed exact-ref validation with a 404 CONNECT tunnel
+and was excluded without persistence. After the user resumed, ordinary native
+HTTPS recovered and all fetch/push/read-back actions succeeded without override.
+No repository, Windows, Git, Clash, DNS, Environment, provider, or live-source
+persistence/permission resulted.
+
+The feature branch stayed local-only; no PR, remote feature branch, merge commit,
+force push, metadata, tag, Release, or asset action occurred. Fixed
+`v0.9-provider-neutral-game-research` remains annotated tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and published latest non-draft,
+non-prerelease asset-free Release `370723421`. This two-file correction
+intentionally does not self-record its final SHA. Phase 6G-G12.4A is `Closed`;
+G12.4B is eligible next but not started; G12.5, Stage B, public transition, and
+v1.0 implementation are not started.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G11D.2B.1 delivered
 
 This frontend-only primary-search presentation hardening started from pushed
