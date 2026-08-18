@@ -12,7 +12,7 @@ them.
 Implementation started from pushed `main`
 `c20614309f006fc701495f3eaa8cd18467a9dcb7`, tree
 `79dad45a1f4cbea3e03295626d83fd47d1c84b11`, with sole parent
-`c572f316a38947c3fb2fdc773566ddad504400d4`. G12.1 remains authority for the
+`c572f3169f3bc2c65daddbfb0e7921ae2af7c958`. G12.1 remains authority for the
 four-file bundle, v1 index/manifest/transaction protocol, reconciliation, and
 global-latest-five retention. G12.2 remains authority for capture and the three
 history operations. G12.3 remains authority for read-only React reopen, exact

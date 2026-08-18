@@ -66,7 +66,7 @@ this slice.
 This backend-owned private history-contract foundation started from pushed
 `main` `c20614309f006fc701495f3eaa8cd18467a9dcb7`, tree
 `79dad45a1f4cbea3e03295626d83fd47d1c84b11`, sole parent
-`c572f316a38947c3fb2fdc773566ddad504400d4`. First-pushed material commit
+`c572f3169f3bc2c65daddbfb0e7921ae2af7c958`. First-pushed material commit
 `c1439ee6c7fb78e8f92cf6e8a374e7b5c2c764a7` (`feat: add regeneration
 descriptor foundation`) has tree
 `79a7250d8d38d4ca0834c9c1174a8bf31ba1b6c7`, that starting SHA as its sole
