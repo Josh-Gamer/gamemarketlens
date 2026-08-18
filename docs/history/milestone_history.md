@@ -29,6 +29,45 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Maintenance.2 delivered
+
+This PowerShell 7 Codex Environment lifecycle enforcement and Python-probe repair
+started from pushed `main` `0109410f0ee0898c6cb35dbc0fd8039b43869c24`.
+First-pushed material commit `76d3eb54b19ad5aab761919b30330a2282678bb0`,
+tree `cdaf38d0e68e16c3e9ff14d10a7a921a13c0b6dd`, has that starting SHA as
+its sole parent and changes exactly `.codex/environments/environment.toml` with
+39 insertions and 1 deletion. Local `main` fast-forwarded without a merge commit;
+native, direct-remote, and GitHub connector first-push read-back aligned at 0/0
+ahead/behind.
+
+Setup and Cleanup now restart the same Codex-generated temporary script under an
+installed `pwsh.exe` whose reported major version is at least 7 whenever their
+initial host is older. The restart is profile-free and non-interactive, returns
+the child exit code, and fails explicitly when PowerShell 7 is unavailable. The
+multiline Python authority program now uses standard input instead of legacy-
+sensitive `python -c` quoting. This is the script-owned enforcement required
+because the installed Codex Environment schema has no shell-selection property.
+
+The original syntax error reproduced under Windows PowerShell 5.1; the repair
+task's ordinary runner directly reported PowerShell 7.6.5. Exact Setup and Cleanup
+bodies passed through a 5.1-to-7 temporary-script transition. Cleanup plus a
+fourteen-path absence probe passed, and zero-state Setup restored the exact Python
+3.13 editable environment, both lockfile-fixed Node workspaces, all authority and
+health probes, repository invariants, and the completion marker. A direct 7.6.5
+Setup run and TOML/encoding/LF/whitespace/staged-scope checks also passed. Temporary
+verification scripts were deleted and proved absent.
+
+Actual client task-start automatic dispatch was **OMITTED — NOT PASSED**; the
+original interrupted request was not resumed. No application runtime, API,
+schema, provider/source/report, dependency, manifest, lockfile, production tree,
+persistence/history, machine, Git, proxy, credential, or live-source behavior
+changed. No PR, remote feature branch, merge commit, force push, tag, Release, or
+Release metadata action occurred. This two-file correction intentionally does
+not self-record its final SHA.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G12.4A delivered
 
 This private backend-owned same-scope descriptor and history metadata-v2

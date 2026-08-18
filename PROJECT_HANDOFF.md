@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-08-17
+Last updated: 2026-08-18
 
 ## Authority and repository baseline
 
@@ -9,6 +9,57 @@ Repository: [Josh-Gamer/game-market-intelligence-agent](https://github.com/Josh-
 Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
+
+## Maintenance.2 — PowerShell 7 Codex Environment Lifecycle Enforcement and Python Probe Repair
+
+This one-off Environment repair started from pushed `main`
+`0109410f0ee0898c6cb35dbc0fd8039b43869c24`. First-pushed material commit
+`76d3eb54b19ad5aab761919b30330a2282678bb0` (`fix: require PowerShell 7 for
+Codex environment lifecycle`) has tree
+`cdaf38d0e68e16c3e9ff14d10a7a921a13c0b6dd`, that starting SHA as its sole
+parent, and exact `.codex/environments/environment.toml`-only / 39-insertion /
+1-deletion scope. Clean local `main` fast-forwarded without a merge commit; the
+first push advanced only `main`, and native fresh-fetch, direct-remote, and
+GitHub connector read-back aligned on the material commit with 0/0 ahead/behind.
+
+The failing multiline Python authority program had been passed through
+`python -c`, which loses its embedded double quotes under legacy Windows native-
+argument handling and produced the observed `RuntimeError(Expected` syntax
+error. It is now passed through Python standard input while retaining the exact
+root argument and authority checks. Because the installed Codex Environment
+schema exposes only scripts plus platform overrides and no shell-selection
+field, the Windows Setup and Cleanup entries now enforce PowerShell 7 at their
+own boundary. A host below 7 resolves an application named `pwsh.exe`, requires
+its reported major version to be at least 7, and restarts the same Codex-generated
+temporary script with `-NoProfile -NonInteractive`; its exact exit code is
+returned. A host already at 7 or newer continues without a child process, and a
+missing or old `pwsh.exe` fails explicitly.
+
+Verification reproduced the original parser failure under Windows PowerShell
+5.1, while the ordinary command runner in the repair task directly reported
+PowerShell 7.6.5. The original automatic-Setup host version was not recorded, so
+no stronger host-version claim is made. Exact current TOML Setup and Cleanup
+bodies were exercised from a 5.1-launched temporary script and visibly restarted
+under 7. Cleanup removed every allowlisted owned artifact; a separate absence
+probe covered all fourteen current and legacy targets. Zero-state Setup then
+rebuilt and validated the Python 3.13 editable environment, frontend and
+WebExtension lockfile installations, package authority, `pip check`, both Node
+workspace health checks, repository invariants, and the root-bound completion
+marker. A direct PowerShell 7.6.5 Setup rerun also passed. TOML parsing,
+UTF-8-no-BOM, LF/final-LF, exact changed-path, whitespace, and staged-diff checks
+passed. The temporary verification scripts were deleted and proved absent.
+
+Actual fresh Codex task-start automatic dispatch was **OMITTED — NOT PASSED** so
+the interrupted original request was not resumed. Application runtime, API,
+schema, provider/source/report behavior, dependencies, manifests, lockfiles,
+frontend/WebExtension production trees, persistence/history, credentials, and
+machine, Git, proxy, or shell configuration remain unchanged. No provider or
+live-source request occurred. No PR, remote feature branch, merge commit, force
+push, tag, GitHub Release, or Release metadata action occurred. This two-file
+compact correction intentionally does not self-record its final SHA.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
 
 ## Phase 6G-G12.4A — Backend-Owned Same-Scope Regeneration Descriptor and History Metadata v2 Foundation
 
