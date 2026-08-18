@@ -9,6 +9,25 @@ script = ""
 script = '''
 $ErrorActionPreference = "Stop"
 
+if ($PSVersionTable.PSVersion.Major -lt 7) {
+    $pwsh = Get-Command `
+        pwsh.exe `
+        -CommandType Application `
+        -ErrorAction SilentlyContinue |
+        Select-Object -First 1
+    if ($null -eq $pwsh -or $pwsh.Version.Major -lt 7) {
+        throw "PowerShell 7 or newer is required for Codex Environment Setup."
+    }
+    if ([string]::IsNullOrWhiteSpace($PSCommandPath) -or
+        -not (Test-Path -LiteralPath $PSCommandPath -PathType Leaf)) {
+        throw "Codex Environment Setup cannot restart under PowerShell 7."
+    }
+
+    Write-Host "Restarting Codex Environment Setup under PowerShell 7."
+    & $pwsh.Source -NoLogo -NoProfile -NonInteractive -File $PSCommandPath
+    exit $LASTEXITCODE
+}
+
 function Resolve-GmiEnvironmentRoot {
     if ([string]::IsNullOrWhiteSpace($env:CODEX_WORKTREE_PATH)) {
         throw "CODEX_WORKTREE_PATH is not available."
@@ -310,7 +329,7 @@ payload = {
 }
 print(json.dumps(payload))
 "@
-    $probeJson = & $Python -c $probeCode $Root
+    $probeJson = $probeCode | & $Python - $Root
     if ($LASTEXITCODE -ne 0) {
         throw "The Python authority probe failed."
     }
@@ -691,6 +710,25 @@ script = ""
 [cleanup.win32]
 script = '''
 $ErrorActionPreference = "Stop"
+
+if ($PSVersionTable.PSVersion.Major -lt 7) {
+    $pwsh = Get-Command `
+        pwsh.exe `
+        -CommandType Application `
+        -ErrorAction SilentlyContinue |
+        Select-Object -First 1
+    if ($null -eq $pwsh -or $pwsh.Version.Major -lt 7) {
+        throw "PowerShell 7 or newer is required for Codex Environment Cleanup."
+    }
+    if ([string]::IsNullOrWhiteSpace($PSCommandPath) -or
+        -not (Test-Path -LiteralPath $PSCommandPath -PathType Leaf)) {
+        throw "Codex Environment Cleanup cannot restart under PowerShell 7."
+    }
+
+    Write-Host "Restarting Codex Environment Cleanup under PowerShell 7."
+    & $pwsh.Source -NoLogo -NoProfile -NonInteractive -File $PSCommandPath
+    exit $LASTEXITCODE
+}
 
 function Resolve-GmiEnvironmentRoot {
     if ([string]::IsNullOrWhiteSpace($env:CODEX_WORKTREE_PATH)) {
