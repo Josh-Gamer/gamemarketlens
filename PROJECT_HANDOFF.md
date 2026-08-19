@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-08-18
+Last updated: 2026-08-19
 
 ## Authority and repository baseline
 
@@ -9,6 +9,140 @@ Repository: [Josh-Gamer/game-market-intelligence-agent](https://github.com/Josh-
 Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
+
+## Phase 6G-G10B.1.6A — Steam Review Pair Safe Failure Classification and Current-Response Warning Alignment
+
+This bounded backend hardening slice started from pushed `main`
+`1b41514fd6470fb2ac51e5d16c989d388ed76aa0`, tree
+`a3a047c7a7842a40c7bc66abb10a67ec4a1ea79a`, sole parent
+`769d59f1b159b63d29efd432b59400e2f321e0b2`. First-pushed material commit
+`c469c987f4f0caa605ddd2b78e29d2f13eaad6ac` (`fix: classify Steam review
+pair failures`) has tree `050056241b18f003244999fadcd026e4a808814d`, that
+starting SHA as its sole parent, and exactly 15 files / 1,248 insertions / 121
+deletions. Clean local `main` fast-forwarded without a merge commit; only `main`
+was pushed. Native fresh-fetch, direct-remote, and GitHub connector first-push
+read-back aligned at the material commit with 0/0 ahead/behind.
+
+The exact material paths are:
+
+- `AGENTS.md`
+- `README.md`
+- `backend/src/game_market_intel/api/app.py`
+- `backend/src/game_market_intel/api/igdb_steam_player_feedback_report.py`
+- `backend/src/game_market_intel/services/selected_igdb_steam_player_feedback_research_report.py`
+- `backend/src/game_market_intel/sources/steam_user_reviews.py`
+- `backend/tests/integration/test_backend_steam_player_feedback_report_api.py`
+- `backend/tests/unit/test_report_history_api_projection.py`
+- `backend/tests/unit/test_steam_user_review_contracts.py`
+- `backend/tests/unit/test_steam_user_reviews.py`
+- `docs/architecture.md`
+- `docs/demo_walkthrough.md`
+- `docs/phase_6g_g10b_1_6a_steam_review_pair_safe_failure_classification_and_current_response_warning_alignment.md`
+- `frontend/src/AutomaticResearchReportWorkspace.test.tsx`
+- `frontend/src/SteamBrowserHandoffWorkspace.test.tsx`
+
+The source now owns five exact private expected-failure categories:
+`request_timeout`, `request_transport`, `upstream_status`, `response_contract`,
+and `projection_contract`. One bounded typed exception retains only its category
+and one generic safe message. Narrow request, response-validation, and projection
+boundaries translate only expected failures. The broad collection-level
+`UnicodeError`/`ValueError`/`TypeError` downgrade is gone. After the existing
+whole-stage cancellation mapping, an unclassified source exception becomes the
+existing private `unknown_internal` pipeline failure before extraction or
+selection; direct and browser operations retain their route-specific safe
+`unexpected_internal` response.
+
+The frozen process-memory pair failure contains exactly language code, failed
+polarity, and category. A collected pair has exactly positive then negative
+matching strata and no failure. An unavailable pair has empty strata and one
+matching failure. Positive failure skips the matching negative request; negative
+failure discards the already validated positive projection; the other pair
+continues in fixed English then Simplified-Chinese order. Valid empty responses
+and valid all-short, all-overlong, all-unsafe, all-not-meaningful, or all-duplicate
+responses remain collected with two strata, no failure, and lawful zero projected
+items.
+
+One unavailable pair adds one generic `ApiWarning` category
+`steam_review_pair_unavailable`. Its five exact templates are:
+
+```text
+The {display_language} Steam review pair was unavailable because its {polarity} stratum request timed out. The pair was omitted atomically.
+The {display_language} Steam review pair was unavailable because its {polarity} stratum request did not complete safely. The pair was omitted atomically.
+The {display_language} Steam review pair was unavailable because its {polarity} stratum upstream response was unsuccessful. The pair was omitted atomically.
+The {display_language} Steam review pair was unavailable because its {polarity} stratum response did not satisfy the bounded response contract. The pair was omitted atomically.
+The {display_language} Steam review pair was unavailable because its {polarity} stratum response did not satisfy the bounded projection contract. The pair was omitted atomically.
+```
+
+Success warnings are exactly English pair, Simplified-Chinese pair,
+`review_fact_trust_filtering`, then one `report_history_cleanup` or
+`report_history_capture` warning last. Direct and browser-assisted routes share
+the classifier, post-product-page service, warning prefix, report semantics,
+history eligibility, and model-call budget. The complete prefix participates in
+worst-case envelope sizing before the existing single history capture.
+
+The pair failure remains process-memory-only. It is absent from public coverage,
+success data, report Markdown/JSON, Source Records, claims/facts/limitations,
+history metadata/list/read/reopen data, regeneration descriptors, and scope
+hashes. History still stores only existing pair statuses/counts in operation
+metadata. Metadata v2, lineage v2, metadata-v1 read compatibility, four-file
+bundles, global latest five, and descriptor-only scope hashing are unchanged.
+Warnings expose no numeric status, URL, query, header, body, review or reviewer,
+source ID, locator, field detail, raw exception, stack, local path, or credential.
+
+Verification passed 416 focused backend tests; Ruff format over 201 files; Ruff
+lint; strict mypy over 193 source/test files; clean and exact seven-variable-
+hostile full pytest at 2,040/2,040 each; and clean/hostile canonical CLI at seven
+paths and eight outputs each. Exact 26-operation and 26-capability assertions
+passed. Frontend typecheck, 56 focused tests, default-parallel 52-file/860-test
+Vitest, and the 636-module production build passed. The unchanged production
+graph retained 398 unique modules, 326 initial static-closure modules, 12 dynamic
+edges, 611,398 raw eager-entry bytes, and one visible unsuppressed primary/vendor
+advisory. WebExtension stayed byte-identical and passed typecheck, default-
+parallel 12-file/69-test Vitest, production and acceptance builds, and production-
+tree reproduction. No worker, pool, retry, timeout, or test-configuration contract
+changed. One outer-runner Vitest cutoff and one invalid CLI output-root name were
+excluded; the unchanged canonical commands subsequently passed.
+
+The one-task manual Environment repair explicitly approved by the user executed
+the checked-in Setup authority without changing it, restored the worktree-local
+Python and Node trees, published the schema-2 completion marker, and passed exact
+editable-root/import/site-packages, `pip check`, and both `npm ls --depth=0`
+probes. Manifests, locks, and Environment configuration stayed byte-identical.
+All static, UTF-8-no-BOM, LF/final-LF, whitespace, mode, protected-tree, request,
+schema, history, privacy, and staged-scope checks passed. The exact repository-
+external GUID task root was revalidated under the system temporary directory,
+permanently deleted, and proved absent; no task artifact was moved to the Recycle
+Bin. Browser functional acceptance, real Chrome 100%/200%, responsive visual
+matrix, native Windows Save As, screenshot refresh, and all live-provider gates
+were **OMITTED — NOT PASSED**.
+
+No source request/query/header/order, sampling, retry/repair/fallback, extraction/
+selector budget, public schema, report identifier, history version/layout,
+regeneration descriptor/hash, Project Record, frontend production, WebExtension,
+screenshot, dependency, lockfile, Environment, operation, capability, tag, or
+Release behavior changed. Fixed v0.9 remains annotated tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`; no Release action occurred. The
+GitHub connector did not expose Release read-back in this task, so no unsupported
+Release query is presented as an independent pass. No PR, remote feature branch,
+merge commit, force push, tag, Release, asset, or repository-metadata action
+occurred. This two-file compact correction intentionally does not self-record its
+final SHA.
+
+Phase 6G-G10B.1.6A: `Closed`.
+
+Phase 6G-G12.4B: eligible next, not started.
+
+Phase 6G-G12.5: not started.
+
+Stage B source/content expansion: not started.
+
+Public transition: not started.
+
+v1.0 implementation: not started.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
 
 ## Maintenance.2 — PowerShell 7 Codex Environment Lifecycle Enforcement and Python Probe Repair
 

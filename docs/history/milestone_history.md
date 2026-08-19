@@ -29,6 +29,72 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G10B.1.6A delivered
+
+This safe Steam review-pair failure-classification and current-response-warning
+alignment started from pushed `main`
+`1b41514fd6470fb2ac51e5d16c989d388ed76aa0`. First-pushed material commit
+`c469c987f4f0caa605ddd2b78e29d2f13eaad6ac`, tree
+`050056241b18f003244999fadcd026e4a808814d`, has that starting SHA as its sole
+parent and exactly 15 files / 1,248 insertions / 121 deletions. The exact scope is
+`AGENTS.md`, `README.md`, four backend production owners, four backend test
+owners, `docs/architecture.md`, `docs/demo_walkthrough.md`, the new G10B.1.6A
+subject contract, and two frontend test-only owners. Local `main` fast-forwarded
+without a merge commit; first-push native, direct-remote, and GitHub connector
+read-back aligned at 0/0 ahead/behind.
+
+Expected pair failures now use exactly five private categories:
+`request_timeout`, `request_transport`, `upstream_status`, `response_contract`,
+and `projection_contract`. A typed safe exception retains only category and one
+generic message; the process-memory frozen failure retains only language, failed
+polarity, and category. Collected pairs require ordered matching positive and
+negative strata plus no failure; unavailable pairs require empty strata and one
+matching failure. Pair atomicity and English-then-Simplified-Chinese ordering are
+unchanged. Valid empty or wholly ineligible responses remain collected 0/0 pairs.
+Broad collection-level built-in exception swallowing was removed; unclassified
+source defects fail the entire report through the existing safe unexpected
+boundary before extraction, selection, publication, or history.
+
+Successful direct and browser-assisted reports share exact pair-warning category
+`steam_review_pair_unavailable` and the five fixed timeout, transport, upstream-
+status, response-contract, and projection-contract templates recorded in the
+subject contract. Warning order is English pair, Simplified-Chinese pair, trust
+filtering, then one history warning last. The private reason is absent from public
+coverage, reports, history, descriptors, and scope hashes. History metadata v2,
+lineage v2, v1 compatibility, global latest five, four-file bundles, and existing
+pair-status operation metadata are unchanged. Warnings contain no status number,
+URL/query/header/body, review/reviewer/source/locator/field detail, raw exception,
+stack, path, or credential.
+
+Verification passed 416 focused backend tests, Ruff over 201 files, strict mypy
+over 193 files, clean and exact hostile 2,040-test pytest runs, clean/hostile
+seven-path/eight-output CLI, and exact 26/26 inventory assertions. Frontend
+production stayed byte-identical while typecheck, 56 focused tests, default-
+parallel 52-file/860-test Vitest, and the 636-module build passed; the graph
+remained 398 unique modules, 326 initial modules, 12 dynamic edges, 611,398 raw
+eager bytes, and one visible unsuppressed advisory. WebExtension stayed byte-
+identical and passed typecheck, 12-file/69-test Vitest, both builds, and output
+reproduction. G10B.1.5, G12.4A, requests, model-call budgets, history, Project
+Records, dependencies/locks/Environment, screenshots, and privacy were preserved.
+The user-approved one-task manual Setup repair restored and proved the exact local
+Environment without configuration change. The GUID task root was permanently
+deleted; no task artifact entered the Recycle Bin. Browser/real-Chrome/visual/
+Save-As/screenshot-refresh and all live-provider gates were **OMITTED — NOT
+PASSED**.
+
+Fixed v0.9 annotated tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1` and peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005` remain unchanged. The connector
+exposed no Release read API in this task; no Release action occurred. No PR,
+remote feature branch, merge commit, force push, tag, Release, asset, or repository-
+metadata action occurred. G10B.1.6A is `Closed`; G12.4B is eligible next but not
+started; G12.5, Stage B source/content expansion, public transition, and v1.0
+implementation are not started. This two-file correction intentionally does not
+self-record its final SHA.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Maintenance.2 delivered
 
 This PowerShell 7 Codex Environment lifecycle enforcement and Python-probe repair
