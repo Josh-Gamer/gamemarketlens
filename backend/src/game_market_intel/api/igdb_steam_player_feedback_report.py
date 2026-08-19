@@ -32,6 +32,7 @@ from game_market_intel.sources.steam_store_html import UINT32_MAX
 from game_market_intel.sources.steam_user_reviews import (
     SteamUserReviewExpectedFailureCategory,
     SteamUserReviewPairResult,
+    SteamUserReviewResponseContractSubstage,
     SteamUserReviewStratumProjectionV1,
     steam_reviews_endpoint,
 )
@@ -44,13 +45,21 @@ _PAIR_WARNING_REASONS: Mapping[SteamUserReviewExpectedFailureCategory, str] = {
     "request_timeout": "its {polarity} stratum request timed out",
     "request_transport": "its {polarity} stratum request did not complete safely",
     "upstream_status": "its {polarity} stratum upstream response was unsuccessful",
-    "response_contract": (
-        "its {polarity} stratum response did not satisfy the bounded response contract"
-    ),
     "projection_contract": (
         "its {polarity} stratum response did not satisfy the bounded projection "
         "contract"
     ),
+}
+_RESPONSE_CONTRACT_PUBLIC_LABELS: Mapping[
+    SteamUserReviewResponseContractSubstage, str
+] = {
+    "response_headers": "response-header requirements",
+    "response_body_bounds": "response-body limits",
+    "json_envelope": "JSON-envelope requirements",
+    "review_item_shape": "review-item shape requirements",
+    "review_language_or_polarity": "review language-or-polarity requirements",
+    "review_timestamp": "review-timestamp requirements",
+    "review_text_bounds": "review-text limits",
 }
 
 
@@ -262,9 +271,19 @@ def player_feedback_source_unavailability_warnings(
         display_language = (
             "English" if failure.language_code == "english" else "Simplified Chinese"
         )
-        reason = _PAIR_WARNING_REASONS[failure.category].format(
-            polarity=failure.failed_polarity
-        )
+        if failure.category == "response_contract":
+            diagnostic = failure.response_contract_diagnostic
+            if diagnostic is None:
+                raise ValueError("Steam Reviews response-contract warning is invalid.")
+            public_label = _RESPONSE_CONTRACT_PUBLIC_LABELS[diagnostic.substage]
+            reason = (
+                f"its {failure.failed_polarity} stratum did not satisfy the bounded "
+                f"{public_label}"
+            )
+        else:
+            reason = _PAIR_WARNING_REASONS[failure.category].format(
+                polarity=failure.failed_polarity
+            )
         warnings.append(
             (
                 "steam_review_pair_unavailable",

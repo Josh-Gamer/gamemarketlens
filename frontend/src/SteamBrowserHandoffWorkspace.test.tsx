@@ -458,7 +458,7 @@ describe("Automatic report Steam browser handoff lifecycle", () => {
   });
 
   it("renders a pair warning on the normal completed browser-report path", async () => {
-    const warning = "The Simplified Chinese Steam review pair was unavailable because its negative stratum response did not satisfy the bounded response contract. The pair was omitted atomically.";
+    const warning = "The Simplified Chinese Steam review pair was unavailable because its negative stratum did not satisfy the bounded review-text limits. The pair was omitted atomically.";
     playerDirectMock.mockResolvedValueOnce(ageGate);
     playerSubmitMock.mockResolvedValueOnce({
       data: createSelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData(),

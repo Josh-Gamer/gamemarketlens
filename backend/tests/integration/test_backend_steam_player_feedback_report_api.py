@@ -55,6 +55,8 @@ from game_market_intel.sources.steam_user_reviews import (
     SteamReviewPolarity,
     SteamUserReviewExpectedFailure,
     SteamUserReviewExpectedFailureCategory,
+    SteamUserReviewResponseContractReason,
+    SteamUserReviewResponseContractSubstage,
     SteamUserReviewsCancelled,
     SteamUserReviewsHttpResponse,
     SteamUserReviewsService,
@@ -77,25 +79,37 @@ def _pair_warning(
     language: SteamReviewLanguage,
     polarity: SteamReviewPolarity,
     category: SteamUserReviewExpectedFailureCategory,
+    *,
+    response_contract_substage: SteamUserReviewResponseContractSubstage = (
+        "response_headers"
+    ),
 ) -> dict[str, str]:
     display_language = "English" if language == "english" else "Simplified Chinese"
-    reason = {
-        "request_timeout": f"its {polarity} stratum request timed out",
-        "request_transport": (
-            f"its {polarity} stratum request did not complete safely"
-        ),
-        "upstream_status": (
-            f"its {polarity} stratum upstream response was unsuccessful"
-        ),
-        "response_contract": (
-            f"its {polarity} stratum response did not satisfy the bounded response "
-            "contract"
-        ),
-        "projection_contract": (
-            f"its {polarity} stratum response did not satisfy the bounded projection "
-            "contract"
-        ),
-    }[category]
+    if category == "response_contract":
+        label = {
+            "response_headers": "response-header requirements",
+            "response_body_bounds": "response-body limits",
+            "json_envelope": "JSON-envelope requirements",
+            "review_item_shape": "review-item shape requirements",
+            "review_language_or_polarity": ("review language-or-polarity requirements"),
+            "review_timestamp": "review-timestamp requirements",
+            "review_text_bounds": "review-text limits",
+        }[response_contract_substage]
+        reason = f"its {polarity} stratum did not satisfy the bounded {label}"
+    else:
+        reason = {
+            "request_timeout": f"its {polarity} stratum request timed out",
+            "request_transport": (
+                f"its {polarity} stratum request did not complete safely"
+            ),
+            "upstream_status": (
+                f"its {polarity} stratum upstream response was unsuccessful"
+            ),
+            "projection_contract": (
+                f"its {polarity} stratum response did not satisfy the bounded "
+                "projection contract"
+            ),
+        }[category]
     return {
         "category": "steam_review_pair_unavailable",
         "message": (
@@ -224,11 +238,17 @@ class _ReviewsTransport:
             SteamUserReviewExpectedFailureCategory,
         ],
         unexpected_error: type[Exception] | None = None,
+        response_contract_reasons: dict[
+            tuple[SteamReviewLanguage, SteamReviewPolarity],
+            SteamUserReviewResponseContractReason,
+        ]
+        | None = None,
         cancelled: bool = False,
     ) -> None:
         self.events = events
         self.failures = failures
         self.unexpected_error = unexpected_error
+        self.response_contract_reasons = response_contract_reasons or {}
         self.cancelled = cancelled
 
     async def fetch_reviews(
@@ -244,6 +264,11 @@ class _ReviewsTransport:
         if self.unexpected_error is not None:
             raise self.unexpected_error("private internal source detail")
         failure = self.failures.get((language, polarity))
+        if failure == "response_contract":
+            reason = self.response_contract_reasons.get(
+                (language, polarity), "content_encoding"
+            )
+            raise SteamUserReviewExpectedFailure.for_response_contract(reason)
         if failure is not None:
             raise SteamUserReviewExpectedFailure(failure)
         language_texts = (
@@ -617,6 +642,11 @@ def _runtime(
         SteamUserReviewExpectedFailureCategory,
     ]
     | None = None,
+    response_contract_reasons: dict[
+        tuple[SteamReviewLanguage, SteamReviewPolarity],
+        SteamUserReviewResponseContractReason,
+    ]
+    | None = None,
     unexpected_review_error: type[Exception] | None = None,
     cancel_reviews: bool = False,
     steam_error: SteamStoreProductPageError | None = None,
@@ -658,6 +688,7 @@ def _runtime(
                 events,
                 failures,
                 unexpected_review_error,
+                response_contract_reasons=response_contract_reasons,
                 cancelled=cancel_reviews,
             ),
             utc_clock=lambda: _NOW,
@@ -1014,6 +1045,69 @@ def test_direct_and_browser_pair_warning_contracts_are_equivalent(
     assert browser_extractor.calls == browser_selector.calls == 1
 
 
+@pytest.mark.parametrize(
+    ("reason", "substage"),
+    (
+        ("content_encoding", "response_headers"),
+        ("streamed_body_limit", "response_body_bounds"),
+        ("json_syntax", "json_envelope"),
+        ("required_fields", "review_item_shape"),
+        ("language_type_or_value", "review_language_or_polarity"),
+        ("created_timestamp", "review_timestamp"),
+        ("review_text_type", "review_text_bounds"),
+    ),
+)
+def test_all_response_contract_substages_share_exact_direct_and_browser_warnings(
+    reason: SteamUserReviewResponseContractReason,
+    substage: SteamUserReviewResponseContractSubstage,
+) -> None:
+    pair: tuple[SteamReviewLanguage, SteamReviewPolarity] = (
+        "schinese",
+        "negative",
+    )
+    failure: dict[
+        tuple[SteamReviewLanguage, SteamReviewPolarity],
+        SteamUserReviewExpectedFailureCategory,
+    ] = {pair: "response_contract"}
+    reasons: dict[
+        tuple[SteamReviewLanguage, SteamReviewPolarity],
+        SteamUserReviewResponseContractReason,
+    ] = {pair: reason}
+    direct_client, _, _, _ = _runtime(
+        failure_categories=failure,
+        response_contract_reasons=reasons,
+    )
+    direct_response = direct_client.post(_PATH, json=_REQUEST)
+    assert direct_response.status_code == 200
+
+    browser_client, _, _, _ = _runtime(
+        failure_categories=failure,
+        response_contract_reasons=reasons,
+        steam_error=SteamStoreProductPageError(
+            "source_age_gate_required",
+            "Steam requires user-completed age verification in a normal browser.",
+            409,
+        ),
+    )
+    browser_response = _complete_browser_handoff(browser_client)
+    assert browser_response.status_code == 200
+
+    expected = _pair_warning(
+        "schinese",
+        "negative",
+        "response_contract",
+        response_contract_substage=substage,
+    )
+    assert direct_response.json()["warnings"] == [expected]
+    assert browser_response.json()["warnings"] == [expected]
+    serialized = json.dumps(
+        {"direct": direct_response.json(), "browser": browser_response.json()},
+        ensure_ascii=False,
+    )
+    assert reason not in serialized
+    assert substage not in serialized
+
+
 def test_unclassified_review_source_failure_fails_browser_report_closed(
     tmp_path: Path,
 ) -> None:
@@ -1213,7 +1307,9 @@ def test_pair_failure_reason_is_not_retained_by_history_or_regeneration_scope(
     tmp_path: Path,
 ) -> None:
     retained: list[tuple[dict[str, Any], dict[str, Any], dict[str, Any]]] = []
-    for ordinal, category in enumerate(("request_timeout", "projection_contract")):
+    for ordinal, category in enumerate(
+        ("request_timeout", "response_contract", "projection_contract")
+    ):
         history_root = tmp_path / f"history-{ordinal}"
         client, extractor, selector, _events = _runtime(
             failure_categories={
@@ -1221,6 +1317,7 @@ def test_pair_failure_reason_is_not_retained_by_history_or_regeneration_scope(
                     SteamUserReviewExpectedFailureCategory, category
                 )
             },
+            response_contract_reasons={("schinese", "negative"): "json_syntax"},
             history_root=history_root,
         )
         response = client.post(_PATH, json=_REQUEST)
@@ -1262,28 +1359,29 @@ def test_pair_failure_reason_is_not_retained_by_history_or_regeneration_scope(
             ensure_ascii=False,
         )
         assert category not in serialized_history
+        assert "json_syntax" not in serialized_history
+        assert "json_envelope" not in serialized_history
+        assert "response_contract_diagnostic" not in serialized_history
         assert "steam_review_pair_unavailable" not in serialized_history
         assert "private internal source detail" not in serialized_history
         assert extractor.calls == selector.calls == 1
         retained.append((metadata, listed, reopened))
 
-    first_metadata, first_listed, first_reopened = retained[0]
-    second_metadata, second_listed, second_reopened = retained[1]
-    assert (
-        first_metadata["regeneration_descriptor"]
-        == second_metadata["regeneration_descriptor"]
-    )
-    assert (
-        first_metadata["lineage"]["scope_sha256"]
-        == second_metadata["lineage"]["scope_sha256"]
-    )
-    for listed in (first_listed, second_listed):
+    first_metadata = retained[0][0]
+    for metadata, listed, reopened in retained:
+        assert (
+            metadata["regeneration_descriptor"]
+            == first_metadata["regeneration_descriptor"]
+        )
+        assert (
+            metadata["lineage"]["scope_sha256"]
+            == first_metadata["lineage"]["scope_sha256"]
+        )
         summary = listed["data"]["reports"][0]
         assert summary["generation_operation"] == (
             "research_report_igdb_steam_store_player_feedback_run"
         )
         assert summary["report_family"] == "igdb_steam_player_feedback"
-    for reopened in (first_reopened, second_reopened):
         operation_metadata = reopened["data"]["metadata"]["operation_metadata"]
         assert operation_metadata["simplified_chinese_status"] == ("source_unavailable")
 

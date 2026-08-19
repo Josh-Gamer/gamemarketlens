@@ -55,6 +55,49 @@ SteamUserReviewExpectedFailureCategory = Literal[
     "response_contract",
     "projection_contract",
 ]
+SteamUserReviewResponseContractSubstage = Literal[
+    "response_headers",
+    "response_body_bounds",
+    "json_envelope",
+    "review_item_shape",
+    "review_language_or_polarity",
+    "review_timestamp",
+    "review_text_bounds",
+]
+SteamUserReviewResponseContractReason = Literal[
+    "content_encoding",
+    "content_type_media",
+    "content_type_parameters",
+    "content_length_syntax",
+    "content_length_declared_limit",
+    "streamed_body_limit",
+    "response_body_type",
+    "response_body_limit",
+    "content_length_mismatch",
+    "utf8_decode",
+    "json_syntax",
+    "duplicate_json_key",
+    "non_finite_json_number",
+    "top_level_object",
+    "success_field",
+    "reviews_array",
+    "received_item_limit",
+    "cursor_shape",
+    "query_summary_shape",
+    "returned_count",
+    "review_item_object",
+    "required_fields",
+    "auxiliary_flag_types",
+    "language_type_or_value",
+    "polarity_type_or_value",
+    "created_timestamp",
+    "updated_timestamp",
+    "timestamp_conversion",
+    "review_text_type",
+    "review_text_utf8",
+    "review_text_scalar_limit",
+    "review_text_byte_limit",
+]
 ReviewCancelProbe = Callable[[], Awaitable[bool]]
 
 _LANGUAGES: tuple[SteamReviewLanguage, ...] = ("english", "schinese")
@@ -72,6 +115,42 @@ _EXPECTED_FAILURE_CATEGORIES: tuple[SteamUserReviewExpectedFailureCategory, ...]
     "response_contract",
     "projection_contract",
 )
+_RESPONSE_CONTRACT_SUBSTAGE_BY_REASON: Mapping[
+    SteamUserReviewResponseContractReason, SteamUserReviewResponseContractSubstage
+] = {
+    "content_encoding": "response_headers",
+    "content_type_media": "response_headers",
+    "content_type_parameters": "response_headers",
+    "content_length_syntax": "response_headers",
+    "content_length_declared_limit": "response_body_bounds",
+    "streamed_body_limit": "response_body_bounds",
+    "response_body_type": "response_body_bounds",
+    "response_body_limit": "response_body_bounds",
+    "content_length_mismatch": "response_body_bounds",
+    "utf8_decode": "json_envelope",
+    "json_syntax": "json_envelope",
+    "duplicate_json_key": "json_envelope",
+    "non_finite_json_number": "json_envelope",
+    "top_level_object": "json_envelope",
+    "success_field": "json_envelope",
+    "reviews_array": "json_envelope",
+    "received_item_limit": "json_envelope",
+    "cursor_shape": "json_envelope",
+    "query_summary_shape": "json_envelope",
+    "returned_count": "json_envelope",
+    "review_item_object": "review_item_shape",
+    "required_fields": "review_item_shape",
+    "auxiliary_flag_types": "review_item_shape",
+    "language_type_or_value": "review_language_or_polarity",
+    "polarity_type_or_value": "review_language_or_polarity",
+    "created_timestamp": "review_timestamp",
+    "updated_timestamp": "review_timestamp",
+    "timestamp_conversion": "review_timestamp",
+    "review_text_type": "review_text_bounds",
+    "review_text_utf8": "review_text_bounds",
+    "review_text_scalar_limit": "review_text_bounds",
+    "review_text_byte_limit": "review_text_bounds",
+}
 _EXPECTED_FAILURE_MESSAGE = "The bounded Steam Reviews source failed safely."
 
 
@@ -79,14 +158,52 @@ class SteamUserReviewsError(Exception):
     """Base class for bounded Steam Reviews source outcomes."""
 
 
+@dataclass(frozen=True, slots=True, init=False)
+class SteamUserReviewResponseContractDiagnostic:
+    """Process-memory-only closed classification for one rejected response."""
+
+    substage: SteamUserReviewResponseContractSubstage
+    reason: SteamUserReviewResponseContractReason = field(repr=False)
+
+    def __init__(self, reason: SteamUserReviewResponseContractReason) -> None:
+        substage = _RESPONSE_CONTRACT_SUBSTAGE_BY_REASON.get(reason)
+        if substage is None:
+            raise ValueError("Steam Reviews response-contract reason is invalid.")
+        object.__setattr__(self, "substage", substage)
+        object.__setattr__(self, "reason", reason)
+
+
 class SteamUserReviewExpectedFailure(SteamUserReviewsError):
     """One classified expected source failure with no provider-derived detail."""
 
-    def __init__(self, category: SteamUserReviewExpectedFailureCategory) -> None:
+    def __init__(
+        self,
+        category: SteamUserReviewExpectedFailureCategory,
+        *,
+        response_contract_diagnostic: (
+            SteamUserReviewResponseContractDiagnostic | None
+        ) = None,
+    ) -> None:
         if category not in _EXPECTED_FAILURE_CATEGORIES:
             raise ValueError("Steam Reviews failure category is invalid.")
+        if (category == "response_contract") != (
+            response_contract_diagnostic is not None
+        ):
+            raise ValueError("Steam Reviews response-contract diagnostic is invalid.")
         self.category = category
+        self.response_contract_diagnostic = response_contract_diagnostic
         super().__init__(_EXPECTED_FAILURE_MESSAGE)
+
+    @classmethod
+    def for_response_contract(
+        cls, reason: SteamUserReviewResponseContractReason
+    ) -> SteamUserReviewExpectedFailure:
+        return cls(
+            "response_contract",
+            response_contract_diagnostic=(
+                SteamUserReviewResponseContractDiagnostic(reason)
+            ),
+        )
 
 
 class SteamUserReviewsCancelled(SteamUserReviewsError):
@@ -124,6 +241,7 @@ class HttpxSteamUserReviewsTransport:
         polarity: SteamReviewPolarity,
     ) -> SteamUserReviewsHttpResponse:
         _validate_request_identity(steam_app_id, language, polarity)
+        failure_category: Literal["request_timeout", "request_transport"] | None = None
         try:
             return await asyncio.wait_for(
                 self._fetch_reviews(steam_app_id, language, polarity),
@@ -132,9 +250,12 @@ class HttpxSteamUserReviewsTransport:
         except SteamUserReviewsError:
             raise
         except (TimeoutError, httpx.TimeoutException):
-            raise SteamUserReviewExpectedFailure("request_timeout") from None
+            failure_category = "request_timeout"
         except httpx.HTTPError:
-            raise SteamUserReviewExpectedFailure("request_transport") from None
+            failure_category = "request_transport"
+        if failure_category is None:
+            raise RuntimeError("Steam Reviews transport classification is incomplete.")
+        raise SteamUserReviewExpectedFailure(failure_category) from None
 
     async def _fetch_reviews(
         self,
@@ -173,10 +294,14 @@ class HttpxSteamUserReviewsTransport:
                 async for chunk in response.aiter_raw():
                     received += len(chunk)
                     if received > STEAM_REVIEWS_MAX_RESPONSE_BYTES:
-                        raise SteamUserReviewExpectedFailure("response_contract")
+                        raise SteamUserReviewExpectedFailure.for_response_contract(
+                            "streamed_body_limit"
+                        )
                     chunks.append(chunk)
                 if content_length is not None and received != int(content_length, 10):
-                    raise SteamUserReviewExpectedFailure("response_contract")
+                    raise SteamUserReviewExpectedFailure.for_response_contract(
+                        "content_length_mismatch"
+                    )
                 return SteamUserReviewsHttpResponse(
                     status_code=200,
                     content_type=content_type,
@@ -276,14 +401,33 @@ class SteamUserReviewPairFailure:
     language_code: SteamReviewLanguage
     failed_polarity: SteamReviewPolarity
     category: SteamUserReviewExpectedFailureCategory
+    response_contract_diagnostic: SteamUserReviewResponseContractDiagnostic | None = (
+        field(default=None, repr=False)
+    )
 
     def __post_init__(self) -> None:
         if (
             self.language_code not in _LANGUAGES
             or self.failed_polarity not in _POLARITIES
             or self.category not in _EXPECTED_FAILURE_CATEGORIES
+            or (self.category == "response_contract")
+            != (self.response_contract_diagnostic is not None)
         ):
             raise ValueError("Steam Reviews pair failure is invalid.")
+
+    @classmethod
+    def for_response_contract(
+        cls,
+        language_code: SteamReviewLanguage,
+        failed_polarity: SteamReviewPolarity,
+        reason: SteamUserReviewResponseContractReason,
+    ) -> SteamUserReviewPairFailure:
+        return cls(
+            language_code,
+            failed_polarity,
+            "response_contract",
+            SteamUserReviewResponseContractDiagnostic(reason),
+        )
 
 
 @dataclass(frozen=True)
@@ -380,6 +524,9 @@ class SteamUserReviewsService:
                         language_code=language,
                         failed_polarity=polarity,
                         category=failure.category,
+                        response_contract_diagnostic=(
+                            failure.response_contract_diagnostic
+                        ),
                     )
                     break
                 await self._check_cancelled(deadline, cancel_probe)
@@ -458,45 +605,49 @@ def project_steam_user_review_response(
         response.content_type, response.content_encoding, response.content_length
     )
     if type(response.body) is not bytes:
-        raise SteamUserReviewExpectedFailure("response_contract")
+        raise SteamUserReviewExpectedFailure.for_response_contract("response_body_type")
     if len(response.body) > STEAM_REVIEWS_MAX_RESPONSE_BYTES:
-        raise SteamUserReviewExpectedFailure("response_contract")
+        raise SteamUserReviewExpectedFailure.for_response_contract(
+            "response_body_limit"
+        )
     if response.content_length is not None and int(response.content_length, 10) != len(
         response.body
     ):
-        raise SteamUserReviewExpectedFailure("response_contract")
-    try:
-        text = response.body.decode("utf-8", "strict")
-        payload = json.loads(
-            text,
-            object_pairs_hook=_unique_object,
-            parse_constant=_reject_constant,
+        raise SteamUserReviewExpectedFailure.for_response_contract(
+            "content_length_mismatch"
         )
-    except (UnicodeError, json.JSONDecodeError, ValueError, TypeError):
-        raise SteamUserReviewExpectedFailure("response_contract") from None
-    finally:
-        text = ""
-    if (
-        not isinstance(payload, dict)
-        or type(payload.get("success")) is not int
-        or payload["success"] != 1
-    ):
-        raise SteamUserReviewExpectedFailure("response_contract")
+    text = _decode_response_utf8(response.body)
+    if text is None:
+        raise SteamUserReviewExpectedFailure.for_response_contract("utf8_decode")
+    payload, json_failure = _load_response_json(text)
+    text = ""
+    if json_failure is not None:
+        raise SteamUserReviewExpectedFailure.for_response_contract(json_failure)
+    if not isinstance(payload, dict):
+        raise SteamUserReviewExpectedFailure.for_response_contract("top_level_object")
+    if type(payload.get("success")) is not int or payload["success"] != 1:
+        raise SteamUserReviewExpectedFailure.for_response_contract("success_field")
     reviews = payload.get("reviews")
-    if not isinstance(reviews, list) or len(reviews) > STEAM_REVIEWS_MAX_RECEIVED_ITEMS:
-        raise SteamUserReviewExpectedFailure("response_contract")
+    if not isinstance(reviews, list):
+        raise SteamUserReviewExpectedFailure.for_response_contract("reviews_array")
+    if len(reviews) > STEAM_REVIEWS_MAX_RECEIVED_ITEMS:
+        raise SteamUserReviewExpectedFailure.for_response_contract(
+            "received_item_limit"
+        )
     cursor = payload.get("cursor")
     if cursor is not None and type(cursor) is not str:
-        raise SteamUserReviewExpectedFailure("response_contract")
+        raise SteamUserReviewExpectedFailure.for_response_contract("cursor_shape")
     query_summary = payload.get("query_summary")
     if query_summary is not None:
         if not isinstance(query_summary, dict):
-            raise SteamUserReviewExpectedFailure("response_contract")
+            raise SteamUserReviewExpectedFailure.for_response_contract(
+                "query_summary_shape"
+            )
         returned = query_summary.get("num_reviews")
         if returned is not None and (
             type(returned) is not int or returned != len(reviews)
         ):
-            raise SteamUserReviewExpectedFailure("response_contract")
+            raise SteamUserReviewExpectedFailure.for_response_contract("returned_count")
 
     projected, counts = _project_items(reviews, language, polarity)
     projection = SteamUserReviewStratumProjectionV1(
@@ -526,7 +677,9 @@ def _project_items(
     expected_vote = polarity == "positive"
     for value in reviews:
         if not isinstance(value, dict):
-            raise SteamUserReviewExpectedFailure("response_contract")
+            raise SteamUserReviewExpectedFailure.for_response_contract(
+                "review_item_object"
+            )
         required = (
             "language",
             "review",
@@ -538,37 +691,56 @@ def _project_items(
             "written_during_early_access",
         )
         if any(key not in value for key in required):
-            raise SteamUserReviewExpectedFailure("response_contract")
+            raise SteamUserReviewExpectedFailure.for_response_contract(
+                "required_fields"
+            )
         item_language = value["language"]
         review = value["review"]
         created = value["timestamp_created"]
         updated = value["timestamp_updated"]
-        flags = (
-            value["voted_up"],
+        voted_up = value["voted_up"]
+        auxiliary_flags = (
             value["steam_purchase"],
             value["received_for_free"],
             value["written_during_early_access"],
         )
-        try:
-            review_bytes = (
-                review.encode("utf-8", "strict") if type(review) is str else b""
+        if type(item_language) is not str or item_language != language:
+            raise SteamUserReviewExpectedFailure.for_response_contract(
+                "language_type_or_value"
             )
-        except UnicodeError:
-            raise SteamUserReviewExpectedFailure("response_contract") from None
-        if (
-            type(item_language) is not str
-            or item_language != language
-            or type(review) is not str
-            or type(created) is not int
-            or created <= 0
-            or type(updated) is not int
-            or updated < created
-            or any(type(flag) is not bool for flag in flags)
-            or flags[0] is not expected_vote
-            or len(review) > STEAM_REVIEW_RECEIVE_SCALARS
-            or len(review_bytes) > STEAM_REVIEW_RECEIVE_BYTES
-        ):
-            raise SteamUserReviewExpectedFailure("response_contract")
+        if type(review) is not str:
+            raise SteamUserReviewExpectedFailure.for_response_contract(
+                "review_text_type"
+            )
+        review_bytes = _encode_review_utf8(review)
+        if review_bytes is None:
+            raise SteamUserReviewExpectedFailure.for_response_contract(
+                "review_text_utf8"
+            )
+        if type(created) is not int or created <= 0:
+            raise SteamUserReviewExpectedFailure.for_response_contract(
+                "created_timestamp"
+            )
+        if type(updated) is not int or updated < created:
+            raise SteamUserReviewExpectedFailure.for_response_contract(
+                "updated_timestamp"
+            )
+        if any(type(flag) is not bool for flag in auxiliary_flags):
+            raise SteamUserReviewExpectedFailure.for_response_contract(
+                "auxiliary_flag_types"
+            )
+        if type(voted_up) is not bool or voted_up is not expected_vote:
+            raise SteamUserReviewExpectedFailure.for_response_contract(
+                "polarity_type_or_value"
+            )
+        if len(review) > STEAM_REVIEW_RECEIVE_SCALARS:
+            raise SteamUserReviewExpectedFailure.for_response_contract(
+                "review_text_scalar_limit"
+            )
+        if len(review_bytes) > STEAM_REVIEW_RECEIVE_BYTES:
+            raise SteamUserReviewExpectedFailure.for_response_contract(
+                "review_text_byte_limit"
+            )
         normalized = _normalize_review_text(review)
         encoded = normalized.encode("utf-8", "strict")
         if len(normalized) < STEAM_REVIEW_ELIGIBLE_MIN_SCALARS:
@@ -590,20 +762,21 @@ def _project_items(
             duplicate += 1
             continue
         hashes.add(digest)
-        try:
-            created_at = datetime.fromtimestamp(created, UTC)
-            updated_at = datetime.fromtimestamp(updated, UTC)
-        except (OSError, OverflowError, ValueError):
-            raise SteamUserReviewExpectedFailure("response_contract") from None
+        timestamps = _convert_provider_timestamps(created, updated)
+        if timestamps is None:
+            raise SteamUserReviewExpectedFailure.for_response_contract(
+                "timestamp_conversion"
+            )
+        created_at, updated_at = timestamps
         unique.append(
             (
                 normalized,
                 digest,
                 created_at,
                 updated_at,
-                flags[1],
-                flags[2],
-                flags[3],
+                auxiliary_flags[0],
+                auxiliary_flags[1],
+                auxiliary_flags[2],
             )
         )
     selected = unique[:STEAM_REVIEWS_MAX_PROJECTED_ITEMS]
@@ -717,6 +890,59 @@ def _validate_request_identity(
         raise ValueError("Steam Reviews request identity is invalid.")
 
 
+class _DuplicateJsonKeyError(Exception):
+    """Typed private JSON rejection sentinel."""
+
+
+class _NonFiniteJsonNumberError(Exception):
+    """Typed private JSON rejection sentinel."""
+
+
+def _decode_response_utf8(value: bytes) -> str | None:
+    try:
+        return value.decode("utf-8", "strict")
+    except UnicodeDecodeError:
+        return None
+
+
+def _load_response_json(
+    value: str,
+) -> tuple[object, SteamUserReviewResponseContractReason | None]:
+    try:
+        return (
+            json.loads(
+                value,
+                object_pairs_hook=_unique_object,
+                parse_constant=_reject_constant,
+            ),
+            None,
+        )
+    except json.JSONDecodeError:
+        return None, "json_syntax"
+    except _DuplicateJsonKeyError:
+        return None, "duplicate_json_key"
+    except _NonFiniteJsonNumberError:
+        return None, "non_finite_json_number"
+
+
+def _encode_review_utf8(value: str) -> bytes | None:
+    try:
+        return value.encode("utf-8", "strict")
+    except UnicodeEncodeError:
+        return None
+
+
+def _convert_provider_timestamps(
+    created: int, updated: int
+) -> tuple[datetime, datetime] | None:
+    try:
+        return datetime.fromtimestamp(created, UTC), datetime.fromtimestamp(
+            updated, UTC
+        )
+    except (OSError, OverflowError, ValueError):
+        return None
+
+
 def _validate_response_headers(
     content_type: str | None,
     content_encoding: str | None,
@@ -726,12 +952,16 @@ def _validate_response_headers(
         type(content_encoding) is not str
         or content_encoding.strip().lower() != "identity"
     ):
-        raise SteamUserReviewExpectedFailure("response_contract")
+        raise SteamUserReviewExpectedFailure.for_response_contract("content_encoding")
     if type(content_type) is not str:
-        raise SteamUserReviewExpectedFailure("response_contract")
+        raise SteamUserReviewExpectedFailure.for_response_contract("content_type_media")
     parts = [part.strip() for part in content_type.split(";")]
-    if parts[0].lower() != "application/json" or len(parts) > 2:
-        raise SteamUserReviewExpectedFailure("response_contract")
+    if parts[0].lower() != "application/json":
+        raise SteamUserReviewExpectedFailure.for_response_contract("content_type_media")
+    if len(parts) > 2:
+        raise SteamUserReviewExpectedFailure.for_response_contract(
+            "content_type_parameters"
+        )
     if len(parts) == 2:
         name, separator, charset = parts[1].partition("=")
         if (
@@ -739,29 +969,35 @@ def _validate_response_headers(
             or name.strip().lower() != "charset"
             or charset.strip().strip('"').lower() != "utf-8"
         ):
-            raise SteamUserReviewExpectedFailure("response_contract")
+            raise SteamUserReviewExpectedFailure.for_response_contract(
+                "content_type_parameters"
+            )
     if content_length is not None:
         if (
             type(content_length) is not str
             or not content_length.isascii()
             or not content_length.isdecimal()
         ):
-            raise SteamUserReviewExpectedFailure("response_contract")
+            raise SteamUserReviewExpectedFailure.for_response_contract(
+                "content_length_syntax"
+            )
         if int(content_length, 10) > STEAM_REVIEWS_MAX_RESPONSE_BYTES:
-            raise SteamUserReviewExpectedFailure("response_contract")
+            raise SteamUserReviewExpectedFailure.for_response_contract(
+                "content_length_declared_limit"
+            )
 
 
 def _unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
     value: dict[str, object] = {}
     for key, item in pairs:
         if key in value:
-            raise ValueError("duplicate key")
+            raise _DuplicateJsonKeyError
         value[key] = item
     return value
 
 
 def _reject_constant(_value: str) -> None:
-    raise ValueError("non-finite JSON number")
+    raise _NonFiniteJsonNumberError
 
 
 def _validate_utc(value: datetime) -> None:

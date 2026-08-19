@@ -1196,7 +1196,9 @@ def test_deterministic_review_limitations_are_exactly_two_and_count_only() -> No
                 "schinese",
                 "source_unavailable",
                 (),
-                SteamUserReviewPairFailure("schinese", "positive", "response_contract"),
+                SteamUserReviewPairFailure.for_response_contract(
+                    "schinese", "positive", "json_syntax"
+                ),
             ),
         ),
     )

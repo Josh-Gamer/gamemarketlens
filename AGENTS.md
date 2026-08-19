@@ -765,6 +765,19 @@ zero-projection pairs remain collected. No failure diagnostic enters public cove
 report/history data, or regeneration scope, and no request, schema, model-call,
 retry, frontend production, or WebExtension boundary changes.
 
+`Phase 6G-G10B.1.6B.1 — Steam Review Response-Contract Safe Substage
+Classification and Compatibility Evidence Hardening` keeps every existing response
+validator and rejection boundary unchanged while assigning each of 32 closed private
+response-contract reasons to exactly one of seven process-memory-only coarse
+substages. Response-contract exceptions and pair failures require the canonical
+frozen diagnostic; every other failure category forbids it. Direct and browser
+current responses expose only the substage-owned safe warning label, while exact
+reasons, substages, and diagnostics remain absent from reports, history,
+regeneration descriptors, lineage, and Project Records. Non-response warning bytes,
+pair atomicity, request order, lawful omission, model calls, schemas, frontend
+production, and WebExtension boundaries remain unchanged. Compatibility relaxation
+and live-provider acceptance are not approved.
+
 `Phase 6G-G9B — Explicit Steam AppID Binding and IGDB + Steam Store Two-Source
 Limited Research Report MVP` adds one analyst-reviewed, zero-request Steam AppID/
 expected-title binding to the confirmed IGDB selection and one separate bounded

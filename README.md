@@ -112,10 +112,13 @@ Every current automatic-report family uses the same presenter:
   publishable, and lawful all-review-filtered runs may remain successful from the
   existing IGDB and Steam Store base coverage with a safe warning and persistent
   limitation.
-- An expected unavailable Steam review pair adds one current-response warning that
-  names only the display language, failed polarity, and one of five safe failure
-  classes. The private diagnostic is not stored in report or history data; an
-  unclassified source defect fails the whole report safely before model work.
+- An expected unavailable Steam review pair adds one current-response warning. Four
+  non-response classes keep their existing messages; `response_contract` exposes
+  only one of seven safe coarse-substage labels derived from 32 closed private
+  reasons. Exact reasons and diagnostics are not stored in report, history,
+  regeneration, lineage, or Project Record data; an unclassified source defect
+  fails the whole report safely before model work. This classification accepts no
+  new provider response shape.
 - Browser-assisted `provider_execution` failures after accepted submission use
   **Browser access completed; report generation failed**. Pairing, capsule, page,
   parser, and browser-source acceptance failures retain **Handoff failed**;

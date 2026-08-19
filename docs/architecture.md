@@ -1594,7 +1594,14 @@ five private process-memory categories, removes broad built-in exception swallow
 and projects safe current-response pair warnings before trust and history warnings.
 Unclassified source exceptions fail the complete report before model work; pair
 diagnostics do not enter public coverage, report/history content, or regeneration
-scope. G12.1–G12.3 separately own the current immutable
+scope. G10B.1.6B.1 further classifies only the existing `response_contract`
+category through a closed 32-reason-to-seven-substage private mapping. Canonical
+frozen diagnostics enforce exception and pair invariants, and direct/browser
+warnings expose only the substage-owned safe label. Exact reasons and diagnostics
+remain outside reports, history, regeneration descriptors, lineage, and Project
+Records; validators, accepted response shapes, operations, schemas, model calls,
+frontend production, and WebExtension behavior remain unchanged. G12.1–G12.3
+separately own the current immutable
 latest-five capture/reopen surface. Steam discovery/auto-match, representative
 market evidence, non-game filtering, candidate source-detail links, Wikidata
 detail, and additional live sources remain separately gated.

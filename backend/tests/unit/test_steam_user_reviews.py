@@ -91,6 +91,26 @@ def _raw_response(
     )
 
 
+def _expected_failure(
+    category: SteamUserReviewExpectedFailureCategory,
+) -> SteamUserReviewExpectedFailure:
+    if category == "response_contract":
+        return SteamUserReviewExpectedFailure.for_response_contract("json_syntax")
+    return SteamUserReviewExpectedFailure(category)
+
+
+def _pair_failure(
+    language: SteamReviewLanguage,
+    polarity: SteamReviewPolarity,
+    category: SteamUserReviewExpectedFailureCategory,
+) -> SteamUserReviewPairFailure:
+    if category == "response_contract":
+        return SteamUserReviewPairFailure.for_response_contract(
+            language, polarity, "json_syntax"
+        )
+    return SteamUserReviewPairFailure(language, polarity, category)
+
+
 @pytest.mark.anyio
 async def test_transport_constructs_the_exact_fixed_query_and_headers() -> None:
     observed: list[httpx.Request] = []
@@ -531,7 +551,7 @@ async def test_each_expected_failure_keeps_only_typed_pair_safe_authority(
             assert steam_app_id == 1145360
             self.calls.append((requested_language, requested_polarity))
             if (requested_language, requested_polarity) == (language, polarity):
-                raise SteamUserReviewExpectedFailure(category)
+                raise _expected_failure(category)
             return _response([])
 
     transport = _FailureTransport()
@@ -541,11 +561,12 @@ async def test_each_expected_failure_keeps_only_typed_pair_safe_authority(
     )
     assert pair.status == "source_unavailable"
     assert pair.strata == ()
-    assert pair.failure == SteamUserReviewPairFailure(language, polarity, category)
+    assert pair.failure == _pair_failure(language, polarity, category)
     assert set(pair.failure.__dict__) == {
         "language_code",
         "failed_polarity",
         "category",
+        "response_contract_diagnostic",
     }
     assert "private" not in repr(pair.failure).lower()
     if polarity == "positive":
@@ -579,8 +600,13 @@ async def test_http_transport_classifies_without_retaining_raw_failure(
     assert failure.category == expected_category
     assert str(failure) == "The bounded Steam Reviews source failed safely."
     assert failure.__cause__ is None
+    assert failure.__context__ is None
+    assert failure.response_contract_diagnostic is None
     assert "private" not in repr(failure).lower()
-    assert set(failure.__dict__) == {"category"}
+    assert set(failure.__dict__) == {
+        "category",
+        "response_contract_diagnostic",
+    }
 
 
 @pytest.mark.anyio
@@ -719,7 +745,9 @@ def test_pair_result_rejects_impossible_collected_and_unavailable_states() -> No
             "english",
             "source_unavailable",
             (),
-            SteamUserReviewPairFailure("schinese", "positive", "response_contract"),
+            SteamUserReviewPairFailure.for_response_contract(
+                "schinese", "positive", "json_syntax"
+            ),
         )
 
 
