@@ -58,9 +58,11 @@ matching strata and no failure. An unavailable pair has empty strata and one
 matching failure. Positive failure skips the matching negative request; negative
 failure discards the already validated positive projection; the other pair
 continues in fixed English then Simplified-Chinese order. Valid empty responses
-and valid all-short, all-overlong, all-unsafe, all-not-meaningful, or all-duplicate
-responses remain collected with two strata, no failure, and lawful zero projected
-items.
+and valid all-short, all-overlong, all-unsafe, or all-not-meaningful responses remain
+collected with two strata, no failure, and may lawfully have zero projected items.
+Responses containing only repeated copies of one otherwise lawful normalized review
+also remain collected; the first unique lawful item may be projected while later
+duplicates are omitted.
 
 One unavailable pair adds one generic `ApiWarning` category
 `steam_review_pair_unavailable`. Its five exact templates are:

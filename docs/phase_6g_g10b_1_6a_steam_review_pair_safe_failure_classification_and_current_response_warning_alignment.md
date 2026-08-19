@@ -71,9 +71,12 @@ has these invariants:
   pagination, quota borrowing, or fallback.
 
 Valid empty responses and valid responses whose reviews are all short, overlong,
-unsafe, not meaningful, or duplicated remain successful collection. Both strata stay
-present, the pair has no failure, and zero projected items are lawful. Later
-`insufficient_evidence` derivation remains separate from `source_unavailable`.
+unsafe, or not meaningful remain collected and may lawfully produce zero projected
+items. Responses containing only repeated copies of one otherwise lawful normalized
+review also remain collected; the first unique lawful item may be projected while
+later duplicates are omitted. In every lawful collected case, both strata remain
+present and the pair has no failure. Later `insufficient_evidence` derivation remains
+separate from `source_unavailable`.
 
 ## Current-response warnings
 
