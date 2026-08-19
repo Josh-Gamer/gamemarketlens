@@ -10,6 +10,131 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G10B.1.6C — Steam Review Item-Local Language/Polarity Rejection and Simplified-Chinese Pair Preservation Hardening
+
+This bounded Steam review source-contract hardening slice started from pushed
+`main` `c3512c2a85c7870baa1eca784597b4bf5a401c3c` (`docs: record Phase
+6G-G10B.1.6B.1 push status`), tree
+`99aacd86b9258da49f58f676eb591d7771d6f695`, sole parent
+`760b6774bebffaf783817ca6314ca88d9a3ba1a9`. First-pushed material commit
+`9b1361e3e275ccb231a7407e0d7c24dcbca8cf61` (`fix: quarantine mismatched
+Steam review items`) has tree `030c25e3ee680bbd18dba33893687c46886cc38c`,
+that starting SHA as its sole parent, and exactly 12 files / 1,202 insertions /
+104 deletions. Clean local `main` fast-forwarded without a merge commit; only
+`main` was pushed. Native fresh-fetch, direct-remote, and GitHub connector
+first-push read-back aligned at the material commit with 0/0 ahead/behind and an
+exact one-commit / 12-file comparison. The remote exposes only `main`; there is no
+open PR or remote feature branch.
+
+The exact material paths are:
+
+- `AGENTS.md`
+- `README.md`
+- `backend/src/game_market_intel/api/igdb_steam_player_feedback_report.py`
+- `backend/src/game_market_intel/sources/steam_user_reviews.py`
+- `backend/tests/integration/test_backend_steam_player_feedback_report_api.py`
+- `backend/tests/unit/test_steam_user_review_response_contract_substages.py`
+- `backend/tests/unit/test_steam_user_reviews.py`
+- `docs/architecture.md`
+- `docs/demo_walkthrough.md`
+- `docs/phase_6g_g10b_1_6c_steam_review_item_local_language_polarity_rejection_and_simplified_chinese_pair_preservation_hardening.md`
+- `frontend/src/AutomaticResearchReportWorkspace.test.tsx`
+- `frontend/src/SteamBrowserHandoffWorkspace.test.tsx`
+
+The shared source now performs a complete structural preflight before one exact
+type-correct requested-language/recommendation-polarity gate. Missing/wrong-type,
+UTF-8, timestamp, auxiliary-flag, receive-bound, and timestamp-conversion defects
+retain their fatal G10B.1.6B.1 reason/substage and pair-atomic warning. Only a
+structurally valid value mismatch is omitted locally, exactly once. Matching
+survivors retain provider order, stable normalization/deduplication, and contiguous
+locators. One bounded process-memory count participates in an exact received-item
+accounting identity and is hidden from canonical counts and representations.
+
+A structurally complete stratum may lawfully project zero items. When both
+polarities complete, the language pair remains collected and both Source Records
+remain present; a later fatal stratum still discards its pair atomically and
+suppresses any item warning for those discarded strata. Successful direct and
+browser responses publish category `steam_review_item_contract_omission` through
+the generic warning surface, in English-positive, English-negative, Simplified-
+Chinese-positive, Simplified-Chinese-negative, English-pair, Simplified-Chinese-
+pair, trust, then history order. Singular uses `1 returned item` / `its`; plural
+uses `{count} returned items` / `their`. The warning is current-response-only.
+
+Rejected items, returned mismatch values, mismatch kind, private count, and warning
+never enter canonical Source Records, coverage fields, model input, facts, claims,
+sections, Markdown/JSON, history metadata/list/read, metadata-v2/lineage-v2 bundles,
+regeneration descriptors, scope hashes, Project Records, telemetry, logs, or
+exception/projection representations. Identical request descriptors with different
+mismatch counts retain equal descriptors and scope hashes. Lawful surviving
+Simplified-Chinese and cross-language facts remain eligible through the unchanged
+sample, citation, support-mode, quotation-overlap, population-wording, and fact-
+local trust rules; collection alone does not guarantee a fact, and insufficient
+support remains truthful insufficient evidence.
+
+Final material-tree verification passed 241/241 focused Steam unit/direct/browser
+API tests; Ruff format/lint over 202 files; strict mypy over 194 source files; clean
+and exact seven-variable-hostile full pytest at 2,161/2,161 each; and clean/hostile
+canonical offline CLI verification at seven paths/eight outputs, zero provider
+calls, with the outbound guard active. Frontend typecheck, 58 focused generic-
+warning owner tests, and the final default-parallel 52-file/862-test Vitest passed.
+The 636-module production build retained the one existing visible chunk advisory;
+programmatic inspection retained 398 unique modules, 326 eager modules, 12 dynamic
+edges, the 611,398-byte eager entry, and zero secondary-owner leakage. Frontend
+production remained byte-identical. WebExtension production/config/manifest
+remained byte-identical and passed typecheck, 12-file/69-test Vitest, and the 13-/
+15-module production/acceptance builds.
+
+One pre-command CLI attempt was excluded because its child name failed the
+verifier's GUID rule before any CLI path ran. The first full frontend run was
+excluded at 860/862 after two unchanged `App` lazy-owner timing failures; its owner
+then passed 17/17 once and a fresh unchanged canonical suite passed 862/862. No
+retry mechanism, worker/pool override, timeout/configuration change, skip, reduced
+assertion, or weakened contract was introduced. Browser/real-Chrome-200%/native-
+Save-As and all live-provider gates were **OMITTED — NOT PASSED** because no
+browser production or live-provider behavior changed.
+
+Automatic Environment authority remained healthy: schema-2 marker and tracked
+root/manifest/lock hashes matched, PowerShell 7.6.5 was active, worktree-local
+Python 3.13 editable metadata/import/site-packages authority passed, and both Node
+workspaces passed dependency health. Dependencies, locks, Environment, API/report/
+history schemas, exactly 26 operations and 26 capabilities, prompts/models, call
+budgets, screenshots, and protected production surfaces remained unchanged.
+
+The exact repository-external GUID task root was revalidated as task-scoped,
+absolute, reparse-free, under the system temp parent, and outside all 17 Git
+worktrees, then permanently deleted and proved absent. No task service/listener,
+Recycle Bin artifact, live provider request, raw provider response, credential,
+`.env` content, or private incident artifact was retained.
+
+Fixed v0.9 remains annotated tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and title/body authority unchanged.
+The GitHub connector exposes no supported Release read interface in this task, so
+the recorded Release is not presented as independently passed. No PR, remote
+feature branch, merge commit, force push, tag, Release, asset, or repository-
+metadata action occurred. This compact status correction changes only this file
+and `docs/history/milestone_history.md`; its own final pushed SHA is intentionally
+resolved after the second push rather than self-recorded.
+
+Phase 6G-G10B.1.6C: `Closed`.
+
+One new user-controlled manual rerun is eligible to determine whether the current
+Simplified-Chinese response now retains enough lawful evidence; it is not part of
+this delivery and is not provider-wide acceptance.
+
+Phase 6G-G12.4B: eligible next, not started.
+
+Phase 6G-G12.5: not started.
+
+Stage B source/content expansion: not started.
+
+Public transition: not started.
+
+v1.0 implementation: not started.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G10B.1.6B.1 — Steam Review Response-Contract Safe Substage Classification and Compatibility Evidence Hardening
 
 This bounded backend diagnostic-hardening slice started from pushed `main`

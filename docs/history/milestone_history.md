@@ -29,6 +29,71 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G10B.1.6C delivered
+
+This Steam review item-local language/polarity rejection and Simplified-Chinese
+pair-preservation hardening slice started from pushed `main`
+`c3512c2a85c7870baa1eca784597b4bf5a401c3c`. First-pushed material commit
+`9b1361e3e275ccb231a7407e0d7c24dcbca8cf61`, tree
+`030c25e3ee680bbd18dba33893687c46886cc38c`, has that starting SHA as its sole
+parent and exactly 12 files / 1,202 insertions / 104 deletions. The exact scope is
+two backend production owners, three backend test owners, two frontend test-only
+owners, `AGENTS.md`, `README.md`, `docs/architecture.md`, `docs/demo_walkthrough.md`,
+and the new G10B.1.6C subject contract. Clean `main` fast-forwarded without a merge
+commit; first-push native/direct/GitHub read-back aligned at 0/0 with one exact
+commit and 12 files. The feature branch remained local-only; no open PR or remote
+feature branch exists.
+
+Every review item now completes structural preflight before one type-correct exact
+language/polarity value gate. Structural defects and wrong types retain fatal
+G10B.1.6B.1 classification and pair atomicity; a value mismatch is omitted locally
+and counted once in bounded private process memory. Stable survivor order,
+normalization, deduplication, locators, projection limits, and exact count
+accounting are preserved. A structurally complete zero-survivor stratum remains
+successful and its pair remains collected when the opposite stratum completes.
+
+The generic success-warning category is
+`steam_review_item_contract_omission`, with exact singular/plural count-only prose
+and item-before-pair-before-trust-before-history order shared by direct and browser
+routes. Discarded pair strata publish no item warning. Rejected items, mismatch
+values/kinds, private counts, and transient warnings remain outside canonical
+Source Records, coverage, model input, reports, history metadata-v2/lineage-v2,
+regeneration descriptors/scope hashes, Project Records, logs, and representations.
+Lawful Chinese and cross-language facts retain the unchanged thresholds and trust
+filter; insufficient support fabricates no fact.
+
+Final verification passed 241 focused backend tests, Ruff over 202 files, strict
+mypy over 194 source files, clean/hostile full pytest at 2,161/2,161 each, and
+clean/hostile canonical CLI at seven paths/eight outputs/zero provider calls.
+Frontend passed typecheck, 58 focused tests, final 52-file/862-test Vitest, and a
+636-module build retaining 398 unique / 326 eager modules, 12 dynamic edges, and
+the 611,398-byte eager entry. Byte-identical WebExtension passed typecheck,
+12-file/69-test Vitest, and 13-/15-module builds. The invalid pre-command CLI root
+name and first 860/862 unchanged-`App` timing run were excluded; the owner passed
+17/17 and a fresh unchanged full suite passed 862/862 without retry/config/test
+weakening. Browser, real-Chrome 200%, native Save As, and live-provider gates were
+**OMITTED — NOT PASSED**.
+
+Automatic Environment, 26 operations/capabilities, schemas, prompts/models, call
+budgets, dependencies/locks, screenshots, frontend production, and WebExtension
+production remained unchanged. The exact external GUID task root was validated
+outside all 17 worktrees, permanently deleted, and proved absent. Fixed v0.9 tag
+object `3146118e5184a0ed50e0f26ab17e54443a47faa1` and peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005` remain unchanged; the connector has no
+supported Release read interface. No PR, remote feature branch, merge commit,
+force push, tag, Release, asset, or repository-metadata action occurred.
+
+G10B.1.6C is `Closed`. One new user-controlled manual rerun may determine whether
+the current Simplified-Chinese response retains enough lawful evidence, but it is
+not part of this delivery or provider-wide acceptance. G12.4B is eligible next but
+not started; G12.5, Stage B source/content expansion, public transition, and v1.0
+implementation are not started. This compact correction changes only this file
+and `PROJECT_HANDOFF.md`; its own final pushed SHA is intentionally not self-
+recorded.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G10B.1.6B.1 delivered
 
 This safe Steam response-contract substage-classification and compatibility-
