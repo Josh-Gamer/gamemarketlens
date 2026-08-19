@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-08-19
+Last updated: 2026-08-20
 
 ## Authority and repository baseline
 
@@ -9,6 +9,139 @@ Repository: [Josh-Gamer/game-market-intelligence-agent](https://github.com/Josh-
 Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
+
+## Phase 6G-G10B.1.6B.1 — Steam Review Response-Contract Safe Substage Classification and Compatibility Evidence Hardening
+
+This bounded backend diagnostic-hardening slice started from pushed `main`
+`ba8496134973cab6a9cebbc0c25dbaee3fe08591`, tree
+`117cd0bc7e59ceb1e52e2a62444f591525eb839a`, sole parent
+`5d9c68e96225d1d994ad2e441d9e80016a78cceb`. First-pushed material commit
+`760b6774bebffaf783817ca6314ca88d9a3ba1a9` (`fix: classify Steam review
+response substages`) has tree `44b948fd5f727fb0b26bd2a2efe165371b8e78a3`,
+that starting SHA as its sole parent, and exactly 12 files / 1,405 insertions /
+124 deletions. Clean local `main` fast-forwarded without a merge commit; only
+`main` was pushed. Native fresh-fetch, direct-remote, and GitHub connector
+first-push read-back aligned at the material commit with 0/0 ahead/behind.
+
+The exact material paths are:
+
+- `AGENTS.md`
+- `README.md`
+- `backend/src/game_market_intel/api/igdb_steam_player_feedback_report.py`
+- `backend/src/game_market_intel/sources/steam_user_reviews.py`
+- `backend/tests/integration/test_backend_steam_player_feedback_report_api.py`
+- `backend/tests/unit/test_steam_user_review_contracts.py`
+- `backend/tests/unit/test_steam_user_review_response_contract_substages.py`
+- `backend/tests/unit/test_steam_user_reviews.py`
+- `docs/architecture.md`
+- `docs/demo_walkthrough.md`
+- `docs/phase_6g_g10b_1_6b_1_steam_review_response_contract_safe_substage_classification_and_compatibility_evidence_hardening.md`
+- `frontend/src/SteamBrowserHandoffWorkspace.test.tsx`
+
+Verdict B is closed: safe response-contract diagnostic refinement was required
+before compatibility hardening. The existing response validators and rejection
+boundaries are unchanged; no previously rejected provider shape is accepted.
+Exactly 32 closed private reasons map exhaustively to exactly one of seven closed
+process-memory substages: `response_headers`, `response_body_bounds`,
+`json_envelope`, `review_item_shape`, `review_language_or_polarity`,
+`review_timestamp`, and `review_text_bounds`. There is no unknown, other, generic,
+or fallback reason. Deterministic header, body, envelope, and review-item
+validation order makes the first failing check own the reason; narrow duplicate-
+key and non-finite-number sentinels preserve strict JSON classification, while an
+unexpected implementation `TypeError`, `ValueError`, or other exception remains a
+whole-report internal failure.
+
+One frozen canonical diagnostic derives the substage from its private reason.
+`SteamUserReviewExpectedFailure` and `SteamUserReviewPairFailure` both require
+that diagnostic exactly when category is `response_contract` and forbid it for
+every other category. Pair collection copies the diagnostic without alteration;
+its representation omits the diagnostic, the exception string remains byte-
+identical and generic, and translated expected provider exceptions retain no
+cause or context. Pair atomicity, fixed request order, lawful zero-projection
+collection, and the separate `projection_contract` boundary are unchanged.
+
+The seven public labels are `response-header requirements`, `response-body
+limits`, `JSON-envelope requirements`, `review-item shape requirements`, `review
+language-or-polarity requirements`, `review-timestamp requirements`, and `review-
+text limits`. The exact response-contract warning is:
+
+```text
+The {display_language} Steam review pair was unavailable because its {polarity} stratum did not satisfy the bounded {public_label}. The pair was omitted atomically.
+```
+
+Direct and browser-assisted responses use the same projection and exact label.
+All private reasons within one substage produce identical public bytes; private
+reason and substage tokens are never exposed. The four non-response warning
+messages remain byte-identical, and source-before-trust-before-history warning
+order is unchanged.
+
+Reasons, substages, diagnostics, failure objects, and failed-polarity fields do
+not enter public coverage, report Markdown/JSON, history metadata/list/read/
+reopen data, regeneration inputs or descriptors, lineage hashes, or Project
+Records. Descriptor bytes and hashes remain identical. No request, operation,
+schema, source, model call, retry, repair, fallback, persistence, history
+capability, frontend production, WebExtension, screenshot, dependency, lockfile,
+Environment, tag, or Release behavior changed.
+
+Verification passed the new 80-test reason/substage matrix; 274 Steam subsystem
+tests; 103 focused implementation tests; 67 lazy-owner tests; 152 G12/history
+preservation tests; four 26/26 inventory tests; and 14 targeted static, prompt,
+and history tests. Ruff format reported 202 files already formatted, Ruff lint
+passed, strict mypy passed over 194 source/test files, and clean plus exact seven-
+variable-hostile full pytest passed at 2,127/2,127 each. Clean and hostile
+canonical offline CLI verification each passed at seven paths and eight outputs,
+with mock/fixture input, outbound guard active, and zero provider calls.
+
+Frontend production stayed byte-identical. Typecheck, the 10-test owning browser
+fixture, 56 focused tests, 67 lazy-owner tests, default-parallel 52-file/860-test
+Vitest, and the 636-module production build passed. The eager entry remained
+611,398 raw bytes with 15 JavaScript files, 12 production dynamic-import edges,
+and one visible unsuppressed size advisory. One later temporary test-only fixture
+experiment produced two unrelated focus-contention failures; that experiment was
+fully reverted, its isolated tests passed 2/2, and the final frontend tree is
+byte-identical to the earlier 860/860 passing candidate. WebExtension stayed
+byte-identical and passed typecheck, 12-file/69-test Vitest, the 13-module
+production build, and the 15-module acceptance build. Protected production,
+screenshot/asset, dependency/lock, project/environment, UTF-8-no-BOM, LF/final-
+LF, whitespace, privacy, schema, model/prompt identifier, and operation/capability
+surfaces passed their preservation checks.
+
+The exact repository-external task root was revalidated as task-scoped, absolute,
+reparse-free, and outside all 16 Git worktrees, then permanently deleted and
+proved absent. No task process, service, listener, live provider request, raw
+provider response, credential, or private incident artifact was retained.
+Product browser acceptance, real Chrome at 100% and 200%, responsive visual
+matrix, native Windows Save As, screenshot refresh, and live Steam, IGDB,
+Wikidata, and OpenAI gates were **OMITTED — NOT PASSED**.
+
+Fixed v0.9 remains annotated tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`; no Release action occurred. The
+GitHub connector exposes no supported Release read interface in this task, so the
+recorded Release is not presented as independently passed. No PR, remote feature
+branch, merge commit, force push, tag, Release, asset, or repository-metadata
+action occurred. This two-file compact correction intentionally does not self-
+record its final SHA.
+
+Phase 6G-G10B.1.6B.1: `Closed`.
+
+Steam response compatibility relaxation: not approved.
+
+One new user-controlled manual rerun may now provide a safe coarse substage, but
+is not part of delivery and is not live-provider acceptance.
+
+Phase 6G-G12.4B: eligible next, not started.
+
+Phase 6G-G12.5: not started.
+
+Stage B source/content expansion: not started.
+
+Public transition: not started.
+
+v1.0 implementation: not started.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
 
 ## Phase 6G-G10B.1.6A — Steam Review Pair Safe Failure Classification and Current-Response Warning Alignment
 

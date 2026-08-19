@@ -29,6 +29,69 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G10B.1.6B.1 delivered
+
+This safe Steam response-contract substage-classification and compatibility-
+evidence hardening slice started from pushed `main`
+`ba8496134973cab6a9cebbc0c25dbaee3fe08591`. First-pushed material commit
+`760b6774bebffaf783817ca6314ca88d9a3ba1a9`, tree
+`44b948fd5f727fb0b26bd2a2efe165371b8e78a3`, has that starting SHA as its sole
+parent and exactly 12 files / 1,405 insertions / 124 deletions. The scope is
+`AGENTS.md`, `README.md`, two backend production owners, four backend test owners,
+`docs/architecture.md`, `docs/demo_walkthrough.md`, the new G10B.1.6B.1 subject
+contract, and one frontend test fixture. Local `main` fast-forwarded without a
+merge commit; first-push native, direct-remote, and GitHub connector read-back
+aligned at 0/0 ahead/behind.
+
+Verdict B required diagnostic refinement before any compatibility hardening. The
+runtime now maps exactly 32 private response-contract reasons exhaustively to
+seven process-memory-only substages, with deterministic first-failure validation
+order and no fallback reason. Canonical frozen diagnostics enforce the invariant
+that only `response_contract` exceptions and pair failures have a diagnostic.
+Unexpected implementation exceptions still fail the whole report, and every
+existing validator, accepted response shape, pair-atomicity rule, request order,
+lawful omission, and final `projection_contract` boundary is unchanged.
+
+Direct and browser-assisted responses project only one of seven safe public
+labels through the exact bounded-substage warning template. All reasons in one
+substage produce identical bytes; the four non-response messages and warning
+order remain byte-identical. Exact reasons, substages, diagnostics, failure
+objects, and failed-polarity fields remain absent from public coverage, reports,
+history, regeneration descriptors/inputs, lineage hashes, and Project Records;
+descriptor bytes and hashes are unchanged.
+
+Verification passed the 80-test closed-mapping matrix, 274 Steam subsystem tests,
+103 focused implementation tests, 67 lazy-owner tests, 152 G12/history tests, the
+26/26 inventory and targeted static/prompt/history checks, Ruff over 202 files,
+strict mypy over 194 files, and clean plus exact hostile full pytest at
+2,127/2,127 each. Both canonical CLI runs passed at seven paths/eight outputs with
+zero provider calls. Byte-identical frontend production passed typecheck,
+52-file/860-test Vitest, focused/lazy ownership tests, and the 636-module build;
+one fully reverted temporary fixture experiment is excluded. Byte-identical
+WebExtension passed typecheck, 12-file/69-test Vitest, and both builds. Protected
+production, privacy, schemas, prompts/models, dependencies/locks/Environment,
+screenshots, and operation/capability counts were preserved.
+
+The task-scoped external root was validated outside all 16 worktrees, permanently
+deleted, and proved absent. Browser/real-Chrome/visual/Save-As/screenshot-refresh
+and all live-provider gates were **OMITTED — NOT PASSED**. No live request or
+private incident artifact was captured or retained.
+
+Fixed v0.9 annotated tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1` and peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005` remain unchanged. The connector
+exposed no supported Release read interface; no Release action occurred. No PR,
+remote feature branch, merge commit, force push, tag, Release, asset, or repository-
+metadata action occurred. G10B.1.6B.1 is `Closed`; Steam response compatibility
+relaxation is not approved. One future user-controlled manual rerun may expose a
+safe coarse substage, but is outside this delivery and is not live-provider
+acceptance. G12.4B is eligible next but not started; G12.5, Stage B source/content
+expansion, public transition, and v1.0 implementation are not started. This two-
+file correction intentionally does not self-record its final SHA.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G10B.1.6A delivered
 
 This safe Steam review-pair failure-classification and current-response-warning
