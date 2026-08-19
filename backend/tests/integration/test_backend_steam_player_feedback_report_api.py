@@ -119,6 +119,25 @@ def _pair_warning(
     }
 
 
+def _item_warning(
+    language: SteamReviewLanguage,
+    polarity: SteamReviewPolarity,
+    count: int,
+) -> dict[str, str]:
+    display_language = "English" if language == "english" else "Simplified Chinese"
+    item_noun = "item" if count == 1 else "items"
+    pronoun = "its" if count == 1 else "their"
+    return {
+        "category": "steam_review_item_contract_omission",
+        "message": (
+            f"The {display_language} {polarity} Steam review stratum omitted "
+            f"{count} returned {item_noun} because {pronoun} language or "
+            "recommendation polarity did not match the requested stratum. Only "
+            "matching items remained eligible for projection."
+        ),
+    }
+
+
 _BROWSER_CAPSULE = (
     '<!DOCTYPE html><html lang="en"><head>'
     '<link rel="canonical" '
@@ -244,12 +263,15 @@ class _ReviewsTransport:
         ]
         | None = None,
         cancelled: bool = False,
+        mismatch_counts: dict[tuple[SteamReviewLanguage, SteamReviewPolarity], int]
+        | None = None,
     ) -> None:
         self.events = events
         self.failures = failures
         self.unexpected_error = unexpected_error
         self.response_contract_reasons = response_contract_reasons or {}
         self.cancelled = cancelled
+        self.mismatch_counts = mismatch_counts or {}
 
     async def fetch_reviews(
         self,
@@ -302,11 +324,31 @@ class _ReviewsTransport:
             }
             for index, text in enumerate(language_texts)
         ]
+        mismatch_count = self.mismatch_counts.get((language, polarity), 0)
+        mismatch_items: list[dict[str, object]] = [
+            {
+                "language": "schinese" if language == "english" else "english",
+                "review": (
+                    "Synthetic quarantined mismatch item remains private and bounded "
+                    f"number {index}."
+                ),
+                "timestamp_created": 1_699_999_000 + index,
+                "timestamp_updated": 1_699_999_100 + index,
+                "voted_up": polarity != "positive",
+                "steam_purchase": True,
+                "received_for_free": False,
+                "written_during_early_access": False,
+                "author": {"steamid": "PRIVATE-MISMATCH-AUTHOR"},
+                "recommendationid": f"PRIVATE-MISMATCH-{index}",
+            }
+            for index in range(mismatch_count)
+        ]
+        reviews = [*mismatch_items, *reviews]
         body = json.dumps(
             {
                 "success": 1,
                 "reviews": reviews,
-                "query_summary": {"num_reviews": 4},
+                "query_summary": {"num_reviews": len(reviews)},
                 "cursor": "ignored",
             },
             ensure_ascii=False,
@@ -330,6 +372,7 @@ class _EmptyExtractor:
         invalid_overlap: bool = False,
         partial_filtering: bool = False,
         structural_failure: bool = False,
+        lawful_chinese_facts: bool = False,
     ) -> None:
         self.events = events
         self.invalid_review = invalid_review
@@ -337,6 +380,7 @@ class _EmptyExtractor:
         self.invalid_overlap = invalid_overlap
         self.partial_filtering = partial_filtering
         self.structural_failure = structural_failure
+        self.lawful_chinese_facts = lawful_chinese_facts
         self.calls = 0
         self.source_types: list[str] = []
 
@@ -562,6 +606,63 @@ class _EmptyExtractor:
                     ),
                 )
             )
+        if self.lawful_chinese_facts:
+            english_positive = sources[2]
+            schinese_positive = sources[4]
+            review_candidates.extend(
+                (
+                    SteamUserReviewFactCandidate(
+                        declared_owner_slot="schinese_strength_signals",
+                        within_slot_ordinal=0,
+                        support_mode="positive",
+                        draft=FactDraft(
+                            fact_type="strength_signal",
+                            subject="Bounded synthetic Chinese interaction evidence",
+                            statement=(
+                                "Within the recent Simplified Chinese Steam review "
+                                "sample, the cited positive items support a bounded "
+                                "synthetic interaction theme."
+                            ),
+                            classification="quotation_summary",
+                            source_references=tuple(
+                                SourceReference(
+                                    source_id=(
+                                        schinese_positive.material.source_record.source_id
+                                    ),
+                                    locator=segment.locator,
+                                )
+                                for segment in schinese_positive.unstructured_segments[
+                                    :3
+                                ]
+                            ),
+                        ),
+                    ),
+                    SteamUserReviewFactCandidate(
+                        declared_owner_slot="cross_language_player_feedback_signals",
+                        within_slot_ordinal=0,
+                        support_mode="positive",
+                        draft=FactDraft(
+                            fact_type="player_feedback_signal",
+                            subject="Bounded synthetic shared interaction evidence",
+                            statement=(
+                                "Observed in both the recent English and Simplified "
+                                "Chinese Steam review samples, the cited positive "
+                                "items support a bounded synthetic shared interaction "
+                                "theme."
+                            ),
+                            classification="quotation_summary",
+                            source_references=tuple(
+                                SourceReference(
+                                    source_id=source.material.source_record.source_id,
+                                    locator=segment.locator,
+                                )
+                                for source in (english_positive, schinese_positive)
+                                for segment in source.unstructured_segments[:2]
+                            ),
+                        ),
+                    ),
+                )
+            )
         if self.structural_failure:
             review_candidates.append(
                 SteamUserReviewFactCandidate(
@@ -657,6 +758,9 @@ def _runtime(
     history_root: Path | None = None,
     history_cleanup_pending: bool = False,
     structural_failure: bool = False,
+    mismatch_counts: dict[tuple[SteamReviewLanguage, SteamReviewPolarity], int]
+    | None = None,
+    lawful_chinese_facts: bool = False,
 ) -> tuple[TestClient, _EmptyExtractor, _FirstSelector, list[str]]:
     events: list[str] = []
     extractor = _EmptyExtractor(
@@ -666,6 +770,7 @@ def _runtime(
         invalid_overlap=invalid_overlap,
         partial_filtering=partial_filtering,
         structural_failure=structural_failure,
+        lawful_chinese_facts=lawful_chinese_facts,
     )
     selector = _FirstSelector(events)
     settings = _settings(history_root)
@@ -690,6 +795,7 @@ def _runtime(
                 unexpected_review_error,
                 response_contract_reasons=response_contract_reasons,
                 cancelled=cancel_reviews,
+                mismatch_counts=mismatch_counts,
             ),
             utc_clock=lambda: _NOW,
         ),
@@ -1011,7 +1117,7 @@ def test_direct_and_browser_pair_warning_contracts_are_equivalent(
         failure_categories=failure
     )
     direct_response = direct_client.post(_PATH, json=_REQUEST)
-    assert direct_response.status_code == 200
+    assert direct_response.status_code == 200, direct_response.text
 
     browser_client, browser_extractor, browser_selector, _browser_events = _runtime(
         failure_categories=failure,
@@ -1043,6 +1149,98 @@ def test_direct_and_browser_pair_warning_contracts_are_equivalent(
     assert direct_extractor.source_types == browser_extractor.source_types
     assert direct_extractor.calls == direct_selector.calls == 1
     assert browser_extractor.calls == browser_selector.calls == 1
+
+
+def test_direct_and_browser_item_omissions_preserve_six_source_chinese_evidence() -> (
+    None
+):
+    mismatches: dict[tuple[SteamReviewLanguage, SteamReviewPolarity], int] = {
+        ("schinese", "positive"): 1,
+        ("schinese", "negative"): 2,
+    }
+    direct_client, direct_extractor, direct_selector, direct_events = _runtime(
+        mismatch_counts=mismatches,
+        lawful_chinese_facts=True,
+    )
+    direct_response = direct_client.post(_PATH, json=_REQUEST)
+    assert direct_response.status_code == 200, direct_response.text
+
+    browser_client, browser_extractor, browser_selector, browser_events = _runtime(
+        mismatch_counts=mismatches,
+        lawful_chinese_facts=True,
+        steam_error=SteamStoreProductPageError(
+            "source_age_gate_required",
+            "Steam requires user-completed age verification in a normal browser.",
+            409,
+        ),
+    )
+    browser_response = _complete_browser_handoff(browser_client)
+    assert browser_response.status_code == 200
+
+    expected_warnings = [
+        _item_warning("schinese", "positive", 1),
+        _item_warning("schinese", "negative", 2),
+    ]
+    direct_payload = direct_response.json()
+    browser_payload = browser_response.json()
+    assert (
+        direct_payload["warnings"] == browser_payload["warnings"] == expected_warnings
+    )
+    for payload in (direct_payload, browser_payload):
+        data = payload["data"]
+        assert data["coverage"]["source_count"] == 6
+        assert [
+            pair["status"]
+            for pair in data["coverage"]["player_feedback"]["language_pairs"]
+        ] == ["collected", "collected"]
+        assert "Bounded synthetic Chinese interaction evidence" in response_text(
+            payload
+        )
+        assert "Bounded synthetic shared interaction evidence" in response_text(payload)
+        assert "Synthetic quarantined mismatch" not in response_text(payload)
+        assert "PRIVATE-MISMATCH" not in response_text(payload)
+    direct_export = direct_payload["data"]["json_export"]
+    browser_export = browser_payload["data"]["json_export"]
+    assert [
+        (fact["fact_type"], fact["subject"], fact["statement"], fact["classification"])
+        for fact in direct_export["structured_facts"]
+    ] == [
+        (fact["fact_type"], fact["subject"], fact["statement"], fact["classification"])
+        for fact in browser_export["structured_facts"]
+    ]
+    assert [
+        (claim["section_id"], claim["statement"], claim["classification"])
+        for claim in direct_export["report_claims"]
+    ] == [
+        (claim["section_id"], claim["statement"], claim["classification"])
+        for claim in browser_export["report_claims"]
+    ]
+    assert _section_statuses(direct_payload["data"]) == _section_statuses(
+        browser_payload["data"]
+    )
+    assert direct_extractor.source_types == browser_extractor.source_types
+    assert len(direct_extractor.source_types) == 6
+    assert direct_extractor.calls == direct_selector.calls == 1
+    assert browser_extractor.calls == browser_selector.calls == 1
+    assert sum(event.startswith("review:") for event in direct_events) == 4
+    assert sum(event.startswith("review:") for event in browser_events) == 4
+
+
+def response_text(payload: object) -> str:
+    return json.dumps(payload, ensure_ascii=False)
+
+
+def test_unavailable_pair_discards_item_omission_warning_with_its_strata() -> None:
+    client, extractor, selector, _events = _runtime(
+        mismatch_counts={("english", "positive"): 2},
+        failure_categories={("english", "negative"): "request_timeout"},
+    )
+    response = client.post(_PATH, json=_REQUEST)
+    assert response.status_code == 200, response.text
+    assert response.json()["warnings"] == [
+        _pair_warning("english", "negative", "request_timeout")
+    ]
+    assert extractor.calls == selector.calls == 1
 
 
 @pytest.mark.parametrize(
@@ -1321,7 +1519,7 @@ def test_pair_failure_reason_is_not_retained_by_history_or_regeneration_scope(
             history_root=history_root,
         )
         response = client.post(_PATH, json=_REQUEST)
-        assert response.status_code == 200
+        assert response.status_code == 200, response.text
         data = response.json()["data"]
         assert data["history_capture"] == "saved"
         report_id = data["json_export"]["report_id"]
@@ -1386,6 +1584,56 @@ def test_pair_failure_reason_is_not_retained_by_history_or_regeneration_scope(
         assert operation_metadata["simplified_chinese_status"] == ("source_unavailable")
 
 
+def test_item_omission_count_warning_and_private_items_are_not_retained_by_history(
+    tmp_path: Path,
+) -> None:
+    retained: list[dict[str, Any]] = []
+    for ordinal, mismatch_count in enumerate((0, 2)):
+        history_root = tmp_path / f"item-omission-history-{ordinal}"
+        client, extractor, selector, _events = _runtime(
+            mismatch_counts=(
+                {("schinese", "negative"): mismatch_count} if mismatch_count else None
+            ),
+            lawful_chinese_facts=True,
+            history_root=history_root,
+        )
+        response = client.post(_PATH, json=_REQUEST)
+        assert response.status_code == 200
+        payload = response.json()
+        expected_warnings = (
+            [_item_warning("schinese", "negative", mismatch_count)]
+            if mismatch_count
+            else []
+        )
+        assert payload["warnings"] == expected_warnings
+        assert payload["data"]["history_capture"] == "saved"
+        report_id = payload["data"]["json_export"]["report_id"]
+        reopened = client.get(f"/api/research-reports/history/{report_id}").json()
+        listed = client.get("/api/research-reports/history").json()
+        metadata_path = next(history_root.rglob("result-metadata.json"))
+        metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+        serialized_history = json.dumps(
+            {"metadata": metadata, "list": listed, "read": reopened},
+            ensure_ascii=False,
+        )
+        assert metadata["metadata_version"] == 2
+        assert metadata["lineage"]["lineage_version"] == 2
+        assert "language_or_polarity_mismatch_omitted_count" not in serialized_history
+        assert "steam_review_item_contract_omission" not in serialized_history
+        assert "omitted 2 returned items" not in serialized_history
+        assert "Synthetic quarantined mismatch" not in serialized_history
+        assert "PRIVATE-MISMATCH" not in serialized_history
+        assert extractor.calls == selector.calls == 1
+        retained.append(metadata)
+
+    assert (
+        retained[0]["regeneration_descriptor"] == retained[1]["regeneration_descriptor"]
+    )
+    assert (
+        retained[0]["lineage"]["scope_sha256"] == retained[1]["lineage"]["scope_sha256"]
+    )
+
+
 def test_filtering_warning_precedes_history_owned_warning_and_stays_private(
     tmp_path: Path,
 ) -> None:
@@ -1393,6 +1641,7 @@ def test_filtering_warning_precedes_history_owned_warning_and_stays_private(
     invalid_root.write_text("synthetic blocker", encoding="utf-8")
     client, extractor, selector, _events = _runtime(
         failure_categories={("schinese", "positive"): "request_timeout"},
+        mismatch_counts={("english", "positive"): 1},
         partial_filtering=True,
         history_root=invalid_root,
     )
@@ -1402,6 +1651,7 @@ def test_filtering_warning_precedes_history_owned_warning_and_stays_private(
     payload = response.json()
     assert payload["data"]["history_capture"] == "save_failed"
     assert payload["warnings"] == [
+        _item_warning("english", "positive", 1),
         _pair_warning("schinese", "positive", "request_timeout"),
         {
             "category": "review_fact_trust_filtering",
@@ -1446,6 +1696,7 @@ def test_source_warning_precedes_all_filtered_warning_for_base_only_success() ->
 def test_source_and_trust_warnings_precede_history_cleanup_warning() -> None:
     client, extractor, selector, _events = _runtime(
         failure_categories={("schinese", "positive"): "request_transport"},
+        mismatch_counts={("english", "negative"): 2},
         partial_filtering=True,
         history_cleanup_pending=True,
     )
@@ -1456,6 +1707,7 @@ def test_source_and_trust_warnings_precede_history_cleanup_warning() -> None:
     payload = response.json()
     assert payload["data"]["history_capture"] == "saved"
     assert payload["warnings"] == [
+        _item_warning("english", "negative", 2),
         _pair_warning("schinese", "positive", "request_transport"),
         {
             "category": "review_fact_trust_filtering",

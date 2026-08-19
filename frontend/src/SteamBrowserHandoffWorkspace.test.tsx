@@ -489,6 +489,48 @@ describe("Automatic report Steam browser handoff lifecycle", () => {
     expect(playerSubmitMock).toHaveBeenCalledTimes(1);
   });
 
+  it("renders an item-omission warning on the normal completed browser-report path", async () => {
+    const warning = "The Simplified Chinese negative Steam review stratum omitted 1 returned item because its language or recommendation polarity did not match the requested stratum. Only matching items remained eligible for projection.";
+    playerDirectMock.mockResolvedValueOnce(ageGate);
+    playerSubmitMock.mockResolvedValueOnce({
+      data: createSelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData(),
+      warnings: [{
+        category: "steam_review_item_contract_omission",
+        message: warning
+      }],
+      errors: []
+    });
+    renderWorkspace();
+
+    fireEvent.click(screen.getByRole("button", { name: "Generate report" }));
+    await screen.findByText(ageGate.errors[0].message);
+    await prepareBrowserHandoff();
+    dispatchPlayerCapture();
+
+    expect(await screen.findByText("Completed")).toBeInTheDocument();
+    expect(screen.getByText(warning)).toBeInTheDocument();
+    const result = screen.getByRole("region", {
+      name: /Limited bilingual player-feedback research report result/
+    });
+    const coverageHeading = within(result).getByRole("heading", {
+      name: "Bounded review-pair coverage"
+    });
+    expect(within(coverageHeading.parentElement as HTMLElement)
+      .getAllByText("Collected")).toHaveLength(2);
+    const resultHeading = document.getElementById("automatic-report-workspace-result-heading");
+    expect(resultHeading).not.toBeNull();
+    await waitFor(() => expect(resultHeading).toHaveFocus());
+    expect(screen.queryByText("Handoff failed")).not.toBeInTheDocument();
+    expect(screen.queryByText(
+      "Browser access completed; report generation failed"
+    )).not.toBeInTheDocument();
+    expect(playerDirectMock).toHaveBeenCalledTimes(1);
+    expect(playerBeginMock).toHaveBeenCalledTimes(1);
+    expect(playerSubmitMock).toHaveBeenCalledTimes(1);
+    expect(directMock).not.toHaveBeenCalled();
+    expect(beginMock).not.toHaveBeenCalled();
+  });
+
   it("opens only the exact Steam URL, accepts one same-window message, and publishes provenance", async () => {
     const openMock = vi.spyOn(window, "open").mockReturnValue(null);
     const browserRun = createSelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData();

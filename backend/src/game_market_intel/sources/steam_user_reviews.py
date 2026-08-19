@@ -335,9 +335,24 @@ class SteamUserReviewItemProjection:
         }
 
 
+@dataclass(frozen=True, slots=True)
+class _ValidatedSteamUserReviewItem:
+    """Structurally valid provider item awaiting exact stratum identity gating."""
+
+    language: str = field(repr=False)
+    review: str = field(repr=False)
+    timestamp_created: datetime = field(repr=False)
+    timestamp_updated: datetime = field(repr=False)
+    voted_up: bool = field(repr=False)
+    steam_purchase: bool = field(repr=False)
+    received_for_free: bool = field(repr=False)
+    written_during_early_access: bool = field(repr=False)
+
+
 @dataclass(frozen=True)
 class SteamUserReviewStratumCounts:
     received_count: int
+    language_or_polarity_mismatch_omitted_count: int = field(repr=False)
     eligible_count: int
     projected_count: int
     duplicate_omitted_count: int
@@ -350,6 +365,48 @@ class SteamUserReviewStratumCounts:
     early_access_projected_count: int
     oldest_projected_at: datetime | None
     newest_projected_at: datetime | None
+
+    def __post_init__(self) -> None:
+        bounded_counts = (
+            self.received_count,
+            self.language_or_polarity_mismatch_omitted_count,
+            self.eligible_count,
+            self.projected_count,
+            self.duplicate_omitted_count,
+            self.unsafe_omitted_count,
+            self.short_omitted_count,
+            self.overlong_omitted_count,
+            self.segment_bound_omitted_count,
+            self.steam_purchase_projected_count,
+            self.received_for_free_projected_count,
+            self.early_access_projected_count,
+        )
+        if any(
+            type(value) is not int or not 0 <= value <= STEAM_REVIEWS_MAX_RECEIVED_ITEMS
+            for value in bounded_counts
+        ):
+            raise ValueError("Steam Reviews stratum counts are invalid.")
+        if (
+            self.projected_count > STEAM_REVIEWS_MAX_PROJECTED_ITEMS
+            or self.received_count
+            != self.language_or_polarity_mismatch_omitted_count
+            + self.short_omitted_count
+            + self.overlong_omitted_count
+            + self.unsafe_omitted_count
+            + self.duplicate_omitted_count
+            + self.eligible_count
+            or self.eligible_count
+            != self.projected_count + self.segment_bound_omitted_count
+            or any(
+                value > self.projected_count
+                for value in (
+                    self.steam_purchase_projected_count,
+                    self.received_for_free_projected_count,
+                    self.early_access_projected_count,
+                )
+            )
+        ):
+            raise ValueError("Steam Reviews stratum count accounting is invalid.")
 
 
 @dataclass(frozen=True)
@@ -673,75 +730,14 @@ def _project_items(
 ) -> tuple[tuple[SteamUserReviewItemProjection, ...], SteamUserReviewStratumCounts]:
     unique: list[tuple[str, str, datetime, datetime, bool, bool, bool]] = []
     hashes: set[str] = set()
-    short = overlong = unsafe = duplicate = 0
+    mismatch = short = overlong = unsafe = duplicate = 0
     expected_vote = polarity == "positive"
     for value in reviews:
-        if not isinstance(value, dict):
-            raise SteamUserReviewExpectedFailure.for_response_contract(
-                "review_item_object"
-            )
-        required = (
-            "language",
-            "review",
-            "timestamp_created",
-            "timestamp_updated",
-            "voted_up",
-            "steam_purchase",
-            "received_for_free",
-            "written_during_early_access",
-        )
-        if any(key not in value for key in required):
-            raise SteamUserReviewExpectedFailure.for_response_contract(
-                "required_fields"
-            )
-        item_language = value["language"]
-        review = value["review"]
-        created = value["timestamp_created"]
-        updated = value["timestamp_updated"]
-        voted_up = value["voted_up"]
-        auxiliary_flags = (
-            value["steam_purchase"],
-            value["received_for_free"],
-            value["written_during_early_access"],
-        )
-        if type(item_language) is not str or item_language != language:
-            raise SteamUserReviewExpectedFailure.for_response_contract(
-                "language_type_or_value"
-            )
-        if type(review) is not str:
-            raise SteamUserReviewExpectedFailure.for_response_contract(
-                "review_text_type"
-            )
-        review_bytes = _encode_review_utf8(review)
-        if review_bytes is None:
-            raise SteamUserReviewExpectedFailure.for_response_contract(
-                "review_text_utf8"
-            )
-        if type(created) is not int or created <= 0:
-            raise SteamUserReviewExpectedFailure.for_response_contract(
-                "created_timestamp"
-            )
-        if type(updated) is not int or updated < created:
-            raise SteamUserReviewExpectedFailure.for_response_contract(
-                "updated_timestamp"
-            )
-        if any(type(flag) is not bool for flag in auxiliary_flags):
-            raise SteamUserReviewExpectedFailure.for_response_contract(
-                "auxiliary_flag_types"
-            )
-        if type(voted_up) is not bool or voted_up is not expected_vote:
-            raise SteamUserReviewExpectedFailure.for_response_contract(
-                "polarity_type_or_value"
-            )
-        if len(review) > STEAM_REVIEW_RECEIVE_SCALARS:
-            raise SteamUserReviewExpectedFailure.for_response_contract(
-                "review_text_scalar_limit"
-            )
-        if len(review_bytes) > STEAM_REVIEW_RECEIVE_BYTES:
-            raise SteamUserReviewExpectedFailure.for_response_contract(
-                "review_text_byte_limit"
-            )
-        normalized = _normalize_review_text(review)
+        item = _preflight_review_item(value)
+        if item.language != language or item.voted_up is not expected_vote:
+            mismatch += 1
+            continue
+        normalized = _normalize_review_text(item.review)
         encoded = normalized.encode("utf-8", "strict")
         if len(normalized) < STEAM_REVIEW_ELIGIBLE_MIN_SCALARS:
             short += 1
@@ -762,21 +758,15 @@ def _project_items(
             duplicate += 1
             continue
         hashes.add(digest)
-        timestamps = _convert_provider_timestamps(created, updated)
-        if timestamps is None:
-            raise SteamUserReviewExpectedFailure.for_response_contract(
-                "timestamp_conversion"
-            )
-        created_at, updated_at = timestamps
         unique.append(
             (
                 normalized,
                 digest,
-                created_at,
-                updated_at,
-                auxiliary_flags[0],
-                auxiliary_flags[1],
-                auxiliary_flags[2],
+                item.timestamp_created,
+                item.timestamp_updated,
+                item.steam_purchase,
+                item.received_for_free,
+                item.written_during_early_access,
             )
         )
     selected = unique[:STEAM_REVIEWS_MAX_PROJECTED_ITEMS]
@@ -797,6 +787,7 @@ def _project_items(
     created_values = tuple(item.timestamp_created for item in items)
     counts = SteamUserReviewStratumCounts(
         received_count=len(reviews),
+        language_or_polarity_mismatch_omitted_count=mismatch,
         eligible_count=len(unique),
         projected_count=len(items),
         duplicate_omitted_count=duplicate,
@@ -813,6 +804,77 @@ def _project_items(
         newest_projected_at=max(created_values) if created_values else None,
     )
     return items, counts
+
+
+def _preflight_review_item(value: object) -> _ValidatedSteamUserReviewItem:
+    if not isinstance(value, dict):
+        raise SteamUserReviewExpectedFailure.for_response_contract("review_item_object")
+    required = (
+        "language",
+        "review",
+        "timestamp_created",
+        "timestamp_updated",
+        "voted_up",
+        "steam_purchase",
+        "received_for_free",
+        "written_during_early_access",
+    )
+    if any(key not in value for key in required):
+        raise SteamUserReviewExpectedFailure.for_response_contract("required_fields")
+    item_language = value["language"]
+    review = value["review"]
+    created = value["timestamp_created"]
+    updated = value["timestamp_updated"]
+    voted_up = value["voted_up"]
+    auxiliary_flags = (
+        value["steam_purchase"],
+        value["received_for_free"],
+        value["written_during_early_access"],
+    )
+    if type(item_language) is not str:
+        raise SteamUserReviewExpectedFailure.for_response_contract(
+            "language_type_or_value"
+        )
+    if type(review) is not str:
+        raise SteamUserReviewExpectedFailure.for_response_contract("review_text_type")
+    review_bytes = _encode_review_utf8(review)
+    if review_bytes is None:
+        raise SteamUserReviewExpectedFailure.for_response_contract("review_text_utf8")
+    if type(created) is not int or created <= 0:
+        raise SteamUserReviewExpectedFailure.for_response_contract("created_timestamp")
+    if type(updated) is not int or updated < created:
+        raise SteamUserReviewExpectedFailure.for_response_contract("updated_timestamp")
+    if any(type(flag) is not bool for flag in auxiliary_flags):
+        raise SteamUserReviewExpectedFailure.for_response_contract(
+            "auxiliary_flag_types"
+        )
+    if type(voted_up) is not bool:
+        raise SteamUserReviewExpectedFailure.for_response_contract(
+            "polarity_type_or_value"
+        )
+    if len(review) > STEAM_REVIEW_RECEIVE_SCALARS:
+        raise SteamUserReviewExpectedFailure.for_response_contract(
+            "review_text_scalar_limit"
+        )
+    if len(review_bytes) > STEAM_REVIEW_RECEIVE_BYTES:
+        raise SteamUserReviewExpectedFailure.for_response_contract(
+            "review_text_byte_limit"
+        )
+    timestamps = _convert_provider_timestamps(created, updated)
+    if timestamps is None:
+        raise SteamUserReviewExpectedFailure.for_response_contract(
+            "timestamp_conversion"
+        )
+    return _ValidatedSteamUserReviewItem(
+        language=item_language,
+        review=review,
+        timestamp_created=timestamps[0],
+        timestamp_updated=timestamps[1],
+        voted_up=voted_up,
+        steam_purchase=auxiliary_flags[0],
+        received_for_free=auxiliary_flags[1],
+        written_during_early_access=auxiliary_flags[2],
+    )
 
 
 def _normalize_review_text(value: str) -> str:

@@ -902,6 +902,38 @@ describe("AutomaticResearchReportWorkspace", () => {
     expect(runIgdbSteamStoreResearchReportMock).not.toHaveBeenCalled();
   });
 
+  it("keeps a direct player-feedback report completed while rendering an item-omission warning", async () => {
+    const run = createSelectedIgdbSteamPlayerFeedbackResearchReportRunData();
+    const warning = "The Simplified Chinese negative Steam review stratum omitted 2 returned items because their language or recommendation polarity did not match the requested stratum. Only matching items remained eligible for projection.";
+    runIgdbSteamPlayerFeedbackResearchReportMock.mockResolvedValueOnce({
+      data: run,
+      warnings: [{
+        category: "steam_review_item_contract_omission",
+        message: warning
+      }],
+      errors: []
+    });
+    render(<BoundSteamWorkspace />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Generate report" }));
+
+    const result = await screen.findByRole("region", {
+      name: "Synthetic Quest — Limited bilingual player-feedback research report result"
+    });
+    expect(screen.getByText(warning)).toBeInTheDocument();
+    const coverageHeading = within(result).getByRole("heading", {
+      name: "Bounded review-pair coverage"
+    });
+    expect(within(coverageHeading.parentElement as HTMLElement)
+      .getAllByText("Collected")).toHaveLength(2);
+    const resultHeading = document.getElementById("automatic-report-workspace-result-heading");
+    expect(resultHeading).not.toBeNull();
+    await waitFor(() => expect(resultHeading).toHaveFocus());
+    expect(screen.queryByText("Report generation failed")).not.toBeInTheDocument();
+    expect(runIgdbSteamPlayerFeedbackResearchReportMock).toHaveBeenCalledTimes(1);
+    expect(runIgdbSteamStoreResearchReportMock).not.toHaveBeenCalled();
+  });
+
   it("keeps binding changes enabled during generation and aborts the stale composite run", async () => {
     const pending = deferred<ApiEnvelope<SelectedIgdbSteamPlayerFeedbackResearchReportRunData>>();
     runIgdbSteamPlayerFeedbackResearchReportMock.mockReturnValueOnce(pending.promise);

@@ -11,11 +11,13 @@ import pytest
 
 import game_market_intel.sources.steam_user_reviews as reviews_module
 from game_market_intel.api.igdb_steam_player_feedback_report import (
+    player_feedback_item_contract_omission_warnings,
     player_feedback_source_unavailability_warnings,
 )
 from game_market_intel.sources.steam_user_reviews import (
     STEAM_REVIEWS_MAX_RESPONSE_BYTES,
     HttpxSteamUserReviewsTransport,
+    SteamReviewPolarity,
     SteamUserReviewExpectedFailure,
     SteamUserReviewPairFailure,
     SteamUserReviewPairResult,
@@ -341,7 +343,7 @@ def _invalid_item_response(case: str) -> SteamUserReviewsHttpResponse:
     if case == "required_fields":
         del item["language"]
     elif case == "language_type_or_value":
-        item["language"] = "schinese"
+        item["language"] = 1
     elif case == "review_text_type":
         item["review"] = 1
     elif case == "review_text_utf8":
@@ -353,7 +355,7 @@ def _invalid_item_response(case: str) -> SteamUserReviewsHttpResponse:
     elif case == "auxiliary_flag_types":
         item["steam_purchase"] = 1
     elif case == "polarity_type_or_value":
-        item["voted_up"] = False
+        item["voted_up"] = 1
     elif case == "review_text_scalar_limit":
         item["review"] = "x" * 8_001
     elif case == "review_text_byte_limit":
@@ -417,8 +419,8 @@ def test_each_consumed_required_field_has_the_required_fields_reason(
     _assert_reason(_reviews_response([item]), "required_fields")
 
 
-@pytest.mark.parametrize("value", (1, "schinese"))
-def test_language_type_and_value_share_one_reason(value: object) -> None:
+@pytest.mark.parametrize("value", (1, None))
+def test_language_wrong_types_keep_one_exact_reason(value: object) -> None:
     item = _valid_item()
     item["language"] = value
     _assert_reason(_reviews_response([item]), "language_type_or_value")
@@ -434,8 +436,8 @@ def test_each_auxiliary_flag_type_has_one_reason(field: str) -> None:
     _assert_reason(_reviews_response([item]), "auxiliary_flag_types")
 
 
-@pytest.mark.parametrize("value", (1, False))
-def test_polarity_type_and_value_share_one_reason(value: object) -> None:
+@pytest.mark.parametrize("value", (1, None))
+def test_polarity_wrong_types_keep_one_exact_reason(value: object) -> None:
     item = _valid_item()
     item["voted_up"] = value
     _assert_reason(_reviews_response([item]), "polarity_type_or_value")
@@ -496,7 +498,7 @@ def test_multi_defect_items_preserve_the_fixed_validation_order(
     if first_case == "required_fields":
         del item["language"]
     elif first_case == "language_type_or_value":
-        item["language"] = "schinese"
+        item["language"] = 1
     elif first_case == "review_text_type":
         item["review"] = 1
     elif first_case == "review_text_utf8":
@@ -508,7 +510,7 @@ def test_multi_defect_items_preserve_the_fixed_validation_order(
     elif first_case == "auxiliary_flag_types":
         item["steam_purchase"] = 1
     elif first_case == "polarity_type_or_value":
-        item["voted_up"] = False
+        item["voted_up"] = 1
     elif first_case == "review_text_scalar_limit":
         item["review"] = "x" * 8_001
         monkeypatch.setattr(reviews_module, "STEAM_REVIEW_RECEIVE_BYTES", 1)
@@ -629,6 +631,103 @@ def test_non_response_warning_messages_remain_byte_identical(
     assert player_feedback_source_unavailability_warnings((pair,)) == (
         ("steam_review_pair_unavailable", message),
     )
+
+
+@pytest.mark.parametrize(
+    ("language", "polarity", "count", "display_language", "item_noun", "pronoun"),
+    (
+        ("english", "positive", 1, "English", "item", "its"),
+        ("english", "negative", 2, "English", "items", "their"),
+        ("schinese", "positive", 1, "Simplified Chinese", "item", "its"),
+        ("schinese", "negative", 2, "Simplified Chinese", "items", "their"),
+    ),
+)
+def test_item_contract_omission_warning_category_and_text_are_exact(
+    language: Any,
+    polarity: Any,
+    count: int,
+    display_language: str,
+    item_noun: str,
+    pronoun: str,
+) -> None:
+    mismatch_items = []
+    for index in range(count):
+        item = _valid_item()
+        item["language"] = "schinese" if language == "english" else "english"
+        item["review"] = (
+            f"Synthetic mismatched review item number {index} remains bounded."
+        )
+        item["voted_up"] = polarity != "positive"
+        mismatch_items.append(item)
+    lawful = _valid_item()
+    lawful["language"] = language
+    lawful["voted_up"] = polarity == "positive"
+    stratum = project_steam_user_review_response(
+        _reviews_response([*mismatch_items, lawful]),
+        steam_app_id=1_145_360,
+        language=language,
+        polarity=polarity,
+        retrieved_at=_NOW,
+    )
+    other_polarity: SteamReviewPolarity = (
+        "negative" if polarity == "positive" else "positive"
+    )
+    other = _valid_item()
+    other["language"] = language
+    other["voted_up"] = other_polarity == "positive"
+    other_stratum = project_steam_user_review_response(
+        _reviews_response([other]),
+        steam_app_id=1_145_360,
+        language=language,
+        polarity=other_polarity,
+        retrieved_at=_NOW,
+    )
+    strata = (
+        (stratum, other_stratum) if polarity == "positive" else (other_stratum, stratum)
+    )
+    warnings = player_feedback_item_contract_omission_warnings(
+        (SteamUserReviewPairResult(language, "collected", strata),)
+    )
+    assert warnings == (
+        (
+            "steam_review_item_contract_omission",
+            f"The {display_language} {polarity} Steam review stratum omitted "
+            f"{count} returned {item_noun} because {pronoun} language or "
+            "recommendation polarity did not match the requested stratum. Only "
+            "matching items remained eligible for projection.",
+        ),
+    )
+
+
+def test_item_contract_omission_warning_order_is_stratum_order() -> None:
+    pairs = []
+    for language in ("english", "schinese"):
+        strata = []
+        for polarity in ("positive", "negative"):
+            mismatch = _valid_item()
+            mismatch["language"] = "schinese" if language == "english" else "english"
+            mismatch["voted_up"] = polarity != "positive"
+            lawful = _valid_item()
+            lawful["language"] = language
+            lawful["voted_up"] = polarity == "positive"
+            strata.append(
+                project_steam_user_review_response(
+                    _reviews_response([mismatch, lawful]),
+                    steam_app_id=1_145_360,
+                    language=language,
+                    polarity=polarity,
+                    retrieved_at=_NOW,
+                )
+            )
+        pairs.append(SteamUserReviewPairResult(language, "collected", tuple(strata)))
+
+    warnings = player_feedback_item_contract_omission_warnings(tuple(pairs))
+    assert [message.split(" Steam review", 1)[0] for _, message in warnings] == [
+        "The English positive",
+        "The English negative",
+        "The Simplified Chinese positive",
+        "The Simplified Chinese negative",
+    ]
 
 
 def test_final_projected_segment_bound_stays_projection_contract_only(

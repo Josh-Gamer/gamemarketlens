@@ -18,6 +18,7 @@ from game_market_intel.sources.steam_user_reviews import (
     SteamUserReviewExpectedFailureCategory,
     SteamUserReviewPairFailure,
     SteamUserReviewPairResult,
+    SteamUserReviewResponseContractReason,
     SteamUserReviewsCancelled,
     SteamUserReviewsHttpResponse,
     SteamUserReviewsService,
@@ -72,6 +73,12 @@ def _response(items: list[dict[str, object]]) -> SteamUserReviewsHttpResponse:
         content_length=str(len(body)),
         body=body,
     )
+
+
+def _lawful_text(language: SteamReviewLanguage, index: int) -> str:
+    if language == "english":
+        return f"Synthetic bounded sample {index} has stable tactical response detail."
+    return f"合成样本{index}描述战斗节奏清晰而且操作反馈稳定流畅"
 
 
 def _raw_response(
@@ -371,19 +378,18 @@ def test_missing_used_field_and_receive_bounds_are_response_contracts(
 @pytest.mark.parametrize(
     ("field", "value"),
     [
-        ("language", "schinese"),
+        ("language", 1),
         ("review", 1),
         ("timestamp_created", True),
         ("timestamp_created", 0),
         ("timestamp_created", 10**30),
         ("timestamp_updated", 1_699_999_999),
         ("voted_up", 1),
-        ("voted_up", False),
         ("received_for_free", 0),
         ("written_during_early_access", None),
     ],
 )
-def test_each_malformed_or_mismatched_used_field_rejects_the_response(
+def test_each_malformed_used_field_rejects_the_response(
     field: str, value: object
 ) -> None:
     item = _item("This fake review has enough meaningful bounded words for validation.")
@@ -437,6 +443,272 @@ def test_projection_counts_flags_timestamps_and_primary_omission_buckets() -> No
     assert counts.newest_projected_at == datetime.fromtimestamp(1_700_000_100, UTC)
 
 
+@pytest.mark.parametrize("language", ("english", "schinese"))
+@pytest.mark.parametrize("polarity", ("positive", "negative"))
+@pytest.mark.parametrize("mismatch_kind", ("language", "polarity"))
+def test_type_correct_item_mismatch_is_omitted_locally_for_every_stratum(
+    language: SteamReviewLanguage,
+    polarity: SteamReviewPolarity,
+    mismatch_kind: str,
+) -> None:
+    expected_vote = polarity == "positive"
+    mismatch = _item(
+        "Synthetic quarantined provider item must never become evidence.",
+        language=language,
+        voted_up=expected_vote,
+    )
+    if mismatch_kind == "language":
+        mismatch["language"] = "schinese" if language == "english" else "english"
+    else:
+        mismatch["voted_up"] = not expected_vote
+    projection = project_steam_user_review_response(
+        _response(
+            [
+                _item(
+                    _lawful_text(language, 1), language=language, voted_up=expected_vote
+                ),
+                mismatch,
+                _item(
+                    _lawful_text(language, 2), language=language, voted_up=expected_vote
+                ),
+            ]
+        ),
+        steam_app_id=1145360,
+        language=language,
+        polarity=polarity,
+        retrieved_at=datetime(2026, 8, 20, tzinfo=UTC),
+    )
+
+    assert [item.text for item in projection.items] == [
+        _lawful_text(language, 1),
+        _lawful_text(language, 2),
+    ]
+    assert [item.locator for item in projection.items] == [
+        f"reviews[{language}:{polarity}:01]",
+        f"reviews[{language}:{polarity}:02]",
+    ]
+    counts = projection.counts
+    assert counts.received_count == 3
+    assert counts.language_or_polarity_mismatch_omitted_count == 1
+    assert counts.eligible_count == counts.projected_count == 2
+    assert (
+        counts.short_omitted_count
+        == counts.overlong_omitted_count
+        == counts.unsafe_omitted_count
+        == counts.duplicate_omitted_count
+        == counts.segment_bound_omitted_count
+        == 0
+    )
+    canonical = projection.canonical_dict()
+    assert "language_or_polarity_mismatch_omitted_count" not in str(canonical)
+    assert "quarantined provider item" not in str(canonical)
+
+
+def test_item_with_both_language_and_polarity_mismatch_is_counted_once() -> None:
+    projection = project_steam_user_review_response(
+        _response(
+            [
+                _item(
+                    "Synthetic doubly mismatched item remains quarantined.",
+                    language="schinese",
+                    voted_up=False,
+                ),
+                _item(_lawful_text("english", 1)),
+            ]
+        ),
+        steam_app_id=1145360,
+        language="english",
+        polarity="positive",
+        retrieved_at=datetime(2026, 8, 20, tzinfo=UTC),
+    )
+
+    assert projection.counts.received_count == 2
+    assert projection.counts.language_or_polarity_mismatch_omitted_count == 1
+    assert projection.counts.eligible_count == 1
+    assert [item.text for item in projection.items] == [_lawful_text("english", 1)]
+
+
+@pytest.mark.parametrize("mismatch_positions", ((0,), (1,), (3,), (0, 2)))
+def test_item_mismatch_preserves_survivor_order_and_contiguous_locators(
+    mismatch_positions: tuple[int, ...],
+) -> None:
+    returned = [_item(_lawful_text("english", index + 1)) for index in range(4)]
+    for index in mismatch_positions:
+        returned[index]["language"] = "schinese"
+    projection = project_steam_user_review_response(
+        _response(returned),
+        steam_app_id=1145360,
+        language="english",
+        polarity="positive",
+        retrieved_at=datetime(2026, 8, 20, tzinfo=UTC),
+    )
+    expected_texts = [
+        _lawful_text("english", index + 1)
+        for index in range(4)
+        if index not in mismatch_positions
+    ]
+
+    assert [item.text for item in projection.items] == expected_texts
+    assert [item.locator for item in projection.items] == [
+        f"reviews[english:positive:{index:02d}]"
+        for index in range(1, len(expected_texts) + 1)
+    ]
+    assert projection.counts.language_or_polarity_mismatch_omitted_count == len(
+        mismatch_positions
+    )
+
+
+@pytest.mark.parametrize(
+    ("case", "reason"),
+    (
+        ("missing", "required_fields"),
+        ("language_type", "language_type_or_value"),
+        ("polarity_type", "polarity_type_or_value"),
+        ("review_type", "review_text_type"),
+        ("review_utf8", "review_text_utf8"),
+        ("created_type", "created_timestamp"),
+        ("updated_order", "updated_timestamp"),
+        ("auxiliary_type", "auxiliary_flag_types"),
+        ("receive_scalar", "review_text_scalar_limit"),
+        ("receive_bytes", "review_text_byte_limit"),
+        ("timestamp_conversion", "timestamp_conversion"),
+    ),
+)
+def test_item_mismatch_cannot_hide_a_structural_failure(
+    case: str,
+    reason: SteamUserReviewResponseContractReason,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    value = _item(
+        "Synthetic mismatched item with an independent structural defect.",
+        language="schinese",
+        voted_up=False,
+    )
+    if case == "missing":
+        del value["review"]
+    elif case == "language_type":
+        value["language"] = 1
+    elif case == "polarity_type":
+        value["voted_up"] = 1
+    elif case == "review_type":
+        value["review"] = 1
+    elif case == "review_utf8":
+        value["review"] = "\ud800"
+    elif case == "created_type":
+        value["timestamp_created"] = True
+    elif case == "updated_order":
+        value["timestamp_updated"] = 1
+    elif case == "auxiliary_type":
+        value["steam_purchase"] = 1
+    elif case == "receive_scalar":
+        value["review"] = "x" * 8_001
+    elif case == "receive_bytes":
+        value["review"] = "界界界"
+        monkeypatch.setattr(reviews_module, "STEAM_REVIEW_RECEIVE_BYTES", 8)
+    elif case == "timestamp_conversion":
+        value["timestamp_created"] = 10**100
+        value["timestamp_updated"] = 10**100
+    else:
+        raise AssertionError("Unknown synthetic structural case.")
+    if case == "review_utf8":
+        body = json.dumps(
+            {
+                "success": 1,
+                "reviews": [value],
+                "query_summary": {"num_reviews": 1},
+            }
+        ).encode("utf-8")
+        response = _raw_response(body)
+    else:
+        response = _response([value])
+
+    with pytest.raises(SteamUserReviewExpectedFailure) as exc_info:
+        project_steam_user_review_response(
+            response,
+            steam_app_id=1145360,
+            language="english",
+            polarity="positive",
+            retrieved_at=datetime(2026, 8, 20, tzinfo=UTC),
+        )
+    diagnostic = exc_info.value.response_contract_diagnostic
+    assert exc_info.value.category == "response_contract"
+    assert diagnostic is not None
+    assert diagnostic.reason == reason
+
+
+def test_mismatch_count_has_exact_accounting_and_stays_private() -> None:
+    lawful = [_item(_lawful_text("english", index)) for index in range(1, 6)]
+    projection = project_steam_user_review_response(
+        _response(
+            [
+                _item(
+                    "Synthetic mismatched item remains private.", language="schinese"
+                ),
+                _item("short"),
+                _item("Synthetic " + "long " * 170),
+                _item("Synthetic unsafe \u0001 item still has several words."),
+                *lawful,
+                _item(_lawful_text("english", 1)),
+            ]
+        ),
+        steam_app_id=1145360,
+        language="english",
+        polarity="positive",
+        retrieved_at=datetime(2026, 8, 20, tzinfo=UTC),
+    )
+
+    counts = projection.counts
+    assert counts.received_count == 10
+    assert counts.language_or_polarity_mismatch_omitted_count == 1
+    assert counts.short_omitted_count == 1
+    assert counts.overlong_omitted_count == 1
+    assert counts.unsafe_omitted_count == 1
+    assert counts.duplicate_omitted_count == 1
+    assert counts.eligible_count == 5
+    assert counts.projected_count == 4
+    assert counts.segment_bound_omitted_count == 1
+    assert counts.received_count == (
+        counts.language_or_polarity_mismatch_omitted_count
+        + counts.short_omitted_count
+        + counts.overlong_omitted_count
+        + counts.unsafe_omitted_count
+        + counts.duplicate_omitted_count
+        + counts.eligible_count
+    )
+    assert counts.eligible_count == (
+        counts.projected_count + counts.segment_bound_omitted_count
+    )
+    assert "language_or_polarity_mismatch_omitted_count" not in json.dumps(
+        projection.canonical_dict(), ensure_ascii=False
+    )
+    assert "language_or_polarity_mismatch_omitted_count" not in repr(projection)
+    assert "mismatched item remains private" not in repr(projection)
+
+
+def test_twenty_mismatched_items_produce_a_collected_zero_survivor_stratum() -> None:
+    projection = project_steam_user_review_response(
+        _response(
+            [
+                _item(
+                    f"Synthetic quarantined item {index} contains bounded detail.",
+                    language="schinese",
+                    voted_up=False,
+                )
+                for index in range(20)
+            ]
+        ),
+        steam_app_id=1145360,
+        language="english",
+        polarity="positive",
+        retrieved_at=datetime(2026, 8, 20, tzinfo=UTC),
+    )
+
+    assert projection.items == ()
+    assert projection.counts.received_count == 20
+    assert projection.counts.language_or_polarity_mismatch_omitted_count == 20
+    assert projection.counts.eligible_count == projection.counts.projected_count == 0
+
+
 class _PairAtomicTransport:
     def __init__(self) -> None:
         self.calls: list[tuple[str, str]] = []
@@ -464,6 +736,56 @@ class _PairAtomicTransport:
                 )
             ]
         )
+
+
+@pytest.mark.anyio
+async def test_item_mismatches_leave_both_language_pairs_collected() -> None:
+    class _ItemMismatchTransport(_PairAtomicTransport):
+        async def fetch_reviews(
+            self,
+            steam_app_id: int,
+            language: Literal["english", "schinese"],
+            polarity: Literal["positive", "negative"],
+        ) -> SteamUserReviewsHttpResponse:
+            del steam_app_id
+            self.calls.append((language, polarity))
+            if (language, polarity) == ("english", "positive"):
+                return _response(
+                    [
+                        _item(
+                            "Synthetic mismatched item leaves this stratum empty.",
+                            language="schinese",
+                            voted_up=False,
+                        )
+                    ]
+                )
+            return _response(
+                [
+                    _item(
+                        _lawful_text(language, 1),
+                        language=language,
+                        voted_up=polarity == "positive",
+                    )
+                ]
+            )
+
+    transport = _ItemMismatchTransport()
+    collection = await SteamUserReviewsService(transport).collect(1145360)
+
+    assert transport.calls == [
+        ("english", "positive"),
+        ("english", "negative"),
+        ("schinese", "positive"),
+        ("schinese", "negative"),
+    ]
+    assert [pair.status for pair in collection.language_pairs] == [
+        "collected",
+        "collected",
+    ]
+    assert len(collection.collected_strata) == 4
+    english_positive = collection.language_pairs[0].strata[0]
+    assert english_positive.items == ()
+    assert english_positive.counts.language_or_polarity_mismatch_omitted_count == 1
 
 
 @pytest.mark.anyio

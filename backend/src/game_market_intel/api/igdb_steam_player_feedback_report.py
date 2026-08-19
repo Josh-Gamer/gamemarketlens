@@ -258,6 +258,37 @@ def player_feedback_trust_filtering_warning(
     return None
 
 
+def player_feedback_item_contract_omission_warnings(
+    pairs: tuple[SteamUserReviewPairResult, ...],
+) -> tuple[tuple[str, str], ...]:
+    """Project ordered count-only warnings for collected stratum item omissions."""
+
+    warnings: list[tuple[str, str]] = []
+    for pair in pairs:
+        for stratum in pair.strata:
+            count = stratum.counts.language_or_polarity_mismatch_omitted_count
+            if count == 0:
+                continue
+            display_language = (
+                "English"
+                if stratum.language_code == "english"
+                else "Simplified Chinese"
+            )
+            item_noun = "item" if count == 1 else "items"
+            pronoun = "its" if count == 1 else "their"
+            warnings.append(
+                (
+                    "steam_review_item_contract_omission",
+                    f"The {display_language} {stratum.polarity} Steam review "
+                    f"stratum omitted {count} returned {item_noun} because "
+                    f"{pronoun} language or recommendation polarity did not match "
+                    "the requested stratum. Only matching items remained eligible "
+                    "for projection.",
+                )
+            )
+    return tuple(warnings)
+
+
 def player_feedback_source_unavailability_warnings(
     pairs: tuple[SteamUserReviewPairResult, ...],
 ) -> tuple[tuple[str, str], ...]:
@@ -297,13 +328,11 @@ def player_feedback_source_unavailability_warnings(
 def player_feedback_current_response_warnings(
     result: SelectedIgdbSteamPlayerFeedbackResearchReportResult,
 ) -> tuple[tuple[str, str], ...]:
-    """Return the shared source-then-trust warning prefix for both routes."""
+    """Return the shared item/source/trust warning prefix for both routes."""
 
-    warnings = list(
-        player_feedback_source_unavailability_warnings(
-            result.review_collection.language_pairs
-        )
-    )
+    pairs = result.review_collection.language_pairs
+    warnings = list(player_feedback_item_contract_omission_warnings(pairs))
+    warnings.extend(player_feedback_source_unavailability_warnings(pairs))
     trust_warning = player_feedback_trust_filtering_warning(result)
     if trust_warning is not None:
         warnings.append(trust_warning)

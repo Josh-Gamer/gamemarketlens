@@ -119,6 +119,13 @@ Every current automatic-report family uses the same presenter:
   regeneration, lineage, or Project Record data; an unclassified source defect
   fails the whole report safely before model work. This classification accepts no
   new provider response shape.
+- Within a structurally complete review stratum, a type-correct returned language
+  or recommendation-polarity value mismatch is omitted item-locally and contributes
+  only to a bounded current-response count warning. It does not make the pair
+  unavailable, so a Simplified-Chinese pair can remain Collected and its lawful
+  survivors can support the unchanged Chinese/cross-language evidence rules. The
+  count and warning are not report/history/regeneration data; wrong types and all
+  other structural defects remain fatal and retain pair atomicity.
 - Browser-assisted `provider_execution` failures after accepted submission use
   **Browser access completed; report generation failed**. Pairing, capsule, page,
   parser, and browser-source acceptance failures retain **Handoff failed**;

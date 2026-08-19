@@ -30,7 +30,17 @@ G10B now implements that bounded method as an optional fake/offline demo below:
 four fixed recent review requests, pair-level atomicity, aggregate English
 paraphrases, count-only coverage, no raw-review persistence, and no live-provider
 acceptance. Its successful public report is eligible for optional backend history
-capture. The ordinary route's visible `Search & metadata language`
+capture. For the G10B.1.6C offline proof, inject one structurally valid
+type-correct wrong-language or wrong-polarity item into a Simplified-Chinese
+stratum. The completed result still shows that pair as **Collected**, renders the
+exact count-only `steam_review_item_contract_omission` warning, and can publish
+lawful surviving Chinese/cross-language facts. Explain that a wrong type or any
+other structural defect still makes the entire pair unavailable, and that the
+rejected item, private count, and transient warning are absent from report and
+history artifacts. Direct and browser-assisted runs share this behavior; the
+existing generic warning UI needs no production-only state or parsing.
+
+The ordinary route's visible `Search & metadata language`
 selector is separately fixed to English (`en`, default) and Simplified Chinese
 (`zh-Hans`): the interface and generated reports remain English, Steam review
 sampling stays on its independent bilingual pair contract, and the selector is not

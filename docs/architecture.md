@@ -1600,11 +1600,22 @@ frozen diagnostics enforce exception and pair invariants, and direct/browser
 warnings expose only the substage-owned safe label. Exact reasons and diagnostics
 remain outside reports, history, regeneration descriptors, lineage, and Project
 Records; validators, accepted response shapes, operations, schemas, model calls,
-frontend production, and WebExtension behavior remain unchanged. G12.1–G12.3
-separately own the current immutable
-latest-five capture/reopen surface. Steam discovery/auto-match, representative
-market evidence, non-game filtering, candidate source-detail links, Wikidata
-detail, and additional live sources remain separately gated.
+frontend production, and WebExtension behavior remain unchanged. G10B.1.6C then
+splits each review item into a complete structural preflight followed by one exact
+type-correct language/polarity value gate. Only mismatches at that second gate are
+omitted locally and counted in private process memory; any structural defect still
+rejects the stratum and atomically discards its pair. Collected pairs may contain
+zero survivors. The shared direct/browser report core projects ordered count-only
+omission warnings before pair, trust, and history warnings while keeping the
+private count and rejected items out of canonical Source Records, model input,
+report/history artifacts, regeneration descriptors, lineage, and Project Records.
+Surviving Simplified-Chinese and cross-language review facts still pass through the
+unchanged support thresholds and fact-local trust filter. Requests, projection
+thresholds, schemas, operation/capability counts, prompts, model calls, frontend
+production, and WebExtension production remain unchanged. G12.1–G12.3 separately
+own the current immutable latest-five capture/reopen surface. Steam discovery/
+auto-match, representative market evidence, non-game filtering, candidate source-
+detail links, Wikidata detail, and additional live sources remain separately gated.
 
 [Phase 6D-D0](igdb_real_data_product_checkpoint_protocol_planning.md) remains the
 historical protocol authority that froze evaluation cases, call budgets,

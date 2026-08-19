@@ -778,6 +778,22 @@ pair atomicity, request order, lawful omission, model calls, schemas, frontend
 production, and WebExtension boundaries remain unchanged. Compatibility relaxation
 and live-provider acceptance are not approved.
 
+`Phase 6G-G10B.1.6C — Steam Review Item-Local Language/Polarity Rejection and
+Simplified-Chinese Pair Preservation Hardening` preserves the fatal structural
+preflight and the existing pair-atomic failure boundary while treating only a
+structurally valid item's type-correct language or recommendation-polarity value
+mismatch as a local omission. Each collected stratum owns one bounded private
+omission count; successful direct and browser responses may expose only its safe
+count-only `steam_review_item_contract_omission` warning before pair, trust, and
+history warnings. Collected pairs may contain zero surviving items, and lawful
+Simplified-Chinese or cross-language evidence remains eligible under the unchanged
+support and trust policies. The count, rejected items, and warning are absent from
+canonical Source Records, model input, reports, history, regeneration descriptors,
+lineage, and Project Records. Wrong types and every other structural defect remain
+fatal with the unchanged G10B.1.6B.1 private reason/substage and public pair warning;
+requests, thresholds, schemas, model calls, frontend production, and WebExtension
+production remain unchanged.
+
 `Phase 6G-G9B — Explicit Steam AppID Binding and IGDB + Steam Store Two-Source
 Limited Research Report MVP` adds one analyst-reviewed, zero-request Steam AppID/
 expected-title binding to the confirmed IGDB selection and one separate bounded
