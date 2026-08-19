@@ -441,6 +441,15 @@ only when the existing IGDB/Steam Store base coverage remains lawful; collected
 review coverage stays visible and review-derived sections read
 `insufficient_evidence`.
 
+Inject each of the five safe pair failures with synthetic transports. Verify the
+warning names only the display language, failed polarity, and bounded safe reason;
+English precedes Simplified Chinese, trust filtering follows source warnings, and a
+history warning remains last. Then inject an unrelated internal `ValueError` or
+`RuntimeError` and verify the whole operation returns the route-specific safe
+unexpected error before extraction, selection, report publication, or history. Valid
+empty and entirely ineligible synthetic review responses must remain collected with
+zero projected items and no pair-unavailable warning.
+
 Finally, inject `provider_execution` after accepted browser-page submission. The
 status must read **Browser access completed; report generation failed**, retain the
 confirmed binding and compatible prior report, and require a new direct attempt for

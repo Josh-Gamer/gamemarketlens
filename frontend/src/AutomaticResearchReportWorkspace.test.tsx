@@ -869,6 +869,39 @@ describe("AutomaticResearchReportWorkspace", () => {
     expect(runIgdbSteamStoreResearchReportMock).not.toHaveBeenCalled();
   });
 
+  it("keeps a direct player-feedback report completed while rendering a pair warning", async () => {
+    const run = createSelectedIgdbSteamPlayerFeedbackResearchReportRunData();
+    run.coverage.source_count = 4;
+    run.coverage.player_feedback.language_pairs[0] = {
+      ...run.coverage.player_feedback.language_pairs[0],
+      status: "source_unavailable",
+      strata: []
+    };
+    const warning = "The English Steam review pair was unavailable because its positive stratum request timed out. The pair was omitted atomically.";
+    runIgdbSteamPlayerFeedbackResearchReportMock.mockResolvedValueOnce({
+      data: run,
+      warnings: [{ category: "steam_review_pair_unavailable", message: warning }],
+      errors: []
+    });
+    render(<BoundSteamWorkspace />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Generate report" }));
+
+    const result = await screen.findByRole("region", {
+      name: "Synthetic Quest — Limited bilingual player-feedback research report result"
+    });
+    expect(screen.getByText(warning)).toBeInTheDocument();
+    expect(within(result).getByRole("heading", {
+      name: "Synthetic Quest — Limited bilingual player-feedback research report"
+    })).toBeInTheDocument();
+    const resultHeading = document.getElementById("automatic-report-workspace-result-heading");
+    expect(resultHeading).not.toBeNull();
+    await waitFor(() => expect(resultHeading).toHaveFocus());
+    expect(screen.queryByText("Report generation failed")).not.toBeInTheDocument();
+    expect(runIgdbSteamPlayerFeedbackResearchReportMock).toHaveBeenCalledTimes(1);
+    expect(runIgdbSteamStoreResearchReportMock).not.toHaveBeenCalled();
+  });
+
   it("keeps binding changes enabled during generation and aborts the stale composite run", async () => {
     const pending = deferred<ApiEnvelope<SelectedIgdbSteamPlayerFeedbackResearchReportRunData>>();
     runIgdbSteamPlayerFeedbackResearchReportMock.mockReturnValueOnce(pending.promise);

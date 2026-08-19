@@ -753,6 +753,18 @@ downstream report failures, and ambiguous assisted failures. The slice changes n
 source request, operation, capability, public schema, model-call budget, retry,
 repair, fallback, history layout, Project Record, or WebExtension boundary.
 
+`Phase 6G-G10B.1.6A — Steam Review Pair Safe Failure Classification and Current-
+Response Warning Alignment` keeps five exact source-failure categories private and
+process-memory-only, records only language, failed polarity, and category for an
+expected unavailable pair, and removes broad collection-level built-in exception
+downgrading. Unclassified internal source failures now fail the whole report through
+the existing safe unexpected boundary before extraction or selection. Successful
+direct and browser responses use the generic warning surface in English-pair,
+Simplified-Chinese-pair, trust-filter, then history-warning order. Legal collected
+zero-projection pairs remain collected. No failure diagnostic enters public coverage,
+report/history data, or regeneration scope, and no request, schema, model-call,
+retry, frontend production, or WebExtension boundary changes.
+
 `Phase 6G-G9B — Explicit Steam AppID Binding and IGDB + Steam Store Two-Source
 Limited Research Report MVP` adds one analyst-reviewed, zero-request Steam AppID/
 expected-title binding to the confirmed IGDB selection and one separate bounded

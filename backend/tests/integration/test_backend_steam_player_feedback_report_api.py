@@ -53,7 +53,9 @@ from game_market_intel.sources.steam_store_product_page import (
 from game_market_intel.sources.steam_user_reviews import (
     SteamReviewLanguage,
     SteamReviewPolarity,
-    SteamUserReviewsError,
+    SteamUserReviewExpectedFailure,
+    SteamUserReviewExpectedFailureCategory,
+    SteamUserReviewsCancelled,
     SteamUserReviewsHttpResponse,
     SteamUserReviewsService,
 )
@@ -69,6 +71,40 @@ _REQUEST = {
     "steam_expected_title": "Synthetic Quest",
     "research_object_revision": 9,
 }
+
+
+def _pair_warning(
+    language: SteamReviewLanguage,
+    polarity: SteamReviewPolarity,
+    category: SteamUserReviewExpectedFailureCategory,
+) -> dict[str, str]:
+    display_language = "English" if language == "english" else "Simplified Chinese"
+    reason = {
+        "request_timeout": f"its {polarity} stratum request timed out",
+        "request_transport": (
+            f"its {polarity} stratum request did not complete safely"
+        ),
+        "upstream_status": (
+            f"its {polarity} stratum upstream response was unsuccessful"
+        ),
+        "response_contract": (
+            f"its {polarity} stratum response did not satisfy the bounded response "
+            "contract"
+        ),
+        "projection_contract": (
+            f"its {polarity} stratum response did not satisfy the bounded projection "
+            "contract"
+        ),
+    }[category]
+    return {
+        "category": "steam_review_pair_unavailable",
+        "message": (
+            f"The {display_language} Steam review pair was unavailable because "
+            f"{reason}. The pair was omitted atomically."
+        ),
+    }
+
+
 _BROWSER_CAPSULE = (
     '<!DOCTYPE html><html lang="en"><head>'
     '<link rel="canonical" '
@@ -183,10 +219,17 @@ class _ReviewsTransport:
     def __init__(
         self,
         events: list[str],
-        unavailable: set[tuple[SteamReviewLanguage, SteamReviewPolarity]],
+        failures: dict[
+            tuple[SteamReviewLanguage, SteamReviewPolarity],
+            SteamUserReviewExpectedFailureCategory,
+        ],
+        unexpected_error: type[Exception] | None = None,
+        cancelled: bool = False,
     ) -> None:
         self.events = events
-        self.unavailable = unavailable
+        self.failures = failures
+        self.unexpected_error = unexpected_error
+        self.cancelled = cancelled
 
     async def fetch_reviews(
         self,
@@ -196,8 +239,13 @@ class _ReviewsTransport:
     ) -> SteamUserReviewsHttpResponse:
         assert steam_app_id == 1_145_360
         self.events.append(f"review:{language}:{polarity}")
-        if (language, polarity) in self.unavailable:
-            raise SteamUserReviewsError("synthetic source unavailable")
+        if self.cancelled:
+            raise SteamUserReviewsCancelled
+        if self.unexpected_error is not None:
+            raise self.unexpected_error("private internal source detail")
+        failure = self.failures.get((language, polarity))
+        if failure is not None:
+            raise SteamUserReviewExpectedFailure(failure)
         language_texts = (
             (
                 "Fake alpha sample has responsive controls and readable encounter "
@@ -553,15 +601,31 @@ class _FirstSelector:
         )
 
 
+class _CleanupPendingHistoryService:
+    class _Result:
+        cleanup_pending = True
+
+    def save(self, _request: object) -> _Result:
+        return self._Result()
+
+
 def _runtime(
     *,
     unavailable: set[tuple[SteamReviewLanguage, SteamReviewPolarity]] | None = None,
+    failure_categories: dict[
+        tuple[SteamReviewLanguage, SteamReviewPolarity],
+        SteamUserReviewExpectedFailureCategory,
+    ]
+    | None = None,
+    unexpected_review_error: type[Exception] | None = None,
+    cancel_reviews: bool = False,
     steam_error: SteamStoreProductPageError | None = None,
     invalid_review: bool = False,
     invalid_support_mode: bool = False,
     invalid_overlap: bool = False,
     partial_filtering: bool = False,
     history_root: Path | None = None,
+    history_cleanup_pending: bool = False,
     structural_failure: bool = False,
 ) -> tuple[TestClient, _EmptyExtractor, _FirstSelector, list[str]]:
     events: list[str] = []
@@ -575,6 +639,11 @@ def _runtime(
     )
     selector = _FirstSelector(events)
     settings = _settings(history_root)
+    failures: dict[
+        tuple[SteamReviewLanguage, SteamReviewPolarity],
+        SteamUserReviewExpectedFailureCategory,
+    ] = {item: "response_contract" for item in (unavailable or set())}
+    failures.update(failure_categories or {})
 
     def providers(_settings: AppSettings) -> tuple[_EmptyExtractor, _FirstSelector]:
         events.append("provider_preflight")
@@ -585,7 +654,12 @@ def _runtime(
         igdb,
         _SteamSource(events, steam_error),
         SteamUserReviewsService(
-            _ReviewsTransport(events, unavailable or set()),
+            _ReviewsTransport(
+                events,
+                failures,
+                unexpected_review_error,
+                cancelled=cancel_reviews,
+            ),
             utc_clock=lambda: _NOW,
         ),
         settings,
@@ -605,6 +679,11 @@ def _runtime(
                 selected_igdb_steam_player_feedback_report_service=service,
                 selected_igdb_steam_player_feedback_browser_report_service=(
                     browser_service
+                ),
+                report_history_service=(
+                    cast(Any, _CleanupPendingHistoryService())
+                    if history_cleanup_pending
+                    else None
                 ),
             )
         ),
@@ -626,15 +705,42 @@ def _section_statuses(data: dict[str, object]) -> dict[str, str]:
     }
 
 
-def _assert_all_filtered_success(response: Any) -> dict[str, object]:
+def _complete_browser_handoff(client: TestClient) -> Any:
+    assert client.post(_PATH, json=_REQUEST).status_code == 409
+    pairing = client.post(
+        _USER_PAGE_PATH,
+        json={"handoff_stage": "begin", **_REQUEST},
+    ).json()["data"]
+    return client.post(
+        _USER_PAGE_PATH,
+        json={
+            "handoff_stage": "submit",
+            **_REQUEST,
+            "pairing_id": pairing["pairing_id"],
+            "pairing_token": pairing["pairing_token"],
+            "bridge_nonce": pairing["bridge_nonce"],
+            "capture_method": "webextension_active_tab",
+            "capture_protocol": "steam_store_browser_parser_capsule_v1",
+            "page_url": ("https://store.steampowered.com/app/1145360/synthetic_quest/"),
+            "page_html": _BROWSER_CAPSULE,
+        },
+    )
+
+
+def _assert_all_filtered_success(
+    response: Any,
+    *,
+    warning_prefix: list[dict[str, str]] | None = None,
+) -> dict[str, Any]:
     assert response.status_code == 200
     assert response.headers["cache-control"] == "no-store"
     payload = response.json()
     assert payload["warnings"] == [
+        *(warning_prefix or []),
         {
             "category": "review_fact_trust_filtering",
             "message": ALL_REVIEW_FACTS_FILTERED_WARNING,
-        }
+        },
     ]
     data = payload["data"]
     assert isinstance(data, dict)
@@ -737,7 +843,17 @@ def test_pair_atomicity_produces_exact_four_or_two_source_partial_report(
     client, extractor, selector, _events = _runtime(unavailable=unavailable)
     response = client.post(_PATH, json=_REQUEST)
     assert response.status_code == 200
-    data = response.json()["data"]
+    payload = response.json()
+    data = payload["data"]
+    languages: tuple[SteamReviewLanguage, ...] = ("english", "schinese")
+    polarities: tuple[SteamReviewPolarity, ...] = ("positive", "negative")
+    expected_warnings = [
+        _pair_warning(language, polarity, "response_contract")
+        for language in languages
+        for polarity in polarities
+        if (language, polarity) in unavailable
+    ]
+    assert payload["warnings"] == expected_warnings
     assert data["coverage"]["source_count"] == expected_count
     assert [
         pair["status"] for pair in data["coverage"]["player_feedback"]["language_pairs"]
@@ -753,6 +869,185 @@ def test_pair_atomicity_produces_exact_four_or_two_source_partial_report(
         statuses["weaknesses_and_player_pain_points"],
         statuses["player_feedback_themes"],
     } == {expected_review_status}
+
+
+@pytest.mark.parametrize(
+    "category",
+    (
+        "request_timeout",
+        "request_transport",
+        "upstream_status",
+        "response_contract",
+        "projection_contract",
+    ),
+)
+def test_direct_api_projects_each_safe_pair_failure_to_one_exact_warning(
+    category: SteamUserReviewExpectedFailureCategory,
+) -> None:
+    client, extractor, selector, events = _runtime(
+        failure_categories={("schinese", "negative"): category}
+    )
+
+    response = client.post(_PATH, json=_REQUEST)
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["warnings"] == [_pair_warning("schinese", "negative", category)]
+    assert payload["data"]["coverage"]["source_count"] == 4
+    assert [
+        pair["status"]
+        for pair in payload["data"]["coverage"]["player_feedback"]["language_pairs"]
+    ] == ["collected", "source_unavailable"]
+    assert extractor.calls == selector.calls == 1
+    assert events.count("review:schinese:positive") == 1
+    assert events.count("review:schinese:negative") == 1
+    assert "private internal source detail" not in response.text
+    assert "failure" not in payload["data"]["coverage"]["player_feedback"]
+
+
+@pytest.mark.parametrize("unexpected_error", (RuntimeError, ValueError, TypeError))
+def test_unclassified_review_source_failure_fails_direct_report_closed(
+    unexpected_error: type[Exception],
+    tmp_path: Path,
+) -> None:
+    history_root = tmp_path / "unused-history"
+    client, extractor, selector, events = _runtime(
+        unexpected_review_error=unexpected_error,
+        history_root=history_root,
+    )
+
+    response = client.post(_PATH, json=_REQUEST)
+
+    assert response.status_code == 500
+    assert response.json() == {
+        "data": None,
+        "warnings": [],
+        "errors": [
+            {
+                "category": "unexpected_internal",
+                "message": "The bilingual player-feedback report failed safely.",
+                "field": None,
+            }
+        ],
+    }
+    assert extractor.calls == selector.calls == 0
+    assert events[-1] == "review:english:positive"
+    assert not history_root.exists()
+    assert "private internal source detail" not in response.text
+    assert unexpected_error.__name__ not in response.text
+
+
+def test_whole_review_stage_cancellation_remains_a_safe_operation_failure() -> None:
+    client, extractor, selector, events = _runtime(cancel_reviews=True)
+
+    response = client.post(_PATH, json=_REQUEST)
+
+    assert response.status_code == 504
+    assert response.json() == {
+        "data": None,
+        "warnings": [],
+        "errors": [
+            {
+                "category": "source_timeout",
+                "message": "The bounded Steam Reviews stage was cancelled safely.",
+                "field": None,
+            }
+        ],
+    }
+    assert extractor.calls == selector.calls == 0
+    assert events[-1] == "review:english:positive"
+    assert "steam_review_pair_unavailable" not in response.text
+
+
+@pytest.mark.parametrize(
+    "category",
+    (
+        "request_timeout",
+        "request_transport",
+        "upstream_status",
+        "response_contract",
+        "projection_contract",
+    ),
+)
+def test_direct_and_browser_pair_warning_contracts_are_equivalent(
+    category: SteamUserReviewExpectedFailureCategory,
+) -> None:
+    failure: dict[
+        tuple[SteamReviewLanguage, SteamReviewPolarity],
+        SteamUserReviewExpectedFailureCategory,
+    ] = {("schinese", "negative"): category}
+    direct_client, direct_extractor, direct_selector, _direct_events = _runtime(
+        failure_categories=failure
+    )
+    direct_response = direct_client.post(_PATH, json=_REQUEST)
+    assert direct_response.status_code == 200
+
+    browser_client, browser_extractor, browser_selector, _browser_events = _runtime(
+        failure_categories=failure,
+        steam_error=SteamStoreProductPageError(
+            "source_age_gate_required",
+            "Steam requires user-completed age verification in a normal browser.",
+            409,
+        ),
+    )
+    browser_response = _complete_browser_handoff(browser_client)
+    assert browser_response.status_code == 200
+
+    direct_payload = direct_response.json()
+    browser_payload = browser_response.json()
+    assert (
+        direct_payload["warnings"]
+        == browser_payload["warnings"]
+        == [_pair_warning("schinese", "negative", category)]
+    )
+    direct_data = direct_payload["data"]
+    browser_data = browser_payload["data"]
+    assert direct_data["coverage"] == browser_data["coverage"]
+    assert _section_statuses(direct_data) == _section_statuses(browser_data)
+    for key in ("structured_facts", "report_claims", "sections"):
+        direct_items = direct_data["json_export"][key]
+        browser_items = browser_data["json_export"][key]
+        assert len(direct_items) == len(browser_items)
+    assert direct_data["history_capture"] == browser_data["history_capture"]
+    assert direct_extractor.source_types == browser_extractor.source_types
+    assert direct_extractor.calls == direct_selector.calls == 1
+    assert browser_extractor.calls == browser_selector.calls == 1
+
+
+def test_unclassified_review_source_failure_fails_browser_report_closed(
+    tmp_path: Path,
+) -> None:
+    history_root = tmp_path / "unused-browser-history"
+    client, extractor, selector, _events = _runtime(
+        unexpected_review_error=RuntimeError,
+        history_root=history_root,
+        steam_error=SteamStoreProductPageError(
+            "source_age_gate_required",
+            "Steam requires user-completed age verification in a normal browser.",
+            409,
+        ),
+    )
+
+    response = _complete_browser_handoff(client)
+
+    assert response.status_code == 500
+    assert response.json() == {
+        "data": None,
+        "warnings": [],
+        "errors": [
+            {
+                "category": "unexpected_internal",
+                "message": (
+                    "The browser-assisted bilingual player-feedback report failed "
+                    "safely."
+                ),
+                "field": None,
+            }
+        ],
+    }
+    assert extractor.calls == selector.calls == 0
+    assert not history_root.exists()
+    assert "private internal source detail" not in response.text
 
 
 def test_direct_api_strict_request_failures_are_no_store_and_zero_call() -> None:
@@ -914,12 +1209,92 @@ def test_filtered_report_history_reopens_exact_final_public_artifacts(
     assert extractor.calls == selector.calls == 1
 
 
+def test_pair_failure_reason_is_not_retained_by_history_or_regeneration_scope(
+    tmp_path: Path,
+) -> None:
+    retained: list[tuple[dict[str, Any], dict[str, Any], dict[str, Any]]] = []
+    for ordinal, category in enumerate(("request_timeout", "projection_contract")):
+        history_root = tmp_path / f"history-{ordinal}"
+        client, extractor, selector, _events = _runtime(
+            failure_categories={
+                ("schinese", "negative"): cast(
+                    SteamUserReviewExpectedFailureCategory, category
+                )
+            },
+            history_root=history_root,
+        )
+        response = client.post(_PATH, json=_REQUEST)
+        assert response.status_code == 200
+        data = response.json()["data"]
+        assert data["history_capture"] == "saved"
+        report_id = data["json_export"]["report_id"]
+        listed = client.get("/api/research-reports/history").json()
+        reopened = client.get(f"/api/research-reports/history/{report_id}").json()
+        metadata_path = next(history_root.rglob("result-metadata.json"))
+        metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+
+        private_keys = {
+            "category",
+            "failure",
+            "failure_category",
+            "failed_polarity",
+            "warning",
+            "warnings",
+        }
+
+        def keys(value: object) -> set[str]:
+            if isinstance(value, dict):
+                return set(value) | {
+                    nested for item in value.values() for nested in keys(item)
+                }
+            if isinstance(value, list):
+                return {nested for item in value for nested in keys(item)}
+            return set()
+
+        assert not (private_keys & keys(metadata))
+        assert metadata["metadata_version"] == 2
+        assert metadata["lineage"]["lineage_version"] == 2
+        assert metadata["operation_metadata"]["simplified_chinese_status"] == (
+            "source_unavailable"
+        )
+        serialized_history = json.dumps(
+            {"metadata": metadata, "list": listed, "read": reopened},
+            ensure_ascii=False,
+        )
+        assert category not in serialized_history
+        assert "steam_review_pair_unavailable" not in serialized_history
+        assert "private internal source detail" not in serialized_history
+        assert extractor.calls == selector.calls == 1
+        retained.append((metadata, listed, reopened))
+
+    first_metadata, first_listed, first_reopened = retained[0]
+    second_metadata, second_listed, second_reopened = retained[1]
+    assert (
+        first_metadata["regeneration_descriptor"]
+        == second_metadata["regeneration_descriptor"]
+    )
+    assert (
+        first_metadata["lineage"]["scope_sha256"]
+        == second_metadata["lineage"]["scope_sha256"]
+    )
+    for listed in (first_listed, second_listed):
+        summary = listed["data"]["reports"][0]
+        assert summary["generation_operation"] == (
+            "research_report_igdb_steam_store_player_feedback_run"
+        )
+        assert summary["report_family"] == "igdb_steam_player_feedback"
+    for reopened in (first_reopened, second_reopened):
+        operation_metadata = reopened["data"]["metadata"]["operation_metadata"]
+        assert operation_metadata["simplified_chinese_status"] == ("source_unavailable")
+
+
 def test_filtering_warning_precedes_history_owned_warning_and_stays_private(
     tmp_path: Path,
 ) -> None:
     invalid_root = tmp_path / "history-root-is-a-file"
     invalid_root.write_text("synthetic blocker", encoding="utf-8")
     client, extractor, selector, _events = _runtime(
+        failure_categories={("schinese", "positive"): "request_timeout"},
         partial_filtering=True,
         history_root=invalid_root,
     )
@@ -929,6 +1304,7 @@ def test_filtering_warning_precedes_history_owned_warning_and_stays_private(
     payload = response.json()
     assert payload["data"]["history_capture"] == "save_failed"
     assert payload["warnings"] == [
+        _pair_warning("schinese", "positive", "request_timeout"),
         {
             "category": "review_fact_trust_filtering",
             "message": PARTIAL_FILTERING_WARNING,
@@ -945,6 +1321,56 @@ def test_filtering_warning_precedes_history_owned_warning_and_stays_private(
     assert "Rejected synthetic aggregate" not in serialized
     assert "players generally prefer" not in serialized
     assert str(tmp_path) not in serialized
+    assert extractor.calls == selector.calls == 1
+
+
+def test_source_warning_precedes_all_filtered_warning_for_base_only_success() -> None:
+    client, extractor, selector, _events = _runtime(
+        failure_categories={("schinese", "positive"): "response_contract"},
+        invalid_overlap=True,
+    )
+
+    response = client.post(_PATH, json=_REQUEST)
+
+    source_warning = _pair_warning("schinese", "positive", "response_contract")
+    data = _assert_all_filtered_success(response, warning_prefix=[source_warning])
+    assert response.json()["warnings"] == [
+        source_warning,
+        {
+            "category": "review_fact_trust_filtering",
+            "message": ALL_REVIEW_FACTS_FILTERED_WARNING,
+        },
+    ]
+    assert data["coverage"]["source_count"] == 4
+    assert extractor.calls == selector.calls == 1
+
+
+def test_source_and_trust_warnings_precede_history_cleanup_warning() -> None:
+    client, extractor, selector, _events = _runtime(
+        failure_categories={("schinese", "positive"): "request_transport"},
+        partial_filtering=True,
+        history_cleanup_pending=True,
+    )
+
+    response = client.post(_PATH, json=_REQUEST)
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["data"]["history_capture"] == "saved"
+    assert payload["warnings"] == [
+        _pair_warning("schinese", "positive", "request_transport"),
+        {
+            "category": "review_fact_trust_filtering",
+            "message": PARTIAL_FILTERING_WARNING,
+        },
+        {
+            "category": "report_history_cleanup",
+            "message": (
+                "The report was saved, but automatic-report history cleanup remains "
+                "pending."
+            ),
+        },
+    ]
     assert extractor.calls == selector.calls == 1
 
 

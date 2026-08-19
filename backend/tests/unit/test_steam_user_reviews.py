@@ -8,13 +8,17 @@ from typing import Literal
 import httpx
 import pytest
 
+import game_market_intel.sources.steam_user_reviews as reviews_module
 from game_market_intel.sources.steam_user_reviews import (
     STEAM_REVIEWS_MAX_RESPONSE_BYTES,
     HttpxSteamUserReviewsTransport,
     SteamReviewLanguage,
     SteamReviewPolarity,
+    SteamUserReviewExpectedFailure,
+    SteamUserReviewExpectedFailureCategory,
+    SteamUserReviewPairFailure,
+    SteamUserReviewPairResult,
     SteamUserReviewsCancelled,
-    SteamUserReviewsError,
     SteamUserReviewsHttpResponse,
     SteamUserReviewsService,
     project_steam_user_review_response,
@@ -138,7 +142,6 @@ def test_all_four_request_urls_are_exact_and_ordered() -> None:
 @pytest.mark.parametrize(
     "response",
     [
-        _raw_response(b'{"success":1,"reviews":[]}', status_code=302),
         _raw_response(b'{"success":1,"reviews":[]}', content_type=None),
         _raw_response(b'{"success":1,"reviews":[]}', content_type="text/json"),
         _raw_response(
@@ -147,18 +150,28 @@ def test_all_four_request_urls_are_exact_and_ordered() -> None:
         ),
         _raw_response(b'{"success":1,"reviews":[]}', content_encoding="gzip"),
         _raw_response(b'{"success":1,"reviews":[]}', content_length="999"),
+        _raw_response(b'{"success":1,"reviews":[]}', content_length="invalid"),
+        _raw_response(
+            b'{"success":1,"reviews":[]}',
+            content_length=str(STEAM_REVIEWS_MAX_RESPONSE_BYTES + 1),
+        ),
         _raw_response(b"\xff"),
+        _raw_response(b'{"success":1,"reviews":['),
         _raw_response(b'{"success":1,"success":1,"reviews":[]}'),
         _raw_response(b'{"success":1,"reviews":[],"unknown":NaN}'),
         _raw_response(b'{"success":true,"reviews":[]}'),
+        _raw_response(b'{"success":0,"reviews":[]}'),
+        _raw_response(b'{"success":1}'),
+        _raw_response(b'{"success":1,"reviews":{}}'),
         _raw_response(b'{"success":1,"reviews":[],"cursor":1}'),
+        _raw_response(b'{"success":1,"reviews":[],"query_summary":[]}'),
         _raw_response(
             b'{"success":1,"reviews":[],"query_summary":{"num_reviews":true}}'
         ),
     ],
 )
 def test_response_contract_fails_closed(response: SteamUserReviewsHttpResponse) -> None:
-    with pytest.raises(SteamUserReviewsError):
+    with pytest.raises(SteamUserReviewExpectedFailure) as exc_info:
         project_steam_user_review_response(
             response,
             steam_app_id=1145360,
@@ -166,10 +179,11 @@ def test_response_contract_fails_closed(response: SteamUserReviewsHttpResponse) 
             polarity="positive",
             retrieved_at=datetime(2026, 8, 9, tzinfo=UTC),
         )
+    assert exc_info.value.category == "response_contract"
 
 
 def test_response_item_and_body_bounds_fail_closed() -> None:
-    with pytest.raises(SteamUserReviewsError):
+    with pytest.raises(SteamUserReviewExpectedFailure) as received_exc:
         project_steam_user_review_response(
             _response(
                 [
@@ -182,7 +196,8 @@ def test_response_item_and_body_bounds_fail_closed() -> None:
             polarity="positive",
             retrieved_at=datetime(2026, 8, 9, tzinfo=UTC),
         )
-    with pytest.raises(SteamUserReviewsError):
+    assert received_exc.value.category == "response_contract"
+    with pytest.raises(SteamUserReviewExpectedFailure) as body_exc:
         project_steam_user_review_response(
             _raw_response(b" " * (STEAM_REVIEWS_MAX_RESPONSE_BYTES + 1)),
             steam_app_id=1145360,
@@ -190,6 +205,7 @@ def test_response_item_and_body_bounds_fail_closed() -> None:
             polarity="positive",
             retrieved_at=datetime(2026, 8, 9, tzinfo=UTC),
         )
+    assert body_exc.value.category == "response_contract"
 
 
 def test_projection_uses_ordered_unique_eligible_items_and_count_only_metadata() -> (
@@ -282,7 +298,7 @@ def test_schinese_boundary_and_shared_safety_cases(text: str, eligible: bool) ->
 def test_malformed_used_field_rejects_the_complete_response() -> None:
     item = _item("This otherwise valid review has a malformed used field value.")
     item["steam_purchase"] = 1
-    with pytest.raises(SteamUserReviewsError):
+    with pytest.raises(SteamUserReviewExpectedFailure) as exc_info:
         project_steam_user_review_response(
             _response([item]),
             steam_app_id=1145360,
@@ -290,6 +306,46 @@ def test_malformed_used_field_rejects_the_complete_response() -> None:
             polarity="positive",
             retrieved_at=datetime(2026, 8, 9, tzinfo=UTC),
         )
+    assert exc_info.value.category == "response_contract"
+
+
+def test_missing_used_field_and_receive_bounds_are_response_contracts(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    missing = _item("A bounded synthetic item has sufficient meaningful content.")
+    del missing["steam_purchase"]
+    with pytest.raises(SteamUserReviewExpectedFailure) as missing_exc:
+        project_steam_user_review_response(
+            _response([missing]),
+            steam_app_id=1145360,
+            language="english",
+            polarity="positive",
+            retrieved_at=datetime(2026, 8, 9, tzinfo=UTC),
+        )
+    assert missing_exc.value.category == "response_contract"
+
+    scalar_item = _item("a" * 8_001)
+    with pytest.raises(SteamUserReviewExpectedFailure) as scalar_exc:
+        project_steam_user_review_response(
+            _response([scalar_item]),
+            steam_app_id=1145360,
+            language="english",
+            polarity="positive",
+            retrieved_at=datetime(2026, 8, 9, tzinfo=UTC),
+        )
+    assert scalar_exc.value.category == "response_contract"
+
+    monkeypatch.setattr(reviews_module, "STEAM_REVIEW_RECEIVE_BYTES", 10)
+    byte_item = _item("A bounded synthetic item has sufficient meaningful content.")
+    with pytest.raises(SteamUserReviewExpectedFailure) as byte_exc:
+        project_steam_user_review_response(
+            _response([byte_item]),
+            steam_app_id=1145360,
+            language="english",
+            polarity="positive",
+            retrieved_at=datetime(2026, 8, 9, tzinfo=UTC),
+        )
+    assert byte_exc.value.category == "response_contract"
 
 
 @pytest.mark.parametrize(
@@ -312,7 +368,7 @@ def test_each_malformed_or_mismatched_used_field_rejects_the_response(
 ) -> None:
     item = _item("This fake review has enough meaningful bounded words for validation.")
     item[field] = value
-    with pytest.raises(SteamUserReviewsError):
+    with pytest.raises(SteamUserReviewExpectedFailure) as exc_info:
         project_steam_user_review_response(
             _response([item]),
             steam_app_id=1145360,
@@ -320,6 +376,7 @@ def test_each_malformed_or_mismatched_used_field_rejects_the_response(
             polarity="positive",
             retrieved_at=datetime(2026, 8, 9, tzinfo=UTC),
         )
+    assert exc_info.value.category == "response_contract"
 
 
 def test_projection_counts_flags_timestamps_and_primary_omission_buckets() -> None:
@@ -373,7 +430,7 @@ class _PairAtomicTransport:
         del steam_app_id
         self.calls.append((language, polarity))
         if language == "english" and polarity == "negative":
-            raise SteamUserReviewsError("safe failure")
+            raise SteamUserReviewExpectedFailure("request_timeout")
         return _response(
             [
                 _item(
@@ -417,7 +474,7 @@ async def test_positive_failure_short_circuits_only_its_language_pair() -> None:
         ) -> SteamUserReviewsHttpResponse:
             if language == "english" and polarity == "positive":
                 self.calls.append((language, polarity))
-                raise SteamUserReviewsError("safe failure")
+                raise SteamUserReviewExpectedFailure("request_timeout")
             return await super().fetch_reviews(steam_app_id, language, polarity)
 
     transport = _PositiveFailureTransport()
@@ -431,6 +488,239 @@ async def test_positive_failure_short_circuits_only_its_language_pair() -> None:
         "source_unavailable",
         "collected",
     ]
+    assert collection.language_pairs[0].failure == SteamUserReviewPairFailure(
+        "english", "positive", "request_timeout"
+    )
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(
+    "category",
+    [
+        "request_timeout",
+        "request_transport",
+        "upstream_status",
+        "response_contract",
+        "projection_contract",
+    ],
+)
+@pytest.mark.parametrize(
+    ("language", "polarity"),
+    [
+        ("english", "positive"),
+        ("english", "negative"),
+        ("schinese", "positive"),
+        ("schinese", "negative"),
+    ],
+)
+async def test_each_expected_failure_keeps_only_typed_pair_safe_authority(
+    category: SteamUserReviewExpectedFailureCategory,
+    language: SteamReviewLanguage,
+    polarity: SteamReviewPolarity,
+) -> None:
+    class _FailureTransport:
+        def __init__(self) -> None:
+            self.calls: list[tuple[SteamReviewLanguage, SteamReviewPolarity]] = []
+
+        async def fetch_reviews(
+            self,
+            steam_app_id: int,
+            requested_language: SteamReviewLanguage,
+            requested_polarity: SteamReviewPolarity,
+        ) -> SteamUserReviewsHttpResponse:
+            assert steam_app_id == 1145360
+            self.calls.append((requested_language, requested_polarity))
+            if (requested_language, requested_polarity) == (language, polarity):
+                raise SteamUserReviewExpectedFailure(category)
+            return _response([])
+
+    transport = _FailureTransport()
+    collection = await SteamUserReviewsService(transport).collect(1145360)
+    pair = next(
+        item for item in collection.language_pairs if item.language_code == language
+    )
+    assert pair.status == "source_unavailable"
+    assert pair.strata == ()
+    assert pair.failure == SteamUserReviewPairFailure(language, polarity, category)
+    assert set(pair.failure.__dict__) == {
+        "language_code",
+        "failed_polarity",
+        "category",
+    }
+    assert "private" not in repr(pair.failure).lower()
+    if polarity == "positive":
+        assert (language, "negative") not in transport.calls
+    other = collection.language_pairs[language == "english"]
+    assert other.status == "collected"
+    assert other.failure is None
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(
+    ("failure_kind", "expected_category"),
+    [
+        ("timeout", "request_timeout"),
+        ("transport", "request_transport"),
+    ],
+)
+async def test_http_transport_classifies_without_retaining_raw_failure(
+    failure_kind: str,
+    expected_category: SteamUserReviewExpectedFailureCategory,
+) -> None:
+    async def handler(request: httpx.Request) -> httpx.Response:
+        if failure_kind == "timeout":
+            raise httpx.ReadTimeout("private timeout detail", request=request)
+        raise httpx.ConnectError("private transport detail", request=request)
+
+    transport = HttpxSteamUserReviewsTransport(transport=httpx.MockTransport(handler))
+    with pytest.raises(SteamUserReviewExpectedFailure) as exc_info:
+        await transport.fetch_reviews(1145360, "english", "positive")
+    failure = exc_info.value
+    assert failure.category == expected_category
+    assert str(failure) == "The bounded Steam Reviews source failed safely."
+    assert failure.__cause__ is None
+    assert "private" not in repr(failure).lower()
+    assert set(failure.__dict__) == {"category"}
+
+
+@pytest.mark.anyio
+async def test_redirect_status_retains_no_status_location_or_body() -> None:
+    async def handler(_request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            302,
+            headers={"Location": "https://private.invalid/redirect"},
+            content=b"private response body",
+        )
+
+    collection = await SteamUserReviewsService(
+        HttpxSteamUserReviewsTransport(transport=httpx.MockTransport(handler))
+    ).collect(1145360)
+    pair = collection.language_pairs[0]
+    assert pair.failure == SteamUserReviewPairFailure(
+        "english", "positive", "upstream_status"
+    )
+    serialized = repr(pair)
+    assert "302" not in serialized
+    assert "Location" not in serialized
+    assert "private" not in serialized
+
+
+def test_projection_contract_is_distinct_after_valid_response(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(reviews_module, "STEAM_REVIEW_SEGMENT_MAX_SCALARS", 1)
+    with pytest.raises(SteamUserReviewExpectedFailure) as exc_info:
+        project_steam_user_review_response(
+            _response([]),
+            steam_app_id=1145360,
+            language="english",
+            polarity="positive",
+            retrieved_at=datetime(2026, 8, 9, tzinfo=UTC),
+        )
+    assert exc_info.value.category == "projection_contract"
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("mode", ["empty", "short", "overlong", "unsafe", "duplicate"])
+async def test_legal_empty_or_ineligible_pairs_remain_collected(mode: str) -> None:
+    class _LegalTransport:
+        async def fetch_reviews(
+            self,
+            _steam_app_id: int,
+            language: SteamReviewLanguage,
+            polarity: SteamReviewPolarity,
+        ) -> SteamUserReviewsHttpResponse:
+            voted_up = polarity == "positive"
+            meaningful = (
+                "A synthetic bounded sample has clear controls and stable pacing."
+                if language == "english"
+                else "虚构样本描述战斗节奏清晰而且操作反馈稳定流畅"
+            )
+            items = {
+                "empty": [],
+                "short": [_item("brief", language=language, voted_up=voted_up)],
+                "overlong": [
+                    _item("word " * 170, language=language, voted_up=voted_up)
+                ],
+                "unsafe": [_item("🙂" * 20, language=language, voted_up=voted_up)],
+                "duplicate": [
+                    _item(meaningful, language=language, voted_up=voted_up),
+                    _item(meaningful, language=language, voted_up=voted_up),
+                ],
+            }[mode]
+            return _response(items)
+
+    collection = await SteamUserReviewsService(_LegalTransport()).collect(1145360)
+    assert [pair.status for pair in collection.language_pairs] == [
+        "collected",
+        "collected",
+    ]
+    assert all(
+        pair.failure is None and len(pair.strata) == 2
+        for pair in collection.language_pairs
+    )
+    if mode != "duplicate":
+        assert all(
+            stratum.counts.projected_count == 0
+            for pair in collection.language_pairs
+            for stratum in pair.strata
+        )
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("error_type", [RuntimeError, ValueError, TypeError])
+async def test_unexpected_transport_failure_is_not_pair_unavailable(
+    error_type: type[Exception],
+) -> None:
+    class _UnexpectedTransport:
+        async def fetch_reviews(
+            self,
+            _steam_app_id: int,
+            _language: SteamReviewLanguage,
+            _polarity: SteamReviewPolarity,
+        ) -> SteamUserReviewsHttpResponse:
+            raise error_type("private internal detail")
+
+    with pytest.raises(error_type):
+        await SteamUserReviewsService(_UnexpectedTransport()).collect(1145360)
+
+
+@pytest.mark.anyio
+async def test_unexpected_internal_clock_invariant_is_not_pair_unavailable() -> None:
+    class _EmptyTransport:
+        async def fetch_reviews(
+            self,
+            _steam_app_id: int,
+            _language: SteamReviewLanguage,
+            _polarity: SteamReviewPolarity,
+        ) -> SteamUserReviewsHttpResponse:
+            return _response([])
+
+    with pytest.raises(ValueError, match="timestamp must be aware UTC"):
+        await SteamUserReviewsService(
+            _EmptyTransport(), utc_clock=lambda: datetime(2026, 8, 9)
+        ).collect(1145360)
+
+
+def test_pair_result_rejects_impossible_collected_and_unavailable_states() -> None:
+    positive = project_steam_user_review_response(
+        _response([]),
+        steam_app_id=1145360,
+        language="english",
+        polarity="positive",
+        retrieved_at=datetime(2026, 8, 9, tzinfo=UTC),
+    )
+    with pytest.raises(ValueError, match="Collected Steam Reviews pair"):
+        SteamUserReviewPairResult("english", "collected", (positive,))
+    with pytest.raises(ValueError, match="Unavailable Steam Reviews pair"):
+        SteamUserReviewPairResult("english", "source_unavailable", ())
+    with pytest.raises(ValueError, match="Unavailable Steam Reviews pair"):
+        SteamUserReviewPairResult(
+            "english",
+            "source_unavailable",
+            (),
+            SteamUserReviewPairFailure("schinese", "positive", "response_contract"),
+        )
 
 
 @pytest.mark.anyio

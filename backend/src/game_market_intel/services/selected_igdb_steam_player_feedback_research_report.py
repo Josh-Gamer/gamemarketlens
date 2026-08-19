@@ -258,6 +258,11 @@ class SelectedIgdbSteamPlayerFeedbackResearchReportService:
                 "The bounded Steam Reviews stage was cancelled safely.",
                 504,
             ) from None
+        except Exception:
+            raise ResearchReportPipelineError(
+                "The bounded Steam Reviews source failed safely.",
+                kind="unknown_internal",
+            ) from None
         research_object, igdb_material = build_igdb_validated_material(
             profile,
             revision=request.research_object_revision,

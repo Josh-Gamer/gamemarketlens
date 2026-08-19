@@ -1589,7 +1589,12 @@ then publishes only survivors or the unchanged lawful IGDB/Steam base coverage.
 The same post-product-page core owns direct and browser-assisted filtering,
 warnings, persistent limitations, selector input, and history eligibility. React
 now separates genuine handoff failures from proven downstream report failures and
-neutral ambiguous failures. G12.1–G12.3 separately own the current immutable
+neutral ambiguous failures. G10B.1.6A classifies only expected pair failures into
+five private process-memory categories, removes broad built-in exception swallowing,
+and projects safe current-response pair warnings before trust and history warnings.
+Unclassified source exceptions fail the complete report before model work; pair
+diagnostics do not enter public coverage, report/history content, or regeneration
+scope. G12.1–G12.3 separately own the current immutable
 latest-five capture/reopen surface. Steam discovery/auto-match, representative
 market evidence, non-game filtering, candidate source-detail links, Wikidata
 detail, and additional live sources remain separately gated.

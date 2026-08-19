@@ -44,6 +44,7 @@ from game_market_intel.research_reports.steam_user_review_trust import (
 from game_market_intel.sources.steam_user_reviews import (
     SteamReviewLanguage,
     SteamReviewPolarity,
+    SteamUserReviewPairFailure,
     SteamUserReviewPairResult,
     SteamUserReviewsCollection,
     SteamUserReviewsHttpResponse,
@@ -1191,7 +1192,12 @@ def test_deterministic_review_limitations_are_exactly_two_and_count_only() -> No
                     negative.structured_projection,
                 ),
             ),
-            SteamUserReviewPairResult("schinese", "source_unavailable", ()),
+            SteamUserReviewPairResult(
+                "schinese",
+                "source_unavailable",
+                (),
+                SteamUserReviewPairFailure("schinese", "positive", "response_contract"),
+            ),
         ),
     )
     facts = SteamUserReviewLimitationProjector().project(
@@ -1212,8 +1218,22 @@ def test_deterministic_review_limitations_are_exactly_two_and_count_only() -> No
             SteamUserReviewsCollection(
                 1145360,
                 (
-                    SteamUserReviewPairResult("english", "source_unavailable", ()),
-                    SteamUserReviewPairResult("schinese", "source_unavailable", ()),
+                    SteamUserReviewPairResult(
+                        "english",
+                        "source_unavailable",
+                        (),
+                        SteamUserReviewPairFailure(
+                            "english", "positive", "request_timeout"
+                        ),
+                    ),
+                    SteamUserReviewPairResult(
+                        "schinese",
+                        "source_unavailable",
+                        (),
+                        SteamUserReviewPairFailure(
+                            "schinese", "positive", "request_transport"
+                        ),
+                    ),
                 ),
             ),
             (),

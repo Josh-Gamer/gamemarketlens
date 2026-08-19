@@ -23,6 +23,7 @@ from game_market_intel.api.report_history import (
     history_delete_data,
     history_list_data,
     history_read_data,
+    projected_history_success_envelope_size,
 )
 from game_market_intel.research_reports.published_results import (
     AutomaticReportHistorySaveRequest,
@@ -229,6 +230,19 @@ def test_capture_statuses_are_explicit_and_capture_failure_is_non_fatal(
 
 def test_worst_case_envelope_is_checked_before_storage(tmp_path: Path) -> None:
     data = _public_data(make_request("report-a44444444444"))
+    existing_warnings = (
+        {
+            "category": "steam_review_pair_unavailable",
+            "message": (
+                "The English Steam review pair was unavailable because its positive "
+                "stratum request timed out. The pair was omitted atomically."
+            ),
+        },
+        {
+            "category": "review_fact_trust_filtering",
+            "message": "A bounded synthetic trust-filtering warning.",
+        },
+    )
 
     class CountingService:
         calls = 0
@@ -238,13 +252,27 @@ def test_worst_case_envelope_is_checked_before_storage(tmp_path: Path) -> None:
 
     service = CountingService()
 
+    worst_case_data = {**data, "history_capture": "save_failed"}
+    exact_limit = projected_history_success_envelope_size(
+        worst_case_data,
+        (*existing_warnings, CAPTURE_FAILURE_WARNING.public_dict()),
+    )
+    accepted = capture_successful_automatic_report(
+        data,
+        existing_warnings=existing_warnings,
+        regeneration_descriptor=_descriptor_for_data(data),
+        service=None,
+        response_byte_limit=exact_limit,
+    )
+    assert accepted.worst_case_response_bytes == exact_limit
+
     with pytest.raises(AutomaticReportHistoryEnvelopeSizeError):
         capture_successful_automatic_report(
             data,
-            existing_warnings=(),
+            existing_warnings=existing_warnings,
             regeneration_descriptor=_descriptor_for_data(data),
             service=cast(AutomaticReportHistoryService, service),
-            response_byte_limit=1,
+            response_byte_limit=exact_limit - 1,
         )
 
     assert service.calls == 0

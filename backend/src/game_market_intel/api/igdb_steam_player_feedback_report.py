@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from datetime import datetime
 from typing import Any, Literal, cast
 
@@ -29,6 +30,7 @@ from game_market_intel.services.selected_igdb_steam_research_report import (
 )
 from game_market_intel.sources.steam_store_html import UINT32_MAX
 from game_market_intel.sources.steam_user_reviews import (
+    SteamUserReviewExpectedFailureCategory,
     SteamUserReviewPairResult,
     SteamUserReviewStratumProjectionV1,
     steam_reviews_endpoint,
@@ -38,6 +40,18 @@ IGDB_STEAM_PLAYER_FEEDBACK_REPORT_PATH = (
     "/api/research-reports/igdb-steam-store-player-feedback"
 )
 _URL_ADAPTER: TypeAdapter[AnyHttpUrl] = TypeAdapter(AnyHttpUrl)
+_PAIR_WARNING_REASONS: Mapping[SteamUserReviewExpectedFailureCategory, str] = {
+    "request_timeout": "its {polarity} stratum request timed out",
+    "request_transport": "its {polarity} stratum request did not complete safely",
+    "upstream_status": "its {polarity} stratum upstream response was unsuccessful",
+    "response_contract": (
+        "its {polarity} stratum response did not satisfy the bounded response contract"
+    ),
+    "projection_contract": (
+        "its {polarity} stratum response did not satisfy the bounded projection "
+        "contract"
+    ),
+}
 
 
 class _StrictModel(BaseModel):
@@ -233,6 +247,48 @@ def player_feedback_trust_filtering_warning(
     if filtering.all_emitted_review_facts_filtered:
         return "review_fact_trust_filtering", ALL_REVIEW_FACTS_FILTERED_WARNING
     return None
+
+
+def player_feedback_source_unavailability_warnings(
+    pairs: tuple[SteamUserReviewPairResult, ...],
+) -> tuple[tuple[str, str], ...]:
+    """Project ordered current-response warnings from private pair failures."""
+
+    warnings: list[tuple[str, str]] = []
+    for pair in pairs:
+        failure = pair.failure
+        if failure is None:
+            continue
+        display_language = (
+            "English" if failure.language_code == "english" else "Simplified Chinese"
+        )
+        reason = _PAIR_WARNING_REASONS[failure.category].format(
+            polarity=failure.failed_polarity
+        )
+        warnings.append(
+            (
+                "steam_review_pair_unavailable",
+                f"The {display_language} Steam review pair was unavailable because "
+                f"{reason}. The pair was omitted atomically.",
+            )
+        )
+    return tuple(warnings)
+
+
+def player_feedback_current_response_warnings(
+    result: SelectedIgdbSteamPlayerFeedbackResearchReportResult,
+) -> tuple[tuple[str, str], ...]:
+    """Return the shared source-then-trust warning prefix for both routes."""
+
+    warnings = list(
+        player_feedback_source_unavailability_warnings(
+            result.review_collection.language_pairs
+        )
+    )
+    trust_warning = player_feedback_trust_filtering_warning(result)
+    if trust_warning is not None:
+        warnings.append(trust_warning)
+    return tuple(warnings)
 
 
 def projection_source_type(projection: SteamUserReviewStratumProjectionV1) -> str:
