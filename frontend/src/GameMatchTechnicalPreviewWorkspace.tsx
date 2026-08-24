@@ -1037,6 +1037,7 @@ export function GameResearchWorkspace({
       <Typography component="p">Steam-backed reporting currently requires an exact IGDB member because the shipped report reacquires IGDB before collecting Steam Store and bounded player-feedback sources. Wikidata-only Steam attachment remains separately gated.</Typography>
     </Card> : null}
     {selected && steamEligible && selectedSteamProfileObject ? <AutomaticResearchReportWorkspace
+      completedResultIdPrefix="primary-game-research-report"
       onClearSteamBinding={clearSteamBinding}
       onConfirmSteamBinding={confirmSteamBinding}
       onSteamBindingIdentityMismatch={invalidateSteamBinding}
@@ -1045,10 +1046,6 @@ export function GameResearchWorkspace({
         if (next) {
           setVisibleResultFamily("steam");
           setAnnouncement("Steam-backed automatic report ready.");
-          requestAnimationFrame(() => requestAnimationFrame(() =>
-            document.getElementById(
-              "primary-game-research-report-result-heading"
-            )?.focus()));
         }
       }}
       onWholeSelectionIdentityMismatch={invalidateWholeSelection}

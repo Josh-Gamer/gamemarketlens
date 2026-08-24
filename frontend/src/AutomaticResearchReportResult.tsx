@@ -810,7 +810,11 @@ export function AutomaticResearchReportPresenter({
     onTabChange(RESULT_TABS[next].id);
     document.getElementById(`${idPrefix}-tab-${RESULT_TABS[next].id}`)?.focus();
   }
-  return <section aria-label={`${label} result`} className={styles.resultSurface}>
+  return <section
+    aria-label={`${label} result`}
+    className={[styles.resultStack, styles.resultSurface].join(" ")}
+    id={`${idPrefix}-result-surface`}
+  >
     <div className={styles.resultHeader}>
       <div>
         <Typography className={styles.eyebrow} component="p">{eyebrow}</Typography>

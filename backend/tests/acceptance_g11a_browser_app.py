@@ -769,9 +769,12 @@ class _AcceptanceSteamSource:
 
 class _AcceptanceReviewsTransport:
     def __init__(self) -> None:
-        self._delegate = getattr(_steam_feedback_test_module, "_ReviewsTransport")(
+        transport_type = getattr(_steam_feedback_test_module, "_ReviewsTransport")
+        self._delegate = transport_type(_steam_events, {})
+        self._item_omission_delegate = transport_type(
             _steam_events,
-            set(),
+            {},
+            mismatch_counts={("english", "positive"): 1},
         )
 
     async def fetch_reviews(
@@ -786,7 +789,12 @@ class _AcceptanceReviewsTransport:
         if unavailable:
             _steam_events.append(f"review:{language}:{polarity}")
             raise SteamUserReviewsError("synthetic source unavailable")
-        return await self._delegate.fetch_reviews(1_145_360, language, polarity)
+        delegate = (
+            self._item_omission_delegate
+            if steam_app_id == 1_145_367
+            else self._delegate
+        )
+        return await delegate.fetch_reviews(1_145_360, language, polarity)
 
 
 _steam_feedback_report = SelectedIgdbSteamPlayerFeedbackResearchReportService(

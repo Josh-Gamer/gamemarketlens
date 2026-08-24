@@ -140,8 +140,24 @@ function canReceiveNavigationFocus(target: HTMLElement | null): target is HTMLEl
   return !(target instanceof HTMLButtonElement) || !target.disabled;
 }
 
+function revealCompletedResult(
+  idPrefix: string,
+  isCurrent: () => boolean
+): void {
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    if (!isCurrent()) return;
+    const revealTarget = document.getElementById(`${idPrefix}-result-surface`);
+    const heading = document.getElementById(`${idPrefix}-result-heading`);
+    if (!canReceiveNavigationFocus(revealTarget) ||
+        !canReceiveNavigationFocus(heading)) return;
+    revealTarget.scrollIntoView({ behavior: "auto", block: "start" });
+    heading.focus({ preventScroll: true });
+  }));
+}
+
 export function AutomaticResearchReportWorkspace({
   active,
+  completedResultIdPrefix = "automatic-report-workspace",
   onClearSteamBinding = () => undefined,
   onConfirmSteamBinding = () => undefined,
   onSteamBindingIdentityMismatch = () => undefined,
@@ -155,6 +171,7 @@ export function AutomaticResearchReportWorkspace({
   surface
 }: {
   active?: boolean;
+  completedResultIdPrefix?: string;
   onClearSteamBinding?: () => void;
   onConfirmSteamBinding?: (steamAppId: number, steamExpectedTitle: string) => void;
   onSteamBindingIdentityMismatch?: (field: string | null) => void;
@@ -302,8 +319,9 @@ export function AutomaticResearchReportWorkspace({
         setActiveResultTab("report");
         setInspectedClaimId(null);
         setRunStatus("completed");
-        requestAnimationFrame(() =>
-          document.getElementById("automatic-report-workspace-result-heading")?.focus()
+        revealCompletedResult(
+          completedResultIdPrefix,
+          () => mounted.current && sequence === runSequence.current
         );
       } else if (envelope.errors.some((error) =>
         error.category === "source_age_gate_required")) {
@@ -317,7 +335,7 @@ export function AutomaticResearchReportWorkspace({
         setRunStatus("failed");
       }
     }
-  }, [onReportRunStart, runStatus, selectedIgdbSteamResearchObject]);
+  }, [completedResultIdPrefix, onReportRunStart, runStatus, selectedIgdbSteamResearchObject]);
 
   useEffect(() => {
     if (handoffStatus === "source_age_gate_required") {
@@ -502,8 +520,10 @@ export function AutomaticResearchReportWorkspace({
             setInspectedClaimId(null);
             setRunStatus("completed");
             setHandoffStatus("completed");
-            requestAnimationFrame(() => requestAnimationFrame(() =>
-              document.getElementById("automatic-report-workspace-result-heading")?.focus()));
+            revealCompletedResult(
+              completedResultIdPrefix,
+              () => mounted.current && sequence === handoffSequence.current
+            );
           } else if (!handleIdentityMismatch(envelope.errors)) {
             setHandoffStatus(classifyBrowserSubmitFailure(envelope.errors));
             requestAnimationFrame(() => handoffHeading.current?.focus());
@@ -523,7 +543,7 @@ export function AutomaticResearchReportWorkspace({
     };
     window.addEventListener("message", handleCapture);
     return () => window.removeEventListener("message", handleCapture);
-  }, [handoffCapability, handoffStatus, pairingMarker]);
+  }, [completedResultIdPrefix, handoffCapability, handoffStatus, pairingMarker]);
 
   const selectedKey = selectedResearchKey(selectedResearchObject);
   const twoSourceKey = compositeResearchKey(selectedIgdbSteamResearchObject);
@@ -1080,7 +1100,7 @@ export function AutomaticResearchReportWorkspace({
     {showSelected && (renderCompletedResult && compatibleResult ? <AutomaticResearchReportResult
       activeTab={activeResultTab}
       data={compatibleResult}
-      idPrefix="automatic-report-workspace"
+      idPrefix={completedResultIdPrefix}
       inspectedClaimId={inspectedClaimId}
       onCloseInspector={closeInspector}
       onInspect={inspectEvidence}

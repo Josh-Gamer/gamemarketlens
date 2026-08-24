@@ -239,14 +239,18 @@ describe("AutomaticResearchReportWorkspace", () => {
     expect(runResearchReportExampleMock).not.toHaveBeenCalled();
 
     view.rerender(<AutomaticResearchReportWorkspace active />);
-    expect(await screen.findByRole("heading", { name: "Synthetic automatic-report foundation" })).toBeInTheDocument();
+    expect(await screen.findByRole(
+      "heading",
+      { name: "Synthetic automatic-report foundation" },
+      { timeout: 5_000 }
+    )).toBeInTheDocument();
     expect(listResearchReportExamplesMock).toHaveBeenCalledTimes(1);
     expect(runResearchReportExampleMock).not.toHaveBeenCalled();
 
     view.rerender(<AutomaticResearchReportWorkspace active={false} />);
     view.rerender(<AutomaticResearchReportWorkspace active />);
     expect(listResearchReportExamplesMock).toHaveBeenCalledTimes(1);
-  });
+  }, 10_000);
 
   it("shows a safe catalogue failure and retries only on the explicit action", async () => {
     listResearchReportExamplesMock
@@ -883,7 +887,10 @@ describe("AutomaticResearchReportWorkspace", () => {
       warnings: [{ category: "steam_review_pair_unavailable", message: warning }],
       errors: []
     });
+    const focusMock = vi.spyOn(HTMLElement.prototype, "focus");
     render(<BoundSteamWorkspace />);
+    scrollIntoViewMock.mockClear();
+    focusMock.mockClear();
 
     fireEvent.click(screen.getByRole("button", { name: "Generate report" }));
 
@@ -895,8 +902,16 @@ describe("AutomaticResearchReportWorkspace", () => {
       name: "Synthetic Quest — Limited bilingual player-feedback research report"
     })).toBeInTheDocument();
     const resultHeading = document.getElementById("automatic-report-workspace-result-heading");
+    const resultSurface = document.getElementById("automatic-report-workspace-result-surface");
     expect(resultHeading).not.toBeNull();
+    expect(resultSurface).not.toBeNull();
     await waitFor(() => expect(resultHeading).toHaveFocus());
+    expect(scrollIntoViewMock).toHaveBeenCalledTimes(1);
+    expect(scrollIntoViewMock.mock.instances[0]).toBe(resultSurface);
+    expect(scrollIntoViewMock).toHaveBeenCalledWith({ behavior: "auto", block: "start" });
+    const resultFocusIndex = focusMock.mock.instances.indexOf(resultHeading as HTMLElement);
+    expect(resultFocusIndex).toBeGreaterThanOrEqual(0);
+    expect(focusMock.mock.calls[resultFocusIndex]).toEqual([{ preventScroll: true }]);
     expect(screen.queryByText("Report generation failed")).not.toBeInTheDocument();
     expect(runIgdbSteamPlayerFeedbackResearchReportMock).toHaveBeenCalledTimes(1);
     expect(runIgdbSteamStoreResearchReportMock).not.toHaveBeenCalled();

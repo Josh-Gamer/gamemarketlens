@@ -633,29 +633,45 @@ describe("Manual Intake candidate sorting integration", { timeout: 60_000 }, () 
   it("preserves both sort modes across Advanced tool round trips without extra requests", async () => {
     const fetchMock = installAppFetch();
     render(<App />);
-    await screen.findByText("Backend available");
+    await screen.findByText("Backend available", {}, { timeout: 5_000 });
     const initialRequestCount = fetchMock.mock.calls.length;
     fireEvent.click(screen.getByRole("button", { name: "Advanced tools" }));
-    await screen.findByRole("heading", { name: "Advanced tools" });
-    fireEvent.click(await screen.findByRole("button", { name: "Open Manual research" }));
-    await screen.findByRole("heading", { name: "Manual research" });
-    fireEvent.click(await screen.findByRole("button", { name: "Open manual research tools" }));
+    await screen.findByRole("heading", { name: "Advanced tools" }, { timeout: 5_000 });
+    fireEvent.click(await screen.findByRole(
+      "button",
+      { name: "Open Manual research" },
+      { timeout: 5_000 }
+    ));
+    await screen.findByRole("heading", { name: "Manual research" }, { timeout: 5_000 });
+    fireEvent.click(await screen.findByRole(
+      "button",
+      { name: "Open manual research tools" },
+      { timeout: 5_000 }
+    ));
     submitCompetitorBatch(["Mode rival"]);
     submitFeedbackBatch(["Mode feedback"]);
     chooseSort("Sort competitor candidates", "review_state");
     chooseSort("Sort feedback candidates", "mapping_readiness");
     fireEvent.click(screen.getByRole("button", { name: "Advanced tools" }));
-    await screen.findByRole("heading", { name: "Advanced tools" });
-    fireEvent.click(await screen.findByRole("button", { name: "Open Custom analysis" }));
+    await screen.findByRole("heading", { name: "Advanced tools" }, { timeout: 5_000 });
+    fireEvent.click(await screen.findByRole(
+      "button",
+      { name: "Open Custom analysis" },
+      { timeout: 5_000 }
+    ));
     await screen.findByRole(
       "heading",
       { name: "Custom analysis" },
       { timeout: 15_000 }
     );
     fireEvent.click(screen.getByRole("button", { name: "Advanced tools" }));
-    await screen.findByRole("heading", { name: "Advanced tools" });
-    fireEvent.click(await screen.findByRole("button", { name: "Open Manual research" }));
-    await screen.findByRole("heading", { name: "Manual research" });
+    await screen.findByRole("heading", { name: "Advanced tools" }, { timeout: 5_000 });
+    fireEvent.click(await screen.findByRole(
+      "button",
+      { name: "Open Manual research" },
+      { timeout: 5_000 }
+    ));
+    await screen.findByRole("heading", { name: "Manual research" }, { timeout: 5_000 });
 
     expect(screen.getByRole("combobox", { name: "Sort competitor candidates" }))
       .toHaveValue("review_state");

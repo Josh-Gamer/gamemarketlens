@@ -359,6 +359,7 @@ describe("Automatic report Steam browser handoff lifecycle", () => {
     expect(screen.queryByText(ageGate.errors[0].message)).not.toBeInTheDocument();
     expect(result).toBeInTheDocument();
     expect(jsonTab).toHaveAttribute("aria-selected", "true");
+    expect(scrollIntoViewMock.mock.instances).not.toContain(result);
   }, 10_000);
 
   it("preserves the prior evidence inspector when browser submit fails", async () => {
@@ -489,26 +490,33 @@ describe("Automatic report Steam browser handoff lifecycle", () => {
     expect(playerSubmitMock).toHaveBeenCalledTimes(1);
   });
 
-  it("renders an item-omission warning on the normal completed browser-report path", async () => {
-    const warning = "The Simplified Chinese negative Steam review stratum omitted 1 returned item because its language or recommendation polarity did not match the requested stratum. Only matching items remained eligible for projection.";
+  it("reveals a completed browser report once without changing warning order", async () => {
+    const itemWarning = "The Simplified Chinese negative Steam review stratum omitted 1 returned item because its language or recommendation polarity did not match the requested stratum. Only matching items remained eligible for projection.";
+    const trustWarning = "One or more model-produced player-feedback facts were excluded by deterministic trust validation. The published report contains only surviving validated facts.";
     playerDirectMock.mockResolvedValueOnce(ageGate);
     playerSubmitMock.mockResolvedValueOnce({
       data: createSelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData(),
-      warnings: [{
-        category: "steam_review_item_contract_omission",
-        message: warning
-      }],
+      warnings: [
+        { category: "steam_review_item_contract_omission", message: itemWarning },
+        { category: "review_fact_trust_filtering", message: trustWarning }
+      ],
       errors: []
     });
+    const focusMock = vi.spyOn(HTMLElement.prototype, "focus");
     renderWorkspace();
 
     fireEvent.click(screen.getByRole("button", { name: "Generate report" }));
     await screen.findByText(ageGate.errors[0].message);
     await prepareBrowserHandoff();
+    scrollIntoViewMock.mockClear();
+    focusMock.mockClear();
     dispatchPlayerCapture();
 
     expect(await screen.findByText("Completed")).toBeInTheDocument();
-    expect(screen.getByText(warning)).toBeInTheDocument();
+    const itemWarningElement = screen.getByText(itemWarning);
+    const trustWarningElement = screen.getByText(trustWarning);
+    expect(itemWarningElement.compareDocumentPosition(trustWarningElement) &
+      Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
     const result = screen.getByRole("region", {
       name: /Limited bilingual player-feedback research report result/
     });
@@ -518,8 +526,16 @@ describe("Automatic report Steam browser handoff lifecycle", () => {
     expect(within(coverageHeading.parentElement as HTMLElement)
       .getAllByText("Collected")).toHaveLength(2);
     const resultHeading = document.getElementById("automatic-report-workspace-result-heading");
+    const resultSurface = document.getElementById("automatic-report-workspace-result-surface");
     expect(resultHeading).not.toBeNull();
+    expect(resultSurface).not.toBeNull();
     await waitFor(() => expect(resultHeading).toHaveFocus());
+    expect(scrollIntoViewMock).toHaveBeenCalledTimes(1);
+    expect(scrollIntoViewMock.mock.instances[0]).toBe(resultSurface);
+    expect(scrollIntoViewMock).toHaveBeenCalledWith({ behavior: "auto", block: "start" });
+    const resultFocusIndex = focusMock.mock.instances.indexOf(resultHeading as HTMLElement);
+    expect(resultFocusIndex).toBeGreaterThanOrEqual(0);
+    expect(focusMock.mock.calls[resultFocusIndex]).toEqual([{ preventScroll: true }]);
     expect(screen.queryByText("Handoff failed")).not.toBeInTheDocument();
     expect(screen.queryByText(
       "Browser access completed; report generation failed"
