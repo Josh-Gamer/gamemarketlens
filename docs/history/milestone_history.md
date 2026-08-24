@@ -29,6 +29,59 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G10B.1.6C.1 delivered
+
+This browser-assisted completed-result reveal and starting-tree authority
+correction slice started from pushed `main`
+`774cd6f6679cae35d5fa803e82a28a7f224e9305`. First-pushed material commit
+`9254f1e8f5f7b4af3f718bfe037bc30ab3585ce6`, tree
+`6f59f5f0fab5df2bff3615bb553cd7fc9746b8f8`, has that starting SHA as its sole
+parent and exactly eight files / 200 insertions / 34 deletions. Scope was three
+frontend production owners, three frontend test owners, one backend acceptance
+harness owner, and the new G10B.1.6C.1 subject contract. Clean `main` fast-
+forwarded without a merge commit; first-push native/direct/GitHub read-back
+aligned at 0/0.
+
+One private workspace helper now reveals both direct and browser-assisted
+completed player-feedback results by scrolling the stable presenter-owned result
+surface once, then focusing the existing result heading once with
+`preventScroll: true`. It retains mounted/current-run guards, distinct primary-
+route and standalone prefixes, pending/failure behavior, warning order, tabs,
+inspector state, request ownership, URL, and volatile browser-state boundaries.
+The main-route duplicate parent focus was removed, and the result surface reuses
+an existing token-bearing class so the unchanged focus rule resolves visibly.
+No CSS file or backend production behavior changed.
+
+Final verification passed focused 58-test and broader 92-test frontend owner
+sets, TypeScript typecheck, canonical default-parallel 52-file/862-test Vitest,
+and a 636-module production build. In-memory bundle inspection retained 398
+unique / 326 eager modules, 12 dynamic edges, the 611,541-byte eager entry,
+930,912 total raw JavaScript bytes, and zero secondary-owner leakage. Backend
+Ruff, strict mypy, focused gates, clean/hostile 2,161-test pytest, and
+clean/hostile canonical CLI passed. Unchanged WebExtension passed typecheck,
+12-file/69-test Vitest, and 13-/15-module builds.
+
+Synthetic loopback Chrome acceptance passed the responsive matrix, nominal
+`921 × 608` Device Mode at visible 100%, and user-established real 200% at DPR
+2.5. The 390-CSS-pixel 200% subgate produced a fully revealed three-line title,
+visible focus, contained controls, and zero overflow. Warning order, all result
+tabs, section/top-finding round trips, inspector focus return, local-only traffic,
+and unchanged URL/history/storage passed. One premature synthetic narrow-view
+injection was excluded before a fresh correctly ordered run passed. Native Save
+As and live-provider gates were omitted — not passed.
+
+The task-owned external root and pointer were deleted and proved absent. No live
+provider, credential, `.env`, Cookie, session, private artifact, backend
+production, CSS, dependency/lock, Environment, WebExtension production, or
+screenshot change occurred. The feature branch remains local-only; no PR, remote
+feature branch, merge commit, force push, tag, Release, asset, or repository-
+metadata action occurred. Phase 6G-G10B.1.6C.1 is `Closed`. This compact
+correction changes only this history and `PROJECT_HANDOFF.md`; its own final
+pushed SHA is intentionally not self-recorded.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G10B.1.6C delivered
 
 This Steam review item-local language/polarity rejection and Simplified-Chinese

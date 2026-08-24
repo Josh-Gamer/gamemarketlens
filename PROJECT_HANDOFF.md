@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-08-20
+Last updated: 2026-08-25
 
 ## Authority and repository baseline
 
@@ -10,12 +10,80 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G10B.1.6C.1 — Browser-Assisted Completed-Result Reveal and Starting-Tree Authority Correction
+
+This bounded frontend-led focus-and-scroll continuity hardening slice started
+from pushed `main` `774cd6f6679cae35d5fa803e82a28a7f224e9305`
+(`docs: record Phase 6G-G10B.1.6C push status`), tree
+`504d6f3f47309d2833414d85632c749b551ac61c`, sole parent
+`9b1361e3e275ccb231a7407e0d7c24dcbca8cf61`. First-pushed material commit
+`9254f1e8f5f7b4af3f718bfe037bc30ab3585ce6` (`fix: reveal completed
+browser report result`) has tree `6f59f5f0fab5df2bff3615bb553cd7fc9746b8f8`,
+that starting SHA as its sole parent, and exactly eight files / 200 insertions /
+34 deletions. Clean local `main` fast-forwarded without a merge commit; only
+`main` was pushed. Native fresh-fetch, direct-remote, and GitHub connector
+first-push read-back aligned at the material commit with 0/0 ahead/behind.
+
+The shared automatic-report workspace now owns one guarded completed-result
+reveal for both direct and browser-assisted player-feedback success. After the
+result is rendered, it resolves the presenter-owned stable result surface and
+heading, scrolls the surface once with `behavior: "auto"` / `block: "start"`,
+then focuses the heading once with `preventScroll: true`. Mounted and current-run
+guards reject stale completion. The primary route supplies the
+`primary-game-research-report` prefix; the standalone workspace retains
+`automatic-report-workspace`; the former parent-level duplicate focus was
+removed. The result surface also reuses the existing `resultStack` token scope,
+so its unchanged focus rule has a visible resolved outline. No CSS file changed.
+
+Focused direct/browser owners passed 58/58, the broader owner set passed 92/92,
+TypeScript typecheck passed, and the final canonical default-parallel frontend
+suite passed 52 files / 862 tests. The 636-module production build retained only
+the existing visible chunk advisory. Programmatic bundle inspection measured
+398 unique modules, 326 eager modules, 12 dynamic edges, a 611,541-byte eager
+entry, 930,912 total raw JavaScript bytes, and zero secondary-owner leakage.
+Ruff format/lint, strict mypy, focused backend gates, clean and exact seven-
+variable-hostile full pytest at 2,161/2,161 each, and clean/hostile canonical CLI
+verification passed. WebExtension typecheck, 12-file/69-test Vitest, and the
+13-/15-module production/acceptance builds passed unchanged.
+
+Synthetic loopback Chrome acceptance passed the exact responsive matrix and the
+nominal `921 × 608` Device Mode gate at visible 100%; Windows 125% device-pixel
+quantization reports 922 CSS pixels for that nominal width. The user then
+established real Chrome 200%, proved by DPR 2.5, 768 CSS pixels, a 1,536-pixel
+screen width, and visual scale 1. The natural view and a 390-CSS-pixel subgate
+passed completed-result reveal, a fully visible eyebrow and focused heading, a
+solid focus outline, a three-line narrow title, contained download controls,
+zero horizontal overflow, ordered item/trust warnings, all four result tabs,
+evidence-inspector focus return, and local-only network behavior. URL, history,
+local storage, session storage, and IndexedDB remained unchanged. One premature
+synthetic narrow-view injection was excluded because it preceded the required
+handoff-heading focus checkpoint; a fresh ordered run passed. Native Save As and
+live-provider gates were omitted — not passed.
+
+The acceptance path used only injected fake identity, product-page, review, and
+report services. It accessed no live provider, credential, `.env`, Cookie,
+session, account, or private artifact. Backend production, frontend CSS,
+packages/locks, Environment files, WebExtension production/config/manifest, and
+checked-in screenshots remained byte-identical. The exact task-owned external
+root and pointer were deleted and proved absent before delivery.
+
+The material commit intentionally left this handoff and milestone history
+unchanged. This compact correction fixes the G10B.1.6C starting-tree record below
+to the native-Git-proven tree and otherwise changes only this file and
+`docs/history/milestone_history.md`; its own final pushed SHA is intentionally not
+self-recorded. Phase 6G-G10B.1.6C.1 is `Closed`. The feature branch remains local-
+only; no PR, remote feature branch, merge commit, force push, tag, Release, asset,
+or repository-metadata action occurred.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G10B.1.6C — Steam Review Item-Local Language/Polarity Rejection and Simplified-Chinese Pair Preservation Hardening
 
 This bounded Steam review source-contract hardening slice started from pushed
 `main` `c3512c2a85c7870baa1eca784597b4bf5a401c3c` (`docs: record Phase
 6G-G10B.1.6B.1 push status`), tree
-`99aacd86b9258da49f58f676eb591d7771d6f695`, sole parent
+`99aacd86cb596ab2f85a2abeadaf4addf49c872d`, sole parent
 `760b6774bebffaf783817ca6314ca88d9a3ba1a9`. First-pushed material commit
 `9b1361e3e275ccb231a7407e0d7c24dcbca8cf61` (`fix: quarantine mismatched
 Steam review items`) has tree `030c25e3ee680bbd18dba33893687c46886cc38c`,
