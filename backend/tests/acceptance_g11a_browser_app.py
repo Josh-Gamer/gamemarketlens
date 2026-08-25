@@ -1,4 +1,4 @@
-"""Loopback fake-provider app for Phase 6G-G11A through G12.4B acceptance."""
+"""Loopback fake-provider app for Phase 6G-G11A through G12.5 acceptance."""
 
 from __future__ import annotations
 
@@ -72,11 +72,13 @@ from game_market_intel.services.selected_wikidata_research_report import (
 from game_market_intel.services.steam_browser_handoff import (
     SteamBrowserHandoffCoordinator,
 )
+from game_market_intel.sources.igdb_game_profile import IgdbGameProfileSourceError
 from game_market_intel.sources.steam_store_browser_capsule import SteamBrowserPageError
 from game_market_intel.sources.steam_store_product_page import (
     SteamStoreProductPageError,
 )
 from game_market_intel.sources.steam_user_reviews import (
+    SteamUserReviewExpectedFailure,
     SteamUserReviewsError,
     SteamUserReviewsService,
 )
@@ -89,6 +91,28 @@ from game_market_intel.sources.wikidata_game_profile import (
 _STRONG_TITLE = (
     "Synthetic Lantern — A Deliberately Long Provider-Neutral Game Title "
     "for Responsive Review"
+)
+
+_G12_5_ACCEPTANCE_MODE = os.environ.get("GMI_G12_5_ACCEPTANCE_MODE") == "1"
+
+
+def _g12_5_plan(name: str, allowed: frozenset[str], default: str) -> tuple[str, ...]:
+    raw = os.environ.get(name, default)
+    values = tuple(raw.split(","))
+    if not values or any(value not in allowed for value in values):
+        raise RuntimeError("The G12.5 acceptance outcome plan is invalid.")
+    return values
+
+
+_G12_5_COMBINED_PLAN = _g12_5_plan(
+    "GMI_G12_5_COMBINED_PLAN",
+    frozenset({"full", "igdb_partial", "wikidata_partial"}),
+    "full",
+)
+_G12_5_FEEDBACK_PLAN = _g12_5_plan(
+    "GMI_G12_5_FEEDBACK_PLAN",
+    frozenset({"6", "4", "2"}),
+    "6",
 )
 
 
@@ -491,7 +515,7 @@ class _AcceptanceSelectedIgdbReportService:
 
     async def run(self, request: SelectedIgdbResearchReportRequest) -> Any:
         self.attempts += 1
-        if self.attempts == 2:
+        if not _G12_5_ACCEPTANCE_MODE and self.attempts == 2:
             raise ResearchReportPipelineError(
                 "Synthetic IGDB report-provider failure for continuity acceptance.",
                 kind="provider_execution",
@@ -558,12 +582,12 @@ class _AcceptanceSelectedWikidataReportService:
             )
             return result
         self.success_path_attempts += 1
-        if self.success_path_attempts == 2:
+        if not _G12_5_ACCEPTANCE_MODE and self.success_path_attempts == 2:
             raise ResearchReportPipelineError(
                 "Synthetic report-provider failure for continuity acceptance.",
                 kind="provider_execution",
             )
-        if self.success_path_attempts == 3:
+        if not _G12_5_ACCEPTANCE_MODE and self.success_path_attempts == 3:
             await asyncio.sleep(60)
         result = await _wikidata_report.run(request)
         print(
@@ -606,12 +630,39 @@ _g11c_partial_report = SelectedIgdbWikidataResearchReportService(
 )
 
 
+class _G12_5UnavailableIgdbSource:
+    async def acquire(self, _igdb_id: int) -> Any:
+        raise IgdbGameProfileSourceError(
+            "source_upstream",
+            "IGDB is temporarily unavailable.",
+            502,
+        )
+
+
+_g12_5_wikidata_partial_openai = _g11c_openai_type()
+_g12_5_wikidata_partial_report = SelectedIgdbWikidataResearchReportService(
+    _G12_5UnavailableIgdbSource(),
+    _g11c_wikidata_source_type(),
+    _g11c_settings,
+    openai_client=_g12_5_wikidata_partial_openai,
+)
+
+
 class _AcceptanceSelectedIgdbWikidataReportService:
     def __init__(self) -> None:
         self.attempts = 0
 
     async def run(self, request: SelectedIgdbWikidataResearchReportRequest) -> Any:
         self.attempts += 1
+        if _G12_5_ACCEPTANCE_MODE:
+            outcome = _G12_5_COMBINED_PLAN[
+                min(self.attempts - 1, len(_G12_5_COMBINED_PLAN) - 1)
+            ]
+            if outcome == "igdb_partial":
+                return await _g11c_partial_report.run(request)
+            if outcome == "wikidata_partial":
+                return await _g12_5_wikidata_partial_report.run(request)
+            return await _g11c_report.run(request)
         if self.attempts == 2:
             raise ResearchReportPipelineError(
                 "Synthetic combined report-provider failure for continuity acceptance.",
@@ -673,17 +724,22 @@ class _AcceptanceSteamExtractor:
             self._provider_source_attempts.get(provider_source_id, 0) + 1
         )
         attempt = self._provider_source_attempts[provider_source_id]
-        if (provider_source_id == "1145368" and attempt == 2) or (
-            provider_source_id == "1145360" and attempt == 2
+        if not _G12_5_ACCEPTANCE_MODE and (
+            (provider_source_id == "1145368" and attempt == 2)
+            or (provider_source_id == "1145360" and attempt == 2)
         ):
             raise ProviderExecutionError(
                 "Synthetic report-provider failure after accepted browser access."
             )
         invalid_overlap = provider_source_id in {"1145366", "1145369"} or (
-            provider_source_id == "1145360" and attempt >= 3
+            not _G12_5_ACCEPTANCE_MODE
+            and provider_source_id == "1145360"
+            and attempt >= 3
         )
         partial_filtering = provider_source_id in {"1145367", "1145368"} or (
-            provider_source_id == "1145360" and attempt == 1
+            not _G12_5_ACCEPTANCE_MODE
+            and provider_source_id == "1145360"
+            and attempt == 1
         )
         self._delegate.invalid_overlap = invalid_overlap
         self._delegate.partial_filtering = partial_filtering
@@ -760,7 +816,7 @@ class _AcceptanceSteamSource:
             )
         if steam_app_id == 1_145_360:
             self._normal_attempts += 1
-            if self._normal_attempts == 2:
+            if not _G12_5_ACCEPTANCE_MODE and self._normal_attempts == 2:
                 raise SteamStoreProductPageError(
                     "source_unavailable",
                     "The synthetic Steam Store source is temporarily unavailable.",
@@ -831,6 +887,8 @@ class _AcceptanceReviewsTransport:
             {},
             mismatch_counts={("english", "positive"): 1},
         )
+        self._g12_5_run = -1
+        self._g12_5_outcome = _G12_5_FEEDBACK_PLAN[0]
 
     async def fetch_reviews(
         self,
@@ -838,11 +896,38 @@ class _AcceptanceReviewsTransport:
         language: Any,
         polarity: Any,
     ) -> Any:
+        if (
+            _G12_5_ACCEPTANCE_MODE
+            and steam_app_id == 1_145_360
+            and language == "english"
+            and polarity == "positive"
+        ):
+            self._g12_5_run += 1
+            self._g12_5_outcome = _G12_5_FEEDBACK_PLAN[
+                min(self._g12_5_run, len(_G12_5_FEEDBACK_PLAN) - 1)
+            ]
         unavailable = (
-            steam_app_id == 1_145_364 and language == "schinese"
-        ) or steam_app_id == 1_145_365
+            _G12_5_ACCEPTANCE_MODE
+            and steam_app_id == 1_145_360
+            and (
+                (self._g12_5_outcome == "2" and polarity == "negative")
+                or (
+                    self._g12_5_outcome == "4"
+                    and language == "schinese"
+                    and polarity == "negative"
+                )
+            )
+        ) or (
+            not _G12_5_ACCEPTANCE_MODE
+            and (
+                (steam_app_id == 1_145_364 and language == "schinese")
+                or steam_app_id == 1_145_365
+            )
+        )
         if unavailable:
             _steam_events.append(f"review:{language}:{polarity}")
+            if _G12_5_ACCEPTANCE_MODE:
+                raise SteamUserReviewExpectedFailure("request_transport")
             raise SteamUserReviewsError("synthetic source unavailable")
         delegate = (
             self._item_omission_delegate
@@ -913,8 +998,8 @@ _settings = AppSettings(  # type: ignore[call-arg]
     igdb_client_secret=None,
     project_storage_root=None,
     report_history_root=(
-        Path(os.environ["GMI_BROWSER_ACCEPTANCE_REPORT_HISTORY_ROOT"])
-        if os.environ.get("GMI_BROWSER_ACCEPTANCE_REPORT_HISTORY_ROOT")
+        Path(os.environ["GMI_REPORT_HISTORY_ROOT"])
+        if os.environ.get("GMI_REPORT_HISTORY_ROOT")
         else None
     ),
 )
