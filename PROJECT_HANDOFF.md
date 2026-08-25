@@ -10,6 +10,95 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G12.4B — Single-Use Same-Scope Regeneration Intent and Browser Re-Handoff
+
+This bounded runtime slice started from pushed `main`
+`c22e67b09cc821b490d60150281df7999dd55245`, tree
+`164598980699fda70ad993ad3eb88cc46167e7ee`, sole parent
+`9254f1e64aa22aafdd652edfae2fafb160a5db0f`. First-pushed material commit
+`1ce5a3cc610688dcf003ca4ada0df0cd86cd8c1e` (`feat: add same-scope report
+regeneration`) has tree `9214ca51c4cfa8f3bc77f758013634788677fe07`,
+that starting SHA as its sole parent, and exactly 34 files / 5,034 insertions /
+128 deletions. Clean local `main` fast-forwarded without a merge commit; only
+`main` was pushed. Native fresh-fetch, direct-remote, and GitHub connector
+first-push read-back aligned at the material commit with 0/0 ahead/behind.
+
+Eligible metadata-v2 Recent-report details now expose one explicit
+**Regenerate same scope** action. Confirmation creates one ten-minute,
+process-memory-only, single-use intent bound to the immutable parent and its
+backend-owned descriptor. Five direct families reuse their existing strict
+operations; the two Steam browser-assisted families create fresh,
+capability-isolated WebExtension pairings and dedicated submits. A durable
+success is a new immutable `rerun_same_scope` child with exact root/parent
+lineage and generation increment; the parent, saved scope, latest-five policy,
+history root ownership, public report schemas, source families, and production
+WebExtension protocol/permissions remain unchanged. Four new operations and
+capabilities bring the exact inventory to 30/30.
+
+React keeps intent and pairing secrets outside state and DOM, requires an
+explicit cost/source warning confirmation, sends zero intent request on dialog
+cancel, owns one direct or browser handoff at a time, and reveals/focuses the
+new current result without silently refreshing or opening the history child.
+An explicit Refresh preserves the current response while updating latest five.
+Legacy metadata-v1 and cleanup-pending records fail safely without creating an
+intent. Expiry, cancellation, stale binding, capability crossing, and intent or
+pairing replay remain closed failures. `AGENTS.md` now also requires exact
+extensionless loopback HTML fixtures to use an explicit no-redirect `text/html`
+response handler and real-Chrome render/URL verification, preventing generic
+static servers from turning acceptance pages into cached downloads.
+
+Final backend verification passed Ruff format over 207 files, Ruff lint, strict
+mypy over 199 files, focused browser-context/regeneration API tests at 28/28,
+and clean plus exact seven-variable-hostile full pytest at 2,189/2,189 each.
+Clean/hostile canonical offline CLI verification passed seven paths, eight
+outputs, mock fixture mode, zero provider calls, and the outbound guard; both
+public contract hashes remained exact. Frontend typecheck, the six-test focused
+owner, final default-parallel 53-file/869-test Vitest, and the 639-module
+production build passed. The eager entry changed by only 110 raw / 50 gzip bytes
+(0.0180% / 0.0274%), remained below the 1% cap, and had exactly one regeneration
+owner. Byte-identical WebExtension production passed typecheck, 12-file/69-test
+Vitest, 13-/15-module builds, and exact production-output reproduction.
+
+Two non-passing full frontend attempts were excluded from passed gates. The first
+866/867 run exposed a real immediate-Send listener race, fixed by installing the
+capture listener in `useLayoutEffect`. The second 866/867 run exposed one
+aggregate owner test exceeding the unchanged five-second limit; the test was
+decomposed by user story with every assertion retained. One focused refactor
+attempt also restored the existing MUI exit-transition wait. No timeout, retry,
+worker, pool, configuration, skip, assertion reduction, or weak-machine budget
+change was made; the fresh canonical suite then passed 869/869.
+
+Synthetic loopback browser acceptance passed 320, 390, 640, 768, 1024, 1280,
+and 1440 CSS pixels with zero horizontal overflow, fitting dialogs/actions,
+unique IDs, keyboard/focus continuity, exact request ownership, clean console,
+direct regeneration, fresh profile and bilingual-feedback re-handoffs, replay/
+expiry/cancellation/isolation, lineage, retention, and current-result survival.
+The user established real Chrome page zoom at exactly 200%; independent in-page
+evidence showed DPR 2.5, outer width 1,536, inner width 768, visual scale 1, and
+equal document scroll/client width. Both explicit extension Sends completed,
+the confirmation dialog fit, headings/results remained visible, keyboard Enter
+retained a visible native focus outline, the exact fixture URL rendered rather
+than downloaded, and console/network ledgers were clean and exact. No live
+provider, native Save As, or provider-wide acceptance gate was run.
+
+No credential, `.env`, Cookie, session, account, raw browser capsule, raw review,
+reviewer identity, or private provider/model payload was read or retained. The
+exact repository-external acceptance root was deleted and proved absent; its
+three loopback listeners and task processes were stopped. Dependencies, locks,
+Environment files, screenshots, fixed v0.9 tag/Release authority, and repository
+metadata remain unchanged. The feature branch remains local-only; no PR, remote
+feature branch, merge commit, force push, tag, Release, or asset action occurred.
+This compact correction changes only this file and
+`docs/history/milestone_history.md`; its own final pushed SHA is intentionally not
+self-recorded.
+
+Phase 6G-G12.4B: `Closed`.
+
+Phase 6G-G12.5: eligible next, not started.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G10B.1.6C.1 — Browser-Assisted Completed-Result Reveal and Starting-Tree Authority Correction
 
 This bounded frontend-led focus-and-scroll continuity hardening slice started

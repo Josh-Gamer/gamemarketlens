@@ -29,6 +29,68 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G12.4B delivered
+
+This single-use same-scope regeneration and browser re-handoff slice started
+from pushed `main` `c22e67b09cc821b490d60150281df7999dd55245`.
+First-pushed material commit `1ce5a3cc610688dcf003ca4ada0df0cd86cd8c1e`,
+tree `9214ca51c4cfa8f3bc77f758013634788677fe07`, has that starting SHA as its
+sole parent and exactly 34 files / 5,034 insertions / 128 deletions. Clean
+`main` fast-forwarded without a merge commit; first-push native/direct/GitHub
+read-back aligned at 0/0.
+
+Metadata-v2 Recent-report details now create one ten-minute process-memory,
+single-use intent bound to the immutable parent and exact backend descriptor.
+Five direct families reuse existing operations; two browser families use fresh,
+capability-isolated WebExtension pairings and dedicated submits. A durable
+success creates a new immutable `rerun_same_scope` child with exact lineage and
+generation increment. Metadata-v1, cleanup-pending, stale, expired, cancelled,
+cross-capability, and replay cases fail closed. Four new operations/capabilities
+bring the exact inventory to 30/30 while public report schemas, sources,
+latest-five retention, history-root ownership, and WebExtension production
+protocol/permissions remain unchanged.
+
+The React owner provides explicit confirmation, cancel-with-zero-intent,
+direct/browser progress, focus-managed current-result reveal, and explicit-only
+history refresh without auto-opening the child. Intent and pairing secrets remain
+outside React state and DOM. A new stable `AGENTS.md` rule requires extensionless
+loopback HTML fixtures to return direct no-redirect `text/html` and to pass real
+Chrome render/exact-URL verification, closing the repeated generic-static-server
+download/cache failure mode.
+
+Verification passed Ruff over 207 files, strict mypy over 199 files, focused
+28/28 backend tests, clean/hostile full pytest at 2,189/2,189, clean/hostile
+seven-path/eight-output canonical CLI, frontend typecheck, focused 6/6, final
+default-parallel 53-file/869-test Vitest, and a 639-module production build. The
+eager-entry delta was 110 raw / 50 gzip bytes, below 1%, with one regeneration
+owner. Byte-identical WebExtension passed typecheck, 12-file/69-test Vitest,
+13-/15-module builds, and exact output reproduction. Two excluded 866/867 full
+frontend runs first exposed and closed an immediate-Send listener race and then
+an overlarge test decomposition; no timeout, retry, worker, pool, config, skip,
+assertion, or budget weakening was used.
+
+Synthetic browser acceptance passed 320/390/640/768/1024/1280/1440 with exact
+request ownership, isolation/replay/expiry/cancellation, lineage/retention,
+keyboard/focus, clean console, and zero overflow. User-established real Chrome
+200% was independently evidenced by DPR 2.5 and 1,536/768 outer/inner width at
+visual scale 1. Both explicit extension Sends completed; the exact fixture URL
+rendered, dialogs/actions fit, headings/results and visible keyboard focus were
+preserved, and console/network ledgers were clean. Live-provider, native Save As,
+and provider-wide gates were omitted — not passed.
+
+The external acceptance root, processes, and listeners were deleted or stopped
+and proved absent. No credential, `.env`, Cookie, session, raw browser/review,
+private provider/model payload, dependency/lock, Environment, screenshot,
+production WebExtension, tag/Release, or repository-metadata change occurred.
+The feature branch remains local-only; no PR, remote feature branch, merge
+commit, force push, tag, Release, or asset action occurred. G12.4B is `Closed`;
+G12.5 is eligible next but not started. This compact correction changes only
+this history and `PROJECT_HANDOFF.md`; its own final pushed SHA is intentionally
+not self-recorded.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G10B.1.6C.1 delivered
 
 This browser-assisted completed-result reveal and starting-tree authority
