@@ -1732,8 +1732,18 @@ product runtime defaults or repository configuration.
 ### Browser surfaces for Windows interactions
 
 - Use the built-in browser for ordinary browser verification.
+- When a task depends on Chrome-owned state or Chrome-specific behavior—such as
+  the user's current Chrome tabs, an existing signed-in Chrome session, an
+  extension, Chrome download UI, or a Chrome-only reproduction—prefer the
+  `chrome:control-chrome` dedicated skill as the primary control surface when it
+  is available. Similar recovery and retry work should return to that dedicated
+  surface instead of silently switching to a generic browser controller.
+- This Chrome preference grants no permission to read or reuse cookies, browser
+  history, `localStorage`, or unrelated profile state. Honor the task's exact
+  isolation contract; when it requires fresh state, use a fresh agent-owned tab
+  and task-owned origin and preserve unrelated user tabs and windows.
 - Use the connected Chrome integration as the default for agent-run real local-
-  file upload and browser interaction.
+  file upload and other Chrome-specific interaction.
 - `filechooser.setFiles(...)` requires narrow authorization for the exact
   fixtures used; keep authorized file transfers localhost-only.
 - A Chrome-extension upload proves a real browser upload, but it does not prove
@@ -1747,6 +1757,23 @@ product runtime defaults or repository configuration.
   separately and accurately.
 - Report actual download verification according to what was checked; do not
   imply native Save As dialog coverage unless that dialog was exercised.
+- When acceptance requires proof that a browser download reached the filesystem,
+  resolve the effective Windows Downloads Known Folder first. Use the Windows
+  Known Folder contract for `FOLDERID_Downloads`
+  (`{374DE290-123F-4565-9164-39C4925E467B}`), or an equivalent Windows Shell
+  mapping when the direct API is unavailable; expand the resolved value and
+  validate the resulting absolute directory. Never assume that the effective
+  directory is `%USERPROFILE%\Downloads`, because the user may have redirected
+  it. An explicitly exercised Save As destination is the only task-scoped
+  replacement for that known-folder lookup.
+- Snapshot the resolved destination before the action, correlate only newly
+  created files with the expected filename and any browser collision suffix,
+  and verify the required byte count and SHA-256 or exact expected bytes. Chrome
+  download history, a visible download bubble, an automation download event, or
+  a click alone is corroborating evidence, not a substitute for disk read-back
+  when filesystem completion is mandatory. If the effective destination cannot
+  be resolved or read, report the download gate as incomplete rather than
+  checking a guessed directory.
 - Preserve existing user browser windows, tabs, profiles, and session state.
   Close separate test windows and clean up temporary processes and artifacts
   after the smoke.
@@ -2128,6 +2155,16 @@ Use the available GitHub connector first for pushed-`main` read-back, commit
 metadata, comparisons, repository files, and any other read-only GitHub platform
 state the connector actually supports. If a needed interface is unavailable,
 report that limitation accurately; do not fall back to `gh`.
+
+Connector evidence never satisfies or substitutes for a mandatory native-Git
+remote gate. A connector success proves only that connector's supported platform
+read path; it does not prove that the native command runner fetched, resolved,
+pushed, or re-read the configured remote. When the delivery or acceptance
+contract requires native `fetch`, direct remote-ref resolution, push, tag, or
+post-action reconciliation, execute and preserve that native proof separately.
+If the required native action is blocked, the native gate remains incomplete
+even when the connector shows the expected commit or file. Do not claim native
+delivery complete from connector-only evidence.
 
 Computer Use may operate GitHub only when the platform action is part of an
 approved delivery contract or is separately explicit in the task scope.
