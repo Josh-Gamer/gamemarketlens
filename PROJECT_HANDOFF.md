@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-08-25
+Last updated: 2026-08-26
 
 ## Authority and repository baseline
 
@@ -9,6 +9,58 @@ Repository: [Josh-Gamer/game-market-intelligence-agent](https://github.com/Josh-
 Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
+
+## Phase 6G-G14.1A.1 — Native Evidence Surface and Download Verification Governance Hardening
+
+This approved governance-only hardening slice started from pushed `main`
+`4c643ef54d099c17c5ea1477a54e4160effd4108` (`docs: record Phase 6G-G13
+push status`), tree `659907a3aa3b075483b8380fdb8e877f4758e50a`, sole
+parent `38b0f18f2eaf42b4b6c2d329e0280f705225da18`. First-pushed material
+commit `7be44df8317e05ce2401104a9724038997016d8d` (`docs: harden native
+evidence verification`) has tree
+`2d57fbf121decd9dbbe8017d2bf92fcb80924df2`, that starting SHA as its
+sole parent, and exactly one changed Markdown file: `AGENTS.md`, 38 insertions
+and 1 deletion.
+
+The stable contributor contract now explicitly prefers the
+`chrome:control-chrome` dedicated skill when evidence depends on Chrome-owned
+tabs or sessions, extensions, download UI, or other Chrome-specific behavior,
+without granting Cookie, history, `localStorage`, or unrelated-profile access.
+Filesystem download acceptance must resolve the effective Windows Downloads
+Known Folder instead of assuming `%USERPROFILE%\Downloads`, correlate only new
+files, and verify byte count plus SHA-256 or exact bytes. Chrome UI, history,
+events, and clicks are corroborating evidence only when disk completion is the
+mandatory gate.
+
+The Git authority contract now states at its execution point that a GitHub
+connector result cannot replace a required native-Git remote proof. Native
+fetch, direct-ref resolution, push, tag, and post-action reconciliation remain
+separate mandatory gates whenever the delivery or acceptance contract requires
+them; connector state remains supplemental platform read-back.
+
+Complete and staged diff review, exact path/mode review, Markdown heading and
+fence checks, relative-link resolution, targeted semantic checks, strict UTF-8
+without BOM, LF/final-LF, trailing-whitespace review, and `git diff --check`
+passed. Production runtime, tests, dependencies, configuration, schemas,
+providers, sources, reports, evidence contracts, and assets remained
+byte-identical. Ruff, mypy, pytest, frontend typecheck/Vitest/build, browser,
+live-provider, and deployment gates were **OMITTED — NOT PASSED** because this
+was a pure governance-only Markdown slice. The production inventory remains
+exactly 30 FastAPI method/path operations and 30 health capabilities.
+
+Clean local `main` fast-forwarded without a merge commit; only `main` was
+first-pushed. Native fresh-fetch, fetched tracking ref, direct remote `main`,
+and GitHub connector supplemental read-back aligned at the material commit with
+0/0 ahead/behind. No command-scoped transport recovery was required.
+
+No pull request, remote feature branch, merge commit, force push, tag, Release,
+asset, or repository-metadata action occurred. The local feature branch is
+unpublished. This compact pushed-status correction changes only this file and
+`docs/history/milestone_history.md`; its own final pushed SHA is intentionally
+not self-recorded. Phase 6G-G14.1A.1 is `Closed`.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
 
 ## Phase 6G-G13 — v1.0 Product Scope, Local-First Operating Model, and Post-v1.0 Hosted PostgreSQL Direction Freeze
 

@@ -29,6 +29,53 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G14.1A.1 delivered
+
+G14.1A.1 was an approved governance-only native-evidence and download-
+verification hardening slice. It started from pushed `main`
+`4c643ef54d099c17c5ea1477a54e4160effd4108`, tree
+`659907a3aa3b075483b8380fdb8e877f4758e50a`, sole parent
+`38b0f18f2eaf42b4b6c2d329e0280f705225da18`. First-pushed material commit
+`7be44df8317e05ce2401104a9724038997016d8d` (`docs: harden native evidence
+verification`) has tree `2d57fbf121decd9dbbe8017d2bf92fcb80924df2`,
+that starting SHA as its sole parent, and exactly one changed Markdown file:
+`AGENTS.md`, 38 insertions and 1 deletion.
+
+The stable contract now prefers `chrome:control-chrome` for Chrome-owned tabs,
+sessions, extensions, download UI, and Chrome-specific reproduction while
+preserving exact task isolation and forbidding inferred profile-state access.
+Mandatory disk-download acceptance resolves the effective Windows Downloads
+Known Folder rather than assuming `%USERPROFILE%\Downloads`, snapshots the
+destination, correlates only new files and browser collision suffixes, and
+checks byte count plus SHA-256 or exact bytes. Browser UI/history/events remain
+corroborating evidence rather than disk-completion proof.
+
+The Git tool-division section now states directly that connector success cannot
+replace any mandatory native-Git fetch, direct-ref, push, tag, or post-action
+reconciliation gate. Connector read-back remains supplemental platform state;
+a blocked required native action remains an incomplete delivery gate.
+
+Full and staged Markdown/static verification passed: exact allowlist and mode,
+headings, balanced fences, relative links, targeted semantics, UTF-8 without
+BOM, LF/final-LF, trailing whitespace, complete diff review, and
+`git diff --check`. Runtime, tests, dependencies, configuration, schemas,
+providers, sources, reports, evidence contracts, and assets remained unchanged;
+the production inventory remains 30/30. Runtime, test, browser, live-provider,
+and deployment gates were **OMITTED — NOT PASSED** for this pure governance
+slice.
+
+Clean `main` fast-forwarded without a merge commit and first-pushed only `main`.
+Native fresh-fetch/tracking/direct-remote and GitHub connector supplemental
+read-back aligned at material with 0/0 ahead/behind; no transport recovery was
+needed. The feature branch stayed local-only. No remote feature branch, pull
+request, merge commit, force push, tag, Release, asset, or metadata action
+occurred. The compact correction changes only this history and
+`PROJECT_HANDOFF.md`; its own final SHA is intentionally not self-recorded.
+Phase 6G-G14.1A.1 is `Closed`.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G13 delivered
 
 G13 was an approved docs-only product and operating-model decision freeze. It
