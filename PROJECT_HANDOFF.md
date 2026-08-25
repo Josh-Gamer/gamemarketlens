@@ -10,6 +10,93 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G13 — v1.0 Product Scope, Local-First Operating Model, and Post-v1.0 Hosted PostgreSQL Direction Freeze
+
+This approved docs-only planning and governance slice started from pushed
+`main` `1f83118784e8df98484131345c3bc4a1dd294640` (`docs: record Phase
+6G-G12.5 push status`), tree
+`944554fa98d4871029e360676ccf8d4061bac648`, sole parent
+`00814213f94c6e4c4c9a5b49240b173b95d90b73`. First-pushed material commit
+`38b0f18f2eaf42b4b6c2d329e0280f705225da18` (`docs: freeze v1 product and
+operating model`) has tree
+`66358ae0131d32e432c6bcf3162f6fe099757e71`, that starting SHA as its sole
+parent, and exactly five Markdown files / 822 insertions / 102 deletions:
+
+- `AGENTS.md` — 90 insertions / 53 deletions;
+- `README.md` — 50 insertions / 24 deletions;
+- `docs/architecture.md` — 83 insertions / 8 deletions;
+- `docs/phase_6g_g13_v1_0_product_scope_local_first_operating_model_and_post_v1_hosted_postgresql_direction_freeze.md`
+  — 564 insertions / 0 deletions;
+- `docs/project-positioning.md` — 35 insertions / 17 deletions.
+
+G13 changes planning and current authority only. It freezes the exact v1.0
+promise as **Bounded Local Research Workflow v1.0** under **Model L —
+Local-first single-user v1.0**: one local user, local FastAPI and React, an
+optional local unpacked Chrome/Edge WebExtension, and explicit backend
+filesystem roots. Stage B source/content expansion is not required before v1.0
+and is optional afterward. v1.0 is not yet published.
+
+The v1.0 UI and report prose remain English. The current metadata preference
+remains English or Simplified Chinese and bounded Steam review acquisition
+remains English plus Simplified Chinese. Minimum browser scope is Windows with
+Chrome and Microsoft Edge plus the optional unpacked Chromium Manifest V3
+WebExtension; store distribution, Firefox, Safari, signed update, and exact
+support-version ranges remain outside this slice.
+
+The v1.0 persistence decision retains three separate local owners:
+`AutomaticReportHistoryService` / `AutomaticReportHistoryStorage` at an
+explicit backend filesystem root, `ProjectPersistenceService` /
+`LocalJsonStorage` at an independent explicit backend filesystem root, and one
+explicit browser `localStorage` Manual Intake draft. No database or storage
+migration was introduced.
+
+The remaining mandatory v1.0 roadmap is ordered as multi-game existing-source
+product evidence; independent target-user validation; local product, storage,
+performance, accessibility, security, support, and upgrade hardening;
+public/private repository go/no-go; exact-target Release preparation; and a
+separately Release-qualified publication. The first two gates are eligible next
+and not started.
+
+A hosted backend using PostgreSQL is selected only as a post-v1.0 planning
+direction. Cloud/vendor, managed database, driver/ORM, migration framework,
+schema, artifact placement, authentication/tenancy, deployment, operations, and
+hosted-version decisions remain unfrozen. PostgreSQL and hosted implementation
+are not started, not current runtime, and not required for v1.0.
+
+Complete and staged diff review, exact changed-path/mode review, Markdown heading
+and fence checks, table integrity, Mermaid static syntax review, relative-link
+resolution, UTF-8 without BOM, LF/final-LF, trailing-whitespace review,
+current-authority contradiction scans, privacy scans, and `git diff --check`
+passed. Backend production/tests, frontend production/tests, WebExtension,
+manifests, lockfiles, environment files, schemas, prompts, fixtures, and
+screenshots remained byte-identical.
+
+Ruff, mypy, pytest, CLI verification, frontend typecheck/Vitest/build/bundle
+analysis, WebExtension tests/build, browser acceptance, real Chrome at 100% or
+200%, native Windows Save As, live-provider execution, database execution,
+Docker, and deployment were **OMITTED — NOT PASSED**. G12.5 results remain
+historical evidence for the unchanged production tree and were not rerun as G13
+gates. The production inventory remains exactly 30 FastAPI method/path
+operations and 30 health capabilities.
+
+Clean local `main` fast-forwarded without a merge commit; only `main` was
+first-pushed. Native fresh-fetch, direct-remote, and GitHub connector material
+read-back aligned at the material commit with 0/0 ahead/behind. The fixed v0.9
+annotated tag object `3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and published GitHub Release
+`370723421` remain unchanged.
+
+No pull request, remote feature branch, merge commit, force push, tag, Release,
+asset, or repository-metadata action occurred. This compact pushed-status
+correction changes only this file and `docs/history/milestone_history.md`; its
+own final pushed SHA is intentionally not self-recorded. Phase 6G-G13 is
+`Closed`. Multi-game product evidence and independent target-user validation
+are eligible next and not started; post-v1.0 PostgreSQL implementation is not
+started.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G12.5 — End-to-End Same-Scope Regeneration, Lineage, Source-Outcome Variability, and History-Continuity Acceptance
 
 This acceptance-led cross-layer closure started from pushed `main`

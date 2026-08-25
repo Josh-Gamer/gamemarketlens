@@ -29,6 +29,66 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G13 delivered
+
+G13 was an approved docs-only product and operating-model decision freeze. It
+started from pushed `main` `1f83118784e8df98484131345c3bc4a1dd294640`, tree
+`944554fa98d4871029e360676ccf8d4061bac648`, sole parent
+`00814213f94c6e4c4c9a5b49240b173b95d90b73`. First-pushed material commit
+`38b0f18f2eaf42b4b6c2d329e0280f705225da18` (`docs: freeze v1 product and
+operating model`) has tree
+`66358ae0131d32e432c6bcf3162f6fe099757e71`, that starting SHA as its sole
+parent, and exactly five Markdown files / 822 insertions / 102 deletions:
+`AGENTS.md` 90/53, `README.md` 50/24, `docs/architecture.md` 83/8, the new
+G13 subject record 564/0, and `docs/project-positioning.md` 35/17.
+
+The exact selected promise is **Bounded Local Research Workflow v1.0** under
+**Model L — Local-first single-user v1.0**: one local user, local FastAPI and
+React, optional local unpacked Chrome/Edge WebExtension, and explicit backend
+filesystem roots. Stage B is not required before v1.0 and is optional afterward.
+The UI/report prose remains English; metadata preference remains English or
+Simplified Chinese; Steam review acquisition remains English plus Simplified
+Chinese. The Windows browser boundary is Chrome/Edge with an optional unpacked
+Chromium Manifest V3 WebExtension, without a store, Firefox, Safari, signed
+update, or exact-version claim.
+
+Automatic Report History, Project Records, and the Manual Intake draft retain
+their three separate filesystem/browser owners. The ordered remaining v1.0 gates
+are multi-game existing-source evidence, independent target-user validation,
+local product/release hardening, public/private go/no-go, exact-target Release
+preparation, and separately Release-qualified publication. Multi-game evidence
+and independent validation are eligible next and not started.
+
+A hosted backend using PostgreSQL is selected only for separate post-v1.0
+planning and is not implemented or required for v1.0. Vendor, driver/ORM,
+migration, schema, artifact placement, authentication/tenancy, deployment,
+operations, and hosted-version choices remain unfrozen. No database,
+authentication, storage migration, deployment, source expansion, runtime,
+version, tag, or Release change occurred.
+
+Full and staged Markdown/static verification passed, including the exact
+allowlist, modes, headings, fences, tables, Mermaid, links, UTF-8/LF,
+whitespace, authority/privacy scans, and `git diff --check`. Backend,
+frontend, WebExtension, manifests, lockfiles, environment files, schemas,
+prompts, fixtures, and screenshots remained byte-identical. The production
+inventory remains 30/30.
+
+Runtime, test, CLI, frontend, WebExtension, browser, real-Chrome, native Save As,
+live-provider, database, Docker, and deployment gates were **OMITTED — NOT
+PASSED**; G12.5 results were not reused as newly run G13 gates. Clean `main`
+fast-forwarded without a merge commit, and first-push native/direct/GitHub
+read-back aligned at the material commit with 0/0 ahead/behind.
+
+The fixed v0.9 annotated tag object, peeled target, and published Release remain
+unchanged. No pull request, remote feature branch, merge commit, force push, tag,
+Release, asset, or repository-metadata action occurred. G13 is `Closed`;
+post-v1.0 PostgreSQL implementation is not started. This compact correction
+changes only this history and `PROJECT_HANDOFF.md`; its own final pushed SHA is
+intentionally not self-recorded.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G12.5 delivered
 
 G12.5 was an acceptance-led cross-layer closure with production byte-identical.
