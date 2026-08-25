@@ -10,6 +10,133 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G12.5 — End-to-End Same-Scope Regeneration, Lineage, Source-Outcome Variability, and History-Continuity Acceptance
+
+This acceptance-led cross-layer closure started from pushed `main`
+`0ac34428c854362e83066156a31d154de0eb31c5` (`docs: record Phase
+6G-G12.4B.1 push status`), tree
+`c516c34fc77abfabd11db48c2f7a45439e409573`, sole parent
+`0fcc712f2f475765ad8844c3535f5e9d3c9b8f7b`. First-pushed material commit
+`00814213f94c6e4c4c9a5b49240b173b95d90b73` (`test: close same-scope
+regeneration acceptance`) has tree
+`baee506afc186d4fd963dfac47962fec9691faea`, that starting SHA as its sole
+parent, and exactly three files / 803 insertions / 13 deletions:
+
+- `backend/tests/acceptance_g11a_browser_app.py`
+- `backend/tests/integration/test_report_regeneration_end_to_end_acceptance.py`
+- `docs/phase_6g_g12_5_end_to_end_same_scope_regeneration_lineage_source_outcome_variability_and_history_continuity_acceptance.md`
+
+Production backend, frontend, and WebExtension paths remained byte-identical.
+The material commit only extends the loopback acceptance harness, adds the
+canonical G12.5 end-to-end integration suite, and records the acceptance
+authority. Clean local `main` fast-forwarded without a merge commit; only
+`main` was first-pushed. Native fresh-fetch, direct-remote, and GitHub connector
+material read-back aligned at the material commit with 0/0 ahead/behind.
+
+All seven existing report families completed an ordinary saved parent followed
+by a same-scope saved child through the actual application composition, strict
+API parsers, operation-specific report services, current response, canonical
+history capture, history service/storage, and metadata-v2/lineage-v2 read path.
+The combined chain completed full IGDB + Wikidata, IGDB-only lawful partial,
+and Wikidata-only lawful partial generations with exact lineage continuity.
+The direct player-feedback chain completed exact 6/4/2 Source Record outcomes,
+fixed four-request ordering, language-pair atomicity, no retry/pagination/quota
+borrowing, and no raw review retention. Item-local omission, unavailable-pair,
+trust-filtering, and warning-order contracts remained exact.
+
+Current/saved JSON and Markdown parity, download serialization, immutable
+parents, generation 0→1→2, immediate-parent snapshots, inherited roots, latest-
+five eviction, grandchild readability after ancestor removal, and independent
+parent/child deletion passed. React kept the current result visible through
+explicit Refresh, did not auto-refresh or auto-open the child, and opened the
+saved child only after an explicit action. Metadata-v1 and cleanup-pending
+records remained proactively unavailable without rewrite. Intent creation made
+zero source/provider/model calls; replay, expiry, cancellation, capacity,
+restart invalidation, stale parent, immediate-Send ownership, fresh pairing,
+and cross-capability isolation all failed or completed according to G12.4B.
+
+Backend verification passed 11 focused G12.5 cases, 340 focused predecessor/
+history/regeneration/report-family cases, Ruff format/lint, strict mypy over 200
+files, and clean plus exact seven-variable-hostile full pytest at 2,200/2,200
+each. Clean/hostile canonical offline CLI each passed seven paths, eight
+outputs, mock/fixture mode, zero provider calls, and the outbound guard. The
+production inventory remained exactly 30 FastAPI method/path operations and 30
+health capabilities.
+
+Frontend typecheck passed; focused regeneration/history owners passed 16 tests,
+automatic-report owners passed 101, Steam/App/Saved-work owners passed 47, and
+the canonical default-parallel suite passed 53 files / 869 tests. The production
+build retained 639 modules. Programmatic ownership remained 401 unique / 326
+eager modules, 12 dynamic edges, 15 chunks, 611,651 eager raw bytes, and 181,195
+eager gzip bytes; regeneration remained Recent-reports-only and the visible
+`>500 kB` advisory remained unsuppressed. Byte-identical WebExtension production
+passed typecheck, 12 files / 69 tests, production/test builds, permission and
+protocol identity, and exact ten-output reproduction across consecutive builds.
+
+Synthetic loopback Chrome passed saved-detail/confirmation and browser-handoff
+matrices at 320/390/640/768/1024/1280/1440 CSS pixels with zero horizontal
+overflow, fitting non-overlapping controls, readable current/saved distinction,
+and focus continuity. Representative direct plus both browser-family parent-to-
+child flows, explicit Refresh/Open, tabs, inspector/section/top-finding focus,
+download activation, latest-five eviction, deletion independence, replay,
+cancellation, and capability isolation passed. Application consoles had zero
+errors/warnings and application resource origins remained loopback-only. The
+synthetic source page's deliberate script sentinels were isolated from the
+application ledger and sanitized capsule.
+
+The user completed one synthetic/injected visible-Chrome acceptance at exact
+100% and 200% zoom. Independent geometry proved DPR 1.25 then 2.5, unchanged
+1,536 outer width, 1,536 then 768 inner CSS width, visual scale 1, and equal
+document scroll/client width. The first explicit WebExtension Send created and
+saved the ordinary browser-assisted player-feedback parent; the parent appeared
+only after explicit Recent reports entry and reopened with correct focus. At
+200%, the complete confirmation fit and was accepted once, a fresh capability-
+matched pairing was already listening, and the second explicit Send completed
+one regenerated current result. The list remained at three until explicit
+Refresh, then exposed four while retaining the parent; only explicit Open
+selected the generation-1 child. Focus, tabs, inspector/section round trips,
+responsive, application-console, loopback-network, URL, history, and storage-
+cardinality ledgers passed. This is not live-provider, provider-wide,
+independent-user, statistical, or all-game acceptance.
+
+The GUID-scoped external acceptance root contained 34 temporary files and was
+outside every Git worktree. Three task listeners were stopped and proved
+released. The root was removed from its original location to the recycle bin
+and proved absent; it remains recoverable until the recycle bin is emptied. No
+credential, `.env`, Cookie, session/account/payment state, raw capsule/page,
+raw review, reviewer identity, private descriptor/fingerprint, provider/model
+payload, or local root was retained in repository evidence.
+
+One ordinary native HTTPS Git read failed by direct GitHub-443 timeout. The
+remote was HTTPS; allowlisted Process/User/Machine generic proxy state,
+Git-specific transport variables, relevant SSH overrides, and system/global/
+local Git proxy configuration were unset; DNS returned an independent A record;
+and the error reported no effective proxy endpoint. A loopback-only,
+user-controlled proxy core was rediscovered, validated against the exact remote
+and `main` ref, and used only through command-scoped `git -c http.proxy=...` for
+the already-authorized `ls-remote`, fetch, push, and reconciliation commands.
+Persistent Windows, Git, Clash/Mihomo, DNS, SSH, Environment, and repository
+state remained unchanged. Failed attempts were excluded; native/direct/GitHub
+read-back was repeated; and no provider or live-source permission was implied.
+
+Live providers, native Windows Save As/filesystem completion, independent
+target-user validation, browser-store distribution, Firefox, Safari, Docker,
+deployment, authentication, multi-user operation, public transition, and v1.0
+release-candidate gates remain omitted — not passed. The fixed v0.9 annotated
+tag object `3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and GitHub Release `370723421`
+remain unchanged. No PR, remote feature branch, merge commit, force push, tag,
+Release, asset, or repository-metadata action occurred.
+
+This compact pushed-status correction changes only this file and
+`docs/history/milestone_history.md`; its own final pushed SHA is intentionally
+not self-recorded. Phase 6G-G12.5 is `Closed`. Stage B source/content expansion
+is not started. The v1.0 product-scope and operating-model freeze is eligible
+next and not started.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G12.4B.1 — Starting-Authority Parent SHA Correction and Closure Record Alignment
 
 This exact docs-only authority correction started from pushed `main`

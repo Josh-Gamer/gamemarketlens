@@ -29,6 +29,83 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G12.5 delivered
+
+G12.5 was an acceptance-led cross-layer closure with production byte-identical.
+It started from pushed `main`
+`0ac34428c854362e83066156a31d154de0eb31c5`, tree
+`c516c34fc77abfabd11db48c2f7a45439e409573`, sole parent
+`0fcc712f2f475765ad8844c3535f5e9d3c9b8f7b`. First-pushed material commit
+`00814213f94c6e4c4c9a5b49240b173b95d90b73`, tree
+`baee506afc186d4fd963dfac47962fec9691faea`, has that starting SHA as its sole
+parent and exactly three files / 803 insertions / 13 deletions: the bounded
+loopback harness extension, the canonical G12.5 integration suite, and the
+G12.5 subject record. Clean `main` fast-forwarded without a merge commit, and
+first-push native/direct/GitHub read-back aligned at 0/0.
+
+All seven report families completed ordinary saved parents and same-scope saved
+children through the real API, report, capture, history service/storage, and
+read boundaries. The combined chain completed full, IGDB-only partial, and
+Wikidata-only partial generations. Direct player feedback completed exact 6/4/2
+Source Record outcomes with fixed request order and language-pair atomicity.
+Three-generation lineage, exact current/saved JSON and Markdown parity,
+immutable parents, latest-five eviction, ancestor removal, independent parent/
+child deletion, metadata-v1 and cleanup-pending unavailability, warning order,
+and intent/pairing lifecycle and isolation passed.
+
+Verification passed 11 focused G12.5 and 340 focused backend cases, Ruff,
+strict mypy over 200 files, clean/hostile full pytest at 2,200/2,200, exact
+30/30 inventory, and clean/hostile seven-path/eight-output offline CLI.
+Frontend passed typecheck, focused 16/101/47 owner groups, canonical 53-file/
+869-test default-parallel Vitest, and a 639-module build. Ownership remained
+401 unique / 326 eager modules, 12 dynamic edges, 15 chunks, 611,651 eager raw
+and 181,195 eager gzip bytes. Byte-identical WebExtension production passed
+typecheck, 12-file/69-test Vitest, both builds, permission/protocol identity,
+and exact ten-output reproduction.
+
+Loopback Chrome passed 320/390/640/768/1024/1280/1440 saved-detail,
+confirmation, and handoff matrices; representative direct and both browser
+families; explicit Refresh/Open; current-result survival; retention/deletion;
+replay/cancel/capability isolation; tabs, downloads, and focus round trips; and
+loopback-only application resources with a clean application console. The user
+completed exactly two explicit WebExtension Sends in one synthetic/injected
+visible-Chrome acceptance. Independent geometry proved exact 100% then 200%
+zoom through DPR 1.25 then 2.5 and 1,536 then 768 inner CSS width at visual
+scale 1. The ordinary parent saved and reopened; fresh regeneration completed
+once; history changed only after explicit Refresh; and the generation-1 child
+opened only after explicit action. This was not live-provider, provider-wide,
+independent-user, statistical, or all-game acceptance.
+
+The task-owned GUID root contained 34 temporary files outside all worktrees.
+All three listeners were stopped. The root was removed from its original
+location to the recycle bin and proved absent; it remains recoverable until the
+recycle bin is emptied. No private/raw browser, review, provider, model,
+descriptor, fingerprint, credential, environment, or local-root material was
+retained.
+
+One ordinary HTTPS Git read timed out on direct GitHub 443. Allowlisted generic
+and Git-specific Process/User/Machine transport state, relevant SSH overrides,
+and Git proxy configuration were unset; DNS returned an independent record and
+the error reported no effective proxy. A rediscovered loopback-only user proxy
+core was validated against the exact remote/ref and used command-scoped only
+for authorized native Git reads, fetches, pushes, and reconciliation. No
+persistent Windows, Git, proxy-core, DNS, SSH, Environment, or repository change
+occurred; failed attempts were excluded and native/direct/GitHub read-back was
+repeated. No provider or live-source permission was implied.
+
+The fixed v0.9 annotated tag and GitHub Release remain unchanged. Live providers,
+native Windows Save As, independent target-user validation, browser-store
+distribution, Firefox, Safari, Docker, deployment, authentication, multi-user,
+public-transition, and v1.0 release-candidate gates were omitted — not passed.
+No PR, remote feature branch, merge commit, force push, tag, Release, asset, or
+repository-metadata action occurred. G12.5 is `Closed`; Stage B is not started;
+the v1.0 product-scope and operating-model freeze is eligible next and not
+started. This compact correction changes only this history and
+`PROJECT_HANDOFF.md`; its own final pushed SHA is intentionally not self-recorded.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G12.4B.1 delivered
 
 G12.4B.1 was an exact docs-only authority correction. First-pushed material
