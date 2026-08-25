@@ -5,10 +5,22 @@
 **Current demonstrated product:** search one game, inspect unified provider-neutral
 matches, select it, generate its supported IGDB-only, Wikidata-only, or combined
 profile, optionally bind Steam when an exact IGDB member exists, inspect evidence,
-and download the current response or reopen an eligible captured report; bounded
-Custom Analysis remains secondary.
+download the current response, save/reopen/delete eligible history, or explicitly
+regenerate the exact saved scope; bounded Custom Analysis remains secondary.
 
-**Approved evolution direction:** enter a game name and receive a trustworthy,
+**Selected v1.0 target:** **Bounded Local Research Workflow v1.0** under
+**Model L — Local-first single-user v1.0**. It is a one-local-user FastAPI +
+React product with optional unpacked Chrome/Edge WebExtension and explicit
+filesystem roots. Stage B source/content expansion is not required before v1.0;
+separate report families are intentional, and v1.0 is not yet released.
+
+**Selected post-v1.0 direction:** a hosted backend using PostgreSQL as the primary
+relational persistence technology, subject to separate architecture, migration,
+security, authentication/tenancy, and deployment approval. No cloud vendor,
+managed database provider, ORM, driver, schema, artifact-storage model, or hosted
+version is selected or implemented.
+
+**Predecessor evolution direction:** enter a game name and receive a trustworthy,
 traceable, downloadable game research report that can be refined when needed.
 G1 ships the offline checked-in-packet service and CLI foundation for that
 direction. G2 adds its user-facing checked-in synthetic proof, and G2.1 hardens
@@ -178,18 +190,17 @@ over typed shared services. The optional WebExtension is only an auxiliary local
 handoff. This is not general live research, crawling, or representative market
 measurement.
 
-The approved G0 evolution direction changes the future default journey to Select
-game → Generate report → Inspect evidence → Download or reopen → Refine only
-when needed. G1 proves the checked-in-packet `src-*` → `fact-*` → `claim-*`,
+The predecessor G0 evolution direction framed the journey as Select game →
+Generate report → Inspect evidence → Download or reopen → Refine only when
+needed. G1 proves the checked-in-packet `src-*` → `fact-*` → `claim-*`,
 bounded extraction/synthesis, fixed report, citation audit, and current-run
 Markdown/JSON foundation. G2 makes that checked-in proof visible and downloadable;
 G4 implements the selected-game exact-ID IGDB profile branch of Route 3, and G9B
 adds only one explicitly bound Steam Store page in a separate limited branch. G0's
 additional controlled sources, end-to-end multi-source Route 4 orchestration,
-and optional refinement remain unimplemented and separately gated. The bounded
-global latest-five automatic-report history, React reopen path, and G12.4B exact-
-scope single-use regeneration action are shipped. Editing that scope or adding
-refinement remains future work.
+and scope-changing refinement remain unimplemented and separately gated. The
+bounded global latest-five automatic-report history, React reopen path, and
+G12.4B exact-scope single-use regeneration action are shipped.
 
 ## What the project demonstrates
 
@@ -387,8 +398,9 @@ autosave, automatic restore, app encryption, sync, or expiry. Restore and Clear
 are explicit, storage failures preserve current memory, and every draft action is
 network-free.
 
-**Local wrapper over production platform.** Thirty current backend operations prove
-thin HTTP/React delivery for analysis, bounded identity/source methods, Project
+**Explicit local-first v1.0 over dual local/cloud support.** Thirty current
+backend operations prove thin HTTP/React delivery for analysis, bounded
+identity/source methods, Project
 Records, checked-in and selected-game reports, browser continuations, and automatic-
 report history. G4 owns operation 16; direct G9B owns 17; G9B.2 owns 18; direct G10B
 owns 19; the G10B browser route owns 20; and G11A/G11B/G11C own 21–23. G12.2 owns
@@ -399,16 +411,22 @@ feedback re-handoff. Those four operations add four matching health capabilities
 These experimental paths are
 not Route 4, provider-wide acceptance, or representative market/player/competitor
 evidence. Eligible public reports persist only when the independent backend history
-root is explicitly configured. Auth, deployment, broader live research or
-multi-source acquisition, broader APIs, generated clients, general run history,
-and multi-user infrastructure remain outside current runtime scope.
+root is explicitly configured. Authentication, deployment, broader live research
+or multi-source acquisition, broader APIs, generated clients, general run history,
+and multi-user infrastructure remain outside current runtime scope and are not
+prerequisites for the selected bounded local v1.0. A hosted backend with
+PostgreSQL is the selected post-v1.0 direction only; its migration, security,
+tenancy, artifact-storage, deployment, and operating contracts remain unfrozen.
 
 ## Interview answer map
 
 - **What is the product?** Today, a bounded selected-game automatic-report journey
   plus a separate supplied-input Custom Analysis workflow. Backend immutable
   latest-five report capture/list/read/delete and the nested-lazy React Recent
-  reports continuity surface are shipped; refinement remains future work.
+  reports continuity surface are shipped, including explicit metadata-v2 same-
+  scope regeneration and immutable lineage. The v1.0 promise is **Bounded Local
+  Research Workflow v1.0** under **Model L — Local-first single-user v1.0**;
+  scope-changing refinement remains future work.
 - **Why is it not a chatbot wrapper?** Structured inputs, typed contracts,
   deterministic analyzers, citation validation, and exportable outputs define
   the interaction.

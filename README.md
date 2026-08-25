@@ -3,8 +3,8 @@
 ## Product at a glance
 
 > Search for a game, select one provider-neutral match, generate a bounded
-> evidence-backed profile, inspect claim → fact → source traceability, and
-> download the current response.
+> evidence-backed profile, inspect claim → fact → source traceability, download
+> the current response, and explicitly reopen or regenerate eligible saved work.
 
 Game Market Intelligence Agent is a local, portfolio-grade workflow for game
 publishing and market analysis. It is not a generic chatbot, crawler, broad
@@ -22,10 +22,31 @@ The current product has two bounded paths:
    inspects cited findings, records a bounded shortlist decision, and may save
    metadata or one explicit read-only decision projection.
 
-Both paths are current-response-oriented, traceable, and offline-testable by
-default. They keep user-supplied scope, observed evidence, model-produced fact
-classification, deterministic analysis/inference, and analyst decisions
-separate.
+Both paths are bounded, traceable, and offline-testable by default. Selected-game
+reports may use the independently configured immutable latest-five history and
+exact-scope regeneration workflow; Custom Analysis remains current-response-led
+with its separate bounded Project Records continuity. Both keep user-supplied
+scope, observed evidence, model-produced fact classification, deterministic
+analysis/inference, and analyst decisions separate.
+
+## Product scope and operating-model authority
+
+- **Current shipped capability:** the two bounded workflows, seven selected-game
+  report families, latest-five automatic-report history, reopen/download/delete,
+  metadata-v2 exact-scope regeneration, immutable lineage, and the exact 30
+  FastAPI operations / 30 health capabilities described below.
+- **Selected v1.0 target:** **Bounded Local Research Workflow v1.0** under
+  **Model L — Local-first single-user v1.0**. The v1.0 target remains a Windows
+  local FastAPI + React product with optional unpacked Chrome/Edge WebExtension
+  and explicit filesystem roots; it is not yet a published v1.0 Release.
+- **Selected post-v1.0 direction:** a hosted backend using PostgreSQL as the
+  primary relational persistence technology, subject to separate architecture,
+  migration, security, authentication/tenancy, and deployment approval. It is
+  not current runtime and is not required for v1.0.
+
+Stage B source/content expansion is not required before the bounded v1.0 and is
+optional after v1.0. The canonical decision and remaining gates are recorded in
+[Phase 6G-G13](docs/phase_6g_g13_v1_0_product_scope_local_first_operating_model_and_post_v1_hosted_postgresql_direction_freeze.md).
 
 ## What is shipped now
 
@@ -187,7 +208,7 @@ explicit opt-in can capture one immutable read-only decision projection.
 | Surface | Current role |
 | --- | --- |
 | React | Complete current product/reviewer UI: primary selected-game workflow and broader analyst workspace |
-| FastAPI | Local thin delivery wrapper with exactly 26 method/path operations and 26 health capabilities |
+| FastAPI | Local thin delivery wrapper with exactly 30 method/path operations and 30 health capabilities |
 | CLI | Shortest credential-free/headless shared-service proof for examples, Custom preview/run, synthetic automatic reports, and metadata-only project operations |
 | Chrome/Edge WebExtension | Optional explicit active-tab Steam product-page handoff after the exact eligible age-gate outcome |
 
@@ -198,7 +219,7 @@ citation validation, report assembly, or persistence semantics.
 The local FastAPI wrapper is a delivery boundary, not a separate analysis
 platform. The exact route inventory and module ownership live in the
 [current architecture](docs/architecture.md); the README intentionally reports
-only the stable 26-operation / 26-capability summary so public product guidance
+only the stable 30-operation / 30-capability summary so public product guidance
 does not duplicate the route contract.
 
 ## Trust and evidence
@@ -650,20 +671,25 @@ peeled target `e9479b22df34756aa5e90702290fbe61b3efd5bb`. Post-Release authority
 sync does not move either tag; GitHub pushed `main` is the later authority for
 the present repository state.
 
-The approved future direction remains:
+**Current shipped capability:** automatic-report latest-five capture,
+reopen/download/delete, metadata-v2 exact-scope regeneration, and immutable
+lineage are shipped over the unchanged seven bounded selected-game families.
 
-```text
-Select game
-→ Generate report
-→ Inspect evidence
-→ Download or reopen
-→ Refine only when needed
-```
+**Selected v1.0 target:** **Bounded Local Research Workflow v1.0** under
+**Model L — Local-first single-user v1.0**. Remaining mandatory gates are, in
+order: multi-game existing-source product evidence; independent target-user
+validation; local product/storage/performance/accessibility/security/upgrade
+hardening; public/private repository go/no-go; exact-target Release preparation;
+and a separately Release-qualified publication. Stage B source/content expansion
+is not required before v1.0.
 
-Automatic-report latest-five capture/reopen/delete is shipped, G12.4A stores the
-private same-scope request descriptor for new history entries, and G12.4B ships
-one explicit v2-only single-use same-scope regeneration action. Arbitrary scope
-editing/refinement, comparison, broader source orchestration, deployment, and
-multi-user operation remain future work requiring separate approval. See the
-[G0 north-star planning](docs/game_name_to_automatic_research_report_north_star_rebaseline_planning.md)
+**Selected post-v1.0 direction:** hosted-architecture and migration planning,
+followed by PostgreSQL persistence/local-data migration and only then approved
+authentication, tenancy, deployment, and operations work. No cloud vendor,
+managed database provider, ORM, driver, migration framework, schema, artifact-
+storage model, authentication provider, or tenant model is selected or
+implemented.
+
+See the [G13 product and operating-model freeze](docs/phase_6g_g13_v1_0_product_scope_local_first_operating_model_and_post_v1_hosted_postgresql_direction_freeze.md),
+[G0 predecessor north-star planning](docs/game_name_to_automatic_research_report_north_star_rebaseline_planning.md),
 and [milestone history](docs/history/milestone_history.md).
