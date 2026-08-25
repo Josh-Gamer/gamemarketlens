@@ -29,6 +29,24 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G12.4B.1 delivered
+
+G12.4B.1 was an exact docs-only authority correction. First-pushed material
+commit `0fcc712f2f475765ad8844c3535f5e9d3c9b8f7b` changed exactly the G12.4B
+subject authority and `PROJECT_HANDOFF.md`, with 2 insertions / 2 deletions.
+It replaced the previously recorded invalid parent value with the native-Git-
+and GitHub-proven sole parent
+`9254f1e8f5f7b4af3f718bfe037bc30ab3585ce6`.
+
+The existing G12.4B runtime delivery remained unchanged. No runtime, test,
+frontend, WebExtension, browser, real-Chrome 200%, native Save As, or
+live-provider gate was rerun; prior G12.4B verification remains historical
+delivery evidence only.
+
+G12.4B remains `Closed`; G12.5 remains eligible next, not started. The fixed
+v0.9 annotated tag and GitHub Release remain unchanged. No PR, tag, Release,
+asset, or repository-metadata action occurred.
+
 ## Phase 6G-G12.4B delivered
 
 This single-use same-scope regeneration and browser re-handoff slice started

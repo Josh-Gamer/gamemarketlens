@@ -10,6 +10,39 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G12.4B.1 — Starting-Authority Parent SHA Correction and Closure Record Alignment
+
+This exact docs-only authority correction started from pushed `main`
+`b606d6ece334066556bd16cf3b1cfbb690ad71dd` (`docs: record Phase
+6G-G12.4B push status`), tree
+`f65bd586758694e47106955bc2bcd4a34d62999e`, sole parent
+`1ce5a3cc610688dcf003ca4ada0df0cd86cd8c1e`. First-pushed material commit
+`0fcc712f2f475765ad8844c3535f5e9d3c9b8f7b` (`docs: correct G12.4B
+starting parent authority`) has tree
+`efb9a4a3590c00e9f36a9f03b24b053fe950ad18`, that starting SHA as its sole
+parent, and exactly two existing Markdown files / 2 insertions / 2 deletions:
+`PROJECT_HANDOFF.md` and
+`docs/phase_6g_g12_4b_single_use_same_scope_regeneration_intent_and_browser_re_handoff.md`.
+Clean local `main` fast-forwarded without a merge commit; only `main` was
+pushed, and native fresh-fetch, direct-remote, and GitHub connector first-push
+read-back aligned at the material commit with 0/0 ahead/behind.
+
+The material correction replaced the previously recorded invalid
+starting-parent value with exact native-Git- and GitHub-proven sole parent
+`9254f1e8f5f7b4af3f718bfe037bc30ab3585ce6`.
+The G12.4B subject authority and this current handoff are now aligned, and the
+invalid value has zero occurrences in tracked current content.
+
+No G12.4B runtime, test, API, schema, source, storage, WebExtension, or browser
+behavior changed. Prior G12.4B verification remains a historical delivery
+record and was not rerun. Runtime, Python, frontend, WebExtension, browser,
+real-Chrome 200%, native Save As, and live-provider gates were omitted — not
+passed — because this was an exact docs-only authority correction.
+
+G12.4B remains `Closed`; G12.5 remains eligible next, not started. The fixed
+v0.9 annotated tag and GitHub Release remain unchanged. No PR, tag, Release,
+asset, or repository-metadata action occurred.
+
 ## Phase 6G-G12.4B — Single-Use Same-Scope Regeneration Intent and Browser Re-Handoff
 
 This bounded runtime slice started from pushed `main`
