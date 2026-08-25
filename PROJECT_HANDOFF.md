@@ -15,7 +15,7 @@ repository files at that SHA as the source of truth.
 This bounded runtime slice started from pushed `main`
 `c22e67b09cc821b490d60150281df7999dd55245`, tree
 `164598980699fda70ad993ad3eb88cc46167e7ee`, sole parent
-`9254f1e64aa22aafdd652edfae2fafb160a5db0f`. First-pushed material commit
+`9254f1e8f5f7b4af3f718bfe037bc30ab3585ce6`. First-pushed material commit
 `1ce5a3cc610688dcf003ca4ada0df0cd86cd8c1e` (`feat: add same-scope report
 regeneration`) has tree `9214ca51c4cfa8f3bc77f758013634788677fe07`,
 that starting SHA as its sole parent, and exactly 34 files / 5,034 insertions /
