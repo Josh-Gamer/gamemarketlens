@@ -78,6 +78,20 @@ from game_market_intel.api.report_history import (
     is_valid_report_id,
     project_history_api_error,
 )
+from game_market_intel.api.report_regeneration import (
+    MAX_REGENERATION_INTENT_RESPONSE_BYTES,
+    REPORT_REGENERATION_DIRECT_RUN_PATH,
+    REPORT_REGENERATION_INTENT_CREATE_PATH,
+    REPORT_REGENERATION_PLAYER_FEEDBACK_USER_PAGE_PATH,
+    REPORT_REGENERATION_STEAM_STORE_USER_PAGE_PATH,
+    RegenerationBrowserBeginRequest,
+    ReportRegenerationApiError,
+    parse_regeneration_browser_request,
+    parse_regeneration_intent_run_request,
+    regeneration_browser_cancel_data,
+    regeneration_browser_pairing_data,
+    regeneration_intent_data,
+)
 from game_market_intel.api.research_report_examples import (
     MAX_RESEARCH_REPORT_API_RESPONSE_BYTES,
     RESEARCH_REPORT_EXAMPLE_RUN_PATH,
@@ -129,6 +143,9 @@ from game_market_intel.ingestion import (
 )
 from game_market_intel.models import AnalysisExport, AnalysisResult
 from game_market_intel.research_reports.models import ResearchReportResult
+from game_market_intel.research_reports.published_results import (
+    AutomaticReportHistoryLineageRequest,
+)
 from game_market_intel.research_reports.regeneration_descriptors import (
     AutomaticReportRegenerationDescriptor,
 )
@@ -140,7 +157,10 @@ from game_market_intel.services.projects import (
     ProjectCaptureConflictError,
     ProjectPersistenceService,
 )
-from game_market_intel.services.report_history import AutomaticReportHistoryService
+from game_market_intel.services.report_history import (
+    AutomaticReportHistoryService,
+    AutomaticReportRegenerationContext,
+)
 from game_market_intel.services.report_regeneration_descriptors import (
     build_igdb_game_profile_descriptor,
     build_igdb_steam_player_feedback_browser_descriptor,
@@ -149,6 +169,17 @@ from game_market_intel.services.report_regeneration_descriptors import (
     build_igdb_steam_store_descriptor,
     build_igdb_wikidata_game_profile_descriptor,
     build_wikidata_game_profile_descriptor,
+)
+from game_market_intel.services.report_regeneration_intents import (
+    RegenerationBrowserContextCoordinator,
+    RegenerationIntentBinding,
+    RegenerationIntentCoordinator,
+    ReportRegenerationIntentError,
+    execution_kind_for_operation,
+)
+from game_market_intel.services.report_regeneration_requests import (
+    ReportRegenerationDescriptorError,
+    request_from_regeneration_descriptor,
 )
 from game_market_intel.services.research_reports import (
     ResearchReportPipelineError,
@@ -288,6 +319,10 @@ type ErrorCategory = Literal[
     "identity_cleanup_uncertain",
     "research_report_input",
     "research_report_busy",
+    "research_report_regeneration_unavailable",
+    "research_report_regeneration_intent_expired",
+    "research_report_regeneration_intent_replayed",
+    "research_report_regeneration_intent_stale",
     "source_identity_mismatch",
     "source_age_gate_required",
     "source_redirect_rejected",
@@ -924,6 +959,28 @@ def create_app(
         SelectedIgdbSteamPlayerFeedbackBrowserResearchReportService | None
     ) = None,
     report_history_service: AutomaticReportHistoryService | None = None,
+    report_regeneration_intent_coordinator: RegenerationIntentCoordinator | None = None,
+    report_regeneration_browser_context_coordinator: (
+        RegenerationBrowserContextCoordinator | None
+    ) = None,
+    regeneration_steam_browser_handoff_coordinator: (
+        SteamBrowserHandoffCoordinator | None
+    ) = None,
+    regeneration_player_feedback_handoff_coordinator: (
+        SteamBrowserHandoffCoordinator | None
+    ) = None,
+    selected_igdb_steam_regeneration_report_service: (
+        SelectedIgdbSteamResearchReportService | None
+    ) = None,
+    selected_igdb_steam_regeneration_browser_report_service: (
+        SelectedIgdbSteamBrowserResearchReportService | None
+    ) = None,
+    selected_igdb_steam_player_feedback_regeneration_report_service: (
+        SelectedIgdbSteamPlayerFeedbackResearchReportService | None
+    ) = None,
+    selected_igdb_steam_player_feedback_regeneration_browser_report_service: (
+        SelectedIgdbSteamPlayerFeedbackBrowserResearchReportService | None
+    ) = None,
 ) -> FastAPI:
     """Create the local backend wrapper without requiring credentials."""
 
@@ -1097,6 +1154,109 @@ def create_app(
             )
         return resolved_selected_igdb_steam_player_feedback_browser_report_service
 
+    resolved_report_regeneration_intent_coordinator = (
+        report_regeneration_intent_coordinator or RegenerationIntentCoordinator()
+    )
+    resolved_report_regeneration_browser_context_coordinator = (
+        report_regeneration_browser_context_coordinator
+        or RegenerationBrowserContextCoordinator()
+    )
+    resolved_regeneration_steam_handoff_coordinator = (
+        regeneration_steam_browser_handoff_coordinator
+        or SteamBrowserHandoffCoordinator()
+    )
+    resolved_regeneration_player_feedback_handoff_coordinator = (
+        regeneration_player_feedback_handoff_coordinator
+        or SteamBrowserHandoffCoordinator()
+    )
+    resolved_steam_regeneration_report_service = (
+        selected_igdb_steam_regeneration_report_service
+    )
+
+    def resolve_steam_regeneration_report_service() -> (
+        SelectedIgdbSteamResearchReportService
+    ):
+        nonlocal resolved_steam_regeneration_report_service
+        if resolved_steam_regeneration_report_service is None:
+            resolved_steam_regeneration_report_service = (
+                SelectedIgdbSteamResearchReportService(
+                    resolve_igdb_profile_source_service(),
+                    SteamStoreProductPageService(
+                        steam_store_transport or HttpxSteamStoreTransport()
+                    ),
+                    runtime_settings,
+                    handoff_coordinator=resolved_regeneration_steam_handoff_coordinator,
+                    run_guard=resolved_selected_igdb_steam_report_service.run_guard,
+                )
+            )
+        return resolved_steam_regeneration_report_service
+
+    resolved_steam_regeneration_browser_report_service = (
+        selected_igdb_steam_regeneration_browser_report_service
+    )
+
+    def resolve_steam_regeneration_browser_report_service() -> (
+        SelectedIgdbSteamBrowserResearchReportService
+    ):
+        nonlocal resolved_steam_regeneration_browser_report_service
+        if resolved_steam_regeneration_browser_report_service is None:
+            profile_service = resolve_steam_regeneration_report_service()
+            resolved_steam_regeneration_browser_report_service = (
+                SelectedIgdbSteamBrowserResearchReportService(
+                    resolve_igdb_profile_source_service(),
+                    resolved_regeneration_steam_handoff_coordinator,
+                    profile_service.preflight_providers,
+                    resolved_selected_igdb_steam_report_service.run_guard,
+                )
+            )
+        return resolved_steam_regeneration_browser_report_service
+
+    resolved_feedback_regeneration_report_service = (
+        selected_igdb_steam_player_feedback_regeneration_report_service
+    )
+
+    def resolve_feedback_regeneration_report_service() -> (
+        SelectedIgdbSteamPlayerFeedbackResearchReportService
+    ):
+        nonlocal resolved_feedback_regeneration_report_service
+        if resolved_feedback_regeneration_report_service is None:
+            resolved_feedback_regeneration_report_service = (
+                SelectedIgdbSteamPlayerFeedbackResearchReportService(
+                    resolve_igdb_profile_source_service(),
+                    SteamStoreProductPageService(
+                        steam_store_transport or HttpxSteamStoreTransport()
+                    ),
+                    SteamUserReviewsService(
+                        steam_user_reviews_transport or HttpxSteamUserReviewsTransport()
+                    ),
+                    runtime_settings,
+                    handoff_coordinator=(
+                        resolved_regeneration_player_feedback_handoff_coordinator
+                    ),
+                    run_guard=resolved_selected_igdb_steam_report_service.run_guard,
+                )
+            )
+        return resolved_feedback_regeneration_report_service
+
+    resolved_feedback_regeneration_browser_report_service = (
+        selected_igdb_steam_player_feedback_regeneration_browser_report_service
+    )
+
+    def resolve_feedback_regeneration_browser_report_service() -> (
+        SelectedIgdbSteamPlayerFeedbackBrowserResearchReportService
+    ):
+        nonlocal resolved_feedback_regeneration_browser_report_service
+        if resolved_feedback_regeneration_browser_report_service is None:
+            resolved_feedback_regeneration_browser_report_service = (
+                SelectedIgdbSteamPlayerFeedbackBrowserResearchReportService(
+                    resolve_igdb_profile_source_service(),
+                    resolved_regeneration_player_feedback_handoff_coordinator,
+                    resolve_feedback_regeneration_report_service(),
+                    resolved_selected_igdb_steam_report_service.run_guard,
+                )
+            )
+        return resolved_feedback_regeneration_browser_report_service
+
     backend = FastAPI(
         title="Game Market Intelligence Agent Local Backend",
         version="0.1.0",
@@ -1111,6 +1271,13 @@ def create_app(
         regeneration_descriptor: AutomaticReportRegenerationDescriptor,
         response_too_large_message: str,
         warnings: Sequence[ApiWarning] = (),
+        lineage: AutomaticReportHistoryLineageRequest = (
+            AutomaticReportHistoryLineageRequest(
+                refinement_kind="initial",
+                parent_report_id=None,
+                refinement_note=None,
+            )
+        ),
     ) -> JSONResponse:
         existing_warnings = tuple(
             warning.model_dump(mode="json") for warning in warnings
@@ -1120,6 +1287,7 @@ def create_app(
                 data,
                 existing_warnings=existing_warnings,
                 regeneration_descriptor=regeneration_descriptor,
+                lineage=lineage,
                 service=resolve_report_history_service(),
                 response_byte_limit=MAX_RESEARCH_REPORT_API_RESPONSE_BYTES,
             )
@@ -1223,6 +1391,86 @@ def create_app(
             status_code=projected.status_code,
         )
 
+    def regeneration_binding(
+        context: AutomaticReportRegenerationContext,
+    ) -> RegenerationIntentBinding:
+        try:
+            request_from_regeneration_descriptor(context.regeneration_descriptor)
+            execution_kind, browser_capability = execution_kind_for_operation(
+                context.operation
+            )
+        except (ReportRegenerationDescriptorError, ValidationError) as exc:
+            raise ReportRegenerationIntentError(
+                "research_report_regeneration_unavailable",
+                "Same-scope regeneration is unavailable for this report.",
+            ) from exc
+        if (
+            context.regeneration_descriptor.operation != context.operation
+            or context.regeneration_descriptor.report_family != context.report_family
+        ):
+            raise ReportRegenerationIntentError(
+                "research_report_regeneration_unavailable",
+                "Same-scope regeneration is unavailable for this report.",
+            )
+        return RegenerationIntentBinding(
+            parent_report_id=context.report.report_id,
+            research_object_id=context.report.research_object_id,
+            research_object_title=context.report.research_object_title,
+            generation_operation=context.operation,
+            report_family=context.report_family,
+            regeneration_descriptor=context.regeneration_descriptor,
+            scope_sha256=context.scope_sha256,
+            execution_kind=execution_kind,
+            browser_capability=browser_capability,
+        )
+
+    def revalidate_regeneration_binding(
+        expected: RegenerationIntentBinding,
+    ) -> RegenerationIntentBinding:
+        service = resolve_report_history_service()
+        if service is None:
+            raise ReportRegenerationIntentError(
+                "research_report_regeneration_intent_stale",
+                "The same-scope regeneration intent is unavailable or stale.",
+            )
+        try:
+            current = regeneration_binding(
+                service.read_regeneration_context(expected.parent_report_id)
+            )
+        except (
+            AutomaticReportHistoryError,
+            ReportRegenerationDescriptorError,
+            ReportRegenerationIntentError,
+            ValidationError,
+        ):
+            raise ReportRegenerationIntentError(
+                "research_report_regeneration_intent_stale",
+                "The same-scope regeneration intent is unavailable or stale.",
+            ) from None
+        if current != expected:
+            raise ReportRegenerationIntentError(
+                "research_report_regeneration_intent_stale",
+                "The same-scope regeneration intent is unavailable or stale.",
+            )
+        return current
+
+    def regeneration_error_response(
+        error: ReportRegenerationIntentError,
+    ) -> JSONResponse:
+        return _json_response(
+            _error(cast(ErrorCategory, error.category), error.message),
+            status_code=error.status_code,
+        )
+
+    def regeneration_lineage(
+        binding: RegenerationIntentBinding,
+    ) -> AutomaticReportHistoryLineageRequest:
+        return AutomaticReportHistoryLineageRequest(
+            refinement_kind="rerun_same_scope",
+            parent_report_id=binding.parent_report_id,
+            refinement_note=None,
+        )
+
     @backend.middleware("http")
     async def _volatile_operations_no_store(
         request: Request,
@@ -1244,6 +1492,9 @@ def create_app(
                 IGDB_STEAM_STORE_USER_PAGE_PATH,
                 IGDB_STEAM_PLAYER_FEEDBACK_REPORT_PATH,
                 IGDB_STEAM_PLAYER_FEEDBACK_USER_PAGE_PATH,
+                REPORT_REGENERATION_DIRECT_RUN_PATH,
+                REPORT_REGENERATION_STEAM_STORE_USER_PAGE_PATH,
+                REPORT_REGENERATION_PLAYER_FEEDBACK_USER_PAGE_PATH,
             }
             or request.url.path == REPORT_HISTORY_PATH
             or request.url.path.startswith(f"{REPORT_HISTORY_PATH}/")
@@ -1391,6 +1642,10 @@ def create_app(
                     "research_report_history_list",
                     "research_report_history_read",
                     "research_report_history_delete",
+                    "research_report_regeneration_intent_create",
+                    "research_report_regeneration_direct_run",
+                    "research_report_regeneration_steam_store_browser_rehandoff",
+                    "research_report_regeneration_player_feedback_browser_rehandoff",
                 ],
             }
         )
@@ -2037,6 +2292,429 @@ def create_app(
             ],
         )
         return _json_response(envelope, status_code=result.status_code)
+
+    @backend.post(
+        REPORT_REGENERATION_INTENT_CREATE_PATH,
+        response_model=ApiEnvelope,
+    )
+    async def create_report_regeneration_intent(
+        report_id: str,
+        http_request: Request,
+    ) -> JSONResponse:
+        input_error = await history_request_input_error(
+            http_request, report_id=report_id
+        )
+        if input_error is not None:
+            return input_error
+        try:
+            context = required_report_history_service().read_regeneration_context(
+                report_id
+            )
+            issue = resolved_report_regeneration_intent_coordinator.create(
+                regeneration_binding(context)
+            )
+            data = regeneration_intent_data(issue)
+        except _ApiRequestError as exc:
+            return _api_request_error_response(exc)
+        except AutomaticReportHistoryError:
+            return regeneration_error_response(
+                ReportRegenerationIntentError(
+                    "research_report_regeneration_unavailable",
+                    "Same-scope regeneration is unavailable for this report.",
+                )
+            )
+        except ReportRegenerationIntentError as exc:
+            return regeneration_error_response(exc)
+        return history_success_response(
+            data,
+            response_byte_limit=MAX_REGENERATION_INTENT_RESPONSE_BYTES,
+        )
+
+    @backend.post(REPORT_REGENERATION_DIRECT_RUN_PATH, response_model=ApiEnvelope)
+    async def run_report_regeneration_intent(
+        http_request: Request,
+    ) -> JSONResponse:
+        try:
+            intent_request = await parse_regeneration_intent_run_request(http_request)
+        except ReportRegenerationApiError as exc:
+            return _json_response(
+                _error(cast(ErrorCategory, exc.category), exc.message),
+                status_code=exc.status_code,
+            )
+        try:
+            binding = resolved_report_regeneration_intent_coordinator.consume(
+                intent_request.regeneration_intent_id,
+                execution_kind="direct",
+                browser_capability=None,
+            )
+            binding = revalidate_regeneration_binding(binding)
+            report_request = request_from_regeneration_descriptor(
+                binding.regeneration_descriptor
+            )
+            warnings: list[ApiWarning] = []
+            if isinstance(report_request, SelectedIgdbResearchReportRequest):
+                igdb_result = await resolved_selected_igdb_report_service.run(
+                    report_request
+                )
+                data = selected_igdb_research_report_run_data(
+                    report_request, igdb_result
+                )
+                response_too_large_message = (
+                    "The regenerated selected-game automatic-report response exceeded "
+                    "its bounded size."
+                )
+            elif isinstance(report_request, SelectedWikidataResearchReportRequest):
+                wikidata_result = await resolved_selected_wikidata_report_service.run(
+                    report_request
+                )
+                data = selected_wikidata_research_report_run_data(
+                    report_request, wikidata_result
+                )
+                response_too_large_message = (
+                    "The regenerated exact-QID automatic-report response exceeded its "
+                    "bounded size."
+                )
+            elif isinstance(report_request, SelectedIgdbWikidataResearchReportRequest):
+                combined_result = (
+                    await resolve_selected_igdb_wikidata_report_service().run(
+                        report_request
+                    )
+                )
+                data = selected_igdb_wikidata_research_report_run_data(
+                    report_request, combined_result
+                )
+                warnings = [
+                    ApiWarning(
+                        category=warning,
+                        message=(
+                            "The fresh cross-source relation could not be revalidated; "
+                            "source-local report coverage remains explicit."
+                        ),
+                    )
+                    for warning in combined_result.warnings
+                ]
+                response_too_large_message = (
+                    "The regenerated combined exact-source automatic-report response "
+                    "exceeded its bounded size."
+                )
+            elif isinstance(report_request, SelectedIgdbSteamResearchReportRequest):
+                if binding.generation_operation == (
+                    "research_report_igdb_steam_store_profile_run"
+                ):
+                    steam_result = await (
+                        resolve_steam_regeneration_report_service().run(report_request)
+                    )
+                    data = selected_igdb_steam_research_report_run_data(
+                        report_request, steam_result
+                    )
+                    response_too_large_message = (
+                        "The regenerated limited multi-source automatic-report "
+                        "response exceeded its bounded size."
+                    )
+                elif binding.generation_operation == (
+                    "research_report_igdb_steam_store_player_feedback_run"
+                ):
+
+                    async def disconnected() -> bool:
+                        return await http_request.is_disconnected()
+
+                    feedback_service = resolve_feedback_regeneration_report_service()
+                    feedback_result = await feedback_service.run(
+                        report_request,
+                        cancel_probe=disconnected,
+                    )
+                    data = selected_igdb_steam_player_feedback_run_data(
+                        report_request, feedback_result
+                    )
+                    warnings = [
+                        ApiWarning(category=category, message=message)
+                        for category, message in (
+                            player_feedback_current_response_warnings(feedback_result)
+                        )
+                    ]
+                    response_too_large_message = (
+                        "The regenerated bilingual player-feedback response exceeded "
+                        "its bounded size."
+                    )
+                else:
+                    raise ReportRegenerationIntentError(
+                        "research_report_regeneration_intent_stale",
+                        "The same-scope regeneration intent is unavailable or stale.",
+                    )
+            else:
+                raise ReportRegenerationIntentError(
+                    "research_report_regeneration_intent_stale",
+                    "The same-scope regeneration intent is unavailable or stale.",
+                )
+        except ReportRegenerationDescriptorError:
+            return regeneration_error_response(
+                ReportRegenerationIntentError(
+                    "research_report_regeneration_intent_stale",
+                    "The same-scope regeneration intent is unavailable or stale.",
+                )
+            )
+        except ReportRegenerationIntentError as exc:
+            return regeneration_error_response(exc)
+        except (
+            SelectedIgdbResearchReportError,
+            SelectedWikidataResearchReportError,
+            SelectedIgdbWikidataResearchReportError,
+            SelectedIgdbSteamResearchReportError,
+            SelectedIgdbSteamPlayerFeedbackResearchReportError,
+        ) as exc:
+            return _json_response(
+                _error(
+                    cast(ErrorCategory, exc.category),
+                    exc.message,
+                    field=getattr(exc, "field", None),
+                ),
+                status_code=exc.status_code,
+            )
+        except (
+            IgdbGameProfileSourceError,
+            WikidataGameProfileSourceError,
+            SteamStoreProductPageError,
+        ) as exc:
+            return _json_response(
+                _error(
+                    cast(ErrorCategory, exc.category),
+                    exc.message,
+                    field=getattr(exc, "field", None),
+                ),
+                status_code=exc.status_code,
+            )
+        except ResearchReportPipelineError as exc:
+            return _research_report_error_response(
+                exc,
+                unexpected_message="The same-scope regeneration failed safely.",
+            )
+        return captured_report_response(
+            data,
+            regeneration_descriptor=binding.regeneration_descriptor,
+            response_too_large_message=response_too_large_message,
+            warnings=warnings,
+            lineage=regeneration_lineage(binding),
+        )
+
+    async def run_browser_assisted_report_regeneration(
+        http_request: Request,
+        *,
+        capability: Literal["steam_store_profile", "player_feedback"],
+    ) -> JSONResponse:
+        try:
+            handoff_request = await parse_regeneration_browser_request(http_request)
+        except ReportRegenerationApiError as exc:
+            return _json_response(
+                _error(cast(ErrorCategory, exc.category), exc.message),
+                status_code=exc.status_code,
+            )
+        handoff_coordinator = (
+            resolved_regeneration_steam_handoff_coordinator
+            if capability == "steam_store_profile"
+            else resolved_regeneration_player_feedback_handoff_coordinator
+        )
+        try:
+            if isinstance(handoff_request, RegenerationBrowserBeginRequest):
+                binding = resolved_report_regeneration_intent_coordinator.consume(
+                    handoff_request.regeneration_intent_id,
+                    execution_kind="browser_assisted",
+                    browser_capability=capability,
+                )
+                binding = revalidate_regeneration_binding(binding)
+                composite = request_from_regeneration_descriptor(
+                    binding.regeneration_descriptor
+                )
+                if not isinstance(composite, SteamBrowserResearchComposite):
+                    raise ReportRegenerationIntentError(
+                        "research_report_regeneration_intent_stale",
+                        "The same-scope regeneration intent is unavailable or stale.",
+                    )
+                handoff_coordinator.register_eligibility(composite)
+                issue = handoff_coordinator.begin(composite)
+                resolved_report_regeneration_browser_context_coordinator.bind(
+                    issue.pairing_id,
+                    binding,
+                    composite,
+                    capability,
+                )
+                return _json_response(
+                    _success(regeneration_browser_pairing_data(issue, capability)),
+                    status_code=200,
+                )
+            if isinstance(handoff_request, SteamBrowserHandoffCancelRequest):
+                handoff_coordinator.cancel(handoff_request)
+                resolved_report_regeneration_browser_context_coordinator.cancel(
+                    handoff_request.pairing_id
+                )
+                if handoff_request.cancel_reason == (
+                    "source_age_assurance_unsupported"
+                ):
+                    return _json_response(
+                        _error(
+                            "source_age_assurance_unsupported",
+                            "Account- or payment-linked age assurance is unsupported; "
+                            "this result records only the user's explicit declaration.",
+                        ),
+                        status_code=409,
+                    )
+                return _json_response(
+                    _success(
+                        regeneration_browser_cancel_data(handoff_request, capability)
+                    ),
+                    status_code=200,
+                )
+            if not isinstance(handoff_request, SteamBrowserHandoffSubmitRequest):
+                raise RuntimeError("Unexpected regeneration browser handoff stage")
+            submission = SteamBrowserSubmission.from_request(handoff_request)
+            handoff_coordinator.validate_submission(submission)
+            context = resolved_report_regeneration_browser_context_coordinator.validate(
+                submission.pairing_id,
+                browser_capability=capability,
+                composite=submission.composite,
+            )
+            try:
+                binding = revalidate_regeneration_binding(context.binding)
+                composite = request_from_regeneration_descriptor(
+                    binding.regeneration_descriptor
+                )
+                if composite != submission.composite:
+                    raise ReportRegenerationIntentError(
+                        "research_report_regeneration_intent_stale",
+                        "The same-scope regeneration intent is unavailable or stale.",
+                    )
+            except (
+                ReportRegenerationDescriptorError,
+                ReportRegenerationIntentError,
+            ) as exc:
+                handoff_coordinator.consume_submission(submission)
+                resolved_report_regeneration_browser_context_coordinator.cancel(
+                    submission.pairing_id
+                )
+                if isinstance(exc, ReportRegenerationIntentError):
+                    raise
+                raise ReportRegenerationIntentError(
+                    "research_report_regeneration_intent_stale",
+                    "The same-scope regeneration intent is unavailable or stale.",
+                ) from None
+            resolved_report_regeneration_browser_context_coordinator.consume(
+                submission.pairing_id
+            )
+            if capability == "steam_store_profile":
+                profile_browser_service = (
+                    resolve_steam_regeneration_browser_report_service()
+                )
+                profile_browser_run = profile_browser_service.run(
+                    submission,
+                    handoff_request.page_html,
+                )
+                del handoff_request
+                profile_browser_result = await profile_browser_run
+                data = steam_browser_report_run_data(submission, profile_browser_result)
+                warnings: list[ApiWarning] = []
+                response_too_large_message = (
+                    "The regenerated browser-assisted automatic-report response "
+                    "exceeded its bounded size."
+                )
+            else:
+
+                async def disconnected() -> bool:
+                    return await http_request.is_disconnected()
+
+                feedback_browser_service = (
+                    resolve_feedback_regeneration_browser_report_service()
+                )
+                feedback_browser_run = feedback_browser_service.run(
+                    submission,
+                    handoff_request.page_html,
+                    cancel_probe=disconnected,
+                )
+                del handoff_request
+                feedback_browser_result = await feedback_browser_run
+                data = player_feedback_browser_report_run_data(
+                    submission, feedback_browser_result
+                )
+                warnings = [
+                    ApiWarning(category=category, message=message)
+                    for category, message in player_feedback_current_response_warnings(
+                        feedback_browser_result
+                    )
+                ]
+                response_too_large_message = (
+                    "The regenerated browser-assisted bilingual player-feedback "
+                    "response exceeded its bounded size."
+                )
+        except ReportRegenerationIntentError as exc:
+            return regeneration_error_response(exc)
+        except SteamBrowserHandoffError as exc:
+            return _json_response(
+                _error(cast(ErrorCategory, exc.category), exc.message, field=exc.field),
+                status_code=exc.status_code,
+            )
+        except (
+            SelectedIgdbSteamBrowserResearchReportError,
+            SelectedIgdbSteamPlayerFeedbackResearchReportError,
+        ) as exc:
+            return _json_response(
+                _error(
+                    cast(ErrorCategory, exc.category),
+                    exc.message,
+                    field=getattr(exc, "field", None),
+                ),
+                status_code=exc.status_code,
+            )
+        except SteamBrowserPageError as exc:
+            return _json_response(
+                _error(cast(ErrorCategory, exc.category), exc.message, field=exc.field),
+                status_code=exc.status_code,
+            )
+        except SteamStoreHtmlProjectionError as exc:
+            return _json_response(
+                _error(cast(ErrorCategory, exc.category), exc.message, field=exc.field),
+                status_code=(
+                    409 if exc.category == "source_identity_mismatch" else 502
+                ),
+            )
+        except IgdbGameProfileSourceError as exc:
+            return _json_response(
+                _error(cast(ErrorCategory, exc.category), exc.message),
+                status_code=exc.status_code,
+            )
+        except ResearchReportPipelineError as exc:
+            return _research_report_error_response(
+                exc,
+                unexpected_message=(
+                    "The browser-assisted same-scope regeneration failed safely."
+                ),
+            )
+        return captured_report_response(
+            data,
+            regeneration_descriptor=binding.regeneration_descriptor,
+            response_too_large_message=response_too_large_message,
+            warnings=warnings,
+            lineage=regeneration_lineage(binding),
+        )
+
+    @backend.post(
+        REPORT_REGENERATION_STEAM_STORE_USER_PAGE_PATH,
+        response_model=ApiEnvelope,
+    )
+    async def run_steam_store_browser_assisted_report_regeneration(
+        http_request: Request,
+    ) -> JSONResponse:
+        return await run_browser_assisted_report_regeneration(
+            http_request, capability="steam_store_profile"
+        )
+
+    @backend.post(
+        REPORT_REGENERATION_PLAYER_FEEDBACK_USER_PAGE_PATH,
+        response_model=ApiEnvelope,
+    )
+    async def run_player_feedback_browser_assisted_report_regeneration(
+        http_request: Request,
+    ) -> JSONResponse:
+        return await run_browser_assisted_report_regeneration(
+            http_request, capability="player_feedback"
+        )
 
     @backend.get(REPORT_HISTORY_PATH, response_model=ApiEnvelope)
     async def list_report_history(http_request: Request) -> JSONResponse:

@@ -48,18 +48,19 @@ nationality, residence, region, market, or representativeness. It does not alter
 either G9B or G9B.2.
 
 Current delivery surfaces are the CLI, a local-only FastAPI wrapper with exactly
-twenty-six backend operations and twenty-six health capabilities, and the complete React product/reviewer UI: the
-`Research a game` primary route with top-level `Saved work` and `Advanced tools`
-destinations. The
-optional Chrome/Edge WebExtension remains an auxiliary exact-local-origin Steam
-handoff. Initial mount requests backend health
-only. Saved work presents Recent reports and Custom Analysis records; Recent
+thirty backend operations and thirty health capabilities, and the complete React
+product/reviewer UI: the `Research a game` primary route with top-level `Saved work`
+and `Advanced tools` destinations. The optional Chrome/Edge WebExtension remains
+an auxiliary exact-local-origin Steam handoff. Initial mount requests backend
+health only. Saved work presents Recent reports and Custom Analysis records; Recent
 reports is an available nested-lazy continuity leaf over the configured backend's
 global latest five active eligible reports. The overview makes no history request;
 only explicit Recent reports entry lists history, and explicit item/delete actions
-read or delete one record. Reopen makes no provider/source/model request. New
-history saves contain G12.4A's private backend-owned same-scope descriptor, but
-there is no public regenerate/refine action. Custom Analysis records uses the
+read or delete one record. Reopen itself makes no provider/source/model request.
+New history saves contain G12.4A's private backend-owned same-scope descriptor;
+G12.4B lets an active eligible v2 detail create one single-use intent and run the
+exact saved request, with a brand-new WebExtension handoff for browser families.
+Custom Analysis records uses the
 existing Project Records contract and loads only after explicit entry. Game identity diagnostics, Exact-ID
 IGDB compatibility, Manual research, Custom analysis, and Examples and technical
 demos are secondary Advanced tools. Diagnostics are request-free and state-read-only; the
@@ -290,9 +291,10 @@ is a successful replacement, not terminal invalidation.
 Close with the chronology: G11A adds the sole twenty-first API operation, G11B the
 sole twenty-second, and G11C the sole twenty-third. G11C.1 and G11D add none.
 G12.2 later adds history list/read/delete as operations 24–26 and four history
-capabilities, so current inventory is 26/26. G12.3 consumes those unchanged APIs
-in React without adding an operation or capability. Refinement, live-provider
-acceptance, and wider source orchestration remain separately gated.
+capabilities; G12.3 consumes those unchanged APIs in React. G12.4B adds operations
+27–30 and four capabilities for one v2 single-use same-scope action, bringing the
+current inventory to 30/30. Arbitrary refinement, live-provider acceptance, and
+wider source orchestration remain separately gated.
 
 ## Optional selected Wikidata-only primary-route report demo
 
@@ -508,18 +510,23 @@ demo.
    review sample—not general multi-source research, representative market evidence,
    credibility judgment, or provider acceptance. Unavailable review pairs remain
    in the same report workflow and never cause a G9B fallback.
-4. **Saved work and report continuity — 1:20.** Open **Saved work**, confirm
+4. **Saved work and report continuity — 1:40.** Open **Saved work**, confirm
    heading focus, exactly two available cards, and zero additional requests. Open
    **Recent reports** explicitly; only now should the global latest-five list load.
    Reopen the just-generated report, confirm the same Report/Evidence/Markdown/JSON
    content and read-only lineage, then activate the exact stored Markdown/JSON
    downloads. State that reopen made no provider, source, model, save, or generation
-   request. Open the delete confirmation to show one-record, non-cascading,
-   best-effort deletion and privacy copy; cancel for the standard demo, or confirm
-   only in a disposable synthetic history. Return to Saved work and open **Custom
-   Analysis records** only after noting that it is supplied-input metadata plus
-   optional analyst decision continuity, not full reports, raw uploads, or report
-   history.
+   request. For an eligible v2 detail, open **Regenerate same scope**, review the
+   fresh-source/provider-cost/immutable-parent disclosure, then cancel and confirm
+   exact opener focus plus zero request. In the fixture-backed acceptance, confirm
+   once: show the explicit execution status, the separate current regenerated
+   result, unchanged parent detail, and Refresh guidance. Browser families must use
+   a brand-new extension handoff; no prior pairing or captured page is reused. Open
+   the delete confirmation to show one-record, non-cascading, best-effort deletion
+   and privacy copy; cancel for the standard demo, or confirm only in a disposable
+   synthetic history. Return to Saved work and open **Custom Analysis records** only
+   after noting that it is supplied-input metadata plus optional analyst decision
+   continuity, not full reports, raw uploads, or report history.
 5. **Advanced shell — 0:45.** Open **Advanced tools**, confirm heading focus and
    the five cards, then return to research and confirm the selected report, current
    tab, and inspector state remain valid. Navigation makes no request and writes no
@@ -538,9 +545,10 @@ demo.
    confirm Exact-ID IGDB compatibility remains isolated. Open the example leaves.
    Analysis examples alone loads Hades/Trails. Automatic report technical demo
    alone loads the synthetic G1/G2 catalogue and never auto-runs. Close on the
-   boundary: G11D itself added no provider request shape or report schema; G12.2
-   brings the current inventory to 26 operations and 26 capabilities, while G12.3
-   adds only the nested-lazy React history client and read-only continuity surface.
+   boundary: G11D itself added no provider request shape or report schema; G12.4B
+   brings the current inventory to 30 operations and 30 capabilities. Its four-route
+   addition is limited to v2 same-scope regeneration; it adds no source family,
+   report schema, arbitrary refinement, persistence model, or retention expansion.
 
 The proof is the simpler primary route plus explicit secondary tools while all
 existing ownership, request, evidence, and retention contracts remain bounded.
@@ -632,7 +640,7 @@ and never show its values. If port 8000 is already owned, select an available
 loopback port and set `VITE_GMI_BACKEND_ORIGIN` for the frontend process to the
 same origin.
 
-The twenty-six current backend operations are:
+The thirty current backend operations are:
 
 ```text
 GET /api/health
@@ -661,6 +669,10 @@ DELETE /api/projects/{project_id}
 GET /api/research-reports/history
 GET /api/research-reports/history/{report_id}
 DELETE /api/research-reports/history/{report_id}
+POST /api/research-reports/history/{report_id}/regeneration-intents
+POST /api/research-reports/regeneration-intents/run
+POST /api/research-reports/regeneration-intents/igdb-steam-store-profile/user-page
+POST /api/research-reports/regeneration-intents/igdb-steam-store-player-feedback/user-page
 ```
 
 Set `GMI_PROJECT_STORAGE_ROOT` to an explicit local directory in the backend
@@ -936,9 +948,9 @@ load/rerun. React can add one metadata-only record or explicitly include the
 bounded private decision projection. Separately, configured automatic-report
 history retains exact eligible public artifacts under the global latest-five
 policy. No surface copies raw upload files or full paths, makes saved decisions
-analysis input, or provides CLI load/rerun, saved-file recovery, automatic rerun,
-decision editing/history, general run history beyond that bounded report history,
-or full project management.
+analysis input, or provides CLI load/rerun, saved-file recovery, scope-changing or
+bulk rerun, decision editing/history, general run history beyond that bounded
+report history, or full project management.
 
 ## What to inspect
 
@@ -1008,15 +1020,16 @@ profile in a separate limited internal run, while G10B owns the normal bounded
 Steam player-feedback result. Any additional source, broader player reviews,
 competitor/market/recent-announcement research, representative-market
 interpretation, true IGDB + Wikidata + Steam orchestration, cache, background job,
-public regeneration/refinement, and generic connectors remain absent.
+arbitrary scope-changing regeneration/refinement, and generic connectors remain
+absent.
 
 Do not imply a durable candidate registry, multiple or named drafts, autosave,
-arbitrary React project editing, saved-file recovery, automatic rerun, general
-run history, decision edit/resave/history, cross-run identity/inheritance,
-comparison, replay, historical or multi-record analyst decision export, draft
-history/migration/export, retention beyond the automatic global latest five,
-copied raw upload files, application-layer encryption, secure erase, or backend/
-API behavior beyond the twenty-six current operations. The context handoff remains display-safe; Custom
+arbitrary React project editing, saved-file recovery, scope-changing or bulk rerun,
+general run history, decision edit/resave/history, cross-run identity/inheritance,
+comparison, historical or multi-record analyst decision export, draft history/
+migration/export, retention beyond the automatic global latest five, copied raw
+upload files, application-layer encryption, secure erase, or backend/API behavior
+beyond the thirty current operations. The context handoff remains display-safe; Custom
 retains fresh-file preview/run and unchanged C10A/C10A.1 multipart contracts.
 
 Do not imply automatic analysis from saved metadata. React saved-context flows

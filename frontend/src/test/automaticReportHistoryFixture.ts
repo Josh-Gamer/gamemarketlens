@@ -116,6 +116,11 @@ function ordinaryHistoryReadData(
       ...baseMetadata(published, history),
       operation_metadata: operationMetadata
     },
+    regeneration_eligibility: {
+      status: "available",
+      execution_kind: operation.includes("browser_page")
+        ? "browser_assisted" : "direct"
+    },
     cleanup_pending: false
   };
 }
@@ -144,6 +149,7 @@ export function createIgdbHistoryReadData(
         browser_assisted: false
       }
     },
+    regeneration_eligibility: { status: "available", execution_kind: "direct" },
     cleanup_pending: false
   };
 }
@@ -185,6 +191,7 @@ export function createCombinedHistoryReadData(
         browser_assisted: false
       }
     },
+    regeneration_eligibility: { status: "available", execution_kind: "direct" },
     cleanup_pending: false
   };
 }
@@ -266,6 +273,7 @@ export function createCombinedPartialHistoryReadData(
         browser_assisted: false
       }
     },
+    regeneration_eligibility: { status: "available", execution_kind: "direct" },
     cleanup_pending: false
   };
 }

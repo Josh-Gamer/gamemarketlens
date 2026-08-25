@@ -368,7 +368,7 @@ def test_no_store_applies_to_framework_method_errors_on_the_source_path() -> Non
     assert fake.calls == []
 
 
-def test_backend_has_exactly_twenty_six_approved_method_path_operations() -> None:
+def test_backend_has_exactly_thirty_approved_method_path_operations() -> None:
     fake = _FakeClient({})
     app = _client(fake).app
     assert isinstance(app, FastAPI)
@@ -397,6 +397,19 @@ def test_backend_has_exactly_twenty_six_approved_method_path_operations() -> Non
         ("GET", "/api/research-reports/history"),
         ("GET", "/api/research-reports/history/{report_id}"),
         ("DELETE", "/api/research-reports/history/{report_id}"),
+        (
+            "POST",
+            "/api/research-reports/history/{report_id}/regeneration-intents",
+        ),
+        ("POST", "/api/research-reports/regeneration-intents/run"),
+        (
+            "POST",
+            "/api/research-reports/regeneration-intents/igdb-steam-store-profile/user-page",
+        ),
+        (
+            "POST",
+            "/api/research-reports/regeneration-intents/igdb-steam-store-player-feedback/user-page",
+        ),
         ("POST", "/api/custom/preview"),
         ("POST", "/api/custom/run"),
         ("POST", _PATH),

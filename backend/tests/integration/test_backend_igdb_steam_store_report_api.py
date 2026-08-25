@@ -921,17 +921,23 @@ def test_route_inventory_and_health_include_g10b_capabilities() -> None:
         if route.path.startswith("/api/")
     }
 
-    assert len(method_paths) == 26
+    assert len(method_paths) == 30
     assert ("POST", _PATH) in method_paths
     capabilities = client.get("/api/health").json()["data"]["capabilities"]
-    assert capabilities[-6:-4] == [
+    assert capabilities[-10:-8] == [
         "research_report_igdb_steam_store_player_feedback_run",
         "research_report_igdb_steam_store_player_feedback_browser_page_handoff",
     ]
-    assert capabilities[-4:] == [
+    assert capabilities[-8:-4] == [
         "research_report_history_capture",
         "research_report_history_list",
         "research_report_history_read",
         "research_report_history_delete",
     ]
-    assert len(capabilities) == 26
+    assert capabilities[-4:] == [
+        "research_report_regeneration_intent_create",
+        "research_report_regeneration_direct_run",
+        "research_report_regeneration_steam_store_browser_rehandoff",
+        "research_report_regeneration_player_feedback_browser_rehandoff",
+    ]
+    assert len(capabilities) == 30

@@ -21,6 +21,7 @@ from game_market_intel.research_reports.regeneration_descriptors import (
     AutomaticReportRegenerationDescriptor,
 )
 from game_market_intel.storage.errors import (
+    AutomaticReportHistoryRegenerationUnavailableError,
     AutomaticReportHistoryValidationError,
 )
 from game_market_intel.storage.report_history_local_json import (
@@ -30,6 +31,7 @@ from game_market_intel.storage.report_history_local_json import (
 from game_market_intel.storage.report_history_models import (
     AutomaticReportHistoryManifest,
     AutomaticReportHistoryResultMetadataRecord,
+    AutomaticReportHistoryResultMetadataV2,
 )
 
 
@@ -81,6 +83,14 @@ class AutomaticReportHistoryDetail(_ServiceModel):
     @property
     def report_json(self) -> str:
         return self.report_json_bytes.decode("utf-8", "strict")
+
+
+class AutomaticReportRegenerationContext(_ServiceModel):
+    report: AutomaticReportHistorySummary
+    operation: EligibleAutomaticReportOperation
+    report_family: AutomaticReportFamily
+    regeneration_descriptor: AutomaticReportRegenerationDescriptor
+    scope_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
 
 
 class AutomaticReportHistoryDeleteResult(_ServiceModel):
@@ -152,6 +162,25 @@ class AutomaticReportHistoryService:
         self, report_id: str
     ) -> AutomaticReportRegenerationDescriptor:
         return self._storage.read_regeneration_descriptor(report_id)
+
+    def read_regeneration_context(
+        self, report_id: str
+    ) -> AutomaticReportRegenerationContext:
+        detail = self.read(report_id)
+        metadata = detail.result_metadata
+        if detail.cleanup_pending or not isinstance(
+            metadata, AutomaticReportHistoryResultMetadataV2
+        ):
+            raise AutomaticReportHistoryRegenerationUnavailableError(
+                "Same-scope regeneration is unavailable for this history record."
+            )
+        return AutomaticReportRegenerationContext(
+            report=detail.report,
+            operation=metadata.operation,
+            report_family=metadata.report_family,
+            regeneration_descriptor=metadata.regeneration_descriptor,
+            scope_sha256=metadata.lineage.scope_sha256,
+        )
 
     def delete(self, report_id: str) -> AutomaticReportHistoryDeleteResult:
         result = self._storage.delete(report_id)

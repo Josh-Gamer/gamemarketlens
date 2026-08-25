@@ -357,6 +357,10 @@ def test_backend_app_imports_and_reports_local_health(
             "research_report_history_list",
             "research_report_history_read",
             "research_report_history_delete",
+            "research_report_regeneration_intent_create",
+            "research_report_regeneration_direct_run",
+            "research_report_regeneration_steam_store_browser_rehandoff",
+            "research_report_regeneration_player_feedback_browser_rehandoff",
         ],
     }
 
@@ -392,6 +396,10 @@ def test_backend_exposes_only_approved_local_mvp_paths(
         "/api/research-reports/igdb-steam-store-player-feedback/user-page",
         "/api/research-reports/history",
         "/api/research-reports/history/{report_id}",
+        "/api/research-reports/history/{report_id}/regeneration-intents",
+        "/api/research-reports/regeneration-intents/run",
+        "/api/research-reports/regeneration-intents/igdb-steam-store-profile/user-page",
+        "/api/research-reports/regeneration-intents/igdb-steam-store-player-feedback/user-page",
     }
 
 

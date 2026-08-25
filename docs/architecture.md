@@ -74,7 +74,10 @@ kinds reuse the same report, evidence, Markdown, JSON, download, navigation, and
 inspector presenter. Checked-in examples remain current-response-only. When the
 independent history root is configured, G12.2 captures the seven eligible selected-
 game public results after final validation; none creates a Project Record. G12.4A
-adds only private request-intent descriptors to new captured bundles.
+adds private descriptors and metadata/lineage v2 to new bundles. G12.4B lets one
+active eligible v2 detail create a ten-minute single-use intent and reacquire its
+exact request through five direct dispatches or two fresh isolated browser re-
+handoffs. A durable result is a new immutable child; the parent remains unchanged.
 
 G10B adds a separate direct report operation and a capability-isolated browser-
 continuation operation without widening G9B or G9B.2. After the same explicit
@@ -132,7 +135,7 @@ independent triangulation; language is not market or nationality. Implemented G1
 uses the required separate multi-reference review schema and explicit capability;
 it does not silently widen G9B. G12.2 later adds three history operations and
 capture delivery status without changing these source/report contracts. The
-current architecture therefore has twenty-six operations and twenty-six health
+current architecture therefore has thirty operations and thirty health
 capabilities.
 
 ## Delivery layers
@@ -172,7 +175,7 @@ and CLI saved-record load/rerun remains unavailable.
 
 ### Local FastAPI delivery wrapper
 
-The wrapper exposes exactly twenty-six current backend operations:
+The wrapper exposes exactly thirty current backend operations:
 
 ```text
 GET /api/health
@@ -201,6 +204,10 @@ POST /api/research-reports/igdb-steam-store-player-feedback/user-page
 GET /api/research-reports/history
 GET /api/research-reports/history/{report_id}
 DELETE /api/research-reports/history/{report_id}
+POST /api/research-reports/history/{report_id}/regeneration-intents
+POST /api/research-reports/regeneration-intents/run
+POST /api/research-reports/regeneration-intents/igdb-steam-store-profile/user-page
+POST /api/research-reports/regeneration-intents/igdb-steam-store-player-feedback/user-page
 ```
 
 It reuses the example registry, custom preview/ingestion helpers, shared
@@ -472,9 +479,14 @@ Custom, and automatic-report owners remain single mounted instances, so ordinary
 destination round trips preserve their lawful state. Custom Analysis records mounts
 only after its first explicit Saved work leaf entry and remains mounted thereafter. The
 Recent reports leaf follows the same mounted-but-hidden continuity while owning
-independent visited, focus, abort, and refresh state. Its strict client accepts
-only exact list/read/delete data, cross-validates ordinary and combined public
-reports, and fails the entire detail closed on any relationship error. The
+independent visited, focus, abort, and refresh state. Its strict client validates
+exact list/read/delete data plus the backend-owned v2 regeneration eligibility
+projection and fails the entire detail closed on any relationship error. The
+regeneration module remains inside this nested-lazy owner. Confirmation creates
+one intent; direct execution reuses the existing family service, while browser
+execution creates a capability-isolated new pairing and retains secrets only in
+React refs. The fresh result uses the shared current-response presenter and does
+not auto-refresh, read, or open its durable child. The
 checked-in analysis catalogue loads once only from the Analysis examples leaf; the
 synthetic automatic-report catalogue loads once only from the Automatic report
 technical demo leaf. Neither catalogue auto-runs. One strict automatic-report
@@ -636,7 +648,7 @@ no request, application persistence, report/schema field, or historical/D1
 export. Raw Markdown/JSON tabs and downloads remain unchanged. The structured
 Review does not reproduce the report's competitor matrix; the complete matrix
 and report limitation wording remain in raw Markdown. CLI result presentation is
-unchanged. The local FastAPI wrapper now exposes exactly twenty-six operations;
+unchanged. The local FastAPI wrapper now exposes exactly thirty operations;
 the D1 read is Project Records-only and current-response downloads alone do not
 add Project Record Markdown/JSON snapshot retention. Automatic-report history is
 a separate explicitly configured storage contract.
@@ -804,7 +816,7 @@ does not replace the primary current result. Downloads use the stored Markdown
 and `JSON.stringify(json_export, null, 2) + "\n"`; confirmed deletion is one-
 record, non-cascading, and best-effort. It cannot reuse Project Records or browser
 storage. The FastAPI
-inventory is exactly twenty-six method/path operations and twenty-six health
+inventory is exactly thirty method/path operations and thirty health
 capabilities.
 
 App owns only cross-mode navigation, typed one-time handoff identity, and
@@ -869,7 +881,7 @@ approval. Historical chronology is maintained in
 [the milestone history](history/milestone_history.md). Backend/API and React
 planning remain useful for deferred operation families, project records,
 retention, deployment, and production questions, but the current architecture
-ends at the twenty-six local backend operations and the shipped delivery surfaces.
+ends at the thirty local backend operations and the shipped delivery surfaces.
 
 ## Current runtime flow
 
@@ -902,7 +914,7 @@ flowchart TD
         CLCUSTOM -->|"--save-project + explicit root"| CLREC
     end
 
-    subgraph HTTP["Local-only FastAPI delivery wrapper: twenty-six current backend operations"]
+    subgraph HTTP["Local-only FastAPI delivery wrapper: thirty current backend operations"]
         HEALTH["GET /api/health"]
         CATALOG["GET /api/examples"]
         EXRUN["POST /api/examples/{example_id}/run"]
@@ -929,6 +941,10 @@ flowchart TD
         RHISTORY["GET /api/research-reports/history"]
         RHISTORYREAD["GET /api/research-reports/history/{report_id}"]
         RHISTORYDELETE["DELETE /api/research-reports/history/{report_id}"]
+        RINTENT["POST /api/research-reports/history/{report_id}/regeneration-intents"]
+        RRERUN["POST /api/research-reports/regeneration-intents/run"]
+        RPROFILEPAGE["POST /api/research-reports/regeneration-intents/igdb-steam-store-profile/user-page"]
+        RFEEDBACKPAGE["POST /api/research-reports/regeneration-intents/igdb-steam-store-player-feedback/user-page"]
         EXRUN --> EXROUTE
         CUPRE --> PREVIEW
         CURHTTP --> CURUN
@@ -961,6 +977,9 @@ flowchart TD
         RXSAVE["Metadata save or explicit decision-continuity capture"]
         RXPROJECTS["Display-safe Project Records list/show/delete"]
         RXHIST["Separate read-only historical decision view"]
+        RXRECENT["Nested-lazy Recent reports list and immutable detail"]
+        RXREGENPAIR["Regeneration-only marker + token ref + exact message guard"]
+        RXREGENRESULT["Distinct same-scope current response"]
         RXHANDOFF["Typed display-safe saved-context handoff"]
         REACT --> HEALTH
         REACT -->|"one explicit aggregate Search"| G11ARESOLVE
@@ -1004,6 +1023,19 @@ flowchart TD
         RXTRIAGE -->|"explicit save-time immutable capture"| RXSAVE
         RXSAVE --> PCREATE
         REACT --> RXPROJECTS
+        REACT -->|"explicit Saved work leaf"| RXRECENT
+        RXRECENT --> RHISTORY
+        RXRECENT -->|"explicit immutable detail"| RHISTORYREAD
+        RXRECENT -->|"confirmed one-record delete"| RHISTORYDELETE
+        RXRECENT -->|"eligible v2 confirmation"| RINTENT
+        RINTENT -->|"five direct families"| RRERUN
+        RINTENT -->|"fresh profile browser pairing"| RPROFILEPAGE
+        RINTENT -->|"fresh feedback browser pairing"| RFEEDBACKPAGE
+        RRERUN --> RXREGENRESULT
+        RPROFILEPAGE --> RXREGENPAIR
+        RFEEDBACKPAGE --> RXREGENPAIR
+        RPROFILEPAGE --> RXREGENRESULT
+        RFEEDBACKPAGE --> RXREGENRESULT
         RXPROJECTS --> PLIST
         RXPROJECTS --> PSHOW
         RXPROJECTS -->|"explicit Open saved decision"| DREAD
@@ -1020,8 +1052,11 @@ flowchart TD
         EXTPOPUP -->|"activeTab + scripting; explicit user click"| EXTCAPTURE
         EXTCAPTURE -->|"no fetch, storage, Cookie, or backend call"| EXTBRIDGE
         EXTBRIDGE --> RXBROWSERPAIR
+        EXTBRIDGE --> RXREGENPAIR
         RXBROWSERPAIR -->|"ordinary React API submit/cancel"| G9BUSERPAGE
         RXBROWSERPAIR -->|"capability-matched React submit/cancel"| G10BUSERPAGE
+        RXREGENPAIR -->|"profile regeneration submit/cancel"| RPROFILEPAGE
+        RXREGENPAIR -->|"feedback regeneration submit/cancel"| RFEEDBACKPAGE
     end
 
     subgraph STORE["Explicit-root private project persistence"]
@@ -1158,9 +1193,11 @@ volatile validated material from its bounded exact-ID source; a G9B run first
 creates that IGDB material, then one strictly projected Steam Store material, and
 publishes neither unless the complete two-source run succeeds. All call the same
 core and presenter. Current results remain React memory, while a separately
-configured history root may capture only the final eligible public artifacts;
-G12.4A adds a private stable request-intent descriptor to new captures without
-retaining raw source material.
+configured history root may capture only the final eligible public artifacts.
+G12.4A adds a private stable request descriptor to new captures without retaining
+raw source material. G12.4B reconstructs that exact request only after a single-
+use intent is consumed; it reacquires all sources and never reads prior source or
+provider payloads from history.
 
 ## Current execution sequence
 
@@ -1304,8 +1341,8 @@ account, storage, history, URL-state, or persistence edge.
 | `research_reports/steam_store_source_projection.py`, `research_reports/steam_store_fact_projector.py` | Own the typed Steam Store source projection and deterministic fact slots under the G9B budget |
 | `sources/steam_news.py` | Fixed public Steam News transport, bounds, validation, and safe candidate projection |
 | `identity/` | Strict IGDB and Wikidata identity models; provider-neutral IGDB Model D service/adapter/transport; separate bounded Wikidata service/transport and guard; G11A deterministic provider-record projection and non-destructive match aggregation |
-| `api/` | Twenty-six-operation local-only FastAPI wrapper with strict source, identity, G11A aggregate match, G11B exact-QID Wikidata profile report, G11C combined/partial IGDB + Wikidata profile report, project, G2 example-report, G4 selected-report, G9B/G10B direct reports, user-page mappings, and automatic-report history list/read/delete |
-| `frontend/` | One continuous provider-neutral `Research a game` default path, explicit selected identity, IGDB-only/Wikidata-only/combined profile dispatch, compatible separate Steam binding/result family, five secondary `Advanced tools`, read-only diagnostics, isolated exact-ID IGDB compatibility, process-memory-only browser pairing, current-response review, nested-lazy Recent reports reopen/download/delete, read-only Custom Analysis history, MUI foundation, bounded Manual Intake mapping, and separate browser-local draft |
+| `api/` | Thirty-operation local-only FastAPI wrapper with strict source, identity, aggregate/profile reports, projects, examples, direct/browser selected reports, automatic-report history, and four same-scope regeneration operations |
+| `frontend/` | One continuous provider-neutral `Research a game` path, selected profile/Steam results, five `Advanced tools`, nested-lazy Recent reports reopen/download/delete plus v2 single-use same-scope regeneration and fresh browser re-handoff, read-only Custom Analysis history, MUI, bounded Manual Intake, and a separate browser-local draft |
 | `webextension/` | Shared browser-neutral TypeScript contracts plus Chromium production/offline-test adapters for one explicit active-tab capsule handoff through React; generated builds remain untracked |
 | `cli.py` | Non-interactive Examples, Custom, preview, outputs, and optional record commands |
 
@@ -1510,7 +1547,7 @@ All automated verification remains offline. Coverage is organized by contract:
 - mock-default and fake-client OpenAI provider behavior;
 - checked-in Hades/Trails examples and repository-owned Custom format templates;
 - CLI Examples, Custom, preview, output, and explicit-root record commands;
-- FastAPI app creation, exactly twenty-six current operations, safe envelopes,
+- FastAPI app creation, exactly thirty current operations, safe envelopes,
   shared-service reuse, multipart limits, metadata/continuity create idempotency
   and conflict, explicit no-store reads, no-orphan behavior, privacy leakage
   controls, G2 registry/run/export/size validation; G4 strict body/source/result
@@ -1651,7 +1688,7 @@ flowchart TD
     SYNTH["G1: fixture/OpenAI fixed-report synthesizer"]
     CLAIMS["G1: validated Report Claims, claim-*"]
     REPORT["G1: current-run Markdown/JSON report"]
-    HISTORY["G12.1-G12.4A: latest-five storage, capture, UI, and private v2 scope"]
+    HISTORY["G12.1-G12.4B: latest-five history, private v2 scope, and same-scope rerun"]
     REFINE["Planned optional refinement / analyst override"]
     CURRENT["Existing analysis service: Examples, Custom, cmp-* / fb-*, schema 3c.3"]
 
@@ -1729,8 +1766,10 @@ Current and planned ownership remain thin at delivery edges:
   report-history root is independent from Project Records. G12.3 owns the nested-
   lazy read-only Recent reports client, reopen, exact stored download, and confirmed
   delete UI. G12.4A adds strict private descriptors and metadata/lineage v2 for new
-  saves while preserving exact v1 read/list/download/delete behavior; it adds no
-  public regeneration action.
+  saves while preserving exact v1 read/list/download/delete behavior. G12.4B adds
+  the v2-only, single-use **Regenerate same scope** action with five direct family
+  dispatches and two fresh browser re-handoffs. The four new routes/capabilities
+  bring the exact inventory to 30/30 without changing existing report schemas.
 - The future G0 UI collects game selection, starts or cancels generation, and
   presents progress, reports, evidence, history, and optional refinement; it does
   not create a second source, evidence, or analysis path.
@@ -1751,7 +1790,9 @@ Current and planned ownership remain thin at delivery edges:
 - The shipped G12.1/G12.2 report-history service owns immutable publication,
   global latest-five eviction, capture, and bounded backend list/read/delete.
   G12.3 owns React browse/reopen/exact-download/delete; G12.4A owns the private
-  descriptor plus v1/v2 metadata and lineage dispatch foundation.
+  descriptor plus v1/v2 metadata and lineage dispatch foundation. G12.4B owns
+  single-use intent authority, exact request reconstruction, regeneration dispatch,
+  browser-private parent context, and current-response React continuity.
 - The existing analysis service remains authoritative during migration for
   Examples, Custom Analysis, normalized `cmp-*` / `fb-*`, deterministic analyzers,
   citation validation, and schema `3c.3` output.
@@ -1801,11 +1842,13 @@ only.
 G0's bounded latest-five history direction is now partially implemented by
 G12.1-G12.3 for the seven eligible selected-game families. G12.4A adds a private
 same-scope descriptor and versioned metadata foundation for new saves while exact
-v1 bundles remain readable. Current Project Records remain metadata-only by default
-with the narrow D1 opt-in decision projection; they do not store full reports,
-expose automatic-report history endpoints, or perform its eviction. Any public
-regeneration/refinement action, additional retention rule, storage migration, or
-API operation still requires separate approval.
+v1 bundles remain readable. G12.4B implements only the explicit v2 same-scope
+regeneration action; it creates a new report and never edits scope or the parent.
+Current Project Records remain metadata-only by default with the narrow D1 opt-in
+decision projection; they do not store full reports, expose automatic-report
+history endpoints, or perform its eviction. Arbitrary refinement, an additional
+retention rule, storage migration, or another API operation still requires
+separate approval.
 
 ## Phase 6G-G11 staged boundary — G11A through G11D implemented
 
@@ -1814,7 +1857,7 @@ remains planning authority for the staged game-first identity family. G11A first
 introduced one isolated technical-preview aggregate; G11B/G11B.1 and G11C/G11C.1
 added the profile/report seams. G11D now owns the ordinary provider-neutral route:
 one aggregate Search, one selected identity, and IGDB-only, Wikidata-only, or
-combined profile dispatch. G12.2 later brought the API to exactly twenty-six operations.
+combined profile dispatch. G12.4B later brought the API to exactly thirty operations.
 
 The implemented current ownership is:
 
@@ -1909,14 +1952,14 @@ after the exact redirect. Steam search/discovery/auto-match/fallback, manual HTM
 fallback, Firefox/Safari packages, extension-store distribution, crawlers,
 candidate-URL following, freshness, source scoring, candidate registries,
 runtime review queues, packet import, arbitrary React project editing, saved-file
-recovery, automatic saved-record rerun, CLI load/rerun, durable general run history,
-full generated report snapshots, copied raw inputs, decision edit/resave/history,
-cross-run matching or inheritance, comparison, replay, historical or multi-record
-analyst decision export, backend/API operations beyond the current twenty-six,
+recovery, scope-changing or bulk saved-record rerun, CLI load/rerun, durable general
+run history, full generated report snapshots, copied raw inputs, decision edit/
+resave/history, cross-run matching or inheritance, comparison, historical or multi-
+record analyst decision export, backend/API operations beyond the current thirty,
 generated clients, auth, Docker, deployment, background jobs, multi-user features,
-any additional live automatic-report source, broader player-review/competitor/market/recent-
-announcement collection, analyzer or accepted-evidence expansion, public report
-regeneration/refinement, retention beyond the global latest five, and report/schema
+any additional live automatic-report source, broader player-review/competitor/market/
+recent-announcement collection, analyzer or accepted-evidence expansion, arbitrary
+report refinement, retention beyond the global latest five, and report/schema
 changes beyond the current isolated contracts.
 
 Future work must arrive through separately approved bounded slices and keep

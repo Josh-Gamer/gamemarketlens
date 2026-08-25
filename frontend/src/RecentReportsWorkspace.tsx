@@ -25,6 +25,9 @@ import {
 import {
   HistoricalAutomaticResearchReportResult
 } from "./HistoricalAutomaticResearchReportResult";
+import {
+  AutomaticReportRegenerationWorkspace
+} from "./AutomaticReportRegenerationWorkspace";
 import type { AutomaticReportResultTab } from "./AutomaticResearchReportResult";
 import { EnvelopeMessages } from "./EnvelopeMessages";
 import { StatusChip } from "./components/StatusChip";
@@ -465,6 +468,11 @@ export function RecentReportsWorkspace({ active = true }: { active?: boolean }) 
         </Card>}
       </section>
     </div> : null}
+
+    <AutomaticReportRegenerationWorkspace
+      parent={detail && selectedSummary ? detail : null}
+      selectedParentId={selectedReportId}
+    />
 
     <Card className={[cardStyles.panel, styles.privacyPanel].join(" ")} component="aside">
       <Typography component="h3" variant="h3">Local history retention</Typography>

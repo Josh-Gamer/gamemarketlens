@@ -32,6 +32,14 @@ remain independently configured. Uvicorn defaults to port 8000. If another local
 process owns it, use an available loopback port and set
 `VITE_GMI_BACKEND_ORIGIN` in the frontend process to that same origin.
 
+When the optional backend-only `GMI_REPORT_HISTORY_ROOT` is configured, G12.4B
+adds four `Cache-Control: no-store` same-scope regeneration operations under
+`/api/research-reports`: v2 parent intent creation, one direct-run endpoint, and
+dedicated Steam Store profile/player-feedback WebExtension re-handoff endpoints.
+The browser never supplies or receives the history root. Intent and pairing state
+is process-memory-only, expires after ten minutes, and is lost on app restart.
+Metadata-v1 detail remains readable but cannot create a regeneration intent.
+
 Checked-in examples, research-report fixtures, sample inputs, and format-only
 templates live under `data/`. Backend diagnostics live under `tools/`.
 

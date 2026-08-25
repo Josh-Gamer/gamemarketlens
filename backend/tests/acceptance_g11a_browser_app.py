@@ -1,4 +1,4 @@
-"""Loopback fake-provider app for Phase 6G-G11A through G11D.2B acceptance."""
+"""Loopback fake-provider app for Phase 6G-G11A through G12.4B acceptance."""
 
 from __future__ import annotations
 
@@ -48,11 +48,17 @@ from game_market_intel.services.selected_igdb_research_report import (
     SelectedIgdbResearchReportRequest,
     SelectedIgdbResearchReportService,
 )
+from game_market_intel.services.selected_igdb_steam_browser_research_report import (
+    SelectedIgdbSteamBrowserResearchReportService,
+)
 from game_market_intel.services.selected_igdb_steam_player_feedback_browser_research_report import (  # noqa: E501
     SelectedIgdbSteamPlayerFeedbackBrowserResearchReportService,
 )
 from game_market_intel.services.selected_igdb_steam_player_feedback_research_report import (  # noqa: E501
     SelectedIgdbSteamPlayerFeedbackResearchReportService,
+)
+from game_market_intel.services.selected_igdb_steam_research_report import (
+    SelectedIgdbSteamResearchReportService,
 )
 from game_market_intel.services.selected_igdb_wikidata_research_report import (
     SelectedIgdbWikidataResearchReportError,
@@ -62,6 +68,9 @@ from game_market_intel.services.selected_igdb_wikidata_research_report import (
 from game_market_intel.services.selected_wikidata_research_report import (
     SelectedWikidataResearchReportRequest,
     SelectedWikidataResearchReportService,
+)
+from game_market_intel.services.steam_browser_handoff import (
+    SteamBrowserHandoffCoordinator,
 )
 from game_market_intel.sources.steam_store_browser_capsule import SteamBrowserPageError
 from game_market_intel.sources.steam_store_product_page import (
@@ -362,6 +371,9 @@ _g11c_report_test_module = import_module(
 )
 _steam_feedback_test_module = import_module(
     "tests.integration.test_backend_steam_player_feedback_report_api"
+)
+_steam_profile_test_module = import_module(
+    "tests.integration.test_backend_igdb_steam_store_report_api"
 )
 _igdb_report_service = cast(
     Callable[[Any], tuple[Any, Any, Any]],
@@ -767,6 +779,49 @@ class _AcceptanceSteamSource:
         return await self._delegate.acquire(steam_app_id, expected_title)
 
 
+_profile_service_factory = cast(
+    Callable[..., tuple[Any, Any, Any, Any, Any, list[str]]],
+    getattr(_steam_profile_test_module, "_service"),
+)
+(
+    _profile_provider_service,
+    _profile_igdb_source,
+    _unused_profile_steam_source,
+    _unused_profile_extractor,
+    _unused_profile_selector,
+    _profile_events,
+) = _profile_service_factory(igdb_title="Synthetic Quest")
+_profile_handoff = SteamBrowserHandoffCoordinator()
+
+
+def _profile_providers(_settings_value: AppSettings) -> tuple[Any, Any]:
+    return cast(tuple[Any, Any], _profile_provider_service.preflight_providers())
+
+
+_profile_report = SelectedIgdbSteamResearchReportService(
+    _profile_igdb_source,
+    _AcceptanceSteamSource(),
+    _steam_settings,
+    provider_factory=_profile_providers,
+    handoff_coordinator=_profile_handoff,
+)
+_profile_browser_report = SelectedIgdbSteamBrowserResearchReportService(
+    _profile_igdb_source,
+    _profile_handoff,
+    _profile_report.preflight_providers,
+    _profile_report.run_guard,
+    utc_clock=lambda: getattr(_steam_profile_test_module, "_NOW"),
+)
+_regeneration_profile_handoff = SteamBrowserHandoffCoordinator()
+_regeneration_profile_browser_report = SelectedIgdbSteamBrowserResearchReportService(
+    _profile_igdb_source,
+    _regeneration_profile_handoff,
+    _profile_report.preflight_providers,
+    _profile_report.run_guard,
+    utc_clock=lambda: getattr(_steam_profile_test_module, "_NOW"),
+)
+
+
 class _AcceptanceReviewsTransport:
     def __init__(self) -> None:
         transport_type = getattr(_steam_feedback_test_module, "_ReviewsTransport")
@@ -806,6 +861,7 @@ _steam_feedback_report = SelectedIgdbSteamPlayerFeedbackResearchReportService(
     ),
     _steam_settings,
     provider_factory=_steam_providers,
+    run_guard=_profile_report.run_guard,
 )
 
 
@@ -831,6 +887,16 @@ _steam_feedback_browser_report = _AcceptanceSteamFeedbackBrowserReport(
     SelectedIgdbSteamPlayerFeedbackBrowserResearchReportService(
         getattr(_steam_feedback_test_module, "_IgdbSource")(_steam_events),
         _steam_feedback_report.handoff_coordinator,
+        _steam_feedback_report,
+        _steam_feedback_report.run_guard,
+        utc_clock=lambda: getattr(_steam_feedback_test_module, "_NOW"),
+    )
+)
+_regeneration_feedback_handoff = SteamBrowserHandoffCoordinator()
+_regeneration_feedback_browser_report = _AcceptanceSteamFeedbackBrowserReport(
+    SelectedIgdbSteamPlayerFeedbackBrowserResearchReportService(
+        getattr(_steam_feedback_test_module, "_IgdbSource")(_steam_events),
+        _regeneration_feedback_handoff,
         _steam_feedback_report,
         _steam_feedback_report.run_guard,
         utc_clock=lambda: getattr(_steam_feedback_test_module, "_NOW"),
@@ -869,11 +935,28 @@ app = create_app(
         SelectedIgdbWikidataResearchReportService,
         _selected_igdb_wikidata_report,
     ),
+    selected_igdb_steam_report_service=_profile_report,
+    selected_igdb_steam_browser_report_service=_profile_browser_report,
     selected_igdb_steam_player_feedback_report_service=_steam_feedback_report,
     selected_igdb_steam_player_feedback_browser_report_service=(
         cast(
             SelectedIgdbSteamPlayerFeedbackBrowserResearchReportService,
             _steam_feedback_browser_report,
+        )
+    ),
+    regeneration_steam_browser_handoff_coordinator=(_regeneration_profile_handoff),
+    regeneration_player_feedback_handoff_coordinator=(_regeneration_feedback_handoff),
+    selected_igdb_steam_regeneration_report_service=_profile_report,
+    selected_igdb_steam_regeneration_browser_report_service=(
+        _regeneration_profile_browser_report
+    ),
+    selected_igdb_steam_player_feedback_regeneration_report_service=(
+        _steam_feedback_report
+    ),
+    selected_igdb_steam_player_feedback_regeneration_browser_report_service=(
+        cast(
+            SelectedIgdbSteamPlayerFeedbackBrowserResearchReportService,
+            _regeneration_feedback_browser_report,
         )
     ),
 )

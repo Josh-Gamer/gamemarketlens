@@ -614,9 +614,9 @@ Report History Capture and API` wires only the seven selected-game success paths
 to that service after final public projection and worst-case envelope validation,
 using `saved`, `not_configured`, or `save_failed` as the appended delivery status.
 It adds backend list/read/delete history operations and four health capabilities,
-bringing current inventory to exactly twenty-six operations and twenty-six
-capabilities. Its independent optional `GMI_REPORT_HISTORY_ROOT` never reuses
-Project Records. React displays capture status only; Recent reports remains
+bringing its delivery-time inventory to exactly twenty-six operations and
+twenty-six capabilities. Its independent optional `GMI_REPORT_HISTORY_ROOT` never
+reuses Project Records. React displays capture status only; Recent reports remains
 non-interactive at the G12.2 checkpoint. `Phase 6G-G12.3 — React Recent Reports /
 Reopen / Download / Delete` adds the separately nested-lazy Saved work leaf over
 those unchanged APIs. It lists the global latest five active eligible reports,
@@ -625,7 +625,20 @@ evidence-first presenter through a history-specific adapter, downloads the exact
 stored Markdown and canonical public JSON, and confirms one-record best-effort
 deletion. Project Records remains separate; G12.3 adds no backend operation,
 storage/schema change, regeneration, refinement, search, pagination, or browser
-storage.
+storage. `Phase 6G-G12.4A — Backend-Owned Same-Scope Regeneration Descriptor and
+History Metadata v2 Foundation` adds seven private strict descriptors plus
+metadata/lineage v2 for new captures while keeping metadata-v1 readable and
+adding no public action. `Phase 6G-G12.4B — Single-Use Same-Scope Regeneration
+Intent and Browser Re-Handoff` adds the metadata-v2-only Recent reports action,
+one ten-minute process-memory intent, five direct dispatches, and two isolated
+fresh WebExtension re-handoffs through exactly four new API operations and four
+capabilities, bringing the inventory to 30/30. A durable result is a new immutable
+`rerun_same_scope` child; the parent, exact descriptor-derived scope, latest-five
+policy, public report schemas, and source families remain unchanged. Existing
+G10B.1.6C.1 weak-machine budgets are lawful and cleanly closed with no
+G10B.1.6C.1.1; G12.4B adds no timing, retry, worker, pool, or assertion change.
+The sanitized bilingual evidence remains one user-controlled, non-provider-wide,
+non-representative run and contains no raw review or reviewer identity.
 `Maintenance.10B — Frontend Feature-Boundary Lazy Loading` keeps the primary
 `Research a game` route and automatic-report presenter eager while loading Saved
 work and Advanced tools on first explicit entry. Project Records is a nested lazy
@@ -1700,6 +1713,33 @@ product runtime defaults or repository configuration.
 - Preserve existing user browser windows, tabs, profiles, and session state.
   Close separate test windows and clean up temporary processes and artifacts
   after the smoke.
+
+### Extensionless offline browser fixtures
+
+When browser or WebExtension acceptance requires an exact extensionless
+loopback URL, do not serve that endpoint with an unmodified generic static-file
+server such as `python -m http.server`. Its default MIME inference or directory
+redirect can make Chrome download the fixture, append a trailing slash, or cache
+the wrong navigation.
+
+- Serve the exact path directly with `200`, no redirect, and
+  `Content-Type: text/html; charset=utf-8`; any `Content-Disposition` must be
+  `inline`, never `attachment`.
+- Use a task-owned, loopback-only response handler and send a correct
+  `Content-Length`. Prefer `Cache-Control: no-store` for ephemeral acceptance
+  fixtures.
+- Before opening Chrome, verify the raw response status, final response URI,
+  MIME type, disposition, expected marker, and absence of a trailing-slash
+  redirect.
+- In real Chrome, verify that the first navigation renders a document instead
+  of creating a download and that the address bar remains the exact required
+  URL before exercising the extension. A command-line HTTP check alone is not
+  browser acceptance.
+- If an earlier invalid response has already poisoned Chrome's redirect or
+  download cache, use a fresh task-owned loopback port or a single-use
+  cache-busting bootstrap that restores the exact URL with `history.replaceState`
+  after rendering. Do not clear unrelated browser data, and do not treat the
+  bootstrap URL as the final accepted identity.
 
 ### Screenshot byte-format and native-PNG evidence
 

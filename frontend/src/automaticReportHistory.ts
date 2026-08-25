@@ -45,6 +45,11 @@ export const AUTOMATIC_REPORT_OPERATION_FAMILY: Readonly<
     "igdb_steam_player_feedback_browser"
 };
 
+const BROWSER_ASSISTED_HISTORY_OPERATIONS = new Set<AutomaticReportHistoryOperation>([
+  "research_report_igdb_steam_store_browser_page_run",
+  "research_report_igdb_steam_store_player_feedback_browser_page_run"
+]);
+
 export const AUTOMATIC_REPORT_FAMILY_LABELS: Readonly<
   Record<AutomaticReportFamily, string>
 > = {
@@ -203,12 +208,18 @@ export interface AutomaticReportHistoryMetadata {
   retention: AutomaticReportHistoryRetention;
 }
 
+export interface AutomaticReportRegenerationEligibility {
+  status: "available" | "legacy_unavailable" | "cleanup_pending";
+  execution_kind: "direct" | "browser_assisted" | null;
+}
+
 export interface AutomaticReportHistoryReadData {
   operation: "research_report_history_read";
   history: AutomaticReportHistorySummary;
   rendered_markdown: string;
   json_export: PublishedAutomaticReportJson;
   metadata: AutomaticReportHistoryMetadata;
+  regeneration_eligibility: AutomaticReportRegenerationEligibility;
   cleanup_pending: boolean;
 }
 
@@ -589,16 +600,40 @@ function isMetadata(
   return value.operation_metadata.report_family === history.report_family;
 }
 
+function isRegenerationEligibility(
+  value: unknown,
+  cleanupPending: boolean
+): value is AutomaticReportRegenerationEligibility {
+  if (!hasExactKeys(value, ["status", "execution_kind"])) return false;
+  if (cleanupPending) {
+    return value.status === "cleanup_pending" && value.execution_kind === null;
+  }
+  return value.status === "legacy_unavailable"
+    ? value.execution_kind === null
+    : value.status === "available" &&
+      ["direct", "browser_assisted"].includes(String(value.execution_kind));
+}
+
 export function isAutomaticReportHistoryReadData(
   value: unknown
 ): value is AutomaticReportHistoryReadData {
   if (!hasExactKeys(value, [
     "operation", "history", "rendered_markdown", "json_export",
-    "metadata", "cleanup_pending"
+    "metadata", "regeneration_eligibility", "cleanup_pending"
   ]) || value.operation !== "research_report_history_read" ||
       !isHistorySummary(value.history) || !isStoredMarkdown(value.rendered_markdown) ||
       !isPublishedAutomaticReportJson(value.json_export) ||
-      typeof value.cleanup_pending !== "boolean") return false;
+      typeof value.cleanup_pending !== "boolean" ||
+      !isRegenerationEligibility(
+        value.regeneration_eligibility, value.cleanup_pending
+      )) return false;
+  const expectedExecutionKind = BROWSER_ASSISTED_HISTORY_OPERATIONS.has(
+    value.history.generation_operation
+  ) ? "browser_assisted" : "direct";
+  if (value.regeneration_eligibility.status === "available" &&
+      value.regeneration_eligibility.execution_kind !== expectedExecutionKind) {
+    return false;
+  }
   const published = value.json_export;
   const combined = published.schema_version ===
     "selected_igdb_wikidata_research_report_v1";

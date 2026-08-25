@@ -36,7 +36,10 @@ lazy React Recent reports leaf over those unchanged APIs: read-only reopen, exac
 stored downloads, and confirmed one-record deletion make report continuity usable
 without a provider/source/model request. G12.4A adds private backend-owned
 regeneration descriptors and metadata/lineage v2 for new saves while keeping exact
-v1 bundles readable; it adds no public regeneration action. G10A retains the
+v1 bundles readable. G12.4B turns that private foundation into one explicit v2-only
+**Regenerate same scope** action: a ten-minute single-use intent dispatches five
+direct families or two fresh isolated browser re-handoffs, and a durable success is
+a new immutable child. G10A retains the
 player-feedback source-method planning authority: Valve's documented Steam User Reviews Get List endpoint and
 its bounded UGC/trust base. G10A.1 freezes the language and sampling contract read
 with it: four fixed English/Simplified-Chinese positive/
@@ -96,8 +99,10 @@ technical Project Records API/storage and remains a bounded analyst decision-log
 capability. The backend can retain eligible automatic reports only under its
 independent explicit history root. Recent reports is the separate available leaf:
 it preserves the backend global latest-five order, reopens immutable history,
-downloads exact stored Markdown/JSON, and confirms best-effort non-cascading
-deletion. One secondary `Advanced tools`
+downloads exact stored Markdown/JSON, confirms best-effort non-cascading deletion,
+and offers exact-scope regeneration only on an active metadata-v2 detail. The fresh
+result is a separate current response; history changes only after explicit Refresh.
+One secondary `Advanced tools`
 area contains Game identity diagnostics, Exact-ID IGDB compatibility, Manual
 research, Custom analysis, and Examples and technical demos. The optional research
 objective appears only in Manual research and causes no provider request or identity
@@ -182,8 +187,9 @@ G4 implements the selected-game exact-ID IGDB profile branch of Route 3, and G9B
 adds only one explicitly bound Steam Store page in a separate limited branch. G0's
 additional controlled sources, end-to-end multi-source Route 4 orchestration,
 and optional refinement remain unimplemented and separately gated. The bounded
-global latest-five automatic-report history and React reopen path are shipped;
-G12.4A only prepares private same-scope request intent for a future approved action.
+global latest-five automatic-report history, React reopen path, and G12.4B exact-
+scope single-use regeneration action are shipped. Editing that scope or adding
+refinement remains future work.
 
 ## What the project demonstrates
 
@@ -381,20 +387,15 @@ autosave, automatic restore, app encryption, sync, or expiry. Restore and Clear
 are explicit, storage failures preserve current memory, and every draft action is
 network-free.
 
-**Local wrapper over production platform.** Twenty-three current backend operations
-prove thin HTTP/React delivery for analysis, one bounded Steam News source-
-candidate method, two bounded identity-only resolvers, metadata continuity, one
-  explicit run-scoped private decision-context read, two checked-in automatic-
-  report example operations, one selected exact-ID IGDB game-profile report, one
-  separate explicitly bound IGDB + Steam Store limited report, one paired local
-  browser-page continuation, one direct bilingual player-feedback report, and one
-  capability-isolated player-feedback browser continuation. G4 owns the sole
-  sixteenth operation; direct G9B owns the sole seventeenth; the strict G9B.2 user-
-  page route owns the sole eighteenth; direct G10B owns the sole nineteenth; and the
-  G10B browser route owns the sole twentieth; G11A aggregation, G11B Wikidata-only
-  reporting, and G11C combined/partial reporting own operations 21–23. G12.2 owns
-  operations 24–26: history list, read, and delete, plus a capture capability over
-  the existing seven selected-game report successes.
+**Local wrapper over production platform.** Thirty current backend operations prove
+thin HTTP/React delivery for analysis, bounded identity/source methods, Project
+Records, checked-in and selected-game reports, browser continuations, and automatic-
+report history. G4 owns operation 16; direct G9B owns 17; G9B.2 owns 18; direct G10B
+owns 19; the G10B browser route owns 20; and G11A/G11B/G11C own 21–23. G12.2 owns
+operations 24–26 for history list, read, and delete plus capture capabilities over
+the existing seven selected-game successes. G12.4B owns operations 27–30: v2 parent
+intent creation, direct dispatch, Steam Store profile re-handoff, and player-
+feedback re-handoff. Those four operations add four matching health capabilities.
 These experimental paths are
 not Route 4, provider-wide acceptance, or representative market/player/competitor
 evidence. Eligible public reports persist only when the independent backend history
@@ -523,7 +524,8 @@ sole twenty-first. G11B's Wikidata-only report is the sole twenty-second and
 G11C's combined/partial report is the sole twenty-third. G11C.1 reuses G4 and
 therefore changes neither that delivery-time operation inventory nor its health
 capabilities. G12.2 later adds history list/read/delete as operations 24–26 and
-four history capabilities, making current inventory exactly 26/26.
+four history capabilities. G12.4B adds the four same-scope operations/capabilities
+as 27–30, making current inventory exactly 30/30.
 Project create retains compatible metadata-only and opt-in atomic continuity modes. The project root exists only in backend
 startup configuration, and explicit display models keep list/show private-
 content-free.
@@ -580,9 +582,9 @@ handoffs, navigation, and overwrite confirmation. Custom owns Files and the
 preview/run/result/save lifecycle; Project Records owns an explicit race-safe
 historical read and separate read-only renderer. The product
 adds no identity or candidate registry, multiple/named drafts, autosave, arbitrary
-project editing, saved-file recovery, automatic rerun, decision edit/resave/
-history, cross-run matching, comparison, replay, full report snapshots, general
-run history, or browser-selected path.
+project editing, saved-file recovery, scope-changing or bulk rerun, decision edit/
+resave/history, cross-run matching, comparison, replay, full report snapshots,
+general run history, or browser-selected path.
 
 ### Are recommendation candidates or the executive snapshot business strategy?
 

@@ -277,10 +277,12 @@ story is:
    evidence.
 6. Download the current Markdown/JSON response.
 7. Open Saved work → Recent reports to reopen the saved result, inspect the same
-   evidence, download its exact stored artifacts, and review confirmed deletion;
-   Custom Analysis records remains a separate continuity path. Open Advanced
-   tools for diagnostics, Manual
-   research, Custom Analysis, or examples only when needed.
+   evidence, download its exact stored artifacts, and review confirmed deletion.
+8. For an eligible metadata-v2 detail, confirm **Regenerate same scope** to create
+   one fresh current response and a new immutable child; browser families require
+   a brand-new WebExtension handoff.
+9. Use the separate Custom Analysis records continuity path or open Advanced tools
+   for diagnostics, Manual research, Custom Analysis, or examples only when needed.
 
 ![Current provider-neutral Research a game route](docs/assets/current/react-provider-neutral-research-route.png)
 
@@ -527,7 +529,10 @@ Browsing preserves backend order, reopening is read-only, exact stored artifact
 bytes download without a new backend route, and confirmed deletion affects one
 active history record with best-effort filesystem cleanup. G12.4A privately saves
 a strict backend-owned regeneration descriptor in new metadata-v2 bundles while
-preserving old v1 bundles; no public regeneration or refinement action exists.
+preserving old v1 bundles. G12.4B exposes **Regenerate same scope** only for an
+active eligible v2 detail: one short-lived single-use intent dispatches the exact
+saved request through its existing direct family or a fresh isolated WebExtension
+re-handoff. A durable result is a new immutable child; the parent is never edited.
 
 ## Configuration and provider boundaries
 
@@ -602,10 +607,10 @@ Current runtime does not provide:
   confirmation;
 - a true IGDB + Wikidata + Steam report, Wikidata-only Steam attachment, or
   broad competitor/market/recent-announcement orchestration;
-- public automatic-report regeneration, refinement, comparison, replay, bulk
-  history actions, or retention beyond the configured global latest five;
-- saved-file recovery, automatic rerun from saved metadata, multiple Manual
-  Intake drafts, autosave, or draft history;
+- arbitrary or scope-changing automatic-report refinement, comparison, replay,
+  bulk history actions, or retention beyond the configured global latest five;
+- saved-file recovery, scope-changing or bulk rerun from saved metadata, multiple
+  Manual Intake drafts, autosave, or draft history;
 - source truth, credibility, completeness, usefulness, or representative
   sentiment scoring;
 - GTM strategy, localization advice, market sizing, revenue forecasting,
@@ -625,6 +630,7 @@ analyst-controlled fallback and correction paths.
 - [Five-to-eight-minute portfolio walkthrough](docs/demo_walkthrough.md)
 - [Current architecture](docs/architecture.md)
 - [G12.4A regeneration-descriptor and metadata-v2 foundation](docs/phase_6g_g12_4a_backend_owned_same_scope_regeneration_descriptor_and_history_metadata_v2_foundation.md)
+- [G12.4B single-use same-scope regeneration and browser re-handoff](docs/phase_6g_g12_4b_single_use_same_scope_regeneration_intent_and_browser_re_handoff.md)
 - [Interview positioning](docs/project-positioning.md)
 - [Canonical current-analysis schema `3c.3` sample](docs/sample_report.md)
 - [Synthetic automatic-report sample](docs/sample_automatic_research_report.md)
@@ -654,9 +660,10 @@ Select game
 → Refine only when needed
 ```
 
-Automatic-report latest-five capture/reopen/delete is shipped, and G12.4A stores
-private same-scope request intent for new history entries. A public regeneration
-or refinement action, comparison, broader source orchestration, deployment, and
+Automatic-report latest-five capture/reopen/delete is shipped, G12.4A stores the
+private same-scope request descriptor for new history entries, and G12.4B ships
+one explicit v2-only single-use same-scope regeneration action. Arbitrary scope
+editing/refinement, comparison, broader source orchestration, deployment, and
 multi-user operation remain future work requiring separate approval. See the
 [G0 north-star planning](docs/game_name_to_automatic_research_report_north_star_rebaseline_planning.md)
 and [milestone history](docs/history/milestone_history.md).

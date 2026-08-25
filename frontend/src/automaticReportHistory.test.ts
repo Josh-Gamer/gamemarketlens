@@ -128,6 +128,31 @@ describe("automatic-report history public guards", () => {
     }
   });
 
+  it("binds regeneration eligibility to cleanup state and execution kind", () => {
+    const directMismatch = createIgdbHistoryReadData();
+    directMismatch.regeneration_eligibility.execution_kind = "browser_assisted";
+    expect(isAutomaticReportHistoryReadData(directMismatch)).toBe(false);
+
+    const browserMismatch = createSteamBrowserHistoryReadData();
+    browserMismatch.regeneration_eligibility.execution_kind = "direct";
+    expect(isAutomaticReportHistoryReadData(browserMismatch)).toBe(false);
+
+    const legacy = createIgdbHistoryReadData();
+    legacy.regeneration_eligibility = {
+      status: "legacy_unavailable",
+      execution_kind: null
+    };
+    expect(isAutomaticReportHistoryReadData(legacy)).toBe(true);
+
+    const cleanup = createIgdbHistoryReadData();
+    cleanup.cleanup_pending = true;
+    cleanup.regeneration_eligibility = {
+      status: "cleanup_pending",
+      execution_kind: null
+    };
+    expect(isAutomaticReportHistoryReadData(cleanup)).toBe(true);
+  });
+
   it("rejects Markdown, outer/inner, report identity, provider, source, status, metadata, lineage, and retention mismatches", () => {
     const cases: Array<() => unknown> = [
       () => {

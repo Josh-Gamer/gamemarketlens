@@ -898,6 +898,7 @@ export function AutomaticResearchReportPresenter({
 export function AutomaticResearchReportResult({
   data,
   idPrefix,
+  label,
   activeTab,
   inspectedClaimId,
   onTabChange,
@@ -906,6 +907,7 @@ export function AutomaticResearchReportResult({
 }: {
   data: AutomaticReportResultData;
   idPrefix: string;
+  label?: string;
   activeTab: AutomaticReportResultTab;
   inspectedClaimId: string | null;
   onTabChange: (tab: AutomaticReportResultTab) => void;
@@ -925,7 +927,7 @@ export function AutomaticResearchReportResult({
     eyebrow={captureStatusLabel(data)}
     idPrefix={idPrefix}
     inspectedClaimId={inspectedClaimId}
-    label={resultLabel(data)}
+    label={label ?? resultLabel(data)}
     onCloseInspector={onCloseInspector}
     onInspect={onInspect}
     onTabChange={onTabChange}

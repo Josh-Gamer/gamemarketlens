@@ -42,6 +42,7 @@ from game_market_intel.services.report_history import (
 )
 from game_market_intel.storage.errors import AutomaticReportHistoryError
 from game_market_intel.storage.report_history_models import (
+    AutomaticReportHistoryResultMetadataV2,
     AutomaticReportHistoryRetentionMetadata,
 )
 
@@ -160,12 +161,18 @@ class AutomaticReportHistoryPublicMetadata(_HistoryApiModel):
     retention: AutomaticReportHistoryPublicRetention
 
 
+class AutomaticReportHistoryRegenerationEligibility(_HistoryApiModel):
+    status: Literal["available", "legacy_unavailable", "cleanup_pending"]
+    execution_kind: Literal["direct", "browser_assisted"] | None
+
+
 class AutomaticReportHistoryReadData(_HistoryApiModel):
     operation: Literal["research_report_history_read"] = "research_report_history_read"
     history: AutomaticReportHistoryPublicSummary
     rendered_markdown: str = Field(min_length=1, max_length=1_048_576)
     json_export: PublishedAutomaticReportJson
     metadata: AutomaticReportHistoryPublicMetadata
+    regeneration_eligibility: AutomaticReportHistoryRegenerationEligibility
     cleanup_pending: bool
 
 
@@ -220,6 +227,17 @@ class AutomaticReportHistoryApiErrorProjection:
 _PUBLIC_JSON_ADAPTER: TypeAdapter[PublishedAutomaticReportJson] = TypeAdapter(
     PublishedAutomaticReportJson
 )
+_INITIAL_LINEAGE = AutomaticReportHistoryLineageRequest(
+    refinement_kind="initial",
+    parent_report_id=None,
+    refinement_note=None,
+)
+_BROWSER_REGENERATION_OPERATIONS = frozenset(
+    {
+        "research_report_igdb_steam_store_browser_page_run",
+        "research_report_igdb_steam_store_player_feedback_browser_page_run",
+    }
+)
 
 
 def is_valid_report_id(report_id: str) -> bool:
@@ -231,6 +249,7 @@ def capture_successful_automatic_report(
     *,
     existing_warnings: tuple[dict[str, str], ...],
     regeneration_descriptor: AutomaticReportRegenerationDescriptor,
+    lineage: AutomaticReportHistoryLineageRequest = _INITIAL_LINEAGE,
     service: AutomaticReportHistoryService | None,
     response_byte_limit: int,
 ) -> AutomaticReportHistoryCaptureOutcome:
@@ -256,7 +275,9 @@ def capture_successful_automatic_report(
         )
 
     try:
-        request = automatic_report_history_save_request(data, regeneration_descriptor)
+        request = automatic_report_history_save_request(
+            data, regeneration_descriptor, lineage=lineage
+        )
         result = service.save(request)
     except (
         AutomaticReportHistoryApiProjectionError,
@@ -294,6 +315,8 @@ def projected_history_success_envelope_size(
 def automatic_report_history_save_request(
     data: dict[str, Any],
     regeneration_descriptor: AutomaticReportRegenerationDescriptor,
+    *,
+    lineage: AutomaticReportHistoryLineageRequest = _INITIAL_LINEAGE,
 ) -> AutomaticReportHistorySaveRequest:
     operation_value = data.get("operation")
     if (
@@ -310,11 +333,7 @@ def automatic_report_history_save_request(
         "run_metadata": data.get("run_metadata"),
         "operation_metadata": operation_metadata.model_dump(mode="json"),
         "regeneration_descriptor": regeneration_descriptor.model_dump(mode="json"),
-        "lineage": AutomaticReportHistoryLineageRequest(
-            refinement_kind="initial",
-            parent_report_id=None,
-            refinement_note=None,
-        ).model_dump(mode="json"),
+        "lineage": lineage.model_dump(mode="json"),
     }
     try:
         payload = json.dumps(
@@ -380,7 +399,29 @@ def history_read_data(
             ),
             retention=retention,
         ),
+        regeneration_eligibility=_regeneration_eligibility(result),
         cleanup_pending=result.cleanup_pending,
+    )
+
+
+def _regeneration_eligibility(
+    result: AutomaticReportHistoryDetail,
+) -> AutomaticReportHistoryRegenerationEligibility:
+    if result.cleanup_pending:
+        return AutomaticReportHistoryRegenerationEligibility(
+            status="cleanup_pending", execution_kind=None
+        )
+    if not isinstance(result.result_metadata, AutomaticReportHistoryResultMetadataV2):
+        return AutomaticReportHistoryRegenerationEligibility(
+            status="legacy_unavailable", execution_kind=None
+        )
+    return AutomaticReportHistoryRegenerationEligibility(
+        status="available",
+        execution_kind=(
+            "browser_assisted"
+            if result.report.operation in _BROWSER_REGENERATION_OPERATIONS
+            else "direct"
+        ),
     )
 
 
