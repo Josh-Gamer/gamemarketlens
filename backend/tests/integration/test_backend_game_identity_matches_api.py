@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from importlib import import_module
 from typing import Any, cast
 
@@ -13,6 +14,7 @@ from game_market_intel.identity.game_matches import (
     GameIdentityMatchService,
     GameIdentityMatchServiceError,
 )
+from game_market_intel.identity.igdb import IGDB_FIELDS
 from game_market_intel.identity.models import (
     IdentityAttribution,
     IdentityCandidate,
@@ -23,10 +25,12 @@ from game_market_intel.identity.models import (
     IdentityVersionContext,
 )
 from game_market_intel.identity.service import (
+    IdentityCredentials,
     IdentityResolverService,
     IdentityServiceError,
     IdentityServiceResult,
 )
+from game_market_intel.identity.transport import IdentityHttpResponse
 from game_market_intel.identity.wikidata import (
     WikidataIdentityService,
     WikidataIdentityServiceError,
@@ -113,6 +117,127 @@ def _empty_igdb_result() -> IdentityServiceResult:
     )
 
 
+def _json_response(payload: Any) -> IdentityHttpResponse:
+    body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    return IdentityHttpResponse(
+        status_code=200,
+        content_type="application/json",
+        content_length=str(len(body)),
+        body=body,
+    )
+
+
+def _external_games(count: int) -> list[dict[str, Any]]:
+    return [
+        {
+            "id": 9_800_000 + index,
+            "uid": f"synthetic-aggregate-external-{index:02d}",
+            "name": f"Synthetic Aggregate External {index:02d}",
+            "external_game_source": {
+                "id": 9_801_001,
+                "name": "Synthetic Aggregate Registry",
+            },
+        }
+        for index in range(count)
+    ]
+
+
+def _aggregate_games_payload(external_games_count: int) -> list[dict[str, Any]]:
+    games = [
+        {
+            "id": 9_810_000 + index,
+            "name": f"Synthetic Orbit {index:02d}",
+            "game_type": {"id": 0, "type": "Main Game"},
+            "game_status": {"id": 0, "status": "Released"},
+        }
+        for index in range(18)
+    ]
+    games[3]["external_games"] = _external_games(external_games_count)
+    return games
+
+
+class _FakeIgdbTransport:
+    def __init__(self, games_payload: list[dict[str, Any]]) -> None:
+        self.games_payload = games_payload
+        self.calls: list[str] = []
+
+    async def acquire_app_token(
+        self,
+        client_id: str,
+        client_secret: str,
+        *,
+        timeout_seconds: float,
+    ) -> IdentityHttpResponse:
+        assert client_id == "synthetic-aggregate-client"
+        assert client_secret == "synthetic-aggregate-secret"
+        assert timeout_seconds > 0
+        self.calls.append("token")
+        return _json_response(
+            {
+                "access_token": "synthetic-aggregate-token",
+                "expires_in": 3600,
+                "token_type": "bearer",
+            }
+        )
+
+    async def validate_app_token(
+        self,
+        token: str,
+        *,
+        timeout_seconds: float,
+    ) -> IdentityHttpResponse:
+        assert token == "synthetic-aggregate-token"
+        assert timeout_seconds > 0
+        self.calls.append("validate")
+        return _json_response(
+            {
+                "client_id": "synthetic-aggregate-client",
+                "scopes": [],
+                "expires_in": 3600,
+            }
+        )
+
+    async def query_games(
+        self,
+        client_id: str,
+        token: str,
+        query: str,
+        *,
+        timeout_seconds: float,
+    ) -> IdentityHttpResponse:
+        assert client_id == "synthetic-aggregate-client"
+        assert token == "synthetic-aggregate-token"
+        assert query.count(f"fields {IGDB_FIELDS};") == 1
+        assert query.endswith("limit 20;")
+        assert timeout_seconds > 0
+        self.calls.append("query")
+        return _json_response(self.games_payload)
+
+    async def revoke_app_token(
+        self,
+        client_id: str,
+        token: str,
+        *,
+        timeout_seconds: float,
+    ) -> IdentityHttpResponse:
+        assert client_id == "synthetic-aggregate-client"
+        assert token == "synthetic-aggregate-token"
+        assert timeout_seconds > 0
+        self.calls.append("revoke")
+        return IdentityHttpResponse(200, None, "0", b"")
+
+
+def _real_igdb_service(transport: _FakeIgdbTransport) -> IdentityResolverService:
+    return IdentityResolverService(
+        transport,
+        IdentityCredentials(
+            client_id="synthetic-aggregate-client",
+            client_secret="synthetic-aggregate-secret",
+        ),
+        utc_clock=lambda: 1_800_000_000.0,
+    )
+
+
 class _FakeIgdb:
     def __init__(
         self,
@@ -163,7 +288,7 @@ class _BusyMatchService:
 
 
 def _client(
-    igdb: _FakeIgdb,
+    igdb: IdentityResolverService | _FakeIgdb,
     wikidata: _FakeWikidata,
 ) -> TestClient:
     return TestClient(
@@ -230,6 +355,88 @@ def test_strong_match_route_reuses_injected_provider_services_once() -> None:
     assert getattr(igdb_request, "mode") == "name"
     assert getattr(igdb_request, "language") == "en-US"
     assert getattr(wikidata_request, "language") == "en-US"
+
+
+def test_aggregate_keeps_bounded_igdb_and_wikidata_records_separate() -> None:
+    transport = _FakeIgdbTransport(_aggregate_games_payload(40))
+    wikidata = _FakeWikidata(_wikidata_result())
+    with _client(_real_igdb_service(transport), wikidata) as client:
+        response = client.post(
+            _PATH,
+            json={"game_name": "Synthetic Orbit 03", "language": "en-US"},
+        )
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert set(payload) == {"data", "warnings", "errors"}
+    assert payload["warnings"] == []
+    assert payload["errors"] == []
+    data = payload["data"]
+    assert [status["status"] for status in data["provider_statuses"]] == [
+        "completed",
+        "completed",
+    ]
+    assert [record["provider"] for record in data["provider_records"]].count(
+        "wikidata"
+    ) == 1
+    assert [record["provider"] for record in data["provider_records"]].count(
+        "igdb"
+    ) == 5
+    diagnosed = next(
+        record
+        for record in data["provider_records"]
+        if record["provider"] == "igdb" and record["provider_record_id"] == 9_810_003
+    )
+    assert [item["uid"] for item in diagnosed["external_identifiers"]] == [
+        f"synthetic-aggregate-external-{index:02d}" for index in range(12)
+    ]
+    assert any(
+        record["provider"] == "wikidata" and record["provider_record_id"] == "Q101"
+        for record in data["provider_records"]
+    )
+    assert all(len(match["member_record_ids"]) == 1 for match in data["matches"])
+    assert transport.calls == ["token", "validate", "query", "revoke"]
+    assert wikidata.calls == 1
+
+
+def test_aggregate_preserves_wikidata_when_igdb_external_games_exceed_cap() -> None:
+    transport = _FakeIgdbTransport(_aggregate_games_payload(65))
+    wikidata = _FakeWikidata(_wikidata_result())
+    with _client(_real_igdb_service(transport), wikidata) as client:
+        response = client.post(
+            _PATH,
+            json={"game_name": "Synthetic Orbit 03", "language": "en-US"},
+        )
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert set(payload) == {"data", "warnings", "errors"}
+    assert payload["errors"] == []
+    assert [status["status"] for status in payload["data"]["provider_statuses"]] == [
+        "completed",
+        "failed",
+    ]
+    assert payload["data"]["provider_statuses"][1]["error_category"] == (
+        "identity_response_invalid"
+    )
+    assert [record["provider"] for record in payload["data"]["provider_records"]] == [
+        "wikidata"
+    ]
+    assert payload["data"]["matches"]
+    assert payload["data"]["matches"][0]["capabilities"][
+        "source_coverage_available"
+    ] == ["wikidata"]
+    assert payload["data"]["matches"][0]["capabilities"]["identity_selectable"] is True
+    assert [warning["category"] for warning in payload["warnings"]] == [
+        "identity_partial",
+        "identity_provider_failure_count",
+    ]
+    assert all(
+        set(warning) == {"category", "message"} for warning in payload["warnings"]
+    )
+    assert "synthetic-aggregate-external-64" not in response.text
+    assert transport.calls == ["token", "validate", "query", "revoke"]
+    assert wikidata.calls == 1
 
 
 def test_zh_hans_game_description_is_selectable_without_public_shape_change() -> None:

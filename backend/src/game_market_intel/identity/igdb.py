@@ -47,7 +47,7 @@ IGDB_FIELDS = (
 _LINKABLE_IGDB_SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*", re.ASCII)
 
 _RECEIVE_ARRAY_CAP = 32
-_EXTERNAL_GAMES_RECEIVE_CAP = 32
+_EXTERNAL_GAMES_RECEIVE_CAP = 64
 _RELEASE_DATES_RECEIVE_CAP = 32
 _TEXT_CAPS: dict[str, tuple[int, int]] = {
     "title": (300, 1200),

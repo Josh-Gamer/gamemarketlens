@@ -70,7 +70,7 @@ def _compatibility_games_payload() -> list[dict[str, Any]]:
             "slug": "synthetic-private-provider-slug",
             "game_type": {"id": 0, "type": "Main Game"},
             "game_status": {"id": 0, "status": "Released"},
-            "external_games": _external_games(27),
+            "external_games": _external_games(40),
         },
         {
             "id": 9_400_002,
@@ -388,11 +388,32 @@ def test_compatibility_shape_returns_bounded_safe_candidates_after_revoke() -> N
     assert len(candidates) == 2
     assert all(len(candidate["external_ids"]) <= 12 for candidate in candidates)
     primary = candidates[0]
+    assert set(primary) == {
+        "candidate_id",
+        "source",
+        "source_game_id",
+        "canonical_title",
+        "alternative_titles",
+        "localized_titles",
+        "entity_class",
+        "entity_status",
+        "version_or_parent_context",
+        "developer_names",
+        "publisher_names",
+        "platforms",
+        "release_context",
+        "external_ids",
+        "identity_provenance",
+        "match_reasons",
+        "ambiguity_notes",
+        "requires_confirmation",
+    }
     assert primary["source_game_id"] == 9_400_001
     assert primary["entity_class"] == "unknown"
     assert primary["ambiguity_notes"][0] == _MAIN_GAME_NOTE
     assert primary["ambiguity_notes"].count(_MAIN_GAME_NOTE) == 1
     assert primary["entity_status"] == "released"
+    assert len(primary["external_ids"]) == 12
     assert [external["uid"] for external in primary["external_ids"]] == [
         f"synthetic-api-external-{index:02d}" for index in range(12)
     ]
@@ -400,7 +421,7 @@ def test_compatibility_shape_returns_bounded_safe_candidates_after_revoke() -> N
         "https://www.igdb.com/games/synthetic-private-provider-slug"
     )
     assert '"slug"' not in response.text
-    assert "synthetic-api-external-26" not in response.text
+    assert "synthetic-api-external-39" not in response.text
     assert transport.calls == ["token", "validate", "query", "revoke"]
     assert transport.calls.count("query") == 1
 
@@ -464,7 +485,7 @@ def test_main_game_relation_conflict_is_unknown_with_mode_parity_after_revoke(
 def test_late_malformed_external_item_returns_safe_error_after_revoke() -> None:
     transport = CountingTransport()
     transport.games_payload = _compatibility_games_payload()
-    transport.games_payload[0]["external_games"][12]["unexpected"] = "synthetic-invalid"
+    transport.games_payload[0]["external_games"][39].pop("uid")
 
     with _configured_client(transport) as client:
         response = client.post(
@@ -480,7 +501,7 @@ def test_late_malformed_external_item_returns_safe_error_after_revoke() -> None:
     assert [error["category"] for error in payload["errors"]] == [
         "identity_response_invalid"
     ]
-    assert "synthetic-invalid" not in response.text
+    assert "synthetic-api-external-39" not in response.text
     assert transport.calls == ["token", "validate", "query", "revoke"]
     assert transport.calls.count("query") == 1
 

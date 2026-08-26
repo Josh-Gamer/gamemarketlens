@@ -192,6 +192,14 @@ def _compatibility_games_shape() -> list[dict[str, Any]]:
     return [primary, edition, remake]
 
 
+def _diagnostic_shape_games(*, external_games_count: int = 40) -> list[dict[str, Any]]:
+    games = [
+        _game(9_110_000 + index, f"Synthetic Orbit {index:02d}") for index in range(18)
+    ]
+    games[3]["external_games"] = _external_games(external_games_count)
+    return games
+
+
 class FakeIdentityTransport:
     def __init__(self) -> None:
         self.calls: list[str] = []
@@ -819,9 +827,13 @@ def test_non_taxonomy_reference_ids_remain_positive_only(mutator: Any) -> None:
         )
 
 
-@pytest.mark.parametrize("raw_count", [12, 27, 32])
+@pytest.mark.parametrize(
+    ("raw_count", "expected_public_count"),
+    [(0, 0), (1, 1), (12, 12), (27, 12), (32, 12), (40, 12), (64, 12)],
+)
 def test_external_games_receive_cap_projects_first_twelve_after_full_validation(
     raw_count: int,
+    expected_public_count: int,
 ) -> None:
     game = _game()
     game["external_games"] = _external_games(raw_count)
@@ -830,15 +842,15 @@ def test_external_games_receive_cap_projects_first_twelve_after_full_validation(
         [game], NameIdentityRequest(mode="name", game_name="Synthetic Quest")
     )[0]
 
-    assert len(candidate.external_ids) == 12
+    assert len(candidate.external_ids) == expected_public_count
     assert [external.uid for external in candidate.external_ids] == [
-        f"synthetic-external-{index:02d}" for index in range(12)
+        f"synthetic-external-{index:02d}" for index in range(expected_public_count)
     ]
 
 
 def test_external_games_deduplicate_case_insensitively_in_stable_order() -> None:
     game = _game()
-    raw_items = _external_games(13)
+    raw_items = _external_games(38)
     raw_items.insert(
         1,
         {
@@ -850,6 +862,17 @@ def test_external_games_deduplicate_case_insensitively_in_stable_order() -> None
                 "name": "synthetic registry",
             },
         },
+    )
+    raw_items.append(
+        {
+            "id": 9_299_998,
+            "uid": "SYNTHETIC-EXTERNAL-00",
+            "name": "Synthetic Late Duplicate Must Not Win",
+            "external_game_source": {
+                "id": 9_300_003,
+                "name": "SYNTHETIC REGISTRY",
+            },
+        }
     )
     game["external_games"] = raw_items
 
@@ -864,31 +887,61 @@ def test_external_games_deduplicate_case_insensitively_in_stable_order() -> None
     assert candidate.external_ids[0].name == "Synthetic External 00"
 
 
+def test_external_games_validate_late_duplicate_before_deduplication() -> None:
+    game = _game()
+    raw_items = _external_games(39)
+    raw_items.append(
+        {
+            "id": 9_299_997,
+            "uid": "SYNTHETIC-EXTERNAL-00",
+            "name": 123,
+            "external_game_source": {
+                "id": 9_300_004,
+                "name": "synthetic registry",
+            },
+        }
+    )
+    game["external_games"] = raw_items
+
+    with pytest.raises(IgdbProjectionError):
+        project_igdb_candidates(
+            [game], NameIdentityRequest(mode="name", game_name="Synthetic Quest")
+        )
+
+
 @pytest.mark.parametrize(
-    "mutator",
+    ("raw_count", "malformed_index", "mutator"),
     [
         pytest.param(
+            27,
+            12,
             lambda item: item.__setitem__("unexpected", True),
             id="unknown-key",
         ),
         pytest.param(
+            40,
+            39,
             lambda item: item.__setitem__("name", "unsafe\u0000name"),
-            id="unsafe-name",
+            id="fortieth-row-unsafe-name",
         ),
         pytest.param(
+            64,
+            63,
             lambda item: item.__setitem__(
                 "external_game_source", {"id": 0, "name": "Synthetic Registry"}
             ),
-            id="non-positive-source-id",
+            id="sixty-fourth-row-non-positive-source-id",
         ),
     ],
 )
 def test_external_games_invalid_item_after_public_position_twelve_fails_atomically(
+    raw_count: int,
+    malformed_index: int,
     mutator: Any,
 ) -> None:
     game = _game()
-    external_games = _external_games(27)
-    mutator(external_games[12])
+    external_games = _external_games(raw_count)
+    mutator(external_games[malformed_index])
     game["external_games"] = external_games
 
     with pytest.raises(IgdbProjectionError):
@@ -897,14 +950,29 @@ def test_external_games_invalid_item_after_public_position_twelve_fails_atomical
         )
 
 
-def test_external_games_reject_more_than_thirty_two_raw_items() -> None:
+def test_external_games_reject_more_than_sixty_four_raw_items() -> None:
     game = _game()
-    game["external_games"] = _external_games(33)
+    game["external_games"] = _external_games(65)
 
     with pytest.raises(IgdbProjectionError):
         project_igdb_candidates(
             [game], NameIdentityRequest(mode="name", game_name="Synthetic Quest")
         )
+
+
+def test_diagnostic_shape_eighteen_candidates_projects_atomically() -> None:
+    candidates = project_igdb_candidates(
+        _diagnostic_shape_games(),
+        NameIdentityRequest(mode="name", game_name="Synthetic Orbit 03"),
+    )
+
+    assert len(candidates) == 5
+    by_id = {candidate.source_game_id: candidate for candidate in candidates}
+    diagnosed = by_id[9_110_003]
+    assert len(diagnosed.external_ids) == 12
+    assert [external.uid for external in diagnosed.external_ids] == [
+        f"synthetic-external-{index:02d}" for index in range(12)
+    ]
 
 
 @pytest.mark.parametrize("raw_count", [13, 32])
@@ -1486,29 +1554,31 @@ def test_service_publishes_only_after_exact_model_d_order() -> None:
 
 def test_service_accepts_reconstructed_compatibility_shape_only_after_revoke() -> None:
     transport = FakeIdentityTransport()
-    transport.games_response = _json_response(_compatibility_games_shape())
+    transport.games_response = _json_response(_diagnostic_shape_games())
     service = IdentityResolverService(transport, _CREDENTIALS)
 
     result = asyncio.run(
-        service.resolve(NameIdentityRequest(mode="name", game_name="Synthetic Atlas"))
+        service.resolve(
+            NameIdentityRequest(mode="name", game_name="Synthetic Orbit 03")
+        )
     )
 
     assert transport.calls == ["token", "validate", "query", "revoke"]
     assert transport.calls.count("query") == 1
-    primary = result.data.candidates[0]
-    assert primary.source_game_id == 9_100_001
-    assert primary.entity_class == "unknown"
-    assert primary.ambiguity_notes[0] == _PROVIDER_MAIN_UNVERIFIED_NOTE
-    assert primary.entity_status == "released"
-    assert len(primary.external_ids) == 12
-    assert [external.uid for external in primary.external_ids] == [
+    assert len(result.data.candidates) == 5
+    by_id = {
+        candidate.source_game_id: candidate for candidate in result.data.candidates
+    }
+    diagnosed = by_id[9_110_003]
+    assert len(diagnosed.external_ids) == 12
+    assert [external.uid for external in diagnosed.external_ids] == [
         f"synthetic-external-{index:02d}" for index in range(12)
     ]
 
 
 def test_service_rejects_late_malformed_external_item_and_still_revokes_once() -> None:
-    games = _compatibility_games_shape()
-    games[0]["external_games"][12]["unexpected"] = "synthetic-invalid"
+    games = _diagnostic_shape_games()
+    games[3]["external_games"][39].pop("uid")
     transport = FakeIdentityTransport()
     transport.games_response = _json_response(games)
     service = IdentityResolverService(transport, _CREDENTIALS)
@@ -1516,7 +1586,7 @@ def test_service_rejects_late_malformed_external_item_and_still_revokes_once() -
     with pytest.raises(IdentityServiceError) as captured:
         asyncio.run(
             service.resolve(
-                NameIdentityRequest(mode="name", game_name="Synthetic Atlas")
+                NameIdentityRequest(mode="name", game_name="Synthetic Orbit 03")
             )
         )
 
