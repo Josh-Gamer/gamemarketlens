@@ -29,6 +29,74 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G14.1A.5 delivered
+
+G14.1A.5 was an approved backend-only bounded runtime correction. It started
+from pushed `main` `df9e2db5d271c7d5a1b1a42855bf9c6d82ce11d3`, tree
+`048736d2d8ecb7f38ee00f2d43bffcb8afd21121`, sole parent
+`bcbd877ef5828c07f075c7e4407686ac9526ee7b`. First-pushed material commit
+`84e140f47328947a50b7cbf503294d20e96f46bd` (`fix: harden IGDB
+external-games compatibility`) has tree
+`acceda457d929a04bfb7a07df98ec55b38f4e613`, that starting SHA as its
+sole parent, and exact five-file / 546-insertion / 29-deletion scope:
+`backend/src/game_market_intel/identity/igdb.py` 1/1;
+`backend/tests/unit/test_game_identity.py` 93/23;
+`backend/tests/integration/test_backend_game_identity_api.py` 25/4;
+`backend/tests/integration/test_backend_game_identity_matches_api.py` 208/1;
+and the new G14.1A.5 subject record 219/0.
+
+The only production change raises the private bounded IGDB `external_games`
+receive cap from 32 to 64 while preserving the public 12-member projection cap,
+validation-before-deduplication, stable case-insensitive deduplication, provider
+query and fields, transport, public schemas, reports, history, regeneration,
+frontend, and WebExtension production. Tests cover 0, 1, 12, 27, 32, 40, 64,
+and rejected 65-row inputs; deterministic first-12 projection; stable 40-row
+deduplication; late malformed atomic failure; and the 18-candidate / ordinal-3 /
+40-row Model D path. Direct and aggregate APIs preserve exact public shapes,
+provider isolation, warning order, selectable Wikidata results on IGDB failure,
+and no partial IGDB data. Inventory remains exactly 30/30.
+
+Ruff format/lint passed over 200 files; strict mypy passed over 200 source
+files; focused owner tests passed 293/293; inventory/signature tests passed
+18/18; and clean plus exact hostile full pytest each passed 2225/2225. Clean
+and hostile offline CLI acceptance each covered 7 paths / 8 outputs / zero
+provider calls with the outbound guard active. Frontend typecheck, focused
+5-file / 51-test Vitest, canonical 53-file / 869-test Vitest, and the 639-module
+build passed. WebExtension typecheck, 12-file / 69-test Vitest, two reproducible
+10-file production builds, and acceptance build passed. Browser, real-Chrome
+200%, screenshot, native-download, and live-provider gates were omitted—not
+passed; all verification used synthetic, fixture, or injected fake data and
+made zero live provider calls.
+
+The separately authorized G14.1A.4 diagnostic is `Complete`. Its sanitized
+evidence identified protocol ID `igdb.identity.game.lookup.v2`, protocol version
+`2`, the diagnostic's frozen protocol SHA-256, 18 returned candidates, selected
+ordinal 3, and a 40-row `external_games` member rejected by the former private
+32-row cap; revoke was confirmed. No raw provider value, real provider ID,
+credential, endpoint, or private evidence path is retained. G14.1A.3 and
+G14.1A.5 are `Closed`; accepted E02-I remains reusable, targeted live E02-W and
+full-combined E03 remain pending, and G14.1A stays **Valid Fail**. G14.1A.6 is
+eligible next but not started; G14.1B remains blocked.
+
+Clean `main` fast-forwarded without a merge commit and first-pushed only `main`.
+Native fresh-fetch/tracking/direct-remote and GitHub connector material read-back
+aligned with 0/0 ahead/behind; no transport recovery was needed. The feature
+branch stayed local-only. The fixed v0.9 annotated tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1` and peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005` were reverified unchanged. No
+Release action occurred; previously recorded v0.9 Release authority remains the
+repository record, but live Release metadata was not independently re-read
+because the connector had no Release interface and the bounded Windows UI read
+was safely unavailable.
+
+No remote feature branch, pull request, merge commit, force push, tag, Release,
+asset, or metadata action occurred. This compact correction changes only this
+history and `PROJECT_HANDOFF.md`; its own final SHA is intentionally not
+self-recorded. Phase 6G-G14.1A.5 is `Closed`.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G14.1A.3 delivered
 
 G14.1A.3 was an approved backend-only bounded runtime correction. It started

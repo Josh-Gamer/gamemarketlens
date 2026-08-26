@@ -10,6 +10,87 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G14.1A.5 — IGDB External-Games Bounded Receive/Projection Compatibility Correction
+
+This approved backend-only bounded runtime correction started from pushed
+`main` `df9e2db5d271c7d5a1b1a42855bf9c6d82ce11d3` (`docs: record Phase
+6G-G14.1A.3 push status`), tree
+`048736d2d8ecb7f38ee00f2d43bffcb8afd21121`, sole parent
+`bcbd877ef5828c07f075c7e4407686ac9526ee7b`. First-pushed material commit
+`84e140f47328947a50b7cbf503294d20e96f46bd` (`fix: harden IGDB
+external-games compatibility`) has tree
+`acceda457d929a04bfb7a07df98ec55b38f4e613`, that starting SHA as its
+sole parent, and exact five-file / 546-insertion / 29-deletion scope:
+
+- `backend/src/game_market_intel/identity/igdb.py` — 1 insertion / 1 deletion;
+- `backend/tests/unit/test_game_identity.py` — 93 insertions / 23 deletions;
+- `backend/tests/integration/test_backend_game_identity_api.py` — 25 insertions / 4 deletions;
+- `backend/tests/integration/test_backend_game_identity_matches_api.py` — 208 insertions / 1 deletion; and
+- `docs/phase_6g_g14_1a_5_igdb_external_games_bounded_receive_projection_compatibility_correction.md`
+  — 219 insertions.
+
+The sole production behavior change raises the private bounded IGDB
+`external_games` receive cap from 32 to 64. The public projection cap remains
+12, and all rows in the private receive window are still validated before
+stable case-insensitive deduplication and public truncation. Regression coverage
+now proves 0, 1, 12, 27, 32, 40, and 64 valid-row cases; deterministic first-12
+projection; stable deduplication across 40 rows; atomic rejection of malformed
+late rows even when duplicated; safe 65-row rejection; and successful Model D
+selection with 18 candidates, ordinal 3, and 40 external-game rows. Direct and
+aggregate API acceptance proves exact public keys, no partial IGDB data on
+failure, preserved usable Wikidata results, deterministic warnings, unchanged
+single-source grouping, and exact provider lifecycle behavior. Provider query,
+fields, transport, public schemas, report/history/regeneration behavior,
+frontend, and WebExtension production remain unchanged. Inventory remains
+exactly 30 FastAPI method/path operations and 30 health capabilities.
+
+Ruff format/lint passed over 200 files; strict mypy passed over 200 source
+files; the focused identity owner suite passed 293/293; the inventory and
+signature gate passed 18/18; and clean plus exact seven-variable-hostile full
+pytest each passed 2225/2225. Canonical clean and hostile offline CLI acceptance
+each exercised 7 paths, produced 8 outputs, kept the outbound guard active, and
+made zero provider calls. Frontend typecheck, focused 5-file / 51-test Vitest,
+canonical default-parallel 53-file / 869-test Vitest, and the 639-module
+production build passed with the existing chunk advisory. WebExtension
+typecheck, 12-file / 69-test Vitest, two byte-reproducible 10-file production
+builds, and the acceptance build passed. Browser, real-Chrome 200%, screenshot,
+native-download, and live-provider gates were **OMITTED — NOT PASSED**; all
+verification was offline with synthetic, fixture, or injected fake data, and
+zero live provider calls occurred.
+
+The separately authorized G14.1A.4 diagnostic is `Complete`. Its sanitized
+evidence identified protocol ID `igdb.identity.game.lookup.v2`, protocol version
+`2`, the frozen protocol SHA-256 recorded by that diagnostic, 18 returned
+candidates, selected ordinal 3, and a 40-row `external_games` member rejected by
+the former private 32-row receive cap; revoke was confirmed. No raw provider
+response, real provider ID, credential, endpoint, or private evidence path is
+retained here. Phase 6G-G14.1A.3 remains `Closed`; this correction is
+`Closed`. Accepted E02-I evidence remains reusable, targeted live E02-W remains
+pending, targeted live full-combined E03 remains pending, and G14.1A remains
+**Valid Fail** until those accepted live reruns exist. G14.1A.6 is eligible next
+but not started. G14.1B remains blocked and not eligible.
+
+Clean local `main` fast-forwarded without a merge commit and first-pushed only
+`main`. Native fresh-fetch, tracking, direct-remote, and GitHub connector
+material read-back aligned with 0/0 ahead/behind; no command-scoped transport
+recovery was required. The feature branch remains local-only and unpublished.
+The fixed v0.9 annotated tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1` and peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005` were reverified unchanged. No
+Release action occurred; the previously recorded v0.9 Release authority remains
+the repository record, while live Release metadata could not be independently
+re-read in this slice because the available connector exposed no Release
+interface and the bounded Windows UI read was safely unavailable.
+
+No pull request, remote feature branch, merge commit, force push, tag, Release,
+asset, or repository-metadata action occurred. This compact pushed-status
+correction changes only this file and `docs/history/milestone_history.md`; its
+own final pushed SHA is intentionally not self-recorded. Phase 6G-G14.1A.5 is
+`Closed`.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G14.1A.3 — Wikidata Game-Likeness Compound-Boundary and Simplified-Chinese Selection Correction
 
 This approved backend-only bounded runtime correction started from pushed
