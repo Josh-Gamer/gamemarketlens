@@ -53,12 +53,40 @@ That protocol is not approved or executed; no attempt is consumed. A future
 separately approved execution must create its own canonical execution manifest
 binding the exact final pushed G14.1A.6.2 SHA/tree/sole parent.
 
-This material stage is limited exactly to the new subject document, this file,
-and `docs/history/milestone_history.md`. It performs zero runtime or test
-implementation, zero provider/model call, zero browser/WebExtension action, and
-zero private-artifact access. Python/runtime, frontend/WebExtension,
-browser/real-Chrome/native-download, and live-provider/model gates are
+First-pushed material commit
+`747905a7ca4ac185b4da3145178a1dac7cdec223`
+(`docs: close G14.1A.6 and freeze E03 match-edge diagnostic`) has tree
+`4e6ba265fb6ff2cc19e2c69e4320b6dc352a12dc`, the starting authority as
+its sole parent, and exact three-file / 765-insertion / 0-deletion scope:
+
+- the new G14.1A.6.2 subject authority — 679 insertions;
+- this file — 50 insertions; and
+- `docs/history/milestone_history.md` — 36 insertions.
+
+The protocol JSON was independently parsed and canonicalized to 6,663 bytes;
+its recomputed SHA-256 exactly matched the frozen value. Heading hierarchy,
+balanced fences, Markdown tables, relative links, UTF-8 without BOM, LF/final
+LF, trailing whitespace, privacy vocabulary, exact paths, file modes, binary
+absence, staged-tree/blob equality, full diff review, and `git diff --check`
+passed. Python/runtime tests, frontend/WebExtension tests and builds,
+browser/real-Chrome/native-download, and live-provider/model gates were
 **OMITTED — NOT PASSED**.
+
+The first push advanced only `main` from `abee8cf611e52dcddf80c5852d9737d6e8dab409`
+to the material commit. Native fresh-fetch, `FETCH_HEAD`, tracking,
+direct-remote, and GitHub read-back agreed on its SHA/title/tree/sole parent,
+three paths, and 0/0 ahead/behind; no command-scoped transport recovery was
+required.
+
+This compact pushed-status correction changes only this file and milestone
+history. Its own final pushed SHA and second-push read-back are intentionally not
+self-recorded; final native/direct/GitHub reconciliation is execution evidence
+outside this recursive record. The feature branch remains local-only and is not
+pushed. No pull request, merge commit, force push, tag, Release, asset, or
+repository-metadata action occurs. The fixed v0.9 tag object, peeled target, and
+Release authority remain unchanged.
+
+With delivery of this correction, Phase 6G-G14.1A.6.2 is **Closed**.
 
 ## Phase 6G-G14.1A.5 — IGDB External-Games Bounded Receive/Projection Compatibility Correction
 

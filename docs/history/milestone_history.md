@@ -29,7 +29,7 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
-## Phase 6G-G14.1A.6.2 material authority
+## Phase 6G-G14.1A.6.2 delivered
 
 G14.1A.6.2 is a docs/governance-only historical authority-alignment and future
 diagnostic-protocol-freeze slice. It starts from pushed `main`
@@ -60,10 +60,33 @@ no attempt. A separate explicit approval and a dynamic canonical execution
 manifest binding the final pushed G14.1A.6.2 authority are mandatory before any
 live call.
 
+First-pushed material commit
+`747905a7ca4ac185b4da3145178a1dac7cdec223`
+(`docs: close G14.1A.6 and freeze E03 match-edge diagnostic`) has tree
+`4e6ba265fb6ff2cc19e2c69e4320b6dc352a12dc`, sole parent
+`abee8cf611e52dcddf80c5852d9737d6e8dab409`, and exact scope of three
+files / 765 insertions / 0 deletions: the subject authority 679/0,
+`PROJECT_HANDOFF.md` 50/0, and this history 36/0.
+
+Independent protocol parsing/canonicalization reproduced 6,663 bytes and the
+exact frozen SHA-256. Documentation hierarchy/fence/table/link, UTF-8/BOM/EOL,
+trailing-whitespace, privacy, scope, file-mode/binary, staged-tree/blob, complete
+diff, and `git diff --check` gates passed. Runtime, Python, frontend,
+WebExtension, browser, native-download, and live-provider/model gates were
+**OMITTED — NOT PASSED**.
+
+The first push advanced only `main` to the material commit. Native fresh-fetch,
+`FETCH_HEAD`, tracking, direct-remote, and GitHub material read-back agreed
+with 0/0 ahead/behind; no command-scoped transport recovery was required. This
+compact correction changes only this history and `PROJECT_HANDOFF.md`; its own
+final SHA and second-push read-back are intentionally resolved non-recursively.
+The feature branch remains local-only. No remote feature branch, pull request,
+merge commit, force push, tag, Release, asset, or repository-metadata action
+occurred. Phase 6G-G14.1A.6.2 is Closed.
+
 This historical entry records zero runtime, test, source, query, projection,
-matching, schema, API, provider, model, browser, WebExtension, persistence,
-history, tag, Release, or repository-metadata behavior change. Runtime/browser/
-live gates are omitted—not passed.
+matching, schema, API, provider, model, browser, WebExtension, persistence, or
+history behavior change.
 
 ## Phase 6G-G14.1A.5 delivered
 
