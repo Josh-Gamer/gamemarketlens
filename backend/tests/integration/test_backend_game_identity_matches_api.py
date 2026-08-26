@@ -78,16 +78,20 @@ def _igdb_result() -> IdentityServiceResult:
     )
 
 
-def _wikidata_result() -> WikidataIdentityServiceResult:
+def _wikidata_result(
+    *,
+    requested_language: str = "en-US",
+    description: str = "video game",
+) -> WikidataIdentityServiceResult:
     return WikidataIdentityServiceResult(
         data=WikidataIdentityResolveData(
-            requested_language="en-US",
+            requested_language=requested_language,
             candidates=(
                 WikidataIdentityCandidate(
                     candidate_id="wdc-000000000101",
                     wikidata_id="Q101",
                     display_title="Synthetic Lantern",
-                    description="video game",
+                    description=description,
                     identity_provenance=WikidataIdentityProvenance(
                         wikidata_id="Q101",
                         entity_url="https://www.wikidata.org/wiki/Q101",
@@ -95,6 +99,16 @@ def _wikidata_result() -> WikidataIdentityServiceResult:
                 ),
             ),
             attribution=WikidataIdentityAttribution(),
+        )
+    )
+
+
+def _empty_igdb_result() -> IdentityServiceResult:
+    return IdentityServiceResult(
+        data=IdentityResolveData(
+            request_mode="name",
+            candidates=(),
+            attribution=IdentityAttribution(),
         )
     )
 
@@ -216,6 +230,48 @@ def test_strong_match_route_reuses_injected_provider_services_once() -> None:
     assert getattr(igdb_request, "mode") == "name"
     assert getattr(igdb_request, "language") == "en-US"
     assert getattr(wikidata_request, "language") == "en-US"
+
+
+def test_zh_hans_game_description_is_selectable_without_public_shape_change() -> None:
+    igdb = _FakeIgdb(_empty_igdb_result())
+    wikidata = _FakeWikidata(
+        _wikidata_result(
+            requested_language="zh-Hans",
+            description="一款动作冒险视频游戏",
+        )
+    )
+    with _client(igdb, wikidata) as client:
+        response = client.post(
+            _PATH,
+            json={"game_name": "Synthetic Lantern", "language": "zh-Hans"},
+        )
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "no-store"
+    payload = response.json()
+    assert set(payload) == {"data", "warnings", "errors"}
+    assert payload["warnings"] == [
+        {
+            "category": "identity_partial",
+            "message": "The result contains partial provider identity coverage.",
+        }
+    ]
+    assert payload["errors"] == []
+    data = payload["data"]
+    assert data["requested_language"] == "zh-Hans"
+    assert [status["status"] for status in data["provider_statuses"]] == [
+        "completed",
+        "empty",
+    ]
+    record = data["provider_records"][0]
+    assert record["game_likeness"] == "likely_game"
+    assert record["game_likeness_reason_code"] == (
+        "wikidata_high_precision_game_phrase"
+    )
+    match = data["matches"][0]
+    assert match["match_classification"] == "single_source"
+    assert match["capabilities"]["identity_selectable"] is True
+    assert match["capabilities"]["source_coverage_available"] == ["wikidata"]
+    assert igdb.calls == wikidata.calls == 1
 
 
 def test_partial_and_all_failed_provider_attempts_still_return_http_200_data() -> None:

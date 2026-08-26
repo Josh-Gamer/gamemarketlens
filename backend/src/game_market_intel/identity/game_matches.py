@@ -81,6 +81,29 @@ _LIKELY_NON_GAME_PHRASES = (
     "television series",
     "television program",
 )
+_ZH_HANS_LIKELY_GAME_PHRASES = (
+    "电子游戏",
+    "视频游戏",
+    "计算机游戏",
+    "电脑游戏",
+)
+_ZH_HANS_LIKELY_NON_GAME_PHRASES = (
+    "电影",
+    "小说",
+    "歌曲",
+    "音乐专辑",
+    "电视剧",
+    "电视电影",
+    "电视节目",
+    "虚构人物",
+)
+_GAMEPLAY_PERSON_PHRASES = (
+    "first person",
+    "first-person",
+    "third person",
+    "third-person",
+)
+_COMPOUND_SAFE_NON_GAME_PHRASES = frozenset({"person", "human"})
 
 
 @dataclass(frozen=True)
@@ -466,22 +489,51 @@ def _project_igdb_records(
     return tuple(result)
 
 
-def _phrase_present(normalized: str, phrase: str) -> bool:
+def _phrase_present(
+    normalized: str,
+    phrase: str,
+    *,
+    hyphen_is_word: bool = False,
+) -> bool:
     escaped = re.escape(phrase).replace(r"\ ", r"\s+")
-    return re.search(rf"(?<!\w){escaped}(?!\w)", normalized) is not None
+    boundary = r"[\w-]" if hyphen_is_word else r"\w"
+    return re.search(rf"(?<!{boundary}){escaped}(?!{boundary})", normalized) is not None
+
+
+def _remove_gameplay_person_phrases(normalized: str) -> str:
+    result = normalized
+    for phrase in _GAMEPLAY_PERSON_PHRASES:
+        escaped = re.escape(phrase).replace(r"\ ", r"\s+")
+        result = re.sub(rf"(?<!\w){escaped}(?!\w)", " ", result)
+    return " ".join(result.split())
 
 
 def classify_wikidata_game_likeness(
     description: str | None,
+    *,
+    requested_language: str = "en",
 ) -> tuple[GameLikeness, str]:
     if description is None:
         return "uncertain", "wikidata_description_missing"
     normalized = unicodedata.normalize("NFKC", description).casefold()
     normalized = " ".join(normalized.split())
     game = any(_phrase_present(normalized, phrase) for phrase in _LIKELY_GAME_PHRASES)
+    non_game_text = _remove_gameplay_person_phrases(normalized)
     non_game = any(
-        _phrase_present(normalized, phrase) for phrase in _LIKELY_NON_GAME_PHRASES
+        _phrase_present(
+            non_game_text,
+            phrase,
+            hyphen_is_word=phrase in _COMPOUND_SAFE_NON_GAME_PHRASES,
+        )
+        for phrase in _LIKELY_NON_GAME_PHRASES
     )
+    if requested_language == "zh-Hans":
+        game = game or any(
+            phrase in normalized for phrase in _ZH_HANS_LIKELY_GAME_PHRASES
+        )
+        non_game = non_game or any(
+            phrase in normalized for phrase in _ZH_HANS_LIKELY_NON_GAME_PHRASES
+        )
     if game and not non_game:
         return "likely_game", "wikidata_high_precision_game_phrase"
     if non_game and not game:
@@ -495,7 +547,10 @@ def _project_wikidata_records(
 ) -> tuple[WikidataProviderIdentityRecord, ...]:
     result: list[WikidataProviderIdentityRecord] = []
     for ordinal, candidate in enumerate(data.candidates):
-        likeness, reason = classify_wikidata_game_likeness(candidate.description)
+        likeness, reason = classify_wikidata_game_likeness(
+            candidate.description,
+            requested_language=request.language,
+        )
         result.append(
             WikidataProviderIdentityRecord(
                 record_id=_record_id(

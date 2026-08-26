@@ -126,10 +126,11 @@ def _igdb_result(*candidates: IdentityCandidate) -> IdentityServiceResult:
 
 def _wikidata_result(
     *candidates: WikidataIdentityCandidate,
+    requested_language: str = "en",
 ) -> WikidataIdentityServiceResult:
     return WikidataIdentityServiceResult(
         data=WikidataIdentityResolveData(
-            requested_language="en",
+            requested_language=requested_language,
             candidates=candidates,
             attribution=WikidataIdentityAttribution(),
         )
@@ -178,8 +179,10 @@ def _service(
     )
 
 
-def _request() -> GameIdentityMatchResolveRequest:
-    return GameIdentityMatchResolveRequest(game_name="Synthetic Lantern")
+def _request(*, language: str = "en") -> GameIdentityMatchResolveRequest:
+    return GameIdentityMatchResolveRequest(
+        game_name="Synthetic Lantern", language=language
+    )
 
 
 def _async_test[T](
@@ -193,23 +196,76 @@ def _async_test[T](
 
 
 @pytest.mark.parametrize(
-    ("description", "expected"),
+    ("description", "requested_language", "expected"),
     [
-        ("2026 video game", "likely_game"),
-        ("computer-game released in 2026", "likely_game"),
-        ("2026 film", "likely_non_game"),
-        ("television series", "likely_non_game"),
-        ("videogame-like topic", "uncertain"),
-        ("电子游戏", "uncertain"),
-        (None, "uncertain"),
-        ("film adaptation of a video game", "uncertain"),
+        ("2026 video game", "en", "likely_game"),
+        ("computer-game released in 2026", "en", "likely_game"),
+        ("first-person shooter video game", "en", "likely_game"),
+        ("third-person action video game", "en", "likely_game"),
+        ("first person shooter video game", "en", "likely_game"),
+        ("third person action video game", "en", "likely_game"),
+        ("non-human protagonist video game", "en", "likely_game"),
+        ("2026 film", "en", "likely_non_game"),
+        ("American person", "en", "likely_non_game"),
+        ("human", "en", "likely_non_game"),
+        ("television series", "en", "likely_non_game"),
+        ("videogame-like topic", "en", "uncertain"),
+        ("电子游戏", "en", "uncertain"),
+        (None, "en", "uncertain"),
+        ("film adaptation of a video game", "en", "uncertain"),
+        ("fictional person in a video game", "en", "uncertain"),
+        ("2023年发行的电子游戏", "zh-Hans", "likely_game"),
+        ("一款动作冒险视频游戏", "zh-Hans", "likely_game"),
+        ("video game", "zh-Hans", "likely_game"),
+        ("一部动作电影", "zh-Hans", "likely_non_game"),
+        ("改编自电子游戏的电影", "zh-Hans", "uncertain"),
+        ("电子游戏中的虚构人物", "zh-Hans", "uncertain"),
+        ("游戏角色", "zh-Hans", "uncertain"),
     ],
 )
 def test_game_likeness_phrase_policy_is_high_precision(
     description: str | None,
+    requested_language: str,
     expected: Literal["likely_game", "uncertain", "likely_non_game"],
 ) -> None:
-    assert classify_wikidata_game_likeness(description)[0] == expected
+    assert (
+        classify_wikidata_game_likeness(
+            description,
+            requested_language=requested_language,
+        )[0]
+        == expected
+    )
+
+
+@_async_test
+async def test_zh_hans_game_description_becomes_selectable_without_schema_change() -> (
+    None
+):
+    result = await _service(
+        _FakeIgdbService(_igdb_result()),
+        _FakeWikidataService(
+            _wikidata_result(
+                _wikidata_candidate(
+                    "Q101",
+                    "Synthetic Lantern",
+                    "一款动作冒险视频游戏",
+                ),
+                requested_language="zh-Hans",
+            )
+        ),
+    ).resolve(_request(language="zh-Hans"))
+    assert [status.status for status in result.data.provider_statuses] == [
+        "completed",
+        "empty",
+    ]
+    record = result.data.provider_records[0]
+    assert record.provider == "wikidata"
+    assert record.game_likeness == "likely_game"
+    assert record.game_likeness_reason_code == "wikidata_high_precision_game_phrase"
+    match = result.data.matches[0]
+    assert match.match_classification == "single_source"
+    assert match.capabilities.identity_selectable is True
+    assert match.capabilities.source_coverage_available == ("wikidata",)
 
 
 @_async_test
