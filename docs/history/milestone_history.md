@@ -69,10 +69,12 @@ passed; all verification used synthetic, fixture, or injected fake data and
 made zero live provider calls.
 
 The separately authorized G14.1A.4 diagnostic is `Complete`. Its sanitized
-evidence identified protocol ID `igdb.identity.game.lookup.v2`, protocol version
-`2`, the diagnostic's frozen protocol SHA-256, 18 returned candidates, selected
-ordinal 3, and a 40-row `external_games` member rejected by the former private
-32-row cap; revoke was confirmed. No raw provider value, real provider ID,
+evidence identified protocol
+`phase_6g_g14_1a_4_resident_evil_4_igdb_bounded_response_shape_diagnostic`,
+protocol version `1`, protocol SHA-256
+`5a5192e6e0429b10ea5d4e813cf53c3e0879f4f922373f992ad8d31ce678eb24`, 18
+returned candidates, selected ordinal 3, and a 40-row `external_games` member
+rejected by the former private 32-row cap; revoke was confirmed. No raw provider value, real provider ID,
 credential, endpoint, or private evidence path is retained. G14.1A.3 and
 G14.1A.5 are `Closed`; accepted E02-I remains reusable, targeted live E02-W and
 full-combined E03 remain pending, and G14.1A stays **Valid Fail**. G14.1A.6 is
@@ -83,11 +85,10 @@ Native fresh-fetch/tracking/direct-remote and GitHub connector material read-bac
 aligned with 0/0 ahead/behind; no transport recovery was needed. The feature
 branch stayed local-only. The fixed v0.9 annotated tag object
 `3146118e5184a0ed50e0f26ab17e54443a47faa1` and peeled target
-`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005` were reverified unchanged. No
-Release action occurred; previously recorded v0.9 Release authority remains the
-repository record, but live Release metadata was not independently re-read
-because the connector had no Release interface and the bounded Windows UI read
-was safely unavailable.
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005` were reverified unchanged. Read-only
+connector reconciliation also reverified fixed v0.9 Release ID `370723421`,
+title `v0.9 — Provider-Neutral Game Research`, published/non-draft,
+non-prerelease, latest, and zero assets. No Release action occurred.
 
 No remote feature branch, pull request, merge commit, force push, tag, Release,
 asset, or metadata action occurred. This compact correction changes only this
