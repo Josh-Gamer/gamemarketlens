@@ -29,6 +29,56 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G14.1A.3 delivered
+
+G14.1A.3 was an approved backend-only bounded runtime correction. It started
+from pushed `main` `ccf808f1d701d6b682cf107a30d0418f10859767`, tree
+`fb21b76b5e2282d02812574470c415e5c0d8d360`, sole parent
+`7be44df8317e05ce2401104a9724038997016d8d`. First-pushed material commit
+`bcbd877ef5828c07f075c7e4407686ac9526ee7b` (`fix: correct Wikidata
+game-likeness selection`) has tree
+`fc1b87e5226049c97491c6a132c55e1f3e4a7380`, that starting SHA as its
+sole parent, and exact four-file / 316-insertion / 20-deletion scope. The
+prepared patch passed its exact SHA-256, four-path, and 311/20 checks; the
+user-directed continuation then added five lines to make the new API test assert
+the existing partial-provider warning exactly.
+
+The correction makes first-person and third-person gameplay compounds safe from
+standalone person/human non-game classification, preserves standalone person/
+human rejection, and enables only the frozen high-precision Simplified-Chinese
+phrase policy for exact `zh-Hans`. Positive-only is `likely_game`, negative-only
+is `likely_non_game`, and mixed or unmatched material remains `uncertain`.
+Public enums, reason codes, response keys, ranking/matching, provider requests,
+schemas, report/history/regeneration/model contracts, and frontend/WebExtension
+production remain unchanged; inventory remains exactly 30/30.
+
+Ruff format/lint passed over 208 files; strict mypy passed over 200 source and
+test files; focused backend acceptance passed 82/82; clean and hostile full
+pytest each passed 2217/2217; and the exact inventory/provider-isolation gate
+passed 2/2. Frontend typecheck, focused 47/47, canonical 53-file / 869-test
+Vitest, and the 639-module production build passed. WebExtension typecheck,
+12-file / 69-test Vitest, production build, and acceptance build passed.
+Browser, real-Chrome 200%, screenshot, native-download, and live-provider gates
+were omitted—not passed; synthetic and injected fake data produced zero live
+provider calls.
+
+The revised G14.1A 45-call budget was explicitly user-authorized. G14.1A remains
+**Valid Fail**. Accepted E02-I evidence remains reusable; the E02-W and E03
+Wikidata false-negative defect is owned by this correction. The separate
+Resident Evil 4 IGDB invalid bounded-response issue remains unresolved and its
+diagnostic has not started. G14.1B remains blocked and not eligible.
+
+Clean `main` fast-forwarded without a merge commit and first-pushed only `main`.
+Native fresh-fetch/tracking/direct-remote and GitHub connector material read-back
+aligned with 0/0 ahead/behind; no transport recovery was needed. The feature
+branch stayed local-only. No remote feature branch, pull request, merge commit,
+force push, tag, Release, asset, or metadata action occurred. This compact
+correction changes only this history and `PROJECT_HANDOFF.md`; its own final SHA
+is intentionally not self-recorded. Phase 6G-G14.1A.3 is `Closed`.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G14.1A.1 delivered
 
 G14.1A.1 was an approved governance-only native-evidence and download-

@@ -10,6 +10,63 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G14.1A.3 — Wikidata Game-Likeness Compound-Boundary and Simplified-Chinese Selection Correction
+
+This approved backend-only bounded runtime correction started from pushed
+`main` `ccf808f1d701d6b682cf107a30d0418f10859767` (`docs: record native
+evidence governance status`), tree
+`fb21b76b5e2282d02812574470c415e5c0d8d360`, sole parent
+`7be44df8317e05ce2401104a9724038997016d8d`. First-pushed material commit
+`bcbd877ef5828c07f075c7e4407686ac9526ee7b` (`fix: correct Wikidata
+game-likeness selection`) has tree
+`fc1b87e5226049c97491c6a132c55e1f3e4a7380`, that starting SHA as its
+sole parent, and exact four-file / 316-insertion / 20-deletion scope. The
+prepared unified diff independently passed its exact SHA-256, four-path, and
+311-insertion / 20-deletion checks; after the explicitly requested continuation,
+the owning API test added five lines to assert the existing partial-provider
+warning exactly.
+
+The deterministic Wikidata classifier now excludes exact first-person and
+third-person gameplay compounds from the standalone person/human non-game scan,
+keeps standalone person/human nonselectable, and enables only the frozen
+high-precision Simplified-Chinese game/non-game phrase policy for exact
+`zh-Hans`. Positive-only material becomes `likely_game`; negative-only remains
+`likely_non_game`; mixed and unmatched material remains `uncertain`. Existing
+public enums, reason codes, response keys, ranking/matching, provider requests,
+schemas, report/history/regeneration/model contracts, and frontend/WebExtension
+production remain unchanged. Inventory remains exactly 30 FastAPI method/path
+operations and 30 health capabilities.
+
+Ruff format/lint passed over 208 files; strict mypy passed over 200 source and
+test files; focused backend acceptance passed 82/82; clean and seven-variable-
+hostile full pytest each passed 2217/2217; and the exact inventory/provider-
+isolation gate passed 2/2. Frontend typecheck, focused provider-neutral route
+Vitest 47/47, canonical default-parallel Vitest 53 files / 869 tests, and the
+639-module production build passed with the existing visible chunk advisory.
+WebExtension typecheck, 12 files / 69 tests, production build, and acceptance
+build passed. Browser, real-Chrome 200%, screenshot, native-download, and live-
+provider gates were **OMITTED — NOT PASSED**; all tests used synthetic or
+injected fake data, and zero live provider calls occurred.
+
+The revised G14.1A 45-call budget was explicitly user-authorized. G14.1A remains
+**Valid Fail**. Accepted E02-I evidence remains reusable; the E02-W and E03
+Wikidata false-negative defect is owned by this correction. The separate
+Resident Evil 4 IGDB invalid bounded-response issue remains unresolved and its
+diagnostic has not started. G14.1B remains blocked and not eligible.
+
+Clean local `main` fast-forwarded without a merge commit and first-pushed only
+`main`. Native fresh-fetch, tracking, direct-remote, and GitHub connector
+material read-back aligned with 0/0 ahead/behind; no command-scoped transport
+recovery was required. The feature branch remains local-only and unpublished.
+No pull request, remote feature branch, merge commit, force push, tag, Release,
+asset, or repository-metadata action occurred. This compact pushed-status
+correction changes only this file and `docs/history/milestone_history.md`; its
+own final pushed SHA is intentionally not self-recorded. Phase 6G-G14.1A.3 is
+`Closed`.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G14.1A.1 — Native Evidence Surface and Download Verification Governance Hardening
 
 This approved governance-only hardening slice started from pushed `main`
