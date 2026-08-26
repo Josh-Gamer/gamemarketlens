@@ -29,6 +29,42 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G14.1A.6.2 material authority
+
+G14.1A.6.2 is a docs/governance-only historical authority-alignment and future
+diagnostic-protocol-freeze slice. It starts from pushed `main`
+`abee8cf611e52dcddf80c5852d9737d6e8dab409`, tree
+`feb50a25d7bd9eb5bb0f11bf7845f1d5e2fa0a58`, sole parent
+`d2363fa297f3c4c22aad888d2d6ab9986464d039`. G14.1A.6 live evidence is
+recorded only as user-provided sanitized observation and was not independently
+checked against private artifacts in this slice.
+
+The sanitized terminal chain is G14-E02-I **Pass**, G14-E02-W
+**Mixed / Narrow**, and G14-E03 **Valid Fail**. Phase 6G-G14.1A is therefore
+**Valid Fail**; G14.1B remains blocked and not started; the profile/identity
+Gate-1 portion and overall Gate 1 remain not accepted. G14.1A.6 is complete as an
+execution phase with a Valid Fail terminal, and G14.1A.5 remains Closed.
+
+The formal G14.1A.6.1 decision is **Outcome B — A strictly bounded sanitized
+diagnostic is required before any runtime correction.** Current code/tests leave
+both a private-receive/public-projection match-input seam and a broad
+provider-relation hard-conflict branch unresolved; no correction or permanent
+maintain-current-behavior decision is authorized by this record.
+
+The future G14.1A.6.3 protocol ID is
+`phase_6g_g14_1a_6_3_resident_evil_4_remake_sanitized_cross_provider_match_edge_diagnostic_execution`,
+version `1`, SHA-256
+`b565cb602250bc73366626391024247cd29a12237eda35790eb48d8afbbd40f2`.
+It is frozen but supplies no execution authority, is not started, and consumes
+no attempt. A separate explicit approval and a dynamic canonical execution
+manifest binding the final pushed G14.1A.6.2 authority are mandatory before any
+live call.
+
+This historical entry records zero runtime, test, source, query, projection,
+matching, schema, API, provider, model, browser, WebExtension, persistence,
+history, tag, Release, or repository-metadata behavior change. Runtime/browser/
+live gates are omitted—not passed.
+
 ## Phase 6G-G14.1A.5 delivered
 
 G14.1A.5 was an approved backend-only bounded runtime correction. It started

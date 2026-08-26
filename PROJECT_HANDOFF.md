@@ -10,6 +10,56 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G14.1A.6.2 — G14.1A.6 Valid-Fail Closure, E03 Match-Edge Diagnostic Decision, and Protocol Freeze
+
+This approved docs/governance-only current-authority alignment starts from pushed
+`main` `abee8cf611e52dcddf80c5852d9737d6e8dab409` (`docs: correct
+Phase 6G-G14.1A.5 authority record`), tree
+`feb50a25d7bd9eb5bb0f11bf7845f1d5e2fa0a58`, sole parent
+`d2363fa297f3c4c22aad888d2d6ab9986464d039`. Its execution evidence is
+classified only as user-provided sanitized observation; this slice does not
+independently verify private artifacts.
+
+G14.1A.6 protocol v1 remains immutable at SHA-256
+`b5a232acb30a115cd47cec5d9c443c39ce10b2c151069ec6a5e5636b82240201`;
+the separately user-approved final v4 protocol has supplied SHA-256
+`9bd087e5c2da845d207cd2cead249409ac62cb13aa6a6630d3d7e622e95a76e5`.
+Exact v2/v3 protocols and hashes remain private and are not invented here.
+Attempts 3 and 4 were separately and explicitly user-authorized, not retries or
+repairs.
+
+The sanitized terminal chain is retained as G14-E02-I **Pass**, G14-E02-W
+**Mixed / Narrow**, and G14-E03 **Valid Fail**. Under the frozen precedence,
+G14.1A is **Valid Fail**, its profile/identity Gate-1 portion and overall Gate 1
+are not accepted, and G14.1B remains blocked, not eligible, and not started.
+G14.1A.6 is complete as an execution phase with a Valid Fail terminal.
+G14.1A.5 remains **Closed**.
+
+The G14.1A.6.1 read-only review selects **Outcome B — A strictly bounded
+sanitized diagnostic is required before any runtime correction.** Current code
+shows that `release_or_edition` affects only IGDB provider-local ranking/reason
+presentation, not the Wikidata request, IGDB APICalypse search text, or
+cross-provider grouping. Two root-cause branches remain unproven: an
+identity-critical Wikidata identifier after the 12-member public projection, and
+an otherwise exact edge blocked by broad provider relation context.
+
+The complete subject authority and exact protocol JSON are in
+[Phase 6G-G14.1A.6.2](docs/phase_6g_g14_1a_6_2_g14_1a_6_valid_fail_closure_e03_match_edge_diagnostic_decision_and_protocol_freeze.md).
+It freezes Phase 6G-G14.1A.6.3 protocol
+`phase_6g_g14_1a_6_3_resident_evil_4_remake_sanitized_cross_provider_match_edge_diagnostic_execution`,
+version `1`, SHA-256
+`b565cb602250bc73366626391024247cd29a12237eda35790eb48d8afbbd40f2`.
+That protocol is not approved or executed; no attempt is consumed. A future
+separately approved execution must create its own canonical execution manifest
+binding the exact final pushed G14.1A.6.2 SHA/tree/sole parent.
+
+This material stage is limited exactly to the new subject document, this file,
+and `docs/history/milestone_history.md`. It performs zero runtime or test
+implementation, zero provider/model call, zero browser/WebExtension action, and
+zero private-artifact access. Python/runtime, frontend/WebExtension,
+browser/real-Chrome/native-download, and live-provider/model gates are
+**OMITTED — NOT PASSED**.
+
 ## Phase 6G-G14.1A.5 — IGDB External-Games Bounded Receive/Projection Compatibility Correction
 
 This approved backend-only bounded runtime correction started from pushed
