@@ -2,15 +2,18 @@ from __future__ import annotations
 
 import asyncio
 import json
-from typing import Any
+from dataclasses import fields
+from typing import Any, cast
 
 import pytest
 from pydantic import ValidationError
 
+import game_market_intel.identity.wikidata as wikidata_identity
 from game_market_intel.identity.wikidata import (
     WikidataIdentityService,
     WikidataIdentityServiceError,
     WikidataIdentityServiceResult,
+    WikidataMatchEnrichmentProjectionFailureCount,
 )
 from game_market_intel.identity.wikidata_models import WikidataIdentityResolveRequest
 from game_market_intel.identity.wikidata_transport import (
@@ -18,6 +21,10 @@ from game_market_intel.identity.wikidata_transport import (
     WikidataHttpResponse,
     WikidataTransportResponseInvalidError,
     WikidataTransportTimeoutError,
+)
+from game_market_intel.sources.wikidata_game_profile import (
+    WikidataGameProfileProjectionError,
+    WikidataGameProfileProjectionStage,
 )
 
 
@@ -227,6 +234,7 @@ def test_happy_path_projects_lightweight_rows_in_one_call_without_reordering() -
     assert result.data.requested_language == "zh-Hans-CN"
     assert result.data.attribution.license == "CC0"
     assert result.warnings == ()
+    assert result.match_enrichment_projection_failure_counts == ()
 
 
 def test_matching_mode_enriches_at_most_five_candidates_in_one_batch() -> None:
@@ -250,6 +258,7 @@ def test_matching_mode_enriches_at_most_five_candidates_in_one_batch() -> None:
     assert [call[0] for call in client.calls] == ["search", "match_enrichment"]
     assert client.calls[1][1:3] == (("Q101",), "zh-Hans")
     assert result.warnings == ()
+    assert result.match_enrichment_projection_failure_counts == ()
     assert len(result.match_enrichments) == 1
     enrichment = result.match_enrichments[0]
     assert enrichment.wikidata_id == "Q101"
@@ -291,6 +300,7 @@ def test_matching_mode_accepts_wikibase_source_language_fallback_metadata() -> N
     result = _resolve_for_matching(client, language="zh-Hans")
 
     assert result.warnings == ()
+    assert result.match_enrichment_projection_failure_counts == ()
     assert len(result.match_enrichments) == 1
     enrichment = result.match_enrichments[0]
     assert enrichment.first_release_year == 2023
@@ -323,6 +333,259 @@ def test_matching_mode_rejects_invalid_source_language_and_fails_soft() -> None:
     assert len(result.data.candidates) == 1
     assert result.match_enrichments == ()
     assert [warning.category for warning in result.warnings] == ["identity_partial"]
+    assert [
+        (count.stage, count.omitted_entity_count)
+        for count in result.match_enrichment_projection_failure_counts
+    ] == [("labels", 1)]
+
+
+def test_projection_failure_count_is_frozen_stage_and_count_only() -> None:
+    assert tuple(
+        field.name for field in fields(WikidataMatchEnrichmentProjectionFailureCount)
+    ) == ("stage", "omitted_entity_count")
+    count = WikidataMatchEnrichmentProjectionFailureCount(
+        stage="aliases",
+        omitted_entity_count=1,
+    )
+    assert repr(count) == (
+        "WikidataMatchEnrichmentProjectionFailureCount("
+        "stage='aliases', omitted_entity_count=1)"
+    )
+    with pytest.raises(ValueError):
+        WikidataMatchEnrichmentProjectionFailureCount(
+            stage=cast(WikidataGameProfileProjectionStage, "invalid_stage"),
+            omitted_entity_count=1,
+        )
+    for invalid_count in (0, 6, True):
+        with pytest.raises(ValueError):
+            WikidataMatchEnrichmentProjectionFailureCount(
+                stage="aliases",
+                omitted_entity_count=invalid_count,
+            )
+
+
+def test_one_failed_entity_retains_one_success_and_counts_only_fixed_stage() -> None:
+    failed = _match_entity("Q101")
+    failed["aliases"]["en"][0]["source-language"] = "en"
+    client = FakeClient(
+        _response(
+            {
+                "search": [
+                    {"id": "Q101", "label": "Synthetic Failed"},
+                    {"id": "Q102", "label": "Synthetic Retained"},
+                ]
+            }
+        ),
+        _response(
+            {
+                "entities": {
+                    "Q101": failed,
+                    "Q102": _match_entity("Q102"),
+                }
+            }
+        ),
+    )
+
+    result = _resolve_for_matching(client)
+
+    assert [value.wikidata_id for value in result.match_enrichments] == ["Q102"]
+    assert [
+        (count.stage, count.omitted_entity_count)
+        for count in result.match_enrichment_projection_failure_counts
+    ] == [("aliases", 1)]
+    assert [warning.category for warning in result.warnings] == ["identity_partial"]
+
+
+def test_five_failures_at_same_stage_collapse_to_one_count_row() -> None:
+    qids = tuple(f"Q{101 + index}" for index in range(5))
+    entities = {qid: _match_entity(qid) for qid in qids}
+    for entity in entities.values():
+        entity["aliases"]["en"][0]["for-language"] = "en"
+    client = FakeClient(
+        _response(
+            {
+                "search": [
+                    {"id": qid, "label": f"Synthetic Candidate {index}"}
+                    for index, qid in enumerate(qids)
+                ]
+            }
+        ),
+        _response({"entities": entities}),
+    )
+
+    result = _resolve_for_matching(client)
+
+    assert result.match_enrichments == ()
+    assert result.match_enrichment_projection_failure_counts == (
+        WikidataMatchEnrichmentProjectionFailureCount(
+            stage="aliases",
+            omitted_entity_count=5,
+        ),
+    )
+    assert [warning.category for warning in result.warnings] == ["identity_partial"]
+
+
+def test_mixed_projection_failures_use_stable_stage_order_and_no_private_detail() -> (
+    None
+):
+    qids = ("Q101", "Q102", "Q103", "Q104", "Q105")
+    label_failure = _match_entity("Q102")
+    label_failure["labels"]["en"]["source"] = "PRIVATE_SYNTHETIC_LABEL"
+    alias_failure = _match_entity("Q103")
+    alias_failure["aliases"]["en"][0].update(
+        {
+            "source-language": "en",
+            "value": "PRIVATE_SYNTHETIC_ALIAS",
+        }
+    )
+    identifier_failure = _match_entity("Q104")
+    identifier_failure["claims"]["P5794"][0]["mainsnak"]["datatype"] = (
+        "PRIVATE_SYNTHETIC_IDENTIFIER"
+    )
+    client = FakeClient(
+        _response(
+            {
+                "search": [
+                    {
+                        "id": qid,
+                        "label": f"PRIVATE_SYNTHETIC_TITLE_{index}",
+                        "description": f"PRIVATE_SYNTHETIC_DESCRIPTION_{index}",
+                    }
+                    for index, qid in enumerate(qids)
+                ]
+            }
+        ),
+        _response(
+            {
+                "entities": {
+                    "Q102": label_failure,
+                    "Q103": alias_failure,
+                    "Q104": identifier_failure,
+                    "Q105": _match_entity("Q105"),
+                }
+            }
+        ),
+    )
+
+    result = _resolve_for_matching(client)
+
+    assert [value.wikidata_id for value in result.match_enrichments] == ["Q105"]
+    assert [
+        (count.stage, count.omitted_entity_count)
+        for count in result.match_enrichment_projection_failure_counts
+    ] == [
+        ("entity_missing", 1),
+        ("labels", 1),
+        ("aliases", 1),
+        ("igdb_external_identifier_claims", 1),
+    ]
+    assert (
+        sum(
+            count.omitted_entity_count
+            for count in result.match_enrichment_projection_failure_counts
+        )
+        == 4
+    )
+    diagnostics = json.dumps(
+        [
+            {
+                "stage": count.stage,
+                "omitted_entity_count": count.omitted_entity_count,
+            }
+            for count in result.match_enrichment_projection_failure_counts
+        ],
+        sort_keys=True,
+    )
+    warning_text = " ".join(warning.message for warning in result.warnings)
+    for private_value in (
+        "Q101",
+        "Q102",
+        "Q103",
+        "Q104",
+        "PRIVATE_SYNTHETIC_LABEL",
+        "PRIVATE_SYNTHETIC_ALIAS",
+        "PRIVATE_SYNTHETIC_IDENTIFIER",
+        "PRIVATE_SYNTHETIC_TITLE",
+        "PRIVATE_SYNTHETIC_DESCRIPTION",
+        "https://private.invalid/value",
+    ):
+        assert private_value not in diagnostics
+        assert private_value not in warning_text
+    assert [warning.category for warning in result.warnings] == ["identity_partial"]
+
+
+def test_missing_requested_entity_is_counted_without_discarding_discovery() -> None:
+    client = FakeClient(
+        _response({"search": [{"id": "Q101", "label": "Synthetic Candidate"}]}),
+        _response({"entities": {}}),
+    )
+
+    result = _resolve_for_matching(client)
+
+    assert len(result.data.candidates) == 1
+    assert result.match_enrichments == ()
+    assert result.match_enrichment_projection_failure_counts == (
+        WikidataMatchEnrichmentProjectionFailureCount(
+            stage="entity_missing",
+            omitted_entity_count=1,
+        ),
+    )
+
+
+def test_post_projection_failure_uses_only_fixed_post_projection_stage(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def fail_post_projection(*_args: Any, **_kwargs: Any) -> Any:
+        raise RuntimeError("PRIVATE_SYNTHETIC_POST_PROJECTION")
+
+    monkeypatch.setattr(
+        wikidata_identity,
+        "_match_enrichment_from_profile",
+        fail_post_projection,
+    )
+    client = FakeClient(
+        _response({"search": [{"id": "Q101", "label": "Synthetic Candidate"}]}),
+        _response({"entities": {"Q101": _match_entity("Q101")}}),
+    )
+
+    result = _resolve_for_matching(client)
+
+    assert result.match_enrichments == ()
+    assert result.match_enrichment_projection_failure_counts == (
+        WikidataMatchEnrichmentProjectionFailureCount(
+            stage="match_enrichment_post_projection",
+            omitted_entity_count=1,
+        ),
+    )
+    assert "PRIVATE_SYNTHETIC_POST_PROJECTION" not in repr(
+        result.match_enrichment_projection_failure_counts
+    )
+
+
+def test_unstaged_projector_error_maps_to_fixed_unclassified_stage(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def fail_unclassified(*_args: Any, **_kwargs: Any) -> Any:
+        raise WikidataGameProfileProjectionError
+
+    monkeypatch.setattr(
+        wikidata_identity,
+        "project_wikidata_game_profile",
+        fail_unclassified,
+    )
+    client = FakeClient(
+        _response({"search": [{"id": "Q101", "label": "Synthetic Candidate"}]}),
+        _response({"entities": {"Q101": _match_entity("Q101")}}),
+    )
+
+    result = _resolve_for_matching(client)
+
+    assert result.match_enrichment_projection_failure_counts == (
+        WikidataMatchEnrichmentProjectionFailureCount(
+            stage="exact_qid_projection_unclassified",
+            omitted_entity_count=1,
+        ),
+    )
 
 
 def test_matching_enrichment_failure_retains_discovery_candidates_safely() -> None:
@@ -348,6 +611,7 @@ def test_matching_enrichment_failure_retains_discovery_candidates_safely() -> No
     assert [call[0] for call in client.calls] == ["search", "match_enrichment"]
     assert [warning.category for warning in result.warnings] == ["identity_partial"]
     assert "Q101" not in result.warnings[0].message
+    assert result.match_enrichment_projection_failure_counts == ()
 
 
 def test_search_only_client_remains_compatible_and_matching_degrades_safely() -> None:
@@ -373,6 +637,7 @@ def test_search_only_client_remains_compatible_and_matching_degrades_safely() ->
     assert len(result.data.candidates) == 1
     assert result.match_enrichments == ()
     assert [warning.category for warning in result.warnings] == ["identity_partial"]
+    assert result.match_enrichment_projection_failure_counts == ()
 
 
 def test_duplicate_qids_keep_first_ordinal_and_candidate_id_is_deterministic() -> None:

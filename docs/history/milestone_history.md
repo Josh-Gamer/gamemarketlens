@@ -29,6 +29,57 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G14.1A.6.4.4 delivered
+
+G14.1A.6.4.4 is an explicitly user-approved backend-only bounded diagnostic-
+observability hardening and offline hostile-compatibility slice. It starts from
+clean pushed `main` `bb5c088429fb4d2303bba4dea448f238ca63491f`, tree
+`d850ee74aa29aac315eca46d19779b99c7fe85fb`, sole parent
+`2de814be3308306b7fff885f01e477793bbfdc6c`, with native/direct/GitHub
+authority aligned at `0/0` and no open pull request.
+
+The predecessor G14.1A.6.4.3 evidence is recorded only as a user-provided
+sanitized live observation. Its one search used six successful provider calls,
+zero retry/repair/fallback, and zero report/OpenAI/Steam/WebExtension calls. The
+intended IGDB result stayed the 2023 remake, but Wikidata candidates stayed
+`discovery_only`, the intended Wikidata record retained null year/class, no safe
+group formed, and generic `identity_partial` remained. Raw provider material was
+discarded, no provider-native identifier is recorded, and the terminal remains
+**Valid Fail**.
+
+The shared exact-QID projector now owns one fixed content-free stage vocabulary
+for every leaving projection error. The matching identity service adds one
+frozen internal type containing only stage and omitted entity count, aggregates
+one nonzero row per stage in stable order, and retains the existing fail-soft
+valid-enrichment/discovery behavior. Public warnings, FastAPI/API schemas,
+aggregate records, reports, logs, source requests, matching policy, frontend,
+and WebExtension production remain unchanged. Inventory remains exactly 30/30.
+
+Read-only review of the pinned official Wikimedia `ResultBuilder` source found
+fallback metadata injection for labels/descriptions but not aliases along the
+same path. Aliases therefore remain strict `language + value` rows. Offline
+hostile fixtures reject `source-language`, `for-language`, `source`, unknown,
+missing, invalid, unsafe, and unbounded alias shapes at the fixed aliases stage;
+no allowlist was widened.
+
+Focused projector/identity/aggregate/API coverage passed 168 tests. Repository-
+wide Ruff format/lint passed 208 files; strict mypy passed 200 files; clean and
+hostile full pytest each passed 2,279/2,279. Frontend typecheck, 53-file /
+871-test Vitest, and 639-module build passed with the existing advisory.
+WebExtension typecheck, 12-file / 69-test Vitest, production build, and
+acceptance build passed. All verification was offline; no live provider/model,
+browser, or post-correction acceptance was run.
+
+G14.1A.6.4.4 is Closed. G14.1A remains **Valid Fail**; Profile/Identity Gate 1
+and Overall Gate 1 remain not accepted; G14.1B remains blocked, not eligible,
+and not started. The next live diagnostic remains separately gated. Delivery
+uses direct fast-forward plus the normal compact status correction; no remote
+feature branch, pull request, tag, Release, asset, or metadata action is part of
+the material change.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G14.1A.6.4.2 delivered
 
 G14.1A.6.4.2 is an explicitly user-approved bounded runtime contract

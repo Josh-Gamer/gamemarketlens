@@ -10,6 +10,76 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G14.1A.6.4.4 — Privacy-Safe Wikidata Match-Enrichment Projection Failure-Stage Classification and Hostile Compatibility Coverage
+
+This explicitly user-approved backend-only diagnostic-observability hardening
+starts from clean pushed `main`
+`bb5c088429fb4d2303bba4dea448f238ca63491f` (`docs: record Phase
+6G-G14.1A.6.4.2 push status`), tree
+`d850ee74aa29aac315eca46d19779b99c7fe85fb`, sole parent
+`2de814be3308306b7fff885f01e477793bbfdc6c`. Native fresh fetch,
+tracking refs, direct remote, and GitHub read-back agreed at `0/0`; the worktree
+was clean, the approved feature branch was absent locally/remotely, and no pull
+request was open.
+
+G14.1A.6.4.3 evidence is classified only as a user-provided sanitized execution
+observation, not private-artifact read-back or independent reproduction. Its one
+fresh authorized attempt used one search and six successful provider calls:
+Wikidata search plus match enrichment and Twitch token, validation, IGDB games,
+and Twitch revoke. Retry, repair, fallback, report, OpenAI, Steam, and
+WebExtension counts were zero. Protocol SHA-256 was
+`632eb965a09f89d3599d76f08db8ff005bfe17d9695510acbac843d7b0365eca`; the
+execution-manifest SHA-256 was
+`59b9f32700d9eb6b62f9611532b0dcbe9eefb7b0859d6d913f549598baffae00`.
+The intended IGDB target remained the 2023 remake, but all returned Wikidata
+candidates remained `discovery_only`; the intended Wikidata record retained
+null year/class, no safe group formed, and generic `identity_partial` remained.
+Raw provider material was discarded, no provider-native identifier is recorded,
+and the terminal is **Valid Fail**.
+
+The shared exact-QID projector now assigns every leaving projection error one
+fixed, content-free stage. Matching-mode Wikidata identity adds one frozen
+internal `stage + omitted_entity_count` tuple in stable stage order, while
+retaining valid enrichments and discovery candidates. Missing entities,
+property-specific projection failures, the content bound, unclassified projector
+failures, and post-projection failures have distinct fixed stages. Successful,
+standalone, search-only, and transport-only results keep the tuple empty.
+
+Pinned official Wikimedia `ResultBuilder` review confirmed that fallback
+metadata injection applies to labels/descriptions, while aliases are only
+language-filtered along that path. Aliases therefore remain strict
+`language + value` rows; `source-language`, `for-language`, `source`, and every
+other unknown member fail at stage `aliases`. No allowlist was widened.
+
+The internal counts do not enter warnings, FastAPI models, aggregate records,
+frontend contracts, reports, logs, health, ordering, grouping, selection, or
+eligibility. Generic `identity_partial`, public API/schema/source/matching
+behavior, and the exact 30-operation / 30-capability inventory are unchanged.
+
+Focused owning coverage passed 168 tests. Repository-wide Ruff format/lint
+passed 208 files, strict mypy passed 200 files, and clean plus hostile full
+pytest each passed 2,279/2,279. Frontend typecheck, 53-file / 871-test Vitest,
+and 639-module build passed with the existing chunk advisory. WebExtension
+typecheck, 12-file / 69-test Vitest, production build, and acceptance build
+passed. All verification was offline; live provider/model, browser/real-Chrome/
+native-download, and post-correction live acceptance were omitted—not passed.
+
+The complete evidence and runtime contract is in
+[Phase 6G-G14.1A.6.4.4](docs/phase_6g_g14_1a_6_4_4_wikidata_match_enrichment_projection_failure_stage_classification_and_hostile_compatibility_coverage.md).
+Phase G14.1A.6.4.4 is **Closed**. G14.1A remains **Valid Fail**; Profile/Identity
+Gate 1 and Overall Gate 1 remain not accepted; G14.1B remains blocked, not
+eligible, and not started. The only next eligible action is a separately
+approved repository-write-free, one-search, privacy-safe failure-stage live
+diagnostic.
+
+No pull request, remote feature branch, merge commit, force push, tag, Release,
+asset, or repository-metadata action is part of the material implementation.
+Delivery uses the approved direct fast-forward path and will receive the normal
+compact pushed-status correction after material read-back.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G14.1A.6.4.2 — Wikidata `source-language` Fallback Projection Compatibility Correction
 
 This bounded runtime contract correction was explicitly authorized by the user

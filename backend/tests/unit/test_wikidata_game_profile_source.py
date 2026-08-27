@@ -19,10 +19,12 @@ from game_market_intel.sources.wikidata_game_profile import (
     HttpxWikidataGameProfileClient,
     WikidataGameProfileHttpResponse,
     WikidataGameProfileProjectionError,
+    WikidataGameProfileProjectionStage,
     WikidataGameProfileSourceError,
     WikidataGameProfileSourceService,
     WikidataGameProfileTransportResponseInvalidError,
     WikidataGameProfileTransportTimeoutError,
+    WikidataProjectionLimitationEvent,
     collect_wikidata_linked_item_qids,
     project_wikidata_game_profile,
     project_wikidata_linked_item_labels,
@@ -252,6 +254,236 @@ def test_projection_accepts_valid_wikibase_source_language_fallback_metadata() -
     assert projection.description_language == "zh-hans"
     assert projection.publication_dates[0].display == "2024-03"
     assert projection.igdb_game_ids == ("1942",)
+    assert "source-language" not in profile.content_text
+    assert "for-language" not in profile.content_text
+
+
+def _assert_projection_failure_stage(
+    payload: Any,
+    expected_stage: WikidataGameProfileProjectionStage,
+    *,
+    language: str = "en",
+) -> None:
+    with pytest.raises(WikidataGameProfileProjectionError) as captured:
+        project_wikidata_game_profile(payload, "Q42", language, retrieved_at=_NOW)
+
+    assert captured.value.stage == expected_stage
+    error_text = str(captured.value)
+    assert error_text == ""
+    for private_value in (
+        "Q42",
+        "Synthetic Quest",
+        "PRIVATE_SYNTHETIC_STAGE_VALUE",
+        "https://private.invalid/value",
+    ):
+        assert private_value not in error_text
+
+
+@pytest.mark.parametrize(
+    ("mutate", "expected_stage"),
+    [
+        (
+            lambda payload: payload.update(
+                {"PRIVATE_SYNTHETIC_STAGE_VALUE": "entity envelope drift"}
+            ),
+            "entity_envelope",
+        ),
+        (
+            lambda payload: payload["entities"]["Q42"]["labels"]["en"].update(
+                {"source": "PRIVATE_SYNTHETIC_STAGE_VALUE"}
+            ),
+            "labels",
+        ),
+        (
+            lambda payload: payload["entities"]["Q42"]["descriptions"]["en"].update(
+                {"source": "PRIVATE_SYNTHETIC_STAGE_VALUE"}
+            ),
+            "descriptions",
+        ),
+        (
+            lambda payload: payload["entities"]["Q42"]["aliases"]["en"][0].update(
+                {"source-language": "en"}
+            ),
+            "aliases",
+        ),
+        (
+            lambda payload: payload["entities"]["Q42"]["claims"].update(
+                {"PRIVATE_SYNTHETIC_STAGE_VALUE": []}
+            ),
+            "claims_envelope",
+        ),
+    ],
+)
+def test_projection_attributes_envelope_and_term_drift_to_fixed_stage(
+    mutate: Any,
+    expected_stage: WikidataGameProfileProjectionStage,
+) -> None:
+    payload = _entity()
+    mutate(payload)
+
+    _assert_projection_failure_stage(payload, expected_stage)
+
+
+@pytest.mark.parametrize(
+    ("property_id", "expected_stage"),
+    [
+        ("P31", "instance_of_claims"),
+        ("P577", "publication_date_claims"),
+        ("P178", "developer_claims"),
+        ("P123", "publisher_claims"),
+        ("P400", "platform_claims"),
+        ("P136", "genre_claims"),
+        ("P179", "series_claims"),
+        ("P404", "game_mode_claims"),
+        ("P856", "official_website_claims"),
+        ("P1476", "monolingual_title_claims"),
+        ("P1733", "steam_external_identifier_claims"),
+        ("P5794", "igdb_external_identifier_claims"),
+    ],
+)
+def test_projection_attributes_every_allowlisted_property_drift_to_fixed_stage(
+    property_id: str,
+    expected_stage: WikidataGameProfileProjectionStage,
+) -> None:
+    payload = _entity()
+    claims = payload["entities"]["Q42"]["claims"]  # type: ignore[index]
+    claims[property_id][0]["mainsnak"]["datatype"] = "PRIVATE_SYNTHETIC_STAGE_VALUE"
+
+    _assert_projection_failure_stage(payload, expected_stage)
+
+
+def test_projection_attributes_existing_content_bound_to_fixed_stage(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(wikidata_source, "WIKIDATA_GAME_PROFILE_CONTENT_BYTES", 1)
+
+    _assert_projection_failure_stage(_entity(), "content_bound")
+
+
+def test_projection_attributes_final_assembly_failure_to_fixed_stage(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def fail_projection(**_kwargs: Any) -> Any:
+        raise RuntimeError("PRIVATE_SYNTHETIC_STAGE_VALUE")
+
+    monkeypatch.setattr(
+        wikidata_source, "WikidataGameProfileProjectionV1", fail_projection
+    )
+
+    _assert_projection_failure_stage(_entity(), "projection_finalize")
+
+
+def test_projection_classifies_unstaged_internal_projection_error_without_detail(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def fail_unstaged(*_args: Any, **_kwargs: Any) -> Any:
+        raise WikidataGameProfileProjectionError
+
+    monkeypatch.setattr(
+        wikidata_source, "_project_wikidata_game_profile", fail_unstaged
+    )
+
+    _assert_projection_failure_stage(_entity(), "exact_qid_projection_unclassified")
+
+
+def test_aliases_keep_only_language_value_shape_and_stable_bounded_order() -> None:
+    payload = _entity()
+    entity = payload["entities"]["Q42"]  # type: ignore[index]
+    entity["aliases"] = {
+        "en": [
+            {"language": "en", "value": "Synthetic Alias A"},
+            {"language": "en", "value": "Synthetic Alias B"},
+            {"language": "en", "value": "Synthetic Alias A"},
+        ]
+    }
+
+    profile = project_wikidata_game_profile(
+        payload,
+        "Q42",
+        "en",
+        retrieved_at=_NOW,
+    )
+
+    assert profile.structured_projection.aliases == (
+        "Synthetic Alias A",
+        "Synthetic Alias B",
+    )
+    assert profile.limitation_events == (
+        WikidataProjectionLimitationEvent(
+            "deprecated_rank_omitted",
+            "A deprecated statement was omitted.",
+            "P31",
+        ),
+        WikidataProjectionLimitationEvent(
+            "normal_rank_omitted",
+            "Normal-rank statements were omitted because preferred-rank "
+            "statements exist.",
+            "P31",
+        ),
+        WikidataProjectionLimitationEvent(
+            "qualifiers_references_not_interpreted",
+            "Received qualifiers or references were validated structurally but "
+            "not interpreted or retained.",
+            "P577",
+        ),
+    )
+
+
+def test_aliases_disclose_projected_cap_and_fail_closed_above_receive_cap() -> None:
+    payload = _entity()
+    entity = payload["entities"]["Q42"]  # type: ignore[index]
+    entity["aliases"] = {
+        "en": [
+            {"language": "en", "value": f"Synthetic Alias {index:02d}"}
+            for index in range(13)
+        ]
+    }
+
+    profile = project_wikidata_game_profile(
+        payload,
+        "Q42",
+        "en",
+        retrieved_at=_NOW,
+    )
+    assert profile.structured_projection.aliases == tuple(
+        f"Synthetic Alias {index:02d}" for index in range(12)
+    )
+    assert any(
+        event.code == "aliases_projected_bound"
+        and event.detail == "Projected 12 of 13 received aliases."
+        for event in profile.limitation_events
+    )
+
+    entity["aliases"] = {
+        "en": [
+            {"language": "en", "value": f"Synthetic Alias {index:02d}"}
+            for index in range(65)
+        ]
+    }
+    _assert_projection_failure_stage(payload, "aliases")
+
+
+@pytest.mark.parametrize(
+    "aliases",
+    [
+        {"en": [{"language": "en", "value": "Alias", "source-language": "en"}]},
+        {"en": [{"language": "en", "value": "Alias", "for-language": "en"}]},
+        {"en": [{"language": "en", "value": "Alias", "source": "en"}]},
+        {"en": [{"value": "Alias"}]},
+        {"en": [{"language": "en"}]},
+        {"en": [{"language": "invalid language", "value": "Alias"}]},
+        {"en": [{"language": "en", "value": "<b>unsafe</b>"}]},
+        [],
+        {"en": {}},
+    ],
+)
+def test_aliases_hostile_compatibility_shapes_fail_at_aliases_stage(
+    aliases: Any,
+) -> None:
+    payload = _entity()
+    payload["entities"]["Q42"]["aliases"] = aliases  # type: ignore[index]
+
+    _assert_projection_failure_stage(payload, "aliases")
 
 
 def test_projection_caps_each_allowlisted_property_and_discloses_excess() -> None:

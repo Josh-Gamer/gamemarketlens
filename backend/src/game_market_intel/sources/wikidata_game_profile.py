@@ -5,7 +5,8 @@ from __future__ import annotations
 import asyncio
 import json
 import re
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from typing import Any, Literal, Protocol, cast
@@ -51,6 +52,58 @@ WikidataGameProfileErrorCategory = Literal[
     "source_upstream",
     "source_response_invalid",
 ]
+
+WikidataGameProfileProjectionStage = Literal[
+    "entity_missing",
+    "entity_envelope",
+    "labels",
+    "descriptions",
+    "aliases",
+    "claims_envelope",
+    "instance_of_claims",
+    "publication_date_claims",
+    "developer_claims",
+    "publisher_claims",
+    "platform_claims",
+    "genre_claims",
+    "series_claims",
+    "game_mode_claims",
+    "official_website_claims",
+    "monolingual_title_claims",
+    "steam_external_identifier_claims",
+    "igdb_external_identifier_claims",
+    "projection_finalize",
+    "content_bound",
+    "exact_qid_projection_unclassified",
+    "match_enrichment_post_projection",
+]
+
+WIKIDATA_GAME_PROFILE_PROJECTION_STAGES: tuple[
+    WikidataGameProfileProjectionStage, ...
+] = (
+    "entity_missing",
+    "entity_envelope",
+    "labels",
+    "descriptions",
+    "aliases",
+    "claims_envelope",
+    "instance_of_claims",
+    "publication_date_claims",
+    "developer_claims",
+    "publisher_claims",
+    "platform_claims",
+    "genre_claims",
+    "series_claims",
+    "game_mode_claims",
+    "official_website_claims",
+    "monolingual_title_claims",
+    "steam_external_identifier_claims",
+    "igdb_external_identifier_claims",
+    "projection_finalize",
+    "content_bound",
+    "exact_qid_projection_unclassified",
+    "match_enrichment_post_projection",
+)
 
 
 @dataclass(frozen=True)
@@ -366,6 +419,28 @@ class WikidataGameProfileSourceError(Exception):
 
 class WikidataGameProfileProjectionError(ValueError):
     """The exact-QID entity could not be projected atomically."""
+
+    def __init__(
+        self,
+        *,
+        stage: WikidataGameProfileProjectionStage | None = None,
+    ) -> None:
+        super().__init__()
+        self.stage = stage
+
+
+@contextmanager
+def _projection_failure_stage(
+    stage: WikidataGameProfileProjectionStage,
+) -> Iterator[None]:
+    try:
+        yield
+    except WikidataGameProfileProjectionError as exc:
+        if exc.stage is not None:
+            raise
+        raise WikidataGameProfileProjectionError(stage=stage) from exc
+    except Exception as exc:
+        raise WikidataGameProfileProjectionError(stage=stage) from exc
 
 
 _PROPERTY_TYPES: dict[str, str] = {
@@ -783,124 +858,188 @@ def project_wikidata_game_profile(
     *,
     retrieved_at: datetime,
 ) -> ProjectedWikidataGameProfile:
-    qid = _qid(requested_qid)
-    language = _language(requested_language)
-    top = _mapping(payload)
-    if not set(top).issubset({"entities", "success"}) or "entities" not in top:
-        raise WikidataGameProfileProjectionError
-    entities = _mapping(top["entities"])
-    if len(entities) != 1 or qid not in entities:
-        raise WikidataGameProfileProjectionError
-    entity = _mapping(entities[qid])
-    allowed_entity_keys = {
-        "pageid",
-        "ns",
-        "title",
-        "lastrevid",
-        "modified",
-        "type",
-        "id",
-        "labels",
-        "descriptions",
-        "aliases",
-        "claims",
-        "sitelinks",
-        "missing",
-        "deleted",
-        "redirects",
-    }
-    if not set(entity).issubset(allowed_entity_keys):
-        raise WikidataGameProfileProjectionError
-    if (
-        entity.get("id") != qid
-        or entity.get("type") != "item"
-        or entity.get("missing") is not None
-        or entity.get("deleted") is not None
-        or "redirects" in entity
-    ):
-        raise WikidataGameProfileProjectionError
-    labels = _terms(entity.get("labels", {}), maximum_scalars=180, maximum_bytes=720)
-    title, title_language = _select_term(labels, language)
-    descriptions = _terms(
-        entity.get("descriptions", {}), maximum_scalars=1_000, maximum_bytes=4_000
-    )
-    description_row = descriptions.get(language)
-    if description_row is None or description_row[0] not in {language, "en"}:
-        description_row = descriptions.get("en")
-    description = None if description_row is None else description_row[1]
-    description_language = None if description_row is None else description_row[0]
-    aliases, alias_limitations = _aliases(entity.get("aliases", {}))
-    claims = _mapping(entity.get("claims", {}))
-    if len(claims) > 256 or any(
-        type(key) is not str or _PROPERTY.fullmatch(key) is None for key in claims
-    ):
-        raise WikidataGameProfileProjectionError
+    try:
+        return _project_wikidata_game_profile(
+            payload,
+            requested_qid,
+            requested_language,
+            retrieved_at=retrieved_at,
+        )
+    except WikidataGameProfileProjectionError as exc:
+        if exc.stage is not None:
+            raise
+        raise WikidataGameProfileProjectionError(
+            stage="exact_qid_projection_unclassified"
+        ) from exc
+    except Exception as exc:
+        raise WikidataGameProfileProjectionError(
+            stage="exact_qid_projection_unclassified"
+        ) from exc
+
+
+def _project_wikidata_game_profile(
+    payload: Any,
+    requested_qid: str,
+    requested_language: str,
+    *,
+    retrieved_at: datetime,
+) -> ProjectedWikidataGameProfile:
+    with _projection_failure_stage("entity_envelope"):
+        qid = _qid(requested_qid)
+        language = _language(requested_language)
+        top = _mapping(payload)
+        if not set(top).issubset({"entities", "success"}) or "entities" not in top:
+            raise WikidataGameProfileProjectionError
+        entities = _mapping(top["entities"])
+        if len(entities) != 1 or qid not in entities:
+            raise WikidataGameProfileProjectionError
+        entity = _mapping(entities[qid])
+        allowed_entity_keys = {
+            "pageid",
+            "ns",
+            "title",
+            "lastrevid",
+            "modified",
+            "type",
+            "id",
+            "labels",
+            "descriptions",
+            "aliases",
+            "claims",
+            "sitelinks",
+            "missing",
+            "deleted",
+            "redirects",
+        }
+        if not set(entity).issubset(allowed_entity_keys):
+            raise WikidataGameProfileProjectionError
+        if (
+            entity.get("id") != qid
+            or entity.get("type") != "item"
+            or entity.get("missing") is not None
+            or entity.get("deleted") is not None
+            or "redirects" in entity
+        ):
+            raise WikidataGameProfileProjectionError
+
+    with _projection_failure_stage("labels"):
+        labels = _terms(
+            entity.get("labels", {}),
+            maximum_scalars=180,
+            maximum_bytes=720,
+        )
+        title, title_language = _select_term(labels, language)
+
+    with _projection_failure_stage("descriptions"):
+        descriptions = _terms(
+            entity.get("descriptions", {}),
+            maximum_scalars=1_000,
+            maximum_bytes=4_000,
+        )
+        description_row = descriptions.get(language)
+        if description_row is None or description_row[0] not in {language, "en"}:
+            description_row = descriptions.get("en")
+        description = None if description_row is None else description_row[1]
+        description_language = None if description_row is None else description_row[0]
+
+    with _projection_failure_stage("aliases"):
+        aliases, alias_limitations = _aliases(entity.get("aliases", {}))
+
+    with _projection_failure_stage("claims_envelope"):
+        claims = _mapping(entity.get("claims", {}))
+        if len(claims) > 256 or any(
+            type(key) is not str or _PROPERTY.fullmatch(key) is None for key in claims
+        ):
+            raise WikidataGameProfileProjectionError
+
     limitations = list(alias_limitations)
-    rows = {
-        property_id: _ranked_values(claims, property_id, limitations)
-        for property_id in _PROPERTY_TYPES
-    }
-    instance_of = _item_values(rows["P31"])
-    publication_dates = _time_values(rows["P577"])
-    developers = _item_values(rows["P178"])
-    publishers = _item_values(rows["P123"])
-    platforms = _item_values(rows["P400"])
-    genres = _item_values(rows["P136"])
-    series = _item_values(rows["P179"])
-    game_modes = _item_values(rows["P404"])
-    websites = _string_values(rows["P856"], kind="url")
-    titles = _monolingual_values(rows["P1476"])
-    steam_ids = _string_values(rows["P1733"], kind="external-id")
-    igdb_ids = _string_values(rows["P5794"], kind="external-id")
-    canonical_url = f"https://www.wikidata.org/wiki/{qid}"
-    projection = WikidataGameProfileProjectionV1(
-        schema_version=WIKIDATA_PROJECTION_SCHEMA,
-        qid=qid,
-        canonical_title=title,
-        canonical_title_language=title_language,
-        canonical_url=canonical_url,
-        description=description,
-        description_language=description_language,
-        aliases=aliases,
-        instance_of=instance_of,
-        publication_dates=publication_dates,
-        developers=developers,
-        publishers=publishers,
-        platforms=platforms,
-        genres=genres,
-        series=series,
-        game_modes=game_modes,
-        official_websites=websites,
-        titles=titles,
-        steam_application_ids=steam_ids,
-        igdb_game_ids=igdb_ids,
-        projection_limitations=tuple(event.canonical_dict() for event in limitations),
-    )
-    content_text = json.dumps(
-        projection.canonical_dict(),
-        ensure_ascii=False,
-        sort_keys=True,
-        separators=(",", ":"),
-    )
-    if (
-        len(content_text.encode("utf-8", "strict"))
-        > WIKIDATA_GAME_PROFILE_CONTENT_BYTES
-    ):
-        raise WikidataGameProfileProjectionError
-    candidates = tuple(
-        dict.fromkeys((title, *aliases, *(value.text for value in titles)))
-    )
-    return ProjectedWikidataGameProfile(
-        qid=qid,
-        title=title,
-        title_language=title_language,
-        canonical_url=canonical_url,
-        retrieved_at=retrieved_at,
-        content_text=content_text,
-        structured_projection=projection,
-        limitation_events=tuple(limitations),
-        title_candidates=candidates,
-    )
+    with _projection_failure_stage("instance_of_claims"):
+        instance_of = _item_values(_ranked_values(claims, "P31", limitations))
+    with _projection_failure_stage("publication_date_claims"):
+        publication_dates = _time_values(_ranked_values(claims, "P577", limitations))
+    with _projection_failure_stage("developer_claims"):
+        developers = _item_values(_ranked_values(claims, "P178", limitations))
+    with _projection_failure_stage("publisher_claims"):
+        publishers = _item_values(_ranked_values(claims, "P123", limitations))
+    with _projection_failure_stage("platform_claims"):
+        platforms = _item_values(_ranked_values(claims, "P400", limitations))
+    with _projection_failure_stage("genre_claims"):
+        genres = _item_values(_ranked_values(claims, "P136", limitations))
+    with _projection_failure_stage("series_claims"):
+        series = _item_values(_ranked_values(claims, "P179", limitations))
+    with _projection_failure_stage("game_mode_claims"):
+        game_modes = _item_values(_ranked_values(claims, "P404", limitations))
+    with _projection_failure_stage("official_website_claims"):
+        websites = _string_values(
+            _ranked_values(claims, "P856", limitations), kind="url"
+        )
+    with _projection_failure_stage("monolingual_title_claims"):
+        titles = _monolingual_values(_ranked_values(claims, "P1476", limitations))
+    with _projection_failure_stage("steam_external_identifier_claims"):
+        steam_ids = _string_values(
+            _ranked_values(claims, "P1733", limitations), kind="external-id"
+        )
+    with _projection_failure_stage("igdb_external_identifier_claims"):
+        igdb_ids = _string_values(
+            _ranked_values(claims, "P5794", limitations), kind="external-id"
+        )
+
+    with _projection_failure_stage("projection_finalize"):
+        canonical_url = f"https://www.wikidata.org/wiki/{qid}"
+        projection = WikidataGameProfileProjectionV1(
+            schema_version=WIKIDATA_PROJECTION_SCHEMA,
+            qid=qid,
+            canonical_title=title,
+            canonical_title_language=title_language,
+            canonical_url=canonical_url,
+            description=description,
+            description_language=description_language,
+            aliases=aliases,
+            instance_of=instance_of,
+            publication_dates=publication_dates,
+            developers=developers,
+            publishers=publishers,
+            platforms=platforms,
+            genres=genres,
+            series=series,
+            game_modes=game_modes,
+            official_websites=websites,
+            titles=titles,
+            steam_application_ids=steam_ids,
+            igdb_game_ids=igdb_ids,
+            projection_limitations=tuple(
+                event.canonical_dict() for event in limitations
+            ),
+        )
+        content_text = json.dumps(
+            projection.canonical_dict(),
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+        candidates = tuple(
+            dict.fromkeys((title, *aliases, *(value.text for value in titles)))
+        )
+
+    with _projection_failure_stage("content_bound"):
+        if (
+            len(content_text.encode("utf-8", "strict"))
+            > WIKIDATA_GAME_PROFILE_CONTENT_BYTES
+        ):
+            raise WikidataGameProfileProjectionError
+
+    with _projection_failure_stage("projection_finalize"):
+        return ProjectedWikidataGameProfile(
+            qid=qid,
+            title=title,
+            title_language=title_language,
+            canonical_url=canonical_url,
+            retrieved_at=retrieved_at,
+            content_text=content_text,
+            structured_projection=projection,
+            limitation_events=tuple(limitations),
+            title_candidates=candidates,
+        )
 
 
 def collect_wikidata_linked_item_qids(

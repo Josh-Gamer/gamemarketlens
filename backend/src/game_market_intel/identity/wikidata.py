@@ -39,7 +39,10 @@ from game_market_intel.identity.wikidata_transport import (
     WikidataTransportUpstreamError,
 )
 from game_market_intel.sources.wikidata_game_profile import (
+    WIKIDATA_GAME_PROFILE_PROJECTION_STAGES,
+    ProjectedWikidataGameProfile,
     WikidataGameProfileProjectionError,
+    WikidataGameProfileProjectionStage,
     project_wikidata_game_profile,
 )
 
@@ -60,10 +63,27 @@ class WikidataIdentityServiceWarning:
 
 
 @dataclass(frozen=True)
+class WikidataMatchEnrichmentProjectionFailureCount:
+    stage: WikidataGameProfileProjectionStage
+    omitted_entity_count: int
+
+    def __post_init__(self) -> None:
+        if (
+            self.stage not in WIKIDATA_GAME_PROFILE_PROJECTION_STAGES
+            or type(self.omitted_entity_count) is not int
+            or not 1 <= self.omitted_entity_count <= MAX_SEARCH_ROWS
+        ):
+            raise ValueError
+
+
+@dataclass(frozen=True)
 class WikidataIdentityServiceResult:
     data: WikidataIdentityResolveData
     warnings: tuple[WikidataIdentityServiceWarning, ...] = ()
     match_enrichments: tuple[WikidataMatchEnrichment, ...] = ()
+    match_enrichment_projection_failure_counts: tuple[
+        WikidataMatchEnrichmentProjectionFailureCount, ...
+    ] = ()
 
 
 @dataclass(frozen=True)
@@ -308,11 +328,76 @@ def _first_precise_publication_year(values: tuple[Any, ...]) -> int | None:
     return min(years) if years else None
 
 
+def _match_enrichment_from_profile(
+    profile: ProjectedWikidataGameProfile,
+    raw_entity: Any,
+    qid: str,
+    requested_language: str,
+) -> WikidataMatchEnrichment:
+    projection = profile.structured_projection
+    raw_mapping = cast(dict[str, Any], raw_entity)
+    raw_labels = cast(dict[str, Any], raw_mapping.get("labels", {}))
+    ordered_label_languages = sorted(
+        raw_labels,
+        key=lambda value: (
+            0 if value == requested_language else 1 if value == "en" else 2,
+            value,
+        ),
+    )
+    label_values = tuple(
+        _safe_text(raw_labels[language].get("value"), "title")
+        for language in ordered_label_languages
+        if type(raw_labels[language]) is dict
+    )
+    titles = _stable_titles(
+        (
+            projection.canonical_title,
+            *label_values,
+            *projection.aliases,
+            *(value.text for value in projection.titles),
+        )
+    )
+    instance_of = {value.qid for value in projection.instance_of}
+    is_video_game = "Q7889" in instance_of
+    igdb_game_ids = tuple(
+        value
+        for value in projection.igdb_game_ids
+        if re.fullmatch(r"[1-9][0-9]*", value) is not None
+    )
+    return WikidataMatchEnrichment(
+        wikidata_id=qid,
+        titles=titles,
+        first_release_year=_first_precise_publication_year(
+            projection.publication_dates
+        ),
+        entity_class="video game" if is_video_game else None,
+        is_video_game=is_video_game,
+        igdb_game_ids=igdb_game_ids,
+    )
+
+
+def _ordered_projection_failure_counts(
+    counts: dict[WikidataGameProfileProjectionStage, int],
+) -> tuple[WikidataMatchEnrichmentProjectionFailureCount, ...]:
+    return tuple(
+        WikidataMatchEnrichmentProjectionFailureCount(
+            stage=stage,
+            omitted_entity_count=counts[stage],
+        )
+        for stage in WIKIDATA_GAME_PROFILE_PROJECTION_STAGES
+        if stage in counts
+    )
+
+
 def _match_enrichment_projections(
     payload: Any,
     requested_qids: tuple[str, ...],
     requested_language: str,
-) -> tuple[tuple[WikidataMatchEnrichment, ...], int]:
+) -> tuple[
+    tuple[WikidataMatchEnrichment, ...],
+    int,
+    tuple[WikidataMatchEnrichmentProjectionFailureCount, ...],
+]:
     if type(payload) is not dict or not set(payload).issubset({"entities", "success"}):
         raise WikidataIdentityServiceError(
             "identity_response_invalid",
@@ -327,12 +412,14 @@ def _match_enrichment_projections(
             502,
         )
     projected: list[WikidataMatchEnrichment] = []
-    omitted = 0
+    failure_counts: dict[WikidataGameProfileProjectionStage, int] = {}
     retrieved_at = datetime.now(UTC)
     for qid in requested_qids:
         raw_entity = entities.get(qid)
         if raw_entity is None:
-            omitted += 1
+            failure_counts["entity_missing"] = (
+                failure_counts.get("entity_missing", 0) + 1
+            )
             continue
         try:
             profile = project_wikidata_game_profile(
@@ -341,58 +428,29 @@ def _match_enrichment_projections(
                 requested_language,
                 retrieved_at=retrieved_at,
             )
-            projection = profile.structured_projection
-            raw_mapping = cast(dict[str, Any], raw_entity)
-            raw_labels = cast(dict[str, Any], raw_mapping.get("labels", {}))
-            ordered_label_languages = sorted(
-                raw_labels,
-                key=lambda value: (
-                    0 if value == requested_language else 1 if value == "en" else 2,
-                    value,
-                ),
-            )
-            label_values = tuple(
-                _safe_text(raw_labels[language].get("value"), "title")
-                for language in ordered_label_languages
-                if type(raw_labels[language]) is dict
-            )
-            titles = _stable_titles(
-                (
-                    projection.canonical_title,
-                    *label_values,
-                    *projection.aliases,
-                    *(value.text for value in projection.titles),
-                )
-            )
-            instance_of = {value.qid for value in projection.instance_of}
-            is_video_game = "Q7889" in instance_of
-            igdb_game_ids = tuple(
-                value
-                for value in projection.igdb_game_ids
-                if re.fullmatch(r"[1-9][0-9]*", value) is not None
-            )
+        except WikidataGameProfileProjectionError as exc:
+            stage = exc.stage or "exact_qid_projection_unclassified"
+            failure_counts[stage] = failure_counts.get(stage, 0) + 1
+            continue
+        except Exception:
+            stage = "exact_qid_projection_unclassified"
+            failure_counts[stage] = failure_counts.get(stage, 0) + 1
+            continue
+        try:
             projected.append(
-                WikidataMatchEnrichment(
-                    wikidata_id=qid,
-                    titles=titles,
-                    first_release_year=_first_precise_publication_year(
-                        projection.publication_dates
-                    ),
-                    entity_class="video game" if is_video_game else None,
-                    is_video_game=is_video_game,
-                    igdb_game_ids=igdb_game_ids,
+                _match_enrichment_from_profile(
+                    profile,
+                    raw_entity,
+                    qid,
+                    requested_language,
                 )
             )
-        except (
-            AttributeError,
-            TypeError,
-            UnicodeError,
-            ValueError,
-            WikidataGameProfileProjectionError,
-            WikidataProjectionError,
-        ):
-            omitted += 1
-    return tuple(projected), omitted
+        except Exception:
+            stage = "match_enrichment_post_projection"
+            failure_counts[stage] = failure_counts.get(stage, 0) + 1
+    ordered_counts = _ordered_projection_failure_counts(failure_counts)
+    omitted = sum(count.omitted_entity_count for count in ordered_counts)
+    return tuple(projected), omitted, ordered_counts
 
 
 class WikidataIdentityService:
@@ -603,6 +661,9 @@ class WikidataIdentityService:
                 )
             )
         match_enrichments: tuple[WikidataMatchEnrichment, ...] = ()
+        match_enrichment_projection_failure_counts: tuple[
+            WikidataMatchEnrichmentProjectionFailureCount, ...
+        ] = ()
         if include_match_enrichment and data.candidates:
             enrichment_partial = 0
             enrichment_failed = not isinstance(
@@ -626,12 +687,14 @@ class WikidataIdentityService:
                     enrichment_payload = _json_payload(
                         enrichment_response, MATCH_ENRICHMENT_RESPONSE_BYTES
                     )
-                    match_enrichments, enrichment_partial = (
-                        _match_enrichment_projections(
-                            enrichment_payload,
-                            requested_qids,
-                            request.language,
-                        )
+                    (
+                        match_enrichments,
+                        enrichment_partial,
+                        match_enrichment_projection_failure_counts,
+                    ) = _match_enrichment_projections(
+                        enrichment_payload,
+                        requested_qids,
+                        request.language,
                     )
                 except WikidataIdentityServiceError:
                     enrichment_failed = True
@@ -649,4 +712,7 @@ class WikidataIdentityService:
             data=data,
             warnings=tuple(warnings),
             match_enrichments=match_enrichments,
+            match_enrichment_projection_failure_counts=(
+                match_enrichment_projection_failure_counts
+            ),
         )

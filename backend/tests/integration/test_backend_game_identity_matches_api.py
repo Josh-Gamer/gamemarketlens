@@ -35,7 +35,9 @@ from game_market_intel.identity.wikidata import (
     WikidataIdentityService,
     WikidataIdentityServiceError,
     WikidataIdentityServiceResult,
+    WikidataIdentityServiceWarning,
     WikidataMatchEnrichment,
+    WikidataMatchEnrichmentProjectionFailureCount,
 )
 from game_market_intel.identity.wikidata_models import (
     WikidataIdentityAttribution,
@@ -88,6 +90,10 @@ def _wikidata_result(
     requested_language: str = "en-US",
     description: str = "video game",
     match_enrichments: tuple[WikidataMatchEnrichment, ...] = (),
+    warnings: tuple[WikidataIdentityServiceWarning, ...] = (),
+    projection_failure_counts: tuple[
+        WikidataMatchEnrichmentProjectionFailureCount, ...
+    ] = (),
 ) -> WikidataIdentityServiceResult:
     return WikidataIdentityServiceResult(
         data=WikidataIdentityResolveData(
@@ -106,7 +112,9 @@ def _wikidata_result(
             ),
             attribution=WikidataIdentityAttribution(),
         ),
+        warnings=warnings,
         match_enrichments=match_enrichments,
+        match_enrichment_projection_failure_counts=projection_failure_counts,
     )
 
 
@@ -527,6 +535,91 @@ def test_zh_hans_game_description_is_selectable_without_public_shape_change() ->
     assert igdb.calls == wikidata.calls == 1
 
 
+def test_internal_projection_failure_counts_never_cross_aggregate_api_boundary() -> (
+    None
+):
+    igdb = _FakeIgdb(_empty_igdb_result())
+    wikidata = _FakeWikidata(
+        _wikidata_result(
+            warnings=(
+                WikidataIdentityServiceWarning(
+                    "identity_partial",
+                    "PRIVATE_SYNTHETIC_TITLE https://private.invalid/value",
+                ),
+            ),
+            projection_failure_counts=(
+                WikidataMatchEnrichmentProjectionFailureCount(
+                    stage="publication_date_claims",
+                    omitted_entity_count=1,
+                ),
+            ),
+        )
+    )
+    with _client(igdb, wikidata) as client:
+        response = client.post(
+            _PATH,
+            json={"game_name": "Synthetic Lantern", "language": "en-US"},
+        )
+
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "no-store"
+    payload = response.json()
+    assert set(payload) == {"data", "warnings", "errors"}
+    assert set(payload["data"]) == {
+        "operation",
+        "request_mode",
+        "aggregation_revision",
+        "requested_name",
+        "requested_language",
+        "provider_statuses",
+        "provider_records",
+        "matches",
+        "relations",
+        "metadata",
+    }
+    record = payload["data"]["provider_records"][0]
+    assert set(record) == {
+        "record_id",
+        "provider",
+        "provider_record_id",
+        "source_candidate_id",
+        "display_title",
+        "aliases",
+        "localized_titles",
+        "entity_url",
+        "description",
+        "first_release_year",
+        "developers",
+        "publishers",
+        "platforms",
+        "entity_class",
+        "entity_status",
+        "external_identifiers",
+        "provider_relation_context",
+        "provider_order",
+        "game_likeness",
+        "game_likeness_reason_code",
+        "provenance",
+    }
+    assert [warning["category"] for warning in payload["warnings"]] == [
+        "identity_partial"
+    ]
+    assert all(
+        set(warning) == {"category", "message"} for warning in payload["warnings"]
+    )
+    assert payload["errors"] == []
+    for forbidden in (
+        "publication_date_claims",
+        "omitted_entity_count",
+        "match_enrichment_projection_failure_counts",
+        "WikidataMatchEnrichmentProjectionFailureCount",
+        "PRIVATE_SYNTHETIC_TITLE",
+        "https://private.invalid/value",
+    ):
+        assert forbidden not in response.text
+    assert igdb.calls == wikidata.calls == 1
+
+
 def test_partial_and_all_failed_provider_attempts_still_return_http_200_data() -> None:
     partial_igdb = _FakeIgdb(
         error=IdentityServiceError(
@@ -662,7 +755,9 @@ def test_health_and_fastapi_inventory_add_exactly_one_g11a_operation() -> None:
     with TestClient(backend) as client:
         health = client.get("/api/health")
     assert health.status_code == 200
-    assert "game_identity_match_resolve" in health.json()["data"]["capabilities"]
+    capabilities = health.json()["data"]["capabilities"]
+    assert len(capabilities) == 30
+    assert "game_identity_match_resolve" in capabilities
     assert backend.openapi_url is None
 
 
