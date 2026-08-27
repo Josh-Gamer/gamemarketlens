@@ -29,7 +29,7 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
-## Phase 6G-G14.1A.6.4.9 material implementation
+## Phase 6G-G14.1A.6.4.9 delivered
 
 G14.1A.6.4.9 is an explicitly user-approved backend-only runtime compatibility
 correction. It starts from clean pushed `main`
@@ -62,11 +62,32 @@ files, and clean plus exact seven-variable-hostile full pytest at 2,293/2,293
 each pass. Frontend/WebExtension, browser, live-provider/model, native-download,
 Steam, and post-correction live acceptance are omitted—not passed.
 
-G14.1A remains **Valid Fail** pending separately approved post-correction live
-acceptance; Profile/Identity Gate 1 and Overall Gate 1 remain not accepted, and
-G14.1B remains blocked, not eligible, and not started. Delivery uses the direct
-fast-forward path. Material commit, merge, push, and compact status-correction
-facts are added only after they occur.
+G14.1A.6.4.9 is Closed after verified delivery. G14.1A remains **Valid Fail**
+pending separately approved post-correction live acceptance; Profile/Identity
+Gate 1 and Overall Gate 1 remain not accepted, and G14.1B remains blocked, not
+eligible, and not started.
+
+The material commit is
+`7b1509a0e561a9661e1b927699f12e7394ab70c1` (`fix: accept Wikidata
+warning envelope metadata`), tree
+`485b2db4d4a1c087e351f58b0c5d110ddcfda144`, sole parent
+`21de3d1f76782c6a3b524c444d51e6ed5e50b139`. Its exact six-path diff is
+320 insertions and one deletion.
+
+The registered clean `main` worktree fast-forwarded without a merge commit
+and first-pushed only `main`. Native fresh-fetch, tracking, direct-remote, and
+GitHub connector read-back aligned at the material SHA and ahead/behind
+`0/0`; connector comparison reported one commit ahead and zero behind with
+six files, only `main` existed remotely, and zero pull requests were open.
+The feature branch remained clean and local-only; no transport recovery was
+needed.
+
+This compact correction changes exactly this history and `PROJECT_HANDOFF.md`
+and uses commit title `docs: record Phase 6G-G14.1A.6.4.9 push status`. Its
+own final pushed SHA is intentionally not self-recorded; second-push native,
+direct, and GitHub reconciliation is the non-recursive final authority
+read-back. No remote feature branch, pull request, merge commit, force push,
+tag, Release, asset, or repository-metadata action is part of this delivery.
 
 Delivery was authorized, but no executable tag or Release contract was part of
 this slice.

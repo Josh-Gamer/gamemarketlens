@@ -64,15 +64,35 @@ unchanged; inventory remains exactly 30/30. The complete runtime and evidence
 contract is in
 [Phase 6G-G14.1A.6.4.9](docs/phase_6g_g14_1a_6_4_9_privacy_safe_wikidata_warnings_envelope_compatibility_correction.md).
 
-After verified delivery, G14.1A.6.4.9 is **Closed**. G14.1A remains **Valid
-Fail** pending a separately approved repository-write-free one-search
-post-correction acceptance attempt. Profile/Identity Gate 1 and Overall Gate 1
-remain not accepted; G14.1B remains blocked, not eligible, and not started.
+G14.1A.6.4.9 is **Closed**. G14.1A remains **Valid Fail** pending a
+separately approved repository-write-free one-search post-correction acceptance
+attempt. Profile/Identity Gate 1 and Overall Gate 1 remain not accepted;
+G14.1B remains blocked, not eligible, and not started.
 
-Delivery uses the default direct fast-forward path. Material commit, merge,
-push, and compact status-correction facts are recorded only after those actions
-succeed. No pull request, remote feature branch, merge commit, force push, tag,
-Release, asset, or repository-metadata action is part of this slice.
+The material delivery is commit
+`7b1509a0e561a9661e1b927699f12e7394ab70c1` (`fix: accept Wikidata
+warning envelope metadata`), tree
+`485b2db4d4a1c087e351f58b0c5d110ddcfda144`, sole parent
+`21de3d1f76782c6a3b524c444d51e6ed5e50b139`. Its exact six-path diff is
+320 insertions and one deletion across this handoff, the owning identity
+service and unit test, architecture, milestone history, and the new G14.1A.6.4.9
+subject contract.
+
+The registered clean worktree owning `main` fast-forwarded without a merge
+commit and first-pushed only `main`. Native fresh-fetch, `FETCH_HEAD`,
+local/tracking/direct-remote, and GitHub connector material read-back all
+resolved the material SHA at ahead/behind `0/0`; connector comparison reported
+one commit ahead and zero behind with six changed files, the remote branch
+inventory contained only `main`, and zero pull requests were open. The feature
+branch stayed clean and local-only. No transport recovery was needed.
+
+This compact status correction changes exactly this handoff and
+`docs/history/milestone_history.md` and uses commit title `docs: record Phase
+6G-G14.1A.6.4.9 push status`. Its own final pushed SHA is intentionally not
+self-recorded; the second-push native/direct/GitHub reconciliation is the
+non-recursive final authority read-back. No remote feature branch, pull request,
+merge commit, force push, tag, Release, asset, or repository-metadata action is
+part of this delivery.
 
 Delivery was authorized, but no executable tag or Release contract was part of
 this slice.
