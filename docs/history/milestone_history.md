@@ -29,6 +29,61 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G14.1A.6.4.2 delivered
+
+G14.1A.6.4.2 is an explicitly user-approved bounded runtime contract
+correction starting from pushed `main`
+`cc7dabdbce62145f6254a94c415daf1100cbd887`, tree
+`fc504aa36e8033256cc860b6aa920baeeac75a72`, sole parent
+`f02f8785ef3a794136f1f9c1bb41352f91a1c6ab`. The user approved the exact slice
+with `批准上述 6.4.2`.
+
+The preceding repository-write-free G14.1A.6.4.1 live request used exactly six
+successful calls for one `Resident Evil 4` / PC / `2023 remake` / `zh-Hans`
+aggregate search. The user confirmed I1 and W2. IGDB I1 projected the 2023
+remake; Wikidata enrichment returned HTTP success but `identity_partial`, all
+Wikidata records remained `discovery_only`, W2 year/class remained null, and
+I1/W2 were not a safe selectable group. The live protocol retained no raw
+provider payload.
+
+Public Wikibase response-building authority shows that language fallback may
+add `source-language` metadata to labels or descriptions. The shared strict
+profile projector did not allow that key, and an offline minimal reproduction
+proved that adding a syntactically valid `source-language` caused the
+pre-correction entity projection to fail before P31/P577/P5794 projection. The
+live raw bytes were discarded, so the repository records this as a
+high-confidence compatibility diagnosis, not reconstructed private evidence.
+
+The corrected term projector recognizes only optional `source-language`,
+validates its language code, and discards it. Invalid values and unknown keys
+such as `source` remain rejected. Claims, term/entity bounds, public schemas,
+safe match edges, fail-soft behavior, transports, timeouts, request caps,
+provider call counts, endpoint and health inventories, frontend, and
+WebExtension contracts are unchanged. Inventory remains exactly 30/30.
+
+Focused Ruff/mypy and 62 tests passed. Repository-wide Ruff format/lint passed
+208 backend files; strict mypy passed 200 files; full pytest passed
+2,240/2,240. Frontend typecheck, 53-file / 871-test Vitest, and the 639-module
+build passed with the existing chunk advisory. WebExtension typecheck, 12-file
+/ 69-test Vitest, production build, and acceptance build passed. All 6.4.2
+verification was offline and made zero provider calls. Two initial isolated
+collection diagnostics reached the existing direct-import cycle before tests
+ran and are excluded; the established-order focused runs and canonical full
+suite passed.
+
+The compatibility gap is corrected but G14.1A remains **Valid Fail** until a
+separately approved post-correction live acceptance proves the actual W2
+projection and I1/W2 safe group. The profile/identity Gate-1 portion and overall
+Gate 1 remain not accepted, and G14.1B remains blocked, not eligible, and not
+started.
+
+No remote feature branch, pull request, merge commit, force push, tag, Release,
+asset, or repository-metadata action is part of the material change. Delivery
+uses direct fast-forward plus the normal compact pushed-status correction.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G14.1A.6.4 delivered
 
 G14.1A.6.4 is an explicitly user-approved bounded runtime correction starting

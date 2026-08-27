@@ -222,6 +222,38 @@ def test_projection_preserves_exact_qid_rank_precision_and_safe_bounds() -> None
     assert '"references":' not in profile.content_text
 
 
+def test_projection_accepts_valid_wikibase_source_language_fallback_metadata() -> None:
+    payload = _entity()
+    entity = payload["entities"]["Q42"]  # type: ignore[index]
+    labels = entity["labels"]
+    labels.pop("zh")
+    labels["zh-Hans"] = {
+        "language": "zh-hans",
+        "value": "合成任务",
+        "for-language": "zh-Hans",
+        "source-language": "zh",
+    }
+    descriptions = entity["descriptions"]
+    descriptions.pop("zh")
+    descriptions["zh-Hans"] = {
+        "language": "zh-hans",
+        "value": "一款合成冒险游戏",
+        "source-language": "zh",
+    }
+
+    profile = project_wikidata_game_profile(
+        payload, "Q42", "zh-Hans", retrieved_at=_NOW
+    )
+
+    projection = profile.structured_projection
+    assert profile.title == "合成任务"
+    assert profile.title_language == "zh-hans"
+    assert projection.description == "一款合成冒险游戏"
+    assert projection.description_language == "zh-hans"
+    assert projection.publication_dates[0].display == "2024-03"
+    assert projection.igdb_game_ids == ("1942",)
+
+
 def test_projection_caps_each_allowlisted_property_and_discloses_excess() -> None:
     payload = _entity()
     claims = payload["entities"]["Q42"]["claims"]  # type: ignore[index]
@@ -255,6 +287,12 @@ def test_projection_caps_each_allowlisted_property_and_discloses_excess() -> Non
         lambda entity: entity["entities"]["Q42"].update({"redirects": {"from": "Q42"}}),
         lambda entity: entity["entities"]["Q42"]["labels"]["en"].update(
             {"value": "<b>unsafe</b>"}
+        ),
+        lambda entity: entity["entities"]["Q42"]["labels"]["en"].update(
+            {"source-language": "invalid language"}
+        ),
+        lambda entity: entity["entities"]["Q42"]["labels"]["en"].update(
+            {"source": "en"}
         ),
         lambda entity: entity["entities"]["Q42"]["claims"]["P856"][0]["mainsnak"][
             "datavalue"

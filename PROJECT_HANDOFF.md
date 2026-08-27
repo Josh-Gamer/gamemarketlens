@@ -10,6 +10,70 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G14.1A.6.4.2 — Wikidata `source-language` Fallback Projection Compatibility Correction
+
+This bounded runtime contract correction was explicitly authorized by the user
+with `批准上述 6.4.2`. It starts from clean pushed `main`
+`cc7dabdbce62145f6254a94c415daf1100cbd887` (`docs: record Phase
+6G-G14.1A.6.4 push status`), tree
+`fc504aa36e8033256cc860b6aa920baeeac75a72`, sole parent
+`f02f8785ef3a794136f1f9c1bb41352f91a1c6ab`. Native fresh fetch,
+tracking refs, direct remote, and GitHub read-back agreed with ahead/behind
+`0/0`; the worktree was clean and no transport recovery was required.
+
+The separately approved, repository-write-free G14.1A.6.4.1 live execution made
+one aggregate `Resident Evil 4` / PC / `2023 remake` / `zh-Hans` request. Its
+exact six successful provider calls were Wikidata search plus match enrichment
+and IGDB token, validation, games, and revoke; there were zero retries, repair,
+report, OpenAI, Steam, or WebExtension calls. The user selected fresh I1 and W2.
+IGDB I1 projected 2023/remake, but every Wikidata record stayed
+`discovery_only`; the successful enrichment request emitted `identity_partial`,
+W2 retained null year/class, I1/W2 had no safe group, and the terminal remained
+**Valid Fail**. Raw provider payloads were discarded by the frozen protocol and
+are not retained or reconstructed.
+
+Read-only diagnosis found that the shared strict exact-QID projector accepted
+term keys `language`, `value`, and `for-language` but not the valid Wikibase
+fallback metadata key `source-language`. Public Wikibase server code can add
+that key when fallback values carry a source language. The current `zh-Hans`
+symptom was reproduced offline: a valid term projected before adding
+`source-language` and failed after adding it. Because the live raw response was
+discarded, this remains a high-confidence compatibility diagnosis rather than a
+claim about the exact private bytes returned in 6.4.1.
+
+The projector now accepts only optional `source-language`, validates it through
+the existing MediaWiki-language-code validator, and discards the metadata.
+Invalid values and unknown term members such as `source` still fail closed.
+All claim, entity, term-count, text, datatype, P31/P577/P5794, transport, call
+budget, fail-soft, safe-edge, public-schema, endpoint, and inventory contracts
+remain unchanged. Inventory stays exactly 30 FastAPI method/path operations and
+30 health capabilities.
+
+Focused Ruff/mypy and 62 projection/identity tests passed. Repository-wide Ruff
+format/lint passed 208 backend files, strict mypy passed 200 files, and full
+pytest passed 2,240/2,240. Frontend typecheck, 53-file / 871-test Vitest, and
+639-module build passed with the existing chunk advisory. WebExtension
+typecheck, 12-file / 69-test Vitest, production build, and acceptance build
+passed. Verification was offline; zero live provider calls occurred in 6.4.2.
+Two initial isolated collection diagnostics hit the existing direct-import
+cycle before tests ran; they are excluded, while established-order focused runs
+and the canonical full suite passed.
+
+The complete runtime and safety contract is in
+[Phase 6G-G14.1A.6.4.2](docs/phase_6g_g14_1a_6_4_2_wikidata_source_language_fallback_projection_compatibility_correction.md).
+The compatibility gap is corrected, but a separately approved post-correction
+live acceptance is still required. G14.1A remains **Valid Fail**, its
+profile/identity Gate-1 portion and overall Gate 1 remain not accepted, and
+G14.1B remains blocked, not eligible, and not started.
+
+No pull request, remote feature branch, merge commit, force push, tag, Release,
+asset, or repository-metadata action is part of the material implementation.
+Delivery uses the approved direct fast-forward path and will receive the normal
+compact pushed-status correction after material read-back.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G14.1A.6.4 — Bounded Wikidata Identity Enrichment and Composite Safe Match-Edge Correction
 
 This bounded runtime correction was explicitly authorized by the user, who

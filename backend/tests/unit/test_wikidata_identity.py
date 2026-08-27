@@ -265,6 +265,66 @@ def test_matching_mode_enriches_at_most_five_candidates_in_one_batch() -> None:
     assert enrichment.igdb_game_ids == ("1942",)
 
 
+def test_matching_mode_accepts_wikibase_source_language_fallback_metadata() -> None:
+    entity = _match_entity("Q101")
+    entity["labels"]["zh-Hans"] = {
+        "language": "zh-hans",
+        "value": "合成任务 重制版",
+        "for-language": "zh-Hans",
+        "source-language": "zh",
+    }
+    client = FakeClient(
+        _response(
+            {
+                "search": [
+                    {
+                        "id": "Q101",
+                        "label": "合成任务 重制版",
+                        "description": "电子游戏",
+                    }
+                ]
+            }
+        ),
+        _response({"entities": {"Q101": entity}}),
+    )
+
+    result = _resolve_for_matching(client, language="zh-Hans")
+
+    assert result.warnings == ()
+    assert len(result.match_enrichments) == 1
+    enrichment = result.match_enrichments[0]
+    assert enrichment.first_release_year == 2023
+    assert enrichment.entity_class == "video game"
+    assert enrichment.is_video_game is True
+    assert enrichment.igdb_game_ids == ("1942",)
+    assert "合成任务 重制版" in enrichment.titles
+
+
+def test_matching_mode_rejects_invalid_source_language_and_fails_soft() -> None:
+    entity = _match_entity("Q101")
+    entity["labels"]["zh-Hans"]["source-language"] = "invalid language"
+    client = FakeClient(
+        _response(
+            {
+                "search": [
+                    {
+                        "id": "Q101",
+                        "label": "合成任务 重制版",
+                        "description": "电子游戏",
+                    }
+                ]
+            }
+        ),
+        _response({"entities": {"Q101": entity}}),
+    )
+
+    result = _resolve_for_matching(client, language="zh-Hans")
+
+    assert len(result.data.candidates) == 1
+    assert result.match_enrichments == ()
+    assert [warning.category for warning in result.warnings] == ["identity_partial"]
+
+
 def test_matching_enrichment_failure_retains_discovery_candidates_safely() -> None:
     class TimeoutEnrichmentClient(FakeClient):
         async def get_match_entities(

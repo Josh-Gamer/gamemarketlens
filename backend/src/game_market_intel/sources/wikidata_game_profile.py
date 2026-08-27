@@ -459,11 +459,14 @@ def _terms(
     for key, raw in mapping.items():
         requested_key = _language(key)
         term = _mapping(raw)
-        if not set(term).issubset({"language", "value", "for-language"}):
+        if not set(term).issubset(
+            {"language", "value", "for-language", "source-language"}
+        ):
             raise WikidataGameProfileProjectionError
         actual_language = _language(term.get("language"))
-        if "for-language" in term:
-            _language(term["for-language"])
+        for fallback_field in ("for-language", "source-language"):
+            if fallback_field in term:
+                _language(term[fallback_field])
         result[requested_key] = (
             actual_language,
             _safe_text(
