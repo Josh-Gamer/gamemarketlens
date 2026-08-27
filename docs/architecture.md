@@ -363,6 +363,17 @@ Actual `mul` is lawful only when the serialized term includes a valid
 language then English selection precedence remains fixed. Missing/mismatched
 binding and arbitrary-language fallback fail closed. Descriptions and aliases do
 not gain `mul` behavior, and no fallback metadata crosses the public boundary.
+G14.1A.6.4.13 keeps the request and schema fixed while correcting the existing
+IGDB relation projection: ranked P5794 statements retain their bounded slug main
+value privately, and only exact P9043 numeric qualifiers populate public
+`igdb_game_ids`. P9043 snaks are closed-shape, positive-decimal, receive-bounded,
+stable-deduplicated, and projected-cap validated; malformed values fail at the
+existing IGDB-identifier stage, while other qualifiers and references remain
+uninterpreted. A unique reverse IGDB-ID edge may now override only the paired
+IGDB member's `parent_game` presence veto. `version_title`, `version_parent`,
+title/year-only parent context, identifier ambiguity, non-game conflict, and all
+other distinct-work protections remain unchanged; the parent relation remains
+published as a note or edge to the related third record.
 Maintenance.10C keeps those transport and aggregation boundaries fixed while making
 their public terminal semantics precise. Token-stage timeout, no-trusted-response
 transport failure, and invalid bounded response retain separate existing categories

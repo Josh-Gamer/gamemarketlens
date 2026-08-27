@@ -108,9 +108,13 @@ def _resolve_for_matching(
 
 
 def _statement(
-    property_id: str, datatype: str, datavalue: dict[str, Any]
+    property_id: str,
+    datatype: str,
+    datavalue: dict[str, Any],
+    *,
+    qualifiers: dict[str, list[dict[str, Any]]] | None = None,
 ) -> dict[str, Any]:
-    return {
+    statement = {
         "type": "statement",
         "rank": "normal",
         "mainsnak": {
@@ -119,6 +123,21 @@ def _statement(
             "datatype": datatype,
             "datavalue": datavalue,
         },
+    }
+    if qualifiers is not None:
+        statement["qualifiers"] = qualifiers
+        statement["qualifiers-order"] = list(qualifiers)
+    return statement
+
+
+def _qualifier(
+    property_id: str, datatype: str, datavalue: dict[str, Any]
+) -> dict[str, Any]:
+    return {
+        "snaktype": "value",
+        "property": property_id,
+        "datatype": datatype,
+        "datavalue": datavalue,
     }
 
 
@@ -172,7 +191,16 @@ def _match_entity(qid: str, *, igdb_game_id: str = "1942") -> dict[str, Any]:
                 _statement(
                     "P5794",
                     "external-id",
-                    {"type": "string", "value": igdb_game_id},
+                    {"type": "string", "value": "synthetic-quest"},
+                    qualifiers={
+                        "P9043": [
+                            _qualifier(
+                                "P9043",
+                                "external-id",
+                                {"type": "string", "value": igdb_game_id},
+                            )
+                        ]
+                    },
                 )
             ],
         },

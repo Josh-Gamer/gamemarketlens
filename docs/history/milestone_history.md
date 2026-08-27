@@ -29,6 +29,57 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G14.1A.6.4.13 implemented pending delivery
+
+G14.1A.6.4.13 is an explicitly user-approved backend runtime correction starting
+from clean pushed `main` `f7cb5578033dc619c1ade06a963dc196c7aec03f`, tree
+`5c58cb316124951cf82b594a2f1a3f72306b7fe6`, sole parent
+`62919cabfc0fb34d3305fff2834c0ab99584e520`, with local, tracking,
+fresh-fetch, and native direct-remote authority aligned.
+
+The post-G14.1A.6.4.12 one-search acceptance completed both providers and
+projected the target Wikidata record but produced zero projected numeric IGDB
+IDs and no target pair. A separately approved read-only relationship diagnosis
+found that P5794 carries the URL-safe IGDB value while its P9043 qualifier carries
+the numeric ID; the runtime incorrectly treated P5794 itself as numeric. It also
+found that the aggregate matcher used any `parent_game` presence as a pair-
+agnostic distinct-work veto, including an otherwise exact reverse-ID edge. The
+diagnosis retained no raw provider response, credential, token, private value,
+or machine-specific path in the repository.
+
+The correction strictly interprets only P9043 qualifiers attached to ranked
+P5794 statements, validates their closed snak shape and positive bounded decimal
+value, stable-deduplicates and caps the projected IDs, and retains the existing
+fixed failure stage. A unique exact reverse IGDB-ID edge may override only
+`parent_game`; `version_title`, `version_parent`, title/year-only parent context,
+identifier ambiguity, non-game conflict, and other distinct-work protections
+remain unchanged. The parent relation remains published as a note or edge to the
+related third provider record.
+
+The expanded source/identity/aggregate/report owner-family suite passes 649/649
+tests. Ruff format/lint pass over 208 files; strict mypy passes over 200 source
+and test files; clean and exact seven-variable-hostile full pytest each pass
+2,315/2,315; and the exact inventory gate passes 2/2 at 30 operations / 30
+capabilities. The hostile run triggers neither the network nor OpenAI
+construction guard.
+Frontend/WebExtension, browser, live-provider/model, native-download, and Steam
+gates are omitted—not passed. Requests, call budgets, public schemas, reports,
+persistence, frontend, and the exact 30/30 inventory remain unchanged.
+
+The complete contract is
+[Phase 6G-G14.1A.6.4.13](../phase_6g_g14_1a_6_4_13_wikidata_p9043_qualifier_projection_and_pair_relative_parent_context_correction.md).
+Delivery uses the default direct fast-forward path. No remote feature branch,
+pull request, merge commit, force push, tag, Release, asset, or repository-
+metadata action is part of the slice.
+
+Offline implementation does not predetermine the live gate. G14.1A remains
+**Valid Fail** pending a separately approved post-delivery one-search acceptance;
+Profile/Identity Gate 1 and Overall Gate 1 remain not accepted, and G14.1B
+remains blocked, not eligible, and not started.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G14.1A.6.4.12 delivered
 
 G14.1A.6.4.12 is an explicitly user-approved backend runtime compatibility
@@ -71,14 +122,14 @@ direct-remote read-back aligned at the material SHA with ahead/behind `0/0`.
 The feature branch remained clean and local-only; no transport recovery was
 needed.
 
-The user separately approved one final-pushed-main, repository-write-free,
-single-search live acceptance with a fresh frozen protocol, exactly six calls,
-zero retry, and temporary minimum non-redaction. Its result remains pending until
-delivery completes and is not predetermined by the offline implementation.
+At G14.1A.6.4.12 delivery, the user had separately approved one final-pushed-main,
+repository-write-free, single-search live acceptance with a fresh frozen
+protocol, exactly six calls, zero retry, and temporary minimum non-redaction. Its
+result remained pending until delivery completed and was not predetermined by
+the offline implementation.
 
-Before that live result, G14.1A remains **Valid Fail**; Profile/Identity Gate 1
-and Overall Gate 1 remain not accepted, and G14.1B remains blocked, not
-eligible, and not started.
+Before that later live result, G14.1A remained **Valid Fail**; the current result
+and successor correction are recorded in the newer milestone above.
 
 The complete contract is
 [Phase 6G-G14.1A.6.4.12](../phase_6g_g14_1a_6_4_12_wikidata_mul_default_label_fallback_compatibility_correction.md).

@@ -35,8 +35,14 @@ _NOW = datetime(2026, 8, 12, 0, 0, tzinfo=UTC)
 _PATH = "/api/research-reports/igdb-wikidata-game-profile"
 
 
-def _statement(property_id: str, datatype: str, value: object) -> dict[str, object]:
-    return {
+def _statement(
+    property_id: str,
+    datatype: str,
+    value: object,
+    *,
+    qualifiers: dict[str, list[dict[str, object]]] | None = None,
+) -> dict[str, object]:
+    statement: dict[str, object] = {
         "type": "statement",
         "rank": "normal",
         "mainsnak": {
@@ -45,6 +51,19 @@ def _statement(property_id: str, datatype: str, value: object) -> dict[str, obje
             "datatype": datatype,
             "datavalue": value,
         },
+    }
+    if qualifiers is not None:
+        statement["qualifiers"] = qualifiers
+        statement["qualifiers-order"] = list(qualifiers)
+    return statement
+
+
+def _qualifier(property_id: str, datatype: str, value: object) -> dict[str, object]:
+    return {
+        "snaktype": "value",
+        "property": property_id,
+        "datatype": datatype,
+        "datavalue": value,
     }
 
 
@@ -116,8 +135,17 @@ def _wikidata_profile(
     }
     if igdb_ids:
         claims["P5794"] = [
-            _statement("P5794", "external-id", _external_id(value))
-            for value in igdb_ids
+            _statement(
+                "P5794",
+                "external-id",
+                _external_id("synthetic-quest"),
+                qualifiers={
+                    "P9043": [
+                        _qualifier("P9043", "external-id", _external_id(value))
+                        for value in igdb_ids
+                    ]
+                },
+            )
         ]
     profile = project_wikidata_game_profile(
         {

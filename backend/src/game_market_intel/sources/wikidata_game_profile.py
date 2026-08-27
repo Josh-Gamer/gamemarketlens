@@ -38,6 +38,7 @@ WIKIDATA_PROJECTION_SCHEMA: Literal["wikidata_game_profile_source_v1"] = (
 
 _QID = re.compile(r"^Q[1-9][0-9]*$")
 _PROPERTY = re.compile(r"^P[1-9][0-9]*$")
+_IGDB_NUMERIC_GAME_ID = re.compile(r"^[1-9][0-9]{0,5}$")
 _LANGUAGE = re.compile(r"^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{1,8})*$")
 _TIME = re.compile(
     r"^(?P<sign>[+-])(?P<year>[0-9]{1,16})-(?P<month>[0-9]{2})-"
@@ -597,7 +598,48 @@ def _aliases(
     return tuple(projected), limitations
 
 
-def _validate_qualifiers_and_references(statement: Mapping[str, Any]) -> bool:
+def _p9043_qualifier_values(
+    raw_values: Any,
+    *,
+    limitations: list[WikidataProjectionLimitationEvent] | None,
+) -> tuple[str, ...]:
+    result: list[str] = []
+    for raw in _sequence(raw_values, WIKIDATA_CLAIM_RECEIVE_CAP):
+        snak = _mapping(raw)
+        if not set(snak).issubset(
+            {"snaktype", "property", "hash", "datatype", "datavalue"}
+        ):
+            raise WikidataGameProfileProjectionError
+        if snak.get("property") != "P9043" or snak.get("datatype") != "external-id":
+            raise WikidataGameProfileProjectionError
+        snaktype = snak.get("snaktype")
+        if snaktype in {"somevalue", "novalue"}:
+            if limitations is not None:
+                limitations.append(
+                    WikidataProjectionLimitationEvent(
+                        f"{snaktype}_omitted",
+                        f"A {snaktype} qualifier was omitted.",
+                        "P9043",
+                    )
+                )
+            continue
+        if snaktype != "value" or "datavalue" not in snak:
+            raise WikidataGameProfileProjectionError
+        datavalue = _mapping(snak["datavalue"])
+        if set(datavalue) != {"type", "value"} or datavalue.get("type") != "string":
+            raise WikidataGameProfileProjectionError
+        value = _safe_text(datavalue.get("value"), maximum_scalars=6, maximum_bytes=6)
+        if _IGDB_NUMERIC_GAME_ID.fullmatch(value) is None:
+            raise WikidataGameProfileProjectionError
+        result.append(value)
+    return tuple(result)
+
+
+def _validate_qualifiers_and_references(
+    statement: Mapping[str, Any],
+    *,
+    interpreted_qualifier_properties: frozenset[str] = frozenset(),
+) -> bool:
     present = False
     if "qualifiers" in statement:
         qualifiers = _mapping(statement["qualifiers"])
@@ -606,8 +648,16 @@ def _validate_qualifiers_and_references(statement: Mapping[str, Any]) -> bool:
         for property_id, values in qualifiers.items():
             if _PROPERTY.fullmatch(property_id) is None:
                 raise WikidataGameProfileProjectionError
-            _sequence(values, WIKIDATA_CLAIM_RECEIVE_CAP)
-        present = bool(qualifiers)
+            if property_id in interpreted_qualifier_properties:
+                if property_id != "P9043":
+                    raise WikidataGameProfileProjectionError
+                _p9043_qualifier_values(values, limitations=None)
+            else:
+                _sequence(values, WIKIDATA_CLAIM_RECEIVE_CAP)
+        present = any(
+            property_id not in interpreted_qualifier_properties
+            for property_id in qualifiers
+        )
     if "qualifiers-order" in statement:
         for property_id in _sequence(statement["qualifiers-order"], 32):
             if type(property_id) is not str or _PROPERTY.fullmatch(property_id) is None:
@@ -631,11 +681,13 @@ def _validate_qualifiers_and_references(statement: Mapping[str, Any]) -> bool:
     return present
 
 
-def _ranked_values(
+def _ranked_statements(
     claims: Mapping[str, Any],
     property_id: str,
     limitations: list[WikidataProjectionLimitationEvent],
-) -> tuple[tuple[Any, str], ...]:
+    *,
+    interpreted_qualifier_properties: frozenset[str] = frozenset(),
+) -> tuple[Mapping[str, Any], ...]:
     if property_id not in claims:
         return ()
     statements = _sequence(claims[property_id], WIKIDATA_CLAIM_RECEIVE_CAP)
@@ -661,7 +713,10 @@ def _ranked_values(
             "deprecated",
         }:
             raise WikidataGameProfileProjectionError
-        qualifier_or_reference |= _validate_qualifiers_and_references(statement)
+        qualifier_or_reference |= _validate_qualifiers_and_references(
+            statement,
+            interpreted_qualifier_properties=interpreted_qualifier_properties,
+        )
         rank = cast(str, statement["rank"])
         if rank == "deprecated":
             limitations.append(
@@ -694,7 +749,7 @@ def _ranked_values(
             continue
         if snaktype != "value" or "datavalue" not in snak:
             raise WikidataGameProfileProjectionError
-        validated.append((snak, rank))
+        validated.append((statement, rank))
     if qualifier_or_reference:
         limitations.append(
             WikidataProjectionLimitationEvent(
@@ -724,7 +779,60 @@ def _ranked_values(
                 property_id,
             )
         )
-    return tuple((snak["datavalue"], rank) for snak, rank in projected)
+    return tuple(statement for statement, _rank in projected)
+
+
+def _ranked_values(
+    claims: Mapping[str, Any],
+    property_id: str,
+    limitations: list[WikidataProjectionLimitationEvent],
+) -> tuple[tuple[Any, str], ...]:
+    statements = _ranked_statements(claims, property_id, limitations)
+    return tuple(
+        (
+            _mapping(statement["mainsnak"])["datavalue"],
+            cast(str, statement["rank"]),
+        )
+        for statement in statements
+    )
+
+
+def _igdb_numeric_identifier_values(
+    claims: Mapping[str, Any],
+    limitations: list[WikidataProjectionLimitationEvent],
+) -> tuple[str, ...]:
+    statements = _ranked_statements(
+        claims,
+        "P5794",
+        limitations,
+        interpreted_qualifier_properties=frozenset({"P9043"}),
+    )
+    received: list[str] = []
+    for statement in statements:
+        snak = _mapping(statement["mainsnak"])
+        _string_values(
+            ((snak["datavalue"], cast(str, statement["rank"])),),
+            kind="external-id",
+        )
+        qualifiers = _mapping(statement.get("qualifiers", {}))
+        if "P9043" in qualifiers:
+            received.extend(
+                _p9043_qualifier_values(
+                    qualifiers["P9043"],
+                    limitations=limitations,
+                )
+            )
+    unique = tuple(dict.fromkeys(received))
+    projected = unique[:WIKIDATA_PROPERTY_PROJECTED_CAP]
+    if len(unique) > WIKIDATA_PROPERTY_PROJECTED_CAP:
+        limitations.append(
+            WikidataProjectionLimitationEvent(
+                "property_projected_bound",
+                f"Projected {len(projected)} of {len(unique)} best-rank values.",
+                "P9043",
+            )
+        )
+    return projected
 
 
 def _item_values(rows: tuple[tuple[Any, str], ...]) -> tuple[WikidataItemValue, ...]:
@@ -991,9 +1099,7 @@ def _project_wikidata_game_profile(
             _ranked_values(claims, "P1733", limitations), kind="external-id"
         )
     with _projection_failure_stage("igdb_external_identifier_claims"):
-        igdb_ids = _string_values(
-            _ranked_values(claims, "P5794", limitations), kind="external-id"
-        )
+        igdb_ids = _igdb_numeric_identifier_values(claims, limitations)
 
     with _projection_failure_stage("projection_finalize"):
         canonical_url = f"https://www.wikidata.org/wiki/{qid}"

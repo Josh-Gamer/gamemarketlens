@@ -52,6 +52,7 @@ def _igdb_candidate(
     *,
     aliases: tuple[str, ...] = (),
     qid: str | None = None,
+    version_title: str | None = None,
     version_parent: int | None = None,
     parent_game: int | None = None,
     entity_class: str = "main/base game",
@@ -66,6 +67,7 @@ def _igdb_candidate(
         entity_class=cast(Any, entity_class),
         entity_status="released",
         version_or_parent_context=IdentityVersionContext(
+            version_title=version_title,
             version_parent=(
                 IdentityNamedReference(
                     source_game_id=version_parent,
@@ -355,6 +357,122 @@ async def test_exact_reverse_igdb_id_creates_strong_match() -> None:
 
 
 @_async_test
+async def test_exact_reverse_igdb_id_overrides_only_parent_game_context() -> None:
+    result = await _service(
+        _FakeIgdbService(
+            _igdb_result(
+                _igdb_candidate(
+                    132181,
+                    "Resident Evil 4",
+                    parent_game=974,
+                    entity_class="remake",
+                    first_release_date=1_679_616_000,
+                )
+            )
+        ),
+        _FakeWikidataService(
+            _wikidata_result(
+                _wikidata_candidate("Q112231148", "生化危机4 重制版", "video game"),
+                requested_language="zh-Hans",
+                match_enrichments=(
+                    _wikidata_enrichment(
+                        "Q112231148",
+                        titles=("生化危机4 重制版", "Resident Evil 4"),
+                        year=2023,
+                        igdb_game_ids=("132181",),
+                    ),
+                ),
+            )
+        ),
+    ).resolve(_request(language="zh-Hans"))
+
+    assert len(result.data.matches) == 1
+    match = result.data.matches[0]
+    assert match.match_classification == "strong_match"
+    assert match.match_reason_codes == ("exact_shared_igdb_identifier",)
+    assert match.hard_conflict_reason_codes == ()
+    assert match.relation_notes == (
+        "IGDB references a related provider record that is not present in this "
+        "response.",
+    )
+
+
+@_async_test
+async def test_parent_game_context_still_blocks_title_and_year_only_edge() -> None:
+    result = await _service(
+        _FakeIgdbService(
+            _igdb_result(
+                _igdb_candidate(
+                    132181,
+                    "Resident Evil 4",
+                    parent_game=974,
+                    entity_class="remake",
+                    first_release_date=1_679_616_000,
+                )
+            )
+        ),
+        _FakeWikidataService(
+            _wikidata_result(
+                _wikidata_candidate("Q112231148", "生化危机4 重制版", "video game"),
+                requested_language="zh-Hans",
+                match_enrichments=(
+                    _wikidata_enrichment(
+                        "Q112231148",
+                        titles=("生化危机4 重制版", "Resident Evil 4"),
+                        year=2023,
+                    ),
+                ),
+            )
+        ),
+    ).resolve(_request(language="zh-Hans"))
+
+    assert len(result.data.matches) == 2
+    assert all(
+        match.match_classification == "unresolved" for match in result.data.matches
+    )
+    assert all(
+        match.hard_conflict_reason_codes == ("provider_relation_distinct_work",)
+        for match in result.data.matches
+    )
+
+
+@_async_test
+async def test_exact_reverse_igdb_id_does_not_override_version_title_context() -> None:
+    result = await _service(
+        _FakeIgdbService(
+            _igdb_result(
+                _igdb_candidate(
+                    102,
+                    "Lantern Edition",
+                    version_title="Gold Edition",
+                )
+            )
+        ),
+        _FakeWikidataService(
+            _wikidata_result(
+                _wikidata_candidate("Q101", "Lantern Edition", "video game"),
+                match_enrichments=(
+                    _wikidata_enrichment(
+                        "Q101",
+                        titles=("Lantern Edition",),
+                        igdb_game_ids=("102",),
+                    ),
+                ),
+            )
+        ),
+    ).resolve(_request())
+
+    assert len(result.data.matches) == 2
+    assert all(
+        match.match_classification == "unresolved" for match in result.data.matches
+    )
+    assert all(
+        match.hard_conflict_reason_codes == ("provider_relation_distinct_work",)
+        for match in result.data.matches
+    )
+
+
+@_async_test
 async def test_multiple_reverse_igdb_ids_remain_unresolved() -> None:
     result = await _service(
         _FakeIgdbService(
@@ -508,6 +626,37 @@ async def test_exact_qid_cannot_override_provider_native_distinct_work_context()
     )
     assert all(
         "provider_relation_distinct_work" in match.hard_conflict_reason_codes
+        for match in result.data.matches
+    )
+
+
+@_async_test
+async def test_exact_qid_alone_cannot_override_parent_game_context() -> None:
+    result = await _service(
+        _FakeIgdbService(
+            _igdb_result(
+                _igdb_candidate(
+                    102,
+                    "Lantern Remake",
+                    qid="Q101",
+                    parent_game=101,
+                    entity_class="remake",
+                )
+            )
+        ),
+        _FakeWikidataService(
+            _wikidata_result(
+                _wikidata_candidate("Q101", "Lantern Remake", "video game")
+            )
+        ),
+    ).resolve(_request())
+
+    assert len(result.data.matches) == 2
+    assert all(
+        match.match_classification == "unresolved" for match in result.data.matches
+    )
+    assert all(
+        match.hard_conflict_reason_codes == ("provider_relation_distinct_work",)
         for match in result.data.matches
     )
 

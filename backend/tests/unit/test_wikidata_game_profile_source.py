@@ -52,6 +52,7 @@ def _statement(
     rank: str = "normal",
     snaktype: str = "value",
     qualified: bool = False,
+    qualifiers: dict[str, list[dict[str, object]]] | None = None,
 ) -> dict[str, object]:
     mainsnak: dict[str, object] = {
         "snaktype": snaktype,
@@ -69,7 +70,27 @@ def _statement(
         statement["qualifiers"] = {"P585": []}
         statement["qualifiers-order"] = ["P585"]
         statement["references"] = [{"snaks": {}, "snaks-order": []}]
+    elif qualifiers is not None:
+        statement["qualifiers"] = qualifiers
+        statement["qualifiers-order"] = list(qualifiers)
     return statement
+
+
+def _qualifier(
+    property_id: str,
+    datatype: str,
+    datavalue: object | None,
+    *,
+    snaktype: str = "value",
+) -> dict[str, object]:
+    qualifier: dict[str, object] = {
+        "snaktype": snaktype,
+        "property": property_id,
+        "datatype": datatype,
+    }
+    if datavalue is not None:
+        qualifier["datavalue"] = datavalue
+    return qualifier
 
 
 def _entity() -> dict[str, object]:
@@ -153,7 +174,18 @@ def _entity() -> dict[str, object]:
                     ],
                     "P5794": [
                         _statement(
-                            "P5794", "external-id", {"type": "string", "value": "1942"}
+                            "P5794",
+                            "external-id",
+                            {"type": "string", "value": "synthetic-quest"},
+                            qualifiers={
+                                "P9043": [
+                                    _qualifier(
+                                        "P9043",
+                                        "external-id",
+                                        {"type": "string", "value": "1942"},
+                                    )
+                                ]
+                            },
                         )
                     ],
                     "P999": {"ignored": "without validation"},
@@ -256,6 +288,112 @@ def test_projection_accepts_valid_wikibase_source_language_fallback_metadata() -
     assert projection.igdb_game_ids == ("1942",)
     assert "source-language" not in profile.content_text
     assert "for-language" not in profile.content_text
+
+
+def test_projection_reads_numeric_igdb_id_only_from_p9043_qualifier() -> None:
+    payload = _entity()
+    profile = project_wikidata_game_profile(payload, "Q42", "en", retrieved_at=_NOW)
+
+    assert profile.structured_projection.igdb_game_ids == ("1942",)
+    assert "synthetic-quest" not in profile.content_text
+    assert "P9043" not in profile.content_text
+
+
+def test_projection_does_not_treat_unqualified_p5794_slug_as_numeric_igdb_id() -> None:
+    payload = _entity()
+    statement = payload["entities"]["Q42"]["claims"]["P5794"][0]  # type: ignore[index]
+    statement.pop("qualifiers")
+    statement.pop("qualifiers-order")
+
+    profile = project_wikidata_game_profile(payload, "Q42", "en", retrieved_at=_NOW)
+
+    assert profile.structured_projection.igdb_game_ids == ()
+
+
+@pytest.mark.parametrize(
+    "mutate",
+    [
+        lambda snak: snak.__setitem__("datatype", "string"),
+        lambda snak: snak.__setitem__("property", "P5794"),
+        lambda snak: snak["datavalue"].__setitem__("type", "unknown"),
+        lambda snak: snak["datavalue"].__setitem__("value", "0"),
+        lambda snak: snak.__setitem__("unexpected", "PRIVATE_SYNTHETIC_VALUE"),
+    ],
+)
+def test_projection_rejects_malformed_p9043_qualifier_at_fixed_stage(
+    mutate: Any,
+) -> None:
+    payload = _entity()
+    snak = payload["entities"]["Q42"]["claims"]["P5794"][0]["qualifiers"][  # type: ignore[index]
+        "P9043"
+    ][0]
+    mutate(snak)
+
+    with pytest.raises(WikidataGameProfileProjectionError) as exc_info:
+        project_wikidata_game_profile(payload, "Q42", "en", retrieved_at=_NOW)
+
+    assert exc_info.value.stage == "igdb_external_identifier_claims"
+    assert "PRIVATE_SYNTHETIC_VALUE" not in str(exc_info.value)
+
+
+def test_projection_bounds_and_deduplicates_p9043_qualifier_values() -> None:
+    payload = _entity()
+    qualifiers = payload["entities"]["Q42"]["claims"]["P5794"][0][  # type: ignore[index]
+        "qualifiers"
+    ]["P9043"]
+    qualifiers.extend(
+        [
+            _qualifier(
+                "P9043",
+                "external-id",
+                {"type": "string", "value": str(value)},
+            )
+            for value in (1942, *range(2000, 2015))
+        ]
+    )
+
+    profile = project_wikidata_game_profile(payload, "Q42", "en", retrieved_at=_NOW)
+
+    assert profile.structured_projection.igdb_game_ids == (
+        "1942",
+        *(str(value) for value in range(2000, 2011)),
+    )
+    assert any(
+        event.code == "property_projected_bound" and event.property_id == "P9043"
+        for event in profile.limitation_events
+    )
+
+
+def test_projection_omits_non_value_p9043_qualifiers_with_typed_limits() -> None:
+    payload = _entity()
+    qualifiers = payload["entities"]["Q42"]["claims"]["P5794"][0][  # type: ignore[index]
+        "qualifiers"
+    ]
+    qualifiers["P9043"] = [
+        _qualifier("P9043", "external-id", None, snaktype="somevalue"),
+        _qualifier("P9043", "external-id", None, snaktype="novalue"),
+    ]
+
+    profile = project_wikidata_game_profile(payload, "Q42", "en", retrieved_at=_NOW)
+
+    assert profile.structured_projection.igdb_game_ids == ()
+    assert [
+        event.code
+        for event in profile.limitation_events
+        if event.property_id == "P9043"
+    ] == ["somevalue_omitted", "novalue_omitted"]
+
+
+def test_projection_validates_p9043_before_deprecated_rank_omission() -> None:
+    payload = _entity()
+    statement = payload["entities"]["Q42"]["claims"]["P5794"][0]  # type: ignore[index]
+    statement["rank"] = "deprecated"
+    statement["qualifiers"]["P9043"][0]["datatype"] = "string"
+
+    with pytest.raises(WikidataGameProfileProjectionError) as exc_info:
+        project_wikidata_game_profile(payload, "Q42", "en", retrieved_at=_NOW)
+
+    assert exc_info.value.stage == "igdb_external_identifier_claims"
 
 
 def test_projection_accepts_exactly_bound_mul_default_label_fallback() -> None:

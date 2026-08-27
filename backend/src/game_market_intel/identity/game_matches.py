@@ -692,12 +692,15 @@ def _igdb_game_ids(record: WikidataProviderIdentityRecord) -> tuple[str, ...]:
     )
 
 
-def _has_distinct_relation_context(record: IgdbProviderIdentityRecord) -> bool:
+def _has_distinct_relation_context(
+    record: IgdbProviderIdentityRecord,
+    *,
+    exact_shared_igdb_identifier: bool = False,
+) -> bool:
     context = record.provider_relation_context
-    return any(
-        item is not None
-        for item in (context.version_title, context.version_parent, context.parent_game)
-    )
+    if context.version_title is not None or context.version_parent is not None:
+        return True
+    return context.parent_game is not None and not exact_shared_igdb_identifier
 
 
 def _add_reason(
@@ -818,7 +821,12 @@ def _match_specs(
                 "hard_entity_kind_conflict",
             )
             continue
-        if _has_distinct_relation_context(igdb_member):
+        if _has_distinct_relation_context(
+            igdb_member,
+            exact_shared_igdb_identifier=(
+                "exact_shared_igdb_identifier" in pair_reasons
+            ),
+        ):
             _add_reason(
                 hard_conflict_reasons,
                 [igdb_member, wikidata_member],

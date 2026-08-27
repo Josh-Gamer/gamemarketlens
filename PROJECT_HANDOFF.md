@@ -10,6 +10,67 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G14.1A.6.4.13 — Wikidata P9043 Qualifier Projection and Pair-Relative Parent-Context Correction
+
+This explicitly user-approved backend runtime correction starts from clean
+pushed `main` `f7cb5578033dc619c1ade06a963dc196c7aec03f`, tree
+`5c58cb316124951cf82b594a2f1a3f72306b7fe6`, sole parent
+`62919cabfc0fb34d3305fff2834c0ab99584e520`. Local `main`, tracking,
+fresh-fetch, and native direct-remote authority agreed before local branch
+`codex/phase-6g-g14-1a-6-4-13-p9043-parent-context` was created.
+
+The post-G14.1A.6.4.12 one-search live acceptance completed both providers and
+projected the target Wikidata label, year, and video-game class, but retained
+zero projected numeric IGDB IDs and no target pair. A separately approved
+repository-write-free relationship diagnosis found two coupled deterministic
+causes. Wikidata carries its URL-safe IGDB value as the P5794 main value and its
+numeric IGDB ID as a P9043 qualifier, while the runtime treated P5794 itself as
+numeric. Independently, any IGDB `parent_game` presence vetoed every identifier
+or title candidate rather than only the related parent work. Temporary minimum
+non-redaction was limited to public identity/relationship fields; no raw
+provider response, credential, token, private value, or machine path enters the
+repository.
+
+The strict exact-QID projector now reads numeric IDs only from P9043 qualifiers
+attached to ranked P5794 statements. It validates every P9043 snak through a
+closed member set, exact property/datatype/string shape, positive one-to-six-
+digit decimal rule, receive cap, stable deduplication, and twelve-value projected
+cap. Malformed shapes fail at the existing
+`igdb_external_identifier_claims` stage. Unqualified P5794 slugs do not become
+numeric IDs; other qualifiers and references remain uninterpreted under their
+existing privacy-safe limitation behavior.
+
+The matcher now permits one unique exact reverse IGDB-ID edge to override only
+the paired IGDB member's `parent_game` presence veto. `version_title`,
+`version_parent`, title/year-only parent context, exact-QID-only parent context,
+identifier ambiguity, non-game conflict, and every other distinct-work guard
+remain unchanged. The existing parent relation note or edge remains available
+for the related third provider record.
+
+The expanded source/identity/aggregate/report owner-family suite passes 649/649
+tests. Ruff format/lint pass over 208 files; strict mypy passes over 200 source
+and test files; clean and exact seven-variable-hostile full pytest each pass
+2,315/2,315; and the exact inventory gate passes 2/2 at 30 operations / 30
+capabilities. The hostile run triggers neither the network nor OpenAI
+construction guard. Frontend/WebExtension, browser/real-Chrome,
+native-download, Steam, model, and live-provider gates are omitted—not passed.
+Public schemas, requests, call budgets, providers, reports, persistence,
+frontend, and the exact 30/30 inventory remain unchanged.
+
+The complete runtime and safety contract is in
+[Phase 6G-G14.1A.6.4.13](docs/phase_6g_g14_1a_6_4_13_wikidata_p9043_qualifier_projection_and_pair_relative_parent_context_correction.md).
+Offline correction does not predetermine the live gate. G14.1A remains **Valid
+Fail** pending a separately approved post-delivery one-search acceptance;
+Profile/Identity Gate 1 and Overall Gate 1 remain not accepted, and G14.1B
+remains blocked, not eligible, and not started.
+
+Delivery follows the default direct fast-forward path. No remote feature branch,
+pull request, merge commit, force push, tag, Release, asset, or repository-
+metadata action is part of the slice.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G14.1A.6.4.12 — Wikidata `mul` Default-Label Fallback Compatibility Correction
 
 This explicitly user-approved backend runtime correction starts from clean
@@ -60,15 +121,15 @@ recovery was needed.
 
 The complete runtime and evidence contract is in
 [Phase 6G-G14.1A.6.4.12](docs/phase_6g_g14_1a_6_4_12_wikidata_mul_default_label_fallback_compatibility_correction.md).
-The separately approved one-search post-delivery live acceptance remains pending
-until the verified material and compact status commits are pushed and final
-`main` authority is reconciled. It is repository-write-free, uses a new frozen
-protocol and exactly six calls with zero retry, and may temporarily retain only
-the minimum non-redacted fields needed to decide the gate.
+At G14.1A.6.4.12 delivery, the separately approved one-search post-delivery live
+acceptance remained pending until the verified material and compact status
+commits were pushed and final `main` authority was reconciled. Its frozen
+contract was repository-write-free, used exactly six calls with zero retry, and
+permitted temporary retention of only the minimum non-redacted fields needed to
+decide the gate.
 
-Until that live attempt reaches a terminal result, G14.1A remains **Valid
-Fail**; Profile/Identity Gate 1 and Overall Gate 1 remain not accepted, and
-G14.1B remains blocked, not eligible, and not started.
+Until that later live attempt reached a terminal result, G14.1A remained **Valid
+Fail**; the current result and successor correction are recorded above.
 
 Delivery follows the default direct fast-forward path. No remote feature branch,
 pull request, merge commit, force push, tag, Release, asset, or repository-
