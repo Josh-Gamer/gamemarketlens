@@ -72,10 +72,30 @@ browser, or post-correction acceptance was run.
 
 G14.1A.6.4.4 is Closed. G14.1A remains **Valid Fail**; Profile/Identity Gate 1
 and Overall Gate 1 remain not accepted; G14.1B remains blocked, not eligible,
-and not started. The next live diagnostic remains separately gated. Delivery
-uses direct fast-forward plus the normal compact status correction; no remote
-feature branch, pull request, tag, Release, asset, or metadata action is part of
-the material change.
+and not started. The next live diagnostic remains separately gated.
+
+The material commit is `40eb3b0f34dc6ff92561a068b2d7bdea5ae90c29`
+(`fix: classify Wikidata enrichment projection failures`), tree
+`e15e50038f5eb6feeff2de6a3afbb6e63c65146b`, sole parent
+`bb5c088429fb4d2303bba4dea448f238ca63491f`. Its exact eight-path diff is
+1,419 insertions / 178 deletions across `PROJECT_HANDOFF.md`, the two owning
+backend source files, the three owning backend test files, this history, and the
+new G14.1A.6.4.4 subject contract.
+
+Clean `main` fast-forwarded without a merge commit and first-pushed only
+`main`. Native fresh-fetch/tracking/direct-remote and GitHub connector
+material read-back aligned at the material SHA with ahead/behind `0/0`;
+connector comparison was one ahead / zero behind, remote inventory contained
+only `main`, and zero pull requests were open. The feature branch stayed clean
+and local-only, and no transport recovery was needed.
+
+This compact correction changes exactly this history and
+`PROJECT_HANDOFF.md` and uses commit title `docs: record Phase
+6G-G14.1A.6.4.4 push status`. Its own final pushed SHA is intentionally not
+self-recorded; second-push native/direct/GitHub reconciliation is the
+non-recursive final authority read-back. No remote feature branch, pull request,
+merge commit, force push, tag, Release, asset, or repository-metadata action is
+part of this delivery.
 
 Delivery was authorized, but no executable tag or Release contract was part of
 this slice.

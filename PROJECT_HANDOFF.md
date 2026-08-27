@@ -72,10 +72,34 @@ eligible, and not started. The only next eligible action is a separately
 approved repository-write-free, one-search, privacy-safe failure-stage live
 diagnostic.
 
-No pull request, remote feature branch, merge commit, force push, tag, Release,
-asset, or repository-metadata action is part of the material implementation.
-Delivery uses the approved direct fast-forward path and will receive the normal
-compact pushed-status correction after material read-back.
+The material delivery is commit
+`40eb3b0f34dc6ff92561a068b2d7bdea5ae90c29` (`fix: classify Wikidata
+enrichment projection failures`), tree
+`e15e50038f5eb6feeff2de6a3afbb6e63c65146b`, sole parent
+`bb5c088429fb4d2303bba4dea448f238ca63491f`. It changes exactly eight
+paths with 1,419 insertions and 178 deletions: `PROJECT_HANDOFF.md`;
+`backend/src/game_market_intel/identity/wikidata.py`;
+`backend/src/game_market_intel/sources/wikidata_game_profile.py`;
+`backend/tests/integration/test_backend_game_identity_matches_api.py`;
+`backend/tests/unit/test_wikidata_game_profile_source.py`;
+`backend/tests/unit/test_wikidata_identity.py`;
+`docs/history/milestone_history.md`; and the G14.1A.6.4.4 subject contract.
+
+Clean local `main` fast-forwarded without a merge commit and first-pushed only
+`main`. Native fresh-fetch, `FETCH_HEAD`, local/tracking/direct-remote, and
+GitHub connector material read-back all resolved the material SHA at
+ahead/behind `0/0`; connector comparison reported one commit ahead and zero
+behind, the remote branch inventory contained only `main`, and zero pull
+requests were open. The feature branch stayed clean and local-only. No transport
+recovery was needed.
+
+The compact status correction changes exactly this handoff and
+`docs/history/milestone_history.md` and uses commit title `docs: record Phase
+6G-G14.1A.6.4.4 push status`. Its own final pushed SHA is intentionally not
+self-recorded; the second-push native/direct/GitHub reconciliation is the
+non-recursive final authority read-back. No remote feature branch, pull request,
+merge commit, force push, tag, Release, asset, or repository-metadata action is
+part of this delivery.
 
 Delivery was authorized, but no executable tag or Release contract was part of
 this slice.
