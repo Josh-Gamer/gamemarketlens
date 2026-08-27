@@ -557,8 +557,9 @@ def test_internal_projection_failure_counts_never_cross_aggregate_api_boundary()
                 ),
             ),
             service_failure=WikidataMatchEnrichmentServiceFailure(
-                stage="match_enrichment_response",
+                stage="match_enrichment_envelope",
                 error_category="identity_response_invalid",
+                envelope_reason="unexpected_top_level_member",
             ),
         )
     )
@@ -620,9 +621,11 @@ def test_internal_projection_failure_counts_never_cross_aggregate_api_boundary()
         "omitted_entity_count",
         "match_enrichment_projection_failure_counts",
         "WikidataMatchEnrichmentProjectionFailureCount",
-        "match_enrichment_response",
+        "match_enrichment_envelope",
         "match_enrichment_service_failure",
         "WikidataMatchEnrichmentServiceFailure",
+        "envelope_reason",
+        "unexpected_top_level_member",
         "PRIVATE_SYNTHETIC_TITLE",
         "https://private.invalid/value",
     ):

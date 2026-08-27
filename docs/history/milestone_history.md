@@ -29,6 +29,58 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G14.1A.6.4.7 delivered
+
+G14.1A.6.4.7 is an explicitly user-approved backend-only bounded diagnostic-
+observability and offline hostile-compatibility slice. It starts from clean
+pushed `main` `d12bc0913ab786c9b65dfe639db89ee7f7274ac6`, tree
+`18539baf3a23558fd643fd25ce6444fc28dcabbe`, sole parent
+`80374ae74a703af9952bb61a75e417dfa88b0d77`, with local, tracking,
+fresh-fetch, direct-remote, and GitHub authority aligned at ahead/behind `0/0`.
+
+A sanitized repository-external one-search observation had localized the latest
+Wikidata failure to `match_enrichment_envelope + identity_response_invalid` but
+could not distinguish an unexpected top-level member, missing `entities`, a
+wrong `entities` type, or an unrequested entity member. It retained no raw
+response, provider identifier, QID, key name, value, credential, private artifact,
+or exception text and remained **Diagnostic Inconclusive**.
+
+The identity service now records exactly one closed content-free
+`envelope_reason` for an envelope-stage failure:
+`unexpected_top_level_member`, `entities_missing`, `entities_wrong_type`, or
+`unrequested_entity_member`. The private exception and service record reject
+unknown values, a missing envelope reason, and reasons attached to other stages.
+No provider content enters the classification.
+
+Documented `entities + success` envelopes remain accepted. Empty entity mappings
+remain valid request-level envelopes and preserve the existing per-entity
+`entity_missing` path. Non-mapping JSON roots remain response-stage failures.
+The aggregate/API owner ignores the private record, and exact public-shape tests
+prove no field or reason is serialized.
+
+The slice changes no request, public schema, operation, capability, warning,
+matching rule, report, persistence, frontend, or WebExtension behavior;
+inventory remains exactly 30/30. Focused identity/aggregate/API tests pass
+108/108. Ruff passes 208 files, strict mypy passes 206 files, and clean plus
+exact seven-variable-hostile full pytest each pass 2,292/2,292. Exact scope,
+public-boundary, inventory, Markdown, encoding/newline, privacy, diff, and
+repository-integrity gates also pass. Frontend/WebExtension and every live-
+provider, browser, native-download, Steam, and acceptance gate are omitted—not
+passed.
+
+G14.1A.6.4.7 is Closed after verified delivery. G14.1A remains **Valid Fail**;
+Profile/Identity Gate 1 and Overall Gate 1 remain not accepted; G14.1B remains
+blocked, not eligible, and not started. A one-search follow-up and any
+compatibility repair remain separately gated.
+
+No pull request, remote feature branch, merge commit, force push, tag, Release,
+asset, or repository-metadata action is part of the material implementation.
+Delivery uses direct fast-forward and receives the normal compact pushed-status
+correction after material read-back.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G14.1A.6.4.6 delivered
 
 G14.1A.6.4.6 is an explicitly user-approved backend-only bounded

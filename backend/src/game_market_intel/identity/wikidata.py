@@ -79,6 +79,12 @@ type WikidataMatchEnrichmentServiceFailureStage = Literal[
     "match_enrichment_envelope",
     "match_enrichment_unclassified",
 ]
+type WikidataMatchEnrichmentEnvelopeFailureReason = Literal[
+    "unexpected_top_level_member",
+    "entities_missing",
+    "entities_wrong_type",
+    "unrequested_entity_member",
+]
 type WikidataIdentityServiceFailureStage = (
     WikidataSearchServiceFailureStage | WikidataMatchEnrichmentServiceFailureStage
 )
@@ -102,6 +108,14 @@ WIKIDATA_MATCH_ENRICHMENT_SERVICE_FAILURE_STAGES: tuple[
     "match_enrichment_response",
     "match_enrichment_envelope",
     "match_enrichment_unclassified",
+)
+WIKIDATA_MATCH_ENRICHMENT_ENVELOPE_FAILURE_REASONS: tuple[
+    WikidataMatchEnrichmentEnvelopeFailureReason, ...
+] = (
+    "unexpected_top_level_member",
+    "entities_missing",
+    "entities_wrong_type",
+    "unrequested_entity_member",
 )
 WIKIDATA_IDENTITY_SERVICE_FAILURE_STAGES = (
     *WIKIDATA_SEARCH_SERVICE_FAILURE_STAGES,
@@ -127,9 +141,19 @@ class WikidataMatchEnrichmentProjectionFailureCount:
 class WikidataMatchEnrichmentServiceFailure:
     stage: WikidataMatchEnrichmentServiceFailureStage
     error_category: WikidataIdentityErrorCategory | None
+    envelope_reason: WikidataMatchEnrichmentEnvelopeFailureReason | None = None
 
     def __post_init__(self) -> None:
-        if self.stage not in WIKIDATA_MATCH_ENRICHMENT_SERVICE_FAILURE_STAGES:
+        if (
+            self.stage not in WIKIDATA_MATCH_ENRICHMENT_SERVICE_FAILURE_STAGES
+            or (
+                self.envelope_reason is not None
+                and self.envelope_reason
+                not in WIKIDATA_MATCH_ENRICHMENT_ENVELOPE_FAILURE_REASONS
+            )
+            or (self.stage == "match_enrichment_envelope")
+            != (self.envelope_reason is not None)
+        ):
             raise ValueError
 
 
@@ -166,11 +190,23 @@ class WikidataIdentityServiceError(Exception):
         default=None,
         repr=False,
     )
+    envelope_reason: WikidataMatchEnrichmentEnvelopeFailureReason | None = (
+        dataclass_field(default=None, repr=False)
+    )
 
     def __post_init__(self) -> None:
         if (
-            self.failure_stage is not None
-            and self.failure_stage not in WIKIDATA_IDENTITY_SERVICE_FAILURE_STAGES
+            (
+                self.failure_stage is not None
+                and self.failure_stage not in WIKIDATA_IDENTITY_SERVICE_FAILURE_STAGES
+            )
+            or (
+                self.envelope_reason is not None
+                and self.envelope_reason
+                not in WIKIDATA_MATCH_ENRICHMENT_ENVELOPE_FAILURE_REASONS
+            )
+            or (self.failure_stage == "match_enrichment_envelope")
+            != (self.envelope_reason is not None)
         ):
             raise ValueError
 
@@ -481,8 +517,20 @@ def _ordered_projection_failure_counts(
     )
 
 
+def _match_enrichment_envelope_error(
+    reason: WikidataMatchEnrichmentEnvelopeFailureReason,
+) -> WikidataIdentityServiceError:
+    return WikidataIdentityServiceError(
+        "identity_response_invalid",
+        "Wikidata returned an invalid bounded match-enrichment response.",
+        502,
+        failure_stage="match_enrichment_envelope",
+        envelope_reason=reason,
+    )
+
+
 def _match_enrichment_projections(
-    payload: Any,
+    payload: dict[str, Any],
     requested_qids: tuple[str, ...],
     requested_language: str,
 ) -> tuple[
@@ -490,21 +538,15 @@ def _match_enrichment_projections(
     int,
     tuple[WikidataMatchEnrichmentProjectionFailureCount, ...],
 ]:
-    if type(payload) is not dict or not set(payload).issubset({"entities", "success"}):
-        raise WikidataIdentityServiceError(
-            "identity_response_invalid",
-            "Wikidata returned an invalid bounded match-enrichment response.",
-            502,
-            failure_stage="match_enrichment_envelope",
-        )
-    entities = payload.get("entities")
-    if type(entities) is not dict or not set(entities).issubset(requested_qids):
-        raise WikidataIdentityServiceError(
-            "identity_response_invalid",
-            "Wikidata returned an invalid bounded match-enrichment response.",
-            502,
-            failure_stage="match_enrichment_envelope",
-        )
+    if not set(payload).issubset({"entities", "success"}):
+        raise _match_enrichment_envelope_error("unexpected_top_level_member")
+    if "entities" not in payload:
+        raise _match_enrichment_envelope_error("entities_missing")
+    entities = payload["entities"]
+    if type(entities) is not dict:
+        raise _match_enrichment_envelope_error("entities_wrong_type")
+    if not set(entities).issubset(requested_qids):
+        raise _match_enrichment_envelope_error("unrequested_entity_member")
     projected: list[WikidataMatchEnrichment] = []
     failure_counts: dict[WikidataGameProfileProjectionStage, int] = {}
     retrieved_at = datetime.now(UTC)
@@ -865,6 +907,11 @@ class WikidataIdentityService:
                                 failure_stage,
                             ),
                             error_category=exc.category,
+                            envelope_reason=(
+                                exc.envelope_reason
+                                if failure_stage == "match_enrichment_envelope"
+                                else None
+                            ),
                         )
                     )
                 except Exception:

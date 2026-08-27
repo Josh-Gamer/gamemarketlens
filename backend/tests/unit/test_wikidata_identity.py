@@ -11,12 +11,14 @@ from pydantic import ValidationError
 import game_market_intel.identity.wikidata as wikidata_identity
 from game_market_intel.identity.wikidata import (
     WIKIDATA_IDENTITY_SERVICE_FAILURE_STAGES,
+    WIKIDATA_MATCH_ENRICHMENT_ENVELOPE_FAILURE_REASONS,
     WIKIDATA_MATCH_ENRICHMENT_SERVICE_FAILURE_STAGES,
     WIKIDATA_SEARCH_SERVICE_FAILURE_STAGES,
     WikidataIdentityService,
     WikidataIdentityServiceError,
     WikidataIdentityServiceFailureStage,
     WikidataIdentityServiceResult,
+    WikidataMatchEnrichmentEnvelopeFailureReason,
     WikidataMatchEnrichmentProjectionFailureCount,
     WikidataMatchEnrichmentServiceFailure,
     WikidataMatchEnrichmentServiceFailureStage,
@@ -257,7 +259,7 @@ def test_matching_mode_enriches_at_most_five_candidates_in_one_batch() -> None:
                 ]
             }
         ),
-        _response({"entities": {"Q101": _match_entity("Q101")}}),
+        _response({"entities": {"Q101": _match_entity("Q101")}, "success": 1}),
     )
 
     result = _resolve_for_matching(client, language="zh-Hans")
@@ -393,11 +395,18 @@ def test_service_failure_vocabulary_and_match_failure_shape_are_frozen() -> None
         *WIKIDATA_SEARCH_SERVICE_FAILURE_STAGES,
         *WIKIDATA_MATCH_ENRICHMENT_SERVICE_FAILURE_STAGES,
     )
+    assert WIKIDATA_MATCH_ENRICHMENT_ENVELOPE_FAILURE_REASONS == (
+        "unexpected_top_level_member",
+        "entities_missing",
+        "entities_wrong_type",
+        "unrequested_entity_member",
+    )
     assert tuple(
         field.name for field in fields(WikidataMatchEnrichmentServiceFailure)
     ) == (
         "stage",
         "error_category",
+        "envelope_reason",
     )
     failure = WikidataMatchEnrichmentServiceFailure(
         stage="match_enrichment_response",
@@ -406,7 +415,18 @@ def test_service_failure_vocabulary_and_match_failure_shape_are_frozen() -> None
     assert repr(failure) == (
         "WikidataMatchEnrichmentServiceFailure("
         "stage='match_enrichment_response', "
-        "error_category='identity_response_invalid')"
+        "error_category='identity_response_invalid', envelope_reason=None)"
+    )
+    envelope_failure = WikidataMatchEnrichmentServiceFailure(
+        stage="match_enrichment_envelope",
+        error_category="identity_response_invalid",
+        envelope_reason="entities_missing",
+    )
+    assert repr(envelope_failure) == (
+        "WikidataMatchEnrichmentServiceFailure("
+        "stage='match_enrichment_envelope', "
+        "error_category='identity_response_invalid', "
+        "envelope_reason='entities_missing')"
     )
     with pytest.raises(ValueError):
         WikidataMatchEnrichmentServiceFailure(
@@ -417,6 +437,26 @@ def test_service_failure_vocabulary_and_match_failure_shape_are_frozen() -> None
             error_category="identity_response_invalid",
         )
     with pytest.raises(ValueError):
+        WikidataMatchEnrichmentServiceFailure(
+            stage="match_enrichment_envelope",
+            error_category="identity_response_invalid",
+        )
+    with pytest.raises(ValueError):
+        WikidataMatchEnrichmentServiceFailure(
+            stage="match_enrichment_response",
+            error_category="identity_response_invalid",
+            envelope_reason="entities_missing",
+        )
+    with pytest.raises(ValueError):
+        WikidataMatchEnrichmentServiceFailure(
+            stage="match_enrichment_envelope",
+            error_category="identity_response_invalid",
+            envelope_reason=cast(
+                WikidataMatchEnrichmentEnvelopeFailureReason,
+                "PRIVATE_INVALID_REASON",
+            ),
+        )
+    with pytest.raises(ValueError):
         WikidataIdentityServiceError(
             "identity_response_invalid",
             "Safe generic error.",
@@ -425,6 +465,21 @@ def test_service_failure_vocabulary_and_match_failure_shape_are_frozen() -> None
                 WikidataIdentityServiceFailureStage,
                 "PRIVATE_INVALID_STAGE",
             ),
+        )
+    with pytest.raises(ValueError):
+        WikidataIdentityServiceError(
+            "identity_response_invalid",
+            "Safe generic error.",
+            502,
+            failure_stage="match_enrichment_envelope",
+        )
+    with pytest.raises(ValueError):
+        WikidataIdentityServiceError(
+            "identity_response_invalid",
+            "Safe generic error.",
+            502,
+            failure_stage="match_enrichment_response",
+            envelope_reason="entities_missing",
         )
 
 
@@ -686,22 +741,61 @@ def test_matching_enrichment_failure_retains_discovery_candidates_safely() -> No
 
 
 @pytest.mark.parametrize(
-    ("match_enrichment", "expected_stage", "expected_category"),
+    (
+        "match_enrichment",
+        "expected_stage",
+        "expected_category",
+        "expected_reason",
+    ),
     [
         (
             _response({}, 429),
             "match_enrichment_response",
             "identity_rate_limited",
+            None,
         ),
         (
             _response({}, content_type="text/html"),
             "match_enrichment_response",
             "identity_response_invalid",
+            None,
         ),
         (
-            _response({"unexpected": "PRIVATE_SYNTHETIC_ENVELOPE"}),
+            _response([]),
+            "match_enrichment_response",
+            "identity_response_invalid",
+            None,
+        ),
+        (
+            _response(
+                {
+                    "entities": {"Q101": _match_entity("Q101")},
+                    "PRIVATE_SYNTHETIC_TOP_LEVEL": "PRIVATE_SYNTHETIC_ENVELOPE",
+                }
+            ),
             "match_enrichment_envelope",
             "identity_response_invalid",
+            "unexpected_top_level_member",
+        ),
+        (
+            _response({"success": 1}),
+            "match_enrichment_envelope",
+            "identity_response_invalid",
+            "entities_missing",
+        ),
+        (
+            _response({"entities": ["PRIVATE_SYNTHETIC_ENTITY_LIST"]}),
+            "match_enrichment_envelope",
+            "identity_response_invalid",
+            "entities_wrong_type",
+        ),
+        (
+            _response(
+                {"entities": {"Q999": {"PRIVATE_SYNTHETIC_ENTITY": "PRIVATE_VALUE"}}}
+            ),
+            "match_enrichment_envelope",
+            "identity_response_invalid",
+            "unrequested_entity_member",
         ),
     ],
 )
@@ -709,6 +803,7 @@ def test_matching_enrichment_service_failures_are_fixed_and_private(
     match_enrichment: WikidataHttpResponse,
     expected_stage: str,
     expected_category: str,
+    expected_reason: str | None,
 ) -> None:
     client = FakeClient(
         _response({"search": [{"id": "Q101", "label": "PRIVATE_SYNTHETIC_TITLE"}]}),
@@ -723,9 +818,15 @@ def test_matching_enrichment_service_failures_are_fixed_and_private(
     assert result.match_enrichment_service_failure is not None
     assert result.match_enrichment_service_failure.stage == expected_stage
     assert result.match_enrichment_service_failure.error_category == expected_category
+    assert result.match_enrichment_service_failure.envelope_reason == expected_reason
     safe_diagnostic = repr(result.match_enrichment_service_failure)
     assert "PRIVATE_SYNTHETIC_TITLE" not in safe_diagnostic
     assert "PRIVATE_SYNTHETIC_ENVELOPE" not in safe_diagnostic
+    assert "PRIVATE_SYNTHETIC_TOP_LEVEL" not in safe_diagnostic
+    assert "PRIVATE_SYNTHETIC_ENTITY_LIST" not in safe_diagnostic
+    assert "PRIVATE_SYNTHETIC_ENTITY" not in safe_diagnostic
+    assert "PRIVATE_VALUE" not in safe_diagnostic
+    assert "Q999" not in safe_diagnostic
     assert [warning.category for warning in result.warnings] == ["identity_partial"]
 
 

@@ -10,6 +10,67 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G14.1A.6.4.7 — Privacy-Safe Wikidata Match-Enrichment Envelope Reason Classification
+
+This explicitly user-approved backend-only diagnostic-observability hardening
+starts from clean pushed `main`
+`d12bc0913ab786c9b65dfe639db89ee7f7274ac6` (`docs: record Phase
+6G-G14.1A.6.4.6 push status`), tree
+`18539baf3a23558fd643fd25ce6444fc28dcabbe`, sole parent
+`80374ae74a703af9952bb61a75e417dfa88b0d77`. Local `main`, tracking and
+fresh-fetch refs, native direct remote, and GitHub connector read-back agreed at
+ahead/behind `0/0`; the tracked tree and index were clean.
+
+A repository-external, privacy-safe one-search diagnostic completed all six
+bounded provider/token-lifecycle calls but retained five Wikidata discovery
+candidates, zero enrichments, and zero per-entity projection-failure counts. The
+new private service classification localized the stop to
+`match_enrichment_envelope + identity_response_invalid`, while the destroyed
+response shape remained unknowable. The terminal stayed **Diagnostic
+Inconclusive**. No raw payload, provider-native identifier, QID, response key,
+credential, private artifact, or exception text entered this slice.
+
+The enrichment envelope now owns four closed content-free reasons:
+`unexpected_top_level_member`, `entities_missing`, `entities_wrong_type`, and
+`unrequested_entity_member`. The private exception and fail-soft service record
+validate that a reason exists exactly for `match_enrichment_envelope`; they
+reject unknown values and cross-stage use. No actual key, entity identifier,
+count, value, payload fragment, path, URL, or exception detail is retained.
+
+Normal `entities + success` envelopes remain valid. An empty `entities` mapping
+still enters per-entity projection and produces the existing `entity_missing`
+count for absent requested entities. Non-object JSON roots still fail earlier at
+`match_enrichment_response`. No permissive compatibility change is included.
+
+The aggregate owner still ignores all private diagnostic fields. Exact API
+shape and forbidden-string coverage prove `envelope_reason` and its values do
+not cross the public boundary. Requests, warnings, schemas, operations, health,
+matching, reports, persistence, frontend, and WebExtension remain unchanged;
+inventory remains exactly 30/30.
+
+Focused identity/aggregate/API tests pass 108/108. Ruff format/lint passes 208
+files, strict mypy passes 206 source/test/tool files, and clean plus exact seven-
+variable-hostile full pytest each pass 2,292/2,292. Exact six-path scope,
+public-boundary, 30/30 inventory, Markdown, encoding/newline, privacy, diff, and
+repository-integrity checks also pass. Frontend/WebExtension, live provider/
+model, browser/real-Chrome, native-download, Steam, and post-hardening live
+acceptance are omitted—not passed.
+
+The complete contract is in
+[Phase 6G-G14.1A.6.4.7](docs/phase_6g_g14_1a_6_4_7_privacy_safe_wikidata_match_enrichment_envelope_reason_classification.md).
+After verified delivery, Phase G14.1A.6.4.7 is **Closed**. G14.1A remains
+**Valid Fail**; Profile/Identity Gate 1 and Overall Gate 1 remain not accepted;
+G14.1B remains blocked, not eligible, and not started. Any one-search live
+diagnostic and any compatibility correction remain separately gated.
+
+No pull request, remote feature branch, merge commit, force push, tag, Release,
+asset, or repository-metadata action is part of the material implementation.
+Delivery uses the approved direct fast-forward path and receives the normal
+compact pushed-status correction after material read-back.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G14.1A.6.4.6 — Privacy-Safe Wikidata Search and Match-Enrichment Service Failure-Stage Classification
 
 This explicitly user-approved backend-only diagnostic-observability hardening
