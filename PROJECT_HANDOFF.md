@@ -63,10 +63,30 @@ After verified delivery, Phase G14.1A.6.4.7 is **Closed**. G14.1A remains
 G14.1B remains blocked, not eligible, and not started. Any one-search live
 diagnostic and any compatibility correction remain separately gated.
 
-No pull request, remote feature branch, merge commit, force push, tag, Release,
-asset, or repository-metadata action is part of the material implementation.
-Delivery uses the approved direct fast-forward path and receives the normal
-compact pushed-status correction after material read-back.
+The material delivery is commit
+`0f5b72f388dc8a859ac892f9e8ed459d69d28c22` (`fix: classify Wikidata
+envelope failure reasons`), tree
+`2f39641ceea1c8870ede1ab53138cfed776e6e1b`, sole parent
+`d12bc0913ab786c9b65dfe639db89ee7f7274ac6`. It changes exactly six paths
+with 502 insertions and 25 deletions: this handoff; the owning Wikidata identity
+service; its unit and aggregate-API tests; milestone history; and the new
+G14.1A.6.4.7 subject contract.
+
+The registered worktree already owning clean `main` fast-forwarded without a
+merge commit and first-pushed only `main`. Native fresh-fetch, `FETCH_HEAD`,
+local/tracking/direct-remote, and GitHub connector material read-back all
+resolved the material SHA at ahead/behind `0/0`; connector comparison reported
+one commit ahead and zero behind, the remote branch inventory contained only
+`main`, and zero pull requests were open. The feature branch stayed clean and
+local-only. No transport recovery was needed.
+
+The compact status correction changes exactly this handoff and
+`docs/history/milestone_history.md` and uses commit title `docs: record Phase
+6G-G14.1A.6.4.7 push status`. Its own final pushed SHA is intentionally not
+self-recorded; the second-push native/direct/GitHub reconciliation is the
+non-recursive final authority read-back. No remote feature branch, pull request,
+merge commit, force push, tag, Release, asset, or repository-metadata action is
+part of this delivery.
 
 Delivery was authorized, but no executable tag or Release contract was part of
 this slice.

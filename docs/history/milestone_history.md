@@ -73,10 +73,27 @@ Profile/Identity Gate 1 and Overall Gate 1 remain not accepted; G14.1B remains
 blocked, not eligible, and not started. A one-search follow-up and any
 compatibility repair remain separately gated.
 
-No pull request, remote feature branch, merge commit, force push, tag, Release,
-asset, or repository-metadata action is part of the material implementation.
-Delivery uses direct fast-forward and receives the normal compact pushed-status
-correction after material read-back.
+The material commit is `0f5b72f388dc8a859ac892f9e8ed459d69d28c22`
+(`fix: classify Wikidata envelope failure reasons`), tree
+`2f39641ceea1c8870ede1ab53138cfed776e6e1b`, sole parent
+`d12bc0913ab786c9b65dfe639db89ee7f7274ac6`. Its exact six-path diff is 502
+insertions / 25 deletions across `PROJECT_HANDOFF.md`, the owning identity
+service, its two owning tests, this history, and the new G14.1A.6.4.7 subject
+contract.
+
+The registered clean worktree owning `main` fast-forwarded without a merge
+commit and first-pushed only `main`. Native fresh-fetch/tracking/direct-remote
+and GitHub connector material read-back aligned at the material SHA with
+ahead/behind `0/0`; connector comparison was one ahead / zero behind, remote
+inventory contained only `main`, and zero pull requests were open. The feature
+branch stayed clean and local-only, and no transport recovery was needed.
+
+This compact correction changes exactly this history and `PROJECT_HANDOFF.md`
+and uses commit title `docs: record Phase 6G-G14.1A.6.4.7 push status`. Its own
+final pushed SHA is intentionally not self-recorded; second-push
+native/direct/GitHub reconciliation is the non-recursive final authority
+read-back. No remote feature branch, pull request, merge commit, force push,
+tag, Release, asset, or repository-metadata action is part of this delivery.
 
 Delivery was authorized, but no executable tag or Release contract was part of
 this slice.
