@@ -356,6 +356,13 @@ metadata member. The projection ignores the complete `warnings` value and never
 publishes, logs, or retains it. `entities` remains required as an exact mapping,
 and every returned entity key must remain inside the bounded requested-QID set;
 every other top-level member still fails closed.
+G14.1A.6.4.12 keeps that envelope and request fixed while recognizing Wikidata's
+`mul` default-label fallback in the two existing labels-only projection paths.
+Actual `mul` is lawful only when the serialized term includes a valid
+`for-language` exactly matching its normalized containing map key; requested-
+language then English selection precedence remains fixed. Missing/mismatched
+binding and arbitrary-language fallback fail closed. Descriptions and aliases do
+not gain `mul` behavior, and no fallback metadata crosses the public boundary.
 Maintenance.10C keeps those transport and aggregation boundaries fixed while making
 their public terminal semantics precise. Token-stage timeout, no-trusted-response
 transport failure, and invalid bounded response retain separate existing categories

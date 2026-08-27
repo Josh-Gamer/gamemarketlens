@@ -525,7 +525,11 @@ def _safe_url(value: Any) -> str:
 
 
 def _terms(
-    value: Any, *, maximum_scalars: int, maximum_bytes: int
+    value: Any,
+    *,
+    maximum_scalars: int,
+    maximum_bytes: int,
+    allow_mul_fallback: bool = False,
 ) -> dict[str, tuple[str, str]]:
     mapping = _mapping(value)
     if len(mapping) > 2:
@@ -539,9 +543,15 @@ def _terms(
         ):
             raise WikidataGameProfileProjectionError
         actual_language = _language(term.get("language"))
-        for fallback_field in ("for-language", "source-language"):
-            if fallback_field in term:
-                _language(term[fallback_field])
+        for_language = (
+            _language(term["for-language"]) if "for-language" in term else None
+        )
+        if "source-language" in term:
+            _language(term["source-language"])
+        if actual_language == "mul" and (
+            not allow_mul_fallback or for_language != requested_key
+        ):
+            raise WikidataGameProfileProjectionError
         result[requested_key] = (
             actual_language,
             _safe_text(
@@ -840,10 +850,10 @@ def _select_term(
     terms: Mapping[str, tuple[str, str]], requested_language: str
 ) -> tuple[str, str]:
     direct = terms.get(requested_language)
-    if direct is not None and direct[0] == requested_language:
+    if direct is not None and direct[0] in {requested_language, "mul"}:
         return direct[1], direct[0]
     english = terms.get("en")
-    if english is not None and english[0] == "en":
+    if english is not None and english[0] in {"en", "mul"}:
         return english[1], english[0]
     fallback = terms.get(requested_language)
     if fallback is not None and fallback[0] == "en":
@@ -927,6 +937,7 @@ def _project_wikidata_game_profile(
             entity.get("labels", {}),
             maximum_scalars=180,
             maximum_bytes=720,
+            allow_mul_fallback=True,
         )
         title, title_language = _select_term(labels, language)
 
@@ -1063,10 +1074,10 @@ def _select_linked_label(
     labels: Mapping[str, tuple[str, str]], requested_language: str
 ) -> tuple[str, str] | None:
     direct = labels.get(requested_language)
-    if direct is not None and direct[0] == requested_language:
+    if direct is not None and direct[0] in {requested_language, "mul"}:
         return direct[1], direct[0]
     english = labels.get("en")
-    if english is not None and english[0] == "en":
+    if english is not None and english[0] in {"en", "mul"}:
         return english[1], english[0]
     fallback = labels.get(requested_language)
     if fallback is not None and fallback[0] == "en":
@@ -1133,6 +1144,7 @@ def project_wikidata_linked_item_labels(
             entity.get("labels", {}),
             maximum_scalars=180,
             maximum_bytes=720,
+            allow_mul_fallback=True,
         )
         label = _select_linked_label(labels, language)
         if label is not None:

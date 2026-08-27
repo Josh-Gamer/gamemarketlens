@@ -258,6 +258,64 @@ def test_projection_accepts_valid_wikibase_source_language_fallback_metadata() -
     assert "for-language" not in profile.content_text
 
 
+def test_projection_accepts_exactly_bound_mul_default_label_fallback() -> None:
+    payload = _entity()
+    entity = payload["entities"]["Q42"]  # type: ignore[index]
+    entity["labels"] = {
+        "en": {
+            "language": "mul",
+            "value": "Synthetic Quest",
+            "for-language": "en",
+        }
+    }
+
+    profile = project_wikidata_game_profile(
+        payload, "Q42", "zh-Hans", retrieved_at=_NOW
+    )
+
+    assert profile.title == "Synthetic Quest"
+    assert profile.title_language == "mul"
+    assert profile.structured_projection.publication_dates[0].display == "2024-03"
+    assert profile.structured_projection.igdb_game_ids == ("1942",)
+    assert "for-language" not in profile.content_text
+
+
+@pytest.mark.parametrize(
+    "label",
+    [
+        {"language": "mul", "value": "Synthetic Quest"},
+        {
+            "language": "mul",
+            "value": "Synthetic Quest",
+            "for-language": "zh-Hans",
+        },
+        {
+            "language": "fr",
+            "value": "Synthetic Quest",
+            "for-language": "en",
+        },
+    ],
+)
+def test_projection_rejects_unbound_mismatched_or_arbitrary_label_fallback(
+    label: dict[str, str],
+) -> None:
+    payload = _entity()
+    payload["entities"]["Q42"]["labels"] = {"en": label}  # type: ignore[index]
+
+    _assert_projection_failure_stage(payload, "labels", language="zh-Hans")
+
+
+def test_projection_does_not_extend_mul_fallback_to_descriptions() -> None:
+    payload = _entity()
+    payload["entities"]["Q42"]["descriptions"]["en"] = {  # type: ignore[index]
+        "language": "mul",
+        "value": "Synthetic adventure game",
+        "for-language": "en",
+    }
+
+    _assert_projection_failure_stage(payload, "descriptions")
+
+
 def _assert_projection_failure_stage(
     payload: Any,
     expected_stage: WikidataGameProfileProjectionStage,
@@ -1003,12 +1061,22 @@ def test_linked_label_language_selection_is_requested_then_english_then_qid() ->
                 {"zh": {"language": "fr", "value": "Arbitrary French fallback"}},
             ),
             ("Q5", {}),
+            (
+                "Q6",
+                {
+                    "en": {
+                        "language": "mul",
+                        "value": "Default-label fallback",
+                        "for-language": "en",
+                    }
+                },
+            ),
         )
     )
 
     labels = project_wikidata_linked_item_labels(
         payload,
-        ("Q1", "Q2", "Q3", "Q4", "Q5"),
+        ("Q1", "Q2", "Q3", "Q4", "Q5", "Q6"),
         "zh",
     )
 
@@ -1016,7 +1084,30 @@ def test_linked_label_language_selection_is_requested_then_english_then_qid() ->
         "Q1": ("请求语言", "zh"),
         "Q2": ("English fallback", "en"),
         "Q3": ("English under requested key", "en"),
+        "Q6": ("Default-label fallback", "mul"),
     }
+
+
+@pytest.mark.parametrize(
+    "label",
+    [
+        {"language": "mul", "value": "Unbound default label"},
+        {
+            "language": "mul",
+            "value": "Mismatched default label",
+            "for-language": "zh",
+        },
+    ],
+)
+def test_linked_label_rejects_unbound_or_mismatched_mul_fallback(
+    label: dict[str, str],
+) -> None:
+    with pytest.raises(WikidataGameProfileProjectionError):
+        project_wikidata_linked_item_labels(
+            _label_payload((("Q1", {"en": label}),)),
+            ("Q1",),
+            "zh",
+        )
 
 
 def test_linked_label_safe_text_bound_and_html_fail_closed() -> None:

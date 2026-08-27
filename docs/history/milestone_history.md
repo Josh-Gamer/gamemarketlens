@@ -29,6 +29,54 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G14.1A.6.4.12 implemented pending delivery
+
+G14.1A.6.4.12 is an explicitly user-approved backend runtime compatibility
+correction starting from clean pushed `main`
+`052dfebf33ecce682473fee6ce0631cd6f895a9d`, tree
+`59c6ddfd5f31d286022595554a95a58f519489f7`, sole parent
+`7b1509a0e561a9661e1b927699f12e7394ab70c1`, with local, tracking,
+fresh-fetch, and native direct-remote authority aligned.
+
+The repository-write-free G14.1A.6.4.11 diagnostic completed one aggregate
+search and exactly six calls without retry. It localized one W2 omission to an
+otherwise safe label object under map key `en` with actual `language=mul` and
+exact `for-language=en`. No raw response, label value, claim value, credential,
+token, URL, or machine path enters the repository.
+
+The correction accepts `mul` only in the existing labels-only projection paths
+and only when normalized `for-language` exactly equals the containing map key.
+It retains requested-language then English precedence and all existing bounds,
+safe-text checks, unknown-member rejection, and fail-closed behavior. Missing or
+mismatched binding and arbitrary-language fallback remain rejected.
+Descriptions and aliases do not gain `mul` behavior. Requests, call budgets,
+public schemas, matching rules, reports, persistence, frontend, WebExtension,
+and the exact 30/30 inventory remain unchanged.
+
+The four-file source/identity/aggregate/API suite passes 190/190. Ruff format
+and lint pass over 200 files; strict mypy passes over 200 `src tests` source
+files; clean and exact seven-variable-hostile full pytest each pass
+2,301/2,301. Frontend/WebExtension, browser, live-provider/model,
+native-download, and Steam gates are omitted—not passed.
+
+The user separately approved one final-pushed-main, repository-write-free,
+single-search live acceptance with a fresh frozen protocol, exactly six calls,
+zero retry, and temporary minimum non-redaction. Its result remains pending until
+delivery completes and is not predetermined by the offline implementation.
+
+Before that live result, G14.1A remains **Valid Fail**; Profile/Identity Gate 1
+and Overall Gate 1 remain not accepted, and G14.1B remains blocked, not
+eligible, and not started.
+
+The complete contract is
+[Phase 6G-G14.1A.6.4.12](../phase_6g_g14_1a_6_4_12_wikidata_mul_default_label_fallback_compatibility_correction.md).
+Delivery uses the default direct fast-forward path. No remote feature branch,
+pull request, merge commit, force push, tag, Release, asset, or repository-
+metadata action is part of the slice.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G14.1A.6.4.9 delivered
 
 G14.1A.6.4.9 is an explicitly user-approved backend-only runtime compatibility

@@ -10,6 +10,59 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G14.1A.6.4.12 — Wikidata `mul` Default-Label Fallback Compatibility Correction
+
+This explicitly user-approved backend runtime correction starts from clean
+pushed `main` `052dfebf33ecce682473fee6ce0631cd6f895a9d`, tree
+`59c6ddfd5f31d286022595554a95a58f519489f7`, sole parent
+`7b1509a0e561a9661e1b927699f12e7394ab70c1`. Local, tracking, fresh-fetch,
+and native direct-remote authority agreed at that commit before the local-only
+feature branch was created.
+
+The separately approved repository-write-free G14.1A.6.4.11 diagnostic used one
+frozen aggregate search, exactly six bounded provider/token-lifecycle calls, and
+zero retry. It isolated one otherwise safe match-enrichment entity to `labels`:
+the `en` map member carried actual `language=mul`, exact `for-language=en`, and
+a bounded safe value, but the old selector rejected it. The repository retains
+only that compatibility shape and the diagnostic protocol/manifest hashes, not
+the raw response or label value.
+
+The correction adds one explicit label-only mode to the shared strict term
+projector. It accepts actual `mul` only when a valid `for-language` exists and
+exactly equals the normalized containing map key. The current exact-QID/
+match-enrichment label path and linked-item labels-only path use this mode;
+requested-language then English precedence stays unchanged. Missing/mismatched
+binding and arbitrary-language fallback fail closed. Descriptions and aliases
+do not gain `mul` behavior. Bounds, safe-text/HTML validation, unknown-member
+rejection, requests, call budgets, provider status, matching rules, public
+schemas, reports, persistence, frontend, and WebExtension remain unchanged;
+inventory stays exactly 30/30.
+
+The four-file source/identity/aggregate/API suite passes 190/190. Ruff format
+and lint pass over 200 files; strict mypy passes over 200 `src tests` source
+files; clean and exact seven-variable-hostile full pytest each pass
+2,301/2,301. Frontend/WebExtension, browser/real-Chrome, native-download,
+Steam, model, and live-provider gates are omitted—not passed.
+
+The complete runtime and evidence contract is in
+[Phase 6G-G14.1A.6.4.12](docs/phase_6g_g14_1a_6_4_12_wikidata_mul_default_label_fallback_compatibility_correction.md).
+The separately approved one-search post-delivery live acceptance remains pending
+until the verified material and compact status commits are pushed and final
+`main` authority is reconciled. It is repository-write-free, uses a new frozen
+protocol and exactly six calls with zero retry, and may temporarily retain only
+the minimum non-redacted fields needed to decide the gate.
+
+Until that live attempt reaches a terminal result, G14.1A remains **Valid
+Fail**; Profile/Identity Gate 1 and Overall Gate 1 remain not accepted, and
+G14.1B remains blocked, not eligible, and not started.
+
+Delivery follows the default direct fast-forward path. No remote feature branch,
+pull request, merge commit, force push, tag, Release, asset, or repository-
+metadata action is part of the slice.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G14.1A.6.4.9 — Privacy-Safe Wikidata Warnings Envelope Compatibility Correction
 
 This explicitly user-approved backend-only runtime compatibility correction

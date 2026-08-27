@@ -320,6 +320,49 @@ def test_matching_mode_accepts_wikibase_source_language_fallback_metadata() -> N
     assert "合成任务 重制版" in enrichment.titles
 
 
+def test_matching_mode_accepts_observed_mul_default_label_shape() -> None:
+    entity = _match_entity("Q101")
+    entity["labels"] = {
+        "en": {
+            "language": "mul",
+            "value": "Synthetic Quest",
+            "for-language": "en",
+        }
+    }
+    client = FakeClient(
+        _response(
+            {
+                "search": [
+                    {
+                        "id": "Q101",
+                        "label": "合成任务 重制版",
+                        "description": "电子游戏",
+                    }
+                ]
+            }
+        ),
+        _response({"entities": {"Q101": entity}}),
+    )
+
+    result = _resolve_for_matching(
+        client,
+        game_name="Synthetic Quest",
+        language="zh-Hans",
+    )
+
+    assert result.warnings == ()
+    assert result.match_enrichment_projection_failure_counts == ()
+    assert result.match_enrichment_service_failure is None
+    assert len(result.match_enrichments) == 1
+    enrichment = result.match_enrichments[0]
+    assert enrichment.wikidata_id == "Q101"
+    assert "Synthetic Quest" in enrichment.titles
+    assert enrichment.first_release_year == 2023
+    assert enrichment.entity_class == "video game"
+    assert enrichment.is_video_game is True
+    assert enrichment.igdb_game_ids == ("1942",)
+
+
 def test_matching_mode_rejects_invalid_source_language_and_fails_soft() -> None:
     entity = _match_entity("Q101")
     entity["labels"]["zh-Hans"]["source-language"] = "invalid language"
