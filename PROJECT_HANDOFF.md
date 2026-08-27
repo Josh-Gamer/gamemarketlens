@@ -44,6 +44,20 @@ files; clean and exact seven-variable-hostile full pytest each pass
 2,301/2,301. Frontend/WebExtension, browser/real-Chrome, native-download,
 Steam, model, and live-provider gates are omitted—not passed.
 
+G14.1A.6.4.12 is **Closed after verified delivery**. The material delivery is
+commit `62919cabfc0fb34d3305fff2834c0ab99584e520` (`fix: accept Wikidata
+mul label fallback`), tree `87e277afc77767765c3bd5e25144ec7e5e1331e0`,
+sole parent `052dfebf33ecce682473fee6ce0631cd6f895a9d`. Its exact
+seven-path diff is 420 insertions and nine deletions across this handoff, the
+shared Wikidata projector, two owning unit-test files, architecture, milestone
+history, and the new G14.1A.6.4.12 subject contract.
+
+The registered clean worktree owning `main` fast-forwarded without a merge
+commit and first-pushed only `main`. Native fresh-fetch, `FETCH_HEAD`, local,
+tracking, and direct-remote read-back all resolved the material SHA at
+ahead/behind `0/0`. The feature branch remains clean and local-only. No transport
+recovery was needed.
+
 The complete runtime and evidence contract is in
 [Phase 6G-G14.1A.6.4.12](docs/phase_6g_g14_1a_6_4_12_wikidata_mul_default_label_fallback_compatibility_correction.md).
 The separately approved one-search post-delivery live acceptance remains pending
@@ -59,6 +73,12 @@ G14.1B remains blocked, not eligible, and not started.
 Delivery follows the default direct fast-forward path. No remote feature branch,
 pull request, merge commit, force push, tag, Release, asset, or repository-
 metadata action is part of the slice.
+
+This compact status correction changes exactly this handoff and
+`docs/history/milestone_history.md` and uses commit title `docs: record Phase
+6G-G14.1A.6.4.12 push status`. Its own final pushed SHA is intentionally not
+self-recorded; second-push native/direct reconciliation is the non-recursive
+final authority read-back.
 
 Delivery was authorized, but no executable tag or Release contract was part of
 this slice.

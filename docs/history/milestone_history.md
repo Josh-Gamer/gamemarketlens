@@ -29,7 +29,7 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
-## Phase 6G-G14.1A.6.4.12 implemented pending delivery
+## Phase 6G-G14.1A.6.4.12 delivered
 
 G14.1A.6.4.12 is an explicitly user-approved backend runtime compatibility
 correction starting from clean pushed `main`
@@ -59,6 +59,18 @@ files; clean and exact seven-variable-hostile full pytest each pass
 2,301/2,301. Frontend/WebExtension, browser, live-provider/model,
 native-download, and Steam gates are omitted—not passed.
 
+The material delivery is commit
+`62919cabfc0fb34d3305fff2834c0ab99584e520` (`fix: accept Wikidata mul
+label fallback`), tree `87e277afc77767765c3bd5e25144ec7e5e1331e0`, sole
+parent `052dfebf33ecce682473fee6ce0631cd6f895a9d`. Its exact
+seven-path diff is 420 insertions and nine deletions.
+
+The registered clean `main` worktree fast-forwarded without a merge commit and
+first-pushed only `main`. Native fresh-fetch, `FETCH_HEAD`, local, tracking, and
+direct-remote read-back aligned at the material SHA with ahead/behind `0/0`.
+The feature branch remained clean and local-only; no transport recovery was
+needed.
+
 The user separately approved one final-pushed-main, repository-write-free,
 single-search live acceptance with a fresh frozen protocol, exactly six calls,
 zero retry, and temporary minimum non-redaction. Its result remains pending until
@@ -73,6 +85,11 @@ The complete contract is
 Delivery uses the default direct fast-forward path. No remote feature branch,
 pull request, merge commit, force push, tag, Release, asset, or repository-
 metadata action is part of the slice.
+
+This compact correction changes exactly this history and `PROJECT_HANDOFF.md`
+and uses commit title `docs: record Phase 6G-G14.1A.6.4.12 push status`. Its own
+final pushed SHA is intentionally not self-recorded; second-push native/direct
+reconciliation is the non-recursive final authority read-back.
 
 Delivery was authorized, but no executable tag or Release contract was part of
 this slice.
