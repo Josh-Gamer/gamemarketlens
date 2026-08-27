@@ -66,10 +66,28 @@ live acceptance is still required. G14.1A remains **Valid Fail**, its
 profile/identity Gate-1 portion and overall Gate 1 remain not accepted, and
 G14.1B remains blocked, not eligible, and not started.
 
-No pull request, remote feature branch, merge commit, force push, tag, Release,
-asset, or repository-metadata action is part of the material implementation.
-Delivery uses the approved direct fast-forward path and will receive the normal
-compact pushed-status correction after material read-back.
+First-pushed material commit
+`2de814be3308306b7fff885f01e477793bbfdc6c` (`fix: accept Wikidata
+source-language fallback`) has tree
+`6882e8be54e3cce115bace3660068d04220bb093`, the starting SHA as its
+sole parent, and exact 6-file / 375-insertion / 3-deletion scope. Production is
+exactly 6 insertions / 3 deletions; tests, contract, handoff, and history are the
+remaining change.
+
+Because `main` was already checked out in the repository's primary worktree,
+the current Codex worktree did not move that branch. The primary worktree was
+verified clean, at the exact starting SHA, and `0/0` against `origin/main`
+before it performed the explicit fast-forward. Clean local `main` then
+first-pushed only the material commit. Native fresh-fetch, `FETCH_HEAD`, local
+and tracking refs, direct remote, and GitHub read-back agreed on SHA,
+tree/parent/title, all six paths, and `0/0`; GitHub compare reported exactly one
+commit ahead and zero behind. No transport recovery was required.
+
+This compact pushed-status correction changes only this file and milestone
+history. Its own final pushed SHA and second-push read-back are intentionally
+not self-recorded. The feature branch remains local-only. No pull request,
+remote feature branch, merge commit, force push, tag, Release, asset, or
+repository-metadata action occurred. Phase 6G-G14.1A.6.4.2 is **Closed**.
 
 Delivery was authorized, but no executable tag or Release contract was part of
 this slice.

@@ -77,9 +77,22 @@ projection and I1/W2 safe group. The profile/identity Gate-1 portion and overall
 Gate 1 remain not accepted, and G14.1B remains blocked, not eligible, and not
 started.
 
-No remote feature branch, pull request, merge commit, force push, tag, Release,
-asset, or repository-metadata action is part of the material change. Delivery
-uses direct fast-forward plus the normal compact pushed-status correction.
+First-pushed material commit
+`2de814be3308306b7fff885f01e477793bbfdc6c` (`fix: accept Wikidata
+source-language fallback`) has tree
+`6882e8be54e3cce115bace3660068d04220bb093`, sole parent
+`cc7dabdbce62145f6254a94c415daf1100cbd887`, and exact 6-file /
+375-insertion / 3-deletion scope. The repository's primary `main` worktree was
+verified clean and aligned before it performed the explicit fast-forward.
+Native fresh-fetch, refs, direct remote, and GitHub read-back then agreed on the
+material authority at `0/0`; connector compare reported one commit ahead of the
+starting authority and zero behind. No transport recovery was required.
+
+This compact correction changes only this history and `PROJECT_HANDOFF.md`; its
+own final pushed SHA is intentionally resolved non-recursively. The feature
+branch remains local-only. No remote feature branch, pull request, merge
+commit, force push, tag, Release, asset, or repository-metadata action occurred.
+Phase 6G-G14.1A.6.4.2 is Closed.
 
 Delivery was authorized, but no executable tag or Release contract was part of
 this slice.
