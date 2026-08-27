@@ -58,9 +58,29 @@ alignment.
 The complete evidence, privacy, terminal, gate, and delivery contract is in
 [Phase 6G-G14.1A.7](docs/phase_6g_g14_1a_7_profile_evidence_closure_and_authority_alignment.md).
 
+The material delivery is commit
+`15c988c6ba9b25e1281893ed3fa4aa5d5c75e047` (`docs: close Phase
+6G-G14.1A profile evidence`), tree
+`9a08c5f90b2f7c875583e8c01734df658541d430`, sole parent
+`840e9f807cc70a532b54c2877269e17cf8e21ba7`. Its exact three-Markdown-file
+diff is 256 insertions and zero deletions. The registered clean `main` worktree
+fast-forwarded without a merge commit and first-pushed only `main`. Native
+fresh-fetch, `FETCH_HEAD`, local, tracking, and direct-remote read-back aligned
+at the material SHA with ahead/behind `0/0`; the remote branch inventory
+contained only `main`. GitHub connector read-back resolved the same commit,
+title, one-ahead/zero-behind relationship, exact three-file comparison, and
+subject record. The feature branch remains clean and local-only, and no
+transport recovery was needed.
+
 Delivery uses the default direct fast-forward path. No remote feature branch,
 pull request, merge commit, force push, tag, Release, asset, or repository-
 metadata action is part of the slice.
+
+This compact correction changes exactly this handoff and
+`docs/history/milestone_history.md` and uses commit title `docs: record Phase
+6G-G14.1A.7 push status`. Its own final pushed SHA is intentionally not self-
+recorded; second-push native/direct/GitHub reconciliation is the non-recursive
+final authority read-back.
 
 Delivery was authorized, but no executable tag or Release contract was part of
 this slice.
