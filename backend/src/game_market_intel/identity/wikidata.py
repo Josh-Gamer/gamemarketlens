@@ -538,7 +538,7 @@ def _match_enrichment_projections(
     int,
     tuple[WikidataMatchEnrichmentProjectionFailureCount, ...],
 ]:
-    if not set(payload).issubset({"entities", "success"}):
+    if not set(payload).issubset({"entities", "success", "warnings"}):
         raise _match_enrichment_envelope_error("unexpected_top_level_member")
     if "entities" not in payload:
         raise _match_enrichment_envelope_error("entities_missing")

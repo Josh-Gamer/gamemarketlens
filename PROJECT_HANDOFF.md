@@ -10,6 +10,73 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G14.1A.6.4.9 — Privacy-Safe Wikidata Warnings Envelope Compatibility Correction
+
+This explicitly user-approved backend-only runtime compatibility correction
+starts from clean pushed `main`
+`21de3d1f76782c6a3b524c444d51e6ed5e50b139` (`docs: record Phase
+6G-G14.1A.6.4.7 push status`), tree
+`54fa51d195a041bf1cc2f0c06ca394aa44fb344e`, sole parent
+`0f5b72f388dc8a859ac892f9e8ed459d69d28c22`. Local `main`,
+`origin/main`, `FETCH_HEAD`, native direct remote, and GitHub connector
+read-back agreed at ahead/behind `0/0`; the feature and registered `main`
+worktrees were clean.
+
+The separately approved repository-write-free G14.1A.6.4.8 diagnostic consumed
+one frozen aggregate attempt and exactly six provider/token-lifecycle calls
+without retry. Its fixed private result was
+`match_enrichment_envelope + identity_response_invalid +
+unexpected_top_level_member`. Temporary minimum non-redaction retained only
+the exact unexpected top-level member name `warnings`; no member value, raw
+response, credential, token, identifier, title, description, URL, exception, or
+machine-specific path entered the repository. Its protocol SHA-256 is
+`2ec6579595a866e8a23c0afc061903999980d502ca7565b9fec364a714d1ce27`;
+its execution-manifest SHA-256 is
+`32d71500b4ba96b70b180ebade1856ddc7d9e6e6cb80acab1ff1ea577fd2243b`.
+
+Official MediaWiki Action API documentation confirms `warnings` as a
+top-level non-fatal response member. The match-enrichment projection therefore
+permits only `entities`, `success`, and `warnings`. It ignores the complete
+`warnings` value and never publishes, logs, or retains it. `entities`
+remains required as an exact mapping, every returned entity member must belong
+to the requested-QID set, and every other top-level member still fails closed.
+Missing, wrong-type, unrequested-entity, non-mapping-root, request, timeout,
+call-budget, retry, repair, and fallback behavior remain unchanged.
+
+The new success regression proves a valid
+`entities + success + warnings` response produces lawful enrichment with no
+service failure or public warning and no warning-value leakage. Existing
+hostile coverage now also proves `warnings` plus another unknown top-level
+member retains `unexpected_top_level_member` and the complete private values
+remain absent from the safe diagnostic representation.
+
+The four-file owning identity/aggregate/API suite passes 114/114. Ruff format
+passes 208 files and lint passes; strict mypy over `src tests` passes 200
+source files; clean and exact seven-variable-hostile full pytest each pass
+2,293/2,293. Frontend/WebExtension, browser/real-Chrome, native-download,
+Steam, live-provider/model, and post-correction live acceptance gates are
+omitted—not passed.
+
+FastAPI schemas and responses, provider statuses, public warnings, logs,
+matching, ordering, grouping, selection, report eligibility, reports, exports,
+history, lineage, persistence, health, frontend, and WebExtension remain
+unchanged; inventory remains exactly 30/30. The complete runtime and evidence
+contract is in
+[Phase 6G-G14.1A.6.4.9](docs/phase_6g_g14_1a_6_4_9_privacy_safe_wikidata_warnings_envelope_compatibility_correction.md).
+
+After verified delivery, G14.1A.6.4.9 is **Closed**. G14.1A remains **Valid
+Fail** pending a separately approved repository-write-free one-search
+post-correction acceptance attempt. Profile/Identity Gate 1 and Overall Gate 1
+remain not accepted; G14.1B remains blocked, not eligible, and not started.
+
+Delivery uses the default direct fast-forward path. Material commit, merge,
+push, and compact status-correction facts are recorded only after those actions
+succeed. No pull request, remote feature branch, merge commit, force push, tag,
+Release, asset, or repository-metadata action is part of this slice.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G14.1A.6.4.7 — Privacy-Safe Wikidata Match-Enrichment Envelope Reason Classification
 
 This explicitly user-approved backend-only diagnostic-observability hardening

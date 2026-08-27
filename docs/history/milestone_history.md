@@ -29,6 +29,48 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G14.1A.6.4.9 material implementation
+
+G14.1A.6.4.9 is an explicitly user-approved backend-only runtime compatibility
+correction. It starts from clean pushed `main`
+`21de3d1f76782c6a3b524c444d51e6ed5e50b139`, tree
+`54fa51d195a041bf1cc2f0c06ca394aa44fb344e`, sole parent
+`0f5b72f388dc8a859ac892f9e8ed459d69d28c22`, with local, tracking,
+fresh-fetch, direct-remote, and GitHub connector authority aligned at
+ahead/behind `0/0`.
+
+The separately approved repository-write-free G14.1A.6.4.8 diagnostic completed
+one frozen aggregate search and six bounded calls without retry. It isolated
+`match_enrichment_envelope + identity_response_invalid +
+unexpected_top_level_member` and, under temporary minimum non-redaction,
+retained only the unexpected member name `warnings`. Raw values, response
+material, credentials, tokens, provider identifiers, and machine-specific paths
+were not retained; transient material was destroyed.
+
+Official MediaWiki Action API documentation identifies `warnings` as top-level
+non-fatal response metadata. The material correction therefore adds only
+`warnings` to the existing match-enrichment top-level allowlist and ignores
+its complete value. `entities` remains required as an exact mapping, returned
+entity members remain constrained to the requested-QID set, and every other
+top-level member continues to fail closed. No request, endpoint, operation,
+schema, public warning, log, retry, repair, fallback, matching, report,
+persistence, frontend, or WebExtension contract changes.
+
+The four owning identity/aggregate/API files pass 114/114 tests. Repository-wide
+Ruff format over 208 files and lint, strict mypy over 200 `src tests` source
+files, and clean plus exact seven-variable-hostile full pytest at 2,293/2,293
+each pass. Frontend/WebExtension, browser, live-provider/model, native-download,
+Steam, and post-correction live acceptance are omitted—not passed.
+
+G14.1A remains **Valid Fail** pending separately approved post-correction live
+acceptance; Profile/Identity Gate 1 and Overall Gate 1 remain not accepted, and
+G14.1B remains blocked, not eligible, and not started. Delivery uses the direct
+fast-forward path. Material commit, merge, push, and compact status-correction
+facts are added only after they occur.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G14.1A.6.4.7 delivered
 
 G14.1A.6.4.7 is an explicitly user-approved backend-only bounded diagnostic-

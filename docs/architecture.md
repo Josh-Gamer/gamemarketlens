@@ -349,6 +349,13 @@ classifies a small deterministic Wikidata description allowlist, applies exact-Q
 then unique exact-title/alias matching, preserves every original record exactly
 once, and publishes explicit relation and capability truth. The service has no
 transport, credential, report, agent/LLM, persistence, or browser-state ownership.
+G14.1A's aggregate-only Wikidata match enrichment adds one separately bounded
+`wbgetentities` request after discovery. Its response projection permits only
+`entities`, `success`, and the official Action API top-level `warnings`
+metadata member. The projection ignores the complete `warnings` value and never
+publishes, logs, or retains it. `entities` remains required as an exact mapping,
+and every returned entity key must remain inside the bounded requested-QID set;
+every other top-level member still fails closed.
 Maintenance.10C keeps those transport and aggregation boundaries fixed while making
 their public terminal semantics precise. Token-stage timeout, no-trusted-response
 transport failure, and invalid bounded response retain separate existing categories

@@ -740,6 +740,32 @@ def test_matching_enrichment_failure_retains_discovery_candidates_safely() -> No
     )
 
 
+def test_matching_enrichment_ignores_official_top_level_warnings_privately() -> None:
+    client = FakeClient(
+        _response({"search": [{"id": "Q101", "label": "Synthetic Quest"}]}),
+        _response(
+            {
+                "entities": {"Q101": _match_entity("Q101")},
+                "success": 1,
+                "warnings": {
+                    "wbgetentities": {
+                        "warnings": "PRIVATE_SYNTHETIC_WARNING_VALUE",
+                    }
+                },
+            }
+        ),
+    )
+
+    result = _resolve_for_matching(client)
+
+    assert len(result.data.candidates) == 1
+    assert len(result.match_enrichments) == 1
+    assert result.match_enrichment_projection_failure_counts == ()
+    assert result.match_enrichment_service_failure is None
+    assert result.warnings == ()
+    assert "PRIVATE_SYNTHETIC_WARNING_VALUE" not in repr(result)
+
+
 @pytest.mark.parametrize(
     (
         "match_enrichment",
@@ -770,6 +796,11 @@ def test_matching_enrichment_failure_retains_discovery_candidates_safely() -> No
             _response(
                 {
                     "entities": {"Q101": _match_entity("Q101")},
+                    "warnings": {
+                        "wbgetentities": {
+                            "warnings": "PRIVATE_SYNTHETIC_WARNING_VALUE",
+                        }
+                    },
                     "PRIVATE_SYNTHETIC_TOP_LEVEL": "PRIVATE_SYNTHETIC_ENVELOPE",
                 }
             ),
@@ -822,6 +853,7 @@ def test_matching_enrichment_service_failures_are_fixed_and_private(
     safe_diagnostic = repr(result.match_enrichment_service_failure)
     assert "PRIVATE_SYNTHETIC_TITLE" not in safe_diagnostic
     assert "PRIVATE_SYNTHETIC_ENVELOPE" not in safe_diagnostic
+    assert "PRIVATE_SYNTHETIC_WARNING_VALUE" not in safe_diagnostic
     assert "PRIVATE_SYNTHETIC_TOP_LEVEL" not in safe_diagnostic
     assert "PRIVATE_SYNTHETIC_ENTITY_LIST" not in safe_diagnostic
     assert "PRIVATE_SYNTHETIC_ENTITY" not in safe_diagnostic
