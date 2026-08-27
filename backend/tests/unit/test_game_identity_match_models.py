@@ -82,7 +82,9 @@ class _StaticIgdb:
 
 
 class _StaticWikidata:
-    async def resolve(self, _request: object) -> WikidataIdentityServiceResult:
+    async def resolve_for_matching(
+        self, _request: object
+    ) -> WikidataIdentityServiceResult:
         return WikidataIdentityServiceResult(
             WikidataIdentityResolveData(
                 requested_language="en",
@@ -104,7 +106,9 @@ class _StaticWikidata:
 
 
 class _EmptyWikidata:
-    async def resolve(self, _request: object) -> WikidataIdentityServiceResult:
+    async def resolve_for_matching(
+        self, _request: object
+    ) -> WikidataIdentityServiceResult:
         return WikidataIdentityServiceResult(
             WikidataIdentityResolveData(
                 requested_language="en",
@@ -264,6 +268,65 @@ async def test_response_validator_rejects_invalid_relation_and_capability() -> N
     invalid_capability["matches"][0]["capabilities"]["runtime_report_supported"] = True
     with pytest.raises(ValidationError):
         GameIdentityMatchResolveData.model_validate(invalid_capability)
+
+
+@_async_test
+async def test_wikidata_enrichment_requires_exact_projection_provenance() -> None:
+    result = await _service().resolve(
+        GameIdentityMatchResolveRequest(game_name="Synthetic Lantern")
+    )
+    payload = result.data.model_dump(mode="json")
+    wikidata = next(
+        record
+        for record in payload["provider_records"]
+        if record["provider"] == "wikidata"
+    )
+
+    unproven = deepcopy(payload)
+    unproven_wikidata = next(
+        record
+        for record in unproven["provider_records"]
+        if record["provider"] == "wikidata"
+    )
+    unproven_wikidata["first_release_year"] = 2023
+    with pytest.raises(ValidationError):
+        GameIdentityMatchResolveData.model_validate(unproven)
+
+    wrong_identifier = deepcopy(payload)
+    enriched_wikidata = next(
+        record
+        for record in wrong_identifier["provider_records"]
+        if record["provider"] == "wikidata"
+    )
+    enriched_wikidata["provenance"]["projection_mode"] = "bounded_match_enrichment"
+    enriched_wikidata["external_identifiers"] = [
+        {"source": "Other", "uid": "101", "name": None}
+    ]
+    with pytest.raises(ValidationError):
+        GameIdentityMatchResolveData.model_validate(wrong_identifier)
+
+    wrong_wikidata_class = deepcopy(payload)
+    enriched_wikidata = next(
+        record
+        for record in wrong_wikidata_class["provider_records"]
+        if record["provider"] == "wikidata"
+    )
+    enriched_wikidata["provenance"]["projection_mode"] = "bounded_match_enrichment"
+    enriched_wikidata["entity_class"] = "remake"
+    with pytest.raises(ValidationError):
+        GameIdentityMatchResolveData.model_validate(wrong_wikidata_class)
+
+    wrong_igdb_class = deepcopy(payload)
+    igdb = next(
+        record
+        for record in wrong_igdb_class["provider_records"]
+        if record["provider"] == "igdb"
+    )
+    igdb["entity_class"] = "video game"
+    with pytest.raises(ValidationError):
+        GameIdentityMatchResolveData.model_validate(wrong_igdb_class)
+
+    assert wikidata["provenance"]["projection_mode"] == "discovery_only"
 
 
 @_async_test

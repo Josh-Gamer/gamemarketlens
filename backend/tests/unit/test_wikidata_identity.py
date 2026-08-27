@@ -16,6 +16,7 @@ from game_market_intel.identity.wikidata_models import WikidataIdentityResolveRe
 from game_market_intel.identity.wikidata_transport import (
     HttpxWikidataIdentityClient,
     WikidataHttpResponse,
+    WikidataTransportResponseInvalidError,
     WikidataTransportTimeoutError,
 )
 
@@ -38,8 +39,13 @@ def _response(
 
 
 class FakeClient:
-    def __init__(self, search: WikidataHttpResponse) -> None:
+    def __init__(
+        self,
+        search: WikidataHttpResponse,
+        match_enrichment: WikidataHttpResponse | None = None,
+    ) -> None:
         self.search = search
+        self.match_enrichment = match_enrichment
         self.calls: list[tuple[str, Any, str, float]] = []
 
     async def search_entities(
@@ -47,6 +53,17 @@ class FakeClient:
     ) -> WikidataHttpResponse:
         self.calls.append(("search", game_name, language, timeout_seconds))
         return self.search
+
+    async def get_match_entities(
+        self,
+        qids: tuple[str, ...],
+        language: str,
+        *,
+        timeout_seconds: float,
+    ) -> WikidataHttpResponse:
+        self.calls.append(("match_enrichment", qids, language, timeout_seconds))
+        assert self.match_enrichment is not None
+        return self.match_enrichment
 
 
 def _resolve(
@@ -60,6 +77,91 @@ def _resolve(
         language=language,
     )
     return asyncio.run(WikidataIdentityService(client).resolve(request))
+
+
+def _resolve_for_matching(
+    client: FakeClient,
+    *,
+    game_name: str = "Synthetic Quest",
+    language: str = "en",
+) -> WikidataIdentityServiceResult:
+    request = WikidataIdentityResolveRequest(
+        game_name=game_name,
+        language=language,
+    )
+    return asyncio.run(WikidataIdentityService(client).resolve_for_matching(request))
+
+
+def _statement(
+    property_id: str, datatype: str, datavalue: dict[str, Any]
+) -> dict[str, Any]:
+    return {
+        "type": "statement",
+        "rank": "normal",
+        "mainsnak": {
+            "snaktype": "value",
+            "property": property_id,
+            "datatype": datatype,
+            "datavalue": datavalue,
+        },
+    }
+
+
+def _match_entity(qid: str, *, igdb_game_id: str = "1942") -> dict[str, Any]:
+    return {
+        "type": "item",
+        "id": qid,
+        "labels": {
+            "zh-Hans": {"language": "zh-Hans", "value": "合成任务 重制版"},
+            "en": {"language": "en", "value": "Synthetic Quest"},
+        },
+        "aliases": {
+            "zh-Hans": [{"language": "zh-Hans", "value": "合成任务"}],
+            "en": [{"language": "en", "value": "Synthetic Quest Remake"}],
+        },
+        "claims": {
+            "P31": [
+                _statement(
+                    "P31",
+                    "wikibase-item",
+                    {
+                        "type": "wikibase-entityid",
+                        "value": {
+                            "entity-type": "item",
+                            "numeric-id": 7889,
+                            "id": "Q7889",
+                        },
+                    },
+                )
+            ],
+            "P577": [
+                _statement(
+                    "P577",
+                    "time",
+                    {
+                        "type": "time",
+                        "value": {
+                            "time": "+2023-03-24T00:00:00Z",
+                            "timezone": 0,
+                            "before": 0,
+                            "after": 0,
+                            "precision": 11,
+                            "calendarmodel": (
+                                "http://www.wikidata.org/entity/Q1985727"
+                            ),
+                        },
+                    },
+                )
+            ],
+            "P5794": [
+                _statement(
+                    "P5794",
+                    "external-id",
+                    {"type": "string", "value": igdb_game_id},
+                )
+            ],
+        },
+    }
 
 
 def test_request_is_strict_normalized_and_language_is_canonical() -> None:
@@ -125,6 +227,92 @@ def test_happy_path_projects_lightweight_rows_in_one_call_without_reordering() -
     assert result.data.requested_language == "zh-Hans-CN"
     assert result.data.attribution.license == "CC0"
     assert result.warnings == ()
+
+
+def test_matching_mode_enriches_at_most_five_candidates_in_one_batch() -> None:
+    client = FakeClient(
+        _response(
+            {
+                "search": [
+                    {
+                        "id": "Q101",
+                        "label": "合成任务 重制版",
+                        "description": "电子游戏",
+                    }
+                ]
+            }
+        ),
+        _response({"entities": {"Q101": _match_entity("Q101")}}),
+    )
+
+    result = _resolve_for_matching(client, language="zh-Hans")
+
+    assert [call[0] for call in client.calls] == ["search", "match_enrichment"]
+    assert client.calls[1][1:3] == (("Q101",), "zh-Hans")
+    assert result.warnings == ()
+    assert len(result.match_enrichments) == 1
+    enrichment = result.match_enrichments[0]
+    assert enrichment.wikidata_id == "Q101"
+    assert enrichment.titles == (
+        "合成任务 重制版",
+        "Synthetic Quest",
+        "合成任务",
+        "Synthetic Quest Remake",
+    )
+    assert enrichment.first_release_year == 2023
+    assert enrichment.entity_class == "video game"
+    assert enrichment.is_video_game is True
+    assert enrichment.igdb_game_ids == ("1942",)
+
+
+def test_matching_enrichment_failure_retains_discovery_candidates_safely() -> None:
+    class TimeoutEnrichmentClient(FakeClient):
+        async def get_match_entities(
+            self,
+            qids: tuple[str, ...],
+            language: str,
+            *,
+            timeout_seconds: float,
+        ) -> WikidataHttpResponse:
+            self.calls.append(("match_enrichment", qids, language, timeout_seconds))
+            raise WikidataTransportTimeoutError
+
+    client = TimeoutEnrichmentClient(
+        _response({"search": [{"id": "Q101", "label": "Synthetic Quest"}]})
+    )
+
+    result = _resolve_for_matching(client)
+
+    assert len(result.data.candidates) == 1
+    assert result.match_enrichments == ()
+    assert [call[0] for call in client.calls] == ["search", "match_enrichment"]
+    assert [warning.category for warning in result.warnings] == ["identity_partial"]
+    assert "Q101" not in result.warnings[0].message
+
+
+def test_search_only_client_remains_compatible_and_matching_degrades_safely() -> None:
+    class SearchOnlyClient:
+        def __init__(self) -> None:
+            self.calls = 0
+
+        async def search_entities(
+            self, game_name: str, language: str, *, timeout_seconds: float
+        ) -> WikidataHttpResponse:
+            self.calls += 1
+            return _response({"search": [{"id": "Q101", "label": "Synthetic Quest"}]})
+
+    client = SearchOnlyClient()
+    request = WikidataIdentityResolveRequest(
+        game_name="Synthetic Quest",
+        language="en",
+    )
+
+    result = asyncio.run(WikidataIdentityService(client).resolve_for_matching(request))
+
+    assert client.calls == 1
+    assert len(result.data.candidates) == 1
+    assert result.match_enrichments == ()
+    assert [warning.category for warning in result.warnings] == ["identity_partial"]
 
 
 def test_duplicate_qids_keep_first_ordinal_and_candidate_id_is_deterministic() -> None:
@@ -283,7 +471,7 @@ def test_one_active_lookup_guard_is_independent_and_released() -> None:
     asyncio.run(scenario())
 
 
-def test_frozen_transport_parameters_have_exact_order_and_one_search_call() -> None:
+def test_frozen_transport_parameters_cover_search_and_one_match_enrichment() -> None:
     class CapturingClient(HttpxWikidataIdentityClient):
         def __init__(self) -> None:
             self.captured: list[tuple[str, tuple[tuple[str, str], ...], float]] = []
@@ -301,6 +489,7 @@ def test_frozen_transport_parameters_have_exact_order_and_one_search_call() -> N
     async def scenario() -> CapturingClient:
         client = CapturingClient()
         await client.search_entities("Synthetic Quest", "fr", timeout_seconds=5.0)
+        await client.get_match_entities(("Q101", "Q102"), "fr", timeout_seconds=8.0)
         return client
 
     client = asyncio.run(scenario())
@@ -320,5 +509,37 @@ def test_frozen_transport_parameters_have_exact_order_and_one_search_call() -> N
                 ("maxlag", "5"),
             ),
             5.0,
-        )
+        ),
+        (
+            "match_enrichment",
+            (
+                ("action", "wbgetentities"),
+                ("format", "json"),
+                ("formatversion", "2"),
+                ("ids", "Q101|Q102"),
+                ("props", "labels|aliases|claims"),
+                ("languages", "fr|en"),
+                ("languagefallback", "1"),
+                ("uselang", "en"),
+                ("maxlag", "5"),
+            ),
+            8.0,
+        ),
     ]
+
+
+def test_match_enrichment_transport_rejects_unbounded_or_invalid_qids_before_io() -> (
+    None
+):
+    async def scenario() -> None:
+        client = HttpxWikidataIdentityClient()
+        for qids in (
+            (),
+            ("Q1", "Q2", "Q3", "Q4", "Q5", "Q6"),
+            ("Q1", "Q1"),
+            ("bad",),
+        ):
+            with pytest.raises(WikidataTransportResponseInvalidError):
+                await client.get_match_entities(qids, "en", timeout_seconds=8.0)
+
+    asyncio.run(scenario())

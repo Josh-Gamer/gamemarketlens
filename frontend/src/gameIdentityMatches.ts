@@ -131,6 +131,7 @@ export interface WikidataProviderIdentityRecord extends ProviderIdentityRecordCo
     information_url: "https://www.wikidata.org/";
     entity_url: string;
     license: "CC0";
+    projection_mode: "discovery_only" | "bounded_match_enrichment";
   };
 }
 
@@ -251,7 +252,7 @@ const ERROR_CATEGORIES = new Set([
   "identity_upstream", "identity_response_invalid", "identity_cleanup_uncertain"
 ]);
 const ENTITY_CLASSES = new Set([
-  "main/base game", "DLC", "expansion", "standalone expansion", "bundle",
+  "video game", "main/base game", "DLC", "expansion", "standalone expansion", "bundle",
   "mod", "episode", "season", "remake", "remaster", "expanded game",
   "port", "fork", "pack", "update", "version/edition", "unknown"
 ]);
@@ -406,6 +407,7 @@ function isProviderRecord(value: unknown): value is ProviderIdentityRecord {
         !Number.isSafeInteger(record.provider_record_id) ||
         record.provider_record_id <= 0 || record.description !== null ||
         record.game_likeness !== "likely_game" ||
+        record.entity_class === "video game" ||
         !(record.entity_url === null || IGDB_URL.test(record.entity_url)) ||
         !hasExactKeys(record.provenance, [
           "provider", "attribution_source", "information_url", "entity_url"
@@ -419,15 +421,21 @@ function isProviderRecord(value: unknown): value is ProviderIdentityRecord {
       !WIKIDATA_CANDIDATE_ID.test(record.source_candidate_id) ||
       !QID.test(record.provider_record_id) ||
       !hasExactKeys(record.provenance, [
-        "provider", "attribution_source", "information_url", "entity_url", "license"
+        "provider", "attribution_source", "information_url", "entity_url", "license",
+        "projection_mode"
       ])) return false;
   const expectedUrl = `https://www.wikidata.org/wiki/${record.provider_record_id}`;
   const provenance = record.provenance;
-  return record.entity_url === expectedUrl && record.aliases.length === 0 &&
-    record.localized_titles.length === 0 && record.first_release_year === null &&
+  const discoveryFieldsAreValid = provenance.projection_mode === "discovery_only"
+    ? record.aliases.length === 0 && record.first_release_year === null &&
+      record.entity_class === null && record.external_identifiers.length === 0
+    : provenance.projection_mode === "bounded_match_enrichment" &&
+      (record.entity_class === null || record.entity_class === "video game") &&
+      record.external_identifiers.every(identifier => identifier.source.toLowerCase() === "igdb");
+  return record.entity_url === expectedUrl && discoveryFieldsAreValid &&
+    record.localized_titles.length === 0 &&
     record.developers.length === 0 && record.publishers.length === 0 &&
-    record.platforms.length === 0 && record.entity_class === null &&
-    record.entity_status === null && record.external_identifiers.length === 0 &&
+    record.platforms.length === 0 && record.entity_status === null &&
     record.provider_relation_context.version_title === null &&
     record.provider_relation_context.version_parent === null &&
     record.provider_relation_context.parent_game === null &&

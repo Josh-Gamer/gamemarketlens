@@ -35,6 +35,7 @@ from game_market_intel.identity.wikidata import (
     WikidataIdentityService,
     WikidataIdentityServiceError,
     WikidataIdentityServiceResult,
+    WikidataMatchEnrichment,
 )
 from game_market_intel.identity.wikidata_models import (
     WikidataIdentityAttribution,
@@ -86,6 +87,7 @@ def _wikidata_result(
     *,
     requested_language: str = "en-US",
     description: str = "video game",
+    match_enrichments: tuple[WikidataMatchEnrichment, ...] = (),
 ) -> WikidataIdentityServiceResult:
     return WikidataIdentityServiceResult(
         data=WikidataIdentityResolveData(
@@ -103,7 +105,8 @@ def _wikidata_result(
                 ),
             ),
             attribution=WikidataIdentityAttribution(),
-        )
+        ),
+        match_enrichments=match_enrichments,
     )
 
 
@@ -269,7 +272,9 @@ class _FakeWikidata:
         self.calls = 0
         self.requests: list[object] = []
 
-    async def resolve(self, request: object) -> WikidataIdentityServiceResult:
+    async def resolve_for_matching(
+        self, request: object
+    ) -> WikidataIdentityServiceResult:
         self.calls += 1
         self.requests.append(request)
         if self.error is not None:
@@ -355,6 +360,47 @@ def test_strong_match_route_reuses_injected_provider_services_once() -> None:
     assert getattr(igdb_request, "mode") == "name"
     assert getattr(igdb_request, "language") == "en-US"
     assert getattr(wikidata_request, "language") == "en-US"
+
+
+def test_route_publishes_provenance_backed_wikidata_match_enrichment() -> None:
+    igdb = _FakeIgdb(_igdb_result())
+    wikidata = _FakeWikidata(
+        _wikidata_result(
+            match_enrichments=(
+                WikidataMatchEnrichment(
+                    wikidata_id="Q101",
+                    titles=("Synthetic Lantern", "Synthetic Lantern Remake"),
+                    first_release_year=2023,
+                    entity_class="video game",
+                    is_video_game=True,
+                    igdb_game_ids=("101",),
+                ),
+            )
+        )
+    )
+    with _client(igdb, wikidata) as client:
+        response = client.post(
+            _PATH,
+            json={"game_name": "Synthetic Lantern", "language": "en-US"},
+        )
+
+    assert response.status_code == 200
+    data = response.json()["data"]
+    record = next(
+        value for value in data["provider_records"] if value["provider"] == "wikidata"
+    )
+    assert record["aliases"] == ["Synthetic Lantern Remake"]
+    assert record["first_release_year"] == 2023
+    assert record["entity_class"] == "video game"
+    assert record["game_likeness"] == "likely_game"
+    assert record["external_identifiers"] == [
+        {"source": "IGDB", "uid": "101", "name": None}
+    ]
+    assert record["provenance"]["projection_mode"] == "bounded_match_enrichment"
+    assert data["matches"][0]["match_reason_codes"] == [
+        "exact_shared_wikidata_identifier",
+        "exact_shared_igdb_identifier",
+    ]
 
 
 def test_aggregate_keeps_bounded_igdb_and_wikidata_records_separate() -> None:

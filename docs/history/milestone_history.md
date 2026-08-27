@@ -29,6 +29,54 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G14.1A.6.4 delivered
+
+G14.1A.6.4 is an explicitly user-approved bounded runtime correction starting
+from pushed `main` `62652bcd7fa04781c65f3a0a860c31bf83401859`, tree
+`7aaf4526bcb6a7860484c34d907225be8cc59e0b`, sole parent
+`747905a7ca4ac185b4da3145178a1dac7cdec223`. The user required final reporting
+to state the authorization and confirmed again: `我批准你修复`.
+
+The aggregate matching route retains its one-call lightweight Wikidata search
+and adds at most one strict five-QID `wbgetentities` batch. It now projects
+requested/English terms, precise P577 release year, exact P31 Q7889 as `video
+game`, and strict P5794 IGDB IDs under explicit
+`bounded_match_enrichment` provenance. Standalone Wikidata discovery remains
+one request. Missing enrichment capability and request/projection failures
+retain discovery candidates with `identity_partial`.
+
+Safe grouping adds exact reverse IGDB-ID strong evidence and a unique exact
+title/alias plus matching-year possible edge. One-to-many and incompatible-ID
+ambiguity, distinct relation context, likely-non-game records, and year mismatch
+remain blocked. No fuzzy matching, transliteration, LLM judgment, title-derived
+remake inference, or forced merge was added. The frontend validates the enriched
+aggregate contract and displays populated Year and Entity class fields.
+
+The public aggregate schema adds Wikidata `projection_mode`; operation and
+health inventory remains exactly 30/30. Direct identity, report,
+history/regeneration, Steam, OpenAI, persistence, WebExtension production,
+auth, and deployment behavior remain unchanged.
+
+Ruff format/lint and strict mypy passed 200 backend files; full pytest passed
+2,235/2,235. Frontend typecheck, canonical 53-file / 871-test Vitest, and the
+639-module build passed with the existing chunk advisory. WebExtension
+typecheck, 12-file / 69-test Vitest, production build, and acceptance build
+passed. All checks were offline. Browser, real-Chrome 200%, screenshot,
+native-download, and live-provider/model gates were omitted—not passed; no live
+provider call occurred.
+
+The implementation defect is corrected, but live Resident Evil 4 acceptance
+was not authorized or executed. G14.1A remains **Valid Fail**, its
+profile/identity Gate-1 portion and overall Gate 1 remain not accepted, and
+G14.1B remains blocked, not eligible, and not started.
+
+No pull request, remote feature branch, merge commit, force push, tag, Release,
+asset, or metadata action is part of the material change. Delivery uses direct
+fast-forward plus the normal compact pushed-status correction.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G14.1A.6.2 delivered
 
 G14.1A.6.2 is a docs/governance-only historical authority-alignment and future

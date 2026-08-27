@@ -21,6 +21,8 @@ from game_market_intel.identity.models import (
 )
 from game_market_intel.identity.wikidata_models import WikidataIdentityResolveRequest
 
+ProviderEntityClass = EntityClass | Literal["video game"]
+
 MAX_GAME_IDENTITY_MATCH_RESPONSE_BYTES = 512 * 1024
 MAX_PROVIDER_RECORDS = 10
 MAX_MATCHES = 10
@@ -212,6 +214,9 @@ class WikidataRecordProvenance(StrictGameMatchModel):
         str, Field(pattern=r"^https://www\.wikidata\.org/wiki/Q[1-9][0-9]*$")
     ]
     license: Literal["CC0"] = "CC0"
+    projection_mode: Literal["discovery_only", "bounded_match_enrichment"] = (
+        "discovery_only"
+    )
 
 
 class ProviderIdentityRecordBase(StrictGameMatchModel):
@@ -226,7 +231,7 @@ class ProviderIdentityRecordBase(StrictGameMatchModel):
     developers: tuple[str, ...] = Field(max_length=MAX_LIST_ITEMS)
     publishers: tuple[str, ...] = Field(max_length=MAX_LIST_ITEMS)
     platforms: tuple[str, ...] = Field(max_length=MAX_LIST_ITEMS)
-    entity_class: EntityClass | None
+    entity_class: ProviderEntityClass | None
     entity_status: EntityStatus | None
     external_identifiers: tuple[ProviderExternalIdentifier, ...] = Field(
         max_length=MAX_LIST_ITEMS
@@ -269,7 +274,11 @@ class IgdbProviderIdentityRecord(ProviderIdentityRecordBase):
 
     @model_validator(mode="after")
     def validate_igdb_projection(self) -> IgdbProviderIdentityRecord:
-        if self.description is not None or self.game_likeness != "likely_game":
+        if (
+            self.description is not None
+            or self.game_likeness != "likely_game"
+            or self.entity_class == "video game"
+        ):
             raise ValueError("IGDB projection has fixed description and game context")
         if self.entity_url != self.provenance.entity_url:
             raise ValueError("IGDB record and provenance entity URLs must agree")
@@ -290,25 +299,38 @@ class WikidataProviderIdentityRecord(ProviderIdentityRecordBase):
             or self.provenance.entity_url != expected_url
         ):
             raise ValueError("Wikidata record URLs must derive from the exact QID")
-        if any(
-            (
-                self.aliases,
-                self.localized_titles,
-                self.developers,
-                self.publishers,
-                self.platforms,
-                self.external_identifiers,
-            )
+        always_missing = any(
+            (self.localized_titles, self.developers, self.publishers, self.platforms)
         ) or any(
             value is not None
             for value in (
-                self.first_release_year,
-                self.entity_class,
                 self.entity_status,
                 self.provider_relation_context.version_title,
                 self.provider_relation_context.version_parent,
                 self.provider_relation_context.parent_game,
             )
+        )
+        discovery_only_fields_present = self.provenance.projection_mode == (
+            "discovery_only"
+        ) and (
+            any((self.aliases, self.external_identifiers))
+            or self.first_release_year is not None
+            or self.entity_class is not None
+        )
+        invalid_enriched_identifiers = self.provenance.projection_mode == (
+            "bounded_match_enrichment"
+        ) and any(
+            identifier.source.casefold() != "igdb"
+            for identifier in self.external_identifiers
+        )
+        invalid_enriched_class = self.provenance.projection_mode == (
+            "bounded_match_enrichment"
+        ) and self.entity_class not in {None, "video game"}
+        if (
+            always_missing
+            or discovery_only_fields_present
+            or invalid_enriched_identifiers
+            or invalid_enriched_class
         ):
             raise ValueError(
                 "Wikidata lightweight records cannot invent missing fields"

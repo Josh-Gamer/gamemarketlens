@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
-from typing import Literal, Protocol
+from typing import Literal, Protocol, runtime_checkable
 
 import httpx
 
@@ -13,8 +14,12 @@ WIKIDATA_USER_AGENT = (
     "(https://github.com/Josh-Gamer/game-market-intelligence-agent)"
 )
 SEARCH_RESPONSE_BYTES = 131_072
+MATCH_ENRICHMENT_RESPONSE_BYTES = 1_572_864
+MATCH_ENRICHMENT_QID_CAP = 5
 
-WikidataStage = Literal["search"]
+WikidataStage = Literal["search", "match_enrichment"]
+
+_QID = re.compile(r"^Q[1-9][0-9]*$")
 
 
 @dataclass(frozen=True)
@@ -48,7 +53,21 @@ class WikidataIdentityClient(Protocol):
     ) -> WikidataHttpResponse: ...
 
 
-_STAGE_CAPS: dict[WikidataStage, int] = {"search": SEARCH_RESPONSE_BYTES}
+@runtime_checkable
+class WikidataMatchEnrichmentClient(Protocol):
+    async def get_match_entities(
+        self,
+        qids: tuple[str, ...],
+        language: str,
+        *,
+        timeout_seconds: float,
+    ) -> WikidataHttpResponse: ...
+
+
+_STAGE_CAPS: dict[WikidataStage, int] = {
+    "search": SEARCH_RESPONSE_BYTES,
+    "match_enrichment": MATCH_ENRICHMENT_RESPONSE_BYTES,
+}
 _HEADERS = {
     "Accept": "application/json",
     "Accept-Encoding": "gzip",
@@ -68,7 +87,7 @@ def _validate_declared_length(value: str | None, cap: int) -> None:
 
 
 class HttpxWikidataIdentityClient:
-    """Production client for the single frozen lightweight search GET."""
+    """Production client for search and one optional bounded match enrichment."""
 
     async def _request(
         self,
@@ -134,6 +153,36 @@ class HttpxWikidataIdentityClient:
                 ("uselang", language),
                 ("type", "item"),
                 ("limit", "5"),
+                ("maxlag", "5"),
+            ),
+            timeout_seconds=timeout_seconds,
+        )
+
+    async def get_match_entities(
+        self,
+        qids: tuple[str, ...],
+        language: str,
+        *,
+        timeout_seconds: float,
+    ) -> WikidataHttpResponse:
+        if (
+            not 1 <= len(qids) <= MATCH_ENRICHMENT_QID_CAP
+            or len(qids) != len(set(qids))
+            or any(_QID.fullmatch(qid) is None for qid in qids)
+        ):
+            raise WikidataTransportResponseInvalidError
+        languages = "en" if language == "en" else f"{language}|en"
+        return await self._request(
+            "match_enrichment",
+            (
+                ("action", "wbgetentities"),
+                ("format", "json"),
+                ("formatversion", "2"),
+                ("ids", "|".join(qids)),
+                ("props", "labels|aliases|claims"),
+                ("languages", languages),
+                ("languagefallback", "1"),
+                ("uselang", "en"),
                 ("maxlag", "5"),
             ),
             timeout_seconds=timeout_seconds,

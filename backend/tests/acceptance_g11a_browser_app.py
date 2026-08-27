@@ -289,7 +289,7 @@ class _FakeIgdbIdentityService:
 
 
 class _FakeWikidataIdentityService:
-    async def resolve(
+    async def resolve_for_matching(
         self,
         request: WikidataIdentityResolveRequest,
     ) -> WikidataIdentityServiceResult:

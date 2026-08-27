@@ -36,6 +36,7 @@ from game_market_intel.identity.wikidata import (
     WikidataIdentityService,
     WikidataIdentityServiceError,
     WikidataIdentityServiceResult,
+    WikidataMatchEnrichment,
 )
 from game_market_intel.identity.wikidata_models import (
     WikidataIdentityAttribution,
@@ -54,6 +55,7 @@ def _igdb_candidate(
     version_parent: int | None = None,
     parent_game: int | None = None,
     entity_class: str = "main/base game",
+    first_release_date: int = 1_700_000_000,
 ) -> IdentityCandidate:
     return IdentityCandidate(
         candidate_id=f"idc-{source_game_id:012x}",
@@ -85,7 +87,7 @@ def _igdb_candidate(
         publisher_names=("Synthetic Publisher",),
         platforms=("PC",),
         release_context=IdentityReleaseContext(
-            first_release_date=1_700_000_000,
+            first_release_date=first_release_date,
             releases=(),
         ),
         external_ids=((IdentityExternalId(source="Wikidata", uid=qid),) if qid else ()),
@@ -127,13 +129,33 @@ def _igdb_result(*candidates: IdentityCandidate) -> IdentityServiceResult:
 def _wikidata_result(
     *candidates: WikidataIdentityCandidate,
     requested_language: str = "en",
+    match_enrichments: tuple[WikidataMatchEnrichment, ...] = (),
 ) -> WikidataIdentityServiceResult:
     return WikidataIdentityServiceResult(
         data=WikidataIdentityResolveData(
             requested_language=requested_language,
             candidates=candidates,
             attribution=WikidataIdentityAttribution(),
-        )
+        ),
+        match_enrichments=match_enrichments,
+    )
+
+
+def _wikidata_enrichment(
+    qid: str,
+    *,
+    titles: tuple[str, ...],
+    year: int | None = None,
+    igdb_game_ids: tuple[str, ...] = (),
+    is_video_game: bool = True,
+) -> WikidataMatchEnrichment:
+    return WikidataMatchEnrichment(
+        wikidata_id=qid,
+        titles=titles,
+        first_release_year=year,
+        entity_class="video game" if is_video_game else None,
+        is_video_game=is_video_game,
+        igdb_game_ids=igdb_game_ids,
     )
 
 
@@ -160,7 +182,9 @@ class _FakeWikidataService:
     delay: float = 0.0
     calls: int = 0
 
-    async def resolve(self, _request: object) -> WikidataIdentityServiceResult:
+    async def resolve_for_matching(
+        self, _request: object
+    ) -> WikidataIdentityServiceResult:
         self.calls += 1
         await asyncio.sleep(self.delay)
         if self.error is not None:
@@ -303,6 +327,158 @@ async def test_exact_shared_qid_creates_strong_match_and_preserves_records() -> 
         "IGDB returned 1 bounded identity record(s).",
     ]
     assert "Igdb" not in result.data.model_dump_json()
+
+
+@_async_test
+async def test_exact_reverse_igdb_id_creates_strong_match() -> None:
+    result = await _service(
+        _FakeIgdbService(_igdb_result(_igdb_candidate(101, "English Title"))),
+        _FakeWikidataService(
+            _wikidata_result(
+                _wikidata_candidate("Q101", "完全不同的标题", None),
+                requested_language="zh-Hans",
+                match_enrichments=(
+                    _wikidata_enrichment(
+                        "Q101",
+                        titles=("完全不同的标题",),
+                        igdb_game_ids=("101",),
+                    ),
+                ),
+            )
+        ),
+    ).resolve(_request(language="zh-Hans"))
+
+    assert len(result.data.matches) == 1
+    match = result.data.matches[0]
+    assert match.match_classification == "strong_match"
+    assert match.match_reason_codes == ("exact_shared_igdb_identifier",)
+
+
+@_async_test
+async def test_multiple_reverse_igdb_ids_remain_unresolved() -> None:
+    result = await _service(
+        _FakeIgdbService(
+            _igdb_result(
+                _igdb_candidate(101, "First Work"),
+                _igdb_candidate(102, "Second Work"),
+            )
+        ),
+        _FakeWikidataService(
+            _wikidata_result(
+                _wikidata_candidate("Q101", "Provider Work", "video game"),
+                match_enrichments=(
+                    _wikidata_enrichment(
+                        "Q101",
+                        titles=("Provider Work",),
+                        igdb_game_ids=("101", "102"),
+                    ),
+                ),
+            )
+        ),
+    ).resolve(_request())
+
+    assert len(result.data.matches) == 3
+    assert all(
+        match.match_classification == "unresolved" for match in result.data.matches
+    )
+    assert all(
+        "multiple_incompatible_identifier_edges" in match.ambiguity_reason_codes
+        for match in result.data.matches
+    )
+
+
+@_async_test
+async def test_enriched_title_and_year_create_only_unique_composite_edge() -> None:
+    result = await _service(
+        _FakeIgdbService(
+            _igdb_result(
+                _igdb_candidate(
+                    101,
+                    "Resident Evil 4",
+                    entity_class="remake",
+                    first_release_date=1_679_616_000,
+                ),
+                _igdb_candidate(
+                    102,
+                    "Resident Evil 4",
+                    first_release_date=1_105_401_600,
+                ),
+            )
+        ),
+        _FakeWikidataService(
+            _wikidata_result(
+                _wikidata_candidate("Q101", "生化危机4 重制版", None),
+                requested_language="zh-Hans",
+                match_enrichments=(
+                    _wikidata_enrichment(
+                        "Q101",
+                        titles=("生化危机4 重制版", "Resident Evil 4"),
+                        year=2023,
+                    ),
+                ),
+            )
+        ),
+    ).resolve(_request(language="zh-Hans"))
+
+    combined = [
+        match for match in result.data.matches if len(match.member_record_ids) == 2
+    ]
+    assert len(combined) == 1
+    assert combined[0].match_classification == "possible_match"
+    assert combined[0].match_reason_codes == (
+        "unique_exact_title_or_alias_and_release_year",
+    )
+    wikidata_record = next(
+        record
+        for record in result.data.provider_records
+        if record.provider == "wikidata"
+    )
+    assert wikidata_record.first_release_year == 2023
+    assert wikidata_record.entity_class == "video game"
+    assert wikidata_record.game_likeness == "likely_game"
+    assert wikidata_record.game_likeness_reason_code == (
+        "wikidata_instance_of_video_game"
+    )
+    assert "Resident Evil 4" in wikidata_record.aliases
+    original_igdb_record = next(
+        record
+        for record in result.data.provider_records
+        if record.provider == "igdb" and record.provider_record_id == 102
+    )
+    original = next(
+        match
+        for match in result.data.matches
+        if match.member_record_ids == (original_igdb_record.record_id,)
+    )
+    assert original.match_classification == "single_source"
+
+
+@_async_test
+async def test_exact_title_with_conflicting_precise_years_does_not_merge() -> None:
+    result = await _service(
+        _FakeIgdbService(
+            _igdb_result(
+                _igdb_candidate(
+                    101, "Resident Evil 4", first_release_date=1_679_616_000
+                )
+            )
+        ),
+        _FakeWikidataService(
+            _wikidata_result(
+                _wikidata_candidate("Q101", "Resident Evil 4", "video game"),
+                match_enrichments=(
+                    _wikidata_enrichment(
+                        "Q101", titles=("Resident Evil 4",), year=2005
+                    ),
+                ),
+            )
+        ),
+    ).resolve(_request())
+
+    assert len(result.data.matches) == 2
+    assert all(
+        match.match_classification == "single_source" for match in result.data.matches
+    )
 
 
 @_async_test
@@ -797,7 +973,9 @@ class _BlockingWikidata(_FakeWikidataService):
         self.started = asyncio.Event()
         self.canceled = False
 
-    async def resolve(self, _request: object) -> WikidataIdentityServiceResult:
+    async def resolve_for_matching(
+        self, _request: object
+    ) -> WikidataIdentityServiceResult:
         self.calls += 1
         self.started.set()
         try:

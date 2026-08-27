@@ -56,7 +56,8 @@ export function createGameIdentityMatchResolveData(): GameIdentityMatchResolveDa
           attribution_source: "Wikidata",
           information_url: "https://www.wikidata.org/",
           entity_url: "https://www.wikidata.org/wiki/Q101",
-          license: "CC0"
+          license: "CC0",
+          projection_mode: "discovery_only"
         }
       },
       {

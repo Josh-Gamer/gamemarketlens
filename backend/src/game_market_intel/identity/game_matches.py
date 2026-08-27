@@ -55,6 +55,7 @@ from game_market_intel.identity.wikidata import (
     WikidataIdentityService,
     WikidataIdentityServiceError,
     WikidataIdentityServiceResult,
+    WikidataMatchEnrichment,
 )
 from game_market_intel.identity.wikidata_models import (
     WikidataIdentityResolveData,
@@ -63,6 +64,7 @@ from game_market_intel.identity.wikidata_models import (
 
 AGGREGATE_OVERALL_TIMEOUT_SECONDS = 21.0
 _WIKIDATA_EXTERNAL_IDENTIFIER_SYSTEM = "wikidata"
+_IGDB_EXTERNAL_IDENTIFIER_SYSTEM = "igdb"
 
 _LIKELY_GAME_PHRASES = (
     "video game",
@@ -139,6 +141,7 @@ class _ProviderAttempt:
     warning_categories: tuple[str, ...]
     error_category: IdentityErrorCategory | None
     message: str
+    match_enrichments: tuple[WikidataMatchEnrichment, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -265,7 +268,7 @@ class GameIdentityMatchService:
         self, request: WikidataIdentityResolveRequest
     ) -> _ProviderAttempt:
         try:
-            result = await self._wikidata_identity_service.resolve(request)
+            result = await self._wikidata_identity_service.resolve_for_matching(request)
         except WikidataIdentityServiceError as exc:
             return _ProviderAttempt(
                 provider="wikidata",
@@ -298,6 +301,11 @@ def _successful_attempt(
         warning_categories=tuple(warning.category for warning in result.warnings),
         error_category=None,
         message=message,
+        match_enrichments=(
+            result.match_enrichments
+            if isinstance(result, WikidataIdentityServiceResult)
+            else ()
+        ),
     )
 
 
@@ -544,12 +552,41 @@ def classify_wikidata_game_likeness(
 def _project_wikidata_records(
     request: GameIdentityMatchResolveRequest,
     data: WikidataIdentityResolveData,
+    enrichments: tuple[WikidataMatchEnrichment, ...],
 ) -> tuple[WikidataProviderIdentityRecord, ...]:
+    candidate_qids = {candidate.wikidata_id for candidate in data.candidates}
+    enrichment_by_qid = {value.wikidata_id: value for value in enrichments}
+    if len(enrichment_by_qid) != len(enrichments) or not set(
+        enrichment_by_qid
+    ).issubset(candidate_qids):
+        raise ValueError(
+            "Wikidata match enrichment does not match discovery candidates"
+        )
     result: list[WikidataProviderIdentityRecord] = []
     for ordinal, candidate in enumerate(data.candidates):
-        likeness, reason = classify_wikidata_game_likeness(
-            candidate.description,
-            requested_language=request.language,
+        enrichment = enrichment_by_qid.get(candidate.wikidata_id)
+        if enrichment is not None and enrichment.is_video_game != (
+            enrichment.entity_class == "video game"
+        ):
+            raise ValueError("Wikidata match enrichment game classification disagrees")
+        likeness: GameLikeness
+        reason: str
+        if enrichment is not None and enrichment.is_video_game:
+            likeness, reason = "likely_game", "wikidata_instance_of_video_game"
+        else:
+            likeness, reason = classify_wikidata_game_likeness(
+                candidate.description,
+                requested_language=request.language,
+            )
+        aliases = (
+            ()
+            if enrichment is None
+            else tuple(
+                title
+                for title in enrichment.titles
+                if _normalized_match_text(title)
+                != _normalized_match_text(candidate.display_title)
+            )[:12]
         )
         result.append(
             WikidataProviderIdentityRecord(
@@ -562,23 +599,37 @@ def _project_wikidata_records(
                 provider_record_id=candidate.wikidata_id,
                 source_candidate_id=candidate.candidate_id,
                 display_title=candidate.display_title,
-                aliases=(),
+                aliases=aliases,
                 localized_titles=(),
                 entity_url=candidate.identity_provenance.entity_url,
                 description=candidate.description,
-                first_release_year=None,
+                first_release_year=(
+                    None if enrichment is None else enrichment.first_release_year
+                ),
                 developers=(),
                 publishers=(),
                 platforms=(),
-                entity_class=None,
+                entity_class=None if enrichment is None else enrichment.entity_class,
                 entity_status=None,
-                external_identifiers=(),
+                external_identifiers=(
+                    ()
+                    if enrichment is None
+                    else tuple(
+                        ProviderExternalIdentifier(source="IGDB", uid=value)
+                        for value in enrichment.igdb_game_ids
+                    )
+                ),
                 provider_relation_context=ProviderRelationContext(),
                 provider_order=ordinal,
                 game_likeness=likeness,
                 game_likeness_reason_code=reason,
                 provenance=WikidataRecordProvenance(
-                    entity_url=candidate.identity_provenance.entity_url
+                    entity_url=candidate.identity_provenance.entity_url,
+                    projection_mode=(
+                        "discovery_only"
+                        if enrichment is None
+                        else "bounded_match_enrichment"
+                    ),
                 ),
             )
         )
@@ -596,6 +647,22 @@ def _record_titles(record: ProviderIdentityRecord) -> frozenset[str]:
     )
 
 
+def _title_edge_reason(
+    igdb_record: IgdbProviderIdentityRecord,
+    wikidata_record: WikidataProviderIdentityRecord,
+) -> str | None:
+    if not (_record_titles(igdb_record) & _record_titles(wikidata_record)):
+        return None
+    if (
+        igdb_record.first_release_year is not None
+        and wikidata_record.first_release_year is not None
+    ):
+        if igdb_record.first_release_year != wikidata_record.first_release_year:
+            return None
+        return "unique_exact_title_or_alias_and_release_year"
+    return "unique_exact_title_or_alias"
+
+
 def _wikidata_qids(record: IgdbProviderIdentityRecord) -> tuple[str, ...]:
     return tuple(
         sorted(
@@ -606,6 +673,21 @@ def _wikidata_qids(record: IgdbProviderIdentityRecord) -> tuple[str, ...]:
                 == _WIKIDATA_EXTERNAL_IDENTIFIER_SYSTEM
                 and re.fullmatch(r"Q[1-9][0-9]*", item.uid) is not None
             }
+        )
+    )
+
+
+def _igdb_game_ids(record: WikidataProviderIdentityRecord) -> tuple[str, ...]:
+    return tuple(
+        sorted(
+            {
+                item.uid
+                for item in record.external_identifiers
+                if _normalized_match_text(item.source)
+                == _IGDB_EXTERNAL_IDENTIFIER_SYSTEM
+                and re.fullmatch(r"[1-9][0-9]*", item.uid) is not None
+            },
+            key=int,
         )
     )
 
@@ -633,41 +715,101 @@ def _match_specs(
     wikidata = [record for record in records if record.provider == "wikidata"]
     igdb = [record for record in records if record.provider == "igdb"]
     wikidata_by_qid = {record.provider_record_id: record for record in wikidata}
-    identifier_edges: dict[str, list[IgdbProviderIdentityRecord]] = defaultdict(list)
+    igdb_by_id = {str(record.provider_record_id): record for record in igdb}
+    identifier_pair_reasons: dict[tuple[str, str], set[str]] = defaultdict(set)
     ambiguity_reasons: dict[str, set[str]] = defaultdict(set)
     hard_conflict_reasons: dict[str, set[str]] = defaultdict(set)
     matched: set[str] = set()
     specs: list[_MatchSpec] = []
 
-    for record in igdb:
-        qids = _wikidata_qids(record)
+    for igdb_record in igdb:
+        qids = _wikidata_qids(igdb_record)
         if len(qids) > 1:
             _add_reason(
                 ambiguity_reasons,
                 [
-                    record,
+                    igdb_record,
                     *(wikidata_by_qid[qid] for qid in qids if qid in wikidata_by_qid),
                 ],
                 "multiple_incompatible_identifier_edges",
             )
         for qid in qids:
-            identifier_edges[qid].append(record)
+            wikidata_member = wikidata_by_qid.get(qid)
+            if wikidata_member is not None:
+                identifier_pair_reasons[
+                    (igdb_record.record_id, wikidata_member.record_id)
+                ].add("exact_shared_wikidata_identifier")
 
-    for qid in sorted(identifier_edges):
-        igdb_members = identifier_edges[qid]
-        wikidata_member = wikidata_by_qid.get(qid)
-        if wikidata_member is None:
-            continue
-        involved: list[ProviderIdentityRecord] = [*igdb_members, wikidata_member]
-        if len(igdb_members) != 1:
+    for wikidata_record in wikidata:
+        igdb_ids = _igdb_game_ids(wikidata_record)
+        if len(igdb_ids) > 1:
             _add_reason(
                 ambiguity_reasons,
-                involved,
+                [
+                    wikidata_record,
+                    *(igdb_by_id[value] for value in igdb_ids if value in igdb_by_id),
+                ],
+                "multiple_incompatible_identifier_edges",
+            )
+        for igdb_id in igdb_ids:
+            igdb_member = igdb_by_id.get(igdb_id)
+            if igdb_member is not None:
+                identifier_pair_reasons[
+                    (igdb_member.record_id, wikidata_record.record_id)
+                ].add("exact_shared_igdb_identifier")
+
+    identifier_igdb_edges: dict[str, set[str]] = defaultdict(set)
+    identifier_wikidata_edges: dict[str, set[str]] = defaultdict(set)
+    for igdb_record_id, wikidata_record_id in identifier_pair_reasons:
+        identifier_igdb_edges[igdb_record_id].add(wikidata_record_id)
+        identifier_wikidata_edges[wikidata_record_id].add(igdb_record_id)
+    record_by_id = {record.record_id: record for record in records}
+    for igdb_record_id, targets in identifier_igdb_edges.items():
+        if len(targets) > 1:
+            _add_reason(
+                ambiguity_reasons,
+                [
+                    record_by_id[igdb_record_id],
+                    *(record_by_id[value] for value in targets),
+                ],
                 "one_to_many_identifier_ambiguity",
             )
-            continue
-        igdb_member = igdb_members[0]
-        if ambiguity_reasons[igdb_member.record_id]:
+    for wikidata_record_id, targets in identifier_wikidata_edges.items():
+        if len(targets) > 1:
+            _add_reason(
+                ambiguity_reasons,
+                [
+                    record_by_id[wikidata_record_id],
+                    *(record_by_id[value] for value in targets),
+                ],
+                "one_to_many_identifier_ambiguity",
+            )
+
+    explanation_by_reason = {
+        "exact_shared_wikidata_identifier": (
+            "The IGDB record carries the same exact allowlisted Wikidata QID."
+        ),
+        "exact_shared_igdb_identifier": (
+            "The Wikidata record carries the same exact allowlisted IGDB game ID."
+        ),
+    }
+    reason_order = (
+        "exact_shared_wikidata_identifier",
+        "exact_shared_igdb_identifier",
+    )
+    for (igdb_record_id, wikidata_record_id), pair_reasons in sorted(
+        identifier_pair_reasons.items()
+    ):
+        igdb_member = cast(IgdbProviderIdentityRecord, record_by_id[igdb_record_id])
+        wikidata_member = cast(
+            WikidataProviderIdentityRecord, record_by_id[wikidata_record_id]
+        )
+        if (
+            ambiguity_reasons[igdb_record_id]
+            or ambiguity_reasons[wikidata_record_id]
+            or igdb_record_id in matched
+            or wikidata_record_id in matched
+        ):
             continue
         if wikidata_member.game_likeness == "likely_non_game":
             _add_reason(
@@ -688,9 +830,13 @@ def _match_specs(
             _MatchSpec(
                 classification="strong_match",
                 members=(wikidata_member, igdb_member),
-                reason_codes=("exact_shared_wikidata_identifier",),
-                explanations=(
-                    "The IGDB record carries the same exact allowlisted Wikidata QID.",
+                reason_codes=tuple(
+                    reason for reason in reason_order if reason in pair_reasons
+                ),
+                explanations=tuple(
+                    explanation_by_reason[reason]
+                    for reason in reason_order
+                    if reason in pair_reasons
                 ),
             )
         )
@@ -712,7 +858,7 @@ def _match_specs(
     by_id = {record.record_id: record for record in records}
     for igdb_record in candidate_igdb:
         for wikidata_record in candidate_wikidata:
-            if not (_record_titles(igdb_record) & _record_titles(wikidata_record)):
+            if _title_edge_reason(igdb_record, wikidata_record) is None:
                 continue
             if wikidata_record.game_likeness == "likely_non_game":
                 _add_reason(
@@ -730,16 +876,21 @@ def _match_specs(
                 continue
     igdb_edges: dict[str, set[str]] = defaultdict(set)
     wikidata_edges: dict[str, set[str]] = defaultdict(set)
+    title_pair_reasons: dict[tuple[str, str], str] = {}
     for igdb_record in candidate_igdb:
         for wikidata_record in candidate_wikidata:
+            edge_reason = _title_edge_reason(igdb_record, wikidata_record)
             if (
                 hard_conflict_reasons[igdb_record.record_id]
                 or hard_conflict_reasons[wikidata_record.record_id]
-                or not (_record_titles(igdb_record) & _record_titles(wikidata_record))
+                or edge_reason is None
             ):
                 continue
             igdb_edges[igdb_record.record_id].add(wikidata_record.record_id)
             wikidata_edges[wikidata_record.record_id].add(igdb_record.record_id)
+            title_pair_reasons[(igdb_record.record_id, wikidata_record.record_id)] = (
+                edge_reason
+            )
 
     for igdb_record_id in sorted(igdb_edges):
         targets = igdb_edges[igdb_record_id]
@@ -773,14 +924,20 @@ def _match_specs(
             WikidataProviderIdentityRecord, by_id[wikidata_record_id]
         )
         matched.update((igdb_record_id, wikidata_record_id))
+        edge_reason = title_pair_reasons[(igdb_record_id, wikidata_record_id)]
         specs.append(
             _MatchSpec(
                 classification="possible_match",
                 members=(wikidata_member, igdb_member),
-                reason_codes=("unique_exact_title_or_alias",),
+                reason_codes=(edge_reason,),
                 explanations=(
-                    "A unique one-to-one exact normalized title or alias edge "
-                    "links these records.",
+                    (
+                        "A unique one-to-one exact normalized title or alias and "
+                        "release-year edge links these records."
+                        if edge_reason == "unique_exact_title_or_alias_and_release_year"
+                        else "A unique one-to-one exact normalized title or alias "
+                        "edge links these records."
+                    ),
                 ),
             )
         )
@@ -1128,7 +1285,11 @@ def aggregate_game_identity_matches(
         if wikidata_attempt.data.requested_language != request.language:
             raise ValueError("Wikidata result language does not match the request")
         if wikidata_attempt.status == "completed":
-            wikidata_records = _project_wikidata_records(request, wikidata_attempt.data)
+            wikidata_records = _project_wikidata_records(
+                request,
+                wikidata_attempt.data,
+                wikidata_attempt.match_enrichments,
+            )
     if igdb_attempt.status in {"completed", "empty"}:
         if not isinstance(igdb_attempt.data, IdentityResolveData):
             raise ValueError("IGDB attempt data does not match its status")

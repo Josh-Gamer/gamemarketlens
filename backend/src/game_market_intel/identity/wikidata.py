@@ -10,7 +10,8 @@ import threading
 import time
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
-from typing import Any, Literal
+from datetime import UTC, datetime
+from typing import Any, Literal, cast
 
 from pydantic import ValidationError
 
@@ -28,19 +29,28 @@ from game_market_intel.identity.wikidata_models import (
     WikidataIdentityResolveRequest,
 )
 from game_market_intel.identity.wikidata_transport import (
+    MATCH_ENRICHMENT_RESPONSE_BYTES,
     SEARCH_RESPONSE_BYTES,
     WikidataHttpResponse,
     WikidataIdentityClient,
+    WikidataMatchEnrichmentClient,
     WikidataTransportResponseInvalidError,
     WikidataTransportTimeoutError,
     WikidataTransportUpstreamError,
 )
+from game_market_intel.sources.wikidata_game_profile import (
+    WikidataGameProfileProjectionError,
+    project_wikidata_game_profile,
+)
 
 SEARCH_TIMEOUT_SECONDS = 5.0
 OVERALL_TIMEOUT_SECONDS = 6.0
+MATCH_ENRICHMENT_TIMEOUT_SECONDS = 8.0
+MATCH_ENRICHMENT_OVERALL_TIMEOUT_SECONDS = 14.0
 MAX_SEARCH_ROWS = 5
 
 _QID_PATTERN = re.compile(r"^Q[1-9][0-9]*$")
+_WIKIDATA_TIME_YEAR = re.compile(r"^\+(?P<year>[0-9]{1,4})-")
 
 
 @dataclass(frozen=True)
@@ -53,6 +63,17 @@ class WikidataIdentityServiceWarning:
 class WikidataIdentityServiceResult:
     data: WikidataIdentityResolveData
     warnings: tuple[WikidataIdentityServiceWarning, ...] = ()
+    match_enrichments: tuple[WikidataMatchEnrichment, ...] = ()
+
+
+@dataclass(frozen=True)
+class WikidataMatchEnrichment:
+    wikidata_id: str
+    titles: tuple[str, ...]
+    first_release_year: int | None
+    entity_class: Literal["video game"] | None
+    is_video_game: bool
+    igdb_game_ids: tuple[str, ...]
 
 
 @dataclass(frozen=True)
@@ -254,6 +275,126 @@ def _search_projections(
     return tuple(result), omitted
 
 
+def _stable_titles(values: tuple[str, ...]) -> tuple[str, ...]:
+    result: list[str] = []
+    seen: set[str] = set()
+    for value in values:
+        normalized = value.casefold()
+        if normalized in seen:
+            continue
+        seen.add(normalized)
+        result.append(value)
+        if len(result) == 12:
+            break
+    return tuple(result)
+
+
+def _first_precise_publication_year(values: tuple[Any, ...]) -> int | None:
+    years: list[int] = []
+    for value in values:
+        if (
+            value.precision < 9
+            or value.before != 0
+            or value.after != 0
+            or value.timezone != 0
+        ):
+            continue
+        match = _WIKIDATA_TIME_YEAR.match(value.source_time)
+        if match is None:
+            continue
+        year = int(match.group("year"), 10)
+        if 1970 <= year <= 9999:
+            years.append(year)
+    return min(years) if years else None
+
+
+def _match_enrichment_projections(
+    payload: Any,
+    requested_qids: tuple[str, ...],
+    requested_language: str,
+) -> tuple[tuple[WikidataMatchEnrichment, ...], int]:
+    if type(payload) is not dict or not set(payload).issubset({"entities", "success"}):
+        raise WikidataIdentityServiceError(
+            "identity_response_invalid",
+            "Wikidata returned an invalid bounded match-enrichment response.",
+            502,
+        )
+    entities = payload.get("entities")
+    if type(entities) is not dict or not set(entities).issubset(requested_qids):
+        raise WikidataIdentityServiceError(
+            "identity_response_invalid",
+            "Wikidata returned an invalid bounded match-enrichment response.",
+            502,
+        )
+    projected: list[WikidataMatchEnrichment] = []
+    omitted = 0
+    retrieved_at = datetime.now(UTC)
+    for qid in requested_qids:
+        raw_entity = entities.get(qid)
+        if raw_entity is None:
+            omitted += 1
+            continue
+        try:
+            profile = project_wikidata_game_profile(
+                {"entities": {qid: raw_entity}},
+                qid,
+                requested_language,
+                retrieved_at=retrieved_at,
+            )
+            projection = profile.structured_projection
+            raw_mapping = cast(dict[str, Any], raw_entity)
+            raw_labels = cast(dict[str, Any], raw_mapping.get("labels", {}))
+            ordered_label_languages = sorted(
+                raw_labels,
+                key=lambda value: (
+                    0 if value == requested_language else 1 if value == "en" else 2,
+                    value,
+                ),
+            )
+            label_values = tuple(
+                _safe_text(raw_labels[language].get("value"), "title")
+                for language in ordered_label_languages
+                if type(raw_labels[language]) is dict
+            )
+            titles = _stable_titles(
+                (
+                    projection.canonical_title,
+                    *label_values,
+                    *projection.aliases,
+                    *(value.text for value in projection.titles),
+                )
+            )
+            instance_of = {value.qid for value in projection.instance_of}
+            is_video_game = "Q7889" in instance_of
+            igdb_game_ids = tuple(
+                value
+                for value in projection.igdb_game_ids
+                if re.fullmatch(r"[1-9][0-9]*", value) is not None
+            )
+            projected.append(
+                WikidataMatchEnrichment(
+                    wikidata_id=qid,
+                    titles=titles,
+                    first_release_year=_first_precise_publication_year(
+                        projection.publication_dates
+                    ),
+                    entity_class="video game" if is_video_game else None,
+                    is_video_game=is_video_game,
+                    igdb_game_ids=igdb_game_ids,
+                )
+            )
+        except (
+            AttributeError,
+            TypeError,
+            UnicodeError,
+            ValueError,
+            WikidataGameProfileProjectionError,
+            WikidataProjectionError,
+        ):
+            omitted += 1
+    return tuple(projected), omitted
+
+
 class WikidataIdentityService:
     """Own one explicit, serial, request-scoped Wikidata identity lookup."""
 
@@ -354,14 +495,38 @@ class WikidataIdentityService:
                 409,
             )
         try:
-            return await self._resolve(request)
+            return await self._resolve(request, include_match_enrichment=False)
+        finally:
+            self._active_guard.release()
+
+    async def resolve_for_matching(
+        self, request: WikidataIdentityResolveRequest
+    ) -> WikidataIdentityServiceResult:
+        if not self._active_guard.acquire(blocking=False):
+            raise WikidataIdentityServiceError(
+                "identity_busy",
+                (
+                    "Another Wikidata identity lookup is active. Wait for it to "
+                    "finish or cancel it."
+                ),
+                409,
+            )
+        try:
+            return await self._resolve(request, include_match_enrichment=True)
         finally:
             self._active_guard.release()
 
     async def _resolve(
-        self, request: WikidataIdentityResolveRequest
+        self,
+        request: WikidataIdentityResolveRequest,
+        *,
+        include_match_enrichment: bool,
     ) -> WikidataIdentityServiceResult:
-        deadline = self._clock() + OVERALL_TIMEOUT_SECONDS
+        deadline = self._clock() + (
+            MATCH_ENRICHMENT_OVERALL_TIMEOUT_SECONDS
+            if include_match_enrichment
+            else OVERALL_TIMEOUT_SECONDS
+        )
         upstream_language = request.language.lower()
         search_response = await self._bounded_call(
             lambda timeout: self._client.search_entities(
@@ -437,4 +602,51 @@ class WikidataIdentityService:
                     ),
                 )
             )
-        return WikidataIdentityServiceResult(data=data, warnings=tuple(warnings))
+        match_enrichments: tuple[WikidataMatchEnrichment, ...] = ()
+        if include_match_enrichment and data.candidates:
+            enrichment_partial = 0
+            enrichment_failed = not isinstance(
+                self._client, WikidataMatchEnrichmentClient
+            )
+            requested_qids = tuple(
+                candidate.wikidata_id for candidate in data.candidates
+            )
+            if not enrichment_failed:
+                enrichment_client = cast(WikidataMatchEnrichmentClient, self._client)
+                try:
+                    enrichment_response = await self._bounded_call(
+                        lambda timeout: enrichment_client.get_match_entities(
+                            requested_qids,
+                            request.language,
+                            timeout_seconds=timeout,
+                        ),
+                        deadline=deadline,
+                        stage_cap=MATCH_ENRICHMENT_TIMEOUT_SECONDS,
+                    )
+                    enrichment_payload = _json_payload(
+                        enrichment_response, MATCH_ENRICHMENT_RESPONSE_BYTES
+                    )
+                    match_enrichments, enrichment_partial = (
+                        _match_enrichment_projections(
+                            enrichment_payload,
+                            requested_qids,
+                            request.language,
+                        )
+                    )
+                except WikidataIdentityServiceError:
+                    enrichment_failed = True
+            if enrichment_failed or enrichment_partial:
+                warnings.append(
+                    WikidataIdentityServiceWarning(
+                        "identity_partial",
+                        (
+                            "Wikidata match enrichment was unavailable or partially "
+                            "omitted; bounded discovery candidates were retained."
+                        ),
+                    )
+                )
+        return WikidataIdentityServiceResult(
+            data=data,
+            warnings=tuple(warnings),
+            match_enrichments=match_enrichments,
+        )

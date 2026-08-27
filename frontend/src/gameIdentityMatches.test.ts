@@ -46,6 +46,36 @@ describe("provider-neutral game match contract", () => {
     })).toBe(true);
   });
 
+  it("accepts only provenance-backed bounded Wikidata match enrichment", () => {
+    const enriched = createGameIdentityMatchResolveData();
+    const wikidata = enriched.provider_records[0]!;
+    if (wikidata.provider !== "wikidata") throw new Error("Expected Wikidata fixture");
+    wikidata.aliases = ["Synthetic Lantern Remake"];
+    wikidata.first_release_year = 2023;
+    wikidata.entity_class = "video game";
+    wikidata.external_identifiers = [{ source: "IGDB", uid: "101", name: null }];
+    wikidata.provenance.projection_mode = "bounded_match_enrichment";
+    expect(isGameIdentityMatchResolveData(enriched)).toBe(true);
+
+    const unproven = structuredClone(enriched);
+    const unprovenWikidata = unproven.provider_records[0]!;
+    if (unprovenWikidata.provider !== "wikidata") throw new Error("Expected Wikidata fixture");
+    unprovenWikidata.provenance.projection_mode = "discovery_only";
+    expect(isGameIdentityMatchResolveData(unproven)).toBe(false);
+
+    const wrongIdentifier = structuredClone(enriched);
+    wrongIdentifier.provider_records[0]!.external_identifiers[0]!.source = "Other";
+    expect(isGameIdentityMatchResolveData(wrongIdentifier)).toBe(false);
+
+    const wrongWikidataClass = structuredClone(enriched);
+    wrongWikidataClass.provider_records[0]!.entity_class = "remake";
+    expect(isGameIdentityMatchResolveData(wrongWikidataClass)).toBe(false);
+
+    const wrongIgdbClass = structuredClone(enriched);
+    wrongIgdbClass.provider_records[1]!.entity_class = "video game";
+    expect(isGameIdentityMatchResolveData(wrongIgdbClass)).toBe(false);
+  });
+
   it("fails closed on widened fields, request mismatch, and capability inflation", () => {
     const widened = { ...createGameIdentityMatchResolveData(), hidden: true };
     expect(isGameIdentityMatchResolveData(widened)).toBe(false);

@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-08-26
+Last updated: 2026-08-27
 
 ## Authority and repository baseline
 
@@ -9,6 +9,66 @@ Repository: [Josh-Gamer/game-market-intelligence-agent](https://github.com/Josh-
 Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
+
+## Phase 6G-G14.1A.6.4 — Bounded Wikidata Identity Enrichment and Composite Safe Match-Edge Correction
+
+This bounded runtime correction was explicitly authorized by the user, who
+required that final reporting state that authorization and then confirmed
+again: `我批准你修复`. It starts from pushed `main`
+`62652bcd7fa04781c65f3a0a860c31bf83401859` (`docs: record Phase
+6G-G14.1A.6.2 push status`), tree
+`7aaf4526bcb6a7860484c34d907225be8cc59e0b`, sole parent
+`747905a7ca4ac185b4da3145178a1dac7cdec223`.
+
+The aggregate Wikidata path no longer permanently writes discovery-only
+`first_release_year=None` and `entity_class=None`. After the existing one-call
+search, matching mode may make exactly one optional `wbgetentities` batch for
+at most five discovered QIDs. Structured P577 publishes a precise bounded
+release year; exact P31 Q7889 publishes entity class `video game`; P5794
+publishes strict IGDB game IDs; and requested/English labels and aliases supply
+bounded multilingual title candidates. Standalone Wikidata identity remains a
+single search call. Missing capability, timeout, invalid response, or partial
+entity projection keeps discovery candidates and emits privacy-safe
+`identity_partial` rather than fabricating values.
+
+Matching now recognizes an exact reverse P5794-to-IGDB-ID strong edge and a
+unique exact title/alias plus exact release-year possible edge. Identifier and
+title graphs remain one-to-one; multiple IDs, one-to-many shapes, distinct
+relation context, non-game records, and year mismatch remain unresolved or
+blocked. There is no fuzzy matching, transliteration, model judgment, manual
+forced merge, or inference that a title is a remake. `video game` is a Wikidata
+P31 class only, not an IGDB `main/base game` or `remake` class.
+
+The aggregate response adds Wikidata provenance mode `discovery_only` or
+`bounded_match_enrichment`; frontend parsing enforces the same provider-specific
+contract and the existing provider-record UI now displays the populated Year
+and Entity class values. Inventory remains exactly 30 FastAPI method/path
+operations and 30 health capabilities. Report, history/regeneration, Steam,
+OpenAI, persistence, WebExtension production, auth, and deployment behavior are
+unchanged.
+
+Ruff format/lint passed 200 backend files; strict mypy passed 200 files; full
+pytest passed 2,235/2,235. Frontend typecheck, 53-file / 871-test canonical
+Vitest, and the 639-module build passed with the existing chunk advisory.
+WebExtension typecheck, 12-file / 69-test Vitest, production build, and
+acceptance build passed. All verification was offline. Browser, real-Chrome
+200%, screenshot, native-download, and live-provider/model gates were
+**OMITTED — NOT PASSED**; zero live provider calls occurred.
+
+The complete runtime and safety contract is in
+[Phase 6G-G14.1A.6.4](docs/phase_6g_g14_1a_6_4_bounded_wikidata_identity_enrichment_and_composite_safe_match_edge_correction.md).
+The implementation gap is corrected, but no live Resident Evil 4 rerun was
+authorized or executed. G14.1A therefore remains **Valid Fail**, its
+profile/identity Gate-1 portion and overall Gate 1 remain not accepted, and
+G14.1B remains blocked, not eligible, and not started.
+
+No pull request, remote feature branch, merge commit, force push, tag, Release,
+asset, or repository-metadata action is part of the material implementation.
+Delivery uses the approved direct fast-forward path and will receive the normal
+compact pushed-status correction after material read-back.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
 
 ## Phase 6G-G14.1A.6.2 — G14.1A.6 Valid-Fail Closure, E03 Match-Edge Diagnostic Decision, and Protocol Freeze
 

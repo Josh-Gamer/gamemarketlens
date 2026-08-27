@@ -33,7 +33,10 @@ vi.mock("./api", () => ({
   runWikidataGameProfileResearchReport: runWikidataGameProfileResearchReportMock
 }));
 
-import { GameMatchTechnicalPreviewWorkspace } from "./GameMatchTechnicalPreviewWorkspace";
+import {
+  GameMatchTechnicalPreviewWorkspace,
+  OriginalProviderRecord
+} from "./GameMatchTechnicalPreviewWorkspace";
 
 function envelope(data: GameIdentityMatchResolveData): ApiEnvelope<GameIdentityMatchResolveData> {
   return { data, warnings: [], errors: [] };
@@ -231,6 +234,23 @@ beforeEach(() => {
 });
 
 describe("GameMatchTechnicalPreviewWorkspace", { timeout: 15_000 }, () => {
+  it("renders provenance-backed Wikidata year and entity class", () => {
+    const data = createGameIdentityMatchResolveData();
+    const wikidata = data.provider_records[0]!;
+    if (wikidata.provider !== "wikidata") throw new Error("Expected Wikidata fixture");
+    wikidata.first_release_year = 2023;
+    wikidata.entity_class = "video game";
+    wikidata.provenance.projection_mode = "bounded_match_enrichment";
+
+    render(<OriginalProviderRecord record={wikidata} />);
+
+    expect(screen.getByText("First release year")).toBeInTheDocument();
+    expect(screen.getByText("2023")).toBeInTheDocument();
+    const entityClassRow = screen.getByText("Entity class").parentElement;
+    expect(entityClassRow).not.toBeNull();
+    expect(within(entityClassRow!).getByText("video game")).toBeInTheDocument();
+  });
+
   it("renders an isolated idle workspace and blocks invalid input without a request", async () => {
     render(<GameMatchTechnicalPreviewWorkspace active />);
 
