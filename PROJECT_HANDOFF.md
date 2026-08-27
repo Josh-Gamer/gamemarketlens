@@ -62,10 +62,26 @@ authorized or executed. G14.1A therefore remains **Valid Fail**, its
 profile/identity Gate-1 portion and overall Gate 1 remain not accepted, and
 G14.1B remains blocked, not eligible, and not started.
 
-No pull request, remote feature branch, merge commit, force push, tag, Release,
-asset, or repository-metadata action is part of the material implementation.
-Delivery uses the approved direct fast-forward path and will receive the normal
-compact pushed-status correction after material read-back.
+First-pushed material commit
+`f02f8785ef3a794136f1f9c1bb41352f91a1c6ab` (`fix: enrich Wikidata
+identity match edges`) has tree
+`ea8edbde877542f043b2fd2c31fb123fca47a896`, the starting SHA as its
+sole parent, and exact 16-file / 1,417-insertion / 78-deletion scope. The new
+subject authority contributes 220 insertions; production, tests, frontend
+contract, handoff, and history comprise the remaining exact staged change.
+
+Clean local `main` fast-forwarded without a merge commit and first-pushed only
+`main`. Native fresh-fetch, `FETCH_HEAD`, tracking, direct-remote, and GitHub
+material read-back agreed on SHA, title, tree/parent, all 16 paths, and 0/0
+ahead/behind. GitHub compare reported exactly one commit ahead of the starting
+authority and zero behind. No command-scoped transport recovery was required.
+
+This compact pushed-status correction changes only this file and milestone
+history. Its own final pushed SHA and second-push read-back are intentionally not
+self-recorded. The feature branch remains local-only and is not pushed. No pull
+request, remote feature branch, merge commit, force push, tag, Release, asset,
+or repository-metadata action occurred. With delivery of this correction,
+Phase 6G-G14.1A.6.4 is **Closed**.
 
 Delivery was authorized, but no executable tag or Release contract was part of
 this slice.

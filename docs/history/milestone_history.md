@@ -70,9 +70,22 @@ was not authorized or executed. G14.1A remains **Valid Fail**, its
 profile/identity Gate-1 portion and overall Gate 1 remain not accepted, and
 G14.1B remains blocked, not eligible, and not started.
 
-No pull request, remote feature branch, merge commit, force push, tag, Release,
-asset, or metadata action is part of the material change. Delivery uses direct
-fast-forward plus the normal compact pushed-status correction.
+First-pushed material commit
+`f02f8785ef3a794136f1f9c1bb41352f91a1c6ab` (`fix: enrich Wikidata
+identity match edges`) has tree
+`ea8edbde877542f043b2fd2c31fb123fca47a896`, sole parent
+`62652bcd7fa04781c65f3a0a860c31bf83401859`, and exact 16-file /
+1,417-insertion / 78-deletion scope. Clean local `main` fast-forwarded without a
+merge commit and first-pushed only `main`. Native fresh-fetch, `FETCH_HEAD`,
+tracking, direct-remote, and GitHub material read-back agreed on SHA, title,
+tree/parent, 16 paths, and 0/0 ahead/behind; connector compare reported one
+commit ahead and zero behind. No transport recovery was needed.
+
+This compact correction changes only this history and `PROJECT_HANDOFF.md`; its
+own final pushed SHA and second-push read-back are intentionally resolved
+non-recursively. The feature branch remains local-only. No remote feature
+branch, pull request, merge commit, force push, tag, Release, asset, or metadata
+action occurred. Phase 6G-G14.1A.6.4 is Closed.
 
 Delivery was authorized, but no executable tag or Release contract was part of
 this slice.
