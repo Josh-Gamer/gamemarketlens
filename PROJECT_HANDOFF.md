@@ -68,10 +68,30 @@ action is a separately approved repository-write-free, one-search,
 privacy-safe diagnostic using only the new fixed classifications and existing
 aggregate counts.
 
-No pull request, remote feature branch, merge commit, force push, tag, Release,
-asset, or repository-metadata action is part of the material implementation.
-Delivery uses the approved direct fast-forward path and will receive the normal
-compact pushed-status correction after material read-back.
+The material delivery is commit
+`80374ae74a703af9952bb61a75e417dfa88b0d77` (`fix: classify Wikidata
+service failure stages`), tree
+`95b3dcf11fe208aef6c75fd7c2e73228341b285d`, sole parent
+`d776eb8e54aa288d350d639e1ca570f7a03a6759`. It changes exactly six paths
+with 828 insertions and 36 deletions: `PROJECT_HANDOFF.md`; the owning Wikidata
+identity service; its unit and aggregate-API tests;
+`docs/history/milestone_history.md`; and the G14.1A.6.4.6 subject contract.
+
+Clean local `main` fast-forwarded without a merge commit and first-pushed only
+`main`. Native fresh-fetch, `FETCH_HEAD`, local/tracking/direct-remote, and
+GitHub connector material read-back all resolved the material SHA at
+ahead/behind `0/0`; connector comparison reported one commit ahead and zero
+behind, the remote branch inventory contained only `main`, and zero pull
+requests were open. The feature branch stayed clean and local-only. No transport
+recovery was needed.
+
+The compact status correction changes exactly this handoff and
+`docs/history/milestone_history.md` and uses commit title `docs: record Phase
+6G-G14.1A.6.4.6 push status`. Its own final pushed SHA is intentionally not
+self-recorded; the second-push native/direct/GitHub reconciliation is the
+non-recursive final authority read-back. No remote feature branch, pull request,
+merge commit, force push, tag, Release, asset, or repository-metadata action is
+part of this delivery.
 
 Delivery was authorized, but no executable tag or Release contract was part of
 this slice.
