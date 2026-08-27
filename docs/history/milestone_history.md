@@ -29,6 +29,58 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G14.1A.7 delivered
+
+G14.1A.7 is an explicitly user-approved non-runtime evidence-closure and
+authority-alignment slice starting from clean pushed `main`
+`840e9f807cc70a532b54c2877269e17cf8e21ba7`, tree
+`34adb24de5968ced47a86a09e10688320eeb8bef`, sole parent
+`3accebe29e3a8011415bc2c2c21d0a28174fd71b`, with local `main`, tracking,
+fresh-fetch, `FETCH_HEAD`, and native direct-remote authority aligned.
+
+The separately approved repository-write-free G14-E03 acceptance bound itself
+to that exact repository authority. It used one fresh aggregate search, explicit
+user confirmation of the intended 2023 remake on PC, one Select, and one
+Generate. The result was a two-source `combined` publication in exact IGDB then
+Wikidata Source Record order, with both sources and their relation revalidated,
+one extraction, one primary selection, a completed visible claim-to-fact-to-
+source inspection, and exact canonical/downloaded Markdown and JSON parity.
+Search completed within a 9,300 ms upper bound, Generate in 25,586 ms, and the
+user confirmed that both download actions completed within five seconds.
+
+The sanitized ledger reconciled exactly 14/14 calls: eight IGDB/Twitch, four
+Wikidata, and two OpenAI, with zero Steam, WebExtension, retry, repair, fallback,
+unclassified, or excess call. Markdown was 31,956 bytes with SHA-256
+`977925eba541b4453f28befe9305c99a93cbeeac4ca85c45d074c30a34d008e0`;
+JSON was 118,563 bytes with SHA-256
+`e606c68e208e4dbe67dbfafee18242ecc04c061c05c142b34d9b01dfe4e2e285`.
+No raw provider/model material, prompt, credential, token, live identifier,
+private path, or machine-specific value enters the repository.
+
+The terminal chain is G14-E02-I **Pass**, G14-E02-W **Mixed / Narrow**, and
+the corrected G14-E03 **Pass**. Under the frozen precedence, G14.1A closes as
+**Mixed / Narrow** because E02-W's procedural download-snapshot limitation is
+retained and was neither rerun nor upgraded. The Profile/Identity Gate-1 portion
+is accepted with limitation. G14.1B becomes eligible only for separate approval,
+remains unapproved, and has not started. Overall v1.0 Gate 1 remains not
+accepted.
+
+The complete evidence and authority contract is
+[Phase 6G-G14.1A.7](../phase_6g_g14_1a_7_profile_evidence_closure_and_authority_alignment.md).
+The exact material scope is this history, `PROJECT_HANDOFF.md`, and that subject
+record. Runtime, tests, providers, requests, schemas, reports, operations,
+capabilities, persistence, frontend, WebExtension, dependencies, configuration,
+and live-call behavior remain unchanged; inventory remains exactly 30/30.
+Proportional Markdown/static gates apply. Runtime, browser, native-download,
+provider/model, and Steam gates are omitted—not passed.
+
+Delivery uses the default direct fast-forward path. No remote feature branch,
+pull request, merge commit, force push, tag, Release, asset, or repository-
+metadata action is part of the slice.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G14.1A.6.4.15 delivered
 
 G14.1A.6.4.15 is an explicitly user-approved backend runtime correction starting

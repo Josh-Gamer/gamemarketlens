@@ -10,6 +10,61 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G14.1A.7 — Profile Evidence Closure and Authority Alignment
+
+This explicitly user-approved non-runtime evidence-closure and authority-
+alignment slice starts from clean pushed `main`
+`840e9f807cc70a532b54c2877269e17cf8e21ba7`, tree
+`34adb24de5968ced47a86a09e10688320eeb8bef`, sole parent
+`3accebe29e3a8011415bc2c2c21d0a28174fd71b`. Local `main`, tracking,
+fresh-fetch, `FETCH_HEAD`, and native direct-remote authority agreed before the
+local-only feature branch was created.
+
+The repository-write-free post-G14.1A.6.4.15 live acceptance used one fresh
+aggregate search, explicit user confirmation of the intended 2023 remake on PC,
+one Select, and one Generate. The fresh product path published `combined` with
+the exact Source Record order `igdb_game_profile`,
+`wikidata_game_profile`; both source families and their cross-source relation
+were revalidated. One extraction and one primary selection completed through
+the online two-call OpenAI path, the visible claim-to-fact-to-source inspection
+completed, and canonical/downloaded Markdown and JSON were byte-identical. The
+user confirmed that both download actions completed within five seconds.
+
+The attempt consumed exactly 14/14 calls: eight IGDB/Twitch, four Wikidata, and
+two OpenAI, with zero Steam, WebExtension, retry, repair, fallback, unclassified,
+or excess call. Search completed within a 9,300 ms upper bound and Generate in
+25,586 ms. Markdown was 31,956 bytes with SHA-256
+`977925eba541b4453f28befe9305c99a93cbeeac4ca85c45d074c30a34d008e0`;
+JSON was 118,563 bytes with SHA-256
+`e606c68e208e4dbe67dbfafee18242ecc04c061c05c142b34d9b01dfe4e2e285`.
+No raw provider/model material, prompt, credential, token, live identifier,
+private path, or machine-specific value enters repository authority.
+
+The accepted terminal chain is now G14-E02-I **Pass**, G14-E02-W
+**Mixed / Narrow**, and G14-E03 **Pass**. Under the frozen precedence, G14.1A
+therefore closes as **Mixed / Narrow**, not an unqualified Pass. The retained
+limitation is E02-W's procedural download-snapshot limitation; it was not rerun
+or upgraded. The Profile/Identity Gate-1 portion is accepted with limitation.
+G14.1B is now eligible only for separate approval, remains unapproved, and has
+not started. Overall v1.0 Gate 1 remains not accepted.
+
+This slice changes no runtime, test, provider, request, public schema, report,
+operation, capability, persistence, frontend, WebExtension, dependency,
+configuration, or live-call behavior. Inventory remains exactly 30 FastAPI
+method/path operations and 30 health capabilities. Runtime, browser, download,
+provider/model, and Steam gates are omitted—not passed for this docs-only
+alignment.
+
+The complete evidence, privacy, terminal, gate, and delivery contract is in
+[Phase 6G-G14.1A.7](docs/phase_6g_g14_1a_7_profile_evidence_closure_and_authority_alignment.md).
+
+Delivery uses the default direct fast-forward path. No remote feature branch,
+pull request, merge commit, force push, tag, Release, asset, or repository-
+metadata action is part of the slice.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G14.1A.6.4.15 — IGDB Exact-Profile Long-Text Line-Break Compatibility Correction
 
 This explicitly user-approved backend runtime correction starts from clean
