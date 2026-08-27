@@ -29,7 +29,7 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
-## Phase 6G-G14.1A.6.4.13 implemented pending delivery
+## Phase 6G-G14.1A.6.4.13 delivered
 
 G14.1A.6.4.13 is an explicitly user-approved backend runtime correction starting
 from clean pushed `main` `f7cb5578033dc619c1ade06a963dc196c7aec03f`, tree
@@ -68,9 +68,22 @@ persistence, frontend, and the exact 30/30 inventory remain unchanged.
 
 The complete contract is
 [Phase 6G-G14.1A.6.4.13](../phase_6g_g14_1a_6_4_13_wikidata_p9043_qualifier_projection_and_pair_relative_parent_context_correction.md).
-Delivery uses the default direct fast-forward path. No remote feature branch,
+The material delivery is commit
+`375eaf8a842ae4c8653af730d7418c7e6400b897` (`fix: project Wikidata
+numeric IGDB qualifiers`), tree `8f74728e220111c3edac5407b28a86e44e400a6b`,
+sole parent `f7cb5578033dc619c1ade06a963dc196c7aec03f`. Its exact ten-file
+diff is 793 insertions and 41 deletions. The registered clean `main` worktree
+fast-forwarded without a merge commit and first-pushed only `main`. Native
+fresh-fetch, `FETCH_HEAD`, local, tracking, and direct-remote read-back aligned
+at the material SHA with ahead/behind `0/0`; the remote branch inventory
+contained only `main`. GitHub connector read-back resolved the same commit,
+title, ten-file comparison, and one-ahead/zero-behind relationship to the
+starting baseline. The feature branch remains clean and local-only, and no
+transport recovery was needed.
+
+Delivery used the default direct fast-forward path. No remote feature branch,
 pull request, merge commit, force push, tag, Release, asset, or repository-
-metadata action is part of the slice.
+metadata action was part of the slice.
 
 Offline implementation does not predetermine the live gate. G14.1A remains
 **Valid Fail** pending a separately approved post-delivery one-search acceptance;

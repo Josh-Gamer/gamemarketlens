@@ -57,6 +57,19 @@ native-download, Steam, model, and live-provider gates are omitted—not passed.
 Public schemas, requests, call budgets, providers, reports, persistence,
 frontend, and the exact 30/30 inventory remain unchanged.
 
+The material delivery is commit
+`375eaf8a842ae4c8653af730d7418c7e6400b897` (`fix: project Wikidata
+numeric IGDB qualifiers`), tree `8f74728e220111c3edac5407b28a86e44e400a6b`,
+sole parent `f7cb5578033dc619c1ade06a963dc196c7aec03f`. Its exact ten-file
+diff is 793 insertions and 41 deletions. The registered clean worktree owning
+`main` fast-forwarded without a merge commit and first-pushed only `main`.
+Native fresh-fetch, `FETCH_HEAD`, local, tracking, and direct-remote read-back
+all resolved the material SHA at ahead/behind `0/0`; the remote branch inventory
+contained only `main`. GitHub connector read-back resolved the same commit,
+title, ten-file comparison, and one-ahead/zero-behind relationship to the
+starting baseline. The feature branch remains clean and local-only. No transport
+recovery was needed.
+
 The complete runtime and safety contract is in
 [Phase 6G-G14.1A.6.4.13](docs/phase_6g_g14_1a_6_4_13_wikidata_p9043_qualifier_projection_and_pair_relative_parent_context_correction.md).
 Offline correction does not predetermine the live gate. G14.1A remains **Valid
@@ -64,9 +77,9 @@ Fail** pending a separately approved post-delivery one-search acceptance;
 Profile/Identity Gate 1 and Overall Gate 1 remain not accepted, and G14.1B
 remains blocked, not eligible, and not started.
 
-Delivery follows the default direct fast-forward path. No remote feature branch,
+Delivery used the default direct fast-forward path. No remote feature branch,
 pull request, merge commit, force push, tag, Release, asset, or repository-
-metadata action is part of the slice.
+metadata action was part of the slice.
 
 Delivery was authorized, but no executable tag or Release contract was part of
 this slice.
