@@ -38,6 +38,7 @@ from game_market_intel.identity.wikidata import (
     WikidataIdentityServiceWarning,
     WikidataMatchEnrichment,
     WikidataMatchEnrichmentProjectionFailureCount,
+    WikidataMatchEnrichmentServiceFailure,
 )
 from game_market_intel.identity.wikidata_models import (
     WikidataIdentityAttribution,
@@ -94,6 +95,7 @@ def _wikidata_result(
     projection_failure_counts: tuple[
         WikidataMatchEnrichmentProjectionFailureCount, ...
     ] = (),
+    service_failure: WikidataMatchEnrichmentServiceFailure | None = None,
 ) -> WikidataIdentityServiceResult:
     return WikidataIdentityServiceResult(
         data=WikidataIdentityResolveData(
@@ -115,6 +117,7 @@ def _wikidata_result(
         warnings=warnings,
         match_enrichments=match_enrichments,
         match_enrichment_projection_failure_counts=projection_failure_counts,
+        match_enrichment_service_failure=service_failure,
     )
 
 
@@ -553,6 +556,10 @@ def test_internal_projection_failure_counts_never_cross_aggregate_api_boundary()
                     omitted_entity_count=1,
                 ),
             ),
+            service_failure=WikidataMatchEnrichmentServiceFailure(
+                stage="match_enrichment_response",
+                error_category="identity_response_invalid",
+            ),
         )
     )
     with _client(igdb, wikidata) as client:
@@ -613,6 +620,9 @@ def test_internal_projection_failure_counts_never_cross_aggregate_api_boundary()
         "omitted_entity_count",
         "match_enrichment_projection_failure_counts",
         "WikidataMatchEnrichmentProjectionFailureCount",
+        "match_enrichment_response",
+        "match_enrichment_service_failure",
+        "WikidataMatchEnrichmentServiceFailure",
         "PRIVATE_SYNTHETIC_TITLE",
         "https://private.invalid/value",
     ):

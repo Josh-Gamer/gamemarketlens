@@ -10,6 +10,72 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G14.1A.6.4.6 — Privacy-Safe Wikidata Search and Match-Enrichment Service Failure-Stage Classification
+
+This explicitly user-approved backend-only diagnostic-observability hardening
+starts from clean pushed `main`
+`d776eb8e54aa288d350d639e1ca570f7a03a6759` (`docs: record Phase
+6G-G14.1A.6.4.4 push status`), tree
+`4334ca85c1d739e2d706b7bf8130519ec5de3b60`, sole parent
+`40eb3b0f34dc6ff92561a068b2d7bdea5ae90c29`. Local `main`, tracking refs,
+the detached starting HEAD, native direct remote, and GitHub read-back agreed;
+the tracked tree and index were clean.
+
+Two repository-external sanitized observations motivated the slice. One
+completed Wikidata search and match-enrichment transport but produced zero
+enrichments and zero per-entity projection-failure counts; a later fresh
+attempt stopped at search with the existing safe `identity_rate_limited`
+category. These observations remain diagnostic motivation only: no raw payload,
+provider-native identifier, response detail, credential, exception text, or
+private artifact entered the repository, and no live request was reproduced.
+
+Search now privately classifies deadline, transport, response, projection,
+finalization, and unclassified service failures. Fail-soft match enrichment now
+privately classifies missing capability, deadline, transport, response,
+envelope, and unclassified failures while retaining only the existing fixed
+error category when one exists. Both vocabularies are closed, validated, and
+content-free. Search exceptions exclude the new field from their representation.
+
+Service stages remain distinct from G14.1A.6.4.4 per-entity projection-stage
+counts: the former identify the request-wide boundary where search or enrichment
+stopped, while the latter count entity omissions only after a valid enrichment
+envelope entered projection. Successful and per-entity-partial enrichment has
+no service-failure record; a service failure manufactures no omission count.
+
+The aggregate service does not consume either private diagnostic surface.
+Warnings, FastAPI models and responses, reports, logs, health, frontend,
+WebExtension, ordering, grouping, selection, and eligibility are unchanged.
+No request parameter, property list, language behavior, timeout, response cap,
+call budget, retry, repair, fallback, persistence, endpoint, or schema changed;
+inventory remains exactly 30 method/path operations and 30 health capabilities.
+
+Focused identity/aggregate/API coverage passed 104/104. Ruff format/lint passed
+208 files, strict mypy passed 200 source and test files, and clean plus exact
+seven-variable-hostile full pytest each passed 2,288/2,288. Changed-path,
+public-boundary, inventory, Markdown, encoding/newline, privacy, diff, and
+repository-integrity checks also passed. Frontend and WebExtension gates were
+omitted—not passed—because their production and public contracts did not
+change. All verification was offline; live provider/model, browser/real-Chrome,
+native-download, Steam, and post-hardening live acceptance were omitted—not
+passed.
+
+The complete evidence and runtime contract is in
+[Phase 6G-G14.1A.6.4.6](docs/phase_6g_g14_1a_6_4_6_privacy_safe_wikidata_search_and_match_enrichment_service_failure_stage_classification.md).
+Phase G14.1A.6.4.6 is **Closed** after verified delivery. G14.1A remains
+**Valid Fail**; Profile/Identity Gate 1 and Overall Gate 1 remain not accepted;
+G14.1B remains blocked, not eligible, and not started. The next eligible live
+action is a separately approved repository-write-free, one-search,
+privacy-safe diagnostic using only the new fixed classifications and existing
+aggregate counts.
+
+No pull request, remote feature branch, merge commit, force push, tag, Release,
+asset, or repository-metadata action is part of the material implementation.
+Delivery uses the approved direct fast-forward path and will receive the normal
+compact pushed-status correction after material read-back.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G14.1A.6.4.4 — Privacy-Safe Wikidata Match-Enrichment Projection Failure-Stage Classification and Hostile Compatibility Coverage
 
 This explicitly user-approved backend-only diagnostic-observability hardening

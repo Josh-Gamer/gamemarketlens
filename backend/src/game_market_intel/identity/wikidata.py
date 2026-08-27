@@ -10,6 +10,7 @@ import threading
 import time
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
+from dataclasses import field as dataclass_field
 from datetime import UTC, datetime
 from typing import Any, Literal, cast
 
@@ -62,6 +63,52 @@ class WikidataIdentityServiceWarning:
     message: str
 
 
+type WikidataSearchServiceFailureStage = Literal[
+    "search_deadline",
+    "search_transport",
+    "search_response",
+    "search_projection",
+    "search_finalize",
+    "search_unclassified",
+]
+type WikidataMatchEnrichmentServiceFailureStage = Literal[
+    "match_enrichment_capability",
+    "match_enrichment_deadline",
+    "match_enrichment_transport",
+    "match_enrichment_response",
+    "match_enrichment_envelope",
+    "match_enrichment_unclassified",
+]
+type WikidataIdentityServiceFailureStage = (
+    WikidataSearchServiceFailureStage | WikidataMatchEnrichmentServiceFailureStage
+)
+
+WIKIDATA_SEARCH_SERVICE_FAILURE_STAGES: tuple[
+    WikidataSearchServiceFailureStage, ...
+] = (
+    "search_deadline",
+    "search_transport",
+    "search_response",
+    "search_projection",
+    "search_finalize",
+    "search_unclassified",
+)
+WIKIDATA_MATCH_ENRICHMENT_SERVICE_FAILURE_STAGES: tuple[
+    WikidataMatchEnrichmentServiceFailureStage, ...
+] = (
+    "match_enrichment_capability",
+    "match_enrichment_deadline",
+    "match_enrichment_transport",
+    "match_enrichment_response",
+    "match_enrichment_envelope",
+    "match_enrichment_unclassified",
+)
+WIKIDATA_IDENTITY_SERVICE_FAILURE_STAGES = (
+    *WIKIDATA_SEARCH_SERVICE_FAILURE_STAGES,
+    *WIKIDATA_MATCH_ENRICHMENT_SERVICE_FAILURE_STAGES,
+)
+
+
 @dataclass(frozen=True)
 class WikidataMatchEnrichmentProjectionFailureCount:
     stage: WikidataGameProfileProjectionStage
@@ -77,6 +124,16 @@ class WikidataMatchEnrichmentProjectionFailureCount:
 
 
 @dataclass(frozen=True)
+class WikidataMatchEnrichmentServiceFailure:
+    stage: WikidataMatchEnrichmentServiceFailureStage
+    error_category: WikidataIdentityErrorCategory | None
+
+    def __post_init__(self) -> None:
+        if self.stage not in WIKIDATA_MATCH_ENRICHMENT_SERVICE_FAILURE_STAGES:
+            raise ValueError
+
+
+@dataclass(frozen=True)
 class WikidataIdentityServiceResult:
     data: WikidataIdentityResolveData
     warnings: tuple[WikidataIdentityServiceWarning, ...] = ()
@@ -84,6 +141,9 @@ class WikidataIdentityServiceResult:
     match_enrichment_projection_failure_counts: tuple[
         WikidataMatchEnrichmentProjectionFailureCount, ...
     ] = ()
+    match_enrichment_service_failure: WikidataMatchEnrichmentServiceFailure | None = (
+        None
+    )
 
 
 @dataclass(frozen=True)
@@ -102,6 +162,17 @@ class WikidataIdentityServiceError(Exception):
     message: str
     status_code: int
     field: str | None = None
+    failure_stage: WikidataIdentityServiceFailureStage | None = dataclass_field(
+        default=None,
+        repr=False,
+    )
+
+    def __post_init__(self) -> None:
+        if (
+            self.failure_stage is not None
+            and self.failure_stage not in WIKIDATA_IDENTITY_SERVICE_FAILURE_STAGES
+        ):
+            raise ValueError
 
 
 class WikidataProjectionError(Exception):
@@ -162,7 +233,12 @@ def _candidate_id(
     return f"wdc-{hashlib.sha256(payload.encode('utf-8')).hexdigest()[:12]}"
 
 
-def _validate_response_bytes(response: WikidataHttpResponse, cap: int) -> None:
+def _validate_response_bytes(
+    response: WikidataHttpResponse,
+    cap: int,
+    *,
+    failure_stage: Literal["search_response", "match_enrichment_response"],
+) -> None:
     if response.content_length is not None:
         try:
             declared = int(response.content_length, 10)
@@ -171,23 +247,31 @@ def _validate_response_bytes(response: WikidataHttpResponse, cap: int) -> None:
                 "identity_response_invalid",
                 "Wikidata returned an invalid bounded response.",
                 502,
+                failure_stage=failure_stage,
             ) from exc
         if declared < 0 or declared > cap:
             raise WikidataIdentityServiceError(
                 "identity_response_invalid",
                 "Wikidata returned an invalid bounded response.",
                 502,
+                failure_stage=failure_stage,
             )
     if len(response.body) > cap:
         raise WikidataIdentityServiceError(
             "identity_response_invalid",
             "Wikidata returned an invalid bounded response.",
             502,
+            failure_stage=failure_stage,
         )
 
 
-def _json_payload(response: WikidataHttpResponse, cap: int) -> dict[str, Any]:
-    _validate_response_bytes(response, cap)
+def _json_payload(
+    response: WikidataHttpResponse,
+    cap: int,
+    *,
+    failure_stage: Literal["search_response", "match_enrichment_response"],
+) -> dict[str, Any]:
+    _validate_response_bytes(response, cap, failure_stage=failure_stage)
     if response.status_code == 429 or (
         response.status_code != 200 and response.retry_after_present
     ):
@@ -198,6 +282,7 @@ def _json_payload(response: WikidataHttpResponse, cap: int) -> dict[str, Any]:
                 "attempted; try the explicit lookup again later."
             ),
             429,
+            failure_stage=failure_stage,
         )
     if response.status_code != 200:
         raise WikidataIdentityServiceError(
@@ -207,6 +292,7 @@ def _json_payload(response: WikidataHttpResponse, cap: int) -> dict[str, Any]:
                 "No retry was attempted."
             ),
             503,
+            failure_stage=failure_stage,
         )
     media_type = (response.content_type or "").split(";", maxsplit=1)[0].strip().lower()
     if media_type != "application/json":
@@ -214,6 +300,7 @@ def _json_payload(response: WikidataHttpResponse, cap: int) -> dict[str, Any]:
             "identity_response_invalid",
             "Wikidata returned an invalid bounded response.",
             502,
+            failure_stage=failure_stage,
         )
     try:
         payload = json.loads(response.body.decode("utf-8", "strict"))
@@ -222,12 +309,14 @@ def _json_payload(response: WikidataHttpResponse, cap: int) -> dict[str, Any]:
             "identity_response_invalid",
             "Wikidata returned an invalid bounded response.",
             502,
+            failure_stage=failure_stage,
         ) from exc
     if type(payload) is not dict:
         raise WikidataIdentityServiceError(
             "identity_response_invalid",
             "Wikidata returned an invalid bounded response.",
             502,
+            failure_stage=failure_stage,
         )
     if "error" in payload:
         error = payload["error"]
@@ -240,6 +329,7 @@ def _json_payload(response: WikidataHttpResponse, cap: int) -> dict[str, Any]:
                     "attempted; try the explicit lookup again later."
                 ),
                 429,
+                failure_stage=failure_stage,
             )
         raise WikidataIdentityServiceError(
             "identity_upstream",
@@ -248,6 +338,7 @@ def _json_payload(response: WikidataHttpResponse, cap: int) -> dict[str, Any]:
                 "No retry was attempted."
             ),
             503,
+            failure_stage=failure_stage,
         )
     return payload
 
@@ -261,6 +352,7 @@ def _search_projections(
             "identity_response_invalid",
             "Wikidata returned an invalid bounded search response.",
             502,
+            failure_stage="search_projection",
         )
     result: list[_SearchProjection] = []
     seen: set[str] = set()
@@ -403,6 +495,7 @@ def _match_enrichment_projections(
             "identity_response_invalid",
             "Wikidata returned an invalid bounded match-enrichment response.",
             502,
+            failure_stage="match_enrichment_envelope",
         )
     entities = payload.get("entities")
     if type(entities) is not dict or not set(entities).issubset(requested_qids):
@@ -410,6 +503,7 @@ def _match_enrichment_projections(
             "identity_response_invalid",
             "Wikidata returned an invalid bounded match-enrichment response.",
             502,
+            failure_stage="match_enrichment_envelope",
         )
     projected: list[WikidataMatchEnrichment] = []
     failure_counts: dict[WikidataGameProfileProjectionStage, int] = {}
@@ -466,13 +560,20 @@ class WikidataIdentityService:
         self._clock = clock
         self._active_guard = threading.Lock()
 
-    def _remaining_timeout(self, deadline: float, stage_cap: float) -> float:
+    def _remaining_timeout(
+        self,
+        deadline: float,
+        stage_cap: float,
+        *,
+        failure_stage: Literal["search_deadline", "match_enrichment_deadline"],
+    ) -> float:
         remaining = deadline - self._clock()
         if remaining <= 0:
             raise WikidataIdentityServiceError(
                 "identity_timeout",
                 "The bounded Wikidata identity lookup exceeded its overall deadline.",
                 503,
+                failure_stage=failure_stage,
             )
         return min(stage_cap, remaining)
 
@@ -482,8 +583,13 @@ class WikidataIdentityService:
         *,
         deadline: float,
         stage_cap: float,
+        deadline_failure_stage: Literal["search_deadline", "match_enrichment_deadline"],
     ) -> WikidataHttpResponse:
-        timeout_seconds = self._remaining_timeout(deadline, stage_cap)
+        timeout_seconds = self._remaining_timeout(
+            deadline,
+            stage_cap,
+            failure_stage=deadline_failure_stage,
+        )
         try:
             return await asyncio.wait_for(
                 factory(timeout_seconds), timeout=timeout_seconds
@@ -497,12 +603,17 @@ class WikidataIdentityService:
         *,
         deadline: float,
         stage_cap: float,
+        deadline_failure_stage: Literal["search_deadline", "match_enrichment_deadline"],
+        transport_failure_stage: Literal[
+            "search_transport", "match_enrichment_transport"
+        ],
     ) -> WikidataHttpResponse:
         try:
             return await self._call_stage(
                 factory,
                 deadline=deadline,
                 stage_cap=stage_cap,
+                deadline_failure_stage=deadline_failure_stage,
             )
         except WikidataTransportTimeoutError as exc:
             raise WikidataIdentityServiceError(
@@ -512,12 +623,14 @@ class WikidataIdentityService:
                     "No retry was attempted."
                 ),
                 503,
+                failure_stage=transport_failure_stage,
             ) from exc
         except WikidataTransportResponseInvalidError as exc:
             raise WikidataIdentityServiceError(
                 "identity_response_invalid",
                 "Wikidata returned an invalid bounded response.",
                 502,
+                failure_stage=transport_failure_stage,
             ) from exc
         except WikidataTransportUpstreamError as exc:
             raise WikidataIdentityServiceError(
@@ -527,6 +640,7 @@ class WikidataIdentityService:
                     "No retry was attempted."
                 ),
                 503,
+                failure_stage=transport_failure_stage,
             ) from exc
         except WikidataIdentityServiceError:
             raise
@@ -538,6 +652,7 @@ class WikidataIdentityService:
                     "No retry was attempted."
                 ),
                 503,
+                failure_stage=transport_failure_stage,
             ) from exc
 
     async def resolve(
@@ -594,33 +709,57 @@ class WikidataIdentityService:
             ),
             deadline=deadline,
             stage_cap=SEARCH_TIMEOUT_SECONDS,
+            deadline_failure_stage="search_deadline",
+            transport_failure_stage="search_transport",
         )
-        search_payload = _json_payload(search_response, SEARCH_RESPONSE_BYTES)
-        projections, partial_count = _search_projections(search_payload)
+        search_payload = _json_payload(
+            search_response,
+            SEARCH_RESPONSE_BYTES,
+            failure_stage="search_response",
+        )
+        try:
+            projections, partial_count = _search_projections(search_payload)
+        except WikidataIdentityServiceError:
+            raise
+        except Exception as exc:
+            raise WikidataIdentityServiceError(
+                "identity_response_invalid",
+                "Wikidata returned an invalid bounded search response.",
+                502,
+                failure_stage="search_unclassified",
+            ) from exc
         candidates: list[WikidataIdentityCandidate] = []
-        for projection in projections:
-            try:
-                candidates.append(
-                    WikidataIdentityCandidate(
-                        candidate_id=_candidate_id(
-                            request,
-                            projection.source_ordinal,
-                            projection.wikidata_id,
-                        ),
-                        wikidata_id=projection.wikidata_id,
-                        display_title=projection.display_title,
-                        description=projection.description,
-                        identity_provenance=WikidataIdentityProvenance(
-                            wikidata_id=projection.wikidata_id,
-                            entity_url=(
-                                "https://www.wikidata.org/wiki/"
-                                f"{projection.wikidata_id}"
+        try:
+            for projection in projections:
+                try:
+                    candidates.append(
+                        WikidataIdentityCandidate(
+                            candidate_id=_candidate_id(
+                                request,
+                                projection.source_ordinal,
+                                projection.wikidata_id,
                             ),
-                        ),
+                            wikidata_id=projection.wikidata_id,
+                            display_title=projection.display_title,
+                            description=projection.description,
+                            identity_provenance=WikidataIdentityProvenance(
+                                wikidata_id=projection.wikidata_id,
+                                entity_url=(
+                                    "https://www.wikidata.org/wiki/"
+                                    f"{projection.wikidata_id}"
+                                ),
+                            ),
+                        )
                     )
-                )
-            except (ValidationError, UnicodeError, ValueError):
-                partial_count += 1
+                except (ValidationError, UnicodeError, ValueError):
+                    partial_count += 1
+        except Exception as exc:
+            raise WikidataIdentityServiceError(
+                "identity_response_invalid",
+                "Wikidata returned an invalid bounded search response.",
+                502,
+                failure_stage="search_unclassified",
+            ) from exc
 
         try:
             data = WikidataIdentityResolveData(
@@ -632,7 +771,7 @@ class WikidataIdentityService:
                 > MAX_PROJECTED_RESPONSE_BYTES
             ):
                 raise ValueError
-        except (ValidationError, UnicodeError, ValueError) as exc:
+        except Exception as exc:
             raise WikidataIdentityServiceError(
                 "identity_response_invalid",
                 (
@@ -640,6 +779,7 @@ class WikidataIdentityService:
                     "bounded contract."
                 ),
                 502,
+                failure_stage="search_finalize",
             ) from exc
 
         warnings: list[WikidataIdentityServiceWarning] = []
@@ -664,11 +804,21 @@ class WikidataIdentityService:
         match_enrichment_projection_failure_counts: tuple[
             WikidataMatchEnrichmentProjectionFailureCount, ...
         ] = ()
+        match_enrichment_service_failure: (
+            WikidataMatchEnrichmentServiceFailure | None
+        ) = None
         if include_match_enrichment and data.candidates:
             enrichment_partial = 0
             enrichment_failed = not isinstance(
                 self._client, WikidataMatchEnrichmentClient
             )
+            if enrichment_failed:
+                match_enrichment_service_failure = (
+                    WikidataMatchEnrichmentServiceFailure(
+                        stage="match_enrichment_capability",
+                        error_category=None,
+                    )
+                )
             requested_qids = tuple(
                 candidate.wikidata_id for candidate in data.candidates
             )
@@ -683,9 +833,13 @@ class WikidataIdentityService:
                         ),
                         deadline=deadline,
                         stage_cap=MATCH_ENRICHMENT_TIMEOUT_SECONDS,
+                        deadline_failure_stage="match_enrichment_deadline",
+                        transport_failure_stage="match_enrichment_transport",
                     )
                     enrichment_payload = _json_payload(
-                        enrichment_response, MATCH_ENRICHMENT_RESPONSE_BYTES
+                        enrichment_response,
+                        MATCH_ENRICHMENT_RESPONSE_BYTES,
+                        failure_stage="match_enrichment_response",
                     )
                     (
                         match_enrichments,
@@ -696,8 +850,31 @@ class WikidataIdentityService:
                         requested_qids,
                         request.language,
                     )
-                except WikidataIdentityServiceError:
+                except WikidataIdentityServiceError as exc:
                     enrichment_failed = True
+                    failure_stage = exc.failure_stage
+                    if (
+                        failure_stage
+                        not in WIKIDATA_MATCH_ENRICHMENT_SERVICE_FAILURE_STAGES
+                    ):
+                        failure_stage = "match_enrichment_unclassified"
+                    match_enrichment_service_failure = (
+                        WikidataMatchEnrichmentServiceFailure(
+                            stage=cast(
+                                WikidataMatchEnrichmentServiceFailureStage,
+                                failure_stage,
+                            ),
+                            error_category=exc.category,
+                        )
+                    )
+                except Exception:
+                    enrichment_failed = True
+                    match_enrichment_service_failure = (
+                        WikidataMatchEnrichmentServiceFailure(
+                            stage="match_enrichment_unclassified",
+                            error_category="identity_response_invalid",
+                        )
+                    )
             if enrichment_failed or enrichment_partial:
                 warnings.append(
                     WikidataIdentityServiceWarning(
@@ -715,4 +892,5 @@ class WikidataIdentityService:
             match_enrichment_projection_failure_counts=(
                 match_enrichment_projection_failure_counts
             ),
+            match_enrichment_service_failure=match_enrichment_service_failure,
         )

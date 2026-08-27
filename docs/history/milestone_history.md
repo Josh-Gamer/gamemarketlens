@@ -29,6 +29,58 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G14.1A.6.4.6 delivered
+
+G14.1A.6.4.6 is an explicitly user-approved backend-only bounded
+diagnostic-observability and offline hostile-compatibility slice. It starts from
+clean pushed `main` `d776eb8e54aa288d350d639e1ca570f7a03a6759`, tree
+`4334ca85c1d739e2d706b7bf8130519ec5de3b60`, sole parent
+`40eb3b0f34dc6ff92561a068b2d7bdea5ae90c29`, with local/tracking/direct/GitHub
+authority aligned and a clean tracked tree and index.
+
+Two sanitized external observations showed that the existing category and
+per-entity omission counts could not locate every service-level stop. One
+completed both Wikidata transports with zero enrichments and zero omission
+counts; a later fresh attempt stopped at search as `identity_rate_limited`.
+They remain motivation only. No provider-native identifier, raw response,
+credential, exception detail, or private artifact was retained or replayed.
+
+The Wikidata identity service now owns two closed content-free private
+vocabularies. Search distinguishes deadline, transport, response, projection,
+finalization, and unclassified boundaries on the existing safe exception.
+Fail-soft match enrichment distinguishes missing capability, deadline,
+transport, response, invalid envelope, and unclassified boundaries, paired only
+with the existing fixed error category when one exists. Search exception
+representations omit the new field.
+
+These service-level records remain separate from G14.1A.6.4.4 per-entity
+projection-stage counts and never manufacture candidate-level attribution or
+omission counts. Aggregate/API owners do not consume them. Public warnings,
+schemas, response keys, reports, logs, health, requests, matching, eligibility,
+frontend, and WebExtension production remain unchanged; inventory remains
+exactly 30/30.
+
+Focused identity/aggregate/API coverage passed 104/104. Ruff format/lint passed
+208 files, strict mypy passed 200 source and test files, and clean plus exact
+seven-variable-hostile full pytest each passed 2,288/2,288. Static
+public-boundary, inventory, Markdown, encoding/newline, privacy, diff, and
+repository-integrity gates passed. Frontend/WebExtension, live provider/model,
+browser/real-Chrome/native-download, Steam, and post-hardening acceptance were
+omitted—not passed.
+
+G14.1A.6.4.6 is Closed after verified delivery. G14.1A remains **Valid Fail**;
+Profile/Identity Gate 1 and Overall Gate 1 remain not accepted; G14.1B remains
+blocked, not eligible, and not started. A new privacy-safe one-search live
+diagnostic remains separately gated.
+
+No pull request, remote feature branch, merge commit, force push, tag, Release,
+asset, or repository-metadata action is part of the material implementation.
+Delivery uses direct fast-forward and receives the normal compact pushed-status
+correction after material read-back.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G14.1A.6.4.4 delivered
 
 G14.1A.6.4.4 is an explicitly user-approved backend-only bounded diagnostic-

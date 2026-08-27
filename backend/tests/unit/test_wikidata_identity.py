@@ -10,10 +10,16 @@ from pydantic import ValidationError
 
 import game_market_intel.identity.wikidata as wikidata_identity
 from game_market_intel.identity.wikidata import (
+    WIKIDATA_IDENTITY_SERVICE_FAILURE_STAGES,
+    WIKIDATA_MATCH_ENRICHMENT_SERVICE_FAILURE_STAGES,
+    WIKIDATA_SEARCH_SERVICE_FAILURE_STAGES,
     WikidataIdentityService,
     WikidataIdentityServiceError,
+    WikidataIdentityServiceFailureStage,
     WikidataIdentityServiceResult,
     WikidataMatchEnrichmentProjectionFailureCount,
+    WikidataMatchEnrichmentServiceFailure,
+    WikidataMatchEnrichmentServiceFailureStage,
 )
 from game_market_intel.identity.wikidata_models import WikidataIdentityResolveRequest
 from game_market_intel.identity.wikidata_transport import (
@@ -235,6 +241,7 @@ def test_happy_path_projects_lightweight_rows_in_one_call_without_reordering() -
     assert result.data.attribution.license == "CC0"
     assert result.warnings == ()
     assert result.match_enrichment_projection_failure_counts == ()
+    assert result.match_enrichment_service_failure is None
 
 
 def test_matching_mode_enriches_at_most_five_candidates_in_one_batch() -> None:
@@ -259,6 +266,7 @@ def test_matching_mode_enriches_at_most_five_candidates_in_one_batch() -> None:
     assert client.calls[1][1:3] == (("Q101",), "zh-Hans")
     assert result.warnings == ()
     assert result.match_enrichment_projection_failure_counts == ()
+    assert result.match_enrichment_service_failure is None
     assert len(result.match_enrichments) == 1
     enrichment = result.match_enrichments[0]
     assert enrichment.wikidata_id == "Q101"
@@ -364,6 +372,62 @@ def test_projection_failure_count_is_frozen_stage_and_count_only() -> None:
             )
 
 
+def test_service_failure_vocabulary_and_match_failure_shape_are_frozen() -> None:
+    assert WIKIDATA_SEARCH_SERVICE_FAILURE_STAGES == (
+        "search_deadline",
+        "search_transport",
+        "search_response",
+        "search_projection",
+        "search_finalize",
+        "search_unclassified",
+    )
+    assert WIKIDATA_MATCH_ENRICHMENT_SERVICE_FAILURE_STAGES == (
+        "match_enrichment_capability",
+        "match_enrichment_deadline",
+        "match_enrichment_transport",
+        "match_enrichment_response",
+        "match_enrichment_envelope",
+        "match_enrichment_unclassified",
+    )
+    assert WIKIDATA_IDENTITY_SERVICE_FAILURE_STAGES == (
+        *WIKIDATA_SEARCH_SERVICE_FAILURE_STAGES,
+        *WIKIDATA_MATCH_ENRICHMENT_SERVICE_FAILURE_STAGES,
+    )
+    assert tuple(
+        field.name for field in fields(WikidataMatchEnrichmentServiceFailure)
+    ) == (
+        "stage",
+        "error_category",
+    )
+    failure = WikidataMatchEnrichmentServiceFailure(
+        stage="match_enrichment_response",
+        error_category="identity_response_invalid",
+    )
+    assert repr(failure) == (
+        "WikidataMatchEnrichmentServiceFailure("
+        "stage='match_enrichment_response', "
+        "error_category='identity_response_invalid')"
+    )
+    with pytest.raises(ValueError):
+        WikidataMatchEnrichmentServiceFailure(
+            stage=cast(
+                WikidataMatchEnrichmentServiceFailureStage,
+                "PRIVATE_INVALID_STAGE",
+            ),
+            error_category="identity_response_invalid",
+        )
+    with pytest.raises(ValueError):
+        WikidataIdentityServiceError(
+            "identity_response_invalid",
+            "Safe generic error.",
+            502,
+            failure_stage=cast(
+                WikidataIdentityServiceFailureStage,
+                "PRIVATE_INVALID_STAGE",
+            ),
+        )
+
+
 def test_one_failed_entity_retains_one_success_and_counts_only_fixed_stage() -> None:
     failed = _match_entity("Q101")
     failed["aliases"]["en"][0]["source-language"] = "en"
@@ -393,6 +457,7 @@ def test_one_failed_entity_retains_one_success_and_counts_only_fixed_stage() -> 
         (count.stage, count.omitted_entity_count)
         for count in result.match_enrichment_projection_failure_counts
     ] == [("aliases", 1)]
+    assert result.match_enrichment_service_failure is None
     assert [warning.category for warning in result.warnings] == ["identity_partial"]
 
 
@@ -612,6 +677,116 @@ def test_matching_enrichment_failure_retains_discovery_candidates_safely() -> No
     assert [warning.category for warning in result.warnings] == ["identity_partial"]
     assert "Q101" not in result.warnings[0].message
     assert result.match_enrichment_projection_failure_counts == ()
+    assert result.match_enrichment_service_failure == (
+        WikidataMatchEnrichmentServiceFailure(
+            stage="match_enrichment_transport",
+            error_category="identity_timeout",
+        )
+    )
+
+
+@pytest.mark.parametrize(
+    ("match_enrichment", "expected_stage", "expected_category"),
+    [
+        (
+            _response({}, 429),
+            "match_enrichment_response",
+            "identity_rate_limited",
+        ),
+        (
+            _response({}, content_type="text/html"),
+            "match_enrichment_response",
+            "identity_response_invalid",
+        ),
+        (
+            _response({"unexpected": "PRIVATE_SYNTHETIC_ENVELOPE"}),
+            "match_enrichment_envelope",
+            "identity_response_invalid",
+        ),
+    ],
+)
+def test_matching_enrichment_service_failures_are_fixed_and_private(
+    match_enrichment: WikidataHttpResponse,
+    expected_stage: str,
+    expected_category: str,
+) -> None:
+    client = FakeClient(
+        _response({"search": [{"id": "Q101", "label": "PRIVATE_SYNTHETIC_TITLE"}]}),
+        match_enrichment,
+    )
+
+    result = _resolve_for_matching(client)
+
+    assert len(result.data.candidates) == 1
+    assert result.match_enrichments == ()
+    assert result.match_enrichment_projection_failure_counts == ()
+    assert result.match_enrichment_service_failure is not None
+    assert result.match_enrichment_service_failure.stage == expected_stage
+    assert result.match_enrichment_service_failure.error_category == expected_category
+    safe_diagnostic = repr(result.match_enrichment_service_failure)
+    assert "PRIVATE_SYNTHETIC_TITLE" not in safe_diagnostic
+    assert "PRIVATE_SYNTHETIC_ENVELOPE" not in safe_diagnostic
+    assert [warning.category for warning in result.warnings] == ["identity_partial"]
+
+
+def test_matching_enrichment_deadline_is_fixed_and_retains_discovery() -> None:
+    times = iter((0.0, 0.0, 15.0))
+    client = FakeClient(
+        _response({"search": [{"id": "Q101", "label": "PRIVATE_SYNTHETIC_TITLE"}]}),
+        _response({"entities": {"Q101": _match_entity("Q101")}}),
+    )
+    request = WikidataIdentityResolveRequest(
+        game_name="Synthetic Quest",
+        language="en",
+    )
+
+    result = asyncio.run(
+        WikidataIdentityService(client, clock=lambda: next(times)).resolve_for_matching(
+            request
+        )
+    )
+
+    assert len(result.data.candidates) == 1
+    assert [call[0] for call in client.calls] == ["search"]
+    assert result.match_enrichment_service_failure == (
+        WikidataMatchEnrichmentServiceFailure(
+            stage="match_enrichment_deadline",
+            error_category="identity_timeout",
+        )
+    )
+
+
+def test_unexpected_matching_enrichment_failure_uses_fixed_unclassified_stage(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def fail_private(*_args: Any, **_kwargs: Any) -> Any:
+        raise RuntimeError("PRIVATE_SYNTHETIC_MATCH_SERVICE_FAILURE")
+
+    monkeypatch.setattr(
+        wikidata_identity,
+        "_match_enrichment_projections",
+        fail_private,
+    )
+    client = FakeClient(
+        _response({"search": [{"id": "Q101", "label": "PRIVATE_SYNTHETIC_TITLE"}]}),
+        _response({"entities": {"Q101": _match_entity("Q101")}}),
+    )
+
+    result = _resolve_for_matching(client)
+
+    assert len(result.data.candidates) == 1
+    assert result.match_enrichments == ()
+    assert result.match_enrichment_projection_failure_counts == ()
+    assert result.match_enrichment_service_failure == (
+        WikidataMatchEnrichmentServiceFailure(
+            stage="match_enrichment_unclassified",
+            error_category="identity_response_invalid",
+        )
+    )
+    assert "PRIVATE_SYNTHETIC_MATCH_SERVICE_FAILURE" not in repr(
+        result.match_enrichment_service_failure
+    )
+    assert [warning.category for warning in result.warnings] == ["identity_partial"]
 
 
 def test_search_only_client_remains_compatible_and_matching_degrades_safely() -> None:
@@ -638,6 +813,12 @@ def test_search_only_client_remains_compatible_and_matching_degrades_safely() ->
     assert result.match_enrichments == ()
     assert [warning.category for warning in result.warnings] == ["identity_partial"]
     assert result.match_enrichment_projection_failure_counts == ()
+    assert result.match_enrichment_service_failure == (
+        WikidataMatchEnrichmentServiceFailure(
+            stage="match_enrichment_capability",
+            error_category=None,
+        )
+    )
 
 
 def test_duplicate_qids_keep_first_ordinal_and_candidate_id_is_deterministic() -> None:
@@ -710,6 +891,7 @@ def test_more_than_five_search_rows_fail_closed_after_one_call() -> None:
 
     assert captured.value.category == "identity_response_invalid"
     assert captured.value.status_code == 502
+    assert captured.value.failure_stage == "search_projection"
     assert [call[0] for call in client.calls] == ["search"]
 
 
@@ -724,19 +906,35 @@ def test_empty_search_stops_after_one_call() -> None:
 
 
 @pytest.mark.parametrize(
-    ("response", "category", "status_code"),
+    ("response", "category", "status_code", "failure_stage"),
     [
-        (_response({}, 429), "identity_rate_limited", 429),
-        (_response({}, 503, retry_after_present=True), "identity_rate_limited", 429),
-        (_response({}, 500), "identity_upstream", 503),
-        (_response({}, content_type="text/html"), "identity_response_invalid", 502),
-        (_response({"error": {"code": "maxlag"}}), "identity_rate_limited", 429),
+        (_response({}, 429), "identity_rate_limited", 429, "search_response"),
+        (
+            _response({}, 503, retry_after_present=True),
+            "identity_rate_limited",
+            429,
+            "search_response",
+        ),
+        (_response({}, 500), "identity_upstream", 503, "search_response"),
+        (
+            _response({}, content_type="text/html"),
+            "identity_response_invalid",
+            502,
+            "search_response",
+        ),
+        (
+            _response({"error": {"code": "maxlag"}}),
+            "identity_rate_limited",
+            429,
+            "search_response",
+        ),
     ],
 )
 def test_safe_error_categories_are_deterministic(
     response: WikidataHttpResponse,
     category: str,
     status_code: int,
+    failure_stage: str,
 ) -> None:
     client = FakeClient(response)
 
@@ -745,6 +943,7 @@ def test_safe_error_categories_are_deterministic(
 
     assert captured.value.category == category
     assert captured.value.status_code == status_code
+    assert captured.value.failure_stage == failure_stage
     assert [call[0] for call in client.calls] == ["search"]
 
 
@@ -762,7 +961,60 @@ def test_transport_timeout_is_safe_and_never_retried() -> None:
         _resolve(client)
 
     assert captured.value.category == "identity_timeout"
+    assert captured.value.failure_stage == "search_transport"
     assert len(client.calls) == 1
+
+
+def test_search_deadline_is_classified_before_transport_invocation() -> None:
+    times = iter((0.0, 7.0))
+    client = FakeClient(_response({"search": []}))
+    request = WikidataIdentityResolveRequest(
+        game_name="Synthetic Quest",
+        language="en",
+    )
+
+    with pytest.raises(WikidataIdentityServiceError) as captured:
+        asyncio.run(
+            WikidataIdentityService(client, clock=lambda: next(times)).resolve(request)
+        )
+
+    assert captured.value.category == "identity_timeout"
+    assert captured.value.failure_stage == "search_deadline"
+    assert client.calls == []
+
+
+@pytest.mark.parametrize(
+    ("owner", "expected_stage"),
+    [
+        ("projection", "search_unclassified"),
+        ("finalize", "search_finalize"),
+    ],
+)
+def test_unexpected_search_service_failures_are_safely_classified(
+    monkeypatch: pytest.MonkeyPatch,
+    owner: str,
+    expected_stage: str,
+) -> None:
+    def fail_private(*_args: Any, **_kwargs: Any) -> Any:
+        raise RuntimeError("PRIVATE_SYNTHETIC_SEARCH_SERVICE_FAILURE")
+
+    if owner == "projection":
+        monkeypatch.setattr(wikidata_identity, "_search_projections", fail_private)
+    else:
+        monkeypatch.setattr(
+            wikidata_identity,
+            "WikidataIdentityResolveData",
+            fail_private,
+        )
+    client = FakeClient(_response({"search": []}))
+
+    with pytest.raises(WikidataIdentityServiceError) as captured:
+        _resolve(client)
+
+    assert captured.value.category == "identity_response_invalid"
+    assert captured.value.failure_stage == expected_stage
+    assert "PRIVATE_SYNTHETIC_SEARCH_SERVICE_FAILURE" not in repr(captured.value)
+    assert [call[0] for call in client.calls] == ["search"]
 
 
 def test_one_active_lookup_guard_is_independent_and_released() -> None:
