@@ -103,8 +103,14 @@ def _igdb_profile() -> ProjectedIgdbGameProfile:
                 "id": 1942,
                 "name": "Synthetic Quest",
                 "url": "https://www.igdb.com/games/synthetic-quest",
-                "summary": "A bounded synthetic profile.",
-                "storyline": "A bounded synthetic storyline.",
+                "summary": (
+                    "A bounded synthetic profile.\r\n"
+                    "Its second paragraph remains source-backed."
+                ),
+                "storyline": (
+                    "A bounded synthetic storyline.\r"
+                    "Its second paragraph remains source-backed."
+                ),
                 "genres": [{"name": "Adventure"}],
                 "game_modes": [{"name": "Single player"}],
                 "themes": [{"name": "Fantasy"}],
@@ -469,7 +475,35 @@ def test_combined_report_has_three_deterministic_groups_and_two_calls() -> None:
     assert len(openai.responses.calls) == 2
     assert [call["store"] for call in openai.responses.calls] == [False, False]
     assert data["run_metadata"]["provider_call_count"] == 2
+    extraction_input = openai.responses.calls[0]["input"]
+    assert isinstance(extraction_input, str)
+    extraction_payload = _tagged(extraction_input, "untrusted_research_text_segments")
+    igdb_extraction_source = next(
+        source
+        for source in extraction_payload["sources"]
+        if source["source_type"] == "igdb_game_profile"
+    )
+    igdb_segments = {
+        segment["segment_kind"]: segment["text"]
+        for segment in igdb_extraction_source["segments"]
+    }
+    assert igdb_segments == {
+        "summary": (
+            "A bounded synthetic profile.\nIts second paragraph remains source-backed."
+        ),
+        "storyline": (
+            "A bounded synthetic storyline.\n"
+            "Its second paragraph remains source-backed."
+        ),
+    }
     sources = export["report"]["source_records"]
+    expected_igdb_content = _igdb_profile().content_text
+    assert "\r" not in expected_igdb_content
+    assert "\\n" in expected_igdb_content
+    assert sources[0]["source_type"] == "igdb_game_profile"
+    assert [source["source_type"] for source in sources] == (
+        ["igdb_game_profile", "wikidata_game_profile"]
+    )
     assert sources[0]["time_scope"] == (
         "Current G11C exact-ID IGDB game-profile snapshot"
     )

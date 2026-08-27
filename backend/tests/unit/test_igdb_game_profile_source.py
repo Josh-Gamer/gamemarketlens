@@ -144,6 +144,84 @@ def test_adapter_uses_the_exact_one_game_query_and_projects_one_bounded_source()
     assert len(profile.content_text) <= 8_000
 
 
+@pytest.mark.parametrize("field", ["summary", "storyline"])
+@pytest.mark.parametrize(
+    ("received", "projected"),
+    [
+        ("First paragraph.\nSecond paragraph.", "First paragraph.\nSecond paragraph."),
+        (
+            "First paragraph.\r\nSecond paragraph.",
+            "First paragraph.\nSecond paragraph.",
+        ),
+        ("First paragraph.\rSecond paragraph.", "First paragraph.\nSecond paragraph."),
+        ("Cafe\u0301.\nSecond paragraph.", "Caf\u00e9.\nSecond paragraph."),
+    ],
+)
+def test_long_text_accepts_and_canonicalizes_paragraph_line_breaks(
+    field: str,
+    received: str,
+    projected: str,
+) -> None:
+    game = _game()
+    game[field] = received
+
+    profile = project_igdb_game_profile([game], 1942, retrieved_at=_NOW)
+
+    assert getattr(profile.structured_projection, field) == projected
+    assert json.loads(profile.content_text)[field] == projected
+    assert "\r" not in profile.content_text
+    assert "\\n" in profile.content_text
+    assert "\n" not in profile.content_text
+
+
+@pytest.mark.parametrize("field", ["summary", "storyline"])
+@pytest.mark.parametrize(
+    "unsafe",
+    ["\x00", "\t", "\x01", "\x1f", "\x7f", "\ud800"],
+)
+def test_long_text_still_rejects_non_line_break_controls_and_surrogates(
+    field: str,
+    unsafe: str,
+) -> None:
+    game = _game()
+    game[field] = f"First paragraph.{unsafe}Second paragraph."
+
+    with pytest.raises(IgdbGameProfileProjectionError):
+        project_igdb_game_profile([game], 1942, retrieved_at=_NOW)
+
+
+@pytest.mark.parametrize("field", ["summary", "storyline"])
+def test_long_text_rejects_empty_content_after_line_break_normalization(
+    field: str,
+) -> None:
+    game = _game()
+    game[field] = "\r\n\r\n"
+
+    with pytest.raises(IgdbGameProfileProjectionError):
+        project_igdb_game_profile([game], 1942, retrieved_at=_NOW)
+
+
+@pytest.mark.parametrize("field", ["summary", "storyline"])
+def test_long_text_retains_receive_and_projection_bounds(field: str) -> None:
+    game = _game()
+    game[field] = "\U0001f600" * 6_000
+
+    profile = project_igdb_game_profile([game], 1942, retrieved_at=_NOW)
+
+    assert getattr(profile.structured_projection, field) == "\U0001f600" * 2_000
+    event = next(
+        item
+        for item in profile.limitation_events
+        if item.kind == "long_text_truncated" and item.field == field
+    )
+    assert event.received_scalars == 6_000
+    assert event.projected_scalars == 2_000
+
+    game[field] = "x" * 6_001
+    with pytest.raises(IgdbGameProfileProjectionError):
+        project_igdb_game_profile([game], 1942, retrieved_at=_NOW)
+
+
 @pytest.mark.parametrize(
     ("field", "label_field", "label"),
     [

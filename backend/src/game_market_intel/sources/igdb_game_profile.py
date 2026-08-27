@@ -7,6 +7,7 @@ import json
 import re
 import threading
 import time
+import unicodedata
 from collections.abc import Awaitable, Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -306,6 +307,39 @@ def _optional_text(
     )
 
 
+def _normalize_long_text(value: Any) -> str:
+    """Normalize IGDB narrative text while preserving canonical paragraphs."""
+
+    if type(value) is not str:
+        raise IgdbGameProfileProjectionError
+    if any(
+        (ord(character) <= 0x1F and character not in {"\r", "\n"})
+        or ord(character) == 0x7F
+        or 0xD800 <= ord(character) <= 0xDFFF
+        for character in value
+    ):
+        raise IgdbGameProfileProjectionError
+    normalized = unicodedata.normalize(
+        "NFC", value.replace("\r\n", "\n").replace("\r", "\n")
+    ).strip()
+    if any(
+        (ord(character) <= 0x1F and character != "\n")
+        or ord(character) == 0x7F
+        or 0xD800 <= ord(character) <= 0xDFFF
+        for character in normalized
+    ):
+        raise IgdbGameProfileProjectionError
+    if not 1 <= len(normalized) <= SUMMARY_RECEIVE_SCALARS:
+        raise IgdbGameProfileProjectionError
+    try:
+        encoded = normalized.encode("utf-8", "strict")
+    except UnicodeEncodeError as exc:
+        raise IgdbGameProfileProjectionError from exc
+    if len(encoded) > SUMMARY_RECEIVE_BYTES:
+        raise IgdbGameProfileProjectionError
+    return normalized
+
+
 def _project_long_text(
     value: Any,
     field: str,
@@ -314,11 +348,7 @@ def _project_long_text(
 ) -> str | None:
     if value is None:
         return None
-    received = _text(
-        value,
-        maximum_scalars=SUMMARY_RECEIVE_SCALARS,
-        maximum_bytes=SUMMARY_RECEIVE_BYTES,
-    )
+    received = _normalize_long_text(value)
     if len(received) <= SUMMARY_PROJECTED_SCALARS:
         return received
     limitations.append(

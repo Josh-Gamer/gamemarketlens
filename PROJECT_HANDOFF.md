@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-08-27
+Last updated: 2026-08-28
 
 ## Authority and repository baseline
 
@@ -9,6 +9,63 @@ Repository: [Josh-Gamer/game-market-intelligence-agent](https://github.com/Josh-
 Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
+
+## Phase 6G-G14.1A.6.4.15 — IGDB Exact-Profile Long-Text Line-Break Compatibility Correction
+
+This explicitly user-approved backend runtime correction starts from clean
+pushed `main` `d47696060ed60f84ea5de332ba6af1a2220a0cb3`, tree
+`703827466ccdc93dc7eee7091b93081c15d5efe7`, sole parent
+`375eaf8a842ae4c8653af730d7418c7e6400b897`. Local `main`, tracking,
+native direct-remote, and GitHub connector authority agreed before local-only
+feature branch
+`codex/phase-6g-g14-1a-6-4-15-igdb-long-text-line-breaks` was created.
+
+The repository-write-free post-G14.1A.6.4.13 acceptance selected the explicit
+2023 remake after a successful Wikidata + IGDB aggregate search. Report-time
+IGDB exact-profile revalidation failed with the safe
+`source_response_invalid` result while Wikidata and both bounded model stages
+completed, so the truthful report was `wikidata_partial` with only the Wikidata
+Source Record. A separately approved read-only diagnosis localized the failure
+to the IGDB exact-profile projector: the otherwise bounded summary contained one
+LF paragraph break, and deleting only `summary` made the complete response
+project successfully. No raw payload, long text, credential, token, provider ID,
+private exception, download, or machine path enters the repository.
+
+Only the private IGDB `summary/storyline` long-text path now accepts paragraph
+line breaks. CRLF and lone CR canonicalize to LF; internal LF is preserved.
+NUL, Tab, every other C0 control, DEL, surrogates, wrong types, empty normalized
+text, and the existing receive bounds still fail atomically. NFC, the existing
+6,000-scalar / 24,000-byte receive bounds, the existing 2,000-scalar projection
+cap, and typed truncation events remain fixed. The global strict
+`normalize_bounded_text` authority and every ordinary IGDB text field remain
+unchanged.
+
+The directly owning unit and combined API files pass 104/104 tests. Ruff
+format/lint pass over 200 files; strict mypy passes over 200 source and test
+files; clean and exact seven-variable-hostile full pytest each pass
+2,339/2,339; and the exact inventory gate passes 2/2 at 30 operations / 30
+capabilities. The hostile full run emitted one non-failing Pydantic warning from
+an unrelated concurrent Project Records test; its exact hostile
+warning-as-error rerun passed 1/1 without a warning. Neither run triggered the
+network nor OpenAI construction guard. Frontend/WebExtension,
+browser/real-Chrome, native-download, Steam, model, live-provider, and live
+post-correction acceptance gates are omitted—not passed.
+
+Requests, provider queries, call budgets, retry behavior, credential lifecycle,
+public schemas, Source Record and report contracts, matching, persistence,
+frontend, and the exact 30/30 inventory remain unchanged. No live provider or
+model call and no repository `.env` access is part of this implementation.
+
+The complete runtime and safety contract is in
+[Phase 6G-G14.1A.6.4.15](docs/phase_6g_g14_1a_6_4_15_igdb_exact_profile_long_text_line_break_compatibility_correction.md).
+Implementation is verified on the local feature branch; direct fast-forward
+delivery is pending. Offline correction does not predetermine the live gate.
+G14.1A remains **Valid Fail** pending a separately approved post-delivery live
+acceptance; Profile/Identity Gate 1 and Overall Gate 1 remain not accepted, and
+G14.1B remains blocked, not eligible, and not started.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
 
 ## Phase 6G-G14.1A.6.4.13 — Wikidata P9043 Qualifier Projection and Pair-Relative Parent-Context Correction
 

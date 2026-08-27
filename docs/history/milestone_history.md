@@ -29,6 +29,51 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G14.1A.6.4.15 implementation verified
+
+G14.1A.6.4.15 is an explicitly user-approved backend runtime correction starting
+from clean pushed `main` `d47696060ed60f84ea5de332ba6af1a2220a0cb3`, tree
+`703827466ccdc93dc7eee7091b93081c15d5efe7`, sole parent
+`375eaf8a842ae4c8653af730d7418c7e6400b897`, with local, tracking,
+native direct-remote, and GitHub connector authority aligned.
+
+The repository-write-free post-G14.1A.6.4.13 acceptance selected the 2023 remake
+from a successful Wikidata + IGDB search but published only Wikidata after the
+IGDB exact-profile projector returned the existing safe
+`source_response_invalid` result. A separately approved read-only live diagnosis
+proved that the otherwise bounded summary failed solely because it contained one
+ordinary LF paragraph break. Removing only `summary` made the full exact-profile
+projection pass. No raw provider response, long text, credential, token, provider
+identifier, private exception, download, or machine path enters the repository.
+
+The correction adds one private normalizer used only by IGDB `summary` and
+`storyline`. It canonicalizes CRLF and lone CR to LF and preserves internal LF,
+while still rejecting NUL, Tab, all other C0 controls, DEL, surrogates, invalid
+types, empty normalized content, and bound violations. NFC, the 6,000-scalar /
+24,000-byte receive bounds, 2,000-scalar projection cap, and typed truncation
+events remain unchanged. The global text normalizer is not loosened.
+
+The two directly owning test files pass 104/104. Ruff format/lint pass over 200
+files; strict mypy passes over 200 source and test files; clean and exact
+seven-variable-hostile full pytest each pass 2,339/2,339; and the exact inventory
+gate passes 2/2 at 30 operations / 30 capabilities. The hostile run's one
+non-failing unrelated Pydantic warning did not reproduce in an exact hostile
+warning-as-error 1/1 rerun. No network or OpenAI guard fired. Frontend,
+WebExtension, browser, live-provider/model, native-download, and Steam gates are
+omitted—not passed. Requests, provider calls, retry behavior, public schemas,
+reports, persistence, frontend, and inventory remain unchanged.
+
+The complete contract is
+[Phase 6G-G14.1A.6.4.15](../phase_6g_g14_1a_6_4_15_igdb_exact_profile_long_text_line_break_compatibility_correction.md).
+Implementation is verified on the local feature branch; default direct
+fast-forward delivery is pending. Offline implementation does not predetermine
+the live gate. G14.1A remains **Valid Fail**; Profile/Identity Gate 1 and Overall
+Gate 1 remain not accepted, and G14.1B remains blocked, not eligible, and not
+started.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G14.1A.6.4.13 delivered
 
 G14.1A.6.4.13 is an explicitly user-approved backend runtime correction starting

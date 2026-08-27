@@ -374,6 +374,14 @@ IGDB member's `parent_game` presence veto. `version_title`, `version_parent`,
 title/year-only parent context, identifier ambiguity, non-game conflict, and all
 other distinct-work protections remain unchanged; the parent relation remains
 published as a note or edge to the related third record.
+G14.1A.6.4.15 keeps the exact IGDB request, source schema, and report ownership
+fixed while giving only exact-profile `summary` and `storyline` a private
+paragraph-aware text normalizer. CRLF and lone CR canonicalize to LF and internal
+LF is preserved; NUL, Tab, other C0 controls, DEL, surrogates, invalid or empty
+text, and the existing receive bounds remain atomic projection failures. The
+existing 2,000-scalar projection cap and typed truncation event remain fixed.
+The shared strict text normalizer and all ordinary IGDB text fields are
+unchanged.
 Maintenance.10C keeps those transport and aggregation boundaries fixed while making
 their public terminal semantics precise. Token-stage timeout, no-trusted-response
 transport failure, and invalid bounded response retain separate existing categories
