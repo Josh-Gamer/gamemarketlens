@@ -58,11 +58,32 @@ model call and no repository `.env` access is part of this implementation.
 
 The complete runtime and safety contract is in
 [Phase 6G-G14.1A.6.4.15](docs/phase_6g_g14_1a_6_4_15_igdb_exact_profile_long_text_line_break_compatibility_correction.md).
-Implementation is verified on the local feature branch; direct fast-forward
-delivery is pending. Offline correction does not predetermine the live gate.
-G14.1A remains **Valid Fail** pending a separately approved post-delivery live
-acceptance; Profile/Identity Gate 1 and Overall Gate 1 remain not accepted, and
-G14.1B remains blocked, not eligible, and not started.
+
+The material delivery is commit
+`3accebe29e3a8011415bc2c2c21d0a28174fd71b` (`fix: accept IGDB profile
+paragraph breaks`), tree `f5a333567b37c767c874d0df6296edf618e389b7`, sole
+parent `d47696060ed60f84ea5de332ba6af1a2220a0cb3`. Its exact seven-file
+diff is 389 insertions and eight deletions. The registered clean `main` worktree
+fast-forwarded without a merge commit and first-pushed only `main`. Native fresh-
+fetch, `FETCH_HEAD`, local, tracking, and direct-remote read-back aligned at the
+material SHA with ahead/behind `0/0`; the remote branch inventory contained only
+`main`. GitHub connector read-back resolved the same commit, title, seven-file
+comparison, and one-ahead/zero-behind relationship to the starting baseline.
+The feature branch remains clean and local-only, and no transport recovery was
+needed.
+
+Delivery used the default direct fast-forward path. No remote feature branch,
+pull request, merge commit, force push, tag, Release, asset, or repository-
+metadata action was part of the slice. Offline correction does not predetermine
+the live gate. G14.1A remains **Valid Fail** pending a separately approved post-
+delivery live acceptance; Profile/Identity Gate 1 and Overall Gate 1 remain not
+accepted, and G14.1B remains blocked, not eligible, and not started.
+
+This compact correction changes exactly this handoff and
+`docs/history/milestone_history.md` and uses commit title `docs: record Phase
+6G-G14.1A.6.4.15 push status`. Its own final pushed SHA is intentionally not
+self-recorded; second-push native/direct reconciliation is the non-recursive
+final authority read-back.
 
 Delivery was authorized, but no executable tag or Release contract was part of
 this slice.
