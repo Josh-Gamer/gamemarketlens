@@ -336,6 +336,14 @@ Database roles are separated:
 Operator/admin actions use explicit purpose-limited service methods and safe audit
 events. The ordinary runtime role never receives blanket `BYPASSRLS`.
 
+[Phase 6G-G16E](phase_6g_g16e_transaction_scoped_ownership_context_database_role_grant_pre_auth_resolution_and_row_level_security_architecture_freeze.md)
+is now the exact subordinate authority for role topology, transaction-local
+context, pre-auth functions, per-table RLS, Alembic versus deployment/IaC
+ownership, managed-PostgreSQL portability, and the real-database security test
+matrix. G16A's broad selection of explicit owner predicates plus RLS, a
+`NOBYPASSRLS` runtime, separate migration and backup roles, and short transactions
+remains unchanged. G16E is planning only and implements none of those controls.
+
 ## 13. Alembic and schema evolution
 
 The target has one Alembic environment and exactly one linear head at every
@@ -458,33 +466,54 @@ stack traces, and paths.
 ```mermaid
 flowchart TD
     G15["G15 planning rebaseline"]
-    AUTHPLAN["Auth/security architecture"]
-    DBPLAN["PostgreSQL/migration architecture<br/>G16A"]
-    METHODS["Provider-method decisions"]
-    DB["Bounded database foundation"]
-    AUTH["Bounded authentication foundation"]
-    SOURCES["Provider implementations<br/>one at a time"]
-    HOST["Hosted deployment foundation"]
-    FORMATIVE["Formative internal usability"]
-    GATE2["Formal Gate 2<br/>independent validation"]
-    GATE3["Gate 3 release/security/<br/>operations hardening"]
-    GATE4["Gate 4 public/private<br/>repository decision"]
-    GATE5["Gate 5 exact-target preparation"]
-    GATE6["Gate 6 Release-qualified publication"]
+    G16A["G16A PostgreSQL architecture<br/>closed planning"]
+    G16B["G16B workspace and empty schema<br/>implemented"]
+    G16C["G16C four account tables<br/>implemented"]
+    G16D["G16D repositories and UoW<br/>implemented"]
+    G16E["G16E ownership and RLS<br/>closed planning freeze"]
+    DB1["Future database-security slice 1<br/>not approved / not implemented"]
+    DB2["Future database-security slice 2<br/>not approved / not implemented"]
+    AUTHPLAN["Auth-provider and session planning"]
+    METHODS["Provider-method planning"]
+    AUTH["Authentication runtime<br/>not implemented"]
+    REPORTS["Automatic Report History PostgreSQL<br/>not implemented"]
+    PROJECTS["Project Records PostgreSQL<br/>not implemented"]
+    MIGRATION["Filesystem migration<br/>not implemented"]
+    RECOVERY["Backup / restore / PITR<br/>not implemented"]
+    SOURCES["Provider runtimes<br/>not implemented"]
+    HOST["Future hosted deployment<br/>not implemented"]
+    FORMATIVE["Future formative internal usability<br/>not started"]
+    GATE2["Future formal Gate 2<br/>not approved / not started"]
+    GATE3["Future Gate 3<br/>not started"]
+    GATE4["Future Gate 4<br/>not started"]
+    GATE5["Future Gate 5<br/>not started"]
+    GATE6["Future Gate 6<br/>not started"]
+
+    G15 --> G16A
+    G16A --> G16B
+    G16B --> G16C
+    G16C --> G16D
+    G16D --> G16E
+    G16E --> DB1
+    DB1 --> DB2
 
     G15 --> AUTHPLAN
-    G15 --> DBPLAN
+    G16E --> AUTHPLAN
     G15 --> METHODS
+    G16E --> METHODS
 
-    DBPLAN --> DB
+    DB2 --> AUTH
     AUTHPLAN --> AUTH
-    DB --> AUTH
+    AUTH --> REPORTS
+    REPORTS --> PROJECTS
+    PROJECTS --> MIGRATION
+    MIGRATION --> RECOVERY
 
     METHODS --> SOURCES
-    DB --> SOURCES
+    DB2 --> SOURCES
     AUTH --> SOURCES
 
-    DB --> HOST
+    RECOVERY --> HOST
     AUTH --> HOST
     SOURCES --> HOST
 
@@ -496,27 +525,32 @@ flowchart TD
     GATE5 --> GATE6
 ```
 
-G16A closes only the architecture represented by `DBPLAN`. Auth/security
-architecture and provider-method decisions remain independently eligible planning
-tracks. Source runtime depends on the accepted provider method, bounded database
-foundation, bounded authentication foundation, user ownership, secrets, quota/
-cost, and persistence contracts. Hosted deployment depends on database,
-authentication, and the final included provider runtime.
+G16A remains the broad PostgreSQL persistence and migration authority. G16B
+through G16D have delivered the workspace, four-table relational, and repository/
+unit-of-work foundations. G16E is the selected subordinate planning freeze for
+role topology, transaction-local context, pre-auth functions, per-table RLS,
+Alembic/IaC ownership, and security acceptance. Its two future runtime slices are
+not approved and not implemented. Auth-provider and provider-method planning
+remain independently eligible parallel tracks.
 
-G16A freezes, but does not approve, this bounded future sequence:
+The roadmap now distinguishes delivered foundations from unapproved work:
 
-1. PostgreSQL workspace, SQLAlchemy session, Alembic, and empty-schema foundation;
-2. account/identity/session/invitation persistence foundation;
-3. Automatic Report History PostgreSQL repository and per-user latest-five;
-4. Project Records PostgreSQL repository;
-5. filesystem inventory/stage/verify/activate importer;
-6. migration rehearsal and exact-parity acceptance;
-7. backup/restore/PITR acceptance;
-8. authentication runtime integration;
-9. provider runtime integrations after their separate method decisions; and
-10. hosted deployment integration.
+1. G16B workspace, SQLAlchemy Session, Alembic, and empty-schema foundation —
+   delivered;
+2. G16C account/identity/invitation/session relational foundation — delivered;
+3. G16D persistence records, repositories, adapters, and explicit UoW — delivered;
+4. G16E transaction-local ownership, roles/grants, pre-auth, and RLS architecture —
+   closed planning only;
+5. bounded database-security runtime slices 1 and 2 — not approved;
+6. authentication runtime integration;
+7. Automatic Report History PostgreSQL repository and per-user latest-five;
+8. Project Records PostgreSQL repository;
+9. filesystem inventory/stage/verify/activate importer and parity rehearsal;
+10. backup/restore/PITR acceptance;
+11. provider runtimes after their separate method decisions; and
+12. hosted deployment integration.
 
-No future phase numbers are assigned. The first database implementation slice
+No future phase numbers are assigned. Each future database implementation slice
 must remain bounded and must not combine all tables, all repositories, filesystem
 migration, authentication, three providers, and deployment.
 

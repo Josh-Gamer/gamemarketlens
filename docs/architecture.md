@@ -283,6 +283,46 @@ persistence cutover. RLS remains selected and mandatory under G16A before hosted
 application composition. The current application remains database-free at
 startup and filesystem-backed at runtime.
 
+### Selected transaction-scoped ownership, role/grant, pre-auth, and RLS architecture — not implemented
+
+[Phase 6G-G16E](phase_6g_g16e_transaction_scoped_ownership_context_database_role_grant_pre_auth_resolution_and_row_level_security_architecture_freeze.md)
+is the subordinate planning authority for the future database-security boundary.
+It selects separate authenticated, pre-auth, operator, migration, and backup/
+restore access classes; stable `NOLOGIN` capability roles; transaction-local
+`app.current_user_id`; three bounded pre-auth projection functions; and command-
+specific grants plus forced RLS on the four G16C tables. It implements none of
+those controls.
+
+```mermaid
+flowchart LR
+    BFF["Authenticated BFF request"] --> AUTHPOOL["Authenticated pool / UoW"]
+    AUTHPOOL --> OWNERCTX["Transaction-local owner context"]
+    OWNERCTX --> OWNERPRED["Explicit owner predicate"]
+    OWNERPRED --> AUTHRLS["RLS-protected rows"]
+
+    PREAUTH["Pre-auth request"] --> PREPOOL["Separate pre-auth pool"]
+    PREPOOL --> PREFN["EXECUTE-only projection function"]
+    PREFN --> PREOWNER["NOLOGIN function owner"]
+    PREOWNER --> PRERLS["RLS-protected lookup"]
+    PRERLS --> VALIDATE["Application validation"]
+    VALIDATE --> AUTHPOOL
+
+    OPERATOR["Authenticated operator-admin"] --> OPPOOL["Separate operator pool"]
+    OPPOOL --> OPFN["Purpose-specific function"]
+    OPFN --> AUDIT["Safe audit event"]
+
+    DEPLOY["Deployment migration executor"] --> SCHEMAOWNER["gmi_schema_owner"]
+    SCHEMAOWNER --> ALEMBIC["Alembic"]
+    BACKUP["Managed control plane"] --> RESTORE["Backup / restore / PITR"]
+```
+
+The pre-auth projection is lookup data only; the application establishes an
+authenticated owner-scoped UoW only after independent protocol, lifecycle, and
+authorization checks establish one trusted internal user UUID. Operator and
+backup authority never reuse request credentials. No current application node or
+edge changes: the local filesystem runtime, exactly 30 FastAPI method/path
+operations, and exactly 30 health capabilities remain unchanged.
+
 ## Delivery layers
 
 ### Presentation identity assets

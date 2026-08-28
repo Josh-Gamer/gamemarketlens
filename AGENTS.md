@@ -55,6 +55,12 @@ PostgreSQL adapters, safe database-error translation, and one explicit one-Sessi
 unit of work over the unchanged G16C tables. It implements no RLS, authentication,
 or current-application database composition; the current product remains
 filesystem-backed.
+[Phase 6G-G16E](docs/phase_6g_g16e_transaction_scoped_ownership_context_database_role_grant_pre_auth_resolution_and_row_level_security_architecture_freeze.md)
+is the current subordinate planning authority for transaction-local owner
+context, database access roles and grants, pre-auth resolver functions, four-table
+RLS, and the associated managed-PostgreSQL and security-acceptance contract. G16E
+is planning only: it implements no role, grant, function, policy, migration,
+authentication, or application composition.
 [Phase 6G-G13](docs/phase_6g_g13_v1_0_product_scope_local_first_operating_model_and_post_v1_hosted_postgresql_direction_freeze.md)
 is closed, retained historical planning authority and is superseded only for
 current v1.0 planning. The shipped product remains the unchanged local 30-operation/
@@ -521,8 +527,12 @@ subordinate current PostgreSQL persistence, canonical-artifact, and filesystem-
 migration architecture authority. G16B implements its workspace, Engine, Session,
 and empty-schema foundation; G16C implements its four-table account relational
 foundation; G16D implements its account records, repository adapters, safe error
-translation, and explicit unit of work. RLS, authentication, and current-
-application PostgreSQL composition remain unimplemented. G13 is closed, retained
+translation, and explicit unit of work. G16E is the current subordinate planning
+authority for transaction-local owner context, database access roles and grants,
+pre-auth resolver functions, four-table RLS, and the managed-PostgreSQL security-
+acceptance contract. G16E implements none of those runtime controls; RLS,
+authentication, and current-application PostgreSQL composition remain
+unimplemented. G13 is closed, retained
 historical planning authority and is
 superseded for current v1.0 planning. B0 remains retained historical planning
 authority. `Phase 6G-G1 — Generalized

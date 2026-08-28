@@ -622,33 +622,46 @@ tag and GitHub Release. G15 does not guess a v1.0 tag name.
 ```mermaid
 flowchart TD
     G15["G15 planning rebaseline"]
-    AUTHPLAN["Auth/security architecture"]
-    DBPLAN["PostgreSQL/migration architecture<br/>G16A"]
-    METHODS["Provider-method decisions"]
-    DB["Bounded database foundation"]
-    AUTH["Bounded authentication foundation"]
-    SOURCES["Provider implementations<br/>one at a time"]
-    HOST["Hosted deployment foundation"]
-    FORMATIVE["Formative internal usability"]
-    GATE2["Formal Gate 2<br/>independent validation"]
-    GATE3["Gate 3 release/security/<br/>operations hardening"]
-    GATE4["Gate 4 public/private<br/>repository decision"]
-    GATE5["Gate 5 exact-target preparation"]
-    GATE6["Gate 6 Release-qualified publication"]
+    G16A["G16A PostgreSQL architecture<br/>closed planning"]
+    G16B["G16B workspace and empty schema<br/>implemented foundation"]
+    G16C["G16C four-table schema<br/>implemented foundation"]
+    G16D["G16D repositories and UoW<br/>implemented foundation"]
+    G16E["G16E ownership and RLS<br/>closed planning freeze"]
+    DB1["Future security runtime slice 1<br/>not approved / not implemented"]
+    DB2["Future security runtime slice 2<br/>not approved / not implemented"]
+    AUTHPLAN["OIDC, email, session, cookie,<br/>and CSRF planning"]
+    METHODS["Provider-method planning"]
+    AUTH["Authentication runtime / BFF composition<br/>not implemented"]
+    SOURCES["Future provider runtimes<br/>not implemented"]
+    HOST["Future hosted deployment<br/>not implemented"]
+    FORMATIVE["Future formative internal usability<br/>not started"]
+    GATE2["Future formal Gate 2<br/>not approved / not started"]
+    GATE3["Future Gate 3<br/>not started"]
+    GATE4["Future Gate 4<br/>not started"]
+    GATE5["Future Gate 5<br/>not started"]
+    GATE6["Future Gate 6<br/>not started"]
+
+    G15 --> G16A
+    G16A --> G16B
+    G16B --> G16C
+    G16C --> G16D
+    G16D --> G16E
+    G16E --> DB1
+    DB1 --> DB2
 
     G15 --> AUTHPLAN
-    G15 --> DBPLAN
+    G16E --> AUTHPLAN
     G15 --> METHODS
+    G16E --> METHODS
 
-    DBPLAN --> DB
+    DB2 --> AUTH
     AUTHPLAN --> AUTH
-    DB --> AUTH
 
     METHODS --> SOURCES
-    DB --> SOURCES
+    DB2 --> SOURCES
     AUTH --> SOURCES
 
-    DB --> HOST
+    DB2 --> HOST
     AUTH --> HOST
     SOURCES --> HOST
 
@@ -660,18 +673,25 @@ flowchart TD
     GATE5 --> GATE6
 ```
 
-G16A prospectively corrects the original non-runtime planning-diagram
-inconsistency; it has no effect on G15's selected product or source portfolio.
-G16A closes only the PostgreSQL/migration architecture node after successful
-delivery, and no database runtime is implemented.
+G16A is closed planning authority; G16B through G16D are implemented foundations;
+and G16E closes only the transaction-local ownership, role/grant, pre-auth, RLS,
+and security-acceptance architecture. The two future database-security runtime
+slices, authentication runtime/BFF composition, source runtimes, and hosted
+deployment remain not approved and not implemented.
 
-Auth/security architecture and provider-method decisions remain independently
-eligible planning tracks. Provider-method decisions may proceed in parallel with
-auth/database planning and do not depend on authentication implementation. Final
-provider runtime requires the accepted provider method, bounded database and
-authentication foundations, user ownership, secrets, quota/cost, and persistence
-contracts. Hosted deployment requires the database, authentication, and final
-included provider runtime. G15 assigns no future phase number.
+The exact OIDC vendor is not required to freeze or later implement the bounded
+RLS design: that work requires one trusted internal user UUID and separate
+authenticated versus pre-auth transactions. Exact vendor selection is required
+before tenant/application creation, issuer/audience/client configuration,
+redirect-URI registration, hosted region/data-residency acceptance, email-
+verification ownership, recovery behavior, and provider-specific logout.
+
+OIDC/email/session planning and provider-method planning remain parallel tracks.
+Provider-method decisions do not depend on authentication implementation. Final
+provider runtime requires its accepted method, the ownership/RLS and
+authentication foundations, user ownership, secrets, quota/cost ownership, and
+persistence contracts. Hosted deployment requires the database, authentication,
+and final included provider runtime. G15 assigns no future phase number.
 
 ## 16. Privacy, security, and operational requirements
 
