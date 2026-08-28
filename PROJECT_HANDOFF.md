@@ -10,6 +10,92 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G15 — v1.0 Operating Model, Authentication, PostgreSQL, and Selected Source Portfolio Rebaseline
+
+This explicitly user-approved docs-only, planning-only, product-and-architecture-
+governance current-authority rebaseline started from clean pushed `main`
+`f1069831a18ecb5aa971b3cc7eb597c212fdb827`, title `docs: record Phase
+6G-G14.2 push status`, tree `9199301e481419acbdfe15cb21ad6c6520baf661`,
+sole parent `940a95f30e088c220969e683d286d7cf6dae24cf`. Native fresh-fetch,
+`FETCH_HEAD`, local/tracking/direct-remote `main`, GitHub connector, current and
+primary-worktree cleanliness, and ahead/behind `0/0` agreed before the local-only
+feature branch and edits. The fixed v0.9 annotated tag and latest published
+Release identity also agreed.
+
+G15 supersedes G13 only for current v1.0 planning. G13 remains closed historical
+planning authority and its Model L statements remain decision-time history.
+G14.2 remains the unchanged Gate-1 closure authority: **Overall v1.0 Gate 1:
+Mixed / Narrow — accepted with retained bounded limitations**.
+
+The selected revised-v1.0 product is **Bounded Hosted Research Workspace v1.0**
+under **Model H — Privately Hosted Individual-Account v1.0**. The selected auth
+direction is a managed OIDC-compatible provider class, FastAPI BFF, and server-
+side opaque PostgreSQL-backed application sessions for invite-only individual
+accounts. PostgreSQL is the selected primary persistence requirement with
+SQLAlchemy 2.x, psycopg 3, Alembic, initial canonical Markdown/JSON `BYTEA`
+artifacts, per-user latest-five retention, and explicit filesystem migration,
+rollback, backup/restore, and PITR requirements.
+
+OpenCritic (`official_api_via_marketplace`), IsThereAnyDeal
+(`official_first_party_api`), and Gamalytic
+(`licensed_or_commercial_data_vendor`) are conditional selected source targets,
+in that implementation order. Minimum credible revised v1.0 requires at least
+one of those source dimensions to pass independent method, commercial-use,
+runtime, and live-acceptance gates; preferred scope includes all three. A
+successful API response or paid plan is not source truth, upstream authorization,
+commercial clearance, or indefinite-retention authority.
+
+Gate 2 remains mandatory, not approved, and not started. It becomes eligible only
+after the separately approved auth/security, PostgreSQL/migration, account/session,
+provider-method/runtime, hosted-deployment, operational, migration-rehearsal, and
+formative-usability work selected by G15. Gate 3 expands to hosted security,
+isolation, migration, backup/restore/PITR, source-license/live-acceptance, and
+operations evidence. Gates 4 through 6 retain repository go/no-go, exact-target
+preparation, and separately Release-qualified publication.
+
+G15 changes planning authority only. The shipped product remains the local Python
+modular monolith, FastAPI, React, optional loopback unpacked Chrome/Edge
+WebExtension, filesystem-backed Automatic Report History and Project Records,
+browser-local Manual Intake draft, seven report families, exactly 30 FastAPI
+method/path operations, and 30 health capabilities. Authentication, PostgreSQL,
+hosted deployment, and all three new sources are not implemented.
+
+The exact material scope is `AGENTS.md`, `README.md`, `docs/architecture.md`,
+`docs/project-positioning.md`, and
+`docs/phase_6g_g15_v1_0_operating_model_authentication_postgresql_and_selected_source_portfolio_rebaseline.md`.
+Proportional Markdown/static gates passed, including exact scope/modes, complete
+unstaged and staged review, staged/worktree blob equality, heading/fence/table/
+Mermaid/link checks, strict UTF-8 without BOM, LF/final newline/trailing-
+whitespace checks, privacy/secret/path and authority-contradiction scans, and
+`git diff --check`. Runtime, browser, provider/model, native-download, database,
+authentication, migration, deployment, and security-penetration gates are
+**OMITTED — NOT PASSED**.
+
+The material delivery is commit
+`3049281832172d3f25e4ea8361e7ea82e7689bfe` (`docs: rebaseline v1 hosted
+operating model`), tree `69a349a6d8065740fae22cfa97c87ac514b8abbc`, sole
+parent `f1069831a18ecb5aa971b3cc7eb597c212fdb827`. Its exact five-file Markdown
+diff is 859 insertions and 107 deletions: `AGENTS.md` 25/16, `README.md` 29/28,
+`docs/architecture.md` 42/45, the new G15 subject 743/0, and
+`docs/project-positioning.md` 20/18. Clean local `main` fast-forwarded directly
+without a merge commit, and the first push advanced only `main` to the material
+commit.
+
+After the first push, native fresh-fetch, `FETCH_HEAD`, local, tracking, and
+direct remote `main` reconciled at the material SHA with ahead/behind `0/0`.
+GitHub connector branch, commit, one-ahead/zero-behind comparison, exact five-file
+statistics, subject-file read-back, tag, and latest Release agreed. The feature
+branch remained clean, local-only, and absent from the remote. No command-scoped
+Git transport recovery was used. No pull request, tag, Release, asset, or
+repository-metadata action occurred.
+
+This compact correction changes exactly this handoff and
+`docs/history/milestone_history.md` and uses title `docs: record Phase 6G-G15
+push status`. Its own final pushed SHA is intentionally not self-recorded; second-
+push native/direct/GitHub read-back is the non-recursive final authority.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
 ## Phase 6G-G14.2 — Final Sanitized Gate-1 Authority Alignment
 
 This explicitly user-approved docs/governance-only authority-alignment slice

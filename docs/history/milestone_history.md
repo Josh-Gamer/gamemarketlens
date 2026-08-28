@@ -29,6 +29,58 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G15 delivered
+
+G15 is the approved docs-only, planning-only current-authority rebaseline from
+pushed `main` `f1069831a18ecb5aa971b3cc7eb597c212fdb827`, title `docs: record
+Phase 6G-G14.2 push status`, tree
+`9199301e481419acbdfe15cb21ad6c6520baf661`, sole parent
+`940a95f30e088c220969e683d286d7cf6dae24cf`. Native/direct/GitHub authority,
+clean worktrees, ahead/behind `0/0`, and fixed v0.9 tag/Release identity agreed.
+
+The [G15 authority](../phase_6g_g15_v1_0_operating_model_authentication_postgresql_and_selected_source_portfolio_rebaseline.md)
+supersedes G13 only for current v1.0 planning. It selects **Bounded Hosted
+Research Workspace v1.0** under **Model H — Privately Hosted Individual-Account
+v1.0**, a managed OIDC-compatible provider class with FastAPI BFF and opaque
+server-side sessions, PostgreSQL with SQLAlchemy 2.x/psycopg 3/Alembic and
+canonical `BYTEA` artifacts, and conditional OpenCritic/IsThereAnyDeal/Gamalytic
+source targets. G13 remains closed historical planning authority. G14.2 and the
+accepted bounded Gate-1 terminal remain unchanged.
+
+Minimum credible revised v1.0 requires the hosted individual-account/auth/
+PostgreSQL/migration/backup foundation and at least one selected new source
+dimension accepted independently; preferred scope includes all three. Gate 2
+remains mandatory, not approved, and not started pending the required auth,
+database, source, deployment, migration-rehearsal, and formative-usability work.
+Gates 3 through 6 retain the expanded hardening, repository go/no-go, exact-
+target, and Release-qualified boundaries.
+
+The material commit is `3049281832172d3f25e4ea8361e7ea82e7689bfe`
+(`docs: rebaseline v1 hosted operating model`), tree
+`69a349a6d8065740fae22cfa97c87ac514b8abbc`, sole parent
+`f1069831a18ecb5aa971b3cc7eb597c212fdb827`. Its exact five-file Markdown diff
+is 859 insertions and 107 deletions: `AGENTS.md` 25/16, `README.md` 29/28,
+`docs/architecture.md` 42/45, the new G15 subject 743/0, and
+`docs/project-positioning.md` 20/18. The current local runtime, tests, configs,
+schemas, report families, persistence behavior, and exact 30/30 inventory remain
+unchanged.
+
+Proportional Markdown/static gates passed; all runtime/provider/auth/database/
+migration/deployment/security-penetration gates were **OMITTED — NOT PASSED**.
+Clean local `main` fast-forwarded directly, and the first push advanced only
+`main`. Native fresh-fetch, direct remote, GitHub branch/commit/compare/content,
+ahead/behind `0/0`, tag, and latest Release read-back agreed. The feature branch
+remained clean, local-only, and absent from the remote. No command-scoped Git
+recovery, pull request, merge commit, force push, tag, Release, asset, or
+repository-metadata action occurred.
+
+This compact correction changes exactly this history and `PROJECT_HANDOFF.md`
+with title `docs: record Phase 6G-G15 push status`. Its own final pushed SHA is
+intentionally not self-recorded; second-push read-back is the non-recursive final
+authority.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
 ## Phase 6G-G14.2 delivered
 
 G14.2 is the explicitly approved docs/governance-only final sanitized Gate-1
