@@ -216,8 +216,8 @@ flowchart LR
 ```
 
 The existing filesystem adapters remain current runtime. This diagram is selected
-revised-v1.0 planning only: G16B does not connect any diagram node or edge to the
-current application. The current local 30-operation/30-health-capability
+revised-v1.0 planning only: neither G16B nor G16C connects any diagram node or edge
+to the current application. The current local 30-operation/30-health-capability
 architecture remains complete and unchanged.
 
 ### Implemented PostgreSQL foundation — not application persistence composition
@@ -236,6 +236,24 @@ application composition, persistence cutover, or dual-write path. Current
 Automatic Report History and Project Records remain filesystem-backed, Manual
 Intake remains browser-local, and application startup neither requires PostgreSQL
 nor runs Alembic.
+
+[Phase 6G-G16C](phase_6g_g16c_account_external_identity_invitation_and_application_session_relational_foundation.md)
+implements the second bounded foundation under G16A: four adapter-private
+SQLAlchemy mappings and the linear `g16c0002` migration for `gmi.users`,
+`gmi.external_identities`, `gmi.invitations`, and
+`gmi.application_sessions`. Named checks, unique constraints, restrictive foreign
+keys, and indexes enforce the selected relational boundary. UUIDs and business
+timestamps remain application supplied; invitation and session tokens are stored
+only as 32-byte opaque hashes; safe client metadata is a bounded JSON object. The
+real PostgreSQL verifier proves the two-revision lifecycle, exact live schema,
+mapping parity, row round-trip, rejection matrix, transaction rollback, and final
+cleanup.
+
+G16C still implements no repository, `PersistenceUnitOfWork`, RLS policy,
+database role or grant, authentication or OIDC flow, FastAPI composition, Project
+Records or automatic-report PostgreSQL persistence, filesystem migration, or
+persistence cutover. The current application remains database-free at startup and
+filesystem-backed at runtime.
 
 ## Delivery layers
 

@@ -4,7 +4,11 @@ from pytest import CaptureFixture, MonkeyPatch
 
 import tools.verification.postgresql_foundation as verifier_module
 from tools.verification.postgresql_foundation import (
-    EXPECTED_ALEMBIC_REVISION,
+    EXPECTED_ALEMBIC_HEAD,
+    EXPECTED_ALEMBIC_ROOT,
+    EXPECTED_DOMAIN_TABLE_COUNT,
+    EXPECTED_DOMAIN_TABLE_NAMES,
+    EXPECTED_REVISION_COUNT,
     MAXIMUM_SERVER_VERSION_NUM,
     MINIMUM_SERVER_VERSION_NUM,
     SAFE_FAILURE_CATEGORIES,
@@ -17,12 +21,12 @@ from tools.verification.postgresql_foundation import (
 
 
 def test_task_database_name_guard_accepts_only_owned_pattern() -> None:
-    assert is_task_database_name("gmi_g16b_0123456789ab")
-    assert is_task_database_name("gmi_g16b_0123456789abcdef0123456789abcdef")
+    assert is_task_database_name("gmi_g16c_0123456789ab")
+    assert is_task_database_name("gmi_g16c_0123456789abcdef0123456789abcdef")
 
-    assert not is_task_database_name("gmi_g16b_0123456789a")
-    assert not is_task_database_name("gmi_g16b_0123456789abcdef0123456789abcdef0")
-    assert not is_task_database_name("gmi_g16b_0123456789AB")
+    assert not is_task_database_name("gmi_g16c_0123456789a")
+    assert not is_task_database_name("gmi_g16c_0123456789abcdef0123456789abcdef0")
+    assert not is_task_database_name("gmi_g16c_0123456789AB")
     assert not is_task_database_name("gmi")
     assert not is_task_database_name("postgres")
     assert not is_task_database_name("production")
@@ -39,9 +43,10 @@ def test_safe_summary_contains_only_bounded_fields() -> None:
     summary = SafeVerificationSummary(
         postgresql_version="18.6",
         server_version_num=MINIMUM_SERVER_VERSION_NUM,
-        alembic_head=EXPECTED_ALEMBIC_REVISION,
-        schema_created=True,
-        domain_table_count=0,
+        alembic_root=EXPECTED_ALEMBIC_ROOT,
+        alembic_head=EXPECTED_ALEMBIC_HEAD,
+        revision_count=EXPECTED_REVISION_COUNT,
+        domain_table_count=EXPECTED_DOMAIN_TABLE_COUNT,
     )
 
     payload = summary.to_safe_dict()
@@ -49,10 +54,14 @@ def test_safe_summary_contains_only_bounded_fields() -> None:
     assert payload == {
         "postgresql_version": "18.6",
         "server_version_num": MINIMUM_SERVER_VERSION_NUM,
-        "alembic_head": "g16b0001",
-        "schema_created": True,
-        "domain_table_count": 0,
-        "schema_lifecycle": "passed",
+        "alembic_root": "g16b0001",
+        "alembic_head": "g16c0002",
+        "revision_count": 2,
+        "domain_table_count": 4,
+        "mapping_parity": "passed",
+        "row_round_trip": "passed",
+        "constraint_matrix": "passed",
+        "upgrade/downgrade/re-upgrade": "passed",
         "transaction_rollback": "passed",
         "cleanup": "passed",
     }
@@ -83,6 +92,9 @@ def test_safe_failure_categories_are_closed_and_non_secret() -> None:
         "revision_graph_rejected",
         "migration_failed",
         "schema_state_rejected",
+        "mapping_state_rejected",
+        "row_round_trip_failed",
+        "constraint_matrix_failed",
         "transaction_rollback_failed",
         "metadata_drift_detected",
         "cleanup_failed",
@@ -95,8 +107,17 @@ def test_safe_failure_categories_are_closed_and_non_secret() -> None:
         assert "postgresql+psycopg://" not in message
 
 
-def test_expected_alembic_revision_is_exact() -> None:
-    assert EXPECTED_ALEMBIC_REVISION == "g16b0001"
+def test_expected_revision_and_table_authority_is_exact() -> None:
+    assert EXPECTED_ALEMBIC_ROOT == "g16b0001"
+    assert EXPECTED_ALEMBIC_HEAD == "g16c0002"
+    assert EXPECTED_REVISION_COUNT == 2
+    assert EXPECTED_DOMAIN_TABLE_COUNT == 4
+    assert EXPECTED_DOMAIN_TABLE_NAMES == (
+        "application_sessions",
+        "external_identities",
+        "invitations",
+        "users",
+    )
 
 
 def test_command_line_arguments_are_rejected_without_echo(

@@ -18,8 +18,12 @@ from game_market_intel.storage.postgresql import (
     POSTGRESQL_DRIVER,
     POSTGRESQL_METADATA,
     POSTGRESQL_SCHEMA,
+    ApplicationSessionRow,
+    ExternalIdentityRow,
+    InvitationRow,
     PostgresqlBase,
     PostgresqlConfigurationError,
+    UserRow,
     create_postgresql_engine,
     create_postgresql_session_factory,
     parse_postgresql_url,
@@ -30,11 +34,21 @@ def _secret_url(value: str) -> SecretStr:
     return SecretStr(value)
 
 
-def test_metadata_foundation_is_empty_and_deterministic() -> None:
+def test_metadata_foundation_has_exact_account_tables_and_is_deterministic() -> None:
     assert POSTGRESQL_SCHEMA == "gmi"
     assert POSTGRESQL_METADATA.schema == "gmi"
-    assert POSTGRESQL_METADATA.tables == {}
-    assert tuple(PostgresqlBase.registry.mappers) == ()
+    assert set(POSTGRESQL_METADATA.tables) == {
+        "gmi.application_sessions",
+        "gmi.external_identities",
+        "gmi.invitations",
+        "gmi.users",
+    }
+    assert {mapper.class_ for mapper in PostgresqlBase.registry.mappers} == {
+        ApplicationSessionRow,
+        ExternalIdentityRow,
+        InvitationRow,
+        UserRow,
+    }
     assert PostgresqlBase.metadata is POSTGRESQL_METADATA
     assert POSTGRESQL_METADATA.naming_convention == {
         "ix": "ix_%(column_0_label)s",

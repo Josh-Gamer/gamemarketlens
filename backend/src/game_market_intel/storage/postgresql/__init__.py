@@ -1,5 +1,15 @@
 """Safe PostgreSQL workspace foundation exports."""
 
+from game_market_intel.storage.postgresql.account_models import (
+    SAFE_CLIENT_METADATA_MAX_BYTES,
+    TOKEN_HASH_BYTE_LENGTH,
+    USER_ROLES,
+    USER_STATUSES,
+    ApplicationSessionRow,
+    ExternalIdentityRow,
+    InvitationRow,
+    UserRow,
+)
 from game_market_intel.storage.postgresql.base import (
     POSTGRESQL_METADATA,
     POSTGRESQL_SCHEMA,
@@ -16,11 +26,19 @@ from game_market_intel.storage.postgresql.session import (
 )
 
 __all__ = [
+    "SAFE_CLIENT_METADATA_MAX_BYTES",
+    "TOKEN_HASH_BYTE_LENGTH",
+    "USER_ROLES",
+    "USER_STATUSES",
+    "ApplicationSessionRow",
+    "ExternalIdentityRow",
+    "InvitationRow",
     "POSTGRESQL_DRIVER",
     "POSTGRESQL_METADATA",
     "POSTGRESQL_SCHEMA",
     "PostgresqlBase",
     "PostgresqlConfigurationError",
+    "UserRow",
     "create_postgresql_engine",
     "create_postgresql_session_factory",
     "parse_postgresql_url",

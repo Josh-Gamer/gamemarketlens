@@ -34,11 +34,15 @@ process owns it, use an available loopback port and set
 
 The current local runtime still requires no PostgreSQL. `GMI_DATABASE_URL` is an
 optional backend-only secret setting and is not consumed by current product
-composition. G16B exposes only a reusable synchronous SQLAlchemy foundation and
-an explicit Alembic workflow; application startup never runs migrations. Migration
+composition. G16B exposes the reusable synchronous SQLAlchemy and Alembic
+foundation. G16C advances the explicit Alembic head to `g16c0002` and adds exactly
+four relational account-foundation tables: users, external identities,
+invitations, and application sessions. This schema is not an authentication,
+repository, unit-of-work, RLS, or application-composition implementation.
+Application startup remains database-free and never runs migrations. Migration
 commands must be invoked explicitly from this backend workspace. The real
-foundation verifier reads only `GMI_TEST_DATABASE_URL` from its process environment.
-Database URLs must never be placed on command lines or printed.
+foundation verifier reads only `GMI_TEST_DATABASE_URL` from its process
+environment. Database URLs must never be placed on command lines or printed.
 
 When the optional backend-only `GMI_REPORT_HISTORY_ROOT` is configured, G12.4B
 adds four `Cache-Control: no-store` same-scope regeneration operations under
