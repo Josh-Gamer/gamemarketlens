@@ -89,6 +89,30 @@ two-file pushed-status correction, and second `main` push. No pull request,
 remote feature branch, merge commit, force push, tag, Release, asset, or
 repository-metadata action is part of the slice.
 
+The material delivery is commit
+`940a95f30e088c220969e683d286d7cf6dae24cf` (`docs: align final Gate 1
+authority`), tree `a24b436f59f5133fbafc639adf161170107432d0`, sole parent
+`cf7c91caa56a7d366ad9f38be50c6cfd6aa41821`. Its exact three-file Markdown
+diff is 440 insertions and zero deletions: 81 in this handoff, 62 in the
+milestone history, and 297 in the new subject authority. Clean local `main`
+fast-forwarded directly from the starting authority without a merge commit, and
+the first push advanced only `main` to the material commit.
+
+After the first push, native fresh-fetch, `FETCH_HEAD`, local `main`, tracking,
+and direct remote `main` reconciled at the material SHA with ahead/behind `0/0`.
+GitHub connector branch, Git commit, normalized commit, one-ahead/zero-behind
+comparison, exact three-file statistics, and subject-file read-back agreed on
+the material SHA, title, tree, and sole parent. The feature branch remained
+clean, local-only, and absent from the remote. No command-scoped Git transport
+recovery was used. No pull request, tag, Release, asset, or repository-metadata
+action occurred.
+
+This compact correction changes exactly this handoff and
+`docs/history/milestone_history.md` and uses title `docs: record Phase
+6G-G14.2 push status`. Its own final pushed SHA is intentionally not self-
+recorded; second-push native/direct/GitHub read-back is the non-recursive final
+authority.
+
 Delivery was authorized, but no executable tag or Release contract was part of this slice.
 
 ## Phase 6G-G14.1A.7 — Profile Evidence Closure and Authority Alignment
