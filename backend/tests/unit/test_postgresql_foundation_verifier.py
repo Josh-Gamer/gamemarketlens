@@ -21,12 +21,12 @@ from tools.verification.postgresql_foundation import (
 
 
 def test_task_database_name_guard_accepts_only_owned_pattern() -> None:
-    assert is_task_database_name("gmi_g16c_0123456789ab")
-    assert is_task_database_name("gmi_g16c_0123456789abcdef0123456789abcdef")
+    assert is_task_database_name("gmi_g16d_0123456789ab")
+    assert is_task_database_name("gmi_g16d_0123456789abcdef0123456789abcdef")
 
-    assert not is_task_database_name("gmi_g16c_0123456789a")
-    assert not is_task_database_name("gmi_g16c_0123456789abcdef0123456789abcdef0")
-    assert not is_task_database_name("gmi_g16c_0123456789AB")
+    assert not is_task_database_name("gmi_g16d_0123456789a")
+    assert not is_task_database_name("gmi_g16d_0123456789abcdef0123456789abcdef0")
+    assert not is_task_database_name("gmi_g16d_0123456789AB")
     assert not is_task_database_name("gmi")
     assert not is_task_database_name("postgres")
     assert not is_task_database_name("production")
@@ -59,10 +59,14 @@ def test_safe_summary_contains_only_bounded_fields() -> None:
         "revision_count": 2,
         "domain_table_count": 4,
         "mapping_parity": "passed",
-        "row_round_trip": "passed",
-        "constraint_matrix": "passed",
+        "schema_constraint_matrix": "passed",
+        "repository_create_read": "passed",
+        "repository_mutation_transitions": "passed",
+        "unit_of_work_commit": "passed",
+        "unit_of_work_rollback": "passed",
+        "unit_of_work_exception_rollback": "passed",
+        "safe_error_translation": "passed",
         "upgrade/downgrade/re-upgrade": "passed",
-        "transaction_rollback": "passed",
         "cleanup": "passed",
     }
     forbidden_fragments = (
@@ -96,6 +100,10 @@ def test_safe_failure_categories_are_closed_and_non_secret() -> None:
         "row_round_trip_failed",
         "constraint_matrix_failed",
         "transaction_rollback_failed",
+        "repository_round_trip_failed",
+        "repository_transition_failed",
+        "unit_of_work_failed",
+        "error_translation_failed",
         "metadata_drift_detected",
         "cleanup_failed",
         "unexpected_failure",

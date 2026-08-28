@@ -216,8 +216,8 @@ flowchart LR
 ```
 
 The existing filesystem adapters remain current runtime. This diagram is selected
-revised-v1.0 planning only: neither G16B nor G16C connects any diagram node or edge
-to the current application. The current local 30-operation/30-health-capability
+revised-v1.0 planning only: G16B through G16D connect no diagram node or edge to
+the current application. The current local 30-operation/30-health-capability
 architecture remains complete and unchanged.
 
 ### Implemented PostgreSQL foundation — not application persistence composition
@@ -249,11 +249,39 @@ real PostgreSQL verifier proves the two-revision lifecycle, exact live schema,
 mapping parity, row round-trip, rejection matrix, transaction rollback, and final
 cleanup.
 
-G16C still implements no repository, `PersistenceUnitOfWork`, RLS policy,
-database role or grant, authentication or OIDC flow, FastAPI composition, Project
-Records or automatic-report PostgreSQL persistence, filesystem migration, or
-persistence cutover. The current application remains database-free at startup and
-filesystem-backed at runtime.
+G16C implements no repository, `PersistenceUnitOfWork`, RLS policy, database role
+or grant, authentication or OIDC flow, FastAPI composition, Project Records or
+automatic-report PostgreSQL persistence, filesystem migration, or persistence
+cutover.
+
+[Phase 6G-G16D](phase_6g_g16d_account_persistence_repository_ports_postgresql_adapters_and_explicit_unit_of_work_foundation.md)
+implements the third bounded foundation under G16A. Four frozen internal
+persistence records project the adapter-private account rows with UTC-normalized
+timestamps, defensively copied metadata, and secret-safe representations. Four
+provider-neutral repository protocols are implemented by four synchronous
+PostgreSQL adapters. Bounded identity/session lists have explicit limits and
+deterministic ordering; owner-scoped mutations include their user predicate and
+lock the exact row; issuer/subject, invitation-hash, and session-hash resolution
+remain explicitly pre-auth lookups that establish no authentication or
+authorization result.
+
+One `PostgresqlPersistenceUnitOfWork` lazily creates exactly one caller-owned
+Session on entry and shares it across all four repositories. Repositories may
+flush but never commit, roll back, create an Engine or Session, read
+configuration, or run migrations. The use-case boundary explicitly selects one
+commit or rollback; uncommitted and exceptional exits roll back; all exits close
+and clear the Session. SQLAlchemy/PostgreSQL failures map through one bounded
+persistence-error family without SQL, parameter, constraint, or record values.
+The canonical real-PostgreSQL verifier retains every G16C schema/migration gate
+and adds repository create/read, transition/idempotency, unit-of-work, and safe-
+error acceptance.
+
+G16D still implements no RLS policy, role or grant, transaction-local user
+context, authentication or OIDC flow, FastAPI composition, Automatic Report
+History or Project Records PostgreSQL repository, filesystem migration, or
+persistence cutover. RLS remains selected and mandatory under G16A before hosted
+application composition. The current application remains database-free at
+startup and filesystem-backed at runtime.
 
 ## Delivery layers
 

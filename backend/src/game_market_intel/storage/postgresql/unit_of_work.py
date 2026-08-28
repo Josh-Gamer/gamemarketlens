@@ -1,0 +1,158 @@
+"""One explicit synchronous SQLAlchemy Session per persistence unit of work."""
+
+from __future__ import annotations
+
+from types import TracebackType
+from typing import Literal, Self
+
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session, sessionmaker
+
+from game_market_intel.storage.persistence_errors import (
+    PersistenceError,
+    PersistenceUnitOfWorkStateError,
+)
+from game_market_intel.storage.ports import (
+    AccountRepository,
+    ApplicationSessionRepository,
+    ExternalIdentityRepository,
+    InvitationRepository,
+)
+from game_market_intel.storage.postgresql.account_repositories import (
+    PostgresqlAccountRepository,
+    PostgresqlApplicationSessionRepository,
+    PostgresqlExternalIdentityRepository,
+    PostgresqlInvitationRepository,
+)
+from game_market_intel.storage.postgresql.error_translation import (
+    translate_postgresql_error,
+)
+
+_State = Literal["new", "active", "closed"]
+_TerminalOutcome = Literal["commit", "rollback"]
+
+
+class PostgresqlPersistenceUnitOfWork:
+    """Own one top-level transaction attempt and its four repositories."""
+
+    def __init__(self, session_factory: sessionmaker[Session]) -> None:
+        self._session_factory = session_factory
+        self._state: _State = "new"
+        self._terminal_outcome: _TerminalOutcome | None = None
+        self._session: Session | None = None
+        self._users: PostgresqlAccountRepository | None = None
+        self._external_identities: PostgresqlExternalIdentityRepository | None = None
+        self._invitations: PostgresqlInvitationRepository | None = None
+        self._application_sessions: PostgresqlApplicationSessionRepository | None = None
+
+    @property
+    def users(self) -> AccountRepository:
+        self._assert_repository_active()
+        assert self._users is not None
+        return self._users
+
+    @property
+    def external_identities(self) -> ExternalIdentityRepository:
+        self._assert_repository_active()
+        assert self._external_identities is not None
+        return self._external_identities
+
+    @property
+    def invitations(self) -> InvitationRepository:
+        self._assert_repository_active()
+        assert self._invitations is not None
+        return self._invitations
+
+    @property
+    def application_sessions(self) -> ApplicationSessionRepository:
+        self._assert_repository_active()
+        assert self._application_sessions is not None
+        return self._application_sessions
+
+    def __enter__(self) -> Self:
+        if self._state != "new":
+            raise PersistenceUnitOfWorkStateError()
+        session = self._session_factory()
+        self._session = session
+        self._terminal_outcome = None
+        self._state = "active"
+        self._users = PostgresqlAccountRepository(
+            session,
+            self._assert_repository_active,
+        )
+        self._external_identities = PostgresqlExternalIdentityRepository(
+            session,
+            self._assert_repository_active,
+        )
+        self._invitations = PostgresqlInvitationRepository(
+            session,
+            self._assert_repository_active,
+        )
+        self._application_sessions = PostgresqlApplicationSessionRepository(
+            session,
+            self._assert_repository_active,
+        )
+        return self
+
+    def _assert_repository_active(self) -> None:
+        if self._state != "active" or self._terminal_outcome is not None:
+            raise PersistenceUnitOfWorkStateError()
+
+    def _terminal_session(self) -> Session:
+        self._assert_repository_active()
+        assert self._session is not None
+        return self._session
+
+    def commit(self) -> None:
+        session = self._terminal_session()
+        try:
+            session.commit()
+        except SQLAlchemyError as error:
+            translated = translate_postgresql_error(error)
+            self._terminal_outcome = "rollback"
+            try:
+                session.rollback()
+            except SQLAlchemyError as rollback_error:
+                translated = translate_postgresql_error(rollback_error)
+            raise translated from None
+        self._terminal_outcome = "commit"
+
+    def rollback(self) -> None:
+        session = self._terminal_session()
+        self._terminal_outcome = "rollback"
+        try:
+            session.rollback()
+        except SQLAlchemyError as error:
+            raise translate_postgresql_error(error) from None
+
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_value: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> Literal[False]:
+        if self._state != "active" or self._session is None:
+            raise PersistenceUnitOfWorkStateError()
+        session = self._session
+        cleanup_error: PersistenceError | None = None
+        try:
+            if self._terminal_outcome is None:
+                try:
+                    session.rollback()
+                except SQLAlchemyError as error:
+                    cleanup_error = translate_postgresql_error(error)
+        finally:
+            try:
+                session.close()
+            except SQLAlchemyError as error:
+                if cleanup_error is None:
+                    cleanup_error = translate_postgresql_error(error)
+            self._session = None
+            self._users = None
+            self._external_identities = None
+            self._invitations = None
+            self._application_sessions = None
+            self._state = "closed"
+        if exc_type is None and cleanup_error is not None:
+            raise cleanup_error from None
+        return False

@@ -7,7 +7,7 @@ import re
 import secrets
 import sys
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any, Final, Literal, cast
@@ -36,12 +36,25 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 
 from alembic import command
+from game_market_intel.storage.account_records import (
+    ApplicationSessionRecord,
+    ExternalIdentityRecord,
+    InvitationRecord,
+    UserRecord,
+)
+from game_market_intel.storage.persistence_errors import (
+    PersistenceConflictError,
+    PersistenceError,
+    PersistenceNotFoundError,
+    PersistenceValidationError,
+)
 from game_market_intel.storage.postgresql import (
     POSTGRESQL_METADATA,
     ApplicationSessionRow,
     ExternalIdentityRow,
     InvitationRow,
     PostgresqlConfigurationError,
+    PostgresqlPersistenceUnitOfWork,
     UserRow,
     create_postgresql_engine,
     create_postgresql_session_factory,
@@ -60,7 +73,7 @@ EXPECTED_DOMAIN_TABLE_NAMES: Final = (
 EXPECTED_DOMAIN_TABLE_COUNT: Final = len(EXPECTED_DOMAIN_TABLE_NAMES)
 MINIMUM_SERVER_VERSION_NUM: Final = 180006
 MAXIMUM_SERVER_VERSION_NUM: Final = 190000
-TASK_DATABASE_NAME_PATTERN: Final = re.compile(r"^gmi_g16c_[0-9a-f]{12,32}$")
+TASK_DATABASE_NAME_PATTERN: Final = re.compile(r"^gmi_g16d_[0-9a-f]{12,32}$")
 BACKEND_ROOT: Final = Path(__file__).resolve().parents[2]
 ALEMBIC_INI: Final = BACKEND_ROOT / "alembic.ini"
 
@@ -79,6 +92,10 @@ FailureCategory = Literal[
     "row_round_trip_failed",
     "constraint_matrix_failed",
     "transaction_rollback_failed",
+    "repository_round_trip_failed",
+    "repository_transition_failed",
+    "unit_of_work_failed",
+    "error_translation_failed",
     "metadata_drift_detected",
     "cleanup_failed",
     "unexpected_failure",
@@ -99,6 +116,10 @@ SAFE_FAILURE_CATEGORIES: Final[tuple[FailureCategory, ...]] = (
     "row_round_trip_failed",
     "constraint_matrix_failed",
     "transaction_rollback_failed",
+    "repository_round_trip_failed",
+    "repository_transition_failed",
+    "unit_of_work_failed",
+    "error_translation_failed",
     "metadata_drift_detected",
     "cleanup_failed",
     "unexpected_failure",
@@ -124,10 +145,14 @@ class SafeVerificationSummary:
     revision_count: int
     domain_table_count: int
     mapping_parity: Literal["passed"] = "passed"
-    row_round_trip: Literal["passed"] = "passed"
-    constraint_matrix: Literal["passed"] = "passed"
+    schema_constraint_matrix: Literal["passed"] = "passed"
+    repository_create_read: Literal["passed"] = "passed"
+    repository_mutation_transitions: Literal["passed"] = "passed"
+    unit_of_work_commit: Literal["passed"] = "passed"
+    unit_of_work_rollback: Literal["passed"] = "passed"
+    unit_of_work_exception_rollback: Literal["passed"] = "passed"
+    safe_error_translation: Literal["passed"] = "passed"
     migration_lifecycle: Literal["passed"] = "passed"
-    transaction_rollback: Literal["passed"] = "passed"
     cleanup: Literal["passed"] = "passed"
 
     def to_safe_dict(self) -> dict[str, str | int]:
@@ -141,10 +166,14 @@ class SafeVerificationSummary:
             "revision_count": self.revision_count,
             "domain_table_count": self.domain_table_count,
             "mapping_parity": self.mapping_parity,
-            "row_round_trip": self.row_round_trip,
-            "constraint_matrix": self.constraint_matrix,
+            "schema_constraint_matrix": self.schema_constraint_matrix,
+            "repository_create_read": self.repository_create_read,
+            "repository_mutation_transitions": self.repository_mutation_transitions,
+            "unit_of_work_commit": self.unit_of_work_commit,
+            "unit_of_work_rollback": self.unit_of_work_rollback,
+            "unit_of_work_exception_rollback": self.unit_of_work_exception_rollback,
+            "safe_error_translation": self.safe_error_translation,
             "upgrade/downgrade/re-upgrade": self.migration_lifecycle,
-            "transaction_rollback": self.transaction_rollback,
             "cleanup": self.cleanup,
         }
 
@@ -154,6 +183,22 @@ class _RoundTripState:
     """Private synthetic identifiers retained only for this verification."""
 
     user_id: UUID
+    issuer: str
+    subject: str
+    invitation_token_hash: bytes
+    session_token_hash: bytes
+    created_at: datetime
+
+
+@dataclass(frozen=True)
+class _RepositoryState:
+    """Private synthetic repository state retained only during verification."""
+
+    user_id: UUID
+    identity_id: UUID
+    invitation_id: UUID
+    revoked_invitation_id: UUID
+    session_id: UUID
     issuer: str
     subject: str
     invitation_token_hash: bytes
@@ -1070,6 +1115,586 @@ def _verify_constraint_matrix(engine: Engine, state: _RoundTripState) -> None:
     )
 
 
+def _repository_user(user_id: UUID, now: datetime) -> UserRecord:
+    return UserRecord(
+        user_id=user_id,
+        role="user",
+        status="active",
+        created_at=now,
+        updated_at=now,
+        deleted_at=None,
+    )
+
+
+def _repository_identity(
+    *,
+    identity_id: UUID,
+    user_id: UUID,
+    issuer: str,
+    subject: str,
+    now: datetime,
+) -> ExternalIdentityRecord:
+    return ExternalIdentityRecord(
+        external_identity_id=identity_id,
+        user_id=user_id,
+        issuer=issuer,
+        subject=subject,
+        normalized_email=f"g16d-{uuid4().hex}@example.invalid",
+        email_verified=True,
+        created_at=now,
+        last_seen_at=now,
+    )
+
+
+def _repository_invitation(
+    *,
+    invitation_id: UUID,
+    token_hash: bytes,
+    now: datetime,
+) -> InvitationRecord:
+    return InvitationRecord(
+        invitation_id=invitation_id,
+        invited_email=f"g16d-{uuid4().hex}@example.invalid",
+        token_hash=token_hash,
+        created_at=now,
+        expires_at=now + timedelta(days=1),
+        consumed_at=None,
+        consumed_by_user_id=None,
+        revoked_at=None,
+    )
+
+
+def _repository_session(
+    *,
+    session_id: UUID,
+    user_id: UUID,
+    token_hash: bytes,
+    now: datetime,
+) -> ApplicationSessionRecord:
+    return ApplicationSessionRecord(
+        session_id=session_id,
+        user_id=user_id,
+        session_token_hash=token_hash,
+        created_at=now,
+        last_seen_at=now,
+        idle_expires_at=now + timedelta(hours=1),
+        absolute_expires_at=now + timedelta(hours=8),
+        revoked_at=None,
+        revocation_reason=None,
+        rotation_counter=0,
+        safe_client_metadata={"client_family": "synthetic"},
+    )
+
+
+class _SyntheticBodyError(RuntimeError):
+    """Private verifier-only exception for context rollback acceptance."""
+
+
+def _verify_repository_create_read_and_uow(engine: Engine) -> _RepositoryState:
+    session_factory = create_postgresql_session_factory(engine)
+    now = datetime.now(UTC).replace(microsecond=0)
+    state = _RepositoryState(
+        user_id=uuid4(),
+        identity_id=uuid4(),
+        invitation_id=uuid4(),
+        revoked_invitation_id=uuid4(),
+        session_id=uuid4(),
+        issuer=f"https://synthetic-{uuid4().hex}.example.invalid",
+        subject=f"synthetic-{uuid4().hex}",
+        invitation_token_hash=secrets.token_bytes(32),
+        session_token_hash=secrets.token_bytes(32),
+        created_at=now,
+    )
+    try:
+        committed_uow = PostgresqlPersistenceUnitOfWork(session_factory)
+        with committed_uow as unit_of_work:
+            shared_session = unit_of_work._session
+            repositories = (
+                unit_of_work.users,
+                unit_of_work.external_identities,
+                unit_of_work.invitations,
+                unit_of_work.application_sessions,
+            )
+            if shared_session is None or any(
+                getattr(repository, "_session", None) is not shared_session
+                for repository in repositories
+            ):
+                raise FoundationVerificationError("unit_of_work_failed")
+            unit_of_work.users.add(_repository_user(state.user_id, now))
+            unit_of_work.external_identities.add(
+                _repository_identity(
+                    identity_id=state.identity_id,
+                    user_id=state.user_id,
+                    issuer=state.issuer,
+                    subject=state.subject,
+                    now=now,
+                )
+            )
+            unit_of_work.invitations.add(
+                _repository_invitation(
+                    invitation_id=state.invitation_id,
+                    token_hash=state.invitation_token_hash,
+                    now=now,
+                )
+            )
+            unit_of_work.application_sessions.add(
+                _repository_session(
+                    session_id=state.session_id,
+                    user_id=state.user_id,
+                    token_hash=state.session_token_hash,
+                    now=now,
+                )
+            )
+            unit_of_work.commit()
+        if committed_uow._session is not None:
+            raise FoundationVerificationError("unit_of_work_failed")
+
+        with PostgresqlPersistenceUnitOfWork(session_factory) as unit_of_work:
+            user = unit_of_work.users.get(state.user_id)
+            identity = unit_of_work.external_identities.get_by_issuer_subject(
+                state.issuer,
+                state.subject,
+            )
+            identities = unit_of_work.external_identities.list_for_user(
+                state.user_id,
+                limit=16,
+            )
+            invitation = unit_of_work.invitations.get_by_token_hash(
+                state.invitation_token_hash
+            )
+            application_session = unit_of_work.application_sessions.get_by_token_hash(
+                state.session_token_hash
+            )
+            application_sessions = unit_of_work.application_sessions.list_for_user(
+                state.user_id,
+                limit=100,
+            )
+            if (
+                user != _repository_user(state.user_id, now)
+                or identity is None
+                or identity.external_identity_id != state.identity_id
+                or identities != (identity,)
+                or invitation is None
+                or invitation.invitation_id != state.invitation_id
+                or application_session is None
+                or application_session.session_id != state.session_id
+                or application_sessions != (application_session,)
+            ):
+                raise FoundationVerificationError("repository_round_trip_failed")
+
+        rollback_user_id = uuid4()
+        rollback_identity_id = uuid4()
+        rollback_uow = PostgresqlPersistenceUnitOfWork(session_factory)
+        with rollback_uow as unit_of_work:
+            unit_of_work.users.add(_repository_user(rollback_user_id, now))
+            unit_of_work.external_identities.add(
+                _repository_identity(
+                    identity_id=rollback_identity_id,
+                    user_id=rollback_user_id,
+                    issuer=f"https://synthetic-{uuid4().hex}.example.invalid",
+                    subject=f"synthetic-{uuid4().hex}",
+                    now=now,
+                )
+            )
+            unit_of_work.rollback()
+        if rollback_uow._session is not None:
+            raise FoundationVerificationError("unit_of_work_failed")
+        with PostgresqlPersistenceUnitOfWork(session_factory) as unit_of_work:
+            if unit_of_work.users.get(rollback_user_id) is not None:
+                raise FoundationVerificationError("unit_of_work_failed")
+
+        exception_user_id = uuid4()
+        exception_uow = PostgresqlPersistenceUnitOfWork(session_factory)
+        marker = _SyntheticBodyError()
+        try:
+            with exception_uow as unit_of_work:
+                unit_of_work.users.add(_repository_user(exception_user_id, now))
+                raise marker
+        except _SyntheticBodyError as error:
+            if error is not marker:
+                raise FoundationVerificationError("unit_of_work_failed") from None
+        else:
+            raise FoundationVerificationError("unit_of_work_failed")
+        if exception_uow._session is not None:
+            raise FoundationVerificationError("unit_of_work_failed")
+        with PostgresqlPersistenceUnitOfWork(session_factory) as unit_of_work:
+            if unit_of_work.users.get(exception_user_id) is not None:
+                raise FoundationVerificationError("unit_of_work_failed")
+    except FoundationVerificationError:
+        raise
+    except Exception:
+        raise FoundationVerificationError("repository_round_trip_failed") from None
+    return state
+
+
+def _expect_persistence_error(
+    session_factory: sessionmaker[Session],
+    expected: type[PersistenceError],
+    operation: Callable[[PostgresqlPersistenceUnitOfWork], object],
+    failure_category: FailureCategory,
+) -> None:
+    try:
+        with PostgresqlPersistenceUnitOfWork(session_factory) as unit_of_work:
+            operation(unit_of_work)
+    except expected:
+        return
+    except Exception:
+        raise FoundationVerificationError(failure_category) from None
+    raise FoundationVerificationError(failure_category)
+
+
+def _verify_repository_transitions(
+    engine: Engine,
+    state: _RepositoryState,
+) -> _RepositoryState:
+    session_factory = create_postgresql_session_factory(engine)
+    now = state.created_at
+    try:
+        lifecycle_at = now + timedelta(minutes=1)
+        with PostgresqlPersistenceUnitOfWork(session_factory) as unit_of_work:
+            updated = unit_of_work.users.update_lifecycle(
+                state.user_id,
+                role="operator_admin",
+                status="disabled",
+                updated_at=lifecycle_at,
+                deleted_at=None,
+            )
+            if updated.user_id != state.user_id or updated.created_at != now:
+                raise FoundationVerificationError("repository_transition_failed")
+            unit_of_work.commit()
+        with PostgresqlPersistenceUnitOfWork(session_factory) as unit_of_work:
+            replayed = unit_of_work.users.update_lifecycle(
+                state.user_id,
+                role="operator_admin",
+                status="disabled",
+                updated_at=lifecycle_at,
+                deleted_at=None,
+            )
+            if replayed != updated:
+                raise FoundationVerificationError("repository_transition_failed")
+            unit_of_work.commit()
+        _expect_persistence_error(
+            session_factory,
+            PersistenceNotFoundError,
+            lambda unit_of_work: unit_of_work.users.update_lifecycle(
+                uuid4(),
+                role="user",
+                status="active",
+                updated_at=lifecycle_at,
+                deleted_at=None,
+            ),
+            "repository_transition_failed",
+        )
+
+        observed_at = now + timedelta(minutes=2)
+        with PostgresqlPersistenceUnitOfWork(session_factory) as unit_of_work:
+            observed = unit_of_work.external_identities.update_observation(
+                state.identity_id,
+                user_id=state.user_id,
+                normalized_email=None,
+                email_verified=False,
+                last_seen_at=observed_at,
+            )
+            unit_of_work.commit()
+        with PostgresqlPersistenceUnitOfWork(session_factory) as unit_of_work:
+            replayed_observation = unit_of_work.external_identities.update_observation(
+                state.identity_id,
+                user_id=state.user_id,
+                normalized_email=None,
+                email_verified=False,
+                last_seen_at=observed_at,
+            )
+            if replayed_observation != observed:
+                raise FoundationVerificationError("repository_transition_failed")
+            unit_of_work.commit()
+        _expect_persistence_error(
+            session_factory,
+            PersistenceConflictError,
+            lambda unit_of_work: unit_of_work.external_identities.update_observation(
+                state.identity_id,
+                user_id=state.user_id,
+                normalized_email=None,
+                email_verified=False,
+                last_seen_at=observed_at - timedelta(seconds=1),
+            ),
+            "repository_transition_failed",
+        )
+        _expect_persistence_error(
+            session_factory,
+            PersistenceNotFoundError,
+            lambda unit_of_work: unit_of_work.external_identities.update_observation(
+                state.identity_id,
+                user_id=uuid4(),
+                normalized_email=None,
+                email_verified=False,
+                last_seen_at=observed_at,
+            ),
+            "repository_transition_failed",
+        )
+
+        consumed_at = now + timedelta(minutes=3)
+        with PostgresqlPersistenceUnitOfWork(session_factory) as unit_of_work:
+            consumed = unit_of_work.invitations.consume(
+                state.invitation_id,
+                consumed_by_user_id=state.user_id,
+                consumed_at=consumed_at,
+            )
+            unit_of_work.commit()
+        with PostgresqlPersistenceUnitOfWork(session_factory) as unit_of_work:
+            replayed_consumption = unit_of_work.invitations.consume(
+                state.invitation_id,
+                consumed_by_user_id=state.user_id,
+                consumed_at=consumed_at,
+            )
+            if replayed_consumption != consumed:
+                raise FoundationVerificationError("repository_transition_failed")
+            unit_of_work.commit()
+        _expect_persistence_error(
+            session_factory,
+            PersistenceConflictError,
+            lambda unit_of_work: unit_of_work.invitations.consume(
+                state.invitation_id,
+                consumed_by_user_id=uuid4(),
+                consumed_at=consumed_at,
+            ),
+            "repository_transition_failed",
+        )
+        _expect_persistence_error(
+            session_factory,
+            PersistenceConflictError,
+            lambda unit_of_work: unit_of_work.invitations.revoke(
+                state.invitation_id,
+                revoked_at=consumed_at,
+            ),
+            "repository_transition_failed",
+        )
+
+        revoked_hash = secrets.token_bytes(32)
+        with PostgresqlPersistenceUnitOfWork(session_factory) as unit_of_work:
+            unit_of_work.invitations.add(
+                _repository_invitation(
+                    invitation_id=state.revoked_invitation_id,
+                    token_hash=revoked_hash,
+                    now=now,
+                )
+            )
+            unit_of_work.commit()
+        revoked_at = now + timedelta(minutes=4)
+        with PostgresqlPersistenceUnitOfWork(session_factory) as unit_of_work:
+            revoked = unit_of_work.invitations.revoke(
+                state.revoked_invitation_id,
+                revoked_at=revoked_at,
+            )
+            unit_of_work.commit()
+        with PostgresqlPersistenceUnitOfWork(session_factory) as unit_of_work:
+            replayed_revocation = unit_of_work.invitations.revoke(
+                state.revoked_invitation_id,
+                revoked_at=revoked_at,
+            )
+            if replayed_revocation != revoked:
+                raise FoundationVerificationError("repository_transition_failed")
+            unit_of_work.commit()
+        _expect_persistence_error(
+            session_factory,
+            PersistenceConflictError,
+            lambda unit_of_work: unit_of_work.invitations.consume(
+                state.revoked_invitation_id,
+                consumed_by_user_id=state.user_id,
+                consumed_at=revoked_at,
+            ),
+            "repository_transition_failed",
+        )
+
+        rotated_hash = secrets.token_bytes(32)
+        last_seen_at = now + timedelta(minutes=5)
+        idle_expires_at = now + timedelta(hours=2)
+        with PostgresqlPersistenceUnitOfWork(session_factory) as unit_of_work:
+            rotated = unit_of_work.application_sessions.rotate(
+                state.session_id,
+                user_id=state.user_id,
+                expected_rotation_counter=0,
+                new_session_token_hash=rotated_hash,
+                last_seen_at=last_seen_at,
+                idle_expires_at=idle_expires_at,
+                safe_client_metadata={"client_family": "rotated"},
+            )
+            if rotated.rotation_counter != 1:
+                raise FoundationVerificationError("repository_transition_failed")
+            unit_of_work.commit()
+        with PostgresqlPersistenceUnitOfWork(session_factory) as unit_of_work:
+            replayed_rotation = unit_of_work.application_sessions.rotate(
+                state.session_id,
+                user_id=state.user_id,
+                expected_rotation_counter=0,
+                new_session_token_hash=rotated_hash,
+                last_seen_at=last_seen_at,
+                idle_expires_at=idle_expires_at,
+                safe_client_metadata={"client_family": "rotated"},
+            )
+            if replayed_rotation != rotated:
+                raise FoundationVerificationError("repository_transition_failed")
+            unit_of_work.commit()
+        _expect_persistence_error(
+            session_factory,
+            PersistenceConflictError,
+            lambda unit_of_work: unit_of_work.application_sessions.rotate(
+                state.session_id,
+                user_id=state.user_id,
+                expected_rotation_counter=0,
+                new_session_token_hash=secrets.token_bytes(32),
+                last_seen_at=last_seen_at,
+                idle_expires_at=idle_expires_at,
+                safe_client_metadata={"client_family": "rotated"},
+            ),
+            "repository_transition_failed",
+        )
+        _expect_persistence_error(
+            session_factory,
+            PersistenceNotFoundError,
+            lambda unit_of_work: unit_of_work.application_sessions.revoke(
+                state.session_id,
+                user_id=uuid4(),
+                revoked_at=now + timedelta(minutes=6),
+                revocation_reason=None,
+            ),
+            "repository_transition_failed",
+        )
+        session_revoked_at = now + timedelta(minutes=6)
+        with PostgresqlPersistenceUnitOfWork(session_factory) as unit_of_work:
+            session_revoked = unit_of_work.application_sessions.revoke(
+                state.session_id,
+                user_id=state.user_id,
+                revoked_at=session_revoked_at,
+                revocation_reason="synthetic",
+            )
+            unit_of_work.commit()
+        with PostgresqlPersistenceUnitOfWork(session_factory) as unit_of_work:
+            replayed_session_revocation = unit_of_work.application_sessions.revoke(
+                state.session_id,
+                user_id=state.user_id,
+                revoked_at=session_revoked_at,
+                revocation_reason="synthetic",
+            )
+            if replayed_session_revocation != session_revoked:
+                raise FoundationVerificationError("repository_transition_failed")
+            unit_of_work.commit()
+        _expect_persistence_error(
+            session_factory,
+            PersistenceConflictError,
+            lambda unit_of_work: unit_of_work.application_sessions.revoke(
+                state.session_id,
+                user_id=state.user_id,
+                revoked_at=session_revoked_at + timedelta(seconds=1),
+                revocation_reason="synthetic",
+            ),
+            "repository_transition_failed",
+        )
+        _expect_persistence_error(
+            session_factory,
+            PersistenceConflictError,
+            lambda unit_of_work: unit_of_work.application_sessions.rotate(
+                state.session_id,
+                user_id=state.user_id,
+                expected_rotation_counter=1,
+                new_session_token_hash=secrets.token_bytes(32),
+                last_seen_at=last_seen_at,
+                idle_expires_at=idle_expires_at,
+                safe_client_metadata={},
+            ),
+            "repository_transition_failed",
+        )
+    except FoundationVerificationError:
+        raise
+    except Exception:
+        raise FoundationVerificationError("repository_transition_failed") from None
+    return replace(state, session_token_hash=rotated_hash)
+
+
+def _verify_repository_error_translation(
+    engine: Engine,
+    state: _RepositoryState,
+) -> None:
+    session_factory = create_postgresql_session_factory(engine)
+    now = state.created_at
+    duplicate_invitation = _repository_invitation(
+        invitation_id=uuid4(),
+        token_hash=state.invitation_token_hash,
+        now=now,
+    )
+    duplicate_session = _repository_session(
+        session_id=uuid4(),
+        user_id=state.user_id,
+        token_hash=state.session_token_hash,
+        now=now,
+    )
+    invalid_user = UserRecord(
+        user_id=uuid4(),
+        role="user",
+        status="active",
+        created_at=now,
+        updated_at=now - timedelta(seconds=1),
+        deleted_at=None,
+    )
+    _expect_persistence_error(
+        session_factory,
+        PersistenceConflictError,
+        lambda unit_of_work: unit_of_work.external_identities.add(
+            _repository_identity(
+                identity_id=uuid4(),
+                user_id=state.user_id,
+                issuer=state.issuer,
+                subject=state.subject,
+                now=now,
+            )
+        ),
+        "error_translation_failed",
+    )
+    _expect_persistence_error(
+        session_factory,
+        PersistenceConflictError,
+        lambda unit_of_work: unit_of_work.invitations.add(duplicate_invitation),
+        "error_translation_failed",
+    )
+    _expect_persistence_error(
+        session_factory,
+        PersistenceConflictError,
+        lambda unit_of_work: unit_of_work.application_sessions.add(duplicate_session),
+        "error_translation_failed",
+    )
+    _expect_persistence_error(
+        session_factory,
+        PersistenceValidationError,
+        lambda unit_of_work: unit_of_work.external_identities.add(
+            _repository_identity(
+                identity_id=uuid4(),
+                user_id=uuid4(),
+                issuer=f"https://synthetic-{uuid4().hex}.example.invalid",
+                subject=f"synthetic-{uuid4().hex}",
+                now=now,
+            )
+        ),
+        "error_translation_failed",
+    )
+    _expect_persistence_error(
+        session_factory,
+        PersistenceValidationError,
+        lambda unit_of_work: unit_of_work.users.add(invalid_user),
+        "error_translation_failed",
+    )
+    _expect_persistence_error(
+        session_factory,
+        PersistenceNotFoundError,
+        lambda unit_of_work: unit_of_work.users.update_lifecycle(
+            uuid4(),
+            role="user",
+            status="active",
+            updated_at=now,
+            deleted_at=None,
+        ),
+        "error_translation_failed",
+    )
+
+
 def _delete_round_trip_rows(engine: Engine) -> None:
     session_factory = create_postgresql_session_factory(engine)
     try:
@@ -1210,6 +1835,10 @@ def run_foundation_verification() -> SafeVerificationSummary:
         _verify_constraint_matrix(engine, state)
         _delete_round_trip_rows(engine)
         _probe_transaction_rollback(engine)
+        repository_state = _verify_repository_create_read_and_uow(engine)
+        repository_state = _verify_repository_transitions(engine, repository_state)
+        _verify_repository_error_translation(engine, repository_state)
+        _delete_round_trip_rows(engine)
 
         with engine.connect() as connection:
             _assert_head_state(connection)
@@ -1263,10 +1892,14 @@ def _summary_lines(summary: SafeVerificationSummary) -> tuple[str, ...]:
         f"revision count: {summary.revision_count}",
         f"domain table count: {summary.domain_table_count}",
         f"mapping parity: {summary.mapping_parity}",
-        f"row round trip: {summary.row_round_trip}",
-        f"constraint matrix: {summary.constraint_matrix}",
+        f"schema constraint matrix: {summary.schema_constraint_matrix}",
+        f"repository create/read: {summary.repository_create_read}",
+        f"repository mutation transitions: {summary.repository_mutation_transitions}",
+        f"unit of work commit: {summary.unit_of_work_commit}",
+        f"unit of work rollback: {summary.unit_of_work_rollback}",
+        f"unit of work exception rollback: {summary.unit_of_work_exception_rollback}",
+        f"safe error translation: {summary.safe_error_translation}",
         f"upgrade/downgrade/re-upgrade: {summary.migration_lifecycle}",
-        f"transaction rollback: {summary.transaction_rollback}",
         f"cleanup: {summary.cleanup}",
     )
 

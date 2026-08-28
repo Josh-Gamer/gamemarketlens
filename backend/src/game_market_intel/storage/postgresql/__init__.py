@@ -10,6 +10,12 @@ from game_market_intel.storage.postgresql.account_models import (
     InvitationRow,
     UserRow,
 )
+from game_market_intel.storage.postgresql.account_repositories import (
+    PostgresqlAccountRepository,
+    PostgresqlApplicationSessionRepository,
+    PostgresqlExternalIdentityRepository,
+    PostgresqlInvitationRepository,
+)
 from game_market_intel.storage.postgresql.base import (
     POSTGRESQL_METADATA,
     POSTGRESQL_SCHEMA,
@@ -24,6 +30,9 @@ from game_market_intel.storage.postgresql.engine import create_postgresql_engine
 from game_market_intel.storage.postgresql.session import (
     create_postgresql_session_factory,
 )
+from game_market_intel.storage.postgresql.unit_of_work import (
+    PostgresqlPersistenceUnitOfWork,
+)
 
 __all__ = [
     "SAFE_CLIENT_METADATA_MAX_BYTES",
@@ -37,7 +46,12 @@ __all__ = [
     "POSTGRESQL_METADATA",
     "POSTGRESQL_SCHEMA",
     "PostgresqlBase",
+    "PostgresqlAccountRepository",
+    "PostgresqlApplicationSessionRepository",
     "PostgresqlConfigurationError",
+    "PostgresqlExternalIdentityRepository",
+    "PostgresqlInvitationRepository",
+    "PostgresqlPersistenceUnitOfWork",
     "UserRow",
     "create_postgresql_engine",
     "create_postgresql_session_factory",

@@ -37,12 +37,16 @@ optional backend-only secret setting and is not consumed by current product
 composition. G16B exposes the reusable synchronous SQLAlchemy and Alembic
 foundation. G16C advances the explicit Alembic head to `g16c0002` and adds exactly
 four relational account-foundation tables: users, external identities,
-invitations, and application sessions. This schema is not an authentication,
-repository, unit-of-work, RLS, or application-composition implementation.
-Application startup remains database-free and never runs migrations. Migration
-commands must be invoked explicitly from this backend workspace. The real
-foundation verifier reads only `GMI_TEST_DATABASE_URL` from its process
-environment. Database URLs must never be placed on command lines or printed.
+invitations, and application sessions. G16D adds internal immutable persistence
+records, repository protocols, synchronous PostgreSQL adapters, safe database-
+error translation, and one explicit one-Session unit of work over those unchanged
+tables. It is not authentication, RLS, or application composition. Current
+FastAPI constructs no unit of work, and application startup remains database-free
+and never runs migrations. Migration commands must be invoked explicitly from
+this backend workspace. The real foundation verifier reads only
+`GMI_TEST_DATABASE_URL` from its process environment. Docker remains optional
+verification infrastructure only. Database URLs must never be placed on command
+lines or printed.
 
 When the optional backend-only `GMI_REPORT_HISTORY_ROOT` is configured, G12.4B
 adds four `Cache-Control: no-store` same-scope regeneration operations under

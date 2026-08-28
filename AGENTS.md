@@ -49,6 +49,12 @@ implements only the four-table account, external-identity, invitation, and
 application-session relational foundation under G16A and G16B. It implements no
 repository, unit of work, RLS, authentication, or current-application database
 composition; the current product remains filesystem-backed.
+[Phase 6G-G16D](docs/phase_6g_g16d_account_persistence_repository_ports_postgresql_adapters_and_explicit_unit_of_work_foundation.md)
+implements only immutable account persistence records, four repository ports and
+PostgreSQL adapters, safe database-error translation, and one explicit one-Session
+unit of work over the unchanged G16C tables. It implements no RLS, authentication,
+or current-application database composition; the current product remains
+filesystem-backed.
 [Phase 6G-G13](docs/phase_6g_g13_v1_0_product_scope_local_first_operating_model_and_post_v1_hosted_postgresql_direction_freeze.md)
 is closed, retained historical planning authority and is superseded only for
 current v1.0 planning. The shipped product remains the unchanged local 30-operation/
@@ -514,7 +520,8 @@ PostgreSQL, and conditional selected-source planning authority. G16A is the
 subordinate current PostgreSQL persistence, canonical-artifact, and filesystem-
 migration architecture authority. G16B implements its workspace, Engine, Session,
 and empty-schema foundation; G16C implements its four-table account relational
-foundation. Repositories, unit of work, RLS, authentication, and current-
+foundation; G16D implements its account records, repository adapters, safe error
+translation, and explicit unit of work. RLS, authentication, and current-
 application PostgreSQL composition remain unimplemented. G13 is closed, retained
 historical planning authority and is
 superseded for current v1.0 planning. B0 remains retained historical planning
