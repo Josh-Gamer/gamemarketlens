@@ -29,6 +29,55 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G16A delivered
+
+G16A is the approved docs-only, planning-only PostgreSQL persistence, canonical-
+artifact, and filesystem-migration architecture freeze from pushed `main`
+`07f22caa38c794cf12d072306a7817c9a19f774e`, title `docs: record Phase 6G-G15
+push status`, tree `aacc4ba9454920a235ad9f2340ec667a72711301`, sole parent
+`3049281832172d3f25e4ea8361e7ea82e7689bfe`. Native/direct/GitHub authority,
+clean worktrees, ahead/behind `0/0`, and fixed v0.9 tag/Release identity agreed.
+
+The [G16A authority](../phase_6g_g16a_postgresql_persistence_canonical_artifact_and_filesystem_migration_architecture_freeze.md)
+is subordinate to G15, which remains the overall revised-v1.0 product and
+operating-model authority. G16A prospectively corrects only G15 section 15's non-
+runtime diagram inconsistency: provider-method decisions may proceed in parallel
+with auth/database planning, while provider runtime still requires the accepted
+method plus bounded database and authentication foundations.
+
+The selected target uses PostgreSQL's dedicated `gmi` schema, synchronous
+SQLAlchemy 2.x/psycopg 3, Alembic, repository ports and an explicit unit of work,
+canonical Markdown/JSON `BYTEA` artifacts, per-user latest-five retention,
+owner-scoped relationships plus RLS, real-PostgreSQL database acceptance, explicit
+filesystem inventory/stage/verify/activate/cutover, and backup/restore/PITR. It
+adds no relational Source Record/Fact/Claim authority and excludes the browser-
+local Manual Intake draft from automatic migration.
+
+The material commit is `56d388953c29303fa45ba818788f715ce5836a07`
+(`docs: freeze PostgreSQL persistence architecture`), tree
+`0b9e9aff4f5575645063f94ec525e8c1f29cf5bc`, sole parent
+`07f22caa38c794cf12d072306a7817c9a19f774e`. Its exact four-file Markdown diff
+is 633 insertions and 15 deletions: `AGENTS.md` 12/5,
+`docs/architecture.md` 33/0, the G15 subject 25/10, and the new G16A subject 563/0.
+The local runtime, tests, configs, dependencies, schemas, persistence behavior,
+and exact 30-operation/30-health-capability inventory remain unchanged.
+
+Proportional Markdown/static gates passed; all runtime, database, migration,
+authentication, RLS, provider/model, browser, deployment, and security gates were
+**OMITTED — NOT PASSED**. Clean local `main` fast-forwarded directly, and the first
+push advanced only `main`. Native fresh-fetch, direct remote, GitHub branch/
+commit/compare/content, ahead/behind `0/0`, tag, and latest Release read-back
+agreed. The feature branch remained clean, local-only, and remote-absent. No
+command-scoped recovery, pull request, merge commit, force push, tag, Release,
+asset, or repository-metadata action occurred.
+
+This compact correction changes exactly this history and `PROJECT_HANDOFF.md`
+with title `docs: record Phase 6G-G16A push status`. Its own final pushed SHA is
+intentionally not self-recorded; second-push read-back is the non-recursive final
+authority.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
 ## Phase 6G-G15 delivered
 
 G15 is the approved docs-only, planning-only current-authority rebaseline from

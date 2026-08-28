@@ -10,6 +10,100 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G16A — PostgreSQL Persistence, Canonical Artifact, and Filesystem Migration Architecture Freeze
+
+This explicitly user-approved docs-only, planning-only database-and-migration
+architecture freeze started from clean pushed `main`
+`07f22caa38c794cf12d072306a7817c9a19f774e`, title `docs: record Phase 6G-G15
+push status`, tree `aacc4ba9454920a235ad9f2340ec667a72711301`, sole parent
+`3049281832172d3f25e4ea8361e7ea82e7689bfe`. Native fresh-fetch,
+`FETCH_HEAD`, local/tracking/direct-remote `main`, GitHub connector, current and
+primary-worktree cleanliness, and ahead/behind `0/0` agreed before branch creation
+and editing. The fixed v0.9 annotated tag and latest published Release identity
+also agreed.
+
+G15 remains the current overall revised-v1.0 product and operating-model planning
+authority. G16A is its subordinate current PostgreSQL persistence, canonical-
+artifact, and filesystem-migration architecture authority. G16A is planning only:
+PostgreSQL, authentication, account/session runtime, selected sources, and hosted
+deployment remain unimplemented. Gate 2 remains mandatory, not approved, and not
+started.
+
+G16A prospectively corrects the non-runtime G15 section-15 planning-diagram
+inconsistency. Auth/security architecture, PostgreSQL/migration architecture, and
+provider-method decisions are parallel planning tracks. Provider-method decisions
+do not depend on authentication implementation; provider runtime requires its
+accepted method plus bounded database and authentication foundations, user
+ownership, secrets, quota/cost, and persistence contracts. No other G15 product,
+authentication, source, scope, gate, or non-goal decision changed.
+
+The selected target uses PostgreSQL in the dedicated `gmi` schema, synchronous
+SQLAlchemy 2.x with psycopg 3, one explicit `PersistenceUnitOfWork` and repository
+ports, Alembic with one reviewed linear head, and separate least-privilege runtime,
+migration, and backup/restore roles. Application owner predicates remain mandatory
+with transaction-local user context and RLS defense in depth; the runtime role is
+`NOBYPASSRLS` and has no DDL.
+
+Canonical automatic-report Markdown and public JSON are exact `BYTEA` artifacts
+with byte counts and SHA-256 values. Relational/`JSONB` metadata is a bounded query
+projection, not artifact authority, and no separate relational Source Record,
+Fact, or Claim tables are selected. The logical model covers users, external
+identities, invitations, application sessions; Project Records and bounded
+decision continuity; automatic reports, artifacts, and lineage tombstones;
+migration batches/items; safe provider usage; and safe audit events. The hosted
+retention target is latest five active eligible reports per user, enforced in the
+publication transaction with owner locking, deterministic order, artifact removal,
+and retained minimal lineage.
+
+Filesystem migration is an explicit administrator/CLI `inventory → plan → stage
+→ verify → activate → cutover` state machine with quarantine, pre-activation
+rollback, explicitly supplied bootstrap-user ownership, no persisted source path,
+no Manual Intake draft import, and no indefinite dual-read or dual-write. Current
+Automatic Report History and Project Records adapters remain current runtime and
+read-only migration sources. Development and CI require real PostgreSQL for
+repository, transaction, locking, RLS, concurrency, and migration semantics;
+SQLite is not an acceptance substitute. Hosted acceptance requires backup,
+restore, PITR, portable export, documented RPO/RTO, and a completed restore drill.
+
+The shipped product remains the unchanged local filesystem-backed Python modular
+monolith, FastAPI, React, optional loopback WebExtension, seven report families,
+exactly 30 FastAPI method/path operations, and 30 health capabilities.
+
+The exact material scope is `AGENTS.md`, `docs/architecture.md`, the G15 subject,
+and the new G16A subject. Proportional Markdown/static gates passed: exact scope
+and modes; complete unstaged/staged review; staged/worktree blob equality;
+heading, fence, table, Mermaid, node/edge, and relative-link checks; strict UTF-8
+without BOM; LF/final newline/trailing-whitespace checks; exact roadmap edges;
+logical-table/owner-isolation checks; privacy/secret/path and authority scans; and
+`git diff --check`. Runtime, Ruff, mypy, pytest, CLI, frontend, WebExtension,
+browser, native-download, PostgreSQL, SQLAlchemy, Alembic, migration, backup/
+restore/PITR, authentication, RLS, provider/model, deployment, and security gates
+were **OMITTED — NOT PASSED**.
+
+The material commit is `56d388953c29303fa45ba818788f715ce5836a07`
+(`docs: freeze PostgreSQL persistence architecture`), tree
+`0b9e9aff4f5575645063f94ec525e8c1f29cf5bc`, sole parent
+`07f22caa38c794cf12d072306a7817c9a19f774e`. Its exact four-file Markdown diff
+is 633 insertions and 15 deletions: `AGENTS.md` 12/5,
+`docs/architecture.md` 33/0, the G15 subject 25/10, and the new G16A subject 563/0.
+Clean local `main` fast-forwarded directly without a merge commit, and the first
+push advanced only `main` to the material commit.
+
+After the first push, native fresh-fetch, `FETCH_HEAD`, local, tracking, and direct
+remote `main` reconciled at the material SHA with ahead/behind `0/0`. GitHub
+branch, commit, one-ahead/zero-behind comparison, exact four-file statistics, G15
+graph, G16A content, tag, and latest Release read-back agreed. The feature branch
+remained clean, local-only, and absent from the remote. No command-scoped Git
+transport recovery was used. No pull request, merge commit, force push, tag,
+Release, asset, or repository-metadata action occurred.
+
+This compact correction changes exactly this handoff and
+`docs/history/milestone_history.md` and uses title `docs: record Phase 6G-G16A
+push status`. Its own final pushed SHA is intentionally not self-recorded; second-
+push native/direct/GitHub read-back is the non-recursive final authority.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
 ## Phase 6G-G15 — v1.0 Operating Model, Authentication, PostgreSQL, and Selected Source Portfolio Rebaseline
 
 This explicitly user-approved docs-only, planning-only, product-and-architecture-
