@@ -29,6 +29,59 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G16D delivered
+
+G16D is the approved backend-persistence-adapter-only, account-repository-
+foundation, and explicit-unit-of-work-foundation runtime slice from pushed
+`main` `3a73197a02a701b8ec16e49d909a19167b4a21d8`, title `docs: record Phase
+6G-G16C push status`, tree `5e5f7f7524f7a9a8e43209a7e5d190b038e6d0f1`,
+sole parent `f77071db95d69705395ceecc7c3d25f6c0a058f2`. Native/direct/GitHub
+authority, clean worktrees, ahead/behind `0/0`, and fixed v0.9 tag/Release
+identity agreed.
+
+The [G16D implementation](../phase_6g_g16d_account_persistence_repository_ports_postgresql_adapters_and_explicit_unit_of_work_foundation.md)
+adds four immutable account persistence records, four repository protocols, four
+synchronous PostgreSQL adapters, one explicit shared-Session unit of work, and
+safe database-error translation over the unchanged G16C tables. G15 remains
+overall revised-v1.0 planning authority, G16A remains persistence/migration
+architecture authority, G16B remains workspace/Session/Alembic foundation, and
+G16C remains four-table schema authority. Pre-auth lookups establish no
+authentication; owner-scoped mutations include their explicit owner predicate.
+
+The zero-skip real gate passed PostgreSQL 18.6 with root `g16b0001`, head
+`g16c0002`, two revisions, four business tables, mapping/constraint parity,
+repository create/read and transitions, explicit commit/rollback and exception
+rollback, safe error translation, migration lifecycle, and cleanup. Clean and
+hostile full pytest each passed 2,423 tests; 83 focused tests, Ruff, strict mypy,
+clean/hostile offline CLI, Alembic static/offline checks, runtime inventory,
+scope, privacy, protected-file, encoding, link, Markdown, and diff gates passed.
+
+RLS, roles/grants, transaction-local user context, authentication/OIDC, FastAPI
+composition, report/project PostgreSQL repositories, filesystem migration,
+hosted deployment, and selected-source runtime remain unimplemented. The current
+application remains filesystem-backed with exactly 30 operations and 30 health
+capabilities.
+
+The material commit is `a9707891049c61bcd4a27316c8204239812026fe`
+(`feat: add account persistence repositories`), tree
+`751a244db2ceac73849330aa1ee4f288595d3252`, sole parent
+`3a73197a02a701b8ec16e49d909a19167b4a21d8`. Its exact eighteen-file diff is
+3,039 insertions and 33 deletions. Clean local `main` fast-forwarded directly;
+the first push advanced only `main`; native/direct/GitHub read-back agreed at
+ahead/behind `0/0`; and the feature branch remained clean, local-only, and
+remote-absent.
+
+The real database verifier restored the task database to empty and removed its
+task container, listener, child-process setting, and introduced image. No task
+volume, credential, or database artifact was retained. No command-scoped Git
+recovery, pull request, merge commit, force push, tag, Release, asset, repository-
+metadata action, provider request, or live-source permission occurred.
+
+This compact correction changes exactly this history and `PROJECT_HANDOFF.md`
+with title `docs: record Phase 6G-G16D push status`. Its own final pushed SHA is
+intentionally not self-recorded; second-push read-back is the non-recursive final
+authority.
+
 ## Phase 6G-G16C delivered
 
 G16C is the approved backend-database-schema-only and account-persistence-

@@ -10,6 +10,118 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G16D — Account Persistence Repository Ports, PostgreSQL Adapters, and Explicit Unit-of-Work Foundation
+
+This explicitly user-approved backend-persistence-adapter-only, account-
+repository-foundation, and explicit-unit-of-work-foundation runtime slice started
+from clean pushed `main` `3a73197a02a701b8ec16e49d909a19167b4a21d8`,
+title `docs: record Phase 6G-G16C push status`, tree
+`5e5f7f7524f7a9a8e43209a7e5d190b038e6d0f1`, sole parent
+`f77071db95d69705395ceecc7c3d25f6c0a058f2`. Native fresh-fetch,
+`FETCH_HEAD`, local/tracking/direct-remote `main`, GitHub connector, current and
+primary-worktree cleanliness, ahead/behind `0/0`, and the fixed v0.9 annotated
+tag/latest published Release identity agreed before implementation and again at
+delivery.
+
+G15 remains the overall revised-v1.0 product and operating-model planning
+authority. G16A remains the subordinate PostgreSQL persistence and migration
+architecture authority. G16B remains the implemented workspace, synchronous
+Engine/Session, shared metadata/Base, Alembic environment, and empty-schema
+foundation. G16C remains the exact four-table relational-schema authority. G16D
+implements only the next adapter layer over those unchanged tables: four frozen,
+slotted persistence records, four provider-neutral repository ports, four
+synchronous PostgreSQL adapters, one explicit persistence-unit-of-work protocol
+and implementation, and one bounded database-error family and translator.
+
+Every repository read projects a fresh immutable record; timestamps reject naive
+input and normalize to UTC; hashes and client metadata are defensively copied;
+and record representations exclude email, issuer, subject, token-hash, and client-
+metadata fields. Identity and application-session lists have exact limits and
+deterministic ordering. Every mutation locks its exact row; identity observation
+and session mutation include the explicit owner predicate and collapse absent and
+owner-mismatched rows to the same not-found category. Issuer/subject, invitation-
+hash, and session-hash resolution remain pre-auth lookups and establish no
+authentication, authorization, account, invitation, or session acceptance.
+
+One unit of work lazily creates exactly one Session on entry and shares it across
+all four repositories. Repositories may flush but never commit, roll back, close,
+create an Engine or Session, read configuration, or run migrations. Explicit
+commit and rollback are terminal; uncommitted and exceptional exits roll back;
+all exits close and clear the Session; and post-terminal access fails before
+database access. SQLSTATE is used only for private classification: unique
+violations map to conflict, foreign-key/check/null/truncation/text/range violations
+map to validation, transport failures map to unavailable, and remaining SQLAlchemy
+failures map to operation failure without SQL, parameters, constraints, values,
+or underlying exception details crossing the storage boundary.
+
+The mandatory zero-skip real gate passed PostgreSQL 18.6 with
+`server_version_num` 180006, root `g16b0001`, head `g16c0002`, two revisions,
+four business tables, mapping parity, the complete schema-constraint matrix,
+repository create/read and transition/idempotency behavior, shared-Session unit-
+of-work commit, explicit rollback, exception rollback, safe error translation,
+upgrade/downgrade/re-upgrade, and cleanup. The task database returned to empty;
+the `gmi` schema, Alembic control table, and synthetic rows were absent after
+cleanup. The task container, listener, child-process setting, and image introduced
+solely for verification were removed; no task volume, credential, or database
+artifact was retained, and no machine-wide configuration changed.
+
+The current application remains filesystem-backed. FastAPI imports no PostgreSQL
+package or unit of work, creates no Engine or Session, opens no database
+connection, and runs no migration. Automatic Report History and Project Records
+retain their filesystem adapters, Manual Intake remains browser-local, and the
+exact 30 FastAPI method/path operations and 30 health capabilities remain
+unchanged. RLS, database roles/grants, transaction-local user context,
+authentication/OIDC, FastAPI repository composition, report/project PostgreSQL
+repositories, filesystem migration, and selected-source runtime remain separately
+gated and unimplemented.
+
+Repository Environment Setup completed from the checked-in contract. `pip check`
+passed; Ruff format/lint passed over 232 files; strict mypy passed over 220 files;
+the focused suite passed 83 tests; and clean plus exact nine-variable-hostile full
+pytest each passed 2,423 tests. Clean and hostile canonical offline CLI
+verification each passed seven paths and eight outputs with mock/fixture-only
+execution, outbound isolation, zero provider calls, and zero PostgreSQL Engine,
+Session, or connection activity. Alembic heads/history/offline SQL, 30/30 runtime
+inventory, exact-scope, protected-file, encoding, mode, privacy, link, Markdown,
+architecture, and diff gates passed.
+
+The following gates were **OMITTED — NOT PASSED**: frontend typecheck; frontend
+Vitest; frontend build; WebExtension typecheck/tests/build; browser acceptance;
+real Chrome; native Windows download acceptance; RLS; database roles/grants;
+transaction-local user context; registration; login/logout; OIDC; email delivery;
+password recovery; session-cookie behavior; CSRF; authorization middleware;
+account deletion/export; FastAPI repository composition; automatic-report
+PostgreSQL persistence; Project Records PostgreSQL persistence; filesystem
+migration; backup; restore; PITR; hosted deployment; live OpenCritic; live
+IsThereAnyDeal; live Gamalytic; live IGDB/Twitch/Wikidata/Steam/OpenAI; and
+security penetration testing.
+
+The material commit is `a9707891049c61bcd4a27316c8204239812026fe`
+(`feat: add account persistence repositories`), tree
+`751a244db2ceac73849330aa1ee4f288595d3252`, sole parent
+`3a73197a02a701b8ec16e49d909a19167b4a21d8`. Its exact eighteen-file diff is
+3,039 insertions and 33 deletions: `AGENTS.md` 8/1, `backend/README.md` 10/6,
+account records 165/0, persistence errors 44/0, repository ports 121/0,
+PostgreSQL exports 14/0, account repositories 539/0, error translation 41/0,
+PostgreSQL unit of work 158/0, unit-of-work protocol 40/0, record tests 245/0,
+port tests 108/0, repository tests 471/0, verifier tests 16/8, unit-of-work tests
+167/0, the PostgreSQL verifier 644/11, architecture 35/7, and the G16D subject
+213/0.
+
+Clean local `main` fast-forwarded directly without a merge commit, and the first
+push advanced only `main`. Native fresh-fetch, `FETCH_HEAD`, local/tracking/direct
+remote, and GitHub commit read-back agreed at the material commit with ahead/
+behind `0/0`; the exact parent, tree, title, eighteen paths, statistics, migration
+graph, four-table scope, and fixed v0.9 tag/Release state agreed. The feature
+branch remained clean, local-only, and remote-absent. No command-scoped Git
+recovery, pull request, merge commit, force push, tag, Release, asset, repository-
+metadata action, provider request, or live-source permission occurred.
+
+This compact correction changes exactly this handoff and
+`docs/history/milestone_history.md` with title `docs: record Phase 6G-G16D push
+status`. Its own final pushed SHA is intentionally not self-recorded; second-push
+read-back is the non-recursive final authority.
+
 ## Phase 6G-G16C — Account, External Identity, Invitation, and Application Session Relational Foundation
 
 This explicitly user-approved backend-database-schema-only, account-persistence-
