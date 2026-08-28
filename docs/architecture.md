@@ -188,6 +188,39 @@ end-user operating model. v1.0 selects no local↔hosted automatic sync, dual-mo
 promise, offline account mode, or local authenticated PostgreSQL product. Hosted-
 origin WebExtension adaptation remains separately gated.
 
+## Selected PostgreSQL persistence and migration architecture — not current runtime
+
+[Phase 6G-G16A](phase_6g_g16a_postgresql_persistence_canonical_artifact_and_filesystem_migration_architecture_freeze.md)
+is the subordinate current authority for the selected revised-v1.0 PostgreSQL
+persistence, canonical-artifact, repository/unit-of-work, filesystem-migration,
+database-test, and recovery architecture. G15 remains the overall product and
+operating-model authority.
+
+The selected future composition keeps application services authoritative for use-
+case and domain validation, injects one transaction-scoped
+`PersistenceUnitOfWork`, and reaches the dedicated PostgreSQL `gmi` schema only
+through repository ports and PostgreSQL adapters. Canonical automatic-report
+Markdown and public JSON are exact `BYTEA` artifacts; relational/`JSONB` values are
+bounded query projections and relationship metadata, not replacement authority.
+
+```mermaid
+flowchart LR
+    SERVICES["Existing application services"] --> UOW["PersistenceUnitOfWork"]
+    UOW --> PORTS["Repository ports"]
+    PORTS --> PGADAPTERS["PostgreSQL adapters"]
+    PGADAPTERS --> PG["PostgreSQL gmi schema"]
+
+    LEGACYREPORTS["AutomaticReportHistoryStorage<br/>read-only migration source"] --> IMPORTER["Migration import service"]
+    LEGACYPROJECTS["LocalJsonStorage<br/>read-only migration source"] --> IMPORTER
+    IMPORTER --> UOW
+```
+
+The existing filesystem adapters remain current runtime. This diagram is selected
+revised-v1.0 planning only: G16A implemented no runtime node or edge, database,
+model, adapter, migration, importer, authentication behavior, or provider source.
+The current local 30-operation/30-health-capability architecture remains complete
+and unchanged.
+
 ## Delivery layers
 
 ### Presentation identity assets

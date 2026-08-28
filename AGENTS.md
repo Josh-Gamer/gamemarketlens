@@ -36,6 +36,10 @@ revised-v1.0 promise is **Bounded Hosted Research Workspace v1.0** under **Model
 authentication through a FastAPI backend-for-frontend, PostgreSQL primary
 persistence, and the conditional OpenCritic, IsThereAnyDeal, and Gamalytic source
 portfolio are selected targets, not current runtime or implementation authority.
+[Phase 6G-G16A](docs/phase_6g_g16a_postgresql_persistence_canonical_artifact_and_filesystem_migration_architecture_freeze.md)
+is the subordinate current PostgreSQL persistence, canonical-artifact, and
+filesystem-migration architecture authority. G16A is planning only; database
+runtime remains unimplemented.
 [Phase 6G-G13](docs/phase_6g_g13_v1_0_product_scope_local_first_operating_model_and_post_v1_hosted_postgresql_direction_freeze.md)
 is closed, retained historical planning authority and is superseded only for
 current v1.0 planning. The shipped product remains the unchanged local 30-operation/
@@ -495,11 +499,14 @@ language:
 
 G0 is the predecessor planning authority for the product north star: select a
 game, generate an evidence-backed report, inspect evidence, download or reopen
-the report, and refine only when needed. G15 is the current revised-v1.0 product-
-scope, hosted individual-account operating-model, authentication, PostgreSQL,
-and conditional selected-source planning authority. G13 is closed, retained
-historical planning authority and is superseded for current v1.0 planning. B0
-remains retained historical planning authority. `Phase 6G-G1 — Generalized
+the report, and refine only when needed. G15 remains the current overall revised-
+v1.0 product-scope, hosted individual-account operating-model, authentication,
+PostgreSQL, and conditional selected-source planning authority. G16A is the
+subordinate current PostgreSQL persistence, canonical-artifact, and filesystem-
+migration architecture authority; it is planning only and database runtime remains
+unimplemented. G13 is closed, retained historical planning authority and is
+superseded for current v1.0 planning. B0 remains retained historical planning
+authority. `Phase 6G-G1 — Generalized
 Evidence and LLM-Synthesized Automatic Report Foundation MVP` implements the
 isolated checked-in-packet `src-*` →
 `fact-*` → `claim-*` foundation, fixed report contract, deterministic fixture

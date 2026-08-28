@@ -622,11 +622,11 @@ tag and GitHub Release. G15 does not guess a v1.0 tag name.
 ```mermaid
 flowchart TD
     G15["G15 planning rebaseline"]
-    AUTHPLAN["Auth/security architecture execution"]
-    DBPLAN["PostgreSQL/migration architecture execution"]
+    AUTHPLAN["Auth/security architecture"]
+    DBPLAN["PostgreSQL/migration architecture<br/>G16A"]
+    METHODS["Provider-method decisions"]
     DB["Bounded database foundation"]
     AUTH["Bounded authentication foundation"]
-    METHODS["Provider-method decisions"]
     SOURCES["Provider implementations<br/>one at a time"]
     HOST["Hosted deployment foundation"]
     FORMATIVE["Formative internal usability"]
@@ -638,12 +638,20 @@ flowchart TD
 
     G15 --> AUTHPLAN
     G15 --> DBPLAN
-    AUTHPLAN --> DB
+    G15 --> METHODS
+
     DBPLAN --> DB
+    AUTHPLAN --> AUTH
     DB --> AUTH
-    AUTH --> METHODS
+
     METHODS --> SOURCES
+    DB --> SOURCES
+    AUTH --> SOURCES
+
+    DB --> HOST
+    AUTH --> HOST
     SOURCES --> HOST
+
     HOST --> FORMATIVE
     FORMATIVE --> GATE2
     GATE2 --> GATE3
@@ -652,11 +660,18 @@ flowchart TD
     GATE5 --> GATE6
 ```
 
-Auth and database architecture may proceed in parallel, but runtime authentication
-depends on at least the users/sessions/audit persistence foundation. Provider-
-method work may proceed in parallel with auth/database planning, but final source
-implementation and Gate 2 require user ownership, secrets, quota, and persistence
-contracts. G15 assigns no future phase number.
+G16A prospectively corrects the original non-runtime planning-diagram
+inconsistency; it has no effect on G15's selected product or source portfolio.
+G16A closes only the PostgreSQL/migration architecture node after successful
+delivery, and no database runtime is implemented.
+
+Auth/security architecture and provider-method decisions remain independently
+eligible planning tracks. Provider-method decisions may proceed in parallel with
+auth/database planning and do not depend on authentication implementation. Final
+provider runtime requires the accepted provider method, bounded database and
+authentication foundations, user ownership, secrets, quota/cost, and persistence
+contracts. Hosted deployment requires the database, authentication, and final
+included provider runtime. G15 assigns no future phase number.
 
 ## 16. Privacy, security, and operational requirements
 
