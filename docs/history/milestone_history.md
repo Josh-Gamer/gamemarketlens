@@ -29,6 +29,57 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G16E delivered
+
+G16E is the approved docs-only, planning-only database-security architecture
+freeze from pushed `main` `5e34860e5df95f223757654b33e21b9ec57c4b1b`,
+title `docs: record Phase 6G-G16D push status`, tree
+`a8a0660ee22e7a42476bd5d86e2f5fcda536f1c8`, sole parent
+`a9707891049c61bcd4a27316c8204239812026fe`. Native/direct/GitHub authority,
+clean worktrees, ahead/behind `0/0`, and fixed v0.9 tag/Release identity agreed.
+
+The [G16E authority](../phase_6g_g16e_transaction_scoped_ownership_context_database_role_grant_pre_auth_resolution_and_row_level_security_architecture_freeze.md)
+closes Option-B planning for five access classes, six stable `NOLOGIN`/
+`NOBYPASSRLS` capability roles, separate authenticated/pre-auth/operator pools,
+transaction-local `app.current_user_id`, three exact pre-auth projection
+functions, four-table forced command-specific RLS, Alembic versus deployment/IaC
+ownership, managed-PostgreSQL portability, and a future zero-skip real-database
+security matrix. G15 remains overall product/operating-model authority; G16A
+remains broad persistence/migration authority; and G16B through G16D remain the
+implemented foundations.
+
+G16E implements no role, grant, function, policy, migration, owner context,
+authentication, FastAPI composition, provider runtime, database execution,
+Docker/deployment, or Gate 2 work. The current application remains filesystem-
+backed with exactly 30 operations and 30 health capabilities; Alembic remains
+`g16b0001` root, `g16c0002` head, two revisions, and four business tables.
+
+Docs-only gates passed exact scope, complete material/staged review, diff check,
+staged/worktree equality, UTF-8/LF/text modes, heading/fence/table/Mermaid/link,
+official-source, privacy, status-language, and stale-authority checks. Runtime,
+test, database, Alembic, Docker, build, browser, provider/model, authentication,
+RLS runtime, deployment, and live-source gates were **OMITTED — NOT PASSED**.
+
+The material commit is `fee7ee0e56c8c1bfb31ee0e5eb7569e37db1c66a`
+(`docs: freeze ownership and RLS architecture`), tree
+`3f6d110a038b69a20a52be80c5a67216a1878856`, sole parent
+`5e34860e5df95f223757654b33e21b9ec57c4b1b`. Its exact five-file diff is
+1,253 insertions and 71 deletions: `AGENTS.md` 12/2,
+`docs/architecture.md` 40/0, G15 50/30, G16A 73/39, and G16E 1,078/0.
+
+Clean local `main` fast-forwarded directly; the first push advanced only `main`;
+native fresh-fetch, local/tracking/direct remote, and GitHub commit read-back
+agreed at ahead/behind `0/0`; and the feature branch remained clean, local-only,
+and remote-absent. Fixed v0.9 tag object/target and GitHub Release `370723421`
+remained unchanged, latest, non-draft, non-prerelease, and asset-free.
+
+No command-scoped Git recovery, pull request, merge commit, force push, remote
+feature branch, tag, Release, asset, or repository-metadata action occurred. This
+compact correction changes exactly this history and `PROJECT_HANDOFF.md` with
+title `docs: record Phase 6G-G16E push status`. Its own final pushed SHA is
+intentionally not self-recorded; second-push read-back is the non-recursive final
+authority.
+
 ## Phase 6G-G16D delivered
 
 G16D is the approved backend-persistence-adapter-only, account-repository-

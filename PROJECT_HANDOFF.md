@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-08-28
+Last updated: 2026-08-29
 
 ## Authority and repository baseline
 
@@ -9,6 +9,140 @@ Repository: [Josh-Gamer/game-market-intelligence-agent](https://github.com/Josh-
 Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
+
+## Phase 6G-G16E — Transaction-Scoped Ownership Context, Database Role/Grant, Pre-Auth Resolution, and Row-Level Security Architecture Freeze
+
+This explicitly approved docs-only, planning-only database-security architecture
+freeze started from clean pushed `main`
+`5e34860e5df95f223757654b33e21b9ec57c4b1b`, title `docs: record Phase
+6G-G16D push status`, tree `a8a0660ee22e7a42476bd5d86e2f5fcda536f1c8`,
+sole parent `a9707891049c61bcd4a27316c8204239812026fe`. Native fresh
+fetch, `FETCH_HEAD`, local/tracking/direct-remote `main`, GitHub connector,
+primary/feature worktree cleanliness, ahead/behind `0/0`, worktree/branch
+conflict checks, and fixed v0.9 authority agreed before the feature branch and
+again before delivery. Pushed `main` did not move from the approved baseline.
+
+Phase 6G-G16E is **Closed as a planning/security architecture freeze**. G15
+remains the overall revised-v1.0 product and operating-model authority; G16A
+remains the broad PostgreSQL persistence/migration authority; and G16B through
+G16D remain the implemented workspace, four-table relational, and repository/
+unit-of-work foundations. G16E selects Option B and becomes subordinate authority
+for transaction-local ownership, database role/grant topology, pre-auth
+projections, four-table RLS, managed-PostgreSQL portability, and real-database
+security acceptance. It implements none of those controls.
+
+The frozen role model has five access classes—migration, authenticated, pre-auth,
+operator, and backup/restore—and six stable `NOLOGIN`, `NOBYPASSRLS` capability
+roles: `gmi_schema_owner`, `gmi_authenticated_runtime`, `gmi_preauth_runtime`,
+`gmi_preauth_function_owner`, `gmi_operator_runtime`, and
+`gmi_operator_function_owner`. Environment logins and secrets remain deployment/
+IaC authority. Authenticated, pre-auth, and operator credentials use separate
+pools; request principals cannot assume schema/function/migration authority; and
+backup authority is never a FastAPI request role.
+
+Authenticated transactions set exact transaction-local
+`app.current_user_id` with a bound `pg_catalog.set_config` call whose third
+argument is `true`, before repository exposure. The canonical policy expression
+uses missing-aware `current_setting`, blank-to-NULL conversion, and a UUID cast;
+missing/blank values deny rows and malformed values fail the transaction. Every
+owner-scoped repository retains its explicit owner predicate. Commit, rollback,
+exception, savepoint rollback, and physical connection reuse require direct
+real-database leakage acceptance.
+
+Pre-auth uses an EXECUTE-only UoW and exactly three zero-or-one-row bounded
+projection functions: `gmi.preauth_resolve_external_identity`,
+`gmi.preauth_resolve_invitation`, and
+`gmi.preauth_resolve_application_session`. Their `NOLOGIN` function owner is not
+a table owner, receives only required column reads plus explicit RLS policies,
+and the functions use `SECURITY DEFINER`, exact trusted search path, schema-
+qualified objects, no dynamic SQL, no side effects, no public execute, and no
+secret-bearing output. Lookup results establish no authentication,
+authorization, lifecycle acceptance, or email authority.
+
+All four G16C tables later require `ENABLE ROW LEVEL SECURITY` and `FORCE ROW
+LEVEL SECURITY`. Authenticated direct access is command- and column-specific:
+own `users` read only; own external-identity read plus three observation-column
+updates; no ordinary invitation access; and own session read plus the exact
+rotation/revocation columns. There is no ordinary authenticated insert or delete
+policy. The function owner receives only exact role-specific pre-auth select
+policies. Request roles are not table owners and never have `BYPASSRLS`; policy
+names are deterministic. Application authorization, explicit owner predicates,
+and RLS remain three distinct defense layers.
+
+Deployment/IaC owns managed-service provisioning, stable capability and concrete
+login roles, credentials, memberships, TLS/network, backup/PITR, and the migration
+identity. A later Alembic security revision may own database-local grants,
+ENABLE/FORCE RLS, policies, pre-auth functions, ownership alignment, public-
+execute revocation, and exact execute grants only after role preflight. Alembic
+never creates/drops cluster roles and production startup never migrates. A
+provider that cannot express the exact role, RLS, function, transaction-local
+setting, TLS, restore/PITR, and logical-export contract is a stop/rebaseline
+condition.
+
+The frozen future zero-skip PostgreSQL 18 matrix covers role attributes and
+ownership, missing/blank/malformed owner context, user-A/user-B isolation,
+column/command grants, exact pre-auth projections, `SECURITY DEFINER` search-path
+poisoning, FORCE RLS/table-owner behavior, real SQLAlchemy pool reuse,
+concurrency, operator/migration separation, privacy-safe output, and complete
+task-database cleanup. Exact IdP selection is not required for the bounded RLS
+work but is required before tenant/client/callback/region/recovery/logout setup.
+Auth-provider and OpenCritic method planning may proceed in parallel; runtime
+authentication, OpenCritic/IsThereAnyDeal/Gamalytic, report/project PostgreSQL,
+filesystem migration, backup/restore/PITR, and hosted deployment remain later
+gated work.
+
+The current runtime remains filesystem-backed with exactly 30 FastAPI method/path
+operations and 30 health capabilities. FastAPI still imports no PostgreSQL
+package, constructs no Engine/Session/UoW, opens no database connection, and runs
+no migration. Current Alembic authority remains root `g16b0001`, head
+`g16c0002`, two revisions, and four business tables. G16E created no role, grant,
+function, policy, migration, authentication behavior, provider request, Docker
+asset, deployment, or application composition.
+
+The docs-only material gates passed: exact five-path scope; complete material and
+staged diff review; `git diff --check`; staged/worktree blob equality `5/5`;
+`100644` text modes; strict UTF-8 without BOM; LF/final newline; no trailing
+whitespace, NUL, or binary; 31 exact numbered G16E sections; balanced fences;
+heading hierarchy; Markdown table consistency; eight checked Mermaid blocks;
+relative-link resolution; 21 official links over six authoritative domains;
+privacy/secret/path review; status-language review; and stale-authority review of
+the README, sample report, project positioning, demo walkthrough, architecture,
+handoff, and history. Current 30/30, `g16b0001`/`g16c0002`, G14 private-evidence
+archive and post-v1.0 minimization boundary, and fixed v0.9 authority were
+preserved.
+
+The following gates were **OMITTED — NOT PASSED** because this slice changes no
+runtime artifact: Ruff; mypy; pytest; offline CLI; frontend typecheck, Vitest, and
+build; WebExtension typecheck, tests, and build; browser acceptance; real Chrome;
+PostgreSQL; Alembic; Docker; provider/model calls; native Windows download
+acceptance; and all authentication, RLS runtime, penetration, deployment, and
+live-source acceptance. Prior runtime results were not reused as G16E passes.
+
+The material commit is `fee7ee0e56c8c1bfb31ee0e5eb7569e37db1c66a`
+(`docs: freeze ownership and RLS architecture`), tree
+`3f6d110a038b69a20a52be80c5a67216a1878856`, sole parent
+`5e34860e5df95f223757654b33e21b9ec57c4b1b`. Its exact five-file diff is
+1,253 insertions and 71 deletions: `AGENTS.md` 12/2,
+`docs/architecture.md` 40/0, the G15 authority 50/30, the G16A authority 73/39,
+and the new G16E subject 1,078/0.
+
+Clean local `main` fast-forwarded directly without a merge commit. The first push
+advanced only `main`; native fresh fetch, `FETCH_HEAD`, local/tracking/direct
+remote, and GitHub commit read-back agreed at the material commit with ahead/
+behind `0/0`, exact title/tree/parent/five paths/statistics, and clean worktrees.
+The feature branch remained local-only and remote-absent. The fixed annotated tag
+`v0.9-provider-neutral-game-research` remained object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`; GitHub Release `370723421`
+remained `v0.9 — Provider-Neutral Game Research`, non-draft, non-prerelease,
+latest, with zero custom assets.
+
+No command-scoped Git recovery, pull request, merge commit, force push, feature-
+branch push, tag/Release/asset action, or repository-metadata action occurred.
+This compact correction changes exactly this handoff and
+`docs/history/milestone_history.md` with title `docs: record Phase 6G-G16E push
+status`. Its own final pushed SHA is intentionally not self-recorded; second-push
+read-back is the non-recursive final authority.
 
 ## Phase 6G-G16D — Account Persistence Repository Ports, PostgreSQL Adapters, and Explicit Unit-of-Work Foundation
 
