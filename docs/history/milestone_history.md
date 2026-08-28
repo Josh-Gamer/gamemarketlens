@@ -29,6 +29,77 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G16C delivered
+
+G16C is the approved backend-database-schema-only and account-persistence-
+relational-foundation slice from pushed `main`
+`1ad3e49a732cf51c7e6e0a778f9556537d99b547`, title `docs: record Phase 6G-G16B
+push status`, tree `0c866a08fb2b80374c611691d8f2acbc0bc7c04c`, sole parent
+`58b3feb007f6338907696c611ed4627872a99f3a`. Native/direct/GitHub authority,
+clean worktrees, ahead/behind `0/0`, and fixed v0.9 tag/Release identity agreed.
+
+The [G16C implementation](../phase_6g_g16c_account_external_identity_invitation_and_application_session_relational_foundation.md)
+adds only four adapter-private SQLAlchemy mappings and their matching linear
+Alembic revision: users, external identities, invitations, and application
+sessions. G15 remains overall revised-v1.0 planning authority, G16A remains the
+PostgreSQL persistence/migration architecture authority, and G16B remains the
+workspace, Engine/Session, metadata/Base, Alembic, and empty-schema foundation.
+G16C adds no repository/unit of work, RLS, authentication/OIDC, API operation,
+health capability, current-application database composition, filesystem migration,
+or selected-source runtime.
+
+Alembic has root `g16b0001`, head `g16c0002`, two linear revisions, and exactly
+four business tables. Named constraints and indexes preserve application-supplied
+identifier/timestamp ownership, restrictive foreign keys, issuer-and-subject
+identity authority, hash-only 32-byte token storage, and bounded JSON client
+metadata. No raw token, credential, role/grant, RLS policy, extension, trigger,
+function, view, sequence, or seed row was added.
+
+The zero-skip real gate passed PostgreSQL 18.6 with `server_version_num` 180006,
+mapping parity, row round trip, the required constraint matrix, downgrade/re-
+upgrade, transaction rollback, and cleanup. The task database returned to empty;
+the task container, anonymous volume, listener, child-process setting, and image
+introduced solely for verification were removed. The current application remained
+database-free at startup and filesystem-backed at runtime with exactly 30 FastAPI
+method/path operations and 30 health capabilities.
+
+Environment Setup, `pip check`, Ruff over 221 files, strict mypy over 209 files,
+30 focused tests, clean and exact nine-variable-hostile full pytest at 2,370 tests
+each, clean/hostile seven-path/eight-output offline CLI, Alembic heads/history/
+offline SQL, runtime inventory, exact-scope, schema/constraint/migration, encoding,
+privacy, link, Markdown, and diff gates passed.
+
+The following gates were **OMITTED — NOT PASSED**: frontend typecheck; frontend
+Vitest; frontend build; WebExtension typecheck/tests/build; browser acceptance;
+real Chrome; native Windows download acceptance; repository CRUD;
+`PersistenceUnitOfWork`; RLS; database roles/grants; registration; login/logout;
+OIDC; email delivery; password recovery; session-cookie behavior; CSRF;
+authorization middleware; account deletion/export; automatic-report PostgreSQL
+persistence; Project Records PostgreSQL persistence; filesystem migration; backup;
+restore; PITR; hosted deployment; live OpenCritic; live IsThereAnyDeal; live
+Gamalytic; live IGDB/Twitch/Wikidata/Steam/OpenAI; security penetration testing.
+
+The material commit is `f77071db95d69705395ceecc7c3d25f6c0a058f2`
+(`feat: add account session relational foundation`), tree
+`158dcce53f92fbf5d2c0988ba49ef6c7aede4336`, sole parent
+`1ad3e49a732cf51c7e6e0a778f9556537d99b547`. Its exact eleven-file diff is
+2,136 insertions and 126 deletions: `AGENTS.md` 10/2, `backend/README.md` 8/4,
+the `g16c0002` revision 284/0, PostgreSQL exports 18/0, account mappings 307/0,
+account-model tests 382/0, foundation tests 17/3, verifier tests 36/15, verifier
+841/100, architecture 20/2, and the G16C subject 213/0.
+
+Clean local `main` fast-forwarded directly, and the first push advanced only
+`main`. Native fresh-fetch, direct remote, GitHub branch/commit, parent/tree/title,
+exact scope, ahead/behind `0/0`, tag, and latest Release read-back agreed. The
+feature branch remained clean, local-only, and remote-absent. No command-scoped
+recovery, pull request, merge commit, force push, tag, Release, asset, repository-
+metadata action, provider request, or live-source permission occurred.
+
+This compact correction changes exactly this history and `PROJECT_HANDOFF.md`
+with title `docs: record Phase 6G-G16C push status`. Its own final pushed SHA is
+intentionally not self-recorded; second-push read-back is the non-recursive final
+authority.
+
 ## Phase 6G-G16B delivered
 
 G16B is the approved backend-infrastructure-only and database-foundation-only

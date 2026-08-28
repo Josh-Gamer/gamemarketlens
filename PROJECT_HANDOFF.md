@@ -10,6 +10,101 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G16C — Account, External Identity, Invitation, and Application Session Relational Foundation
+
+This explicitly user-approved backend-database-schema-only, account-persistence-
+relational-foundation slice started from clean pushed `main`
+`1ad3e49a732cf51c7e6e0a778f9556537d99b547`, title `docs: record Phase 6G-G16B
+push status`, tree `0c866a08fb2b80374c611691d8f2acbc0bc7c04c`, sole parent
+`58b3feb007f6338907696c611ed4627872a99f3a`. Native fresh-fetch,
+`FETCH_HEAD`, local/tracking/direct-remote `main`, GitHub connector, current and
+primary-worktree cleanliness, ahead/behind `0/0`, and the fixed v0.9 annotated
+tag/latest published Release identity agreed before branch creation and editing.
+
+G15 remains the overall revised-v1.0 product and operating-model planning
+authority. G16A remains the subordinate PostgreSQL persistence and migration
+architecture authority. G16B remains the implemented workspace, synchronous
+Engine/Session, shared metadata/Base, Alembic environment, and empty-schema
+foundation. G16C implements only the next relational layer: the adapter-private
+`gmi.users`, `gmi.external_identities`, `gmi.invitations`, and
+`gmi.application_sessions` SQLAlchemy mappings and matching migration.
+
+The four tables have deterministic primary-key, foreign-key, unique, check, and
+index names. Foreign keys remain restrictive with no cascade. UUIDs and business
+timestamps are application supplied; token persistence is hash-only at the
+selected 32-byte storage width; client metadata is a bounded JSON object. Email
+is not identity authority: external identity remains the unique issuer-and-subject
+pair. The schema stores no password, raw token, cookie, CSRF token, provider token,
+IP address, user agent, or browser history.
+
+Alembic remains one linear graph with root `g16b0001`, head `g16c0002`, two
+revisions, zero branch/merge revision, and exactly four PostgreSQL business tables.
+Upgrade creates only those four tables and their constraints/indexes; downgrade to
+the root leaves the `gmi` schema with zero application tables. G16C creates no
+extension, role, grant, RLS policy, trigger, function, view, sequence, or seed row.
+
+The mandatory real gate passed PostgreSQL 18.6 with `server_version_num` 180006,
+exact root/head/revision/table state, mapping parity, four-table row round trip,
+the required constraint-rejection matrix, downgrade/re-upgrade lifecycle,
+transaction rollback, and cleanup, with zero skipped mandatory checks. The task
+database returned to its empty pre-task state; the `gmi` schema and Alembic control
+table were absent after cleanup; the task container, anonymous data volume,
+listener, child-process setting, and image introduced solely for this task were
+removed. No credential or database artifact was retained, and no machine-wide
+Docker, PostgreSQL, firewall, proxy, DNS, Git, or Environment configuration changed.
+
+The current application remains filesystem-backed. FastAPI composition imports no
+PostgreSQL package, constructs no Engine, opens no database connection, and runs no
+migration. Automatic Report History and Project Records retain their filesystem
+adapters, Manual Intake remains browser-local, and the exact 30 FastAPI method/path
+operations and 30 health capabilities remain unchanged. Repositories,
+`PersistenceUnitOfWork`, transaction-scoped ownership, RLS, roles/grants,
+authentication/OIDC, current-application PostgreSQL composition, filesystem
+migration, and selected-source runtime remain separately gated and unimplemented.
+
+Repository Environment Setup completed from the checked-in contract. `pip check`
+passed; Ruff format/lint passed over 221 files; strict mypy passed over 209 files;
+the focused PostgreSQL suite passed 30 tests; and clean plus exact nine-variable-
+hostile full pytest each passed 2,370 tests. Clean and hostile canonical offline
+CLI verification each passed seven paths and eight outputs with mock/fixture-only
+execution, the outbound guard active, and zero provider calls. Alembic heads,
+history, offline SQL, runtime inventory, schema/constraint/migration, exact-scope,
+encoding, mode, privacy, link, Markdown, and diff gates passed.
+
+The following gates were **OMITTED — NOT PASSED**: frontend typecheck; frontend
+Vitest; frontend build; WebExtension typecheck/tests/build; browser acceptance;
+real Chrome; native Windows download acceptance; repository CRUD;
+`PersistenceUnitOfWork`; RLS; database roles/grants; registration; login/logout;
+OIDC; email delivery; password recovery; session-cookie behavior; CSRF;
+authorization middleware; account deletion/export; automatic-report PostgreSQL
+persistence; Project Records PostgreSQL persistence; filesystem migration; backup;
+restore; PITR; hosted deployment; live OpenCritic; live IsThereAnyDeal; live
+Gamalytic; live IGDB/Twitch/Wikidata/Steam/OpenAI; security penetration testing.
+
+The material commit is `f77071db95d69705395ceecc7c3d25f6c0a058f2`
+(`feat: add account session relational foundation`), tree
+`158dcce53f92fbf5d2c0988ba49ef6c7aede4336`, sole parent
+`1ad3e49a732cf51c7e6e0a778f9556537d99b547`. Its exact eleven-file diff is
+2,136 insertions and 126 deletions: `AGENTS.md` 10/2, `backend/README.md` 8/4,
+the `g16c0002` revision 284/0, PostgreSQL package exports 18/0, account mappings
+307/0, account-model tests 382/0, foundation tests 17/3, verifier tests 36/15,
+the PostgreSQL verifier 841/100, `docs/architecture.md` 20/2, and the G16C subject
+213/0.
+
+Clean local `main` fast-forwarded directly without a merge commit, and the first
+push advanced only `main`. Native fresh-fetch, `FETCH_HEAD`, local/tracking/direct
+remote, and GitHub branch/commit read-back agreed at the material commit with
+ahead/behind `0/0`; the exact parent, tree, title, eleven paths, migration graph,
+four-table scope, and fixed v0.9 tag/Release state agreed. The feature branch
+remained clean, local-only, and remote-absent. No command-scoped Git recovery,
+pull request, merge commit, force push, tag, Release, asset, repository-metadata
+action, provider request, or live-source permission occurred.
+
+This compact correction changes exactly this handoff and
+`docs/history/milestone_history.md` with title `docs: record Phase 6G-G16C push
+status`. Its own final pushed SHA is intentionally not self-recorded; second-push
+read-back is the non-recursive final authority.
+
 ## Phase 6G-G16B — PostgreSQL Workspace, SQLAlchemy Session, and Alembic Empty-Schema Foundation
 
 This explicitly user-approved backend-infrastructure-only and database-foundation-
