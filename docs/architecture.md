@@ -149,50 +149,44 @@ reopen, exact stored download, confirmed deletion, and metadata-v2 exact-scope
 regeneration with lineage. Custom Analysis and its separate Project Records
 storage remain unchanged.
 
-## Selected v1.0 local-first target architecture
+## Selected revised-v1.0 target architecture
 
-**Selected v1.0 target:** **Bounded Local Research Workflow v1.0** uses
-**Model L — Local-first single-user v1.0**: one local user, local FastAPI, local
-React, the optional local unpacked Chromium Manifest V3 WebExtension, and explicit
-backend filesystem roots. The v1.0 target has no public hosted backend,
-multi-user tenancy, authentication requirement, PostgreSQL requirement, cloud
-object-storage requirement, or distributed-worker requirement.
+**Selected revised-v1.0 target — not current runtime:** **Bounded Hosted Research
+Workspace v1.0** uses **Model H — Privately Hosted Individual-Account v1.0**.
+The target is a privately hosted React frontend and FastAPI backend-for-frontend,
+invite-only individual accounts through a managed OIDC-compatible provider,
+server-side opaque application sessions, PostgreSQL primary persistence, and
+server-owned provider/model credentials. Product ownership is individual-user
+only: no organizations, teams, shared workspaces, billing, or unrestricted public
+signup are selected.
 
-The current service/storage seams remain sufficient for v1.0. G13 adds no
-speculative persistence interface: `AutomaticReportHistoryService` and
-`AutomaticReportHistoryStorage` own automatic-report history;
-`ProjectPersistenceService` and `LocalJsonStorage` independently own Project
-Records; one browser `localStorage` draft remains the only Manual Intake draft.
+PostgreSQL with SQLAlchemy 2.x, psycopg 3, and Alembic is the selected application
+stack. Canonical Markdown and JSON bytes initially belong in PostgreSQL `BYTEA`
+columns with relational metadata; query projections are not canonical authority.
+The target retains latest-five active eligible automatic reports per user and
+requires exact-byte/hash migration, rollback, backup/restore, and cross-user
+isolation acceptance. No executable schema, exact package version, cloud vendor,
+managed database provider, or OIDC vendor is selected here.
 
-## Selected post-v1.0 hosted PostgreSQL direction
-
-**Selected post-v1.0 direction:** a hosted backend using PostgreSQL as its primary
-relational persistence technology. This is planning-only, begins after v1.0
-publication unless later reordered, and is neither current runtime nor v1.0
-release scope. No cloud vendor, managed database provider, ORM, driver, migration
-framework, connection-pool library, schema, artifact-storage placement,
-authentication provider, tenant model, or hosted version is selected.
-
-The following diagram is **post-v1.0 planned direction — not current runtime**:
+The following diagram is **selected revised-v1.0 target — not current runtime**:
 
 ```mermaid
 flowchart LR
-    LOCAL["v1.0 local-first<br/>FastAPI + React + filesystem roots"]
-    PLAN["Post-v1.0 hosted architecture<br/>and data-migration planning"]
-    PG["PostgreSQL relational state<br/>plus local-record migration"]
-    OPS["Later-approved authentication, tenancy,<br/>deployment and operations"]
-
-    LOCAL -. "after v1.0 publication" .-> PLAN
-    PLAN -.-> PG
-    PG -.-> OPS
+    BROWSER["Browser"] --> REACT["Privately hosted React"]
+    REACT --> BFF["FastAPI BFF"]
+    BFF --> OIDC["Managed OIDC-compatible<br/>identity provider"]
+    BFF --> PG["PostgreSQL<br/>opaque sessions + owned artifacts"]
+    BFF --> PROVIDERS["Bounded provider adapters"]
+    EXT["Optional hosted-origin<br/>WebExtension"] --> PAIR["Hosted React pairing"]
+    PAIR --> BFF
 ```
 
-Future planning must preserve canonical report bytes, metadata-v1 readability,
-metadata-v2/lineage-v2 continuity, and local-record import without silent loss.
-It must decide immutable artifact placement, rollback, tenant isolation,
-authentication/authorization, provider-cost ownership, secrets, rate limits,
-observability, backup/recovery, privacy/retention, and support before hosted
-acceptance. G13 implements none of those nodes.
+The existing local FastAPI, React, filesystem stores, CLI/mock/fixture paths, and
+loopback unpacked WebExtension remain current shipped and developer/reviewer proof.
+They are also migration-source compatibility surfaces, not the revised hosted
+end-user operating model. v1.0 selects no local↔hosted automatic sync, dual-mode
+promise, offline account mode, or local authenticated PostgreSQL product. Hosted-
+origin WebExtension adaptation remains separately gated.
 
 ## Delivery layers
 
@@ -2063,15 +2057,18 @@ recent-announcement collection, analyzer or accepted-evidence expansion, arbitra
 report refinement, retention beyond the global latest five, and report/schema
 changes beyond the current isolated contracts.
 
-Under G13, Stage B source/content expansion is not required before the bounded
-local v1.0 and is optional afterward. Hosted architecture is different: a hosted
-backend with PostgreSQL is the selected post-v1.0 direction, but the architecture,
-migration, authentication/tenancy, artifact storage, deployment, and operating
-contracts remain planning-required and unimplemented.
+Under G15, OpenCritic, IsThereAnyDeal, and Gamalytic are conditional selected
+pre-v1.0 source targets. Each still requires an independent method, identity,
+commercial-use, attribution, caching/retention, offline, runtime, live-acceptance,
+and exit-strategy decision before inclusion. Managed OIDC-compatible
+authentication, PostgreSQL persistence/migration, hosted deployment, and all three
+sources remain planning-selected and unimplemented; the current local runtime is
+unchanged.
 
 Future work must arrive through separately approved bounded slices and keep
 delivery layers thin over shared services. Planning references include the
-[current Phase 6G-G13 product and operating-model authority](phase_6g_g13_v1_0_product_scope_local_first_operating_model_and_post_v1_hosted_postgresql_direction_freeze.md),
+[current Phase 6G-G15 product and operating-model authority](phase_6g_g15_v1_0_operating_model_authentication_postgresql_and_selected_source_portfolio_rebaseline.md),
+the [historical Phase 6G-G13 decision](phase_6g_g13_v1_0_product_scope_local_first_operating_model_and_post_v1_hosted_postgresql_direction_freeze.md),
 the [predecessor Phase 6G-G0 product north star](game_name_to_automatic_research_report_north_star_rebaseline_planning.md),
 [historical Phase 6B-B0 guided-autonomy boundary](game_name_first_product_north_star_autonomous_research_boundary_planning.md),
 [Phase 6B-B4 IGDB identity-only runtime-approval authority](igdb_identity_only_resolver_runtime_approval_planning.md),

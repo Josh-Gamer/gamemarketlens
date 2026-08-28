@@ -29,14 +29,17 @@ lineage-v2 exact-scope regeneration, and end-to-end continuity acceptance. The
 current production inventory is exactly 30 FastAPI method/path operations and 30
 health capabilities.
 
+[Phase 6G-G15](docs/phase_6g_g15_v1_0_operating_model_authentication_postgresql_and_selected_source_portfolio_rebaseline.md)
+is the current product and operating-model planning authority. The selected
+revised-v1.0 promise is **Bounded Hosted Research Workspace v1.0** under **Model H
+— Privately Hosted Individual-Account v1.0**. Managed OIDC-compatible
+authentication through a FastAPI backend-for-frontend, PostgreSQL primary
+persistence, and the conditional OpenCritic, IsThereAnyDeal, and Gamalytic source
+portfolio are selected targets, not current runtime or implementation authority.
 [Phase 6G-G13](docs/phase_6g_g13_v1_0_product_scope_local_first_operating_model_and_post_v1_hosted_postgresql_direction_freeze.md)
-is the current product and operating-model planning authority. The selected v1.0
-promise is **Bounded Local Research Workflow v1.0** under **Model L — Local-first
-single-user v1.0**: one local user, local FastAPI and React, an optional local
-unpacked Chrome/Edge WebExtension, and explicit backend filesystem roots. Stage B
-source/content expansion is not required before v1.0 and is optional afterward.
-A hosted backend using PostgreSQL is the selected post-v1.0 direction only; it is
-not current runtime, not required for v1.0, and not implementation authority.
+is closed, retained historical planning authority and is superseded only for
+current v1.0 planning. The shipped product remains the unchanged local 30-operation/
+30-capability runtime described above.
 
 ## Authority hierarchy
 
@@ -492,9 +495,11 @@ language:
 
 G0 is the predecessor planning authority for the product north star: select a
 game, generate an evidence-backed report, inspect evidence, download or reopen
-the report, and refine only when needed. G13 is the current v1.0 product-scope,
-local-first operating-model, and post-v1.0 hosted-direction planning authority.
-B0 remains retained historical planning authority. `Phase 6G-G1 — Generalized
+the report, and refine only when needed. G15 is the current revised-v1.0 product-
+scope, hosted individual-account operating-model, authentication, PostgreSQL,
+and conditional selected-source planning authority. G13 is closed, retained
+historical planning authority and is superseded for current v1.0 planning. B0
+remains retained historical planning authority. `Phase 6G-G1 — Generalized
 Evidence and LLM-Synthesized Automatic Report Foundation MVP` implements the
 isolated checked-in-packet `src-*` →
 `fact-*` → `claim-*` foundation, fixed report contract, deterministic fixture
@@ -650,12 +655,16 @@ current/saved parity, and explicit React Refresh/Open continuity story without
 adding a capability. G12.1–G12.5 are shipped and closed; current production
 inventory is exactly 30 operations and 30 health capabilities.
 `Phase 6G-G13 — v1.0 Product Scope, Local-First Operating Model, and Post-v1.0
-Hosted PostgreSQL Direction Freeze` is the current planning authority after
-delivery. The selected v1.0 promise is **Bounded Local Research Workflow v1.0**
-under **Model L — Local-first single-user v1.0**. Stage B is not required before
-v1.0. Hosted PostgreSQL is selected only as a post-v1.0 direction requiring
-separate architecture, migration, security, and deployment approval; it is not
-implemented or required for current startup.
+Hosted PostgreSQL Direction Freeze` is closed historical planning authority. Its
+Model L statements remain accurate decision-time history but are superseded for
+current v1.0 planning. `Phase 6G-G15 — v1.0 Operating Model, Authentication,
+PostgreSQL, and Selected Source Portfolio Rebaseline` is the current planning
+authority after successful delivery. It selects **Bounded Hosted Research
+Workspace v1.0** under **Model H — Privately Hosted Individual-Account v1.0**,
+managed OIDC-compatible authentication through a FastAPI BFF, PostgreSQL primary
+persistence, and a conditional OpenCritic/IsThereAnyDeal/Gamalytic portfolio.
+G15 changes planning authority only: none of those selected targets is current
+runtime, and current startup remains local.
 `Maintenance.10B — Frontend Feature-Boundary Lazy Loading` keeps the primary
 `Research a game` route and automatic-report presenter eager while loading Saved
 work and Advanced tools on first explicit entry. Project Records is a nested lazy

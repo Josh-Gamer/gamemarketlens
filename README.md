@@ -35,18 +35,21 @@ analysis/inference, and analyst decisions separate.
   report families, latest-five automatic-report history, reopen/download/delete,
   metadata-v2 exact-scope regeneration, immutable lineage, and the exact 30
   FastAPI operations / 30 health capabilities described below.
-- **Selected v1.0 target:** **Bounded Local Research Workflow v1.0** under
-  **Model L — Local-first single-user v1.0**. The v1.0 target remains a Windows
-  local FastAPI + React product with optional unpacked Chrome/Edge WebExtension
-  and explicit filesystem roots; it is not yet a published v1.0 Release.
-- **Selected post-v1.0 direction:** a hosted backend using PostgreSQL as the
-  primary relational persistence technology, subject to separate architecture,
-  migration, security, authentication/tenancy, and deployment approval. It is
-  not current runtime and is not required for v1.0.
+- **Selected revised-v1.0 target:** **Bounded Hosted Research Workspace v1.0**
+  under **Model H — Privately Hosted Individual-Account v1.0**: a privately
+  hosted React + FastAPI product with invite-only individual accounts.
+  Managed OIDC-compatible authentication through a FastAPI BFF and PostgreSQL
+  primary persistence are selected v1.0 targets; neither is shipped.
+- **Conditional selected-source targets:** OpenCritic, IsThereAnyDeal, and
+  Gamalytic are selected for provider-specific evaluation and implementation
+  before v1.0. Inclusion remains conditional on separate method, commercial-use,
+  attribution, retention, runtime, and live-acceptance gates.
 
-Stage B source/content expansion is not required before the bounded v1.0 and is
-optional after v1.0. The canonical decision and remaining gates are recorded in
-[Phase 6G-G13](docs/phase_6g_g13_v1_0_product_scope_local_first_operating_model_and_post_v1_hosted_postgresql_direction_freeze.md).
+The canonical current decision and revised gates are recorded in
+[Phase 6G-G15](docs/phase_6g_g15_v1_0_operating_model_authentication_postgresql_and_selected_source_portfolio_rebaseline.md).
+[G13](docs/phase_6g_g13_v1_0_product_scope_local_first_operating_model_and_post_v1_hosted_postgresql_direction_freeze.md)
+is retained as closed historical planning authority. The current shipped product
+remains the local runtime documented below; G15 planning is not implementation.
 
 ## What is shipped now
 
@@ -675,21 +678,19 @@ the present repository state.
 reopen/download/delete, metadata-v2 exact-scope regeneration, and immutable
 lineage are shipped over the unchanged seven bounded selected-game families.
 
-**Selected v1.0 target:** **Bounded Local Research Workflow v1.0** under
-**Model L — Local-first single-user v1.0**. Remaining mandatory gates are, in
-order: multi-game existing-source product evidence; independent target-user
-validation; local product/storage/performance/accessibility/security/upgrade
-hardening; public/private repository go/no-go; exact-target Release preparation;
-and a separately Release-qualified publication. Stage B source/content expansion
-is not required before v1.0.
+**Selected revised-v1.0 target:** **Bounded Hosted Research Workspace v1.0**
+under **Model H — Privately Hosted Individual-Account v1.0**. Managed OIDC-
+compatible authentication through a FastAPI BFF, PostgreSQL using SQLAlchemy 2.x,
+psycopg 3 and Alembic, per-user ownership, filesystem import, and hosted security/
+operations foundations are selected targets and are not implemented.
 
-**Selected post-v1.0 direction:** hosted-architecture and migration planning,
-followed by PostgreSQL persistence/local-data migration and only then approved
-authentication, tenancy, deployment, and operations work. No cloud vendor,
-managed database provider, ORM, driver, migration framework, schema, artifact-
-storage model, authentication provider, or tenant model is selected or
-implemented.
+OpenCritic, IsThereAnyDeal, and Gamalytic are conditional selected-source targets,
+in that implementation order. The minimum credible release requires at least one
+of those dimensions to pass its independent gates; the preferred scope includes
+all three. Gate 2 remains mandatory and not started, after the required auth,
+database, source-method, source-runtime, migration, and hosted-deployment work.
 
-See the [G13 product and operating-model freeze](docs/phase_6g_g13_v1_0_product_scope_local_first_operating_model_and_post_v1_hosted_postgresql_direction_freeze.md),
+See the [current G15 planning authority](docs/phase_6g_g15_v1_0_operating_model_authentication_postgresql_and_selected_source_portfolio_rebaseline.md),
+the [historical G13 decision](docs/phase_6g_g13_v1_0_product_scope_local_first_operating_model_and_post_v1_hosted_postgresql_direction_freeze.md),
 [G0 predecessor north-star planning](docs/game_name_to_automatic_research_report_north_star_rebaseline_planning.md),
 and [milestone history](docs/history/milestone_history.md).

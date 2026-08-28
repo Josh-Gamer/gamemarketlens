@@ -1,0 +1,743 @@
+# Phase 6G-G15 — v1.0 Operating Model, Authentication, PostgreSQL, and Selected Source Portfolio Rebaseline
+
+## 1. Classification and authority
+
+Phase 6G-G15 is an explicitly approved docs-only, planning-only, product-and-
+architecture-governance current-authority rebaseline. It selects a revised v1.0
+operating model, authentication direction, persistence direction, migration
+principles, conditional source portfolio, and revised Gate 2 through Gate 6
+roadmap. It is zero runtime implementation, zero provider/model/browser execution,
+and zero credential access.
+
+G15 replaces current planning authority only. It does not implement or prove the
+selected hosted architecture.
+
+This record distinguishes five status classes:
+
+- **Current shipped capability** — behavior present on pushed `main`.
+- **Selected revised-v1.0 target** — the product and operating model now selected
+  for v1.0.
+- **Selected implementation direction** — required future architecture or
+  technology that still needs separately approved implementation and acceptance.
+- **Conditional selected-source target** — a selected source dimension whose
+  release inclusion still depends on provider-specific method, commercial,
+  runtime, and live-acceptance gates.
+- **Deferred post-v1.0 work** — explicitly unselected or separately gated scope.
+
+The starting pushed-main authority is commit
+`f1069831a18ecb5aa971b3cc7eb597c212fdb827`, title `docs: record Phase 6G-G14.2
+push status`, tree `9199301e481419acbdfe15cb21ad6c6520baf661`, sole parent
+`940a95f30e088c220969e683d286d7cf6dae24cf`. G15 changes no current API, schema,
+report family, Source Record, fact, claim, persistence, or provider behavior.
+
+## 2. Closed predecessor and Gate-1 state
+
+[Phase 6G-G14.2](phase_6g_g14_2_final_sanitized_gate_1_authority_alignment.md)
+remains the unmodified Gate-1 closure authority:
+
+```text
+Phase 6G-G14.1A: Mixed / Narrow — closed with retained limitation
+Phase 6G-G14.1B: Mixed / Narrow — closed with retained limitations
+Phase 6G-G14.1C: read-only closure decision formalized through G14.2
+Phase 6G-G14.2: Closed
+Overall v1.0 Gate 1: Mixed / Narrow — accepted with retained bounded limitations
+```
+
+Gate 1 applies only to the existing supported source/report baseline reviewed by
+G14. It does not validate authentication, PostgreSQL, migration, hosted
+deployment, OpenCritic, IsThereAnyDeal, Gamalytic, or new provider-wide behavior.
+G15 neither reopens nor downgrades Gate 1.
+
+G14.2's statement that G13 remained current was true when G14.2 was delivered.
+G15 prospectively supersedes that current-planning statement without editing,
+reinterpreting, or reopening G14.2.
+
+The fixed v0.9 authority remains unchanged:
+
+```text
+annotated tag: v0.9-provider-neutral-game-research
+tag object: 3146118e5184a0ed50e0f26ab17e54443a47faa1
+peeled target: 6f0f503a7367d5b3b5ccaf8d12fa8e583872c005
+GitHub Release ID: 370723421
+Release title: v0.9 — Provider-Neutral Game Research
+draft: false
+prerelease: false
+latest: true
+custom uploaded assets: 0
+```
+
+## 3. G13 supersession and status vocabulary
+
+[Phase 6G-G13](phase_6g_g13_v1_0_product_scope_local_first_operating_model_and_post_v1_hosted_postgresql_direction_freeze.md)
+is **Closed**, retained historical planning authority, and superseded for current
+v1.0 planning by G15. It is not rewritten or deleted. Its Model L statements
+remain accurate G13 decision-time history but no longer describe the selected
+current v1.0 target.
+
+### Current shipped capability
+
+The actual pushed-main runtime remains:
+
+```text
+local Python modular monolith
+local FastAPI
+local React
+optional loopback unpacked Chrome/Edge WebExtension
+filesystem-backed Automatic Report History
+filesystem-backed Project Records
+one browser-local Manual Intake draft
+seven existing selected-game report families
+30 FastAPI method/path operations
+30 health capabilities
+```
+
+No current user account, authentication, PostgreSQL, hosted deployment, or new
+source provider exists.
+
+### Selected revised-v1.0 target
+
+The exact product target is **Bounded Hosted Research Workspace v1.0**.
+
+The exact operating-model label is **Model H — Privately Hosted Individual-
+Account v1.0**.
+
+The infrastructure is multi-user only in the technical isolation sense. Product
+ownership remains individual-user only:
+
+```text
+one account owns its projects, reports, history and sessions
+no organizations
+no teams
+no shared workspaces
+no billing
+no public unrestricted signup
+```
+
+## 4. Revised v1.0 product promise
+
+> **Sign in to a private GMI workspace, select one game, generate and safely save
+> a bounded evidence-backed report, then inspect, reopen, download, delete or
+> regenerate its exact scope.**
+
+The selected journey is:
+
+```text
+receive invitation
+→ create/activate individual account
+→ verify email
+→ sign in
+→ search for and explicitly select one game
+→ generate one explicitly supported bounded report family
+→ inspect scope, limitations, Source Records, facts and claims
+→ download the current Markdown/JSON response
+→ save eligible work under the signed-in user
+→ reopen/download/delete a saved report
+→ regenerate the exact saved scope
+→ inspect and explicitly open its immutable lineage child
+→ export personal data or delete the account
+→ sign out or revoke sessions
+```
+
+The separate Custom Analysis workflow remains part of revised v1.0:
+
+```text
+bounded user-supplied competitor/player-feedback inputs
+→ Preview-before-Run
+→ normalized cmp-* / fb-* evidence
+→ Structured Review
+→ analyst shortlist and decisions
+→ user-owned Project Records continuity
+```
+
+This remains a bounded research workflow, not a general chatbot, general crawler,
+representative-market product, source-truth engine, market-sizing or revenue-
+forecasting service, or automatic go-to-market strategy generator.
+
+## 5. Model H operating model
+
+The revised v1.0 target is:
+
+```text
+privately hosted React frontend
+privately hosted FastAPI backend
+individual invite-only user accounts
+managed OIDC-compatible identity provider
+backend-for-frontend authentication boundary
+server-side opaque application sessions
+PostgreSQL primary persistence
+server-owned provider/model credentials
+per-user report/history/project ownership
+TLS-required hosted origin
+bounded audit and rate-limit controls
+```
+
+The existing local product remains current shipped capability, developer/reviewer
+proof, offline fixture/mock proof, and a migration-source compatibility surface.
+It is not the revised hosted v1.0 end-user operating model.
+
+The selected v1.0 boundary is:
+
+```text
+no local↔hosted automatic sync in v1.0
+no dual local/cloud product mode promise
+no offline account mode
+no local authenticated PostgreSQL product
+```
+
+Local CLI, mock, and fixture paths remain useful and must not be removed merely
+because the selected target becomes hosted.
+
+Provider and model credentials are platform-owned backend credentials under
+server-side secret management and per-user/per-operation quotas. v1.0 selects no
+user-supplied provider keys, no provider key in browser storage or report data,
+and no billing or subscription system.
+
+## 6. Authentication architecture
+
+The selected architecture is **Managed OIDC-compatible identity provider +
+FastAPI backend-for-frontend + PostgreSQL-backed opaque application sessions**.
+The identity-provider vendor remains unfrozen and requires a separate selection
+or implementation contract.
+
+### Required revised-v1.0 scope
+
+```text
+invite-only registration
+email verification
+email/password sign-in through the managed identity provider
+logout
+password reset/recovery
+server-side application-session creation
+session rotation after authentication and sensitive changes
+idle and absolute expiry
+current-session revocation
+revoke-all-sessions
+rate limiting
+progressive abuse throttling
+CSRF protection
+secure cookie policy
+account deletion
+data export
+security audit events
+admin/operator MFA
+secret-manager use in hosted environments
+```
+
+### Session direction
+
+The browser receives only an opaque application-session identifier. Identity-
+provider access and refresh tokens remain server-side when needed. Only secure
+hashes of application-session identifiers are stored in PostgreSQL.
+
+Authentication JWTs, access tokens, and refresh tokens must not appear in
+`localStorage`, `sessionStorage`, URLs, reports, history, or Project Records.
+Cookies must be Secure, HttpOnly, host-only, SameSite=Lax or stricter unless a
+later proven flow requires otherwise, and rotated after authentication. G15 does
+not freeze an exact cookie name.
+
+State-changing requests require CSRF-token validation, Origin/Referer or
+equivalent same-origin validation, and safe failure on missing or mismatched
+authority.
+
+### Roles and ownership
+
+The selected roles are exactly:
+
+```text
+user
+operator_admin
+```
+
+A `user` owns only its own projects, Project Records, automatic reports, lineage,
+regeneration intents, sessions, exports, and deletion actions. `operator_admin`
+is for tightly controlled service operation only.
+
+The model selects no ordinary report-content browsing by support staff, default
+account impersonation, organizations, teams, shared ownership, or public role
+creation. Admin/operator accounts require MFA before production acceptance.
+Ordinary-user MFA remains optional post-v1.0 rather than a v1.0 requirement.
+
+### Authentication non-goals
+
+v1.0 does not select public unrestricted signup, Google OAuth, GitHub OAuth,
+magic-link-only authentication, organizations, teams, enterprise SSO, billing,
+subscriptions, support impersonation, user-supplied provider keys, JWT-in-SPA
+authentication, or native mobile authentication. A later provider-selection
+slice may add one optional social login only if it leaves the BFF/session
+authority unchanged.
+
+## 7. PostgreSQL and artifact-persistence direction
+
+PostgreSQL is a required selected revised-v1.0 technology. It is not current
+runtime.
+
+The selected application stack is:
+
+```text
+PostgreSQL
+SQLAlchemy 2.x
+psycopg 3
+Alembic
+```
+
+G15 freezes no exact package version, PostgreSQL patch version, cloud vendor, or
+managed database provider.
+
+### Database ownership
+
+PostgreSQL is selected to own:
+
+```text
+users
+external identity bindings
+application sessions
+invitations
+projects
+Project Records metadata and allowed continuity data
+automatic-report metadata
+canonical automatic-report artifacts
+report lineage
+regeneration-intent durable metadata if later selected
+provider-usage metadata
+migration/import batches
+security and lifecycle audit events
+```
+
+### Canonical artifacts
+
+Canonical Markdown and canonical JSON bytes are selected for storage in
+PostgreSQL byte columns with relational metadata alongside them.
+
+PostgreSQL `BYTEA` is the selected initial canonical-artifact placement.
+Relational or JSONB projections may support querying but are not canonical
+authority. No object storage is required for selected v1.0 report artifacts.
+PDF, slides, large binary attachments, and object storage remain post-v1.0 or
+separately gated.
+
+Every artifact must preserve exact canonical Markdown bytes, exact canonical JSON
+bytes, byte count, SHA-256, media type, schema/report family, owner user ID,
+report ID, and created timestamp.
+
+### Retention and lineage
+
+The selected hosted target replaces the current global latest-five policy with
+**latest five active eligible automatic reports per user**. It preserves immutable
+report records, metadata-v1 readability, metadata-v2/lineage-v2 new-record
+authority, root/parent/generation continuity, independent parent/child deletion,
+no raw-review retention, and no raw provider-payload retention.
+
+The current global latest-five filesystem behavior remains current shipped
+capability until a separately approved migration ships.
+
+### Transaction and transport principles
+
+Provider/model calls occur outside database transactions. Validated publication
+uses one short atomic transaction in which report metadata, canonical bytes,
+lineage, and retention eviction commit together. Provider failure creates no
+incomplete durable report. One migration bundle imports atomically. Session
+creation, rotation, and revocation use bounded transactions. G15 defines no
+executable table DDL.
+
+Future implementation requires bounded connection pooling, a least-privilege
+database role, TLS with hostname/certificate verification, no database credential
+in frontend/logs/reports, safe migration locking, and observability for pool
+pressure, query errors, and migration failures.
+
+### Backup and recovery
+
+Hosted acceptance requires encrypted managed backups, point-in-time recovery,
+periodic portable logical export, restore into an isolated environment, artifact
+byte/hash verification after restore, documented retention/RPO/RTO, and a rollback
+runbook. Exact RPO and RTO values remain for the selected deployment/provider
+contract.
+
+## 8. Filesystem migration and rollback principles
+
+G15 freezes migration principles, not implementation.
+
+### Automatic Report History
+
+A future import must inventory every supported active/reconcilable bundle;
+validate metadata version, canonical bytes/hashes, and lineage; map local records
+to one explicit bootstrap account; preserve report/root/parent IDs when valid;
+import each bundle transactionally; record idempotent migration-batch identity;
+re-read PostgreSQL bytes for exact parity; retain the old filesystem root read-
+only until acceptance; and disable old writes before final cutover.
+
+### Project Records
+
+A future import must validate manifest/run/snapshot/decision relationships;
+preserve metadata-only and allowed decision-continuity records; quarantine
+unsupported or incomplete records; never invent missing values; remain idempotent
+by stable record identity and content hash; and support batch rollback before
+cutover.
+
+### Manual Intake draft
+
+The browser `localStorage` draft remains browser-local in revised v1.0. There is
+no automatic server migration, account association, or silent sync. A later
+explicit import/export feature requires a separate privacy and retention
+disclosure.
+
+### Migration safety
+
+Migration requires backup before import, copy before cutover, no silent data loss,
+no silent canonical-byte mutation, no lineage loss, no in-place metadata-v1
+rewrite, no indefinite dual-read or dual-write, no production cutover without
+rollback, and no filesystem deletion during the first accepted migration.
+
+Account deletion and backup documentation must state that application deletion is
+not secure erase and provider backup retention may delay physical disappearance.
+
+## 9. Selected source portfolio
+
+G15 selects exactly three pre-v1.0 source targets. They are planning targets, not
+current runtime.
+
+| Provider | Selected report dimension | Method class | Revised-v1.0 status |
+| --- | --- | --- | --- |
+| OpenCritic | Professional critic reception | `official_api_via_marketplace` | Selected conditional target |
+| IsThereAnyDeal | Multi-store pricing, discount and price-history context | `official_first_party_api` | Selected conditional target |
+| Gamalytic | Estimated commercial performance and engagement | `licensed_or_commercial_data_vendor` | Selected conditional target |
+
+Planning references only:
+
+- OpenCritic: [RapidAPI organization](https://rapidapi.com/organization/opencritic)
+  and [OpenCritic API listing](https://rapidapi.com/opencritic-opencritic-default/api/opencritic-api)
+- IsThereAnyDeal: [API documentation](https://docs.isthereanydeal.com/)
+- Gamalytic: [API reference](https://api.gamalytic.com/reference/)
+
+G15 makes no request to those APIs and freezes no unstable plan price, exact
+quota, or claim that commercial use is already cleared.
+
+The selected planning-only implementation order is:
+
+```text
+1. OpenCritic
+2. IsThereAnyDeal
+3. Gamalytic
+```
+
+## 10. Third-party API and source-evidence policy
+
+Third-party API use is allowed, but it is not automatically upstream-official,
+trusted, licensed, correct, or indefinitely retainable.
+
+The controlled method classes are:
+
+```text
+official_first_party_api
+official_api_via_marketplace
+licensed_or_commercial_data_vendor
+managed_extraction_api
+community_wrapper
+```
+
+The method class must remain visible in provider metadata. Upstream source and
+delivery provider remain distinct. A successful response does not prove upstream
+authorization or correctness. A commercial subscription does not automatically
+grant all upstream text rights. Estimated data is not official data. Managed
+extraction is not an upstream official API.
+
+`managed_extraction_api` and `community_wrapper` remain possible future methods
+but are not selected in G15's first three-provider portfolio.
+
+Every selected source requires a separately approved provider-specific method
+slice covering identity binding; platform/edition granularity; request/response
+schema; authentication; cost and rate limits; commercial terms; attribution;
+caching/retention; model-visible fields; quotation limits; partial/unavailable
+behavior; offline fixtures; live acceptance; and provider exit strategy.
+
+All providers preserve Source Record → Fact → Claim traceability, no truth winner,
+no source-count-as-quality claim, no representative-market claim without
+methodology, and no silent provider substitution or fallback. Initial provider
+implementations must be independently accepted before multi-provider
+orchestration.
+
+## 11. Source-specific intended boundaries
+
+### OpenCritic
+
+The intended Source Record type is `opencritic_critic_aggregate`. First method
+planning evaluates only bounded fields such as critic aggregate, critic review
+count, critics-recommend percentage, provider-defined tier or percentile when
+documented, canonical record URL, and retrieval timestamp.
+
+Default exclusions are full critic review text, full article text, user reviews,
+unlicensed excerpts, and third-party LLM review summaries. OpenCritic remains
+conditional on API-specific commercial-use permission, field-display permission,
+attribution, caching, historical retention, Markdown/JSON export, rate limit,
+cost, and termination/deletion. It is neither game-identity truth authority nor a
+quality truth winner.
+
+### IsThereAnyDeal
+
+The intended Source Record type is `multi_store_price_history`. First method
+planning evaluates current best price, regular price, discount percentage,
+historical low and date, country scope, observed stores, active bundle context,
+and retrieval timestamp.
+
+Private/commercial-use compatibility must be resolved against current terms or
+provider contact before implementation approval. Provider URLs and attribution
+requirements remain exact; affiliate/provider URL components must not be stripped
+or rewritten. Price observation is not sales performance, frequent discounting is
+not proof of commercial failure, and one country scope is not universal regional
+pricing.
+
+### Gamalytic
+
+The intended Source Record type is
+`third_party_commercial_performance_estimate`. First method planning evaluates
+bounded numeric estimates such as units sold, gross revenue, followers, wishlist,
+DAU, MAU, peak CCU history, regional sales/revenue, retrieval timestamp, and a
+provider methodology/version reference when available.
+
+Public claims must say, for example, “Gamalytic estimates …” or “The provider's
+estimate indicates …”. Values must never be published as official sales or
+official revenue. The provider's LLM review-sentiment endpoint is excluded from
+the first method because it overlaps GMI's bounded Steam Review → Fact → Claim
+path without the same evidence-control contract.
+
+The first implementation for each provider must use one explicit provider-
+specific report family or one explicitly versioned new provider-specific variant.
+G15 does not silently modify the existing seven report families. A unified
+expanded report may be considered only after all included providers have
+independent method and runtime acceptance.
+
+## 12. Minimum, preferred, and deferred scope
+
+### Minimum credible revised v1.0
+
+The minimum requires a privately hosted individual-account product, managed OIDC-
+compatible authentication, PostgreSQL primary persistence, per-user ownership and
+isolation, a filesystem migration/import path, backup/restore and rollback, and at
+least one of the three selected new source dimensions.
+
+If none of the three providers passes its method, legal, runtime, and live-
+acceptance gates, G15's source-expansion target is not met and Gate 5 may not
+proceed without a new explicit rebaseline.
+
+### Preferred revised v1.0
+
+The preferred scope includes OpenCritic, IsThereAnyDeal, and Gamalytic. A provider
+may leave preferred scope only through a separately approved provider-specific
+go/no-go or rebaseline record before formal Gate 2 and Gate 5 scope freeze.
+
+### Deferred scope
+
+The full aspirational pre-v1.0 scope is not selected. Organizations, teams,
+billing, public signup, social OAuth, local/cloud sync, more market-data providers,
+general crawler/source orchestration, bilingual UI/report generation, and browser-
+store distribution remain post-v1.0 or separately gated.
+
+## 13. Language, browser, and WebExtension decisions
+
+The retained language contract is:
+
+```text
+UI language: English
+generated report prose: English
+identity/profile metadata preference: English or Simplified Chinese
+Steam review acquisition: English plus Simplified Chinese
+review language: not nationality, geography, region or market representation
+```
+
+English/Chinese UI and generated-report switching remain post-v1.0.
+
+The shipped WebExtension remains local, loopback-origin, unpacked Chrome/Edge,
+and exact-active-tab handoff. It does not automatically work with a future hosted
+origin. Retaining browser-assisted report families requires a separate hosted-
+origin WebExtension security and delivery contract covering hosted-origin
+permission, account/session binding, pairing and CSRF interaction, distribution
+or controlled installation, version/update policy, Chrome/Edge support, no
+Cookie/account import, and no browser-state expansion.
+
+G15 changes no current manifest, permission, protocol, or build. If later hosted
+adaptation fails, the report-family support matrix must be explicitly rebaselined.
+
+## 14. Revised mandatory gates
+
+### Gate 1
+
+**Overall v1.0 Gate 1: Mixed / Narrow — accepted with retained bounded
+limitations.** It is closed and unchanged.
+
+### Required pre-Gate-2 work
+
+Formal Gate 2 is preceded by:
+
+```text
+hosted/auth threat-model and architecture completion
+PostgreSQL schema/persistence/migration implementation
+account/session/authorization implementation
+provider-specific source-method decisions
+one-provider-at-a-time source implementations
+source-specific offline and live acceptance
+hosted frontend/backend deployment foundation
+TLS/secrets/rate-limit/audit/observability foundation
+filesystem migration rehearsal
+formative internal usability and failure-recovery testing
+```
+
+### Gate 2
+
+Gate 2 remains mandatory, eligible only after required pre-Gate-2 work, not
+approved, and not started. It requires at least three non-developer participants
+and at least four games across participants.
+
+It tests the final included scope: invitation/account activation; login/logout;
+select and generate; evidence and limitation inspection; save/reopen/download/
+delete; same-scope regeneration; account/session recovery; source-unavailable
+behavior; history/lineage comprehension; and data export/deletion comprehension.
+Developer/Codex-operated product-proxy evidence does not count.
+
+### Gate 3
+
+Gate 3 expands to cover the existing Vite advisory decision; accessibility;
+Windows/Chrome/Edge support; native download completion; startup/deployment
+guidance; hosted configuration/secrets; auth/session/CSRF security;
+authorization/cross-user isolation; rate limits/abuse controls; PostgreSQL from
+zero; filesystem import/rollback; backup/restore/PITR drill; metadata-v1/v2 and
+lineage compatibility; account deletion/export; provider cost/quota handling;
+source attribution/licensing review and live acceptance; dependency/license/
+vulnerability inventory; reproducible artifacts; and incident/recovery runbooks.
+Existing warning thresholds must not be raised or suppressed to obtain a pass.
+
+### Gates 4 through 6
+
+Gate 4 retains the separate public/private repository decision; private hosting
+does not decide repository visibility. G15 performs no repository metadata action.
+
+Gate 5 must freeze the exact main SHA/tree, hosted model, identity provider,
+PostgreSQL/migration versions, final source portfolio, support matrix, API/schema
+compatibility, security/user-validation evidence, backup/restore evidence, source-
+method/license evidence, artifacts/hashes, upgrade notes, known limitations, and
+tag/Release proposal.
+
+Only a separately Release-qualified Gate 6 contract may create an exact annotated
+tag and GitHub Release. G15 does not guess a v1.0 tag name.
+
+## 15. Dependency graph and roadmap
+
+```mermaid
+flowchart TD
+    G15["G15 planning rebaseline"]
+    AUTHPLAN["Auth/security architecture execution"]
+    DBPLAN["PostgreSQL/migration architecture execution"]
+    DB["Bounded database foundation"]
+    AUTH["Bounded authentication foundation"]
+    METHODS["Provider-method decisions"]
+    SOURCES["Provider implementations<br/>one at a time"]
+    HOST["Hosted deployment foundation"]
+    FORMATIVE["Formative internal usability"]
+    GATE2["Formal Gate 2<br/>independent validation"]
+    GATE3["Gate 3 release/security/<br/>operations hardening"]
+    GATE4["Gate 4 public/private<br/>repository decision"]
+    GATE5["Gate 5 exact-target preparation"]
+    GATE6["Gate 6 Release-qualified publication"]
+
+    G15 --> AUTHPLAN
+    G15 --> DBPLAN
+    AUTHPLAN --> DB
+    DBPLAN --> DB
+    DB --> AUTH
+    AUTH --> METHODS
+    METHODS --> SOURCES
+    SOURCES --> HOST
+    HOST --> FORMATIVE
+    FORMATIVE --> GATE2
+    GATE2 --> GATE3
+    GATE3 --> GATE4
+    GATE4 --> GATE5
+    GATE5 --> GATE6
+```
+
+Auth and database architecture may proceed in parallel, but runtime authentication
+depends on at least the users/sessions/audit persistence foundation. Provider-
+method work may proceed in parallel with auth/database planning, but final source
+implementation and Gate 2 require user ownership, secrets, quota, and persistence
+contracts. G15 assigns no future phase number.
+
+## 16. Privacy, security, and operational requirements
+
+Future implementation must enforce per-user ownership at every read, write,
+download, deletion, regeneration, lineage, and export boundary. It must use
+server-side secret management, TLS, least-privilege database access, hashed
+session identifiers, CSRF and same-origin checks, bounded audit events, rate
+limits, progressive abuse throttling, and admin MFA.
+
+Reports, Project Records, logs, exports, audit events, and provider-usage metadata
+must not contain authentication tokens, provider keys, database credentials, raw
+provider payloads, or raw Steam reviews. Operator access must be purpose-limited;
+ordinary content browsing and default impersonation are not selected.
+
+Provider retention, licensing, caching, attribution, export, termination, and
+deletion terms require current source-specific evidence. A successful request or
+paid plan is not sufficient acceptance. Backup retention, account deletion,
+incident response, restore verification, quotas, pool pressure, provider cost, and
+provider exit behavior require documented operational ownership before release.
+
+## 17. Explicit non-goals
+
+G15 does not implement or approve execution of an identity-provider signup or
+tenant, email service, database server/schema/migration/adapter, authentication
+endpoint, login UI, session cookie, CSRF token, rate limiter, admin interface,
+account export/delete runtime, hosted domain/TLS, deployment platform, background
+worker/queue, provider request/key, new API route/health capability/public schema/
+report family/Source Record runtime, current-report-family mutation, source
+fallback, crawler, scraper, repository-visibility transition, version bump, tag,
+or GitHub Release.
+
+G15 does not select a cloud vendor, managed PostgreSQL provider, OIDC vendor,
+email provider, deployment platform, exact database or package version, billing
+model, organization model, object-storage vendor, or background-job technology.
+
+## 18. Verification boundary
+
+G15 requires proportional Markdown/static verification: exact five-path material
+scope, text-only mode preservation, complete unstaged/staged review, staged/worktree
+blob equality, heading/fence/table/Mermaid/link validation, strict UTF-8 without
+BOM, LF/final newline, no trailing whitespace, privacy/secret/path review,
+authority-contradiction scans, and `git diff --check`.
+
+The following are **OMITTED — NOT PASSED** because G15 changes planning documents
+only:
+
+```text
+Ruff
+mypy
+pytest
+offline CLI acceptance
+frontend typecheck
+Vitest
+frontend build
+WebExtension tests/build
+browser acceptance
+real Chrome acceptance
+native Windows download acceptance
+live provider/model execution
+OpenCritic execution
+IsThereAnyDeal execution
+Gamalytic execution
+database tests
+authentication tests
+migration tests
+deployment tests
+security penetration tests
+```
+
+Prior runtime results are not reused as newly executed G15 gates.
+
+## 19. Delivery
+
+The approved delivery path is a local-only feature branch, one verified five-file
+material commit titled `docs: rebaseline v1 hosted operating model`, a fresh moved-
+main guard, direct fast-forward of local `main`, first push and reconciliation,
+one compact two-file pushed-status correction, second push, and final native/
+direct/GitHub reconciliation.
+
+No pull request, remote feature branch, merge commit, force push, tag, Release,
+asset, repository-metadata action, provider execution, credential access, or
+runtime change is part of G15.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.

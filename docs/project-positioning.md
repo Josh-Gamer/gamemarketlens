@@ -8,17 +8,17 @@ profile, optionally bind Steam when an exact IGDB member exists, inspect evidenc
 download the current response, save/reopen/delete eligible history, or explicitly
 regenerate the exact saved scope; bounded Custom Analysis remains secondary.
 
-**Selected v1.0 target:** **Bounded Local Research Workflow v1.0** under
-**Model L — Local-first single-user v1.0**. It is a one-local-user FastAPI +
-React product with optional unpacked Chrome/Edge WebExtension and explicit
-filesystem roots. Stage B source/content expansion is not required before v1.0;
-separate report families are intentional, and v1.0 is not yet released.
+**Selected revised-v1.0 target:** **Bounded Hosted Research Workspace v1.0** under
+**Model H — Privately Hosted Individual-Account v1.0**. It is a privately hosted
+React + FastAPI product with invite-only individual accounts, managed OIDC-
+compatible authentication through a FastAPI BFF, server-side opaque sessions,
+and PostgreSQL primary persistence. These are selected targets, not demonstrated
+or shipped capability.
 
-**Selected post-v1.0 direction:** a hosted backend using PostgreSQL as the primary
-relational persistence technology, subject to separate architecture, migration,
-security, authentication/tenancy, and deployment approval. No cloud vendor,
-managed database provider, ORM, driver, schema, artifact-storage model, or hosted
-version is selected or implemented.
+OpenCritic, IsThereAnyDeal, and Gamalytic are conditional selected-source targets.
+They require separate provider-method, commercial-use, attribution, retention,
+runtime, and live-acceptance gates; none is implemented. G15 is the current v1.0
+planning authority. G13 remains closed historical planning authority.
 
 **Predecessor evolution direction:** enter a game name and receive a trustworthy,
 traceable, downloadable game research report that can be refined when needed.
@@ -413,10 +413,11 @@ not Route 4, provider-wide acceptance, or representative market/player/competito
 evidence. Eligible public reports persist only when the independent backend history
 root is explicitly configured. Authentication, deployment, broader live research
 or multi-source acquisition, broader APIs, generated clients, general run history,
-and multi-user infrastructure remain outside current runtime scope and are not
-prerequisites for the selected bounded local v1.0. A hosted backend with
-PostgreSQL is the selected post-v1.0 direction only; its migration, security,
-tenancy, artifact-storage, deployment, and operating contracts remain unfrozen.
+and multi-user infrastructure remain outside current demonstrated runtime. For the
+selected revised v1.0, managed OIDC-compatible authentication, a FastAPI BFF,
+PostgreSQL, per-user isolation, migration, backup/recovery, and hosted operations
+are planning requirements, not implemented capability. The three selected new
+source targets remain conditional.
 
 ## Interview answer map
 
@@ -424,9 +425,10 @@ tenancy, artifact-storage, deployment, and operating contracts remain unfrozen.
   plus a separate supplied-input Custom Analysis workflow. Backend immutable
   latest-five report capture/list/read/delete and the nested-lazy React Recent
   reports continuity surface are shipped, including explicit metadata-v2 same-
-  scope regeneration and immutable lineage. The v1.0 promise is **Bounded Local
-  Research Workflow v1.0** under **Model L — Local-first single-user v1.0**;
-  scope-changing refinement remains future work.
+  scope regeneration and immutable lineage. The selected revised-v1.0 promise is
+  **Bounded Hosted Research Workspace v1.0** under **Model H — Privately Hosted
+  Individual-Account v1.0**; that hosted/account target is planning, not the
+  current demonstrated runtime, and scope-changing refinement remains future work.
 - **Why is it not a chatbot wrapper?** Structured inputs, typed contracts,
   deterministic analyzers, citation validation, and exportable outputs define
   the interaction.
