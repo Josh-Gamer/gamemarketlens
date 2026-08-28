@@ -38,8 +38,12 @@ persistence, and the conditional OpenCritic, IsThereAnyDeal, and Gamalytic sourc
 portfolio are selected targets, not current runtime or implementation authority.
 [Phase 6G-G16A](docs/phase_6g_g16a_postgresql_persistence_canonical_artifact_and_filesystem_migration_architecture_freeze.md)
 is the subordinate current PostgreSQL persistence, canonical-artifact, and
-filesystem-migration architecture authority. G16A is planning only; database
-runtime remains unimplemented.
+filesystem-migration architecture authority.
+[Phase 6G-G16B](docs/phase_6g_g16b_postgresql_workspace_sqlalchemy_session_and_alembic_empty_schema_foundation.md)
+implements only the PostgreSQL workspace, synchronous SQLAlchemy Engine/Session,
+shared empty `gmi` metadata/Base, Alembic environment, and empty-schema revision
+under G16A. It is not application persistence composition or a business schema;
+the current product remains filesystem-backed.
 [Phase 6G-G13](docs/phase_6g_g13_v1_0_product_scope_local_first_operating_model_and_post_v1_hosted_postgresql_direction_freeze.md)
 is closed, retained historical planning authority and is superseded only for
 current v1.0 planning. The shipped product remains the unchanged local 30-operation/

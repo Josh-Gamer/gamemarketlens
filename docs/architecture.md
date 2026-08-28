@@ -216,10 +216,26 @@ flowchart LR
 ```
 
 The existing filesystem adapters remain current runtime. This diagram is selected
-revised-v1.0 planning only: G16A implemented no runtime node or edge, database,
-model, adapter, migration, importer, authentication behavior, or provider source.
-The current local 30-operation/30-health-capability architecture remains complete
-and unchanged.
+revised-v1.0 planning only: G16B does not connect any diagram node or edge to the
+current application. The current local 30-operation/30-health-capability
+architecture remains complete and unchanged.
+
+### Implemented PostgreSQL foundation — not application persistence composition
+
+[Phase 6G-G16B](phase_6g_g16b_postgresql_workspace_sqlalchemy_session_and_alembic_empty_schema_foundation.md)
+implements the first bounded foundation under G16A: dependency constraints,
+optional typed secret configuration, a synchronous Engine factory with bounded
+pool defaults, a synchronous Session factory, shared `gmi` `MetaData` and
+`DeclarativeBase`, one Alembic environment, the `g16b0001` empty-schema revision,
+and a task-owned real-PostgreSQL verifier. The migration owns only the `gmi`
+schema; `public.gmi_alembic_version` remains Alembic control metadata.
+
+G16B implements no `PersistenceUnitOfWork`, repository port or adapter, mapped
+business table, RLS policy, authentication behavior, filesystem importer,
+application composition, persistence cutover, or dual-write path. Current
+Automatic Report History and Project Records remain filesystem-backed, Manual
+Intake remains browser-local, and application startup neither requires PostgreSQL
+nor runs Alembic.
 
 ## Delivery layers
 

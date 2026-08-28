@@ -32,6 +32,14 @@ remain independently configured. Uvicorn defaults to port 8000. If another local
 process owns it, use an available loopback port and set
 `VITE_GMI_BACKEND_ORIGIN` in the frontend process to that same origin.
 
+The current local runtime still requires no PostgreSQL. `GMI_DATABASE_URL` is an
+optional backend-only secret setting and is not consumed by current product
+composition. G16B exposes only a reusable synchronous SQLAlchemy foundation and
+an explicit Alembic workflow; application startup never runs migrations. Migration
+commands must be invoked explicitly from this backend workspace. The real
+foundation verifier reads only `GMI_TEST_DATABASE_URL` from its process environment.
+Database URLs must never be placed on command lines or printed.
+
 When the optional backend-only `GMI_REPORT_HISTORY_ROOT` is configured, G12.4B
 adds four `Cache-Control: no-store` same-scope regeneration operations under
 `/api/research-reports`: v2 parent intent creation, one direct-run endpoint, and

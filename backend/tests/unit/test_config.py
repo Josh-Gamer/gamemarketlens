@@ -1,3 +1,4 @@
+from pydantic import SecretStr
 from pytest import MonkeyPatch
 
 from game_market_intel.config import load_settings
@@ -12,6 +13,8 @@ PROVIDER_ENV_NAMES = (
     "GMI_IGDB_CLIENT_SECRET",
     "GMI_PROJECT_STORAGE_ROOT",
     "GMI_REPORT_HISTORY_ROOT",
+    "GMI_DATABASE_URL",
+    "GMI_TEST_DATABASE_URL",
 )
 
 
@@ -32,6 +35,7 @@ def test_missing_env_file_defaults_to_mock(
     assert settings.openai_model is None
     assert settings.research_report_provider == "mock"
     assert settings.research_report_openai_model is None
+    assert settings.database_url is None
 
 
 def test_settings_load_committed_env_example(monkeypatch: MonkeyPatch) -> None:
@@ -45,6 +49,7 @@ def test_settings_load_committed_env_example(monkeypatch: MonkeyPatch) -> None:
     assert settings.research_report_provider == "mock"
     assert settings.research_report_openai_model is None
     assert settings.report_history_root is None
+    assert settings.database_url is None
 
 
 def test_environment_configures_openai_and_masks_key(
@@ -73,6 +78,7 @@ def test_blank_optional_provider_values_are_unset(
     monkeypatch.setenv("OPENAI_MODEL", "   ")
     monkeypatch.setenv("GMI_RESEARCH_REPORT_OPENAI_MODEL", "   ")
     monkeypatch.setenv("GMI_REPORT_HISTORY_ROOT", "   ")
+    monkeypatch.setenv("GMI_DATABASE_URL", "   ")
 
     settings = load_settings(None)
 
@@ -80,6 +86,21 @@ def test_blank_optional_provider_values_are_unset(
     assert settings.openai_model is None
     assert settings.research_report_openai_model is None
     assert settings.report_history_root is None
+    assert settings.database_url is None
+
+
+def test_database_url_is_optional_secret_and_masked(
+    monkeypatch: MonkeyPatch,
+) -> None:
+    _clear_provider_environment(monkeypatch)
+    database_url_marker = "postgresql+psycopg://unit_user@/unit_database"
+    monkeypatch.setenv("GMI_DATABASE_URL", database_url_marker)
+
+    settings = load_settings(None)
+
+    assert isinstance(settings.database_url, SecretStr)
+    assert settings.database_url.get_secret_value() == database_url_marker
+    assert database_url_marker not in repr(settings)
 
 
 def test_report_history_root_is_explicit_and_independent(

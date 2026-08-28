@@ -9,9 +9,12 @@ description = "A traceable, evidence-backed game market intelligence MVP"
 readme = "README.md"
 requires-python = ">=3.12,<3.14"
 dependencies = [
+    "SQLAlchemy>=2.0.52,<2.1",
+    "alembic>=1.19.1,<1.20",
     "fastapi>=0.115,<1",
     "httpx>=0.28,<1",
     "openai>=2.43,<3",
+    "psycopg[binary]>=3.3.4,<3.4",
     "python-multipart>=0.0.20,<1",
     "pydantic>=2.10,<3",
     "pydantic-settings>=2.7,<3",

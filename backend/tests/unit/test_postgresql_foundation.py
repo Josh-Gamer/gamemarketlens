@@ -1,0 +1,209 @@
+from __future__ import annotations
+
+import inspect
+import re
+from pathlib import Path
+from typing import cast
+
+import psycopg
+import pytest
+from pydantic import SecretStr
+from pytest import MonkeyPatch
+from sqlalchemy.engine import Engine
+from sqlalchemy.orm import Session
+
+import game_market_intel.storage.postgresql.engine as engine_module
+import game_market_intel.storage.postgresql.session as session_module
+from game_market_intel.storage.postgresql import (
+    POSTGRESQL_DRIVER,
+    POSTGRESQL_METADATA,
+    POSTGRESQL_SCHEMA,
+    PostgresqlBase,
+    PostgresqlConfigurationError,
+    create_postgresql_engine,
+    create_postgresql_session_factory,
+    parse_postgresql_url,
+)
+
+
+def _secret_url(value: str) -> SecretStr:
+    return SecretStr(value)
+
+
+def test_metadata_foundation_is_empty_and_deterministic() -> None:
+    assert POSTGRESQL_SCHEMA == "gmi"
+    assert POSTGRESQL_METADATA.schema == "gmi"
+    assert POSTGRESQL_METADATA.tables == {}
+    assert tuple(PostgresqlBase.registry.mappers) == ()
+    assert PostgresqlBase.metadata is POSTGRESQL_METADATA
+    assert POSTGRESQL_METADATA.naming_convention == {
+        "ix": "ix_%(column_0_label)s",
+        "uq": "uq_%(table_name)s_%(column_0_name)s",
+        "ck": "ck_%(table_name)s_%(constraint_name)s",
+        "fk": "fk_%(table_name)s_%(column_0_name)s_%(referred_table_name)s",
+        "pk": "pk_%(table_name)s",
+    }
+
+
+def test_postgresql_package_does_not_import_current_runtime_models() -> None:
+    package_root = Path(inspect.getfile(PostgresqlBase)).parent
+    source = "\n".join(
+        path.read_text(encoding="utf-8") for path in sorted(package_root.glob("*.py"))
+    )
+
+    assert "report_history" not in source
+    assert "storage.models" not in source
+    assert "continuity_models" not in source
+    assert "FastAPI" not in source
+
+
+def test_parse_postgresql_url_accepts_exact_sync_driver_and_socket_form() -> None:
+    url = parse_postgresql_url(
+        _secret_url(
+            "postgresql+psycopg://unit_user@/unit_database?application_name=unit"
+        )
+    )
+
+    assert url.drivername == POSTGRESQL_DRIVER
+    assert url.username == "unit_user"
+    assert url.password is None
+    assert url.host is None
+    assert url.database == "unit_database"
+    assert url.query == {"application_name": "unit"}
+
+
+@pytest.mark.parametrize(
+    "value",
+    (
+        "postgresql://unit_user@/unit_database",
+        "postgresql+psycopg2://unit_user@/unit_database",
+        "postgresql+asyncpg://unit_user@/unit_database",
+        "sqlite:///unit_database",
+        "mysql+pymysql://unit_user@/unit_database",
+    ),
+)
+def test_parse_postgresql_url_rejects_other_drivers(value: str) -> None:
+    with pytest.raises(
+        PostgresqlConfigurationError,
+        match=re.escape(POSTGRESQL_DRIVER),
+    ):
+        parse_postgresql_url(_secret_url(value))
+
+
+@pytest.mark.parametrize(
+    ("value", "message"),
+    (
+        ("postgresql+psycopg:///unit_database", "username"),
+        ("postgresql+psycopg://unit_user@/", "database name"),
+        ("not a database URL", "Malformed"),
+    ),
+)
+def test_parse_postgresql_url_rejects_missing_or_malformed_values(
+    value: str,
+    message: str,
+) -> None:
+    with pytest.raises(PostgresqlConfigurationError, match=message):
+        parse_postgresql_url(_secret_url(value))
+
+
+def test_configuration_errors_never_expose_raw_secret() -> None:
+    raw_marker = "postgresql+psycopg2://unit_user:raw-secret-marker@/unit_database"
+
+    with pytest.raises(PostgresqlConfigurationError) as raised:
+        parse_postgresql_url(_secret_url(raw_marker))
+
+    assert raw_marker not in str(raised.value)
+    assert "raw-secret-marker" not in str(raised.value)
+    assert "unit_user" not in str(raised.value)
+
+
+def test_engine_construction_does_not_connect_and_uses_bounded_pool(
+    monkeypatch: MonkeyPatch,
+) -> None:
+    connect_calls = 0
+
+    def fail_if_connected(*_args: object, **_kwargs: object) -> None:
+        nonlocal connect_calls
+        connect_calls += 1
+        raise AssertionError("Engine construction attempted a connection.")
+
+    monkeypatch.setattr(psycopg, "connect", fail_if_connected)
+    url = parse_postgresql_url(
+        _secret_url("postgresql+psycopg://unit_user@/unit_database")
+    )
+
+    engine = create_postgresql_engine(url)
+    try:
+        pool = engine.pool
+        assert connect_calls == 0
+        assert pool.size() == 5  # type: ignore[attr-defined]
+        assert pool._max_overflow == 5  # type: ignore[attr-defined]
+        assert pool._timeout == 30  # type: ignore[attr-defined]
+        assert pool._recycle == 1800
+        assert pool._pre_ping is True
+        assert engine.hide_parameters is True
+        assert engine.echo is False
+    finally:
+        engine.dispose()
+
+
+def test_engine_factory_forwards_exact_construction_options(
+    monkeypatch: MonkeyPatch,
+) -> None:
+    captured: dict[str, object] = {}
+    sentinel = cast(Engine, object())
+
+    def fake_create_engine(url: object, **options: object) -> Engine:
+        captured["url"] = url
+        captured.update(options)
+        return sentinel
+
+    monkeypatch.setattr(engine_module, "create_engine", fake_create_engine)
+    url = parse_postgresql_url(
+        _secret_url("postgresql+psycopg://unit_user@/unit_database")
+    )
+
+    result = create_postgresql_engine(url)
+
+    assert result is sentinel
+    assert captured == {
+        "url": url,
+        "pool_pre_ping": True,
+        "pool_size": 5,
+        "max_overflow": 5,
+        "pool_timeout": 30,
+        "pool_recycle": 1800,
+        "hide_parameters": True,
+        "echo": False,
+    }
+
+
+def test_session_factory_uses_bounded_lifecycle_defaults() -> None:
+    engine = create_postgresql_engine(
+        parse_postgresql_url(
+            _secret_url("postgresql+psycopg://unit_user@/unit_database")
+        )
+    )
+    try:
+        factory = create_postgresql_session_factory(engine)
+
+        assert factory.kw["bind"] is engine
+        assert factory.kw["autoflush"] is False
+        assert factory.kw["expire_on_commit"] is False
+    finally:
+        engine.dispose()
+
+
+def test_foundation_modules_own_no_global_engine_or_session() -> None:
+    module_values = (*vars(engine_module).values(), *vars(session_module).values())
+
+    assert not any(isinstance(value, Engine) for value in module_values)
+    assert not any(isinstance(value, Session) for value in module_values)
+
+
+def test_current_fastapi_composition_has_no_postgresql_import() -> None:
+    app_path = Path(__file__).resolve().parents[2] / "src/game_market_intel/api/app.py"
+    source = app_path.read_text(encoding="utf-8")
+
+    assert "storage.postgresql" not in source
+    assert "GMI_DATABASE_URL" not in source

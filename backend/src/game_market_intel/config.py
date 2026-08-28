@@ -46,6 +46,10 @@ class AppSettings(BaseSettings):
         default=None,
         validation_alias="GMI_REPORT_HISTORY_ROOT",
     )
+    database_url: SecretStr | None = Field(
+        default=None,
+        validation_alias="GMI_DATABASE_URL",
+    )
 
     @field_validator(
         "openai_api_key",
@@ -55,6 +59,7 @@ class AppSettings(BaseSettings):
         "igdb_client_secret",
         "project_storage_root",
         "report_history_root",
+        "database_url",
         mode="before",
     )
     @classmethod
