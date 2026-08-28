@@ -29,6 +29,68 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G14.2 delivered
+
+G14.2 is the explicitly approved docs/governance-only final sanitized Gate-1
+authority alignment. It starts from pushed `main`
+`cf7c91caa56a7d366ad9f38be50c6cfd6aa41821`, tree
+`1a450f1e3614dacf2ff42dd6eba459a7cff4b87a`, sole parent
+`15c988c6ba9b25e1281893ed3fa4aa5d5c75e047`, after native fresh-fetch,
+`FETCH_HEAD`, local/tracking/direct-remote, GitHub connector, cleanliness, and
+ahead/behind `0/0` checks agreed.
+
+The slice formalizes the read-only G14.1C decision from a user-provided
+sanitized G14.1B execution summary without opening or independently validating
+private evidence. The lawful revision chain retains v1's zero-call Invalid
+terminal only for v1, v2's zero-call blocked preflight, v3's authorized existing-
+connected-profile limitation, v4's excluded E01 operator execution and six
+counted calls, and v5's original E02-S Valid Fail plus a separately authorized
+new attempt. Public authority distinguishes zero intra-attempt retry, one user-
+authorized operator-error recovery attempt, and one user-authorized superseding
+case attempt after a real provider failure.
+
+The complete phase ledger is 47 calls within Protocol v5's approved 76-call
+ceiling: 25 IGDB/Twitch, eight Wikidata, two Steam Store, eight Steam Reviews,
+and four OpenAI. G14-E02-S attempt-1 remains a historical **Valid Fail**;
+G14-E01 attempt-1 remains `excluded_operator_error` with all six calls counted;
+and both final case contributions are **Pass**.
+
+G14.1B closes as **Mixed / Narrow — closed with retained limitations**. With
+G14.1A's existing **Mixed / Narrow — closed with retained limitation**, the
+overall terminal becomes **Overall v1.0 Gate 1: Mixed / Narrow — accepted with
+retained bounded limitations**. The bounded acceptance retains the procedural
+download-snapshot limitation, connected-profile isolation, excluded operator
+execution and recovery, real provider failure and superseding attempt, no
+independent private-artifact reinspection, single-operator product-proxy status,
+and the absence of independent target-user or provider-wide/all-game/truth/
+completeness/freshness/representativeness validation.
+
+The selected policy is to **archive all allowlisted private G14 evidence until
+v1.0 publication**. The repository-external private archive is not moved,
+copied, renamed, deleted, or inspected, and a separate post-v1.0 evidence-
+minimization/purge review remains required. Gate 2 remains mandatory and
+eligible only for separate approval; it is not approved or started. G13 remains
+the current pushed-main v1.0 planning authority and is not superseded; no
+authentication, database, migration, hosted deployment, or source-expansion
+rebaseline is approved or implemented.
+
+The complete contract is [Phase 6G-G14.2](../phase_6g_g14_2_final_sanitized_gate_1_authority_alignment.md).
+The exact material scope is this history, `PROJECT_HANDOFF.md`, and that subject
+record. Runtime, tests, provider requests, APIs, health capabilities, schemas,
+reports, source/fact/claim contracts, persistence, frontend, WebExtension,
+dependencies, configuration, credentials, and live-call behavior remain
+unchanged; inventory remains exactly 30/30. Proportional Markdown/static gates
+apply. Runtime, browser, provider/model, native-download, database,
+authentication, and deployment gates are **OMITTED — NOT PASSED**.
+
+Delivery uses the direct fast-forward path with a local-only feature branch,
+material commit, fresh moved-main guard, first `main` push, compact two-file
+status correction, and second `main` push. No pull request, remote feature
+branch, merge commit, force push, tag, Release, asset, or repository-metadata
+action is part of the slice.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
 ## Phase 6G-G14.1A.7 delivered
 
 G14.1A.7 is an explicitly user-approved non-runtime evidence-closure and

@@ -10,6 +10,87 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G14.2 — Final Sanitized Gate-1 Authority Alignment
+
+This explicitly user-approved docs/governance-only authority-alignment slice
+starts from clean pushed `main`
+`cf7c91caa56a7d366ad9f38be50c6cfd6aa41821`, tree
+`1a450f1e3614dacf2ff42dd6eba459a7cff4b87a`, sole parent
+`15c988c6ba9b25e1281893ed3fa4aa5d5c75e047`, title `docs: record Phase
+6G-G14.1A.7 push status`. Native fresh-fetch, `FETCH_HEAD`, local `main`,
+tracking, direct remote `main`, and GitHub connector authority agreed before the
+local-only feature branch and edits; the current and registered primary `main`
+worktrees were clean and ahead/behind was `0/0`.
+
+G14.2 formalizes the read-only G14.1C decision from user-provided sanitized
+G14.1B execution observations. It neither independently verifies the private
+evidence nor grants access to it. The safe protocol chain retains v1 as a zero-
+call Invalid terminal only for v1; v2 as zero-call blocked preflight history;
+v3 as explicitly approved existing-connected-profile product-proxy evidence
+with an isolation limitation; v4 as the lawful exclusion of E01 attempt-1 while
+retaining its six calls; and v5 as the lawful new E02-S attempt while retaining
+the original Valid Fail. The exact public distinction is zero intra-attempt
+retry, one user-authorized operator-error recovery attempt, and one user-
+authorized superseding case attempt after a real provider failure.
+
+The complete attempt ledger is `3 + 6 + 21 + 17 = 47` calls: 25 IGDB/Twitch,
+eight Wikidata, two Steam Store, eight Steam Reviews, and four OpenAI. The 47
+actual calls remained within the explicitly approved Protocol v5 76-call
+ceiling. G14-E02-S attempt-1 remains a historical **Valid Fail**; G14-E01
+attempt-1 remains `excluded_operator_error` with all six calls counted; and the
+final G14-E01 and G14-E02-S case contributions are both **Pass**.
+
+The repository-authoritative G14.1B terminal is **Mixed / Narrow — closed with
+retained limitations**. Combined with repository-authoritative G14.1A **Mixed /
+Narrow — closed with retained limitation**, the overall terminal is **Overall
+v1.0 Gate 1: Mixed / Narrow — accepted with retained bounded limitations**.
+Retained limitations include G14.1A's procedural download-snapshot limitation,
+existing connected-profile isolation, the excluded E01 execution and authorized
+recovery, the real E02-S provider failure and authorized superseding attempt, no
+independent private-artifact reinspection, single-operator product-proxy status,
+no independent target-user validation, and no provider-wide/all-game/truth/
+completeness/freshness/representativeness conclusion. Confidence is moderate-
+high for chronology, arithmetic, and terminal distinctions and only moderate
+for private semantic allowlisting.
+
+The selected evidence policy is: **Archive all allowlisted private G14 evidence
+until v1.0 publication.** The private repository-external archive is not moved,
+copied, renamed, deleted, or inspected; no private path, filename, raw review,
+reviewer identity, raw provider/model material, or browser/Cookie/account state
+enters Git. A separate post-v1.0 evidence-minimization/purge review remains
+required.
+
+G14.1C's closure decision is formalized through G14.2, and G14.2 closes after
+successful delivery. Gate 2 remains mandatory independent target-user
+validation with at least three non-developer participants and at least four
+games across participants; it is eligible only for separate approval, not
+approved, and not started. G14.2 does not modify or supersede G13: G13 remains
+the current pushed-main v1.0 planning authority, and any later authentication,
+database, or source-expansion rebaseline remains a separate decision.
+
+The exact material scope is this handoff,
+`docs/history/milestone_history.md`, and
+`docs/phase_6g_g14_2_final_sanitized_gate_1_authority_alignment.md`. No runtime,
+test, provider request, API operation, health capability, schema, report,
+source/fact/claim, persistence, frontend, WebExtension, dependency,
+configuration, credential-boundary, or live-call behavior changes; inventory
+remains exactly 30 FastAPI method/path operations and 30 health capabilities.
+This is changed-path preservation, not a new runtime test result.
+
+The complete privacy, protocol, attempt, terminal, gate, and verification
+authority is in [Phase 6G-G14.2](docs/phase_6g_g14_2_final_sanitized_gate_1_authority_alignment.md).
+Proportional Markdown/static gates apply. Runtime, browser, provider/model,
+native-download, database, authentication, and deployment gates are
+**OMITTED — NOT PASSED**.
+
+Delivery uses the approved direct fast-forward path with a local-only feature
+branch, one material commit, fresh moved-main guard, first `main` push, compact
+two-file pushed-status correction, and second `main` push. No pull request,
+remote feature branch, merge commit, force push, tag, Release, asset, or
+repository-metadata action is part of the slice.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
 ## Phase 6G-G14.1A.7 — Profile Evidence Closure and Authority Alignment
 
 This explicitly user-approved non-runtime evidence-closure and authority-
