@@ -10,6 +10,124 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G16B — PostgreSQL Workspace, SQLAlchemy Session, and Alembic Empty-Schema Foundation
+
+This explicitly user-approved backend-infrastructure-only and database-foundation-
+only runtime slice started from clean pushed `main`
+`f551006f0a08016ab3628c3ab9bcdf781bba5f90`, title `docs: record Phase 6G-G16A
+push status`, tree `9a590a487c0cd9a520044505c710870d6ee4c7be`, sole parent
+`56d388953c29303fa45ba818788f715ce5836a07`. Native fresh-fetch,
+`FETCH_HEAD`, local/tracking/direct-remote `main`, GitHub connector, current and
+primary-worktree cleanliness, ahead/behind `0/0`, and the fixed v0.9 annotated
+tag/latest published Release identity agreed before branch creation and editing.
+
+G15 remains the overall revised-v1.0 product and operating-model planning
+authority. G16A remains its subordinate PostgreSQL persistence, canonical-
+artifact, repository/unit-of-work, filesystem-migration, database-test, and
+recovery architecture authority. G16B implements only the first bounded G16A
+foundation: optional secret configuration, synchronous SQLAlchemy Engine and
+Session factories, shared empty `gmi` metadata/Base, one Alembic environment,
+one empty-schema revision, and a task-owned real-PostgreSQL verifier. It is not
+application persistence composition or a business schema.
+
+Ordinary backend dependencies now constrain `SQLAlchemy>=2.0.52,<2.1`,
+`alembic>=1.19.1,<1.20`, and `psycopg[binary]>=3.3.4,<3.4`. The verified
+worktree-local resolution was Python 3.13.11, SQLAlchemy 2.0.52, Alembic 1.19.1,
+psycopg 3.3.4, and psycopg-binary 3.3.4. `AppSettings.database_url` is an optional
+masked backend-only secret setting; blank values normalize to unset. The real
+verifier's separate test-only setting is not an application setting and neither
+setting is logged or accepted as a command-line argument.
+
+Only synchronous `postgresql+psycopg` URLs with a username and database name are
+accepted. The Engine factory uses `pool_pre_ping=True`, pool size 5, maximum
+overflow 5, pool timeout 30, pool recycle 1800, hidden parameters, and disabled
+SQL echo; construction does not connect. The Session factory uses
+`autoflush=False` and `expire_on_commit=False`. There is no module-global Engine
+or Session.
+
+The shared metadata has default schema `gmi`, deterministic `ix`/`uq`/`ck`/`fk`/
+`pk` naming conventions, zero mappings, and zero tables. Alembic has exactly one
+linear head and revision, `g16b0001` (`create gmi schema`), with no parent, branch,
+or merge point. Upgrade creates only the empty `gmi` schema; downgrade drops only
+that still-empty schema without `CASCADE` or conditional DDL. Alembic control
+metadata remains `public.gmi_alembic_version`. Offline SQL is connection-free,
+and application startup never runs Alembic.
+
+The existing runtime remains filesystem-backed: Automatic Report History and
+Project Records retain their current adapters, Manual Intake remains browser-
+local, and FastAPI composition imports no G16B PostgreSQL package. Startup probes
+with the database setting absent and with a syntactically valid unreachable value
+each proved 30 FastAPI method/path operations, 30 health capabilities, zero Engine
+constructions, and zero database connections. No endpoint, schema, report family,
+provider, analyzer, current persistence behavior, or startup command changed.
+
+The real gate passed against PostgreSQL 18.6 with `server_version_num` 180006. It
+proved exact head/revision state, empty-to-head upgrade, zero domain tables,
+synchronous Engine/Session operation, bounded `SELECT 1`, transaction rollback,
+empty-metadata no-drift, downgrade to base, re-upgrade, and final cleanup. The
+task-owned container, anonymous data volume, loopback listener, child-process
+setting, and image introduced solely for this task were removed. No cloud service,
+production volume, repository mount, reusable database, or tracked environment
+change was created.
+
+Repository Environment Setup completed from the checked-in environment contract;
+its manifest marker, editable-backend authority, frontend/WebExtension workspace
+authority, and `pip check` passed. Ruff format and lint passed for 218 Python files;
+strict mypy passed for 207 source/test files; the focused configuration/PostgreSQL
+suite passed 32 tests; and clean plus exact nine-variable-hostile full pytest each
+passed 2364 tests. Clean and hostile canonical offline CLI verification each
+passed seven paths and eight outputs with mock/fixture-only execution, the
+outbound guard active, and zero provider or PostgreSQL calls. Alembic heads,
+history, revision-graph, offline-SQL, exact-scope, inventory, encoding, mode,
+privacy, link, Markdown, and `git diff --check` gates passed.
+
+The following gates were **OMITTED — NOT PASSED**: frontend typecheck; frontend
+Vitest; frontend build; WebExtension typecheck/tests/build; browser acceptance;
+real Chrome; native Windows download acceptance; authentication; OIDC; CSRF; RLS;
+repository CRUD; automatic-report PostgreSQL persistence; Project Records
+PostgreSQL persistence; filesystem import; backup; restore; PITR; hosted
+deployment; live OpenCritic; live IsThereAnyDeal; live Gamalytic; live
+IGDB/Twitch/Wikidata/Steam/OpenAI; security penetration test.
+
+The material commit is `58b3feb007f6338907696c611ed4627872a99f3a`
+(`feat: add PostgreSQL workspace foundation`), tree
+`2e095392ddc747e704f6249f729f8384a1f893c1`, sole parent
+`f551006f0a08016ab3628c3ab9bcdf781bba5f90`. Its exact twenty-file diff is
+1497 insertions and 6 deletions: `AGENTS.md` 6/2, `backend/.env.example` 5/0,
+`backend/README.md` 8/0, `backend/alembic.ini` 37/0,
+`backend/alembic/env.py` 96/0, `backend/alembic/script.py.mako` 29/0,
+`backend/alembic/versions/g16b0001_create_gmi_schema.py` 26/0,
+`backend/pyproject.toml` 3/0, `backend/src/game_market_intel/config.py` 5/0,
+`backend/src/game_market_intel/storage/postgresql/__init__.py` 27/0,
+`backend/src/game_market_intel/storage/postgresql/base.py` 25/0,
+`backend/src/game_market_intel/storage/postgresql/configuration.py` 30/0,
+`backend/src/game_market_intel/storage/postgresql/engine.py` 19/0,
+`backend/src/game_market_intel/storage/postgresql/session.py` 15/0,
+`backend/tests/unit/test_config.py` 21/0,
+`backend/tests/unit/test_postgresql_foundation.py` 209/0,
+`backend/tests/unit/test_postgresql_foundation_verifier.py` 131/0,
+`backend/tools/verification/postgresql_foundation.py` 554/0,
+`docs/architecture.md` 20/4, and the new G16B subject 231/0. Clean local `main`
+fast-forwarded directly without a merge commit, and the first push advanced only
+`main` to the material commit.
+
+After the first push, native fresh-fetch, `FETCH_HEAD`, local, tracking, and direct
+remote `main` reconciled at the material SHA with ahead/behind `0/0`. GitHub
+branch, commit, one-ahead/zero-behind comparison, parent/tree/title, exact twenty-
+file statistics, tag, and latest Release read-back agreed. The feature branch
+remained clean, local-only, and absent from the remote. The fixed v0.9 annotated
+tag object and peeled target, published non-draft/non-prerelease latest Release
+ID 370723421, title, and zero-asset state remained unchanged.
+
+No command-scoped Git transport recovery was used. No pull request, merge commit,
+force push, tag, Release, asset, repository-metadata action, provider request, or
+live-source permission occurred. This compact correction changes exactly this
+handoff and `docs/history/milestone_history.md` with title `docs: record Phase
+6G-G16B push status`. Its own final pushed SHA is intentionally not self-recorded;
+second-push native/direct/GitHub read-back is the non-recursive final authority.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
 ## Phase 6G-G16A — PostgreSQL Persistence, Canonical Artifact, and Filesystem Migration Architecture Freeze
 
 This explicitly user-approved docs-only, planning-only database-and-migration

@@ -29,6 +29,82 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G16B delivered
+
+G16B is the approved backend-infrastructure-only and database-foundation-only
+runtime slice from pushed `main`
+`f551006f0a08016ab3628c3ab9bcdf781bba5f90`, title `docs: record Phase 6G-G16A
+push status`, tree `9a590a487c0cd9a520044505c710870d6ee4c7be`, sole parent
+`56d388953c29303fa45ba818788f715ce5836a07`. Native/direct/GitHub authority,
+clean worktrees, ahead/behind `0/0`, and fixed v0.9 tag/Release identity agreed.
+
+The [G16B implementation](../phase_6g_g16b_postgresql_workspace_sqlalchemy_session_and_alembic_empty_schema_foundation.md)
+is the first bounded runtime foundation under G16A, while G15 remains overall
+revised-v1.0 planning authority and G16A remains the subordinate persistence and
+migration architecture authority. G16B adds only optional secret configuration,
+synchronous SQLAlchemy Engine/Session factories, shared empty `gmi` metadata/Base,
+one Alembic environment and empty-schema revision, and a real-PostgreSQL verifier.
+It adds no business mapping, repository/unit of work, application composition,
+authentication, filesystem import, persistence cutover, hosted deployment, or
+selected-source runtime.
+
+Dependencies are bounded to `SQLAlchemy>=2.0.52,<2.1`,
+`alembic>=1.19.1,<1.20`, and `psycopg[binary]>=3.3.4,<3.4`; verification resolved
+Python 3.13.11, SQLAlchemy 2.0.52, Alembic 1.19.1, psycopg 3.3.4, and psycopg-
+binary 3.3.4. The metadata and declarative registry contain zero tables/mappings.
+Alembic has exactly one linear head/revision, `g16b0001`, which creates and drops
+only the empty `gmi` schema; its control table remains in `public`. Current
+Automatic Report History and Project Records remain filesystem-backed, Manual
+Intake remains browser-local, startup neither requires PostgreSQL nor runs
+migrations, and the exact 30-operation/30-health-capability inventory remains
+unchanged.
+
+The task-owned real gate passed PostgreSQL 18.6 with `server_version_num` 180006,
+exact revision/schema lifecycle, zero domain tables, synchronous Session use,
+transaction rollback, empty-metadata no-drift, downgrade, re-upgrade, and cleanup.
+The task container, anonymous data volume, listener, child-process setting, and
+introduced image were removed. Environment Setup, `pip check`, Ruff over 218
+files, strict mypy over 207 files, 32 focused tests, clean and hostile full pytest
+at 2364 tests each, clean and hostile offline CLI at seven paths/eight outputs
+each, Alembic static/offline checks, startup no-connect probes, exact-scope,
+inventory, and static/privacy/format gates passed.
+
+The following gates were **OMITTED — NOT PASSED**: frontend typecheck; frontend
+Vitest; frontend build; WebExtension typecheck/tests/build; browser acceptance;
+real Chrome; native Windows download acceptance; authentication; OIDC; CSRF; RLS;
+repository CRUD; automatic-report PostgreSQL persistence; Project Records
+PostgreSQL persistence; filesystem import; backup; restore; PITR; hosted
+deployment; live OpenCritic; live IsThereAnyDeal; live Gamalytic; live
+IGDB/Twitch/Wikidata/Steam/OpenAI; security penetration test.
+
+The material commit is `58b3feb007f6338907696c611ed4627872a99f3a`
+(`feat: add PostgreSQL workspace foundation`), tree
+`2e095392ddc747e704f6249f729f8384a1f893c1`, sole parent
+`f551006f0a08016ab3628c3ab9bcdf781bba5f90`. Its exact twenty-file diff is 1497
+insertions and 6 deletions: `AGENTS.md` 6/2, `backend/.env.example` 5/0,
+`backend/README.md` 8/0, `backend/alembic.ini` 37/0,
+`backend/alembic/env.py` 96/0, `backend/alembic/script.py.mako` 29/0, the
+`g16b0001` revision 26/0, `backend/pyproject.toml` 3/0, application configuration
+5/0, PostgreSQL package exports/base/configuration/engine/session 27/0, 25/0,
+30/0, 19/0, and 15/0, configuration/foundation/verifier tests 21/0, 209/0, and
+131/0, the verifier 554/0, `docs/architecture.md` 20/4, and the G16B subject
+231/0.
+
+Clean local `main` fast-forwarded directly, and the first push advanced only
+`main`. Native fresh-fetch, direct remote, GitHub branch/commit/compare,
+parent/tree/title, exact paths/statistics, ahead/behind `0/0`, tag, and latest
+Release read-back agreed. The feature branch remained clean, local-only, and
+remote-absent. No command-scoped recovery, pull request, merge commit, force push,
+tag, Release, asset, repository-metadata action, provider request, or live-source
+permission occurred.
+
+This compact correction changes exactly this history and `PROJECT_HANDOFF.md`
+with title `docs: record Phase 6G-G16B push status`. Its own final pushed SHA is
+intentionally not self-recorded; second-push read-back is the non-recursive final
+authority.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
 ## Phase 6G-G16A delivered
 
 G16A is the approved docs-only, planning-only PostgreSQL persistence, canonical-
