@@ -29,6 +29,121 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G16H delivered
+
+G16H is **Closed** with **Outcome A** as the approved docs-only managed-OIDC,
+public-registration, session, and account-security architecture freeze. It
+started from pushed `main` `39cb6ffaed1bb28ea9b0bb2fb4fa027c12abba63`,
+title `docs: record Phase 6G-G16G push status`, tree
+`ded8e68ab43476f2a38b496e6ecd2e8ab90086aa`, sole parent
+`47e77c5207d73f83c3bcda77c79a8d8b7b8e0bac`. Native/direct/GitHub authority,
+clean primary worktree, ahead/behind `0/0`, worktree/branch checks, and fixed v0.9
+tag/Release agreed; pushed `main` did not move before delivery.
+
+The existing local-only G16H branch/worktree was reused after native checks
+proved exact starting HEAD, zero ahead/behind, no local commit, operation,
+submodule, remote branch, or stash dependency, and exactly the six reported
+staged invite-only paths. The five tracked drafts were restored from starting
+HEAD and the obsolete untracked G16H subject was removed. The worktree was clean
+before the replacement material; no preservation commit or stash was created.
+
+The [G16H authority](../phase_6g_g16h_managed_oidc_provider_selection_verified_email_self_registration_opaque_session_cookie_csrf_and_account_lifecycle_architecture_freeze.md)
+replaces the undelivered invite-only direction with public verified-email
+self-registration into private owner-isolated workspaces while preserving
+**Bounded Hosted Research Workspace v1.0** and **Model H — Privately Hosted
+Individual-Account v1.0**. Public registration requires no invitation; private
+describes owner-isolated data. Repository visibility stays a Gate-4 decision.
+
+Official primary-source research retrieved 2026-08-29 reevaluated Auth0, Cognito,
+Entra External ID, Okta Customer Identity, and WorkOS AuthKit. Outcome A selects
+Auth0 Customer Identity Cloud: a future Regular Web Application, New Universal
+Login, one Auth0 user-store Database Connection with Flexible Identifiers,
+email/password public signup, mandatory verification, and provider-owned reset.
+Social, enterprise, passwordless, organizations, and provider-role authority are
+disabled/unused. Auth0 identities remain separate by default; GMI never links or
+merges by email. Operator step-up requires validated `amr=mfa` plus fresh
+`auth_time`; `users.role` remains sole GMI authorization. Auth0 B2C Essentials is
+the dated minimum future production plan; pricing, quota, region, naming, and plan
+availability are not permanent invariants. Resend is selected only as Auth0's
+future verification/reset delivery transport; independent GMI notification email
+remains deferred and non-authentication-critical.
+
+The freeze makes issuer+subject the external identity key, internal UUID the
+owner key, verified normalized email collision/contact data only, and duplicate
+email a fail-closed no-link/no-merge outcome. The future BFF owns Authorization
+Code plus PKCE S256, state/nonce, exact callback validation, and an eight-minute
+PostgreSQL one-time attempt addressed by an opaque transaction Cookie; keyed
+digests protect handle/state/nonce and AES-256-GCM seals the verifier. Atomic
+first activation creates one active `user`, identity, session and safe audit
+event, or commits nothing, with no invitation participation.
+
+The versioned application token is
+`s1.<key_id>.<base64url-no-padding(32 random bytes)>`; only a domain-separated
+32-byte HMAC-SHA-256 digest reaches PostgreSQL. One active plus at most two
+retiring keys verify for at most 31 days. Exact lifecycle is 12-hour idle,
+30-day absolute, five-minute touch coalescing and ten active sessions, with
+sensitive-event rotation and no grace. `__Host-gmi_session` is Secure, HttpOnly,
+host-only, `Path=/`, `SameSite=Lax`; React receives no token. Memory-only
+session-bound `X-GMI-CSRF`, Origin/Referer, Fetch Metadata and content-type checks
+protect mutations; SameSite alone is insufficient.
+
+Account states remain active/disabled/deletion_pending/deleted. Deletion uses
+recent authentication, immediate revoke-all, a 30-day grace and 15-minute
+restricted cancellation session, at-most-35-day backup/PITR disclosure, and a
+365-day keyed identity tombstone. Export direction is a versioned JSON manifest
+plus owned canonical artifacts, never secrets or token material. Operator users
+are out-of-band, MFA-required, never public-signup-created, and never impersonate.
+
+Future `gmi_auth_runtime` and `gmi_auth_function_owner` NOLOGIN/NOBYPASSRLS
+roles, separate auth pool/UoW, bounded mutation functions, authorization-attempt,
+audit, event-dedupe, deletion, tombstone, registration-control, rate-limit, and
+email-attempt tables, abuse controls, audit catalogue, BFF/API, React, headers,
+secrets, outage/exit, and runtime slices A–F are selected architecture only.
+Nothing is implemented. `gmi.invitations` and
+`gmi.preauth_resolve_invitation(bytea)` remain unchanged, dormant and uncomposed
+at `g16g0003`; ordinary signup never calls them, and a separate pre-Gate-3
+retain/deprecate/remove decision is required. G16G remains Closed.
+
+G15/G16E/G16G roadmap language now records implemented G16F/G16F.1 runtime slice
+1, implemented G16G runtime slice 2, `g16g0003` as current security head, G16H
+planning closure, and future authentication/BFF runtime. Gate 2 planning now says
+public registration, verification, first activation, sign-in/out and recovery.
+
+The material commit is `05e93928865580384adc3f8ec03c82b4683903c3`,
+title `docs: freeze verified-email authentication architecture`, tree
+`9a0ddf907a80bfb0d73b04f2afd2ef75f68ce053`, sole parent
+`39cb6ffaed1bb28ea9b0bb2fb4fa027c12abba63`. Exact scope is eight paths,
+1,301 insertions and 95 deletions: `AGENTS.md` 18/1; `README.md` 16/7;
+architecture 85/10; G15 51/39; G16E 53/31; G16G 11/0; new G16H 1,054/0; and
+project positioning 13/7. The obsolete invite-only G16H subject is absent.
+
+Exact scope and complete/staged diff, blob equality, `git diff --check`, heading,
+fence, table, Mermaid, link, official-source/claim/date/provider-outcome,
+UTF-8/LF/final-newline/whitespace/mode, privacy/secret/proxy, registration and
+invitation-reference classification, current/future claims, 30/30, Alembic graph,
+G16G closure, and fixed-v0.9 checks passed. Ruff, mypy, pytest, offline CLI,
+frontend/WebExtension gates, browser, OIDC, email, PostgreSQL, Alembic, Docker,
+provider/model/game calls, penetration and deployment tests were **OMITTED — NOT
+PASSED**; no G16G runtime result was reused.
+
+Clean local `main` fast-forwarded directly; first push advanced only `main`.
+Native fresh fetch, FETCH/local/tracking/direct remote, and GitHub read-back
+aligned on exact material metadata, paths/statistics, ahead/behind `0/0`, clean
+worktrees, obsolete-path absence, and local-only remote-absent feature branch.
+Fixed v0.9 object `3146118e5184a0ed50e0f26ab17e54443a47faa1`, target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and Release `370723421` remained
+unchanged/latest/non-draft/non-prerelease/asset-free.
+
+Authentication runtime, OIDC/session services, Auth0 adapter, FastAPI BFF, React
+account UX, hosted acceptance, PostgreSQL report/project persistence, migration,
+deployment, recovery, and Gate 2 remain not approved and not started. The local
+filesystem-backed 30/30 runtime and root/head/three-revision/four-table database
+authority are unchanged. No tenant, email account, credential, live provider API
+request, PR, remote feature branch, merge commit, force push, tag, Release,
+metadata, or visibility action occurred. Compact correction is exactly this history and
+`PROJECT_HANDOFF.md`, titled `docs: record Phase 6G-G16H push status`; its own
+pushed SHA is intentionally not self-recorded.
+
 ## Phase 6G-G16G delivered
 
 G16G is the approved backend-database-security runtime slice from pushed `main`
