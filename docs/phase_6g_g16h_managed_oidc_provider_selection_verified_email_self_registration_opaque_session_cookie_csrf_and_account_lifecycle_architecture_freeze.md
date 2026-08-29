@@ -53,9 +53,12 @@ account-experience plan. It changes none of the implemented database objects.
 
 ## 4. G16G closure and current-runtime preservation
 
-G16G remains **Closed**. Its three pre-auth functions and concrete read-only UoW
-are implemented lookup foundations, not authentication. `gmi.invitations` and
-`gmi.preauth_resolve_invitation(bytea)` remain byte-for-byte dormant foundations.
+G16G remains **Closed**. At G16H decision time its three pre-auth functions and
+concrete read-only UoW were implemented lookup foundations, not authentication,
+and `gmi.invitations` plus `gmi.preauth_resolve_invitation(bytea)` were dormant.
+G16I subsequently removed that invitation table/function/Python surface from
+current `g16i0004`; immutable historical migrations and exact downgrade
+reconstruction retain the G16G fact without making invitation signup current.
 
 Current FastAPI imports no PostgreSQL security composition, creates no Engine or
 Session, opens no PostgreSQL connection, runs no migration, and issues no session.
@@ -455,9 +458,9 @@ attempts expire after eight minutes and are deleted within 24 hours.
 
 | Check | Exact behavior |
 | --- | --- |
-| Transaction Cookie/handle | strict decode, keyed lookup, constant-time digest comparison |
+| Transaction Cookie/handle | strict decode and domain-separated 32-byte HMAC digest; PostgreSQL uses indexed exact equality and a generic no-oracle result, without claiming database equality is constant-time |
 | Expiry/consumption | unexpired and atomically set `consumed_at`; no reset/reuse |
-| State | digest equality before code exchange |
+| State | domain-separated 32-byte HMAC digest and indexed database equality before code exchange; generic rejection hides mismatch/missing/replay |
 | Token endpoint | discovered endpoint for exact issuer; confidential client + PKCE verifier |
 | Signature/key | `RS256` only for the selected Auth0 client; exact JWKS key; never `none`; refresh once on unknown `kid` |
 | Issuer | byte-for-byte configured HTTPS issuer, 1–2048 characters, no surrounding whitespace/control, after OIDC discovery's exact issuer match |
@@ -960,14 +963,20 @@ silent issuer change.
 
 | Candidate | Bounded future scope | Explicit exclusions/status |
 | --- | --- | --- |
-| A — auth DB mutation foundation | auth roles/membership, auth Session/UoW, attempt/audit/lifecycle tables, functions, real PG replay/concurrency | no OIDC network/FastAPI; dormant invitation preserved; not approved |
+| AuthDB-1 — Authentication Capability, OIDC Attempt, and Minimal Security-Audit Foundation | auth roles/membership, separate auth Session/UoW, exactly two attempt/audit tables, four functions, RLS/grants, real PG replay/concurrency/downgrade | no invitation reintroduction, account/session mutation, OIDC network, FastAPI, Cookie or CSRF; not approved |
+| AuthDB-2 — Verified Account Activation and Initial Session Issuance | registration control, verified activation or existing-binding sign-in, first user/identity/session transaction, initial application session, successful-attempt completion and audit | excluded from AuthDB-1; not approved |
+| AuthDB-3 — Application Session Lifecycle Mutation | touch, rotate, revoke current, list own, revoke another own, revoke all own, expiry behavior and audit | excluded from AuthDB-1; not approved |
+| AuthDB-4 — Provider Events, Account Lifecycle, and Operator Controls | provider receipts/lifecycle, deletion requests/tombstones, export/deletion coordination, registration/account operator controls and audit retention/minimization | rate-limit and email-attempt persistence require separate selection; excluded from AuthDB-1; not approved |
 | B — provider-neutral auth/session services | session codec/HMAC, CSRF, state/nonce/PKCE, provider-neutral OIDC/lifecycle protocols, offline fakes | no app composition; not approved |
 | C — Auth0 adapter | discovery/JWKS/code exchange/profile, `email_verified`, event verification, offline tests | no React; no live provider in default tests; not approved |
 | D — FastAPI BFF composition | auth routes, Cookie/CSRF, middleware, DB composition, rate/audit, explicit inventory update | filesystem services remain separate; not approved |
 | E — React account/session experience | create/sign in, verification/callback, logout/sessions/export/delete/recovery | no token storage; not approved |
 | F — penetration/hosted acceptance | login-CSRF/replay/fixation/IDOR/outage/rate/operator MFA/deletion/export | Gate 2 still not started; not approved |
 
-These candidates receive no final phase numbers or implementation approval.
+[G16J](phase_6g_g16j_authentication_database_mutation_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+is the unique direct planning authority for the AuthDB-1 exact contract and the
+AuthDB-1 through AuthDB-4 sequence. These candidates receive no final phase
+numbers or implementation approval.
 
 ## 44. Source/persistence sequencing
 
@@ -997,33 +1006,42 @@ flowchart TD
     SECRET --> IDP
     SECRET --> DBCREDS["Database credentials<br/>future deployment"]
 
-    G16G["G16G security foundation<br/>Closed / implemented"] --> G16H["G16H public-registration architecture<br/>Auth0 selected / planning Closed"]
-    G16H --> PUBLICREG["Public verified-email registration<br/>future / unimplemented"]
-    PUBLICREG --> DBM["Future auth DB mutation"]
-    DBM --> SVCS["Future auth/session services"]
+    G16G["G16G historical four-table security head<br/>Closed / implemented"] --> G16I["G16I invitation removal<br/>current g16i0004 head"]
+    G16I --> G16H["G16H public-registration architecture<br/>Auth0 selected / planning Closed"]
+    G16H --> G16J["G16J AuthDB decomposition<br/>planning Closed / no runtime"]
+    G16J --> DB1["AuthDB-1 attempt/audit foundation<br/>future / unimplemented"]
+    DB1 --> DB2["AuthDB-2 activation/initial session<br/>future / unimplemented"]
+    DB2 --> DB3["AuthDB-3 session lifecycle<br/>future / unimplemented"]
+    DB3 --> DB4["AuthDB-4 lifecycle/operator controls<br/>future / unimplemented"]
+    DB4 --> SVCS["Future auth/session services"]
     SVCS --> ADAPTER["Future Auth0 adapter"]
     ADAPTER --> COMPOSE["Future BFF composition"]
     COMPOSE --> REACT["Future React account UX"]
     REACT --> FORMATIVE["Future hosted formative testing"]
     FORMATIVE --> GATE2["Gate 2<br/>future / not approved / not started"]
 
-    INV["Dormant invitation table/function<br/>implemented; uncomposed"] -. "not connected" .-> PUBLICREG
+    HIST["Invitation schema/function<br/>historical downgrade only"] -. "never ordinary signup" .-> G16H
 ```
 
-The database/auth critical path is G16G → G16H → auth DB mutation → provider-
-neutral services → Auth0 adapter → BFF → React → report PostgreSQL → Project
-Records PostgreSQL → filesystem migration → backup/restore/PITR → hosted formative
-testing → Gate 2. Provider-method planning stays parallel until runtime joins.
+The database/auth critical path is G16G → G16I → G16H → G16J → AuthDB-1 →
+AuthDB-2 → AuthDB-3 → AuthDB-4 → provider-neutral services → Auth0 adapter →
+BFF → React → report PostgreSQL → Project Records PostgreSQL → filesystem
+migration → backup/restore/PITR → hosted formative testing → Gate 2. Provider-
+method planning stays parallel until runtime joins.
 
 ## 46. Compatibility, privacy, and non-goals
 
 G16H preserves **Bounded Hosted Research Workspace v1.0**, **Model H — Privately
 Hosted Individual-Account v1.0**, exact 30/30 current inventory, `g16b0001` root,
 and fixed v0.9 authority. At G16H decision time, `g16g0003`, three revisions, and
-four business tables were current. G16I subsequently advances current head to
+four business tables were current. G16I subsequently advanced current head to
 `g16i0004`, four revisions, three business tables, eight policies, and two
 pre-auth functions while preserving G16H's Auth0, opaque-session, Cookie/CSRF,
 account-lifecycle, and invitation-free public-registration decisions.
+[G16J](phase_6g_g16j_authentication_database_mutation_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+subsequently freezes the four-part database sequence and exact future
+`g16j0005` AuthDB-1 contract without creating runtime. Current head remains
+invitation-free `g16i0004`; historical downgrade is not ordinary signup.
 
 No tenant, application, domain, email account, provider terms acceptance,
 credential, token, `.env`, PostgreSQL, Alembic, Docker, browser auth flow, model or

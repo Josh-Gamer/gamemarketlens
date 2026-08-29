@@ -560,6 +560,42 @@ mutation, application-session lookup, Cookie/CSRF, or authenticated PostgreSQL
 UoW. All nodes above that are marked future remain unimplemented and require
 separately approved runtime slices.
 
+### Selected G16J authentication-database critical path — planning only
+
+[Phase 6G-G16J](phase_6g_g16j_authentication_database_mutation_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+rejects a single broad G16H database implementation and freezes four sequential
+runtime candidates without assigning final phase numbers:
+
+```mermaid
+flowchart LR
+    H["G16H authentication architecture<br/>Closed planning"] --> J["G16J AuthDB decomposition<br/>Closed planning"]
+    J --> A1["AuthDB-1 attempt and minimal audit foundation<br/>unapproved / unimplemented"]
+    A1 --> A2["AuthDB-2 verified activation and initial session<br/>unapproved / unimplemented"]
+    A2 --> A3["AuthDB-3 application-session lifecycle<br/>unapproved / unimplemented"]
+    A3 --> A4["AuthDB-4 provider events, account lifecycle,<br/>and operator controls<br/>unapproved / unimplemented"]
+    A4 --> SVC["Provider-neutral auth services<br/>future / unimplemented"]
+    SVC --> ADAPTER["Auth0 adapter<br/>future / unimplemented"]
+    ADAPTER --> COMPOSE["FastAPI BFF composition<br/>future / unimplemented"]
+```
+
+AuthDB-1 is the future `g16j0005` contract over `g16i0004`: exactly two new
+tables (`gmi.oidc_authorization_attempts` and `gmi.security_audit_events`), four
+auth functions including bounded cleanup, two new NOLOGIN capability roles, one
+separate auth Engine/Session family, one function-only auth UoW, six new RLS
+policies, exact grants, empty-only downgrade, and mandatory real-PostgreSQL
+acceptance. The resulting contracted inventory is five business tables, fourteen
+policies, six production functions, eight stable capability roles, five
+environment login classes, three stable capability-role membership edges, and
+five environment-login membership edges. None of these future objects exists at
+current head.
+
+AuthDB-1 excludes Auth0 networking, routes, Cookie/CSRF, account activation,
+user/identity/session creation, session lifecycle, provider receipts, account
+deletion, tombstones, registration controls, rate-limit or email-attempt tables,
+operator controls, report/project persistence, and deployment. The current
+invitation-free `g16i0004` head, filesystem stores, FastAPI 30/30 inventory, and
+current runtime graph remain unchanged.
+
 ## Delivery layers
 
 ### Presentation identity assets
@@ -2434,12 +2470,15 @@ pre-v1.0 source targets. Each still requires an independent method, identity,
 commercial-use, attribution, caching/retention, offline, runtime, live-acceptance,
 and exit-strategy decision before inclusion. Auth0 Customer Identity Cloud and
 public verified-email self-registration are planning-selected by G16H;
-authentication runtime, PostgreSQL persistence/migration, hosted deployment, and
-all three sources remain unimplemented. The current local runtime is unchanged.
+G16J freezes the four-part authentication-database sequence and exact future
+AuthDB-1 contract. AuthDB-1, authentication runtime, report/project PostgreSQL
+persistence, filesystem migration, hosted deployment, and all three sources
+remain unimplemented. The current local runtime is unchanged.
 
 Future work must arrive through separately approved bounded slices and keep
 delivery layers thin over shared services. Planning references include the
 [current Phase 6G-G15 product and operating-model authority](phase_6g_g15_v1_0_operating_model_authentication_postgresql_and_selected_source_portfolio_rebaseline.md),
+[the G16J authentication-database first-slice contract](phase_6g_g16j_authentication_database_mutation_critical_path_decomposition_and_exact_first_migration_contract_freeze.md),
 the [historical Phase 6G-G13 decision](phase_6g_g13_v1_0_product_scope_local_first_operating_model_and_post_v1_hosted_postgresql_direction_freeze.md),
 the [predecessor Phase 6G-G0 product north star](game_name_to_automatic_research_report_north_star_rebaseline_planning.md),
 [historical Phase 6B-B0 guided-autonomy boundary](game_name_first_product_north_star_autonomous_research_boundary_planning.md),

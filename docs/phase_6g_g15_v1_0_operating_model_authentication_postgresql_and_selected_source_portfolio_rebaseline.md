@@ -202,6 +202,10 @@ FastAPI backend-for-frontend + PostgreSQL-backed opaque application sessions**.
 [G16H](phase_6g_g16h_managed_oidc_provider_selection_verified_email_self_registration_opaque_session_cookie_csrf_and_account_lifecycle_architecture_freeze.md)
 selects the exact provider and public-registration architecture. No tenant,
 application, route, session, or provider integration is implemented.
+[G16J](phase_6g_g16j_authentication_database_mutation_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+is the subordinate closed planning authority for the AuthDB-1 through AuthDB-4
+database sequence and exact future first-migration boundary. AuthDB-1 remains
+unapproved, unimplemented, and not started.
 
 ### Required revised-v1.0 scope
 
@@ -634,7 +638,8 @@ flowchart TD
     DB1["G16F/G16F.1 security runtime slice 1<br/>implemented"]
     DB2["G16G security runtime slice 2<br/>implemented; g16g0003 head"]
     AUTHPLAN["G16H Auth0/public-registration architecture<br/>Closed planning; no runtime"]
-    AUTHDB["Future auth DB mutation<br/>not approved / not implemented"]
+    AUTHDBPLAN["G16J AuthDB-1 through AuthDB-4 contract<br/>Closed planning; no runtime"]
+    AUTHDB["AuthDB-1 attempt/audit foundation<br/>not approved / not implemented"]
     AUTHSVC["Future provider-neutral auth/session services<br/>not approved / not implemented"]
     AUTHADAPTER["Future Auth0 adapter<br/>not approved / not implemented"]
     METHODS["Provider-method planning"]
@@ -661,7 +666,8 @@ flowchart TD
     G15 --> METHODS
     G16E --> METHODS
 
-    AUTHPLAN --> AUTHDB
+    AUTHPLAN --> AUTHDBPLAN
+    AUTHDBPLAN --> AUTHDB
     AUTHDB --> AUTHSVC
     AUTHSVC --> AUTHADAPTER
     AUTHADAPTER --> AUTH
@@ -689,7 +695,9 @@ email registration architecture only. G16I removes the unused dormant invitation
 capability and leaves `g16i0004` as the current four-revision security head with
 three account tables. Public verified-email registration remains unchanged and
 invitation-free; the authentication mutation foundation remains the next
-unapproved database/authentication step.
+unapproved database/authentication step. G16J closes only the four-part
+decomposition and exact AuthDB-1 contract; it creates no `g16j0005` migration,
+role, table, function, Session/UoW, or runtime composition.
 Authentication database mutation, provider-neutral services, Auth0 adapter,
 runtime/BFF composition, source runtimes, and hosted deployment remain not
 approved and not implemented.

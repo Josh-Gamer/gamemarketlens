@@ -94,8 +94,9 @@ functions/tables, account lifecycle, abuse controls, audit events, and FastAPI B
 sequencing. G16H selects Auth0 Customer Identity Cloud and its bounded future
 configuration. It is planning only: it creates no tenant, application, role,
 function, migration, route, Cookie, authentication runtime, or application
-composition. The G16G invitation table/function remain implemented but dormant
-and disconnected from ordinary registration.
+composition. At G16H decision time the G16G invitation table/function were
+implemented but dormant and disconnected from ordinary registration; G16I later
+removed that surface from current head.
 [Phase 6G-G16I](docs/phase_6g_g16i_dormant_invitation_table_persistence_and_pre_auth_surface_removal.md)
 advances the linear head to `g16i0004` and removes the empty dormant invitation
 table, policy, function, grants, ORM/record/port/repository/UoW surface, and
@@ -105,6 +106,15 @@ has four revisions, three business tables, eight policies, and two pre-auth
 functions. G16I adds no authentication or current-application PostgreSQL
 composition; the product remains filesystem-backed at exactly 30 operations and
 30 health capabilities.
+[Phase 6G-G16J](docs/phase_6g_g16j_authentication_database_mutation_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+closes the planning-only authentication-database critical-path decomposition and
+freezes `g16j0005` as the future AuthDB-1 contract for exactly two new tables,
+four auth functions, two stable capability roles, function-only auth persistence,
+RLS/grants, empty-only downgrade, and real-PostgreSQL acceptance. G16J creates no
+migration, role, table, function, Session factory, UoW, authentication runtime, or
+application composition. AuthDB-1 is unapproved, unimplemented, and not started;
+current head remains invitation-free `g16i0004` and the product remains the
+filesystem-backed 30-operation/30-capability runtime.
 [Phase 6G-G13](docs/phase_6g_g13_v1_0_product_scope_local_first_operating_model_and_post_v1_hosted_postgresql_direction_freeze.md)
 is closed, retained historical planning authority and is superseded only for
 current v1.0 planning. The shipped product remains the unchanged local 30-operation/
@@ -595,13 +605,14 @@ current subordinate authentication architecture authority. It selects Auth0
 Customer Identity Cloud, public verified-email self-registration, issuer-plus-
 subject binding, opaque sessions, Cookie/CSRF, future auth mutation capabilities,
 account lifecycle, abuse controls, audit events, and BFF sequencing. G16H is
-planning only and leaves the dormant G16G invitation table/function uncomposed;
-authentication runtime and current-application PostgreSQL composition remain
-unimplemented. G16I later removes that dormant invitation capability from current
-head through empty-only `g16i0004`, while preserving exact historical downgrade
-recreation. The current security foundation is four linear revisions, three
-business tables, eight policies, and two pre-auth functions. G16I adds no
-authentication or application composition. G13 is closed, retained
+planning only. At G16H decision time the dormant G16G invitation table/function
+remained uncomposed; G16I later removed that capability from current head through
+empty-only `g16i0004`, while preserving exact historical downgrade recreation.
+The current security foundation is four linear revisions, three business tables,
+eight policies, and two pre-auth functions. G16J subsequently freezes the
+planning-only AuthDB-1 through AuthDB-4 decomposition and exact future
+`g16j0005` contract. G16I and G16J add no authentication or application
+composition; AuthDB-1 remains unapproved and unstarted. G13 is closed, retained
 historical planning authority and is
 superseded for current v1.0 planning. B0 remains retained historical planning
 authority. `Phase 6G-G1 — Generalized

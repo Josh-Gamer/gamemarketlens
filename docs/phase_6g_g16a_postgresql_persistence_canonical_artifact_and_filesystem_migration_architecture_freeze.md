@@ -502,6 +502,8 @@ flowchart TD
     DB1["Future database-security slice 1<br/>not approved / not implemented"]
     DB2["Future database-security slice 2<br/>not approved / not implemented"]
     AUTHPLAN["Auth-provider and session planning"]
+    AUTHDBPLAN["G16J AuthDB decomposition<br/>closed planning / no runtime"]
+    AUTHDB1["AuthDB-1 attempt/audit foundation<br/>not approved / not implemented"]
     METHODS["Provider-method planning"]
     AUTH["Authentication runtime<br/>not implemented"]
     REPORTS["Automatic Report History PostgreSQL<br/>not implemented"]
@@ -527,11 +529,13 @@ flowchart TD
 
     G15 --> AUTHPLAN
     G16E --> AUTHPLAN
+    AUTHPLAN --> AUTHDBPLAN
+    AUTHDBPLAN --> AUTHDB1
     G15 --> METHODS
     G16E --> METHODS
 
-    DB2 --> AUTH
-    AUTHPLAN --> AUTH
+    DB2 --> AUTHDB1
+    AUTHDB1 --> AUTH
     AUTH --> REPORTS
     REPORTS --> PROJECTS
     PROJECTS --> MIGRATION
@@ -590,6 +594,20 @@ later removes the empty dormant invitation surface from current head through
 filesystem transition, backup, recovery, and cutover principles remain unchanged.
 The linear history remains reversible: immutable `g16c0002` and `g16g0003`
 retain their historical invitation DDL, and downgrade recreates that exact state.
+
+### Subordinate authentication-database contract: G16J
+
+[G16J](phase_6g_g16j_authentication_database_mutation_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+is the closed planning-only authority for AuthDB-1 through AuthDB-4 and the exact
+future `g16j0005` contract. It is subordinate to G16A for persistence, migration,
+ownership, recovery, and cutover principles, and to G16H for provider, public-
+registration, opaque-session, Cookie/CSRF, and lifecycle decisions. AuthDB-1 is
+limited to two attempt/audit tables, four functions, two roles, a separate auth
+Session family, a function-only UoW, six new policies, exact grants, empty-only
+downgrade, and real-PostgreSQL acceptance. It is not approved, implemented, or
+started and is not a report/Project Records persistence cutover. G16A's report,
+project, filesystem, backup, recovery, source, and deployment tracks are
+unchanged.
 
 ## 18. Compatibility, privacy, and explicit non-goals
 

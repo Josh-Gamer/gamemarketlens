@@ -53,6 +53,11 @@ The canonical current decision and revised gates are recorded in
 [Phase 6G-G16H](docs/phase_6g_g16h_managed_oidc_provider_selection_verified_email_self_registration_opaque_session_cookie_csrf_and_account_lifecycle_architecture_freeze.md)
 is the subordinate authentication/provider architecture authority; it selects no
 current runtime.
+[Phase 6G-G16J](docs/phase_6g_g16j_authentication_database_mutation_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+is the closed planning-only authentication-database decomposition and exact
+future first-migration contract. Its AuthDB-1 runtime is unapproved,
+unimplemented, and not started; the invitation-free `g16i0004` head and the
+filesystem-backed 30/30 application remain current.
 [G13](docs/phase_6g_g13_v1_0_product_scope_local_first_operating_model_and_post_v1_hosted_postgresql_direction_freeze.md)
 is retained as closed historical planning authority. The current shipped product
 remains the local runtime documented below; G15 planning is not implementation.
@@ -700,6 +705,7 @@ database, source-method, source-runtime, migration, and hosted-deployment work.
 
 See the [current G15 planning authority](docs/phase_6g_g15_v1_0_operating_model_authentication_postgresql_and_selected_source_portfolio_rebaseline.md),
 the [G16H authentication/provider architecture freeze](docs/phase_6g_g16h_managed_oidc_provider_selection_verified_email_self_registration_opaque_session_cookie_csrf_and_account_lifecycle_architecture_freeze.md),
+the [G16J authentication-database first-slice contract](docs/phase_6g_g16j_authentication_database_mutation_critical_path_decomposition_and_exact_first_migration_contract_freeze.md),
 the [historical G13 decision](docs/phase_6g_g13_v1_0_product_scope_local_first_operating_model_and_post_v1_hosted_postgresql_direction_freeze.md),
 [G0 predecessor north-star planning](docs/game_name_to_automatic_research_report_north_star_rebaseline_planning.md),
 and [milestone history](docs/history/milestone_history.md).
