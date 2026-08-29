@@ -10,6 +10,124 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G16F.1 — Migration Executor, Function-Owner Role-Transition, and Schema-Privilege Feasibility Correction
+
+Phase 6G-G16F remains **Closed**. Phase 6G-G16F.1 is **Closed** as an
+explicitly approved bounded backend security-contract correction. It started from
+clean pushed `main` `e4becb4ec711edd06d066f87f4f1684a2f636810`, title
+`docs: record Phase 6G-G16F push status`, tree
+`7b327010fd0cb904b379b35071e090fe114cdcbb`, sole parent
+`580b060b343ae5bb0581ff07a69f3794dc047918`. Native fresh fetch,
+`FETCH_HEAD`, local/tracking/direct remote `main`, GitHub connector, clean primary
+and current worktrees, ahead/behind `0/0`, worktree/branch-conflict checks, and the
+fixed v0.9 tag/Release authority agreed. Pushed `main` did not move before
+material delivery.
+
+G16F.1 corrects a downstream function-ownership migration-authority defect; it is
+not a failure of the delivered G16F owner-context or Session-family runtime. The
+previous migration login could `SET ROLE` only to `gmi_schema_owner`, leaving no
+valid `SET TRUE` chain to the two roles that must genuinely own later functions.
+The corrected credential-free manifest retains the six unchanged capability-role
+specifications and four unchanged environment-login memberships, then adds exactly
+two stable edges: `gmi_preauth_function_owner` is granted to
+`gmi_schema_owner`, and `gmi_operator_function_owner` is granted to
+`gmi_schema_owner`, each with `INHERIT FALSE`, `SET TRUE`, and `ADMIN FALSE`.
+The environment migration login still has exactly one direct owner membership,
+to `gmi_schema_owner`; no environment login is directly a function-owner member.
+
+Deployment/IaC must grant `CREATE` on the selected environment database to
+`gmi_schema_owner` without grant option before schema-owning migrations run. The
+manifest freezes the role and privilege only and contains no database name,
+credential, URL, password, `LOGIN`, `CREATEDB`, database ownership, or executable
+SQL. A future database-local migration, acting as `gmi_schema_owner`, grants
+exact `USAGE, CREATE` on schema `gmi` without grant option to
+`gmi_preauth_function_owner` and `gmi_operator_function_owner`. A future migration
+may then select the relevant function-owner role before creating or replacing a
+function so that role is its actual owner. Request runtime principals receive no
+schema `CREATE` and have no direct or transitive `SET TRUE` path to any schema or
+function owner.
+
+The prospective `g16c0002` upgrade rule is now explicit but unimplemented. A
+future migration first inspects the exact owners of schema `gmi` and the four
+known tables, transfers only those objects when the migration session currently
+owns them and has the valid schema-owner `SET` chain, and stops on any unexpected
+owner. There is no superuser fallback, broad or cascading ownership rewrite, or
+production ownership transfer in G16F.1.
+
+Repository Environment Setup completed against the material tree. `pip check`
+passed; Ruff format checked 244 files and Ruff lint passed; strict mypy passed 232
+source files; and the focused G16B–G16F.1 persistence/security suite passed 112
+tests. Independent clean and exact hostile full pytest each passed 2,462 tests.
+Clean and hostile canonical offline CLI each passed seven paths and eight files
+with fixture/mock-only execution, the outbound guard active, and zero provider
+calls. Alembic heads/history and upgrade/downgrade offline SQL retained
+`g16b0001` root, `g16c0002` head, two revisions, four domain tables, and no
+security revision or role/RLS/policy/production-function DDL. Exact runtime
+inventory remained 30 FastAPI method/path operations and 30 health capabilities.
+Independent startup probes with `GMI_DATABASE_URL` absent and syntactically valid
+but unreachable each proved 30/30, zero Engine constructions, zero database
+connections, and no PostgreSQL/Alembic/verifier composition import.
+
+The final mandatory zero-skip verifier passed on PostgreSQL 18.6 with
+`server_version_num` 180006, root `g16b0001`, head `g16c0002`, two revisions,
+and four domain tables. Every retained G16B–G16F mapping, constraint, repository,
+generic/authenticated UoW, error-translation, role, Session-family, owner-context,
+pool-reuse, pre-auth-interface, and migration-lifecycle gate passed. New acceptance
+passed the exact capability-role membership chain, schema-owner database
+`CREATE`, both function-owner schema-privilege records, actual pre-auth and
+operator synthetic-function ownership, `PUBLIC EXECUTE` removal, request-role
+owner-transition/schema/function rejection, scratch-object cleanup, role cleanup,
+and database cleanup. Mandatory skips were zero. Synthetic functions were
+task-private, harmless, transaction-bounded ownership-mechanics probes only; they
+are not production pre-auth or operator-function acceptance. Invalid harness
+attempts were excluded and cleaned. All external test/CLI roots, task objects,
+roles, Sessions/Engines, container, listener, child-process settings, and the
+task-introduced image were removed and proved absent.
+
+The following gates were **OMITTED — NOT PASSED**: frontend typecheck, Vitest,
+and build; WebExtension typecheck, tests, and build; browser acceptance; real
+Chrome; native Windows download acceptance; Alembic security revision; RLS policy
+acceptance; actual pre-auth SQL-function acceptance; actual operator-function
+acceptance; cross-user table isolation; OIDC/authentication; cookie/CSRF;
+penetration testing; hosted deployment; live OpenCritic; live IsThereAnyDeal;
+live Gamalytic; live IGDB/Twitch/Wikidata/Steam/OpenAI; backup/restore/PITR; and
+Gate 2.
+
+The material commit is `fb1903b31315f034674bf3cc0c9f325c9960913c`
+(`fix: correct migration function-owner authority`), tree
+`657404cff5f5bb3bdb8dc864b3c4c85a9c686231`, sole parent
+`e4becb4ec711edd06d066f87f4f1684a2f636810`. Its exact 12-file diff is
+1,354 insertions and 52 deletions: `AGENTS.md` 12/1; `backend/README.md` 16/6;
+PostgreSQL exports 12/0; security-role manifest 65/0; verifier unit tests 30/12;
+security-role unit tests 130/1; canonical verifier 683/17; architecture 34/1;
+G16A authority 17/0; G16E authority 67/14; new G16F.1 authority 268/0; and G16F
+authority 20/0.
+
+Clean local `main` fast-forwarded directly without a merge commit. The first push
+advanced only `main`; fresh native fetch, `FETCH_HEAD`, local `main`,
+`origin/main`, direct remote `main`, and GitHub commit read-back aligned at the
+material SHA with exact title, tree, sole parent, 12 paths, 1,354/52 statistics,
+ahead/behind `0/0`, and clean worktrees. The feature branch remained local-only
+and remote-absent. Fixed annotated tag
+`v0.9-provider-neutral-game-research` remained object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`; GitHub Release `370723421`
+remained `v0.9 — Provider-Neutral Game Research`, latest, non-draft,
+non-prerelease, and asset-free.
+
+G16E runtime slice 2 and prospective G16G remain not approved and not started.
+RLS, production pre-auth/operator functions, authentication, FastAPI PostgreSQL
+composition, report/Project Records PostgreSQL persistence, filesystem migration,
+provider runtime, hosted deployment, backup/restore/PITR implementation, and Gate
+2 remain unimplemented. The current filesystem-backed 30/30 runtime is unchanged.
+
+No command-scoped Git recovery, pull request, merge commit, force push, remote
+feature branch, tag, Release, asset, or repository-metadata action occurred. This
+compact correction changes exactly this handoff and
+`docs/history/milestone_history.md` with title `docs: record Phase 6G-G16F.1 push
+status`. Its own final pushed SHA is intentionally not self-recorded; second-push
+read-back is the non-recursive final authority.
+
 ## Phase 6G-G16F — Database Capability Roles, Transaction-Local Owner Context, and UoW / Session-Family Foundation
 
 Phase 6G-G16F is **Closed**. This explicitly approved bounded backend security-
