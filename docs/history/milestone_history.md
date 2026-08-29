@@ -29,6 +29,91 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G16I delivered
+
+G16I is **Closed** as the approved bounded PostgreSQL/runtime invitation-surface
+removal slice. It started from pushed `main`
+`a2eb154058c8ef3a9e2ea544447e026b12feb866`, title `docs: record Phase
+6G-G16H push status`, tree `f6bec09f6a71f8d6e752b4326b5aec1aea5b0f93`,
+sole parent `05e93928865580384adc3f8ec03c82b4683903c3`. Native/direct/
+GitHub authority, clean accessible worktrees, ahead/behind `0/0`, branch checks,
+and fixed v0.9 tag/Release agreed; pushed `main` did not move before delivery.
+
+The [G16I authority](../phase_6g_g16i_dormant_invitation_table_persistence_and_pre_auth_surface_removal.md)
+adds linear head `g16i0004` above immutable `g16g0003`. Current authority is
+four revisions, three business tables, eight policies, and two pre-auth
+functions. Upgrade proves the exact historical object/owner/grant/policy/
+function contract, locks `gmi.invitations` in `ACCESS EXCLUSIVE`, temporarily
+removes FORCE RLS only to inspect emptiness, restores FORCE RLS, and removes the
+exact function, grants, policy, and table with `RESTRICT`. A row or external
+dependency fails transactionally without partial DDL or data loss. No `CASCADE`,
+`IF EXISTS`, role DDL, row deletion, truncation, or data migration exists.
+Downgrade exactly reconstructs the historical table, constraints, indexes,
+grants, ENABLE/FORCE RLS policy, function and execute boundary; re-upgrade
+removes that empty reconstructed surface.
+
+Current Python removes invitation records, ports, ORM/repository/UoW members,
+pre-auth projection/resolver paths and exports. Current production source has no
+invitation path. Historical G16C/G16G migrations remain byte-identical and their
+function round trip is verified; this preserves historical continuity without
+advertising a current invitation runtime. G16H public verified-email
+self-registration stays invitation-free.
+
+The material commit is `5a8acb757bd5201ec7e36765149296d11ed0eaea`, title
+`refactor: remove dormant invitation persistence`, tree
+`ab22f5dddd89197e8bf48f8ed15d414f695620e1`, sole parent
+`a2eb154058c8ef3a9e2ea544447e026b12feb866`. Exact scope is 32 paths,
+1,880 insertions and 996 deletions: `AGENTS.md` 14/1; backend README 22/12;
+new G16I revision 761/0; records 0/21; ports 0/22; PostgreSQL exports 0/4;
+models 0/69; repositories 1/108; resolver 0/71; PostgreSQL UoW 1/15;
+pre-auth contracts 1/23; general UoW 0/4; record tests 5/40; port tests 2/6;
+model tests 1/45; repository tests 2/59; foundation tests 5/3; verifier tests
+38/18; new migration tests 156/0; resolver tests 6/47; pre-auth UoW tests 1/1;
+security-migration tests 7/3; PostgreSQL UoW tests 2/4; pre-auth contract tests
+3/37; verifier 461/364; architecture 28/7; G15 7/3; G16A 9/0; G16E 8/0;
+G16G 11/0; G16H 13/9; and new G16I authority 315/0.
+
+Environment Setup, `pip check`, Ruff over 251 Python files, strict mypy over 237
+source/test files, and 179 focused PostgreSQL/persistence tests passed. Clean and
+exact nine-variable-hostile full pytest independently passed all 2,519 tests.
+Clean/hostile canonical offline CLI each passed seven paths/eight outputs with
+outbound isolation and zero provider calls. Alembic graph/bidirectional offline
+SQL, old migration hashes, ORM mapping, exact 30/30 inventory, and absent plus
+unreachable database no-connect startup passed.
+
+The zero-skip real PostgreSQL 18.6 verifier passed server version 180006; root
+`g16b0001`; head `g16i0004`; four revisions; three tables; eight policies; two
+functions; current invitation absence; empty upgrade; nonempty rejection with
+retained data; external-dependency rejection with full rollback; exact downgrade
+recreation and function round trip; re-upgrade removal; three-table mapping;
+remaining security; full four-revision lifecycle; and complete cleanup.
+Mandatory skips were zero. Task rows, scratch state, roles/database,
+Sessions/Engines, container, volume, listener, child settings, task-only image,
+and process database URLs were cleaned or proved absent.
+
+Frontend/WebExtension, browser/real-Chrome/native-download, authentication/OIDC/
+email, session/Cookie/CSRF, auth/operator mutation functions, penetration,
+FastAPI PostgreSQL composition, React account UX, report/project database
+persistence, filesystem migration, hosted deployment, live providers/models,
+backup/restore/PITR and Gate 2 were **OMITTED — NOT PASSED**.
+
+Clean local `main` fast-forwarded directly; first push advanced only `main`.
+Fresh native fetch, FETCH/local/tracking/direct remote and GitHub branch/commit/
+compare read-back aligned on exact material metadata, 32 paths, 1,880/996 stats,
+ahead/behind `0/0`, and clean primary/feature worktrees. The feature branch
+remained local-only. Fixed v0.9 object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and Release `370723421` remained
+unchanged/latest/non-draft/non-prerelease/asset-free. No PR, merge commit, force
+push, tag, Release, asset, metadata, provider, or visibility action occurred.
+
+Authentication/runtime application composition, report/project PostgreSQL
+persistence, filesystem migration, deployment, recovery, and Gate 2 remain
+unapproved and unimplemented; the filesystem-backed 30/30 runtime is unchanged.
+Compact correction is exactly this history and `PROJECT_HANDOFF.md`, titled
+`docs: record Phase 6G-G16I push status`; its own pushed SHA is intentionally not
+self-recorded.
+
 ## Phase 6G-G16H delivered
 
 G16H is **Closed** with **Outcome A** as the approved docs-only managed-OIDC,

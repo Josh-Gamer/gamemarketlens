@@ -10,6 +10,103 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G16I — Dormant Invitation Table, Persistence, and Pre-Auth Surface Removal
+
+Phase 6G-G16I is **Closed** as the explicitly approved bounded PostgreSQL/runtime
+removal slice. It started from clean pushed `main`
+`a2eb154058c8ef3a9e2ea544447e026b12feb866`, title `docs: record Phase
+6G-G16H push status`, tree `f6bec09f6a71f8d6e752b4326b5aec1aea5b0f93`,
+sole parent `05e93928865580384adc3f8ec03c82b4683903c3`. Fresh native
+fetch, `FETCH_HEAD`, local/tracking/direct remote `main`, GitHub read-back,
+clean accessible worktrees, ahead/behind `0/0`, branch/worktree checks, and fixed
+v0.9 tag/Release authority agreed. Pushed `main` did not move before delivery.
+
+The linear immutable revision `g16i0004` follows `g16g0003`; `g16b0001`
+remains root. Current head is four revisions, three business tables
+(`users`, `external_identities`, `application_sessions`), eight RLS policies,
+and two pre-auth projection functions. Upgrade requires the exact historical
+G16G object/owner/grant/policy/function contract, takes `ACCESS EXCLUSIVE` on
+`gmi.invitations`, temporarily removes FORCE RLS only to inspect emptiness,
+fails transactionally if any invitation row exists, restores FORCE RLS, removes
+the exact function first, then exact execute/column/table grants, policy, and
+table. Every drop is `RESTRICT`; there is no `CASCADE`, `IF EXISTS`, role DDL,
+row deletion, truncation, or data migration. An external dependent view causes
+the complete revision to roll back. Downgrade reconstructs the exact immutable
+G16G invitation table, constraints, indexes, grants, ENABLE/FORCE RLS policy,
+function properties, ownership, and execute boundary; a following upgrade
+removes that empty historical surface again.
+
+Current Python removes the invitation ORM model, immutable record, persistence
+port, PostgreSQL repository, general and authenticated UoW member, pre-auth
+projection/resolver method, PostgreSQL resolver call, and exports. Current
+production source has zero invitation paths. Historical `g16c0002` and
+`g16g0003` migrations remain byte-identical, so old database history remains
+reconstructible without presenting invitations as current runtime capability.
+The public verified-email self-registration architecture remains invitation-free.
+
+The material commit is `5a8acb757bd5201ec7e36765149296d11ed0eaea`, title
+`refactor: remove dormant invitation persistence`, tree
+`ab22f5dddd89197e8bf48f8ed15d414f695620e1`, sole parent
+`a2eb154058c8ef3a9e2ea544447e026b12feb866`. Its exact 32-path diff is
+1,880 insertions and 996 deletions: `AGENTS.md` 14/1; backend README 22/12;
+new `g16i0004` 761/0; account records 0/21; ports 0/22; PostgreSQL exports 0/4;
+models 0/69; repositories 1/108; resolver 0/71; PostgreSQL UoW 1/15;
+pre-auth contracts 1/23; general UoW 0/4; record tests 5/40; port tests 2/6;
+model tests 1/45; repository tests 2/59; foundation tests 5/3; verifier tests
+38/18; new migration tests 156/0; resolver tests 6/47; pre-auth UoW tests 1/1;
+security-migration tests 7/3; PostgreSQL UoW tests 2/4; pre-auth contract tests
+3/37; real verifier 461/364; architecture 28/7; G15 7/3; G16A 9/0; G16E 8/0;
+G16G 11/0; G16H 13/9; and new G16I authority 315/0.
+
+Environment Setup and `pip check` passed. Ruff format/lint passed 251 Python
+files; strict mypy passed 237 source/test files; the focused PostgreSQL/
+persistence suite passed 179 tests. Independent clean and exact
+nine-variable-hostile full pytest each passed all 2,519 collected tests. Clean
+and hostile canonical offline CLI each passed seven paths/eight outputs with the
+outbound guard active and zero provider calls. Alembic head/history and
+bidirectional offline SQL, immutable migration hashes, current ORM mapping,
+exact 30-operation/30-capability inventory, and missing/unreachable database
+no-connect startup probes passed.
+
+The zero-skip real PostgreSQL 18.6 verifier passed `server_version_num` 180006,
+root `g16b0001`, head `g16i0004`, four revisions, three tables, eight policies,
+and two functions. It passed current invitation absence, empty upgrade,
+nonempty-row rejection with retained data, external-dependency rejection with
+full rollback, exact historical downgrade reconstruction and function round
+trip, re-upgrade removal, current three-table mapping, the remaining G16B–G16G
+security matrix, full four-revision lifecycle, and cleanup. Mandatory skips were
+zero. Task rows, scratch objects, roles/database, Sessions/Engines, container,
+volume, listener, child settings, task-only image, and process database URLs
+were cleaned or proved absent.
+
+Frontend/WebExtension typecheck, tests and builds; browser/real-Chrome/native
+download; Auth0/OIDC/registration/email recovery; session-token/Cookie/CSRF;
+auth mutation and operator functions/MFA; FastAPI PostgreSQL composition; React
+account UX; penetration testing; report/Project Records PostgreSQL persistence;
+filesystem migration; hosted deployment; live game/model providers;
+backup/restore/PITR; and Gate 2 were **OMITTED — NOT PASSED**.
+
+Clean local `main` fast-forwarded directly without a merge commit and the first
+push advanced only `main`. Fresh native fetch, `FETCH_HEAD`, local `main`,
+`origin/main`, direct remote `main`, GitHub branch/commit/compare read-back,
+exact commit metadata, 32 paths and 1,880/996 statistics aligned at the material
+SHA with ahead/behind `0/0`. The feature branch remained local-only and no PR,
+merge commit, force push, tag, Release, asset, or repository-metadata action
+occurred. Fixed annotated tag `v0.9-provider-neutral-game-research` remains
+object `3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`; Release `370723421` remains
+`v0.9 — Provider-Neutral Game Research`, latest, non-draft, non-prerelease, and
+asset-free.
+
+Authentication/OIDC/session runtime, Auth0 adapter, application database
+composition, report/project PostgreSQL persistence, filesystem migration,
+deployment, recovery, and Gate 2 remain unapproved and unimplemented. The
+current product remains the filesystem-backed exact 30-operation/30-capability
+runtime. This compact correction changes exactly this handoff and
+`docs/history/milestone_history.md` with title `docs: record Phase 6G-G16I push
+status`. Its own final pushed SHA is intentionally not self-recorded; second-push
+native/direct/GitHub read-back is the non-recursive final authority.
+
 ## Phase 6G-G16H — Managed OIDC Provider Selection, Verified-Email Self-Registration, Opaque Session, Cookie/CSRF, and Account-Lifecycle Architecture Freeze
 
 Phase 6G-G16H is **Closed** with **Outcome A** as an explicitly approved
