@@ -35,8 +35,8 @@ process owns it, use an available loopback port and set
 The current local runtime still requires no PostgreSQL. `GMI_DATABASE_URL` is an
 optional backend-only secret setting and is not consumed by current product
 composition. G16B exposes the reusable synchronous SQLAlchemy and Alembic
-foundation. G16C advances the explicit Alembic head to `g16c0002` and adds exactly
-four relational account-foundation tables: users, external identities,
+foundation. G16C adds exactly four relational account-foundation tables: users,
+external identities,
 invitations, and application sessions. G16D adds internal immutable persistence
 records, repository protocols, synchronous PostgreSQL adapters, safe database-
 error translation, and one explicit one-Session unit of work over those unchanged
@@ -55,19 +55,34 @@ owner role with `INHERIT FALSE`, `SET TRUE`, and `ADMIN FALSE`. The environment
 migration login still has only one direct owner membership, to
 `gmi_schema_owner`; request roles have no direct or indirect owner-role `SET`
 path. Deployment/IaC remains responsible for granting database `CREATE` to the
-schema owner. A future database-local migration remains responsible for granting
-exact schema `USAGE, CREATE` without grant option to the function owners.
+schema owner.
 
-G16F/G16F.1 are not authentication, RLS, a grant migration, a deployed pre-auth
-or operator SQL function, or application composition. Synthetic functions exist
-only inside the exclusive task-owned verifier and prove ownership mechanics, not
-production function behavior. The current application still does not
-consume PostgreSQL. Current FastAPI constructs no unit of work, and application
-startup remains database-free and never runs migrations. Migration commands must
-be invoked explicitly from this backend workspace. The real foundation verifier
-reads only `GMI_TEST_DATABASE_URL` from its process environment. Docker remains
-optional verification infrastructure only. Database URLs must never be placed on
-command lines or printed.
+G16G advances the one linear Alembic graph to root `g16b0001`, head `g16g0003`,
+and three revisions while retaining exactly four business tables. The migration
+LOGIN owns `public.gmi_alembic_version`; `gmi_schema_owner` owns schema `gmi` and
+the four account tables. The security revision aligns historical ownership,
+grants exact version-table DML needed by the one-transaction Alembic lifecycle,
+installs exact schema/table/column privileges, enables and forces RLS on all four
+tables, creates nine policies, and creates three lookup-only pre-auth projection
+functions under `gmi_preauth_function_owner`. Roles and environment-login
+memberships remain deployment/IaC provisioned; Alembic creates no role or
+credential.
+
+`PostgresqlPreAuthResolver` calls only those exact functions, and
+`PostgresqlPreAuthPersistenceUnitOfWork` owns one explicit read-only transaction
+that is always rolled back. Returned projections are stored lookup data only;
+they do not authenticate a caller or accept invitation, session, or user
+lifecycle state. Authenticated, pre-auth, and operator Engines/pools remain
+distinct, caller-owned, and uncomposed. No operator function exists.
+
+The current application still does not consume PostgreSQL. Current FastAPI
+constructs no Engine, Session, security factory, or UoW; startup remains
+database-free and never runs migrations. Missing `GMI_DATABASE_URL` still permits
+startup, and an unreachable value causes no connection attempt. Migration
+commands must be invoked explicitly from this backend workspace. The real
+foundation verifier reads only `GMI_TEST_DATABASE_URL` from its process
+environment. Docker remains optional verification infrastructure only. Database
+URLs must never be placed on command lines or printed.
 
 When the optional backend-only `GMI_REPORT_HISTORY_ROOT` is configured, G12.4B
 adds four `Cache-Control: no-store` same-scope regeneration operations under

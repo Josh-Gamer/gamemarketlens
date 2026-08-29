@@ -210,10 +210,17 @@ drops a pre-existing role.
 
 ## 15. RLS/function/auth deferral
 
-G16E runtime slice 2 and prospective G16G are not approved and not started.
-G16F.1 creates no security revision, RLS enablement or policy, production
+At G16F.1 closure, G16E runtime slice 2 was not approved or started. G16F.1
+itself creates no security revision, RLS enablement or policy, production
 `SECURITY DEFINER` function, table/column/function grant, authentication flow,
 session issuance, cookie/CSRF behavior, or FastAPI PostgreSQL composition.
+
+[Phase 6G-G16G](phase_6g_g16g_four_table_row_level_security_pre_auth_projection_functions_and_cross_user_security_acceptance.md)
+is the later approved and implemented runtime slice 2. It consumes the exact
+role-transition and privilege authority corrected here to create `g16g0003`,
+four-table RLS, nine policies, three pre-auth functions, and the concrete
+resolver/read-only UoW. Authentication, operator functions, and application
+composition remain separately unimplemented.
 
 ## 16. Verification results
 
@@ -245,10 +252,12 @@ Gate 2 gates are **OMITTED — NOT PASSED**.
 
 ## 17. Compatibility, privacy, and non-goals
 
-The current filesystem-backed application, public API/report schemas, exactly 30
+At G16F.1 closure, the filesystem-backed application, public API/report schemas,
+exactly 30
 FastAPI method/path operations, exactly 30 health capabilities, G16D repositories,
-G16F Session families and owner context, and the two-revision Alembic graph remain
-unchanged.
+G16F Session families and owner context, and the two-revision Alembic graph
+remained unchanged. G16G later preserves the same application inventory while
+advancing the linear graph to three revisions and head `g16g0003`.
 
 All new production records are frozen, slotted, deterministically ordered,
 credential-free, URL-free, environment-name-free, password-free,

@@ -409,6 +409,61 @@ removal, request-role non-escalation, and cleanup. It adds no Alembic revision,
 production role/grant execution, RLS, policy, production function,
 authentication, or FastAPI database composition.
 
+### Implemented G16G account RLS and pre-auth projection boundary — not authentication or composition
+
+[Phase 6G-G16G](phase_6g_g16g_four_table_row_level_security_pre_auth_projection_functions_and_cross_user_security_acceptance.md)
+implements G16E runtime slice 2 as one immutable `g16g0003` revision after
+`g16c0002`. The graph now has root `g16b0001`, head `g16g0003`, three linear
+revisions, and the same four account tables. The migration aligns `gmi` and the
+four tables to `gmi_schema_owner`, keeps the migration LOGIN as owner of
+`public.gmi_alembic_version`, grants that schema owner only the exact version-row
+DML needed by Alembic, removes ambient privileges, and installs the exact schema,
+table, column, policy, and function grant matrices. All four tables have ENABLE
+and FORCE ROW LEVEL SECURITY; nine permissive policies cover authenticated own-
+row select/update and pre-auth function-owner select.
+
+The implemented authenticated security path is defense in depth:
+
+```mermaid
+flowchart LR
+    AUTHREQ["Authenticated request foundation"] --> AUTHENGINE["Authenticated Engine / pool"]
+    AUTHENGINE --> AUTHUOW["Authenticated UoW"]
+    AUTHUOW --> OWNERUUID["Transaction-local owner UUID"]
+    OWNERUUID --> APPPRED["Explicit application owner predicate"]
+    APPPRED --> RLS["RLS policy"]
+    RLS --> OWNROWS["Own rows only"]
+```
+
+Application owner predicates remain mandatory. The authenticated runtime can set
+a custom GUC, so RLS is not an arbitrary-SQL sandbox; the restricted facade and
+query predicate remain the primary application boundary while RLS independently
+limits accidental cross-user table access. No request role owns a table or has
+`BYPASSRLS`.
+
+The implemented pre-auth path is lookup-only:
+
+```mermaid
+flowchart LR
+    PREREQ["Pre-auth request foundation"] --> PREENGINE["Pre-auth Engine / pool"]
+    PREENGINE --> PREUOW["Read-only pre-auth UoW"]
+    PREUOW --> EXACTFN["Exact projection function"]
+    EXACTFN --> FNOWNER["Dedicated NOLOGIN function owner"]
+    FNOWNER --> COLRLS["Exact column grants + RLS"]
+    COLRLS --> PROJECTION["Bounded projection only"]
+```
+
+The three fully qualified SQL functions resolve external identity, invitation,
+and application-session rows without returning supplied/stored hashes or other
+credentials. `PostgresqlPreAuthResolver` validates inputs and exact result shape;
+`PostgresqlPreAuthPersistenceUnitOfWork` begins one read-only transaction and
+always rolls it back. Pre-auth lookup is not authentication: disabled, deleted,
+expired, consumed, and revoked lookup states remain data for a future application
+decision. Authentication/BFF composition, invitation consumption, session
+issuance, cookies/CSRF, operator functions, report/project PostgreSQL persistence,
+and deployment remain future, separately approved work. Current FastAPI still
+constructs no PostgreSQL object and the 30-operation/30-capability filesystem
+runtime is unchanged.
+
 ## Delivery layers
 
 ### Presentation identity assets

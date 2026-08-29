@@ -76,6 +76,16 @@ corrects only migration-to-function-owner role transition, environment-database
 PostgreSQL ownership feasibility. It adds no RLS, production function, migration
 revision, authentication, or application composition; G16F remains Closed and
 the current product remains filesystem-backed.
+[Phase 6G-G16G](docs/phase_6g_g16g_four_table_row_level_security_pre_auth_projection_functions_and_cross_user_security_acceptance.md)
+implements G16E runtime slice 2: the linear `g16g0003` security head, exact
+schema/table ownership alignment and grants, ENABLE/FORCE RLS on the four account
+tables, nine role-specific policies, three hardened pre-auth projection
+functions, one concrete pre-auth resolver/read-only UoW, and real PostgreSQL
+cross-user, function, pool, concurrency, downgrade/re-upgrade, and cleanup
+acceptance. G16G implements no authentication, operator function, FastAPI
+PostgreSQL composition, report/project database persistence, filesystem
+migration, or deployment. The current product remains filesystem-backed with
+exactly 30 operations and 30 health capabilities.
 [Phase 6G-G13](docs/phase_6g_g13_v1_0_product_scope_local_first_operating_model_and_post_v1_hosted_postgresql_direction_freeze.md)
 is closed, retained historical planning authority and is superseded only for
 current v1.0 planning. The shipped product remains the unchanged local 30-operation/
@@ -545,9 +555,8 @@ foundation; G16D implements its account records, repository adapters, safe error
 translation, and explicit unit of work. G16E is the current subordinate planning
 authority for transaction-local owner context, database access roles and grants,
 pre-auth resolver functions, four-table RLS, and the managed-PostgreSQL security-
-acceptance contract. G16E implements none of those runtime controls; RLS,
-authentication, and current-application PostgreSQL composition remain
-unimplemented. G16F implements the credential-free stable capability-role
+acceptance contract. G16E itself is a planning freeze. G16F implements the
+credential-free stable capability-role
 manifest, typed Session-family separation, transaction-local owner-context
 setter, restricted authenticated ports and facades, authenticated owner-bound
 unit of work, pre-auth function-only interface, and task-cluster role/context/pool
@@ -557,7 +566,12 @@ migration executor's explicit `SET TRUE` chain from `gmi_schema_owner` to the tw
 function-owner roles, freezes deployment-owned database `CREATE` and future
 migration-owned function-owner schema `USAGE, CREATE`, and proves those ownership
 mechanics in the task verifier. It adds no RLS, production function, migration
-revision, authentication, or application composition. G13 is closed, retained
+revision, authentication, or application composition. G16G implements G16E
+runtime slice 2: the `g16g0003` security revision, exact ownership and grants,
+four-table ENABLE/FORCE RLS, nine policies, three pre-auth projection functions,
+the concrete pre-auth resolver/read-only UoW, and real cross-user/function/pool/
+concurrency/lifecycle acceptance. Authentication, operator functions, and
+current-application PostgreSQL composition remain unimplemented. G13 is closed, retained
 historical planning authority and is
 superseded for current v1.0 planning. B0 remains retained historical planning
 authority. `Phase 6G-G1 — Generalized

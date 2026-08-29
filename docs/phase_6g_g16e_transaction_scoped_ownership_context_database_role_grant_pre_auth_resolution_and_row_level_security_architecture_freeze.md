@@ -16,6 +16,12 @@ G16E planning/security architecture: Closed
 G16E runtime implementation: not approved and not started
 ```
 
+That block records G16E's historical closure state. Subsequently, G16F/G16F.1
+implemented runtime slice 1 and
+[G16G](phase_6g_g16g_four_table_row_level_security_pre_auth_projection_functions_and_cross_user_security_acceptance.md)
+implemented runtime slice 2. G16E remains the design authority; authentication
+and application composition remain unimplemented.
+
 G16E is the subordinate current authority for transaction-scoped internal owner
 context, database access classes, stable capability-role topology, role and grant
 ownership, pre-auth lookup functions and projections, four-table RLS, table-owner
@@ -30,6 +36,11 @@ are later implemented subordinate authority. G16F remains Closed. G16F.1
 corrects only the migration-to-function-owner `SET` chain, schema-owner database
 `CREATE`, function-owner schema `USAGE, CREATE`, and ownership-mechanics verifier.
 Neither slice implements this document's RLS policies or production functions.
+
+G16G is the later implemented subordinate authority for those exact RLS policies,
+grants, three production pre-auth functions, concrete resolver/read-only UoW, and
+real cross-user acceptance. It does not implement authentication, operator
+functions, or FastAPI composition.
 
 This classification is exact:
 
@@ -73,7 +84,8 @@ slice or treating selected architecture as shipped capability.
 ## 3. G16D closure and current-runtime preservation
 
 G16D remains **Closed** under the accepted **B — Mixed / Narrow / G16D Closed
-with retained limitations** decision. Relevant downstream limitations remain:
+with retained limitations** decision. At G16E planning closure, relevant
+downstream limitations were:
 
 - cleanup-error observability is narrow;
 - post-commit close ambiguity remains a later service/composition concern;
@@ -81,6 +93,10 @@ with retained limitations** decision. Relevant downstream limitations remain:
 - `revocation_reason` still requires later safe-code discipline;
 - concurrent identity/session mutation is not yet proven; and
 - RLS, roles, pools, and cross-user acceptance are not implemented.
+
+G16F/G16F.1 and G16G later close the role/context/pool and RLS/cross-user items
+without changing the historical G16D result. Authentication and application
+composition remain later concerns.
 
 G16E changes no G16D runtime code or test. It does not reinterpret G16D's
 repository results as authentication or authorization results.
@@ -110,11 +126,11 @@ four-table RLS and pre-auth functions become migration authority.
 | G16E planning/security freeze | This document and bounded authority alignment | Closed planning; no runtime |
 | G16F runtime slice 1 — Database Capability Roles, Transaction-Local Owner Context, and UoW/Session-Family Foundation | Credential-free role manifest; task-database role provisioning; separate authenticated/pre-auth/operator session families; transaction-local context helper; authenticated UoW plumbing; pre-auth function-only interface; real PostgreSQL role/context/pool acceptance | Closed; no RLS, production function, authentication, or composition |
 | G16F.1 correction — Migration Executor, Function-Owner Role Transition, and Schema-Privilege Feasibility | Exact migration-login → schema-owner → function-owner `SET` chain; database/schema privilege requirements; synthetic ownership-mechanics acceptance | Closed; zero Alembic revision and zero production function |
-| Future candidate runtime slice 2 — Four-Table RLS, Pre-Auth Projection Functions, and Cross-User Security Acceptance | One linear revision after `g16c0002`; four-table ENABLE/FORCE RLS; exact policies and grants; three pre-auth functions; function ownership/EXECUTE; cross-user, search-path, pool, concurrency, lifecycle, and cleanup acceptance | Not approved; not started; no final phase number |
+| G16G runtime slice 2 — Four-Table RLS, Pre-Auth Projection Functions, and Cross-User Security Acceptance | One linear revision after `g16c0002`; four-table ENABLE/FORCE RLS; exact policies and grants; three pre-auth functions; function ownership/EXECUTE; cross-user, search-path, pool, concurrency, lifecycle, and cleanup acceptance | Closed and implemented; no authentication, operator function, or composition |
 
 G16F/G16F.1 include no table RLS rollout, authentication runtime, or FastAPI
-composition. Candidate runtime slice 2 includes no OIDC, login, cookie, CSRF, or
-FastAPI composition and remains separately gated, not approved, and not started.
+composition. G16G implements the separately approved database-security slice but
+includes no OIDC, login, cookie, CSRF, operator function, or FastAPI composition.
 
 ## 5. Threat and trust boundaries
 
@@ -1024,11 +1040,16 @@ filesystem-migration, and recovery work is accepted.
 
 ## 29. Compatibility, privacy and explicit non-goals
 
-G16E preserves the current public APIs, schemas, report families, evidence graph,
+At G16E closure, the slice preserved the public APIs, schemas, report families,
+evidence graph,
 Source Record → Fact → Claim contract, history/lineage compatibility, Project
 Records, filesystem behavior, private-evidence archive boundary, post-v1.0
-minimization review, and exact 30/30 inventory. It preserves `g16b0001` as root,
+minimization review, and exact 30/30 inventory. It preserved `g16b0001` as root,
 `g16c0002` as head, two revisions, and four business tables.
+
+The later G16G implementation preserves the same application/API inventory and
+four business tables while advancing the linear Alembic head to `g16g0003` and
+revision count to three.
 
 No current application import, constructor, dependency, operation, health
 capability, source, provider, model, browser, or WebExtension path changes.
@@ -1040,13 +1061,15 @@ dependency, lockfile, environment configuration, deployment, repository metadata
 tag, or Release. It reads no credential or environment value and calls no live
 provider, model, database, browser, or WebExtension.
 
-Nothing here means RLS, roles, grants, functions, PostgreSQL-backed FastAPI,
-login, session issuance, a managed database/IdP, OpenCritic, IsThereAnyDeal,
-Gamalytic, Dockerized product architecture, or Gate 2 exists.
+G16G now implements the approved RLS/grant/pre-auth-function subset. Nothing here
+means PostgreSQL-backed FastAPI, login, session issuance, operator functions, a
+managed database/IdP, OpenCritic, IsThereAnyDeal, Gamalytic, Dockerized product
+architecture, or Gate 2 exists.
 
 ## 30. Verification boundary
 
-G16E requires proportional Markdown/static verification: exact material-path
+The original G16E docs-only delivery required proportional Markdown/static
+verification: exact material-path
 scope; complete material and staged diff review; staged tree/blob equality;
 `git diff --check`; heading, fence, table, Mermaid, and relative-link checks;
 official-link review; strict UTF-8 without BOM; LF, final newline, no trailing

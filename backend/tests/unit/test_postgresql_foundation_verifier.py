@@ -23,12 +23,13 @@ from tools.verification.postgresql_foundation import (
 
 
 def test_task_database_name_guard_accepts_only_owned_pattern() -> None:
-    assert is_task_database_name("gmi_g16f1_0123456789ab")
-    assert is_task_database_name("gmi_g16f1_0123456789abcdef0123456789abcdef")
+    assert is_task_database_name("gmi_g16g_0123456789ab")
+    assert is_task_database_name("gmi_g16g_0123456789abcdef0123456789abcdef")
 
-    assert not is_task_database_name("gmi_g16f1_0123456789a")
-    assert not is_task_database_name("gmi_g16f1_0123456789abcdef0123456789abcdef0")
-    assert not is_task_database_name("gmi_g16f1_0123456789AB")
+    assert not is_task_database_name("gmi_g16g_0123456789a")
+    assert not is_task_database_name("gmi_g16g_0123456789abcdef0123456789abcdef0")
+    assert not is_task_database_name("gmi_g16g_0123456789AB")
+    assert not is_task_database_name("gmi_g16f1_0123456789ab")
     assert not is_task_database_name("gmi_g16f_0123456789ab")
     assert not is_task_database_name("gmi_g16d_0123456789ab")
     assert not is_task_database_name("gmi")
@@ -37,11 +38,12 @@ def test_task_database_name_guard_accepts_only_owned_pattern() -> None:
 
 
 def test_task_admin_name_guard_accepts_only_owned_pattern() -> None:
-    assert is_task_admin_name("gmi_g16f1_admin_0123456789ab")
-    assert is_task_admin_name("gmi_g16f1_admin_0123456789abcdef0123456789abcdef")
+    assert is_task_admin_name("gmi_g16g_admin_0123456789ab")
+    assert is_task_admin_name("gmi_g16g_admin_0123456789abcdef0123456789abcdef")
 
-    assert not is_task_admin_name("gmi_g16f1_admin_0123456789a")
-    assert not is_task_admin_name("gmi_g16f1_admin_0123456789AB")
+    assert not is_task_admin_name("gmi_g16g_admin_0123456789a")
+    assert not is_task_admin_name("gmi_g16g_admin_0123456789AB")
+    assert not is_task_admin_name("gmi_g16f1_admin_0123456789ab")
     assert not is_task_admin_name("gmi_g16f_admin_0123456789ab")
     assert not is_task_admin_name("postgres")
     assert not is_task_admin_name("gmi_g16f1_0123456789ab")
@@ -52,8 +54,8 @@ def test_database_and_admin_suffix_must_match(
 ) -> None:
     monkeypatch.setenv(
         "GMI_TEST_DATABASE_URL",
-        "postgresql+psycopg://gmi_g16f1_admin_0123456789ab:private@127.0.0.1/"
-        "gmi_g16f1_fedcba987654",
+        "postgresql+psycopg://gmi_g16g_admin_0123456789ab:private@127.0.0.1/"
+        "gmi_g16g_fedcba987654",
     )
 
     with pytest.raises(verifier_module.FoundationVerificationError) as raised:
@@ -85,8 +87,8 @@ def test_safe_summary_contains_only_bounded_fields() -> None:
         "postgresql_version": "18.6",
         "server_version_num": MINIMUM_SERVER_VERSION_NUM,
         "alembic_root": "g16b0001",
-        "alembic_head": "g16c0002",
-        "revision_count": 2,
+        "alembic_head": "g16g0003",
+        "revision_count": 3,
         "domain_table_count": 4,
         "mapping_parity": "passed",
         "schema_constraint_matrix": "passed",
@@ -118,6 +120,32 @@ def test_safe_summary_contains_only_bounded_fields() -> None:
         "physical_pool_reuse_isolation": "passed",
         "authenticated_uow_context_initialization": "passed",
         "pre_auth_function_only_interface": "passed",
+        "security_revision": "passed",
+        "object_ownership_alignment": "passed",
+        "alembic_version_table_privilege": "passed",
+        "schema_grant_matrix": "passed",
+        "table_column_grant_matrix": "passed",
+        "rls_enable_force": "passed",
+        "rls_policy_matrix": "passed",
+        "preauth_function_contracts": "passed",
+        "preauth_execute_boundary": "passed",
+        "missing_context_default_deny": "passed",
+        "malformed_context_fail_closed": "passed",
+        "cross_user_read_isolation": "passed",
+        "cross_user_update_isolation": "passed",
+        "column_command_restrictions": "passed",
+        "application_predicate_rls_agreement": "passed",
+        "table_owner_force_rls": "passed",
+        "preauth_projection_round_trip": "passed",
+        "search_path_poisoning_resistance": "passed",
+        "referential_conflict_privacy": "passed",
+        "pool_context_isolation": "passed",
+        "concurrent_session_mutation": "passed",
+        "concurrent_identity_mutation": "passed",
+        "security_downgrade_reupgrade": "passed",
+        "unexpected_owner_rejection": "passed",
+        "security_cleanup": "passed",
+        "mandatory_skips": 0,
         "role_cleanup": "passed",
         "upgrade/downgrade/re-upgrade": "passed",
         "cleanup": "passed",
@@ -130,7 +158,6 @@ def test_safe_summary_contains_only_bounded_fields() -> None:
         "port",
         "database_name",
         "container",
-        "path",
     )
     assert not any(
         fragment in key.lower() for key in payload for fragment in forbidden_fragments
@@ -169,6 +196,29 @@ def test_safe_failure_categories_are_closed_and_non_secret() -> None:
         "pool_reuse_failed",
         "authenticated_uow_failed",
         "pre_auth_interface_failed",
+        "security_revision_failed",
+        "object_ownership_alignment_failed",
+        "alembic_version_table_privilege_failed",
+        "schema_grant_matrix_failed",
+        "table_column_grant_matrix_failed",
+        "rls_enable_force_failed",
+        "rls_policy_matrix_failed",
+        "preauth_function_contracts_failed",
+        "preauth_execute_boundary_failed",
+        "missing_context_default_deny_failed",
+        "malformed_context_fail_closed_failed",
+        "cross_user_isolation_failed",
+        "column_command_restrictions_failed",
+        "application_predicate_rls_agreement_failed",
+        "table_owner_force_rls_failed",
+        "preauth_projection_round_trip_failed",
+        "search_path_poisoning_resistance_failed",
+        "referential_conflict_privacy_failed",
+        "security_pool_context_isolation_failed",
+        "concurrent_session_mutation_failed",
+        "concurrent_identity_mutation_failed",
+        "security_downgrade_reupgrade_failed",
+        "unexpected_owner_rejection_failed",
         "revision_graph_rejected",
         "migration_failed",
         "schema_state_rejected",
@@ -193,8 +243,8 @@ def test_safe_failure_categories_are_closed_and_non_secret() -> None:
 
 def test_expected_revision_and_table_authority_is_exact() -> None:
     assert EXPECTED_ALEMBIC_ROOT == "g16b0001"
-    assert EXPECTED_ALEMBIC_HEAD == "g16c0002"
-    assert EXPECTED_REVISION_COUNT == 2
+    assert EXPECTED_ALEMBIC_HEAD == "g16g0003"
+    assert EXPECTED_REVISION_COUNT == 3
     assert EXPECTED_DOMAIN_TABLE_COUNT == 4
     assert EXPECTED_DOMAIN_TABLE_NAMES == (
         "application_sessions",
@@ -234,3 +284,27 @@ def test_unexpected_failure_is_bounded_without_exception_detail(
     assert captured.out == ""
     assert captured.err == safe_failure_message("unexpected_failure") + "\n"
     assert "raw-secret-marker" not in captured.err
+
+
+def test_unexpected_owner_diagnostic_is_mandatory_and_bounded() -> None:
+    source = verifier_module._verify_unexpected_owner_rejection.__code__
+
+    assert "unexpected_owner_rejection_failed" in SAFE_FAILURE_CATEGORIES
+    assert source.co_argcount == 2
+    assert verifier_module._verify_unexpected_owner_rejection is not None
+
+
+def test_security_cleanup_is_part_of_success_and_failure_contracts() -> None:
+    payload = SafeVerificationSummary(
+        postgresql_version="18.6",
+        server_version_num=MINIMUM_SERVER_VERSION_NUM,
+        alembic_root=EXPECTED_ALEMBIC_ROOT,
+        alembic_head=EXPECTED_ALEMBIC_HEAD,
+        revision_count=EXPECTED_REVISION_COUNT,
+        domain_table_count=EXPECTED_DOMAIN_TABLE_COUNT,
+    ).to_safe_dict()
+
+    assert payload["security_cleanup"] == "passed"
+    assert payload["cleanup"] == "passed"
+    assert payload["mandatory_skips"] == 0
+    assert "cleanup_failed" in SAFE_FAILURE_CATEGORIES

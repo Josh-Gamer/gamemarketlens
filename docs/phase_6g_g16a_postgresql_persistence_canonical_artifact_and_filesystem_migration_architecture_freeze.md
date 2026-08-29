@@ -344,6 +344,15 @@ matrix. G16A's broad selection of explicit owner predicates plus RLS, a
 `NOBYPASSRLS` runtime, separate migration and backup roles, and short transactions
 remains unchanged. G16E is planning only and implements none of those controls.
 
+[Phase 6G-G16G](phase_6g_g16g_four_table_row_level_security_pre_auth_projection_functions_and_cross_user_security_acceptance.md)
+is the later implemented runtime-slice-2 authority under G16E. Together with
+G16F/G16F.1 runtime slice 1, it implements the account-table role/context/pool,
+ownership/grant, four-table ENABLE/FORCE RLS, nine-policy, three-pre-auth-function,
+concrete resolver/read-only UoW, and real cross-user/concurrency security
+foundations. It does not implement authentication, FastAPI composition, report or
+Project Records PostgreSQL persistence, filesystem migration, recovery, or
+deployment, so G16A's remaining contracts are unchanged.
+
 [Phase 6G-G16F.1](phase_6g_g16f_1_migration_executor_function_owner_role_transition_and_schema_privilege_feasibility_correction.md)
 prospectively corrects the migration-feasibility detail without changing this
 document's canonical-artifact, filesystem-migration, backup, or recovery
@@ -359,7 +368,9 @@ ownership is inspected before any transfer. Transfer is permitted only when the
 migration session currently owns the exact known object and has a valid `SET`
 chain to `gmi_schema_owner`. An unexpected owner is a stop condition: there is no
 superuser fallback, broad ownership rewrite, or cascading ownership rewrite.
-G16F.1 implements no production transfer or migration revision.
+G16F.1 itself implements no production transfer or migration revision. G16G
+later implements the bounded exact-object transition in `g16g0003`, rejects mixed
+or unexpected ownership, and preserves ownership across asymmetric downgrade.
 
 ## 13. Alembic and schema evolution
 
@@ -557,8 +568,8 @@ The roadmap now distinguishes delivered foundations from unapproved work:
 2. G16C account/identity/invitation/session relational foundation — delivered;
 3. G16D persistence records, repositories, adapters, and explicit UoW — delivered;
 4. G16E transaction-local ownership, roles/grants, pre-auth, and RLS architecture —
-   closed planning only;
-5. bounded database-security runtime slices 1 and 2 — not approved;
+   closed planning authority;
+5. G16F/G16F.1 runtime slice 1 and G16G runtime slice 2 — delivered;
 6. authentication runtime integration;
 7. Automatic Report History PostgreSQL repository and per-user latest-five;
 8. Project Records PostgreSQL repository;

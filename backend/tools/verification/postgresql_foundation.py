@@ -1,4 +1,4 @@
-"""Verify the G16B-to-G16C foundation against task-owned PostgreSQL 18."""
+"""Verify the G16B-to-G16G security foundation on task-owned PostgreSQL 18."""
 
 from __future__ import annotations
 
@@ -7,9 +7,11 @@ import re
 import secrets
 import sys
 from collections.abc import Callable, Sequence
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, fields, replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from threading import Event
 from typing import Any, Final, Literal, cast
 from uuid import UUID, uuid4
 
@@ -63,6 +65,8 @@ from game_market_intel.storage.postgresql import (
     PostgresqlAuthenticatedPersistenceUnitOfWork,
     PostgresqlConfigurationError,
     PostgresqlPersistenceUnitOfWork,
+    PostgresqlPreAuthPersistenceUnitOfWork,
+    PostgresqlPreAuthResolver,
     PostgresqlSecuritySessionFactories,
     PreAuthPostgresqlSessionFactory,
     UserRow,
@@ -85,8 +89,8 @@ from game_market_intel.storage.pre_auth import (
 )
 
 EXPECTED_ALEMBIC_ROOT: Final = "g16b0001"
-EXPECTED_ALEMBIC_HEAD: Final = "g16c0002"
-EXPECTED_REVISION_COUNT: Final = 2
+EXPECTED_ALEMBIC_HEAD: Final = "g16g0003"
+EXPECTED_REVISION_COUNT: Final = 3
 EXPECTED_DOMAIN_TABLE_NAMES: Final = (
     "application_sessions",
     "external_identities",
@@ -97,10 +101,10 @@ EXPECTED_DOMAIN_TABLE_COUNT: Final = len(EXPECTED_DOMAIN_TABLE_NAMES)
 MINIMUM_SERVER_VERSION_NUM: Final = 180006
 MAXIMUM_SERVER_VERSION_NUM: Final = 190000
 TASK_DATABASE_NAME_PATTERN: Final = re.compile(
-    r"^gmi_g16f1_(?P<suffix>[0-9a-f]{12,32})$"
+    r"^gmi_g16g_(?P<suffix>[0-9a-f]{12,32})$"
 )
 TASK_ADMIN_NAME_PATTERN: Final = re.compile(
-    r"^gmi_g16f1_admin_(?P<suffix>[0-9a-f]{12,32})$"
+    r"^gmi_g16g_admin_(?P<suffix>[0-9a-f]{12,32})$"
 )
 _TASK_ROLE_NAME_PATTERN: Final = re.compile(r"^[a-z][a-z0-9_]{0,62}$")
 BACKEND_ROOT: Final = Path(__file__).resolve().parents[2]
@@ -137,6 +141,29 @@ FailureCategory = Literal[
     "pool_reuse_failed",
     "authenticated_uow_failed",
     "pre_auth_interface_failed",
+    "security_revision_failed",
+    "object_ownership_alignment_failed",
+    "alembic_version_table_privilege_failed",
+    "schema_grant_matrix_failed",
+    "table_column_grant_matrix_failed",
+    "rls_enable_force_failed",
+    "rls_policy_matrix_failed",
+    "preauth_function_contracts_failed",
+    "preauth_execute_boundary_failed",
+    "missing_context_default_deny_failed",
+    "malformed_context_fail_closed_failed",
+    "cross_user_isolation_failed",
+    "column_command_restrictions_failed",
+    "application_predicate_rls_agreement_failed",
+    "table_owner_force_rls_failed",
+    "preauth_projection_round_trip_failed",
+    "search_path_poisoning_resistance_failed",
+    "referential_conflict_privacy_failed",
+    "security_pool_context_isolation_failed",
+    "concurrent_session_mutation_failed",
+    "concurrent_identity_mutation_failed",
+    "security_downgrade_reupgrade_failed",
+    "unexpected_owner_rejection_failed",
     "revision_graph_rejected",
     "migration_failed",
     "schema_state_rejected",
@@ -184,6 +211,29 @@ SAFE_FAILURE_CATEGORIES: Final[tuple[FailureCategory, ...]] = (
     "pool_reuse_failed",
     "authenticated_uow_failed",
     "pre_auth_interface_failed",
+    "security_revision_failed",
+    "object_ownership_alignment_failed",
+    "alembic_version_table_privilege_failed",
+    "schema_grant_matrix_failed",
+    "table_column_grant_matrix_failed",
+    "rls_enable_force_failed",
+    "rls_policy_matrix_failed",
+    "preauth_function_contracts_failed",
+    "preauth_execute_boundary_failed",
+    "missing_context_default_deny_failed",
+    "malformed_context_fail_closed_failed",
+    "cross_user_isolation_failed",
+    "column_command_restrictions_failed",
+    "application_predicate_rls_agreement_failed",
+    "table_owner_force_rls_failed",
+    "preauth_projection_round_trip_failed",
+    "search_path_poisoning_resistance_failed",
+    "referential_conflict_privacy_failed",
+    "security_pool_context_isolation_failed",
+    "concurrent_session_mutation_failed",
+    "concurrent_identity_mutation_failed",
+    "security_downgrade_reupgrade_failed",
+    "unexpected_owner_rejection_failed",
     "revision_graph_rejected",
     "migration_failed",
     "schema_state_rejected",
@@ -249,6 +299,32 @@ class SafeVerificationSummary:
     physical_pool_reuse_isolation: Literal["passed"] = "passed"
     authenticated_uow_context_initialization: Literal["passed"] = "passed"
     pre_auth_function_only_interface: Literal["passed"] = "passed"
+    security_revision: Literal["passed"] = "passed"
+    object_ownership_alignment: Literal["passed"] = "passed"
+    alembic_version_table_privilege: Literal["passed"] = "passed"
+    schema_grant_matrix: Literal["passed"] = "passed"
+    table_column_grant_matrix: Literal["passed"] = "passed"
+    rls_enable_force: Literal["passed"] = "passed"
+    rls_policy_matrix: Literal["passed"] = "passed"
+    preauth_function_contracts: Literal["passed"] = "passed"
+    preauth_execute_boundary: Literal["passed"] = "passed"
+    missing_context_default_deny: Literal["passed"] = "passed"
+    malformed_context_fail_closed: Literal["passed"] = "passed"
+    cross_user_read_isolation: Literal["passed"] = "passed"
+    cross_user_update_isolation: Literal["passed"] = "passed"
+    column_command_restrictions: Literal["passed"] = "passed"
+    application_predicate_rls_agreement: Literal["passed"] = "passed"
+    table_owner_force_rls: Literal["passed"] = "passed"
+    preauth_projection_round_trip: Literal["passed"] = "passed"
+    search_path_poisoning_resistance: Literal["passed"] = "passed"
+    referential_conflict_privacy: Literal["passed"] = "passed"
+    pool_context_isolation: Literal["passed"] = "passed"
+    concurrent_session_mutation: Literal["passed"] = "passed"
+    concurrent_identity_mutation: Literal["passed"] = "passed"
+    security_downgrade_reupgrade: Literal["passed"] = "passed"
+    unexpected_owner_rejection: Literal["passed"] = "passed"
+    security_cleanup: Literal["passed"] = "passed"
+    mandatory_skips: Literal[0] = 0
     role_cleanup: Literal["passed"] = "passed"
     migration_lifecycle: Literal["passed"] = "passed"
     cleanup: Literal["passed"] = "passed"
@@ -297,6 +373,34 @@ class SafeVerificationSummary:
                 self.authenticated_uow_context_initialization
             ),
             "pre_auth_function_only_interface": (self.pre_auth_function_only_interface),
+            "security_revision": self.security_revision,
+            "object_ownership_alignment": self.object_ownership_alignment,
+            "alembic_version_table_privilege": (self.alembic_version_table_privilege),
+            "schema_grant_matrix": self.schema_grant_matrix,
+            "table_column_grant_matrix": self.table_column_grant_matrix,
+            "rls_enable_force": self.rls_enable_force,
+            "rls_policy_matrix": self.rls_policy_matrix,
+            "preauth_function_contracts": self.preauth_function_contracts,
+            "preauth_execute_boundary": self.preauth_execute_boundary,
+            "missing_context_default_deny": self.missing_context_default_deny,
+            "malformed_context_fail_closed": self.malformed_context_fail_closed,
+            "cross_user_read_isolation": self.cross_user_read_isolation,
+            "cross_user_update_isolation": self.cross_user_update_isolation,
+            "column_command_restrictions": self.column_command_restrictions,
+            "application_predicate_rls_agreement": (
+                self.application_predicate_rls_agreement
+            ),
+            "table_owner_force_rls": self.table_owner_force_rls,
+            "preauth_projection_round_trip": self.preauth_projection_round_trip,
+            "search_path_poisoning_resistance": (self.search_path_poisoning_resistance),
+            "referential_conflict_privacy": self.referential_conflict_privacy,
+            "pool_context_isolation": self.pool_context_isolation,
+            "concurrent_session_mutation": self.concurrent_session_mutation,
+            "concurrent_identity_mutation": self.concurrent_identity_mutation,
+            "security_downgrade_reupgrade": self.security_downgrade_reupgrade,
+            "unexpected_owner_rejection": self.unexpected_owner_rejection,
+            "security_cleanup": self.security_cleanup,
+            "mandatory_skips": self.mandatory_skips,
             "role_cleanup": self.role_cleanup,
             "upgrade/downgrade/re-upgrade": self.migration_lifecycle,
             "cleanup": self.cleanup,
@@ -328,6 +432,29 @@ class _RepositoryState:
     subject: str
     invitation_token_hash: bytes
     session_token_hash: bytes
+    created_at: datetime
+
+
+@dataclass(frozen=True, repr=False)
+class _SecurityState:
+    user_a: UUID
+    user_b: UUID
+    disabled_user: UUID
+    deleted_user: UUID
+    identity_a: UUID
+    identity_b: UUID
+    session_a: UUID
+    session_b: UUID
+    session_rotation: UUID
+    session_mixed: UUID
+    identity_concurrent: UUID
+    issuer_a: str
+    subject_a: str
+    invitation_hashes: tuple[bytes, ...]
+    session_hash_a: bytes
+    session_hash_b: bytes
+    disabled_session_hash: bytes
+    deleted_session_hash: bytes
     created_at: datetime
 
 
@@ -600,10 +727,10 @@ def _new_task_role_state(suffix: str) -> _TaskRoleState:
         for membership in ENVIRONMENT_LOGIN_MEMBERSHIPS
     }
     prefixes: tuple[tuple[EnvironmentLoginClass, str], ...] = (
-        ("authenticated", "gmi_g16f1_authenticated"),
-        ("pre_auth", "gmi_g16f1_preauth"),
-        ("operator", "gmi_g16f1_operator"),
-        ("migration", "gmi_g16f1_migration"),
+        ("authenticated", "gmi_g16g_authenticated"),
+        ("pre_auth", "gmi_g16g_preauth"),
+        ("operator", "gmi_g16g_operator"),
+        ("migration", "gmi_g16g_migration"),
     )
     principals = tuple(
         _TaskLoginPrincipal(
@@ -634,8 +761,8 @@ def _assert_task_cluster_ownership(
     url: URL,
     suffix: str,
 ) -> None:
-    expected_admin = f"gmi_g16f1_admin_{suffix}"
-    expected_database = f"gmi_g16f1_{suffix}"
+    expected_admin = f"gmi_g16g_admin_{suffix}"
+    expected_database = f"gmi_g16g_{suffix}"
     current_user = str(connection.exec_driver_sql("SELECT current_user").scalar_one())
     current_database = str(
         connection.exec_driver_sql("SELECT current_database()").scalar_one()
@@ -721,7 +848,7 @@ def _provision_task_roles(engine: Engine, role_state: _TaskRoleState) -> None:
                     connection.execute(
                         text(
                             "SELECT pg_catalog.set_config("
-                            "'gmi.g16f1_verifier_login_credential', "
+                            "'gmi.g16g_verifier_login_credential', "
                             ":credential, true)"
                         ),
                         {"credential": principal.credential},
@@ -732,15 +859,15 @@ def _provision_task_roles(engine: Engine, role_state: _TaskRoleState) -> None:
                     ) from None
                 try:
                     connection.exec_driver_sql(
-                        "DO $gmi_g16f1$ "
+                        "DO $gmi_g16g$ "
                         "DECLARE verifier_credential text := "
                         "pg_catalog.current_setting("
-                        "'gmi.g16f1_verifier_login_credential', false); "
+                        "'gmi.g16g_verifier_login_credential', false); "
                         "BEGIN EXECUTE pg_catalog.format("
                         "'CREATE ROLE %%I LOGIN NOSUPERUSER NOCREATEDB "
                         "NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD %%L', "
                         f"'{principal.name}', verifier_credential); "
-                        "END; $gmi_g16f1$;"
+                        "END; $gmi_g16g$;"
                     )
                 except Exception:
                     raise FoundationVerificationError(
@@ -749,7 +876,7 @@ def _provision_task_roles(engine: Engine, role_state: _TaskRoleState) -> None:
                 try:
                     connection.exec_driver_sql(
                         "SELECT pg_catalog.set_config("
-                        "'gmi.g16f1_verifier_login_credential', '', true)"
+                        "'gmi.g16g_verifier_login_credential', '', true)"
                     )
                 except Exception:
                     raise FoundationVerificationError(
@@ -998,17 +1125,10 @@ def _expect_set_role_rejected(
 def _assert_no_premature_table_access(
     runtime: _RoleSpecificRuntime,
 ) -> None:
-    session_factories: tuple[
-        AuthenticatedPostgresqlSessionFactory
-        | PreAuthPostgresqlSessionFactory
-        | OperatorPostgresqlSessionFactory,
-        ...,
-    ] = (
-        runtime.factories.authenticated,
+    for session_factory in (
         runtime.factories.pre_auth,
         runtime.factories.operator,
-    )
-    for session_factory in session_factories:
+    ):
         for table_name in EXPECTED_DOMAIN_TABLE_NAMES:
             with session_factory() as session:
                 try:
@@ -1018,6 +1138,25 @@ def _assert_no_premature_table_access(
                     continue
                 session.rollback()
                 raise FoundationVerificationError("session_family_failed")
+
+    with runtime.factories.authenticated() as session:
+        for table_name in (
+            "users",
+            "external_identities",
+            "application_sessions",
+        ):
+            count = int(
+                session.scalar(text(f'SELECT count(*) FROM gmi."{table_name}"')) or 0
+            )
+            if count:
+                raise FoundationVerificationError("session_family_failed")
+        try:
+            session.execute(text("SELECT count(*) FROM gmi.invitations"))
+        except SQLAlchemyError:
+            session.rollback()
+        else:
+            session.rollback()
+            raise FoundationVerificationError("session_family_failed")
 
 
 def _assert_role_session_separation(
@@ -1102,21 +1241,21 @@ def _assert_role_session_separation(
 
 
 def _scratch_schema_name(role_state: _TaskRoleState) -> str:
-    return f"gmi_g16f1_scratch_{role_state.suffix}"
+    return f"gmi_g16g_scratch_{role_state.suffix}"
 
 
 def _synthetic_function_names(role_state: _TaskRoleState) -> tuple[str, str]:
     return (
-        f"gmi_g16f1_preauth_owner_{role_state.suffix}",
-        f"gmi_g16f1_operator_owner_{role_state.suffix}",
+        f"gmi_g16g_preauth_owner_{role_state.suffix}",
+        f"gmi_g16g_operator_owner_{role_state.suffix}",
     )
 
 
 def _request_scratch_schema_names(role_state: _TaskRoleState) -> tuple[str, ...]:
     prefixes = {
-        "authenticated": "gmi_g16f1_req_a",
-        "pre_auth": "gmi_g16f1_req_p",
-        "operator": "gmi_g16f1_req_o",
+        "authenticated": "gmi_g16g_req_a",
+        "pre_auth": "gmi_g16g_req_p",
+        "operator": "gmi_g16g_req_o",
     }
     return tuple(
         f"{prefixes[principal.login_class]}_{role_state.suffix}"
@@ -1290,7 +1429,7 @@ def _assert_request_role_escalation_denied(
             strict=True,
         )
     )
-    request_function_name = f"gmi_g16f1_req_fn_{role_state.suffix}"
+    request_function_name = f"gmi_g16g_req_fn_{role_state.suffix}"
     for login_class, session_factory in session_factories:
         for owner_role in owner_roles:
             _expect_set_role_rejected(session_factory, owner_role)
@@ -1485,7 +1624,7 @@ def _verify_owner_role_transition_feasibility(
 def _cleanup_scratch_objects(engine: Engine, role_state: _TaskRoleState) -> None:
     schema_name = _scratch_schema_name(role_state)
     function_names = _synthetic_function_names(role_state) + (
-        f"gmi_g16f1_req_fn_{role_state.suffix}",
+        f"gmi_g16g_req_fn_{role_state.suffix}",
     )
     request_schema_names = _request_scratch_schema_names(role_state)
     try:
@@ -1820,14 +1959,17 @@ def _assert_revision_graph() -> None:
     if (
         heads != [EXPECTED_ALEMBIC_HEAD]
         or len(revisions) != EXPECTED_REVISION_COUNT
-        or set(by_revision) != {EXPECTED_ALEMBIC_ROOT, EXPECTED_ALEMBIC_HEAD}
+        or set(by_revision)
+        != {EXPECTED_ALEMBIC_ROOT, "g16c0002", EXPECTED_ALEMBIC_HEAD}
     ):
         raise FoundationVerificationError("revision_graph_rejected")
     root = by_revision[EXPECTED_ALEMBIC_ROOT]
+    account_foundation = by_revision["g16c0002"]
     head = by_revision[EXPECTED_ALEMBIC_HEAD]
     if (
         root.down_revision is not None
-        or head.down_revision != EXPECTED_ALEMBIC_ROOT
+        or account_foundation.down_revision != EXPECTED_ALEMBIC_ROOT
+        or head.down_revision != "g16c0002"
         or any(revision.is_branch_point for revision in revisions)
         or any(revision.is_merge_point for revision in revisions)
     ):
@@ -1991,6 +2133,568 @@ def _run_alembic(connection: Connection, direction: str, revision: str) -> None:
         raise FoundationVerificationError("migration_failed") from None
 
 
+def _configure_schema_owner_database_create(engine: Engine) -> None:
+    try:
+        with engine.begin() as connection:
+            database_name = str(
+                connection.exec_driver_sql("SELECT current_database()").scalar_one()
+            )
+            connection.exec_driver_sql(
+                f"GRANT CREATE ON DATABASE {_quoted_role_name(database_name)} "
+                "TO gmi_schema_owner"
+            )
+            if _database_privilege_rows(connection, "gmi_schema_owner") != (
+                ("CREATE", False),
+            ):
+                raise FoundationVerificationError("schema_owner_database_create_failed")
+    except FoundationVerificationError:
+        raise
+    except Exception:
+        raise FoundationVerificationError(
+            "schema_owner_database_create_failed"
+        ) from None
+
+
+def _configure_migration_bootstrap_privileges(
+    engine: Engine,
+    role_state: _TaskRoleState,
+    *,
+    enabled: bool,
+) -> None:
+    migration_name = _principal(role_state, "migration").name
+    action = "GRANT" if enabled else "REVOKE"
+    connector = "TO" if enabled else "FROM"
+    try:
+        with engine.begin() as connection:
+            database_name = str(
+                connection.exec_driver_sql("SELECT current_database()").scalar_one()
+            )
+            connection.exec_driver_sql(
+                f"{action} CREATE ON DATABASE {_quoted_role_name(database_name)} "
+                f"{connector} {_quoted_role_name(migration_name)}"
+            )
+            connection.exec_driver_sql(
+                f"{action} CREATE ON SCHEMA public "
+                f"{connector} {_quoted_role_name(migration_name)}"
+            )
+    except Exception:
+        raise FoundationVerificationError("migration_failed") from None
+
+
+def _direct_schema_privileges(
+    connection: Connection,
+) -> tuple[tuple[str, str, bool], ...]:
+    rows = connection.execute(
+        text(
+            "SELECT COALESCE(grantee.rolname, 'PUBLIC'), privilege_type, "
+            "is_grantable FROM pg_catalog.pg_namespace AS namespace "
+            "CROSS JOIN LATERAL pg_catalog.aclexplode(COALESCE("
+            "namespace.nspacl, pg_catalog.acldefault('n', namespace.nspowner)"
+            ")) AS privilege "
+            "LEFT JOIN pg_catalog.pg_roles AS grantee "
+            "ON grantee.oid = privilege.grantee "
+            "WHERE namespace.nspname = 'gmi' "
+            "AND (privilege.grantee = 0 OR grantee.rolname = ANY("
+            "CAST(:role_names AS text[])))"
+        ),
+        {
+            "role_names": [
+                "gmi_authenticated_runtime",
+                "gmi_preauth_runtime",
+                "gmi_preauth_function_owner",
+                "gmi_operator_runtime",
+                "gmi_operator_function_owner",
+            ]
+        },
+    )
+    return tuple(sorted((str(row[0]), str(row[1]), bool(row[2])) for row in rows))
+
+
+def _direct_table_privileges(
+    connection: Connection,
+) -> tuple[tuple[str, str, str, bool], ...]:
+    rows = connection.execute(
+        text(
+            "SELECT relation.relname, COALESCE(grantee.rolname, 'PUBLIC'), "
+            "privilege_type, is_grantable "
+            "FROM pg_catalog.pg_class AS relation "
+            "JOIN pg_catalog.pg_namespace AS namespace "
+            "ON namespace.oid = relation.relnamespace "
+            "CROSS JOIN LATERAL pg_catalog.aclexplode(relation.relacl) "
+            "AS privilege "
+            "LEFT JOIN pg_catalog.pg_roles AS grantee "
+            "ON grantee.oid = privilege.grantee "
+            "WHERE namespace.nspname = 'gmi' "
+            "AND relation.relname = ANY(CAST(:table_names AS text[])) "
+            "AND privilege.grantee <> relation.relowner "
+            "AND (privilege.grantee = 0 OR grantee.rolname = ANY("
+            "CAST(:role_names AS text[])))"
+        ),
+        {
+            "table_names": list(EXPECTED_DOMAIN_TABLE_NAMES),
+            "role_names": [
+                "gmi_authenticated_runtime",
+                "gmi_preauth_runtime",
+                "gmi_preauth_function_owner",
+                "gmi_operator_runtime",
+                "gmi_operator_function_owner",
+            ],
+        },
+    )
+    return tuple(
+        sorted((str(row[0]), str(row[1]), str(row[2]), bool(row[3])) for row in rows)
+    )
+
+
+def _direct_column_privileges(
+    connection: Connection,
+) -> tuple[tuple[str, str, str, str, bool], ...]:
+    rows = connection.execute(
+        text(
+            "SELECT relation.relname, attribute.attname, "
+            "COALESCE(grantee.rolname, 'PUBLIC'), privilege_type, is_grantable "
+            "FROM pg_catalog.pg_attribute AS attribute "
+            "JOIN pg_catalog.pg_class AS relation "
+            "ON relation.oid = attribute.attrelid "
+            "JOIN pg_catalog.pg_namespace AS namespace "
+            "ON namespace.oid = relation.relnamespace "
+            "CROSS JOIN LATERAL pg_catalog.aclexplode(attribute.attacl) "
+            "AS privilege "
+            "LEFT JOIN pg_catalog.pg_roles AS grantee "
+            "ON grantee.oid = privilege.grantee "
+            "WHERE namespace.nspname = 'gmi' "
+            "AND relation.relname = ANY(CAST(:table_names AS text[])) "
+            "AND attribute.attnum > 0 AND NOT attribute.attisdropped "
+            "AND (privilege.grantee = 0 OR grantee.rolname = ANY("
+            "CAST(:role_names AS text[])))"
+        ),
+        {
+            "table_names": list(EXPECTED_DOMAIN_TABLE_NAMES),
+            "role_names": [
+                "gmi_authenticated_runtime",
+                "gmi_preauth_runtime",
+                "gmi_preauth_function_owner",
+                "gmi_operator_runtime",
+                "gmi_operator_function_owner",
+            ],
+        },
+    )
+    return tuple(
+        sorted(
+            (
+                str(row[0]),
+                str(row[1]),
+                str(row[2]),
+                str(row[3]),
+                bool(row[4]),
+            )
+            for row in rows
+        )
+    )
+
+
+def _assert_security_ownership_and_grants(
+    engine: Engine,
+    role_state: _TaskRoleState,
+) -> None:
+    try:
+        with engine.connect() as connection:
+            schema_owner = connection.execute(
+                text(
+                    "SELECT pg_catalog.pg_get_userbyid(nspowner) "
+                    "FROM pg_catalog.pg_namespace WHERE nspname = 'gmi'"
+                )
+            ).scalar_one_or_none()
+            table_owners = tuple(
+                connection.execute(
+                    text(
+                        "SELECT relation.relname, "
+                        "pg_catalog.pg_get_userbyid(relation.relowner) "
+                        "FROM pg_catalog.pg_class AS relation "
+                        "JOIN pg_catalog.pg_namespace AS namespace "
+                        "ON namespace.oid = relation.relnamespace "
+                        "WHERE namespace.nspname = 'gmi' "
+                        "AND relation.relname = ANY(CAST(:table_names AS text[])) "
+                        "ORDER BY relation.relname"
+                    ),
+                    {"table_names": list(EXPECTED_DOMAIN_TABLE_NAMES)},
+                )
+            )
+            version_owner = connection.execute(
+                text(
+                    "SELECT pg_catalog.pg_get_userbyid(relation.relowner) "
+                    "FROM pg_catalog.pg_class AS relation "
+                    "JOIN pg_catalog.pg_namespace AS namespace "
+                    "ON namespace.oid = relation.relnamespace "
+                    "WHERE namespace.nspname = 'public' "
+                    "AND relation.relname = 'gmi_alembic_version'"
+                )
+            ).scalar_one_or_none()
+            if (
+                schema_owner != "gmi_schema_owner"
+                or len(table_owners) != EXPECTED_DOMAIN_TABLE_COUNT
+                or any(owner != "gmi_schema_owner" for _table, owner in table_owners)
+                or version_owner != _principal(role_state, "migration").name
+            ):
+                raise FoundationVerificationError("object_ownership_alignment_failed")
+
+            version_privileges = tuple(
+                sorted(
+                    (
+                        str(row[0]),
+                        bool(row[1]),
+                    )
+                    for row in connection.execute(
+                        text(
+                            "SELECT privilege_type, is_grantable "
+                            "FROM pg_catalog.pg_class AS relation "
+                            "JOIN pg_catalog.pg_namespace AS namespace "
+                            "ON namespace.oid = relation.relnamespace "
+                            "CROSS JOIN LATERAL pg_catalog.aclexplode("
+                            "relation.relacl) AS privilege "
+                            "JOIN pg_catalog.pg_roles AS grantee "
+                            "ON grantee.oid = privilege.grantee "
+                            "WHERE namespace.nspname = 'public' "
+                            "AND relation.relname = 'gmi_alembic_version' "
+                            "AND grantee.rolname = 'gmi_schema_owner'"
+                        )
+                    )
+                )
+            )
+            if version_privileges != (
+                ("DELETE", False),
+                ("INSERT", False),
+                ("SELECT", False),
+                ("UPDATE", False),
+            ):
+                raise FoundationVerificationError(
+                    "alembic_version_table_privilege_failed"
+                )
+
+            expected_schema = tuple(
+                sorted(
+                    (
+                        ("gmi_authenticated_runtime", "USAGE", False),
+                        ("gmi_preauth_runtime", "USAGE", False),
+                        ("gmi_operator_runtime", "USAGE", False),
+                        ("gmi_preauth_function_owner", "CREATE", False),
+                        ("gmi_preauth_function_owner", "USAGE", False),
+                        ("gmi_operator_function_owner", "CREATE", False),
+                        ("gmi_operator_function_owner", "USAGE", False),
+                    )
+                )
+            )
+            if _direct_schema_privileges(connection) != expected_schema:
+                raise FoundationVerificationError("schema_grant_matrix_failed")
+
+            expected_tables = tuple(
+                sorted(
+                    (
+                        ("users", "gmi_authenticated_runtime", "SELECT", False),
+                        (
+                            "external_identities",
+                            "gmi_authenticated_runtime",
+                            "SELECT",
+                            False,
+                        ),
+                        (
+                            "application_sessions",
+                            "gmi_authenticated_runtime",
+                            "SELECT",
+                            False,
+                        ),
+                    )
+                )
+            )
+            if _direct_table_privileges(connection) != expected_tables:
+                raise FoundationVerificationError("table_column_grant_matrix_failed")
+
+            expected_columns: list[tuple[str, str, str, str, bool]] = []
+            expected_columns.extend(
+                (
+                    "external_identities",
+                    column,
+                    "gmi_authenticated_runtime",
+                    "UPDATE",
+                    False,
+                )
+                for column in ("normalized_email", "email_verified", "last_seen_at")
+            )
+            expected_columns.extend(
+                (
+                    "application_sessions",
+                    column,
+                    "gmi_authenticated_runtime",
+                    "UPDATE",
+                    False,
+                )
+                for column in (
+                    "session_token_hash",
+                    "last_seen_at",
+                    "idle_expires_at",
+                    "revoked_at",
+                    "revocation_reason",
+                    "rotation_counter",
+                    "safe_client_metadata",
+                )
+            )
+            for table_name, columns in {
+                "users": ("user_id", "role", "status", "updated_at", "deleted_at"),
+                "external_identities": (
+                    "external_identity_id",
+                    "user_id",
+                    "issuer",
+                    "subject",
+                ),
+                "invitations": (
+                    "invitation_id",
+                    "invited_email",
+                    "token_hash",
+                    "created_at",
+                    "expires_at",
+                    "consumed_at",
+                    "consumed_by_user_id",
+                    "revoked_at",
+                ),
+                "application_sessions": (
+                    "session_id",
+                    "user_id",
+                    "session_token_hash",
+                    "created_at",
+                    "last_seen_at",
+                    "idle_expires_at",
+                    "absolute_expires_at",
+                    "revoked_at",
+                ),
+            }.items():
+                expected_columns.extend(
+                    (table_name, column, "gmi_preauth_function_owner", "SELECT", False)
+                    for column in columns
+                )
+            if _direct_column_privileges(connection) != tuple(sorted(expected_columns)):
+                raise FoundationVerificationError("table_column_grant_matrix_failed")
+    except FoundationVerificationError:
+        raise
+    except Exception:
+        raise FoundationVerificationError("table_column_grant_matrix_failed") from None
+
+
+_EXPECTED_POLICIES: Final = {
+    "rls_users_authenticated_select_own": (
+        "users",
+        "SELECT",
+        "gmi_authenticated_runtime",
+    ),
+    "rls_users_preauth_function_select": (
+        "users",
+        "SELECT",
+        "gmi_preauth_function_owner",
+    ),
+    "rls_external_identities_authenticated_select_own": (
+        "external_identities",
+        "SELECT",
+        "gmi_authenticated_runtime",
+    ),
+    "rls_external_identities_authenticated_update_own": (
+        "external_identities",
+        "UPDATE",
+        "gmi_authenticated_runtime",
+    ),
+    "rls_external_identities_preauth_function_select": (
+        "external_identities",
+        "SELECT",
+        "gmi_preauth_function_owner",
+    ),
+    "rls_invitations_preauth_function_select": (
+        "invitations",
+        "SELECT",
+        "gmi_preauth_function_owner",
+    ),
+    "rls_application_sessions_authenticated_select_own": (
+        "application_sessions",
+        "SELECT",
+        "gmi_authenticated_runtime",
+    ),
+    "rls_application_sessions_authenticated_update_own": (
+        "application_sessions",
+        "UPDATE",
+        "gmi_authenticated_runtime",
+    ),
+    "rls_application_sessions_preauth_function_select": (
+        "application_sessions",
+        "SELECT",
+        "gmi_preauth_function_owner",
+    ),
+}
+
+
+def _is_owner_expression(expression: str | None) -> bool:
+    if expression is None:
+        return False
+    compact = "".join(expression.split()).replace("pg_catalog.", "")
+    return all(
+        fragment in compact
+        for fragment in (
+            "user_id",
+            "NULLIF(",
+            "current_setting('app.current_user_id'",
+            "true",
+            "::uuid",
+        )
+    )
+
+
+def _assert_rls_and_function_catalog(engine: Engine) -> None:
+    try:
+        with engine.connect() as connection:
+            flags = tuple(
+                connection.execute(
+                    text(
+                        "SELECT relation.relname, relation.relrowsecurity, "
+                        "relation.relforcerowsecurity "
+                        "FROM pg_catalog.pg_class AS relation "
+                        "JOIN pg_catalog.pg_namespace AS namespace "
+                        "ON namespace.oid = relation.relnamespace "
+                        "WHERE namespace.nspname = 'gmi' "
+                        "AND relation.relname = ANY(CAST(:table_names AS text[])) "
+                        "ORDER BY relation.relname"
+                    ),
+                    {"table_names": list(EXPECTED_DOMAIN_TABLE_NAMES)},
+                )
+            )
+            if len(flags) != 4 or any(tuple(row[1:]) != (True, True) for row in flags):
+                raise FoundationVerificationError("rls_enable_force_failed")
+
+            policies = tuple(
+                connection.execute(
+                    text(
+                        "SELECT tablename, policyname, permissive, roles, cmd, "
+                        "qual, with_check FROM pg_catalog.pg_policies "
+                        "WHERE schemaname = 'gmi' ORDER BY policyname"
+                    )
+                )
+            )
+            if len(policies) != 9:
+                raise FoundationVerificationError("rls_policy_matrix_failed")
+            for table, name, permissive, roles, command_name, using, check in policies:
+                expected = _EXPECTED_POLICIES.get(str(name))
+                if (
+                    expected is None
+                    or expected != (str(table), str(command_name), str(roles[0]))
+                    or str(permissive) != "PERMISSIVE"
+                    or len(roles) != 1
+                ):
+                    raise FoundationVerificationError("rls_policy_matrix_failed")
+                preauth_policy = str(name).endswith("preauth_function_select")
+                if preauth_policy:
+                    if str(using).strip("() ") != "true" or check is not None:
+                        raise FoundationVerificationError("rls_policy_matrix_failed")
+                elif not _is_owner_expression(cast(str | None, using)):
+                    raise FoundationVerificationError("rls_policy_matrix_failed")
+                elif str(command_name) == "UPDATE":
+                    if not _is_owner_expression(cast(str | None, check)):
+                        raise FoundationVerificationError("rls_policy_matrix_failed")
+                elif check is not None:
+                    raise FoundationVerificationError("rls_policy_matrix_failed")
+
+            functions = tuple(
+                connection.execute(
+                    text(
+                        "SELECT proc.proname, "
+                        "pg_catalog.oidvectortypes(proc.proargtypes), "
+                        "pg_catalog.pg_get_function_result(proc.oid), owner.rolname, "
+                        "language.lanname, proc.provolatile, proc.proisstrict, "
+                        "proc.prosecdef, proc.proleakproof, proc.proconfig "
+                        "FROM pg_catalog.pg_proc AS proc "
+                        "JOIN pg_catalog.pg_namespace AS namespace "
+                        "ON namespace.oid = proc.pronamespace "
+                        "JOIN pg_catalog.pg_roles AS owner "
+                        "ON owner.oid = proc.proowner "
+                        "JOIN pg_catalog.pg_language AS language "
+                        "ON language.oid = proc.prolang "
+                        "WHERE namespace.nspname = 'gmi' ORDER BY proc.proname"
+                    )
+                )
+            )
+            expected_arguments = {
+                "preauth_resolve_external_identity": "text, text",
+                "preauth_resolve_invitation": "bytea",
+                "preauth_resolve_application_session": "bytea",
+            }
+            expected_result_fragments = {
+                "preauth_resolve_external_identity": (
+                    "external_identity_id uuid",
+                    "user_deleted_at timestamp with time zone",
+                ),
+                "preauth_resolve_invitation": (
+                    "invitation_id uuid",
+                    "revoked_at timestamp with time zone",
+                ),
+                "preauth_resolve_application_session": (
+                    "session_id uuid",
+                    "user_deleted_at timestamp with time zone",
+                ),
+            }
+            if len(functions) != 3:
+                raise FoundationVerificationError("preauth_function_contracts_failed")
+            for row in functions:
+                name = str(row[0])
+                if (
+                    expected_arguments.get(name) != str(row[1])
+                    or not all(
+                        fragment in str(row[2])
+                        for fragment in expected_result_fragments.get(name, ())
+                    )
+                    or row[3] != "gmi_preauth_function_owner"
+                    or tuple(row[4:9]) != ("sql", "s", True, True, False)
+                    or row[9] != ["search_path=pg_catalog, gmi, pg_temp"]
+                ):
+                    raise FoundationVerificationError(
+                        "preauth_function_contracts_failed"
+                    )
+
+            execute_rows = tuple(
+                sorted(
+                    (str(row[0]), str(row[1]), bool(row[2]))
+                    for row in connection.execute(
+                        text(
+                            "SELECT proc.proname, COALESCE(grantee.rolname, 'PUBLIC'), "
+                            "privilege.is_grantable "
+                            "FROM pg_catalog.pg_proc AS proc "
+                            "JOIN pg_catalog.pg_namespace AS namespace "
+                            "ON namespace.oid = proc.pronamespace "
+                            "CROSS JOIN LATERAL pg_catalog.aclexplode(COALESCE("
+                            "proc.proacl, pg_catalog.acldefault('f', proc.proowner)"
+                            ")) AS privilege "
+                            "LEFT JOIN pg_catalog.pg_roles AS grantee "
+                            "ON grantee.oid = privilege.grantee "
+                            "WHERE namespace.nspname = 'gmi' "
+                            "AND (privilege.grantee = 0 OR grantee.rolname = ANY("
+                            "CAST(:role_names AS text[])))"
+                        ),
+                        {
+                            "role_names": [
+                                "gmi_authenticated_runtime",
+                                "gmi_preauth_runtime",
+                                "gmi_operator_runtime",
+                            ]
+                        },
+                    )
+                )
+            )
+            expected_execute = tuple(
+                sorted(
+                    (name, "gmi_preauth_runtime", False) for name in expected_arguments
+                )
+            )
+            if execute_rows != expected_execute:
+                raise FoundationVerificationError("preauth_execute_boundary_failed")
+    except FoundationVerificationError:
+        raise
+    except Exception:
+        raise FoundationVerificationError("preauth_function_contracts_failed") from None
+
+
 def _current_revision(connection: Connection) -> tuple[str, ...]:
     return tuple(
         str(value)
@@ -2003,9 +2707,7 @@ def _current_revision(connection: Connection) -> tuple[str, ...]:
 def _forbidden_schema_object_counts(connection: Connection) -> tuple[int, ...]:
     return (
         _schema_relation_count(connection, "vmS"),
-        _schema_function_count(connection),
         _schema_trigger_count(connection),
-        _schema_policy_count(connection),
     )
 
 
@@ -2016,7 +2718,11 @@ def _assert_root_state(connection: Connection) -> None:
         raise FoundationVerificationError("schema_state_rejected")
     if inspect(connection).get_table_names(schema="gmi"):
         raise FoundationVerificationError("schema_state_rejected")
-    if any(_forbidden_schema_object_counts(connection)):
+    if (
+        any(_forbidden_schema_object_counts(connection))
+        or _schema_function_count(connection)
+        or _schema_policy_count(connection)
+    ):
         raise FoundationVerificationError("schema_state_rejected")
 
 
@@ -2278,7 +2984,11 @@ def _assert_head_state(connection: Connection) -> int:
     table_names = tuple(sorted(inspect(connection).get_table_names(schema="gmi")))
     if table_names != EXPECTED_DOMAIN_TABLE_NAMES:
         raise FoundationVerificationError("schema_state_rejected")
-    if any(_forbidden_schema_object_counts(connection)):
+    if (
+        any(_forbidden_schema_object_counts(connection))
+        or _schema_function_count(connection) != 3
+        or _schema_policy_count(connection) != 9
+    ):
         raise FoundationVerificationError("schema_state_rejected")
     for table_name in EXPECTED_DOMAIN_TABLE_NAMES:
         _assert_exact_table_shape(connection, table_name)
@@ -2388,6 +3098,202 @@ def _valid_session(
         revocation_reason="synthetic-revocation",
         rotation_counter=1,
         safe_client_metadata={"client_family": "synthetic"},
+    )
+
+
+def _seed_security_state(engine: Engine) -> _SecurityState:
+    now = datetime.now(UTC).replace(microsecond=0)
+    user_a, user_b, disabled_user, deleted_user = (uuid4() for _ in range(4))
+    identity_a, identity_b, identity_concurrent = (uuid4() for _ in range(3))
+    session_a, session_b, session_rotation, session_mixed = (uuid4() for _ in range(4))
+    disabled_session, deleted_session = uuid4(), uuid4()
+    issuer_a = f"https://synthetic-{uuid4().hex}.example.invalid"
+    subject_a = f"synthetic-{uuid4().hex}"
+    invitation_hashes = tuple(secrets.token_bytes(32) for _ in range(4))
+    session_hash_a = secrets.token_bytes(32)
+    session_hash_b = secrets.token_bytes(32)
+    disabled_session_hash = secrets.token_bytes(32)
+    deleted_session_hash = secrets.token_bytes(32)
+
+    def user_row(
+        user_id: UUID,
+        status: str,
+        *,
+        deleted_at: datetime | None = None,
+    ) -> UserRow:
+        return UserRow(
+            user_id=user_id,
+            role="user",
+            status=status,
+            created_at=now - timedelta(days=3),
+            updated_at=now,
+            deleted_at=deleted_at,
+        )
+
+    def identity_row(
+        identity_id: UUID,
+        user_id: UUID,
+        issuer: str,
+        subject: str,
+    ) -> ExternalIdentityRow:
+        return ExternalIdentityRow(
+            external_identity_id=identity_id,
+            user_id=user_id,
+            issuer=issuer,
+            subject=subject,
+            normalized_email=f"synthetic-{uuid4().hex}@example.invalid",
+            email_verified=True,
+            created_at=now - timedelta(days=2),
+            last_seen_at=now - timedelta(hours=1),
+        )
+
+    def session_row(
+        session_id: UUID,
+        user_id: UUID,
+        token_hash: bytes,
+        *,
+        expired: bool = False,
+        revoked: bool = False,
+    ) -> ApplicationSessionRow:
+        created_at = now - timedelta(days=2) if expired else now - timedelta(hours=1)
+        absolute_expires_at = (
+            now - timedelta(hours=1) if expired else now + timedelta(hours=8)
+        )
+        idle_expires_at = (
+            now - timedelta(hours=2) if expired else now + timedelta(hours=1)
+        )
+        revoked_at = now - timedelta(minutes=1) if revoked else None
+        return ApplicationSessionRow(
+            session_id=session_id,
+            user_id=user_id,
+            session_token_hash=token_hash,
+            created_at=created_at,
+            last_seen_at=created_at + timedelta(minutes=5),
+            idle_expires_at=idle_expires_at,
+            absolute_expires_at=absolute_expires_at,
+            revoked_at=revoked_at,
+            revocation_reason="synthetic-revocation" if revoked else None,
+            rotation_counter=0,
+            safe_client_metadata={"client_family": "synthetic"},
+        )
+
+    try:
+        session_factory = create_postgresql_session_factory(engine)
+        with session_factory() as session:
+            session.add_all(
+                (
+                    user_row(user_a, "active"),
+                    user_row(user_b, "active"),
+                    user_row(disabled_user, "disabled"),
+                    user_row(deleted_user, "deleted", deleted_at=now),
+                )
+            )
+            session.flush()
+            session.add_all(
+                (
+                    identity_row(identity_a, user_a, issuer_a, subject_a),
+                    identity_row(
+                        identity_b,
+                        user_b,
+                        f"https://synthetic-{uuid4().hex}.example.invalid",
+                        f"synthetic-{uuid4().hex}",
+                    ),
+                    identity_row(
+                        identity_concurrent,
+                        user_a,
+                        f"https://synthetic-{uuid4().hex}.example.invalid",
+                        f"synthetic-{uuid4().hex}",
+                    ),
+                    InvitationRow(
+                        invitation_id=uuid4(),
+                        invited_email=f"synthetic-{uuid4().hex}@example.invalid",
+                        token_hash=invitation_hashes[0],
+                        created_at=now - timedelta(hours=1),
+                        expires_at=now + timedelta(hours=1),
+                        consumed_at=None,
+                        consumed_by_user_id=None,
+                        revoked_at=None,
+                    ),
+                    InvitationRow(
+                        invitation_id=uuid4(),
+                        invited_email=f"synthetic-{uuid4().hex}@example.invalid",
+                        token_hash=invitation_hashes[1],
+                        created_at=now - timedelta(days=2),
+                        expires_at=now - timedelta(days=1),
+                        consumed_at=None,
+                        consumed_by_user_id=None,
+                        revoked_at=None,
+                    ),
+                    InvitationRow(
+                        invitation_id=uuid4(),
+                        invited_email=f"synthetic-{uuid4().hex}@example.invalid",
+                        token_hash=invitation_hashes[2],
+                        created_at=now - timedelta(hours=2),
+                        expires_at=now + timedelta(hours=1),
+                        consumed_at=now - timedelta(hours=1),
+                        consumed_by_user_id=user_a,
+                        revoked_at=None,
+                    ),
+                    InvitationRow(
+                        invitation_id=uuid4(),
+                        invited_email=f"synthetic-{uuid4().hex}@example.invalid",
+                        token_hash=invitation_hashes[3],
+                        created_at=now - timedelta(hours=2),
+                        expires_at=now + timedelta(hours=1),
+                        consumed_at=None,
+                        consumed_by_user_id=None,
+                        revoked_at=now - timedelta(hours=1),
+                    ),
+                    session_row(session_a, user_a, session_hash_a),
+                    session_row(session_b, user_b, session_hash_b),
+                    session_row(
+                        disabled_session,
+                        disabled_user,
+                        disabled_session_hash,
+                        expired=True,
+                    ),
+                    session_row(
+                        deleted_session,
+                        deleted_user,
+                        deleted_session_hash,
+                        revoked=True,
+                    ),
+                    session_row(
+                        session_rotation,
+                        user_a,
+                        secrets.token_bytes(32),
+                    ),
+                    session_row(
+                        session_mixed,
+                        user_a,
+                        secrets.token_bytes(32),
+                    ),
+                )
+            )
+            session.commit()
+    except Exception:
+        raise FoundationVerificationError("cross_user_isolation_failed") from None
+
+    return _SecurityState(
+        user_a=user_a,
+        user_b=user_b,
+        disabled_user=disabled_user,
+        deleted_user=deleted_user,
+        identity_a=identity_a,
+        identity_b=identity_b,
+        session_a=session_a,
+        session_b=session_b,
+        session_rotation=session_rotation,
+        session_mixed=session_mixed,
+        identity_concurrent=identity_concurrent,
+        issuer_a=issuer_a,
+        subject_a=subject_a,
+        invitation_hashes=invitation_hashes,
+        session_hash_a=session_hash_a,
+        session_hash_b=session_hash_b,
+        disabled_session_hash=disabled_session_hash,
+        deleted_session_hash=deleted_session_hash,
+        created_at=now,
     )
 
 
@@ -3270,6 +4176,1034 @@ def _verify_repository_error_translation(
     )
 
 
+def _expect_statement_rejected(
+    session_factory: AuthenticatedPostgresqlSessionFactory
+    | PreAuthPostgresqlSessionFactory
+    | OperatorPostgresqlSessionFactory,
+    statement: str,
+    parameters: dict[str, object] | None = None,
+) -> None:
+    with session_factory() as session:
+        try:
+            session.execute(text(statement), parameters or {})
+        except SQLAlchemyError:
+            session.rollback()
+            return
+        session.rollback()
+    raise FoundationVerificationError("column_command_restrictions_failed")
+
+
+def _authenticated_ids(
+    session_factory: AuthenticatedPostgresqlSessionFactory,
+    owner_user_id: UUID,
+    table_name: str,
+    id_column: str,
+) -> tuple[UUID, ...]:
+    with session_factory() as session:
+        session.begin()
+        set_transaction_local_owner_context(session, owner_user_id)
+        values = tuple(
+            cast(UUID, value)
+            for value in session.execute(
+                text(
+                    f'SELECT "{id_column}" FROM gmi."{table_name}" '
+                    f'ORDER BY "{id_column}"'
+                )
+            ).scalars()
+        )
+        session.rollback()
+        return values
+
+
+def _verify_context_and_cross_user_isolation(
+    runtime: _RoleSpecificRuntime,
+    state: _SecurityState,
+) -> None:
+    factory = runtime.factories.authenticated
+    try:
+        with factory() as session:
+            if int(session.scalar(text("SELECT count(*) FROM gmi.users")) or 0):
+                raise FoundationVerificationError("missing_context_default_deny_failed")
+            session.rollback()
+        with factory() as session:
+            session.begin()
+            session.execute(
+                text("SELECT pg_catalog.set_config('app.current_user_id', '', true)")
+            )
+            if int(session.scalar(text("SELECT count(*) FROM gmi.users")) or 0):
+                raise FoundationVerificationError("missing_context_default_deny_failed")
+            session.rollback()
+        with factory() as session:
+            session.begin()
+            session.execute(
+                text(
+                    "SELECT pg_catalog.set_config("
+                    "'app.current_user_id', 'malformed-context', true)"
+                )
+            )
+            try:
+                session.execute(text("SELECT count(*) FROM gmi.users"))
+            except SQLAlchemyError:
+                session.rollback()
+            else:
+                session.rollback()
+                raise FoundationVerificationError(
+                    "malformed_context_fail_closed_failed"
+                )
+
+        expected: dict[UUID, dict[str, tuple[UUID, ...]]] = {
+            state.user_a: {
+                "users": (state.user_a,),
+                "external_identities": (state.identity_a, state.identity_concurrent),
+                "application_sessions": (
+                    state.session_a,
+                    state.session_rotation,
+                    state.session_mixed,
+                ),
+            },
+            state.user_b: {
+                "users": (state.user_b,),
+                "external_identities": (state.identity_b,),
+                "application_sessions": (state.session_b,),
+            },
+        }
+        id_columns = {
+            "users": "user_id",
+            "external_identities": "external_identity_id",
+            "application_sessions": "session_id",
+        }
+        for owner_user_id, table_expectations in expected.items():
+            for table_name, expected_ids in table_expectations.items():
+                actual = _authenticated_ids(
+                    factory,
+                    owner_user_id,
+                    table_name,
+                    id_columns[table_name],
+                )
+                if set(actual) != set(expected_ids):
+                    raise FoundationVerificationError("cross_user_isolation_failed")
+
+            with PostgresqlAuthenticatedPersistenceUnitOfWork(
+                factory,
+                owner_user_id=owner_user_id,
+            ) as unit_of_work:
+                user = unit_of_work.users.get(owner_user_id)
+                identities = unit_of_work.external_identities.list_for_user(
+                    owner_user_id,
+                    limit=10,
+                )
+                sessions = unit_of_work.application_sessions.list_for_user(
+                    owner_user_id,
+                    limit=10,
+                )
+                if (
+                    user is None
+                    or user.user_id not in table_expectations["users"]
+                    or {record.external_identity_id for record in identities}
+                    != set(table_expectations["external_identities"])
+                    or {record.session_id for record in sessions}
+                    != set(table_expectations["application_sessions"])
+                ):
+                    raise FoundationVerificationError(
+                        "application_predicate_rls_agreement_failed"
+                    )
+
+        with PostgresqlAuthenticatedPersistenceUnitOfWork(
+            factory,
+            owner_user_id=state.user_a,
+        ) as unit_of_work:
+            if (
+                unit_of_work.users.get(state.user_b) is not None
+                or unit_of_work.external_identities.list_for_user(
+                    state.user_b,
+                    limit=10,
+                )
+                or unit_of_work.application_sessions.list_for_user(
+                    state.user_b,
+                    limit=10,
+                )
+            ):
+                raise FoundationVerificationError("cross_user_isolation_failed")
+            for operation in (
+                lambda: unit_of_work.external_identities.update_observation(
+                    state.identity_b,
+                    user_id=state.user_b,
+                    normalized_email=None,
+                    email_verified=False,
+                    last_seen_at=state.created_at,
+                ),
+                lambda: unit_of_work.application_sessions.rotate(
+                    state.session_b,
+                    user_id=state.user_b,
+                    expected_rotation_counter=0,
+                    new_session_token_hash=secrets.token_bytes(32),
+                    last_seen_at=state.created_at,
+                    idle_expires_at=state.created_at + timedelta(hours=1),
+                    safe_client_metadata={},
+                ),
+                lambda: unit_of_work.application_sessions.revoke(
+                    state.session_b,
+                    user_id=state.user_b,
+                    revoked_at=state.created_at,
+                    revocation_reason="synthetic-revocation",
+                ),
+            ):
+                try:
+                    operation()
+                except PersistenceNotFoundError:
+                    continue
+                raise FoundationVerificationError("cross_user_isolation_failed")
+
+        with PostgresqlAuthenticatedPersistenceUnitOfWork(
+            factory,
+            owner_user_id=state.user_b,
+        ) as unit_of_work:
+            if (
+                unit_of_work.users.get(state.user_a) is not None
+                or unit_of_work.external_identities.list_for_user(
+                    state.user_a,
+                    limit=10,
+                )
+                or unit_of_work.application_sessions.list_for_user(
+                    state.user_a,
+                    limit=10,
+                )
+            ):
+                raise FoundationVerificationError("cross_user_isolation_failed")
+            for operation in (
+                lambda: unit_of_work.external_identities.update_observation(
+                    state.identity_a,
+                    user_id=state.user_a,
+                    normalized_email=None,
+                    email_verified=False,
+                    last_seen_at=state.created_at,
+                ),
+                lambda: unit_of_work.application_sessions.rotate(
+                    state.session_a,
+                    user_id=state.user_a,
+                    expected_rotation_counter=0,
+                    new_session_token_hash=secrets.token_bytes(32),
+                    last_seen_at=state.created_at,
+                    idle_expires_at=state.created_at + timedelta(hours=1),
+                    safe_client_metadata={},
+                ),
+                lambda: unit_of_work.application_sessions.revoke(
+                    state.session_a,
+                    user_id=state.user_a,
+                    revoked_at=state.created_at,
+                    revocation_reason="synthetic-revocation",
+                ),
+            ):
+                try:
+                    operation()
+                except PersistenceNotFoundError:
+                    continue
+                raise FoundationVerificationError("cross_user_isolation_failed")
+
+        with factory() as session:
+            session.begin()
+            set_transaction_local_owner_context(session, state.user_a)
+            locked = session.scalar(
+                text(
+                    "SELECT session_id FROM gmi.application_sessions "
+                    "WHERE session_id = :session_id FOR UPDATE"
+                ),
+                {"session_id": state.session_b},
+            )
+            if locked is not None:
+                raise FoundationVerificationError("cross_user_isolation_failed")
+            try:
+                session.execute(text("SELECT count(*) FROM gmi.invitations"))
+            except SQLAlchemyError:
+                session.rollback()
+            else:
+                session.rollback()
+                raise FoundationVerificationError("cross_user_isolation_failed")
+    except FoundationVerificationError:
+        raise
+    except Exception:
+        raise FoundationVerificationError("cross_user_isolation_failed") from None
+
+
+def _verify_column_command_and_owner_restrictions(
+    runtime: _RoleSpecificRuntime,
+    migration_factory: sessionmaker[Session],
+    state: _SecurityState,
+) -> None:
+    factory = runtime.factories.authenticated
+    statements = (
+        (
+            "UPDATE gmi.users SET role = 'operator_admin' WHERE user_id = :id",
+            state.user_a,
+        ),
+        ("UPDATE gmi.users SET status = 'disabled' WHERE user_id = :id", state.user_a),
+        ("UPDATE gmi.users SET deleted_at = now() WHERE user_id = :id", state.user_a),
+        (
+            "UPDATE gmi.external_identities SET user_id = :owner "
+            "WHERE external_identity_id = :id",
+            state.identity_a,
+        ),
+        (
+            "UPDATE gmi.external_identities SET issuer = 'changed' "
+            "WHERE external_identity_id = :id",
+            state.identity_a,
+        ),
+        (
+            "UPDATE gmi.external_identities SET subject = 'changed' "
+            "WHERE external_identity_id = :id",
+            state.identity_a,
+        ),
+        (
+            "UPDATE gmi.application_sessions SET user_id = :owner "
+            "WHERE session_id = :id",
+            state.session_a,
+        ),
+        (
+            "UPDATE gmi.application_sessions SET created_at = now() "
+            "WHERE session_id = :id",
+            state.session_a,
+        ),
+        (
+            "UPDATE gmi.application_sessions SET absolute_expires_at = now() "
+            "WHERE session_id = :id",
+            state.session_a,
+        ),
+    )
+    try:
+        for statement, record_id in statements:
+            with factory() as session:
+                session.begin()
+                set_transaction_local_owner_context(session, state.user_a)
+                try:
+                    session.execute(
+                        text(statement),
+                        {"id": record_id, "owner": state.user_b},
+                    )
+                except SQLAlchemyError:
+                    session.rollback()
+                    continue
+                session.rollback()
+                raise FoundationVerificationError("column_command_restrictions_failed")
+
+        for table_name in EXPECTED_DOMAIN_TABLE_NAMES:
+            for statement in (
+                f"INSERT INTO gmi.{table_name} DEFAULT VALUES",
+                f"DELETE FROM gmi.{table_name}",
+                f"TRUNCATE TABLE gmi.{table_name}",
+            ):
+                _expect_statement_rejected(factory, statement)
+
+        for statement in (
+            "CREATE TABLE gmi.request_created(id integer)",
+            "ALTER TABLE gmi.users DISABLE ROW LEVEL SECURITY",
+            "ALTER TABLE gmi.users FORCE ROW LEVEL SECURITY",
+        ):
+            _expect_statement_rejected(factory, statement)
+
+        with migration_factory() as session, session.begin():
+            session.execute(text('SET LOCAL ROLE "gmi_schema_owner"'))
+            for table_name in EXPECTED_DOMAIN_TABLE_NAMES:
+                if int(
+                    session.scalar(text(f"SELECT count(*) FROM gmi.{table_name}")) or 0
+                ):
+                    raise FoundationVerificationError("table_owner_force_rls_failed")
+    except FoundationVerificationError:
+        raise
+    except Exception:
+        raise FoundationVerificationError(
+            "column_command_restrictions_failed"
+        ) from None
+
+
+def _verify_preauth_projection_boundary(
+    runtime: _RoleSpecificRuntime,
+    state: _SecurityState,
+) -> None:
+    factory = runtime.factories.pre_auth
+    try:
+        for table_name in EXPECTED_DOMAIN_TABLE_NAMES:
+            _expect_statement_rejected(
+                factory,
+                f"SELECT count(*) FROM gmi.{table_name}",
+            )
+        for statement in (
+            "UPDATE gmi.users SET status = status",
+            "INSERT INTO gmi.users DEFAULT VALUES",
+            "DELETE FROM gmi.users",
+        ):
+            _expect_statement_rejected(factory, statement)
+
+        with PostgresqlPreAuthPersistenceUnitOfWork(factory) as unit_of_work:
+            assert unit_of_work._session is not None
+            if (
+                str(unit_of_work._session.scalar(text("SHOW transaction_read_only")))
+                != "on"
+                or _session_context_value(unit_of_work._session) is not None
+            ):
+                raise FoundationVerificationError(
+                    "preauth_projection_round_trip_failed"
+                )
+            resolver = unit_of_work.resolver
+            identity = resolver.resolve_external_identity(
+                state.issuer_a,
+                state.subject_a,
+            )
+            if (
+                identity is None
+                or identity.external_identity_id != state.identity_a
+                or resolver.resolve_external_identity(state.issuer_a, "absent")
+                is not None
+            ):
+                raise FoundationVerificationError(
+                    "preauth_projection_round_trip_failed"
+                )
+            invitations = tuple(
+                resolver.resolve_invitation(token_hash)
+                for token_hash in state.invitation_hashes
+            )
+            if (
+                any(value is None for value in invitations)
+                or resolver.resolve_invitation(secrets.token_bytes(32)) is not None
+            ):
+                raise FoundationVerificationError(
+                    "preauth_projection_round_trip_failed"
+                )
+            active_session = resolver.resolve_application_session(state.session_hash_a)
+            disabled_session = resolver.resolve_application_session(
+                state.disabled_session_hash
+            )
+            deleted_session = resolver.resolve_application_session(
+                state.deleted_session_hash
+            )
+            if (
+                active_session is None
+                or disabled_session is None
+                or disabled_session.user_status != "disabled"
+                or deleted_session is None
+                or deleted_session.user_status != "deleted"
+                or deleted_session.revoked_at is None
+                or resolver.resolve_application_session(secrets.token_bytes(32))
+                is not None
+            ):
+                raise FoundationVerificationError(
+                    "preauth_projection_round_trip_failed"
+                )
+
+            forbidden_fields = {
+                "issuer",
+                "subject",
+                "token_hash",
+                "session_token_hash",
+                "normalized_email",
+                "safe_client_metadata",
+                "revocation_reason",
+                "cookie",
+                "csrf",
+                "credential",
+                "authenticated",
+                "accepted",
+            }
+            projections = (
+                identity,
+                *invitations,
+                active_session,
+                disabled_session,
+                deleted_session,
+            )
+            for projection in projections:
+                assert projection is not None
+                if forbidden_fields & {field.name for field in fields(projection)}:
+                    raise FoundationVerificationError(
+                        "preauth_projection_round_trip_failed"
+                    )
+
+        with factory() as session:
+            direct_identity = session.execute(
+                text(
+                    "SELECT external_identity_id FROM "
+                    "gmi.preauth_resolve_external_identity(:issuer, :subject)"
+                ),
+                {"issuer": state.issuer_a, "subject": state.subject_a},
+            ).scalar_one_or_none()
+            direct_invitation = session.execute(
+                text(
+                    "SELECT invitation_id FROM "
+                    "gmi.preauth_resolve_invitation(:token_hash)"
+                ),
+                {"token_hash": state.invitation_hashes[0]},
+            ).scalar_one_or_none()
+            direct_session = session.execute(
+                text(
+                    "SELECT session_id FROM "
+                    "gmi.preauth_resolve_application_session(:token_hash)"
+                ),
+                {"token_hash": state.session_hash_a},
+            ).scalar_one_or_none()
+            direct_absent_identity = session.execute(
+                text(
+                    "SELECT external_identity_id FROM "
+                    "gmi.preauth_resolve_external_identity(:issuer, :subject)"
+                ),
+                {"issuer": state.issuer_a, "subject": "absent"},
+            ).scalar_one_or_none()
+            direct_absent_invitation = session.execute(
+                text(
+                    "SELECT invitation_id FROM "
+                    "gmi.preauth_resolve_invitation(:token_hash)"
+                ),
+                {"token_hash": secrets.token_bytes(32)},
+            ).scalar_one_or_none()
+            direct_absent_session = session.execute(
+                text(
+                    "SELECT session_id FROM "
+                    "gmi.preauth_resolve_application_session(:token_hash)"
+                ),
+                {"token_hash": secrets.token_bytes(32)},
+            ).scalar_one_or_none()
+            if (
+                None in (direct_identity, direct_invitation, direct_session)
+                or direct_absent_identity is not None
+                or direct_absent_invitation is not None
+                or direct_absent_session is not None
+            ):
+                raise FoundationVerificationError(
+                    "preauth_projection_round_trip_failed"
+                )
+            session.rollback()
+
+        for session_factory in (
+            runtime.factories.authenticated,
+            runtime.factories.operator,
+        ):
+            _expect_statement_rejected(
+                session_factory,
+                "SELECT * FROM gmi.preauth_resolve_invitation(:token_hash)",
+                {"token_hash": state.invitation_hashes[0]},
+            )
+    except FoundationVerificationError:
+        raise
+    except Exception:
+        raise FoundationVerificationError(
+            "preauth_projection_round_trip_failed"
+        ) from None
+
+
+def _verify_search_path_poisoning(
+    runtime: _RoleSpecificRuntime,
+    state: _SecurityState,
+) -> None:
+    try:
+        with runtime.factories.pre_auth() as session:
+            session.begin()
+            session.execute(text("CREATE TEMP TABLE users(user_id uuid)"))
+            session.execute(
+                text(
+                    "CREATE FUNCTION pg_temp.preauth_resolve_external_identity("
+                    "text, text) RETURNS TABLE("
+                    "external_identity_id uuid, user_id uuid, user_role text, "
+                    "user_status text, user_updated_at timestamptz, "
+                    "user_deleted_at timestamptz) LANGUAGE SQL AS "
+                    "'SELECT NULL::uuid, NULL::uuid, NULL::text, NULL::text, "
+                    "NULL::timestamptz, NULL::timestamptz WHERE false'"
+                )
+            )
+            resolver = PostgresqlPreAuthResolver(session, lambda: None)
+            projection = resolver.resolve_external_identity(
+                state.issuer_a,
+                state.subject_a,
+            )
+            if (
+                projection is None
+                or projection.external_identity_id != state.identity_a
+            ):
+                raise FoundationVerificationError(
+                    "search_path_poisoning_resistance_failed"
+                )
+            session.rollback()
+    except FoundationVerificationError:
+        raise
+    except Exception:
+        raise FoundationVerificationError(
+            "search_path_poisoning_resistance_failed"
+        ) from None
+
+
+def _verify_referential_conflict_privacy(
+    runtime: _RoleSpecificRuntime,
+    state: _SecurityState,
+) -> None:
+    captured: PersistenceConflictError | None = None
+    try:
+        try:
+            with PostgresqlAuthenticatedPersistenceUnitOfWork(
+                runtime.factories.authenticated,
+                owner_user_id=state.user_a,
+            ) as unit_of_work:
+                unit_of_work.application_sessions.rotate(
+                    state.session_a,
+                    user_id=state.user_a,
+                    expected_rotation_counter=0,
+                    new_session_token_hash=state.session_hash_b,
+                    last_seen_at=state.created_at,
+                    idle_expires_at=state.created_at + timedelta(hours=1),
+                    safe_client_metadata={},
+                )
+                unit_of_work.commit()
+        except PersistenceConflictError as error:
+            captured = error
+        if captured is None:
+            raise FoundationVerificationError("referential_conflict_privacy_failed")
+        rendered = str(captured).lower()
+        if any(
+            marker in rendered
+            for marker in (
+                "hash",
+                "constraint",
+                "sql",
+                "owner",
+                state.session_hash_b.hex(),
+            )
+        ):
+            raise FoundationVerificationError("referential_conflict_privacy_failed")
+    except FoundationVerificationError:
+        raise
+    except Exception:
+        raise FoundationVerificationError(
+            "referential_conflict_privacy_failed"
+        ) from None
+
+
+def _verify_security_pool_isolation(
+    runtime: _RoleSpecificRuntime,
+    state: _SecurityState,
+) -> None:
+    try:
+        factory = runtime.factories.authenticated
+        with factory() as session_a:
+            session_a.begin()
+            shared_pid = _session_backend_pid(session_a)
+            set_transaction_local_owner_context(session_a, state.user_a)
+            if set(
+                session_a.execute(text("SELECT user_id FROM gmi.users")).scalars()
+            ) != {state.user_a}:
+                raise FoundationVerificationError(
+                    "security_pool_context_isolation_failed"
+                )
+            session_a.commit()
+        with factory() as session_b:
+            session_b.begin()
+            if _session_backend_pid(session_b) != shared_pid:
+                raise FoundationVerificationError(
+                    "security_pool_context_isolation_failed"
+                )
+            set_transaction_local_owner_context(session_b, state.user_b)
+            if set(
+                session_b.execute(text("SELECT user_id FROM gmi.users")).scalars()
+            ) != {state.user_b}:
+                raise FoundationVerificationError(
+                    "security_pool_context_isolation_failed"
+                )
+            session_b.commit()
+        with factory() as session_none:
+            if _session_backend_pid(session_none) != shared_pid or int(
+                session_none.scalar(text("SELECT count(*) FROM gmi.users")) or 0
+            ):
+                raise FoundationVerificationError(
+                    "security_pool_context_isolation_failed"
+                )
+            session_none.rollback()
+        with runtime.factories.pre_auth() as preauth_session:
+            if _session_context_value(preauth_session) is not None:
+                raise FoundationVerificationError(
+                    "security_pool_context_isolation_failed"
+                )
+            preauth_session.rollback()
+    except FoundationVerificationError:
+        raise
+    except Exception:
+        raise FoundationVerificationError(
+            "security_pool_context_isolation_failed"
+        ) from None
+
+
+def _set_bounded_concurrency_timeouts(session: Session) -> None:
+    session.execute(text("SET LOCAL lock_timeout = '5s'"))
+    session.execute(text("SET LOCAL statement_timeout = '10s'"))
+
+
+def _verify_concurrent_security_mutations(
+    runtime: _RoleSpecificRuntime,
+    state: _SecurityState,
+) -> None:
+    factory = runtime.factories.authenticated
+    start = Event()
+
+    def concurrent_rotate(token_hash: bytes) -> str:
+        start.wait(timeout=10)
+        try:
+            with PostgresqlAuthenticatedPersistenceUnitOfWork(
+                factory,
+                owner_user_id=state.user_a,
+            ) as unit_of_work:
+                assert unit_of_work._session is not None
+                _set_bounded_concurrency_timeouts(unit_of_work._session)
+                unit_of_work.application_sessions.rotate(
+                    state.session_rotation,
+                    user_id=state.user_a,
+                    expected_rotation_counter=0,
+                    new_session_token_hash=token_hash,
+                    last_seen_at=state.created_at,
+                    idle_expires_at=state.created_at + timedelta(hours=1),
+                    safe_client_metadata={},
+                )
+                unit_of_work.commit()
+            return "committed"
+        except PersistenceConflictError:
+            return "conflict"
+
+    try:
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            futures = (
+                executor.submit(concurrent_rotate, secrets.token_bytes(32)),
+                executor.submit(concurrent_rotate, secrets.token_bytes(32)),
+            )
+            start.set()
+            outcomes = sorted(future.result(timeout=20) for future in futures)
+        if outcomes != ["committed", "conflict"]:
+            raise FoundationVerificationError("concurrent_session_mutation_failed")
+
+        rotation_locked = Event()
+        release_rotation = Event()
+
+        def rotate_then_release() -> str:
+            with PostgresqlAuthenticatedPersistenceUnitOfWork(
+                factory,
+                owner_user_id=state.user_a,
+            ) as unit_of_work:
+                assert unit_of_work._session is not None
+                _set_bounded_concurrency_timeouts(unit_of_work._session)
+                unit_of_work.application_sessions.rotate(
+                    state.session_mixed,
+                    user_id=state.user_a,
+                    expected_rotation_counter=0,
+                    new_session_token_hash=secrets.token_bytes(32),
+                    last_seen_at=state.created_at,
+                    idle_expires_at=state.created_at + timedelta(hours=1),
+                    safe_client_metadata={},
+                )
+                rotation_locked.set()
+                if not release_rotation.wait(timeout=10):
+                    raise FoundationVerificationError(
+                        "concurrent_session_mutation_failed"
+                    )
+                unit_of_work.commit()
+            return "rotated"
+
+        def revoke_after_lock() -> str:
+            if not rotation_locked.wait(timeout=10):
+                raise FoundationVerificationError("concurrent_session_mutation_failed")
+            with PostgresqlAuthenticatedPersistenceUnitOfWork(
+                factory,
+                owner_user_id=state.user_a,
+            ) as unit_of_work:
+                assert unit_of_work._session is not None
+                _set_bounded_concurrency_timeouts(unit_of_work._session)
+                unit_of_work.application_sessions.revoke(
+                    state.session_mixed,
+                    user_id=state.user_a,
+                    revoked_at=state.created_at + timedelta(minutes=1),
+                    revocation_reason="synthetic-revocation",
+                )
+                unit_of_work.commit()
+            return "revoked"
+
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            rotate_future = executor.submit(rotate_then_release)
+            if not rotation_locked.wait(timeout=10):
+                raise FoundationVerificationError("concurrent_session_mutation_failed")
+            revoke_future = executor.submit(revoke_after_lock)
+            release_rotation.set()
+            mixed_outcomes = {
+                rotate_future.result(timeout=20),
+                revoke_future.result(timeout=20),
+            }
+        if mixed_outcomes != {"rotated", "revoked"}:
+            raise FoundationVerificationError("concurrent_session_mutation_failed")
+
+        identity_locked = Event()
+        release_identity = Event()
+
+        def update_identity_first() -> str:
+            with PostgresqlAuthenticatedPersistenceUnitOfWork(
+                factory,
+                owner_user_id=state.user_a,
+            ) as unit_of_work:
+                assert unit_of_work._session is not None
+                _set_bounded_concurrency_timeouts(unit_of_work._session)
+                unit_of_work.external_identities.update_observation(
+                    state.identity_concurrent,
+                    user_id=state.user_a,
+                    normalized_email=None,
+                    email_verified=False,
+                    last_seen_at=state.created_at + timedelta(minutes=2),
+                )
+                identity_locked.set()
+                if not release_identity.wait(timeout=10):
+                    raise FoundationVerificationError(
+                        "concurrent_identity_mutation_failed"
+                    )
+                unit_of_work.commit()
+            return "updated"
+
+        def update_identity_stale() -> str:
+            if not identity_locked.wait(timeout=10):
+                raise FoundationVerificationError("concurrent_identity_mutation_failed")
+            try:
+                with PostgresqlAuthenticatedPersistenceUnitOfWork(
+                    factory,
+                    owner_user_id=state.user_a,
+                ) as unit_of_work:
+                    assert unit_of_work._session is not None
+                    _set_bounded_concurrency_timeouts(unit_of_work._session)
+                    unit_of_work.external_identities.update_observation(
+                        state.identity_concurrent,
+                        user_id=state.user_a,
+                        normalized_email=None,
+                        email_verified=False,
+                        last_seen_at=state.created_at,
+                    )
+                    unit_of_work.commit()
+            except PersistenceConflictError:
+                return "conflict"
+            return "unexpected"
+
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            first_future = executor.submit(update_identity_first)
+            if not identity_locked.wait(timeout=10):
+                raise FoundationVerificationError("concurrent_identity_mutation_failed")
+            stale_future = executor.submit(update_identity_stale)
+            release_identity.set()
+            identity_outcomes = {
+                first_future.result(timeout=20),
+                stale_future.result(timeout=20),
+            }
+        if identity_outcomes != {"updated", "conflict"}:
+            raise FoundationVerificationError("concurrent_identity_mutation_failed")
+
+        owner_lock = Event()
+        release_owner_lock = Event()
+
+        def lock_owner_b() -> None:
+            with PostgresqlAuthenticatedPersistenceUnitOfWork(
+                factory,
+                owner_user_id=state.user_b,
+            ) as unit_of_work:
+                assert unit_of_work._session is not None
+                _set_bounded_concurrency_timeouts(unit_of_work._session)
+                locked = unit_of_work._session.scalar(
+                    text(
+                        "SELECT session_id FROM gmi.application_sessions "
+                        "WHERE session_id = :session_id FOR UPDATE"
+                    ),
+                    {"session_id": state.session_b},
+                )
+                if locked != state.session_b:
+                    raise FoundationVerificationError(
+                        "concurrent_session_mutation_failed"
+                    )
+                owner_lock.set()
+                if not release_owner_lock.wait(timeout=10):
+                    raise FoundationVerificationError(
+                        "concurrent_session_mutation_failed"
+                    )
+
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            lock_future = executor.submit(lock_owner_b)
+            if not owner_lock.wait(timeout=10):
+                raise FoundationVerificationError("concurrent_session_mutation_failed")
+            with PostgresqlAuthenticatedPersistenceUnitOfWork(
+                factory,
+                owner_user_id=state.user_a,
+            ) as unit_of_work:
+                try:
+                    unit_of_work.application_sessions.revoke(
+                        state.session_b,
+                        user_id=state.user_b,
+                        revoked_at=state.created_at,
+                        revocation_reason="synthetic-revocation",
+                    )
+                except PersistenceNotFoundError:
+                    pass
+                else:
+                    raise FoundationVerificationError(
+                        "concurrent_session_mutation_failed"
+                    )
+            release_owner_lock.set()
+            lock_future.result(timeout=20)
+    except FoundationVerificationError:
+        raise
+    except Exception:
+        raise FoundationVerificationError(
+            "concurrent_session_mutation_failed"
+        ) from None
+
+
+def _assert_account_foundation_security_removed(
+    engine: Engine,
+    runtime: _RoleSpecificRuntime,
+) -> None:
+    try:
+        with engine.connect() as connection:
+            if _current_revision(connection) != ("g16c0002",):
+                raise FoundationVerificationError("security_downgrade_reupgrade_failed")
+            if tuple(sorted(inspect(connection).get_table_names(schema="gmi"))) != (
+                EXPECTED_DOMAIN_TABLE_NAMES
+            ):
+                raise FoundationVerificationError("security_downgrade_reupgrade_failed")
+            if _schema_function_count(connection) or _schema_policy_count(connection):
+                raise FoundationVerificationError("security_downgrade_reupgrade_failed")
+            flags = tuple(
+                connection.execute(
+                    text(
+                        "SELECT relrowsecurity, relforcerowsecurity, "
+                        "pg_catalog.pg_get_userbyid(relowner) "
+                        "FROM pg_catalog.pg_class AS relation "
+                        "JOIN pg_catalog.pg_namespace AS namespace "
+                        "ON namespace.oid = relation.relnamespace "
+                        "WHERE namespace.nspname = 'gmi' "
+                        "AND relation.relname = ANY(CAST(:table_names AS text[]))"
+                    ),
+                    {"table_names": list(EXPECTED_DOMAIN_TABLE_NAMES)},
+                )
+            )
+            if len(flags) != 4 or any(
+                tuple(row) != (False, False, "gmi_schema_owner") for row in flags
+            ):
+                raise FoundationVerificationError("security_downgrade_reupgrade_failed")
+            if (
+                _direct_schema_privileges(connection)
+                or _direct_table_privileges(connection)
+                or _direct_column_privileges(connection)
+            ):
+                raise FoundationVerificationError("security_downgrade_reupgrade_failed")
+
+        for session_factory in (
+            runtime.factories.authenticated,
+            runtime.factories.pre_auth,
+            runtime.factories.operator,
+        ):
+            for table_name in EXPECTED_DOMAIN_TABLE_NAMES:
+                _expect_statement_rejected(
+                    session_factory,
+                    f"SELECT count(*) FROM gmi.{table_name}",
+                )
+    except FoundationVerificationError:
+        raise
+    except Exception:
+        raise FoundationVerificationError(
+            "security_downgrade_reupgrade_failed"
+        ) from None
+
+
+def _verify_unexpected_owner_rejection(
+    engine: Engine,
+    migration_engine: Engine,
+) -> None:
+    try:
+        with engine.begin() as connection:
+            connection.exec_driver_sql(
+                "ALTER TABLE gmi.users OWNER TO gmi_operator_function_owner"
+            )
+        try:
+            with migration_engine.connect() as connection:
+                _run_alembic(connection, "upgrade", EXPECTED_ALEMBIC_HEAD)
+        except FoundationVerificationError as error:
+            if error.category != "migration_failed":
+                raise FoundationVerificationError(
+                    "unexpected_owner_rejection_failed"
+                ) from None
+        else:
+            raise FoundationVerificationError("unexpected_owner_rejection_failed")
+
+        with engine.connect() as connection:
+            owners: dict[str, str] = {
+                str(row[0]): str(row[1])
+                for row in connection.execute(
+                    text(
+                        "SELECT relation.relname, "
+                        "pg_catalog.pg_get_userbyid(relation.relowner) "
+                        "FROM pg_catalog.pg_class AS relation "
+                        "JOIN pg_catalog.pg_namespace AS namespace "
+                        "ON namespace.oid = relation.relnamespace "
+                        "WHERE namespace.nspname = 'gmi' "
+                        "AND relation.relname = ANY(CAST(:table_names AS text[]))"
+                    ),
+                    {"table_names": list(EXPECTED_DOMAIN_TABLE_NAMES)},
+                )
+            }
+            if (
+                _current_revision(connection) != ("g16c0002",)
+                or owners.get("users") != "gmi_operator_function_owner"
+                or any(
+                    owner != "gmi_schema_owner"
+                    for table_name, owner in owners.items()
+                    if table_name != "users"
+                )
+                or _schema_function_count(connection)
+                or _schema_policy_count(connection)
+                or _direct_table_privileges(connection)
+                or _direct_column_privileges(connection)
+            ):
+                raise FoundationVerificationError("unexpected_owner_rejection_failed")
+        with engine.begin() as connection:
+            connection.exec_driver_sql(
+                "ALTER TABLE gmi.users OWNER TO gmi_schema_owner"
+            )
+    except FoundationVerificationError:
+        with engine.begin() as connection:
+            connection.exec_driver_sql(
+                "ALTER TABLE IF EXISTS gmi.users OWNER TO gmi_schema_owner"
+            )
+        raise
+    except Exception:
+        raise FoundationVerificationError("unexpected_owner_rejection_failed") from None
+
+
+def _revoke_version_table_privilege(engine: Engine) -> None:
+    try:
+        with engine.begin() as connection:
+            if _version_table_exists(connection):
+                connection.exec_driver_sql(
+                    "REVOKE SELECT, INSERT, UPDATE, DELETE "
+                    "ON TABLE public.gmi_alembic_version FROM gmi_schema_owner"
+                )
+                remaining = int(
+                    connection.execute(
+                        text(
+                            "SELECT count(*) FROM pg_catalog.pg_class AS relation "
+                            "JOIN pg_catalog.pg_namespace AS namespace "
+                            "ON namespace.oid = relation.relnamespace "
+                            "CROSS JOIN LATERAL pg_catalog.aclexplode("
+                            "relation.relacl) AS privilege "
+                            "JOIN pg_catalog.pg_roles AS grantee "
+                            "ON grantee.oid = privilege.grantee "
+                            "WHERE namespace.nspname = 'public' "
+                            "AND relation.relname = 'gmi_alembic_version' "
+                            "AND grantee.rolname = 'gmi_schema_owner'"
+                        )
+                    ).scalar_one()
+                )
+                if remaining:
+                    raise FoundationVerificationError("cleanup_failed")
+                connection.exec_driver_sql(
+                    "ALTER TABLE public.gmi_alembic_version OWNER TO CURRENT_USER"
+                )
+    except FoundationVerificationError:
+        raise
+    except Exception:
+        raise FoundationVerificationError("cleanup_failed") from None
+
+
 def _delete_round_trip_rows(engine: Engine) -> None:
     session_factory = create_postgresql_session_factory(engine)
     try:
@@ -3389,6 +5323,7 @@ def run_foundation_verification() -> SafeVerificationSummary:
     domain_table_count = 0
     role_state: _TaskRoleState | None = None
     role_runtime: _RoleSpecificRuntime | None = None
+    migration_engine: Engine | None = None
     try:
         try:
             with engine.connect() as connection:
@@ -3405,17 +5340,21 @@ def run_foundation_verification() -> SafeVerificationSummary:
         role_state = _new_task_role_state(suffix)
         _provision_task_roles(engine, role_state)
         _assert_role_attributes_and_memberships(engine, role_state)
+        _configure_schema_owner_database_create(engine)
+        _configure_migration_bootstrap_privileges(engine, role_state, enabled=True)
+        migration_engine = create_postgresql_engine(
+            _role_specific_url(url, _principal(role_state, "migration"))
+        )
+        migration_factory = create_postgresql_session_factory(migration_engine)
 
-        with engine.connect() as connection:
-            _run_alembic(connection, "upgrade", EXPECTED_ALEMBIC_ROOT)
-        with engine.connect() as connection:
-            _assert_root_state(connection)
-
-        with engine.connect() as connection:
+        with migration_engine.connect() as connection:
             _run_alembic(connection, "upgrade", EXPECTED_ALEMBIC_HEAD)
+        _configure_migration_bootstrap_privileges(engine, role_state, enabled=False)
         with engine.connect() as connection:
             domain_table_count = _assert_head_state(connection)
             _assert_no_metadata_drift(connection)
+        _assert_security_ownership_and_grants(engine, role_state)
+        _assert_rls_and_function_catalog(engine)
 
         state = _verify_row_round_trip(engine)
         _verify_constraint_matrix(engine, state)
@@ -3433,17 +5372,18 @@ def run_foundation_verification() -> SafeVerificationSummary:
         role_runtime = _build_role_specific_runtime(url, role_state)
         _assert_role_session_separation(url, role_state, role_runtime)
         _verify_transaction_context(role_runtime)
-
-        with engine.connect() as connection:
-            _run_alembic(connection, "downgrade", EXPECTED_ALEMBIC_ROOT)
-        with engine.connect() as connection:
-            _assert_root_state(connection)
-
-        with engine.connect() as connection:
-            _run_alembic(connection, "upgrade", EXPECTED_ALEMBIC_HEAD)
-        with engine.connect() as connection:
-            domain_table_count = _assert_head_state(connection)
-            _assert_no_metadata_drift(connection)
+        security_state = _seed_security_state(engine)
+        _verify_context_and_cross_user_isolation(role_runtime, security_state)
+        _verify_column_command_and_owner_restrictions(
+            role_runtime,
+            migration_factory,
+            security_state,
+        )
+        _verify_preauth_projection_boundary(role_runtime, security_state)
+        _verify_search_path_poisoning(role_runtime, security_state)
+        _verify_referential_conflict_privacy(role_runtime, security_state)
+        _verify_security_pool_isolation(role_runtime, security_state)
+        _verify_concurrent_security_mutations(role_runtime, security_state)
 
         _verify_owner_role_transition_feasibility(
             engine,
@@ -3451,10 +5391,53 @@ def run_foundation_verification() -> SafeVerificationSummary:
             role_state,
             role_runtime,
         )
+
+        with migration_engine.connect() as connection:
+            _run_alembic(connection, "downgrade", "g16c0002")
+        _assert_account_foundation_security_removed(engine, role_runtime)
+
+        with migration_engine.connect() as connection:
+            _run_alembic(connection, "upgrade", EXPECTED_ALEMBIC_HEAD)
+        _assert_security_ownership_and_grants(engine, role_state)
+        _assert_rls_and_function_catalog(engine)
+
+        with migration_engine.connect() as connection:
+            _run_alembic(connection, "downgrade", "g16c0002")
+        _assert_account_foundation_security_removed(engine, role_runtime)
+        _verify_unexpected_owner_rejection(engine, migration_engine)
+        with migration_engine.connect() as connection:
+            _run_alembic(connection, "upgrade", EXPECTED_ALEMBIC_HEAD)
+        _assert_security_ownership_and_grants(engine, role_state)
+        _assert_rls_and_function_catalog(engine)
+
+        with migration_engine.connect() as connection:
+            _run_alembic(connection, "downgrade", "base")
+        with engine.connect() as connection:
+            _assert_base_state(connection)
+
+        _configure_migration_bootstrap_privileges(engine, role_state, enabled=True)
+        _configure_schema_owner_database_create(engine)
+        with migration_engine.connect() as connection:
+            _run_alembic(connection, "upgrade", EXPECTED_ALEMBIC_HEAD)
+        _configure_migration_bootstrap_privileges(engine, role_state, enabled=False)
+        with engine.connect() as connection:
+            domain_table_count = _assert_head_state(connection)
+            _assert_no_metadata_drift(connection)
+        _assert_security_ownership_and_grants(engine, role_state)
+        _assert_rls_and_function_catalog(engine)
+
+        with migration_engine.connect() as connection:
+            _run_alembic(connection, "downgrade", "base")
+        with engine.connect() as connection:
+            _assert_base_state(connection)
+
         _cleanup_scratch_objects(engine, role_state)
+        _revoke_version_table_privilege(engine)
 
         role_runtime.dispose()
         role_runtime = None
+        migration_engine.dispose()
+        migration_engine = None
         _cleanup_task_roles(engine, role_state)
         role_state = None
         cluster_verified_owned = False
@@ -3475,12 +5458,32 @@ def run_foundation_verification() -> SafeVerificationSummary:
                 _cleanup_scratch_objects(engine, role_state)
             except FoundationVerificationError:
                 cleanup_failed = True
+            try:
+                _configure_migration_bootstrap_privileges(
+                    engine,
+                    role_state,
+                    enabled=False,
+                )
+            except FoundationVerificationError:
+                cleanup_failed = True
+        if migration_engine is not None:
+            try:
+                migration_engine.dispose()
+            except Exception:
+                cleanup_failed = True
+            migration_engine = None
         if role_runtime is not None:
             try:
                 role_runtime.dispose()
             except Exception:
                 cleanup_failed = True
             role_runtime = None
+        if database_verified_owned:
+            try:
+                _cleanup_database(engine)
+            except FoundationVerificationError:
+                cleanup_failed = True
+            database_verified_owned = False
         if cluster_verified_owned and role_state is not None:
             try:
                 _cleanup_task_roles(engine, role_state)
@@ -3488,12 +5491,6 @@ def run_foundation_verification() -> SafeVerificationSummary:
                 cleanup_failed = True
             role_state = None
             cluster_verified_owned = False
-        if database_verified_owned:
-            try:
-                _cleanup_database(engine)
-            except FoundationVerificationError:
-                cleanup_failed = True
-            database_verified_owned = False
         if cleanup_failed:
             raise FoundationVerificationError("cleanup_failed") from None
         raise original_error
@@ -3504,12 +5501,32 @@ def run_foundation_verification() -> SafeVerificationSummary:
                 _cleanup_scratch_objects(engine, role_state)
             except FoundationVerificationError:
                 cleanup_failed = True
+            try:
+                _configure_migration_bootstrap_privileges(
+                    engine,
+                    role_state,
+                    enabled=False,
+                )
+            except FoundationVerificationError:
+                cleanup_failed = True
+        if migration_engine is not None:
+            try:
+                migration_engine.dispose()
+            except Exception:
+                cleanup_failed = True
+            migration_engine = None
         if role_runtime is not None:
             try:
                 role_runtime.dispose()
             except Exception:
                 cleanup_failed = True
             role_runtime = None
+        if database_verified_owned:
+            try:
+                _cleanup_database(engine)
+            except FoundationVerificationError:
+                cleanup_failed = True
+            database_verified_owned = False
         if cluster_verified_owned and role_state is not None:
             try:
                 _cleanup_task_roles(engine, role_state)
@@ -3517,12 +5534,6 @@ def run_foundation_verification() -> SafeVerificationSummary:
                 cleanup_failed = True
             role_state = None
             cluster_verified_owned = False
-        if database_verified_owned:
-            try:
-                _cleanup_database(engine)
-            except FoundationVerificationError:
-                cleanup_failed = True
-            database_verified_owned = False
         if cleanup_failed:
             raise FoundationVerificationError("cleanup_failed") from None
         raise FoundationVerificationError("unexpected_failure") from None
@@ -3572,6 +5583,33 @@ def _summary_lines(summary: SafeVerificationSummary) -> tuple[str, ...]:
         "authenticated UoW context initialization: "
         f"{summary.authenticated_uow_context_initialization}",
         f"pre-auth function-only interface: {summary.pre_auth_function_only_interface}",
+        f"security revision: {summary.security_revision}",
+        f"object ownership alignment: {summary.object_ownership_alignment}",
+        f"Alembic version-table privilege: {summary.alembic_version_table_privilege}",
+        f"schema grant matrix: {summary.schema_grant_matrix}",
+        f"table/column grant matrix: {summary.table_column_grant_matrix}",
+        f"RLS enable/force: {summary.rls_enable_force}",
+        f"RLS policy matrix: {summary.rls_policy_matrix}",
+        f"pre-auth function contracts: {summary.preauth_function_contracts}",
+        f"pre-auth execute boundary: {summary.preauth_execute_boundary}",
+        f"missing context default deny: {summary.missing_context_default_deny}",
+        f"malformed context fail closed: {summary.malformed_context_fail_closed}",
+        f"cross-user read isolation: {summary.cross_user_read_isolation}",
+        f"cross-user update isolation: {summary.cross_user_update_isolation}",
+        f"column/command restrictions: {summary.column_command_restrictions}",
+        "application predicate/RLS agreement: "
+        f"{summary.application_predicate_rls_agreement}",
+        f"table-owner FORCE RLS: {summary.table_owner_force_rls}",
+        f"pre-auth projection round trip: {summary.preauth_projection_round_trip}",
+        f"search-path poisoning resistance: {summary.search_path_poisoning_resistance}",
+        f"referential conflict privacy: {summary.referential_conflict_privacy}",
+        f"pool context isolation: {summary.pool_context_isolation}",
+        f"concurrent session mutation: {summary.concurrent_session_mutation}",
+        f"concurrent identity mutation: {summary.concurrent_identity_mutation}",
+        f"security downgrade/re-upgrade: {summary.security_downgrade_reupgrade}",
+        f"unexpected-owner rejection: {summary.unexpected_owner_rejection}",
+        f"security cleanup: {summary.security_cleanup}",
+        f"mandatory skips: {summary.mandatory_skips}",
         f"role cleanup: {summary.role_cleanup}",
         f"upgrade/downgrade/re-upgrade: {summary.migration_lifecycle}",
         f"cleanup: {summary.cleanup}",

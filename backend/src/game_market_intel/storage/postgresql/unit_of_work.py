@@ -6,6 +6,7 @@ from types import TracebackType
 from typing import Literal, Self
 from uuid import UUID
 
+from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -42,9 +43,14 @@ from game_market_intel.storage.postgresql.error_translation import (
 from game_market_intel.storage.postgresql.owner_context import (
     set_transaction_local_owner_context,
 )
+from game_market_intel.storage.postgresql.pre_auth_resolver import (
+    PostgresqlPreAuthResolver,
+)
 from game_market_intel.storage.postgresql.session_families import (
     AuthenticatedPostgresqlSessionFactory,
+    PreAuthPostgresqlSessionFactory,
 )
+from game_market_intel.storage.pre_auth import PreAuthResolver
 
 _State = Literal["new", "active", "closed"]
 _TerminalOutcome = Literal["commit", "rollback"]
@@ -347,6 +353,104 @@ class PostgresqlAuthenticatedPersistenceUnitOfWork:
                     session.rollback()
                 except SQLAlchemyError as error:
                     cleanup_error = translate_postgresql_error(error)
+        finally:
+            try:
+                session.close()
+            except SQLAlchemyError as error:
+                if cleanup_error is None:
+                    cleanup_error = translate_postgresql_error(error)
+            self._clear_references()
+            self._state = "closed"
+        if exc_type is None and cleanup_error is not None:
+            raise cleanup_error from None
+        return False
+
+
+class PostgresqlPreAuthPersistenceUnitOfWork:
+    """Own one lookup-only, read-only pre-auth transaction and resolver."""
+
+    def __init__(self, session_factory: PreAuthPostgresqlSessionFactory) -> None:
+        if not isinstance(session_factory, PreAuthPostgresqlSessionFactory):
+            raise PersistenceValidationError()
+        self._session_factory = session_factory
+        self._state: _State = "new"
+        self._session: Session | None = None
+        self._resolver: PostgresqlPreAuthResolver | None = None
+
+    @property
+    def resolver(self) -> PreAuthResolver:
+        self._assert_resolver_active()
+        assert self._resolver is not None
+        return self._resolver
+
+    def __enter__(self) -> Self:
+        if self._state != "new" or not isinstance(
+            self._session_factory,
+            PreAuthPostgresqlSessionFactory,
+        ):
+            raise PersistenceUnitOfWorkStateError()
+        try:
+            session = self._session_factory()
+        except SQLAlchemyError as error:
+            self._state = "closed"
+            raise translate_postgresql_error(error) from None
+        self._session = session
+        try:
+            session.begin()
+            session.execute(text("SET TRANSACTION READ ONLY"))
+        except SQLAlchemyError as error:
+            self._close_after_entry_failure(
+                session,
+                translate_postgresql_error(error),
+            )
+        self._resolver = PostgresqlPreAuthResolver(
+            session,
+            self._assert_resolver_active,
+        )
+        self._state = "active"
+        return self
+
+    def _close_after_entry_failure(
+        self,
+        session: Session,
+        original_error: PersistenceError,
+    ) -> None:
+        translated = original_error
+        try:
+            session.rollback()
+        except SQLAlchemyError as rollback_error:
+            translated = translate_postgresql_error(rollback_error)
+        try:
+            session.close()
+        except SQLAlchemyError as close_error:
+            translated = translate_postgresql_error(close_error)
+        self._clear_references()
+        self._state = "closed"
+        raise translated from None
+
+    def _assert_resolver_active(self) -> None:
+        if self._state != "active":
+            raise PersistenceUnitOfWorkStateError()
+
+    def _clear_references(self) -> None:
+        self._session = None
+        self._resolver = None
+
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_value: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> Literal[False]:
+        if self._state != "active" or self._session is None:
+            raise PersistenceUnitOfWorkStateError()
+        session = self._session
+        cleanup_error: PersistenceError | None = None
+        try:
+            try:
+                session.rollback()
+            except SQLAlchemyError as error:
+                cleanup_error = translate_postgresql_error(error)
         finally:
             try:
                 session.close()

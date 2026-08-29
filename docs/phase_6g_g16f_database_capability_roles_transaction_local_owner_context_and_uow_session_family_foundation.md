@@ -340,3 +340,19 @@ with verifier-only scratch objects.
 G16F.1 creates no Alembic revision, production function, RLS control, production
 grant execution, authentication, or application composition. Synthetic verifier
 functions are not production pre-auth or operator-function acceptance.
+
+## 24. Later G16G runtime-slice-2 implementation
+
+[Phase 6G-G16G](phase_6g_g16g_four_table_row_level_security_pre_auth_projection_functions_and_cross_user_security_acceptance.md)
+later implements G16E runtime slice 2 without reopening G16F. It advances the
+linear head to `g16g0003`, aligns schema/table ownership, installs exact grants,
+enables and forces four-table RLS, creates nine policies and three production
+pre-auth projection functions, and supplies the concrete resolver/read-only UoW.
+Its real PostgreSQL acceptance retains every G16F context-clearing and pool-
+separation gate while adding cross-user, function, FORCE-RLS, conflict,
+concurrency, migration-lifecycle, unexpected-owner, and cleanup proof.
+
+G16F's historical verification and delivery facts remain unchanged. G16G still
+implements no authentication, operator function, FastAPI PostgreSQL composition,
+report/project database persistence, filesystem migration, or deployment; the
+30/30 filesystem runtime remains current.

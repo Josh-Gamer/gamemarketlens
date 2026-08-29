@@ -36,6 +36,9 @@ from game_market_intel.storage.postgresql.owner_context import (
     OWNER_CONTEXT_SETTING_NAME,
     set_transaction_local_owner_context,
 )
+from game_market_intel.storage.postgresql.pre_auth_resolver import (
+    PostgresqlPreAuthResolver,
+)
 from game_market_intel.storage.postgresql.security_roles import (
     CAPABILITY_ROLE_MEMBERSHIPS,
     CAPABILITY_ROLE_SPECIFICATIONS,
@@ -61,6 +64,7 @@ from game_market_intel.storage.postgresql.session_families import (
 from game_market_intel.storage.postgresql.unit_of_work import (
     PostgresqlAuthenticatedPersistenceUnitOfWork,
     PostgresqlPersistenceUnitOfWork,
+    PostgresqlPreAuthPersistenceUnitOfWork,
 )
 
 __all__ = [
@@ -97,6 +101,8 @@ __all__ = [
     "PostgresqlExternalIdentityRepository",
     "PostgresqlInvitationRepository",
     "PostgresqlPersistenceUnitOfWork",
+    "PostgresqlPreAuthPersistenceUnitOfWork",
+    "PostgresqlPreAuthResolver",
     "PostgresqlSecuritySessionFactories",
     "PreAuthPostgresqlSessionFactory",
     "SCHEMA_OWNER_DATABASE_PRIVILEGE",
