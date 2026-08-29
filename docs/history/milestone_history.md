@@ -29,6 +29,53 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G16K delivered
+
+G16K is **Closed** as the approved AuthDB-1 backend/database-security runtime
+slice. It started from pushed `main`
+`8a766be9a2d92bcea599f86a910a2e1d34864329`, title
+`docs: record Phase 6G-G16J push status`, tree
+`199639cbc4f5fe6ddb95f277bf5854bd20134f00`, sole parent
+`e4e31a7ae9ccd9a25800052412db2e9dbf02fdf5`. Native/direct/GitHub authority,
+clean worktrees, ahead/behind `0/0`, branch ownership, and fixed v0.9 authority
+agreed; pushed `main` did not move.
+
+The [G16K authority](../phase_6g_g16k_authentication_capability_oidc_attempt_and_minimal_security_audit_foundation.md)
+implements linear head `g16j0005` with two attempt/minimal-audit tables, four
+hardened functions, two safe roles, one separated auth Engine family,
+provider-neutral contracts, function-only gateway/UoW, bounded cleanup, six new
+policies, exact grants, and empty-only downgrade. The current database contract
+is five revisions/tables, fourteen policies, six functions, eight capability
+roles, five login classes, three capability memberships, five login memberships,
+and four Engine families. FastAPI remains disconnected and filesystem-backed at
+exactly 30 operations/30 capabilities.
+
+Material commit `2419521b7a1fe2e2988cc233d45b8cc07578dbe4`, title
+`feat: add OIDC attempt persistence foundation`, tree
+`bbdd45c78500f7ff30d680d711e4ba692d1ab62b`, sole parent
+`8a766be9a2d92bcea599f86a910a2e1d34864329`, changes 30 approved paths with
+5,064 insertions and 120 deletions; four predecessor migrations remain byte-
+identical.
+
+Environment Setup/pip, Ruff 260, mypy 245, focused 114, independent clean and
+hostile full pytest 2,549/2,549 each, clean/hostile seven-path/eight-output
+offline CLI, Alembic static/offline SQL, 30/30 no-connect preservation, and all
+material/static gates passed. The PostgreSQL 18.6 verifier passed five tables,
+fourteen policies, six functions, complete AuthDB-1 and historical security
+matrices, mandatory skips zero, and cleanup. Pre-final real defects in PL/pgSQL,
+privilege expectations, premature consume, retention fixtures, and test typing
+were corrected before fresh complete passes. Unrelated frontend/browser/provider/
+hosted/recovery/Gate-2 gates were **OMITTED — NOT PASSED**.
+
+Direct fast-forward delivery used two `main`-only pushes with native/direct/
+GitHub reconciliation. This history and `PROJECT_HANDOFF.md` are the compact
+status correction titled `docs: record Phase 6G-G16K push status`; its own final
+SHA is not self-recorded. The feature branch stayed local-only; no PR, merge
+commit, force push, tag, Release, asset, or metadata action occurred. Delivery
+was authorized, but no executable tag or Release contract was part of this
+slice. AuthDB-2 Verified Account Activation and Initial Session Issuance remains
+the unnumbered, unapproved, not-started next candidate.
+
 ## Phase 6G-G16J delivered
 
 G16J planning/decomposition is **Closed** as the approved docs-only authentication-

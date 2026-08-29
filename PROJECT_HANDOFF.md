@@ -10,6 +10,66 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G16K — Authentication Capability, OIDC Attempt, and Minimal Security-Audit Foundation
+
+Phase 6G-G16K is **Closed** as the approved AuthDB-1 backend/database-security
+runtime slice. It started from pushed `main`
+`8a766be9a2d92bcea599f86a910a2e1d34864329`, title
+`docs: record Phase 6G-G16J push status`, tree
+`199639cbc4f5fe6ddb95f277bf5854bd20134f00`, sole parent
+`e4e31a7ae9ccd9a25800052412db2e9dbf02fdf5`. Native/local/tracking/direct/
+GitHub authority, ahead/behind `0/0`, clean accessible worktrees, branch
+ownership, and fixed v0.9 tag/Release agreed; pushed `main` did not move before
+delivery.
+
+The [G16K authority](docs/phase_6g_g16k_authentication_capability_oidc_attempt_and_minimal_security_audit_foundation.md)
+implements G16J AuthDB-1 as linear head `g16j0005`: two new FORCE-RLS tables,
+four hardened SECURITY DEFINER functions, two safe NOLOGIN capability roles,
+one fourth pairwise-distinct auth Engine/Session family, provider-neutral
+persistence contracts, a function-only gateway/UoW, bounded retention cleanup,
+and empty-only downgrade. Current contracted inventory is five revisions, five
+tables, fourteen policies, six functions, eight capability roles, five login
+classes, three capability memberships, five login memberships, and four Engine
+families. It remains uncomposed: FastAPI creates no PostgreSQL object, startup
+opens no database connection, and the product remains filesystem-backed at
+exactly 30 operations and 30 health capabilities.
+
+Material commit `2419521b7a1fe2e2988cc233d45b8cc07578dbe4`, title
+`feat: add OIDC attempt persistence foundation`, tree
+`bbdd45c78500f7ff30d680d711e4ba692d1ab62b`, sole parent
+`8a766be9a2d92bcea599f86a910a2e1d34864329`, changes exactly 30 approved paths
+with 5,064 insertions and 120 deletions. Historical `g16b0001` through
+`g16i0004` migration bytes remain unchanged.
+
+Environment Setup, `pip check`, Ruff over 260 files, strict mypy over 245 files,
+114 focused tests, independent clean and exact seven-variable-hostile full
+pytest at 2,549/2,549 each, and clean/hostile canonical offline CLI at seven
+paths/eight outputs passed. Alembic head/history/bidirectional offline SQL,
+30/30 and unreachable-database no-connect probes, exact material/static gates,
+and the zero-skip PostgreSQL 18.6 verifier passed. The verifier proved five
+tables, fourteen policies, six functions, all AuthDB-1 replay/collision/
+retention/concurrency/downgrade paths, the full G16B–G16I lifecycle, mandatory
+skips zero, and complete cleanup. Pre-final failures found and corrected real
+PL/pgSQL, privilege-expectation, premature-consume, retention-fixture, and test-
+typing defects; all complete gates were rerun fresh.
+
+Frontend/WebExtension, browser/real Chrome/native download, Auth0/OIDC/email,
+live providers/models/sources, composed-BFF penetration, hosted deployment,
+managed PostgreSQL, backup/restore/PITR, and Gate 2 were **OMITTED — NOT PASSED**.
+Direct fast-forward and the first `main`-only push were reconciled by native,
+direct, and GitHub reads with exact material metadata and ahead/behind `0/0`.
+This compact correction changes only this handoff and the milestone ledger,
+titled `docs: record Phase 6G-G16K push status`; its own final pushed SHA is not
+self-recorded. The feature branch remains local-only. No PR, merge commit, force
+push, tag, Release, asset, or repository-metadata action occurred. Delivery was
+authorized, but no executable tag or Release contract was part of this slice.
+
+AuthDB-2 Verified Account Activation and Initial Session Issuance is the exact
+next eligible action, but it has no final phase number, remains unapproved, and
+is not started. Auth0 adapter/BFF/React composition, account/session lifecycle,
+report/project PostgreSQL, filesystem migration, sources, deployment, recovery,
+and Gates 2–6 remain future.
+
 ## Phase 6G-G16J — Authentication Database Mutation Critical-Path Decomposition and Exact First-Migration Contract Freeze
 
 Phase 6G-G16J planning/decomposition is **Closed** as the approved docs-only
