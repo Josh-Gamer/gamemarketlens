@@ -224,6 +224,13 @@ logout, OIDC callback, invitation consumption/issuance service, user bootstrap,
 session issuance, cookie/CSRF handling, operator/admin function, FastAPI database
 composition, React account experience, or provider execution.
 
+[G16H](phase_6g_g16h_managed_oidc_provider_selection_verified_email_self_registration_opaque_session_cookie_csrf_and_account_lifecycle_architecture_freeze.md)
+prospectively selects Auth0 Customer Identity Cloud and public verified-email
+self-registration. G16G remains Closed and no runtime here changes. The invitation
+table and `preauth_resolve_invitation` remain implemented dormant foundations,
+uncomposed and disconnected from ordinary signup; external-identity and session
+projections remain lookup data rather than authentication decisions.
+
 ## 27. Docker verification-only boundary
 
 The real gate used one temporary PostgreSQL 18.6 container with a task-unique
@@ -258,6 +265,10 @@ conflict without owner, hash, constraint, SQL, parameter, or value. Verifier
 output contains only bounded labels and version/count fields. Frontend, browser,
 provider, authentication, deployment, recovery, and Gate 2 gates are explicitly
 omitted—not passed.
+
+G16H is planning only. It creates no tenant, role, function, revision, route,
+Cookie, session, or application composition and does not alter `g16g0003`, the
+three-revision graph, four tables, nine policies, or three projection functions.
 
 PostgreSQL 18 authority: [row security, default deny, FORCE RLS, and referential-
 integrity behavior](https://www.postgresql.org/docs/18/ddl-rowsecurity.html),

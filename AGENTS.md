@@ -86,6 +86,16 @@ acceptance. G16G implements no authentication, operator function, FastAPI
 PostgreSQL composition, report/project database persistence, filesystem
 migration, or deployment. The current product remains filesystem-backed with
 exactly 30 operations and 30 health capabilities.
+[Phase 6G-G16H](docs/phase_6g_g16h_managed_oidc_provider_selection_verified_email_self_registration_opaque_session_cookie_csrf_and_account_lifecycle_architecture_freeze.md)
+is the current subordinate planning authority for exact managed OIDC selection,
+public verified-email self-registration, issuer-plus-subject identity binding,
+opaque application sessions, Cookie/CSRF, future authentication mutation roles/
+functions/tables, account lifecycle, abuse controls, audit events, and FastAPI BFF
+sequencing. G16H selects Auth0 Customer Identity Cloud and its bounded future
+configuration. It is planning only: it creates no tenant, application, role,
+function, migration, route, Cookie, authentication runtime, or application
+composition. The G16G invitation table/function remain implemented but dormant
+and disconnected from ordinary registration.
 [Phase 6G-G13](docs/phase_6g_g13_v1_0_product_scope_local_first_operating_model_and_post_v1_hosted_postgresql_direction_freeze.md)
 is closed, retained historical planning authority and is superseded only for
 current v1.0 planning. The shipped product remains the unchanged local 30-operation/
@@ -571,7 +581,14 @@ runtime slice 2: the `g16g0003` security revision, exact ownership and grants,
 four-table ENABLE/FORCE RLS, nine policies, three pre-auth projection functions,
 the concrete pre-auth resolver/read-only UoW, and real cross-user/function/pool/
 concurrency/lifecycle acceptance. Authentication, operator functions, and
-current-application PostgreSQL composition remain unimplemented. G13 is closed, retained
+current-application PostgreSQL composition remain unimplemented. G16H is the
+current subordinate authentication architecture authority. It selects Auth0
+Customer Identity Cloud, public verified-email self-registration, issuer-plus-
+subject binding, opaque sessions, Cookie/CSRF, future auth mutation capabilities,
+account lifecycle, abuse controls, audit events, and BFF sequencing. G16H is
+planning only and leaves the dormant G16G invitation table/function uncomposed;
+authentication runtime and current-application PostgreSQL composition remain
+unimplemented. G13 is closed, retained
 historical planning authority and is
 superseded for current v1.0 planning. B0 remains retained historical planning
 authority. `Phase 6G-G1 — Generalized

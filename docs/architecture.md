@@ -154,11 +154,12 @@ storage remain unchanged.
 **Selected revised-v1.0 target — not current runtime:** **Bounded Hosted Research
 Workspace v1.0** uses **Model H — Privately Hosted Individual-Account v1.0**.
 The target is a privately hosted React frontend and FastAPI backend-for-frontend,
-invite-only individual accounts through a managed OIDC-compatible provider,
-server-side opaque application sessions, PostgreSQL primary persistence, and
-server-owned provider/model credentials. Product ownership is individual-user
-only: no organizations, teams, shared workspaces, billing, or unrestricted public
-signup are selected.
+public verified-email self-registration through Auth0 Customer Identity Cloud,
+private owner-isolated individual workspaces, server-side opaque application
+sessions, PostgreSQL primary persistence, and server-owned provider/model
+credentials. Product ownership is individual-user only: no anonymous or
+unverified-email access, organizations, teams, shared workspaces, billing, social
+login, or public operator signup is selected.
 
 PostgreSQL with SQLAlchemy 2.x, psycopg 3, and Alembic is the selected application
 stack. Canonical Markdown and JSON bytes initially belong in PostgreSQL `BYTEA`
@@ -174,7 +175,7 @@ The following diagram is **selected revised-v1.0 target — not current runtime*
 flowchart LR
     BROWSER["Browser"] --> REACT["Privately hosted React"]
     REACT --> BFF["FastAPI BFF"]
-    BFF --> OIDC["Managed OIDC-compatible<br/>identity provider"]
+    BFF --> OIDC["Auth0 Customer Identity Cloud<br/>selected; future / unconfigured"]
     BFF --> PG["PostgreSQL<br/>opaque sessions + owned artifacts"]
     BFF --> PROVIDERS["Bounded provider adapters"]
     EXT["Optional hosted-origin<br/>WebExtension"] --> PAIR["Hosted React pairing"]
@@ -463,6 +464,80 @@ issuance, cookies/CSRF, operator functions, report/project PostgreSQL persistenc
 and deployment remain future, separately approved work. Current FastAPI still
 constructs no PostgreSQL object and the 30-operation/30-capability filesystem
 runtime is unchanged.
+
+### Selected G16H public verified-email authentication architecture — future and unimplemented
+
+[Phase 6G-G16H](phase_6g_g16h_managed_oidc_provider_selection_verified_email_self_registration_opaque_session_cookie_csrf_and_account_lifecycle_architecture_freeze.md)
+selects Auth0 Customer Identity Cloud as the managed OIDC provider and replaces
+the earlier invite-only planning direction with public verified-email self-
+registration into private owner-isolated workspaces. This is planning authority,
+not current runtime. No Auth0 tenant/application, Resend account/domain,
+authentication route, Cookie, CSRF service, database mutation function, or React
+account surface exists.
+
+The future ordinary flow is exact and contains no invitation step:
+
+```text
+Create account
+→ FastAPI BFF creates one PostgreSQL-backed OIDC authorization attempt
+→ Auth0 Universal Login collects email/password
+→ Auth0 verifies email before signup completes
+→ Authorization Code + PKCE callback
+→ validate state, nonce, signature, issuer, audience, time and email_verified
+→ pre-auth issuer+subject lookup
+→ future auth-mutation transaction activates the first account when absent
+→ issue one opaque application session
+→ set __Host-gmi_session and require session-bound CSRF
+→ authenticated UoW sets transaction-local owner UUID and retains predicates/RLS
+```
+
+Issuer+subject is the external-identity key, the internal user UUID is the GMI
+owner key, normalized verified email is collision/contact data only, and
+`users.role` is the sole application-role authority. Duplicate normalized email
+under a different issuer+subject fails closed; GMI never links or merges by
+email. The future session token is
+`s1.<key_id>.<base64url(32 random bytes)>`; PostgreSQL receives only the exact
+32-byte domain-separated HMAC digest. React receives no OIDC or session token.
+
+```mermaid
+flowchart TD
+    BROWSER["Browser<br/>future hosted"] --> REACT["React account UX<br/>future / unimplemented"]
+    REACT --> BFF["FastAPI BFF auth composition<br/>future / unimplemented"]
+    BFF --> AUTH0["Auth0 Customer Identity Cloud<br/>selected / unconfigured"]
+    BFF --> PREAUTH["G16G pre-auth pool/functions<br/>implemented lookup; future composition"]
+    BFF --> AUTHMUT["Auth-mutation pool/functions<br/>future / unimplemented"]
+    BFF --> AUTHUOW["Authenticated pool/UoW<br/>implemented foundation; future composition"]
+    SECRET["Secret manager<br/>future / vendor unselected"] --> BFF
+    SECRET --> AUTH0
+    SECRET --> DBCREDS["Database-role credentials<br/>future deployment"]
+
+    CREATE["Create account"] --> HOSTED["Auth0 email/password + verification"]
+    HOSTED --> CALLBACK["OIDC code + PKCE callback"]
+    CALLBACK --> IDLOOKUP["Pre-auth issuer+subject lookup"]
+    IDLOOKUP --> ACTIVATE["Future atomic verified activation"]
+    ACTIVATE --> SESSION["Future opaque session + Cookie/CSRF"]
+    SESSION --> AUTHUOW
+
+    INV["gmi.invitations + preauth_resolve_invitation<br/>implemented dormant"] -. "not connected" .-> CREATE
+```
+
+The transaction Cookie contains one opaque handle; state, nonce and PKCE verifier
+remain server-owned, and the verifier is AEAD-sealed. The application Cookie is
+`Secure`, `HttpOnly`, host-only, `Path=/`, and `SameSite=Lax`. State-changing
+requests require a memory-only session-bound `X-GMI-CSRF` token plus exact Origin,
+Referer fallback, Fetch Metadata, and content-type checks. SameSite alone is not
+the CSRF control.
+
+Future authentication mutation uses separate `gmi_auth_runtime` and
+`gmi_auth_function_owner` NOLOGIN/NOBYPASSRLS roles, a separate Engine/pool and
+function-only UoW. The current invitation table/function stay unchanged and
+dormant; future BFF/React has no invitation endpoint or experience. A separate
+pre-Gate-3 decision must retain or deprecate/remove that dormant capability.
+
+The current FastAPI graph has **no edge** to Auth0, the pre-auth pool, future auth
+mutation, application-session lookup, Cookie/CSRF, or authenticated PostgreSQL
+UoW. All nodes above that are marked future remain unimplemented and require
+separately approved runtime slices.
 
 ## Delivery layers
 
@@ -2336,10 +2411,10 @@ changes beyond the current isolated contracts.
 Under G15, OpenCritic, IsThereAnyDeal, and Gamalytic are conditional selected
 pre-v1.0 source targets. Each still requires an independent method, identity,
 commercial-use, attribution, caching/retention, offline, runtime, live-acceptance,
-and exit-strategy decision before inclusion. Managed OIDC-compatible
-authentication, PostgreSQL persistence/migration, hosted deployment, and all three
-sources remain planning-selected and unimplemented; the current local runtime is
-unchanged.
+and exit-strategy decision before inclusion. Auth0 Customer Identity Cloud and
+public verified-email self-registration are planning-selected by G16H;
+authentication runtime, PostgreSQL persistence/migration, hosted deployment, and
+all three sources remain unimplemented. The current local runtime is unchanged.
 
 Future work must arrive through separately approved bounded slices and keep
 delivery layers thin over shared services. Planning references include the

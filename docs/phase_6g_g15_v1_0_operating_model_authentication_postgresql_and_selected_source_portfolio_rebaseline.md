@@ -110,7 +110,8 @@ no organizations
 no teams
 no shared workspaces
 no billing
-no public unrestricted signup
+public verified-email self-registration
+private owner-isolated workspace data
 ```
 
 ## 4. Revised v1.0 product promise
@@ -122,10 +123,11 @@ no public unrestricted signup
 The selected journey is:
 
 ```text
-receive invitation
-→ create/activate individual account
-→ verify email
-→ sign in
+choose Create account or Sign in
+→ register with email/password at the selected managed IdP when new
+→ complete IdP-owned email verification
+→ complete OIDC Authorization Code + PKCE callback
+→ activate the first verified-login account or sign in to an existing account
 → search for and explicitly select one game
 → generate one explicitly supported bounded report family
 → inspect scope, limitations, Source Records, facts and claims
@@ -160,8 +162,9 @@ The revised v1.0 target is:
 ```text
 privately hosted React frontend
 privately hosted FastAPI backend
-individual invite-only user accounts
-managed OIDC-compatible identity provider
+public verified-email self-registration
+private owner-isolated individual workspaces
+Auth0 Customer Identity Cloud as managed OIDC provider
 backend-for-frontend authentication boundary
 server-side opaque application sessions
 PostgreSQL primary persistence
@@ -194,15 +197,16 @@ and no billing or subscription system.
 
 ## 6. Authentication architecture
 
-The selected architecture is **Managed OIDC-compatible identity provider +
+The selected architecture is **Auth0 Customer Identity Cloud +
 FastAPI backend-for-frontend + PostgreSQL-backed opaque application sessions**.
-The identity-provider vendor remains unfrozen and requires a separate selection
-or implementation contract.
+[G16H](phase_6g_g16h_managed_oidc_provider_selection_verified_email_self_registration_opaque_session_cookie_csrf_and_account_lifecycle_architecture_freeze.md)
+selects the exact provider and public-registration architecture. No tenant,
+application, route, session, or provider integration is implemented.
 
 ### Required revised-v1.0 scope
 
 ```text
-invite-only registration
+public email/password self-registration at the managed IdP
 email verification
 email/password sign-in through the managed identity provider
 logout
@@ -259,12 +263,11 @@ Ordinary-user MFA remains optional post-v1.0 rather than a v1.0 requirement.
 
 ### Authentication non-goals
 
-v1.0 does not select public unrestricted signup, Google OAuth, GitHub OAuth,
+v1.0 does not select anonymous or unverified-email access, Google OAuth, GitHub OAuth,
 magic-link-only authentication, organizations, teams, enterprise SSO, billing,
 subscriptions, support impersonation, user-supplied provider keys, JWT-in-SPA
-authentication, or native mobile authentication. A later provider-selection
-slice may add one optional social login only if it leaves the BFF/session
-authority unchanged.
+authentication, native mobile authentication, public operator registration,
+account linking, or account merge. Social login remains unselected.
 
 ## 7. PostgreSQL and artifact-persistence direction
 
@@ -526,7 +529,7 @@ go/no-go or rebaseline record before formal Gate 2 and Gate 5 scope freeze.
 ### Deferred scope
 
 The full aspirational pre-v1.0 scope is not selected. Organizations, teams,
-billing, public signup, social OAuth, local/cloud sync, more market-data providers,
+billing, social OAuth, local/cloud sync, more market-data providers,
 general crawler/source orchestration, bilingual UI/report generation, and browser-
 store distribution remain post-v1.0 or separately gated.
 
@@ -585,7 +588,8 @@ Gate 2 remains mandatory, eligible only after required pre-Gate-2 work, not
 approved, and not started. It requires at least three non-developer participants
 and at least four games across participants.
 
-It tests the final included scope: invitation/account activation; login/logout;
+It tests the final included scope: public registration, email verification,
+first-account activation, sign-in/sign-out/recovery;
 select and generate; evidence and limitation inspection; save/reopen/download/
 delete; same-scope regeneration; account/session recovery; source-unavailable
 behavior; history/lineage comprehension; and data export/deletion comprehension.
@@ -627,11 +631,14 @@ flowchart TD
     G16C["G16C four-table schema<br/>implemented foundation"]
     G16D["G16D repositories and UoW<br/>implemented foundation"]
     G16E["G16E ownership and RLS<br/>closed planning freeze"]
-    DB1["Future security runtime slice 1<br/>not approved / not implemented"]
-    DB2["Future security runtime slice 2<br/>not approved / not implemented"]
-    AUTHPLAN["OIDC, email, session, cookie,<br/>and CSRF planning"]
+    DB1["G16F/G16F.1 security runtime slice 1<br/>implemented"]
+    DB2["G16G security runtime slice 2<br/>implemented; g16g0003 head"]
+    AUTHPLAN["G16H Auth0/public-registration architecture<br/>Closed planning; no runtime"]
+    AUTHDB["Future auth DB mutation<br/>not approved / not implemented"]
+    AUTHSVC["Future provider-neutral auth/session services<br/>not approved / not implemented"]
+    AUTHADAPTER["Future Auth0 adapter<br/>not approved / not implemented"]
     METHODS["Provider-method planning"]
-    AUTH["Authentication runtime / BFF composition<br/>not implemented"]
+    AUTH["Future authentication runtime / BFF composition<br/>not approved / not implemented"]
     SOURCES["Future provider runtimes<br/>not implemented"]
     HOST["Future hosted deployment<br/>not implemented"]
     FORMATIVE["Future formative internal usability<br/>not started"]
@@ -649,13 +656,15 @@ flowchart TD
     G16E --> DB1
     DB1 --> DB2
 
+    DB2 --> AUTHPLAN
     G15 --> AUTHPLAN
-    G16E --> AUTHPLAN
     G15 --> METHODS
     G16E --> METHODS
 
-    DB2 --> AUTH
-    AUTHPLAN --> AUTH
+    AUTHPLAN --> AUTHDB
+    AUTHDB --> AUTHSVC
+    AUTHSVC --> AUTHADAPTER
+    AUTHADAPTER --> AUTH
 
     METHODS --> SOURCES
     DB2 --> SOURCES
@@ -673,20 +682,20 @@ flowchart TD
     GATE5 --> GATE6
 ```
 
-G16A is closed planning authority; G16B through G16D are implemented foundations;
-and G16E closes only the transaction-local ownership, role/grant, pre-auth, RLS,
-and security-acceptance architecture. The two future database-security runtime
-slices, authentication runtime/BFF composition, source runtimes, and hosted
-deployment remain not approved and not implemented.
+G16A and G16E are closed planning authorities; G16B through G16D are implemented
+foundations; G16F/G16F.1 implement security runtime slice 1; G16G implements
+runtime slice 2 and leaves `g16g0003` as the current three-revision security head.
+G16H closes the Auth0/public verified-email registration architecture only.
+Authentication database mutation, provider-neutral services, Auth0 adapter,
+runtime/BFF composition, source runtimes, and hosted deployment remain not
+approved and not implemented.
 
-The exact OIDC vendor is not required to freeze or later implement the bounded
-RLS design: that work requires one trusted internal user UUID and separate
-authenticated versus pre-auth transactions. Exact vendor selection is required
-before tenant/application creation, issuer/audience/client configuration,
-redirect-URI registration, hosted region/data-residency acceptance, email-
-verification ownership, recovery behavior, and provider-specific logout.
+G16H now selects Auth0 Customer Identity Cloud without creating a tenant or
+application. Its exact future issuer/audience/client values, redirect URI, hosted
+region, commercial plan, and credentials remain deployment-time configuration
+that must pass the G16H acceptance contract before runtime composition.
 
-OIDC/email/session planning and provider-method planning remain parallel tracks.
+Authentication implementation and provider-method planning remain parallel tracks.
 Provider-method decisions do not depend on authentication implementation. Final
 provider runtime requires its accepted method, the ownership/RLS and
 authentication foundations, user ownership, secrets, quota/cost ownership, and
@@ -723,9 +732,12 @@ report family/Source Record runtime, current-report-family mutation, source
 fallback, crawler, scraper, repository-visibility transition, version bump, tag,
 or GitHub Release.
 
-G15 does not select a cloud vendor, managed PostgreSQL provider, OIDC vendor,
-email provider, deployment platform, exact database or package version, billing
-model, organization model, object-storage vendor, or background-job technology.
+G15 originally selected no exact OIDC or email provider. G16H prospectively
+selects Auth0 Customer Identity Cloud and Resend only as Auth0's production email
+delivery transport; it creates/configures neither. A GMI-originated notification
+provider remains deferred. Cloud, managed PostgreSQL, deployment, exact package,
+billing, organization, object-storage, and background-job vendors remain
+unselected.
 
 ## 18. Verification boundary
 

@@ -10,15 +10,19 @@ regenerate the exact saved scope; bounded Custom Analysis remains secondary.
 
 **Selected revised-v1.0 target:** **Bounded Hosted Research Workspace v1.0** under
 **Model H — Privately Hosted Individual-Account v1.0**. It is a privately hosted
-React + FastAPI product with invite-only individual accounts, managed OIDC-
-compatible authentication through a FastAPI BFF, server-side opaque sessions,
-and PostgreSQL primary persistence. These are selected targets, not demonstrated
-or shipped capability.
+React + FastAPI product with public verified-email self-registration into private
+owner-isolated individual workspaces. Auth0 Customer Identity Cloud is the
+selected managed email/password OIDC provider; the FastAPI BFF owns server-side
+opaque sessions, and PostgreSQL is selected primary persistence. These are
+selected targets, not demonstrated or shipped capability. Repository visibility
+remains a separate Gate-4 decision.
 
 OpenCritic, IsThereAnyDeal, and Gamalytic are conditional selected-source targets.
 They require separate provider-method, commercial-use, attribution, retention,
 runtime, and live-acceptance gates; none is implemented. G15 is the current v1.0
-planning authority. G13 remains closed historical planning authority.
+planning authority. G16H is its subordinate managed-OIDC/public-registration
+architecture authority and remains planning only. G13 remains closed historical
+planning authority.
 
 **Predecessor evolution direction:** enter a game name and receive a trustworthy,
 traceable, downloadable game research report that can be refined when needed.
@@ -427,8 +431,10 @@ source targets remain conditional.
   reports continuity surface are shipped, including explicit metadata-v2 same-
   scope regeneration and immutable lineage. The selected revised-v1.0 promise is
   **Bounded Hosted Research Workspace v1.0** under **Model H — Privately Hosted
-  Individual-Account v1.0**; that hosted/account target is planning, not the
-  current demonstrated runtime, and scope-changing refinement remains future work.
+  Individual-Account v1.0**. Its public verified-email self-registration and
+  private owner-isolated workspace use the selected Auth0 email/password OIDC
+  boundary; that hosted/account target is planning, not the current demonstrated
+  runtime, and scope-changing refinement remains future work.
 - **Why is it not a chatbot wrapper?** Structured inputs, typed contracts,
   deterministic analyzers, citation validation, and exportable outputs define
   the interaction.

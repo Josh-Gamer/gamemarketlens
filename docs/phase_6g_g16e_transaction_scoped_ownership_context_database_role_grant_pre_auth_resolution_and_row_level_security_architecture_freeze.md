@@ -22,6 +22,11 @@ implemented runtime slice 1 and
 implemented runtime slice 2. G16E remains the design authority; authentication
 and application composition remain unimplemented.
 
+[G16H](phase_6g_g16h_managed_oidc_provider_selection_verified_email_self_registration_opaque_session_cookie_csrf_and_account_lifecycle_architecture_freeze.md)
+is the later subordinate authentication/provider planning authority. It selects
+Auth0 Customer Identity Cloud and public verified-email self-registration while
+leaving authentication runtime and application composition unimplemented.
+
 G16E is the subordinate current authority for transaction-scoped internal owner
 context, database access classes, stable capability-role topology, role and grant
 ownership, pre-auth lookup functions and projections, four-table RLS, table-owner
@@ -127,10 +132,13 @@ four-table RLS and pre-auth functions become migration authority.
 | G16F runtime slice 1 — Database Capability Roles, Transaction-Local Owner Context, and UoW/Session-Family Foundation | Credential-free role manifest; task-database role provisioning; separate authenticated/pre-auth/operator session families; transaction-local context helper; authenticated UoW plumbing; pre-auth function-only interface; real PostgreSQL role/context/pool acceptance | Closed; no RLS, production function, authentication, or composition |
 | G16F.1 correction — Migration Executor, Function-Owner Role Transition, and Schema-Privilege Feasibility | Exact migration-login → schema-owner → function-owner `SET` chain; database/schema privilege requirements; synthetic ownership-mechanics acceptance | Closed; zero Alembic revision and zero production function |
 | G16G runtime slice 2 — Four-Table RLS, Pre-Auth Projection Functions, and Cross-User Security Acceptance | One linear revision after `g16c0002`; four-table ENABLE/FORCE RLS; exact policies and grants; three pre-auth functions; function ownership/EXECUTE; cross-user, search-path, pool, concurrency, lifecycle, and cleanup acceptance | Closed and implemented; no authentication, operator function, or composition |
+| G16H authentication/provider architecture | Auth0 selection; public verified-email self-registration; issuer+subject identity; opaque session, Cookie/CSRF, lifecycle, future auth mutations/BFF sequencing | Closed planning; no tenant, migration, role, function, route, Cookie, or runtime |
 
 G16F/G16F.1 include no table RLS rollout, authentication runtime, or FastAPI
 composition. G16G implements the separately approved database-security slice but
 includes no OIDC, login, cookie, CSRF, operator function, or FastAPI composition.
+The G16G invitation table/resolver are implemented but dormant; G16H's ordinary
+self-registration never reads or consumes them.
 
 ## 5. Threat and trust boundaries
 
@@ -886,15 +894,11 @@ runs none of this.
 
 ## 25. Authentication sequencing
 
-Exact OIDC-vendor selection is not required before RLS architecture or a bounded
-RLS runtime implementation. RLS requires one trusted internal user UUID,
-authenticated versus pre-auth transaction classes, explicit owner predicates,
-and role/grant separation.
-
-Exact IdP selection is required before tenant/application creation,
-issuer/audience/client configuration, redirect-URI registration, hosted region/
-data-residency acceptance, email-verification ownership, password reset/recovery,
-and provider-specific logout.
+Exact OIDC-vendor selection was not required before RLS architecture or its
+bounded runtime implementation. G16F/G16F.1 and G16G now implement both G16E
+runtime slices. G16H later selects Auth0 Customer Identity Cloud and the public
+verified-email self-registration architecture without creating a tenant,
+application, or runtime.
 
 The frozen sequence is:
 
@@ -902,20 +906,22 @@ The frozen sequence is:
 G16E security architecture freeze
 → G16F runtime slice 1: role/context/UoW and pool-family foundation — Closed
 → G16F.1 migration/function-owner feasibility correction — Closed
-→ future runtime slice 2: RLS/pre-auth functions/real-database isolation acceptance
+→ G16G runtime slice 2: RLS/pre-auth functions/real-database isolation acceptance — Closed
+→ G16H Auth0/public verified-email self-registration architecture — Closed planning
 
 in parallel:
-managed OIDC provider selection
-email provider selection
-hosted-region/data-residency selection
-detailed OIDC/session/cookie/CSRF architecture
+OpenCritic method planning
+later IsThereAnyDeal method decision
+later Gamalytic method decision
 
-after both paths join:
-invitation service
+future authentication path:
+authentication database mutation foundation
+provider-neutral OIDC/session/CSRF services
+Auth0 adapter
+public registration and first verified-login activation
 OIDC authorization-code callback
 state/nonce/PKCE
 issuer/audience/client validation
-first-login identity binding and internal user creation
 application-session issuance and rotation/revocation
 cookie and CSRF enforcement
 authorization service
@@ -927,11 +933,12 @@ FastAPI BFF/database composition
 React account experience
 ```
 
-First-login bootstrap, invitation consumption, identity insertion, and session
-insertion database functions remain later authentication architecture/runtime
-scope. G16E invents none. It also does not add public signup, social OAuth,
-organizations, teams, billing, enterprise SSO, JWT in the SPA, user-supplied
-provider keys, ordinary-user mandatory MFA, or support impersonation.
+First verified-login bootstrap, identity insertion, and session insertion database
+functions remain future authentication runtime. G16H selects no invitation
+consumption: `gmi.invitations` and the invitation resolver remain dormant and
+uncomposed. Social OAuth, organizations, teams, billing, enterprise SSO, JWT in
+the SPA, user-supplied provider keys, ordinary-user mandatory MFA, and support
+impersonation remain unselected.
 
 ## 26. Selected-source parallel track
 
@@ -986,8 +993,11 @@ flowchart TD
     G16C["G16C four tables<br/>implemented foundation"]
     G16D["G16D repositories / UoW<br/>implemented foundation"]
     G16E["G16E security architecture<br/>closed planning freeze"]
-    RS1["Future runtime slice 1<br/>not approved / not implemented"]
-    RS2["Future runtime slice 2<br/>not approved / not implemented"]
+    RS1["G16F/G16F.1 runtime slice 1<br/>implemented"]
+    RS2["G16G runtime slice 2<br/>implemented; g16g0003 head"]
+    G16H["G16H Auth0/public-registration architecture<br/>Closed planning; no runtime"]
+    AUTHDB["Future auth DB mutation<br/>not approved / not implemented"]
+    AUTHSVC["Future auth/session services + Auth0 adapter<br/>not approved / not implemented"]
     AUTH["Future auth runtime / BFF composition<br/>not implemented"]
     REPORTS["Future report PostgreSQL<br/>not implemented"]
     PROJECTS["Future Project Records PostgreSQL<br/>not implemented"]
@@ -1000,7 +1010,7 @@ flowchart TD
     GATE4["Future Gate 4<br/>not started"]
     GATE5["Future Gate 5<br/>not started"]
     GATE6["Future Gate 6<br/>not started"]
-    AUTHPLAN["Parallel auth-provider planning"]
+    AUTHPLAN["G16H authentication/provider planning<br/>Closed"]
     OPENCRITIC["Parallel OpenCritic method planning"]
     ITAD["Later IsThereAnyDeal method planning"]
     GAMALYTIC["Later Gamalytic method planning"]
@@ -1012,7 +1022,10 @@ flowchart TD
     G16D --> G16E
     G16E --> RS1
     RS1 --> RS2
-    RS2 --> AUTH
+    RS2 --> G16H
+    G16H --> AUTHDB
+    AUTHDB --> AUTHSVC
+    AUTHSVC --> AUTH
     AUTH --> REPORTS
     REPORTS --> PROJECTS
     PROJECTS --> FSMIG
@@ -1027,13 +1040,15 @@ flowchart TD
 
     G15 --> AUTHPLAN
     G16E --> AUTHPLAN
+    AUTHPLAN --> G16H
     G15 --> OPENCRITIC
     G16E --> OPENCRITIC
     OPENCRITIC --> ITAD
     ITAD --> GAMALYTIC
 ```
 
-Source runtime joins only after its separate method, ownership/RLS,
+Both G16E security runtime slices are implemented; G16H is planning only. Source
+runtime joins only after its separate method, ownership/RLS,
 authentication, secrets, quota/cost, and persistence contracts are accepted.
 Hosted deployment joins only after the selected database, authentication, source,
 filesystem-migration, and recovery work is accepted.
@@ -1065,6 +1080,12 @@ G16G now implements the approved RLS/grant/pre-auth-function subset. Nothing her
 means PostgreSQL-backed FastAPI, login, session issuance, operator functions, a
 managed database/IdP, OpenCritic, IsThereAnyDeal, Gamalytic, Dockerized product
 architecture, or Gate 2 exists.
+
+G16H prospectively selects Auth0 Customer Identity Cloud and public verified-
+email self-registration as planning authority only. The implemented invitation
+table/function remain dormant and uncomposed; ordinary registration has no
+invitation lookup or exchange. No G16E/G16G RLS, grant, projection, migration, or
+verification fact is changed.
 
 ## 30. Verification boundary
 
@@ -1149,6 +1170,7 @@ status correction changes only `PROJECT_HANDOFF.md` and
 branch, force push, merge commit, tag action, Release action, or repository
 metadata action.
 
-Delivery closes only G16E planning/security architecture. Runtime slice 1,
-runtime slice 2, authentication runtime, and Gate 2 remain not approved and not
-started.
+Delivery closed only G16E planning/security architecture at that time. G16F/
+G16F.1 and G16G later implemented its two security slices; G16H later closes only
+authentication/provider planning. Authentication mutation/runtime, FastAPI BFF
+composition, and Gate 2 remain not approved and not started.

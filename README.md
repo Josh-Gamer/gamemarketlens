@@ -37,9 +37,12 @@ analysis/inference, and analyst decisions separate.
   FastAPI operations / 30 health capabilities described below.
 - **Selected revised-v1.0 target:** **Bounded Hosted Research Workspace v1.0**
   under **Model H — Privately Hosted Individual-Account v1.0**: a privately
-  hosted React + FastAPI product with invite-only individual accounts.
-  Managed OIDC-compatible authentication through a FastAPI BFF and PostgreSQL
-  primary persistence are selected v1.0 targets; neither is shipped.
+  hosted React + FastAPI product with public verified-email self-registration
+  into private owner-isolated individual workspaces. Auth0 Customer Identity
+  Cloud is the selected managed email/password OIDC provider; authentication
+  remains behind a FastAPI BFF with opaque sessions. PostgreSQL primary
+  persistence is also selected. None of this account/hosted behavior is shipped,
+  and repository visibility remains a separate Gate-4 decision.
 - **Conditional selected-source targets:** OpenCritic, IsThereAnyDeal, and
   Gamalytic are selected for provider-specific evaluation and implementation
   before v1.0. Inclusion remains conditional on separate method, commercial-use,
@@ -47,6 +50,9 @@ analysis/inference, and analyst decisions separate.
 
 The canonical current decision and revised gates are recorded in
 [Phase 6G-G15](docs/phase_6g_g15_v1_0_operating_model_authentication_postgresql_and_selected_source_portfolio_rebaseline.md).
+[Phase 6G-G16H](docs/phase_6g_g16h_managed_oidc_provider_selection_verified_email_self_registration_opaque_session_cookie_csrf_and_account_lifecycle_architecture_freeze.md)
+is the subordinate authentication/provider architecture authority; it selects no
+current runtime.
 [G13](docs/phase_6g_g13_v1_0_product_scope_local_first_operating_model_and_post_v1_hosted_postgresql_direction_freeze.md)
 is retained as closed historical planning authority. The current shipped product
 remains the local runtime documented below; G15 planning is not implementation.
@@ -679,10 +685,12 @@ reopen/download/delete, metadata-v2 exact-scope regeneration, and immutable
 lineage are shipped over the unchanged seven bounded selected-game families.
 
 **Selected revised-v1.0 target:** **Bounded Hosted Research Workspace v1.0**
-under **Model H — Privately Hosted Individual-Account v1.0**. Managed OIDC-
-compatible authentication through a FastAPI BFF, PostgreSQL using SQLAlchemy 2.x,
-psycopg 3 and Alembic, per-user ownership, filesystem import, and hosted security/
-operations foundations are selected targets and are not implemented.
+under **Model H — Privately Hosted Individual-Account v1.0**. Public verified-
+email self-registration through the selected Auth0 Customer Identity Cloud email/
+password flow, private owner-isolated workspaces, FastAPI BFF opaque sessions,
+PostgreSQL using SQLAlchemy 2.x, psycopg 3 and Alembic, per-user ownership,
+filesystem import, and hosted security/operations foundations are selected
+targets and are not implemented. Repository visibility remains undecided.
 
 OpenCritic, IsThereAnyDeal, and Gamalytic are conditional selected-source targets,
 in that implementation order. The minimum credible release requires at least one
@@ -691,6 +699,7 @@ all three. Gate 2 remains mandatory and not started, after the required auth,
 database, source-method, source-runtime, migration, and hosted-deployment work.
 
 See the [current G15 planning authority](docs/phase_6g_g15_v1_0_operating_model_authentication_postgresql_and_selected_source_portfolio_rebaseline.md),
+the [G16H authentication/provider architecture freeze](docs/phase_6g_g16h_managed_oidc_provider_selection_verified_email_self_registration_opaque_session_cookie_csrf_and_account_lifecycle_architecture_freeze.md),
 the [historical G13 decision](docs/phase_6g_g13_v1_0_product_scope_local_first_operating_model_and_post_v1_hosted_postgresql_direction_freeze.md),
 [G0 predecessor north-star planning](docs/game_name_to_automatic_research_report_north_star_rebaseline_planning.md),
 and [milestone history](docs/history/milestone_history.md).
