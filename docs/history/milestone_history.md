@@ -29,6 +29,74 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G16F delivered
+
+G16F is the approved bounded backend security-foundation slice from pushed
+`main` `a48bc103960d35949ead064ed3c4338aa04cb1b8`, title `docs: record Phase
+6G-G16E push status`, tree `4ca9e29d28e10e986a0a6f97d92ab2bc3da80733`,
+sole parent `fee7ee0e56c8c1bfb31ee0e5eb7569e37db1c66a`. Native/direct/
+GitHub authority, clean worktrees, ahead/behind `0/0`, and fixed v0.9 tag/Release
+identity agreed before delivery; pushed `main` did not move.
+
+The [G16F authority](../phase_6g_g16f_database_capability_roles_transaction_local_owner_context_and_uow_session_family_foundation.md)
+implements the credential-free six-role capability manifest and four membership
+classes, typed authenticated/pre-auth/operator Session families over distinct
+caller-owned Engines, exact transaction-local owner context, three restricted
+authenticated ports and owner-bound facades, one authenticated owner-bound UoW,
+three immutable UTC-normalized pre-auth projections, a function-only pre-auth
+interface, and task-cluster role/context/pool acceptance. The broad G16D ports,
+adapters, and UoW remain unchanged.
+
+G16F creates roles only inside its exclusive task-owned verifier cluster. It
+creates no deployed role, application grant, RLS policy, database function,
+migration, authentication, FastAPI composition, persistence cutover, provider
+runtime, hosted deployment, or Gate 2 work. The current filesystem runtime remains
+exactly 30 operations and 30 health capabilities; Alembic remains root
+`g16b0001`, head `g16c0002`, two revisions, and four domain tables. G16E runtime
+slice 2 remains not approved and not started.
+
+Repository Environment Setup and `pip check` passed. Ruff format/lint passed 244
+files; strict mypy passed 232 files; the focused suite passed 111 tests; and clean
+plus exact nine-variable-hostile full pytest each passed 2,457 tests. Clean and
+hostile offline CLI each passed seven paths/eight outputs with zero provider
+calls. Alembic graph/offline SQL, exact 30/30 inventory, and missing/unreachable
+database no-connect startup probes passed.
+
+The zero-skip real PostgreSQL 18.6 verifier passed the retained G16B–G16D matrix
+and the new role manifest/provisioning/attributes/membership, Session-family,
+transaction-local context, commit/rollback/exception/savepoint/failed-transaction
+clearing, physical pool reuse, authenticated-UoW initialization, pre-auth
+interface, role cleanup, and database cleanup matrix. Every task role, credential,
+database object, Session/Engine, Docker artifact, listener, environment value, and
+repository-external task root was removed. Frontend, WebExtension, browser,
+authentication, RLS/function, provider, deployment, backup/restore/PITR, and Gate
+2 checks were **OMITTED — NOT PASSED**.
+
+The material commit is `580b060b343ae5bb0581ff07a69f3794dc047918`
+(`feat: add transaction-scoped ownership context`), tree
+`03fb5b475b05d256199a5735b04bc72c32c5986f`, sole parent
+`a48bc103960d35949ead064ed3c4338aa04cb1b8`. Its exact 22-file diff is
+3,111 insertions and 18 deletions: `AGENTS.md` 15/1; backend README 15/4;
+authenticated ports 67/0; PostgreSQL exports 38/0; authenticated facades 139/0;
+owner context 38/0; role manifest 78/0; Session families 85/0; authenticated UoW
+202/0; pre-auth contracts 120/0; UoW protocols 35/0; authenticated-port tests
+41/0; authenticated-facade tests 126/0; verifier tests 63/5; owner-context tests
+66/0; role tests 58/0; Session-family tests 97/0; UoW tests 260/1; pre-auth tests
+178/0; verifier 1,015/7; architecture 53/0; and G16F authority 322/0.
+
+Clean local `main` fast-forwarded directly; the first push advanced only `main`;
+native fresh-fetch, local/tracking/direct remote, and GitHub read-back aligned on
+the exact material metadata, path/statistics, ahead/behind `0/0`, and clean
+worktrees. The feature branch remained local-only and remote-absent. Fixed v0.9
+tag object/target and Release `370723421` remained unchanged, latest, non-draft,
+non-prerelease, and asset-free.
+
+No command-scoped Git recovery, pull request, merge commit, force push, remote
+feature branch, tag, Release, asset, or metadata action occurred. This compact
+correction changes exactly this history and `PROJECT_HANDOFF.md` with title
+`docs: record Phase 6G-G16F push status`. Its own final pushed SHA is intentionally
+not self-recorded; second-push read-back is the non-recursive final authority.
+
 ## Phase 6G-G16E delivered
 
 G16E is the approved docs-only, planning-only database-security architecture
