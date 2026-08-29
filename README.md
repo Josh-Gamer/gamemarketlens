@@ -42,7 +42,9 @@ analysis/inference, and analyst decisions separate.
   Cloud is the selected managed email/password OIDC provider; authentication
   remains behind a FastAPI BFF with opaque sessions. PostgreSQL primary
   persistence is also selected. None of this account/hosted behavior is shipped,
-  and repository visibility remains a separate Gate-4 decision.
+  and repository visibility remains a separate Gate-4 decision. G16K implements
+  only the uncomposed AuthDB-1 persistence/security foundation; it does not make
+  the hosted account behavior current application capability.
 - **Conditional selected-source targets:** OpenCritic, IsThereAnyDeal, and
   Gamalytic are selected for provider-specific evaluation and implementation
   before v1.0. Inclusion remains conditional on separate method, commercial-use,
@@ -54,10 +56,12 @@ The canonical current decision and revised gates are recorded in
 is the subordinate authentication/provider architecture authority; it selects no
 current runtime.
 [Phase 6G-G16J](docs/phase_6g_g16j_authentication_database_mutation_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
-is the closed planning-only authentication-database decomposition and exact
-future first-migration contract. Its AuthDB-1 runtime is unapproved,
-unimplemented, and not started; the invitation-free `g16i0004` head and the
-filesystem-backed 30/30 application remain current.
+is the closed authentication-database decomposition and exact first-migration
+contract. [Phase 6G-G16K](docs/phase_6g_g16k_authentication_capability_oidc_attempt_and_minimal_security_audit_foundation.md)
+implements its bounded AuthDB-1 persistence/security foundation at `g16j0005`,
+but does not connect it to FastAPI or provide login, registration, Cookie,
+session, or Auth0 behavior. The filesystem-backed 30/30 application remains
+current; AuthDB-2 is unapproved and not started.
 [G13](docs/phase_6g_g13_v1_0_product_scope_local_first_operating_model_and_post_v1_hosted_postgresql_direction_freeze.md)
 is retained as closed historical planning authority. The current shipped product
 remains the local runtime documented below; G15 planning is not implementation.

@@ -21,8 +21,10 @@ from game_market_intel.storage.postgresql import (
     POSTGRESQL_SCHEMA,
     ApplicationSessionRow,
     ExternalIdentityRow,
+    OidcAuthorizationAttemptRow,
     PostgresqlBase,
     PostgresqlConfigurationError,
+    SecurityAuditEventRow,
     UserRow,
     create_postgresql_engine,
     create_postgresql_session_factory,
@@ -40,11 +42,15 @@ def test_metadata_foundation_has_exact_account_tables_and_is_deterministic() -> 
     assert set(POSTGRESQL_METADATA.tables) == {
         "gmi.application_sessions",
         "gmi.external_identities",
+        "gmi.oidc_authorization_attempts",
+        "gmi.security_audit_events",
         "gmi.users",
     }
     assert {mapper.class_ for mapper in PostgresqlBase.registry.mappers} == {
         ApplicationSessionRow,
         ExternalIdentityRow,
+        OidcAuthorizationAttemptRow,
+        SecurityAuditEventRow,
         UserRow,
     }
     assert PostgresqlBase.metadata is POSTGRESQL_METADATA

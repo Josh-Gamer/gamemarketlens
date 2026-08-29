@@ -39,6 +39,19 @@ class PreAuthPostgresqlSessionFactory:
         return "PreAuthPostgresqlSessionFactory()"
 
 
+class AuthPostgresqlSessionFactory:
+    __slots__ = ("_session_factory",)
+
+    def __init__(self, session_factory: sessionmaker[Session]) -> None:
+        self._session_factory = session_factory
+
+    def __call__(self) -> Session:
+        return self._session_factory()
+
+    def __repr__(self) -> str:
+        return "AuthPostgresqlSessionFactory()"
+
+
 class OperatorPostgresqlSessionFactory:
     __slots__ = ("_session_factory",)
 
@@ -56,6 +69,7 @@ class OperatorPostgresqlSessionFactory:
 class PostgresqlSecuritySessionFactories:
     authenticated: AuthenticatedPostgresqlSessionFactory = field(repr=False)
     pre_auth: PreAuthPostgresqlSessionFactory = field(repr=False)
+    auth: AuthPostgresqlSessionFactory = field(repr=False)
     operator: OperatorPostgresqlSessionFactory = field(repr=False)
 
     def __repr__(self) -> str:
@@ -65,11 +79,17 @@ class PostgresqlSecuritySessionFactories:
 def create_postgresql_security_session_factories(
     authenticated_engine: Engine,
     pre_auth_engine: Engine,
+    auth_engine: Engine,
     operator_engine: Engine,
 ) -> PostgresqlSecuritySessionFactories:
-    """Create three lazy Session families over three caller-owned Engines."""
+    """Create four lazy Session families over four caller-owned Engines."""
 
-    engines = (authenticated_engine, pre_auth_engine, operator_engine)
+    engines = (
+        authenticated_engine,
+        pre_auth_engine,
+        auth_engine,
+        operator_engine,
+    )
     if len({id(engine) for engine in engines}) != len(engines):
         raise PersistenceValidationError()
     return PostgresqlSecuritySessionFactories(
@@ -78,6 +98,9 @@ def create_postgresql_security_session_factories(
         ),
         pre_auth=PreAuthPostgresqlSessionFactory(
             create_postgresql_session_factory(pre_auth_engine)
+        ),
+        auth=AuthPostgresqlSessionFactory(
+            create_postgresql_session_factory(auth_engine)
         ),
         operator=OperatorPostgresqlSessionFactory(
             create_postgresql_session_factory(operator_engine)

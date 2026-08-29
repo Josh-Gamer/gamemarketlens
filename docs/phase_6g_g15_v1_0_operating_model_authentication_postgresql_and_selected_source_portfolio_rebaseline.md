@@ -800,3 +800,11 @@ asset, repository-metadata action, provider execution, credential access, or
 runtime change is part of G15.
 
 Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## Later G16K implementation relationship
+
+[G16K](phase_6g_g16k_authentication_capability_oidc_attempt_and_minimal_security_audit_foundation.md)
+later implements only G16J's AuthDB-1 database/persistence foundation. This does
+not alter Model H, the selected source portfolio, the filesystem-backed 30/30
+application, or the decision-time facts in this document; it is not a login or
+registration capability.

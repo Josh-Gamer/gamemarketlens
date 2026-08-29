@@ -1074,3 +1074,11 @@ commit, force push, tag/Release, or metadata action is authorized.
 Outcome A closes G16H planning only. Authentication database mutation, OIDC/
 session services, Auth0 adapter, BFF composition, React account experience,
 hosted acceptance, and Gate 2 remain not approved and not started.
+
+## Later G16K implementation relationship
+
+[G16K](phase_6g_g16k_authentication_capability_oidc_attempt_and_minimal_security_audit_foundation.md)
+later implements only the exact AuthDB-1 persistence/security foundation and
+advances the database head to `g16j0005`. G16H's Auth0, opaque-session,
+Cookie/CSRF, and account-lifecycle choices remain future composition; no provider
+request, login, registration, user, or session issuance is implemented.

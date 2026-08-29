@@ -650,3 +650,10 @@ path with four material Markdown paths and a later compact two-file pushed-statu
 correction. It is not Release-qualified and changes no runtime artifact.
 
 Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## Later G16K implementation relationship
+
+[G16K](phase_6g_g16k_authentication_capability_oidc_attempt_and_minimal_security_audit_foundation.md)
+later implements the separately approved AuthDB-1 boundary at `g16j0005`. It
+remains uncomposed and does not change G16A's canonical-artifact or filesystem-
+migration decisions, nor does it provide user-facing authentication.

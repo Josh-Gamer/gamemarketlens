@@ -1093,3 +1093,11 @@ action is part of G16J. When both pushes and final reconciliation succeed, G16J
 planning/decomposition is **Closed**. AuthDB-1 remains eligible only after
 separate explicit approval, with no final phase number, no generated runtime
 prompt, and no implementation started.
+
+## 35. Later G16K implementation relationship
+
+[G16K](phase_6g_g16k_authentication_capability_oidc_attempt_and_minimal_security_audit_foundation.md)
+later implements AuthDB-1 exactly at the frozen `g16j0005` identity. G16J
+remains Closed planning authority and every decision-time statement above remains
+historical. G16K does not implement or approve AuthDB-2, AuthDB-3, or AuthDB-4;
+those slices remain unapproved and not started.

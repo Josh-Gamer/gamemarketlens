@@ -1,0 +1,516 @@
+"""Function-only PostgreSQL gateway for the bounded AuthDB-1 surface."""
+
+from __future__ import annotations
+
+import re
+import unicodedata
+from collections.abc import Callable, Mapping
+from datetime import UTC, datetime, timedelta
+from typing import TypeVar, cast
+from uuid import UUID
+
+from sqlalchemy import Boolean, DateTime, Integer, LargeBinary, Text, bindparam, text
+from sqlalchemy.dialects.postgresql import UUID as POSTGRESQL_UUID
+from sqlalchemy.engine import RowMapping
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
+from sqlalchemy.sql.selectable import TextualSelect
+
+from game_market_intel.storage.auth import (
+    OidcAuthorizationAttemptCleanupResult,
+    OidcAuthorizationAttemptConsumeResult,
+    OidcAuthorizationAttemptCreateResult,
+    OidcAuthorizationAttemptFailureResult,
+    OidcAuthorizationConsumeOutcome,
+    OidcAuthorizationFailureCategory,
+    OidcAuthorizationFailureOutcome,
+    OidcAuthorizationIntent,
+)
+from game_market_intel.storage.persistence_errors import PersistenceValidationError
+from game_market_intel.storage.postgresql.error_translation import (
+    translate_postgresql_error,
+)
+
+_T = TypeVar("_T")
+_KEY_ID = re.compile(r"^[A-Za-z0-9_-]{1,16}$")
+_RETURN_DESTINATION = re.compile(r"^[a-z][a-z0-9_]{0,63}$")
+_INTENTS = frozenset({"sign_in", "sign_up", "operator_step_up"})
+_POST_CONSUME_FAILURES = frozenset(
+    {
+        "callback_rejected",
+        "provider_unavailable",
+        "provider_rejected",
+        "token_validation_failed",
+        "sealed_verifier_unavailable",
+    }
+)
+
+_CREATE_KEYS = (
+    "authorization_attempt_id",
+    "created_at",
+    "expires_at",
+    "replayed",
+)
+_CONSUME_KEYS = (
+    "outcome",
+    "authorization_attempt_id",
+    "provider_issuer",
+    "client_identity",
+    "intent",
+    "nonce_digest",
+    "sealed_pkce_verifier",
+    "sealing_key_id",
+    "return_destination",
+    "created_at",
+    "expires_at",
+    "consumed_at",
+)
+_FAILURE_KEYS = ("outcome", "failed_at", "replayed")
+_CLEANUP_KEYS = ("deleted_count",)
+
+_CREATE_STATEMENT = (
+    text(
+        """
+SELECT * FROM gmi.create_oidc_authorization_attempt(
+    :p_authorization_attempt_id,
+    :p_handle_digest,
+    :p_provider_issuer,
+    :p_client_identity,
+    :p_intent,
+    :p_state_digest,
+    :p_nonce_digest,
+    :p_sealed_pkce_verifier,
+    :p_sealing_key_id,
+    :p_return_destination,
+    :p_created_at,
+    :p_expires_at,
+    :p_correlation_id,
+    :p_authorization_started_event_id,
+    :p_self_registration_started_event_id
+)
+"""
+    )
+    .bindparams(
+        bindparam("p_authorization_attempt_id", type_=POSTGRESQL_UUID(as_uuid=True)),
+        bindparam("p_handle_digest", type_=LargeBinary()),
+        bindparam("p_provider_issuer", type_=Text()),
+        bindparam("p_client_identity", type_=Text()),
+        bindparam("p_intent", type_=Text()),
+        bindparam("p_state_digest", type_=LargeBinary()),
+        bindparam("p_nonce_digest", type_=LargeBinary()),
+        bindparam("p_sealed_pkce_verifier", type_=LargeBinary()),
+        bindparam("p_sealing_key_id", type_=Text()),
+        bindparam("p_return_destination", type_=Text()),
+        bindparam("p_created_at", type_=DateTime(timezone=True)),
+        bindparam("p_expires_at", type_=DateTime(timezone=True)),
+        bindparam("p_correlation_id", type_=POSTGRESQL_UUID(as_uuid=True)),
+        bindparam(
+            "p_authorization_started_event_id",
+            type_=POSTGRESQL_UUID(as_uuid=True),
+        ),
+        bindparam(
+            "p_self_registration_started_event_id",
+            type_=POSTGRESQL_UUID(as_uuid=True),
+        ),
+    )
+    .columns(
+        authorization_attempt_id=POSTGRESQL_UUID(as_uuid=True),
+        created_at=DateTime(timezone=True),
+        expires_at=DateTime(timezone=True),
+        replayed=Boolean(),
+    )
+)
+
+_CONSUME_STATEMENT = (
+    text(
+        """
+SELECT * FROM gmi.consume_oidc_authorization_attempt(
+    :p_handle_digest,
+    :p_state_digest,
+    :p_observed_at,
+    :p_audit_event_id,
+    :p_correlation_id
+)
+"""
+    )
+    .bindparams(
+        bindparam("p_handle_digest", type_=LargeBinary()),
+        bindparam("p_state_digest", type_=LargeBinary()),
+        bindparam("p_observed_at", type_=DateTime(timezone=True)),
+        bindparam("p_audit_event_id", type_=POSTGRESQL_UUID(as_uuid=True)),
+        bindparam("p_correlation_id", type_=POSTGRESQL_UUID(as_uuid=True)),
+    )
+    .columns(
+        outcome=Text(),
+        authorization_attempt_id=POSTGRESQL_UUID(as_uuid=True),
+        provider_issuer=Text(),
+        client_identity=Text(),
+        intent=Text(),
+        nonce_digest=LargeBinary(),
+        sealed_pkce_verifier=LargeBinary(),
+        sealing_key_id=Text(),
+        return_destination=Text(),
+        created_at=DateTime(timezone=True),
+        expires_at=DateTime(timezone=True),
+        consumed_at=DateTime(timezone=True),
+    )
+)
+
+_FAILURE_STATEMENT = (
+    text(
+        """
+SELECT * FROM gmi.record_oidc_authorization_attempt_failure(
+    :p_authorization_attempt_id,
+    :p_failure_category,
+    :p_observed_at,
+    :p_audit_event_id,
+    :p_correlation_id
+)
+"""
+    )
+    .bindparams(
+        bindparam("p_authorization_attempt_id", type_=POSTGRESQL_UUID(as_uuid=True)),
+        bindparam("p_failure_category", type_=Text()),
+        bindparam("p_observed_at", type_=DateTime(timezone=True)),
+        bindparam("p_audit_event_id", type_=POSTGRESQL_UUID(as_uuid=True)),
+        bindparam("p_correlation_id", type_=POSTGRESQL_UUID(as_uuid=True)),
+    )
+    .columns(
+        outcome=Text(),
+        failed_at=DateTime(timezone=True),
+        replayed=Boolean(),
+    )
+)
+
+_CLEANUP_STATEMENT = (
+    text(
+        """
+SELECT * FROM gmi.cleanup_oidc_authorization_attempts(
+    :p_observed_at,
+    :p_max_rows
+)
+"""
+    )
+    .bindparams(
+        bindparam("p_observed_at", type_=DateTime(timezone=True)),
+        bindparam("p_max_rows", type_=Integer()),
+    )
+    .columns(deleted_count=Integer())
+)
+
+
+def _uuid(value: object) -> UUID:
+    if not isinstance(value, UUID):
+        raise PersistenceValidationError()
+    return value
+
+
+def _optional_uuid(value: object) -> UUID | None:
+    if value is None:
+        return None
+    return _uuid(value)
+
+
+def _utc(value: object) -> datetime:
+    if (
+        not isinstance(value, datetime)
+        or value.tzinfo is None
+        or value.utcoffset() is None
+    ):
+        raise PersistenceValidationError()
+    return value.astimezone(UTC)
+
+
+def _optional_utc(value: object) -> datetime | None:
+    if value is None:
+        return None
+    return _utc(value)
+
+
+def _bytes(value: object, length: int) -> bytes:
+    if type(value) is not bytes or len(value) != length:
+        raise PersistenceValidationError()
+    return memoryview(value).tobytes()
+
+
+def _optional_bytes(value: object, length: int) -> bytes | None:
+    if value is None:
+        return None
+    return _bytes(value, length)
+
+
+def _bounded_text(value: object, maximum_bytes: int) -> str:
+    if type(value) is not str or value != value.strip():
+        raise PersistenceValidationError()
+    try:
+        byte_length = len(value.encode("utf-8"))
+    except UnicodeEncodeError:
+        raise PersistenceValidationError() from None
+    if not 1 <= byte_length <= maximum_bytes or any(
+        unicodedata.category(character) == "Cc" for character in value
+    ):
+        raise PersistenceValidationError()
+    return value
+
+
+def _optional_text(value: object, maximum_bytes: int) -> str | None:
+    if value is None:
+        return None
+    return _bounded_text(value, maximum_bytes)
+
+
+def _intent(value: object) -> OidcAuthorizationIntent:
+    if type(value) is not str or value not in _INTENTS:
+        raise PersistenceValidationError()
+    return cast(OidcAuthorizationIntent, value)
+
+
+def _optional_intent(value: object) -> OidcAuthorizationIntent | None:
+    if value is None:
+        return None
+    return _intent(value)
+
+
+def _bool(value: object) -> bool:
+    if type(value) is not bool:
+        raise PersistenceValidationError()
+    return value
+
+
+def _integer(value: object, *, minimum: int, maximum: int) -> int:
+    if type(value) is not int or not minimum <= value <= maximum:
+        raise PersistenceValidationError()
+    return value
+
+
+def _project_create(row: RowMapping) -> OidcAuthorizationAttemptCreateResult:
+    return OidcAuthorizationAttemptCreateResult(
+        authorization_attempt_id=_uuid(row["authorization_attempt_id"]),
+        created_at=_utc(row["created_at"]),
+        expires_at=_utc(row["expires_at"]),
+        replayed=_bool(row["replayed"]),
+    )
+
+
+def _project_consume(row: RowMapping) -> OidcAuthorizationAttemptConsumeResult:
+    raw_outcome = row["outcome"]
+    if raw_outcome not in ("consumed", "unavailable"):
+        raise PersistenceValidationError()
+    return OidcAuthorizationAttemptConsumeResult(
+        outcome=cast(OidcAuthorizationConsumeOutcome, raw_outcome),
+        authorization_attempt_id=_optional_uuid(row["authorization_attempt_id"]),
+        provider_issuer=_optional_text(row["provider_issuer"], 2048),
+        client_identity=_optional_text(row["client_identity"], 255),
+        intent=_optional_intent(row["intent"]),
+        nonce_digest=_optional_bytes(row["nonce_digest"], 32),
+        sealed_pkce_verifier=_optional_bytes(row["sealed_pkce_verifier"], 61),
+        sealing_key_id=(
+            None
+            if row["sealing_key_id"] is None
+            else _validate_key_id(row["sealing_key_id"])
+        ),
+        return_destination=(
+            None
+            if row["return_destination"] is None
+            else _validate_return_destination(row["return_destination"])
+        ),
+        created_at=_optional_utc(row["created_at"]),
+        expires_at=_optional_utc(row["expires_at"]),
+        consumed_at=_optional_utc(row["consumed_at"]),
+    )
+
+
+def _project_failure(row: RowMapping) -> OidcAuthorizationAttemptFailureResult:
+    raw_outcome = row["outcome"]
+    if raw_outcome not in ("failed", "unavailable"):
+        raise PersistenceValidationError()
+    return OidcAuthorizationAttemptFailureResult(
+        outcome=cast(OidcAuthorizationFailureOutcome, raw_outcome),
+        failed_at=_optional_utc(row["failed_at"]),
+        replayed=_bool(row["replayed"]),
+    )
+
+
+def _project_cleanup(row: RowMapping) -> OidcAuthorizationAttemptCleanupResult:
+    return OidcAuthorizationAttemptCleanupResult(
+        deleted_count=_integer(row["deleted_count"], minimum=0, maximum=500)
+    )
+
+
+def _validate_key_id(value: object) -> str:
+    if type(value) is not str or _KEY_ID.fullmatch(value) is None:
+        raise PersistenceValidationError()
+    return value
+
+
+def _validate_return_destination(value: object) -> str:
+    if type(value) is not str or _RETURN_DESTINATION.fullmatch(value) is None:
+        raise PersistenceValidationError()
+    return value
+
+
+class PostgresqlAuthPersistenceGateway:
+    """Invoke exactly four AuthDB-1 functions through one caller-owned Session."""
+
+    __slots__ = ("_active_guard", "_session")
+
+    def __init__(self, session: Session, active_guard: Callable[[], None]) -> None:
+        self._session = session
+        self._active_guard = active_guard
+
+    def __repr__(self) -> str:
+        return "PostgresqlAuthPersistenceGateway()"
+
+    def _one(
+        self,
+        statement: TextualSelect,
+        parameters: Mapping[str, object],
+        expected_keys: tuple[str, ...],
+        projector: Callable[[RowMapping], _T],
+    ) -> _T:
+        try:
+            rows = self._session.execute(statement, parameters).mappings().all()
+        except SQLAlchemyError as error:
+            raise translate_postgresql_error(error) from None
+        if len(rows) != 1 or tuple(rows[0].keys()) != expected_keys:
+            raise PersistenceValidationError()
+        try:
+            return projector(rows[0])
+        except (KeyError, TypeError, ValueError):
+            raise PersistenceValidationError() from None
+
+    def create_oidc_authorization_attempt(
+        self,
+        *,
+        authorization_attempt_id: UUID,
+        handle_digest: bytes,
+        provider_issuer: str,
+        client_identity: str,
+        intent: OidcAuthorizationIntent,
+        state_digest: bytes,
+        nonce_digest: bytes,
+        sealed_pkce_verifier: bytes,
+        sealing_key_id: str,
+        return_destination: str,
+        created_at: datetime,
+        expires_at: datetime,
+        correlation_id: UUID,
+        authorization_started_event_id: UUID,
+        self_registration_started_event_id: UUID | None,
+    ) -> OidcAuthorizationAttemptCreateResult:
+        self._active_guard()
+        attempt_id = _uuid(authorization_attempt_id)
+        copied_handle = _bytes(handle_digest, 32)
+        issuer = _bounded_text(provider_issuer, 2048)
+        client = _bounded_text(client_identity, 255)
+        validated_intent = _intent(intent)
+        copied_state = _bytes(state_digest, 32)
+        copied_nonce = _bytes(nonce_digest, 32)
+        copied_envelope = _bytes(sealed_pkce_verifier, 61)
+        if copied_envelope[0] != 1:
+            raise PersistenceValidationError()
+        key_id = _validate_key_id(sealing_key_id)
+        destination = _validate_return_destination(return_destination)
+        normalized_created = _utc(created_at)
+        normalized_expires = _utc(expires_at)
+        if normalized_expires != normalized_created + timedelta(minutes=8):
+            raise PersistenceValidationError()
+        correlation = _uuid(correlation_id)
+        started_event = _uuid(authorization_started_event_id)
+        registration_event = (
+            None
+            if self_registration_started_event_id is None
+            else _uuid(self_registration_started_event_id)
+        )
+        if (validated_intent == "sign_up") != (registration_event is not None):
+            raise PersistenceValidationError()
+        return self._one(
+            _CREATE_STATEMENT,
+            {
+                "p_authorization_attempt_id": attempt_id,
+                "p_handle_digest": copied_handle,
+                "p_provider_issuer": issuer,
+                "p_client_identity": client,
+                "p_intent": validated_intent,
+                "p_state_digest": copied_state,
+                "p_nonce_digest": copied_nonce,
+                "p_sealed_pkce_verifier": copied_envelope,
+                "p_sealing_key_id": key_id,
+                "p_return_destination": destination,
+                "p_created_at": normalized_created,
+                "p_expires_at": normalized_expires,
+                "p_correlation_id": correlation,
+                "p_authorization_started_event_id": started_event,
+                "p_self_registration_started_event_id": registration_event,
+            },
+            _CREATE_KEYS,
+            _project_create,
+        )
+
+    def consume_oidc_authorization_attempt(
+        self,
+        *,
+        handle_digest: bytes,
+        state_digest: bytes,
+        observed_at: datetime,
+        audit_event_id: UUID,
+        correlation_id: UUID,
+    ) -> OidcAuthorizationAttemptConsumeResult:
+        self._active_guard()
+        return self._one(
+            _CONSUME_STATEMENT,
+            {
+                "p_handle_digest": _bytes(handle_digest, 32),
+                "p_state_digest": _bytes(state_digest, 32),
+                "p_observed_at": _utc(observed_at),
+                "p_audit_event_id": _uuid(audit_event_id),
+                "p_correlation_id": _uuid(correlation_id),
+            },
+            _CONSUME_KEYS,
+            _project_consume,
+        )
+
+    def record_oidc_authorization_attempt_failure(
+        self,
+        *,
+        authorization_attempt_id: UUID,
+        failure_category: OidcAuthorizationFailureCategory,
+        observed_at: datetime,
+        audit_event_id: UUID,
+        correlation_id: UUID,
+    ) -> OidcAuthorizationAttemptFailureResult:
+        self._active_guard()
+        if (
+            type(failure_category) is not str
+            or failure_category not in _POST_CONSUME_FAILURES
+        ):
+            raise PersistenceValidationError()
+        return self._one(
+            _FAILURE_STATEMENT,
+            {
+                "p_authorization_attempt_id": _uuid(authorization_attempt_id),
+                "p_failure_category": failure_category,
+                "p_observed_at": _utc(observed_at),
+                "p_audit_event_id": _uuid(audit_event_id),
+                "p_correlation_id": _uuid(correlation_id),
+            },
+            _FAILURE_KEYS,
+            _project_failure,
+        )
+
+    def cleanup_oidc_authorization_attempts(
+        self,
+        *,
+        observed_at: datetime,
+        max_rows: int,
+    ) -> OidcAuthorizationAttemptCleanupResult:
+        self._active_guard()
+        return self._one(
+            _CLEANUP_STATEMENT,
+            {
+                "p_observed_at": _utc(observed_at),
+                "p_max_rows": _integer(max_rows, minimum=1, maximum=500),
+            },
+            _CLEANUP_KEYS,
+            _project_cleanup,
+        )

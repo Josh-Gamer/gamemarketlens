@@ -98,10 +98,10 @@ composition. At G16H decision time the G16G invitation table/function were
 implemented but dormant and disconnected from ordinary registration; G16I later
 removed that surface from current head.
 [Phase 6G-G16I](docs/phase_6g_g16i_dormant_invitation_table_persistence_and_pre_auth_surface_removal.md)
-advances the linear head to `g16i0004` and removes the empty dormant invitation
-table, policy, function, grants, ORM/record/port/repository/UoW surface, and
+advanced the linear head to the historical `g16i0004` checkpoint and removed the
+empty dormant invitation table, policy, function, grants, ORM/record/port/repository/UoW surface, and
 pre-auth projection/resolver surface from current head. Historical
-`g16c0002`/`g16g0003` remain immutable and downgrade-recreatable. Current head
+`g16c0002`/`g16g0003` remain immutable and downgrade-recreatable. That checkpoint
 has four revisions, three business tables, eight policies, and two pre-auth
 functions. G16I adds no authentication or current-application PostgreSQL
 composition; the product remains filesystem-backed at exactly 30 operations and
@@ -113,8 +113,17 @@ four auth functions, two stable capability roles, function-only auth persistence
 RLS/grants, empty-only downgrade, and real-PostgreSQL acceptance. G16J creates no
 migration, role, table, function, Session factory, UoW, authentication runtime, or
 application composition. AuthDB-1 is unapproved, unimplemented, and not started;
-current head remains invitation-free `g16i0004` and the product remains the
-filesystem-backed 30-operation/30-capability runtime.
+at the G16J decision point the head remained invitation-free `g16i0004` and the
+product remained the filesystem-backed 30-operation/30-capability runtime.
+[Phase 6G-G16K](docs/phase_6g_g16k_authentication_capability_oidc_attempt_and_minimal_security_audit_foundation.md)
+implements the exact G16J AuthDB-1 contract as an uncomposed backend/database-
+security foundation: linear head `g16j0005`, two additional tables, four auth
+functions, six additional RLS policies, two capability roles, a separate auth
+Session family, and function-only gateway/UoW. Current head has five revisions,
+five business tables, fourteen policies, and six production functions. G16K
+adds no authentication runtime or application PostgreSQL composition; the
+product remains filesystem-backed at exactly 30 operations and 30 health
+capabilities. AuthDB-2 remains unapproved and not started.
 [Phase 6G-G13](docs/phase_6g_g13_v1_0_product_scope_local_first_operating_model_and_post_v1_hosted_postgresql_direction_freeze.md)
 is closed, retained historical planning authority and is superseded only for
 current v1.0 planning. The shipped product remains the unchanged local 30-operation/
@@ -608,11 +617,12 @@ account lifecycle, abuse controls, audit events, and BFF sequencing. G16H is
 planning only. At G16H decision time the dormant G16G invitation table/function
 remained uncomposed; G16I later removed that capability from current head through
 empty-only `g16i0004`, while preserving exact historical downgrade recreation.
-The current security foundation is four linear revisions, three business tables,
-eight policies, and two pre-auth functions. G16J subsequently freezes the
-planning-only AuthDB-1 through AuthDB-4 decomposition and exact future
-`g16j0005` contract. G16I and G16J add no authentication or application
-composition; AuthDB-1 remains unapproved and unstarted. G13 is closed, retained
+The current security foundation is five linear revisions, five business tables,
+fourteen policies, and six production functions. G16J freezes the AuthDB-1
+through AuthDB-4 decomposition and exact `g16j0005` contract; G16K implements
+only AuthDB-1 as an uncomposed foundation. None adds authentication or current-
+application PostgreSQL composition, and AuthDB-2 remains unapproved and not
+started. G13 is closed, retained
 historical planning authority and is
 superseded for current v1.0 planning. B0 remains retained historical planning
 authority. `Phase 6G-G1 — Generalized

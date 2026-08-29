@@ -12,10 +12,13 @@ type CapabilityRoleName = Literal[
     "gmi_preauth_function_owner",
     "gmi_operator_runtime",
     "gmi_operator_function_owner",
+    "gmi_auth_runtime",
+    "gmi_auth_function_owner",
 ]
 type EnvironmentLoginClass = Literal[
     "authenticated",
     "pre_auth",
+    "auth",
     "operator",
     "migration",
 ]
@@ -73,6 +76,8 @@ CAPABILITY_ROLE_SPECIFICATIONS: Final = (
     CapabilityRoleSpecification("gmi_preauth_function_owner"),
     CapabilityRoleSpecification("gmi_operator_runtime"),
     CapabilityRoleSpecification("gmi_operator_function_owner"),
+    CapabilityRoleSpecification("gmi_auth_runtime"),
+    CapabilityRoleSpecification("gmi_auth_function_owner"),
 )
 
 ENVIRONMENT_LOGIN_MEMBERSHIPS: Final = (
@@ -91,6 +96,12 @@ ENVIRONMENT_LOGIN_MEMBERSHIPS: Final = (
     EnvironmentLoginMembership(
         "operator",
         "gmi_operator_runtime",
+        inherit=True,
+        set_role=False,
+    ),
+    EnvironmentLoginMembership(
+        "auth",
+        "gmi_auth_runtime",
         inherit=True,
         set_role=False,
     ),
@@ -117,6 +128,13 @@ CAPABILITY_ROLE_MEMBERSHIPS: Final = (
         set_role=True,
         admin=False,
     ),
+    CapabilityRoleMembership(
+        granted_role="gmi_auth_function_owner",
+        member_role="gmi_schema_owner",
+        inherit=False,
+        set_role=True,
+        admin=False,
+    ),
 )
 
 SCHEMA_OWNER_DATABASE_PRIVILEGE: Final = DatabasePrivilegeRequirement(
@@ -135,6 +153,13 @@ FUNCTION_OWNER_SCHEMA_PRIVILEGES: Final = (
     ),
     FunctionOwnerSchemaPrivilegeRequirement(
         role="gmi_operator_function_owner",
+        schema="gmi",
+        usage=True,
+        create=True,
+        grant_option=False,
+    ),
+    FunctionOwnerSchemaPrivilegeRequirement(
+        role="gmi_auth_function_owner",
         schema="gmi",
         usage=True,
         create=True,

@@ -58,9 +58,9 @@ path. Deployment/IaC remains responsible for granting database `CREATE` to the
 schema owner.
 
 G16G historically advanced the linear Alembic graph to `g16g0003`, four business
-tables, nine policies, and three pre-auth functions. G16I now advances the same
-graph to root `g16b0001`, head `g16i0004`, and four revisions. Current head has
-exactly three business tables—users, external identities, and application
+tables, nine policies, and three pre-auth functions. G16I then advanced the same
+graph to the historical `g16i0004` checkpoint with four revisions. That
+checkpoint has exactly three business tables—users, external identities, and application
 sessions—with ENABLE/FORCE RLS, eight policies, and two lookup-only pre-auth
 projection functions. The dormant invitation table, mapping, record, port,
 repository/UoW surface, policy, grants, function, projection, and resolver method
@@ -84,6 +84,16 @@ that is always rolled back. Returned projections are stored lookup data only;
 they do not authenticate a caller or accept invitation, session, or user
 lifecycle state. Authenticated, pre-auth, and operator Engines/pools remain
 distinct, caller-owned, and uncomposed. No operator function exists.
+
+[G16K](../docs/phase_6g_g16k_authentication_capability_oidc_attempt_and_minimal_security_audit_foundation.md)
+implements the exact G16J AuthDB-1 contract as linear Alembic head `g16j0005`:
+five revisions, five business tables, fourteen FORCE-RLS policies, six
+production functions, eight stable capability roles, five environment-login
+classes, and four distinct request/service Session pools. The canonical command
+remains `python -m tools.verification.postgresql_foundation` against one
+exclusive task-owned PostgreSQL 18.6+ database. This foundation remains
+uncomposed: current FastAPI creates no Engine or Session, opens no database
+connection, and remains filesystem-backed 30/30.
 
 The current application still does not consume PostgreSQL. Current FastAPI
 constructs no Engine, Session, security factory, or UoW; startup remains

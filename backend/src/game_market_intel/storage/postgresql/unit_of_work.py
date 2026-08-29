@@ -10,6 +10,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session, sessionmaker
 
+from game_market_intel.storage.auth import AuthPersistenceGateway
 from game_market_intel.storage.authenticated_ports import (
     AuthenticatedAccountRepository,
     AuthenticatedApplicationSessionRepository,
@@ -30,6 +31,9 @@ from game_market_intel.storage.postgresql.account_repositories import (
     PostgresqlApplicationSessionRepository,
     PostgresqlExternalIdentityRepository,
 )
+from game_market_intel.storage.postgresql.auth_gateway import (
+    PostgresqlAuthPersistenceGateway,
+)
 from game_market_intel.storage.postgresql.authenticated_repositories import (
     PostgresqlAuthenticatedAccountRepository,
     PostgresqlAuthenticatedApplicationSessionRepository,
@@ -46,6 +50,7 @@ from game_market_intel.storage.postgresql.pre_auth_resolver import (
 )
 from game_market_intel.storage.postgresql.session_families import (
     AuthenticatedPostgresqlSessionFactory,
+    AuthPostgresqlSessionFactory,
     PreAuthPostgresqlSessionFactory,
 )
 from game_market_intel.storage.pre_auth import PreAuthResolver
@@ -322,6 +327,135 @@ class PostgresqlAuthenticatedPersistenceUnitOfWork:
         self._users = None
         self._external_identities = None
         self._application_sessions = None
+
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_value: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> Literal[False]:
+        if self._state != "active" or self._session is None:
+            raise PersistenceUnitOfWorkStateError()
+        session = self._session
+        cleanup_error: PersistenceError | None = None
+        try:
+            if self._terminal_outcome is None:
+                try:
+                    session.rollback()
+                except SQLAlchemyError as error:
+                    cleanup_error = translate_postgresql_error(error)
+        finally:
+            try:
+                session.close()
+            except SQLAlchemyError as error:
+                if cleanup_error is None:
+                    cleanup_error = translate_postgresql_error(error)
+            self._clear_references()
+            self._state = "closed"
+        if exc_type is None and cleanup_error is not None:
+            raise cleanup_error from None
+        return False
+
+
+class PostgresqlAuthPersistenceUnitOfWork:
+    """Own one function-only AuthDB-1 transaction and terminal gateway."""
+
+    def __init__(self, session_factory: AuthPostgresqlSessionFactory) -> None:
+        if not isinstance(session_factory, AuthPostgresqlSessionFactory):
+            raise PersistenceValidationError()
+        self._session_factory = session_factory
+        self._state: _State = "new"
+        self._terminal_outcome: _TerminalOutcome | None = None
+        self._session: Session | None = None
+        self._gateway: PostgresqlAuthPersistenceGateway | None = None
+
+    def __repr__(self) -> str:
+        return "PostgresqlAuthPersistenceUnitOfWork()"
+
+    @property
+    def gateway(self) -> AuthPersistenceGateway:
+        self._assert_gateway_active()
+        assert self._gateway is not None
+        return self._gateway
+
+    def __enter__(self) -> Self:
+        if self._state != "new":
+            raise PersistenceUnitOfWorkStateError()
+        try:
+            session = self._session_factory()
+        except SQLAlchemyError as error:
+            self._state = "closed"
+            self._terminal_outcome = "rollback"
+            raise translate_postgresql_error(error) from None
+        self._session = session
+        self._terminal_outcome = None
+        try:
+            session.begin()
+        except SQLAlchemyError as error:
+            self._close_after_entry_failure(
+                session,
+                translate_postgresql_error(error),
+            )
+        self._gateway = PostgresqlAuthPersistenceGateway(
+            session,
+            self._assert_gateway_active,
+        )
+        self._state = "active"
+        return self
+
+    def _close_after_entry_failure(
+        self,
+        session: Session,
+        original_error: PersistenceError,
+    ) -> None:
+        selected_error = original_error
+        try:
+            session.rollback()
+        except SQLAlchemyError as rollback_error:
+            selected_error = translate_postgresql_error(rollback_error)
+        try:
+            session.close()
+        except SQLAlchemyError:
+            pass
+        self._clear_references()
+        self._terminal_outcome = "rollback"
+        self._state = "closed"
+        raise selected_error from None
+
+    def _assert_gateway_active(self) -> None:
+        if self._state != "active" or self._terminal_outcome is not None:
+            raise PersistenceUnitOfWorkStateError()
+
+    def _terminal_session(self) -> Session:
+        self._assert_gateway_active()
+        assert self._session is not None
+        return self._session
+
+    def commit(self) -> None:
+        session = self._terminal_session()
+        try:
+            session.commit()
+        except SQLAlchemyError as error:
+            selected_error = translate_postgresql_error(error)
+            self._terminal_outcome = "rollback"
+            try:
+                session.rollback()
+            except SQLAlchemyError as rollback_error:
+                selected_error = translate_postgresql_error(rollback_error)
+            raise selected_error from None
+        self._terminal_outcome = "commit"
+
+    def rollback(self) -> None:
+        session = self._terminal_session()
+        self._terminal_outcome = "rollback"
+        try:
+            session.rollback()
+        except SQLAlchemyError as error:
+            raise translate_postgresql_error(error) from None
+
+    def _clear_references(self) -> None:
+        self._session = None
+        self._gateway = None
 
     def __exit__(
         self,

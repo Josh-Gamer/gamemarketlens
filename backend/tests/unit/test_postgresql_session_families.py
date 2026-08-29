@@ -11,6 +11,7 @@ from game_market_intel.storage.persistence_errors import PersistenceValidationEr
 from game_market_intel.storage.postgresql.engine import create_postgresql_engine
 from game_market_intel.storage.postgresql.session_families import (
     AuthenticatedPostgresqlSessionFactory,
+    AuthPostgresqlSessionFactory,
     OperatorPostgresqlSessionFactory,
     PostgresqlSecuritySessionFactories,
     PreAuthPostgresqlSessionFactory,
@@ -32,15 +33,21 @@ def _engine(label: str) -> Engine:
 
 
 def test_factory_construction_is_no_connect_and_types_are_distinct() -> None:
-    engines = (_engine("authenticated"), _engine("preauth"), _engine("operator"))
+    engines = (
+        _engine("authenticated"),
+        _engine("preauth"),
+        _engine("auth"),
+        _engine("operator"),
+    )
     try:
         factories = create_postgresql_security_session_factories(*engines)
 
         assert isinstance(factories, PostgresqlSecuritySessionFactories)
         assert type(factories.authenticated) is AuthenticatedPostgresqlSessionFactory
         assert type(factories.pre_auth) is PreAuthPostgresqlSessionFactory
+        assert type(factories.auth) is AuthPostgresqlSessionFactory
         assert type(factories.operator) is OperatorPostgresqlSessionFactory
-        assert len({id(engine.pool) for engine in engines}) == 3
+        assert len({id(engine.pool) for engine in engines}) == 4
     finally:
         for engine in engines:
             engine.dispose()
@@ -48,26 +55,30 @@ def test_factory_construction_is_no_connect_and_types_are_distinct() -> None:
 
 def test_same_engine_reuse_is_rejected_before_session_creation() -> None:
     authenticated = _engine("authenticated")
+    pre_auth = _engine("preauth")
     operator = _engine("operator")
     try:
         with pytest.raises(PersistenceValidationError):
             create_postgresql_security_session_factories(
                 authenticated,
+                pre_auth,
                 authenticated,
                 operator,
             )
     finally:
         authenticated.dispose()
+        pre_auth.dispose()
         operator.dispose()
 
 
 def test_each_wrapper_calls_only_its_own_sessionmaker() -> None:
-    sessions = tuple(Mock(spec=Session) for _ in range(3))
+    sessions = tuple(Mock(spec=Session) for _ in range(4))
     makers = tuple(Mock(return_value=session) for session in sessions)
     wrappers = (
         AuthenticatedPostgresqlSessionFactory(cast(sessionmaker[Session], makers[0])),
         PreAuthPostgresqlSessionFactory(cast(sessionmaker[Session], makers[1])),
-        OperatorPostgresqlSessionFactory(cast(sessionmaker[Session], makers[2])),
+        AuthPostgresqlSessionFactory(cast(sessionmaker[Session], makers[2])),
+        OperatorPostgresqlSessionFactory(cast(sessionmaker[Session], makers[3])),
     )
 
     assert tuple(wrapper() for wrapper in wrappers) == sessions
@@ -80,6 +91,7 @@ def test_representations_expose_no_engine_sessionmaker_or_url_detail() -> None:
     bundle = PostgresqlSecuritySessionFactories(
         AuthenticatedPostgresqlSessionFactory(maker),
         PreAuthPostgresqlSessionFactory(maker),
+        AuthPostgresqlSessionFactory(maker),
         OperatorPostgresqlSessionFactory(maker),
     )
 
@@ -89,6 +101,7 @@ def test_representations_expose_no_engine_sessionmaker_or_url_detail() -> None:
             bundle,
             bundle.authenticated,
             bundle.pre_auth,
+            bundle.auth,
             bundle.operator,
         )
     ).lower()

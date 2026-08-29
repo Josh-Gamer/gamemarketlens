@@ -466,11 +466,11 @@ and deployment remain future, separately approved work. Current FastAPI still
 constructs no PostgreSQL object and the 30-operation/30-capability filesystem
 runtime is unchanged.
 
-### Implemented G16I dormant invitation removal — current head
+### Implemented G16I dormant invitation removal — historical checkpoint
 
 [Phase 6G-G16I](phase_6g_g16i_dormant_invitation_table_persistence_and_pre_auth_surface_removal.md)
-advances the linear graph to `g16i0004`, four revisions, three current business
-tables, eight policies, and two pre-auth functions. Current metadata and Python
+advanced the linear graph to the `g16i0004` checkpoint: four revisions, three
+business tables, eight policies, and two pre-auth functions. Current metadata and Python
 have no invitation table, mapping, record, port, repository/UoW property,
 projection, resolver method, policy, grant, function, or export. Users, external
 identities, and application sessions retain the G16G owner-context, role, grant,
@@ -525,7 +525,7 @@ flowchart TD
     REACT --> BFF["FastAPI BFF auth composition<br/>future / unimplemented"]
     BFF --> AUTH0["Auth0 Customer Identity Cloud<br/>selected / unconfigured"]
     BFF --> PREAUTH["G16G pre-auth pool/functions<br/>implemented lookup; future composition"]
-    BFF --> AUTHMUT["Auth-mutation pool/functions<br/>future / unimplemented"]
+    BFF --> AUTHMUT["G16K auth-mutation pool/functions<br/>implemented / uncomposed"]
     BFF --> AUTHUOW["Authenticated pool/UoW<br/>implemented foundation; future composition"]
     SECRET["Secret manager<br/>future / vendor unselected"] --> BFF
     SECRET --> AUTH0
@@ -548,10 +548,11 @@ requests require a memory-only session-bound `X-GMI-CSRF` token plus exact Origi
 Referer fallback, Fetch Metadata, and content-type checks. SameSite alone is not
 the CSRF control.
 
-Future authentication mutation uses separate `gmi_auth_runtime` and
+G16K authentication persistence uses separate `gmi_auth_runtime` and
 `gmi_auth_function_owner` NOLOGIN/NOBYPASSRLS roles, a separate Engine/pool and
-function-only UoW. G16I removes the invitation table/function from current head;
-they exist only when deliberately downgrading to historical `g16g0003`. Future
+function-only UoW, but future BFF composition has no edge to them. G16I removed
+the invitation table/function at its checkpoint; they exist only when deliberately
+downgrading to historical `g16g0003`. Future
 BFF/React has no invitation endpoint or experience, and no retain/remove decision
 remains open.
 
@@ -560,7 +561,7 @@ mutation, application-session lookup, Cookie/CSRF, or authenticated PostgreSQL
 UoW. All nodes above that are marked future remain unimplemented and require
 separately approved runtime slices.
 
-### Selected G16J authentication-database critical path — planning only
+### Implemented G16K AuthDB-1 foundation — uncomposed
 
 [Phase 6G-G16J](phase_6g_g16j_authentication_database_mutation_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
 rejects a single broad G16H database implementation and freezes four sequential
@@ -569,7 +570,7 @@ runtime candidates without assigning final phase numbers:
 ```mermaid
 flowchart LR
     H["G16H authentication architecture<br/>Closed planning"] --> J["G16J AuthDB decomposition<br/>Closed planning"]
-    J --> A1["AuthDB-1 attempt and minimal audit foundation<br/>unapproved / unimplemented"]
+    J --> A1["G16K AuthDB-1 attempt and minimal audit foundation<br/>implemented / uncomposed"]
     A1 --> A2["AuthDB-2 verified activation and initial session<br/>unapproved / unimplemented"]
     A2 --> A3["AuthDB-3 application-session lifecycle<br/>unapproved / unimplemented"]
     A3 --> A4["AuthDB-4 provider events, account lifecycle,<br/>and operator controls<br/>unapproved / unimplemented"]
@@ -578,7 +579,7 @@ flowchart LR
     ADAPTER --> COMPOSE["FastAPI BFF composition<br/>future / unimplemented"]
 ```
 
-AuthDB-1 is the future `g16j0005` contract over `g16i0004`: exactly two new
+G16K implements the `g16j0005` contract over `g16i0004`: exactly two new
 tables (`gmi.oidc_authorization_attempts` and `gmi.security_audit_events`), four
 auth functions including bounded cleanup, two new NOLOGIN capability roles, one
 separate auth Engine/Session family, one function-only auth UoW, six new RLS
@@ -586,15 +587,17 @@ policies, exact grants, empty-only downgrade, and mandatory real-PostgreSQL
 acceptance. The resulting contracted inventory is five business tables, fourteen
 policies, six production functions, eight stable capability roles, five
 environment login classes, three stable capability-role membership edges, and
-five environment-login membership edges. None of these future objects exists at
-current head.
+five environment-login membership edges. These objects are implemented as a
+backend/database-security foundation but remain disconnected from FastAPI.
 
-AuthDB-1 excludes Auth0 networking, routes, Cookie/CSRF, account activation,
+The implemented AuthDB-1 foundation excludes Auth0 networking, routes,
+Cookie/CSRF, account activation,
 user/identity/session creation, session lifecycle, provider receipts, account
 deletion, tombstones, registration controls, rate-limit or email-attempt tables,
 operator controls, report/project persistence, and deployment. The current
-invitation-free `g16i0004` head, filesystem stores, FastAPI 30/30 inventory, and
-current runtime graph remain unchanged.
+invitation-free historical `g16i0004` checkpoint remains immutable; the current
+head is `g16j0005`. Filesystem stores, FastAPI 30/30 inventory, and the current
+application graph remain unchanged. AuthDB-2 remains unapproved and not started.
 
 ## Delivery layers
 

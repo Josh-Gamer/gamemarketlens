@@ -1,4 +1,4 @@
-"""Verify the G16B-to-G16I security foundation on task-owned PostgreSQL 18."""
+"""Verify the G16B-to-G16K security foundation on task-owned PostgreSQL 18."""
 
 from __future__ import annotations
 
@@ -58,15 +58,20 @@ from game_market_intel.storage.postgresql import (
     SCHEMA_OWNER_DATABASE_PRIVILEGE,
     ApplicationSessionRow,
     AuthenticatedPostgresqlSessionFactory,
+    AuthPostgresqlSessionFactory,
     ExternalIdentityRow,
+    OidcAuthorizationAttemptRow,
     OperatorPostgresqlSessionFactory,
     PostgresqlAuthenticatedPersistenceUnitOfWork,
+    PostgresqlAuthPersistenceGateway,
+    PostgresqlAuthPersistenceUnitOfWork,
     PostgresqlConfigurationError,
     PostgresqlPersistenceUnitOfWork,
     PostgresqlPreAuthPersistenceUnitOfWork,
     PostgresqlPreAuthResolver,
     PostgresqlSecuritySessionFactories,
     PreAuthPostgresqlSessionFactory,
+    SecurityAuditEventRow,
     UserRow,
     create_postgresql_engine,
     create_postgresql_security_session_factories,
@@ -86,11 +91,13 @@ from game_market_intel.storage.pre_auth import (
 )
 
 EXPECTED_ALEMBIC_ROOT: Final = "g16b0001"
-EXPECTED_ALEMBIC_HEAD: Final = "g16i0004"
-EXPECTED_REVISION_COUNT: Final = 4
+EXPECTED_ALEMBIC_HEAD: Final = "g16j0005"
+EXPECTED_REVISION_COUNT: Final = 5
 EXPECTED_DOMAIN_TABLE_NAMES: Final = (
     "application_sessions",
     "external_identities",
+    "oidc_authorization_attempts",
+    "security_audit_events",
     "users",
 )
 HISTORICAL_DOMAIN_TABLE_NAMES: Final = (
@@ -103,10 +110,10 @@ EXPECTED_DOMAIN_TABLE_COUNT: Final = len(EXPECTED_DOMAIN_TABLE_NAMES)
 MINIMUM_SERVER_VERSION_NUM: Final = 180006
 MAXIMUM_SERVER_VERSION_NUM: Final = 190000
 TASK_DATABASE_NAME_PATTERN: Final = re.compile(
-    r"^gmi_g16i_(?P<suffix>[0-9a-f]{12,32})$"
+    r"^gmi_g16k_(?P<suffix>[0-9a-f]{12,32})$"
 )
 TASK_ADMIN_NAME_PATTERN: Final = re.compile(
-    r"^gmi_g16i_admin_(?P<suffix>[0-9a-f]{12,32})$"
+    r"^gmi_g16k_admin_(?P<suffix>[0-9a-f]{12,32})$"
 )
 _TASK_ROLE_NAME_PATTERN: Final = re.compile(r"^[a-z][a-z0-9_]{0,62}$")
 BACKEND_ROOT: Final = Path(__file__).resolve().parents[2]
@@ -283,6 +290,13 @@ class SafeVerificationSummary:
     alembic_head: str
     revision_count: int
     domain_table_count: int
+    policy_count: Literal[14] = 14
+    function_count: Literal[6] = 6
+    capability_role_count: Literal[8] = 8
+    environment_login_count: Literal[5] = 5
+    capability_membership_count: Literal[3] = 3
+    environment_login_membership_count: Literal[5] = 5
+    engine_family_count: Literal[4] = 4
     mapping_parity: Literal["passed"] = "passed"
     schema_constraint_matrix: Literal["passed"] = "passed"
     repository_create_read: Literal["passed"] = "passed"
@@ -335,6 +349,10 @@ class SafeVerificationSummary:
     pool_context_isolation: Literal["passed"] = "passed"
     concurrent_session_mutation: Literal["passed"] = "passed"
     concurrent_identity_mutation: Literal["passed"] = "passed"
+    auth_function_only_interface: Literal["passed"] = "passed"
+    auth_create_replay_concurrency: Literal["passed"] = "passed"
+    auth_failure_cleanup: Literal["passed"] = "passed"
+    auth_downgrade_reupgrade: Literal["passed"] = "passed"
     security_downgrade_reupgrade: Literal["passed"] = "passed"
     invitation_head_absence: Literal["passed"] = "passed"
     invitation_runtime_surface_absence: Literal["passed"] = "passed"
@@ -344,10 +362,10 @@ class SafeVerificationSummary:
     historical_invitation_downgrade_recreation: Literal["passed"] = "passed"
     historical_invitation_function_round_trip: Literal["passed"] = "passed"
     invitation_reupgrade_removal: Literal["passed"] = "passed"
-    three_table_mapping_parity: Literal["passed"] = "passed"
-    eight_policy_matrix: Literal["passed"] = "passed"
-    two_function_matrix: Literal["passed"] = "passed"
-    full_four_revision_lifecycle: Literal["passed"] = "passed"
+    five_table_mapping_parity: Literal["passed"] = "passed"
+    fourteen_policy_matrix: Literal["passed"] = "passed"
+    six_function_matrix: Literal["passed"] = "passed"
+    full_five_revision_lifecycle: Literal["passed"] = "passed"
     invitation_cleanup: Literal["passed"] = "passed"
     unexpected_owner_rejection: Literal["passed"] = "passed"
     security_cleanup: Literal["passed"] = "passed"
@@ -366,6 +384,15 @@ class SafeVerificationSummary:
             "alembic_head": self.alembic_head,
             "revision_count": self.revision_count,
             "domain_table_count": self.domain_table_count,
+            "policy_count": self.policy_count,
+            "function_count": self.function_count,
+            "capability_role_count": self.capability_role_count,
+            "environment_login_count": self.environment_login_count,
+            "capability_membership_count": self.capability_membership_count,
+            "environment_login_membership_count": (
+                self.environment_login_membership_count
+            ),
+            "engine_family_count": self.engine_family_count,
             "mapping_parity": self.mapping_parity,
             "schema_constraint_matrix": self.schema_constraint_matrix,
             "repository_create_read": self.repository_create_read,
@@ -424,6 +451,10 @@ class SafeVerificationSummary:
             "pool_context_isolation": self.pool_context_isolation,
             "concurrent_session_mutation": self.concurrent_session_mutation,
             "concurrent_identity_mutation": self.concurrent_identity_mutation,
+            "auth_function_only_interface": self.auth_function_only_interface,
+            "auth_create_replay_concurrency": self.auth_create_replay_concurrency,
+            "auth_failure_cleanup": self.auth_failure_cleanup,
+            "auth_downgrade_reupgrade": self.auth_downgrade_reupgrade,
             "security_downgrade_reupgrade": self.security_downgrade_reupgrade,
             "invitation_head_absence": self.invitation_head_absence,
             "invitation_runtime_surface_absence": (
@@ -439,10 +470,10 @@ class SafeVerificationSummary:
                 self.historical_invitation_function_round_trip
             ),
             "invitation_reupgrade_removal": self.invitation_reupgrade_removal,
-            "three_table_mapping_parity": self.three_table_mapping_parity,
-            "eight_policy_matrix": self.eight_policy_matrix,
-            "two_function_matrix": self.two_function_matrix,
-            "full_four_revision_lifecycle": self.full_four_revision_lifecycle,
+            "five_table_mapping_parity": self.five_table_mapping_parity,
+            "fourteen_policy_matrix": self.fourteen_policy_matrix,
+            "six_function_matrix": self.six_function_matrix,
+            "full_five_revision_lifecycle": self.full_five_revision_lifecycle,
             "invitation_cleanup": self.invitation_cleanup,
             "unexpected_owner_rejection": self.unexpected_owner_rejection,
             "security_cleanup": self.security_cleanup,
@@ -523,12 +554,14 @@ class _TaskRoleState:
 class _RoleSpecificRuntime:
     authenticated_engine: Engine
     pre_auth_engine: Engine
+    auth_engine: Engine
     operator_engine: Engine
     factories: PostgresqlSecuritySessionFactories
 
     def dispose(self) -> None:
         self.authenticated_engine.dispose()
         self.pre_auth_engine.dispose()
+        self.auth_engine.dispose()
         self.operator_engine.dispose()
 
 
@@ -596,11 +629,14 @@ def _assert_capability_role_manifest() -> None:
         "gmi_preauth_function_owner",
         "gmi_operator_runtime",
         "gmi_operator_function_owner",
+        "gmi_auth_runtime",
+        "gmi_auth_function_owner",
     )
     expected_memberships = (
         ("authenticated", "gmi_authenticated_runtime", True, False, False),
         ("pre_auth", "gmi_preauth_runtime", True, False, False),
         ("operator", "gmi_operator_runtime", True, False, False),
+        ("auth", "gmi_auth_runtime", True, False, False),
         ("migration", "gmi_schema_owner", False, True, False),
     )
     expected_capability_memberships = (
@@ -618,10 +654,18 @@ def _assert_capability_role_manifest() -> None:
             True,
             False,
         ),
+        (
+            "gmi_auth_function_owner",
+            "gmi_schema_owner",
+            False,
+            True,
+            False,
+        ),
     )
     expected_schema_privileges = (
         ("gmi_preauth_function_owner", "gmi", True, True, False),
         ("gmi_operator_function_owner", "gmi", True, True, False),
+        ("gmi_auth_function_owner", "gmi", True, True, False),
     )
     if tuple(
         specification.name for specification in CAPABILITY_ROLE_SPECIFICATIONS
@@ -698,6 +742,7 @@ def _assert_capability_role_manifest() -> None:
         "gmi_schema_owner",
         "gmi_preauth_function_owner",
         "gmi_operator_function_owner",
+        "gmi_auth_function_owner",
     }
     for request_role in request_roles:
         frontier: list[str] = [request_role]
@@ -766,10 +811,11 @@ def _new_task_role_state(suffix: str) -> _TaskRoleState:
         for membership in ENVIRONMENT_LOGIN_MEMBERSHIPS
     }
     prefixes: tuple[tuple[EnvironmentLoginClass, str], ...] = (
-        ("authenticated", "gmi_g16i_authenticated"),
-        ("pre_auth", "gmi_g16i_preauth"),
-        ("operator", "gmi_g16i_operator"),
-        ("migration", "gmi_g16i_migration"),
+        ("authenticated", "gmi_g16k_authenticated"),
+        ("pre_auth", "gmi_g16k_preauth"),
+        ("operator", "gmi_g16k_operator"),
+        ("auth", "gmi_g16k_auth"),
+        ("migration", "gmi_g16k_migration"),
     )
     principals = tuple(
         _TaskLoginPrincipal(
@@ -800,8 +846,8 @@ def _assert_task_cluster_ownership(
     url: URL,
     suffix: str,
 ) -> None:
-    expected_admin = f"gmi_g16i_admin_{suffix}"
-    expected_database = f"gmi_g16i_{suffix}"
+    expected_admin = f"gmi_g16k_admin_{suffix}"
+    expected_database = f"gmi_g16k_{suffix}"
     current_user = str(connection.exec_driver_sql("SELECT current_user").scalar_one())
     current_database = str(
         connection.exec_driver_sql("SELECT current_database()").scalar_one()
@@ -1054,6 +1100,7 @@ def _assert_role_attributes_and_memberships(
                 "gmi_schema_owner",
                 "gmi_preauth_function_owner",
                 "gmi_operator_function_owner",
+                "gmi_auth_function_owner",
             )
             escalation_count = int(
                 connection.execute(
@@ -1102,6 +1149,7 @@ def _build_role_specific_runtime(
 ) -> _RoleSpecificRuntime:
     authenticated_engine: Engine | None = None
     pre_auth_engine: Engine | None = None
+    auth_engine: Engine | None = None
     operator_engine: Engine | None = None
     try:
         authenticated_engine = create_postgresql_engine(
@@ -1110,22 +1158,32 @@ def _build_role_specific_runtime(
         pre_auth_engine = create_postgresql_engine(
             _role_specific_url(url, _principal(role_state, "pre_auth"))
         )
+        auth_engine = create_postgresql_engine(
+            _role_specific_url(url, _principal(role_state, "auth"))
+        )
         operator_engine = create_postgresql_engine(
             _role_specific_url(url, _principal(role_state, "operator"))
         )
         factories = create_postgresql_security_session_factories(
             authenticated_engine,
             pre_auth_engine,
+            auth_engine,
             operator_engine,
         )
         return _RoleSpecificRuntime(
             authenticated_engine=authenticated_engine,
             pre_auth_engine=pre_auth_engine,
+            auth_engine=auth_engine,
             operator_engine=operator_engine,
             factories=factories,
         )
     except Exception:
-        for engine in (authenticated_engine, pre_auth_engine, operator_engine):
+        for engine in (
+            authenticated_engine,
+            pre_auth_engine,
+            auth_engine,
+            operator_engine,
+        ):
             if engine is not None:
                 engine.dispose()
         raise FoundationVerificationError("session_family_failed") from None
@@ -1148,6 +1206,7 @@ def _session_backend_pid(session: Session) -> int:
 def _expect_set_role_rejected(
     session_factory: AuthenticatedPostgresqlSessionFactory
     | PreAuthPostgresqlSessionFactory
+    | AuthPostgresqlSessionFactory
     | OperatorPostgresqlSessionFactory,
     target_role: str,
 ) -> None:
@@ -1166,6 +1225,7 @@ def _assert_no_premature_table_access(
 ) -> None:
     for session_factory in (
         runtime.factories.pre_auth,
+        runtime.factories.auth,
         runtime.factories.operator,
     ):
         for table_name in EXPECTED_DOMAIN_TABLE_NAMES:
@@ -1208,12 +1268,14 @@ def _assert_role_session_separation(
             EnvironmentLoginClass,
             AuthenticatedPostgresqlSessionFactory
             | PreAuthPostgresqlSessionFactory
+            | AuthPostgresqlSessionFactory
             | OperatorPostgresqlSessionFactory,
         ],
         ...,
     ] = (
         ("authenticated", runtime.factories.authenticated),
         ("pre_auth", runtime.factories.pre_auth),
+        ("auth", runtime.factories.auth),
         ("operator", runtime.factories.operator),
     )
     try:
@@ -1222,18 +1284,20 @@ def _assert_role_session_separation(
                 {
                     id(runtime.authenticated_engine),
                     id(runtime.pre_auth_engine),
+                    id(runtime.auth_engine),
                     id(runtime.operator_engine),
                 }
             )
-            != 3
+            != 4
             or len(
                 {
                     id(runtime.authenticated_engine.pool),
                     id(runtime.pre_auth_engine.pool),
+                    id(runtime.auth_engine.pool),
                     id(runtime.operator_engine.pool),
                 }
             )
-            != 3
+            != 4
         ):
             raise FoundationVerificationError("session_family_failed")
 
@@ -1280,21 +1344,23 @@ def _assert_role_session_separation(
 
 
 def _scratch_schema_name(role_state: _TaskRoleState) -> str:
-    return f"gmi_g16i_scratch_{role_state.suffix}"
+    return f"gmi_g16k_scratch_{role_state.suffix}"
 
 
-def _synthetic_function_names(role_state: _TaskRoleState) -> tuple[str, str]:
+def _synthetic_function_names(role_state: _TaskRoleState) -> tuple[str, str, str]:
     return (
-        f"gmi_g16i_preauth_owner_{role_state.suffix}",
-        f"gmi_g16i_operator_owner_{role_state.suffix}",
+        f"gmi_g16k_preauth_owner_{role_state.suffix}",
+        f"gmi_g16k_operator_owner_{role_state.suffix}",
+        f"gmi_g16k_auth_owner_{role_state.suffix}",
     )
 
 
 def _request_scratch_schema_names(role_state: _TaskRoleState) -> tuple[str, ...]:
     prefixes = {
-        "authenticated": "gmi_g16i_req_a",
-        "pre_auth": "gmi_g16i_req_p",
-        "operator": "gmi_g16i_req_o",
+        "authenticated": "gmi_g16k_req_a",
+        "pre_auth": "gmi_g16k_req_p",
+        "operator": "gmi_g16k_req_o",
+        "auth": "gmi_g16k_req_h",
     }
     return tuple(
         f"{prefixes[principal.login_class]}_{role_state.suffix}"
@@ -1448,6 +1514,7 @@ def _assert_request_role_escalation_denied(
             EnvironmentLoginClass,
             AuthenticatedPostgresqlSessionFactory
             | PreAuthPostgresqlSessionFactory
+            | AuthPostgresqlSessionFactory
             | OperatorPostgresqlSessionFactory,
         ],
         ...,
@@ -1455,20 +1522,22 @@ def _assert_request_role_escalation_denied(
         ("authenticated", runtime.factories.authenticated),
         ("pre_auth", runtime.factories.pre_auth),
         ("operator", runtime.factories.operator),
+        ("auth", runtime.factories.auth),
     )
     owner_roles = (
         "gmi_schema_owner",
         "gmi_preauth_function_owner",
         "gmi_operator_function_owner",
+        "gmi_auth_function_owner",
     )
     request_schema_names = dict(
         zip(
-            ("authenticated", "pre_auth", "operator"),
+            ("authenticated", "pre_auth", "operator", "auth"),
             _request_scratch_schema_names(role_state),
             strict=True,
         )
     )
-    request_function_name = f"gmi_g16i_req_fn_{role_state.suffix}"
+    request_function_name = f"gmi_g16k_req_fn_{role_state.suffix}"
     for login_class, session_factory in session_factories:
         for owner_role in owner_roles:
             _expect_set_role_rejected(session_factory, owner_role)
@@ -1517,9 +1586,11 @@ def _verify_owner_role_transition_feasibility(
     runtime: _RoleSpecificRuntime,
 ) -> None:
     schema_name = _scratch_schema_name(role_state)
-    preauth_function_name, operator_function_name = _synthetic_function_names(
-        role_state
-    )
+    (
+        preauth_function_name,
+        operator_function_name,
+        auth_function_name,
+    ) = _synthetic_function_names(role_state)
     migration_engine = create_postgresql_engine(
         _role_specific_url(url, _principal(role_state, "migration"))
     )
@@ -1623,6 +1694,13 @@ def _verify_owner_role_transition_feasibility(
             owner_role="gmi_operator_function_owner",
             failure_category="operator_function_owner_creation_failed",
         )
+        _verify_synthetic_function_owner(
+            migration_factory,
+            schema_name=schema_name,
+            function_name=auth_function_name,
+            owner_role="gmi_auth_function_owner",
+            failure_category="function_owner_schema_privileges_failed",
+        )
         with engine.connect() as connection:
             remaining_functions = int(
                 connection.execute(
@@ -1638,6 +1716,7 @@ def _verify_owner_role_transition_feasibility(
                         "function_names": [
                             preauth_function_name,
                             operator_function_name,
+                            auth_function_name,
                         ],
                     },
                 ).scalar_one()
@@ -1723,6 +1802,48 @@ def _cleanup_scratch_objects(engine: Engine, role_state: _TaskRoleState) -> None
         raise
     except Exception:
         raise FoundationVerificationError("scratch_object_cleanup_failed") from None
+
+
+def _cleanup_auth_verification_rows(engine: Engine) -> None:
+    try:
+        with engine.begin() as connection:
+            present_tables = set(
+                str(value)
+                for value in connection.execute(
+                    text(
+                        "SELECT relation.relname "
+                        "FROM pg_catalog.pg_class AS relation "
+                        "JOIN pg_catalog.pg_namespace AS namespace "
+                        "ON namespace.oid = relation.relnamespace "
+                        "WHERE namespace.nspname = 'gmi' "
+                        "AND relation.relkind IN ('r', 'p') "
+                        "AND relation.relname = ANY(CAST(:table_names AS text[]))"
+                    ),
+                    {
+                        "table_names": [
+                            "oidc_authorization_attempts",
+                            "security_audit_events",
+                        ]
+                    },
+                ).scalars()
+            )
+            if "security_audit_events" in present_tables:
+                connection.execute(delete(SecurityAuditEventRow))
+            if "oidc_authorization_attempts" in present_tables:
+                connection.execute(delete(OidcAuthorizationAttemptRow))
+        with engine.connect() as connection:
+            for table_name in sorted(present_tables):
+                remaining = int(
+                    connection.exec_driver_sql(
+                        f'SELECT count(*) FROM gmi."{table_name}"'
+                    ).scalar_one()
+                )
+                if remaining:
+                    raise FoundationVerificationError("cleanup_failed")
+    except FoundationVerificationError:
+        raise
+    except Exception:
+        raise FoundationVerificationError("cleanup_failed") from None
 
 
 class _SyntheticContextBodyError(RuntimeError):
@@ -1926,6 +2047,9 @@ def _cleanup_task_roles(engine: Engine, role_state: _TaskRoleState) -> None:
     ) + tuple(principal.name for principal in role_state.principals)
     try:
         with engine.begin() as connection:
+            database_name = str(
+                connection.exec_driver_sql("SELECT current_database()").scalar_one()
+            )
             existing_names = set(
                 connection.execute(
                     text(
@@ -1943,6 +2067,12 @@ def _cleanup_task_roles(engine: Engine, role_state: _TaskRoleState) -> None:
                     connection.exec_driver_sql(
                         f"REVOKE {_quoted_role_name(principal.target)} "
                         f"FROM {_quoted_role_name(principal.name)}"
+                    )
+                if principal.name in existing_names:
+                    connection.exec_driver_sql(
+                        f"REVOKE TEMPORARY ON DATABASE "
+                        f"{_quoted_role_name(database_name)} FROM "
+                        f"{_quoted_role_name(principal.name)}"
                     )
             for membership in reversed(CAPABILITY_ROLE_MEMBERSHIPS):
                 if (
@@ -2003,6 +2133,7 @@ def _assert_revision_graph() -> None:
             EXPECTED_ALEMBIC_ROOT,
             "g16c0002",
             "g16g0003",
+            "g16i0004",
             EXPECTED_ALEMBIC_HEAD,
         }
     ):
@@ -2010,12 +2141,14 @@ def _assert_revision_graph() -> None:
     root = by_revision[EXPECTED_ALEMBIC_ROOT]
     account_foundation = by_revision["g16c0002"]
     security_foundation = by_revision["g16g0003"]
+    invitation_removal = by_revision["g16i0004"]
     head = by_revision[EXPECTED_ALEMBIC_HEAD]
     if (
         root.down_revision is not None
         or account_foundation.down_revision != EXPECTED_ALEMBIC_ROOT
         or security_foundation.down_revision != "g16c0002"
-        or head.down_revision != "g16g0003"
+        or invitation_removal.down_revision != "g16g0003"
+        or head.down_revision != "g16i0004"
         or any(revision.is_branch_point for revision in revisions)
         or any(revision.is_merge_point for revision in revisions)
     ):
@@ -2179,12 +2312,26 @@ def _run_alembic(connection: Connection, direction: str, revision: str) -> None:
         raise FoundationVerificationError("migration_failed") from None
 
 
-def _configure_schema_owner_database_create(engine: Engine) -> None:
+def _configure_schema_owner_database_create(
+    engine: Engine,
+    role_state: _TaskRoleState,
+) -> None:
     try:
         with engine.begin() as connection:
             database_name = str(
                 connection.exec_driver_sql("SELECT current_database()").scalar_one()
             )
+            connection.exec_driver_sql(
+                f"REVOKE TEMPORARY ON DATABASE {_quoted_role_name(database_name)} "
+                "FROM PUBLIC"
+            )
+            for principal in role_state.principals:
+                if principal.login_class != "auth":
+                    connection.exec_driver_sql(
+                        f"GRANT TEMPORARY ON DATABASE "
+                        f"{_quoted_role_name(database_name)} TO "
+                        f"{_quoted_role_name(principal.name)}"
+                    )
             connection.exec_driver_sql(
                 f"GRANT CREATE ON DATABASE {_quoted_role_name(database_name)} "
                 "TO gmi_schema_owner"
@@ -2250,6 +2397,8 @@ def _direct_schema_privileges(
                 "gmi_preauth_function_owner",
                 "gmi_operator_runtime",
                 "gmi_operator_function_owner",
+                "gmi_auth_runtime",
+                "gmi_auth_function_owner",
             ]
         },
     )
@@ -2284,6 +2433,8 @@ def _direct_table_privileges(
                 "gmi_preauth_function_owner",
                 "gmi_operator_runtime",
                 "gmi_operator_function_owner",
+                "gmi_auth_runtime",
+                "gmi_auth_function_owner",
             ],
         },
     )
@@ -2322,6 +2473,8 @@ def _direct_column_privileges(
                 "gmi_preauth_function_owner",
                 "gmi_operator_runtime",
                 "gmi_operator_function_owner",
+                "gmi_auth_runtime",
+                "gmi_auth_function_owner",
             ],
         },
     )
@@ -2423,10 +2576,13 @@ def _assert_security_ownership_and_grants(
                         ("gmi_authenticated_runtime", "USAGE", False),
                         ("gmi_preauth_runtime", "USAGE", False),
                         ("gmi_operator_runtime", "USAGE", False),
+                        ("gmi_auth_runtime", "USAGE", False),
                         ("gmi_preauth_function_owner", "CREATE", False),
                         ("gmi_preauth_function_owner", "USAGE", False),
                         ("gmi_operator_function_owner", "CREATE", False),
                         ("gmi_operator_function_owner", "USAGE", False),
+                        ("gmi_auth_function_owner", "CREATE", False),
+                        ("gmi_auth_function_owner", "USAGE", False),
                     )
                 )
             )
@@ -2447,6 +2603,12 @@ def _assert_security_ownership_and_grants(
                             "application_sessions",
                             "gmi_authenticated_runtime",
                             "SELECT",
+                            False,
+                        ),
+                        (
+                            "oidc_authorization_attempts",
+                            "gmi_auth_function_owner",
+                            "DELETE",
                             False,
                         ),
                     )
@@ -2507,6 +2669,91 @@ def _assert_security_ownership_and_grants(
                     (table_name, column, "gmi_preauth_function_owner", "SELECT", False)
                     for column in columns
                 )
+            expected_columns.extend(
+                (
+                    "oidc_authorization_attempts",
+                    column,
+                    "gmi_auth_function_owner",
+                    privilege,
+                    False,
+                )
+                for privilege, columns in {
+                    "SELECT": (
+                        "authorization_attempt_id",
+                        "handle_digest",
+                        "provider_issuer",
+                        "client_identity",
+                        "intent",
+                        "state_digest",
+                        "nonce_digest",
+                        "sealed_pkce_verifier",
+                        "sealing_key_id",
+                        "return_destination",
+                        "created_at",
+                        "expires_at",
+                        "consumed_at",
+                        "completed_at",
+                        "failed_at",
+                        "failure_category",
+                        "correlation_id",
+                    ),
+                    "INSERT": (
+                        "authorization_attempt_id",
+                        "handle_digest",
+                        "provider_issuer",
+                        "client_identity",
+                        "intent",
+                        "state_digest",
+                        "nonce_digest",
+                        "sealed_pkce_verifier",
+                        "sealing_key_id",
+                        "return_destination",
+                        "created_at",
+                        "expires_at",
+                        "correlation_id",
+                    ),
+                    "UPDATE": (
+                        "consumed_at",
+                        "failed_at",
+                        "failure_category",
+                    ),
+                }.items()
+                for column in columns
+            )
+            expected_columns.extend(
+                (
+                    "security_audit_events",
+                    column,
+                    "gmi_auth_function_owner",
+                    privilege,
+                    False,
+                )
+                for privilege, columns in {
+                    "SELECT": (
+                        "security_audit_event_id",
+                        "occurred_at",
+                        "event_name",
+                        "outcome",
+                        "reason_code",
+                        "authorization_attempt_id",
+                        "provider_alias",
+                        "intent",
+                        "correlation_id",
+                    ),
+                    "INSERT": (
+                        "security_audit_event_id",
+                        "occurred_at",
+                        "event_name",
+                        "outcome",
+                        "reason_code",
+                        "authorization_attempt_id",
+                        "provider_alias",
+                        "intent",
+                        "correlation_id",
+                    ),
+                }.items()
+                for column in columns
+            )
             if _direct_column_privileges(connection) != tuple(sorted(expected_columns)):
                 raise FoundationVerificationError("table_column_grant_matrix_failed")
     except FoundationVerificationError:
@@ -2556,6 +2803,36 @@ _EXPECTED_POLICIES: Final = {
         "SELECT",
         "gmi_preauth_function_owner",
     ),
+    "rls_oidc_authorization_attempts_auth_function_select": (
+        "oidc_authorization_attempts",
+        "SELECT",
+        "gmi_auth_function_owner",
+    ),
+    "rls_oidc_authorization_attempts_auth_function_insert": (
+        "oidc_authorization_attempts",
+        "INSERT",
+        "gmi_auth_function_owner",
+    ),
+    "rls_oidc_authorization_attempts_auth_function_update": (
+        "oidc_authorization_attempts",
+        "UPDATE",
+        "gmi_auth_function_owner",
+    ),
+    "rls_oidc_authorization_attempts_auth_function_delete": (
+        "oidc_authorization_attempts",
+        "DELETE",
+        "gmi_auth_function_owner",
+    ),
+    "rls_security_audit_events_auth_function_select": (
+        "security_audit_events",
+        "SELECT",
+        "gmi_auth_function_owner",
+    ),
+    "rls_security_audit_events_auth_function_insert": (
+        "security_audit_events",
+        "INSERT",
+        "gmi_auth_function_owner",
+    ),
 }
 
 
@@ -2593,7 +2870,7 @@ def _assert_rls_and_function_catalog(engine: Engine) -> None:
                     {"table_names": list(EXPECTED_DOMAIN_TABLE_NAMES)},
                 )
             )
-            if len(flags) != 3 or any(tuple(row[1:]) != (True, True) for row in flags):
+            if len(flags) != 5 or any(tuple(row[1:]) != (True, True) for row in flags):
                 raise FoundationVerificationError("rls_enable_force_failed")
 
             policies = tuple(
@@ -2605,7 +2882,7 @@ def _assert_rls_and_function_catalog(engine: Engine) -> None:
                     )
                 )
             )
-            if len(policies) != 8:
+            if len(policies) != 14:
                 raise FoundationVerificationError("rls_policy_matrix_failed")
             for table, name, permissive, roles, command_name, using, check in policies:
                 expected = _EXPECTED_POLICIES.get(str(name))
@@ -2617,8 +2894,28 @@ def _assert_rls_and_function_catalog(engine: Engine) -> None:
                 ):
                     raise FoundationVerificationError("rls_policy_matrix_failed")
                 preauth_policy = str(name).endswith("preauth_function_select")
+                auth_policy = str(name).startswith("rls_oidc_") or str(name).startswith(
+                    "rls_security_audit_"
+                )
                 if preauth_policy:
                     if str(using).strip("() ") != "true" or check is not None:
+                        raise FoundationVerificationError("rls_policy_matrix_failed")
+                elif auth_policy:
+                    if str(command_name) in {"SELECT", "DELETE"}:
+                        if str(using).strip("() ") != "true" or check is not None:
+                            raise FoundationVerificationError(
+                                "rls_policy_matrix_failed"
+                            )
+                    elif str(command_name) == "INSERT":
+                        if using is not None or str(check).strip("() ") != "true":
+                            raise FoundationVerificationError(
+                                "rls_policy_matrix_failed"
+                            )
+                    elif (
+                        str(command_name) != "UPDATE"
+                        or str(using).strip("() ") != "true"
+                        or str(check).strip("() ") != "true"
+                    ):
                         raise FoundationVerificationError("rls_policy_matrix_failed")
                 elif not _is_owner_expression(cast(str | None, using)):
                     raise FoundationVerificationError("rls_policy_matrix_failed")
@@ -2650,6 +2947,20 @@ def _assert_rls_and_function_catalog(engine: Engine) -> None:
             expected_arguments = {
                 "preauth_resolve_external_identity": "text, text",
                 "preauth_resolve_application_session": "bytea",
+                "create_oidc_authorization_attempt": (
+                    "uuid, bytea, text, text, text, bytea, bytea, bytea, text, "
+                    "text, timestamp with time zone, timestamp with time zone, uuid, "
+                    "uuid, uuid"
+                ),
+                "consume_oidc_authorization_attempt": (
+                    "bytea, bytea, timestamp with time zone, uuid, uuid"
+                ),
+                "record_oidc_authorization_attempt_failure": (
+                    "uuid, text, timestamp with time zone, uuid, uuid"
+                ),
+                "cleanup_oidc_authorization_attempts": (
+                    "timestamp with time zone, integer"
+                ),
             }
             expected_result_fragments = {
                 "preauth_resolve_external_identity": (
@@ -2660,19 +2971,50 @@ def _assert_rls_and_function_catalog(engine: Engine) -> None:
                     "session_id uuid",
                     "user_deleted_at timestamp with time zone",
                 ),
+                "create_oidc_authorization_attempt": (
+                    "authorization_attempt_id uuid",
+                    "replayed boolean",
+                ),
+                "consume_oidc_authorization_attempt": (
+                    "outcome text",
+                    "sealed_pkce_verifier bytea",
+                    "consumed_at timestamp with time zone",
+                ),
+                "record_oidc_authorization_attempt_failure": (
+                    "outcome text",
+                    "failed_at timestamp with time zone",
+                    "replayed boolean",
+                ),
+                "cleanup_oidc_authorization_attempts": ("deleted_count integer",),
             }
-            if len(functions) != 2:
+            if len(functions) != 6:
                 raise FoundationVerificationError("preauth_function_contracts_failed")
             for row in functions:
                 name = str(row[0])
+                is_preauth = name.startswith("preauth_")
+                expected_owner = (
+                    "gmi_preauth_function_owner"
+                    if is_preauth
+                    else "gmi_auth_function_owner"
+                )
+                expected_language = "sql" if is_preauth else "plpgsql"
+                expected_volatility = "s" if is_preauth else "v"
+                expected_strict = name != "create_oidc_authorization_attempt"
                 if (
                     expected_arguments.get(name) != str(row[1])
                     or not all(
                         fragment in str(row[2])
                         for fragment in expected_result_fragments.get(name, ())
                     )
-                    or row[3] != "gmi_preauth_function_owner"
-                    or tuple(row[4:9]) != ("sql", "s", True, True, False)
+                    or row[3] != expected_owner
+                    or tuple(row[4:9])
+                    != (
+                        expected_language,
+                        expected_volatility,
+                        expected_strict,
+                        True,
+                        False,
+                    )
                     or row[9] != ["search_path=pg_catalog, gmi, pg_temp"]
                 ):
                     raise FoundationVerificationError(
@@ -2703,6 +3045,7 @@ def _assert_rls_and_function_catalog(engine: Engine) -> None:
                                 "gmi_authenticated_runtime",
                                 "gmi_preauth_runtime",
                                 "gmi_operator_runtime",
+                                "gmi_auth_runtime",
                             ]
                         },
                     )
@@ -2710,7 +3053,16 @@ def _assert_rls_and_function_catalog(engine: Engine) -> None:
             )
             expected_execute = tuple(
                 sorted(
-                    (name, "gmi_preauth_runtime", False) for name in expected_arguments
+                    (
+                        name,
+                        (
+                            "gmi_preauth_runtime"
+                            if name.startswith("preauth_")
+                            else "gmi_auth_runtime"
+                        ),
+                        False,
+                    )
+                    for name in expected_arguments
                 )
             )
             if execute_rows != expected_execute:
@@ -2719,6 +3071,677 @@ def _assert_rls_and_function_catalog(engine: Engine) -> None:
         raise
     except Exception:
         raise FoundationVerificationError("preauth_function_contracts_failed") from None
+
+
+def _auth_attempt_parameters(
+    seed: int, created_at: datetime, intent: str
+) -> dict[str, Any]:
+    return {
+        "authorization_attempt_id": uuid4(),
+        "handle_digest": bytes([seed]) * 32,
+        "provider_issuer": "https://synthetic-issuer.example.invalid/",
+        "client_identity": "synthetic-client",
+        "intent": intent,
+        "state_digest": bytes([seed + 20]) * 32,
+        "nonce_digest": bytes([seed + 40]) * 32,
+        "sealed_pkce_verifier": bytes([1]) + bytes([seed + 60]) * 60,
+        "sealing_key_id": f"key_{seed}",
+        "return_destination": "home",
+        "created_at": created_at,
+        "expires_at": created_at + timedelta(minutes=8),
+        "correlation_id": uuid4(),
+        "authorization_started_event_id": uuid4(),
+        "self_registration_started_event_id": (
+            uuid4() if intent == "sign_up" else None
+        ),
+    }
+
+
+def _create_auth_attempt(
+    runtime: _RoleSpecificRuntime,
+    parameters: dict[str, Any],
+) -> bool:
+    with PostgresqlAuthPersistenceUnitOfWork(runtime.factories.auth) as unit:
+        result = unit.gateway.create_oidc_authorization_attempt(**parameters)
+        unit.commit()
+    return bool(result.replayed)
+
+
+def _expect_auth_create_conflict(
+    runtime: _RoleSpecificRuntime,
+    parameters: dict[str, Any],
+) -> None:
+    try:
+        _create_auth_attempt(runtime, parameters)
+    except PersistenceConflictError:
+        return
+    raise FoundationVerificationError("repository_transition_failed")
+
+
+def _expect_auth_downgrade_rejected(
+    engine: Engine,
+    migration_engine: Engine,
+) -> None:
+    try:
+        with migration_engine.connect() as connection:
+            _run_alembic(connection, "downgrade", "g16i0004")
+    except FoundationVerificationError:
+        with engine.connect() as connection:
+            if (
+                _current_revision(connection) != (EXPECTED_ALEMBIC_HEAD,)
+                or tuple(sorted(inspect(connection).get_table_names(schema="gmi")))
+                != EXPECTED_DOMAIN_TABLE_NAMES
+                or _schema_function_count(connection) != 6
+                or _schema_policy_count(connection) != 14
+            ):
+                raise FoundationVerificationError("migration_failed") from None
+        return
+    raise FoundationVerificationError("migration_failed")
+
+
+def _verify_authdb1_persistence(
+    engine: Engine,
+    migration_engine: Engine,
+    runtime: _RoleSpecificRuntime,
+    role_state: _TaskRoleState,
+) -> None:
+    now = datetime.now(UTC).replace(microsecond=0)
+    try:
+        for table_name in EXPECTED_DOMAIN_TABLE_NAMES:
+            with runtime.factories.auth() as session:
+                try:
+                    session.execute(text(f'SELECT count(*) FROM gmi."{table_name}"'))
+                except SQLAlchemyError:
+                    session.rollback()
+                else:
+                    session.rollback()
+                    raise FoundationVerificationError("session_family_failed")
+
+        signup = _auth_attempt_parameters(1, now, "sign_up")
+        if _create_auth_attempt(runtime, signup):
+            raise FoundationVerificationError("repository_round_trip_failed")
+        if not _create_auth_attempt(runtime, signup):
+            raise FoundationVerificationError("repository_round_trip_failed")
+        divergent = dict(signup)
+        divergent["client_identity"] = "divergent-client"
+        _expect_auth_create_conflict(runtime, divergent)
+
+        collision_fields = (
+            "authorization_attempt_id",
+            "handle_digest",
+            "state_digest",
+            "nonce_digest",
+            "authorization_started_event_id",
+        )
+        for offset, field_name in enumerate(collision_fields, start=10):
+            collision = _auth_attempt_parameters(offset, now, "sign_in")
+            collision[field_name] = signup[field_name]
+            _expect_auth_create_conflict(runtime, collision)
+        envelope_collision = _auth_attempt_parameters(16, now, "sign_in")
+        envelope_collision["sealing_key_id"] = signup["sealing_key_id"]
+        envelope_collision["sealed_pkce_verifier"] = (
+            signup["sealed_pkce_verifier"][:13]
+            + envelope_collision["sealed_pkce_verifier"][13:]
+        )
+        _expect_auth_create_conflict(runtime, envelope_collision)
+
+        with runtime.factories.auth() as session:
+            session.begin()
+            session.execute(text("SET LOCAL search_path = pg_temp"))
+            gateway = PostgresqlAuthPersistenceGateway(session, lambda: None)
+            poisoned_path_result = gateway.consume_oidc_authorization_attempt(
+                handle_digest=b"x" * 32,
+                state_digest=b"w" * 32,
+                observed_at=now,
+                audit_event_id=uuid4(),
+                correlation_id=uuid4(),
+            )
+            session.rollback()
+        if poisoned_path_result.outcome != "unavailable":
+            raise FoundationVerificationError("search_path_poisoning_resistance_failed")
+
+        with PostgresqlAuthPersistenceUnitOfWork(runtime.factories.auth) as unit:
+            missing = unit.gateway.consume_oidc_authorization_attempt(
+                handle_digest=b"z" * 32,
+                state_digest=b"y" * 32,
+                observed_at=now,
+                audit_event_id=uuid4(),
+                correlation_id=uuid4(),
+            )
+            unit.commit()
+        if missing.outcome != "unavailable":
+            raise FoundationVerificationError("repository_transition_failed")
+
+        state_mismatch = _auth_attempt_parameters(17, now, "sign_in")
+        _create_auth_attempt(runtime, state_mismatch)
+        with PostgresqlAuthPersistenceUnitOfWork(runtime.factories.auth) as unit:
+            mismatch_result = unit.gateway.consume_oidc_authorization_attempt(
+                handle_digest=state_mismatch["handle_digest"],
+                state_digest=b"v" * 32,
+                observed_at=now + timedelta(minutes=1),
+                audit_event_id=uuid4(),
+                correlation_id=uuid4(),
+            )
+            unit.commit()
+        if mismatch_result.outcome != "unavailable":
+            raise FoundationVerificationError("repository_transition_failed")
+
+        future_attempt = _auth_attempt_parameters(
+            18,
+            now + timedelta(hours=1),
+            "sign_in",
+        )
+        _create_auth_attempt(runtime, future_attempt)
+        with PostgresqlAuthPersistenceUnitOfWork(runtime.factories.auth) as unit:
+            premature_result = unit.gateway.consume_oidc_authorization_attempt(
+                handle_digest=future_attempt["handle_digest"],
+                state_digest=future_attempt["state_digest"],
+                observed_at=now,
+                audit_event_id=uuid4(),
+                correlation_id=uuid4(),
+            )
+            unit.commit()
+        if premature_result.outcome != "unavailable":
+            raise FoundationVerificationError("repository_transition_failed")
+        with engine.connect() as connection:
+            future_state = connection.execute(
+                select(
+                    OidcAuthorizationAttemptRow.failed_at,
+                    OidcAuthorizationAttemptRow.failure_category,
+                ).where(
+                    OidcAuthorizationAttemptRow.authorization_attempt_id
+                    == future_attempt["authorization_attempt_id"]
+                )
+            ).one()
+        if future_state != (None, None):
+            raise FoundationVerificationError("repository_transition_failed")
+
+        concurrent = _auth_attempt_parameters(2, now, "sign_in")
+        _create_auth_attempt(runtime, concurrent)
+        start = Event()
+
+        def consume_worker() -> str:
+            start.wait()
+            with PostgresqlAuthPersistenceUnitOfWork(runtime.factories.auth) as unit:
+                result = unit.gateway.consume_oidc_authorization_attempt(
+                    handle_digest=concurrent["handle_digest"],
+                    state_digest=concurrent["state_digest"],
+                    observed_at=now + timedelta(minutes=1),
+                    audit_event_id=uuid4(),
+                    correlation_id=uuid4(),
+                )
+                unit.commit()
+            return str(result.outcome)
+
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            futures = tuple(executor.submit(consume_worker) for _ in range(2))
+            start.set()
+            outcomes = sorted(future.result() for future in futures)
+        if outcomes != ["consumed", "unavailable"]:
+            raise FoundationVerificationError("concurrent_session_mutation_failed")
+
+        replay_attempt = _auth_attempt_parameters(19, now, "sign_in")
+        _create_auth_attempt(runtime, replay_attempt)
+        replay_event_id = uuid4()
+        replay_correlation_id = uuid4()
+        consume_arguments = {
+            "handle_digest": replay_attempt["handle_digest"],
+            "state_digest": replay_attempt["state_digest"],
+            "observed_at": now + timedelta(minutes=1),
+            "audit_event_id": replay_event_id,
+            "correlation_id": replay_correlation_id,
+        }
+        with PostgresqlAuthPersistenceUnitOfWork(runtime.factories.auth) as unit:
+            first_consume = unit.gateway.consume_oidc_authorization_attempt(
+                **consume_arguments
+            )
+            unit.commit()
+        with PostgresqlAuthPersistenceUnitOfWork(runtime.factories.auth) as unit:
+            replayed_consume = unit.gateway.consume_oidc_authorization_attempt(
+                **consume_arguments
+            )
+            unit.commit()
+        if (
+            first_consume.outcome != "consumed"
+            or replayed_consume.outcome != "unavailable"
+            or replayed_consume.authorization_attempt_id is not None
+        ):
+            raise FoundationVerificationError("repository_transition_failed")
+        with engine.begin() as connection:
+            connection.execute(
+                text(
+                    "UPDATE gmi.oidc_authorization_attempts "
+                    "SET completed_at = :completed_at "
+                    "WHERE authorization_attempt_id = :attempt_id"
+                ),
+                {
+                    "completed_at": now + timedelta(minutes=2),
+                    "attempt_id": replay_attempt["authorization_attempt_id"],
+                },
+            )
+        with PostgresqlAuthPersistenceUnitOfWork(runtime.factories.auth) as unit:
+            completed_result = unit.gateway.consume_oidc_authorization_attempt(
+                handle_digest=replay_attempt["handle_digest"],
+                state_digest=replay_attempt["state_digest"],
+                observed_at=now + timedelta(minutes=3),
+                audit_event_id=uuid4(),
+                correlation_id=uuid4(),
+            )
+            unit.commit()
+        if completed_result.outcome != "unavailable":
+            raise FoundationVerificationError("repository_transition_failed")
+
+        failure = _auth_attempt_parameters(3, now, "operator_step_up")
+        _create_auth_attempt(runtime, failure)
+        consumed_event_id = uuid4()
+        consumed_correlation = uuid4()
+        with PostgresqlAuthPersistenceUnitOfWork(runtime.factories.auth) as unit:
+            consumed = unit.gateway.consume_oidc_authorization_attempt(
+                handle_digest=failure["handle_digest"],
+                state_digest=failure["state_digest"],
+                observed_at=now + timedelta(minutes=1),
+                audit_event_id=consumed_event_id,
+                correlation_id=consumed_correlation,
+            )
+            unit.commit()
+        if consumed.outcome != "consumed":
+            raise FoundationVerificationError("repository_transition_failed")
+        failure_event_id = uuid4()
+        failure_correlation = uuid4()
+        failure_observed = now + timedelta(minutes=2)
+        failure_arguments = {
+            "authorization_attempt_id": failure["authorization_attempt_id"],
+            "failure_category": "provider_rejected",
+            "observed_at": failure_observed,
+            "audit_event_id": failure_event_id,
+            "correlation_id": failure_correlation,
+        }
+        with PostgresqlAuthPersistenceUnitOfWork(runtime.factories.auth) as unit:
+            recorded = unit.gateway.record_oidc_authorization_attempt_failure(
+                **failure_arguments
+            )
+            unit.commit()
+        with PostgresqlAuthPersistenceUnitOfWork(runtime.factories.auth) as unit:
+            replay = unit.gateway.record_oidc_authorization_attempt_failure(
+                **failure_arguments
+            )
+            unit.commit()
+        if (
+            recorded.outcome != "failed"
+            or recorded.replayed
+            or replay.outcome != "failed"
+            or not replay.replayed
+        ):
+            raise FoundationVerificationError("repository_transition_failed")
+        divergent_failure = dict(failure_arguments)
+        divergent_failure["correlation_id"] = uuid4()
+        try:
+            with PostgresqlAuthPersistenceUnitOfWork(runtime.factories.auth) as unit:
+                unit.gateway.record_oidc_authorization_attempt_failure(
+                    **divergent_failure
+                )
+        except PersistenceConflictError:
+            pass
+        else:
+            raise FoundationVerificationError("repository_transition_failed")
+
+        expired = _auth_attempt_parameters(4, now - timedelta(days=3), "sign_in")
+        _create_auth_attempt(runtime, expired)
+        with PostgresqlAuthPersistenceUnitOfWork(runtime.factories.auth) as unit:
+            unavailable = unit.gateway.consume_oidc_authorization_attempt(
+                handle_digest=expired["handle_digest"],
+                state_digest=expired["state_digest"],
+                observed_at=now,
+                audit_event_id=uuid4(),
+                correlation_id=uuid4(),
+            )
+            unit.commit()
+        if unavailable.outcome != "unavailable":
+            raise FoundationVerificationError("repository_transition_failed")
+        with engine.connect() as connection:
+            terminal_categories = tuple(
+                connection.execute(
+                    select(
+                        OidcAuthorizationAttemptRow.authorization_attempt_id,
+                        OidcAuthorizationAttemptRow.failure_category,
+                    ).where(
+                        OidcAuthorizationAttemptRow.authorization_attempt_id.in_(
+                            (
+                                state_mismatch["authorization_attempt_id"],
+                                expired["authorization_attempt_id"],
+                            )
+                        )
+                    )
+                )
+            )
+        terminal_category_by_id = {
+            cast(UUID, row[0]): cast(str, row[1]) for row in terminal_categories
+        }
+        if terminal_category_by_id != {
+            state_mismatch["authorization_attempt_id"]: "state_mismatch",
+            expired["authorization_attempt_id"]: "expired",
+        }:
+            raise FoundationVerificationError("repository_transition_failed")
+
+        try:
+            with PostgresqlAuthPersistenceUnitOfWork(runtime.factories.auth) as unit:
+                unit.gateway.cleanup_oidc_authorization_attempts(
+                    observed_at=now,
+                    max_rows=501,
+                )
+        except PersistenceValidationError:
+            pass
+        else:
+            raise FoundationVerificationError("repository_transition_failed")
+
+        cleanup_completed = _auth_attempt_parameters(
+            40,
+            now - timedelta(days=4),
+            "sign_in",
+        )
+        cleanup_failed = _auth_attempt_parameters(
+            41,
+            now - timedelta(days=4),
+            "operator_step_up",
+        )
+        cleanup_pending = _auth_attempt_parameters(
+            42,
+            now - timedelta(days=4),
+            "sign_in",
+        )
+        cleanup_expired = _auth_attempt_parameters(
+            43,
+            now - timedelta(days=3),
+            "sign_in",
+        )
+        cleanup_unexpired = _auth_attempt_parameters(44, now, "sign_in")
+        cleanup_attempts = (
+            cleanup_completed,
+            cleanup_failed,
+            cleanup_pending,
+            cleanup_expired,
+            cleanup_unexpired,
+        )
+        for cleanup_attempt in cleanup_attempts:
+            _create_auth_attempt(runtime, cleanup_attempt)
+
+        with PostgresqlAuthPersistenceUnitOfWork(runtime.factories.auth) as unit:
+            completed_consume = unit.gateway.consume_oidc_authorization_attempt(
+                handle_digest=cleanup_completed["handle_digest"],
+                state_digest=cleanup_completed["state_digest"],
+                observed_at=cleanup_completed["created_at"] + timedelta(minutes=1),
+                audit_event_id=uuid4(),
+                correlation_id=uuid4(),
+            )
+            unit.commit()
+        with PostgresqlAuthPersistenceUnitOfWork(runtime.factories.auth) as unit:
+            failed_consume = unit.gateway.consume_oidc_authorization_attempt(
+                handle_digest=cleanup_failed["handle_digest"],
+                state_digest=cleanup_failed["state_digest"],
+                observed_at=cleanup_failed["created_at"] + timedelta(minutes=1),
+                audit_event_id=uuid4(),
+                correlation_id=uuid4(),
+            )
+            unit.commit()
+        with PostgresqlAuthPersistenceUnitOfWork(runtime.factories.auth) as unit:
+            pending_consume = unit.gateway.consume_oidc_authorization_attempt(
+                handle_digest=cleanup_pending["handle_digest"],
+                state_digest=cleanup_pending["state_digest"],
+                observed_at=cleanup_pending["created_at"] + timedelta(minutes=1),
+                audit_event_id=uuid4(),
+                correlation_id=uuid4(),
+            )
+            unit.commit()
+        if (
+            completed_consume.outcome != "consumed"
+            or failed_consume.outcome != "consumed"
+            or pending_consume.outcome != "consumed"
+        ):
+            raise FoundationVerificationError("repository_transition_failed")
+        with engine.begin() as connection:
+            connection.execute(
+                text(
+                    "UPDATE gmi.oidc_authorization_attempts "
+                    "SET completed_at = :completed_at "
+                    "WHERE authorization_attempt_id = :attempt_id"
+                ),
+                {
+                    "completed_at": now - timedelta(hours=2),
+                    "attempt_id": cleanup_completed["authorization_attempt_id"],
+                },
+            )
+        with PostgresqlAuthPersistenceUnitOfWork(runtime.factories.auth) as unit:
+            cleanup_failure_result = (
+                unit.gateway.record_oidc_authorization_attempt_failure(
+                    authorization_attempt_id=cleanup_failed["authorization_attempt_id"],
+                    failure_category="provider_unavailable",
+                    observed_at=now - timedelta(days=2),
+                    audit_event_id=uuid4(),
+                    correlation_id=uuid4(),
+                )
+            )
+            unit.commit()
+        if cleanup_failure_result.outcome != "failed":
+            raise FoundationVerificationError("repository_transition_failed")
+
+        with PostgresqlAuthPersistenceUnitOfWork(runtime.factories.auth) as unit:
+            cleanup = unit.gateway.cleanup_oidc_authorization_attempts(
+                observed_at=now,
+                max_rows=1,
+            )
+            unit.commit()
+        if cleanup.deleted_count != 1:
+            raise FoundationVerificationError("repository_transition_failed")
+
+        eligible_attempt_ids = {
+            cleanup_completed["authorization_attempt_id"],
+            cleanup_failed["authorization_attempt_id"],
+            cleanup_pending["authorization_attempt_id"],
+            cleanup_expired["authorization_attempt_id"],
+        }
+        with engine.connect() as connection:
+            remaining_eligible_ids = tuple(
+                connection.execute(
+                    select(OidcAuthorizationAttemptRow.authorization_attempt_id).where(
+                        OidcAuthorizationAttemptRow.authorization_attempt_id.in_(
+                            eligible_attempt_ids
+                        )
+                    )
+                ).scalars()
+            )
+        if len(remaining_eligible_ids) != 3:
+            raise FoundationVerificationError("repository_transition_failed")
+
+        lock_connection = engine.connect()
+        lock_transaction = lock_connection.begin()
+        try:
+            locked_attempt_id = remaining_eligible_ids[0]
+            lock_connection.execute(
+                select(OidcAuthorizationAttemptRow.authorization_attempt_id)
+                .where(
+                    OidcAuthorizationAttemptRow.authorization_attempt_id
+                    == locked_attempt_id
+                )
+                .with_for_update()
+            ).one()
+            with PostgresqlAuthPersistenceUnitOfWork(runtime.factories.auth) as unit:
+                unlocked_cleanup = unit.gateway.cleanup_oidc_authorization_attempts(
+                    observed_at=now,
+                    max_rows=500,
+                )
+                unit.commit()
+            if unlocked_cleanup.deleted_count != 2:
+                raise FoundationVerificationError("concurrent_session_mutation_failed")
+            with engine.connect() as observer:
+                if (
+                    observer.execute(
+                        select(func.count())
+                        .select_from(OidcAuthorizationAttemptRow)
+                        .where(
+                            OidcAuthorizationAttemptRow.authorization_attempt_id
+                            == locked_attempt_id
+                        )
+                    ).scalar_one()
+                    != 1
+                ):
+                    raise FoundationVerificationError(
+                        "concurrent_session_mutation_failed"
+                    )
+        finally:
+            lock_transaction.rollback()
+            lock_connection.close()
+
+        with PostgresqlAuthPersistenceUnitOfWork(runtime.factories.auth) as unit:
+            locked_cleanup = unit.gateway.cleanup_oidc_authorization_attempts(
+                observed_at=now,
+                max_rows=500,
+            )
+            unit.commit()
+        if locked_cleanup.deleted_count != 1:
+            raise FoundationVerificationError("concurrent_session_mutation_failed")
+
+        with engine.connect() as connection:
+            remaining_eligible_count = connection.execute(
+                select(func.count())
+                .select_from(OidcAuthorizationAttemptRow)
+                .where(
+                    OidcAuthorizationAttemptRow.authorization_attempt_id.in_(
+                        eligible_attempt_ids
+                    )
+                )
+            ).scalar_one()
+            unexpired_count = connection.execute(
+                select(func.count())
+                .select_from(OidcAuthorizationAttemptRow)
+                .where(
+                    OidcAuthorizationAttemptRow.authorization_attempt_id
+                    == cleanup_unexpired["authorization_attempt_id"]
+                )
+            ).scalar_one()
+            surviving_start_events = connection.execute(
+                select(func.count())
+                .select_from(SecurityAuditEventRow)
+                .where(
+                    SecurityAuditEventRow.security_audit_event_id.in_(
+                        tuple(
+                            attempt["authorization_started_event_id"]
+                            for attempt in cleanup_attempts
+                        )
+                    )
+                )
+            ).scalar_one()
+        if (
+            remaining_eligible_count != 0
+            or unexpired_count != 1
+            or surviving_start_events != len(cleanup_attempts)
+        ):
+            raise FoundationVerificationError("repository_transition_failed")
+
+        coordinated_cleanup_attempts = tuple(
+            _auth_attempt_parameters(seed, now - timedelta(days=3), "sign_in")
+            for seed in (50, 51)
+        )
+        for coordinated_attempt in coordinated_cleanup_attempts:
+            _create_auth_attempt(runtime, coordinated_attempt)
+        cleanup_start = Event()
+
+        def cleanup_worker() -> int:
+            cleanup_start.wait()
+            with PostgresqlAuthPersistenceUnitOfWork(runtime.factories.auth) as unit:
+                worker_result = unit.gateway.cleanup_oidc_authorization_attempts(
+                    observed_at=now,
+                    max_rows=1,
+                )
+                unit.commit()
+            return int(worker_result.deleted_count)
+
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            cleanup_futures = tuple(executor.submit(cleanup_worker) for _ in range(2))
+            cleanup_start.set()
+            cleanup_counts = sorted(future.result() for future in cleanup_futures)
+        if cleanup_counts != [1, 1]:
+            raise FoundationVerificationError("concurrent_session_mutation_failed")
+        with engine.connect() as connection:
+            if (
+                connection.execute(
+                    select(func.count())
+                    .select_from(OidcAuthorizationAttemptRow)
+                    .where(
+                        OidcAuthorizationAttemptRow.authorization_attempt_id.in_(
+                            tuple(
+                                attempt["authorization_attempt_id"]
+                                for attempt in coordinated_cleanup_attempts
+                            )
+                        )
+                    )
+                ).scalar_one()
+                != 0
+            ):
+                raise FoundationVerificationError("concurrent_session_mutation_failed")
+
+        with engine.connect() as connection:
+            event_counts: dict[str, int] = {
+                str(row[0]): int(row[1])
+                for row in connection.execute(
+                    text(
+                        "SELECT event_name, count(*) FROM gmi.security_audit_events "
+                        "GROUP BY event_name"
+                    )
+                )
+            }
+            if (
+                int(event_counts.get("oidc_authorization_started", 0)) < 4
+                or int(event_counts.get("self_registration_started", 0)) != 1
+                or int(event_counts.get("oidc_authorization_consumed", 0)) < 2
+                or int(event_counts.get("oidc_callback_failed", 0)) < 2
+            ):
+                raise FoundationVerificationError("repository_round_trip_failed")
+
+        _expect_auth_downgrade_rejected(engine, migration_engine)
+        with engine.begin() as connection:
+            connection.execute(delete(SecurityAuditEventRow))
+        attempt_only = _auth_attempt_parameters(6, now, "sign_in")
+        _create_auth_attempt(runtime, attempt_only)
+        with engine.begin() as connection:
+            connection.execute(delete(SecurityAuditEventRow))
+        _expect_auth_downgrade_rejected(engine, migration_engine)
+        with engine.begin() as connection:
+            connection.execute(delete(OidcAuthorizationAttemptRow))
+            connection.execute(
+                text(
+                    "INSERT INTO gmi.security_audit_events ("
+                    "security_audit_event_id, occurred_at, event_name, outcome, "
+                    "reason_code, authorization_attempt_id, provider_alias, intent, "
+                    "correlation_id) VALUES ("
+                    ":event_id, :observed_at, 'oidc_callback_failed', 'rejected', "
+                    "'callback_rejected', NULL, 'auth0', NULL, :correlation_id)"
+                ),
+                {
+                    "event_id": uuid4(),
+                    "observed_at": now,
+                    "correlation_id": uuid4(),
+                },
+            )
+        _expect_auth_downgrade_rejected(engine, migration_engine)
+        with engine.begin() as connection:
+            connection.execute(delete(SecurityAuditEventRow))
+            connection.exec_driver_sql(
+                "CREATE VIEW gmi.g16k_dependency_probe AS "
+                "SELECT authorization_attempt_id FROM gmi.oidc_authorization_attempts"
+            )
+        _expect_auth_downgrade_rejected(engine, migration_engine)
+        with engine.begin() as connection:
+            connection.exec_driver_sql("DROP VIEW gmi.g16k_dependency_probe")
+
+        with migration_engine.connect() as connection:
+            _run_alembic(connection, "downgrade", "g16i0004")
+            _run_alembic(connection, "upgrade", EXPECTED_ALEMBIC_HEAD)
+        _assert_security_ownership_and_grants(engine, role_state)
+        _assert_rls_and_function_catalog(engine)
+    except FoundationVerificationError:
+        raise
+    except Exception:
+        raise FoundationVerificationError("repository_transition_failed") from None
 
 
 def _current_revision(connection: Connection) -> tuple[str, ...]:
@@ -2794,6 +3817,36 @@ _EXPECTED_COLUMNS: Final = {
         ("rotation_counter", "integer", None, False),
         ("safe_client_metadata", "jsonb", None, False),
     ),
+    "oidc_authorization_attempts": (
+        ("authorization_attempt_id", "uuid", None, False),
+        ("handle_digest", "bytea", None, False),
+        ("provider_issuer", "varchar", None, False),
+        ("client_identity", "varchar", None, False),
+        ("intent", "varchar", None, False),
+        ("state_digest", "bytea", None, False),
+        ("nonce_digest", "bytea", None, False),
+        ("sealed_pkce_verifier", "bytea", None, False),
+        ("sealing_key_id", "varchar", None, False),
+        ("return_destination", "varchar", None, False),
+        ("created_at", "timestamptz", None, False),
+        ("expires_at", "timestamptz", None, False),
+        ("consumed_at", "timestamptz", None, True),
+        ("completed_at", "timestamptz", None, True),
+        ("failed_at", "timestamptz", None, True),
+        ("failure_category", "varchar", None, True),
+        ("correlation_id", "uuid", None, False),
+    ),
+    "security_audit_events": (
+        ("security_audit_event_id", "uuid", None, False),
+        ("occurred_at", "timestamptz", None, False),
+        ("event_name", "varchar", None, False),
+        ("outcome", "varchar", None, False),
+        ("reason_code", "varchar", None, True),
+        ("authorization_attempt_id", "uuid", None, True),
+        ("provider_alias", "varchar", None, False),
+        ("intent", "varchar", None, True),
+        ("correlation_id", "uuid", None, False),
+    ),
 }
 
 _EXPECTED_PRIMARY_KEYS: Final = {
@@ -2804,6 +3857,14 @@ _EXPECTED_PRIMARY_KEYS: Final = {
     ),
     "invitations": ("pk_invitations", ("invitation_id",)),
     "application_sessions": ("pk_application_sessions", ("session_id",)),
+    "oidc_authorization_attempts": (
+        "pk_oidc_authorization_attempts",
+        ("authorization_attempt_id",),
+    ),
+    "security_audit_events": (
+        "pk_security_audit_events",
+        ("security_audit_event_id",),
+    ),
 }
 
 _EXPECTED_FOREIGN_KEYS: Final = {
@@ -2835,6 +3896,8 @@ _EXPECTED_FOREIGN_KEYS: Final = {
             ("user_id",),
         ),
     ),
+    "oidc_authorization_attempts": (),
+    "security_audit_events": (),
 }
 
 _EXPECTED_UNIQUE_CONSTRAINTS: Final = {
@@ -2849,6 +3912,15 @@ _EXPECTED_UNIQUE_CONSTRAINTS: Final = {
             ("session_token_hash",),
         ),
     ),
+    "oidc_authorization_attempts": (
+        (
+            "uq_oidc_authorization_attempts_handle_digest",
+            ("handle_digest",),
+        ),
+        ("uq_oidc_authorization_attempts_nonce_digest", ("nonce_digest",)),
+        ("uq_oidc_authorization_attempts_state_digest", ("state_digest",)),
+    ),
+    "security_audit_events": (),
 }
 
 _EXPECTED_CHECKS: Final = {
@@ -2887,6 +3959,30 @@ _EXPECTED_CHECKS: Final = {
         "ck_application_sessions_safe_client_metadata_size",
         "ck_application_sessions_session_token_hash_length",
     },
+    "oidc_authorization_attempts": {
+        "ck_oidc_authorization_attempts_client",
+        "ck_oidc_authorization_attempts_envelope",
+        "ck_oidc_authorization_attempts_failure_category",
+        "ck_oidc_authorization_attempts_failure_pair",
+        "ck_oidc_authorization_attempts_handle_digest_32",
+        "ck_oidc_authorization_attempts_intent",
+        "ck_oidc_authorization_attempts_issuer",
+        "ck_oidc_authorization_attempts_key_id",
+        "ck_oidc_authorization_attempts_nonce_digest_32",
+        "ck_oidc_authorization_attempts_return_destination",
+        "ck_oidc_authorization_attempts_state_digest_32",
+        "ck_oidc_authorization_attempts_terminal_exclusive",
+        "ck_oidc_authorization_attempts_time",
+    },
+    "security_audit_events": {
+        "ck_security_audit_events_attempt",
+        "ck_security_audit_events_intent",
+        "ck_security_audit_events_name",
+        "ck_security_audit_events_outcome",
+        "ck_security_audit_events_provider",
+        "ck_security_audit_events_reason",
+        "ck_security_audit_events_time",
+    },
 }
 
 _EXPECTED_INDEXES: Final = {
@@ -2907,6 +4003,54 @@ _EXPECTED_INDEXES: Final = {
             ("user_id", "absolute_expires_at"),
         ),
         ("ix_application_sessions_user_id", ("user_id",)),
+    ),
+    "oidc_authorization_attempts": (
+        (
+            "ix_oidc_authorization_attempts_active_expiry",
+            ("expires_at", "authorization_attempt_id"),
+        ),
+        (
+            "ix_oidc_authorization_attempts_completed",
+            ("completed_at", "authorization_attempt_id"),
+        ),
+        (
+            "ix_oidc_authorization_attempts_consumed_pending",
+            ("consumed_at", "authorization_attempt_id"),
+        ),
+        (
+            "ix_oidc_authorization_attempts_correlation",
+            ("correlation_id", "authorization_attempt_id"),
+        ),
+        (
+            "ix_oidc_authorization_attempts_failed",
+            ("failed_at", "authorization_attempt_id"),
+        ),
+        (
+            "uq_oidc_authorization_attempts_envelope_nonce",
+            ("sealing_key_id", None),
+        ),
+    ),
+    "security_audit_events": (
+        (
+            "ix_security_audit_events_attempt",
+            (
+                "authorization_attempt_id",
+                "occurred_at",
+                "security_audit_event_id",
+            ),
+        ),
+        (
+            "ix_security_audit_events_correlation",
+            ("correlation_id", "occurred_at", "security_audit_event_id"),
+        ),
+        (
+            "ix_security_audit_events_name",
+            ("event_name", "occurred_at", "security_audit_event_id"),
+        ),
+        (
+            "ix_security_audit_events_occurred",
+            ("occurred_at", "security_audit_event_id"),
+        ),
     ),
 }
 
@@ -2995,7 +4139,7 @@ def _assert_exact_table_shape(connection: Connection, table_name: str) -> None:
     for index in inspector.get_indexes(table_name, schema="gmi"):
         if index.get("duplicates_constraint"):
             continue
-        if index.get("unique"):
+        if index.get("unique") and table_name != "oidc_authorization_attempts":
             raise FoundationVerificationError("schema_state_rejected")
         indexes.append((index.get("name"), tuple(index.get("column_names") or ())))
     if tuple(sorted(indexes)) != _EXPECTED_INDEXES[table_name]:
@@ -3012,8 +4156,8 @@ def _assert_head_state(connection: Connection) -> int:
         raise FoundationVerificationError("schema_state_rejected")
     if (
         any(_forbidden_schema_object_counts(connection))
-        or _schema_function_count(connection) != 2
-        or _schema_policy_count(connection) != 8
+        or _schema_function_count(connection) != 6
+        or _schema_policy_count(connection) != 14
     ):
         raise FoundationVerificationError("schema_state_rejected")
     for table_name in EXPECTED_DOMAIN_TABLE_NAMES:
@@ -5414,7 +6558,7 @@ def run_foundation_verification() -> SafeVerificationSummary:
         role_state = _new_task_role_state(suffix)
         _provision_task_roles(engine, role_state)
         _assert_role_attributes_and_memberships(engine, role_state)
-        _configure_schema_owner_database_create(engine)
+        _configure_schema_owner_database_create(engine, role_state)
         _configure_migration_bootstrap_privileges(engine, role_state, enabled=True)
         migration_engine = create_postgresql_engine(
             _role_specific_url(url, _principal(role_state, "migration"))
@@ -5445,6 +6589,12 @@ def run_foundation_verification() -> SafeVerificationSummary:
 
         role_runtime = _build_role_specific_runtime(url, role_state)
         _assert_role_session_separation(url, role_state, role_runtime)
+        _verify_authdb1_persistence(
+            engine,
+            migration_engine,
+            role_runtime,
+            role_state,
+        )
         _verify_transaction_context(role_runtime)
         _verify_invitation_removal_lifecycle(
             engine,
@@ -5497,7 +6647,7 @@ def run_foundation_verification() -> SafeVerificationSummary:
             _assert_base_state(connection)
 
         _configure_migration_bootstrap_privileges(engine, role_state, enabled=True)
-        _configure_schema_owner_database_create(engine)
+        _configure_schema_owner_database_create(engine, role_state)
         with migration_engine.connect() as connection:
             _run_alembic(connection, "upgrade", EXPECTED_ALEMBIC_HEAD)
         _configure_migration_bootstrap_privileges(engine, role_state, enabled=False)
@@ -5561,6 +6711,10 @@ def run_foundation_verification() -> SafeVerificationSummary:
             role_runtime = None
         if database_verified_owned:
             try:
+                _cleanup_auth_verification_rows(engine)
+            except FoundationVerificationError:
+                cleanup_failed = True
+            try:
                 _cleanup_database(engine)
             except FoundationVerificationError:
                 cleanup_failed = True
@@ -5604,6 +6758,10 @@ def run_foundation_verification() -> SafeVerificationSummary:
             role_runtime = None
         if database_verified_owned:
             try:
+                _cleanup_auth_verification_rows(engine)
+            except FoundationVerificationError:
+                cleanup_failed = True
+            try:
                 _cleanup_database(engine)
             except FoundationVerificationError:
                 cleanup_failed = True
@@ -5632,6 +6790,16 @@ def _summary_lines(summary: SafeVerificationSummary) -> tuple[str, ...]:
         f"Alembic head: {summary.alembic_head}",
         f"revision count: {summary.revision_count}",
         f"domain table count: {summary.domain_table_count}",
+        f"policy count: {summary.policy_count}",
+        f"function count: {summary.function_count}",
+        f"capability role count: {summary.capability_role_count}",
+        f"environment login count: {summary.environment_login_count}",
+        f"capability membership count: {summary.capability_membership_count}",
+        (
+            "environment login membership count: "
+            f"{summary.environment_login_membership_count}"
+        ),
+        f"engine family count: {summary.engine_family_count}",
         f"mapping parity: {summary.mapping_parity}",
         f"schema constraint matrix: {summary.schema_constraint_matrix}",
         f"repository create/read: {summary.repository_create_read}",
@@ -5687,6 +6855,10 @@ def _summary_lines(summary: SafeVerificationSummary) -> tuple[str, ...]:
         f"pool context isolation: {summary.pool_context_isolation}",
         f"concurrent session mutation: {summary.concurrent_session_mutation}",
         f"concurrent identity mutation: {summary.concurrent_identity_mutation}",
+        f"auth function-only interface: {summary.auth_function_only_interface}",
+        (f"auth create/replay/concurrency: {summary.auth_create_replay_concurrency}"),
+        f"auth failure/cleanup: {summary.auth_failure_cleanup}",
+        f"auth downgrade/re-upgrade: {summary.auth_downgrade_reupgrade}",
         f"security downgrade/re-upgrade: {summary.security_downgrade_reupgrade}",
         f"invitation head absence: {summary.invitation_head_absence}",
         "invitation runtime surface absence: "
@@ -5699,10 +6871,10 @@ def _summary_lines(summary: SafeVerificationSummary) -> tuple[str, ...]:
         "historical invitation function round trip: "
         f"{summary.historical_invitation_function_round_trip}",
         f"invitation re-upgrade removal: {summary.invitation_reupgrade_removal}",
-        f"three-table mapping parity: {summary.three_table_mapping_parity}",
-        f"eight-policy matrix: {summary.eight_policy_matrix}",
-        f"two-function matrix: {summary.two_function_matrix}",
-        f"full four-revision lifecycle: {summary.full_four_revision_lifecycle}",
+        f"five-table mapping parity: {summary.five_table_mapping_parity}",
+        f"fourteen-policy matrix: {summary.fourteen_policy_matrix}",
+        f"six-function matrix: {summary.six_function_matrix}",
+        f"full five-revision lifecycle: {summary.full_five_revision_lifecycle}",
         f"invitation cleanup: {summary.invitation_cleanup}",
         f"unexpected-owner rejection: {summary.unexpected_owner_rejection}",
         f"security cleanup: {summary.security_cleanup}",

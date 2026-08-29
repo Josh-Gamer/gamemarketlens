@@ -23,6 +23,8 @@ def test_capability_role_manifest_has_exact_names_and_safe_attributes() -> None:
         "gmi_preauth_function_owner",
         "gmi_operator_runtime",
         "gmi_operator_function_owner",
+        "gmi_auth_runtime",
+        "gmi_auth_function_owner",
     )
     for specification in CAPABILITY_ROLE_SPECIFICATIONS:
         assert specification.login is False
@@ -49,6 +51,7 @@ def test_membership_manifest_has_exact_g16e_semantics() -> None:
         ("authenticated", "gmi_authenticated_runtime", True, False, False),
         ("pre_auth", "gmi_preauth_runtime", True, False, False),
         ("operator", "gmi_operator_runtime", True, False, False),
+        ("auth", "gmi_auth_runtime", True, False, False),
         ("migration", "gmi_schema_owner", False, True, False),
     )
 
@@ -85,6 +88,13 @@ def test_capability_role_memberships_have_exact_owner_transition_semantics() -> 
             True,
             False,
         ),
+        (
+            "gmi_auth_function_owner",
+            "gmi_schema_owner",
+            False,
+            True,
+            False,
+        ),
     )
 
 
@@ -104,6 +114,7 @@ def test_request_roles_have_no_direct_or_indirect_owner_set_chain() -> None:
         "gmi_schema_owner",
         "gmi_preauth_function_owner",
         "gmi_operator_function_owner",
+        "gmi_auth_function_owner",
     }
     for request_role in request_roles:
         frontier: list[str] = [request_role]
@@ -150,6 +161,7 @@ def test_function_owner_schema_privileges_are_exact() -> None:
     ) == (
         ("gmi_preauth_function_owner", "gmi", True, True, False),
         ("gmi_operator_function_owner", "gmi", True, True, False),
+        ("gmi_auth_function_owner", "gmi", True, True, False),
     )
 
 

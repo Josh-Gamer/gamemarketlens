@@ -1,5 +1,13 @@
 """Safe PostgreSQL workspace foundation exports."""
 
+from game_market_intel.storage.auth import (
+    AuthPersistenceGateway,
+    AuthPersistenceUnitOfWork,
+    OidcAuthorizationAttemptCleanupResult,
+    OidcAuthorizationAttemptConsumeResult,
+    OidcAuthorizationAttemptCreateResult,
+    OidcAuthorizationAttemptFailureResult,
+)
 from game_market_intel.storage.postgresql.account_models import (
     SAFE_CLIENT_METADATA_MAX_BYTES,
     TOKEN_HASH_BYTE_LENGTH,
@@ -13,6 +21,17 @@ from game_market_intel.storage.postgresql.account_repositories import (
     PostgresqlAccountRepository,
     PostgresqlApplicationSessionRepository,
     PostgresqlExternalIdentityRepository,
+)
+from game_market_intel.storage.postgresql.auth_gateway import (
+    PostgresqlAuthPersistenceGateway,
+)
+from game_market_intel.storage.postgresql.auth_models import (
+    AUTH_DIGEST_BYTE_LENGTH,
+    OIDC_AUTHORIZATION_FAILURE_CATEGORIES,
+    OIDC_AUTHORIZATION_INTENTS,
+    SEALED_PKCE_ENVELOPE_BYTE_LENGTH,
+    OidcAuthorizationAttemptRow,
+    SecurityAuditEventRow,
 )
 from game_market_intel.storage.postgresql.authenticated_repositories import (
     PostgresqlAuthenticatedAccountRepository,
@@ -54,6 +73,7 @@ from game_market_intel.storage.postgresql.session import (
 )
 from game_market_intel.storage.postgresql.session_families import (
     AuthenticatedPostgresqlSessionFactory,
+    AuthPostgresqlSessionFactory,
     OperatorPostgresqlSessionFactory,
     PostgresqlSecuritySessionFactories,
     PreAuthPostgresqlSessionFactory,
@@ -61,16 +81,21 @@ from game_market_intel.storage.postgresql.session_families import (
 )
 from game_market_intel.storage.postgresql.unit_of_work import (
     PostgresqlAuthenticatedPersistenceUnitOfWork,
+    PostgresqlAuthPersistenceUnitOfWork,
     PostgresqlPersistenceUnitOfWork,
     PostgresqlPreAuthPersistenceUnitOfWork,
 )
 
 __all__ = [
+    "AUTH_DIGEST_BYTE_LENGTH",
     "SAFE_CLIENT_METADATA_MAX_BYTES",
     "TOKEN_HASH_BYTE_LENGTH",
     "USER_ROLES",
     "USER_STATUSES",
     "ApplicationSessionRow",
+    "AuthPersistenceGateway",
+    "AuthPersistenceUnitOfWork",
+    "AuthPostgresqlSessionFactory",
     "AuthenticatedPostgresqlSessionFactory",
     "CAPABILITY_ROLE_MEMBERSHIPS",
     "CAPABILITY_ROLE_SPECIFICATIONS",
@@ -87,12 +112,21 @@ __all__ = [
     "POSTGRESQL_SCHEMA",
     "OWNER_CONTEXT_SETTING_NAME",
     "OperatorPostgresqlSessionFactory",
+    "OIDC_AUTHORIZATION_FAILURE_CATEGORIES",
+    "OIDC_AUTHORIZATION_INTENTS",
+    "OidcAuthorizationAttemptCleanupResult",
+    "OidcAuthorizationAttemptConsumeResult",
+    "OidcAuthorizationAttemptCreateResult",
+    "OidcAuthorizationAttemptFailureResult",
+    "OidcAuthorizationAttemptRow",
     "PostgresqlBase",
     "PostgresqlAccountRepository",
     "PostgresqlAuthenticatedAccountRepository",
     "PostgresqlAuthenticatedApplicationSessionRepository",
     "PostgresqlAuthenticatedExternalIdentityRepository",
     "PostgresqlAuthenticatedPersistenceUnitOfWork",
+    "PostgresqlAuthPersistenceGateway",
+    "PostgresqlAuthPersistenceUnitOfWork",
     "PostgresqlApplicationSessionRepository",
     "PostgresqlConfigurationError",
     "PostgresqlExternalIdentityRepository",
@@ -102,6 +136,8 @@ __all__ = [
     "PostgresqlSecuritySessionFactories",
     "PreAuthPostgresqlSessionFactory",
     "SCHEMA_OWNER_DATABASE_PRIVILEGE",
+    "SEALED_PKCE_ENVELOPE_BYTE_LENGTH",
+    "SecurityAuditEventRow",
     "UserRow",
     "create_postgresql_engine",
     "create_postgresql_security_session_factories",

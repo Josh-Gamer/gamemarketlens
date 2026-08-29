@@ -115,7 +115,7 @@ EXPECTED_INDEXES = {
 }
 
 
-def test_exact_three_adapter_private_mappings_use_shared_metadata() -> None:
+def test_exact_account_adapter_private_mappings_use_shared_metadata() -> None:
     mapped_classes = {
         UserRow,
         ExternalIdentityRow,
@@ -136,9 +136,9 @@ def test_exact_three_adapter_private_mappings_use_shared_metadata() -> None:
     )
     assert all(mapped.metadata is POSTGRESQL_METADATA for mapped in mapped_classes)
     assert all(mapped.__table__.schema == "gmi" for mapped in mapped_classes)
-    assert set(POSTGRESQL_METADATA.tables) == {
-        f"gmi.{table_name}" for table_name in EXPECTED_COLUMNS
-    }
+    assert {f"gmi.{table_name}" for table_name in EXPECTED_COLUMNS}.issubset(
+        POSTGRESQL_METADATA.tables
+    )
 
 
 def test_columns_types_nullability_and_application_ownership_are_exact() -> None:
@@ -171,7 +171,8 @@ def test_columns_types_nullability_and_application_ownership_are_exact() -> None
 
     timestamp_columns = {
         column
-        for table in POSTGRESQL_METADATA.tables.values()
+        for table_name in EXPECTED_COLUMNS
+        for table in (POSTGRESQL_METADATA.tables[f"gmi.{table_name}"],)
         for column in table.columns
         if column.name.endswith("_at")
     }
@@ -223,7 +224,8 @@ def test_relational_names_uniqueness_and_indexes_are_exact() -> None:
 def test_checks_cover_hash_width_and_bounded_json_object() -> None:
     checks = {
         constraint.name: str(constraint.sqltext)
-        for table in POSTGRESQL_METADATA.tables.values()
+        for table_name in EXPECTED_COLUMNS
+        for table in (POSTGRESQL_METADATA.tables[f"gmi.{table_name}"],)
         for constraint in table.constraints
         if isinstance(constraint, CheckConstraint)
     }
