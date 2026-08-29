@@ -270,6 +270,17 @@ G16H is planning only. It creates no tenant, role, function, revision, route,
 Cookie, session, or application composition and does not alter `g16g0003`, the
 three-revision graph, four tables, nine policies, or three projection functions.
 
+## 30. Prospective current-head note: G16I
+
+G16G remains Closed. Its delivered `g16g0003` four-table, nine-policy, and
+three-function facts and verification statistics remain historical and are not
+rewritten. [G16I](phase_6g_g16i_dormant_invitation_table_persistence_and_pre_auth_surface_removal.md)
+is the current-head removal authority: `g16i0004` removes the empty unused
+invitation table, grants, policy, function, and Python persistence/pre-auth
+surface. Downgrading from `g16i0004` to `g16g0003` restores the exact G16G
+invitation state; re-upgrading removes it again. G16I adds no authentication or
+application composition.
+
 PostgreSQL 18 authority: [row security, default deny, FORCE RLS, and referential-
 integrity behavior](https://www.postgresql.org/docs/18/ddl-rowsecurity.html),
 [CREATE POLICY](https://www.postgresql.org/docs/18/sql-createpolicy.html),

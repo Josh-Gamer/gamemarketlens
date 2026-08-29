@@ -55,7 +55,7 @@ def _offline_sql(direction: str) -> str:
     return output.getvalue()
 
 
-def test_revision_is_one_new_linear_head_and_old_revisions_are_immutable() -> None:
+def test_g16g_revision_is_immutable_below_the_g16i_linear_head() -> None:
     source = _source()
     tree = ast.parse(source)
     assignments = {
@@ -77,13 +77,14 @@ def test_revision_is_one_new_linear_head_and_old_revisions_are_immutable() -> No
     config = Config(str(BACKEND_ROOT / "alembic.ini"))
     script = ScriptDirectory.from_config(config)
     revisions = list(script.walk_revisions())
-    assert script.get_heads() == ["g16g0003"]
+    assert script.get_heads() == ["g16i0004"]
     assert {revision.revision for revision in revisions} == {
         "g16b0001",
         "g16c0002",
         "g16g0003",
+        "g16i0004",
     }
-    assert len(revisions) == 3
+    assert len(revisions) == 4
 
     expected_hashes = {
         "g16b0001_create_gmi_schema.py": (
@@ -91,6 +92,9 @@ def test_revision_is_one_new_linear_head_and_old_revisions_are_immutable() -> No
         ),
         "g16c0002_create_account_identity_invitation_session_foundation.py": (
             "c6bf5a620df0dce866a6d39321ec2fcf8cb070f3448a9e122ed3c78ae21ad804"
+        ),
+        "g16g0003_add_account_rls_and_preauth_resolvers.py": (
+            "27fc90541ac6e1335348b0e83c215ba57fbc0e95d04984d9bceb92941096c1b8"
         ),
     }
     for filename, expected_hash in expected_hashes.items():

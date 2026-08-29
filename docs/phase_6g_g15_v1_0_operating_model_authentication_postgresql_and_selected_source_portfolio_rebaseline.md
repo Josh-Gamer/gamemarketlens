@@ -683,9 +683,13 @@ flowchart TD
 ```
 
 G16A and G16E are closed planning authorities; G16B through G16D are implemented
-foundations; G16F/G16F.1 implement security runtime slice 1; G16G implements
-runtime slice 2 and leaves `g16g0003` as the current three-revision security head.
-G16H closes the Auth0/public verified-email registration architecture only.
+foundations; G16F/G16F.1 implement security runtime slice 1; G16G historically
+implements runtime slice 2 at `g16g0003`. G16H closes the Auth0/public verified-
+email registration architecture only. G16I removes the unused dormant invitation
+capability and leaves `g16i0004` as the current four-revision security head with
+three account tables. Public verified-email registration remains unchanged and
+invitation-free; the authentication mutation foundation remains the next
+unapproved database/authentication step.
 Authentication database mutation, provider-neutral services, Auth0 adapter,
 runtime/BFF composition, source runtimes, and hosted deployment remain not
 approved and not implemented.

@@ -9,17 +9,15 @@ from uuid import uuid4
 
 import pytest
 
+import game_market_intel.storage.account_records as account_records
 from game_market_intel.storage.account_records import (
     ApplicationSessionRecord,
     ExternalIdentityRecord,
-    InvitationRecord,
     JsonValue,
     UserRecord,
 )
 
-type AccountRecord = (
-    UserRecord | ExternalIdentityRecord | InvitationRecord | ApplicationSessionRecord
-)
+type AccountRecord = UserRecord | ExternalIdentityRecord | ApplicationSessionRecord
 
 
 def _records() -> tuple[AccountRecord, ...]:
@@ -37,16 +35,6 @@ def _records() -> tuple[AccountRecord, ...]:
             created_at,
             created_at,
         ),
-        InvitationRecord(
-            uuid4(),
-            "invitation-email-marker@example.invalid",
-            b"invitation-token-hash-marker-32",
-            created_at,
-            created_at + timedelta(days=1),
-            None,
-            None,
-            None,
-        ),
         ApplicationSessionRecord(
             uuid4(),
             user_id,
@@ -63,12 +51,11 @@ def _records() -> tuple[AccountRecord, ...]:
     )
 
 
-def test_exact_four_records_are_frozen_slotted_dataclasses() -> None:
+def test_exact_three_records_are_frozen_slotted_dataclasses() -> None:
     records = _records()
     assert tuple(type(record).__name__ for record in records) == (
         "UserRecord",
         "ExternalIdentityRecord",
-        "InvitationRecord",
         "ApplicationSessionRecord",
     )
     for record in records:
@@ -98,16 +85,6 @@ def test_record_fields_are_exact() -> None:
         "email_verified",
         "created_at",
         "last_seen_at",
-    )
-    assert tuple(field.name for field in dataclasses.fields(InvitationRecord)) == (
-        "invitation_id",
-        "invited_email",
-        "token_hash",
-        "created_at",
-        "expires_at",
-        "consumed_at",
-        "consumed_by_user_id",
-        "revoked_at",
     )
     assert tuple(
         field.name for field in dataclasses.fields(ApplicationSessionRecord)
@@ -158,19 +135,6 @@ def _naive_identity() -> ExternalIdentityRecord:
     )
 
 
-def _naive_invitation() -> InvitationRecord:
-    return InvitationRecord(
-        uuid4(),
-        "test@example.invalid",
-        b"i" * 32,
-        datetime(2026, 8, 28, 10),
-        datetime.now(UTC),
-        None,
-        None,
-        None,
-    )
-
-
 def _naive_session() -> ApplicationSessionRecord:
     return ApplicationSessionRecord(
         uuid4(),
@@ -189,7 +153,7 @@ def _naive_session() -> ApplicationSessionRecord:
 
 @pytest.mark.parametrize(
     "make_record",
-    (_naive_user, _naive_identity, _naive_invitation, _naive_session),
+    (_naive_user, _naive_identity, _naive_session),
 )
 def test_naive_timestamps_are_rejected(
     make_record: Callable[[], AccountRecord],
@@ -243,3 +207,4 @@ def test_record_module_has_no_orm_or_api_model_ownership() -> None:
     assert "sqlalchemy" not in source.lower()
     assert "pydantic" not in source.lower()
     assert "fastapi" not in source.lower()
+    assert not hasattr(account_records, "InvitationRecord")

@@ -57,18 +57,28 @@ migration login still has only one direct owner membership, to
 path. Deployment/IaC remains responsible for granting database `CREATE` to the
 schema owner.
 
-G16G advances the one linear Alembic graph to root `g16b0001`, head `g16g0003`,
-and three revisions while retaining exactly four business tables. The migration
-LOGIN owns `public.gmi_alembic_version`; `gmi_schema_owner` owns schema `gmi` and
-the four account tables. The security revision aligns historical ownership,
-grants exact version-table DML needed by the one-transaction Alembic lifecycle,
-installs exact schema/table/column privileges, enables and forces RLS on all four
-tables, creates nine policies, and creates three lookup-only pre-auth projection
-functions under `gmi_preauth_function_owner`. Roles and environment-login
-memberships remain deployment/IaC provisioned; Alembic creates no role or
-credential.
+G16G historically advanced the linear Alembic graph to `g16g0003`, four business
+tables, nine policies, and three pre-auth functions. G16I now advances the same
+graph to root `g16b0001`, head `g16i0004`, and four revisions. Current head has
+exactly three business tables—users, external identities, and application
+sessions—with ENABLE/FORCE RLS, eight policies, and two lookup-only pre-auth
+projection functions. The dormant invitation table, mapping, record, port,
+repository/UoW surface, policy, grants, function, projection, and resolver method
+are absent from current runtime and metadata. Historical `g16c0002` and
+`g16g0003` remain immutable; downgrading to `g16g0003` recreates their exact
+invitation state.
 
-`PostgresqlPreAuthResolver` calls only those exact functions, and
+The `g16i0004` upgrade takes an ACCESS EXCLUSIVE lock and temporarily uses the
+table owner with FORCE RLS disabled only to inspect emptiness. A nonempty
+invitation table aborts the transaction with the row and historical surface
+preserved. Function, grants, policy, and table are removed explicitly with
+`RESTRICT`; no `CASCADE` or conditional DDL hides drift. Roles and
+environment-login memberships remain deployment/IaC provisioned; Alembic creates
+no role or credential. Public verified-email self-registration remains selected
+future architecture and has no invitation step.
+
+`PostgresqlPreAuthResolver` calls only the remaining identity and application-
+session functions, and
 `PostgresqlPreAuthPersistenceUnitOfWork` owns one explicit read-only transaction
 that is always rolled back. Returned projections are stored lookup data only;
 they do not authenticate a caller or accept invitation, session, or user

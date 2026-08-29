@@ -23,12 +23,13 @@ from tools.verification.postgresql_foundation import (
 
 
 def test_task_database_name_guard_accepts_only_owned_pattern() -> None:
-    assert is_task_database_name("gmi_g16g_0123456789ab")
-    assert is_task_database_name("gmi_g16g_0123456789abcdef0123456789abcdef")
+    assert is_task_database_name("gmi_g16i_0123456789ab")
+    assert is_task_database_name("gmi_g16i_0123456789abcdef0123456789abcdef")
 
-    assert not is_task_database_name("gmi_g16g_0123456789a")
-    assert not is_task_database_name("gmi_g16g_0123456789abcdef0123456789abcdef0")
-    assert not is_task_database_name("gmi_g16g_0123456789AB")
+    assert not is_task_database_name("gmi_g16i_0123456789a")
+    assert not is_task_database_name("gmi_g16i_0123456789abcdef0123456789abcdef0")
+    assert not is_task_database_name("gmi_g16i_0123456789AB")
+    assert not is_task_database_name("gmi_g16g_0123456789ab")
     assert not is_task_database_name("gmi_g16f1_0123456789ab")
     assert not is_task_database_name("gmi_g16f_0123456789ab")
     assert not is_task_database_name("gmi_g16d_0123456789ab")
@@ -38,11 +39,12 @@ def test_task_database_name_guard_accepts_only_owned_pattern() -> None:
 
 
 def test_task_admin_name_guard_accepts_only_owned_pattern() -> None:
-    assert is_task_admin_name("gmi_g16g_admin_0123456789ab")
-    assert is_task_admin_name("gmi_g16g_admin_0123456789abcdef0123456789abcdef")
+    assert is_task_admin_name("gmi_g16i_admin_0123456789ab")
+    assert is_task_admin_name("gmi_g16i_admin_0123456789abcdef0123456789abcdef")
 
-    assert not is_task_admin_name("gmi_g16g_admin_0123456789a")
-    assert not is_task_admin_name("gmi_g16g_admin_0123456789AB")
+    assert not is_task_admin_name("gmi_g16i_admin_0123456789a")
+    assert not is_task_admin_name("gmi_g16i_admin_0123456789AB")
+    assert not is_task_admin_name("gmi_g16g_admin_0123456789ab")
     assert not is_task_admin_name("gmi_g16f1_admin_0123456789ab")
     assert not is_task_admin_name("gmi_g16f_admin_0123456789ab")
     assert not is_task_admin_name("postgres")
@@ -54,8 +56,8 @@ def test_database_and_admin_suffix_must_match(
 ) -> None:
     monkeypatch.setenv(
         "GMI_TEST_DATABASE_URL",
-        "postgresql+psycopg://gmi_g16g_admin_0123456789ab:private@127.0.0.1/"
-        "gmi_g16g_fedcba987654",
+        "postgresql+psycopg://gmi_g16i_admin_0123456789ab:private@127.0.0.1/"
+        "gmi_g16i_fedcba987654",
     )
 
     with pytest.raises(verifier_module.FoundationVerificationError) as raised:
@@ -87,9 +89,9 @@ def test_safe_summary_contains_only_bounded_fields() -> None:
         "postgresql_version": "18.6",
         "server_version_num": MINIMUM_SERVER_VERSION_NUM,
         "alembic_root": "g16b0001",
-        "alembic_head": "g16g0003",
-        "revision_count": 3,
-        "domain_table_count": 4,
+        "alembic_head": "g16i0004",
+        "revision_count": 4,
+        "domain_table_count": 3,
         "mapping_parity": "passed",
         "schema_constraint_matrix": "passed",
         "repository_create_read": "passed",
@@ -143,6 +145,19 @@ def test_safe_summary_contains_only_bounded_fields() -> None:
         "concurrent_session_mutation": "passed",
         "concurrent_identity_mutation": "passed",
         "security_downgrade_reupgrade": "passed",
+        "invitation_head_absence": "passed",
+        "invitation_runtime_surface_absence": "passed",
+        "empty_invitation_upgrade": "passed",
+        "nonempty_invitation_rejection": "passed",
+        "external_dependency_rejection": "passed",
+        "historical_invitation_downgrade_recreation": "passed",
+        "historical_invitation_function_round_trip": "passed",
+        "invitation_reupgrade_removal": "passed",
+        "three_table_mapping_parity": "passed",
+        "eight_policy_matrix": "passed",
+        "two_function_matrix": "passed",
+        "full_four_revision_lifecycle": "passed",
+        "invitation_cleanup": "passed",
         "unexpected_owner_rejection": "passed",
         "security_cleanup": "passed",
         "mandatory_skips": 0,
@@ -218,6 +233,12 @@ def test_safe_failure_categories_are_closed_and_non_secret() -> None:
         "concurrent_session_mutation_failed",
         "concurrent_identity_mutation_failed",
         "security_downgrade_reupgrade_failed",
+        "invitation_head_absence_failed",
+        "invitation_nonempty_rejection_failed",
+        "invitation_dependency_rejection_failed",
+        "invitation_downgrade_recreation_failed",
+        "invitation_reupgrade_removal_failed",
+        "invitation_cleanup_failed",
         "unexpected_owner_rejection_failed",
         "revision_graph_rejected",
         "migration_failed",
@@ -243,13 +264,12 @@ def test_safe_failure_categories_are_closed_and_non_secret() -> None:
 
 def test_expected_revision_and_table_authority_is_exact() -> None:
     assert EXPECTED_ALEMBIC_ROOT == "g16b0001"
-    assert EXPECTED_ALEMBIC_HEAD == "g16g0003"
-    assert EXPECTED_REVISION_COUNT == 3
-    assert EXPECTED_DOMAIN_TABLE_COUNT == 4
+    assert EXPECTED_ALEMBIC_HEAD == "g16i0004"
+    assert EXPECTED_REVISION_COUNT == 4
+    assert EXPECTED_DOMAIN_TABLE_COUNT == 3
     assert EXPECTED_DOMAIN_TABLE_NAMES == (
         "application_sessions",
         "external_identities",
-        "invitations",
         "users",
     )
 

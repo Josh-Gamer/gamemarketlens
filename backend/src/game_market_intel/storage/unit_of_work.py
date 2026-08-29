@@ -15,7 +15,6 @@ from game_market_intel.storage.ports import (
     AccountRepository,
     ApplicationSessionRepository,
     ExternalIdentityRepository,
-    InvitationRepository,
 )
 
 
@@ -25,9 +24,6 @@ class PersistenceUnitOfWork(Protocol):
 
     @property
     def external_identities(self) -> ExternalIdentityRepository: ...
-
-    @property
-    def invitations(self) -> InvitationRepository: ...
 
     @property
     def application_sessions(self) -> ApplicationSessionRepository: ...

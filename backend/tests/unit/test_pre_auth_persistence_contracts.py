@@ -7,10 +7,10 @@ from uuid import uuid4
 
 import pytest
 
+import game_market_intel.storage.pre_auth as pre_auth
 from game_market_intel.storage.pre_auth import (
     PreAuthApplicationSessionProjection,
     PreAuthExternalIdentityProjection,
-    PreAuthInvitationProjection,
     PreAuthPersistenceUnitOfWork,
     PreAuthResolver,
 )
@@ -18,7 +18,6 @@ from game_market_intel.storage.pre_auth import (
 
 def _field_names(
     record_type: type[PreAuthExternalIdentityProjection]
-    | type[PreAuthInvitationProjection]
     | type[PreAuthApplicationSessionProjection],
 ) -> tuple[str, ...]:
     return tuple(field.name for field in fields(record_type))
@@ -36,15 +35,6 @@ def test_projection_fields_are_exact_and_secret_minimized() -> None:
         "user_status",
         "user_updated_at",
         "user_deleted_at",
-    )
-    assert _field_names(PreAuthInvitationProjection) == (
-        "invitation_id",
-        "invited_email",
-        "created_at",
-        "expires_at",
-        "consumed_at",
-        "consumed_by_user_id",
-        "revoked_at",
     )
     assert _field_names(PreAuthApplicationSessionProjection) == (
         "session_id",
@@ -71,7 +61,6 @@ def test_projection_fields_are_exact_and_secret_minimized() -> None:
     }
     for record_type in (
         PreAuthExternalIdentityProjection,
-        PreAuthInvitationProjection,
         PreAuthApplicationSessionProjection,
     ):
         assert not (forbidden & set(_field_names(record_type)))
@@ -111,15 +100,6 @@ def test_projection_timestamps_normalize_to_utc_and_records_are_immutable() -> N
             user_updated_at=naive,
             user_deleted_at=None,
         ),
-        lambda naive: PreAuthInvitationProjection(
-            invitation_id=uuid4(),
-            invited_email="private@example.invalid",
-            created_at=naive,
-            expires_at=naive,
-            consumed_at=None,
-            consumed_by_user_id=None,
-            revoked_at=None,
-        ),
         lambda naive: PreAuthApplicationSessionProjection(
             session_id=uuid4(),
             user_id=uuid4(),
@@ -142,26 +122,10 @@ def test_projection_records_reject_naive_timestamps(
         record_factory(datetime(2026, 8, 29, 12, 0))
 
 
-def test_invited_email_is_excluded_from_representation() -> None:
-    now = datetime.now(UTC)
-    projection = PreAuthInvitationProjection(
-        invitation_id=uuid4(),
-        invited_email="private@example.invalid",
-        created_at=now,
-        expires_at=now + timedelta(hours=1),
-        consumed_at=None,
-        consumed_by_user_id=None,
-        revoked_at=None,
-    )
-
-    assert "private@example.invalid" not in repr(projection)
-
-
 def test_pre_auth_interfaces_are_function_only() -> None:
     assert _public_members(PreAuthResolver) == {
         "resolve_application_session",
         "resolve_external_identity",
-        "resolve_invitation",
     }
     assert _public_members(PreAuthPersistenceUnitOfWork) == {"resolver"}
     forbidden = {
@@ -176,3 +140,5 @@ def test_pre_auth_interfaces_are_function_only() -> None:
         "users",
     }
     assert not (forbidden & set(vars(PreAuthPersistenceUnitOfWork)))
+    assert not hasattr(pre_auth, "PreAuthInvitationProjection")
+    assert not hasattr(PreAuthResolver, "resolve_invitation")

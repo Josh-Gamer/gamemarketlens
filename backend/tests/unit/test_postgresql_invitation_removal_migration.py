@@ -1,0 +1,156 @@
+from __future__ import annotations
+
+import ast
+import hashlib
+import re
+from io import StringIO
+from pathlib import Path
+
+from alembic.config import Config
+from alembic.script import ScriptDirectory
+
+from alembic import command
+
+BACKEND_ROOT = Path(__file__).resolve().parents[2]
+VERSIONS = BACKEND_ROOT / "alembic" / "versions"
+MIGRATION = VERSIONS / "g16i0004_remove_dormant_invitation_surface.py"
+
+HISTORICAL_HASHES = {
+    "g16b0001_create_gmi_schema.py": (
+        "980e7dff6a79e0387393003ea2e29bc014fc13d8c00e808ac28a8a86d563c26a"
+    ),
+    "g16c0002_create_account_identity_invitation_session_foundation.py": (
+        "c6bf5a620df0dce866a6d39321ec2fcf8cb070f3448a9e122ed3c78ae21ad804"
+    ),
+    "g16g0003_add_account_rls_and_preauth_resolvers.py": (
+        "27fc90541ac6e1335348b0e83c215ba57fbc0e95d04984d9bceb92941096c1b8"
+    ),
+}
+
+
+def _source() -> str:
+    return MIGRATION.read_text(encoding="utf-8")
+
+
+def _offline_sql(direction: str) -> str:
+    output = StringIO()
+    config = Config(str(BACKEND_ROOT / "alembic.ini"), output_buffer=output)
+    if direction == "upgrade":
+        command.upgrade(config, "g16g0003:g16i0004", sql=True)
+    else:
+        command.downgrade(config, "g16i0004:g16g0003", sql=True)
+    return output.getvalue()
+
+
+def test_g16i_is_the_single_linear_head_and_history_is_immutable() -> None:
+    tree = ast.parse(_source())
+    assignments = {
+        node.target.id: ast.literal_eval(node.value)
+        for node in tree.body
+        if isinstance(node, ast.AnnAssign)
+        and isinstance(node.target, ast.Name)
+        and node.value is not None
+        and node.target.id
+        in {"revision", "down_revision", "branch_labels", "depends_on"}
+    }
+    assert assignments == {
+        "revision": "g16i0004",
+        "down_revision": "g16g0003",
+        "branch_labels": None,
+        "depends_on": None,
+    }
+
+    script = ScriptDirectory.from_config(Config(str(BACKEND_ROOT / "alembic.ini")))
+    revisions = list(script.walk_revisions())
+    assert script.get_heads() == ["g16i0004"]
+    assert [revision.revision for revision in revisions] == [
+        "g16i0004",
+        "g16g0003",
+        "g16c0002",
+        "g16b0001",
+    ]
+    for filename, expected_hash in HISTORICAL_HASHES.items():
+        assert hashlib.sha256((VERSIONS / filename).read_bytes()).hexdigest() == (
+            expected_hash
+        )
+
+
+def test_upgrade_is_empty_only_locked_transactional_and_dependency_strict() -> None:
+    upgrade, _ = _source().split("def downgrade()", maxsplit=1)
+    assert "LOCK TABLE gmi.invitations IN ACCESS EXCLUSIVE MODE" in upgrade
+    no_force = upgrade.index("ALTER TABLE gmi.invitations NO FORCE ROW LEVEL SECURITY")
+    row_probe = upgrade.index("SELECT EXISTS (SELECT 1 FROM gmi.invitations)")
+    force = upgrade.index("ALTER TABLE gmi.invitations FORCE ROW LEVEL SECURITY")
+    function_drop = upgrade.index(
+        "DROP FUNCTION gmi.preauth_resolve_invitation(bytea) RESTRICT"
+    )
+    policy_drop = upgrade.index("DROP POLICY rls_invitations_preauth_function_select")
+    table_drop = upgrade.index("DROP TABLE gmi.invitations RESTRICT")
+    assert no_force < row_probe < force < function_drop < policy_drop < table_drop
+    assert "IF invitation_row_present THEN" in upgrade
+    assert "REVOKE EXECUTE ON FUNCTION" in upgrade
+    assert "REVOKE ALL PRIVILEGES ON TABLE gmi.invitations" in upgrade
+    assert "REVOKE ALL PRIVILEGES (" in upgrade
+
+
+def test_upgrade_catalog_array_checks_are_null_safe() -> None:
+    upgrade, _ = _source().split("def downgrade()", maxsplit=1)
+    assert "array_agg(policy.polroles::text))[1]::oid[]" in upgrade
+    assert "cardinality(invitation_policy_roles) IS DISTINCT FROM 1" in upgrade
+    assert "array_agg(proc.proconfig::text))[1]::text[]" in upgrade
+    assert "invitation_function_config IS DISTINCT FROM" in upgrade
+
+
+def test_migration_forbids_cascade_if_exists_and_unbounded_shortcuts() -> None:
+    source = _source()
+    for pattern in (
+        r"\bCASCADE\b",
+        r"\bIF\s+EXISTS\b",
+        r"\bCREATE\s+ROLE\b",
+        r"\bALTER\s+ROLE\b",
+        r"\bDROP\s+ROLE\b",
+        r"\bREASSIGN\s+OWNED\b",
+        r"\bDROP\s+OWNED\b",
+        r"\bPASSWORD\b",
+        r"postgresql\+psycopg://",
+    ):
+        assert re.search(pattern, source, re.IGNORECASE) is None
+    assert "BYPASSRLS" not in source
+    assert "row_security = off" not in source
+
+
+def test_downgrade_recreates_the_exact_g16g_invitation_surface() -> None:
+    _, downgrade = _source().split("def downgrade()", maxsplit=1)
+    assert "CREATE TABLE gmi.invitations" in downgrade
+    assert "CONSTRAINT pk_invitations PRIMARY KEY" in downgrade
+    assert "CONSTRAINT uq_invitations_token_hash UNIQUE" in downgrade
+    assert "fk_invitations_consumed_by_user_id_users" in downgrade
+    for index_name in (
+        "ix_invitations_consumed_by_user_id",
+        "ix_invitations_expires_at",
+        "ix_invitations_invited_email",
+    ):
+        assert f"CREATE INDEX {index_name}" in downgrade
+    assert "GRANT SELECT (" in downgrade
+    assert "TO gmi_preauth_function_owner" in downgrade
+    assert "CREATE POLICY rls_invitations_preauth_function_select" in downgrade
+    assert "ALTER TABLE gmi.invitations ENABLE ROW LEVEL SECURITY" in downgrade
+    assert "ALTER TABLE gmi.invitations FORCE ROW LEVEL SECURITY" in downgrade
+    assert "CREATE FUNCTION gmi.preauth_resolve_invitation" in downgrade
+    assert "SECURITY DEFINER" in downgrade
+    assert "SET search_path = pg_catalog, gmi, pg_temp" in downgrade
+    assert "REVOKE ALL PRIVILEGES ON FUNCTION" in downgrade
+    assert "GRANT EXECUTE ON FUNCTION" in downgrade
+
+
+def test_offline_sql_is_bounded_to_the_g16i_revision() -> None:
+    upgrade_sql = _offline_sql("upgrade")
+    downgrade_sql = _offline_sql("downgrade")
+    assert "-- Running upgrade g16g0003 -> g16i0004" in upgrade_sql
+    assert "DROP FUNCTION gmi.preauth_resolve_invitation(bytea) RESTRICT" in (
+        upgrade_sql
+    )
+    assert "DROP TABLE gmi.invitations RESTRICT" in upgrade_sql
+    assert "-- Running downgrade g16i0004 -> g16g0003" in downgrade_sql
+    assert "CREATE TABLE gmi.invitations" in downgrade_sql
+    assert "CREATE FUNCTION gmi.preauth_resolve_invitation" in downgrade_sql

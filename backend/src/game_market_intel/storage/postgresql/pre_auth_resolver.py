@@ -22,7 +22,6 @@ from game_market_intel.storage.postgresql.error_translation import (
 from game_market_intel.storage.pre_auth import (
     PreAuthApplicationSessionProjection,
     PreAuthExternalIdentityProjection,
-    PreAuthInvitationProjection,
 )
 
 _USER_ROLES = frozenset(("user", "operator_admin"))
@@ -35,15 +34,6 @@ _EXTERNAL_IDENTITY_KEYS = (
     "user_status",
     "user_updated_at",
     "user_deleted_at",
-)
-_INVITATION_KEYS = (
-    "invitation_id",
-    "invited_email",
-    "created_at",
-    "expires_at",
-    "consumed_at",
-    "consumed_by_user_id",
-    "revoked_at",
 )
 _APPLICATION_SESSION_KEYS = (
     "session_id",
@@ -86,32 +76,6 @@ FROM gmi.preauth_resolve_external_identity(:p_issuer, :p_subject)
     )
 )
 
-_INVITATION_STATEMENT = (
-    text(
-        """
-SELECT
-    invitation_id,
-    invited_email,
-    created_at,
-    expires_at,
-    consumed_at,
-    consumed_by_user_id,
-    revoked_at
-FROM gmi.preauth_resolve_invitation(:p_token_hash)
-"""
-    )
-    .bindparams(bindparam("p_token_hash", type_=LargeBinary(32)))
-    .columns(
-        invitation_id=POSTGRESQL_UUID(as_uuid=True),
-        invited_email=Text(),
-        created_at=DateTime(timezone=True),
-        expires_at=DateTime(timezone=True),
-        consumed_at=DateTime(timezone=True),
-        consumed_by_user_id=POSTGRESQL_UUID(as_uuid=True),
-        revoked_at=DateTime(timezone=True),
-    )
-)
-
 _APPLICATION_SESSION_STATEMENT = (
     text(
         """
@@ -149,7 +113,6 @@ FROM gmi.preauth_resolve_application_session(:p_session_token_hash)
 _Projection = TypeVar(
     "_Projection",
     PreAuthExternalIdentityProjection,
-    PreAuthInvitationProjection,
     PreAuthApplicationSessionProjection,
 )
 
@@ -179,12 +142,6 @@ def _validate_digest(value: object) -> bytes:
 
 def _required_uuid(value: object) -> UUID:
     if not isinstance(value, UUID):
-        raise PersistenceValidationError()
-    return value
-
-
-def _optional_uuid(value: object) -> UUID | None:
-    if value is not None and not isinstance(value, UUID):
         raise PersistenceValidationError()
     return value
 
@@ -223,21 +180,6 @@ def _external_identity_projection(
         user_status=_user_status(row["user_status"]),
         user_updated_at=_required_datetime(row["user_updated_at"]),
         user_deleted_at=_optional_datetime(row["user_deleted_at"]),
-    )
-
-
-def _invitation_projection(row: RowMapping) -> PreAuthInvitationProjection:
-    invited_email = row["invited_email"]
-    if type(invited_email) is not str:
-        raise PersistenceValidationError()
-    return PreAuthInvitationProjection(
-        invitation_id=_required_uuid(row["invitation_id"]),
-        invited_email=invited_email,
-        created_at=_required_datetime(row["created_at"]),
-        expires_at=_required_datetime(row["expires_at"]),
-        consumed_at=_optional_datetime(row["consumed_at"]),
-        consumed_by_user_id=_optional_uuid(row["consumed_by_user_id"]),
-        revoked_at=_optional_datetime(row["revoked_at"]),
     )
 
 
@@ -304,19 +246,6 @@ class PostgresqlPreAuthResolver:
             {"p_issuer": validated_issuer, "p_subject": validated_subject},
             _EXTERNAL_IDENTITY_KEYS,
             _external_identity_projection,
-        )
-
-    def resolve_invitation(
-        self,
-        token_hash: bytes,
-    ) -> PreAuthInvitationProjection | None:
-        self._active_guard()
-        copied_hash = _validate_digest(token_hash)
-        return self._resolve(
-            _INVITATION_STATEMENT,
-            {"p_token_hash": copied_hash},
-            _INVITATION_KEYS,
-            _invitation_projection,
         )
 
     def resolve_application_session(

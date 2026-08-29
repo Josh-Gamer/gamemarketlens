@@ -453,9 +453,10 @@ flowchart LR
     COLRLS --> PROJECTION["Bounded projection only"]
 ```
 
-The three fully qualified SQL functions resolve external identity, invitation,
-and application-session rows without returning supplied/stored hashes or other
-credentials. `PostgresqlPreAuthResolver` validates inputs and exact result shape;
+At the historical `g16g0003` checkpoint, three fully qualified SQL functions
+resolve external identity, invitation, and application-session rows without
+returning supplied/stored hashes or other credentials.
+`PostgresqlPreAuthResolver` validates inputs and exact result shape;
 `PostgresqlPreAuthPersistenceUnitOfWork` begins one read-only transaction and
 always rolls it back. Pre-auth lookup is not authentication: disabled, deleted,
 expired, consumed, and revoked lookup states remain data for a future application
@@ -464,6 +465,25 @@ issuance, cookies/CSRF, operator functions, report/project PostgreSQL persistenc
 and deployment remain future, separately approved work. Current FastAPI still
 constructs no PostgreSQL object and the 30-operation/30-capability filesystem
 runtime is unchanged.
+
+### Implemented G16I dormant invitation removal — current head
+
+[Phase 6G-G16I](phase_6g_g16i_dormant_invitation_table_persistence_and_pre_auth_surface_removal.md)
+advances the linear graph to `g16i0004`, four revisions, three current business
+tables, eight policies, and two pre-auth functions. Current metadata and Python
+have no invitation table, mapping, record, port, repository/UoW property,
+projection, resolver method, policy, grant, function, or export. Users, external
+identities, and application sessions retain the G16G owner-context, role, grant,
+ENABLE/FORCE RLS, function-hardening, and isolation model.
+
+The upgrade locks the historical invitation table in ACCESS EXCLUSIVE mode,
+temporarily removes FORCE RLS under the table owner solely to inspect emptiness,
+and restores FORCE before destructive DDL. Any row aborts the transaction. The
+function is removed first, followed by explicit grants, the exact policy, and the
+table; all drops use `RESTRICT` and none use `CASCADE` or `IF EXISTS`. A downgrade
+to immutable `g16g0003` reconstructs its exact invitation schema, constraints,
+indexes, grants, RLS policy, and hardened function. This historical compatibility
+does not restore the product decision at current head.
 
 ### Selected G16H public verified-email authentication architecture — future and unimplemented
 
@@ -518,7 +538,7 @@ flowchart TD
     ACTIVATE --> SESSION["Future opaque session + Cookie/CSRF"]
     SESSION --> AUTHUOW
 
-    INV["gmi.invitations + preauth_resolve_invitation<br/>implemented dormant"] -. "not connected" .-> CREATE
+    INV["Invitation surface<br/>G16I removed from current head<br/>historical downgrade only"] -. "not connected" .-> CREATE
 ```
 
 The transaction Cookie contains one opaque handle; state, nonce and PKCE verifier
@@ -530,9 +550,10 @@ the CSRF control.
 
 Future authentication mutation uses separate `gmi_auth_runtime` and
 `gmi_auth_function_owner` NOLOGIN/NOBYPASSRLS roles, a separate Engine/pool and
-function-only UoW. The current invitation table/function stay unchanged and
-dormant; future BFF/React has no invitation endpoint or experience. A separate
-pre-Gate-3 decision must retain or deprecate/remove that dormant capability.
+function-only UoW. G16I removes the invitation table/function from current head;
+they exist only when deliberately downgrading to historical `g16g0003`. Future
+BFF/React has no invitation endpoint or experience, and no retain/remove decision
+remains open.
 
 The current FastAPI graph has **no edge** to Auth0, the pre-auth pool, future auth
 mutation, application-session lookup, Cookie/CSRF, or authenticated PostgreSQL

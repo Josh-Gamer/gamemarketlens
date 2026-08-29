@@ -18,7 +18,6 @@ from game_market_intel.storage.postgresql.account_repositories import (
     PostgresqlAccountRepository,
     PostgresqlApplicationSessionRepository,
     PostgresqlExternalIdentityRepository,
-    PostgresqlInvitationRepository,
 )
 from game_market_intel.storage.postgresql.authenticated_repositories import (
     PostgresqlAuthenticatedAccountRepository,
@@ -83,7 +82,7 @@ def test_construction_is_session_and_connection_lazy() -> None:
     factory.assert_not_called()
 
 
-def test_enter_creates_one_session_shared_by_four_repositories() -> None:
+def test_enter_creates_one_session_shared_by_three_repositories() -> None:
     session, factory, typed_factory = _dependencies()
     unit_of_work = PostgresqlPersistenceUnitOfWork(typed_factory)
 
@@ -94,7 +93,6 @@ def test_enter_creates_one_session_shared_by_four_repositories() -> None:
                 PostgresqlExternalIdentityRepository,
                 unit_of_work.external_identities,
             ),
-            cast(PostgresqlInvitationRepository, unit_of_work.invitations),
             cast(
                 PostgresqlApplicationSessionRepository,
                 unit_of_work.application_sessions,
@@ -198,8 +196,8 @@ def test_references_are_cleared_after_exit() -> None:
     assert unit_of_work._session is None
     assert unit_of_work._users is None
     assert unit_of_work._external_identities is None
-    assert unit_of_work._invitations is None
     assert unit_of_work._application_sessions is None
+    assert not hasattr(type(unit_of_work), "invitations")
 
 
 def test_authenticated_implementation_satisfies_restricted_protocol() -> None:

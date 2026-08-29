@@ -15,6 +15,7 @@ from sqlalchemy.exc import (
 )
 from sqlalchemy.orm import Session
 
+import game_market_intel.storage.postgresql.account_repositories as repositories
 from game_market_intel.storage.account_records import (
     ApplicationSessionRecord,
     ExternalIdentityRecord,
@@ -31,14 +32,12 @@ from game_market_intel.storage.persistence_errors import (
 from game_market_intel.storage.postgresql.account_models import (
     ApplicationSessionRow,
     ExternalIdentityRow,
-    InvitationRow,
     UserRow,
 )
 from game_market_intel.storage.postgresql.account_repositories import (
     PostgresqlAccountRepository,
     PostgresqlApplicationSessionRepository,
     PostgresqlExternalIdentityRepository,
-    PostgresqlInvitationRepository,
 )
 from game_market_intel.storage.postgresql.error_translation import (
     translate_postgresql_error,
@@ -82,20 +81,6 @@ def _identity_row(user_id: UUID) -> ExternalIdentityRow:
         email_verified=True,
         created_at=now,
         last_seen_at=now,
-    )
-
-
-def _invitation_row() -> InvitationRow:
-    now = _now()
-    return InvitationRow(
-        invitation_id=uuid4(),
-        invited_email="synthetic@example.invalid",
-        token_hash=b"i" * 32,
-        created_at=now,
-        expires_at=now + timedelta(days=1),
-        consumed_at=None,
-        consumed_by_user_id=None,
-        revoked_at=None,
     )
 
 
@@ -306,49 +291,6 @@ def test_owner_mismatch_projects_as_not_found() -> None:
         )
 
 
-def test_invitation_terminal_transitions_are_idempotent_and_conflict_safe() -> None:
-    session = _session()
-    row = _invitation_row()
-    session.scalar.return_value = row
-    repository = PostgresqlInvitationRepository(session, Mock())
-    user_id = uuid4()
-    consumed_at = row.created_at + timedelta(minutes=1)
-
-    first = repository.consume(
-        row.invitation_id,
-        consumed_by_user_id=user_id,
-        consumed_at=consumed_at,
-    )
-    replay = repository.consume(
-        row.invitation_id,
-        consumed_by_user_id=user_id,
-        consumed_at=consumed_at,
-    )
-    assert first == replay
-    with pytest.raises(PersistenceConflictError):
-        repository.consume(
-            row.invitation_id,
-            consumed_by_user_id=uuid4(),
-            consumed_at=consumed_at,
-        )
-    with pytest.raises(PersistenceConflictError):
-        repository.revoke(row.invitation_id, revoked_at=consumed_at)
-
-    revoked_row = _invitation_row()
-    session.scalar.return_value = revoked_row
-    revoked_at = revoked_row.created_at + timedelta(minutes=1)
-    revoked = repository.revoke(revoked_row.invitation_id, revoked_at=revoked_at)
-    assert (
-        repository.revoke(revoked_row.invitation_id, revoked_at=revoked_at) == revoked
-    )
-    with pytest.raises(PersistenceConflictError):
-        repository.consume(
-            revoked_row.invitation_id,
-            consumed_by_user_id=user_id,
-            consumed_at=revoked_at,
-        )
-
-
 def test_session_rotation_and_revocation_are_owner_scoped_and_idempotent() -> None:
     session = _session()
     user = _user_row()
@@ -469,3 +411,4 @@ def test_transport_failures_translate_to_unavailable() -> None:
         isinstance(translate_postgresql_error(error), PersistenceUnavailableError)
         for error in errors
     )
+    assert not hasattr(repositories, "PostgresqlInvitationRepository")

@@ -7,14 +7,12 @@ from game_market_intel.storage.postgresql.account_models import (
     USER_STATUSES,
     ApplicationSessionRow,
     ExternalIdentityRow,
-    InvitationRow,
     UserRow,
 )
 from game_market_intel.storage.postgresql.account_repositories import (
     PostgresqlAccountRepository,
     PostgresqlApplicationSessionRepository,
     PostgresqlExternalIdentityRepository,
-    PostgresqlInvitationRepository,
 )
 from game_market_intel.storage.postgresql.authenticated_repositories import (
     PostgresqlAuthenticatedAccountRepository,
@@ -84,7 +82,6 @@ __all__ = [
     "ExternalIdentityRow",
     "FUNCTION_OWNER_SCHEMA_PRIVILEGES",
     "FunctionOwnerSchemaPrivilegeRequirement",
-    "InvitationRow",
     "POSTGRESQL_DRIVER",
     "POSTGRESQL_METADATA",
     "POSTGRESQL_SCHEMA",
@@ -99,7 +96,6 @@ __all__ = [
     "PostgresqlApplicationSessionRepository",
     "PostgresqlConfigurationError",
     "PostgresqlExternalIdentityRepository",
-    "PostgresqlInvitationRepository",
     "PostgresqlPersistenceUnitOfWork",
     "PostgresqlPreAuthPersistenceUnitOfWork",
     "PostgresqlPreAuthResolver",

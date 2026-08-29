@@ -12,6 +12,7 @@ from pytest import MonkeyPatch
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 
+import game_market_intel.storage.postgresql as postgresql
 import game_market_intel.storage.postgresql.engine as engine_module
 import game_market_intel.storage.postgresql.session as session_module
 from game_market_intel.storage.postgresql import (
@@ -20,7 +21,6 @@ from game_market_intel.storage.postgresql import (
     POSTGRESQL_SCHEMA,
     ApplicationSessionRow,
     ExternalIdentityRow,
-    InvitationRow,
     PostgresqlBase,
     PostgresqlConfigurationError,
     UserRow,
@@ -40,13 +40,11 @@ def test_metadata_foundation_has_exact_account_tables_and_is_deterministic() -> 
     assert set(POSTGRESQL_METADATA.tables) == {
         "gmi.application_sessions",
         "gmi.external_identities",
-        "gmi.invitations",
         "gmi.users",
     }
     assert {mapper.class_ for mapper in PostgresqlBase.registry.mappers} == {
         ApplicationSessionRow,
         ExternalIdentityRow,
-        InvitationRow,
         UserRow,
     }
     assert PostgresqlBase.metadata is POSTGRESQL_METADATA
@@ -69,6 +67,10 @@ def test_postgresql_package_does_not_import_current_runtime_models() -> None:
     assert "storage.models" not in source
     assert "continuity_models" not in source
     assert "FastAPI" not in source
+    assert not hasattr(postgresql, "InvitationRow")
+    assert not hasattr(postgresql, "PostgresqlInvitationRepository")
+    assert "InvitationRow" not in postgresql.__all__
+    assert "PostgresqlInvitationRepository" not in postgresql.__all__
 
 
 def test_parse_postgresql_url_accepts_exact_sync_driver_and_socket_form() -> None:

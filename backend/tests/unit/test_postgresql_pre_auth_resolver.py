@@ -9,6 +9,7 @@ import pytest
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
+import game_market_intel.storage.postgresql.pre_auth_resolver as resolver_module
 from game_market_intel.storage.persistence_errors import (
     PersistenceUnavailableError,
     PersistenceUnitOfWorkStateError,
@@ -20,7 +21,6 @@ from game_market_intel.storage.postgresql.pre_auth_resolver import (
 from game_market_intel.storage.pre_auth import (
     PreAuthApplicationSessionProjection,
     PreAuthExternalIdentityProjection,
-    PreAuthInvitationProjection,
     PreAuthResolver,
 )
 
@@ -48,21 +48,6 @@ def _identity_row(**overrides: object) -> dict[str, object]:
         "user_status": "active",
         "user_updated_at": now,
         "user_deleted_at": None,
-    }
-    row.update(overrides)
-    return row
-
-
-def _invitation_row(**overrides: object) -> dict[str, object]:
-    now = datetime(2026, 8, 29, 4, 0, tzinfo=UTC)
-    row: dict[str, object] = {
-        "invitation_id": uuid4(),
-        "invited_email": "private@example.invalid",
-        "created_at": now,
-        "expires_at": now + timedelta(hours=1),
-        "consumed_at": None,
-        "consumed_by_user_id": None,
-        "revoked_at": None,
     }
     row.update(overrides)
     return row
@@ -101,7 +86,6 @@ def test_implementation_satisfies_protocol_and_repr_is_bounded() -> None:
     ("method_name", "arguments"),
     (
         ("resolve_external_identity", ("issuer", "subject")),
-        ("resolve_invitation", (b"i" * 32,)),
         ("resolve_application_session", (b"s" * 32,)),
     ),
 )
@@ -144,27 +128,6 @@ def test_external_identity_uses_one_exact_bound_function_statement() -> None:
     assert subject not in rendered
 
 
-def test_invitation_uses_copied_digest_and_returns_lifecycle_data() -> None:
-    session, _guard, resolver = _dependencies()
-    now = datetime(2026, 8, 29, 4, 0, tzinfo=UTC)
-    row = _invitation_row(
-        consumed_at=now + timedelta(minutes=2),
-        consumed_by_user_id=uuid4(),
-    )
-    _rows(session, row)
-    digest = b"i" * 32
-
-    result = resolver.resolve_invitation(digest)
-
-    assert isinstance(result, PreAuthInvitationProjection)
-    assert result.consumed_at == row["consumed_at"]
-    statement, parameters = session.execute.call_args.args
-    assert "gmi.preauth_resolve_invitation(:p_token_hash)" in str(statement)
-    assert parameters["p_token_hash"] == digest
-    assert parameters["p_token_hash"] is not digest
-    assert digest.hex() not in str(statement)
-
-
 def test_application_session_returns_disabled_revoked_projection_without_decision() -> (
     None
 ):
@@ -191,7 +154,6 @@ def test_application_session_returns_disabled_revoked_projection_without_decisio
     ("method_name", "arguments"),
     (
         ("resolve_external_identity", ("issuer", "subject")),
-        ("resolve_invitation", (b"i" * 32,)),
         ("resolve_application_session", (b"s" * 32,)),
     ),
 )
@@ -261,18 +223,13 @@ def test_subject_validation_precedes_session_access(subject: object) -> None:
     "digest",
     (b"", b"x" * 31, b"x" * 33, bytearray(b"x" * 32), "x" * 32, None),
 )
-@pytest.mark.parametrize(
-    "method_name",
-    ("resolve_invitation", "resolve_application_session"),
-)
 def test_digest_validation_precedes_session_access(
-    method_name: str,
     digest: object,
 ) -> None:
     session, _guard, resolver = _dependencies()
 
     with pytest.raises(PersistenceValidationError):
-        getattr(resolver, method_name)(digest)
+        resolver.resolve_application_session(cast(bytes, digest))
 
     session.execute.assert_not_called()
 
@@ -301,10 +258,10 @@ def test_identity_output_types_and_closed_role_status_are_validated(
 
 def test_naive_timestamp_fails_closed_without_value_disclosure() -> None:
     session, _guard, resolver = _dependencies()
-    _rows(session, _invitation_row(created_at=datetime(2026, 8, 29, 4, 0)))
+    _rows(session, _session_row(created_at=datetime(2026, 8, 29, 4, 0)))
 
     with pytest.raises(PersistenceValidationError) as raised:
-        resolver.resolve_invitation(b"i" * 32)
+        resolver.resolve_application_session(b"s" * 32)
 
     assert "2026" not in str(raised.value)
 
@@ -323,3 +280,5 @@ def test_sqlalchemy_failure_uses_safe_translation() -> None:
     rendered = str(raised.value).lower()
     assert "private" not in rendered
     assert raised.value.__cause__ is None
+    assert not hasattr(PostgresqlPreAuthResolver, "resolve_invitation")
+    assert not hasattr(resolver_module, "_INVITATION_STATEMENT")

@@ -582,6 +582,15 @@ No future phase numbers are assigned. Each future database implementation slice
 must remain bounded and must not combine all tables, all repositories, filesystem
 migration, authentication, three providers, and deployment.
 
+### Prospective current-state cross-reference: G16I
+
+[G16I](phase_6g_g16i_dormant_invitation_table_persistence_and_pre_auth_surface_removal.md)
+later removes the empty dormant invitation surface from current head through
+`g16i0004`. G16A's canonical persistence, migration, ownership, artifact,
+filesystem transition, backup, recovery, and cutover principles remain unchanged.
+The linear history remains reversible: immutable `g16c0002` and `g16g0003`
+retain their historical invitation DDL, and downgrade recreates that exact state.
+
 ## 18. Compatibility, privacy, and explicit non-goals
 
 G16A preserves the current public API, schemas, report families, evidence graph,

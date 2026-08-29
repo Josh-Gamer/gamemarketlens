@@ -1,4 +1,4 @@
-"""Synchronous PostgreSQL adapters for the four account repositories."""
+"""Synchronous PostgreSQL adapters for the three account repositories."""
 
 from __future__ import annotations
 
@@ -14,7 +14,6 @@ from sqlalchemy.orm import Session
 from game_market_intel.storage.account_records import (
     ApplicationSessionRecord,
     ExternalIdentityRecord,
-    InvitationRecord,
     SafeClientMetadata,
     UserRecord,
     UserRole,
@@ -36,7 +35,6 @@ from game_market_intel.storage.ports import (
 from game_market_intel.storage.postgresql.account_models import (
     ApplicationSessionRow,
     ExternalIdentityRow,
-    InvitationRow,
     UserRow,
 )
 from game_market_intel.storage.postgresql.error_translation import (
@@ -67,19 +65,6 @@ def _identity_record(row: ExternalIdentityRow) -> ExternalIdentityRecord:
         email_verified=row.email_verified,
         created_at=row.created_at,
         last_seen_at=row.last_seen_at,
-    )
-
-
-def _invitation_record(row: InvitationRow) -> InvitationRecord:
-    return InvitationRecord(
-        invitation_id=row.invitation_id,
-        invited_email=row.invited_email,
-        token_hash=memoryview(row.token_hash).tobytes(),
-        created_at=row.created_at,
-        expires_at=row.expires_at,
-        consumed_at=row.consumed_at,
-        consumed_by_user_id=row.consumed_by_user_id,
-        revoked_at=row.revoked_at,
     )
 
 
@@ -291,98 +276,6 @@ class PostgresqlExternalIdentityRepository(_PostgresqlRepository):
             return _identity_record(row)
 
         return self._run(update)
-
-
-class PostgresqlInvitationRepository(_PostgresqlRepository):
-    """Persist invitation resolution and terminal lifecycle state."""
-
-    def add(self, record: InvitationRecord) -> None:
-        self._active_guard()
-        self._add_and_flush(
-            InvitationRow(
-                invitation_id=record.invitation_id,
-                invited_email=record.invited_email,
-                token_hash=memoryview(record.token_hash).tobytes(),
-                created_at=record.created_at,
-                expires_at=record.expires_at,
-                consumed_at=record.consumed_at,
-                consumed_by_user_id=record.consumed_by_user_id,
-                revoked_at=record.revoked_at,
-            )
-        )
-
-    def get_by_token_hash(self, token_hash: bytes) -> InvitationRecord | None:
-        self._active_guard()
-        copied_hash = memoryview(token_hash).tobytes()
-        row = self._run(
-            lambda: self._session.scalar(
-                select(InvitationRow).where(InvitationRow.token_hash == copied_hash)
-            )
-        )
-        return None if row is None else _invitation_record(row)
-
-    def consume(
-        self,
-        invitation_id: UUID,
-        *,
-        consumed_by_user_id: UUID,
-        consumed_at: datetime,
-    ) -> InvitationRecord:
-        self._active_guard()
-        normalized_consumed_at = _validated_utc(consumed_at)
-
-        def consume() -> InvitationRecord:
-            row = self._session.scalar(
-                select(InvitationRow)
-                .where(InvitationRow.invitation_id == invitation_id)
-                .with_for_update()
-            )
-            if row is None:
-                raise PersistenceNotFoundError()
-            if row.revoked_at is not None:
-                raise PersistenceConflictError()
-            if row.consumed_at is not None:
-                if (
-                    row.consumed_by_user_id == consumed_by_user_id
-                    and row.consumed_at == normalized_consumed_at
-                ):
-                    return _invitation_record(row)
-                raise PersistenceConflictError()
-            row.consumed_by_user_id = consumed_by_user_id
-            row.consumed_at = normalized_consumed_at
-            self._session.flush()
-            return _invitation_record(row)
-
-        return self._run(consume)
-
-    def revoke(
-        self,
-        invitation_id: UUID,
-        *,
-        revoked_at: datetime,
-    ) -> InvitationRecord:
-        self._active_guard()
-        normalized_revoked_at = _validated_utc(revoked_at)
-
-        def revoke() -> InvitationRecord:
-            row = self._session.scalar(
-                select(InvitationRow)
-                .where(InvitationRow.invitation_id == invitation_id)
-                .with_for_update()
-            )
-            if row is None:
-                raise PersistenceNotFoundError()
-            if row.consumed_at is not None:
-                raise PersistenceConflictError()
-            if row.revoked_at is not None:
-                if row.revoked_at == normalized_revoked_at:
-                    return _invitation_record(row)
-                raise PersistenceConflictError()
-            row.revoked_at = normalized_revoked_at
-            self._session.flush()
-            return _invitation_record(row)
-
-        return self._run(revoke)
 
 
 class PostgresqlApplicationSessionRepository(_PostgresqlRepository):

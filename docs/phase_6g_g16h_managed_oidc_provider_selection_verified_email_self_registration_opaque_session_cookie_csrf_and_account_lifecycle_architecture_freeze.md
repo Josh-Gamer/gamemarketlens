@@ -846,19 +846,21 @@ schema/migration contract. No existing metadata, revocation reason, Project
 Record, report metadata, provider-usage field, or `gmi.invitations` is overloaded
 as hidden auth storage.
 
-## 37. Dormant invitation boundary
+## 37. Invitation-free current-head boundary after G16I
 
 | Object/surface | Frozen status |
 | --- | --- |
-| `gmi.invitations` | retained unchanged as dormant existing schema |
-| `gmi.preauth_resolve_invitation(bytea)` | retained unchanged at `g16g0003`; uncomposed |
+| `gmi.invitations` | removed from current head by G16I; historical `g16g0003` downgrade only |
+| `gmi.preauth_resolve_invitation(bytea)` | removed from current head by G16I; recreated only on historical downgrade |
 | Ordinary registration | never reads, resolves, writes, or consumes invitation |
 | Future FastAPI/React | no invitation endpoint, token entry, landing, required wording, resend, or acceptance |
 | Future auth functions | no invitation-consumption function |
 
-Before Gate 3, a separately approved decision must retain the dormant capability
-or safely deprecate/remove its function/code/table through an explicit migration
-and runtime contract. There is no silent invitation fallback or synthetic row.
+G16I closes the earlier retain/remove question by removing the dormant capability
+from current head. Public verified-email self-registration remains invitation-
+free. Historical downgrade compatibility remains, but does not reconnect the
+surface to signup or restore it as the current product decision. There is no
+silent invitation fallback or synthetic row.
 
 ## 38. FastAPI BFF planned surface
 
@@ -1017,9 +1019,11 @@ testing → Gate 2. Provider-method planning stays parallel until runtime joins.
 
 G16H preserves **Bounded Hosted Research Workspace v1.0**, **Model H — Privately
 Hosted Individual-Account v1.0**, exact 30/30 current inventory, `g16b0001` root,
-`g16g0003` head, three revisions, four business tables, G16G closure, and fixed
-v0.9 authority. Current schemas/mappings/RLS/functions/tests/runtime/frontend/
-WebExtension are unchanged.
+and fixed v0.9 authority. At G16H decision time, `g16g0003`, three revisions, and
+four business tables were current. G16I subsequently advances current head to
+`g16i0004`, four revisions, three business tables, eight policies, and two
+pre-auth functions while preserving G16H's Auth0, opaque-session, Cookie/CSRF,
+account-lifecycle, and invitation-free public-registration decisions.
 
 No tenant, application, domain, email account, provider terms acceptance,
 credential, token, `.env`, PostgreSQL, Alembic, Docker, browser auth flow, model or

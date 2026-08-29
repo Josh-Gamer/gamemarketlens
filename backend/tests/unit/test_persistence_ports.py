@@ -3,13 +3,13 @@ from __future__ import annotations
 import inspect
 from pathlib import Path
 
+import game_market_intel.storage.ports as ports
 from game_market_intel.storage.ports import (
     MAX_APPLICATION_SESSIONS_PER_READ,
     MAX_EXTERNAL_IDENTITIES_PER_READ,
     AccountRepository,
     ApplicationSessionRepository,
     ExternalIdentityRepository,
-    InvitationRepository,
 )
 from game_market_intel.storage.unit_of_work import PersistenceUnitOfWork
 
@@ -18,7 +18,6 @@ def test_exact_repository_protocols_and_list_limits() -> None:
     protocols = (
         AccountRepository,
         ExternalIdentityRepository,
-        InvitationRepository,
         ApplicationSessionRepository,
     )
     assert all(getattr(protocol, "_is_protocol", False) for protocol in protocols)
@@ -35,7 +34,6 @@ def test_repository_protocol_method_surfaces_are_exact() -> None:
             "list_for_user",
             "update_observation",
         },
-        InvitationRepository: {"add", "get_by_token_hash", "consume", "revoke"},
         ApplicationSessionRepository: {
             "add",
             "get_by_token_hash",
@@ -71,7 +69,6 @@ def test_unit_of_work_protocol_surface_is_exact() -> None:
     assert properties == {
         "users",
         "external_identities",
-        "invitations",
         "application_sessions",
     }
     methods = {
@@ -95,14 +92,13 @@ def test_port_modules_have_no_adapter_or_framework_imports() -> None:
 def test_pre_auth_lookup_surface_is_exact_and_bounded() -> None:
     lookups = {
         "ExternalIdentityRepository.get_by_issuer_subject",
-        "InvitationRepository.get_by_token_hash",
         "ApplicationSessionRepository.get_by_token_hash",
     }
     assert lookups == {
         f"{owner.__name__}.{name}"
         for owner, name in (
             (ExternalIdentityRepository, "get_by_issuer_subject"),
-            (InvitationRepository, "get_by_token_hash"),
             (ApplicationSessionRepository, "get_by_token_hash"),
         )
     }
+    assert not hasattr(ports, "InvitationRepository")

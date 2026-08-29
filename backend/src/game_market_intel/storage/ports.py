@@ -9,7 +9,6 @@ from uuid import UUID
 from game_market_intel.storage.account_records import (
     ApplicationSessionRecord,
     ExternalIdentityRecord,
-    InvitationRecord,
     SafeClientMetadata,
     UserRecord,
     UserRole,
@@ -61,27 +60,6 @@ class ExternalIdentityRepository(Protocol):
         email_verified: bool,
         last_seen_at: datetime,
     ) -> ExternalIdentityRecord: ...
-
-
-class InvitationRepository(Protocol):
-    def add(self, record: InvitationRecord) -> None: ...
-
-    def get_by_token_hash(self, token_hash: bytes) -> InvitationRecord | None: ...
-
-    def consume(
-        self,
-        invitation_id: UUID,
-        *,
-        consumed_by_user_id: UUID,
-        consumed_at: datetime,
-    ) -> InvitationRecord: ...
-
-    def revoke(
-        self,
-        invitation_id: UUID,
-        *,
-        revoked_at: datetime,
-    ) -> InvitationRecord: ...
 
 
 class ApplicationSessionRepository(Protocol):

@@ -24,13 +24,11 @@ from game_market_intel.storage.ports import (
     AccountRepository,
     ApplicationSessionRepository,
     ExternalIdentityRepository,
-    InvitationRepository,
 )
 from game_market_intel.storage.postgresql.account_repositories import (
     PostgresqlAccountRepository,
     PostgresqlApplicationSessionRepository,
     PostgresqlExternalIdentityRepository,
-    PostgresqlInvitationRepository,
 )
 from game_market_intel.storage.postgresql.authenticated_repositories import (
     PostgresqlAuthenticatedAccountRepository,
@@ -57,7 +55,7 @@ _TerminalOutcome = Literal["commit", "rollback"]
 
 
 class PostgresqlPersistenceUnitOfWork:
-    """Own one top-level transaction attempt and its four repositories."""
+    """Own one top-level transaction attempt and its three repositories."""
 
     def __init__(self, session_factory: sessionmaker[Session]) -> None:
         self._session_factory = session_factory
@@ -66,7 +64,6 @@ class PostgresqlPersistenceUnitOfWork:
         self._session: Session | None = None
         self._users: PostgresqlAccountRepository | None = None
         self._external_identities: PostgresqlExternalIdentityRepository | None = None
-        self._invitations: PostgresqlInvitationRepository | None = None
         self._application_sessions: PostgresqlApplicationSessionRepository | None = None
 
     @property
@@ -80,12 +77,6 @@ class PostgresqlPersistenceUnitOfWork:
         self._assert_repository_active()
         assert self._external_identities is not None
         return self._external_identities
-
-    @property
-    def invitations(self) -> InvitationRepository:
-        self._assert_repository_active()
-        assert self._invitations is not None
-        return self._invitations
 
     @property
     def application_sessions(self) -> ApplicationSessionRepository:
@@ -105,10 +96,6 @@ class PostgresqlPersistenceUnitOfWork:
             self._assert_repository_active,
         )
         self._external_identities = PostgresqlExternalIdentityRepository(
-            session,
-            self._assert_repository_active,
-        )
-        self._invitations = PostgresqlInvitationRepository(
             session,
             self._assert_repository_active,
         )
@@ -174,7 +161,6 @@ class PostgresqlPersistenceUnitOfWork:
             self._session = None
             self._users = None
             self._external_identities = None
-            self._invitations = None
             self._application_sessions = None
             self._state = "closed"
         if exc_type is None and cleanup_error is not None:

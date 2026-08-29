@@ -1087,6 +1087,14 @@ table/function remain dormant and uncomposed; ordinary registration has no
 invitation lookup or exchange. No G16E/G16G RLS, grant, projection, migration, or
 verification fact is changed.
 
+G16E's original four-table policy architecture was implemented by G16G and
+remains historical authority for `g16g0003`. G16I later removes only the unused
+invitation member from current head. The remaining transaction-local owner
+context, capability-role separation, grants, ENABLE/FORCE RLS, function-owner
+hardening, cross-user isolation, and pre-auth identity/session model are
+unchanged. Current `g16i0004` has three tables, eight policies, and two pre-auth
+functions; exact G16G invitation reconstruction remains available on downgrade.
+
 ## 30. Verification boundary
 
 The original G16E docs-only delivery required proportional Markdown/static

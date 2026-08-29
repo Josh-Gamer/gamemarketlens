@@ -107,27 +107,6 @@ class ExternalIdentityRecord:
 
 
 @dataclass(frozen=True, slots=True)
-class InvitationRecord:
-    """Internal invitation lifecycle state with hash-only token storage."""
-
-    invitation_id: UUID
-    invited_email: str = field(repr=False)
-    token_hash: bytes = field(repr=False)
-    created_at: datetime
-    expires_at: datetime
-    consumed_at: datetime | None
-    consumed_by_user_id: UUID | None
-    revoked_at: datetime | None
-
-    def __post_init__(self) -> None:
-        object.__setattr__(self, "token_hash", _copy_bytes(self.token_hash))
-        object.__setattr__(self, "created_at", _utc(self.created_at))
-        object.__setattr__(self, "expires_at", _utc(self.expires_at))
-        object.__setattr__(self, "consumed_at", _optional_utc(self.consumed_at))
-        object.__setattr__(self, "revoked_at", _optional_utc(self.revoked_at))
-
-
-@dataclass(frozen=True, slots=True)
 class ApplicationSessionRecord:
     """Internal server-side session state with hash-only token storage."""
 

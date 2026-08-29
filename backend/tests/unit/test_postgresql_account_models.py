@@ -25,7 +25,6 @@ from game_market_intel.storage.postgresql import (
     USER_STATUSES,
     ApplicationSessionRow,
     ExternalIdentityRow,
-    InvitationRow,
     UserRow,
 )
 
@@ -48,16 +47,6 @@ EXPECTED_COLUMNS = {
         "created_at",
         "last_seen_at",
     ),
-    "invitations": (
-        "invitation_id",
-        "invited_email",
-        "token_hash",
-        "created_at",
-        "expires_at",
-        "consumed_at",
-        "consumed_by_user_id",
-        "revoked_at",
-    ),
     "application_sessions": (
         "session_id",
         "user_id",
@@ -76,7 +65,6 @@ EXPECTED_COLUMNS = {
 EXPECTED_NULLABLE = {
     "users": {"deleted_at"},
     "external_identities": {"normalized_email"},
-    "invitations": {"consumed_at", "consumed_by_user_id", "revoked_at"},
     "application_sessions": {"revoked_at", "revocation_reason"},
 }
 
@@ -97,18 +85,6 @@ EXPECTED_CONSTRAINT_NAMES = {
         "fk_external_identities_user_id_users",
         "pk_external_identities",
         "uq_external_identities_issuer_subject",
-    },
-    "invitations": {
-        "ck_invitations_consumed_at_not_before_created_at",
-        "ck_invitations_consumed_or_revoked",
-        "ck_invitations_consumed_state",
-        "ck_invitations_expires_at_after_created_at",
-        "ck_invitations_invited_email_bounded",
-        "ck_invitations_revoked_at_not_before_created_at",
-        "ck_invitations_token_hash_length",
-        "fk_invitations_consumed_by_user_id_users",
-        "pk_invitations",
-        "uq_invitations_token_hash",
     },
     "application_sessions": {
         "ck_application_sessions_absolute_expires_at_after_created_at",
@@ -131,11 +107,6 @@ EXPECTED_CONSTRAINT_NAMES = {
 EXPECTED_INDEXES = {
     "users": set(),
     "external_identities": {"ix_external_identities_user_id"},
-    "invitations": {
-        "ix_invitations_consumed_by_user_id",
-        "ix_invitations_expires_at",
-        "ix_invitations_invited_email",
-    },
     "application_sessions": {
         "ix_application_sessions_absolute_expires_at",
         "ix_application_sessions_user_absolute_expiry",
@@ -144,11 +115,10 @@ EXPECTED_INDEXES = {
 }
 
 
-def test_exact_four_adapter_private_mappings_use_shared_metadata() -> None:
+def test_exact_three_adapter_private_mappings_use_shared_metadata() -> None:
     mapped_classes = {
         UserRow,
         ExternalIdentityRow,
-        InvitationRow,
         ApplicationSessionRow,
     }
 
@@ -190,7 +160,6 @@ def test_columns_types_nullability_and_application_ownership_are_exact() -> None
     assert isinstance(ExternalIdentityRow.__table__.c.issuer.type, String)
     assert ExternalIdentityRow.__table__.c.issuer.type.length == 2048
     assert isinstance(ExternalIdentityRow.__table__.c.email_verified.type, Boolean)
-    assert isinstance(InvitationRow.__table__.c.token_hash.type, BYTEA)
     assert isinstance(
         ApplicationSessionRow.__table__.c.session_token_hash.type,
         BYTEA,
@@ -227,7 +196,6 @@ def test_relational_names_uniqueness_and_indexes_are_exact() -> None:
         )
 
     identity_table = cast(Table, ExternalIdentityRow.__table__)
-    invitation_table = cast(Table, InvitationRow.__table__)
     session_table = cast(Table, ApplicationSessionRow.__table__)
     identity_unique = next(
         constraint
@@ -243,13 +211,6 @@ def test_relational_names_uniqueness_and_indexes_are_exact() -> None:
         and str(constraint.name).startswith("uq_")
         for constraint in identity_table.constraints
     )
-    invitation_unique = next(
-        constraint
-        for constraint in invitation_table.constraints
-        if isinstance(constraint, UniqueConstraint)
-        if constraint.name == "uq_invitations_token_hash"
-    )
-    assert tuple(invitation_unique.columns.keys()) == ("token_hash",)
     session_unique = next(
         constraint
         for constraint in session_table.constraints
@@ -267,7 +228,6 @@ def test_checks_cover_hash_width_and_bounded_json_object() -> None:
         if isinstance(constraint, CheckConstraint)
     }
 
-    assert "octet_length(token_hash) = 32" in checks["ck_invitations_token_hash_length"]
     assert (
         "octet_length(session_token_hash) = 32"
         in checks["ck_application_sessions_session_token_hash_length"]
@@ -286,7 +246,6 @@ def test_mappings_have_no_relationships_enums_or_sensitive_columns() -> None:
     mapped_classes = (
         UserRow,
         ExternalIdentityRow,
-        InvitationRow,
         ApplicationSessionRow,
     )
     forbidden_column_fragments = (
@@ -314,9 +273,6 @@ def test_mappings_have_no_relationships_enums_or_sensitive_columns() -> None:
             assert not any(
                 fragment in column.name for fragment in forbidden_column_fragments
             )
-    assert set(InvitationRow.__table__.columns.keys()) == set(
-        EXPECTED_COLUMNS["invitations"]
-    )
     assert set(ApplicationSessionRow.__table__.columns.keys()) == set(
         EXPECTED_COLUMNS["application_sessions"]
     )

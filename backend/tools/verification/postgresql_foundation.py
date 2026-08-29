@@ -1,4 +1,4 @@
-"""Verify the G16B-to-G16G security foundation on task-owned PostgreSQL 18."""
+"""Verify the G16B-to-G16I security foundation on task-owned PostgreSQL 18."""
 
 from __future__ import annotations
 
@@ -41,7 +41,6 @@ from alembic import command
 from game_market_intel.storage.account_records import (
     ApplicationSessionRecord,
     ExternalIdentityRecord,
-    InvitationRecord,
     UserRecord,
 )
 from game_market_intel.storage.persistence_errors import (
@@ -60,7 +59,6 @@ from game_market_intel.storage.postgresql import (
     ApplicationSessionRow,
     AuthenticatedPostgresqlSessionFactory,
     ExternalIdentityRow,
-    InvitationRow,
     OperatorPostgresqlSessionFactory,
     PostgresqlAuthenticatedPersistenceUnitOfWork,
     PostgresqlConfigurationError,
@@ -83,15 +81,19 @@ from game_market_intel.storage.postgresql.security_roles import (
 from game_market_intel.storage.pre_auth import (
     PreAuthApplicationSessionProjection,
     PreAuthExternalIdentityProjection,
-    PreAuthInvitationProjection,
     PreAuthPersistenceUnitOfWork,
     PreAuthResolver,
 )
 
 EXPECTED_ALEMBIC_ROOT: Final = "g16b0001"
-EXPECTED_ALEMBIC_HEAD: Final = "g16g0003"
-EXPECTED_REVISION_COUNT: Final = 3
+EXPECTED_ALEMBIC_HEAD: Final = "g16i0004"
+EXPECTED_REVISION_COUNT: Final = 4
 EXPECTED_DOMAIN_TABLE_NAMES: Final = (
+    "application_sessions",
+    "external_identities",
+    "users",
+)
+HISTORICAL_DOMAIN_TABLE_NAMES: Final = (
     "application_sessions",
     "external_identities",
     "invitations",
@@ -101,10 +103,10 @@ EXPECTED_DOMAIN_TABLE_COUNT: Final = len(EXPECTED_DOMAIN_TABLE_NAMES)
 MINIMUM_SERVER_VERSION_NUM: Final = 180006
 MAXIMUM_SERVER_VERSION_NUM: Final = 190000
 TASK_DATABASE_NAME_PATTERN: Final = re.compile(
-    r"^gmi_g16g_(?P<suffix>[0-9a-f]{12,32})$"
+    r"^gmi_g16i_(?P<suffix>[0-9a-f]{12,32})$"
 )
 TASK_ADMIN_NAME_PATTERN: Final = re.compile(
-    r"^gmi_g16g_admin_(?P<suffix>[0-9a-f]{12,32})$"
+    r"^gmi_g16i_admin_(?P<suffix>[0-9a-f]{12,32})$"
 )
 _TASK_ROLE_NAME_PATTERN: Final = re.compile(r"^[a-z][a-z0-9_]{0,62}$")
 BACKEND_ROOT: Final = Path(__file__).resolve().parents[2]
@@ -163,6 +165,12 @@ FailureCategory = Literal[
     "concurrent_session_mutation_failed",
     "concurrent_identity_mutation_failed",
     "security_downgrade_reupgrade_failed",
+    "invitation_head_absence_failed",
+    "invitation_nonempty_rejection_failed",
+    "invitation_dependency_rejection_failed",
+    "invitation_downgrade_recreation_failed",
+    "invitation_reupgrade_removal_failed",
+    "invitation_cleanup_failed",
     "unexpected_owner_rejection_failed",
     "revision_graph_rejected",
     "migration_failed",
@@ -233,6 +241,12 @@ SAFE_FAILURE_CATEGORIES: Final[tuple[FailureCategory, ...]] = (
     "concurrent_session_mutation_failed",
     "concurrent_identity_mutation_failed",
     "security_downgrade_reupgrade_failed",
+    "invitation_head_absence_failed",
+    "invitation_nonempty_rejection_failed",
+    "invitation_dependency_rejection_failed",
+    "invitation_downgrade_recreation_failed",
+    "invitation_reupgrade_removal_failed",
+    "invitation_cleanup_failed",
     "unexpected_owner_rejection_failed",
     "revision_graph_rejected",
     "migration_failed",
@@ -322,6 +336,19 @@ class SafeVerificationSummary:
     concurrent_session_mutation: Literal["passed"] = "passed"
     concurrent_identity_mutation: Literal["passed"] = "passed"
     security_downgrade_reupgrade: Literal["passed"] = "passed"
+    invitation_head_absence: Literal["passed"] = "passed"
+    invitation_runtime_surface_absence: Literal["passed"] = "passed"
+    empty_invitation_upgrade: Literal["passed"] = "passed"
+    nonempty_invitation_rejection: Literal["passed"] = "passed"
+    external_dependency_rejection: Literal["passed"] = "passed"
+    historical_invitation_downgrade_recreation: Literal["passed"] = "passed"
+    historical_invitation_function_round_trip: Literal["passed"] = "passed"
+    invitation_reupgrade_removal: Literal["passed"] = "passed"
+    three_table_mapping_parity: Literal["passed"] = "passed"
+    eight_policy_matrix: Literal["passed"] = "passed"
+    two_function_matrix: Literal["passed"] = "passed"
+    full_four_revision_lifecycle: Literal["passed"] = "passed"
+    invitation_cleanup: Literal["passed"] = "passed"
     unexpected_owner_rejection: Literal["passed"] = "passed"
     security_cleanup: Literal["passed"] = "passed"
     mandatory_skips: Literal[0] = 0
@@ -398,6 +425,25 @@ class SafeVerificationSummary:
             "concurrent_session_mutation": self.concurrent_session_mutation,
             "concurrent_identity_mutation": self.concurrent_identity_mutation,
             "security_downgrade_reupgrade": self.security_downgrade_reupgrade,
+            "invitation_head_absence": self.invitation_head_absence,
+            "invitation_runtime_surface_absence": (
+                self.invitation_runtime_surface_absence
+            ),
+            "empty_invitation_upgrade": self.empty_invitation_upgrade,
+            "nonempty_invitation_rejection": self.nonempty_invitation_rejection,
+            "external_dependency_rejection": self.external_dependency_rejection,
+            "historical_invitation_downgrade_recreation": (
+                self.historical_invitation_downgrade_recreation
+            ),
+            "historical_invitation_function_round_trip": (
+                self.historical_invitation_function_round_trip
+            ),
+            "invitation_reupgrade_removal": self.invitation_reupgrade_removal,
+            "three_table_mapping_parity": self.three_table_mapping_parity,
+            "eight_policy_matrix": self.eight_policy_matrix,
+            "two_function_matrix": self.two_function_matrix,
+            "full_four_revision_lifecycle": self.full_four_revision_lifecycle,
+            "invitation_cleanup": self.invitation_cleanup,
             "unexpected_owner_rejection": self.unexpected_owner_rejection,
             "security_cleanup": self.security_cleanup,
             "mandatory_skips": self.mandatory_skips,
@@ -414,7 +460,6 @@ class _RoundTripState:
     user_id: UUID
     issuer: str
     subject: str
-    invitation_token_hash: bytes
     session_token_hash: bytes
     created_at: datetime
 
@@ -425,12 +470,9 @@ class _RepositoryState:
 
     user_id: UUID
     identity_id: UUID
-    invitation_id: UUID
-    revoked_invitation_id: UUID
     session_id: UUID
     issuer: str
     subject: str
-    invitation_token_hash: bytes
     session_token_hash: bytes
     created_at: datetime
 
@@ -450,7 +492,6 @@ class _SecurityState:
     identity_concurrent: UUID
     issuer_a: str
     subject_a: str
-    invitation_hashes: tuple[bytes, ...]
     session_hash_a: bytes
     session_hash_b: bytes
     disabled_session_hash: bytes
@@ -684,13 +725,11 @@ def _assert_pre_auth_function_only_interface() -> None:
         tuple(field.name for field in fields(record_type))
         for record_type in (
             PreAuthExternalIdentityProjection,
-            PreAuthInvitationProjection,
             PreAuthApplicationSessionProjection,
         )
     )
     if resolver_members != {
         "resolve_external_identity",
-        "resolve_invitation",
         "resolve_application_session",
     } or uow_members != {"resolver", "__enter__", "__exit__"}:
         raise FoundationVerificationError("pre_auth_interface_failed")
@@ -727,10 +766,10 @@ def _new_task_role_state(suffix: str) -> _TaskRoleState:
         for membership in ENVIRONMENT_LOGIN_MEMBERSHIPS
     }
     prefixes: tuple[tuple[EnvironmentLoginClass, str], ...] = (
-        ("authenticated", "gmi_g16g_authenticated"),
-        ("pre_auth", "gmi_g16g_preauth"),
-        ("operator", "gmi_g16g_operator"),
-        ("migration", "gmi_g16g_migration"),
+        ("authenticated", "gmi_g16i_authenticated"),
+        ("pre_auth", "gmi_g16i_preauth"),
+        ("operator", "gmi_g16i_operator"),
+        ("migration", "gmi_g16i_migration"),
     )
     principals = tuple(
         _TaskLoginPrincipal(
@@ -761,8 +800,8 @@ def _assert_task_cluster_ownership(
     url: URL,
     suffix: str,
 ) -> None:
-    expected_admin = f"gmi_g16g_admin_{suffix}"
-    expected_database = f"gmi_g16g_{suffix}"
+    expected_admin = f"gmi_g16i_admin_{suffix}"
+    expected_database = f"gmi_g16i_{suffix}"
     current_user = str(connection.exec_driver_sql("SELECT current_user").scalar_one())
     current_database = str(
         connection.exec_driver_sql("SELECT current_database()").scalar_one()
@@ -848,7 +887,7 @@ def _provision_task_roles(engine: Engine, role_state: _TaskRoleState) -> None:
                     connection.execute(
                         text(
                             "SELECT pg_catalog.set_config("
-                            "'gmi.g16g_verifier_login_credential', "
+                            "'gmi.g16i_verifier_login_credential', "
                             ":credential, true)"
                         ),
                         {"credential": principal.credential},
@@ -859,15 +898,15 @@ def _provision_task_roles(engine: Engine, role_state: _TaskRoleState) -> None:
                     ) from None
                 try:
                     connection.exec_driver_sql(
-                        "DO $gmi_g16g$ "
+                        "DO $gmi_g16i$ "
                         "DECLARE verifier_credential text := "
                         "pg_catalog.current_setting("
-                        "'gmi.g16g_verifier_login_credential', false); "
+                        "'gmi.g16i_verifier_login_credential', false); "
                         "BEGIN EXECUTE pg_catalog.format("
                         "'CREATE ROLE %%I LOGIN NOSUPERUSER NOCREATEDB "
                         "NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD %%L', "
                         f"'{principal.name}', verifier_credential); "
-                        "END; $gmi_g16g$;"
+                        "END; $gmi_g16i$;"
                     )
                 except Exception:
                     raise FoundationVerificationError(
@@ -876,7 +915,7 @@ def _provision_task_roles(engine: Engine, role_state: _TaskRoleState) -> None:
                 try:
                     connection.exec_driver_sql(
                         "SELECT pg_catalog.set_config("
-                        "'gmi.g16g_verifier_login_credential', '', true)"
+                        "'gmi.g16i_verifier_login_credential', '', true)"
                     )
                 except Exception:
                     raise FoundationVerificationError(
@@ -1241,21 +1280,21 @@ def _assert_role_session_separation(
 
 
 def _scratch_schema_name(role_state: _TaskRoleState) -> str:
-    return f"gmi_g16g_scratch_{role_state.suffix}"
+    return f"gmi_g16i_scratch_{role_state.suffix}"
 
 
 def _synthetic_function_names(role_state: _TaskRoleState) -> tuple[str, str]:
     return (
-        f"gmi_g16g_preauth_owner_{role_state.suffix}",
-        f"gmi_g16g_operator_owner_{role_state.suffix}",
+        f"gmi_g16i_preauth_owner_{role_state.suffix}",
+        f"gmi_g16i_operator_owner_{role_state.suffix}",
     )
 
 
 def _request_scratch_schema_names(role_state: _TaskRoleState) -> tuple[str, ...]:
     prefixes = {
-        "authenticated": "gmi_g16g_req_a",
-        "pre_auth": "gmi_g16g_req_p",
-        "operator": "gmi_g16g_req_o",
+        "authenticated": "gmi_g16i_req_a",
+        "pre_auth": "gmi_g16i_req_p",
+        "operator": "gmi_g16i_req_o",
     }
     return tuple(
         f"{prefixes[principal.login_class]}_{role_state.suffix}"
@@ -1429,7 +1468,7 @@ def _assert_request_role_escalation_denied(
             strict=True,
         )
     )
-    request_function_name = f"gmi_g16g_req_fn_{role_state.suffix}"
+    request_function_name = f"gmi_g16i_req_fn_{role_state.suffix}"
     for login_class, session_factory in session_factories:
         for owner_role in owner_roles:
             _expect_set_role_rejected(session_factory, owner_role)
@@ -1624,7 +1663,7 @@ def _verify_owner_role_transition_feasibility(
 def _cleanup_scratch_objects(engine: Engine, role_state: _TaskRoleState) -> None:
     schema_name = _scratch_schema_name(role_state)
     function_names = _synthetic_function_names(role_state) + (
-        f"gmi_g16g_req_fn_{role_state.suffix}",
+        f"gmi_g16i_req_fn_{role_state.suffix}",
     )
     request_schema_names = _request_scratch_schema_names(role_state)
     try:
@@ -1960,16 +1999,23 @@ def _assert_revision_graph() -> None:
         heads != [EXPECTED_ALEMBIC_HEAD]
         or len(revisions) != EXPECTED_REVISION_COUNT
         or set(by_revision)
-        != {EXPECTED_ALEMBIC_ROOT, "g16c0002", EXPECTED_ALEMBIC_HEAD}
+        != {
+            EXPECTED_ALEMBIC_ROOT,
+            "g16c0002",
+            "g16g0003",
+            EXPECTED_ALEMBIC_HEAD,
+        }
     ):
         raise FoundationVerificationError("revision_graph_rejected")
     root = by_revision[EXPECTED_ALEMBIC_ROOT]
     account_foundation = by_revision["g16c0002"]
+    security_foundation = by_revision["g16g0003"]
     head = by_revision[EXPECTED_ALEMBIC_HEAD]
     if (
         root.down_revision is not None
         or account_foundation.down_revision != EXPECTED_ALEMBIC_ROOT
-        or head.down_revision != "g16c0002"
+        or security_foundation.down_revision != "g16c0002"
+        or head.down_revision != "g16g0003"
         or any(revision.is_branch_point for revision in revisions)
         or any(revision.is_merge_point for revision in revisions)
     ):
@@ -2446,16 +2492,6 @@ def _assert_security_ownership_and_grants(
                     "issuer",
                     "subject",
                 ),
-                "invitations": (
-                    "invitation_id",
-                    "invited_email",
-                    "token_hash",
-                    "created_at",
-                    "expires_at",
-                    "consumed_at",
-                    "consumed_by_user_id",
-                    "revoked_at",
-                ),
                 "application_sessions": (
                     "session_id",
                     "user_id",
@@ -2502,11 +2538,6 @@ _EXPECTED_POLICIES: Final = {
     ),
     "rls_external_identities_preauth_function_select": (
         "external_identities",
-        "SELECT",
-        "gmi_preauth_function_owner",
-    ),
-    "rls_invitations_preauth_function_select": (
-        "invitations",
         "SELECT",
         "gmi_preauth_function_owner",
     ),
@@ -2562,7 +2593,7 @@ def _assert_rls_and_function_catalog(engine: Engine) -> None:
                     {"table_names": list(EXPECTED_DOMAIN_TABLE_NAMES)},
                 )
             )
-            if len(flags) != 4 or any(tuple(row[1:]) != (True, True) for row in flags):
+            if len(flags) != 3 or any(tuple(row[1:]) != (True, True) for row in flags):
                 raise FoundationVerificationError("rls_enable_force_failed")
 
             policies = tuple(
@@ -2574,7 +2605,7 @@ def _assert_rls_and_function_catalog(engine: Engine) -> None:
                     )
                 )
             )
-            if len(policies) != 9:
+            if len(policies) != 8:
                 raise FoundationVerificationError("rls_policy_matrix_failed")
             for table, name, permissive, roles, command_name, using, check in policies:
                 expected = _EXPECTED_POLICIES.get(str(name))
@@ -2618,7 +2649,6 @@ def _assert_rls_and_function_catalog(engine: Engine) -> None:
             )
             expected_arguments = {
                 "preauth_resolve_external_identity": "text, text",
-                "preauth_resolve_invitation": "bytea",
                 "preauth_resolve_application_session": "bytea",
             }
             expected_result_fragments = {
@@ -2626,16 +2656,12 @@ def _assert_rls_and_function_catalog(engine: Engine) -> None:
                     "external_identity_id uuid",
                     "user_deleted_at timestamp with time zone",
                 ),
-                "preauth_resolve_invitation": (
-                    "invitation_id uuid",
-                    "revoked_at timestamp with time zone",
-                ),
                 "preauth_resolve_application_session": (
                     "session_id uuid",
                     "user_deleted_at timestamp with time zone",
                 ),
             }
-            if len(functions) != 3:
+            if len(functions) != 2:
                 raise FoundationVerificationError("preauth_function_contracts_failed")
             for row in functions:
                 name = str(row[0])
@@ -2986,8 +3012,8 @@ def _assert_head_state(connection: Connection) -> int:
         raise FoundationVerificationError("schema_state_rejected")
     if (
         any(_forbidden_schema_object_counts(connection))
-        or _schema_function_count(connection) != 3
-        or _schema_policy_count(connection) != 9
+        or _schema_function_count(connection) != 2
+        or _schema_policy_count(connection) != 8
     ):
         raise FoundationVerificationError("schema_state_rejected")
     for table_name in EXPECTED_DOMAIN_TABLE_NAMES:
@@ -3060,25 +3086,6 @@ def _valid_identity(
     )
 
 
-def _valid_invitation(
-    *,
-    invitation_id: UUID,
-    user_id: UUID,
-    token_hash: bytes,
-    now: datetime,
-) -> InvitationRow:
-    return InvitationRow(
-        invitation_id=invitation_id,
-        invited_email=f"g16c-{uuid4().hex}@example.invalid",
-        token_hash=token_hash,
-        created_at=now,
-        expires_at=now + timedelta(days=1),
-        consumed_at=now + timedelta(minutes=10),
-        consumed_by_user_id=user_id,
-        revoked_at=None,
-    )
-
-
 def _valid_session(
     *,
     session_id: UUID,
@@ -3109,7 +3116,6 @@ def _seed_security_state(engine: Engine) -> _SecurityState:
     disabled_session, deleted_session = uuid4(), uuid4()
     issuer_a = f"https://synthetic-{uuid4().hex}.example.invalid"
     subject_a = f"synthetic-{uuid4().hex}"
-    invitation_hashes = tuple(secrets.token_bytes(32) for _ in range(4))
     session_hash_a = secrets.token_bytes(32)
     session_hash_b = secrets.token_bytes(32)
     disabled_session_hash = secrets.token_bytes(32)
@@ -3204,46 +3210,6 @@ def _seed_security_state(engine: Engine) -> _SecurityState:
                         f"https://synthetic-{uuid4().hex}.example.invalid",
                         f"synthetic-{uuid4().hex}",
                     ),
-                    InvitationRow(
-                        invitation_id=uuid4(),
-                        invited_email=f"synthetic-{uuid4().hex}@example.invalid",
-                        token_hash=invitation_hashes[0],
-                        created_at=now - timedelta(hours=1),
-                        expires_at=now + timedelta(hours=1),
-                        consumed_at=None,
-                        consumed_by_user_id=None,
-                        revoked_at=None,
-                    ),
-                    InvitationRow(
-                        invitation_id=uuid4(),
-                        invited_email=f"synthetic-{uuid4().hex}@example.invalid",
-                        token_hash=invitation_hashes[1],
-                        created_at=now - timedelta(days=2),
-                        expires_at=now - timedelta(days=1),
-                        consumed_at=None,
-                        consumed_by_user_id=None,
-                        revoked_at=None,
-                    ),
-                    InvitationRow(
-                        invitation_id=uuid4(),
-                        invited_email=f"synthetic-{uuid4().hex}@example.invalid",
-                        token_hash=invitation_hashes[2],
-                        created_at=now - timedelta(hours=2),
-                        expires_at=now + timedelta(hours=1),
-                        consumed_at=now - timedelta(hours=1),
-                        consumed_by_user_id=user_a,
-                        revoked_at=None,
-                    ),
-                    InvitationRow(
-                        invitation_id=uuid4(),
-                        invited_email=f"synthetic-{uuid4().hex}@example.invalid",
-                        token_hash=invitation_hashes[3],
-                        created_at=now - timedelta(hours=2),
-                        expires_at=now + timedelta(hours=1),
-                        consumed_at=None,
-                        consumed_by_user_id=None,
-                        revoked_at=now - timedelta(hours=1),
-                    ),
                     session_row(session_a, user_a, session_hash_a),
                     session_row(session_b, user_b, session_hash_b),
                     session_row(
@@ -3288,7 +3254,6 @@ def _seed_security_state(engine: Engine) -> _SecurityState:
         identity_concurrent=identity_concurrent,
         issuer_a=issuer_a,
         subject_a=subject_a,
-        invitation_hashes=invitation_hashes,
         session_hash_a=session_hash_a,
         session_hash_b=session_hash_b,
         disabled_session_hash=disabled_session_hash,
@@ -3302,11 +3267,9 @@ def _verify_row_round_trip(engine: Engine) -> _RoundTripState:
     now = datetime.now(UTC).replace(microsecond=0)
     user_id = uuid4()
     identity_id = uuid4()
-    invitation_id = uuid4()
     session_id = uuid4()
     issuer = f"https://synthetic-{uuid4().hex}.example.invalid"
     subject = f"synthetic-{uuid4().hex}"
-    invitation_token_hash = secrets.token_bytes(32)
     session_token_hash = secrets.token_bytes(32)
     rows = (
         _valid_user(user_id=user_id, now=now),
@@ -3315,12 +3278,6 @@ def _verify_row_round_trip(engine: Engine) -> _RoundTripState:
             user_id=user_id,
             issuer=issuer,
             subject=subject,
-            now=now,
-        ),
-        _valid_invitation(
-            invitation_id=invitation_id,
-            user_id=user_id,
-            token_hash=invitation_token_hash,
             now=now,
         ),
         _valid_session(
@@ -3339,7 +3296,6 @@ def _verify_row_round_trip(engine: Engine) -> _RoundTripState:
         with session_factory() as session:
             user = session.get(UserRow, user_id)
             identity = session.get(ExternalIdentityRow, identity_id)
-            invitation = session.get(InvitationRow, invitation_id)
             application_session = session.get(ApplicationSessionRow, session_id)
             if (
                 user is None
@@ -3350,9 +3306,6 @@ def _verify_row_round_trip(engine: Engine) -> _RoundTripState:
                 or identity.user_id != user_id
                 or identity.issuer != issuer
                 or identity.subject != subject
-                or invitation is None
-                or invitation.consumed_by_user_id != user_id
-                or bytes(invitation.token_hash) != invitation_token_hash
                 or application_session is None
                 or application_session.user_id != user_id
                 or bytes(application_session.session_token_hash) != session_token_hash
@@ -3369,7 +3322,6 @@ def _verify_row_round_trip(engine: Engine) -> _RoundTripState:
         user_id=user_id,
         issuer=issuer,
         subject=subject,
-        invitation_token_hash=invitation_token_hash,
         session_token_hash=session_token_hash,
         created_at=now,
     )
@@ -3458,73 +3410,6 @@ def _verify_constraint_matrix(engine: Engine, state: _RoundTripState) -> None:
                 issuer=f"https://synthetic-{uuid4().hex}.example.invalid",
                 subject=f"synthetic-{uuid4().hex}",
                 now=now,
-            ),
-        ),
-    )
-    _expect_constraint_rejection(
-        session_factory,
-        lambda: (
-            _valid_invitation(
-                invitation_id=uuid4(),
-                user_id=state.user_id,
-                token_hash=b"short",
-                now=now,
-            ),
-        ),
-    )
-    _expect_constraint_rejection(
-        session_factory,
-        lambda: (
-            _valid_invitation(
-                invitation_id=uuid4(),
-                user_id=state.user_id,
-                token_hash=state.invitation_token_hash,
-                now=now,
-            ),
-        ),
-    )
-    _expect_constraint_rejection(
-        session_factory,
-        lambda: (
-            InvitationRow(
-                invitation_id=uuid4(),
-                invited_email=f"g16c-{uuid4().hex}@example.invalid",
-                token_hash=secrets.token_bytes(32),
-                created_at=now,
-                expires_at=now,
-                consumed_at=None,
-                consumed_by_user_id=None,
-                revoked_at=None,
-            ),
-        ),
-    )
-    _expect_constraint_rejection(
-        session_factory,
-        lambda: (
-            InvitationRow(
-                invitation_id=uuid4(),
-                invited_email=f"g16c-{uuid4().hex}@example.invalid",
-                token_hash=secrets.token_bytes(32),
-                created_at=now,
-                expires_at=now + timedelta(days=1),
-                consumed_at=now + timedelta(minutes=1),
-                consumed_by_user_id=None,
-                revoked_at=None,
-            ),
-        ),
-    )
-    _expect_constraint_rejection(
-        session_factory,
-        lambda: (
-            InvitationRow(
-                invitation_id=uuid4(),
-                invited_email=f"g16c-{uuid4().hex}@example.invalid",
-                token_hash=secrets.token_bytes(32),
-                created_at=now,
-                expires_at=now + timedelta(days=1),
-                consumed_at=now + timedelta(minutes=1),
-                consumed_by_user_id=state.user_id,
-                revoked_at=now + timedelta(minutes=2),
             ),
         ),
     )
@@ -3627,24 +3512,6 @@ def _repository_identity(
     )
 
 
-def _repository_invitation(
-    *,
-    invitation_id: UUID,
-    token_hash: bytes,
-    now: datetime,
-) -> InvitationRecord:
-    return InvitationRecord(
-        invitation_id=invitation_id,
-        invited_email=f"g16d-{uuid4().hex}@example.invalid",
-        token_hash=token_hash,
-        created_at=now,
-        expires_at=now + timedelta(days=1),
-        consumed_at=None,
-        consumed_by_user_id=None,
-        revoked_at=None,
-    )
-
-
 def _repository_session(
     *,
     session_id: UUID,
@@ -3677,12 +3544,9 @@ def _verify_repository_create_read_and_uow(engine: Engine) -> _RepositoryState:
     state = _RepositoryState(
         user_id=uuid4(),
         identity_id=uuid4(),
-        invitation_id=uuid4(),
-        revoked_invitation_id=uuid4(),
         session_id=uuid4(),
         issuer=f"https://synthetic-{uuid4().hex}.example.invalid",
         subject=f"synthetic-{uuid4().hex}",
-        invitation_token_hash=secrets.token_bytes(32),
         session_token_hash=secrets.token_bytes(32),
         created_at=now,
     )
@@ -3693,7 +3557,6 @@ def _verify_repository_create_read_and_uow(engine: Engine) -> _RepositoryState:
             repositories = (
                 unit_of_work.users,
                 unit_of_work.external_identities,
-                unit_of_work.invitations,
                 unit_of_work.application_sessions,
             )
             if shared_session is None or any(
@@ -3708,13 +3571,6 @@ def _verify_repository_create_read_and_uow(engine: Engine) -> _RepositoryState:
                     user_id=state.user_id,
                     issuer=state.issuer,
                     subject=state.subject,
-                    now=now,
-                )
-            )
-            unit_of_work.invitations.add(
-                _repository_invitation(
-                    invitation_id=state.invitation_id,
-                    token_hash=state.invitation_token_hash,
                     now=now,
                 )
             )
@@ -3740,9 +3596,6 @@ def _verify_repository_create_read_and_uow(engine: Engine) -> _RepositoryState:
                 state.user_id,
                 limit=16,
             )
-            invitation = unit_of_work.invitations.get_by_token_hash(
-                state.invitation_token_hash
-            )
             application_session = unit_of_work.application_sessions.get_by_token_hash(
                 state.session_token_hash
             )
@@ -3755,8 +3608,6 @@ def _verify_repository_create_read_and_uow(engine: Engine) -> _RepositoryState:
                 or identity is None
                 or identity.external_identity_id != state.identity_id
                 or identities != (identity,)
-                or invitation is None
-                or invitation.invitation_id != state.invitation_id
                 or application_session is None
                 or application_session.session_id != state.session_id
                 or application_sessions != (application_session,)
@@ -3913,79 +3764,6 @@ def _verify_repository_transitions(
             "repository_transition_failed",
         )
 
-        consumed_at = now + timedelta(minutes=3)
-        with PostgresqlPersistenceUnitOfWork(session_factory) as unit_of_work:
-            consumed = unit_of_work.invitations.consume(
-                state.invitation_id,
-                consumed_by_user_id=state.user_id,
-                consumed_at=consumed_at,
-            )
-            unit_of_work.commit()
-        with PostgresqlPersistenceUnitOfWork(session_factory) as unit_of_work:
-            replayed_consumption = unit_of_work.invitations.consume(
-                state.invitation_id,
-                consumed_by_user_id=state.user_id,
-                consumed_at=consumed_at,
-            )
-            if replayed_consumption != consumed:
-                raise FoundationVerificationError("repository_transition_failed")
-            unit_of_work.commit()
-        _expect_persistence_error(
-            session_factory,
-            PersistenceConflictError,
-            lambda unit_of_work: unit_of_work.invitations.consume(
-                state.invitation_id,
-                consumed_by_user_id=uuid4(),
-                consumed_at=consumed_at,
-            ),
-            "repository_transition_failed",
-        )
-        _expect_persistence_error(
-            session_factory,
-            PersistenceConflictError,
-            lambda unit_of_work: unit_of_work.invitations.revoke(
-                state.invitation_id,
-                revoked_at=consumed_at,
-            ),
-            "repository_transition_failed",
-        )
-
-        revoked_hash = secrets.token_bytes(32)
-        with PostgresqlPersistenceUnitOfWork(session_factory) as unit_of_work:
-            unit_of_work.invitations.add(
-                _repository_invitation(
-                    invitation_id=state.revoked_invitation_id,
-                    token_hash=revoked_hash,
-                    now=now,
-                )
-            )
-            unit_of_work.commit()
-        revoked_at = now + timedelta(minutes=4)
-        with PostgresqlPersistenceUnitOfWork(session_factory) as unit_of_work:
-            revoked = unit_of_work.invitations.revoke(
-                state.revoked_invitation_id,
-                revoked_at=revoked_at,
-            )
-            unit_of_work.commit()
-        with PostgresqlPersistenceUnitOfWork(session_factory) as unit_of_work:
-            replayed_revocation = unit_of_work.invitations.revoke(
-                state.revoked_invitation_id,
-                revoked_at=revoked_at,
-            )
-            if replayed_revocation != revoked:
-                raise FoundationVerificationError("repository_transition_failed")
-            unit_of_work.commit()
-        _expect_persistence_error(
-            session_factory,
-            PersistenceConflictError,
-            lambda unit_of_work: unit_of_work.invitations.consume(
-                state.revoked_invitation_id,
-                consumed_by_user_id=state.user_id,
-                consumed_at=revoked_at,
-            ),
-            "repository_transition_failed",
-        )
-
         rotated_hash = secrets.token_bytes(32)
         last_seen_at = now + timedelta(minutes=5)
         idle_expires_at = now + timedelta(hours=2)
@@ -4097,11 +3875,6 @@ def _verify_repository_error_translation(
 ) -> None:
     session_factory = create_postgresql_session_factory(engine)
     now = state.created_at
-    duplicate_invitation = _repository_invitation(
-        invitation_id=uuid4(),
-        token_hash=state.invitation_token_hash,
-        now=now,
-    )
     duplicate_session = _repository_session(
         session_id=uuid4(),
         user_id=state.user_id,
@@ -4128,12 +3901,6 @@ def _verify_repository_error_translation(
                 now=now,
             )
         ),
-        "error_translation_failed",
-    )
-    _expect_persistence_error(
-        session_factory,
-        PersistenceConflictError,
-        lambda unit_of_work: unit_of_work.invitations.add(duplicate_invitation),
         "error_translation_failed",
     )
     _expect_persistence_error(
@@ -4557,17 +4324,6 @@ def _verify_preauth_projection_boundary(
                 raise FoundationVerificationError(
                     "preauth_projection_round_trip_failed"
                 )
-            invitations = tuple(
-                resolver.resolve_invitation(token_hash)
-                for token_hash in state.invitation_hashes
-            )
-            if (
-                any(value is None for value in invitations)
-                or resolver.resolve_invitation(secrets.token_bytes(32)) is not None
-            ):
-                raise FoundationVerificationError(
-                    "preauth_projection_round_trip_failed"
-                )
             active_session = resolver.resolve_application_session(state.session_hash_a)
             disabled_session = resolver.resolve_application_session(
                 state.disabled_session_hash
@@ -4605,7 +4361,6 @@ def _verify_preauth_projection_boundary(
             }
             projections = (
                 identity,
-                *invitations,
                 active_session,
                 disabled_session,
                 deleted_session,
@@ -4625,13 +4380,6 @@ def _verify_preauth_projection_boundary(
                 ),
                 {"issuer": state.issuer_a, "subject": state.subject_a},
             ).scalar_one_or_none()
-            direct_invitation = session.execute(
-                text(
-                    "SELECT invitation_id FROM "
-                    "gmi.preauth_resolve_invitation(:token_hash)"
-                ),
-                {"token_hash": state.invitation_hashes[0]},
-            ).scalar_one_or_none()
             direct_session = session.execute(
                 text(
                     "SELECT session_id FROM "
@@ -4646,13 +4394,6 @@ def _verify_preauth_projection_boundary(
                 ),
                 {"issuer": state.issuer_a, "subject": "absent"},
             ).scalar_one_or_none()
-            direct_absent_invitation = session.execute(
-                text(
-                    "SELECT invitation_id FROM "
-                    "gmi.preauth_resolve_invitation(:token_hash)"
-                ),
-                {"token_hash": secrets.token_bytes(32)},
-            ).scalar_one_or_none()
             direct_absent_session = session.execute(
                 text(
                     "SELECT session_id FROM "
@@ -4661,25 +4402,14 @@ def _verify_preauth_projection_boundary(
                 {"token_hash": secrets.token_bytes(32)},
             ).scalar_one_or_none()
             if (
-                None in (direct_identity, direct_invitation, direct_session)
+                None in (direct_identity, direct_session)
                 or direct_absent_identity is not None
-                or direct_absent_invitation is not None
                 or direct_absent_session is not None
             ):
                 raise FoundationVerificationError(
                     "preauth_projection_round_trip_failed"
                 )
             session.rollback()
-
-        for session_factory in (
-            runtime.factories.authenticated,
-            runtime.factories.operator,
-        ):
-            _expect_statement_rejected(
-                session_factory,
-                "SELECT * FROM gmi.preauth_resolve_invitation(:token_hash)",
-                {"token_hash": state.invitation_hashes[0]},
-            )
     except FoundationVerificationError:
         raise
     except Exception:
@@ -5048,6 +4778,352 @@ def _verify_concurrent_security_mutations(
         ) from None
 
 
+def _assert_invitation_head_absent(connection: Connection) -> None:
+    invitation_objects = tuple(
+        int(value or 0)
+        for value in connection.execute(
+            text(
+                "SELECT "
+                "(SELECT count(*) FROM pg_catalog.pg_class AS relation "
+                "JOIN pg_catalog.pg_namespace AS namespace "
+                "ON namespace.oid = relation.relnamespace "
+                "WHERE namespace.nspname = 'gmi' "
+                "AND relation.relname = 'invitations'), "
+                "(SELECT count(*) FROM pg_catalog.pg_policy AS policy "
+                "JOIN pg_catalog.pg_class AS relation "
+                "ON relation.oid = policy.polrelid "
+                "JOIN pg_catalog.pg_namespace AS namespace "
+                "ON namespace.oid = relation.relnamespace "
+                "WHERE namespace.nspname = 'gmi' "
+                "AND relation.relname = 'invitations'), "
+                "(SELECT count(*) FROM pg_catalog.pg_proc AS proc "
+                "JOIN pg_catalog.pg_namespace AS namespace "
+                "ON namespace.oid = proc.pronamespace "
+                "WHERE namespace.nspname = 'gmi' "
+                "AND proc.proname = 'preauth_resolve_invitation')"
+            )
+        ).one()
+    )
+    if _current_revision(connection) != (EXPECTED_ALEMBIC_HEAD,) or any(
+        invitation_objects
+    ):
+        raise FoundationVerificationError("invitation_head_absence_failed")
+
+
+def _assert_historical_invitation_contract(
+    connection: Connection,
+    *,
+    expected_rows: int = 0,
+) -> None:
+    try:
+        if _current_revision(connection) != ("g16g0003",):
+            raise FoundationVerificationError("invitation_downgrade_recreation_failed")
+        if tuple(sorted(inspect(connection).get_table_names(schema="gmi"))) != (
+            HISTORICAL_DOMAIN_TABLE_NAMES
+        ):
+            raise FoundationVerificationError("invitation_downgrade_recreation_failed")
+        _assert_exact_table_shape(connection, "invitations")
+        invitation_state = connection.execute(
+            text(
+                "SELECT pg_catalog.pg_get_userbyid(relation.relowner), "
+                "relation.relrowsecurity, relation.relforcerowsecurity, "
+                "(SELECT count(*) FROM gmi.invitations) "
+                "FROM pg_catalog.pg_class AS relation "
+                "JOIN pg_catalog.pg_namespace AS namespace "
+                "ON namespace.oid = relation.relnamespace "
+                "WHERE namespace.nspname = 'gmi' "
+                "AND relation.relname = 'invitations' "
+                "AND relation.relkind = 'r'"
+            )
+        ).one_or_none()
+        if invitation_state is None or tuple(invitation_state) != (
+            "gmi_schema_owner",
+            True,
+            True,
+            expected_rows,
+        ):
+            raise FoundationVerificationError("invitation_downgrade_recreation_failed")
+
+        policy = connection.execute(
+            text(
+                "SELECT policyname, permissive, roles, cmd, qual, with_check "
+                "FROM pg_catalog.pg_policies WHERE schemaname = 'gmi' "
+                "AND tablename = 'invitations'"
+            )
+        ).one_or_none()
+        if (
+            policy is None
+            or str(policy[0]) != "rls_invitations_preauth_function_select"
+            or str(policy[1]) != "PERMISSIVE"
+            or tuple(policy[2]) != ("gmi_preauth_function_owner",)
+            or str(policy[3]) != "SELECT"
+            or str(policy[4]).strip("() ") != "true"
+            or policy[5] is not None
+            or _schema_policy_count(connection) != 9
+        ):
+            raise FoundationVerificationError("invitation_downgrade_recreation_failed")
+
+        function = connection.execute(
+            text(
+                "SELECT pg_catalog.oidvectortypes(proc.proargtypes), "
+                "pg_catalog.pg_get_function_result(proc.oid), owner.rolname, "
+                "language.lanname, proc.provolatile, proc.proisstrict, "
+                "proc.prosecdef, proc.proleakproof, proc.proconfig, "
+                "EXISTS (SELECT 1 FROM pg_catalog.aclexplode(COALESCE("
+                "proc.proacl, pg_catalog.acldefault('f', proc.proowner))) "
+                "AS privilege WHERE privilege.grantee = 0 "
+                "AND privilege.privilege_type = 'EXECUTE'), "
+                "EXISTS (SELECT 1 FROM pg_catalog.aclexplode(COALESCE("
+                "proc.proacl, pg_catalog.acldefault('f', proc.proowner))) "
+                "AS privilege JOIN pg_catalog.pg_roles AS grantee "
+                "ON grantee.oid = privilege.grantee "
+                "WHERE grantee.rolname = 'gmi_preauth_runtime' "
+                "AND privilege.privilege_type = 'EXECUTE' "
+                "AND NOT privilege.is_grantable) "
+                "FROM pg_catalog.pg_proc AS proc "
+                "JOIN pg_catalog.pg_namespace AS namespace "
+                "ON namespace.oid = proc.pronamespace "
+                "JOIN pg_catalog.pg_roles AS owner ON owner.oid = proc.proowner "
+                "JOIN pg_catalog.pg_language AS language "
+                "ON language.oid = proc.prolang "
+                "WHERE namespace.nspname = 'gmi' "
+                "AND proc.proname = 'preauth_resolve_invitation'"
+            )
+        ).one_or_none()
+        expected_result = (
+            "TABLE(invitation_id uuid, invited_email text, "
+            "created_at timestamp with time zone, "
+            "expires_at timestamp with time zone, "
+            "consumed_at timestamp with time zone, "
+            "consumed_by_user_id uuid, revoked_at timestamp with time zone)"
+        )
+        if (
+            function is None
+            or tuple(function)
+            != (
+                "bytea",
+                expected_result,
+                "gmi_preauth_function_owner",
+                "sql",
+                "s",
+                True,
+                True,
+                False,
+                ["search_path=pg_catalog, gmi, pg_temp"],
+                False,
+                True,
+            )
+            or _schema_function_count(connection) != 3
+        ):
+            raise FoundationVerificationError("invitation_downgrade_recreation_failed")
+
+        table_grants = tuple(
+            connection.execute(
+                text(
+                    "SELECT COALESCE(grantee.rolname, 'PUBLIC'), privilege_type "
+                    "FROM pg_catalog.pg_class AS relation "
+                    "JOIN pg_catalog.pg_namespace AS namespace "
+                    "ON namespace.oid = relation.relnamespace "
+                    "CROSS JOIN LATERAL pg_catalog.aclexplode(relation.relacl) "
+                    "AS privilege LEFT JOIN pg_catalog.pg_roles AS grantee "
+                    "ON grantee.oid = privilege.grantee "
+                    "WHERE namespace.nspname = 'gmi' "
+                    "AND relation.relname = 'invitations' "
+                    "AND privilege.grantee <> relation.relowner"
+                )
+            )
+        )
+        column_grants = tuple(
+            sorted(
+                tuple(row)
+                for row in connection.execute(
+                    text(
+                        "SELECT attribute.attname, grantee.rolname, "
+                        "privilege_type, is_grantable "
+                        "FROM pg_catalog.pg_attribute AS attribute "
+                        "JOIN pg_catalog.pg_class AS relation "
+                        "ON relation.oid = attribute.attrelid "
+                        "JOIN pg_catalog.pg_namespace AS namespace "
+                        "ON namespace.oid = relation.relnamespace "
+                        "CROSS JOIN LATERAL pg_catalog.aclexplode(attribute.attacl) "
+                        "AS privilege JOIN pg_catalog.pg_roles AS grantee "
+                        "ON grantee.oid = privilege.grantee "
+                        "WHERE namespace.nspname = 'gmi' "
+                        "AND relation.relname = 'invitations' "
+                        "AND attribute.attnum > 0 AND NOT attribute.attisdropped"
+                    )
+                )
+            )
+        )
+        expected_columns = tuple(
+            sorted(
+                (column, "gmi_preauth_function_owner", "SELECT", False)
+                for column in (
+                    "invitation_id",
+                    "invited_email",
+                    "token_hash",
+                    "created_at",
+                    "expires_at",
+                    "consumed_at",
+                    "consumed_by_user_id",
+                    "revoked_at",
+                )
+            )
+        )
+        if table_grants or column_grants != expected_columns:
+            raise FoundationVerificationError("invitation_downgrade_recreation_failed")
+    except FoundationVerificationError:
+        raise
+    except Exception:
+        raise FoundationVerificationError(
+            "invitation_downgrade_recreation_failed"
+        ) from None
+
+
+def _insert_historical_invitation(
+    connection: Connection,
+    *,
+    token_hash: bytes,
+) -> UUID:
+    invitation_id = uuid4()
+    now = datetime.now(UTC).replace(microsecond=0)
+    connection.execute(
+        text(
+            "INSERT INTO gmi.invitations ("
+            "invitation_id, invited_email, token_hash, created_at, expires_at, "
+            "consumed_at, consumed_by_user_id, revoked_at) VALUES ("
+            ":invitation_id, :invited_email, :token_hash, :created_at, :expires_at, "
+            "NULL, NULL, NULL)"
+        ),
+        {
+            "invitation_id": invitation_id,
+            "invited_email": f"g16i-{uuid4().hex}@example.invalid",
+            "token_hash": token_hash,
+            "created_at": now,
+            "expires_at": now + timedelta(hours=1),
+        },
+    )
+    return invitation_id
+
+
+def _expect_invitation_upgrade_rejected(
+    migration_engine: Engine,
+    category: FailureCategory,
+) -> None:
+    try:
+        with migration_engine.connect() as connection:
+            _run_alembic(connection, "upgrade", EXPECTED_ALEMBIC_HEAD)
+    except FoundationVerificationError as error:
+        if error.category == "migration_failed":
+            return
+    raise FoundationVerificationError(category)
+
+
+def _verify_invitation_removal_lifecycle(
+    engine: Engine,
+    migration_engine: Engine,
+    runtime: _RoleSpecificRuntime,
+) -> None:
+    dependency_name = "g16i_invitation_dependency_probe"
+    try:
+        with migration_engine.connect() as connection:
+            _run_alembic(connection, "downgrade", "g16g0003")
+        with engine.connect() as connection:
+            _assert_historical_invitation_contract(connection)
+
+        token_hash = secrets.token_bytes(32)
+        with engine.begin() as connection:
+            invitation_id = _insert_historical_invitation(
+                connection,
+                token_hash=token_hash,
+            )
+        with runtime.factories.pre_auth() as session:
+            resolved = session.execute(
+                text(
+                    "SELECT invitation_id FROM "
+                    "gmi.preauth_resolve_invitation(:token_hash)"
+                ),
+                {"token_hash": token_hash},
+            ).scalar_one_or_none()
+            if resolved != invitation_id:
+                raise FoundationVerificationError(
+                    "invitation_downgrade_recreation_failed"
+                )
+            session.rollback()
+        with engine.begin() as connection:
+            connection.execute(
+                text("DELETE FROM gmi.invitations WHERE invitation_id = :id"),
+                {"id": invitation_id},
+            )
+        with migration_engine.connect() as connection:
+            _run_alembic(connection, "upgrade", EXPECTED_ALEMBIC_HEAD)
+        with engine.connect() as connection:
+            _assert_invitation_head_absent(connection)
+
+        with migration_engine.connect() as connection:
+            _run_alembic(connection, "downgrade", "g16g0003")
+        rejection_hash = secrets.token_bytes(32)
+        with engine.begin() as connection:
+            rejected_id = _insert_historical_invitation(
+                connection,
+                token_hash=rejection_hash,
+            )
+        _expect_invitation_upgrade_rejected(
+            migration_engine,
+            "invitation_nonempty_rejection_failed",
+        )
+        with engine.connect() as connection:
+            _assert_historical_invitation_contract(connection, expected_rows=1)
+            preserved = connection.scalar(
+                text(
+                    "SELECT invitation_id FROM gmi.invitations "
+                    "WHERE token_hash = :token_hash"
+                ),
+                {"token_hash": rejection_hash},
+            )
+            if preserved != rejected_id:
+                raise FoundationVerificationError(
+                    "invitation_nonempty_rejection_failed"
+                )
+        with engine.begin() as connection:
+            connection.execute(
+                text("DELETE FROM gmi.invitations WHERE invitation_id = :id"),
+                {"id": rejected_id},
+            )
+        with migration_engine.connect() as connection:
+            _run_alembic(connection, "upgrade", EXPECTED_ALEMBIC_HEAD)
+        with engine.connect() as connection:
+            _assert_invitation_head_absent(connection)
+
+        with migration_engine.connect() as connection:
+            _run_alembic(connection, "downgrade", "g16g0003")
+        with engine.begin() as connection:
+            connection.exec_driver_sql(
+                f'CREATE VIEW gmi."{dependency_name}" AS '
+                "SELECT invitation_id FROM gmi.invitations"
+            )
+        _expect_invitation_upgrade_rejected(
+            migration_engine,
+            "invitation_dependency_rejection_failed",
+        )
+        with engine.connect() as connection:
+            _assert_historical_invitation_contract(connection)
+            if dependency_name not in inspect(connection).get_view_names(schema="gmi"):
+                raise FoundationVerificationError(
+                    "invitation_dependency_rejection_failed"
+                )
+        with engine.begin() as connection:
+            connection.exec_driver_sql(f'DROP VIEW gmi."{dependency_name}" RESTRICT')
+        with migration_engine.connect() as connection:
+            _run_alembic(connection, "upgrade", EXPECTED_ALEMBIC_HEAD)
+        with engine.connect() as connection:
+            _assert_invitation_head_absent(connection)
+    except FoundationVerificationError:
+        raise
+    except Exception:
+        raise FoundationVerificationError("invitation_cleanup_failed") from None
+
+
 def _assert_account_foundation_security_removed(
     engine: Engine,
     runtime: _RoleSpecificRuntime,
@@ -5057,7 +5133,7 @@ def _assert_account_foundation_security_removed(
             if _current_revision(connection) != ("g16c0002",):
                 raise FoundationVerificationError("security_downgrade_reupgrade_failed")
             if tuple(sorted(inspect(connection).get_table_names(schema="gmi"))) != (
-                EXPECTED_DOMAIN_TABLE_NAMES
+                HISTORICAL_DOMAIN_TABLE_NAMES
             ):
                 raise FoundationVerificationError("security_downgrade_reupgrade_failed")
             if _schema_function_count(connection) or _schema_policy_count(connection):
@@ -5073,7 +5149,7 @@ def _assert_account_foundation_security_removed(
                         "WHERE namespace.nspname = 'gmi' "
                         "AND relation.relname = ANY(CAST(:table_names AS text[]))"
                     ),
-                    {"table_names": list(EXPECTED_DOMAIN_TABLE_NAMES)},
+                    {"table_names": list(HISTORICAL_DOMAIN_TABLE_NAMES)},
                 )
             )
             if len(flags) != 4 or any(
@@ -5092,7 +5168,7 @@ def _assert_account_foundation_security_removed(
             runtime.factories.pre_auth,
             runtime.factories.operator,
         ):
-            for table_name in EXPECTED_DOMAIN_TABLE_NAMES:
+            for table_name in HISTORICAL_DOMAIN_TABLE_NAMES:
                 _expect_statement_rejected(
                     session_factory,
                     f"SELECT count(*) FROM gmi.{table_name}",
@@ -5138,7 +5214,7 @@ def _verify_unexpected_owner_rejection(
                         "WHERE namespace.nspname = 'gmi' "
                         "AND relation.relname = ANY(CAST(:table_names AS text[]))"
                     ),
-                    {"table_names": list(EXPECTED_DOMAIN_TABLE_NAMES)},
+                    {"table_names": list(HISTORICAL_DOMAIN_TABLE_NAMES)},
                 )
             }
             if (
@@ -5209,7 +5285,6 @@ def _delete_round_trip_rows(engine: Engine) -> None:
     try:
         with session_factory() as session:
             session.execute(delete(ApplicationSessionRow))
-            session.execute(delete(InvitationRow))
             session.execute(delete(ExternalIdentityRow))
             session.execute(delete(UserRow))
             session.commit()
@@ -5218,7 +5293,6 @@ def _delete_round_trip_rows(engine: Engine) -> None:
                 session.scalar(select(func.count()).select_from(row_type))
                 for row_type in (
                     ApplicationSessionRow,
-                    InvitationRow,
                     ExternalIdentityRow,
                     UserRow,
                 )
@@ -5372,6 +5446,13 @@ def run_foundation_verification() -> SafeVerificationSummary:
         role_runtime = _build_role_specific_runtime(url, role_state)
         _assert_role_session_separation(url, role_state, role_runtime)
         _verify_transaction_context(role_runtime)
+        _verify_invitation_removal_lifecycle(
+            engine,
+            migration_engine,
+            role_runtime,
+        )
+        _assert_security_ownership_and_grants(engine, role_state)
+        _assert_rls_and_function_catalog(engine)
         security_state = _seed_security_state(engine)
         _verify_context_and_cross_user_isolation(role_runtime, security_state)
         _verify_column_command_and_owner_restrictions(
@@ -5607,6 +5688,22 @@ def _summary_lines(summary: SafeVerificationSummary) -> tuple[str, ...]:
         f"concurrent session mutation: {summary.concurrent_session_mutation}",
         f"concurrent identity mutation: {summary.concurrent_identity_mutation}",
         f"security downgrade/re-upgrade: {summary.security_downgrade_reupgrade}",
+        f"invitation head absence: {summary.invitation_head_absence}",
+        "invitation runtime surface absence: "
+        f"{summary.invitation_runtime_surface_absence}",
+        f"empty invitation upgrade: {summary.empty_invitation_upgrade}",
+        f"nonempty invitation rejection: {summary.nonempty_invitation_rejection}",
+        f"external dependency rejection: {summary.external_dependency_rejection}",
+        "historical invitation downgrade recreation: "
+        f"{summary.historical_invitation_downgrade_recreation}",
+        "historical invitation function round trip: "
+        f"{summary.historical_invitation_function_round_trip}",
+        f"invitation re-upgrade removal: {summary.invitation_reupgrade_removal}",
+        f"three-table mapping parity: {summary.three_table_mapping_parity}",
+        f"eight-policy matrix: {summary.eight_policy_matrix}",
+        f"two-function matrix: {summary.two_function_matrix}",
+        f"full four-revision lifecycle: {summary.full_four_revision_lifecycle}",
+        f"invitation cleanup: {summary.invitation_cleanup}",
         f"unexpected-owner rejection: {summary.unexpected_owner_rejection}",
         f"security cleanup: {summary.security_cleanup}",
         f"mandatory skips: {summary.mandatory_skips}",

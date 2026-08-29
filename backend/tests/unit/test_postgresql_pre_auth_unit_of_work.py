@@ -137,7 +137,7 @@ def test_resolver_is_unavailable_before_entry_and_after_exit() -> None:
     with pytest.raises(PersistenceUnitOfWorkStateError):
         _ = unit_of_work.resolver
     with pytest.raises(PersistenceUnitOfWorkStateError):
-        resolver.resolve_invitation(b"i" * 32)
+        resolver.resolve_application_session(b"s" * 32)
 
 
 def test_clean_exit_always_rolls_back_and_closes_once() -> None:
