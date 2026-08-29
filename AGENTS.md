@@ -61,6 +61,15 @@ context, database access roles and grants, pre-auth resolver functions, four-tab
 RLS, and the associated managed-PostgreSQL and security-acceptance contract. G16E
 is planning only: it implements no role, grant, function, policy, migration,
 authentication, or application composition.
+[Phase 6G-G16F](docs/phase_6g_g16f_database_capability_roles_transaction_local_owner_context_and_uow_session_family_foundation.md)
+implements the bounded first security-foundation slice under G16E: a credential-
+free stable capability-role manifest, typed authenticated/pre-auth/operator
+Session-family separation, a transaction-local owner-context setter, restricted
+authenticated ports and owner-bound facades, an authenticated owner-bound unit of
+work, a pre-auth function-only interface, and task-cluster role/context/pool
+acceptance. It implements no RLS, grant migration, pre-auth SQL function,
+authentication, or current-application composition; all role provisioning remains
+verifier-only and the current product remains filesystem-backed.
 [Phase 6G-G13](docs/phase_6g_g13_v1_0_product_scope_local_first_operating_model_and_post_v1_hosted_postgresql_direction_freeze.md)
 is closed, retained historical planning authority and is superseded only for
 current v1.0 planning. The shipped product remains the unchanged local 30-operation/
@@ -532,7 +541,12 @@ authority for transaction-local owner context, database access roles and grants,
 pre-auth resolver functions, four-table RLS, and the managed-PostgreSQL security-
 acceptance contract. G16E implements none of those runtime controls; RLS,
 authentication, and current-application PostgreSQL composition remain
-unimplemented. G13 is closed, retained
+unimplemented. G16F implements the credential-free stable capability-role
+manifest, typed Session-family separation, transaction-local owner-context
+setter, restricted authenticated ports and facades, authenticated owner-bound
+unit of work, pre-auth function-only interface, and task-cluster role/context/pool
+acceptance selected by G16E. G16F implements no RLS, grant migration, pre-auth SQL
+function, authentication, or application composition. G13 is closed, retained
 historical planning authority and is
 superseded for current v1.0 planning. B0 remains retained historical planning
 authority. `Phase 6G-G1 — Generalized

@@ -7,7 +7,7 @@ import re
 import secrets
 import sys
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, fields, replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any, Final, Literal, cast
@@ -32,7 +32,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import BYTEA, JSONB
 from sqlalchemy.dialects.postgresql import UUID as POSTGRESQL_UUID
 from sqlalchemy.engine import URL, Connection, Engine
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session, sessionmaker
 
 from alembic import command
@@ -49,16 +49,36 @@ from game_market_intel.storage.persistence_errors import (
     PersistenceValidationError,
 )
 from game_market_intel.storage.postgresql import (
+    CAPABILITY_ROLE_SPECIFICATIONS,
+    ENVIRONMENT_LOGIN_MEMBERSHIPS,
     POSTGRESQL_METADATA,
     ApplicationSessionRow,
+    AuthenticatedPostgresqlSessionFactory,
     ExternalIdentityRow,
     InvitationRow,
+    OperatorPostgresqlSessionFactory,
+    PostgresqlAuthenticatedPersistenceUnitOfWork,
     PostgresqlConfigurationError,
     PostgresqlPersistenceUnitOfWork,
+    PostgresqlSecuritySessionFactories,
+    PreAuthPostgresqlSessionFactory,
     UserRow,
     create_postgresql_engine,
+    create_postgresql_security_session_factories,
     create_postgresql_session_factory,
     parse_postgresql_url,
+    set_transaction_local_owner_context,
+)
+from game_market_intel.storage.postgresql.security_roles import (
+    CapabilityRoleName,
+    EnvironmentLoginClass,
+)
+from game_market_intel.storage.pre_auth import (
+    PreAuthApplicationSessionProjection,
+    PreAuthExternalIdentityProjection,
+    PreAuthInvitationProjection,
+    PreAuthPersistenceUnitOfWork,
+    PreAuthResolver,
 )
 
 EXPECTED_ALEMBIC_ROOT: Final = "g16b0001"
@@ -73,7 +93,13 @@ EXPECTED_DOMAIN_TABLE_NAMES: Final = (
 EXPECTED_DOMAIN_TABLE_COUNT: Final = len(EXPECTED_DOMAIN_TABLE_NAMES)
 MINIMUM_SERVER_VERSION_NUM: Final = 180006
 MAXIMUM_SERVER_VERSION_NUM: Final = 190000
-TASK_DATABASE_NAME_PATTERN: Final = re.compile(r"^gmi_g16d_[0-9a-f]{12,32}$")
+TASK_DATABASE_NAME_PATTERN: Final = re.compile(
+    r"^gmi_g16f_(?P<suffix>[0-9a-f]{12,32})$"
+)
+TASK_ADMIN_NAME_PATTERN: Final = re.compile(
+    r"^gmi_g16f_admin_(?P<suffix>[0-9a-f]{12,32})$"
+)
+_TASK_ROLE_NAME_PATTERN: Final = re.compile(r"^[a-z][a-z0-9_]{0,62}$")
 BACKEND_ROOT: Final = Path(__file__).resolve().parents[2]
 ALEMBIC_INI: Final = BACKEND_ROOT / "alembic.ini"
 
@@ -85,6 +111,21 @@ FailureCategory = Literal[
     "connection_failed",
     "server_version_rejected",
     "database_not_empty",
+    "cluster_ownership_rejected",
+    "capability_role_manifest_failed",
+    "capability_role_provisioning_failed",
+    "task_login_credential_binding_failed",
+    "task_login_role_creation_failed",
+    "task_login_credential_clearing_failed",
+    "role_membership_provisioning_failed",
+    "role_attributes_failed",
+    "role_membership_failed",
+    "session_family_failed",
+    "owner_context_failed",
+    "context_clearing_failed",
+    "pool_reuse_failed",
+    "authenticated_uow_failed",
+    "pre_auth_interface_failed",
     "revision_graph_rejected",
     "migration_failed",
     "schema_state_rejected",
@@ -109,6 +150,21 @@ SAFE_FAILURE_CATEGORIES: Final[tuple[FailureCategory, ...]] = (
     "connection_failed",
     "server_version_rejected",
     "database_not_empty",
+    "cluster_ownership_rejected",
+    "capability_role_manifest_failed",
+    "capability_role_provisioning_failed",
+    "task_login_credential_binding_failed",
+    "task_login_role_creation_failed",
+    "task_login_credential_clearing_failed",
+    "role_membership_provisioning_failed",
+    "role_attributes_failed",
+    "role_membership_failed",
+    "session_family_failed",
+    "owner_context_failed",
+    "context_clearing_failed",
+    "pool_reuse_failed",
+    "authenticated_uow_failed",
+    "pre_auth_interface_failed",
     "revision_graph_rejected",
     "migration_failed",
     "schema_state_rejected",
@@ -152,6 +208,21 @@ class SafeVerificationSummary:
     unit_of_work_rollback: Literal["passed"] = "passed"
     unit_of_work_exception_rollback: Literal["passed"] = "passed"
     safe_error_translation: Literal["passed"] = "passed"
+    capability_role_manifest: Literal["passed"] = "passed"
+    task_role_provisioning: Literal["passed"] = "passed"
+    role_attributes: Literal["passed"] = "passed"
+    role_membership_isolation: Literal["passed"] = "passed"
+    session_family_separation: Literal["passed"] = "passed"
+    transaction_local_owner_context: Literal["passed"] = "passed"
+    commit_context_clearing: Literal["passed"] = "passed"
+    rollback_context_clearing: Literal["passed"] = "passed"
+    exception_context_clearing: Literal["passed"] = "passed"
+    savepoint_context_clearing: Literal["passed"] = "passed"
+    failed_transaction_context_clearing: Literal["passed"] = "passed"
+    physical_pool_reuse_isolation: Literal["passed"] = "passed"
+    authenticated_uow_context_initialization: Literal["passed"] = "passed"
+    pre_auth_function_only_interface: Literal["passed"] = "passed"
+    role_cleanup: Literal["passed"] = "passed"
     migration_lifecycle: Literal["passed"] = "passed"
     cleanup: Literal["passed"] = "passed"
 
@@ -173,6 +244,25 @@ class SafeVerificationSummary:
             "unit_of_work_rollback": self.unit_of_work_rollback,
             "unit_of_work_exception_rollback": self.unit_of_work_exception_rollback,
             "safe_error_translation": self.safe_error_translation,
+            "capability_role_manifest": self.capability_role_manifest,
+            "task_role_provisioning": self.task_role_provisioning,
+            "role_attributes": self.role_attributes,
+            "role_membership_isolation": self.role_membership_isolation,
+            "session_family_separation": self.session_family_separation,
+            "transaction_local_owner_context": self.transaction_local_owner_context,
+            "commit_context_clearing": self.commit_context_clearing,
+            "rollback_context_clearing": self.rollback_context_clearing,
+            "exception_context_clearing": self.exception_context_clearing,
+            "savepoint_context_clearing": self.savepoint_context_clearing,
+            "failed_transaction_context_clearing": (
+                self.failed_transaction_context_clearing
+            ),
+            "physical_pool_reuse_isolation": self.physical_pool_reuse_isolation,
+            "authenticated_uow_context_initialization": (
+                self.authenticated_uow_context_initialization
+            ),
+            "pre_auth_function_only_interface": (self.pre_auth_function_only_interface),
+            "role_cleanup": self.role_cleanup,
             "upgrade/downgrade/re-upgrade": self.migration_lifecycle,
             "cleanup": self.cleanup,
         }
@@ -206,10 +296,49 @@ class _RepositoryState:
     created_at: datetime
 
 
+@dataclass(slots=True, repr=False)
+class _TaskLoginPrincipal:
+    login_class: EnvironmentLoginClass
+    name: str
+    credential: str
+    target: CapabilityRoleName
+    inherit: bool
+    set_role: bool
+
+
+@dataclass(slots=True, repr=False)
+class _TaskRoleState:
+    suffix: str
+    principals: tuple[_TaskLoginPrincipal, ...]
+
+    def clear_credentials(self) -> None:
+        for principal in self.principals:
+            principal.credential = ""
+
+
+@dataclass(slots=True, repr=False)
+class _RoleSpecificRuntime:
+    authenticated_engine: Engine
+    pre_auth_engine: Engine
+    operator_engine: Engine
+    factories: PostgresqlSecuritySessionFactories
+
+    def dispose(self) -> None:
+        self.authenticated_engine.dispose()
+        self.pre_auth_engine.dispose()
+        self.operator_engine.dispose()
+
+
 def is_task_database_name(database_name: str) -> bool:
     """Return whether a database name is exclusively owned by this verifier."""
 
     return TASK_DATABASE_NAME_PATTERN.fullmatch(database_name) is not None
+
+
+def is_task_admin_name(admin_name: str) -> bool:
+    """Return whether an administrator name is verifier-task scoped."""
+
+    return TASK_ADMIN_NAME_PATTERN.fullmatch(admin_name) is not None
 
 
 def is_supported_server_version(server_version_num: int) -> bool:
@@ -228,6 +357,812 @@ def _postgresql_version(server_version_num: int) -> str:
     major = server_version_num // 10000
     minor = server_version_num % 10000
     return f"{major}.{minor}"
+
+
+def _task_suffix(url: URL) -> str:
+    database_match = (
+        None
+        if url.database is None
+        else TASK_DATABASE_NAME_PATTERN.fullmatch(url.database)
+    )
+    admin_match = (
+        None
+        if url.username is None
+        else TASK_ADMIN_NAME_PATTERN.fullmatch(url.username)
+    )
+    if (
+        database_match is None
+        or admin_match is None
+        or database_match.group("suffix") != admin_match.group("suffix")
+    ):
+        raise FoundationVerificationError("database_ownership_rejected")
+    return database_match.group("suffix")
+
+
+def _quoted_role_name(role_name: str) -> str:
+    if _TASK_ROLE_NAME_PATTERN.fullmatch(role_name) is None:
+        raise FoundationVerificationError("capability_role_provisioning_failed")
+    return f'"{role_name}"'
+
+
+def _assert_capability_role_manifest() -> None:
+    expected_roles = (
+        "gmi_schema_owner",
+        "gmi_authenticated_runtime",
+        "gmi_preauth_runtime",
+        "gmi_preauth_function_owner",
+        "gmi_operator_runtime",
+        "gmi_operator_function_owner",
+    )
+    expected_memberships = (
+        ("authenticated", "gmi_authenticated_runtime", True, False, False),
+        ("pre_auth", "gmi_preauth_runtime", True, False, False),
+        ("operator", "gmi_operator_runtime", True, False, False),
+        ("migration", "gmi_schema_owner", False, True, False),
+    )
+    if tuple(
+        specification.name for specification in CAPABILITY_ROLE_SPECIFICATIONS
+    ) != (expected_roles):
+        raise FoundationVerificationError("capability_role_manifest_failed")
+    if any(
+        (
+            specification.login,
+            specification.superuser,
+            specification.createdb,
+            specification.createrole,
+            specification.replication,
+            specification.bypassrls,
+        )
+        != (False, False, False, False, False, False)
+        for specification in CAPABILITY_ROLE_SPECIFICATIONS
+    ):
+        raise FoundationVerificationError("capability_role_manifest_failed")
+    memberships = tuple(
+        (
+            membership.login_class,
+            membership.target,
+            membership.inherit,
+            membership.set_role,
+            membership.admin,
+        )
+        for membership in ENVIRONMENT_LOGIN_MEMBERSHIPS
+    )
+    if memberships != expected_memberships:
+        raise FoundationVerificationError("capability_role_manifest_failed")
+
+
+def _assert_pre_auth_function_only_interface() -> None:
+    resolver_members = {
+        name for name in vars(PreAuthResolver) if not name.startswith("_")
+    }
+    uow_members = {
+        name
+        for name in vars(PreAuthPersistenceUnitOfWork)
+        if name in {"resolver", "__enter__", "__exit__"}
+    }
+    projection_fields = tuple(
+        tuple(field.name for field in fields(record_type))
+        for record_type in (
+            PreAuthExternalIdentityProjection,
+            PreAuthInvitationProjection,
+            PreAuthApplicationSessionProjection,
+        )
+    )
+    if resolver_members != {
+        "resolve_external_identity",
+        "resolve_invitation",
+        "resolve_application_session",
+    } or uow_members != {"resolver", "__enter__", "__exit__"}:
+        raise FoundationVerificationError("pre_auth_interface_failed")
+    forbidden = {
+        "application_sessions",
+        "commit",
+        "engine",
+        "execute",
+        "external_identities",
+        "invitations",
+        "rollback",
+        "session",
+        "users",
+    }
+    if forbidden & set(vars(PreAuthPersistenceUnitOfWork)):
+        raise FoundationVerificationError("pre_auth_interface_failed")
+    secret_fields = {
+        "issuer",
+        "subject",
+        "normalized_email",
+        "token_hash",
+        "session_token_hash",
+        "safe_client_metadata",
+        "revocation_reason",
+        "credential",
+    }
+    if any(secret_fields & set(field_names) for field_names in projection_fields):
+        raise FoundationVerificationError("pre_auth_interface_failed")
+
+
+def _new_task_role_state(suffix: str) -> _TaskRoleState:
+    membership_by_class = {
+        membership.login_class: membership
+        for membership in ENVIRONMENT_LOGIN_MEMBERSHIPS
+    }
+    prefixes: tuple[tuple[EnvironmentLoginClass, str], ...] = (
+        ("authenticated", "gmi_g16f_authenticated"),
+        ("pre_auth", "gmi_g16f_preauth"),
+        ("operator", "gmi_g16f_operator"),
+        ("migration", "gmi_g16f_migration"),
+    )
+    principals = tuple(
+        _TaskLoginPrincipal(
+            login_class=login_class,
+            name=f"{prefix}_{suffix}",
+            credential=secrets.token_urlsafe(32),
+            target=membership_by_class[login_class].target,
+            inherit=membership_by_class[login_class].inherit,
+            set_role=membership_by_class[login_class].set_role,
+        )
+        for login_class, prefix in prefixes
+    )
+    return _TaskRoleState(suffix=suffix, principals=principals)
+
+
+def _principal(
+    role_state: _TaskRoleState,
+    login_class: EnvironmentLoginClass,
+) -> _TaskLoginPrincipal:
+    for principal in role_state.principals:
+        if principal.login_class == login_class:
+            return principal
+    raise FoundationVerificationError("task_login_role_creation_failed")
+
+
+def _assert_task_cluster_ownership(
+    connection: Connection,
+    url: URL,
+    suffix: str,
+) -> None:
+    expected_admin = f"gmi_g16f_admin_{suffix}"
+    expected_database = f"gmi_g16f_{suffix}"
+    current_user = str(connection.exec_driver_sql("SELECT current_user").scalar_one())
+    current_database = str(
+        connection.exec_driver_sql("SELECT current_database()").scalar_one()
+    )
+    if (
+        url.username != expected_admin
+        or url.database != expected_database
+        or current_user != expected_admin
+        or current_database != expected_database
+    ):
+        raise FoundationVerificationError("cluster_ownership_rejected")
+
+    admin_attributes = connection.execute(
+        text(
+            "SELECT rolcanlogin, rolsuper, rolcreatedb, rolcreaterole "
+            "FROM pg_catalog.pg_roles WHERE rolname = :admin_name"
+        ),
+        {"admin_name": expected_admin},
+    ).one_or_none()
+    if admin_attributes != (True, True, True, True):
+        raise FoundationVerificationError("cluster_ownership_rejected")
+
+    unexpected_roles = tuple(
+        connection.execute(
+            text(
+                "SELECT rolname FROM pg_catalog.pg_roles "
+                "WHERE rolname !~ '^pg_' "
+                "AND rolname <> :admin_name"
+            ),
+            {"admin_name": expected_admin},
+        ).scalars()
+    )
+    if unexpected_roles:
+        raise FoundationVerificationError("cluster_ownership_rejected")
+
+    unexpected_databases = tuple(
+        connection.execute(
+            text(
+                "SELECT datname FROM pg_catalog.pg_database "
+                "WHERE NOT datistemplate "
+                "AND datname NOT IN (:task_database, 'postgres')"
+            ),
+            {"task_database": expected_database},
+        ).scalars()
+    )
+    if unexpected_databases:
+        raise FoundationVerificationError("cluster_ownership_rejected")
+
+    stable_role_names = tuple(
+        specification.name for specification in CAPABILITY_ROLE_SPECIFICATIONS
+    )
+    existing_stable_roles = int(
+        connection.execute(
+            text(
+                "SELECT count(*) FROM pg_catalog.pg_roles "
+                "WHERE rolname = ANY(CAST(:role_names AS text[]))"
+            ),
+            {"role_names": list(stable_role_names)},
+        ).scalar_one()
+    )
+    if existing_stable_roles:
+        raise FoundationVerificationError("cluster_ownership_rejected")
+
+
+def _provision_task_roles(engine: Engine, role_state: _TaskRoleState) -> None:
+    try:
+        with engine.begin() as connection:
+            try:
+                for specification in CAPABILITY_ROLE_SPECIFICATIONS:
+                    connection.exec_driver_sql(
+                        f"CREATE ROLE {_quoted_role_name(specification.name)} "
+                        "NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE "
+                        "NOREPLICATION NOBYPASSRLS"
+                    )
+            except FoundationVerificationError:
+                raise
+            except Exception:
+                raise FoundationVerificationError(
+                    "capability_role_provisioning_failed"
+                ) from None
+            for principal in role_state.principals:
+                try:
+                    connection.execute(
+                        text(
+                            "SELECT pg_catalog.set_config("
+                            "'gmi.g16f_verifier_login_credential', "
+                            ":credential, true)"
+                        ),
+                        {"credential": principal.credential},
+                    )
+                except Exception:
+                    raise FoundationVerificationError(
+                        "task_login_credential_binding_failed"
+                    ) from None
+                try:
+                    connection.exec_driver_sql(
+                        "DO $gmi_g16f$ "
+                        "DECLARE verifier_credential text := "
+                        "pg_catalog.current_setting("
+                        "'gmi.g16f_verifier_login_credential', false); "
+                        "BEGIN EXECUTE pg_catalog.format("
+                        "'CREATE ROLE %%I LOGIN NOSUPERUSER NOCREATEDB "
+                        "NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD %%L', "
+                        f"'{principal.name}', verifier_credential); "
+                        "END; $gmi_g16f$;"
+                    )
+                except Exception:
+                    raise FoundationVerificationError(
+                        "task_login_role_creation_failed"
+                    ) from None
+                try:
+                    connection.exec_driver_sql(
+                        "SELECT pg_catalog.set_config("
+                        "'gmi.g16f_verifier_login_credential', '', true)"
+                    )
+                except Exception:
+                    raise FoundationVerificationError(
+                        "task_login_credential_clearing_failed"
+                    ) from None
+                try:
+                    inherit = "TRUE" if principal.inherit else "FALSE"
+                    set_role = "TRUE" if principal.set_role else "FALSE"
+                    connection.exec_driver_sql(
+                        f"GRANT {_quoted_role_name(principal.target)} "
+                        f"TO {_quoted_role_name(principal.name)} "
+                        f"WITH INHERIT {inherit}, SET {set_role}, ADMIN FALSE"
+                    )
+                except FoundationVerificationError:
+                    raise
+                except Exception:
+                    raise FoundationVerificationError(
+                        "role_membership_provisioning_failed"
+                    ) from None
+    except FoundationVerificationError:
+        raise
+    except Exception:
+        raise FoundationVerificationError("task_login_role_creation_failed") from None
+
+
+def _assert_role_attributes_and_memberships(
+    engine: Engine,
+    role_state: _TaskRoleState,
+) -> None:
+    stable_names = tuple(
+        specification.name for specification in CAPABILITY_ROLE_SPECIFICATIONS
+    )
+    login_names = tuple(principal.name for principal in role_state.principals)
+    try:
+        with engine.connect() as connection:
+            stable_rows = tuple(
+                connection.execute(
+                    text(
+                        "SELECT rolname, rolcanlogin, rolsuper, rolcreatedb, "
+                        "rolcreaterole, rolreplication, rolbypassrls "
+                        "FROM pg_catalog.pg_roles "
+                        "WHERE rolname = ANY(CAST(:role_names AS text[])) "
+                        "ORDER BY rolname"
+                    ),
+                    {"role_names": list(stable_names)},
+                )
+            )
+            if len(stable_rows) != len(stable_names) or any(
+                tuple(row[1:]) != (False, False, False, False, False, False)
+                for row in stable_rows
+            ):
+                raise FoundationVerificationError("role_attributes_failed")
+
+            login_rows = tuple(
+                connection.execute(
+                    text(
+                        "SELECT rolname, rolcanlogin, rolsuper, rolcreatedb, "
+                        "rolcreaterole, rolreplication, rolbypassrls "
+                        "FROM pg_catalog.pg_roles "
+                        "WHERE rolname = ANY(CAST(:role_names AS text[]))"
+                    ),
+                    {"role_names": list(login_names)},
+                )
+            )
+            if len(login_rows) != len(login_names) or any(
+                tuple(row[1:]) != (True, False, False, False, False, False)
+                for row in login_rows
+            ):
+                raise FoundationVerificationError("role_attributes_failed")
+
+            membership_rows = tuple(
+                connection.execute(
+                    text(
+                        "SELECT granted.rolname, member.rolname, "
+                        "membership.admin_option, "
+                        "membership.inherit_option, membership.set_option "
+                        "FROM pg_catalog.pg_auth_members AS membership "
+                        "JOIN pg_catalog.pg_roles AS granted "
+                        "ON granted.oid = membership.roleid "
+                        "JOIN pg_catalog.pg_roles AS member "
+                        "ON member.oid = membership.member "
+                        "WHERE member.rolname = ANY(CAST(:role_names AS text[]))"
+                    ),
+                    {"role_names": list(login_names)},
+                )
+            )
+            expected_memberships = {
+                (
+                    principal.target,
+                    principal.name,
+                    False,
+                    principal.inherit,
+                    principal.set_role,
+                )
+                for principal in role_state.principals
+            }
+            if {tuple(row) for row in membership_rows} != expected_memberships:
+                raise FoundationVerificationError("role_membership_failed")
+    except FoundationVerificationError:
+        raise
+    except Exception:
+        raise FoundationVerificationError("role_attributes_failed") from None
+
+
+def _role_specific_url(url: URL, principal: _TaskLoginPrincipal) -> URL:
+    return url.set(username=principal.name, password=principal.credential)
+
+
+def _build_role_specific_runtime(
+    url: URL,
+    role_state: _TaskRoleState,
+) -> _RoleSpecificRuntime:
+    authenticated_engine: Engine | None = None
+    pre_auth_engine: Engine | None = None
+    operator_engine: Engine | None = None
+    try:
+        authenticated_engine = create_postgresql_engine(
+            _role_specific_url(url, _principal(role_state, "authenticated"))
+        )
+        pre_auth_engine = create_postgresql_engine(
+            _role_specific_url(url, _principal(role_state, "pre_auth"))
+        )
+        operator_engine = create_postgresql_engine(
+            _role_specific_url(url, _principal(role_state, "operator"))
+        )
+        factories = create_postgresql_security_session_factories(
+            authenticated_engine,
+            pre_auth_engine,
+            operator_engine,
+        )
+        return _RoleSpecificRuntime(
+            authenticated_engine=authenticated_engine,
+            pre_auth_engine=pre_auth_engine,
+            operator_engine=operator_engine,
+            factories=factories,
+        )
+    except Exception:
+        for engine in (authenticated_engine, pre_auth_engine, operator_engine):
+            if engine is not None:
+                engine.dispose()
+        raise FoundationVerificationError("session_family_failed") from None
+
+
+def _session_context_value(session: Session) -> str | None:
+    value = session.scalar(
+        text(
+            "SELECT NULLIF(pg_catalog.current_setting('app.current_user_id', true), '')"
+        )
+    )
+    return None if value is None else str(value)
+
+
+def _session_backend_pid(session: Session) -> int:
+    value = session.scalar(text("SELECT pg_catalog.pg_backend_pid()"))
+    return int(value)
+
+
+def _expect_set_role_rejected(
+    session_factory: AuthenticatedPostgresqlSessionFactory
+    | PreAuthPostgresqlSessionFactory
+    | OperatorPostgresqlSessionFactory,
+    target_role: str,
+) -> None:
+    with session_factory() as session:
+        try:
+            session.execute(text(f"SET ROLE {_quoted_role_name(target_role)}"))
+        except SQLAlchemyError:
+            session.rollback()
+            return
+        session.rollback()
+    raise FoundationVerificationError("role_membership_failed")
+
+
+def _assert_no_premature_table_access(
+    runtime: _RoleSpecificRuntime,
+) -> None:
+    session_factories: tuple[
+        AuthenticatedPostgresqlSessionFactory
+        | PreAuthPostgresqlSessionFactory
+        | OperatorPostgresqlSessionFactory,
+        ...,
+    ] = (
+        runtime.factories.authenticated,
+        runtime.factories.pre_auth,
+        runtime.factories.operator,
+    )
+    for session_factory in session_factories:
+        for table_name in EXPECTED_DOMAIN_TABLE_NAMES:
+            with session_factory() as session:
+                try:
+                    session.execute(text(f'SELECT count(*) FROM gmi."{table_name}"'))
+                except SQLAlchemyError:
+                    session.rollback()
+                    continue
+                session.rollback()
+                raise FoundationVerificationError("session_family_failed")
+
+
+def _assert_role_session_separation(
+    url: URL,
+    role_state: _TaskRoleState,
+    runtime: _RoleSpecificRuntime,
+) -> None:
+    session_factories: tuple[
+        tuple[
+            EnvironmentLoginClass,
+            AuthenticatedPostgresqlSessionFactory
+            | PreAuthPostgresqlSessionFactory
+            | OperatorPostgresqlSessionFactory,
+        ],
+        ...,
+    ] = (
+        ("authenticated", runtime.factories.authenticated),
+        ("pre_auth", runtime.factories.pre_auth),
+        ("operator", runtime.factories.operator),
+    )
+    try:
+        if (
+            len(
+                {
+                    id(runtime.authenticated_engine),
+                    id(runtime.pre_auth_engine),
+                    id(runtime.operator_engine),
+                }
+            )
+            != 3
+            or len(
+                {
+                    id(runtime.authenticated_engine.pool),
+                    id(runtime.pre_auth_engine.pool),
+                    id(runtime.operator_engine.pool),
+                }
+            )
+            != 3
+        ):
+            raise FoundationVerificationError("session_family_failed")
+
+        for login_class, session_factory in session_factories:
+            expected_login = _principal(role_state, login_class).name
+            with session_factory() as session:
+                current_user = str(session.scalar(text("SELECT current_user")))
+                if (
+                    current_user != expected_login
+                    or _session_context_value(session) is not None
+                ):
+                    raise FoundationVerificationError("session_family_failed")
+
+        request_targets = tuple(
+            specification.name for specification in CAPABILITY_ROLE_SPECIFICATIONS
+        ) + (_principal(role_state, "migration").name,)
+        for _login_class, session_factory in session_factories:
+            for target in request_targets:
+                _expect_set_role_rejected(session_factory, target)
+
+        migration_principal = _principal(role_state, "migration")
+        migration_engine = create_postgresql_engine(
+            _role_specific_url(url, migration_principal)
+        )
+        try:
+            migration_factory = create_postgresql_session_factory(migration_engine)
+            with migration_factory() as session:
+                session.execute(text('SET ROLE "gmi_schema_owner"'))
+                if (
+                    str(session.scalar(text("SELECT current_user")))
+                    != "gmi_schema_owner"
+                ):
+                    raise FoundationVerificationError("role_membership_failed")
+                session.execute(text("RESET ROLE"))
+                session.rollback()
+        finally:
+            migration_engine.dispose()
+
+        _assert_no_premature_table_access(runtime)
+    except FoundationVerificationError:
+        raise
+    except Exception:
+        raise FoundationVerificationError("session_family_failed") from None
+
+
+class _SyntheticContextBodyError(RuntimeError):
+    pass
+
+
+def _require_context(session: Session, owner_user_id: UUID) -> None:
+    if _session_context_value(session) != str(owner_user_id):
+        raise FoundationVerificationError("owner_context_failed")
+
+
+def _verify_transaction_context(runtime: _RoleSpecificRuntime) -> None:
+    session_factory = runtime.factories.authenticated
+
+    try:
+        owner = uuid4()
+        with session_factory() as session:
+            session.begin()
+            set_transaction_local_owner_context(session, owner)
+            _require_context(session, owner)
+            session.rollback()
+    except FoundationVerificationError:
+        raise
+    except Exception:
+        raise FoundationVerificationError("owner_context_failed") from None
+
+    try:
+        owner = uuid4()
+        with session_factory() as session:
+            session.begin()
+            before_pid = _session_backend_pid(session)
+            set_transaction_local_owner_context(session, owner)
+            _require_context(session, owner)
+            session.commit()
+            if (
+                _session_backend_pid(session) != before_pid
+                or _session_context_value(session) is not None
+            ):
+                raise FoundationVerificationError("context_clearing_failed")
+            session.rollback()
+    except FoundationVerificationError:
+        raise
+    except Exception:
+        raise FoundationVerificationError("context_clearing_failed") from None
+
+    try:
+        owner = uuid4()
+        with session_factory() as session:
+            session.begin()
+            before_pid = _session_backend_pid(session)
+            set_transaction_local_owner_context(session, owner)
+            _require_context(session, owner)
+            session.rollback()
+            if (
+                _session_backend_pid(session) != before_pid
+                or _session_context_value(session) is not None
+            ):
+                raise FoundationVerificationError("context_clearing_failed")
+            session.rollback()
+    except FoundationVerificationError:
+        raise
+    except Exception:
+        raise FoundationVerificationError("context_clearing_failed") from None
+
+    try:
+        owner = uuid4()
+        exception_pid = 0
+        try:
+            with PostgresqlAuthenticatedPersistenceUnitOfWork(
+                session_factory,
+                owner_user_id=owner,
+            ) as unit_of_work:
+                assert unit_of_work._session is not None
+                exception_pid = _session_backend_pid(unit_of_work._session)
+                _require_context(unit_of_work._session, owner)
+                raise _SyntheticContextBodyError()
+        except _SyntheticContextBodyError:
+            pass
+        else:
+            raise FoundationVerificationError("authenticated_uow_failed")
+        with session_factory() as session:
+            if (
+                _session_backend_pid(session) != exception_pid
+                or _session_context_value(session) is not None
+            ):
+                raise FoundationVerificationError("context_clearing_failed")
+            session.rollback()
+    except FoundationVerificationError:
+        raise
+    except Exception:
+        raise FoundationVerificationError("authenticated_uow_failed") from None
+
+    try:
+        owner = uuid4()
+        with session_factory() as session:
+            session.begin()
+            if _session_context_value(session) is not None:
+                raise FoundationVerificationError("context_clearing_failed")
+            savepoint = session.begin_nested()
+            set_transaction_local_owner_context(session, owner)
+            _require_context(session, owner)
+            savepoint.rollback()
+            if _session_context_value(session) is not None:
+                raise FoundationVerificationError("context_clearing_failed")
+            session.rollback()
+    except FoundationVerificationError:
+        raise
+    except Exception:
+        raise FoundationVerificationError("context_clearing_failed") from None
+
+    try:
+        owner = uuid4()
+        failed_pid = 0
+        session = session_factory()
+        try:
+            session.begin()
+            failed_pid = _session_backend_pid(session)
+            set_transaction_local_owner_context(session, owner)
+            _require_context(session, owner)
+            try:
+                session.execute(text("SELECT 1 / 0"))
+            except SQLAlchemyError:
+                pass
+            else:
+                raise FoundationVerificationError("context_clearing_failed")
+            session.rollback()
+        finally:
+            session.close()
+        with session_factory() as reused_session:
+            if (
+                _session_backend_pid(reused_session) != failed_pid
+                or _session_context_value(reused_session) is not None
+            ):
+                raise FoundationVerificationError("context_clearing_failed")
+            reused_session.rollback()
+    except FoundationVerificationError:
+        raise
+    except Exception:
+        raise FoundationVerificationError("context_clearing_failed") from None
+
+    try:
+        owner_a = uuid4()
+        owner_b = uuid4()
+        with session_factory() as session_a:
+            session_a.begin()
+            shared_pid = _session_backend_pid(session_a)
+            if _session_context_value(session_a) is not None:
+                raise FoundationVerificationError("pool_reuse_failed")
+            set_transaction_local_owner_context(session_a, owner_a)
+            _require_context(session_a, owner_a)
+            session_a.commit()
+        with session_factory() as session_b:
+            session_b.begin()
+            if (
+                _session_backend_pid(session_b) != shared_pid
+                or _session_context_value(session_b) is not None
+            ):
+                raise FoundationVerificationError("pool_reuse_failed")
+            set_transaction_local_owner_context(session_b, owner_b)
+            _require_context(session_b, owner_b)
+            if _session_context_value(session_b) == str(owner_a):
+                raise FoundationVerificationError("pool_reuse_failed")
+            session_b.commit()
+        with session_factory() as no_context_session:
+            if (
+                _session_backend_pid(no_context_session) != shared_pid
+                or _session_context_value(no_context_session) is not None
+            ):
+                raise FoundationVerificationError("pool_reuse_failed")
+            no_context_session.rollback()
+    except FoundationVerificationError:
+        raise
+    except Exception:
+        raise FoundationVerificationError("pool_reuse_failed") from None
+
+    try:
+        owner = uuid4()
+        with PostgresqlAuthenticatedPersistenceUnitOfWork(
+            session_factory,
+            owner_user_id=owner,
+        ) as unit_of_work:
+            if unit_of_work.owner_user_id != owner or hasattr(
+                type(unit_of_work), "invitations"
+            ):
+                raise FoundationVerificationError("authenticated_uow_failed")
+            assert unit_of_work._session is not None
+            _require_context(unit_of_work._session, owner)
+            _ = unit_of_work.users
+            _ = unit_of_work.external_identities
+            _ = unit_of_work.application_sessions
+            unit_of_work.rollback()
+    except FoundationVerificationError:
+        raise
+    except Exception:
+        raise FoundationVerificationError("authenticated_uow_failed") from None
+
+
+def _cleanup_task_roles(engine: Engine, role_state: _TaskRoleState) -> None:
+    expected_names = tuple(
+        specification.name for specification in CAPABILITY_ROLE_SPECIFICATIONS
+    ) + tuple(principal.name for principal in role_state.principals)
+    try:
+        with engine.begin() as connection:
+            existing_names = set(
+                connection.execute(
+                    text(
+                        "SELECT rolname FROM pg_catalog.pg_roles "
+                        "WHERE rolname = ANY(CAST(:role_names AS text[]))"
+                    ),
+                    {"role_names": list(expected_names)},
+                ).scalars()
+            )
+            for principal in role_state.principals:
+                if (
+                    principal.name in existing_names
+                    and principal.target in existing_names
+                ):
+                    connection.exec_driver_sql(
+                        f"REVOKE {_quoted_role_name(principal.target)} "
+                        f"FROM {_quoted_role_name(principal.name)}"
+                    )
+            for principal in role_state.principals:
+                if principal.name in existing_names:
+                    connection.exec_driver_sql(
+                        f"DROP ROLE {_quoted_role_name(principal.name)}"
+                    )
+            for specification in reversed(CAPABILITY_ROLE_SPECIFICATIONS):
+                if specification.name in existing_names:
+                    connection.exec_driver_sql(
+                        f"DROP ROLE {_quoted_role_name(specification.name)}"
+                    )
+        with engine.connect() as connection:
+            remaining = int(
+                connection.execute(
+                    text(
+                        "SELECT count(*) FROM pg_catalog.pg_roles "
+                        "WHERE rolname = ANY(CAST(:role_names AS text[]))"
+                    ),
+                    {"role_names": list(expected_names)},
+                ).scalar_one()
+            )
+            if remaining:
+                raise FoundationVerificationError("cleanup_failed")
+    except FoundationVerificationError:
+        raise
+    except Exception:
+        raise FoundationVerificationError("cleanup_failed") from None
+    finally:
+        role_state.clear_credentials()
 
 
 def _alembic_config(connection: Connection | None = None) -> Config:
@@ -1787,8 +2722,7 @@ def _validated_url() -> URL:
         url = parse_postgresql_url(SecretStr(raw_database_url))
     except PostgresqlConfigurationError:
         raise FoundationVerificationError("configuration_rejected") from None
-    if url.database is None or not is_task_database_name(url.database):
-        raise FoundationVerificationError("database_ownership_rejected")
+    _task_suffix(url)
     return url
 
 
@@ -1796,8 +2730,11 @@ def run_foundation_verification() -> SafeVerificationSummary:
     """Run the complete real-PostgreSQL lifecycle with fail-closed cleanup."""
 
     url = _validated_url()
+    suffix = _task_suffix(url)
     try:
         _assert_revision_graph()
+        _assert_capability_role_manifest()
+        _assert_pre_auth_function_only_interface()
     except FoundationVerificationError:
         raise
     except Exception:
@@ -1807,18 +2744,27 @@ def run_foundation_verification() -> SafeVerificationSummary:
     except Exception:
         raise FoundationVerificationError("configuration_rejected") from None
     database_verified_owned = False
+    cluster_verified_owned = False
     server_version_num = 0
     domain_table_count = 0
+    role_state: _TaskRoleState | None = None
+    role_runtime: _RoleSpecificRuntime | None = None
     try:
         try:
             with engine.connect() as connection:
                 server_version_num = _read_server_version(connection)
                 _assert_initial_database_empty(connection)
+                _assert_task_cluster_ownership(connection, url, suffix)
                 database_verified_owned = True
+                cluster_verified_owned = True
         except FoundationVerificationError:
             raise
         except Exception:
             raise FoundationVerificationError("connection_failed") from None
+
+        role_state = _new_task_role_state(suffix)
+        _provision_task_roles(engine, role_state)
+        _assert_role_attributes_and_memberships(engine, role_state)
 
         with engine.connect() as connection:
             _run_alembic(connection, "upgrade", EXPECTED_ALEMBIC_ROOT)
@@ -1844,6 +2790,10 @@ def run_foundation_verification() -> SafeVerificationSummary:
             _assert_head_state(connection)
             _assert_no_metadata_drift(connection)
 
+        role_runtime = _build_role_specific_runtime(url, role_state)
+        _assert_role_session_separation(url, role_state, role_runtime)
+        _verify_transaction_context(role_runtime)
+
         with engine.connect() as connection:
             _run_alembic(connection, "downgrade", EXPECTED_ALEMBIC_ROOT)
         with engine.connect() as connection:
@@ -1855,6 +2805,11 @@ def run_foundation_verification() -> SafeVerificationSummary:
             domain_table_count = _assert_head_state(connection)
             _assert_no_metadata_drift(connection)
 
+        role_runtime.dispose()
+        role_runtime = None
+        _cleanup_task_roles(engine, role_state)
+        role_state = None
+        cluster_verified_owned = False
         _cleanup_database(engine)
         database_verified_owned = False
         return SafeVerificationSummary(
@@ -1866,20 +2821,56 @@ def run_foundation_verification() -> SafeVerificationSummary:
             domain_table_count=domain_table_count,
         )
     except FoundationVerificationError as original_error:
+        cleanup_failed = False
+        if role_runtime is not None:
+            try:
+                role_runtime.dispose()
+            except Exception:
+                cleanup_failed = True
+            role_runtime = None
+        if cluster_verified_owned and role_state is not None:
+            try:
+                _cleanup_task_roles(engine, role_state)
+            except FoundationVerificationError:
+                cleanup_failed = True
+            role_state = None
+            cluster_verified_owned = False
         if database_verified_owned:
             try:
                 _cleanup_database(engine)
             except FoundationVerificationError:
-                raise FoundationVerificationError("cleanup_failed") from None
+                cleanup_failed = True
+            database_verified_owned = False
+        if cleanup_failed:
+            raise FoundationVerificationError("cleanup_failed") from None
         raise original_error
     except Exception:
+        cleanup_failed = False
+        if role_runtime is not None:
+            try:
+                role_runtime.dispose()
+            except Exception:
+                cleanup_failed = True
+            role_runtime = None
+        if cluster_verified_owned and role_state is not None:
+            try:
+                _cleanup_task_roles(engine, role_state)
+            except FoundationVerificationError:
+                cleanup_failed = True
+            role_state = None
+            cluster_verified_owned = False
         if database_verified_owned:
             try:
                 _cleanup_database(engine)
             except FoundationVerificationError:
-                raise FoundationVerificationError("cleanup_failed") from None
+                cleanup_failed = True
+            database_verified_owned = False
+        if cleanup_failed:
+            raise FoundationVerificationError("cleanup_failed") from None
         raise FoundationVerificationError("unexpected_failure") from None
     finally:
+        if role_state is not None:
+            role_state.clear_credentials()
         engine.dispose()
 
 
@@ -1899,6 +2890,23 @@ def _summary_lines(summary: SafeVerificationSummary) -> tuple[str, ...]:
         f"unit of work rollback: {summary.unit_of_work_rollback}",
         f"unit of work exception rollback: {summary.unit_of_work_exception_rollback}",
         f"safe error translation: {summary.safe_error_translation}",
+        f"capability role manifest: {summary.capability_role_manifest}",
+        f"task role provisioning: {summary.task_role_provisioning}",
+        f"role attributes: {summary.role_attributes}",
+        f"role membership isolation: {summary.role_membership_isolation}",
+        f"session-family separation: {summary.session_family_separation}",
+        f"transaction-local owner context: {summary.transaction_local_owner_context}",
+        f"commit context clearing: {summary.commit_context_clearing}",
+        f"rollback context clearing: {summary.rollback_context_clearing}",
+        f"exception context clearing: {summary.exception_context_clearing}",
+        f"savepoint context clearing: {summary.savepoint_context_clearing}",
+        "failed-transaction context clearing: "
+        f"{summary.failed_transaction_context_clearing}",
+        f"physical pool reuse isolation: {summary.physical_pool_reuse_isolation}",
+        "authenticated UoW context initialization: "
+        f"{summary.authenticated_uow_context_initialization}",
+        f"pre-auth function-only interface: {summary.pre_auth_function_only_interface}",
+        f"role cleanup: {summary.role_cleanup}",
         f"upgrade/downgrade/re-upgrade: {summary.migration_lifecycle}",
         f"cleanup: {summary.cleanup}",
     )

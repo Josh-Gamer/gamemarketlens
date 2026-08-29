@@ -40,10 +40,21 @@ four relational account-foundation tables: users, external identities,
 invitations, and application sessions. G16D adds internal immutable persistence
 records, repository protocols, synchronous PostgreSQL adapters, safe database-
 error translation, and one explicit one-Session unit of work over those unchanged
-tables. It is not authentication, RLS, or application composition. Current
-FastAPI constructs no unit of work, and application startup remains database-free
-and never runs migrations. Migration commands must be invoked explicitly from
-this backend workspace. The real foundation verifier reads only
+tables. G16F adds backend infrastructure only: a credential-free capability-role
+manifest, distinct caller-owned authenticated/pre-auth/operator Engine and
+Session-family wrappers, a transaction-local owner-context setter, restricted
+owner-bound authenticated facades and unit of work, and a pre-auth function-only
+interface. The authenticated unit of work excludes invitations, pre-auth lookup,
+create, and administrative methods. Caller code must supply distinct Engines for
+the three Session families; constructing the factories opens no connection.
+Role provisioning exists only in the task-owned real-database verifier, while
+production deployment roles and grants remain deployment/IaC responsibility.
+
+G16F is not authentication, RLS, a grant migration, a deployed pre-auth SQL
+function, or application composition. The current application still does not
+consume PostgreSQL. Current FastAPI constructs no unit of work, and application
+startup remains database-free and never runs migrations. Migration commands must
+be invoked explicitly from this backend workspace. The real foundation verifier reads only
 `GMI_TEST_DATABASE_URL` from its process environment. Docker remains optional
 verification infrastructure only. Database URLs must never be placed on command
 lines or printed.

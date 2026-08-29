@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import pytest
 from pytest import CaptureFixture, MonkeyPatch
 
 import tools.verification.postgresql_foundation as verifier_module
@@ -14,6 +15,7 @@ from tools.verification.postgresql_foundation import (
     SAFE_FAILURE_CATEGORIES,
     SafeVerificationSummary,
     is_supported_server_version,
+    is_task_admin_name,
     is_task_database_name,
     main,
     safe_failure_message,
@@ -21,15 +23,41 @@ from tools.verification.postgresql_foundation import (
 
 
 def test_task_database_name_guard_accepts_only_owned_pattern() -> None:
-    assert is_task_database_name("gmi_g16d_0123456789ab")
-    assert is_task_database_name("gmi_g16d_0123456789abcdef0123456789abcdef")
+    assert is_task_database_name("gmi_g16f_0123456789ab")
+    assert is_task_database_name("gmi_g16f_0123456789abcdef0123456789abcdef")
 
-    assert not is_task_database_name("gmi_g16d_0123456789a")
-    assert not is_task_database_name("gmi_g16d_0123456789abcdef0123456789abcdef0")
-    assert not is_task_database_name("gmi_g16d_0123456789AB")
+    assert not is_task_database_name("gmi_g16f_0123456789a")
+    assert not is_task_database_name("gmi_g16f_0123456789abcdef0123456789abcdef0")
+    assert not is_task_database_name("gmi_g16f_0123456789AB")
+    assert not is_task_database_name("gmi_g16d_0123456789ab")
     assert not is_task_database_name("gmi")
     assert not is_task_database_name("postgres")
     assert not is_task_database_name("production")
+
+
+def test_task_admin_name_guard_accepts_only_owned_pattern() -> None:
+    assert is_task_admin_name("gmi_g16f_admin_0123456789ab")
+    assert is_task_admin_name("gmi_g16f_admin_0123456789abcdef0123456789abcdef")
+
+    assert not is_task_admin_name("gmi_g16f_admin_0123456789a")
+    assert not is_task_admin_name("gmi_g16f_admin_0123456789AB")
+    assert not is_task_admin_name("postgres")
+    assert not is_task_admin_name("gmi_g16f_0123456789ab")
+
+
+def test_database_and_admin_suffix_must_match(
+    monkeypatch: MonkeyPatch,
+) -> None:
+    monkeypatch.setenv(
+        "GMI_TEST_DATABASE_URL",
+        "postgresql+psycopg://gmi_g16f_admin_0123456789ab:private@127.0.0.1/"
+        "gmi_g16f_fedcba987654",
+    )
+
+    with pytest.raises(verifier_module.FoundationVerificationError) as raised:
+        verifier_module._validated_url()
+
+    assert raised.value.category == "database_ownership_rejected"
 
 
 def test_server_version_guard_uses_exact_postgresql_18_boundaries() -> None:
@@ -66,6 +94,21 @@ def test_safe_summary_contains_only_bounded_fields() -> None:
         "unit_of_work_rollback": "passed",
         "unit_of_work_exception_rollback": "passed",
         "safe_error_translation": "passed",
+        "capability_role_manifest": "passed",
+        "task_role_provisioning": "passed",
+        "role_attributes": "passed",
+        "role_membership_isolation": "passed",
+        "session_family_separation": "passed",
+        "transaction_local_owner_context": "passed",
+        "commit_context_clearing": "passed",
+        "rollback_context_clearing": "passed",
+        "exception_context_clearing": "passed",
+        "savepoint_context_clearing": "passed",
+        "failed_transaction_context_clearing": "passed",
+        "physical_pool_reuse_isolation": "passed",
+        "authenticated_uow_context_initialization": "passed",
+        "pre_auth_function_only_interface": "passed",
+        "role_cleanup": "passed",
         "upgrade/downgrade/re-upgrade": "passed",
         "cleanup": "passed",
     }
@@ -93,6 +136,21 @@ def test_safe_failure_categories_are_closed_and_non_secret() -> None:
         "connection_failed",
         "server_version_rejected",
         "database_not_empty",
+        "cluster_ownership_rejected",
+        "capability_role_manifest_failed",
+        "capability_role_provisioning_failed",
+        "task_login_credential_binding_failed",
+        "task_login_role_creation_failed",
+        "task_login_credential_clearing_failed",
+        "role_membership_provisioning_failed",
+        "role_attributes_failed",
+        "role_membership_failed",
+        "session_family_failed",
+        "owner_context_failed",
+        "context_clearing_failed",
+        "pool_reuse_failed",
+        "authenticated_uow_failed",
+        "pre_auth_interface_failed",
         "revision_graph_rejected",
         "migration_failed",
         "schema_state_rejected",

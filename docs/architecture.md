@@ -323,6 +323,59 @@ backup authority never reuse request credentials. No current application node or
 edge changes: the local filesystem runtime, exactly 30 FastAPI method/path
 operations, and exactly 30 health capabilities remain unchanged.
 
+### Implemented G16F security-session foundation — not application composition
+
+[Phase 6G-G16F](phase_6g_g16f_database_capability_roles_transaction_local_owner_context_and_uow_session_family_foundation.md)
+implements the first bounded code foundation under the G16E plan. A credential-
+free immutable manifest names the six selected `NOLOGIN` capability roles and the
+four environment-login membership classes. The manifest does not create a role,
+grant, credential, URL, Engine, Session, migration, policy, or function. Stable
+roles and generated login principals are provisioned only inside the exclusive
+task-owned PostgreSQL verification cluster, then removed before database cleanup.
+
+The implemented authenticated path is deliberately uncomposed:
+
+```mermaid
+flowchart LR
+    AUTHENGINE["Caller-owned authenticated Engine"] --> AUTHFACTORY["AuthenticatedPostgresqlSessionFactory"]
+    AUTHFACTORY --> AUTHUOW["PostgresqlAuthenticatedPersistenceUnitOfWork(owner UUID)"]
+    AUTHUOW --> OWNERSET["Transaction-local app.current_user_id"]
+    OWNERSET --> AUTHFACADES["Restricted authenticated facades"]
+    AUTHFACADES --> G16DADAPTERS["Existing G16D PostgreSQL adapters"]
+```
+
+The authenticated UoW validates its Session-family wrapper and owner UUID before
+creating a Session, begins one explicit transaction, establishes the owner
+context before exposing repositories, and shares that Session across the three
+owner-bound facades. The restricted surface allows only owner-scoped user,
+external-identity, and application-session operations. Invitation, pre-auth
+lookup, create, arbitrary SQL, and administrative methods are absent. Facades
+also reject owner-argument mismatches before reaching their broad G16D adapters.
+
+The other two typed paths stop at future seams:
+
+```mermaid
+flowchart LR
+    PREENGINE["Caller-owned pre-auth Engine"] --> PREFACTORY["PreAuthPostgresqlSessionFactory"]
+    PREFACTORY -. "future; unimplemented" .-> PREUOW["Function-only pre-auth UoW / adapter"]
+
+    OPENGINE["Caller-owned operator Engine"] --> OPFACTORY["OperatorPostgresqlSessionFactory"]
+    OPFACTORY -. "future; unimplemented" .-> OPUOW["Purpose-specific operator UoW / functions"]
+```
+
+The factory bundle requires three distinct Engine identities and opens no
+connection during construction. The pre-auth contracts expose only three bounded
+immutable projection types and three named resolver operations; they expose no
+repository, table, ORM, Session, or arbitrary-SQL surface. No concrete pre-auth
+adapter or database function exists. The operator wrapper likewise has no
+purpose-specific implementation yet.
+
+G16F creates no deployed role, application grant, RLS policy, database function,
+migration, authentication flow, or FastAPI composition. No current FastAPI node
+connects to these foundations. Automatic Report History and Project Records
+remain filesystem-backed, Manual Intake remains browser-local, and the current
+30-operation/30-health-capability runtime continues to start without PostgreSQL.
+
 ## Delivery layers
 
 ### Presentation identity assets

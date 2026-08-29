@@ -16,6 +16,11 @@ from game_market_intel.storage.postgresql.account_repositories import (
     PostgresqlExternalIdentityRepository,
     PostgresqlInvitationRepository,
 )
+from game_market_intel.storage.postgresql.authenticated_repositories import (
+    PostgresqlAuthenticatedAccountRepository,
+    PostgresqlAuthenticatedApplicationSessionRepository,
+    PostgresqlAuthenticatedExternalIdentityRepository,
+)
 from game_market_intel.storage.postgresql.base import (
     POSTGRESQL_METADATA,
     POSTGRESQL_SCHEMA,
@@ -27,10 +32,28 @@ from game_market_intel.storage.postgresql.configuration import (
     parse_postgresql_url,
 )
 from game_market_intel.storage.postgresql.engine import create_postgresql_engine
+from game_market_intel.storage.postgresql.owner_context import (
+    OWNER_CONTEXT_SETTING_NAME,
+    set_transaction_local_owner_context,
+)
+from game_market_intel.storage.postgresql.security_roles import (
+    CAPABILITY_ROLE_SPECIFICATIONS,
+    ENVIRONMENT_LOGIN_MEMBERSHIPS,
+    CapabilityRoleSpecification,
+    EnvironmentLoginMembership,
+)
 from game_market_intel.storage.postgresql.session import (
     create_postgresql_session_factory,
 )
+from game_market_intel.storage.postgresql.session_families import (
+    AuthenticatedPostgresqlSessionFactory,
+    OperatorPostgresqlSessionFactory,
+    PostgresqlSecuritySessionFactories,
+    PreAuthPostgresqlSessionFactory,
+    create_postgresql_security_session_factories,
+)
 from game_market_intel.storage.postgresql.unit_of_work import (
+    PostgresqlAuthenticatedPersistenceUnitOfWork,
     PostgresqlPersistenceUnitOfWork,
 )
 
@@ -40,20 +63,35 @@ __all__ = [
     "USER_ROLES",
     "USER_STATUSES",
     "ApplicationSessionRow",
+    "AuthenticatedPostgresqlSessionFactory",
+    "CAPABILITY_ROLE_SPECIFICATIONS",
+    "CapabilityRoleSpecification",
+    "ENVIRONMENT_LOGIN_MEMBERSHIPS",
+    "EnvironmentLoginMembership",
     "ExternalIdentityRow",
     "InvitationRow",
     "POSTGRESQL_DRIVER",
     "POSTGRESQL_METADATA",
     "POSTGRESQL_SCHEMA",
+    "OWNER_CONTEXT_SETTING_NAME",
+    "OperatorPostgresqlSessionFactory",
     "PostgresqlBase",
     "PostgresqlAccountRepository",
+    "PostgresqlAuthenticatedAccountRepository",
+    "PostgresqlAuthenticatedApplicationSessionRepository",
+    "PostgresqlAuthenticatedExternalIdentityRepository",
+    "PostgresqlAuthenticatedPersistenceUnitOfWork",
     "PostgresqlApplicationSessionRepository",
     "PostgresqlConfigurationError",
     "PostgresqlExternalIdentityRepository",
     "PostgresqlInvitationRepository",
     "PostgresqlPersistenceUnitOfWork",
+    "PostgresqlSecuritySessionFactories",
+    "PreAuthPostgresqlSessionFactory",
     "UserRow",
     "create_postgresql_engine",
+    "create_postgresql_security_session_factories",
     "create_postgresql_session_factory",
     "parse_postgresql_url",
+    "set_transaction_local_owner_context",
 ]
