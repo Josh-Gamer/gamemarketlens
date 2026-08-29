@@ -23,6 +23,14 @@ and `BYPASSRLS` controls, Alembic versus deployment/IaC security ownership,
 managed-PostgreSQL portability, real-database security acceptance, and the RLS/
 authentication/source/deployment sequence.
 
+[G16F](phase_6g_g16f_database_capability_roles_transaction_local_owner_context_and_uow_session_family_foundation.md)
+and
+[G16F.1](phase_6g_g16f_1_migration_executor_function_owner_role_transition_and_schema_privilege_feasibility_correction.md)
+are later implemented subordinate authority. G16F remains Closed. G16F.1
+corrects only the migration-to-function-owner `SET` chain, schema-owner database
+`CREATE`, function-owner schema `USAGE, CREATE`, and ownership-mechanics verifier.
+Neither slice implements this document's RLS policies or production functions.
+
 This classification is exact:
 
 ```text
@@ -34,7 +42,7 @@ zero database execution
 zero provider/model/browser execution
 ```
 
-## 2. Relationship to G15 and G16A–G16D
+## 2. Relationship to G15 and G16A–G16F.1
 
 [G15](phase_6g_g15_v1_0_operating_model_authentication_postgresql_and_selected_source_portfolio_rebaseline.md)
 remains the overall revised-v1.0 product and operating-model authority for
@@ -100,12 +108,13 @@ four-table RLS and pre-auth functions become migration authority.
 | Work item | Bounded content | Status after G16E |
 | --- | --- | --- |
 | G16E planning/security freeze | This document and bounded authority alignment | Closed planning; no runtime |
-| Future candidate runtime slice 1 — Database Capability Roles, Transaction-Local Owner Context, and UoW/Session-Family Foundation | Deployment role manifest/contract; task-database role provisioning; separate authenticated/pre-auth/operator session families; transaction-local context helper; authenticated UoW plumbing; pre-auth function-only interface; static role/grant verification; real PostgreSQL context and pool-reuse acceptance | Not approved; not started; no final phase number |
+| G16F runtime slice 1 — Database Capability Roles, Transaction-Local Owner Context, and UoW/Session-Family Foundation | Credential-free role manifest; task-database role provisioning; separate authenticated/pre-auth/operator session families; transaction-local context helper; authenticated UoW plumbing; pre-auth function-only interface; real PostgreSQL role/context/pool acceptance | Closed; no RLS, production function, authentication, or composition |
+| G16F.1 correction — Migration Executor, Function-Owner Role Transition, and Schema-Privilege Feasibility | Exact migration-login → schema-owner → function-owner `SET` chain; database/schema privilege requirements; synthetic ownership-mechanics acceptance | Closed; zero Alembic revision and zero production function |
 | Future candidate runtime slice 2 — Four-Table RLS, Pre-Auth Projection Functions, and Cross-User Security Acceptance | One linear revision after `g16c0002`; four-table ENABLE/FORCE RLS; exact policies and grants; three pre-auth functions; function ownership/EXECUTE; cross-user, search-path, pool, concurrency, lifecycle, and cleanup acceptance | Not approved; not started; no final phase number |
 
-Candidate runtime slice 1 includes no table RLS rollout, authentication runtime,
-or FastAPI composition. Candidate runtime slice 2 includes no OIDC, login, cookie,
-CSRF, or FastAPI composition. G16E creates no implementation prompt for either.
+G16F/G16F.1 include no table RLS rollout, authentication runtime, or FastAPI
+composition. Candidate runtime slice 2 includes no OIDC, login, cookie, CSRF, or
+FastAPI composition and remains separately gated, not approved, and not started.
 
 ## 5. Threat and trust boundaries
 
@@ -194,6 +203,19 @@ Concrete login names and passwords are not repository authority.
 | Pre-auth request login | `gmi_preauth_runtime` | `TRUE` | `FALSE` | `FALSE` | Pre-auth pool |
 | Operator service login | `gmi_operator_runtime` | `TRUE` | `FALSE` | `FALSE` | Operator pool |
 | Migration executor login | `gmi_schema_owner` | `FALSE` | `TRUE` | `FALSE` | Deployment process only |
+
+The stable capability-role graph also contains exactly two deployment-provisioned
+memberships:
+
+| Granted role | Member role | `INHERIT` | `SET` | `ADMIN` |
+| --- | --- | ---: | ---: | ---: |
+| `gmi_preauth_function_owner` | `gmi_schema_owner` | `FALSE` | `TRUE` | `FALSE` |
+| `gmi_operator_function_owner` | `gmi_schema_owner` | `FALSE` | `TRUE` | `FALSE` |
+
+The direction is exact: each function owner is granted to `gmi_schema_owner`.
+Together with the migration login's one direct membership, this gives the
+migration session a valid explicit `SET` chain to every object-owner role without
+giving a request principal any owner transition.
 
 No authenticated, pre-auth, or operator request principal may be a member of
 `gmi_schema_owner`, a function-owner role, or the migration login; have a
@@ -422,9 +444,9 @@ object-resolution changes are mandatory real-database tests.
 | `PUBLIC` | No `CREATE`; no app authority | No application table privilege | No pre-auth `EXECUTE` | No ambient access |
 | `gmi_authenticated_runtime` | `USAGE`; no `CREATE` | Exact direct grants below | No pre-auth/operator function authority by default | No DDL or broad grants |
 | `gmi_preauth_runtime` | `USAGE`; no `CREATE` | None | `EXECUTE` on exactly three pre-auth functions | No direct read or mutation |
-| `gmi_preauth_function_owner` | Required resolution only | Required column-level `SELECT`, constrained by explicit RLS policies | Owns exactly three pre-auth functions | No table ownership or mutation |
+| `gmi_preauth_function_owner` | `USAGE`, `CREATE`; no grant option | Required column-level `SELECT`, constrained by explicit RLS policies | Owns exactly three pre-auth functions | No table ownership or mutation; schema `CREATE` exists only for owned function lifecycle |
 | `gmi_operator_runtime` | `USAGE`; no `CREATE` | None | Later exact operator functions only | No direct browsing |
-| `gmi_operator_function_owner` | Later reviewed minimum | Later reviewed minimum plus policies | Owns later operator functions | No table ownership |
+| `gmi_operator_function_owner` | `USAGE`, `CREATE`; no grant option | Later reviewed minimum plus policies | Owns later operator functions | No table ownership; schema `CREATE` exists only for owned function lifecycle |
 
 No request role receives `TRUNCATE`, `REFERENCES`, `TRIGGER`, `ALTER`, `DROP`,
 `CREATE`, or `ALL PRIVILEGES`.
@@ -631,6 +653,7 @@ environment-specific LOGIN roles
 credentials and secret-manager entries
 stable NOLOGIN capability-role provisioning
 role-membership options
+`CREATE` on the selected environment database for `gmi_schema_owner`, without grant option
 network access and TLS configuration
 backup/PITR control-plane permissions
 migration executor identity
@@ -639,7 +662,9 @@ migration executor identity
 Alembic never creates or drops cluster-level roles. No role password or concrete
 environment login name enters Git. A schema migration may reference the stable
 capability-role names only after deployment preflight proves exact roles,
-attributes, and memberships exist.
+attributes, memberships, and schema-owner database `CREATE` authority exist. The
+database privilege is not `CREATEDB`, database ownership, a concrete database name
+in Git, or a credential.
 
 ### Future Alembic ownership
 
@@ -650,7 +675,8 @@ ENABLE ROW LEVEL SECURITY
 FORCE ROW LEVEL SECURITY
 CREATE POLICY and DROP POLICY
 three pre-auth SECURITY DEFINER functions
-function owner assignment
+function-owner `USAGE, CREATE` on schema `gmi`, without grant option
+function creation while the dedicated function-owner role is current
 REVOKE PUBLIC EXECUTE
 exact function EXECUTE grants
 schema/table/column grants to stable capability roles
@@ -663,9 +689,15 @@ G16E creates no revision. Current Alembic authority remains `g16b0001` root,
 ### Controlled deployment sequence
 
 ```text
-deployment/IaC provisions roles
-→ deployment validates exact attributes and memberships
-→ controlled migration executor assumes gmi_schema_owner
+deployment/IaC provisions six stable roles and four environment login classes
+→ deployment provisions four login memberships and two stable owner-role memberships
+→ deployment grants environment-database CREATE to gmi_schema_owner
+→ deployment validates exact attributes, membership options, privileges, and no request-owner SET path
+→ controlled migration executor uses SET LOCAL ROLE gmi_schema_owner for schema/table/policy/grant work
+→ migration grants exact gmi USAGE, CREATE to function owners without grant option
+→ migration uses SET LOCAL ROLE gmi_preauth_function_owner before creating/replacing pre-auth functions
+→ migration uses SET LOCAL ROLE gmi_operator_function_owner before later operator functions
+→ migration returns to gmi_schema_owner through the session user's allowed role set when needed
 → Alembic upgrades one linear history
 → post-migration verifier checks roles, grants, policies, and functions
 → application request credentials become active
@@ -673,18 +705,29 @@ deployment/IaC provisions roles
 
 Production application startup never runs Alembic.
 
+For a future upgrade from `g16c0002`, the migration first inspects the exact owner
+of `gmi` and its four known tables. It transfers only those exact objects, only
+when the migration session currently owns them and has the valid `SET` chain to
+`gmi_schema_owner`. An unexpected owner is a stop condition. There is no
+superuser fallback, broad ownership rewrite, or cascading ownership rewrite.
+
 ## 22. Downgrade and rollback
 
 A future security-revision downgrade must:
 
 1. stop or drain affected request traffic;
 2. revoke request `EXECUTE` and table grants first;
-3. drop or replace security functions;
+3. select each dedicated function-owner role through the validated `SET` chain,
+   then drop or replace only its exact security functions;
 4. drop policies;
 5. remove `FORCE`/`ENABLE RLS` only when returning to the exact prior schema
    contract;
 6. leave cluster roles and credentials under deployment/IaC ownership; and
 7. prove no request principal gains unrestricted table access during transition.
+
+Database/schema privilege revocation, when required by an approved downgrade,
+returns to `gmi_schema_owner` through the same migration-session role set. It does
+not use a request role, superuser fallback, or unvalidated owner transfer.
 
 Alembic downgrade does not drop environment roles. If safe downgrade cannot be
 proven after incompatible writes, use a forward corrective migration or an
@@ -700,6 +743,8 @@ G16E selects no vendor. A candidate provider must pass every required capability
 | Custom `gmi` schema | Create/own/use boundary works without request ownership | Stop/rebaseline |
 | Stable `NOLOGIN`, `NOBYPASSRLS` roles | Exact attributes can be provisioned | Stop/rebaseline |
 | Membership with `SET FALSE` for request roles | Exact membership semantics are supported | Stop/rebaseline |
+| Migration-to-owner `SET TRUE` chain | Migration login can select schema owner and both function owners; request roles cannot | Stop/rebaseline |
+| Database/schema `CREATE` privileges | Schema owner can create the application schema and function owners can create only their owned functions | Stop/rebaseline |
 | Separate migration principal | Request configuration cannot reach migration authority | Stop/rebaseline |
 | RLS and `FORCE ROW LEVEL SECURITY` | Four-table owner and role behavior matches PostgreSQL contract | Stop/rebaseline |
 | `SECURITY DEFINER`, function ownership, function-level `EXECUTE` | Exact owner/caller split and revocation work | Stop/rebaseline |
@@ -740,6 +785,13 @@ table owners; request principals cannot `SET ROLE` to schema, function-owner, or
 migration roles; they have no `ADMIN` option; and ordinary runtime cannot
 `CREATE`, `ALTER`, `DROP`, `TRUNCATE`, `REFERENCES`, `TRIGGER`, disable RLS, or
 force RLS. Migration authority is absent from request configuration.
+
+Also prove the migration login has `SET TRUE / INHERIT FALSE / ADMIN FALSE` to
+`gmi_schema_owner`, that schema owner has the same exact options to both function
+owners, and that there is no extra owned-role membership edge. Prove database
+`CREATE`, scratch-schema ownership by `gmi_schema_owner`, exact function-owner
+schema `USAGE, CREATE` without grant option, function creation while each owner is
+current, request-role schema/function creation rejection, and full scratch cleanup.
 
 ### Context and cross-user isolation acceptance
 
@@ -832,7 +884,8 @@ The frozen sequence is:
 
 ```text
 G16E security architecture freeze
-→ future runtime slice 1: roles/grants/context/UoW and pool-family plumbing
+→ G16F runtime slice 1: role/context/UoW and pool-family foundation — Closed
+→ G16F.1 migration/function-owner feasibility correction — Closed
 → future runtime slice 2: RLS/pre-auth functions/real-database isolation acceptance
 
 in parallel:

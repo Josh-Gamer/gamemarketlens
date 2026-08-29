@@ -23,12 +23,13 @@ from tools.verification.postgresql_foundation import (
 
 
 def test_task_database_name_guard_accepts_only_owned_pattern() -> None:
-    assert is_task_database_name("gmi_g16f_0123456789ab")
-    assert is_task_database_name("gmi_g16f_0123456789abcdef0123456789abcdef")
+    assert is_task_database_name("gmi_g16f1_0123456789ab")
+    assert is_task_database_name("gmi_g16f1_0123456789abcdef0123456789abcdef")
 
-    assert not is_task_database_name("gmi_g16f_0123456789a")
-    assert not is_task_database_name("gmi_g16f_0123456789abcdef0123456789abcdef0")
-    assert not is_task_database_name("gmi_g16f_0123456789AB")
+    assert not is_task_database_name("gmi_g16f1_0123456789a")
+    assert not is_task_database_name("gmi_g16f1_0123456789abcdef0123456789abcdef0")
+    assert not is_task_database_name("gmi_g16f1_0123456789AB")
+    assert not is_task_database_name("gmi_g16f_0123456789ab")
     assert not is_task_database_name("gmi_g16d_0123456789ab")
     assert not is_task_database_name("gmi")
     assert not is_task_database_name("postgres")
@@ -36,13 +37,14 @@ def test_task_database_name_guard_accepts_only_owned_pattern() -> None:
 
 
 def test_task_admin_name_guard_accepts_only_owned_pattern() -> None:
-    assert is_task_admin_name("gmi_g16f_admin_0123456789ab")
-    assert is_task_admin_name("gmi_g16f_admin_0123456789abcdef0123456789abcdef")
+    assert is_task_admin_name("gmi_g16f1_admin_0123456789ab")
+    assert is_task_admin_name("gmi_g16f1_admin_0123456789abcdef0123456789abcdef")
 
-    assert not is_task_admin_name("gmi_g16f_admin_0123456789a")
-    assert not is_task_admin_name("gmi_g16f_admin_0123456789AB")
+    assert not is_task_admin_name("gmi_g16f1_admin_0123456789a")
+    assert not is_task_admin_name("gmi_g16f1_admin_0123456789AB")
+    assert not is_task_admin_name("gmi_g16f_admin_0123456789ab")
     assert not is_task_admin_name("postgres")
-    assert not is_task_admin_name("gmi_g16f_0123456789ab")
+    assert not is_task_admin_name("gmi_g16f1_0123456789ab")
 
 
 def test_database_and_admin_suffix_must_match(
@@ -50,8 +52,8 @@ def test_database_and_admin_suffix_must_match(
 ) -> None:
     monkeypatch.setenv(
         "GMI_TEST_DATABASE_URL",
-        "postgresql+psycopg://gmi_g16f_admin_0123456789ab:private@127.0.0.1/"
-        "gmi_g16f_fedcba987654",
+        "postgresql+psycopg://gmi_g16f1_admin_0123456789ab:private@127.0.0.1/"
+        "gmi_g16f1_fedcba987654",
     )
 
     with pytest.raises(verifier_module.FoundationVerificationError) as raised:
@@ -98,6 +100,14 @@ def test_safe_summary_contains_only_bounded_fields() -> None:
         "task_role_provisioning": "passed",
         "role_attributes": "passed",
         "role_membership_isolation": "passed",
+        "capability_role_membership_chain": "passed",
+        "schema_owner_database_create": "passed",
+        "function_owner_schema_privileges": "passed",
+        "preauth_function_owner_creation": "passed",
+        "operator_function_owner_creation": "passed",
+        "public_execute_removal": "passed",
+        "request_role_escalation_denied": "passed",
+        "scratch_object_cleanup": "passed",
         "session_family_separation": "passed",
         "transaction_local_owner_context": "passed",
         "commit_context_clearing": "passed",
@@ -145,6 +155,14 @@ def test_safe_failure_categories_are_closed_and_non_secret() -> None:
         "role_membership_provisioning_failed",
         "role_attributes_failed",
         "role_membership_failed",
+        "capability_role_membership_chain_failed",
+        "schema_owner_database_create_failed",
+        "function_owner_schema_privileges_failed",
+        "preauth_function_owner_creation_failed",
+        "operator_function_owner_creation_failed",
+        "public_execute_revocation_failed",
+        "request_role_escalation_failed",
+        "scratch_object_cleanup_failed",
         "session_family_failed",
         "owner_context_failed",
         "context_clearing_failed",

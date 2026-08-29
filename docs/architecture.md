@@ -311,8 +311,10 @@ flowchart LR
     OPPOOL --> OPFN["Purpose-specific function"]
     OPFN --> AUDIT["Safe audit event"]
 
-    DEPLOY["Deployment migration executor"] --> SCHEMAOWNER["gmi_schema_owner"]
+    DEPLOY["Deployment migration LOGIN"] -->|"SET LOCAL ROLE"| SCHEMAOWNER["gmi_schema_owner"]
     SCHEMAOWNER --> ALEMBIC["Alembic"]
+    SCHEMAOWNER -. "future SET LOCAL ROLE" .-> PREOWNER
+    SCHEMAOWNER -. "future SET LOCAL ROLE" .-> OPOWNER["NOLOGIN operator function owner"]
     BACKUP["Managed control plane"] --> RESTORE["Backup / restore / PITR"]
 ```
 
@@ -375,6 +377,37 @@ migration, authentication flow, or FastAPI composition. No current FastAPI node
 connects to these foundations. Automatic Report History and Project Records
 remain filesystem-backed, Manual Intake remains browser-local, and the current
 30-operation/30-health-capability runtime continues to start without PostgreSQL.
+
+### Implemented G16F.1 migration/function-owner feasibility correction — not RLS or functions
+
+[Phase 6G-G16F.1](phase_6g_g16f_1_migration_executor_function_owner_role_transition_and_schema_privilege_feasibility_correction.md)
+preserves G16F as Closed and corrects only the downstream migration-authority
+graph. The production manifest now adds two stable capability-role memberships:
+
+```text
+environment migration LOGIN
+→ SET TRUE / INHERIT FALSE / ADMIN FALSE → gmi_schema_owner
+→ SET TRUE / INHERIT FALSE / ADMIN FALSE → gmi_preauth_function_owner
+→ SET TRUE / INHERIT FALSE / ADMIN FALSE → gmi_operator_function_owner
+
+authenticated / pre-auth / operator request roles
+→ no direct or indirect owner-role transition
+```
+
+The environment migration login still has only one direct owner membership.
+Deployment/IaC must grant database `CREATE` without grant option to
+`gmi_schema_owner`; a future database-local migration, acting as the schema
+owner, may grant exact `USAGE, CREATE` on `gmi` without grant option to the two
+function owners. A future migration creates each function while its dedicated
+owner role is current instead of creating it as the table owner or relying on an
+invalid later owner transfer.
+
+G16F.1 is role/migration feasibility infrastructure only. Its real-PostgreSQL
+verifier uses private scratch schemas and rolled-back harmless synthetic
+functions to prove schema ownership, function ownership, `PUBLIC EXECUTE`
+removal, request-role non-escalation, and cleanup. It adds no Alembic revision,
+production role/grant execution, RLS, policy, production function,
+authentication, or FastAPI database composition.
 
 ## Delivery layers
 

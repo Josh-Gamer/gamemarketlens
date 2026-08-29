@@ -49,9 +49,12 @@ from game_market_intel.storage.persistence_errors import (
     PersistenceValidationError,
 )
 from game_market_intel.storage.postgresql import (
+    CAPABILITY_ROLE_MEMBERSHIPS,
     CAPABILITY_ROLE_SPECIFICATIONS,
     ENVIRONMENT_LOGIN_MEMBERSHIPS,
+    FUNCTION_OWNER_SCHEMA_PRIVILEGES,
     POSTGRESQL_METADATA,
+    SCHEMA_OWNER_DATABASE_PRIVILEGE,
     ApplicationSessionRow,
     AuthenticatedPostgresqlSessionFactory,
     ExternalIdentityRow,
@@ -94,10 +97,10 @@ EXPECTED_DOMAIN_TABLE_COUNT: Final = len(EXPECTED_DOMAIN_TABLE_NAMES)
 MINIMUM_SERVER_VERSION_NUM: Final = 180006
 MAXIMUM_SERVER_VERSION_NUM: Final = 190000
 TASK_DATABASE_NAME_PATTERN: Final = re.compile(
-    r"^gmi_g16f_(?P<suffix>[0-9a-f]{12,32})$"
+    r"^gmi_g16f1_(?P<suffix>[0-9a-f]{12,32})$"
 )
 TASK_ADMIN_NAME_PATTERN: Final = re.compile(
-    r"^gmi_g16f_admin_(?P<suffix>[0-9a-f]{12,32})$"
+    r"^gmi_g16f1_admin_(?P<suffix>[0-9a-f]{12,32})$"
 )
 _TASK_ROLE_NAME_PATTERN: Final = re.compile(r"^[a-z][a-z0-9_]{0,62}$")
 BACKEND_ROOT: Final = Path(__file__).resolve().parents[2]
@@ -120,6 +123,14 @@ FailureCategory = Literal[
     "role_membership_provisioning_failed",
     "role_attributes_failed",
     "role_membership_failed",
+    "capability_role_membership_chain_failed",
+    "schema_owner_database_create_failed",
+    "function_owner_schema_privileges_failed",
+    "preauth_function_owner_creation_failed",
+    "operator_function_owner_creation_failed",
+    "public_execute_revocation_failed",
+    "request_role_escalation_failed",
+    "scratch_object_cleanup_failed",
     "session_family_failed",
     "owner_context_failed",
     "context_clearing_failed",
@@ -159,6 +170,14 @@ SAFE_FAILURE_CATEGORIES: Final[tuple[FailureCategory, ...]] = (
     "role_membership_provisioning_failed",
     "role_attributes_failed",
     "role_membership_failed",
+    "capability_role_membership_chain_failed",
+    "schema_owner_database_create_failed",
+    "function_owner_schema_privileges_failed",
+    "preauth_function_owner_creation_failed",
+    "operator_function_owner_creation_failed",
+    "public_execute_revocation_failed",
+    "request_role_escalation_failed",
+    "scratch_object_cleanup_failed",
     "session_family_failed",
     "owner_context_failed",
     "context_clearing_failed",
@@ -212,6 +231,14 @@ class SafeVerificationSummary:
     task_role_provisioning: Literal["passed"] = "passed"
     role_attributes: Literal["passed"] = "passed"
     role_membership_isolation: Literal["passed"] = "passed"
+    capability_role_membership_chain: Literal["passed"] = "passed"
+    schema_owner_database_create: Literal["passed"] = "passed"
+    function_owner_schema_privileges: Literal["passed"] = "passed"
+    preauth_function_owner_creation: Literal["passed"] = "passed"
+    operator_function_owner_creation: Literal["passed"] = "passed"
+    public_execute_removal: Literal["passed"] = "passed"
+    request_role_escalation_denied: Literal["passed"] = "passed"
+    scratch_object_cleanup: Literal["passed"] = "passed"
     session_family_separation: Literal["passed"] = "passed"
     transaction_local_owner_context: Literal["passed"] = "passed"
     commit_context_clearing: Literal["passed"] = "passed"
@@ -248,6 +275,14 @@ class SafeVerificationSummary:
             "task_role_provisioning": self.task_role_provisioning,
             "role_attributes": self.role_attributes,
             "role_membership_isolation": self.role_membership_isolation,
+            "capability_role_membership_chain": (self.capability_role_membership_chain),
+            "schema_owner_database_create": self.schema_owner_database_create,
+            "function_owner_schema_privileges": (self.function_owner_schema_privileges),
+            "preauth_function_owner_creation": (self.preauth_function_owner_creation),
+            "operator_function_owner_creation": (self.operator_function_owner_creation),
+            "public_execute_removal": self.public_execute_removal,
+            "request_role_escalation_denied": (self.request_role_escalation_denied),
+            "scratch_object_cleanup": self.scratch_object_cleanup,
             "session_family_separation": self.session_family_separation,
             "transaction_local_owner_context": self.transaction_local_owner_context,
             "commit_context_clearing": self.commit_context_clearing,
@@ -400,6 +435,26 @@ def _assert_capability_role_manifest() -> None:
         ("operator", "gmi_operator_runtime", True, False, False),
         ("migration", "gmi_schema_owner", False, True, False),
     )
+    expected_capability_memberships = (
+        (
+            "gmi_preauth_function_owner",
+            "gmi_schema_owner",
+            False,
+            True,
+            False,
+        ),
+        (
+            "gmi_operator_function_owner",
+            "gmi_schema_owner",
+            False,
+            True,
+            False,
+        ),
+    )
+    expected_schema_privileges = (
+        ("gmi_preauth_function_owner", "gmi", True, True, False),
+        ("gmi_operator_function_owner", "gmi", True, True, False),
+    )
     if tuple(
         specification.name for specification in CAPABILITY_ROLE_SPECIFICATIONS
     ) != (expected_roles):
@@ -429,6 +484,64 @@ def _assert_capability_role_manifest() -> None:
     )
     if memberships != expected_memberships:
         raise FoundationVerificationError("capability_role_manifest_failed")
+    capability_memberships = tuple(
+        (
+            membership.granted_role,
+            membership.member_role,
+            membership.inherit,
+            membership.set_role,
+            membership.admin,
+        )
+        for membership in CAPABILITY_ROLE_MEMBERSHIPS
+    )
+    if capability_memberships != expected_capability_memberships:
+        raise FoundationVerificationError("capability_role_manifest_failed")
+    if (
+        SCHEMA_OWNER_DATABASE_PRIVILEGE.role,
+        SCHEMA_OWNER_DATABASE_PRIVILEGE.create,
+        SCHEMA_OWNER_DATABASE_PRIVILEGE.grant_option,
+    ) != ("gmi_schema_owner", True, False):
+        raise FoundationVerificationError("capability_role_manifest_failed")
+    schema_privileges = tuple(
+        (
+            requirement.role,
+            requirement.schema,
+            requirement.usage,
+            requirement.create,
+            requirement.grant_option,
+        )
+        for requirement in FUNCTION_OWNER_SCHEMA_PRIVILEGES
+    )
+    if schema_privileges != expected_schema_privileges:
+        raise FoundationVerificationError("capability_role_manifest_failed")
+
+    set_edges: dict[str, set[str]] = {}
+    for membership in CAPABILITY_ROLE_MEMBERSHIPS:
+        if membership.set_role:
+            set_edges.setdefault(membership.member_role, set()).add(
+                membership.granted_role
+            )
+    request_roles = {
+        membership.target
+        for membership in ENVIRONMENT_LOGIN_MEMBERSHIPS
+        if membership.login_class != "migration"
+    }
+    owner_roles = {
+        "gmi_schema_owner",
+        "gmi_preauth_function_owner",
+        "gmi_operator_function_owner",
+    }
+    for request_role in request_roles:
+        frontier: list[str] = [request_role]
+        reached: set[str] = set()
+        while frontier:
+            member = frontier.pop()
+            for granted in set_edges.get(member, set()):
+                if granted not in reached:
+                    reached.add(granted)
+                    frontier.append(granted)
+        if reached & owner_roles:
+            raise FoundationVerificationError("capability_role_manifest_failed")
 
 
 def _assert_pre_auth_function_only_interface() -> None:
@@ -487,10 +600,10 @@ def _new_task_role_state(suffix: str) -> _TaskRoleState:
         for membership in ENVIRONMENT_LOGIN_MEMBERSHIPS
     }
     prefixes: tuple[tuple[EnvironmentLoginClass, str], ...] = (
-        ("authenticated", "gmi_g16f_authenticated"),
-        ("pre_auth", "gmi_g16f_preauth"),
-        ("operator", "gmi_g16f_operator"),
-        ("migration", "gmi_g16f_migration"),
+        ("authenticated", "gmi_g16f1_authenticated"),
+        ("pre_auth", "gmi_g16f1_preauth"),
+        ("operator", "gmi_g16f1_operator"),
+        ("migration", "gmi_g16f1_migration"),
     )
     principals = tuple(
         _TaskLoginPrincipal(
@@ -521,8 +634,8 @@ def _assert_task_cluster_ownership(
     url: URL,
     suffix: str,
 ) -> None:
-    expected_admin = f"gmi_g16f_admin_{suffix}"
-    expected_database = f"gmi_g16f_{suffix}"
+    expected_admin = f"gmi_g16f1_admin_{suffix}"
+    expected_database = f"gmi_g16f1_{suffix}"
     current_user = str(connection.exec_driver_sql("SELECT current_user").scalar_one())
     current_database = str(
         connection.exec_driver_sql("SELECT current_database()").scalar_one()
@@ -608,7 +721,7 @@ def _provision_task_roles(engine: Engine, role_state: _TaskRoleState) -> None:
                     connection.execute(
                         text(
                             "SELECT pg_catalog.set_config("
-                            "'gmi.g16f_verifier_login_credential', "
+                            "'gmi.g16f1_verifier_login_credential', "
                             ":credential, true)"
                         ),
                         {"credential": principal.credential},
@@ -619,15 +732,15 @@ def _provision_task_roles(engine: Engine, role_state: _TaskRoleState) -> None:
                     ) from None
                 try:
                     connection.exec_driver_sql(
-                        "DO $gmi_g16f$ "
+                        "DO $gmi_g16f1$ "
                         "DECLARE verifier_credential text := "
                         "pg_catalog.current_setting("
-                        "'gmi.g16f_verifier_login_credential', false); "
+                        "'gmi.g16f1_verifier_login_credential', false); "
                         "BEGIN EXECUTE pg_catalog.format("
                         "'CREATE ROLE %%I LOGIN NOSUPERUSER NOCREATEDB "
                         "NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD %%L', "
                         f"'{principal.name}', verifier_credential); "
-                        "END; $gmi_g16f$;"
+                        "END; $gmi_g16f1$;"
                     )
                 except Exception:
                     raise FoundationVerificationError(
@@ -636,7 +749,7 @@ def _provision_task_roles(engine: Engine, role_state: _TaskRoleState) -> None:
                 try:
                     connection.exec_driver_sql(
                         "SELECT pg_catalog.set_config("
-                        "'gmi.g16f_verifier_login_credential', '', true)"
+                        "'gmi.g16f1_verifier_login_credential', '', true)"
                     )
                 except Exception:
                     raise FoundationVerificationError(
@@ -649,6 +762,22 @@ def _provision_task_roles(engine: Engine, role_state: _TaskRoleState) -> None:
                         f"GRANT {_quoted_role_name(principal.target)} "
                         f"TO {_quoted_role_name(principal.name)} "
                         f"WITH INHERIT {inherit}, SET {set_role}, ADMIN FALSE"
+                    )
+                except FoundationVerificationError:
+                    raise
+                except Exception:
+                    raise FoundationVerificationError(
+                        "role_membership_provisioning_failed"
+                    ) from None
+            for membership in CAPABILITY_ROLE_MEMBERSHIPS:
+                try:
+                    inherit = "TRUE" if membership.inherit else "FALSE"
+                    set_role = "TRUE" if membership.set_role else "FALSE"
+                    admin = "TRUE" if membership.admin else "FALSE"
+                    connection.exec_driver_sql(
+                        f"GRANT {_quoted_role_name(membership.granted_role)} "
+                        f"TO {_quoted_role_name(membership.member_role)} "
+                        f"WITH INHERIT {inherit}, SET {set_role}, ADMIN {admin}"
                     )
                 except FoundationVerificationError:
                     raise
@@ -707,6 +836,7 @@ def _assert_role_attributes_and_memberships(
             ):
                 raise FoundationVerificationError("role_attributes_failed")
 
+            owned_names = stable_names + login_names
             membership_rows = tuple(
                 connection.execute(
                     text(
@@ -718,12 +848,13 @@ def _assert_role_attributes_and_memberships(
                         "ON granted.oid = membership.roleid "
                         "JOIN pg_catalog.pg_roles AS member "
                         "ON member.oid = membership.member "
-                        "WHERE member.rolname = ANY(CAST(:role_names AS text[]))"
+                        "WHERE member.rolname = ANY(CAST(:role_names AS text[])) "
+                        "OR granted.rolname = ANY(CAST(:role_names AS text[]))"
                     ),
-                    {"role_names": list(login_names)},
+                    {"role_names": list(owned_names)},
                 )
             )
-            expected_memberships = {
+            expected_login_memberships = {
                 (
                     principal.target,
                     principal.name,
@@ -733,8 +864,62 @@ def _assert_role_attributes_and_memberships(
                 )
                 for principal in role_state.principals
             }
-            if {tuple(row) for row in membership_rows} != expected_memberships:
+            expected_capability_memberships = {
+                (
+                    membership.granted_role,
+                    membership.member_role,
+                    membership.admin,
+                    membership.inherit,
+                    membership.set_role,
+                )
+                for membership in CAPABILITY_ROLE_MEMBERSHIPS
+            }
+            if {tuple(row) for row in membership_rows} != (
+                expected_login_memberships | expected_capability_memberships
+            ):
                 raise FoundationVerificationError("role_membership_failed")
+
+            request_login_names = tuple(
+                principal.name
+                for principal in role_state.principals
+                if principal.login_class != "migration"
+            )
+            owner_role_names = (
+                "gmi_schema_owner",
+                "gmi_preauth_function_owner",
+                "gmi_operator_function_owner",
+            )
+            escalation_count = int(
+                connection.execute(
+                    text(
+                        "WITH RECURSIVE set_chain(origin_oid, reached_oid) AS ("
+                        "SELECT member, roleid FROM pg_catalog.pg_auth_members "
+                        "WHERE set_option "
+                        "UNION "
+                        "SELECT chain.origin_oid, membership.roleid "
+                        "FROM set_chain AS chain "
+                        "JOIN pg_catalog.pg_auth_members AS membership "
+                        "ON membership.member = chain.reached_oid "
+                        "WHERE membership.set_option"
+                        ") "
+                        "SELECT count(*) FROM set_chain AS chain "
+                        "JOIN pg_catalog.pg_roles AS origin "
+                        "ON origin.oid = chain.origin_oid "
+                        "JOIN pg_catalog.pg_roles AS reached "
+                        "ON reached.oid = chain.reached_oid "
+                        "WHERE origin.rolname = ANY(CAST(:request_names AS text[])) "
+                        "AND reached.rolname = ANY(CAST(:owner_names AS text[]))"
+                    ),
+                    {
+                        "request_names": list(request_login_names),
+                        "owner_names": list(owner_role_names),
+                    },
+                ).scalar_one()
+            )
+            if escalation_count:
+                raise FoundationVerificationError(
+                    "capability_role_membership_chain_failed"
+                )
     except FoundationVerificationError:
         raise
     except Exception:
@@ -914,6 +1099,452 @@ def _assert_role_session_separation(
         raise
     except Exception:
         raise FoundationVerificationError("session_family_failed") from None
+
+
+def _scratch_schema_name(role_state: _TaskRoleState) -> str:
+    return f"gmi_g16f1_scratch_{role_state.suffix}"
+
+
+def _synthetic_function_names(role_state: _TaskRoleState) -> tuple[str, str]:
+    return (
+        f"gmi_g16f1_preauth_owner_{role_state.suffix}",
+        f"gmi_g16f1_operator_owner_{role_state.suffix}",
+    )
+
+
+def _request_scratch_schema_names(role_state: _TaskRoleState) -> tuple[str, ...]:
+    prefixes = {
+        "authenticated": "gmi_g16f1_req_a",
+        "pre_auth": "gmi_g16f1_req_p",
+        "operator": "gmi_g16f1_req_o",
+    }
+    return tuple(
+        f"{prefixes[principal.login_class]}_{role_state.suffix}"
+        for principal in role_state.principals
+        if principal.login_class != "migration"
+    )
+
+
+def _database_privilege_rows(
+    connection: Connection,
+    role_name: str,
+) -> tuple[tuple[str, bool], ...]:
+    return tuple(
+        (str(row[0]), bool(row[1]))
+        for row in connection.execute(
+            text(
+                "SELECT acl.privilege_type, acl.is_grantable "
+                "FROM pg_catalog.pg_database AS database "
+                "CROSS JOIN LATERAL pg_catalog.aclexplode("
+                "COALESCE(database.datacl, "
+                "pg_catalog.acldefault('d', database.datdba))) AS acl "
+                "JOIN pg_catalog.pg_roles AS grantee ON grantee.oid = acl.grantee "
+                "WHERE database.datname = pg_catalog.current_database() "
+                "AND grantee.rolname = :role_name "
+                "ORDER BY acl.privilege_type"
+            ),
+            {"role_name": role_name},
+        )
+    )
+
+
+def _schema_privilege_rows(
+    connection: Connection,
+    schema_name: str,
+) -> tuple[tuple[str, str, bool], ...]:
+    return tuple(
+        (str(row[0]), str(row[1]), bool(row[2]))
+        for row in connection.execute(
+            text(
+                "SELECT grantee.rolname, acl.privilege_type, acl.is_grantable "
+                "FROM pg_catalog.pg_namespace AS namespace "
+                "CROSS JOIN LATERAL pg_catalog.aclexplode("
+                "COALESCE(namespace.nspacl, "
+                "pg_catalog.acldefault('n', namespace.nspowner))) AS acl "
+                "JOIN pg_catalog.pg_roles AS grantee ON grantee.oid = acl.grantee "
+                "WHERE namespace.nspname = :schema_name "
+                "AND grantee.rolname = ANY(CAST(:role_names AS text[])) "
+                "ORDER BY grantee.rolname, acl.privilege_type"
+            ),
+            {
+                "schema_name": schema_name,
+                "role_names": [
+                    requirement.role for requirement in FUNCTION_OWNER_SCHEMA_PRIVILEGES
+                ],
+            },
+        )
+    )
+
+
+def _assert_synthetic_function(
+    session: Session,
+    *,
+    schema_name: str,
+    function_name: str,
+    expected_owner: str,
+    failure_category: FailureCategory,
+) -> None:
+    row = session.execute(
+        text(
+            "SELECT owner.rolname, "
+            "EXISTS ("
+            "SELECT 1 FROM pg_catalog.aclexplode("
+            "COALESCE(proc.proacl, "
+            "pg_catalog.acldefault('f', proc.proowner))) AS acl "
+            "WHERE acl.grantee = 0 AND acl.privilege_type = 'EXECUTE'"
+            ") "
+            "FROM pg_catalog.pg_proc AS proc "
+            "JOIN pg_catalog.pg_namespace AS namespace "
+            "ON namespace.oid = proc.pronamespace "
+            "JOIN pg_catalog.pg_roles AS owner ON owner.oid = proc.proowner "
+            "WHERE namespace.nspname = :schema_name "
+            "AND proc.proname = :function_name "
+            "AND proc.pronargs = 0"
+        ),
+        {"schema_name": schema_name, "function_name": function_name},
+    ).one_or_none()
+    if row is None or str(row[0]) != expected_owner:
+        raise FoundationVerificationError(failure_category)
+    if bool(row[1]):
+        raise FoundationVerificationError("public_execute_revocation_failed")
+
+
+def _verify_synthetic_function_owner(
+    migration_factory: sessionmaker[Session],
+    *,
+    schema_name: str,
+    function_name: str,
+    owner_role: str,
+    failure_category: FailureCategory,
+) -> None:
+    try:
+        with migration_factory() as session:
+            transaction = session.begin()
+            try:
+                session.execute(text(f"SET LOCAL ROLE {_quoted_role_name(owner_role)}"))
+                session.execute(
+                    text(
+                        f"CREATE FUNCTION {_quoted_role_name(schema_name)}."
+                        f"{_quoted_role_name(function_name)}() RETURNS integer "
+                        "LANGUAGE sql IMMUTABLE AS 'SELECT 1'"
+                    )
+                )
+                session.execute(
+                    text(
+                        f"REVOKE EXECUTE ON FUNCTION "
+                        f"{_quoted_role_name(schema_name)}."
+                        f"{_quoted_role_name(function_name)}() FROM PUBLIC"
+                    )
+                )
+                _assert_synthetic_function(
+                    session,
+                    schema_name=schema_name,
+                    function_name=function_name,
+                    expected_owner=owner_role,
+                    failure_category=failure_category,
+                )
+                session.execute(text('SET LOCAL ROLE "gmi_schema_owner"'))
+                if (
+                    str(session.scalar(text("SELECT current_user")))
+                    != "gmi_schema_owner"
+                ):
+                    raise FoundationVerificationError(
+                        "capability_role_membership_chain_failed"
+                    )
+            finally:
+                transaction.rollback()
+    except FoundationVerificationError:
+        raise
+    except Exception:
+        raise FoundationVerificationError(failure_category) from None
+
+
+def _assert_request_role_escalation_denied(
+    runtime: _RoleSpecificRuntime,
+    role_state: _TaskRoleState,
+    *,
+    schema_name: str,
+) -> None:
+    session_factories: tuple[
+        tuple[
+            EnvironmentLoginClass,
+            AuthenticatedPostgresqlSessionFactory
+            | PreAuthPostgresqlSessionFactory
+            | OperatorPostgresqlSessionFactory,
+        ],
+        ...,
+    ] = (
+        ("authenticated", runtime.factories.authenticated),
+        ("pre_auth", runtime.factories.pre_auth),
+        ("operator", runtime.factories.operator),
+    )
+    owner_roles = (
+        "gmi_schema_owner",
+        "gmi_preauth_function_owner",
+        "gmi_operator_function_owner",
+    )
+    request_schema_names = dict(
+        zip(
+            ("authenticated", "pre_auth", "operator"),
+            _request_scratch_schema_names(role_state),
+            strict=True,
+        )
+    )
+    request_function_name = f"gmi_g16f1_req_fn_{role_state.suffix}"
+    for login_class, session_factory in session_factories:
+        for owner_role in owner_roles:
+            _expect_set_role_rejected(session_factory, owner_role)
+
+        with session_factory() as session:
+            try:
+                session.execute(
+                    text(
+                        f"CREATE SCHEMA "
+                        f"{_quoted_role_name(request_schema_names[login_class])}"
+                    )
+                )
+            except SQLAlchemyError:
+                session.rollback()
+            else:
+                session.rollback()
+                raise FoundationVerificationError("request_role_escalation_failed")
+
+        with session_factory() as session:
+            try:
+                session.execute(
+                    text(
+                        f"CREATE FUNCTION {_quoted_role_name(schema_name)}."
+                        f"{_quoted_role_name(request_function_name)}() "
+                        "RETURNS integer LANGUAGE sql IMMUTABLE AS 'SELECT 1'"
+                    )
+                )
+            except SQLAlchemyError:
+                session.rollback()
+            else:
+                session.execute(
+                    text(
+                        f"REVOKE EXECUTE ON FUNCTION "
+                        f"{_quoted_role_name(schema_name)}."
+                        f"{_quoted_role_name(request_function_name)}() FROM PUBLIC"
+                    )
+                )
+                session.rollback()
+                raise FoundationVerificationError("request_role_escalation_failed")
+
+
+def _verify_owner_role_transition_feasibility(
+    engine: Engine,
+    url: URL,
+    role_state: _TaskRoleState,
+    runtime: _RoleSpecificRuntime,
+) -> None:
+    schema_name = _scratch_schema_name(role_state)
+    preauth_function_name, operator_function_name = _synthetic_function_names(
+        role_state
+    )
+    migration_engine = create_postgresql_engine(
+        _role_specific_url(url, _principal(role_state, "migration"))
+    )
+    try:
+        migration_factory = create_postgresql_session_factory(migration_engine)
+        with engine.begin() as connection:
+            database_name = str(
+                connection.exec_driver_sql("SELECT current_database()").scalar_one()
+            )
+            connection.exec_driver_sql(
+                f"GRANT CREATE ON DATABASE {_quoted_role_name(database_name)} "
+                f"TO {_quoted_role_name(SCHEMA_OWNER_DATABASE_PRIVILEGE.role)}"
+            )
+            if _database_privilege_rows(
+                connection,
+                SCHEMA_OWNER_DATABASE_PRIVILEGE.role,
+            ) != (("CREATE", False),):
+                raise FoundationVerificationError("schema_owner_database_create_failed")
+
+        try:
+            with migration_factory() as session, session.begin():
+                session.execute(text('SET LOCAL ROLE "gmi_schema_owner"'))
+                session.execute(text(f"CREATE SCHEMA {_quoted_role_name(schema_name)}"))
+        except Exception:
+            raise FoundationVerificationError(
+                "schema_owner_database_create_failed"
+            ) from None
+
+        with engine.connect() as connection:
+            schema_owner = connection.execute(
+                text(
+                    "SELECT owner.rolname "
+                    "FROM pg_catalog.pg_namespace AS namespace "
+                    "JOIN pg_catalog.pg_roles AS owner "
+                    "ON owner.oid = namespace.nspowner "
+                    "WHERE namespace.nspname = :schema_name"
+                ),
+                {"schema_name": schema_name},
+            ).scalar_one_or_none()
+            if schema_owner != SCHEMA_OWNER_DATABASE_PRIVILEGE.role:
+                raise FoundationVerificationError("schema_owner_database_create_failed")
+
+        try:
+            with migration_factory() as session, session.begin():
+                session.execute(text('SET LOCAL ROLE "gmi_schema_owner"'))
+                for requirement in FUNCTION_OWNER_SCHEMA_PRIVILEGES:
+                    privileges = tuple(
+                        privilege
+                        for privilege, enabled in (
+                            ("USAGE", requirement.usage),
+                            ("CREATE", requirement.create),
+                        )
+                        if enabled
+                    )
+                    session.execute(
+                        text(
+                            f"GRANT {', '.join(privileges)} ON SCHEMA "
+                            f"{_quoted_role_name(schema_name)} "
+                            f"TO {_quoted_role_name(requirement.role)}"
+                        )
+                    )
+        except Exception:
+            raise FoundationVerificationError(
+                "function_owner_schema_privileges_failed"
+            ) from None
+
+        with engine.connect() as connection:
+            expected_schema_privileges = tuple(
+                sorted(
+                    (
+                        requirement.role,
+                        privilege,
+                        False,
+                    )
+                    for requirement in FUNCTION_OWNER_SCHEMA_PRIVILEGES
+                    for privilege, enabled in (
+                        ("USAGE", requirement.usage),
+                        ("CREATE", requirement.create),
+                    )
+                    if enabled
+                )
+            )
+            if _schema_privilege_rows(connection, schema_name) != (
+                expected_schema_privileges
+            ):
+                raise FoundationVerificationError(
+                    "function_owner_schema_privileges_failed"
+                )
+
+        _verify_synthetic_function_owner(
+            migration_factory,
+            schema_name=schema_name,
+            function_name=preauth_function_name,
+            owner_role="gmi_preauth_function_owner",
+            failure_category="preauth_function_owner_creation_failed",
+        )
+        _verify_synthetic_function_owner(
+            migration_factory,
+            schema_name=schema_name,
+            function_name=operator_function_name,
+            owner_role="gmi_operator_function_owner",
+            failure_category="operator_function_owner_creation_failed",
+        )
+        with engine.connect() as connection:
+            remaining_functions = int(
+                connection.execute(
+                    text(
+                        "SELECT count(*) FROM pg_catalog.pg_proc AS proc "
+                        "JOIN pg_catalog.pg_namespace AS namespace "
+                        "ON namespace.oid = proc.pronamespace "
+                        "WHERE namespace.nspname = :schema_name "
+                        "AND proc.proname = ANY(CAST(:function_names AS text[]))"
+                    ),
+                    {
+                        "schema_name": schema_name,
+                        "function_names": [
+                            preauth_function_name,
+                            operator_function_name,
+                        ],
+                    },
+                ).scalar_one()
+            )
+            if remaining_functions:
+                raise FoundationVerificationError("scratch_object_cleanup_failed")
+
+        _assert_request_role_escalation_denied(
+            runtime,
+            role_state,
+            schema_name=schema_name,
+        )
+    except FoundationVerificationError:
+        raise
+    except Exception:
+        raise FoundationVerificationError(
+            "capability_role_membership_chain_failed"
+        ) from None
+    finally:
+        migration_engine.dispose()
+
+
+def _cleanup_scratch_objects(engine: Engine, role_state: _TaskRoleState) -> None:
+    schema_name = _scratch_schema_name(role_state)
+    function_names = _synthetic_function_names(role_state) + (
+        f"gmi_g16f1_req_fn_{role_state.suffix}",
+    )
+    request_schema_names = _request_scratch_schema_names(role_state)
+    try:
+        with engine.begin() as connection:
+            for function_name in function_names:
+                connection.exec_driver_sql(
+                    f"DROP FUNCTION IF EXISTS {_quoted_role_name(schema_name)}."
+                    f"{_quoted_role_name(function_name)}()"
+                )
+            connection.exec_driver_sql(
+                f"DROP SCHEMA IF EXISTS {_quoted_role_name(schema_name)}"
+            )
+            for request_schema_name in request_schema_names:
+                connection.exec_driver_sql(
+                    f"DROP SCHEMA IF EXISTS {_quoted_role_name(request_schema_name)}"
+                )
+            schema_owner_exists = bool(
+                connection.execute(
+                    text(
+                        "SELECT EXISTS ("
+                        "SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = :role_name"
+                        ")"
+                    ),
+                    {"role_name": SCHEMA_OWNER_DATABASE_PRIVILEGE.role},
+                ).scalar_one()
+            )
+            if schema_owner_exists:
+                database_name = str(
+                    connection.exec_driver_sql("SELECT current_database()").scalar_one()
+                )
+                connection.exec_driver_sql(
+                    f"REVOKE CREATE ON DATABASE {_quoted_role_name(database_name)} "
+                    f"FROM {_quoted_role_name(SCHEMA_OWNER_DATABASE_PRIVILEGE.role)}"
+                )
+
+        with engine.connect() as connection:
+            remaining_schemas = int(
+                connection.execute(
+                    text(
+                        "SELECT count(*) FROM pg_catalog.pg_namespace "
+                        "WHERE nspname = ANY(CAST(:schema_names AS text[]))"
+                    ),
+                    {"schema_names": [schema_name, *request_schema_names]},
+                ).scalar_one()
+            )
+            direct_database_privileges = (
+                _database_privilege_rows(
+                    connection,
+                    SCHEMA_OWNER_DATABASE_PRIVILEGE.role,
+                )
+                if schema_owner_exists
+                else ()
+            )
+            if remaining_schemas or direct_database_privileges:
+                raise FoundationVerificationError("scratch_object_cleanup_failed")
+    except FoundationVerificationError:
+        raise
+    except Exception:
+        raise FoundationVerificationError("scratch_object_cleanup_failed") from None
 
 
 class _SyntheticContextBodyError(RuntimeError):
@@ -1134,6 +1765,15 @@ def _cleanup_task_roles(engine: Engine, role_state: _TaskRoleState) -> None:
                     connection.exec_driver_sql(
                         f"REVOKE {_quoted_role_name(principal.target)} "
                         f"FROM {_quoted_role_name(principal.name)}"
+                    )
+            for membership in reversed(CAPABILITY_ROLE_MEMBERSHIPS):
+                if (
+                    membership.granted_role in existing_names
+                    and membership.member_role in existing_names
+                ):
+                    connection.exec_driver_sql(
+                        f"REVOKE {_quoted_role_name(membership.granted_role)} "
+                        f"FROM {_quoted_role_name(membership.member_role)}"
                     )
             for principal in role_state.principals:
                 if principal.name in existing_names:
@@ -2805,6 +3445,14 @@ def run_foundation_verification() -> SafeVerificationSummary:
             domain_table_count = _assert_head_state(connection)
             _assert_no_metadata_drift(connection)
 
+        _verify_owner_role_transition_feasibility(
+            engine,
+            url,
+            role_state,
+            role_runtime,
+        )
+        _cleanup_scratch_objects(engine, role_state)
+
         role_runtime.dispose()
         role_runtime = None
         _cleanup_task_roles(engine, role_state)
@@ -2822,6 +3470,11 @@ def run_foundation_verification() -> SafeVerificationSummary:
         )
     except FoundationVerificationError as original_error:
         cleanup_failed = False
+        if cluster_verified_owned and role_state is not None:
+            try:
+                _cleanup_scratch_objects(engine, role_state)
+            except FoundationVerificationError:
+                cleanup_failed = True
         if role_runtime is not None:
             try:
                 role_runtime.dispose()
@@ -2846,6 +3499,11 @@ def run_foundation_verification() -> SafeVerificationSummary:
         raise original_error
     except Exception:
         cleanup_failed = False
+        if cluster_verified_owned and role_state is not None:
+            try:
+                _cleanup_scratch_objects(engine, role_state)
+            except FoundationVerificationError:
+                cleanup_failed = True
         if role_runtime is not None:
             try:
                 role_runtime.dispose()
@@ -2894,6 +3552,14 @@ def _summary_lines(summary: SafeVerificationSummary) -> tuple[str, ...]:
         f"task role provisioning: {summary.task_role_provisioning}",
         f"role attributes: {summary.role_attributes}",
         f"role membership isolation: {summary.role_membership_isolation}",
+        f"capability role membership chain: {summary.capability_role_membership_chain}",
+        f"schema-owner database create: {summary.schema_owner_database_create}",
+        f"function-owner schema privileges: {summary.function_owner_schema_privileges}",
+        f"pre-auth function-owner creation: {summary.preauth_function_owner_creation}",
+        f"operator function-owner creation: {summary.operator_function_owner_creation}",
+        f"PUBLIC EXECUTE removal: {summary.public_execute_removal}",
+        f"request-role escalation denied: {summary.request_role_escalation_denied}",
+        f"scratch object cleanup: {summary.scratch_object_cleanup}",
         f"session-family separation: {summary.session_family_separation}",
         f"transaction-local owner context: {summary.transaction_local_owner_context}",
         f"commit context clearing: {summary.commit_context_clearing}",

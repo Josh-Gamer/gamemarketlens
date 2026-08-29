@@ -70,6 +70,12 @@ work, a pre-auth function-only interface, and task-cluster role/context/pool
 acceptance. It implements no RLS, grant migration, pre-auth SQL function,
 authentication, or current-application composition; all role provisioning remains
 verifier-only and the current product remains filesystem-backed.
+[Phase 6G-G16F.1](docs/phase_6g_g16f_1_migration_executor_function_owner_role_transition_and_schema_privilege_feasibility_correction.md)
+corrects only migration-to-function-owner role transition, environment-database
+`CREATE` authority, function-owner schema privileges, and task-owned real-
+PostgreSQL ownership feasibility. It adds no RLS, production function, migration
+revision, authentication, or application composition; G16F remains Closed and
+the current product remains filesystem-backed.
 [Phase 6G-G13](docs/phase_6g_g13_v1_0_product_scope_local_first_operating_model_and_post_v1_hosted_postgresql_direction_freeze.md)
 is closed, retained historical planning authority and is superseded only for
 current v1.0 planning. The shipped product remains the unchanged local 30-operation/
@@ -546,7 +552,12 @@ manifest, typed Session-family separation, transaction-local owner-context
 setter, restricted authenticated ports and facades, authenticated owner-bound
 unit of work, pre-auth function-only interface, and task-cluster role/context/pool
 acceptance selected by G16E. G16F implements no RLS, grant migration, pre-auth SQL
-function, authentication, or application composition. G13 is closed, retained
+function, authentication, or application composition. G16F.1 corrects the
+migration executor's explicit `SET TRUE` chain from `gmi_schema_owner` to the two
+function-owner roles, freezes deployment-owned database `CREATE` and future
+migration-owned function-owner schema `USAGE, CREATE`, and proves those ownership
+mechanics in the task verifier. It adds no RLS, production function, migration
+revision, authentication, or application composition. G13 is closed, retained
 historical planning authority and is
 superseded for current v1.0 planning. B0 remains retained historical planning
 authority. `Phase 6G-G1 — Generalized

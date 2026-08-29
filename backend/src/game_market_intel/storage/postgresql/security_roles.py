@@ -41,6 +41,31 @@ class EnvironmentLoginMembership:
     admin: Literal[False] = False
 
 
+@dataclass(frozen=True, slots=True)
+class CapabilityRoleMembership:
+    granted_role: CapabilityRoleName
+    member_role: CapabilityRoleName
+    inherit: bool
+    set_role: bool
+    admin: bool
+
+
+@dataclass(frozen=True, slots=True)
+class DatabasePrivilegeRequirement:
+    role: CapabilityRoleName
+    create: bool
+    grant_option: bool
+
+
+@dataclass(frozen=True, slots=True)
+class FunctionOwnerSchemaPrivilegeRequirement:
+    role: CapabilityRoleName
+    schema: Literal["gmi"]
+    usage: bool
+    create: bool
+    grant_option: bool
+
+
 CAPABILITY_ROLE_SPECIFICATIONS: Final = (
     CapabilityRoleSpecification("gmi_schema_owner"),
     CapabilityRoleSpecification("gmi_authenticated_runtime"),
@@ -74,5 +99,45 @@ ENVIRONMENT_LOGIN_MEMBERSHIPS: Final = (
         "gmi_schema_owner",
         inherit=False,
         set_role=True,
+    ),
+)
+
+CAPABILITY_ROLE_MEMBERSHIPS: Final = (
+    CapabilityRoleMembership(
+        granted_role="gmi_preauth_function_owner",
+        member_role="gmi_schema_owner",
+        inherit=False,
+        set_role=True,
+        admin=False,
+    ),
+    CapabilityRoleMembership(
+        granted_role="gmi_operator_function_owner",
+        member_role="gmi_schema_owner",
+        inherit=False,
+        set_role=True,
+        admin=False,
+    ),
+)
+
+SCHEMA_OWNER_DATABASE_PRIVILEGE: Final = DatabasePrivilegeRequirement(
+    role="gmi_schema_owner",
+    create=True,
+    grant_option=False,
+)
+
+FUNCTION_OWNER_SCHEMA_PRIVILEGES: Final = (
+    FunctionOwnerSchemaPrivilegeRequirement(
+        role="gmi_preauth_function_owner",
+        schema="gmi",
+        usage=True,
+        create=True,
+        grant_option=False,
+    ),
+    FunctionOwnerSchemaPrivilegeRequirement(
+        role="gmi_operator_function_owner",
+        schema="gmi",
+        usage=True,
+        create=True,
+        grant_option=False,
     ),
 )

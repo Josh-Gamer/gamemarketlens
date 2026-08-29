@@ -49,15 +49,25 @@ create, and administrative methods. Caller code must supply distinct Engines for
 the three Session families; constructing the factories opens no connection.
 Role provisioning exists only in the task-owned real-database verifier, while
 production deployment roles and grants remain deployment/IaC responsibility.
+G16F.1 extends that credential-free manifest with two stable owner-role `SET`
+chains: `gmi_schema_owner` may select each dedicated pre-auth/operator function-
+owner role with `INHERIT FALSE`, `SET TRUE`, and `ADMIN FALSE`. The environment
+migration login still has only one direct owner membership, to
+`gmi_schema_owner`; request roles have no direct or indirect owner-role `SET`
+path. Deployment/IaC remains responsible for granting database `CREATE` to the
+schema owner. A future database-local migration remains responsible for granting
+exact schema `USAGE, CREATE` without grant option to the function owners.
 
-G16F is not authentication, RLS, a grant migration, a deployed pre-auth SQL
-function, or application composition. The current application still does not
+G16F/G16F.1 are not authentication, RLS, a grant migration, a deployed pre-auth
+or operator SQL function, or application composition. Synthetic functions exist
+only inside the exclusive task-owned verifier and prove ownership mechanics, not
+production function behavior. The current application still does not
 consume PostgreSQL. Current FastAPI constructs no unit of work, and application
 startup remains database-free and never runs migrations. Migration commands must
-be invoked explicitly from this backend workspace. The real foundation verifier reads only
-`GMI_TEST_DATABASE_URL` from its process environment. Docker remains optional
-verification infrastructure only. Database URLs must never be placed on command
-lines or printed.
+be invoked explicitly from this backend workspace. The real foundation verifier
+reads only `GMI_TEST_DATABASE_URL` from its process environment. Docker remains
+optional verification infrastructure only. Database URLs must never be placed on
+command lines or printed.
 
 When the optional backend-only `GMI_REPORT_HISTORY_ROOT` is configured, G12.4B
 adds four `Cache-Control: no-store` same-scope regeneration operations under

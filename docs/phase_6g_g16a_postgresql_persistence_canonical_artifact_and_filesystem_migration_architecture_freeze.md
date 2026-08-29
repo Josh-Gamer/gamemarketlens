@@ -344,6 +344,23 @@ matrix. G16A's broad selection of explicit owner predicates plus RLS, a
 `NOBYPASSRLS` runtime, separate migration and backup roles, and short transactions
 remains unchanged. G16E is planning only and implements none of those controls.
 
+[Phase 6G-G16F.1](phase_6g_g16f_1_migration_executor_function_owner_role_transition_and_schema_privilege_feasibility_correction.md)
+prospectively corrects the migration-feasibility detail without changing this
+document's canonical-artifact, filesystem-migration, backup, or recovery
+contracts. Deployment/IaC must grant environment-database `CREATE` without grant
+option to `gmi_schema_owner`. A future database-local migration may grant exact
+schema `USAGE, CREATE` without grant option to the dedicated function owners.
+The migration session needs an explicit `SET TRUE` chain from its login through
+`gmi_schema_owner` to each function owner and must create a function while that
+owner role is current.
+
+For a future upgrade from `g16c0002`, exact existing `gmi` schema and four-table
+ownership is inspected before any transfer. Transfer is permitted only when the
+migration session currently owns the exact known object and has a valid `SET`
+chain to `gmi_schema_owner`. An unexpected owner is a stop condition: there is no
+superuser fallback, broad ownership rewrite, or cascading ownership rewrite.
+G16F.1 implements no production transfer or migration revision.
+
 ## 13. Alembic and schema evolution
 
 The target has one Alembic environment and exactly one linear head at every

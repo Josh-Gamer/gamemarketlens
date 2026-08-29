@@ -320,3 +320,23 @@ reconciliation.
 
 No feature branch is pushed. No pull request, merge commit, force push, tag
 movement, GitHub Release, or metadata action is part of G16F.
+
+## 23. Later G16F.1 migration-authority correction
+
+[Phase 6G-G16F.1](phase_6g_g16f_1_migration_executor_function_owner_role_transition_and_schema_privilege_feasibility_correction.md)
+is a later bounded correction to the role manifest and task verifier. G16F
+remains Closed; its execution history, material commit facts, owner-context
+runtime, Session families, authenticated ports/facades/UoW, and pre-auth
+interface are not rewritten or reopened.
+
+G16F.1 records that the prior environment-login graph gave the migration login a
+valid `SET TRUE` edge only to `gmi_schema_owner`, while a future migration also
+needs a valid chain from schema owner to each dedicated function owner. It adds
+exactly those two stable capability-role membership records, freezes the
+deployment-owned schema-owner database `CREATE` requirement and future migration-
+owned function-owner schema `USAGE, CREATE` requirements, and proves the mechanics
+with verifier-only scratch objects.
+
+G16F.1 creates no Alembic revision, production function, RLS control, production
+grant execution, authentication, or application composition. Synthetic verifier
+functions are not production pre-auth or operator-function acceptance.
