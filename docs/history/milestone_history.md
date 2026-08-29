@@ -29,6 +29,63 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G16J delivered
+
+G16J planning/decomposition is **Closed** as the approved docs-only authentication-
+database architecture, security, and migration-contract freeze. It started from
+pushed `main` `9b01486caea269ba3a243b725bf78f68088bb3b3`, title
+`docs: record Phase 6G-G16I push status`, tree
+`d5749088d045677b82670e22159ea8c9301e3de4`, sole parent
+`5a8acb757bd5201ec7e36765149296d11ed0eaea`. Native/local/tracking/direct/
+GitHub authority, ahead/behind `0/0`, clean accessible worktrees, branch checks,
+and fixed v0.9 agreed; pushed `main` did not move before delivery.
+
+The [G16J authority](../phase_6g_g16j_authentication_database_mutation_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+decomposes G16H's broad database inventory into unnumbered AuthDB-1 through
+AuthDB-4 candidates. It freezes future `g16j0005` over `g16i0004` for AuthDB-1:
+exactly two attempt/audit tables, four functions, two new safe capability roles,
+a separate auth Engine/Session family, function-only UoW, six new policies,
+exact grants, bounded retention cleanup, empty-only downgrade, and zero-skip real
+PostgreSQL acceptance. The future counts are five tables, fourteen policies, six
+functions, eight capability roles, five login classes, three capability
+memberships, and five login memberships. It also freezes one-time locked consume,
+no-oracle digest equality, a 61-byte AES-256-GCM PKCE envelope, minimal
+append-only audit, retention windows, replay/concurrency, and dependency-safe
+rollback. Current `g16i0004` remains invitation-free; historical G16C/G16G/G16I
+migrations remain unchanged and reconstructible.
+
+Material commit `e4e31a7ae9ccd9a25800052412db2e9dbf02fdf5`, title
+`docs: freeze first authentication database slice`, tree
+`e68c639085cea324c7ebca3df3658274212fa8d2`, sole parent
+`9b01486caea269ba3a243b725bf78f68088bb3b3`, changes exactly seven paths with
+1,228 insertions and 33 deletions: `AGENTS.md` 20/9; `README.md` 6/0;
+architecture 41/2; G15 11/3; G16A 20/2; G16H 35/17; and new G16J 1,095/0.
+
+Exact allowlist, complete diff, staged/worktree blob equality, diff check,
+UTF-8/LF/final-newline/whitespace, headings/fences/tables/inline code, Mermaid,
+relative/official links, authority/invitation wording, exact inventory and
+cross-section consistency, privacy/path/secret, and file-mode/binary static gates
+passed. Ruff, mypy, pytest, offline CLI, frontend/WebExtension, browser/Chrome/
+download, PostgreSQL/Alembic/Docker, Auth0/OIDC/email, providers/models/sources,
+penetration, deployment, backup/restore/PITR, and Gate 2 were **OMITTED — NOT
+PASSED**; historical G16B–G16I verification was not rerun.
+
+Direct fast-forward delivery used two `main`-only pushes and native/direct/GitHub
+reconciliation; the feature branch remained local-only. No PR, merge commit,
+force push, tag, Release, asset, or metadata action occurred. Fixed v0.9 tag
+object `3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and Release 370723421 remain
+unchanged/latest/non-draft/non-prerelease/asset-free. Compact correction is this
+history and `PROJECT_HANDOFF.md`, titled
+`docs: record Phase 6G-G16J push status`; its own final pushed SHA is
+intentionally not self-recorded.
+
+AuthDB-1 remains eligible only after separate approval, unimplemented and not
+started; it has no final phase number or generated implementation prompt. Auth0/
+BFF/React, report/project PostgreSQL, source, migration, deployment, recovery and
+Gates 2–6 remain future. The current application remains the filesystem-backed
+invitation-free exact 30-operation/30-capability runtime.
+
 ## Phase 6G-G16I delivered
 
 G16I is **Closed** as the approved bounded PostgreSQL/runtime invitation-surface

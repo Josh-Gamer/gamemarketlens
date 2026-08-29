@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-08-29
+Last updated: 2026-08-30
 
 ## Authority and repository baseline
 
@@ -9,6 +9,79 @@ Repository: [Josh-Gamer/game-market-intelligence-agent](https://github.com/Josh-
 Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
+
+## Phase 6G-G16J — Authentication Database Mutation Critical-Path Decomposition and Exact First-Migration Contract Freeze
+
+Phase 6G-G16J planning/decomposition is **Closed** as the approved docs-only
+authentication-database architecture, security, and migration-contract freeze.
+It started from pushed `main`
+`9b01486caea269ba3a243b725bf78f68088bb3b3`, title
+`docs: record Phase 6G-G16I push status`, tree
+`d5749088d045677b82670e22159ea8c9301e3de4`, sole parent
+`5a8acb757bd5201ec7e36765149296d11ed0eaea`. Fresh native fetch,
+`FETCH_HEAD`, local/tracking/direct remote `main`, GitHub read-back,
+ahead/behind `0/0`, clean accessible worktrees, branch ownership, and fixed v0.9
+tag/Release agreed; pushed `main` did not move before delivery.
+
+The [G16J authority](docs/phase_6g_g16j_authentication_database_mutation_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+replaces broad G16H database Candidate A with four sequential, unnumbered runtime
+candidates: AuthDB-1 attempt/minimal-audit foundation; AuthDB-2 verified
+activation and initial session; AuthDB-3 session lifecycle; and AuthDB-4 provider
+events, account lifecycle, and operator controls. The exact future AuthDB-1
+revision is `g16j0005` over `g16i0004`, limited to two tables, four functions,
+two new NOLOGIN capability roles, a separate auth Engine/Session family,
+function-only UoW, six new RLS policies, exact grants, bounded cleanup,
+empty-only downgrade, and mandatory real-PostgreSQL acceptance. The contracted
+future head counts are five business tables, fourteen policies, six functions,
+eight capability roles, five environment login classes, three capability-role
+memberships, and five environment-login memberships. The attempt contract fixes
+32-byte digests, eight-minute expiry, one-time locked consume, generic no-oracle
+database equality, a 61-byte AES-256-GCM PKCE envelope, privacy-safe append-only
+audit, one-hour successful and 24-hour failed/expired retention, and exact
+replay/concurrency/downgrade behavior.
+
+The material commit is `e4e31a7ae9ccd9a25800052412db2e9dbf02fdf5`, title
+`docs: freeze first authentication database slice`, tree
+`e68c639085cea324c7ebca3df3658274212fa8d2`, sole parent
+`9b01486caea269ba3a243b725bf78f68088bb3b3`. Its exact seven-path diff is
+1,228 insertions and 33 deletions: `AGENTS.md` 20/9; `README.md` 6/0;
+`docs/architecture.md` 41/2; G15 11/3; G16A 20/2; G16H 35/17; and the new
+G16J authority 1,095/0.
+
+Exact material/staged/worktree scope and blob equality; complete diff review;
+`git diff --check`; strict UTF-8 without BOM; LF/final-newline/whitespace;
+heading/fence/table/inline-code; Mermaid node/edge; relative and official primary
+link; historical/current invitation wording; authority; exact count and
+AuthDB-1/2/3/4 consistency; privacy/secret/path; and file-mode/binary checks
+passed. The G16J authority contains no banned unresolved placeholder and no
+invitation reintroduction.
+
+Ruff, mypy, pytest, offline CLI, frontend typecheck, Vitest, frontend build,
+WebExtension tests/build, browser acceptance, real Chrome, native download,
+PostgreSQL, Alembic execution, Docker, Auth0/OIDC, email, provider/model/source
+calls, penetration testing, deployment, backup/restore/PITR, and Gate 2 were
+**OMITTED — NOT PASSED**. Earlier G16B–G16I evidence was not rerun or claimed as
+G16J execution.
+
+Local `main` fast-forwarded directly and the first push advanced only `main`.
+Fresh native/direct/GitHub reconciliation proved exact material metadata, seven
+paths, 1,228/33 statistics, and ahead/behind `0/0`. This compact correction
+changes exactly this handoff and `docs/history/milestone_history.md`, titled
+`docs: record Phase 6G-G16J push status`; its own final pushed SHA is
+intentionally not self-recorded. The feature branch remains local-only. No PR,
+merge commit, force push, tag, Release, asset, or repository-metadata action
+occurred. Fixed v0.9 tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and Release 370723421 remain
+unchanged, latest, non-draft, non-prerelease, and asset-free.
+
+AuthDB-1 is eligible only after separate explicit approval and remains
+unimplemented and not started. No runtime phase number or implementation prompt
+was assigned. Auth0 adapter/BFF/React, report/Project Records PostgreSQL,
+filesystem migration, source runtimes, deployment, recovery, and Gates 2–6
+remain unimplemented or not started. The current application remains the
+invitation-free `g16i0004`, filesystem-backed exact 30-operation/30-capability
+product.
 
 ## Phase 6G-G16I — Dormant Invitation Table, Persistence, and Pre-Auth Surface Removal
 
