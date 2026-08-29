@@ -29,6 +29,79 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G16G delivered
+
+G16G is the approved backend-database-security runtime slice from pushed `main`
+`6bbf7b1bf507f74ae6d1437ffb574bbf252aa28f` (title `docs: record Phase
+6G-G16F.1 push status`, tree `f670241d2c5ffb863d77327d00b8e5f6607179c9`,
+sole parent `fb1903b31315f034674bf3cc0c9f325c9960913c`). Native/direct/
+GitHub authority, clean worktrees, ahead/behind `0/0`, and fixed v0.9 tag/Release
+agreed before delivery; pushed `main` did not move.
+
+The [G16G authority](../phase_6g_g16g_four_table_row_level_security_pre_auth_projection_functions_and_cross_user_security_acceptance.md)
+implements G16E runtime slice 2. The linear graph is root `g16b0001`,
+`g16c0002`, head `g16g0003`: three revisions and the same four tables. The
+revision aligns exact schema/table ownership, grants only four version-table DML
+privileges to the schema owner, installs the exact schema/table/column matrix,
+enables and forces RLS on every account table, creates nine exact policies, and
+creates three hardened pre-auth SECURITY DEFINER lookup functions. Upgrade and
+asymmetric downgrade preserve migration continuity and schema/table ownership;
+mixed/unexpected ownership fails before partial security work.
+
+The concrete resolver performs only bound fully qualified function calls and
+returns bounded immutable projections. Its pre-auth UoW begins one READ ONLY
+transaction and always rolls it back. Neither accepts lifecycle state or creates
+authentication. No request role owns a table, bypasses RLS, has schema CREATE, or
+can assume an owner role. No operator function or FastAPI composition exists.
+
+Environment Setup, `pip check`, Ruff over 249 Python files, strict mypy over 236
+source/test files, and 186 focused persistence/security tests passed. Independent
+clean and nine-variable-hostile full pytest each passed 2,526 tests. Clean and
+hostile canonical offline CLI each passed seven paths/eight files, mock/fixture
+only, outbound-guarded, with zero provider calls. Alembic graph/bidirectional
+offline SQL, mapping no-drift, exact 30/30 inventory, and absent/unreachable
+database no-connect startup passed.
+
+The zero-skip real PostgreSQL 18.6 verifier passed server version 180006; exact
+ownership/version privilege/grants; four-table ENABLE/FORCE RLS; nine policies;
+three function catalog/EXECUTE/search-path contracts; missing/blank/malformed
+context; symmetric A/B IDOR read/write/lock isolation; command/column boundaries;
+application-predicate/RLS agreement; table-owner FORCE-RLS; direct/resolver
+lookup and lifecycle projections; temporary-object poisoning resistance;
+referential conflict privacy; pool isolation; deterministic session/identity
+concurrency; security downgrade/re-upgrade/full-history migration; unexpected-
+owner rejection; and cleanup. Mandatory skips were zero. Task rows, scratch
+objects, roles/database, Sessions/Engines, container, volume, listener, child
+settings, and the task-only image were removed and proved absent.
+
+Frontend, WebExtension, browser/real-Chrome/native-download, authentication,
+invitation/session issuance, cookie/CSRF, operator functions/MFA, penetration,
+FastAPI PostgreSQL composition, report/Project Records database persistence,
+filesystem migration, hosted deployment, live providers/models, backup/restore/
+PITR, and Gate 2 were **OMITTED — NOT PASSED**.
+
+The material commit is `47e77c5207d73f83c3bcda77c79a8d8b7b8e0bac`,
+title `feat: add account RLS and pre-auth resolvers`, tree
+`c7ff98b0c5b8309b463812d38389c4b5998fdd21`, sole parent
+`6bbf7b1bf507f74ae6d1437ffb574bbf252aa28f`. Exact scope is 17 paths,
+4,623 insertions and 223 deletions: `AGENTS.md` 18/4; backend README 29/14;
+security revision 621/0; exports 6/0; resolver 333/0; UoW 104/0; verifier tests
+90/16; resolver tests 325/0; pre-auth UoW tests 252/0; migration tests 226/0;
+verifier 2,209/171; architecture 55/0; G16A 14/3; G16E 33/10; G16F.1 14/5;
+G16F 16/0; G16G document 278/0.
+
+Clean `main` fast-forwarded and first-pushed only the material. Fresh native
+fetch, FETCH/local/tracking/direct remote and GitHub read-back aligned on exact
+metadata, 17 paths/statistics, ahead/behind `0/0`, and clean worktrees. The
+feature branch remained local-only and remote-absent. Fixed v0.9 tag object/
+target and Release `370723421` stayed unchanged/latest/non-draft/non-prerelease/
+asset-free. Authentication, operator functions, application composition, report/
+project PostgreSQL persistence, filesystem migration, deployment, recovery, and
+Gate 2 remain unimplemented; the filesystem 30/30 runtime is unchanged. No PR,
+merge commit, force push, tag/Release/metadata action occurred. Compact correction
+is exactly this history and `PROJECT_HANDOFF.md`, titled `docs: record Phase
+6G-G16G push status`; its own pushed SHA is intentionally not self-recorded.
+
 ## Phase 6G-G16F.1 delivered
 
 G16F remains **Closed**. G16F.1 is the approved bounded migration-authority and

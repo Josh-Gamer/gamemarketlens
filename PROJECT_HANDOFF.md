@@ -10,6 +10,125 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G16G — Four-Table Row-Level Security, Pre-Auth Projection Functions, and Cross-User Security Acceptance
+
+Phase 6G-G16G is **Closed**. It implements G16E runtime slice 2 and started
+from clean pushed `main` `6bbf7b1bf507f74ae6d1437ffb574bbf252aa28f`,
+title `docs: record Phase 6G-G16F.1 push status`, tree
+`f670241d2c5ffb863d77327d00b8e5f6607179c9`, sole parent
+`fb1903b31315f034674bf3cc0c9f325c9960913c`. Fresh native fetch,
+`FETCH_HEAD`, local/tracking/direct remote `main`, GitHub commit read-back,
+clean worktrees, ahead/behind `0/0`, branch/worktree conflict checks, and fixed
+v0.9 tag/Release authority agreed. Pushed `main` did not move before material
+delivery.
+
+The immutable linear revision `g16g0003` follows `g16c0002`; `g16b0001`
+remains root. The graph now has three revisions and the same four business tables.
+Upgrade proves the exact migration identity/version-table owner, role attributes,
+and migration-login → schema-owner → function-owner `SET` chain. It accepts only
+coherent historical migration-login ownership or already aligned ownership,
+transfers only schema `gmi` and the four known tables, and rejects mixed or third-
+party ownership before security DDL. Final schema/table owner is
+`gmi_schema_owner`; the task migration LOGIN remains version-table owner.
+
+`gmi_schema_owner` receives only SELECT/INSERT/UPDATE/DELETE on
+`public.gmi_alembic_version`, without grant option. Exact schema/table/column
+grants remove ambient authority: authenticated runtime has own-row SELECT plus
+the exact observation/session UPDATE columns; pre-auth runtime has no direct
+table rights and EXECUTE on exactly three projection functions; operator runtime
+has no table/function rights; pre-auth function owner has only exact lookup
+columns and schema `USAGE, CREATE`; operator function owner has schema
+`USAGE, CREATE` only; PUBLIC has no application authority.
+
+All four account tables have ENABLE and FORCE ROW LEVEL SECURITY. Nine exact
+permissive policies implement authenticated own-row SELECT/UPDATE plus pre-auth
+function-owner SELECT. There is no PUBLIC, INSERT, DELETE, schema-owner, or
+unapproved policy. No request role owns a table, bypasses RLS, creates in `gmi`,
+or can assume an owner role. Application owner predicates remain mandatory; RLS
+is defense in depth and not an arbitrary-SQL sandbox.
+
+The three SQL/STABLE/STRICT/SECURITY DEFINER/non-LEAKPROOF functions are owned by
+`gmi_preauth_function_owner`, use exact `search_path = pg_catalog, gmi, pg_temp`,
+are fully qualified internally, have no overload, revoke default PUBLIC EXECUTE,
+and grant EXECUTE only to pre-auth runtime. They return bounded external-identity,
+invitation, and application-session lookup projections without hashes,
+credentials, issuer/subject, normalized email, revocation reason, client metadata,
+cookie, or CSRF values. Disabled/deleted/expired/consumed/revoked rows remain
+lookup data. Pre-auth lookup is not authentication.
+
+`PostgresqlPreAuthResolver` validates inputs before Session access, performs one
+bound exact function call, validates closed result shape/types, and uses existing
+safe error translation. `PostgresqlPreAuthPersistenceUnitOfWork` accepts only the
+pre-auth Session-family factory, lazily creates one Session, explicitly begins a
+READ ONLY transaction before exposing the resolver, and always rolls back,
+closes once, clears references, and becomes terminal. It exposes no repository,
+Session, Engine, URL, commit, execute, or owner context.
+
+Repository Environment Setup and `pip check` passed. Ruff format checked 249
+Python files and Ruff lint passed; strict mypy passed 236 source/test files; the
+focused G16B–G16G persistence/security suite passed 186 tests. Independent clean
+and exact nine-variable-hostile full pytest each passed 2,526 tests. Clean and
+hostile canonical offline CLI each passed seven paths and eight outputs with
+mock/fixture-only execution, outbound isolation, and zero provider calls. Alembic
+heads/history and upgrade/downgrade offline SQL proved root `g16b0001`, head
+`g16g0003`, three revisions and the expected security DDL. Mapping no-drift,
+exact 30-operation/30-capability inventory, and absent/unreachable database-setting
+startup probes passed with zero PostgreSQL composition or connection.
+
+The final mandatory zero-skip PostgreSQL 18.6 verifier passed
+`server_version_num` 180006, root `g16b0001`, head `g16g0003`, three revisions,
+and four tables. Ownership alignment, version-table privilege, exact schema/table/
+column grants, RLS ENABLE/FORCE, nine-policy catalog, three function contracts and
+EXECUTE boundary, missing/blank/malformed context, symmetric A/B read/write/lock
+isolation, command/column restrictions, predicate/RLS agreement, table-owner
+FORCE-RLS, direct/resolver projection matrices, temporary-object poisoning,
+referential-conflict privacy, pool isolation, deterministic session/identity
+concurrency, downgrade/re-upgrade/full-history lifecycle, unexpected-owner
+rejection, and cleanup all passed. Mandatory skips were zero. Synthetic rows,
+scratch objects, task roles/database, Sessions/Engines, child settings, container,
+volume, listener, and the task-introduced image were removed and proved absent.
+
+The following gates were **OMITTED — NOT PASSED**: frontend typecheck, Vitest,
+and build; WebExtension typecheck, tests, and build; browser acceptance; real
+Chrome; native Windows download acceptance; OIDC/authentication; invitation
+service; session issuance; cookie/CSRF; operator-function acceptance; operator
+MFA; penetration testing; FastAPI PostgreSQL composition; report/Project Records
+PostgreSQL persistence; filesystem migration; hosted deployment; live
+OpenCritic/IsThereAnyDeal/Gamalytic/IGDB/Twitch/Wikidata/Steam/OpenAI; backup/
+restore/PITR; and Gate 2.
+
+The material commit is `47e77c5207d73f83c3bcda77c79a8d8b7b8e0bac`
+(`feat: add account RLS and pre-auth resolvers`), tree
+`c7ff98b0c5b8309b463812d38389c4b5998fdd21`, sole parent
+`6bbf7b1bf507f74ae6d1437ffb574bbf252aa28f`. Its exact 17-path diff is
+4,623 insertions and 223 deletions: `AGENTS.md` 18/4; backend README 29/14;
+`g16g0003` 621/0; PostgreSQL exports 6/0; pre-auth resolver 333/0; UoW 104/0;
+foundation-verifier tests 90/16; resolver tests 325/0; pre-auth UoW tests 252/0;
+migration tests 226/0; canonical verifier 2,209/171; architecture 55/0; G16A
+authority 14/3; G16E authority 33/10; G16F.1 authority 14/5; G16F authority
+16/0; and new G16G authority 278/0.
+
+Clean local `main` fast-forwarded directly without a merge commit. The first push
+advanced only `main`; fresh native fetch, `FETCH_HEAD`, local `main`,
+`origin/main`, direct remote `main`, and GitHub commit read-back aligned on the
+material SHA/title/tree/parent, exact paths/statistics, ahead/behind `0/0`, and
+clean primary/feature worktrees. The feature branch remains local-only and absent
+remotely. Fixed annotated tag `v0.9-provider-neutral-game-research` remains tag
+object `3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`; Release `370723421` remains
+`v0.9 — Provider-Neutral Game Research`, latest, non-draft, non-prerelease, and
+asset-free.
+
+Authentication, operator functions, FastAPI PostgreSQL composition, report/
+Project Records PostgreSQL persistence, filesystem migration, deployment,
+backup/restore/PITR implementation, and Gate 2 remain unimplemented. The current
+filesystem-backed 30/30 runtime is unchanged. No PR, remote feature branch, merge
+commit, force push, tag movement, Release, asset, or metadata action occurred.
+This compact correction changes exactly this handoff and
+`docs/history/milestone_history.md` with title `docs: record Phase 6G-G16G push
+status`. Its own final pushed SHA is intentionally not self-recorded; second-push
+read-back is the non-recursive final authority.
+
 ## Phase 6G-G16F.1 — Migration Executor, Function-Owner Role-Transition, and Schema-Privilege Feasibility Correction
 
 Phase 6G-G16F remains **Closed**. Phase 6G-G16F.1 is **Closed** as an
