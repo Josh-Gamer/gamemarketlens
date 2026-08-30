@@ -29,6 +29,86 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G16N delivered
+
+G16N is **Closed** as the approved docs-only/planning-only AuthDB-2B decomposition
+and exact first-migration contract freeze. It started from pushed `main`
+`4973df3db261903a0d6fcaecc9bafddf7accd27a`, title
+`docs: record Phase 6G-G16M push status`, tree
+`0151fa1b0265eb85b1724efa70460c50d2918f43`, sole parent
+`9553f5d74cde38785cb72fc9ed832a525b3ac8a4`. Native/local/tracking/direct/
+GitHub authority, clean worktrees, ahead/behind `0/0`, local-only branch
+ownership, and fixed v0.9 agreed; pushed `main` did not move.
+
+G16M closes with **Pass with non-blocking documentation/comment alignment**.
+Its implemented `g16l0006`, exact 6/65/30/25/7 inventory, persistence/RLS/ACL/
+replay/verifier evidence, filesystem 30/30 application, predecessor hashes, and
+fixed v0.9 remain authoritative. G16N aligns only three documentation phrases
+and records two non-authoritative AuthDB-1 module-docstring drifts without
+modifying Python.
+
+The [G16N authority](../phase_6g_g16n_existing_binding_sign_in_repeat_application_session_issuance_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+selects Outcome B and freezes future `g16n0007` over `g16l0006` for one atomic
+existing-binding `sign_in`, verified-email snapshot update, identity last-seen
+update, and repeat application-session issuance under a hard ten-active-session
+maximum. Capacity terminalizes the attempt with generic unavailable and no new
+session or eviction. Stable least-recently-seen eviction remains descriptive and
+unapproved, with no revision or final implementation phase number.
+
+Future inventory is exact at seven revisions, six tables, 69 columns, 31 indexes,
+25 policies, eight functions, 24 auth-function-owner ACL groups, six auth-runtime
+EXECUTE signatures, and preserved 8/5/3/5/4 role/login/membership/Engine counts.
+Option 2 adds four separate `sign_in_*` linkage fields. One hardened
+18-input/10-output
+`gmi.sign_in_existing_binding_and_issue_application_session` function owns
+binding/email/session/capacity/attempt/audit atomically. Three new categories
+produce a 16-value failure allowlist and exact six-value sign-in set; two new
+events plus the `session_issued` extension produce ten event names. Exact replay,
+the strict active predicate, owning-user/session-set locks, stable active-row
+order, and collision behavior prevent a duplicate or eleventh active session.
+
+All 25 FORCE-RLS policies remain unchanged. Three column ACL groups produce 24;
+the runtime receives only one new exact EXECUTE. Upgrade requires exact current
+catalogs/hashes/data, six lexical ACCESS EXCLUSIVE locks, and no cleanup/rewrite.
+The preserve-compatible downgrade retains representable session/identity rows,
+rejects every incompatible linkage/category/audit/dependency, and deletes or
+rewrites nothing. Future runtime acceptance remains PostgreSQL 18.6, zero-skip,
+with the full catalog/behavior/concurrency/downgrade/cleanup matrix.
+
+Material commit `38fcc2d532aab575c65a12c12a3fb5ef465451e0`, title
+`docs: freeze existing-binding session slice`, tree
+`834748c7ad812548361e240debc94716c635e567`, sole parent
+`4973df3db261903a0d6fcaecc9bafddf7accd27a`, changes exactly ten approved paths
+with 975 insertions and 24 deletions. Exact scope, complete diff,
+staged/worktree equality, `git diff --check`, UTF-8/LF, Markdown/table/link/
+Mermaid, official-source/retrieval-date, current/historical wording, exact
+contract arithmetic, privacy/path/secret, and text/mode/binary/rename/delete
+static gates passed.
+
+Ruff, mypy, pytest, offline CLI, Alembic execution, PostgreSQL, Docker, frontend,
+WebExtension, browser/real Chrome/native download, Auth0/OIDC/email, live
+providers, penetration testing, deployment, backup/restore/PITR, and Gate 2 were
+**OMITTED — NOT PASSED**. Historical G16M execution was not counted as a G16N
+gate.
+
+The current head remains `g16l0006`; the current application remains PostgreSQL-
+disconnected and filesystem-backed at exact 30/30. No AuthDB-2B runtime, Auth0/
+OIDC network, Cookie/CSRF, FastAPI/React account composition, AuthDB-3/4,
+report/project PostgreSQL, filesystem migration, selected-source runtime,
+deployment/recovery, or Gates 2–6 work started.
+
+Direct fast-forward delivery uses two `main`-only pushes. First-push native/
+direct/GitHub reconciliation proved the material metadata, 10 paths, 975/24
+statistics, ahead/behind `0/0`, clean worktrees, and the feature branch remained
+local-only. This history and `PROJECT_HANDOFF.md` are the compact correction
+titled `docs: record Phase 6G-G16N push status`; its own final SHA is not self-
+recorded. No PR, merge commit, force push, tag, Release, asset, or metadata action
+occurred. Fixed v0.9 tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and latest Release 370723421 remain
+unchanged/non-draft/non-prerelease/asset-free. No implementation prompt was
+generated.
+
 ## Phase 6G-G16M delivered
 
 G16M is **Closed** as the approved AuthDB-2A backend/database-security runtime

@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-08-30
+Last updated: 2026-08-31
 
 ## Authority and repository baseline
 
@@ -9,6 +9,107 @@ Repository: [Josh-Gamer/game-market-intelligence-agent](https://github.com/Josh-
 Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
+
+## Phase 6G-G16N — Existing-Binding Sign-In and Repeat Application-Session Contract Freeze
+
+Phase 6G-G16N is **Closed** as the approved docs-only/planning-only AuthDB-2B
+decomposition and exact first-migration contract authority. It started from
+pushed `main` `4973df3db261903a0d6fcaecc9bafddf7accd27a`, title
+`docs: record Phase 6G-G16M push status`, tree
+`0151fa1b0265eb85b1724efa70460c50d2918f43`, sole parent
+`9553f5d74cde38785cb72fc9ed832a525b3ac8a4`. Native/local/tracking/direct/
+GitHub authority, clean accessible worktrees, ahead/behind `0/0`, branch
+ownership, and fixed v0.9 authority agreed; pushed `main` did not move before
+delivery.
+
+The G16M closure verdict is **Pass with non-blocking documentation/comment
+alignment**. Its `g16l0006` migration, production persistence surface, RLS/ACL,
+replay, verifier evidence, exact 6/65/30/25/7 inventory, predecessor hashes,
+filesystem 30/30 application, and fixed v0.9 remain authoritative. G16N corrects
+only G16M's current-head, exact `sign_up`, and normalized-email uniqueness
+wording; the non-authoritative `auth_gateway.py`/`auth_models.py` AuthDB-1 module-
+docstring drift is recorded for a future lawful runtime edit and no Python is
+changed.
+
+The [G16N authority](docs/phase_6g_g16n_existing_binding_sign_in_repeat_application_session_issuance_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+selects **Outcome B**. Future `g16n0007`, linear over `g16l0006`, is frozen for
+one atomic existing-binding `sign_in` plus verified-email snapshot refresh and
+repeat application-session issuance under a hard maximum of ten active sessions.
+At capacity it terminalizes the attempt with generic unavailable, inserts no
+session, and performs no eviction. Stable least-recently-seen eviction remains a
+descriptive, separately approved follow-on with no revision or final phase
+number.
+
+The exact future inventory is seven revisions, six tables, 69 columns, 31
+physical indexes, 25 policies, eight production functions, 24 auth-function-
+owner ACL groups, six auth-runtime EXECUTE signatures, and unchanged 8/5/3/5/4
+role/login/capability-membership/login-membership/Engine counts. Option 2 adds
+four separate `sign_in_*` attempt-linkage fields. The sole new 18-input/10-output
+function is
+`gmi.sign_in_existing_binding_and_issue_application_session`; it is hardened
+STRICT SECURITY DEFINER static PL/pgSQL with fixed search path, no overload, no
+production-function call, revoked PUBLIC EXECUTE, and sole auth-runtime EXECUTE.
+
+The contract expands the failure allowlist from 13 to 16 with three new values;
+the exact sign-in local-failure set has six values. It adds `login_succeeded` and
+`login_failed`, extends `session_issued` to `sign_in`, and reaches ten event
+names. Replay domain `gmi.auth.sign-in-session-replay.v1` binds all exact inputs,
+hard-cap mode, maximum, and audit IDs; exact replay never updates identity state
+or issues another session. The sole active predicate requires no revocation and
+both expiries strictly after observed time. Owning-user row lock plus the user-
+session-set advisory lock serialize capacity; active rows use
+`last_seen_at, created_at, session_id` order. Session UUID/hash collisions are
+bounded local failure when detected and rollback-only conflict at a final race.
+
+Policy delta is zero: all 25 FORCE-RLS policies remain unchanged. Three exact
+column ACL groups raise the auth-function-owner total from 21 to 24, while the
+runtime receives only the new exact EXECUTE. Upgrade freezes exact current
+catalog/hash/data preconditions, six-table lexical ACCESS EXCLUSIVE order, no
+cleanup/rewrite, and exact role transitions. Downgrade preserves G16L-compatible
+repeat sessions and identity snapshots but rejects every unrepresentable sign-in
+linkage/category/audit/dependency; it deletes or rewrites no data. Any future
+implementation requires PostgreSQL 18.6 with mandatory skips zero and the full
+catalog, behavior, concurrency, downgrade/re-upgrade, safe-output, and cleanup
+matrix.
+
+Material commit `38fcc2d532aab575c65a12c12a3fb5ef465451e0`, title
+`docs: freeze existing-binding session slice`, tree
+`834748c7ad812548361e240debc94716c635e567`, sole parent
+`4973df3db261903a0d6fcaecc9bafddf7accd27a`, changes exactly ten approved
+documentation paths with 975 insertions and 24 deletions. Complete unstaged and
+staged diff review, exact allowlist, staged/worktree blob equality,
+`git diff --check`, strict UTF-8 without BOM, LF/final newline/trailing whitespace,
+heading/fence/table/inline-code/Mermaid, 144 relative links, official-primary-
+source domains with 2026-08-30 retrieval date, current/historical wording, exact
+object/count/signature/linkage/capacity/policy/grant/migration/downgrade/verifier
+consistency, AuthDB separation, invitation absence, no-runtime wording, privacy/
+path/secret, and text/mode/binary/rename/delete scope passed.
+
+Ruff, mypy, pytest, offline CLI, Alembic execution, PostgreSQL, Docker, frontend
+typecheck/Vitest/build, WebExtension tests/build, browser/real Chrome/native
+download, Auth0/OIDC/email, live game/source/model providers, penetration
+testing, deployment, backup/restore/PITR, and Gate 2 are **OMITTED — NOT PASSED**.
+Historical G16M results are closure evidence, not G16N execution.
+
+The current head remains `g16l0006`; FastAPI remains disconnected from
+PostgreSQL and filesystem-backed at exactly 30 operations and 30 health
+capabilities. No AuthDB-2B runtime, Auth0/OIDC network, Cookie/CSRF, FastAPI/React
+account composition, AuthDB-3/4, report/project PostgreSQL persistence,
+filesystem migration, selected-source runtime, deployment, recovery, or Gate 2–6
+work is implemented or started.
+
+Local `main` fast-forwarded directly and the first push advanced only `main`.
+Fresh native/direct/GitHub reconciliation proved the exact material metadata,
+ten paths, 975/24 statistics, ahead/behind `0/0`, clean worktrees, and remote
+absence of the feature branch. This compact correction changes only this handoff
+and `docs/history/milestone_history.md`, titled
+`docs: record Phase 6G-G16N push status`; its own final pushed SHA is not self-
+recorded. The feature branch remains local-only. No PR, merge commit, force push,
+tag, Release, asset, or repository-metadata action occurred. Fixed v0.9 tag
+object `3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and latest Release 370723421 titled
+`v0.9 — Provider-Neutral Game Research` remain unchanged, non-draft, non-
+prerelease, and asset-free. No implementation prompt was generated.
 
 ## Phase 6G-G16M — Verified Self-Registration Activation and First Application Session Foundation
 
