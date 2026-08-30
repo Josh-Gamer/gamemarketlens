@@ -10,6 +10,93 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G16M — Verified Self-Registration Activation and First Application Session Foundation
+
+Phase 6G-G16M is **Closed** as the approved AuthDB-2A backend/database-security
+runtime slice. It started from pushed `main`
+`c227c5ee2fcd49a4d19aed49b3060dd2cb8078ee`, title
+`docs: record Phase 6G-G16L push status`, tree
+`7ea70d63a72109a5edbd2851dc308ecfb5344f17`, sole parent
+`720a84f7a2912701018afafd95538b37eb067477`. Native/local/tracking/direct/
+GitHub authority, clean worktrees, ahead/behind `0/0`, branch ownership, and fixed
+v0.9 authority agreed; pushed `main` did not move before delivery.
+
+The [G16M authority](docs/phase_6g_g16m_verified_self_registration_activation_and_first_application_session_foundation.md)
+implements G16L's exact first sub-slice as linear head `g16l0006`: one seven-
+column registration-control singleton; provider-neutral frozen activation
+request/result records; one static 18-input/10-output function-only gateway; one
+atomic verified absent-binding user/identity/first-session transaction; durable
+exact replay; six bounded committed local failures; four appended attempt fields;
+three appended audit fields; four new audit events; exact RLS/ACL/SECURITY DEFINER
+hardening; and untouched-state-only downgrade. Current database inventory is six
+revisions, six tables, 65 columns, 30 indexes, 25 policies, seven functions, and
+unchanged role/login/capability-membership/login-membership/Engine counts of
+8/5/3/5/4.
+
+Material commit `9553f5d74cde38785cb72fc9ed832a525b3ac8a4`, title
+`feat: add verified self-registration activation`, tree
+`7debeb9202b1e2f8d4cfd4d42a196fb45e80e16b`, sole parent
+`c227c5ee2fcd49a4d19aed49b3060dd2cb8078ee`, changes exactly 27 approved paths
+with 4,306 insertions and 110 deletions. The five predecessor migration hashes
+remain exact. Protected UoW, role manifest, Session families, configuration,
+FastAPI, frontend, and WebExtension paths remain byte-identical. Complete diff,
+allowlist, staged/worktree equality, file-mode/binary/rename/delete, UTF-8/LF,
+Markdown/link/Mermaid, privacy/path/secret, migration/static, mapping, no-drift,
+no-connect, and `git diff --check` gates passed.
+
+Repository Environment Setup and `pip check` passed. Ruff format/lint passed 262
+Python files; strict mypy passed 246 source/test files; focused G16M and
+preservation coverage passed 147 tests; independent clean and exact seven-
+variable-hostile full pytest each passed 2,577 tests. Clean and hostile canonical
+offline CLI each passed seven paths/eight outputs with mock/fixture authority,
+outbound guard active, and zero provider calls. Alembic head/history and
+bidirectional offline SQL, exact historical hashes, one linear head, exact 30/30
+inventory, and missing/unreachable-database zero-connect startup passed.
+
+The canonical zero-skip verifier passed task-owned PostgreSQL 18.6
+(`server_version_num = 180006`) with exact 6/65/30/25/7 catalogs, complete
+historical and activation/replay/failure/concurrency/downgrade matrices,
+`mandatory skips: 0`, and cleanup. Task rows/objects/roles, container, anonymous
+volume, listener, introduced image, and repository-external verification roots
+were removed.
+
+Pre-final verifier failures exposed and corrected stale G16K task naming and ACL
+expectations, new activation-linkage requirements in historical fixtures, one
+ambiguous status parameter, a now-invalid two-identities-per-user security
+fixture, incomplete activation concurrency coverage, and Alembic INFO leakage;
+fresh canonical acceptance passed afterward. Ruff found two overlong lines and
+passed after correction. One invalid non-GUID offline root was safely rejected,
+then both canonical CLI gates passed with fresh UUID roots. One PowerShell-only
+tree read was discarded and repeated with `git show --format=%T`. Two blocked
+temporary-cleanup commands made no change before already-resolved exact task
+paths were removed successfully.
+
+Frontend typecheck/Vitest/build; WebExtension typecheck/tests/build; browser and
+real Chrome; native download; Auth0/OIDC/email; live game/source/model providers;
+composed-BFF penetration testing; hosted deployment; managed PostgreSQL;
+backup/restore/PITR; and Gate 2 are **OMITTED — NOT PASSED**.
+
+The current FastAPI application remains disconnected from PostgreSQL and
+filesystem-backed at exactly 30 operations and 30 health capabilities. It gains
+no signup/login/callback/session route, Cookie/CSRF, public schema, or health
+capability. AuthDB-2B remains descriptive, unapproved, unimplemented, not started,
+and without a final phase number; AuthDB-3/4, provider-neutral services, Auth0,
+BFF/React composition, report/project PostgreSQL persistence, filesystem
+migration, deployment, recovery, sources, and Gates 2–6 remain future.
+
+Local `main` fast-forwarded directly and the first push advanced only `main`.
+Fresh native/direct/GitHub reconciliation proved exact material metadata, 27
+paths, 4,306/110 statistics, ahead/behind `0/0`, and remote absence of the feature
+branch. This compact correction changes only this handoff and
+`docs/history/milestone_history.md`, titled
+`docs: record Phase 6G-G16M push status`; its own final pushed SHA is not self-
+recorded. The feature branch remains local-only. No PR, merge commit, force push,
+tag, Release, asset, or repository-metadata action occurred. Fixed v0.9 tag
+object `3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and latest Release 370723421
+remain unchanged, non-draft, non-prerelease, and asset-free. Delivery was
+authorized, but no executable tag or Release contract was part of this slice.
+
 ## Phase 6G-G16L — Verified Account Activation and Initial Session Issuance Contract Freeze
 
 Phase 6G-G16L is **Closed** as the approved docs-only/planning-only AuthDB-2

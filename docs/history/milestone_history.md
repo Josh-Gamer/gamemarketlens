@@ -29,6 +29,68 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G16M delivered
+
+G16M is **Closed** as the approved AuthDB-2A backend/database-security runtime
+slice. It started from pushed `main`
+`c227c5ee2fcd49a4d19aed49b3060dd2cb8078ee`, title
+`docs: record Phase 6G-G16L push status`, tree
+`7ea70d63a72109a5edbd2851dc308ecfb5344f17`, sole parent
+`720a84f7a2912701018afafd95538b37eb067477`. Native/direct/GitHub authority,
+clean worktrees, ahead/behind `0/0`, local-only branch ownership, and fixed v0.9
+authority agreed; pushed `main` did not move.
+
+The [G16M authority](../phase_6g_g16m_verified_self_registration_activation_and_first_application_session_foundation.md)
+implements G16L's exact AuthDB-2A first sub-slice at linear head `g16l0006`: one
+registration-control singleton, provider-neutral immutable request/result, one
+18-input/10-output function-only gateway, atomic verified absent-binding user/
+identity/first-session creation, durable replay, six bounded committed local
+failures, audit/linkage expansion, eleven new policies, exact ACL/SECURITY DEFINER
+hardening, and untouched-state-only downgrade. The database inventory is six
+revisions/tables, 65 columns, 30 indexes, 25 policies, seven functions, with
+role/login/membership/Engine counts unchanged at 8/5/3/5/4. FastAPI remains
+disconnected and filesystem-backed at exact 30/30; AuthDB-2B remains descriptive,
+unapproved, unimplemented, and without a final phase number.
+
+Material commit `9553f5d74cde38785cb72fc9ed832a525b3ac8a4`, title
+`feat: add verified self-registration activation`, tree
+`7debeb9202b1e2f8d4cfd4d42a196fb45e80e16b`, sole parent
+`c227c5ee2fcd49a4d19aed49b3060dd2cb8078ee`, changes 27 approved paths with
+4,306 insertions and 110 deletions. Five predecessor migrations and all protected
+production paths remain byte-identical. Complete material/static/privacy/scope/
+encoding/Markdown/link/mode/diff, Alembic, mapping no-drift, 30/30, and missing/
+unreachable database no-connect gates passed.
+
+Environment Setup/pip, Ruff 262, mypy 246, focused 147, independent clean and
+hostile full pytest 2,577/2,577 each, and clean/hostile seven-path/eight-output
+offline CLI passed. The PostgreSQL 18.6 verifier passed exact 6/65/30/25/7,
+complete historical and activation/replay/failure/concurrency/downgrade matrices,
+mandatory skips zero, and cleanup. All task database/container/volume/listener/
+image and external verification artifacts were removed.
+
+Pre-final corrections covered stale verifier naming/ACL/linkage fixtures, an
+ambiguous SQL status parameter, the new one-identity-per-user fixture contract,
+activation concurrency coverage, Alembic safe-output containment, and two Ruff
+lines; fresh owning and canonical gates passed. An invalid non-GUID offline root
+was safely rejected before fresh clean/hostile UUID-root passes. One discarded
+PowerShell tree read and two pre-execution-blocked cleanup commands made no
+repository or platform change; exact replacement reads and cleanup passed.
+
+Frontend/WebExtension, browser/real Chrome/download, Auth0/OIDC/email, live
+providers/models/sources, composed-BFF penetration, hosted deployment, managed
+PostgreSQL, backup/restore/PITR, and Gate 2 were **OMITTED — NOT PASSED**.
+
+Direct fast-forward delivery uses two `main`-only pushes with native/direct/
+GitHub reconciliation. The first push proved exact material metadata, 27 paths,
+4,306/110 statistics, ahead/behind `0/0`, and the feature branch remained local-
+only. This history and `PROJECT_HANDOFF.md` are the compact correction titled
+`docs: record Phase 6G-G16M push status`; its own final SHA is not self-recorded.
+No PR, merge commit, force push, tag, Release, asset, or metadata action occurred.
+Fixed v0.9 tag object `3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and latest Release 370723421 remain
+unchanged/non-draft/non-prerelease/asset-free. Delivery was authorized, but no
+executable tag or Release contract was part of this slice.
+
 ## Phase 6G-G16L delivered
 
 G16L is **Closed** as the approved docs-only/planning-only AuthDB-2 decomposition
