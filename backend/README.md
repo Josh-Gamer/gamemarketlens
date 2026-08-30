@@ -85,15 +85,16 @@ they do not authenticate a caller or accept invitation, session, or user
 lifecycle state. Authenticated, pre-auth, and operator Engines/pools remain
 distinct, caller-owned, and uncomposed. No operator function exists.
 
-[G16K](../docs/phase_6g_g16k_authentication_capability_oidc_attempt_and_minimal_security_audit_foundation.md)
-implements the exact G16J AuthDB-1 contract as linear Alembic head `g16j0005`:
-five revisions, five business tables, fourteen FORCE-RLS policies, six
-production functions, eight stable capability roles, five environment-login
-classes, and four distinct request/service Session pools. The canonical command
-remains `python -m tools.verification.postgresql_foundation` against one
-exclusive task-owned PostgreSQL 18.6+ database. This foundation remains
-uncomposed: current FastAPI creates no Engine or Session, opens no database
-connection, and remains filesystem-backed 30/30.
+[G16M](../docs/phase_6g_g16m_verified_self_registration_activation_and_first_application_session_foundation.md)
+implements the G16L AuthDB-2A first sub-slice as linear Alembic head `g16l0006`:
+six revisions, six business tables, 65 columns, 30 indexes, 25 FORCE-RLS
+policies, seven production functions, eight stable capability roles, five
+environment-login classes, and four distinct request/service Session pools. The
+canonical command remains `python -m tools.verification.postgresql_foundation`
+against one exclusive task-owned PostgreSQL 18.6+ database. This verified
+activation/first-session foundation remains uncomposed: current FastAPI creates
+no Engine or Session, opens no database connection, and remains filesystem-backed
+30/30. AuthDB-2B remains unapproved and not started.
 
 The current application still does not consume PostgreSQL. Current FastAPI
 constructs no Engine, Session, security factory, or UoW; startup remains

@@ -1092,3 +1092,13 @@ one first application session and defers existing-binding sign-in, repeat
 issuance, maximum, and eviction. G16H's Auth0, email-normalization, opaque-token,
 Cookie/CSRF, lifecycle, and BFF decisions remain future and unchanged. No
 AuthDB-2 object or authentication runtime is implemented.
+
+## Later G16M implementation relationship
+
+[G16M](phase_6g_g16m_verified_self_registration_activation_and_first_application_session_foundation.md)
+later implements the G16L AuthDB-2A first sub-slice at `g16l0006`: verified
+absent-binding activation, one user/identity/first session, durable replay, and
+bounded audit behind a function-only gateway. This does not change G16H's
+decision-time history or implement Auth0 verification, provider-neutral services,
+Cookie/CSRF, BFF routes, React account UX, account lifecycle, or hosted signup.
+AuthDB-2B remains unapproved and unimplemented.

@@ -133,6 +133,17 @@ remain a descriptive second sub-slice. G16L creates no migration or runtime
 artifact. Current head remains `g16j0005`, the application remains filesystem-
 backed at 30/30 with no authentication runtime, and all AuthDB-2 implementation
 remains separately approved, unimplemented, and not started.
+[Phase 6G-G16M](docs/phase_6g_g16m_verified_self_registration_activation_and_first_application_session_foundation.md)
+implements only the G16L AuthDB-2A first sub-slice as an uncomposed database/
+persistence foundation: linear head `g16l0006`, the registration-control
+singleton, verified absent-binding activation plus its first application session,
+durable exact replay and bounded local-failure audit, and function-only auth
+gateway access. Current head has six revisions, six business tables, 65 columns,
+30 indexes, 25 policies, and seven production functions. G16M adds no Auth0,
+BFF, Cookie/CSRF, route, health capability, or current-application PostgreSQL
+composition; the product remains filesystem-backed at exactly 30 operations and
+30 health capabilities. AuthDB-2B remains unapproved, unimplemented, not started,
+and without a final phase number.
 [Phase 6G-G13](docs/phase_6g_g13_v1_0_product_scope_local_first_operating_model_and_post_v1_hosted_postgresql_direction_freeze.md)
 is closed, retained historical planning authority and is superseded only for
 current v1.0 planning. The shipped product remains the unchanged local 30-operation/

@@ -7,6 +7,8 @@ from game_market_intel.storage.auth import (
     OidcAuthorizationAttemptConsumeResult,
     OidcAuthorizationAttemptCreateResult,
     OidcAuthorizationAttemptFailureResult,
+    VerifiedSelfRegistrationActivationRequest,
+    VerifiedSelfRegistrationActivationResult,
 )
 from game_market_intel.storage.postgresql.account_models import (
     SAFE_CLIENT_METADATA_MAX_BYTES,
@@ -27,9 +29,12 @@ from game_market_intel.storage.postgresql.auth_gateway import (
 )
 from game_market_intel.storage.postgresql.auth_models import (
     AUTH_DIGEST_BYTE_LENGTH,
+    AUTHENTICATION_CONTROL_SINGLETON_ID,
     OIDC_AUTHORIZATION_FAILURE_CATEGORIES,
     OIDC_AUTHORIZATION_INTENTS,
     SEALED_PKCE_ENVELOPE_BYTE_LENGTH,
+    SELF_REGISTRATION_ACTIVATION_FAILURE_CATEGORIES,
+    AuthenticationControlStateRow,
     OidcAuthorizationAttemptRow,
     SecurityAuditEventRow,
 )
@@ -88,11 +93,13 @@ from game_market_intel.storage.postgresql.unit_of_work import (
 
 __all__ = [
     "AUTH_DIGEST_BYTE_LENGTH",
+    "AUTHENTICATION_CONTROL_SINGLETON_ID",
     "SAFE_CLIENT_METADATA_MAX_BYTES",
     "TOKEN_HASH_BYTE_LENGTH",
     "USER_ROLES",
     "USER_STATUSES",
     "ApplicationSessionRow",
+    "AuthenticationControlStateRow",
     "AuthPersistenceGateway",
     "AuthPersistenceUnitOfWork",
     "AuthPostgresqlSessionFactory",
@@ -137,8 +144,11 @@ __all__ = [
     "PreAuthPostgresqlSessionFactory",
     "SCHEMA_OWNER_DATABASE_PRIVILEGE",
     "SEALED_PKCE_ENVELOPE_BYTE_LENGTH",
+    "SELF_REGISTRATION_ACTIVATION_FAILURE_CATEGORIES",
     "SecurityAuditEventRow",
     "UserRow",
+    "VerifiedSelfRegistrationActivationRequest",
+    "VerifiedSelfRegistrationActivationResult",
     "create_postgresql_engine",
     "create_postgresql_security_session_factories",
     "create_postgresql_session_factory",

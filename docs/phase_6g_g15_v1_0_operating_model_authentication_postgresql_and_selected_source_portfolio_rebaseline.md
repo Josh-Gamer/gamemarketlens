@@ -817,3 +817,12 @@ activation plus first-session `g16l0006` contract. It neither implements that
 revision nor changes Model H, the selected source portfolio, Gate 2, or the
 filesystem-backed 30/30 application. Existing-binding sign-in and repeat session
 issuance remain a descriptive, separately approved remainder.
+
+## Later G16M implementation relationship
+
+[G16M](phase_6g_g16m_verified_self_registration_activation_and_first_application_session_foundation.md)
+later implements only G16L's AuthDB-2A first sub-slice at `g16l0006` as an
+uncomposed database/persistence foundation. It does not alter Model H, the
+selected source portfolio, Gate 2, or the current filesystem-backed 30/30
+application, and it is not a hosted signup capability. AuthDB-2B and all BFF,
+Auth0, Cookie/CSRF, deployment, and account-experience work remain future.

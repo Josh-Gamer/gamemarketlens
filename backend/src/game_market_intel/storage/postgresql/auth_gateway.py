@@ -9,7 +9,17 @@ from datetime import UTC, datetime, timedelta
 from typing import TypeVar, cast
 from uuid import UUID
 
-from sqlalchemy import Boolean, DateTime, Integer, LargeBinary, Text, bindparam, text
+from sqlalchemy import (
+    BigInteger,
+    Boolean,
+    DateTime,
+    Integer,
+    LargeBinary,
+    Text,
+    bindparam,
+    text,
+)
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.dialects.postgresql import UUID as POSTGRESQL_UUID
 from sqlalchemy.engine import RowMapping
 from sqlalchemy.exc import SQLAlchemyError
@@ -25,6 +35,9 @@ from game_market_intel.storage.auth import (
     OidcAuthorizationFailureCategory,
     OidcAuthorizationFailureOutcome,
     OidcAuthorizationIntent,
+    VerifiedSelfRegistrationActivationOutcome,
+    VerifiedSelfRegistrationActivationRequest,
+    VerifiedSelfRegistrationActivationResult,
 )
 from game_market_intel.storage.persistence_errors import PersistenceValidationError
 from game_market_intel.storage.postgresql.error_translation import (
@@ -67,6 +80,18 @@ _CONSUME_KEYS = (
 )
 _FAILURE_KEYS = ("outcome", "failed_at", "replayed")
 _CLEANUP_KEYS = ("deleted_count",)
+_ACTIVATION_KEYS = (
+    "outcome",
+    "authorization_attempt_id",
+    "user_id",
+    "external_identity_id",
+    "session_id",
+    "activated_at",
+    "session_created_at",
+    "idle_expires_at",
+    "absolute_expires_at",
+    "replayed",
+)
 
 _CREATE_STATEMENT = (
     text(
@@ -196,6 +221,71 @@ SELECT * FROM gmi.cleanup_oidc_authorization_attempts(
         bindparam("p_max_rows", type_=Integer()),
     )
     .columns(deleted_count=Integer())
+)
+
+_ACTIVATION_STATEMENT = (
+    text(
+        """
+SELECT * FROM gmi.activate_verified_self_registered_account(
+    :p_authorization_attempt_id,
+    :p_provider_subject,
+    :p_normalized_email,
+    :p_identity_lock_key,
+    :p_email_lock_key,
+    :p_session_lock_key,
+    :p_user_id,
+    :p_external_identity_id,
+    :p_session_id,
+    :p_session_token_hash,
+    :p_activation_replay_digest,
+    :p_safe_client_metadata,
+    :p_observed_at,
+    :p_self_registration_completed_event_id,
+    :p_account_activated_event_id,
+    :p_session_issued_event_id,
+    :p_self_registration_failed_event_id,
+    :p_correlation_id
+)
+"""
+    )
+    .bindparams(
+        bindparam("p_authorization_attempt_id", type_=POSTGRESQL_UUID(as_uuid=True)),
+        bindparam("p_provider_subject", type_=Text()),
+        bindparam("p_normalized_email", type_=Text()),
+        bindparam("p_identity_lock_key", type_=BigInteger()),
+        bindparam("p_email_lock_key", type_=BigInteger()),
+        bindparam("p_session_lock_key", type_=BigInteger()),
+        bindparam("p_user_id", type_=POSTGRESQL_UUID(as_uuid=True)),
+        bindparam("p_external_identity_id", type_=POSTGRESQL_UUID(as_uuid=True)),
+        bindparam("p_session_id", type_=POSTGRESQL_UUID(as_uuid=True)),
+        bindparam("p_session_token_hash", type_=LargeBinary()),
+        bindparam("p_activation_replay_digest", type_=LargeBinary()),
+        bindparam("p_safe_client_metadata", type_=JSONB()),
+        bindparam("p_observed_at", type_=DateTime(timezone=True)),
+        bindparam(
+            "p_self_registration_completed_event_id",
+            type_=POSTGRESQL_UUID(as_uuid=True),
+        ),
+        bindparam("p_account_activated_event_id", type_=POSTGRESQL_UUID(as_uuid=True)),
+        bindparam("p_session_issued_event_id", type_=POSTGRESQL_UUID(as_uuid=True)),
+        bindparam(
+            "p_self_registration_failed_event_id",
+            type_=POSTGRESQL_UUID(as_uuid=True),
+        ),
+        bindparam("p_correlation_id", type_=POSTGRESQL_UUID(as_uuid=True)),
+    )
+    .columns(
+        outcome=Text(),
+        authorization_attempt_id=POSTGRESQL_UUID(as_uuid=True),
+        user_id=POSTGRESQL_UUID(as_uuid=True),
+        external_identity_id=POSTGRESQL_UUID(as_uuid=True),
+        session_id=POSTGRESQL_UUID(as_uuid=True),
+        activated_at=DateTime(timezone=True),
+        session_created_at=DateTime(timezone=True),
+        idle_expires_at=DateTime(timezone=True),
+        absolute_expires_at=DateTime(timezone=True),
+        replayed=Boolean(),
+    )
 )
 
 
@@ -337,6 +427,24 @@ def _project_cleanup(row: RowMapping) -> OidcAuthorizationAttemptCleanupResult:
     )
 
 
+def _project_activation(row: RowMapping) -> VerifiedSelfRegistrationActivationResult:
+    raw_outcome = row["outcome"]
+    if raw_outcome not in ("activated", "unavailable"):
+        raise PersistenceValidationError()
+    return VerifiedSelfRegistrationActivationResult(
+        outcome=cast(VerifiedSelfRegistrationActivationOutcome, raw_outcome),
+        authorization_attempt_id=_optional_uuid(row["authorization_attempt_id"]),
+        user_id=_optional_uuid(row["user_id"]),
+        external_identity_id=_optional_uuid(row["external_identity_id"]),
+        session_id=_optional_uuid(row["session_id"]),
+        activated_at=_optional_utc(row["activated_at"]),
+        session_created_at=_optional_utc(row["session_created_at"]),
+        idle_expires_at=_optional_utc(row["idle_expires_at"]),
+        absolute_expires_at=_optional_utc(row["absolute_expires_at"]),
+        replayed=_bool(row["replayed"]),
+    )
+
+
 def _validate_key_id(value: object) -> str:
     if type(value) is not str or _KEY_ID.fullmatch(value) is None:
         raise PersistenceValidationError()
@@ -350,7 +458,7 @@ def _validate_return_destination(value: object) -> str:
 
 
 class PostgresqlAuthPersistenceGateway:
-    """Invoke exactly four AuthDB-1 functions through one caller-owned Session."""
+    """Invoke the bounded auth functions through one caller-owned Session."""
 
     __slots__ = ("_active_guard", "_session")
 
@@ -378,6 +486,43 @@ class PostgresqlAuthPersistenceGateway:
             return projector(rows[0])
         except (KeyError, TypeError, ValueError):
             raise PersistenceValidationError() from None
+
+    def activate_verified_self_registered_account(
+        self,
+        request: VerifiedSelfRegistrationActivationRequest,
+    ) -> VerifiedSelfRegistrationActivationResult:
+        self._active_guard()
+        if type(request) is not VerifiedSelfRegistrationActivationRequest:
+            raise PersistenceValidationError()
+        return self._one(
+            _ACTIVATION_STATEMENT,
+            {
+                "p_authorization_attempt_id": request.authorization_attempt_id,
+                "p_provider_subject": request.provider_subject,
+                "p_normalized_email": request.normalized_email,
+                "p_identity_lock_key": request.identity_lock_key,
+                "p_email_lock_key": request.email_lock_key,
+                "p_session_lock_key": request.session_lock_key,
+                "p_user_id": request.user_id,
+                "p_external_identity_id": request.external_identity_id,
+                "p_session_id": request.session_id,
+                "p_session_token_hash": request.session_token_hash,
+                "p_activation_replay_digest": request.activation_replay_digest,
+                "p_safe_client_metadata": dict(request.safe_client_metadata),
+                "p_observed_at": request.observed_at,
+                "p_self_registration_completed_event_id": (
+                    request.self_registration_completed_event_id
+                ),
+                "p_account_activated_event_id": request.account_activated_event_id,
+                "p_session_issued_event_id": request.session_issued_event_id,
+                "p_self_registration_failed_event_id": (
+                    request.self_registration_failed_event_id
+                ),
+                "p_correlation_id": request.correlation_id,
+            },
+            _ACTIVATION_KEYS,
+            _project_activation,
+        )
 
     def create_oidc_authorization_attempt(
         self,

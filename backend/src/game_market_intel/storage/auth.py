@@ -1,10 +1,14 @@
-"""Provider-neutral AuthDB-1 persistence contracts and bounded projections."""
+"""Provider-neutral authentication persistence contracts and bounded projections."""
 
 from __future__ import annotations
 
+import json
+import math
+import unicodedata
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from types import TracebackType
+from types import MappingProxyType, TracebackType
 from typing import Literal, Protocol, Self
 from uuid import UUID
 
@@ -18,6 +22,18 @@ type OidcAuthorizationFailureCategory = Literal[
 ]
 type OidcAuthorizationConsumeOutcome = Literal["consumed", "unavailable"]
 type OidcAuthorizationFailureOutcome = Literal["failed", "unavailable"]
+type VerifiedSelfRegistrationActivationOutcome = Literal["activated", "unavailable"]
+type _JsonSafeScalar = str | int | float | bool | None
+
+_SIGNED_BIGINT_MIN = -(2**63)
+_SIGNED_BIGINT_MAX = 2**63 - 1
+_CLIENT_METADATA_KEYS = frozenset(
+    {"client_kind", "browser_family", "operating_system_family"}
+)
+_BROWSER_FAMILIES = frozenset({"chrome", "edge", "firefox", "safari", "other"})
+_OPERATING_SYSTEM_FAMILIES = frozenset(
+    {"windows", "macos", "linux", "ios", "android", "other"}
+)
 
 
 def _utc(value: datetime) -> datetime:
@@ -36,6 +52,210 @@ def _copy_bytes(value: bytes) -> bytes:
 
 def _optional_copy_bytes(value: bytes | None) -> bytes | None:
     return None if value is None else _copy_bytes(value)
+
+
+def _uuid(value: UUID) -> UUID:
+    if not isinstance(value, UUID):
+        raise ValueError("Auth persistence identifier is invalid.")
+    return value
+
+
+def _bounded_text(value: str, *, minimum: int, maximum: int) -> str:
+    if type(value) is not str or value != value.strip():
+        raise ValueError("Auth persistence text is invalid.")
+    try:
+        byte_length = len(value.encode("utf-8"))
+    except UnicodeEncodeError:
+        raise ValueError("Auth persistence text is invalid.") from None
+    if not minimum <= byte_length <= maximum or any(
+        unicodedata.category(character) == "Cc" for character in value
+    ):
+        raise ValueError("Auth persistence text is invalid.")
+    return value
+
+
+def _normalized_email(value: str) -> str:
+    normalized = _bounded_text(value, minimum=3, maximum=320)
+    if normalized.count("@") != 1:
+        raise ValueError("Normalized email is invalid.")
+    local, domain = normalized.split("@")
+    if (
+        not local
+        or not domain
+        or domain.startswith(".")
+        or domain.endswith(".")
+        or ".." in domain
+        or any(
+            character not in "abcdefghijklmnopqrstuvwxyz0123456789.-"
+            for character in domain
+        )
+    ):
+        raise ValueError("Normalized email is invalid.")
+    return normalized
+
+
+def _signed_bigint(value: int) -> int:
+    if type(value) is not int or not _SIGNED_BIGINT_MIN <= value <= _SIGNED_BIGINT_MAX:
+        raise ValueError("Auth persistence lock key is invalid.")
+    return value
+
+
+def _exact_bytes(value: bytes, length: int) -> bytes:
+    if type(value) is not bytes or len(value) != length:
+        raise ValueError("Auth persistence opaque bytes are invalid.")
+    return _copy_bytes(value)
+
+
+def _safe_client_metadata(
+    value: Mapping[str, _JsonSafeScalar],
+) -> Mapping[str, _JsonSafeScalar]:
+    if not isinstance(value, Mapping):
+        raise ValueError("Safe client metadata is invalid.")
+    copied: dict[str, _JsonSafeScalar] = {}
+    for key, item in value.items():
+        if type(key) is not str or key not in _CLIENT_METADATA_KEYS:
+            raise ValueError("Safe client metadata is invalid.")
+        if isinstance(item, (Mapping, list, tuple, set)):
+            raise ValueError("Safe client metadata is invalid.")
+        if type(item) is float and not math.isfinite(item):
+            raise ValueError("Safe client metadata is invalid.")
+        copied[key] = item
+    if copied.get("client_kind") != "browser":
+        raise ValueError("Safe client metadata is invalid.")
+    browser = copied.get("browser_family")
+    if browser is not None and (
+        type(browser) is not str or browser not in _BROWSER_FAMILIES
+    ):
+        raise ValueError("Safe client metadata is invalid.")
+    operating_system = copied.get("operating_system_family")
+    if operating_system is not None and (
+        type(operating_system) is not str
+        or operating_system not in _OPERATING_SYSTEM_FAMILIES
+    ):
+        raise ValueError("Safe client metadata is invalid.")
+    try:
+        encoded = json.dumps(
+            copied,
+            ensure_ascii=False,
+            allow_nan=False,
+            sort_keys=True,
+        ).encode("utf-8")
+    except (TypeError, ValueError, UnicodeEncodeError):
+        raise ValueError("Safe client metadata is invalid.") from None
+    if len(encoded) > 512:
+        raise ValueError("Safe client metadata is invalid.")
+    return MappingProxyType(copied)
+
+
+@dataclass(frozen=True, slots=True)
+class VerifiedSelfRegistrationActivationRequest:
+    """Validated opaque inputs for one absent-binding activation transaction."""
+
+    authorization_attempt_id: UUID = field(repr=False)
+    provider_subject: str = field(repr=False)
+    normalized_email: str = field(repr=False)
+    identity_lock_key: int = field(repr=False)
+    email_lock_key: int = field(repr=False)
+    session_lock_key: int = field(repr=False)
+    user_id: UUID = field(repr=False)
+    external_identity_id: UUID = field(repr=False)
+    session_id: UUID = field(repr=False)
+    session_token_hash: bytes = field(repr=False)
+    activation_replay_digest: bytes = field(repr=False)
+    safe_client_metadata: Mapping[str, _JsonSafeScalar] = field(repr=False)
+    observed_at: datetime = field(repr=False)
+    self_registration_completed_event_id: UUID = field(repr=False)
+    account_activated_event_id: UUID = field(repr=False)
+    session_issued_event_id: UUID = field(repr=False)
+    self_registration_failed_event_id: UUID = field(repr=False)
+    correlation_id: UUID = field(repr=False)
+
+    def __post_init__(self) -> None:
+        for name in (
+            "authorization_attempt_id",
+            "user_id",
+            "external_identity_id",
+            "session_id",
+            "self_registration_completed_event_id",
+            "account_activated_event_id",
+            "session_issued_event_id",
+            "self_registration_failed_event_id",
+            "correlation_id",
+        ):
+            object.__setattr__(self, name, _uuid(getattr(self, name)))
+        object.__setattr__(
+            self,
+            "provider_subject",
+            _bounded_text(self.provider_subject, minimum=1, maximum=512),
+        )
+        object.__setattr__(
+            self, "normalized_email", _normalized_email(self.normalized_email)
+        )
+        for name in ("identity_lock_key", "email_lock_key", "session_lock_key"):
+            object.__setattr__(self, name, _signed_bigint(getattr(self, name)))
+        object.__setattr__(
+            self, "session_token_hash", _exact_bytes(self.session_token_hash, 32)
+        )
+        object.__setattr__(
+            self,
+            "activation_replay_digest",
+            _exact_bytes(self.activation_replay_digest, 32),
+        )
+        object.__setattr__(
+            self,
+            "safe_client_metadata",
+            _safe_client_metadata(self.safe_client_metadata),
+        )
+        object.__setattr__(self, "observed_at", _utc(self.observed_at))
+
+
+@dataclass(frozen=True, slots=True)
+class VerifiedSelfRegistrationActivationResult:
+    """Bounded activation success or generic unavailable projection."""
+
+    outcome: VerifiedSelfRegistrationActivationOutcome
+    authorization_attempt_id: UUID | None = field(repr=False)
+    user_id: UUID | None = field(repr=False)
+    external_identity_id: UUID | None = field(repr=False)
+    session_id: UUID | None = field(repr=False)
+    activated_at: datetime | None
+    session_created_at: datetime | None
+    idle_expires_at: datetime | None
+    absolute_expires_at: datetime | None
+    replayed: bool
+
+    def __post_init__(self) -> None:
+        if type(self.replayed) is not bool:
+            raise ValueError("Activation replay state is invalid.")
+        identifiers = (
+            self.authorization_attempt_id,
+            self.user_id,
+            self.external_identity_id,
+            self.session_id,
+        )
+        timestamps = (
+            self.activated_at,
+            self.session_created_at,
+            self.idle_expires_at,
+            self.absolute_expires_at,
+        )
+        if self.outcome == "activated":
+            if any(value is None for value in identifiers + timestamps):
+                raise ValueError("Activated result must be complete.")
+            for value in identifiers:
+                _uuid(value)  # type: ignore[arg-type]
+            for name in (
+                "activated_at",
+                "session_created_at",
+                "idle_expires_at",
+                "absolute_expires_at",
+            ):
+                object.__setattr__(self, name, _utc(getattr(self, name)))
+        elif self.outcome == "unavailable":
+            if any(value is not None for value in identifiers + timestamps):
+                raise ValueError("Unavailable activation result must be empty.")
+        else:
+            raise ValueError("Activation outcome is invalid.")
 
 
 @dataclass(frozen=True, slots=True)
@@ -140,6 +360,11 @@ class OidcAuthorizationAttemptCleanupResult:
 
 
 class AuthPersistenceGateway(Protocol):
+    def activate_verified_self_registered_account(
+        self,
+        request: VerifiedSelfRegistrationActivationRequest,
+    ) -> VerifiedSelfRegistrationActivationResult: ...
+
     def create_oidc_authorization_attempt(
         self,
         *,

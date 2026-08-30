@@ -87,6 +87,15 @@ class ExternalIdentityRow(PostgresqlBase):
             "subject",
             name="uq_external_identities_issuer_subject",
         ),
+        UniqueConstraint(
+            "user_id",
+            name="uq_external_identities_user_id",
+        ),
+        UniqueConstraint(
+            "normalized_email",
+            name="uq_external_identities_normalized_email",
+            postgresql_nulls_not_distinct=False,
+        ),
         CheckConstraint(
             "issuer = btrim(issuer) AND char_length(issuer) BETWEEN 1 AND 2048",
             name="issuer_bounded",
@@ -108,6 +117,32 @@ class ExternalIdentityRow(PostgresqlBase):
         CheckConstraint(
             "last_seen_at >= created_at",
             name="last_seen_at_not_before_created_at",
+        ),
+        CheckConstraint(
+            "issuer = btrim(issuer) "
+            "AND octet_length(issuer) BETWEEN 1 AND 2048 "
+            "AND issuer !~ '[[:cntrl:]]'",
+            name="issuer_auth_lexical",
+        ),
+        CheckConstraint(
+            "subject = btrim(subject) "
+            "AND octet_length(subject) BETWEEN 1 AND 512 "
+            "AND subject !~ '[[:cntrl:]]'",
+            name="subject_auth_lexical",
+        ),
+        CheckConstraint(
+            "normalized_email IS NULL OR ("
+            "normalized_email = btrim(normalized_email) "
+            "AND octet_length(normalized_email) BETWEEN 3 AND 320 "
+            "AND normalized_email !~ '[[:cntrl:]]' "
+            "AND normalized_email ~ '^[^@]+@[a-z0-9.-]+$' "
+            "AND length(normalized_email) "
+            "- length(replace(normalized_email, '@', '')) = 1 "
+            "AND split_part(normalized_email, '@', 2) !~ '^\\.' "
+            "AND split_part(normalized_email, '@', 2) !~ '\\.$' "
+            "AND split_part(normalized_email, '@', 2) !~ '\\.\\.'"
+            ")",
+            name="normalized_email_auth_lexical",
         ),
         Index("ix_external_identities_user_id", "user_id"),
     )

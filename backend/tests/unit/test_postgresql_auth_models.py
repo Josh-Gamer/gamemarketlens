@@ -6,8 +6,12 @@ from sqlalchemy.orm import RelationshipProperty
 
 from game_market_intel.storage.postgresql import (
     AUTH_DIGEST_BYTE_LENGTH,
+    AUTHENTICATION_CONTROL_SINGLETON_ID,
+    OIDC_AUTHORIZATION_FAILURE_CATEGORIES,
     POSTGRESQL_METADATA,
     SEALED_PKCE_ENVELOPE_BYTE_LENGTH,
+    SELF_REGISTRATION_ACTIVATION_FAILURE_CATEGORIES,
+    AuthenticationControlStateRow,
     OidcAuthorizationAttemptRow,
     SecurityAuditEventRow,
 )
@@ -16,7 +20,40 @@ from game_market_intel.storage.postgresql import (
 def test_auth_mappings_have_exact_tables_and_columns() -> None:
     assert AUTH_DIGEST_BYTE_LENGTH == 32
     assert SEALED_PKCE_ENVELOPE_BYTE_LENGTH == 61
+    assert AUTHENTICATION_CONTROL_SINGLETON_ID == 1
+    assert OIDC_AUTHORIZATION_FAILURE_CATEGORIES == (
+        "expired",
+        "state_mismatch",
+        "callback_rejected",
+        "provider_unavailable",
+        "provider_rejected",
+        "token_validation_failed",
+        "sealed_verifier_unavailable",
+        "registration_paused",
+        "activation_intent_rejected",
+        "identity_conflict",
+        "normalized_email_conflict",
+        "account_unavailable",
+        "session_issuance_conflict",
+    )
+    assert SELF_REGISTRATION_ACTIVATION_FAILURE_CATEGORIES == (
+        "registration_paused",
+        "activation_intent_rejected",
+        "identity_conflict",
+        "normalized_email_conflict",
+        "account_unavailable",
+        "session_issuance_conflict",
+    )
     expected = {
+        "authentication_control_state": (
+            "singleton_id",
+            "registration_enabled",
+            "version",
+            "created_at",
+            "changed_at",
+            "changed_by",
+            "change_reason",
+        ),
         "oidc_authorization_attempts": (
             "authorization_attempt_id",
             "handle_digest",
@@ -35,6 +72,10 @@ def test_auth_mappings_have_exact_tables_and_columns() -> None:
             "failed_at",
             "failure_category",
             "correlation_id",
+            "activation_user_id",
+            "activation_external_identity_id",
+            "activation_session_id",
+            "activation_replay_digest",
         ),
         "security_audit_events": (
             "security_audit_event_id",
@@ -46,6 +87,9 @@ def test_auth_mappings_have_exact_tables_and_columns() -> None:
             "provider_alias",
             "intent",
             "correlation_id",
+            "subject_user_id",
+            "external_identity_id",
+            "application_session_id",
         ),
     }
     for name, columns in expected.items():
@@ -81,6 +125,8 @@ def test_attempt_indexes_uniques_checks_and_binary_types_are_exact() -> None:
     )
     assert "octet_length(sealed_pkce_verifier) = 61" in checks
     assert "get_byte(sealed_pkce_verifier, 0) = 1" in checks
+    assert "octet_length(activation_replay_digest) = 32" in checks
+    assert "activation_user_id IS NOT NULL" in checks
     for column in (
         "handle_digest",
         "state_digest",
@@ -101,10 +147,39 @@ def test_audit_is_minimal_append_only_shape_without_relationships_or_foreign_key
         "ix_security_audit_events_correlation",
         "ix_security_audit_events_attempt",
         "ix_security_audit_events_name",
+        "ix_security_audit_events_subject_user",
+        "ix_security_audit_events_external_identity",
+        "ix_security_audit_events_application_session",
     }
-    for mapped in (OidcAuthorizationAttemptRow, SecurityAuditEventRow):
+    for mapped in (
+        AuthenticationControlStateRow,
+        OidcAuthorizationAttemptRow,
+        SecurityAuditEventRow,
+    ):
         assert not any(
             isinstance(attribute, RelationshipProperty)
             for attribute in mapped.__mapper__.attrs
         )
         assert all(column.default is None for column in mapped.__table__.columns)
+        assert all(column.server_default is None for column in mapped.__table__.columns)
+
+
+def test_registration_control_singleton_shape_and_constraints_are_exact() -> None:
+    table = AuthenticationControlStateRow.__table__
+    assert isinstance(table, Table)
+    assert not table.foreign_keys
+    assert not table.indexes
+    assert {constraint.name for constraint in table.constraints} == {
+        "pk_authentication_control_state",
+        "ck_authentication_control_state_singleton",
+        "ck_authentication_control_state_version",
+        "ck_authentication_control_state_time",
+        "ck_authentication_control_state_change",
+    }
+    checks = {
+        constraint.name: str(constraint.sqltext)
+        for constraint in table.constraints
+        if isinstance(constraint, CheckConstraint)
+    }
+    assert "singleton_id = 1" in checks["ck_authentication_control_state_singleton"]
+    assert "version >= 1" in checks["ck_authentication_control_state_version"]

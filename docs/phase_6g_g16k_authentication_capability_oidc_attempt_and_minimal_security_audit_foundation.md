@@ -219,3 +219,13 @@ It does not alter G16K evidence or current `g16j0005`: G16K remains the
 implemented/uncomposed AuthDB-1 foundation, while possible `g16l0006` remains
 unimplemented. Existing-binding sign-in and repeat-session issuance are deferred
 beyond the selected first sub-slice; no authentication runtime is approved.
+
+## 33. Later G16M implementation relationship
+
+[G16M](phase_6g_g16m_verified_self_registration_activation_and_first_application_session_foundation.md)
+later implements only the G16L AuthDB-2A first sub-slice as linear child
+`g16l0006`. G16K's `g16j0005`, five-revision/five-table/14-policy/six-function
+counts and verification remain immutable historical checkpoint evidence. G16M
+adds a registration-control singleton, the verified activation/first-session
+function and private gateway surface, but remains uncomposed; the current
+application stays filesystem-backed 30/30 and AuthDB-2B remains unapproved.

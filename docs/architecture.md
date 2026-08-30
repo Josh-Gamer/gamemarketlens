@@ -525,7 +525,7 @@ flowchart TD
     REACT --> BFF["FastAPI BFF auth composition<br/>future / unimplemented"]
     BFF --> AUTH0["Auth0 Customer Identity Cloud<br/>selected / unconfigured"]
     BFF --> PREAUTH["G16G pre-auth pool/functions<br/>implemented lookup; future composition"]
-    BFF --> AUTHMUT["G16K auth-mutation pool/functions<br/>implemented / uncomposed"]
+    BFF --> AUTHMUT["G16M auth activation pool/function<br/>implemented / uncomposed"]
     BFF --> AUTHUOW["Authenticated pool/UoW<br/>implemented foundation; future composition"]
     SECRET["Secret manager<br/>future / vendor unselected"] --> BFF
     SECRET --> AUTH0
@@ -534,7 +534,7 @@ flowchart TD
     CREATE["Create account"] --> HOSTED["Auth0 email/password + verification"]
     HOSTED --> CALLBACK["OIDC code + PKCE callback"]
     CALLBACK --> IDLOOKUP["Pre-auth issuer+subject lookup"]
-    IDLOOKUP --> ACTIVATE["Future atomic verified activation"]
+    IDLOOKUP --> ACTIVATE["G16M atomic verified activation<br/>implemented / uncomposed"]
     ACTIVATE --> SESSION["Future opaque session + Cookie/CSRF"]
     SESSION --> AUTHUOW
 
@@ -561,7 +561,7 @@ mutation, application-session lookup, Cookie/CSRF, or authenticated PostgreSQL
 UoW. All nodes above that are marked future remain unimplemented and require
 separately approved runtime slices.
 
-### Implemented G16K AuthDB-1 foundation — uncomposed
+### Implemented G16M AuthDB-2A foundation — uncomposed
 
 [Phase 6G-G16J](phase_6g_g16j_authentication_database_mutation_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
 rejects a single broad G16H database implementation and freezes four sequential
@@ -572,7 +572,7 @@ flowchart LR
     H["G16H authentication architecture<br/>Closed planning"] --> J["G16J AuthDB decomposition<br/>Closed planning"]
     J --> A1["G16K AuthDB-1 attempt and minimal audit foundation<br/>implemented / uncomposed"]
     A1 --> L["G16L AuthDB-2 split and first contract<br/>Closed planning / no runtime"]
-    L --> A2A["AuthDB-2A verified first activation + first session<br/>unapproved / unimplemented"]
+    L --> A2A["G16M AuthDB-2A verified first activation + first session<br/>implemented / uncomposed"]
     A2A --> A2B["AuthDB-2B existing binding + repeat issuance<br/>descriptive / unapproved"]
     A2B --> A3["AuthDB-3 application-session lifecycle<br/>unapproved / unimplemented"]
     A3 --> A4["AuthDB-4 provider events, account lifecycle,<br/>and operator controls<br/>unapproved / unimplemented"]
@@ -606,8 +606,15 @@ later selects a two-sub-slice AuthDB-2 decomposition and freezes only the first
 future child, `g16l0006`: absent-binding verified self-registration, one user,
 one identity, one first session, attempt completion, and bounded audit. Existing-
 binding sign-in, repeat issuance, the ten-session maximum, and eviction remain a
-descriptive second sub-slice. This is planning only: `g16l0006`, its control
-table, activation function, Python surface, and verification do not exist.
+descriptive second sub-slice. G16M later implements exactly this first sub-slice
+at `g16l0006`: one registration-control singleton, verified absent-binding
+activation, one user, one identity, one first session, completion/replay linkage,
+bounded audit, eleven additional FORCE-RLS policies, and one function-only
+activation gateway. The future-head inventory is six revisions, six tables, 65
+columns, 30 indexes, 25 policies, and seven functions. It remains disconnected
+from the current FastAPI graph. AuthDB-2B, AuthDB-3/4, provider-neutral services,
+Auth0 integration, BFF composition, and React account UX remain future and
+unimplemented.
 
 ## Delivery layers
 

@@ -828,3 +828,14 @@ No feature branch is pushed. No PR, merge commit, force push, tag, Release,
 asset, or repository-metadata action occurs. No implementation prompt is
 generated. Delivery was authorized, but no executable tag or Release contract
 was part of this slice.
+
+## 35. Later G16M implementation relationship
+
+[G16M](phase_6g_g16m_verified_self_registration_activation_and_first_application_session_foundation.md)
+later implements this document's exact AuthDB-2A contract at the frozen
+`g16l0006` identity. G16L remains Closed planning/decomposition authority and its
+decision-time planning-only statements remain historical. G16M remains an
+uncomposed database/persistence foundation: the current application stays
+filesystem-backed 30/30, while existing-binding sign-in, repeat issuance, the
+ten-session maximum, eviction, and all AuthDB-2B runtime remain descriptive,
+unapproved, unimplemented, and without a final phase number.

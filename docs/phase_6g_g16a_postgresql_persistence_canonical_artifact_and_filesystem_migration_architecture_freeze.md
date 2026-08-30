@@ -666,3 +666,12 @@ child of current `g16j0005`. It freezes only the AuthDB-2A activation/first-
 session boundary and leaves existing-binding/repeat issuance descriptive. No
 migration is created, and G16A's report/project canonical-artifact, filesystem-
 migration, cutover, backup, and recovery authority is unchanged.
+
+## Later G16M subordinate implementation relationship
+
+[G16M](phase_6g_g16m_verified_self_registration_activation_and_first_application_session_foundation.md)
+later implements only the G16L AuthDB-2A `g16l0006` database/persistence
+foundation. It leaves G16A's report/project canonical artifacts, filesystem
+migration, cutover, backup/restore/PITR, and deployment contracts unchanged.
+The current application remains filesystem-backed 30/30 and AuthDB-2B remains
+unapproved and unimplemented.

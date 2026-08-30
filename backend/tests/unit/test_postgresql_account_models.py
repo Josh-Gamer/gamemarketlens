@@ -77,14 +77,19 @@ EXPECTED_CONSTRAINT_NAMES = {
         "pk_users",
     },
     "external_identities": {
+        "ck_external_identities_issuer_auth_lexical",
         "ck_external_identities_issuer_bounded",
         "ck_external_identities_last_seen_at_not_before_created_at",
+        "ck_external_identities_normalized_email_auth_lexical",
         "ck_external_identities_normalized_email_bounded",
+        "ck_external_identities_subject_auth_lexical",
         "ck_external_identities_subject_bounded",
         "ck_external_identities_verified_email_present",
         "fk_external_identities_user_id_users",
         "pk_external_identities",
         "uq_external_identities_issuer_subject",
+        "uq_external_identities_normalized_email",
+        "uq_external_identities_user_id",
     },
     "application_sessions": {
         "ck_application_sessions_absolute_expires_at_after_created_at",
@@ -205,12 +210,23 @@ def test_relational_names_uniqueness_and_indexes_are_exact() -> None:
         if constraint.name == "uq_external_identities_issuer_subject"
     )
     assert tuple(identity_unique.columns.keys()) == ("issuer", "subject")
-    assert not any(
-        isinstance(constraint, UniqueConstraint)
-        and constraint.name is not None
-        and "email" in str(constraint.name)
-        and str(constraint.name).startswith("uq_")
+    identity_user_unique = next(
+        constraint
         for constraint in identity_table.constraints
+        if isinstance(constraint, UniqueConstraint)
+        if constraint.name == "uq_external_identities_user_id"
+    )
+    assert tuple(identity_user_unique.columns.keys()) == ("user_id",)
+    identity_email_unique = next(
+        constraint
+        for constraint in identity_table.constraints
+        if isinstance(constraint, UniqueConstraint)
+        if constraint.name == "uq_external_identities_normalized_email"
+    )
+    assert tuple(identity_email_unique.columns.keys()) == ("normalized_email",)
+    assert (
+        identity_email_unique.dialect_options["postgresql"]["nulls_not_distinct"]
+        is False
     )
     session_unique = next(
         constraint
@@ -241,6 +257,20 @@ def test_checks_cover_hash_width_and_bounded_json_object() -> None:
     assert (
         "octet_length(safe_client_metadata::text) <= 4096"
         in checks["ck_application_sessions_safe_client_metadata_size"]
+    )
+    for check_name in (
+        "ck_external_identities_issuer_auth_lexical",
+        "ck_external_identities_subject_auth_lexical",
+        "ck_external_identities_normalized_email_auth_lexical",
+    ):
+        assert "octet_length" in checks[check_name]
+        assert "[[:cntrl:]]" in checks[check_name]
+    normalized_email_check = checks[
+        "ck_external_identities_normalized_email_auth_lexical"
+    ]
+    assert "normalized_email ~ '^[^@]+@[a-z0-9.-]+$'" in normalized_email_check
+    assert "split_part(normalized_email, '@', 2) !~ '\\.\\.'" in (
+        normalized_email_check
     )
 
 

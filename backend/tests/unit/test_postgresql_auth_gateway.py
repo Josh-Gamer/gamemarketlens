@@ -8,6 +8,7 @@ import pytest
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
+from game_market_intel.storage.auth import VerifiedSelfRegistrationActivationRequest
 from game_market_intel.storage.persistence_errors import (
     PersistenceUnavailableError,
     PersistenceValidationError,
@@ -42,6 +43,137 @@ def _create_arguments() -> dict[str, object]:
         "authorization_started_event_id": uuid4(),
         "self_registration_started_event_id": uuid4(),
     }
+
+
+def _activation_request() -> VerifiedSelfRegistrationActivationRequest:
+    return VerifiedSelfRegistrationActivationRequest(
+        authorization_attempt_id=uuid4(),
+        provider_subject="provider-subject",
+        normalized_email="player@example.invalid",
+        identity_lock_key=11,
+        email_lock_key=12,
+        session_lock_key=13,
+        user_id=uuid4(),
+        external_identity_id=uuid4(),
+        session_id=uuid4(),
+        session_token_hash=b"t" * 32,
+        activation_replay_digest=b"r" * 32,
+        safe_client_metadata={"client_kind": "browser"},
+        observed_at=datetime(2026, 8, 30, tzinfo=UTC),
+        self_registration_completed_event_id=uuid4(),
+        account_activated_event_id=uuid4(),
+        session_issued_event_id=uuid4(),
+        self_registration_failed_event_id=uuid4(),
+        correlation_id=uuid4(),
+    )
+
+
+def test_activation_invokes_one_exact_function_and_projects_exact_row() -> None:
+    request = _activation_request()
+    row = {
+        "outcome": "activated",
+        "authorization_attempt_id": request.authorization_attempt_id,
+        "user_id": request.user_id,
+        "external_identity_id": request.external_identity_id,
+        "session_id": request.session_id,
+        "activated_at": request.observed_at,
+        "session_created_at": request.observed_at,
+        "idle_expires_at": request.observed_at + timedelta(hours=12),
+        "absolute_expires_at": request.observed_at + timedelta(days=30),
+        "replayed": False,
+    }
+    session = _session_with_row(row)
+    guard = Mock()
+    result = PostgresqlAuthPersistenceGateway(
+        session, guard
+    ).activate_verified_self_registered_account(request)
+
+    assert result.outcome == "activated"
+    assert result.user_id == request.user_id
+    guard.assert_called_once_with()
+    statement, parameters = session.execute.call_args.args
+    rendered = str(statement)
+    assert rendered.count("gmi.activate_verified_self_registered_account") == 1
+    assert "INSERT" not in rendered.upper()
+    assert tuple(parameters) == (
+        "p_authorization_attempt_id",
+        "p_provider_subject",
+        "p_normalized_email",
+        "p_identity_lock_key",
+        "p_email_lock_key",
+        "p_session_lock_key",
+        "p_user_id",
+        "p_external_identity_id",
+        "p_session_id",
+        "p_session_token_hash",
+        "p_activation_replay_digest",
+        "p_safe_client_metadata",
+        "p_observed_at",
+        "p_self_registration_completed_event_id",
+        "p_account_activated_event_id",
+        "p_session_issued_event_id",
+        "p_self_registration_failed_event_id",
+        "p_correlation_id",
+    )
+    assert parameters["p_safe_client_metadata"] == {"client_kind": "browser"}
+
+
+def test_activation_unavailable_projection_and_validation_precede_session() -> None:
+    session = _session_with_row(
+        {"outcome": "unavailable"}
+        | dict.fromkeys(
+            (
+                "authorization_attempt_id",
+                "user_id",
+                "external_identity_id",
+                "session_id",
+                "activated_at",
+                "session_created_at",
+                "idle_expires_at",
+                "absolute_expires_at",
+            )
+        )
+        | {"replayed": False}
+    )
+    gateway = PostgresqlAuthPersistenceGateway(session, Mock())
+    result = gateway.activate_verified_self_registered_account(_activation_request())
+    assert result.outcome == "unavailable"
+
+    untouched = MagicMock(spec=Session)
+    guarded = PostgresqlAuthPersistenceGateway(untouched, Mock())
+    with pytest.raises(PersistenceValidationError):
+        guarded.activate_verified_self_registered_account(object())  # type: ignore[arg-type]
+    untouched.execute.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "row_mutation",
+    (
+        {"outcome": "unexpected"},
+        {"user_id": "not-a-uuid"},
+        {"replayed": 1},
+        {"idle_expires_at": datetime(2026, 8, 30)},
+    ),
+)
+def test_activation_rejects_invalid_database_projection(
+    row_mutation: dict[str, object],
+) -> None:
+    request = _activation_request()
+    row = {
+        "outcome": "activated",
+        "authorization_attempt_id": request.authorization_attempt_id,
+        "user_id": request.user_id,
+        "external_identity_id": request.external_identity_id,
+        "session_id": request.session_id,
+        "activated_at": request.observed_at,
+        "session_created_at": request.observed_at,
+        "idle_expires_at": request.observed_at + timedelta(hours=12),
+        "absolute_expires_at": request.observed_at + timedelta(days=30),
+        "replayed": False,
+    } | row_mutation
+    gateway = PostgresqlAuthPersistenceGateway(_session_with_row(row), Mock())
+    with pytest.raises(PersistenceValidationError):
+        gateway.activate_verified_self_registered_account(request)
 
 
 def test_create_invokes_one_fully_qualified_function_and_projects_exact_row() -> None:

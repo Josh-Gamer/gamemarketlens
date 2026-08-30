@@ -1111,3 +1111,11 @@ registration, one user/identity/first-session transaction, attempt completion,
 and bounded audit. Existing-binding sign-in, repeat issuance, the ten-session
 maximum, and eviction remain a descriptive unapproved second sub-slice. Current
 head remains `g16j0005`; no AuthDB-2 runtime is implemented or started.
+
+## 37. Later G16M AuthDB-2A implementation
+
+[G16M](phase_6g_g16m_verified_self_registration_activation_and_first_application_session_foundation.md)
+later implements only G16L's exact first sub-slice as linear child `g16l0006`.
+G16J remains Closed historical decomposition authority and its AuthDB-1 decision-
+time statements remain unchanged. G16M is uncomposed and does not approve or
+implement AuthDB-2B, AuthDB-3/4, provider services, Auth0, or the FastAPI BFF.

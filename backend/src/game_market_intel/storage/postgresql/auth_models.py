@@ -6,7 +6,16 @@ from datetime import datetime
 from typing import Final
 from uuid import UUID
 
-from sqlalchemy import CheckConstraint, Index, Text, UniqueConstraint, text
+from sqlalchemy import (
+    BigInteger,
+    Boolean,
+    CheckConstraint,
+    Index,
+    SmallInteger,
+    Text,
+    UniqueConstraint,
+    text,
+)
 from sqlalchemy.dialects.postgresql import BYTEA, TIMESTAMP
 from sqlalchemy.dialects.postgresql import UUID as POSTGRESQL_UUID
 from sqlalchemy.orm import Mapped, mapped_column
@@ -28,7 +37,60 @@ OIDC_AUTHORIZATION_FAILURE_CATEGORIES: Final = (
     "provider_rejected",
     "token_validation_failed",
     "sealed_verifier_unavailable",
+    "registration_paused",
+    "activation_intent_rejected",
+    "identity_conflict",
+    "normalized_email_conflict",
+    "account_unavailable",
+    "session_issuance_conflict",
 )
+SELF_REGISTRATION_ACTIVATION_FAILURE_CATEGORIES: Final = (
+    "registration_paused",
+    "activation_intent_rejected",
+    "identity_conflict",
+    "normalized_email_conflict",
+    "account_unavailable",
+    "session_issuance_conflict",
+)
+AUTHENTICATION_CONTROL_SINGLETON_ID: Final = 1
+
+
+class AuthenticationControlStateRow(PostgresqlBase):
+    """Private registration-control singleton owned by database migration state."""
+
+    __tablename__ = "authentication_control_state"
+    __table_args__ = (
+        CheckConstraint("singleton_id = 1", name="singleton"),
+        CheckConstraint("version >= 1", name="version"),
+        CheckConstraint(
+            "isfinite(created_at) AND isfinite(changed_at) "
+            "AND changed_at >= created_at",
+            name="time",
+        ),
+        CheckConstraint(
+            "(version = 1 AND changed_by IS NULL AND change_reason IS NULL "
+            "AND created_at = changed_at) OR (version > 1 "
+            "AND changed_by IS NOT NULL AND change_reason IS NOT NULL "
+            "AND change_reason = btrim(change_reason) "
+            "AND octet_length(change_reason) BETWEEN 1 AND 120 "
+            "AND change_reason !~ '[[:cntrl:]]')",
+            name="change",
+        ),
+    )
+
+    singleton_id: Mapped[int] = mapped_column(SmallInteger, primary_key=True)
+    registration_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    version: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        TIMESTAMP(timezone=True), nullable=False
+    )
+    changed_at: Mapped[datetime] = mapped_column(
+        TIMESTAMP(timezone=True), nullable=False
+    )
+    changed_by: Mapped[UUID | None] = mapped_column(
+        POSTGRESQL_UUID(as_uuid=True), nullable=True
+    )
+    change_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
 
 
 class OidcAuthorizationAttemptRow(PostgresqlBase):
@@ -113,8 +175,41 @@ class OidcAuthorizationAttemptRow(PostgresqlBase):
             "failure_category IS NULL OR failure_category IN ("
             "'expired', 'state_mismatch', 'callback_rejected', "
             "'provider_unavailable', 'provider_rejected', "
-            "'token_validation_failed', 'sealed_verifier_unavailable')",
+            "'token_validation_failed', 'sealed_verifier_unavailable', "
+            "'registration_paused', 'activation_intent_rejected', "
+            "'identity_conflict', 'normalized_email_conflict', "
+            "'account_unavailable', 'session_issuance_conflict')",
             name="failure_category",
+        ),
+        CheckConstraint(
+            "activation_replay_digest IS NULL "
+            "OR octet_length(activation_replay_digest) = 32",
+            name="activation_replay_digest_32",
+        ),
+        CheckConstraint(
+            "(completed_at IS NOT NULL "
+            "AND activation_user_id IS NOT NULL "
+            "AND activation_external_identity_id IS NOT NULL "
+            "AND activation_session_id IS NOT NULL "
+            "AND activation_replay_digest IS NOT NULL) "
+            "OR (failure_category IN ('registration_paused', "
+            "'activation_intent_rejected', 'identity_conflict', "
+            "'normalized_email_conflict', 'account_unavailable', "
+            "'session_issuance_conflict') AND completed_at IS NULL "
+            "AND activation_user_id IS NULL "
+            "AND activation_external_identity_id IS NULL "
+            "AND activation_session_id IS NULL "
+            "AND activation_replay_digest IS NOT NULL) "
+            "OR (completed_at IS NULL "
+            "AND (failure_category IS NULL OR failure_category NOT IN ("
+            "'registration_paused', 'activation_intent_rejected', "
+            "'identity_conflict', 'normalized_email_conflict', "
+            "'account_unavailable', 'session_issuance_conflict')) "
+            "AND activation_user_id IS NULL "
+            "AND activation_external_identity_id IS NULL "
+            "AND activation_session_id IS NULL "
+            "AND activation_replay_digest IS NULL)",
+            name="activation_linkage",
         ),
         Index(
             "uq_oidc_authorization_attempts_envelope_nonce",
@@ -195,6 +290,16 @@ class OidcAuthorizationAttemptRow(PostgresqlBase):
         POSTGRESQL_UUID(as_uuid=True),
         nullable=False,
     )
+    activation_user_id: Mapped[UUID | None] = mapped_column(
+        POSTGRESQL_UUID(as_uuid=True), nullable=True
+    )
+    activation_external_identity_id: Mapped[UUID | None] = mapped_column(
+        POSTGRESQL_UUID(as_uuid=True), nullable=True
+    )
+    activation_session_id: Mapped[UUID | None] = mapped_column(
+        POSTGRESQL_UUID(as_uuid=True), nullable=True
+    )
+    activation_replay_digest: Mapped[bytes | None] = mapped_column(BYTEA, nullable=True)
 
 
 class SecurityAuditEventRow(PostgresqlBase):
@@ -206,11 +311,14 @@ class SecurityAuditEventRow(PostgresqlBase):
         CheckConstraint(
             "event_name IN ('oidc_authorization_started', "
             "'self_registration_started', 'oidc_authorization_consumed', "
-            "'oidc_callback_failed')",
+            "'oidc_callback_failed', 'self_registration_completed', "
+            "'account_activated', 'session_issued', "
+            "'self_registration_failed')",
             name="name",
         ),
         CheckConstraint(
-            "outcome IN ('started', 'consumed', 'rejected', 'unavailable')",
+            "outcome IN ('started', 'consumed', 'rejected', 'unavailable', "
+            "'succeeded')",
             name="outcome",
         ),
         CheckConstraint(
@@ -225,7 +333,15 @@ class SecurityAuditEventRow(PostgresqlBase):
             "'token_validation_failed')) OR "
             "(event_name = 'oidc_callback_failed' AND outcome = 'unavailable' "
             "AND reason_code IN ('provider_unavailable', "
-            "'sealed_verifier_unavailable'))",
+            "'sealed_verifier_unavailable')) OR "
+            "(event_name IN ('self_registration_completed', "
+            "'account_activated', 'session_issued') "
+            "AND outcome = 'succeeded' AND reason_code IS NULL) OR "
+            "(event_name = 'self_registration_failed' "
+            "AND outcome = 'rejected' AND reason_code IN ("
+            "'registration_paused', 'activation_intent_rejected', "
+            "'identity_conflict', 'normalized_email_conflict', "
+            "'account_unavailable', 'session_issuance_conflict'))",
             name="reason",
         ),
         CheckConstraint("provider_alias = 'auth0'", name="provider"),
@@ -236,7 +352,10 @@ class SecurityAuditEventRow(PostgresqlBase):
             "'self_registration_started', 'oidc_authorization_consumed') "
             "OR intent IS NOT NULL) "
             "AND (event_name <> 'self_registration_started' "
-            "OR intent = 'sign_up')",
+            "OR intent = 'sign_up') "
+            "AND (event_name NOT IN ('self_registration_completed', "
+            "'account_activated', 'session_issued', "
+            "'self_registration_failed') OR intent = 'sign_up')",
             name="intent",
         ),
         CheckConstraint(
@@ -245,8 +364,37 @@ class SecurityAuditEventRow(PostgresqlBase):
             "OR authorization_attempt_id IS NOT NULL) "
             "AND (event_name <> 'oidc_callback_failed' "
             "OR authorization_attempt_id IS NOT NULL "
-            "OR reason_code = 'callback_rejected')",
+            "OR reason_code = 'callback_rejected') "
+            "AND (event_name NOT IN ('self_registration_completed', "
+            "'account_activated', 'session_issued', "
+            "'self_registration_failed') "
+            "OR authorization_attempt_id IS NOT NULL)",
             name="attempt",
+        ),
+        CheckConstraint(
+            "(event_name = 'self_registration_completed' "
+            "AND subject_user_id IS NOT NULL "
+            "AND external_identity_id IS NOT NULL "
+            "AND application_session_id IS NOT NULL) OR "
+            "(event_name = 'account_activated' "
+            "AND subject_user_id IS NOT NULL "
+            "AND external_identity_id IS NOT NULL "
+            "AND application_session_id IS NULL) OR "
+            "(event_name = 'session_issued' "
+            "AND subject_user_id IS NOT NULL "
+            "AND external_identity_id IS NULL "
+            "AND application_session_id IS NOT NULL) OR "
+            "(event_name = 'self_registration_failed' "
+            "AND subject_user_id IS NULL "
+            "AND external_identity_id IS NULL "
+            "AND application_session_id IS NULL) OR "
+            "(event_name NOT IN ('self_registration_completed', "
+            "'account_activated', 'session_issued', "
+            "'self_registration_failed') "
+            "AND subject_user_id IS NULL "
+            "AND external_identity_id IS NULL "
+            "AND application_session_id IS NULL)",
+            name="subject_links",
         ),
         Index(
             "ix_security_audit_events_occurred",
@@ -272,6 +420,27 @@ class SecurityAuditEventRow(PostgresqlBase):
             "occurred_at",
             "security_audit_event_id",
         ),
+        Index(
+            "ix_security_audit_events_subject_user",
+            "subject_user_id",
+            "occurred_at",
+            "security_audit_event_id",
+            postgresql_where=text("subject_user_id IS NOT NULL"),
+        ),
+        Index(
+            "ix_security_audit_events_external_identity",
+            "external_identity_id",
+            "occurred_at",
+            "security_audit_event_id",
+            postgresql_where=text("external_identity_id IS NOT NULL"),
+        ),
+        Index(
+            "ix_security_audit_events_application_session",
+            "application_session_id",
+            "occurred_at",
+            "security_audit_event_id",
+            postgresql_where=text("application_session_id IS NOT NULL"),
+        ),
     )
 
     security_audit_event_id: Mapped[UUID] = mapped_column(
@@ -294,4 +463,13 @@ class SecurityAuditEventRow(PostgresqlBase):
     correlation_id: Mapped[UUID] = mapped_column(
         POSTGRESQL_UUID(as_uuid=True),
         nullable=False,
+    )
+    subject_user_id: Mapped[UUID | None] = mapped_column(
+        POSTGRESQL_UUID(as_uuid=True), nullable=True
+    )
+    external_identity_id: Mapped[UUID | None] = mapped_column(
+        POSTGRESQL_UUID(as_uuid=True), nullable=True
+    )
+    application_session_id: Mapped[UUID | None] = mapped_column(
+        POSTGRESQL_UUID(as_uuid=True), nullable=True
     )
