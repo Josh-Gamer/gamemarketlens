@@ -1082,3 +1082,13 @@ later implements only the exact AuthDB-1 persistence/security foundation and
 advances the database head to `g16j0005`. G16H's Auth0, opaque-session,
 Cookie/CSRF, and account-lifecycle choices remain future composition; no provider
 request, login, registration, user, or session issuance is implemented.
+
+## Later G16L decomposition relationship
+
+[G16L](phase_6g_g16l_verified_account_activation_initial_session_issuance_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+later refines G16H's broad activation/session concepts into two AuthDB-2 sub-
+slices. It freezes future `g16l0006` for absent-binding verified activation plus
+one first application session and defers existing-binding sign-in, repeat
+issuance, maximum, and eviction. G16H's Auth0, email-normalization, opaque-token,
+Cookie/CSRF, lifecycle, and BFF decisions remain future and unchanged. No
+AuthDB-2 object or authentication runtime is implemented.

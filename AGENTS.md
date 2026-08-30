@@ -124,6 +124,15 @@ five business tables, fourteen policies, and six production functions. G16K
 adds no authentication runtime or application PostgreSQL composition; the
 product remains filesystem-backed at exactly 30 operations and 30 health
 capabilities. AuthDB-2 remains unapproved and not started.
+[Phase 6G-G16L](docs/phase_6g_g16l_verified_account_activation_initial_session_issuance_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+closes the docs-only AuthDB-2 decomposition and exact first-sub-slice contract.
+It selects Outcome B: future `g16l0006` would implement only verified absent-
+binding self-registration activation plus its first application session;
+existing-binding sign-in, repeat issuance, the ten-session maximum, and eviction
+remain a descriptive second sub-slice. G16L creates no migration or runtime
+artifact. Current head remains `g16j0005`, the application remains filesystem-
+backed at 30/30 with no authentication runtime, and all AuthDB-2 implementation
+remains separately approved, unimplemented, and not started.
 [Phase 6G-G13](docs/phase_6g_g13_v1_0_product_scope_local_first_operating_model_and_post_v1_hosted_postgresql_direction_freeze.md)
 is closed, retained historical planning authority and is superseded only for
 current v1.0 planning. The shipped product remains the unchanged local 30-operation/

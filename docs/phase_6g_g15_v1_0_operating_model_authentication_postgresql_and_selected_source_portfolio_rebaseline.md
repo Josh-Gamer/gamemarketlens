@@ -808,3 +808,12 @@ later implements only G16J's AuthDB-1 database/persistence foundation. This does
 not alter Model H, the selected source portfolio, the filesystem-backed 30/30
 application, or the decision-time facts in this document; it is not a login or
 registration capability.
+
+## Later G16L planning relationship
+
+[G16L](phase_6g_g16l_verified_account_activation_initial_session_issuance_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+later splits AuthDB-2 and freezes only the future verified absent-binding
+activation plus first-session `g16l0006` contract. It neither implements that
+revision nor changes Model H, the selected source portfolio, Gate 2, or the
+filesystem-backed 30/30 application. Existing-binding sign-in and repeat session
+issuance remain a descriptive, separately approved remainder.

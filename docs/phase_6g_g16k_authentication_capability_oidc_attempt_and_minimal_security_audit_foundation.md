@@ -210,3 +210,12 @@ NOT PASSED**.
 G16K uses direct fast-forward delivery with one material commit, one compact
 two-path pushed-status correction, and two `main`-only pushes. It creates no PR,
 tag, Release, asset, or repository-metadata change.
+
+## 32. Later G16L planning relationship
+
+[G16L](phase_6g_g16l_verified_account_activation_initial_session_issuance_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+later closes the planning-only AuthDB-2 split and exact first future contract.
+It does not alter G16K evidence or current `g16j0005`: G16K remains the
+implemented/uncomposed AuthDB-1 foundation, while possible `g16l0006` remains
+unimplemented. Existing-binding sign-in and repeat-session issuance are deferred
+beyond the selected first sub-slice; no authentication runtime is approved.

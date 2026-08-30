@@ -1101,3 +1101,13 @@ later implements AuthDB-1 exactly at the frozen `g16j0005` identity. G16J
 remains Closed planning authority and every decision-time statement above remains
 historical. G16K does not implement or approve AuthDB-2, AuthDB-3, or AuthDB-4;
 those slices remain unapproved and not started.
+
+## 36. Later G16L AuthDB-2 refinement
+
+[G16L](phase_6g_g16l_verified_account_activation_initial_session_issuance_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+later selects Outcome B and supersedes only G16J's broad descriptive AuthDB-2
+grouping. It freezes future `g16l0006` for absent-binding verified self-
+registration, one user/identity/first-session transaction, attempt completion,
+and bounded audit. Existing-binding sign-in, repeat issuance, the ten-session
+maximum, and eviction remain a descriptive unapproved second sub-slice. Current
+head remains `g16j0005`; no AuthDB-2 runtime is implemented or started.

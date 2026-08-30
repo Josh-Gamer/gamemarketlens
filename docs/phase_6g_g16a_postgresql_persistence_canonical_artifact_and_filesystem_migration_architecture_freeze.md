@@ -657,3 +657,12 @@ Delivery was authorized, but no executable tag or Release contract was part of t
 later implements the separately approved AuthDB-1 boundary at `g16j0005`. It
 remains uncomposed and does not change G16A's canonical-artifact or filesystem-
 migration decisions, nor does it provide user-facing authentication.
+
+## Later G16L subordinate migration-contract relationship
+
+[G16L](phase_6g_g16l_verified_account_activation_initial_session_issuance_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+is the subordinate planning-only authority for a possible linear `g16l0006`
+child of current `g16j0005`. It freezes only the AuthDB-2A activation/first-
+session boundary and leaves existing-binding/repeat issuance descriptive. No
+migration is created, and G16A's report/project canonical-artifact, filesystem-
+migration, cutover, backup, and recovery authority is unchanged.

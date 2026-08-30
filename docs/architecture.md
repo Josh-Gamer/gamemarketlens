@@ -571,8 +571,10 @@ runtime candidates without assigning final phase numbers:
 flowchart LR
     H["G16H authentication architecture<br/>Closed planning"] --> J["G16J AuthDB decomposition<br/>Closed planning"]
     J --> A1["G16K AuthDB-1 attempt and minimal audit foundation<br/>implemented / uncomposed"]
-    A1 --> A2["AuthDB-2 verified activation and initial session<br/>unapproved / unimplemented"]
-    A2 --> A3["AuthDB-3 application-session lifecycle<br/>unapproved / unimplemented"]
+    A1 --> L["G16L AuthDB-2 split and first contract<br/>Closed planning / no runtime"]
+    L --> A2A["AuthDB-2A verified first activation + first session<br/>unapproved / unimplemented"]
+    A2A --> A2B["AuthDB-2B existing binding + repeat issuance<br/>descriptive / unapproved"]
+    A2B --> A3["AuthDB-3 application-session lifecycle<br/>unapproved / unimplemented"]
     A3 --> A4["AuthDB-4 provider events, account lifecycle,<br/>and operator controls<br/>unapproved / unimplemented"]
     A4 --> SVC["Provider-neutral auth services<br/>future / unimplemented"]
     SVC --> ADAPTER["Auth0 adapter<br/>future / unimplemented"]
@@ -597,7 +599,15 @@ deletion, tombstones, registration controls, rate-limit or email-attempt tables,
 operator controls, report/project persistence, and deployment. The current
 invitation-free historical `g16i0004` checkpoint remains immutable; the current
 head is `g16j0005`. Filesystem stores, FastAPI 30/30 inventory, and the current
-application graph remain unchanged. AuthDB-2 remains unapproved and not started.
+application graph remain unchanged.
+
+[Phase 6G-G16L](phase_6g_g16l_verified_account_activation_initial_session_issuance_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+later selects a two-sub-slice AuthDB-2 decomposition and freezes only the first
+future child, `g16l0006`: absent-binding verified self-registration, one user,
+one identity, one first session, attempt completion, and bounded audit. Existing-
+binding sign-in, repeat issuance, the ten-session maximum, and eviction remain a
+descriptive second sub-slice. This is planning only: `g16l0006`, its control
+table, activation function, Python surface, and verification do not exist.
 
 ## Delivery layers
 
@@ -2472,16 +2482,19 @@ Under G15, OpenCritic, IsThereAnyDeal, and Gamalytic are conditional selected
 pre-v1.0 source targets. Each still requires an independent method, identity,
 commercial-use, attribution, caching/retention, offline, runtime, live-acceptance,
 and exit-strategy decision before inclusion. Auth0 Customer Identity Cloud and
-public verified-email self-registration are planning-selected by G16H;
-G16J freezes the four-part authentication-database sequence and exact future
-AuthDB-1 contract. AuthDB-1, authentication runtime, report/project PostgreSQL
-persistence, filesystem migration, hosted deployment, and all three sources
-remain unimplemented. The current local runtime is unchanged.
+public verified-email self-registration are planning-selected by G16H; G16J
+freezes the four-part authentication-database sequence, G16K implements only
+AuthDB-1 at current `g16j0005`, and G16L freezes the split AuthDB-2A future
+`g16l0006` contract without implementation. Authentication composition, every
+AuthDB-2 runtime, report/project PostgreSQL persistence, filesystem migration,
+hosted deployment, and all three sources remain unimplemented. The current local
+runtime is unchanged.
 
 Future work must arrive through separately approved bounded slices and keep
 delivery layers thin over shared services. Planning references include the
 [current Phase 6G-G15 product and operating-model authority](phase_6g_g15_v1_0_operating_model_authentication_postgresql_and_selected_source_portfolio_rebaseline.md),
 [the G16J authentication-database first-slice contract](phase_6g_g16j_authentication_database_mutation_critical_path_decomposition_and_exact_first_migration_contract_freeze.md),
+[the G16L verified-activation first-sub-slice contract](phase_6g_g16l_verified_account_activation_initial_session_issuance_critical_path_decomposition_and_exact_first_migration_contract_freeze.md),
 the [historical Phase 6G-G13 decision](phase_6g_g13_v1_0_product_scope_local_first_operating_model_and_post_v1_hosted_postgresql_direction_freeze.md),
 the [predecessor Phase 6G-G0 product north star](game_name_to_automatic_research_report_north_star_rebaseline_planning.md),
 [historical Phase 6B-B0 guided-autonomy boundary](game_name_first_product_north_star_autonomous_research_boundary_planning.md),

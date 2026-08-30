@@ -61,7 +61,10 @@ contract. [Phase 6G-G16K](docs/phase_6g_g16k_authentication_capability_oidc_atte
 implements its bounded AuthDB-1 persistence/security foundation at `g16j0005`,
 but does not connect it to FastAPI or provide login, registration, Cookie,
 session, or Auth0 behavior. The filesystem-backed 30/30 application remains
-current; AuthDB-2 is unapproved and not started.
+current. [Phase 6G-G16L](docs/phase_6g_g16l_verified_account_activation_initial_session_issuance_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+is the closed planning-only AuthDB-2 split and future `g16l0006` first-sub-slice
+contract; it implements no account activation or session behavior, and AuthDB-2
+runtime remains unapproved and not started.
 [G13](docs/phase_6g_g13_v1_0_product_scope_local_first_operating_model_and_post_v1_hosted_postgresql_direction_freeze.md)
 is retained as closed historical planning authority. The current shipped product
 remains the local runtime documented below; G15 planning is not implementation.
