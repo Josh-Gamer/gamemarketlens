@@ -10,6 +10,71 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G16L — Verified Account Activation and Initial Session Issuance Contract Freeze
+
+Phase 6G-G16L is **Closed** as the approved docs-only/planning-only AuthDB-2
+decomposition and exact first-sub-slice contract freeze. It started from pushed
+`main` `867f82b25745e740569d1affe8b4b90cf2d52f8f`, title
+`docs: record Phase 6G-G16K push status`, tree
+`712363e8314fedde703eb6007fdc7629bb5ee62d`, sole parent
+`2419521b7a1fe2e2988cc233d45b8cc07578dbe4`. Native/local/tracking/direct/
+GitHub authority, ahead/behind `0/0`, all accessible worktrees, branch ownership,
+and fixed v0.9 authority agreed; pushed `main` did not move before delivery.
+
+The G16K closure verdict is **Pass with non-blocking documentation alignment**:
+its implementation, migration, RLS/ACL, verifier, and current authority agree,
+while historical G16H/G16J pre-G16K wording is explicitly bounded by their later
+relationship sections. G16L selects Outcome B and the [G16L authority](docs/phase_6g_g16l_verified_account_activation_initial_session_issuance_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+freezes future `g16l0006` directly over current `g16j0005` for AuthDB-2A only:
+verified absent-binding `sign_up`, one user, one external identity, one first
+application session, attempt completion/replay, bounded local failure/audit, one
+seven-column registration-control table, seven appended columns, six indexes,
+eleven policies, and one hardened activation function: fourteen new columns in
+total. Its exact future inventory
+is six revisions, six business tables, 65 columns, 30 physical indexes, 25
+policies, seven functions, and unchanged role/login/membership/Engine counts of
+8/5/3/5/4.
+
+AuthDB-2B remains descriptive, unapproved, and without a revision identity. It
+retains existing-binding sign-in, verified-email snapshot update, repeat session
+issuance, the ten-active-session maximum, stable eviction, and associated audit/
+concurrency behavior. AuthDB-3/4, provider-neutral services, Auth0, FastAPI BFF,
+React, report/project PostgreSQL persistence, filesystem migration, deployment,
+recovery, selected sources, and Gates 2–6 remain outside G16L.
+
+Material commit `720a84f7a2912701018afafd95538b37eb067477`, title
+`docs: freeze verified activation database slice`, tree
+`733ec50addf51a2f937f352f1a48f29a5129883e`, sole parent
+`867f82b25745e740569d1affe8b4b90cf2d52f8f`, changes exactly nine approved
+documentation paths with 911 insertions and nine deletions. Complete diff,
+allowlist, staged/worktree equality, diff check, UTF-8/LF/whitespace, Markdown,
+Mermaid, links, official-source, count/signature/policy/grant/migration/downgrade/
+verifier, boundary, invitation-absence, privacy, path, secret, text, and file-mode
+static gates passed.
+
+Ruff, mypy, pytest, offline CLI, Alembic execution, PostgreSQL, Docker, frontend,
+WebExtension, browser/real Chrome/native download, Auth0/OIDC/email, live game/
+source/model providers, penetration testing, deployment, backup/restore/PITR,
+and Gate 2 were **OMITTED — NOT PASSED**. Historical G16K evidence was closure
+input, not G16L execution. No migration, Python, SQL, verifier, test,
+configuration, provider, route, Cookie, React, or deployment artifact changed.
+
+Local `main` fast-forwarded directly and the first push advanced only `main`.
+Fresh native/direct/GitHub reconciliation proved exact material metadata, nine
+paths, 911/9 statistics, and ahead/behind `0/0`. This compact correction changes
+only this handoff and `docs/history/milestone_history.md`, titled
+`docs: record Phase 6G-G16L push status`; its own final pushed SHA is not self-
+recorded. The feature branch remains local-only. No PR, merge commit, force push,
+tag, Release, asset, or repository-metadata action occurred.
+
+Current head remains `g16j0005`; `g16l0006` does not exist. FastAPI remains
+uncomposed and the product remains filesystem-backed at exactly 30 operations
+and 30 health capabilities. Fixed v0.9 tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and Release 370723421 remain
+unchanged, latest, non-draft, non-prerelease, and asset-free. Delivery was
+authorized, but no executable tag or Release contract was part of this slice.
+
 ## Phase 6G-G16K — Authentication Capability, OIDC Attempt, and Minimal Security-Audit Foundation
 
 Phase 6G-G16K is **Closed** as the approved AuthDB-1 backend/database-security

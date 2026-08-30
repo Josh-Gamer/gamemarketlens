@@ -29,6 +29,58 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G16L delivered
+
+G16L is **Closed** as the approved docs-only/planning-only AuthDB-2 decomposition
+and first-sub-slice contract freeze. It started from pushed `main`
+`867f82b25745e740569d1affe8b4b90cf2d52f8f`, title
+`docs: record Phase 6G-G16K push status`, tree
+`712363e8314fedde703eb6007fdc7629bb5ee62d`, sole parent
+`2419521b7a1fe2e2988cc233d45b8cc07578dbe4`. Native/direct/GitHub authority,
+clean worktrees, ahead/behind `0/0`, branch ownership, and fixed v0.9 authority
+agreed; pushed `main` did not move.
+
+G16K closed with **Pass with non-blocking documentation alignment**. G16L selects
+Outcome B: the [G16L authority](../phase_6g_g16l_verified_account_activation_initial_session_issuance_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+freezes future `g16l0006` over current `g16j0005` for verified absent-binding
+self-registration activation plus one first application session, exact attempt
+completion/replay, local failure/audit, registration control, and the minimum
+RLS/ACL/function/Python persistence foundation. The contracted future inventory
+is six revisions, six business tables, 65 columns, 30 physical indexes, 25
+policies, seven functions, with role/login/membership/Engine counts unchanged at
+8/5/3/5/4. AuthDB-2B remains descriptive and unapproved, retaining existing-
+binding sign-in, email refresh, repeat issuance, the ten-session maximum,
+eviction, and their audit/concurrency contract; AuthDB-3/4 and all composition
+remain future.
+
+Material commit `720a84f7a2912701018afafd95538b37eb067477`, title
+`docs: freeze verified activation database slice`, tree
+`733ec50addf51a2f937f352f1a48f29a5129883e`, sole parent
+`867f82b25745e740569d1affe8b4b90cf2d52f8f`, changes exactly nine approved
+documentation paths with 911 insertions and nine deletions. Complete diff/scope/
+blob, encoding/Markdown/link/Mermaid, authority, exact object/count/signature/
+policy/grant/migration/downgrade/verifier, boundary, privacy/secret/path, text,
+file-mode, and `git diff --check` gates passed.
+
+Ruff, mypy, pytest, offline CLI, Alembic execution, PostgreSQL, Docker, frontend/
+WebExtension/browser/Chrome/download, Auth0/OIDC/email, live providers/models/
+sources, penetration, deployment, backup/restore/PITR, and Gate 2 were **OMITTED
+— NOT PASSED**. Historical G16K verification was not rerun or claimed as G16L
+execution. G16L creates no migration, Python, SQL, test, verifier, configuration,
+provider, BFF, frontend, or deployment runtime artifact. Current head remains
+`g16j0005`; the application remains filesystem-backed at exact 30/30.
+
+Direct fast-forward delivery uses two `main`-only pushes with native/direct/
+GitHub reconciliation. The first push proved exact material metadata, nine paths,
+911/9 statistics, and ahead/behind `0/0`. This history and `PROJECT_HANDOFF.md`
+are the compact correction titled `docs: record Phase 6G-G16L push status`; its
+own final SHA is not self-recorded. The feature branch remains local-only; no PR,
+merge commit, force push, tag, Release, asset, or metadata action occurred. Fixed
+v0.9 tag object `3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and Release 370723421 remain
+unchanged/latest/non-draft/non-prerelease/asset-free. Delivery was authorized,
+but no executable tag or Release contract was part of this slice.
+
 ## Phase 6G-G16K delivered
 
 G16K is **Closed** as the approved AuthDB-1 backend/database-security runtime
