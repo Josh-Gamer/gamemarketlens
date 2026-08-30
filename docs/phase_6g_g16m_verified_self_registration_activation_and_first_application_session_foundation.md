@@ -46,12 +46,12 @@ The historical five revisions are byte-identical to their pushed authority.
 
 ## 6. Future/current inventory
 
-At the future PostgreSQL head the exact inventory is six revisions, six domain
-tables, 65 columns, 30 indexes, 25 FORCE-RLS policies, and seven production
-functions. The stable inventory remains eight capability roles, five
-environment-login classes, three capability-role memberships, five
-environment-login memberships, and four Engine/Session families. None of this
-changes the current application inventory of 30/30.
+At the current PostgreSQL head `g16l0006` the exact inventory is six revisions,
+six domain tables, 65 columns, 30 indexes, 25 FORCE-RLS policies, and seven
+production functions. The stable inventory remains eight capability roles, five
+environment-login classes, three capability-role memberships, five environment-
+login memberships, and four Engine/Session families. None of this changes the
+current application inventory of 30/30.
 
 ## 7. Provider-neutral request/result contracts
 
@@ -78,10 +78,11 @@ singleton identity, version, timestamp order, and coherent change metadata.
 
 ## 10. External-identity and normalized-email constraints
 
-The head adds exact unique constraints for one external identity per user and
-one non-null normalized email per external identity. Issuer/subject uniqueness
-remains authoritative. Lexical checks require the normalized email and provider
-subject to be trimmed, non-empty, and within their bounded mapping lengths.
+The head adds exact unique constraints for one external identity per user and at
+most one external identity for each equal non-null normalized email. Issuer/
+subject uniqueness remains authoritative. Lexical checks require the normalized
+email and provider subject to be trimmed, non-empty, and within their bounded
+mapping lengths.
 
 ## 11. User creation
 
@@ -98,7 +99,7 @@ cookies or enforce the future ten-session maximum.
 
 ## 13. Attempt completion and durable replay
 
-Successful activation completes the consumed `self_register` attempt and stores
+Successful activation completes the consumed `sign_up` attempt and stores
 the activated user, external identity, application session, and exact 32-byte
 replay digest. A matching replay returns the stored result with `replayed =
 true`; a different digest for that completed attempt fails closed as a
@@ -274,3 +275,13 @@ The approved path is one local-only feature branch, one material commit, direct
 fast-forward into local `main`, first push and reconciliation, then the compact
 two-file status correction and second push. No pull request, merge commit, force
 push, tag, Release, asset, or repository-metadata change belongs to G16M.
+
+## 35. Later G16N planning relationship
+
+[G16N](phase_6g_g16n_existing_binding_sign_in_repeat_application_session_issuance_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+later closes the planning-only decomposition of G16M's AuthDB-2B exclusion. It
+freezes future linear child `g16n0007` for existing-binding sign-in, repeat
+application-session issuance, and a hard maximum of ten active sessions without
+eviction. Eviction remains a descriptive, separately approved follow-on without
+a revision or final phase number. G16M's implemented `g16l0006` foundation and
+verification results remain unchanged; G16N creates no migration or runtime.

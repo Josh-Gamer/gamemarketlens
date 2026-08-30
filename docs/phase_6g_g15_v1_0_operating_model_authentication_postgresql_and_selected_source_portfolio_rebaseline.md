@@ -826,3 +826,12 @@ uncomposed database/persistence foundation. It does not alter Model H, the
 selected source portfolio, Gate 2, or the current filesystem-backed 30/30
 application, and it is not a hosted signup capability. AuthDB-2B and all BFF,
 Auth0, Cookie/CSRF, deployment, and account-experience work remain future.
+
+## Later G16N planning relationship
+
+[G16N](phase_6g_g16n_existing_binding_sign_in_repeat_application_session_issuance_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+later splits AuthDB-2B and freezes only future `g16n0007` for existing-binding
+sign-in, repeat application-session issuance, and a hard maximum of ten active
+sessions without eviction. Eviction remains a separately approved descriptive
+follow-on. G16N creates no migration or runtime and does not alter Model H, the
+selected source portfolio, Gate 2, or the filesystem-backed 30/30 application.

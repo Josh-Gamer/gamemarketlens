@@ -144,6 +144,17 @@ BFF, Cookie/CSRF, route, health capability, or current-application PostgreSQL
 composition; the product remains filesystem-backed at exactly 30 operations and
 30 health capabilities. AuthDB-2B remains unapproved, unimplemented, not started,
 and without a final phase number.
+[Phase 6G-G16N](docs/phase_6g_g16n_existing_binding_sign_in_repeat_application_session_issuance_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+closes the docs-only AuthDB-2B decomposition and exact first-migration contract.
+It selects Outcome B: future `g16n0007` would implement existing-binding sign-in
+and repeat application-session issuance with a hard maximum of ten active
+sessions and no eviction; eviction remains a descriptive, separately approved
+follow-on sub-slice without a final phase number. G16N creates no migration or
+runtime artifact. Current head remains `g16l0006` with six revisions, six
+business tables, 65 columns, 30 indexes, 25 policies, and seven production
+functions; the application remains filesystem-backed at exactly 30 operations
+and 30 health capabilities. All AuthDB-2B implementation remains unapproved,
+unimplemented, and not started.
 [Phase 6G-G13](docs/phase_6g_g13_v1_0_product_scope_local_first_operating_model_and_post_v1_hosted_postgresql_direction_freeze.md)
 is closed, retained historical planning authority and is superseded only for
 current v1.0 planning. The shipped product remains the unchanged local 30-operation/

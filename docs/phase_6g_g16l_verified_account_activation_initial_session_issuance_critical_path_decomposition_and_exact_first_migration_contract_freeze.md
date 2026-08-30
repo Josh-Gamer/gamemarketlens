@@ -839,3 +839,13 @@ uncomposed database/persistence foundation: the current application stays
 filesystem-backed 30/30, while existing-binding sign-in, repeat issuance, the
 ten-session maximum, eviction, and all AuthDB-2B runtime remain descriptive,
 unapproved, unimplemented, and without a final phase number.
+
+## 36. Later G16N AuthDB-2B refinement
+
+[G16N](phase_6g_g16n_existing_binding_sign_in_repeat_application_session_issuance_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+later selects Outcome B for G16L's descriptive second sub-slice. Future linear
+child `g16n0007` is frozen for existing-binding sign-in, repeat application-
+session issuance, and a hard maximum of ten active sessions without eviction.
+Eviction remains a separate descriptive, unapproved follow-on without a revision
+or final phase number. G16L's decision-time planning statements remain historical;
+G16N creates no runtime, and current head remains implemented `g16l0006`.

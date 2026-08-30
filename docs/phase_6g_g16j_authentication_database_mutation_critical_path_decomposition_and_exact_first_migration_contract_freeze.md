@@ -1119,3 +1119,13 @@ later implements only G16L's exact first sub-slice as linear child `g16l0006`.
 G16J remains Closed historical decomposition authority and its AuthDB-1 decision-
 time statements remain unchanged. G16M is uncomposed and does not approve or
 implement AuthDB-2B, AuthDB-3/4, provider services, Auth0, or the FastAPI BFF.
+
+## 38. Later G16N AuthDB-2B refinement
+
+[G16N](phase_6g_g16n_existing_binding_sign_in_repeat_application_session_issuance_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+later selects Outcome B and supersedes only the broad descriptive AuthDB-2B
+grouping. It freezes future `g16n0007` for existing-binding sign-in, repeat
+application-session issuance, and a hard maximum of ten active sessions with no
+eviction. Eviction remains a descriptive, unapproved follow-on without a
+revision or final phase number. Current head remains `g16l0006`; G16N creates no
+runtime and does not alter G16J's decision-time AuthDB-1 authority.

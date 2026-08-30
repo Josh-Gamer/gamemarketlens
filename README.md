@@ -66,8 +66,12 @@ is the closed planning-only AuthDB-2 split and future `g16l0006` first-sub-slice
 contract. [Phase 6G-G16M](docs/phase_6g_g16m_verified_self_registration_activation_and_first_application_session_foundation.md)
 implements that bounded first sub-slice as an uncomposed persistence/security
 foundation at `g16l0006`; it does not provide current signup, login, browser
-session, Cookie/CSRF, Auth0, or FastAPI behavior. AuthDB-2B remains unapproved and
-not started, and the filesystem-backed 30/30 application remains current.
+session, Cookie/CSRF, Auth0, or FastAPI behavior. [Phase 6G-G16N](docs/phase_6g_g16n_existing_binding_sign_in_repeat_application_session_issuance_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+is the closed planning-only AuthDB-2B split: future `g16n0007` is frozen for
+existing-binding sign-in, repeat issuance, and a hard ten-active-session maximum
+without eviction, while eviction remains a separate unapproved follow-on. G16N
+creates no runtime; current head remains `g16l0006`, and the filesystem-backed
+30/30 application remains current.
 [G13](docs/phase_6g_g13_v1_0_product_scope_local_first_operating_model_and_post_v1_hosted_postgresql_direction_freeze.md)
 is retained as closed historical planning authority. The current shipped product
 remains the local runtime documented below; G15 planning is not implementation.

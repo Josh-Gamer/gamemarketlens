@@ -573,8 +573,10 @@ flowchart LR
     J --> A1["G16K AuthDB-1 attempt and minimal audit foundation<br/>implemented / uncomposed"]
     A1 --> L["G16L AuthDB-2 split and first contract<br/>Closed planning / no runtime"]
     L --> A2A["G16M AuthDB-2A verified first activation + first session<br/>implemented / uncomposed"]
-    A2A --> A2B["AuthDB-2B existing binding + repeat issuance<br/>descriptive / unapproved"]
-    A2B --> A3["AuthDB-3 application-session lifecycle<br/>unapproved / unimplemented"]
+    A2A --> N["G16N AuthDB-2B split and first contract<br/>Closed planning / no runtime"]
+    N --> A2BH["Future g16n0007 existing binding + repeat issuance<br/>hard cap / no eviction / unapproved"]
+    A2BH --> A2BE["Eviction follow-on<br/>descriptive / unapproved"]
+    A2BE --> A3["AuthDB-3 application-session lifecycle<br/>unapproved / unimplemented"]
     A3 --> A4["AuthDB-4 provider events, account lifecycle,<br/>and operator controls<br/>unapproved / unimplemented"]
     A4 --> SVC["Provider-neutral auth services<br/>future / unimplemented"]
     SVC --> ADAPTER["Auth0 adapter<br/>future / unimplemented"]
@@ -598,7 +600,7 @@ user/identity/session creation, session lifecycle, provider receipts, account
 deletion, tombstones, registration controls, rate-limit or email-attempt tables,
 operator controls, report/project persistence, and deployment. The current
 invitation-free historical `g16i0004` checkpoint remains immutable; the current
-head is `g16j0005`. Filesystem stores, FastAPI 30/30 inventory, and the current
+head is `g16l0006`. Filesystem stores, FastAPI 30/30 inventory, and the current
 application graph remain unchanged.
 
 [Phase 6G-G16L](phase_6g_g16l_verified_account_activation_initial_session_issuance_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
@@ -610,10 +612,18 @@ descriptive second sub-slice. G16M later implements exactly this first sub-slice
 at `g16l0006`: one registration-control singleton, verified absent-binding
 activation, one user, one identity, one first session, completion/replay linkage,
 bounded audit, eleven additional FORCE-RLS policies, and one function-only
-activation gateway. The future-head inventory is six revisions, six tables, 65
+activation gateway. The current-head inventory is six revisions, six tables, 65
 columns, 30 indexes, 25 policies, and seven functions. It remains disconnected
-from the current FastAPI graph. AuthDB-2B, AuthDB-3/4, provider-neutral services,
-Auth0 integration, BFF composition, and React account UX remain future and
+from the current FastAPI graph.
+
+[Phase 6G-G16N](phase_6g_g16n_existing_binding_sign_in_repeat_application_session_issuance_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+later selects a second two-sub-slice decomposition. It freezes future linear
+child `g16n0007` for existing-binding sign-in, repeat application-session
+issuance, and a hard maximum of ten active sessions with no eviction. A later
+eviction-capable sub-slice remains descriptive, unapproved, unimplemented, and
+without a revision or final phase number. G16N is planning only: current head
+remains `g16l0006`, and AuthDB-2B, AuthDB-3/4, provider-neutral services, Auth0
+integration, BFF composition, and React account UX remain future and
 unimplemented.
 
 ## Delivery layers
@@ -2491,17 +2501,20 @@ commercial-use, attribution, caching/retention, offline, runtime, live-acceptanc
 and exit-strategy decision before inclusion. Auth0 Customer Identity Cloud and
 public verified-email self-registration are planning-selected by G16H; G16J
 freezes the four-part authentication-database sequence, G16K implements only
-AuthDB-1 at current `g16j0005`, and G16L freezes the split AuthDB-2A future
-`g16l0006` contract without implementation. Authentication composition, every
-AuthDB-2 runtime, report/project PostgreSQL persistence, filesystem migration,
-hosted deployment, and all three sources remain unimplemented. The current local
-runtime is unchanged.
+AuthDB-1 at `g16j0005`, G16L freezes the split AuthDB-2A contract, and G16M
+implements only that uncomposed database/persistence foundation at current
+`g16l0006`. G16N freezes future `g16n0007` for the hard-cap, no-eviction first
+AuthDB-2B sub-slice and leaves eviction separately unapproved. Authentication
+composition, every AuthDB-2B runtime, report/project PostgreSQL persistence,
+filesystem migration, hosted deployment, and all three sources remain
+unimplemented. The current local runtime is unchanged.
 
 Future work must arrive through separately approved bounded slices and keep
 delivery layers thin over shared services. Planning references include the
 [current Phase 6G-G15 product and operating-model authority](phase_6g_g15_v1_0_operating_model_authentication_postgresql_and_selected_source_portfolio_rebaseline.md),
 [the G16J authentication-database first-slice contract](phase_6g_g16j_authentication_database_mutation_critical_path_decomposition_and_exact_first_migration_contract_freeze.md),
 [the G16L verified-activation first-sub-slice contract](phase_6g_g16l_verified_account_activation_initial_session_issuance_critical_path_decomposition_and_exact_first_migration_contract_freeze.md),
+[the G16N existing-binding hard-cap first-sub-slice contract](phase_6g_g16n_existing_binding_sign_in_repeat_application_session_issuance_critical_path_decomposition_and_exact_first_migration_contract_freeze.md),
 the [historical Phase 6G-G13 decision](phase_6g_g13_v1_0_product_scope_local_first_operating_model_and_post_v1_hosted_postgresql_direction_freeze.md),
 the [predecessor Phase 6G-G0 product north star](game_name_to_automatic_research_report_north_star_rebaseline_planning.md),
 [historical Phase 6B-B0 guided-autonomy boundary](game_name_first_product_north_star_autonomous_research_boundary_planning.md),

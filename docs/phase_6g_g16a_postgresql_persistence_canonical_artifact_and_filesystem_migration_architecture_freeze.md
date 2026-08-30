@@ -675,3 +675,14 @@ foundation. It leaves G16A's report/project canonical artifacts, filesystem
 migration, cutover, backup/restore/PITR, and deployment contracts unchanged.
 The current application remains filesystem-backed 30/30 and AuthDB-2B remains
 unapproved and unimplemented.
+
+## Later G16N subordinate migration-contract relationship
+
+[G16N](phase_6g_g16n_existing_binding_sign_in_repeat_application_session_issuance_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+is the subordinate planning-only authority for a possible linear `g16n0007`
+child of current `g16l0006`. It freezes existing-binding sign-in, repeat
+application-session issuance, and the hard ten-active-session maximum without
+eviction; eviction remains a separately approved descriptive follow-on. G16N
+creates no migration and leaves G16A's report/project canonical artifacts,
+filesystem migration, cutover, backup/restore/PITR, and deployment contracts
+unchanged. The current application remains filesystem-backed 30/30.

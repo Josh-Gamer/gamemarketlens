@@ -1102,3 +1102,14 @@ bounded audit behind a function-only gateway. This does not change G16H's
 decision-time history or implement Auth0 verification, provider-neutral services,
 Cookie/CSRF, BFF routes, React account UX, account lifecycle, or hosted signup.
 AuthDB-2B remains unapproved and unimplemented.
+
+## Later G16N decomposition relationship
+
+[G16N](phase_6g_g16n_existing_binding_sign_in_repeat_application_session_issuance_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+later refines G16H's existing-binding/repeat-session concepts into two AuthDB-2B
+sub-slices. It freezes only future `g16n0007`: existing-binding sign-in, repeat
+application-session issuance, and a hard maximum of ten active sessions without
+eviction. Eviction remains a descriptive, separately approved follow-on without
+a revision or final phase number. G16H's Auth0, opaque-token, Cookie/CSRF,
+lifecycle, and BFF decisions remain future and unchanged; G16N creates no
+authentication runtime.
