@@ -294,3 +294,10 @@ preserving G16M's activation function, gateway behavior, historical migration,
 and acceptance evidence. G16O adds existing-binding sign-in and repeat issuance
 without eviction but remains uncomposed; the current application stays
 filesystem-backed 30/30. Stable least-recently-seen eviction remains unapproved.
+
+## 37. Later G16Q implementation relationship
+
+[G16Q](phase_6g_g16q_stable_least_recently_seen_session_eviction_runtime_foundation.md)
+later evolves only G16O's count-ten sign-in behavior at `g16p0008`, preserving
+G16M's activation function, migration and evidence. No activation, provider,
+BFF or current-application composition changes.

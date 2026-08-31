@@ -35,10 +35,19 @@ from game_market_intel.storage.postgresql import (
     create_postgresql_session_factory,
     parse_postgresql_url,
 )
+from tools.verification.postgresql_foundation import (
+    EXPECTED_ALEMBIC_HEAD,
+    EXPECTED_REVISION_COUNT,
+)
 
 
 def _secret_url(value: str) -> SecretStr:
     return SecretStr(value)
+
+
+def test_current_foundation_revision_inventory_is_g16q() -> None:
+    assert EXPECTED_ALEMBIC_HEAD == "g16p0008"
+    assert EXPECTED_REVISION_COUNT == 8
 
 
 def test_metadata_foundation_has_exact_account_tables_and_is_deterministic() -> None:

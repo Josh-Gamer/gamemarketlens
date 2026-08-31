@@ -127,3 +127,11 @@ Maintenance.6 creates this explicit Python build/workspace boundary. It does not
 implement Docker, deployment, production hosting, or a service split. The wheel
 continues to package `game_market_intel`; external checked-in `data/` portability
 for wheel-only installs remains a later package-design consideration.
+
+Phase 6G-G16Q advances the Alembic head to `g16p0008`: 8 revisions, 6 business
+tables, 69 columns, 31 indexes, 25 policies, 8 functions, 25 auth-function-owner
+ACL groups, and 6 auth-runtime EXECUTE signatures. The canonical sign-in
+function issues without eviction at counts 0–9, stably evicts one victim at
+count 10, and fails closed above 10. Run the zero-skip verifier with
+`python tools/verification/postgresql_foundation.py`. This foundation is not
+composed into FastAPI.

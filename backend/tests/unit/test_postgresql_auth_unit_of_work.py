@@ -138,3 +138,13 @@ def test_entry_and_commit_failures_are_translated_and_terminal() -> None:
             unit2.commit()
     session2.rollback.assert_called_once_with()
     session2.close.assert_called_once_with()
+
+
+def test_uow_surface_accepts_the_neutral_terminal_event_request_contract() -> None:
+    assert (
+        "terminal_event_id" in ExistingBindingSignInSessionRequest.__dataclass_fields__
+    )
+    assert (
+        "login_failed_event_id"
+        not in ExistingBindingSignInSessionRequest.__dataclass_fields__
+    )

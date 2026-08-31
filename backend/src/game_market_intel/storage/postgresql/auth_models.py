@@ -398,7 +398,7 @@ class SecurityAuditEventRow(PostgresqlBase):
             "'oidc_callback_failed', 'self_registration_completed', "
             "'account_activated', 'session_issued', "
             "'self_registration_failed', 'login_succeeded', "
-            "'login_failed')",
+            "'login_failed', 'session_evicted')",
             name="name",
         ),
         CheckConstraint(
@@ -431,7 +431,10 @@ class SecurityAuditEventRow(PostgresqlBase):
             "AND outcome = 'rejected' AND reason_code IN ("
             "'sign_in_intent_rejected', 'identity_not_found', "
             "'account_unavailable', 'normalized_email_conflict', "
-            "'session_issuance_conflict', 'session_capacity_reached'))",
+            "'session_issuance_conflict', 'session_capacity_reached')) OR "
+            "(event_name = 'session_evicted' "
+            "AND outcome = 'succeeded' "
+            "AND reason_code = 'session_capacity_eviction')",
             name="reason",
         ),
         CheckConstraint("provider_alias = 'auth0'", name="provider"),
@@ -448,7 +451,8 @@ class SecurityAuditEventRow(PostgresqlBase):
             "OR intent = 'sign_up') "
             "AND (event_name <> 'session_issued' "
             "OR intent IN ('sign_up', 'sign_in')) "
-            "AND (event_name NOT IN ('login_succeeded', 'login_failed') "
+            "AND (event_name NOT IN ("
+            "'login_succeeded', 'login_failed', 'session_evicted') "
             "OR intent = 'sign_in')",
             name="intent",
         ),
@@ -461,7 +465,8 @@ class SecurityAuditEventRow(PostgresqlBase):
             "OR reason_code = 'callback_rejected') "
             "AND (event_name NOT IN ('self_registration_completed', "
             "'account_activated', 'session_issued', "
-            "'self_registration_failed', 'login_succeeded', 'login_failed') "
+            "'self_registration_failed', 'login_succeeded', 'login_failed', "
+            "'session_evicted') "
             "OR authorization_attempt_id IS NOT NULL)",
             name="attempt",
         ),
@@ -490,9 +495,14 @@ class SecurityAuditEventRow(PostgresqlBase):
             "AND subject_user_id IS NULL "
             "AND external_identity_id IS NULL "
             "AND application_session_id IS NULL) OR "
+            "(event_name = 'session_evicted' "
+            "AND subject_user_id IS NOT NULL "
+            "AND external_identity_id IS NULL "
+            "AND application_session_id IS NOT NULL) OR "
             "(event_name NOT IN ('self_registration_completed', "
             "'account_activated', 'session_issued', "
-            "'self_registration_failed', 'login_succeeded', 'login_failed') "
+            "'self_registration_failed', 'login_succeeded', 'login_failed', "
+            "'session_evicted') "
             "AND subject_user_id IS NULL "
             "AND external_identity_id IS NULL "
             "AND application_session_id IS NULL)",

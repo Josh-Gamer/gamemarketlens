@@ -89,7 +89,7 @@ def _sign_in_request() -> ExistingBindingSignInSessionRequest:
         observed_at=datetime(2026, 8, 31, tzinfo=UTC),
         login_succeeded_event_id=uuid4(),
         session_issued_event_id=uuid4(),
-        login_failed_event_id=uuid4(),
+        terminal_event_id=uuid4(),
         correlation_id=uuid4(),
     )
 
@@ -142,7 +142,7 @@ def test_sign_in_invokes_one_exact_function_and_projects_exact_row() -> None:
         "p_observed_at",
         "p_login_succeeded_event_id",
         "p_session_issued_event_id",
-        "p_login_failed_event_id",
+        "p_terminal_event_id",
         "p_correlation_id",
     )
     assert parameters["p_safe_client_metadata"] == {"client_kind": "browser"}

@@ -279,7 +279,7 @@ class ExistingBindingSignInSessionRequest:
     observed_at: datetime = field(repr=False)
     login_succeeded_event_id: UUID = field(repr=False)
     session_issued_event_id: UUID = field(repr=False)
-    login_failed_event_id: UUID = field(repr=False)
+    terminal_event_id: UUID = field(repr=False)
     correlation_id: UUID = field(repr=False)
 
     def __post_init__(self) -> None:
@@ -290,7 +290,7 @@ class ExistingBindingSignInSessionRequest:
             "session_id",
             "login_succeeded_event_id",
             "session_issued_event_id",
-            "login_failed_event_id",
+            "terminal_event_id",
             "correlation_id",
         ):
             object.__setattr__(self, name, _uuid(getattr(self, name)))

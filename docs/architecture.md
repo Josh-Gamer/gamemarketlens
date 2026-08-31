@@ -2550,3 +2550,12 @@ Historical implementation chronology belongs in
 `v0.5-portfolio-demo` remains the historical Phase 2 portfolio release and
 does not contain Phase 4C, the local-only FastAPI delivery wrapper, React, or
 C10B.
+
+## G16Q implemented eviction foundation
+
+[G16Q](phase_6g_g16q_stable_least_recently_seen_session_eviction_runtime_foundation.md)
+implements G16P's exact `g16p0008` contract as an uncomposed child of
+`g16n0007`. The same canonical sign-in function owns stable count-ten eviction,
+neutral terminal-event ownership, and v1/v2 replay. PostgreSQL remains
+disconnected from the filesystem-backed 30/30 application; AuthDB-3/4, Auth0,
+BFF and React account/session UX remain future.

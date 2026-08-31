@@ -1,4 +1,4 @@
-"""Verify the G16B-to-G16O security foundation on task-owned PostgreSQL 18.6."""
+"""Verify the G16B-to-G16Q security foundation on task-owned PostgreSQL 18.6."""
 
 from __future__ import annotations
 
@@ -100,8 +100,8 @@ from game_market_intel.storage.pre_auth import (
 )
 
 EXPECTED_ALEMBIC_ROOT: Final = "g16b0001"
-EXPECTED_ALEMBIC_HEAD: Final = "g16n0007"
-EXPECTED_REVISION_COUNT: Final = 7
+EXPECTED_ALEMBIC_HEAD: Final = "g16p0008"
+EXPECTED_REVISION_COUNT: Final = 8
 EXPECTED_DOMAIN_TABLE_NAMES: Final = (
     "application_sessions",
     "authentication_control_state",
@@ -120,10 +120,10 @@ EXPECTED_DOMAIN_TABLE_COUNT: Final = len(EXPECTED_DOMAIN_TABLE_NAMES)
 MINIMUM_SERVER_VERSION_NUM: Final = 180006
 MAXIMUM_SERVER_VERSION_NUM: Final = 190000
 TASK_DATABASE_NAME_PATTERN: Final = re.compile(
-    r"^gmi_g16o_(?P<suffix>[0-9a-f]{12,32})$"
+    r"^gmi_g16q_(?P<suffix>[0-9a-f]{12,32})$"
 )
 TASK_ADMIN_NAME_PATTERN: Final = re.compile(
-    r"^gmi_g16o_admin_(?P<suffix>[0-9a-f]{12,32})$"
+    r"^gmi_g16q_admin_(?P<suffix>[0-9a-f]{12,32})$"
 )
 _TASK_ROLE_NAME_PATTERN: Final = re.compile(r"^[a-z][a-z0-9_]{0,62}$")
 BACKEND_ROOT: Final = Path(__file__).resolve().parents[2]
@@ -308,7 +308,7 @@ class SafeVerificationSummary:
     index_count: Literal[31] = 31
     policy_count: Literal[25] = 25
     function_count: Literal[8] = 8
-    auth_function_owner_acl_group_count: Literal[24] = 24
+    auth_function_owner_acl_group_count: Literal[25] = 25
     auth_runtime_execute_signature_count: Literal[6] = 6
     capability_role_count: Literal[8] = 8
     environment_login_count: Literal[5] = 5
@@ -372,7 +372,7 @@ class SafeVerificationSummary:
     auth_failure_cleanup: Literal["passed"] = "passed"
     auth_downgrade_reupgrade: Literal["passed"] = "passed"
     verified_activation_matrix: Literal["passed"] = "passed"
-    existing_binding_sign_in_matrix: Literal["passed"] = "passed"
+    stable_session_eviction_matrix: Literal["passed"] = "passed"
     security_downgrade_reupgrade: Literal["passed"] = "passed"
     invitation_head_absence: Literal["passed"] = "passed"
     invitation_runtime_surface_absence: Literal["passed"] = "passed"
@@ -385,7 +385,7 @@ class SafeVerificationSummary:
     six_table_mapping_parity: Literal["passed"] = "passed"
     twenty_five_policy_matrix: Literal["passed"] = "passed"
     eight_function_matrix: Literal["passed"] = "passed"
-    full_seven_revision_lifecycle: Literal["passed"] = "passed"
+    full_eight_revision_lifecycle: Literal["passed"] = "passed"
     invitation_cleanup: Literal["passed"] = "passed"
     unexpected_owner_rejection: Literal["passed"] = "passed"
     security_cleanup: Literal["passed"] = "passed"
@@ -484,7 +484,7 @@ class SafeVerificationSummary:
             "auth_failure_cleanup": self.auth_failure_cleanup,
             "auth_downgrade_reupgrade": self.auth_downgrade_reupgrade,
             "verified_activation_matrix": self.verified_activation_matrix,
-            "existing_binding_sign_in_matrix": (self.existing_binding_sign_in_matrix),
+            "stable_session_eviction_matrix": self.stable_session_eviction_matrix,
             "security_downgrade_reupgrade": self.security_downgrade_reupgrade,
             "invitation_head_absence": self.invitation_head_absence,
             "invitation_runtime_surface_absence": (
@@ -503,7 +503,7 @@ class SafeVerificationSummary:
             "six_table_mapping_parity": self.six_table_mapping_parity,
             "twenty_five_policy_matrix": self.twenty_five_policy_matrix,
             "eight_function_matrix": self.eight_function_matrix,
-            "full_seven_revision_lifecycle": self.full_seven_revision_lifecycle,
+            "full_eight_revision_lifecycle": self.full_eight_revision_lifecycle,
             "invitation_cleanup": self.invitation_cleanup,
             "unexpected_owner_rejection": self.unexpected_owner_rejection,
             "security_cleanup": self.security_cleanup,
@@ -877,8 +877,8 @@ def _assert_task_cluster_ownership(
     url: URL,
     suffix: str,
 ) -> None:
-    expected_admin = f"gmi_g16o_admin_{suffix}"
-    expected_database = f"gmi_g16o_{suffix}"
+    expected_admin = f"gmi_g16q_admin_{suffix}"
+    expected_database = f"gmi_g16q_{suffix}"
     current_user = str(connection.exec_driver_sql("SELECT current_user").scalar_one())
     current_database = str(
         connection.exec_driver_sql("SELECT current_database()").scalar_one()
@@ -2177,6 +2177,7 @@ def _assert_revision_graph() -> None:
             "g16i0004",
             "g16j0005",
             "g16l0006",
+            "g16n0007",
             EXPECTED_ALEMBIC_HEAD,
         }
     ):
@@ -2187,6 +2188,7 @@ def _assert_revision_graph() -> None:
     invitation_removal = by_revision["g16i0004"]
     auth_foundation = by_revision["g16j0005"]
     activation_foundation = by_revision["g16l0006"]
+    sign_in_foundation = by_revision["g16n0007"]
     head = by_revision[EXPECTED_ALEMBIC_HEAD]
     if (
         root.down_revision is not None
@@ -2195,7 +2197,8 @@ def _assert_revision_graph() -> None:
         or invitation_removal.down_revision != "g16g0003"
         or auth_foundation.down_revision != "g16i0004"
         or activation_foundation.down_revision != "g16j0005"
-        or head.down_revision != "g16l0006"
+        or sign_in_foundation.down_revision != "g16l0006"
+        or head.down_revision != "g16n0007"
         or any(revision.is_branch_point for revision in revisions)
         or any(revision.is_merge_point for revision in revisions)
     ):
@@ -2923,7 +2926,11 @@ def _assert_security_ownership_and_grants(
                         "rotation_counter",
                         "safe_client_metadata",
                     ),
-                    "UPDATE": ("last_seen_at",),
+                    "UPDATE": (
+                        "last_seen_at",
+                        "revoked_at",
+                        "revocation_reason",
+                    ),
                 },
                 "authentication_control_state": {
                     "SELECT": (
@@ -4823,7 +4830,7 @@ def _sign_in_request(
         observed_at=observed_at,
         login_succeeded_event_id=uuid4(),
         session_issued_event_id=uuid4(),
-        login_failed_event_id=uuid4(),
+        terminal_event_id=uuid4(),
         correlation_id=uuid4(),
     )
 
@@ -4999,21 +5006,23 @@ def _assert_sign_in_success_state(
         raise FoundationVerificationError("existing_binding_sign_in_failed")
 
 
-def _expect_g16o_downgrade_rejected(
+def _verify_g16q_gateway_downgrade_compatibility(
     engine: Engine,
     migration_engine: Engine,
+    runtime: _RoleSpecificRuntime,
+    request: ExistingBindingSignInSessionRequest,
 ) -> None:
-    try:
-        with migration_engine.connect() as connection:
-            _run_alembic(connection, "downgrade", "g16l0006")
-    except FoundationVerificationError:
-        with engine.connect() as connection:
-            if _current_revision(connection) != (EXPECTED_ALEMBIC_HEAD,):
-                raise FoundationVerificationError(
-                    "existing_binding_sign_in_failed"
-                ) from None
-        return
-    raise FoundationVerificationError("existing_binding_sign_in_failed")
+    with migration_engine.connect() as connection:
+        _run_alembic(connection, "downgrade", "g16n0007")
+    with engine.connect() as connection:
+        if _current_revision(connection) != ("g16n0007",):
+            raise FoundationVerificationError("existing_binding_sign_in_failed")
+    if _sign_in(runtime, request) != ("issued", True):
+        raise FoundationVerificationError("existing_binding_sign_in_failed")
+    with migration_engine.connect() as connection:
+        _run_alembic(connection, "upgrade", EXPECTED_ALEMBIC_HEAD)
+    if _sign_in(runtime, request) != ("issued", True):
+        raise FoundationVerificationError("existing_binding_sign_in_failed")
 
 
 def _concurrent_sign_in_results(
@@ -5105,7 +5114,9 @@ def _verify_existing_binding_sign_in(
                 runtime, replace(request, session_issued_event_id=uuid4())
             )
             if seed == 150:
-                _expect_g16o_downgrade_rejected(engine, migration_engine)
+                _verify_g16q_gateway_downgrade_compatibility(
+                    engine, migration_engine, runtime, request
+                )
             stage_category = "existing_binding_sign_in_failed"
             _cleanup_activation_state(engine)
             _reset_registration_control(engine)
@@ -5456,7 +5467,7 @@ def _verify_existing_binding_sign_in(
                 ],
                 requests,
             ),
-        ) != (("issued", False), ("unavailable", False)):
+        ) != (("issued", False), ("issued", False)):
             raise FoundationVerificationError(stage_category)
         categories = sorted(
             filter(
@@ -5467,7 +5478,200 @@ def _verify_existing_binding_sign_in(
                 ),
             )
         )
-        if categories != ["session_capacity_reached"]:
+        with engine.connect() as connection:
+            active_count = int(
+                connection.scalar(
+                    select(func.count())
+                    .select_from(ApplicationSessionRow)
+                    .where(
+                        ApplicationSessionRow.user_id == user_id,
+                        ApplicationSessionRow.revoked_at.is_(None),
+                        ApplicationSessionRow.idle_expires_at > requests[0].observed_at,
+                        ApplicationSessionRow.absolute_expires_at
+                        > requests[0].observed_at,
+                    )
+                )
+                or 0
+            )
+            eviction_count = int(
+                connection.scalar(
+                    select(func.count())
+                    .select_from(SecurityAuditEventRow)
+                    .where(
+                        SecurityAuditEventRow.event_name == "session_evicted",
+                        SecurityAuditEventRow.authorization_attempt_id.in_(
+                            tuple(
+                                request.authorization_attempt_id for request in requests
+                            )
+                        ),
+                    )
+                )
+                or 0
+            )
+        if categories or active_count != 10 or eviction_count != 1:
+            raise FoundationVerificationError(stage_category)
+        _cleanup_activation_state(engine)
+
+        count_ten_race_seed = 175
+        user_id, identity_id = _seed_sign_in_identity(
+            engine, seed=count_ten_race_seed, now=now
+        )
+        original_sessions = tuple(
+            _seed_sign_in_session(
+                engine,
+                user_id=user_id,
+                now=now,
+                token_seed=count_ten_race_seed * 10 + offset,
+            )[0]
+            for offset in range(10)
+        )
+        count_ten_attempts = tuple(
+            _consumed_activation_attempt(
+                runtime, seed=count_ten_race_seed + offset, now=now, intent="sign_in"
+            )
+            for offset in range(2)
+        )
+        count_ten_requests = tuple(
+            replace(
+                _sign_in_request(
+                    attempt,
+                    seed=count_ten_race_seed + offset,
+                    observed_at=now + timedelta(minutes=2 + offset),
+                    user_id=user_id,
+                    identity_id=identity_id,
+                    provider_subject=(
+                        f"synthetic-existing-subject-{count_ten_race_seed}"
+                    ),
+                    normalized_email=(
+                        f"existing-{count_ten_race_seed}@example.invalid"
+                    ),
+                ),
+                user_session_set_lock_key=900_002,
+            )
+            for offset, attempt in enumerate(count_ten_attempts)
+        )
+        if _concurrent_sign_in_results(
+            runtime,
+            cast(
+                tuple[
+                    ExistingBindingSignInSessionRequest,
+                    ExistingBindingSignInSessionRequest,
+                ],
+                count_ten_requests,
+            ),
+        ) != (("issued", False), ("issued", False)):
+            raise FoundationVerificationError(stage_category)
+        with engine.connect() as connection:
+            evicted_sessions = tuple(
+                connection.execute(
+                    select(ApplicationSessionRow.session_id)
+                    .where(
+                        ApplicationSessionRow.session_id.in_(original_sessions),
+                        ApplicationSessionRow.revocation_reason
+                        == "session_capacity_eviction",
+                    )
+                    .order_by(ApplicationSessionRow.session_id)
+                ).scalars()
+            )
+            active_count = int(
+                connection.scalar(
+                    select(func.count())
+                    .select_from(ApplicationSessionRow)
+                    .where(
+                        ApplicationSessionRow.user_id == user_id,
+                        ApplicationSessionRow.revoked_at.is_(None),
+                        ApplicationSessionRow.idle_expires_at
+                        > count_ten_requests[1].observed_at,
+                        ApplicationSessionRow.absolute_expires_at
+                        > count_ten_requests[1].observed_at,
+                    )
+                )
+                or 0
+            )
+            eviction_count = int(
+                connection.scalar(
+                    select(func.count())
+                    .select_from(SecurityAuditEventRow)
+                    .where(SecurityAuditEventRow.event_name == "session_evicted")
+                )
+                or 0
+            )
+        if (
+            evicted_sessions != tuple(sorted(original_sessions)[:2])
+            or active_count != 10
+            or eviction_count != 2
+        ):
+            raise FoundationVerificationError(stage_category)
+        _cleanup_activation_state(engine)
+
+        terminal_collision_seed = 177
+        user_id, identity_id = _seed_sign_in_identity(
+            engine, seed=terminal_collision_seed, now=now
+        )
+        attempt = _consumed_activation_attempt(
+            runtime, seed=terminal_collision_seed, now=now, intent="sign_in"
+        )
+        with engine.connect() as connection:
+            occupied_event_id = connection.scalar(
+                select(SecurityAuditEventRow.security_audit_event_id)
+                .where(
+                    SecurityAuditEventRow.authorization_attempt_id
+                    == attempt["authorization_attempt_id"]
+                )
+                .order_by(SecurityAuditEventRow.security_audit_event_id)
+                .limit(1)
+            )
+        if occupied_event_id is None:
+            raise FoundationVerificationError(stage_category)
+        request = replace(
+            _sign_in_request(
+                attempt,
+                seed=terminal_collision_seed,
+                observed_at=now + timedelta(minutes=2),
+                user_id=user_id,
+                identity_id=identity_id,
+            ),
+            terminal_event_id=occupied_event_id,
+        )
+        _expect_sign_in_conflict(runtime, request)
+        if _sign_in_category(engine, request.authorization_attempt_id) is not None:
+            raise FoundationVerificationError(stage_category)
+        _cleanup_activation_state(engine)
+
+        advisory_collision_requests = []
+        for offset in range(2):
+            seed = 178 + offset
+            collision_user, collision_identity = _seed_sign_in_identity(
+                engine, seed=seed, now=now
+            )
+            collision_attempt = _consumed_activation_attempt(
+                runtime, seed=seed, now=now, intent="sign_in"
+            )
+            advisory_collision_requests.append(
+                replace(
+                    _sign_in_request(
+                        collision_attempt,
+                        seed=seed,
+                        observed_at=now + timedelta(minutes=2),
+                        user_id=collision_user,
+                        identity_id=collision_identity,
+                    ),
+                    identity_lock_key=910_001,
+                    email_lock_key=910_002,
+                    user_session_set_lock_key=910_003,
+                    session_digest_lock_key=910_004,
+                )
+            )
+        if _concurrent_sign_in_results(
+            runtime,
+            cast(
+                tuple[
+                    ExistingBindingSignInSessionRequest,
+                    ExistingBindingSignInSessionRequest,
+                ],
+                tuple(advisory_collision_requests),
+            ),
+        ) != (("issued", False), ("issued", False)):
             raise FoundationVerificationError(stage_category)
         _cleanup_activation_state(engine)
 
@@ -5504,13 +5708,16 @@ def _verify_existing_binding_sign_in(
         user_id, identity_id = _seed_sign_in_identity(
             engine, seed=capacity_seed, now=now
         )
-        for offset in range(10):
+        capacity_sessions = tuple(
             _seed_sign_in_session(
                 engine,
                 user_id=user_id,
                 now=now,
                 token_seed=capacity_seed * 10 + offset,
             )
+            for offset in range(10)
+        )
+        expected_victim = min(session_id for session_id, _token in capacity_sessions)
         attempt = _consumed_activation_attempt(
             runtime, seed=capacity_seed, now=now, intent="sign_in"
         )
@@ -5521,11 +5728,7 @@ def _verify_existing_binding_sign_in(
             user_id=user_id,
             identity_id=identity_id,
         )
-        if (
-            _sign_in(runtime, request) != ("unavailable", False)
-            or _sign_in_category(engine, request.authorization_attempt_id)
-            != "session_capacity_reached"
-        ):
+        if _sign_in(runtime, request) != ("issued", False):
             raise FoundationVerificationError(stage_category)
         with engine.connect() as connection:
             active_count = int(
@@ -5541,7 +5744,129 @@ def _verify_existing_binding_sign_in(
                 )
                 or 0
             )
-        if active_count != 10 or _sign_in(runtime, request) != ("unavailable", True):
+            victim = connection.execute(
+                select(
+                    ApplicationSessionRow.revoked_at,
+                    ApplicationSessionRow.revocation_reason,
+                ).where(ApplicationSessionRow.session_id == expected_victim)
+            ).one()
+            eviction_audit = connection.execute(
+                select(
+                    SecurityAuditEventRow.event_name,
+                    SecurityAuditEventRow.outcome,
+                    SecurityAuditEventRow.reason_code,
+                    SecurityAuditEventRow.application_session_id,
+                ).where(
+                    SecurityAuditEventRow.security_audit_event_id
+                    == request.terminal_event_id
+                )
+            ).one()
+        before_replay = (active_count, tuple(victim), tuple(eviction_audit))
+        if (
+            before_replay
+            != (
+                10,
+                (request.observed_at, "session_capacity_eviction"),
+                (
+                    "session_evicted",
+                    "succeeded",
+                    "session_capacity_eviction",
+                    expected_victim,
+                ),
+            )
+            or _sign_in_category(engine, request.authorization_attempt_id) is not None
+            or _sign_in(runtime, request) != ("issued", True)
+        ):
+            raise FoundationVerificationError(stage_category)
+        with engine.connect() as connection:
+            if (
+                int(
+                    connection.scalar(
+                        select(func.count())
+                        .select_from(SecurityAuditEventRow)
+                        .where(
+                            SecurityAuditEventRow.authorization_attempt_id
+                            == request.authorization_attempt_id,
+                            SecurityAuditEventRow.event_name == "session_evicted",
+                        )
+                    )
+                    or 0
+                )
+                != 1
+            ):
+                raise FoundationVerificationError(stage_category)
+        _cleanup_activation_state(engine)
+
+        over_runtime_seed = 173
+        user_id, identity_id = _seed_sign_in_identity(
+            engine, seed=over_runtime_seed, now=now
+        )
+        for offset in range(11):
+            _seed_sign_in_session(
+                engine,
+                user_id=user_id,
+                now=now,
+                token_seed=over_runtime_seed * 10 + offset,
+            )
+        attempt = _consumed_activation_attempt(
+            runtime, seed=over_runtime_seed, now=now, intent="sign_in"
+        )
+        request = _sign_in_request(
+            attempt,
+            seed=over_runtime_seed,
+            observed_at=now + timedelta(minutes=2),
+            user_id=user_id,
+            identity_id=identity_id,
+        )
+        try:
+            _sign_in(runtime, request)
+        except PersistenceValidationError:
+            pass
+        else:
+            raise FoundationVerificationError(stage_category)
+        with engine.connect() as connection:
+            attempt_state = connection.execute(
+                select(
+                    OidcAuthorizationAttemptRow.completed_at,
+                    OidcAuthorizationAttemptRow.failed_at,
+                    OidcAuthorizationAttemptRow.failure_category,
+                ).where(
+                    OidcAuthorizationAttemptRow.authorization_attempt_id
+                    == request.authorization_attempt_id
+                )
+            ).one()
+            new_session_count = int(
+                connection.scalar(
+                    select(func.count())
+                    .select_from(ApplicationSessionRow)
+                    .where(ApplicationSessionRow.session_id == request.session_id)
+                )
+                or 0
+            )
+            audit_count = int(
+                connection.scalar(
+                    select(func.count())
+                    .select_from(SecurityAuditEventRow)
+                    .where(
+                        SecurityAuditEventRow.authorization_attempt_id
+                        == request.authorization_attempt_id,
+                        SecurityAuditEventRow.event_name.in_(
+                            (
+                                "login_succeeded",
+                                "session_issued",
+                                "login_failed",
+                                "session_evicted",
+                            )
+                        ),
+                    )
+                )
+                or 0
+            )
+        if (
+            tuple(attempt_state) != (None, None, None)
+            or new_session_count
+            or audit_count
+        ):
             raise FoundationVerificationError(stage_category)
         _cleanup_activation_state(engine)
 
@@ -8788,7 +9113,7 @@ def _summary_lines(summary: SafeVerificationSummary) -> tuple[str, ...]:
         f"auth failure/cleanup: {summary.auth_failure_cleanup}",
         f"auth downgrade/re-upgrade: {summary.auth_downgrade_reupgrade}",
         f"verified activation matrix: {summary.verified_activation_matrix}",
-        f"existing-binding sign-in matrix: {summary.existing_binding_sign_in_matrix}",
+        f"stable session-eviction matrix: {summary.stable_session_eviction_matrix}",
         f"security downgrade/re-upgrade: {summary.security_downgrade_reupgrade}",
         f"invitation head absence: {summary.invitation_head_absence}",
         "invitation runtime surface absence: "
@@ -8804,7 +9129,7 @@ def _summary_lines(summary: SafeVerificationSummary) -> tuple[str, ...]:
         f"six-table mapping parity: {summary.six_table_mapping_parity}",
         f"twenty-five-policy matrix: {summary.twenty_five_policy_matrix}",
         f"eight-function matrix: {summary.eight_function_matrix}",
-        f"full seven-revision lifecycle: {summary.full_seven_revision_lifecycle}",
+        f"full eight-revision lifecycle: {summary.full_eight_revision_lifecycle}",
         f"invitation cleanup: {summary.invitation_cleanup}",
         f"unexpected-owner rejection: {summary.unexpected_owner_rejection}",
         f"security cleanup: {summary.security_cleanup}",

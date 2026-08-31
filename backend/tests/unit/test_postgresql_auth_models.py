@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import cast
+
 from sqlalchemy import CheckConstraint, Table, UniqueConstraint
 from sqlalchemy.dialects.postgresql import BYTEA
 from sqlalchemy.orm import RelationshipProperty
@@ -181,6 +183,30 @@ def test_audit_is_minimal_append_only_shape_without_relationships_or_foreign_key
         )
         assert all(column.default is None for column in mapped.__table__.columns)
         assert all(column.server_default is None for column in mapped.__table__.columns)
+
+
+def test_audit_constraints_include_the_exact_session_eviction_shape() -> None:
+    table = cast(Table, SecurityAuditEventRow.__table__)
+    checks = {
+        constraint.name: str(constraint.sqltext)
+        for constraint in table.constraints
+        if isinstance(constraint, CheckConstraint)
+    }
+    assert set(checks) >= {
+        "ck_security_audit_events_name",
+        "ck_security_audit_events_reason",
+        "ck_security_audit_events_intent",
+        "ck_security_audit_events_attempt",
+        "ck_security_audit_events_subject_links",
+    }
+    combined = " ".join(checks.values())
+    assert combined.count("session_evicted") >= 5
+    assert "session_capacity_eviction" in combined
+    assert "outcome = 'succeeded'" in combined
+    assert "intent = 'sign_in'" in combined
+    assert "subject_user_id IS NOT NULL" in combined
+    assert "external_identity_id IS NULL" in combined
+    assert "application_session_id IS NOT NULL" in combined
 
 
 def test_registration_control_singleton_shape_and_constraints_are_exact() -> None:

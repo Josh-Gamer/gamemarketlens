@@ -335,3 +335,10 @@ terminal-event ownership, and preserves exact historical v1 replay including
 `session_capacity_reached`. G16P creates no migration or runtime. The current
 G16O function still performs no eviction, current head remains `g16n0007`, and
 the current application remains filesystem-backed 30/30.
+
+## 39. Later G16Q implementation relationship
+
+[G16Q](phase_6g_g16q_stable_least_recently_seen_session_eviction_runtime_foundation.md)
+later implements G16P's contract at `g16p0008`. G16O remains the historical
+hard-cap implementation authority: G16Q evolves only count-ten behavior while
+preserving G16O v1 success, local-failure and capacity-failure replay.

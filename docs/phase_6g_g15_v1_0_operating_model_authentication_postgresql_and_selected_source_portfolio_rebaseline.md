@@ -856,3 +856,8 @@ policy or net function-signature delta. It creates no migration or runtime and
 does not alter Model H, the conditional source portfolio, Gate 2, current
 `g16n0007`, or the filesystem-backed 30/30 application. Eviction implementation,
 Auth0, BFF, Cookie/CSRF, and deployment remain future.
+
+[G16Q](phase_6g_g16q_stable_least_recently_seen_session_eviction_runtime_foundation.md)
+later implements that exact G16P contract at `g16p0008` as an uncomposed
+foundation. It does not alter Model H, the conditional source portfolio, Gate 2,
+or the filesystem-backed 30/30 application, and it is not hosted login.

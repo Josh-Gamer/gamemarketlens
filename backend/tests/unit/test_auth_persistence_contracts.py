@@ -93,7 +93,7 @@ def _sign_in_request(**overrides: object) -> ExistingBindingSignInSessionRequest
         "observed_at": datetime(2026, 8, 31, 12, 0, tzinfo=UTC),
         "login_succeeded_event_id": uuid4(),
         "session_issued_event_id": uuid4(),
-        "login_failed_event_id": uuid4(),
+        "terminal_event_id": uuid4(),
         "correlation_id": uuid4(),
     }
     values.update(overrides)
@@ -120,7 +120,7 @@ def test_sign_in_records_are_exact_frozen_slotted_utc_and_defensive() -> None:
         "observed_at",
         "login_succeeded_event_id",
         "session_issued_event_id",
-        "login_failed_event_id",
+        "terminal_event_id",
         "correlation_id",
     )
     assert tuple(

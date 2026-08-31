@@ -11,6 +11,10 @@ G16O_MIGRATION = (
     Path(__file__).resolve().parents[2]
     / "alembic/versions/g16n0007_add_existing_binding_sign_in_and_repeat_session.py"
 )
+G16Q_MIGRATION = (
+    Path(__file__).resolve().parents[2]
+    / "alembic/versions/g16p0008_add_stable_session_eviction.py"
+)
 
 
 def test_migration_identity_and_linear_parent_are_exact() -> None:
@@ -30,6 +34,10 @@ def test_migration_identity_and_linear_parent_are_exact() -> None:
         "branch_labels": None,
         "depends_on": None,
     }
+    assert G16Q_MIGRATION.is_file()
+    assert 'down_revision: str | Sequence[str] | None = "g16n0007"' in (
+        G16Q_MIGRATION.read_text(encoding="utf-8")
+    )
 
 
 def test_exact_tables_functions_policies_and_hardening_are_present() -> None:

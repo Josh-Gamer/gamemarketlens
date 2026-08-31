@@ -1134,3 +1134,8 @@ not rewrite G16H's Auth0, email-normalization, opaque-token, Cookie/CSRF,
 AuthDB-3/4 lifecycle, BFF, or React decisions; it creates no migration,
 authentication runtime, or hosted-login capability. Current head remains
 `g16n0007` and eviction implementation remains separately unapproved.
+
+[G16Q](phase_6g_g16q_stable_least_recently_seen_session_eviction_runtime_foundation.md)
+later implements only the frozen database eviction contract at `g16p0008`.
+G16H's Auth0, opaque-token, Cookie/CSRF, AuthDB-3/4, BFF and React sequencing
+remain future; G16Q adds no hosted authentication capability.

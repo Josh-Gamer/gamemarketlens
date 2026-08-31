@@ -922,3 +922,12 @@ runtime implementation, tag, Release, asset, or repository-metadata action
 belongs to G16P.
 
 Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## 39. G16Q implementation relationship
+
+[G16Q](phase_6g_g16q_stable_least_recently_seen_session_eviction_runtime_foundation.md)
+later implements this exact Closed planning contract at linear head `g16p0008`.
+The stable-LRS victim, neutral terminal event, v1/v2 replay,
+`session_evicted`, two-column revocation and one ACL-group delta are implemented
+as an uncomposed foundation. G16P remains decision-time authority. AuthDB-3 is
+unapproved, unimplemented and not started.

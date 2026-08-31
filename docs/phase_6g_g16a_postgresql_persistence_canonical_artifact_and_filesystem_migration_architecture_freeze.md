@@ -707,3 +707,9 @@ G16P creates no migration or runtime. It leaves G16A's report/project canonical
 artifacts, filesystem migration, cutover, backup/restore/PITR, and deployment
 contracts unchanged; current head remains `g16n0007` and the current application
 remains filesystem-backed 30/30.
+
+[G16Q](phase_6g_g16q_stable_least_recently_seen_session_eviction_runtime_foundation.md)
+later implements `g16p0008` without changing G16A's canonical-artifact,
+filesystem-migration, cutover, recovery, or deployment decisions. The
+implementation remains uncomposed and the application remains filesystem-backed
+30/30.

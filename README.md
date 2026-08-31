@@ -731,3 +731,8 @@ the [G16J authentication-database first-slice contract](docs/phase_6g_g16j_authe
 the [historical G13 decision](docs/phase_6g_g13_v1_0_product_scope_local_first_operating_model_and_post_v1_hosted_postgresql_direction_freeze.md),
 [G0 predecessor north-star planning](docs/game_name_to_automatic_research_report_north_star_rebaseline_planning.md),
 and [milestone history](docs/history/milestone_history.md).
+
+Phase 6G-G16Q implements G16P's stable count-ten session-eviction contract at
+Alembic head `g16p0008`. It remains an uncomposed database/security foundation;
+the filesystem-backed product and 30/30 API/health inventory are unchanged.
+See the [G16Q authority](docs/phase_6g_g16q_stable_least_recently_seen_session_eviction_runtime_foundation.md).

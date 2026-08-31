@@ -2677,3 +2677,14 @@ Historical milestones and original MVP planning:
 Resolve the authoritative pushed `main` SHA directly from GitHub at the start of
 every session; do not treat a previously recorded baseline as permanently
 current.
+
+## Phase 6G-G16Q implementation relationship
+
+[Phase 6G-G16Q](docs/phase_6g_g16q_stable_least_recently_seen_session_eviction_runtime_foundation.md)
+implements the exact G16P contract as an uncomposed database/security
+foundation at linear head `g16p0008`: stable count-ten eviction, neutral
+terminal-event ownership, v1/v2 replay, one eviction audit event, and one
+two-column ACL group. The head has 8 revisions, 6 tables, 69 columns, 31
+indexes, 25 policies, 8 functions, 25 ACL groups, and 6 auth EXECUTEs. The
+application remains filesystem-backed 30/30. AuthDB-3 remains unapproved,
+unimplemented, and not started.

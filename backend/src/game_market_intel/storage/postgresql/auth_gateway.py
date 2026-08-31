@@ -323,7 +323,7 @@ SELECT * FROM gmi.sign_in_existing_binding_and_issue_application_session(
     :p_observed_at,
     :p_login_succeeded_event_id,
     :p_session_issued_event_id,
-    :p_login_failed_event_id,
+    :p_terminal_event_id,
     :p_correlation_id
 )
 """
@@ -347,7 +347,7 @@ SELECT * FROM gmi.sign_in_existing_binding_and_issue_application_session(
         bindparam("p_observed_at", type_=DateTime(timezone=True)),
         bindparam("p_login_succeeded_event_id", type_=POSTGRESQL_UUID(as_uuid=True)),
         bindparam("p_session_issued_event_id", type_=POSTGRESQL_UUID(as_uuid=True)),
-        bindparam("p_login_failed_event_id", type_=POSTGRESQL_UUID(as_uuid=True)),
+        bindparam("p_terminal_event_id", type_=POSTGRESQL_UUID(as_uuid=True)),
         bindparam("p_correlation_id", type_=POSTGRESQL_UUID(as_uuid=True)),
     )
     .columns(
@@ -609,7 +609,7 @@ class PostgresqlAuthPersistenceGateway:
                 "p_observed_at": request.observed_at,
                 "p_login_succeeded_event_id": request.login_succeeded_event_id,
                 "p_session_issued_event_id": request.session_issued_event_id,
-                "p_login_failed_event_id": request.login_failed_event_id,
+                "p_terminal_event_id": request.terminal_event_id,
                 "p_correlation_id": request.correlation_id,
             },
             _SIGN_IN_KEYS,

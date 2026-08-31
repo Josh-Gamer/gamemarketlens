@@ -886,3 +886,8 @@ terminal-event ownership, v1/v2 replay compatibility, zero policy delta, one ACL
 group, exact downgrade guards, and PostgreSQL 18.6 acceptance. G16P creates no
 migration or runtime, assigns no final implementation phase number, and leaves
 current `g16n0007` plus the filesystem-backed 30/30 application unchanged.
+
+[G16Q](phase_6g_g16q_stable_least_recently_seen_session_eviction_runtime_foundation.md)
+later implements G16P's exact in-place count-ten evolution at `g16p0008`.
+G16N's decision-time hard-cap split and G16O historical behavior remain
+authoritative for their time; G16Q changes only the later count-ten behavior.

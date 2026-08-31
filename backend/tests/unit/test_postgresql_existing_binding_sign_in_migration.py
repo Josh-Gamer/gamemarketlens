@@ -36,7 +36,7 @@ def _source() -> str:
     return MIGRATION.read_text(encoding="utf-8")
 
 
-def test_revision_is_the_single_linear_g16n_head_and_history_is_immutable() -> None:
+def test_revision_is_the_immutable_g16n_predecessor_of_the_linear_head() -> None:
     tree = ast.parse(_source())
     assignments = {
         node.target.id: ast.literal_eval(node.value)
@@ -54,8 +54,8 @@ def test_revision_is_the_single_linear_g16n_head_and_history_is_immutable() -> N
         "depends_on": None,
     }
     script = ScriptDirectory.from_config(Config(str(BACKEND_ROOT / "alembic.ini")))
-    assert tuple(script.get_heads()) == ("g16n0007",)
-    assert len(list(script.walk_revisions())) == 7
+    assert tuple(script.get_heads()) == ("g16p0008",)
+    assert len(list(script.walk_revisions())) == 8
     for name, expected in HISTORICAL_HASHES.items():
         assert hashlib.sha256((VERSIONS / name).read_bytes()).hexdigest() == expected
 

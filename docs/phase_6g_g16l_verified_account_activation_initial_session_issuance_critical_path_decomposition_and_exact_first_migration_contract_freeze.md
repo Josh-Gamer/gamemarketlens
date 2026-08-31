@@ -858,3 +858,10 @@ later implements exactly G16N's hard-cap first sub-slice as linear child
 `g16l0006` evidence remains historical and unchanged. The resulting foundation
 is still uncomposed: the current application remains filesystem-backed 30/30,
 and stable least-recently-seen eviction remains unapproved and unimplemented.
+
+## 38. Later G16Q eviction implementation
+
+[G16Q](phase_6g_g16q_stable_least_recently_seen_session_eviction_runtime_foundation.md)
+later implements the frozen count-ten evolution at `g16p0008`. G16L's AuthDB-2A
+planning and G16M evidence remain historical and unchanged; the foundation is
+still uncomposed and the application remains filesystem-backed 30/30.

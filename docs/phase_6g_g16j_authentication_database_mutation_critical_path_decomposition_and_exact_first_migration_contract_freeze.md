@@ -1138,3 +1138,10 @@ later implements only G16N's first AuthDB-2B sub-slice as linear child
 hard ten-active-session cap without eviction. G16J remains Closed historical
 decomposition authority. G16O remains uncomposed and does not approve or
 implement eviction, AuthDB-3/4, provider services, Auth0, or the FastAPI BFF.
+
+## 40. Later G16Q eviction implementation
+
+[G16Q](phase_6g_g16q_stable_least_recently_seen_session_eviction_runtime_foundation.md)
+later evolves only G16O's count-ten behavior in place at `g16p0008`. G16J's
+AuthDB-1 authority remains unchanged; AuthDB-3/4, providers and application
+composition remain outside G16Q.
