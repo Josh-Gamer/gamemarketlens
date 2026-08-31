@@ -254,3 +254,13 @@ explicitly omitted—not passed.
 G16Q uses direct fast-forward delivery with one material commit and a later
 two-file push-status correction. It creates no PR, merge commit, tag, Release,
 asset, or repository-metadata change.
+
+## 42. Later G16R planning relationship
+
+[G16R](phase_6g_g16r_current_session_touch_idle_expiry_refresh_and_current_session_revocation_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+later closes the docs-only AuthDB-3 split and freezes future `g16r0009` as
+the exact current-session touch/idle-refresh/current-revocation contract over
+this unchanged head. Its future functions must reuse G16Q's per-user
+session-set lock domain and preserve count-ten victim correctness. G16R creates
+no revision or runtime and does not change G16Q's Closed status, evidence,
+inventory, migration, replay, or application-preservation claims.

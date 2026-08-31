@@ -1139,3 +1139,13 @@ authentication runtime, or hosted-login capability. Current head remains
 later implements only the frozen database eviction contract at `g16p0008`.
 G16H's Auth0, opaque-token, Cookie/CSRF, AuthDB-3/4, BFF and React sequencing
 remain future; G16Q adds no hosted authentication capability.
+
+## Later G16R AuthDB-3A planning relationship
+
+[G16R](phase_6g_g16r_current_session_touch_idle_expiry_refresh_and_current_session_revocation_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+later splits AuthDB-3 and freezes only future `g16r0009` for current-session
+touch/idle refresh and local current-session revocation. Its database functions
+accept already-validated UUID/digest/time/event/lock inputs. G16H continues to
+own opaque-token decoding, HMAC keyring, CSRF and request checks, Cookie
+set/clear, Auth0 logout separation, BFF sequencing, and React UX. G16R creates
+no provider, Cookie, route, or hosted-authentication runtime.

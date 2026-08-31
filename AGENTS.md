@@ -2688,3 +2688,14 @@ two-column ACL group. The head has 8 revisions, 6 tables, 69 columns, 31
 indexes, 25 policies, 8 functions, 25 ACL groups, and 6 auth EXECUTEs. The
 application remains filesystem-backed 30/30. AuthDB-3 remains unapproved,
 unimplemented, and not started.
+
+## Phase 6G-G16R planning relationship
+
+[Phase 6G-G16R](docs/phase_6g_g16r_current_session_touch_idle_expiry_refresh_and_current_session_revocation_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+closes the docs-only AuthDB-3 decomposition with Outcome B. It splits current-
+session touch/revocation, rotation, and own-session inventory/set revocation into
+AuthDB-3A/3B/3C, and freezes only future linear child `g16r0009` for the exact
+3A contract. G16R creates no revision, function, Python surface, runtime,
+authentication composition, tag, or Release. Current head remains `g16p0008`;
+the application remains filesystem-backed 30/30. All AuthDB-3 implementation
+remains separately approved, unimplemented, and not started.

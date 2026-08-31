@@ -1145,3 +1145,12 @@ implement eviction, AuthDB-3/4, provider services, Auth0, or the FastAPI BFF.
 later evolves only G16O's count-ten behavior in place at `g16p0008`. G16J's
 AuthDB-1 authority remains unchanged; AuthDB-3/4, providers and application
 composition remain outside G16Q.
+
+## 41. Later G16R AuthDB-3 decomposition
+
+[G16R](phase_6g_g16r_current_session_touch_idle_expiry_refresh_and_current_session_revocation_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+later refines G16J's broad AuthDB-3 node into 3A current-session touch/revoke, 3B
+rotation, and 3C own-session inventory/set revocation. It freezes only future
+`g16r0009` for 3A and approves no implementation. G16J's AuthDB-1 authority
+and G16H's provider/BFF authority remain unchanged; current head is
+`g16p0008`.

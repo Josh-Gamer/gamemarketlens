@@ -135,3 +135,11 @@ function issues without eviction at counts 0–9, stably evicts one victim at
 count 10, and fails closed above 10. Run the zero-skip verifier with
 `python tools/verification/postgresql_foundation.py`. This foundation is not
 composed into FastAPI.
+
+[G16R](../docs/phase_6g_g16r_current_session_touch_idle_expiry_refresh_and_current_session_revocation_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+is planning only. It freezes future `g16r0009`, with parent `g16p0008`, for
+two hardened function-only auth operations: five-minute-coalesced current-
+session touch/12-hour idle refresh and local current-session revocation. It
+creates no revision or Python/SQL runtime surface. Current head remains
+`g16p0008`, the verifier's current inventory remains the G16Q inventory above,
+and PostgreSQL remains disconnected from FastAPI.

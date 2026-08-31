@@ -861,3 +861,14 @@ Auth0, BFF, Cookie/CSRF, and deployment remain future.
 later implements that exact G16P contract at `g16p0008` as an uncomposed
 foundation. It does not alter Model H, the conditional source portfolio, Gate 2,
 or the filesystem-backed 30/30 application, and it is not hosted login.
+
+## Later G16R AuthDB-3 planning relationship
+
+[G16R](phase_6g_g16r_current_session_touch_idle_expiry_refresh_and_current_session_revocation_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+later closes the planning-only AuthDB-3 decomposition and freezes only future
+`g16r0009` for current-session touch/idle refresh and local current-session
+revocation. Rotation and own-session inventory/set revocation remain deferred.
+G16R changes neither Model H nor the conditional source portfolio or Gate 2,
+and creates no runtime, hosted login, provider integration, or FastAPI database
+composition. Current head remains `g16p0008` and the current product remains
+filesystem-backed 30/30.

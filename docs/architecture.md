@@ -577,9 +577,10 @@ flowchart LR
     L --> A2A["G16M AuthDB-2A verified first activation + first session<br/>implemented / uncomposed"]
     A2A --> N["G16N AuthDB-2B split and first contract<br/>Closed planning / no runtime"]
     N --> A2BH["G16O g16n0007 existing binding + repeat issuance<br/>implemented / uncomposed / hard cap / no eviction"]
-    A2BH --> P["G16P stable-LRS eviction contract<br/>Closed planning / future g16p0008 / no runtime"]
-    P --> A2BE["Stable-LRS eviction runtime<br/>unapproved / unimplemented"]
-    A2BE --> A3["AuthDB-3 application-session lifecycle<br/>unapproved / unimplemented"]
+    A2BH --> P["G16P stable-LRS eviction contract<br/>Closed planning"]
+    P --> Q["G16Q g16p0008 stable-LRS eviction<br/>implemented / uncomposed"]
+    Q --> R["G16R AuthDB-3 split + future g16r0009 3A contract<br/>Closed planning / no runtime"]
+    R --> A3["AuthDB-3A/3B/3C implementation<br/>unapproved / unimplemented"]
     A3 --> A4["AuthDB-4 provider events, account lifecycle,<br/>and operator controls<br/>unapproved / unimplemented"]
     A4 --> SVC["Provider-neutral auth services<br/>future / unimplemented"]
     SVC --> ADAPTER["Auth0 adapter<br/>future / unimplemented"]
@@ -638,6 +639,15 @@ v1/new-v2 replay compatibility, zero policy delta, and one ACL-group delta.
 G16P is planning only. Current head remains `g16n0007`; eviction runtime,
 AuthDB-3/4, provider-neutral services, Auth0 integration, BFF composition, and
 React account UX remain future and unimplemented.
+[Phase 6G-G16Q](phase_6g_g16q_stable_least_recently_seen_session_eviction_runtime_foundation.md)
+later implements the exact G16P contract at current head `g16p0008`, with
+eight revisions, six tables, 69 columns, 31 indexes, 25 policies, eight
+functions, 25 auth-function-owner ACL groups, and six auth-runtime EXECUTEs.
+[Phase 6G-G16R](phase_6g_g16r_current_session_touch_idle_expiry_refresh_and_current_session_revocation_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+then closes the AuthDB-3 split and freezes only future `g16r0009` 3A
+planning. Authentication composition, all AuthDB-3 runtime, provider-neutral
+services, Auth0 integration, BFF composition, and React account UX remain
+future and unimplemented.
 
 ## Delivery layers
 
@@ -2519,8 +2529,11 @@ implements only that uncomposed database/persistence foundation at current
 `g16l0006`. G16N freezes `g16n0007` for the hard-cap, no-eviction first
 AuthDB-2B sub-slice, and G16O later implements exactly that uncomposed foundation.
 G16P later freezes future `g16p0008` for in-place stable least-recently-seen
-count-ten eviction; it creates no runtime, so eviction remains separately
-unapproved and unimplemented. Authentication composition, AuthDB-3/4,
+count-ten eviction, and G16Q implements exactly that uncomposed foundation at
+current database head `g16p0008`. G16R later splits AuthDB-3 into three
+bounded slices and freezes only future `g16r0009` for 3A touch/idle-refresh/
+current-revocation planning; it creates no runtime. Authentication composition,
+AuthDB-3/4,
 report/project PostgreSQL persistence,
 filesystem migration, hosted deployment, and all three sources remain
 unimplemented. The current local runtime is unchanged.
@@ -2559,3 +2572,14 @@ implements G16P's exact `g16p0008` contract as an uncomposed child of
 neutral terminal-event ownership, and v1/v2 replay. PostgreSQL remains
 disconnected from the filesystem-backed 30/30 application; AuthDB-3/4, Auth0,
 BFF and React account/session UX remain future.
+
+## G16R AuthDB-3 decomposition and first contract
+
+[G16R](phase_6g_g16r_current_session_touch_idle_expiry_refresh_and_current_session_revocation_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+selects the three-slice AuthDB-3 decomposition and freezes only future
+`g16r0009` for current-session touch, five-minute-coalesced 12-hour idle
+refresh under the absolute ceiling, and local current-session revocation. The
+future functions share G16Q's per-user session-set lock domain and preserve the
+25-policy matrix. Rotation and own-session inventory/set revocation remain
+separate deferred slices. G16R adds no runtime; AuthDB-3/4, provider-neutral
+services, Auth0, BFF and React account/session UX remain future.

@@ -713,3 +713,14 @@ later implements `g16p0008` without changing G16A's canonical-artifact,
 filesystem-migration, cutover, recovery, or deployment decisions. The
 implementation remains uncomposed and the application remains filesystem-backed
 30/30.
+
+## Later G16R subordinate migration-contract relationship
+
+[G16R](phase_6g_g16r_current_session_touch_idle_expiry_refresh_and_current_session_revocation_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+is the subordinate planning-only authority for future linear child
+`g16r0009` over implemented `g16p0008`. It freezes a zero-structural-
+expansion AuthDB-3A contract with two function-only auth mutations, exact
+locking/audit/ACL semantics, fail-closed downgrade guards, and future PostgreSQL
+18 acceptance. It leaves G16A's report/project artifacts, filesystem migration,
+cutover, backup/restore/PITR, and deployment contracts unchanged. No revision or
+runtime is created; the application remains filesystem-backed 30/30.
