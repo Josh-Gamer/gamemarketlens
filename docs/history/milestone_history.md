@@ -29,12 +29,69 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G16U.1 delivered
+
+G16U.1 is **Closed** as a docs-only authority correction. Starting pushed
+`main` was `d907abb394ef81bce23d33e7f26de678a7605a38`
+(`docs: record Phase 6G-G16U push status`), tree
+`c9cf5556c7354d1274df0948ba495576373bf84d`, sole parent
+`97ede98a031bbeb4218f8576a215237d51a5a695`. Native/local/tracking/direct/
+GitHub authority, zero/zero ahead/behind, moved-main, registered-worktree,
+branch, and fixed-v0.9 checks agreed. The existing task worktree was used; no
+second worktree was created.
+
+The [G16U.1 authority](../phase_6g_g16u_1_g16u_starting_authority_tree_correction_and_closure_alignment.md)
+records that G16U's exact starting commit
+`50cdd9ed98af105678848bc26202ed19736af70b` has canonical tree
+`b96a89510f8e687e4441eb6707a6c6a6fb5ef315`, exact title
+`docs: record Phase 6G-G16T push status`, and sole parent
+`c1cc1bd0a9b082efa8d5c038cff5aca70da1db64`. Native `show`/`cat-file`,
+direct fetch, and the GitHub raw commit object agreed. The G16U subject's former
+`b96a9814…6681` value and the former handoff/history `b96a720c…8662` value were
+documentation-only transcription errors. Git commits, trees, parents, ancestry,
+history, and G16U material linkage were not rewritten.
+
+The historical G16U runtime record remains valid: implementation verdict
+**Pass**, closure **Closed**, current head `g16t0010`, exact 10/6/69/31/25/11
+revision/table/column/index/policy/function inventory, 27/9 ACL/EXECUTE counts,
+8/5/3/5/4 role/login/membership/Engine counts, 16/14 failure/audit-name counts,
+and filesystem-backed, PostgreSQL-uncomposed application 30/30. G16U.1 changed
+no runtime, source, migration, test, verifier, configuration, inventory, or
+application behavior and reran no historical runtime gate. Historical execution
+remains repository-recorded; local execution and external cleanup are not
+independently verifiable through the GitHub connector.
+
+Material commit `2ca577eb042c71f98be265ea521b4e7262f81cec`
+(`docs: correct G16U starting authority tree`) has tree
+`27a93381fdbb54ed6bfac99e9774964a78f0577a`, sole parent
+`d907abb394ef81bce23d33e7f26de678a7605a38`, and exact 3-path /
+224-addition / 1-deletion scope. Exact changed paths, complete and staged diffs,
+`git diff --check`, UTF-8/no-BOM, LF/final-LF, trailing whitespace, heading,
+fence, table, relative-link, exact title/metadata, wrong-value, runtime-blob,
+staged-blob, mode, rename/delete/binary, and fixed-v0.9 checks passed.
+
+Ruff, mypy, pytest, Alembic execution, PostgreSQL, Docker, CLI, frontend,
+WebExtension, browser/real Chrome, native download, Auth0/OIDC/OAuth/email,
+live providers, hosted deployment, backup/restore/PITR, and Gate 2 were
+**OMITTED — NOT PASSED**. Direct fast-forward delivery pushed only `main`; the
+feature branch stayed local-only. No PR, merge/force push, feature-branch push,
+tag, Release, asset, or repository-metadata action occurred. Fixed v0.9 remains
+tag object `3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, latest published Release
+`370723421`, non-draft, non-prerelease, with zero custom assets.
+
+AuthDB-3C exact planning is again the next descriptive candidate but remains
+unapproved, unimplemented, and not started. G16U.1 creates no next-phase prompt
+and starts no AuthDB-4, provider-neutral service, BFF, Auth0, or source-method
+track. The compact correction changes only `PROJECT_HANDOFF.md` and this file
+and intentionally omits its own commit SHA.
+
 ## Phase 6G-G16U delivered
 
 G16U is **Closed** as the bounded backend/database-security runtime
 implementation of AuthDB-3B. Starting pushed `main` was
 `50cdd9ed98af105678848bc26202ed19736af70b` (`docs: record Phase 6G-G16T push
-status`), tree `b96a720ceab06e93770c8a9881bbd0bc3cba8662`, sole parent
+status`), tree `b96a89510f8e687e4441eb6707a6c6a6fb5ef315`, sole parent
 `c1cc1bd0a9b082efa8d5c038cff5aca70da1db64`. Native/local/tracking/direct/
 GitHub authority, moved-main, fixed-v0.9, branch, and clean 16-worktree checks
 agreed. Independent source, migration, test, graph, catalog, and documentation
