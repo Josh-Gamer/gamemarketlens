@@ -29,6 +29,69 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G16R delivered
+
+G16R is **Closed** as the approved docs-only/planning-only current-session
+lifecycle critical-path decomposition and exact first future-migration contract
+freeze. Starting authority was pushed `main`
+`0d33821abbcd16cae5ed4c980e07b25df6cd68a4`, title
+`docs: record Phase 6G-G16Q push status`, tree
+`2cced18a90db357ef2a22a9a542c84873ab29fc5`, sole parent
+`c155d133269034a3007bde5f111252e21cd27e1c`; native/local/tracking/
+direct/GitHub authority, clean 11-worktree state, `0/0`, moved-main, branch
+ownership and fixed-v0.9 checks agreed. A transient TLS EOF on one direct read
+succeeded on ordinary retry after credential-safe no-proxy diagnosis; no
+command-scoped recovery was used.
+
+The [G16R authority](../phase_6g_g16r_current_session_touch_idle_expiry_refresh_and_current_session_revocation_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+records **G16Q closure verdict: Pass** from independent current-source and
+contract inspection; historical G16Q runtime/PostgreSQL gates were not rerun.
+G16R selects Outcome B and splits AuthDB-3 into 3A current-session touch/idle
+refresh/current revoke, 3B rotation, and 3C own-session inventory/revoke one
+other/revoke all. Only 3A is frozen; 3B/3C receive no revision identity or
+implementation phase.
+
+Future `g16r0009` is the exact linear child of `g16p0008`, with no branch
+label or dependency. Its expected inventory is 9 revisions, 6 tables, 69
+columns, 31 indexes, 25 policies, 10 functions, 26 auth-function-owner ACL
+groups, 8 auth-runtime EXECUTEs, unchanged 8/5/3/5/4 role/login/membership/
+Engine counts, 16 failure categories, and 13 audit names. Structural delta is
+zero tables/columns/indexes/policies/roles/logins/memberships/Engines.
+
+The frozen functions are `gmi.touch_current_application_session` and
+`gmi.revoke_current_application_session`. Touch uses the G16Q session-set
+lock, five-minute coalescing and a 12-hour idle refresh under the absolute
+ceiling, writing `session_touched` only on persistence. Current revoke changes
+only revoked-at/reason `user_logout`, writes one `session_revoked`, and
+is locally final regardless of later Auth0 logout failure. Exact signatures,
+Python records, gateway SQL, proof, lock order, audit shapes, zero policy delta,
+one touch ACL group, two EXECUTEs, hardening, upgrade guards, immutable hashes,
+fail-closed downgrade and future PostgreSQL 18 acceptance are frozen.
+
+Material commit `da1a8f8a5d53da93c938ed40f247fddeb73394ba`
+(`docs: freeze current-session lifecycle slice`) has tree
+`a8ed71931420bf1c903f5448c6e88e73a84db645`, sole parent
+`0d33821abbcd16cae5ed4c980e07b25df6cd68a4`, and exact 10-path /
+839-insertion / 5-deletion documentation scope. Allowlist, complete/staged diff,
+encoding/LF/whitespace, heading/fence/table/Mermaid/link, terminology/count/
+signature/audit/reason, runtime-absence, staged-blob and Git static checks
+passed.
+
+Ruff, mypy, pytest, Alembic, PostgreSQL, Docker, CLI, frontend, WebExtension,
+browser/Chrome, Auth0, live-provider, deployment and recovery gates were
+**OMITTED — NOT PASSED**. The filesystem-backed application remains 30/30,
+current database head remains `g16p0008`, and `g16r0009`/the functions do
+not exist. AuthDB-3A runtime, 3B, 3C, AuthDB-4 and application/provider
+composition remain future and unapproved; source-method planning may continue
+independently.
+
+Direct fast-forward first-pushed only `main`; native/direct/GitHub read-back
+aligned one-ahead/zero-behind from the starting authority. The feature branch
+remained local-only and fixed v0.9 stayed exact. This history and
+`PROJECT_HANDOFF.md` are the only status-correction paths; the status commit
+does not self-record its SHA. No PR, merge/force push, tag, Release, asset or
+repository-metadata action occurred.
+
 ## Phase 6G-G16Q delivered
 
 G16Q is **Closed** as the bounded stable least-recently-seen session-eviction

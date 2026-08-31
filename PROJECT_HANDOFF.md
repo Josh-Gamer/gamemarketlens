@@ -10,6 +10,87 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G16R — Current-Session Lifecycle Contract Freeze
+
+Phase 6G-G16R is **Closed** as an approved docs-only, planning-only
+authentication/database architecture and security slice. It started from pushed
+`main` `0d33821abbcd16cae5ed4c980e07b25df6cd68a4`, title
+`docs: record Phase 6G-G16Q push status`, tree
+`2cced18a90db357ef2a22a9a542c84873ab29fc5`, sole parent
+`c155d133269034a3007bde5f111252e21cd27e1c`. Native fetch,
+`FETCH_HEAD`, local/tracking/direct remote and GitHub connector metadata
+agreed; main was `0/0`, all 11 registered worktrees were clean, moved-main
+did not trigger, and fixed v0.9 was exact. One transient post-fetch
+`ls-remote` TLS EOF was diagnosed with no Process/User/Machine or Git proxy
+configuration and succeeded on an ordinary retry; command-scoped Git recovery
+was not used.
+
+The [G16R authority](docs/phase_6g_g16r_current_session_touch_idle_expiry_refresh_and_current_session_revocation_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+records **G16Q closure verdict: Pass** after independent source, migration,
+test-contract, verifier, graph, hash, catalog, security and composition
+inspection. G16Q's PostgreSQL 18.6 and runtime gates remain repository-recorded
+historical evidence and were not rerun for G16R.
+
+G16R selects **Outcome B — Split AuthDB-3 into three bounded database slices and
+freeze the exact first slice**:
+
+1. AuthDB-3A — Current-Session Touch, Idle-Expiry Refresh, and Current-Session
+   Revocation;
+2. AuthDB-3B — Application-Session Rotation; and
+3. AuthDB-3C — Own-Session Inventory, Revoke-One-Other, and Revoke-All.
+
+Only AuthDB-3A is frozen. Its future linear revision is `g16r0009` over
+`g16p0008`, with no branch label or dependency. Future inventory is exactly
+9 revisions, 6 business tables, 69 columns, 31 physical indexes, 25 RLS
+policies, 10 production functions, 26 auth-function-owner ACL groups, 8
+auth-runtime EXECUTE signatures, 8 capability roles, 5 environment login
+classes, 3 capability-role memberships, 5 environment-login memberships, 4
+Engine/Session families, 16 authorization failure categories, and 13 audit
+event names.
+
+The exact future functions are `gmi.touch_current_application_session` and
+`gmi.revoke_current_application_session`. Touch coalesces below five
+minutes, otherwise updates only last-seen and 12-hour idle expiry capped by the
+absolute expiry, and writes one `session_touched` event only on persistence.
+Current revoke updates only revoked-at/reason `user_logout`, writes one
+`session_revoked` event, and remains local from Auth0 logout. Both reuse the
+G16Q per-user session-set lock domain, preserve the 25-policy matrix, use
+hardened function-only auth execution, and have fail-closed downgrade/data
+guards. Rotation, own-session set operations, AuthDB-4, provider-neutral
+services, Auth0, BFF, Cookie/CSRF, and React account UX remain deferred.
+
+Material commit `da1a8f8a5d53da93c938ed40f247fddeb73394ba`, title
+`docs: freeze current-session lifecycle slice`, tree
+`a8ed71931420bf1c903f5448c6e88e73a84db645`, sole parent
+`0d33821abbcd16cae5ed4c980e07b25df6cd68a4`, changes exactly 10
+approved documentation paths with 839 insertions and 5 deletions. Exact path
+allowlist, complete and staged diff, `git diff --check`, strict UTF-8
+without BOM, LF/final newline/trailing whitespace, heading hierarchy, balanced
+fences, tables, Mermaid relationships, relative links, exact terminology/
+revision/count/function/audit/reason checks, zero-runtime-file checks, and
+staged-blob equality passed.
+
+Ruff, mypy, pytest, Alembic execution, PostgreSQL, Docker, CLI, frontend,
+WebExtension, browser/Chrome, Auth0, live-provider, deployment, and recovery
+gates were **OMITTED — NOT PASSED**. No historical G16Q gate is counted as a
+G16R execution result.
+
+The current application remains filesystem-backed with exactly 30 FastAPI
+operations and 30 health capabilities. Current Alembic head remains
+`g16p0008`; `g16r0009` and the two new functions do not exist.
+AuthDB-3A runtime remains descriptive, unapproved, unimplemented, and not
+started.
+
+Direct fast-forward delivery first-pushed only `main`; native/direct/GitHub
+material read-back aligned, the start-to-material comparison was one ahead and
+zero behind, and the feature branch remained local-only. Fixed v0.9 remains tag
+object `3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`; Release 370723421
+remains published, non-prerelease, latest, and asset-free. No PR, merge commit,
+force push, tag, Release, asset, or repository-metadata action occurred. This
+handoff and milestone history are the exact status-correction paths; the status
+commit does not recursively record its own SHA.
+
 ## Phase 6G-G16Q — Stable Least-Recently-Seen Session Eviction Runtime Foundation
 
 Phase 6G-G16Q is **Closed** as the bounded backend/database-security runtime
