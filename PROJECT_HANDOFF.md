@@ -10,6 +10,146 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G16P — Stable Least-Recently-Seen Session Eviction Contract Freeze
+
+Phase 6G-G16P is **Closed** as the approved docs-only/planning-only G16O closure
+review, eviction critical-path decomposition, and exact future-migration
+contract authority. It started from pushed `main`
+`39d2ebc1eb9760396b5bbbbedd9c786dd0c54e10`, title
+`docs: record Phase 6G-G16O push status`, tree
+`65a22b39a8926707ab73e3e9b4233e789a226756`, sole parent
+`b6fb31e42b2e16807d67ddc677c5a41d2be710ac`. Fresh native fetch,
+`FETCH_HEAD`, local `main`, `origin/main`, direct remote, and GitHub branch/
+commit reads agreed; ahead/behind was `0/0`, all eight previously registered
+worktrees were clean, fixed v0.9 was exact, and pushed `main` did not move. A
+ninth isolated task worktree and local-only feature branch were created at that
+exact commit.
+
+The [G16P authority](docs/phase_6g_g16p_stable_least_recently_seen_session_eviction_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+records **G16O closure verdict: Pass**. G16O material/status metadata and
+statistics, linear `g16n0007`, exact 7/6/69/31/25/8 catalogs, 24/6 ACL/EXECUTE,
+8/5/3/5/4 role/login/membership/Engine counts, provider-neutral records,
+function-only gateway, byte-preserved auth UoW, verified-email refresh, repeat
+session issuance, hard ten-session cap, replay/audit, zero policy delta, no
+eviction, no FastAPI composition, filesystem 30/30, exact predecessor hashes,
+and fixed v0.9 all agree. No production, migration, RLS, grant, hard-cap,
+replay, or verifier defect was found. Historical G16O gates remain G16O evidence
+and were not rerun as G16P gates.
+
+Candidate A evolves the existing canonical sign-in function in place; Candidate
+B adds a parallel eviction-capable function and duplicated gateway path;
+Candidate C defers capacity behavior to AuthDB-3. G16P selects **Outcome A —
+Freeze exact in-place eviction evolution**. PostgreSQL cannot rename an already
+named input through `CREATE OR REPLACE FUNCTION`, so the future migration must
+revoke/drop the exact old signature with `RESTRICT` and recreate the same name
+and input-type list. External dependencies reject replacement. No overload,
+parallel function, second gateway method, or AuthDB-3 dependency is selected.
+
+The exact future identity is `g16p0008` over `g16n0007`, with no branch label or
+dependency. Future inventory is eight revisions, six tables, 69 columns, 31
+indexes, 25 policies, eight functions, 25 auth-function-owner ACL groups, six
+auth-runtime EXECUTE signatures, unchanged 8/5/3/5/4, eleven audit event names,
+and sixteen failure categories. Delta is one revision, one ACL group, and one
+event name; tables/columns/indexes/policies/functions/EXECUTEs/roles/logins/
+memberships/Engines have zero net delta. No `g16p0008` file exists.
+
+The canonical function remains
+`gmi.sign_in_existing_binding_and_issue_application_session` with its exact 18
+input types, ten result columns, owner, fixed search path, definer hardening,
+static SQL, and sole runtime EXECUTE. The seventeenth input/request field evolves
+from failure-specific `p_login_failed_event_id`/`login_failed_event_id` to
+neutral `p_terminal_event_id`/`terminal_event_id`. It owns no event on ordinary
+success, `login_failed` on expected local failure, and `session_evicted` on
+count-ten eviction success.
+
+New attempts use opaque replay domain `gmi.auth.sign-in-session-replay.v2` and
+capacity literal `stable-lrs-eviction-v1`. Exact historical v1 two-audit success,
+local failure, and `session_capacity_reached` failure remain replayable from
+durable attempt/session/audit state. New code never emits capacity failure.
+Upgrade rejects every nonterminal `sign_in` attempt that is unexpired or already
+consumed, preventing a v1/v2 in-flight transition.
+
+The active predicate remains null revocation plus idle and absolute expiry both
+strictly after observed time. Counts 0–9 issue without eviction. Count ten locks
+all active rows and selects exactly the first victim by `last_seen_at ASC,
+created_at ASC, session_id ASC`, sets `revoked_at=p_observed_at` and
+`revocation_reason=session_capacity_eviction`, then updates the identity, inserts
+the new session, completes the attempt, and appends `login_succeeded`,
+`session_issued`, and `session_evicted`. Count greater than ten is rollback-only
+validation failure with no terminal attempt, victim, session, identity update,
+or audit. The result never exposes the victim.
+
+Eviction replay proves the original new session, three audit rows, same victim,
+original revocation timestamp/reason, and writes nothing; it cannot evict twice.
+Below-capacity success retains exactly two audit rows and local failure one.
+`session_evicted` uses `terminal_event_id`, the current attempt/user/correlation,
+null external identity, and the evicted session UUID. The five audit constraints
+are rebuilt without columns, indexes, foreign keys, JSONB, or unsafe audit data.
+
+All 25 FORCE-RLS policies remain exact. Sole ACL delta is
+`UPDATE (revoked_at, revocation_reason)` on `application_sessions` for the auth
+function owner, bringing its groups from 24 to 25; runtime remains six EXECUTE
+signatures with no direct table access. Upgrade uses six lexical ACCESS EXCLUSIVE
+locks, repeated catalog/data/protocol guards, exact constraint replacement,
+guarded function recreation, and target verification. Downgrade rejects any
+eviction audit/reason, new-boundary in-flight attempt, or external dependency;
+it preserves representable no-eviction v2 and historical v1 rows without delete,
+un-revocation, rewrite, archive, `CASCADE`, or silent loss.
+
+Future PostgreSQL 18.6 verification requires zero skips and exact catalog/ACL/
+signature/configuration checks; 0–9/10/>10 behavior; stable ties; two sequential
+evictions; same-user count-nine/count-ten concurrency; preceding-transaction
+victim revocation; event/session/advisory collisions; v2 non-eviction/eviction
+replay; historical success/failure/capacity replay; exact audit cardinality;
+rollback; downgrade rejection/success/re-upgrade; full historical lifecycle;
+safe output; and cleanup. This future gate was not executed by G16P.
+
+Material commit `438a8a26ee58b4c2dddbdc88b2f50a8a08ad16a6`, title
+`docs: freeze stable session eviction slice`, tree
+`3b4f4d7ec95f2f7ffa4eab440ce69d7d1be48dde`, sole parent
+`39d2ebc1eb9760396b5bbbbedd9c786dd0c54e10`, changes exactly nine approved
+documentation paths with 1,016 insertions and five deletions. No status,
+backend, migration, production, test, verifier, configuration, dependency,
+lockfile, frontend, or WebExtension path is in the material commit.
+
+Executed documentation/static verification passed: exact allowlist; complete
+unstaged/staged diff review; staged/worktree blob equality; `git diff --check`;
+UTF-8 without BOM; LF/final-newline/trailing-whitespace; headings, fences,
+tables, inline code, Mermaid edges, and relative links; official primary-source
+domains and `2026-08-31` retrieval date; current/historical wording; exact
+inventory/signature/terminal-ID/replay/victim/count/audit/RLS/ACL/migration/
+downgrade/verifier arithmetic; AuthDB-3/4 separation; invitation absence;
+runtime-status/privacy checks; and file-mode/binary/rename/delete review.
+
+Ruff, mypy, pytest, offline CLI, Alembic execution, PostgreSQL, Docker, frontend
+typecheck/Vitest/build, WebExtension tests/build, browser/real Chrome/native
+download, Auth0/OIDC/email, live game/source/model providers, penetration
+testing, deployment, backup/restore/PITR, and Gate 2 are **OMITTED — NOT PASSED**.
+
+The current head remains `g16n0007`; the current application remains PostgreSQL-
+disconnected and filesystem-backed at exactly 30 operations and 30 health
+capabilities. No eviction runtime, AuthDB-3/4, Auth0/OIDC network, Cookie/CSRF,
+FastAPI/React account composition, report/project PostgreSQL persistence,
+filesystem migration, selected-source runtime, deployment, or recovery was
+implemented. Gates 2–6 remain not started. Eviction runtime remains unapproved,
+unimplemented, not started, and without a final implementation phase number.
+
+Local `main` fast-forwarded directly to the material commit and the first push
+advanced only `main`. Fresh native/direct/GitHub reconciliation proved exact
+material SHA/title/tree/sole parent/statistics, ahead/behind `0/0`, clean primary
+and task worktrees, and remote absence of the feature branch. This compact
+correction changes only this handoff and `docs/history/milestone_history.md`,
+titled `docs: record Phase 6G-G16P push status`; its own final pushed SHA is
+intentionally not self-recorded. Delivery uses exactly two `main`-only pushes.
+No PR, merge commit, force push, tag, Release, asset, or repository-metadata
+action occurs.
+
+Fixed tag `v0.9-provider-neutral-game-research` remains object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`; Release 370723421 remains titled
+`v0.9 — Provider-Neutral Game Research`, published, non-prerelease, latest, and
+asset-free.
+
 ## Phase 6G-G16O — Existing-Binding Sign-In and Repeat Application-Session Hard-Cap Foundation
 
 Phase 6G-G16O is **Closed** as the approved bounded AuthDB-2B backend/database-

@@ -29,6 +29,91 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G16P delivered
+
+G16P is **Closed** as the approved docs-only/planning-only stable least-recently-
+seen session-eviction decomposition and exact future-migration contract freeze.
+It started from pushed `main` `39d2ebc1eb9760396b5bbbbedd9c786dd0c54e10`,
+title `docs: record Phase 6G-G16O push status`, tree
+`65a22b39a8926707ab73e3e9b4233e789a226756`, sole parent
+`b6fb31e42b2e16807d67ddc677c5a41d2be710ac`; native/local/tracking/direct/
+GitHub authority, clean eight-worktree preflight, ahead/behind `0/0`, branch
+ownership, moved-main guard, and fixed v0.9 agreed. A ninth isolated worktree and
+local-only feature branch were created from that exact authority.
+
+The [G16P authority](../phase_6g_g16p_stable_least_recently_seen_session_eviction_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+records **G16O closure verdict: Pass** after reconciling exact commit/statistics,
+linear `g16n0007`, 7/6/69/31/25/8 plus 24/6 and 8/5/3/5/4 inventories,
+provider-neutral records, function-only gateway, byte-preserved UoW, email
+refresh, repeat issuance, hard cap, replay/audit, zero policy delta, no eviction,
+no FastAPI composition, filesystem 30/30, predecessor hashes, and fixed v0.9.
+No material runtime/database/security contradiction was found; historical G16O
+gates were not rerun or claimed as G16P execution.
+
+Candidate A evolves the existing exact sign-in signature in place; Candidate B
+duplicates sign-in through a parallel eviction function/gateway; Candidate C
+defers capacity behavior to AuthDB-3. **Outcome A** is selected. Future
+`g16p0008` is a linear child of `g16n0007` with eight revisions, six tables, 69
+columns, 31 indexes, 25 policies, eight functions, 25 ACL groups, six auth
+EXECUTEs, unchanged 8/5/3/5/4, eleven audit events, and sixteen failure
+categories. No future revision file or runtime was created.
+
+The canonical 18-input/10-output function remains the sole mutation path and is
+future-recreated under the same type signature with `RESTRICT` dependency
+guards. Its failure-specific event input/request field becomes neutral terminal-
+event ownership: unused by ordinary success audit, `login_failed` for local
+failure, and `session_evicted` for eviction success. New attempts use replay v2
+and `stable-lrs-eviction-v1`; historical v1 success/failure and
+`session_capacity_reached` replay remain exact and new capacity failures cease.
+
+The active predicate is unchanged. Counts 0–9 issue without eviction; count ten
+selects the first active row by last-seen/created/session UUID, applies observed-
+time `session_capacity_eviction`, issues once, and records exact three-row
+success audit; count above ten rolls back without terminalization. Eviction
+replay recovers the victim from its audit row, proves exact revocation, and
+cannot update or evict again. No victim appears in the result.
+
+Policy delta is zero; one exact two-column application-session UPDATE grant
+brings ACL groups to 25 and EXECUTE remains six. Upgrade/downgrade freeze six
+lexical table locks, v1/v2 transition guards, exact audit constraints, guarded
+same-signature recreation, and data preservation. Downgrade rejects eviction
+markers or dependencies and never deletes audit, un-revokes a session, rewrites
+state, uses `CASCADE`, or silently loses data. The future PostgreSQL 18.6 matrix
+owns catalog, behavior, concurrency, replay, audit, downgrade/re-upgrade,
+historical lifecycle, safe-output, and cleanup acceptance with zero skips.
+
+Material commit `438a8a26ee58b4c2dddbdc88b2f50a8a08ad16a6`, title
+`docs: freeze stable session eviction slice`, tree
+`3b4f4d7ec95f2f7ffa4eab440ce69d7d1be48dde`, sole parent
+`39d2ebc1eb9760396b5bbbbedd9c786dd0c54e10`, changes exactly nine approved
+documentation paths with 1,016 insertions and five deletions. Static acceptance
+passed exact allowlist/diffs/blob equality, `git diff --check`, UTF-8/LF/text and
+Markdown structure, links/official-source/retrieval-date, Mermaid, wording,
+inventory/signature/terminal/replay/victim/count/audit/RLS/ACL/migration/
+downgrade/verifier consistency, scope/privacy, and mode/binary/rename/delete
+checks.
+
+Ruff, mypy, pytest, offline CLI, Alembic execution, PostgreSQL, Docker, frontend,
+WebExtension, browser/real Chrome/native download, Auth0/OIDC/email, live
+providers, penetration testing, deployment, backup/restore/PITR, and Gate 2 were
+**OMITTED — NOT PASSED**. Current head remains `g16n0007`; the product remains
+filesystem-backed 30/30 with no eviction runtime, AuthDB-3/4, auth network,
+Cookie/CSRF, FastAPI/React account composition, report/project PostgreSQL,
+filesystem migration, selected-source runtime, deployment, or recovery. Gates
+2–6 remain not started; runtime eviction remains separately unapproved and has
+no final implementation phase number.
+
+Direct fast-forward delivery uses exactly two `main`-only pushes. First-push
+native/direct/GitHub read-back proved exact material metadata/statistics, clean
+primary/task worktrees, ahead/behind `0/0`, and remote absence of the feature
+branch. This history and `PROJECT_HANDOFF.md` form the compact status commit
+titled `docs: record Phase 6G-G16P push status`; its own final SHA is
+intentionally not self-recorded. No PR, merge commit, force push, tag, Release,
+asset, or metadata action occurs. Fixed v0.9 remains tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`; Release 370723421 remains
+unchanged, published, non-prerelease, latest, and asset-free.
+
 ## Phase 6G-G16O delivered
 
 G16O is **Closed** as the bounded AuthDB-2B existing-binding sign-in and repeat-
