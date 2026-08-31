@@ -872,3 +872,12 @@ G16R changes neither Model H nor the conditional source portfolio or Gate 2,
 and creates no runtime, hosted login, provider integration, or FastAPI database
 composition. Current head remains `g16p0008` and the current product remains
 filesystem-backed 30/30.
+
+## Later G16S current-session lifecycle implementation relationship
+
+[G16S](phase_6g_g16s_current_session_touch_idle_expiry_refresh_and_current_session_revocation_runtime_foundation.md)
+later implements only the corrected AuthDB-3A database contract at `g16r0009`.
+Its function-only touch and local revocation remain uncomposed. This does not
+change G15's decision-time hosted-product, Auth0, BFF, Cookie/CSRF, source-
+portfolio, deployment, or Gate-2 authority; the current application remains
+filesystem-backed 30/30.

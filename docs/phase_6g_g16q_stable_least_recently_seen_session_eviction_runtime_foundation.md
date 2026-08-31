@@ -264,3 +264,11 @@ this unchanged head. Its future functions must reuse G16Q's per-user
 session-set lock domain and preserve count-ten victim correctness. G16R creates
 no revision or runtime and does not change G16Q's Closed status, evidence,
 inventory, migration, replay, or application-preservation claims.
+
+## 43. Later G16S implementation relationship
+
+[G16S](phase_6g_g16s_current_session_touch_idle_expiry_refresh_and_current_session_revocation_runtime_foundation.md)
+later implements the corrected first AuthDB-3 slice as linear child
+`g16r0009`. Touch and local revocation reuse G16Q's per-user session-set lock
+domain and preserve stable count-ten eviction, deterministic victim selection,
+terminal-event ownership, and v1/v2 replay. G16Q remains Closed.

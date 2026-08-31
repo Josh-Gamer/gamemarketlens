@@ -1,4 +1,4 @@
-"""Verify the G16B-to-G16Q security foundation on task-owned PostgreSQL 18.6."""
+"""Verify the G16B-to-G16S security foundation on task-owned PostgreSQL 18.6."""
 
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import redirect_stderr
 from dataclasses import dataclass, fields, replace
 from datetime import UTC, datetime, timedelta
+from functools import partial
 from pathlib import Path
 from threading import Event
 from typing import Any, Final, Literal, cast
@@ -49,6 +50,8 @@ from game_market_intel.storage.account_records import (
     UserRecord,
 )
 from game_market_intel.storage.auth import (
+    CurrentApplicationSessionRevocationRequest,
+    CurrentApplicationSessionTouchRequest,
     ExistingBindingSignInSessionRequest,
     VerifiedSelfRegistrationActivationRequest,
 )
@@ -100,8 +103,8 @@ from game_market_intel.storage.pre_auth import (
 )
 
 EXPECTED_ALEMBIC_ROOT: Final = "g16b0001"
-EXPECTED_ALEMBIC_HEAD: Final = "g16p0008"
-EXPECTED_REVISION_COUNT: Final = 8
+EXPECTED_ALEMBIC_HEAD: Final = "g16r0009"
+EXPECTED_REVISION_COUNT: Final = 9
 EXPECTED_DOMAIN_TABLE_NAMES: Final = (
     "application_sessions",
     "authentication_control_state",
@@ -120,10 +123,10 @@ EXPECTED_DOMAIN_TABLE_COUNT: Final = len(EXPECTED_DOMAIN_TABLE_NAMES)
 MINIMUM_SERVER_VERSION_NUM: Final = 180006
 MAXIMUM_SERVER_VERSION_NUM: Final = 190000
 TASK_DATABASE_NAME_PATTERN: Final = re.compile(
-    r"^gmi_g16q_(?P<suffix>[0-9a-f]{12,32})$"
+    r"^gmi_g16s_(?P<suffix>[0-9a-f]{12,32})$"
 )
 TASK_ADMIN_NAME_PATTERN: Final = re.compile(
-    r"^gmi_g16q_admin_(?P<suffix>[0-9a-f]{12,32})$"
+    r"^gmi_g16s_admin_(?P<suffix>[0-9a-f]{12,32})$"
 )
 _TASK_ROLE_NAME_PATTERN: Final = re.compile(r"^[a-z][a-z0-9_]{0,62}$")
 BACKEND_ROOT: Final = Path(__file__).resolve().parents[2]
@@ -184,6 +187,7 @@ FailureCategory = Literal[
     "security_downgrade_reupgrade_failed",
     "verified_activation_failed",
     "existing_binding_sign_in_failed",
+    "current_session_lifecycle_failed",
     "invitation_head_absence_failed",
     "invitation_nonempty_rejection_failed",
     "invitation_dependency_rejection_failed",
@@ -262,6 +266,7 @@ SAFE_FAILURE_CATEGORIES: Final[tuple[FailureCategory, ...]] = (
     "security_downgrade_reupgrade_failed",
     "verified_activation_failed",
     "existing_binding_sign_in_failed",
+    "current_session_lifecycle_failed",
     "invitation_head_absence_failed",
     "invitation_nonempty_rejection_failed",
     "invitation_dependency_rejection_failed",
@@ -307,9 +312,9 @@ class SafeVerificationSummary:
     column_count: Literal[69] = 69
     index_count: Literal[31] = 31
     policy_count: Literal[25] = 25
-    function_count: Literal[8] = 8
-    auth_function_owner_acl_group_count: Literal[25] = 25
-    auth_runtime_execute_signature_count: Literal[6] = 6
+    function_count: Literal[10] = 10
+    auth_function_owner_acl_group_count: Literal[26] = 26
+    auth_runtime_execute_signature_count: Literal[8] = 8
     capability_role_count: Literal[8] = 8
     environment_login_count: Literal[5] = 5
     capability_membership_count: Literal[3] = 3
@@ -373,6 +378,7 @@ class SafeVerificationSummary:
     auth_downgrade_reupgrade: Literal["passed"] = "passed"
     verified_activation_matrix: Literal["passed"] = "passed"
     stable_session_eviction_matrix: Literal["passed"] = "passed"
+    current_session_lifecycle_matrix: Literal["passed"] = "passed"
     security_downgrade_reupgrade: Literal["passed"] = "passed"
     invitation_head_absence: Literal["passed"] = "passed"
     invitation_runtime_surface_absence: Literal["passed"] = "passed"
@@ -384,8 +390,8 @@ class SafeVerificationSummary:
     invitation_reupgrade_removal: Literal["passed"] = "passed"
     six_table_mapping_parity: Literal["passed"] = "passed"
     twenty_five_policy_matrix: Literal["passed"] = "passed"
-    eight_function_matrix: Literal["passed"] = "passed"
-    full_eight_revision_lifecycle: Literal["passed"] = "passed"
+    ten_function_matrix: Literal["passed"] = "passed"
+    full_nine_revision_lifecycle: Literal["passed"] = "passed"
     invitation_cleanup: Literal["passed"] = "passed"
     unexpected_owner_rejection: Literal["passed"] = "passed"
     security_cleanup: Literal["passed"] = "passed"
@@ -485,6 +491,7 @@ class SafeVerificationSummary:
             "auth_downgrade_reupgrade": self.auth_downgrade_reupgrade,
             "verified_activation_matrix": self.verified_activation_matrix,
             "stable_session_eviction_matrix": self.stable_session_eviction_matrix,
+            "current_session_lifecycle_matrix": self.current_session_lifecycle_matrix,
             "security_downgrade_reupgrade": self.security_downgrade_reupgrade,
             "invitation_head_absence": self.invitation_head_absence,
             "invitation_runtime_surface_absence": (
@@ -502,8 +509,8 @@ class SafeVerificationSummary:
             "invitation_reupgrade_removal": self.invitation_reupgrade_removal,
             "six_table_mapping_parity": self.six_table_mapping_parity,
             "twenty_five_policy_matrix": self.twenty_five_policy_matrix,
-            "eight_function_matrix": self.eight_function_matrix,
-            "full_eight_revision_lifecycle": self.full_eight_revision_lifecycle,
+            "ten_function_matrix": self.ten_function_matrix,
+            "full_nine_revision_lifecycle": self.full_nine_revision_lifecycle,
             "invitation_cleanup": self.invitation_cleanup,
             "unexpected_owner_rejection": self.unexpected_owner_rejection,
             "security_cleanup": self.security_cleanup,
@@ -877,8 +884,8 @@ def _assert_task_cluster_ownership(
     url: URL,
     suffix: str,
 ) -> None:
-    expected_admin = f"gmi_g16q_admin_{suffix}"
-    expected_database = f"gmi_g16q_{suffix}"
+    expected_admin = f"gmi_g16s_admin_{suffix}"
+    expected_database = f"gmi_g16s_{suffix}"
     current_user = str(connection.exec_driver_sql("SELECT current_user").scalar_one())
     current_database = str(
         connection.exec_driver_sql("SELECT current_database()").scalar_one()
@@ -2178,6 +2185,7 @@ def _assert_revision_graph() -> None:
             "g16j0005",
             "g16l0006",
             "g16n0007",
+            "g16p0008",
             EXPECTED_ALEMBIC_HEAD,
         }
     ):
@@ -2189,6 +2197,7 @@ def _assert_revision_graph() -> None:
     auth_foundation = by_revision["g16j0005"]
     activation_foundation = by_revision["g16l0006"]
     sign_in_foundation = by_revision["g16n0007"]
+    eviction_foundation = by_revision["g16p0008"]
     head = by_revision[EXPECTED_ALEMBIC_HEAD]
     if (
         root.down_revision is not None
@@ -2198,7 +2207,8 @@ def _assert_revision_graph() -> None:
         or auth_foundation.down_revision != "g16i0004"
         or activation_foundation.down_revision != "g16j0005"
         or sign_in_foundation.down_revision != "g16l0006"
-        or head.down_revision != "g16n0007"
+        or eviction_foundation.down_revision != "g16n0007"
+        or head.down_revision != "g16p0008"
         or any(revision.is_branch_point for revision in revisions)
         or any(revision.is_merge_point for revision in revisions)
     ):
@@ -2928,6 +2938,7 @@ def _assert_security_ownership_and_grants(
                     ),
                     "UPDATE": (
                         "last_seen_at",
+                        "idle_expires_at",
                         "revoked_at",
                         "revocation_reason",
                     ),
@@ -3227,6 +3238,12 @@ def _assert_rls_and_function_catalog(engine: Engine) -> None:
                     "uuid, uuid, bytea, bytea, jsonb, timestamp with time zone, "
                     "uuid, uuid, uuid, uuid"
                 ),
+                "touch_current_application_session": (
+                    "uuid, uuid, bytea, bigint, timestamp with time zone, uuid, uuid"
+                ),
+                "revoke_current_application_session": (
+                    "uuid, uuid, bytea, bigint, timestamp with time zone, uuid, uuid"
+                ),
             }
             expected_result_fragments = {
                 "preauth_resolve_external_identity": (
@@ -3276,8 +3293,23 @@ def _assert_rls_and_function_catalog(engine: Engine) -> None:
                     "absolute_expires_at timestamp with time zone",
                     "replayed boolean",
                 ),
+                "touch_current_application_session": (
+                    "outcome text",
+                    "user_id uuid",
+                    "session_id uuid",
+                    "last_seen_at timestamp with time zone",
+                    "idle_expires_at timestamp with time zone",
+                    "timestamps_updated boolean",
+                ),
+                "revoke_current_application_session": (
+                    "outcome text",
+                    "user_id uuid",
+                    "session_id uuid",
+                    "revoked_at timestamp with time zone",
+                    "revocation_reason text",
+                ),
             }
-            if len(functions) != 8:
+            if len(functions) != 10:
                 raise FoundationVerificationError("preauth_function_contracts_failed")
             for row in functions:
                 name = str(row[0])
@@ -3422,7 +3454,7 @@ def _expect_auth_downgrade_rejected(
                 _current_revision(connection) != (EXPECTED_ALEMBIC_HEAD,)
                 or tuple(sorted(inspect(connection).get_table_names(schema="gmi")))
                 != EXPECTED_DOMAIN_TABLE_NAMES
-                or _schema_function_count(connection) != 8
+                or _schema_function_count(connection) != 10
                 or _schema_policy_count(connection) != 25
             ):
                 raise FoundationVerificationError("migration_failed") from None
@@ -4901,6 +4933,1423 @@ def _seed_sign_in_session(
     return session_id, token_hash
 
 
+def _touch_current_session(
+    runtime: _RoleSpecificRuntime,
+    request: CurrentApplicationSessionTouchRequest,
+) -> tuple[str, datetime | None, datetime | None, bool]:
+    with PostgresqlAuthPersistenceUnitOfWork(runtime.factories.auth) as unit:
+        result = unit.gateway.touch_current_application_session(request)
+        unit.commit()
+    return (
+        str(result.outcome),
+        result.last_seen_at,
+        result.idle_expires_at,
+        bool(result.timestamps_updated),
+    )
+
+
+def _revoke_current_session(
+    runtime: _RoleSpecificRuntime,
+    request: CurrentApplicationSessionRevocationRequest,
+) -> tuple[str, datetime | None, str | None]:
+    with PostgresqlAuthPersistenceUnitOfWork(runtime.factories.auth) as unit:
+        result = unit.gateway.revoke_current_application_session(request)
+        unit.commit()
+    return (str(result.outcome), result.revoked_at, result.revocation_reason)
+
+
+def _current_session_touch_request(
+    *,
+    user_id: UUID,
+    session_id: UUID,
+    token_hash: bytes,
+    lock_key: int,
+    observed_at: datetime,
+    event_id: UUID | None = None,
+) -> CurrentApplicationSessionTouchRequest:
+    return CurrentApplicationSessionTouchRequest(
+        expected_user_id=user_id,
+        current_session_id=session_id,
+        current_session_token_hash=token_hash,
+        user_session_set_lock_key=lock_key,
+        observed_at=observed_at,
+        session_touched_event_id=event_id or uuid4(),
+        correlation_id=uuid4(),
+    )
+
+
+def _current_session_revocation_request(
+    *,
+    user_id: UUID,
+    session_id: UUID,
+    token_hash: bytes,
+    lock_key: int,
+    observed_at: datetime,
+    event_id: UUID | None = None,
+) -> CurrentApplicationSessionRevocationRequest:
+    return CurrentApplicationSessionRevocationRequest(
+        expected_user_id=user_id,
+        current_session_id=session_id,
+        current_session_token_hash=token_hash,
+        user_session_set_lock_key=lock_key,
+        observed_at=observed_at,
+        session_revoked_event_id=event_id or uuid4(),
+        correlation_id=uuid4(),
+    )
+
+
+def _expect_g16s_downgrade_rejected(
+    engine: Engine,
+    migration_engine: Engine,
+) -> None:
+    category: FailureCategory = "current_session_lifecycle_failed"
+    try:
+        with migration_engine.connect() as connection:
+            _run_alembic(connection, "downgrade", "g16p0008")
+    except FoundationVerificationError:
+        with engine.connect() as connection:
+            if _current_revision(connection) != (EXPECTED_ALEMBIC_HEAD,):
+                raise FoundationVerificationError(category) from None
+        return
+    raise FoundationVerificationError(category)
+
+
+def _verify_current_session_migration_guards(
+    engine: Engine,
+    migration_engine: Engine,
+    role_state: _TaskRoleState,
+) -> None:
+    category: FailureCategory = "current_session_lifecycle_failed"
+    touch_signature = (
+        "gmi.touch_current_application_session("
+        "uuid,uuid,bytea,bigint,timestamptz,uuid,uuid)"
+    )
+    try:
+        _cleanup_activation_state(engine)
+
+        # Runtime EXECUTE drift is rejected before any destructive downgrade.
+        with migration_engine.begin() as connection:
+            connection.exec_driver_sql("SET LOCAL ROLE gmi_schema_owner")
+            connection.exec_driver_sql("SET LOCAL ROLE gmi_auth_function_owner")
+            connection.exec_driver_sql(
+                f"REVOKE EXECUTE ON FUNCTION {touch_signature} FROM gmi_auth_runtime"
+            )
+        _expect_g16s_downgrade_rejected(engine, migration_engine)
+        with migration_engine.begin() as connection:
+            connection.exec_driver_sql("SET LOCAL ROLE gmi_schema_owner")
+            connection.exec_driver_sql("SET LOCAL ROLE gmi_auth_function_owner")
+            connection.exec_driver_sql(
+                f"GRANT EXECUTE ON FUNCTION {touch_signature} TO gmi_auth_runtime"
+            )
+
+        # An unexpected overload is catalog drift, not a compatibility alias.
+        with migration_engine.begin() as connection:
+            connection.exec_driver_sql("SET LOCAL ROLE gmi_schema_owner")
+            connection.exec_driver_sql("SET LOCAL ROLE gmi_auth_function_owner")
+            connection.exec_driver_sql(
+                "CREATE FUNCTION gmi.touch_current_application_session(uuid) "
+                "RETURNS text LANGUAGE sql IMMUTABLE STRICT "
+                "SET search_path = pg_catalog, gmi, pg_temp "
+                "AS 'SELECT ''unexpected'''"
+            )
+            connection.exec_driver_sql(
+                "REVOKE EXECUTE ON FUNCTION "
+                "gmi.touch_current_application_session(uuid) FROM PUBLIC"
+            )
+        _expect_g16s_downgrade_rejected(engine, migration_engine)
+        with migration_engine.begin() as connection:
+            connection.exec_driver_sql("SET LOCAL ROLE gmi_schema_owner")
+            connection.exec_driver_sql("SET LOCAL ROLE gmi_auth_function_owner")
+            connection.exec_driver_sql(
+                "DROP FUNCTION gmi.touch_current_application_session(uuid) RESTRICT"
+            )
+
+        # A dependent object is rejected even though no lifecycle row exists.
+        with migration_engine.begin() as connection:
+            connection.exec_driver_sql("SET LOCAL ROLE gmi_schema_owner")
+            connection.exec_driver_sql("SET LOCAL ROLE gmi_auth_function_owner")
+            connection.exec_driver_sql(
+                "CREATE VIEW gmi.g16s_dependency_probe AS SELECT outcome FROM "
+                "gmi.touch_current_application_session("
+                "NULL::uuid, NULL::uuid, NULL::bytea, NULL::bigint, "
+                "NULL::timestamptz, NULL::uuid, NULL::uuid)"
+            )
+        _expect_g16s_downgrade_rejected(engine, migration_engine)
+        with migration_engine.begin() as connection:
+            connection.exec_driver_sql("SET LOCAL ROLE gmi_schema_owner")
+            connection.exec_driver_sql("SET LOCAL ROLE gmi_auth_function_owner")
+            connection.exec_driver_sql("DROP VIEW gmi.g16s_dependency_probe RESTRICT")
+
+        # Provider-constraint drift is independently rejected and restored exactly.
+        with migration_engine.begin() as connection:
+            connection.exec_driver_sql("SET LOCAL ROLE gmi_schema_owner")
+            connection.exec_driver_sql(
+                "ALTER TABLE gmi.security_audit_events DROP CONSTRAINT "
+                "ck_security_audit_events_provider RESTRICT"
+            )
+        _expect_g16s_downgrade_rejected(engine, migration_engine)
+        with migration_engine.begin() as connection:
+            connection.exec_driver_sql("SET LOCAL ROLE gmi_schema_owner")
+            connection.exec_driver_sql(
+                "ALTER TABLE gmi.security_audit_events ADD CONSTRAINT "
+                "ck_security_audit_events_provider "
+                "CHECK (provider_alias = 'auth0')"
+            )
+
+        _assert_security_ownership_and_grants(engine, role_state)
+        _assert_rls_and_function_catalog(engine)
+    except FoundationVerificationError:
+        raise
+    except Exception:
+        raise FoundationVerificationError(category) from None
+
+
+def _verify_current_session_state_matrix(
+    engine: Engine,
+    migration_engine: Engine,
+    runtime: _RoleSpecificRuntime,
+) -> None:
+    category: FailureCategory = "current_session_lifecycle_failed"
+    with engine.connect() as connection:
+        now = cast(datetime, connection.scalar(text("SELECT transaction_timestamp()")))
+    now = now.replace(microsecond=0)
+    try:
+        _cleanup_activation_state(engine)
+
+        # Both current account roles use the same provider-neutral session contract.
+        for seed, role in ((201, "user"), (202, "operator_admin")):
+            created_at = now - timedelta(minutes=5)
+            user_id, _identity_id = _seed_sign_in_identity(
+                engine, seed=seed, now=created_at, role=role
+            )
+            session_id, token_hash = _seed_sign_in_session(
+                engine, user_id=user_id, now=created_at, token_seed=seed
+            )
+            request = _current_session_touch_request(
+                user_id=user_id,
+                session_id=session_id,
+                token_hash=token_hash,
+                lock_key=930_000 + seed,
+                observed_at=now,
+            )
+            if _touch_current_session(runtime, request) != (
+                "available",
+                now,
+                now + timedelta(hours=12),
+                True,
+            ):
+                raise FoundationVerificationError(category)
+        _cleanup_activation_state(engine)
+
+        # The exact five-minute coalescing boundary is inclusive for persistence.
+        boundary_user, _identity_id = _seed_sign_in_identity(
+            engine, seed=203, now=now - timedelta(minutes=6)
+        )
+        boundary_session, boundary_hash = _seed_sign_in_session(
+            engine,
+            user_id=boundary_user,
+            now=now - timedelta(minutes=6),
+            token_seed=203,
+        )
+        below = _current_session_touch_request(
+            user_id=boundary_user,
+            session_id=boundary_session,
+            token_hash=boundary_hash,
+            lock_key=930_203,
+            observed_at=now - timedelta(minutes=2),
+        )
+        if _touch_current_session(runtime, below) != (
+            "available",
+            now - timedelta(minutes=6),
+            now + timedelta(hours=11, minutes=54),
+            False,
+        ):
+            raise FoundationVerificationError(category)
+        at_boundary = replace(
+            below,
+            observed_at=now - timedelta(minutes=1),
+            session_touched_event_id=uuid4(),
+        )
+        if _touch_current_session(runtime, at_boundary) != (
+            "available",
+            now - timedelta(minutes=1),
+            now + timedelta(hours=11, minutes=59),
+            True,
+        ):
+            raise FoundationVerificationError(category)
+        above_boundary = replace(
+            below,
+            observed_at=now,
+            session_touched_event_id=uuid4(),
+        )
+        if _touch_current_session(runtime, above_boundary) != (
+            "available",
+            now - timedelta(minutes=1),
+            now + timedelta(hours=11, minutes=59),
+            False,
+        ):
+            raise FoundationVerificationError(category)
+        with engine.connect() as connection:
+            boundary_audits = int(
+                connection.scalar(
+                    select(func.count())
+                    .select_from(SecurityAuditEventRow)
+                    .where(
+                        SecurityAuditEventRow.application_session_id
+                        == boundary_session,
+                        SecurityAuditEventRow.event_name == "session_touched",
+                    )
+                )
+                or 0
+            )
+        if boundary_audits != 1:
+            raise FoundationVerificationError(category)
+        _cleanup_activation_state(engine)
+
+        # A persisted touch is capped by absolute expiry and mutates no other state.
+        ceiling_created_at = now - timedelta(minutes=5)
+        ceiling_user, ceiling_identity = _seed_sign_in_identity(
+            engine, seed=204, now=ceiling_created_at
+        )
+        ceiling_session, ceiling_hash = _seed_sign_in_session(
+            engine,
+            user_id=ceiling_user,
+            now=ceiling_created_at,
+            token_seed=204,
+        )
+        other_session, _other_hash = _seed_sign_in_session(
+            engine,
+            user_id=ceiling_user,
+            now=ceiling_created_at + timedelta(seconds=1),
+            token_seed=205,
+        )
+        absolute_expiry = now + timedelta(hours=1)
+        with engine.begin() as connection:
+            connection.execute(
+                text(
+                    "UPDATE gmi.application_sessions "
+                    "SET idle_expires_at = :idle_expires_at, "
+                    "absolute_expires_at = :absolute_expires_at, "
+                    "rotation_counter = 7, "
+                    'safe_client_metadata = \'{"client_kind":"browser",'
+                    '"marker":"preserve"}\'::jsonb '
+                    "WHERE session_id = :session_id"
+                ),
+                {
+                    "idle_expires_at": now + timedelta(minutes=30),
+                    "absolute_expires_at": absolute_expiry,
+                    "session_id": ceiling_session,
+                },
+            )
+        with engine.connect() as connection:
+            before = connection.execute(
+                text(
+                    "SELECT session_token_hash, created_at, absolute_expires_at, "
+                    "revoked_at, revocation_reason, rotation_counter, "
+                    "safe_client_metadata FROM gmi.application_sessions "
+                    "WHERE session_id = :session_id"
+                ),
+                {"session_id": ceiling_session},
+            ).one()
+            before_user = connection.execute(
+                select(UserRow.updated_at).where(UserRow.user_id == ceiling_user)
+            ).scalar_one()
+            before_identity = connection.execute(
+                select(ExternalIdentityRow.last_seen_at).where(
+                    ExternalIdentityRow.external_identity_id == ceiling_identity
+                )
+            ).scalar_one()
+            before_other = connection.execute(
+                select(
+                    ApplicationSessionRow.last_seen_at,
+                    ApplicationSessionRow.idle_expires_at,
+                ).where(ApplicationSessionRow.session_id == other_session)
+            ).one()
+        ceiling_request = _current_session_touch_request(
+            user_id=ceiling_user,
+            session_id=ceiling_session,
+            token_hash=ceiling_hash,
+            lock_key=930_204,
+            observed_at=now,
+        )
+        if _touch_current_session(runtime, ceiling_request) != (
+            "available",
+            now,
+            absolute_expiry,
+            True,
+        ):
+            raise FoundationVerificationError(category)
+        with engine.connect() as connection:
+            after = connection.execute(
+                text(
+                    "SELECT session_token_hash, created_at, absolute_expires_at, "
+                    "revoked_at, revocation_reason, rotation_counter, "
+                    "safe_client_metadata FROM gmi.application_sessions "
+                    "WHERE session_id = :session_id"
+                ),
+                {"session_id": ceiling_session},
+            ).one()
+            after_user = connection.execute(
+                select(UserRow.updated_at).where(UserRow.user_id == ceiling_user)
+            ).scalar_one()
+            after_identity = connection.execute(
+                select(ExternalIdentityRow.last_seen_at).where(
+                    ExternalIdentityRow.external_identity_id == ceiling_identity
+                )
+            ).scalar_one()
+            after_other = connection.execute(
+                select(
+                    ApplicationSessionRow.last_seen_at,
+                    ApplicationSessionRow.idle_expires_at,
+                ).where(ApplicationSessionRow.session_id == other_session)
+            ).one()
+        if (
+            tuple(before) != tuple(after)
+            or before_user != after_user
+            or before_identity != after_identity
+            or tuple(before_other) != tuple(after_other)
+        ):
+            raise FoundationVerificationError(category)
+        _cleanup_activation_state(engine)
+
+        # All lifecycle, ownership, digest, and backward-time misses are identical.
+        unavailable_cases: list[CurrentApplicationSessionTouchRequest] = []
+        active_user, _identity_id = _seed_sign_in_identity(
+            engine, seed=206, now=now - timedelta(hours=2)
+        )
+        active_session, active_hash = _seed_sign_in_session(
+            engine,
+            user_id=active_user,
+            now=now - timedelta(hours=1),
+            token_seed=206,
+        )
+        base_request = _current_session_touch_request(
+            user_id=active_user,
+            session_id=active_session,
+            token_hash=active_hash,
+            lock_key=930_206,
+            observed_at=now,
+        )
+        unavailable_cases.extend(
+            (
+                replace(base_request, expected_user_id=uuid4()),
+                replace(base_request, current_session_id=uuid4()),
+                replace(base_request, current_session_token_hash=b"z" * 32),
+                replace(
+                    base_request,
+                    observed_at=now - timedelta(hours=2),
+                    session_touched_event_id=uuid4(),
+                ),
+            )
+        )
+        revoked_session, revoked_hash = _seed_sign_in_session(
+            engine,
+            user_id=active_user,
+            now=now - timedelta(hours=1),
+            token_seed=207,
+            revoked=True,
+        )
+        unavailable_cases.append(
+            _current_session_touch_request(
+                user_id=active_user,
+                session_id=revoked_session,
+                token_hash=revoked_hash,
+                lock_key=930_207,
+                observed_at=now,
+            )
+        )
+        idle_session, idle_hash = _seed_sign_in_session(
+            engine,
+            user_id=active_user,
+            now=now - timedelta(hours=1),
+            token_seed=208,
+            idle_delta=timedelta(hours=1),
+        )
+        unavailable_cases.append(
+            _current_session_touch_request(
+                user_id=active_user,
+                session_id=idle_session,
+                token_hash=idle_hash,
+                lock_key=930_208,
+                observed_at=now,
+            )
+        )
+        absolute_session, absolute_hash = _seed_sign_in_session(
+            engine,
+            user_id=active_user,
+            now=now - timedelta(days=1),
+            token_seed=209,
+        )
+        with engine.begin() as connection:
+            connection.execute(
+                text(
+                    "UPDATE gmi.application_sessions SET idle_expires_at = :now, "
+                    "absolute_expires_at = :now WHERE session_id = :session_id"
+                ),
+                {"now": now, "session_id": absolute_session},
+            )
+        unavailable_cases.append(
+            _current_session_touch_request(
+                user_id=active_user,
+                session_id=absolute_session,
+                token_hash=absolute_hash,
+                lock_key=930_209,
+                observed_at=now,
+            )
+        )
+        for offset, status in enumerate(
+            ("disabled", "deletion_pending", "deleted"), start=210
+        ):
+            inactive_user, _inactive_identity = _seed_sign_in_identity(
+                engine,
+                seed=offset,
+                now=now - timedelta(hours=1),
+                status=status,
+            )
+            inactive_session, inactive_hash = _seed_sign_in_session(
+                engine,
+                user_id=inactive_user,
+                now=now - timedelta(hours=1),
+                token_seed=offset,
+            )
+            unavailable_cases.append(
+                _current_session_touch_request(
+                    user_id=inactive_user,
+                    session_id=inactive_session,
+                    token_hash=inactive_hash,
+                    lock_key=930_000 + offset,
+                    observed_at=now,
+                )
+            )
+        for request in unavailable_cases:
+            if _touch_current_session(runtime, request) != (
+                "unavailable",
+                None,
+                None,
+                False,
+            ):
+                raise FoundationVerificationError(category)
+        with engine.connect() as connection:
+            unavailable_audits = int(
+                connection.scalar(
+                    select(func.count())
+                    .select_from(SecurityAuditEventRow)
+                    .where(SecurityAuditEventRow.event_name == "session_touched")
+                )
+                or 0
+            )
+        if unavailable_audits:
+            raise FoundationVerificationError(category)
+        _cleanup_activation_state(engine)
+
+        # The transaction-time skew ceiling accepts equality and rejects
+        # excess/infinity.
+        skew_user, _identity_id = _seed_sign_in_identity(engine, seed=213, now=now)
+        skew_session, skew_hash = _seed_sign_in_session(
+            engine, user_id=skew_user, now=now, token_seed=213
+        )
+        with engine.connect() as connection:
+            database_now = cast(
+                datetime, connection.scalar(text("SELECT transaction_timestamp()"))
+            )
+        ceiling_request = _current_session_touch_request(
+            user_id=skew_user,
+            session_id=skew_session,
+            token_hash=skew_hash,
+            lock_key=930_213,
+            observed_at=database_now + timedelta(minutes=5),
+        )
+        if _touch_current_session(runtime, ceiling_request)[0] != "available":
+            raise FoundationVerificationError(category)
+        try:
+            _touch_current_session(
+                runtime,
+                replace(
+                    ceiling_request,
+                    observed_at=database_now + timedelta(minutes=5, seconds=5),
+                    session_touched_event_id=uuid4(),
+                ),
+            )
+        except PersistenceValidationError:
+            pass
+        else:
+            raise FoundationVerificationError(category)
+        try:
+            with runtime.factories.auth() as session:
+                session.execute(
+                    text(
+                        "SELECT * FROM gmi.touch_current_application_session("
+                        ":user_id, :session_id, :token_hash, :lock_key, "
+                        "'infinity'::timestamptz, :event_id, :correlation_id)"
+                    ),
+                    {
+                        "user_id": skew_user,
+                        "session_id": skew_session,
+                        "token_hash": skew_hash,
+                        "lock_key": 930_213,
+                        "event_id": uuid4(),
+                        "correlation_id": uuid4(),
+                    },
+                ).all()
+        except SQLAlchemyError:
+            pass
+        else:
+            raise FoundationVerificationError(category)
+        _cleanup_activation_state(engine)
+
+        # Revoke preserves every non-terminal field, every other session, and its row.
+        revoke_created_at = now - timedelta(hours=1)
+        revoke_user, _identity_id = _seed_sign_in_identity(
+            engine, seed=214, now=revoke_created_at
+        )
+        revoke_session, revoke_hash = _seed_sign_in_session(
+            engine,
+            user_id=revoke_user,
+            now=revoke_created_at,
+            token_seed=214,
+        )
+        revoke_other, _other_hash = _seed_sign_in_session(
+            engine,
+            user_id=revoke_user,
+            now=revoke_created_at + timedelta(seconds=1),
+            token_seed=215,
+        )
+        with engine.begin() as connection:
+            connection.execute(
+                text(
+                    "UPDATE gmi.application_sessions SET rotation_counter = 9, "
+                    'safe_client_metadata = \'{"client_kind":"browser",'
+                    '"marker":"revoke-preserve"}\'::jsonb '
+                    "WHERE session_id = :session_id"
+                ),
+                {"session_id": revoke_session},
+            )
+        with engine.connect() as connection:
+            revoke_before = connection.execute(
+                text(
+                    "SELECT session_token_hash, created_at, last_seen_at, "
+                    "idle_expires_at, absolute_expires_at, rotation_counter, "
+                    "safe_client_metadata FROM gmi.application_sessions "
+                    "WHERE session_id = :session_id"
+                ),
+                {"session_id": revoke_session},
+            ).one()
+            other_before = connection.execute(
+                select(
+                    ApplicationSessionRow.revoked_at,
+                    ApplicationSessionRow.revocation_reason,
+                ).where(ApplicationSessionRow.session_id == revoke_other)
+            ).one()
+        revoke_request = _current_session_revocation_request(
+            user_id=revoke_user,
+            session_id=revoke_session,
+            token_hash=revoke_hash,
+            lock_key=930_214,
+            observed_at=now,
+        )
+        if _revoke_current_session(runtime, revoke_request) != (
+            "revoked",
+            now,
+            "user_logout",
+        ):
+            raise FoundationVerificationError(category)
+        with engine.connect() as connection:
+            revoke_after = connection.execute(
+                text(
+                    "SELECT session_token_hash, created_at, last_seen_at, "
+                    "idle_expires_at, absolute_expires_at, rotation_counter, "
+                    "safe_client_metadata FROM gmi.application_sessions "
+                    "WHERE session_id = :session_id"
+                ),
+                {"session_id": revoke_session},
+            ).one()
+            other_after = connection.execute(
+                select(
+                    ApplicationSessionRow.revoked_at,
+                    ApplicationSessionRow.revocation_reason,
+                ).where(ApplicationSessionRow.session_id == revoke_other)
+            ).one()
+            logout_events = int(
+                connection.scalar(
+                    select(func.count())
+                    .select_from(SecurityAuditEventRow)
+                    .where(SecurityAuditEventRow.event_name == "logout")
+                )
+                or 0
+            )
+            revoke_rows = int(
+                connection.scalar(
+                    select(func.count())
+                    .select_from(ApplicationSessionRow)
+                    .where(ApplicationSessionRow.session_id == revoke_session)
+                )
+                or 0
+            )
+        if (
+            tuple(revoke_before) != tuple(revoke_after)
+            or tuple(other_before) != tuple(other_after)
+            or logout_events
+            or revoke_rows != 1
+        ):
+            raise FoundationVerificationError(category)
+        _expect_g16s_downgrade_rejected(engine, migration_engine)
+        with engine.begin() as connection:
+            connection.execute(
+                delete(SecurityAuditEventRow).where(
+                    SecurityAuditEventRow.event_name == "session_revoked"
+                )
+            )
+        _expect_g16s_downgrade_rejected(engine, migration_engine)
+        with engine.begin() as connection:
+            connection.execute(
+                text(
+                    "UPDATE gmi.application_sessions "
+                    "SET revoked_at = NULL, revocation_reason = NULL "
+                    "WHERE session_id = :session_id"
+                ),
+                {"session_id": revoke_session},
+            )
+            connection.execute(
+                text(
+                    "INSERT INTO gmi.security_audit_events ("
+                    "security_audit_event_id, occurred_at, event_name, outcome, "
+                    "reason_code, authorization_attempt_id, provider_alias, intent, "
+                    "correlation_id, subject_user_id, external_identity_id, "
+                    "application_session_id) VALUES ("
+                    ":event_id, :observed_at, 'session_revoked', 'succeeded', "
+                    "'user_logout', NULL, 'auth0', NULL, :correlation_id, "
+                    ":user_id, NULL, :session_id)"
+                ),
+                {
+                    "event_id": uuid4(),
+                    "observed_at": now,
+                    "correlation_id": uuid4(),
+                    "user_id": revoke_user,
+                    "session_id": revoke_session,
+                },
+            )
+        _expect_g16s_downgrade_rejected(engine, migration_engine)
+        with engine.begin() as connection:
+            connection.execute(
+                delete(SecurityAuditEventRow).where(
+                    SecurityAuditEventRow.event_name == "session_revoked"
+                )
+            )
+            connection.execute(
+                text(
+                    "UPDATE gmi.application_sessions "
+                    "SET revoked_at = :observed_at, "
+                    "revocation_reason = 'user_logout' "
+                    "WHERE session_id = :session_id"
+                ),
+                {"observed_at": now, "session_id": revoke_session},
+            )
+        repeat_and_misses = (
+            replace(revoke_request, session_revoked_event_id=uuid4()),
+            replace(
+                revoke_request,
+                current_session_id=uuid4(),
+                session_revoked_event_id=uuid4(),
+            ),
+            replace(
+                revoke_request,
+                current_session_token_hash=b"q" * 32,
+                session_revoked_event_id=uuid4(),
+            ),
+            replace(
+                revoke_request,
+                expected_user_id=uuid4(),
+                session_revoked_event_id=uuid4(),
+            ),
+        )
+        for revoke_case in repeat_and_misses:
+            if _revoke_current_session(runtime, revoke_case) != (
+                "unavailable",
+                None,
+                None,
+            ):
+                raise FoundationVerificationError(category)
+        with engine.connect() as connection:
+            if (
+                int(
+                    connection.scalar(
+                        select(func.count())
+                        .select_from(SecurityAuditEventRow)
+                        .where(SecurityAuditEventRow.event_name == "session_revoked")
+                    )
+                    or 0
+                )
+                != 0
+            ):
+                raise FoundationVerificationError(category)
+    except FoundationVerificationError:
+        raise
+    except Exception:
+        raise FoundationVerificationError(category) from None
+    finally:
+        _cleanup_activation_state(engine)
+
+
+def _verify_current_session_concurrency_matrix(
+    engine: Engine,
+    runtime: _RoleSpecificRuntime,
+) -> None:
+    category: FailureCategory = "current_session_lifecycle_failed"
+    with engine.connect() as connection:
+        now = cast(datetime, connection.scalar(text("SELECT transaction_timestamp()")))
+    now = now.replace(microsecond=0)
+
+    def run_pair(
+        first: Callable[[], Any], second: Callable[[], Any]
+    ) -> tuple[Any, Any]:
+        start = Event()
+
+        def worker(operation: Callable[[], Any]) -> Any:
+            if not start.wait(timeout=10):
+                raise FoundationVerificationError(category)
+            return operation()
+
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            futures = (executor.submit(worker, first), executor.submit(worker, second))
+            start.set()
+            return cast(
+                tuple[Any, Any],
+                tuple(future.result(timeout=20) for future in futures),
+            )
+
+    try:
+        _cleanup_activation_state(engine)
+        user_id, _identity_id = _seed_sign_in_identity(
+            engine, seed=221, now=now - timedelta(hours=1)
+        )
+        session_id, token_hash = _seed_sign_in_session(
+            engine,
+            user_id=user_id,
+            now=now - timedelta(hours=1),
+            token_seed=221,
+        )
+        revokes = tuple(
+            _current_session_revocation_request(
+                user_id=user_id,
+                session_id=session_id,
+                token_hash=token_hash,
+                lock_key=940_221,
+                observed_at=now,
+            )
+            for _ in range(2)
+        )
+        revoke_results = run_pair(
+            lambda: _revoke_current_session(runtime, revokes[0]),
+            lambda: _revoke_current_session(runtime, revokes[1]),
+        )
+        if sorted(result[0] for result in revoke_results) != ["revoked", "unavailable"]:
+            raise FoundationVerificationError(category)
+        with engine.connect() as connection:
+            if (
+                int(
+                    connection.scalar(
+                        select(func.count())
+                        .select_from(SecurityAuditEventRow)
+                        .where(SecurityAuditEventRow.event_name == "session_revoked")
+                    )
+                    or 0
+                )
+                != 1
+            ):
+                raise FoundationVerificationError(category)
+        _cleanup_activation_state(engine)
+
+        user_id, _identity_id = _seed_sign_in_identity(
+            engine, seed=222, now=now - timedelta(minutes=5)
+        )
+        session_id, token_hash = _seed_sign_in_session(
+            engine,
+            user_id=user_id,
+            now=now - timedelta(minutes=5),
+            token_seed=222,
+        )
+        touch = _current_session_touch_request(
+            user_id=user_id,
+            session_id=session_id,
+            token_hash=token_hash,
+            lock_key=940_222,
+            observed_at=now,
+        )
+        revoke = _current_session_revocation_request(
+            user_id=user_id,
+            session_id=session_id,
+            token_hash=token_hash,
+            lock_key=940_222,
+            observed_at=now,
+        )
+        touch_result, revoke_result = run_pair(
+            lambda: _touch_current_session(runtime, touch),
+            lambda: _revoke_current_session(runtime, revoke),
+        )
+        if (
+            touch_result[0] not in ("available", "unavailable")
+            or revoke_result[0] != "revoked"
+        ):
+            raise FoundationVerificationError(category)
+        with engine.connect() as connection:
+            terminal = connection.execute(
+                select(
+                    ApplicationSessionRow.revoked_at,
+                    ApplicationSessionRow.revocation_reason,
+                ).where(ApplicationSessionRow.session_id == session_id)
+            ).one()
+            audit_counts: dict[str, int] = {
+                str(event_name): int(count)
+                for event_name, count in connection.execute(
+                    select(SecurityAuditEventRow.event_name, func.count())
+                    .where(
+                        SecurityAuditEventRow.application_session_id == session_id,
+                        SecurityAuditEventRow.event_name.in_(
+                            ("session_touched", "session_revoked")
+                        ),
+                    )
+                    .group_by(SecurityAuditEventRow.event_name)
+                ).all()
+            }
+        if (
+            tuple(terminal) != (now, "user_logout")
+            or audit_counts.get("session_revoked") != 1
+            or audit_counts.get("session_touched", 0) not in (0, 1)
+        ):
+            raise FoundationVerificationError(category)
+        _cleanup_activation_state(engine)
+
+        # A deliberate cross-user advisory-key collision may serialize without
+        # crossing owners.
+        collision_operations: list[Callable[[], Any]] = []
+        collision_sessions: list[tuple[UUID, UUID]] = []
+        for seed in (223, 224):
+            collision_user, _identity_id = _seed_sign_in_identity(
+                engine, seed=seed, now=now - timedelta(minutes=5)
+            )
+            collision_session, collision_hash = _seed_sign_in_session(
+                engine,
+                user_id=collision_user,
+                now=now - timedelta(minutes=5),
+                token_seed=seed,
+            )
+            collision_request = _current_session_touch_request(
+                user_id=collision_user,
+                session_id=collision_session,
+                token_hash=collision_hash,
+                lock_key=940_999,
+                observed_at=now,
+            )
+            collision_sessions.append((collision_user, collision_session))
+            collision_operations.append(
+                partial(_touch_current_session, runtime, collision_request)
+            )
+        collision_results = run_pair(collision_operations[0], collision_operations[1])
+        if any(
+            result[0] != "available" or not result[3] for result in collision_results
+        ):
+            raise FoundationVerificationError(category)
+        with engine.connect() as connection:
+            owner_pairs = set(
+                connection.execute(
+                    select(
+                        ApplicationSessionRow.user_id,
+                        ApplicationSessionRow.session_id,
+                    ).where(
+                        ApplicationSessionRow.session_id.in_(
+                            tuple(session for _user, session in collision_sessions)
+                        )
+                    )
+                ).all()
+            )
+        if owner_pairs != set(collision_sessions):
+            raise FoundationVerificationError(category)
+        _cleanup_activation_state(engine)
+
+        # G16Q and G16S share the same session-set lock: commit order selects
+        # touch-preserved versus eviction-terminal state without an eleventh session.
+        seed = 185
+        user_id, identity_id = _seed_sign_in_identity(
+            engine, seed=seed, now=now - timedelta(minutes=20)
+        )
+        sessions = tuple(
+            _seed_sign_in_session(
+                engine,
+                user_id=user_id,
+                now=now - timedelta(minutes=20) + timedelta(seconds=offset),
+                token_seed=seed * 10 + offset,
+            )
+            for offset in range(10)
+        )
+        target_session, target_hash = sessions[0]
+        attempt = _consumed_activation_attempt(
+            runtime, seed=seed, now=now - timedelta(minutes=2), intent="sign_in"
+        )
+        sign_in_request = replace(
+            _sign_in_request(
+                attempt,
+                seed=seed,
+                observed_at=now,
+                user_id=user_id,
+                identity_id=identity_id,
+            ),
+            user_session_set_lock_key=941_185,
+        )
+        target_touch = _current_session_touch_request(
+            user_id=user_id,
+            session_id=target_session,
+            token_hash=target_hash,
+            lock_key=941_185,
+            observed_at=now,
+        )
+        touch_result, sign_in_result = run_pair(
+            lambda: _touch_current_session(runtime, target_touch),
+            lambda: _sign_in(runtime, sign_in_request),
+        )
+        with engine.connect() as connection:
+            active_count = int(
+                connection.scalar(
+                    select(func.count())
+                    .select_from(ApplicationSessionRow)
+                    .where(
+                        ApplicationSessionRow.user_id == user_id,
+                        ApplicationSessionRow.revoked_at.is_(None),
+                        ApplicationSessionRow.idle_expires_at > now,
+                        ApplicationSessionRow.absolute_expires_at > now,
+                    )
+                )
+                or 0
+            )
+            target_reason = connection.scalar(
+                select(ApplicationSessionRow.revocation_reason).where(
+                    ApplicationSessionRow.session_id == target_session
+                )
+            )
+            eviction_count = int(
+                connection.scalar(
+                    select(func.count())
+                    .select_from(SecurityAuditEventRow)
+                    .where(SecurityAuditEventRow.event_name == "session_evicted")
+                )
+                or 0
+            )
+        if (
+            sign_in_result != ("issued", False)
+            or touch_result[0] not in ("available", "unavailable")
+            or active_count != 10
+            or eviction_count != 1
+            or target_reason not in (None, "session_capacity_eviction")
+            or (touch_result[0] == "unavailable")
+            != (target_reason == "session_capacity_eviction")
+        ):
+            raise FoundationVerificationError(category)
+        _cleanup_activation_state(engine)
+
+        # Revoke and count-ten issuance likewise re-evaluate after the shared lock.
+        seed = 186
+        user_id, identity_id = _seed_sign_in_identity(
+            engine, seed=seed, now=now - timedelta(minutes=20)
+        )
+        sessions = tuple(
+            _seed_sign_in_session(
+                engine,
+                user_id=user_id,
+                now=now - timedelta(minutes=20) + timedelta(seconds=offset),
+                token_seed=seed * 10 + offset,
+            )
+            for offset in range(10)
+        )
+        target_session, target_hash = sessions[0]
+        attempt = _consumed_activation_attempt(
+            runtime, seed=seed, now=now - timedelta(minutes=2), intent="sign_in"
+        )
+        sign_in_request = replace(
+            _sign_in_request(
+                attempt,
+                seed=seed,
+                observed_at=now,
+                user_id=user_id,
+                identity_id=identity_id,
+            ),
+            user_session_set_lock_key=941_186,
+        )
+        target_revoke = _current_session_revocation_request(
+            user_id=user_id,
+            session_id=target_session,
+            token_hash=target_hash,
+            lock_key=941_186,
+            observed_at=now,
+        )
+        revoke_result, sign_in_result = run_pair(
+            lambda: _revoke_current_session(runtime, target_revoke),
+            lambda: _sign_in(runtime, sign_in_request),
+        )
+        with engine.connect() as connection:
+            active_count = int(
+                connection.scalar(
+                    select(func.count())
+                    .select_from(ApplicationSessionRow)
+                    .where(
+                        ApplicationSessionRow.user_id == user_id,
+                        ApplicationSessionRow.revoked_at.is_(None),
+                        ApplicationSessionRow.idle_expires_at > now,
+                        ApplicationSessionRow.absolute_expires_at > now,
+                    )
+                )
+                or 0
+            )
+            target_reason = connection.scalar(
+                select(ApplicationSessionRow.revocation_reason).where(
+                    ApplicationSessionRow.session_id == target_session
+                )
+            )
+            target_terminal_audits = int(
+                connection.scalar(
+                    select(func.count())
+                    .select_from(SecurityAuditEventRow)
+                    .where(
+                        SecurityAuditEventRow.application_session_id == target_session,
+                        SecurityAuditEventRow.event_name.in_(
+                            ("session_evicted", "session_revoked")
+                        ),
+                    )
+                )
+                or 0
+            )
+        if (
+            sign_in_result != ("issued", False)
+            or revoke_result[0] not in ("revoked", "unavailable")
+            or active_count != 10
+            or target_reason not in ("user_logout", "session_capacity_eviction")
+            or target_terminal_audits != 1
+            or (revoke_result[0] == "revoked") != (target_reason == "user_logout")
+        ):
+            raise FoundationVerificationError(category)
+    except FoundationVerificationError:
+        raise
+    except Exception:
+        raise FoundationVerificationError(category) from None
+    finally:
+        _cleanup_activation_state(engine)
+
+
+def _verify_current_session_lifecycle(
+    engine: Engine,
+    migration_engine: Engine,
+    runtime: _RoleSpecificRuntime,
+    role_state: _TaskRoleState,
+) -> None:
+    category: FailureCategory = "current_session_lifecycle_failed"
+    now = datetime.now(UTC).replace(microsecond=0)
+    try:
+        _cleanup_activation_state(engine)
+        _verify_current_session_migration_guards(engine, migration_engine, role_state)
+        user_id, _identity_id = _seed_sign_in_identity(engine, seed=191, now=now)
+        session_id, token_hash = _seed_sign_in_session(
+            engine, user_id=user_id, now=now, token_seed=191
+        )
+        lock_key = 920_191
+        no_op_request = CurrentApplicationSessionTouchRequest(
+            expected_user_id=user_id,
+            current_session_id=session_id,
+            current_session_token_hash=token_hash,
+            user_session_set_lock_key=lock_key,
+            observed_at=now + timedelta(minutes=4),
+            session_touched_event_id=uuid4(),
+            correlation_id=uuid4(),
+        )
+        if _touch_current_session(runtime, no_op_request) != (
+            "available",
+            now,
+            now + timedelta(hours=12),
+            False,
+        ):
+            raise FoundationVerificationError(category)
+        with engine.connect() as connection:
+            if connection.scalar(
+                select(func.count())
+                .select_from(SecurityAuditEventRow)
+                .where(SecurityAuditEventRow.event_name == "session_touched")
+            ):
+                raise FoundationVerificationError(category)
+
+        touch_request = replace(
+            no_op_request,
+            observed_at=now + timedelta(minutes=5),
+            session_touched_event_id=uuid4(),
+        )
+        if _touch_current_session(runtime, touch_request) != (
+            "available",
+            touch_request.observed_at,
+            touch_request.observed_at + timedelta(hours=12),
+            True,
+        ):
+            raise FoundationVerificationError(category)
+        with engine.connect() as connection:
+            touched_audit = connection.execute(
+                select(
+                    SecurityAuditEventRow.event_name,
+                    SecurityAuditEventRow.outcome,
+                    SecurityAuditEventRow.reason_code,
+                    SecurityAuditEventRow.authorization_attempt_id,
+                    SecurityAuditEventRow.provider_alias,
+                    SecurityAuditEventRow.intent,
+                    SecurityAuditEventRow.subject_user_id,
+                    SecurityAuditEventRow.application_session_id,
+                ).where(
+                    SecurityAuditEventRow.security_audit_event_id
+                    == touch_request.session_touched_event_id
+                )
+            ).one()
+        if tuple(touched_audit) != (
+            "session_touched",
+            "succeeded",
+            None,
+            None,
+            "auth0",
+            None,
+            user_id,
+            session_id,
+        ):
+            raise FoundationVerificationError(category)
+
+        unavailable_requests = (
+            replace(no_op_request, current_session_token_hash=b"x" * 32),
+            replace(no_op_request, current_session_id=uuid4()),
+            replace(no_op_request, expected_user_id=uuid4()),
+        )
+        for request in unavailable_requests:
+            if _touch_current_session(runtime, request) != (
+                "unavailable",
+                None,
+                None,
+                False,
+            ):
+                raise FoundationVerificationError(category)
+
+        collision_session_id, collision_token = _seed_sign_in_session(
+            engine,
+            user_id=user_id,
+            now=now - timedelta(minutes=5),
+            token_seed=193,
+        )
+        event_collision_request = CurrentApplicationSessionTouchRequest(
+            expected_user_id=user_id,
+            current_session_id=collision_session_id,
+            current_session_token_hash=collision_token,
+            user_session_set_lock_key=920_193,
+            observed_at=now,
+            session_touched_event_id=touch_request.session_touched_event_id,
+            correlation_id=uuid4(),
+        )
+        try:
+            _touch_current_session(runtime, event_collision_request)
+        except PersistenceConflictError:
+            pass
+        else:
+            raise FoundationVerificationError(category)
+        with engine.connect() as connection:
+            collision_session = connection.execute(
+                select(
+                    ApplicationSessionRow.last_seen_at,
+                    ApplicationSessionRow.idle_expires_at,
+                ).where(ApplicationSessionRow.session_id == collision_session_id)
+            ).one()
+            collision_audit_count = int(
+                connection.scalar(
+                    select(func.count())
+                    .select_from(SecurityAuditEventRow)
+                    .where(
+                        SecurityAuditEventRow.security_audit_event_id
+                        == touch_request.session_touched_event_id
+                    )
+                )
+                or 0
+            )
+        if (
+            tuple(collision_session)
+            != (
+                now - timedelta(minutes=5),
+                now + timedelta(hours=11, minutes=55),
+            )
+            or collision_audit_count != 1
+        ):
+            raise FoundationVerificationError(category)
+
+        with runtime.factories.auth() as session:
+            session.begin()
+            session.execute(text("SET LOCAL search_path = pg_temp"))
+            poisoned = PostgresqlAuthPersistenceGateway(
+                session, lambda: None
+            ).touch_current_application_session(
+                replace(
+                    no_op_request,
+                    observed_at=touch_request.observed_at,
+                    session_touched_event_id=uuid4(),
+                )
+            )
+            session.rollback()
+        if poisoned.outcome != "available" or poisoned.timestamps_updated:
+            raise FoundationVerificationError(category)
+
+        try:
+            with migration_engine.connect() as connection:
+                _run_alembic(connection, "downgrade", "g16p0008")
+        except FoundationVerificationError:
+            with engine.connect() as connection:
+                if _current_revision(connection) != (EXPECTED_ALEMBIC_HEAD,):
+                    raise FoundationVerificationError(category) from None
+        else:
+            raise FoundationVerificationError(category)
+
+        with engine.begin() as connection:
+            connection.execute(
+                delete(SecurityAuditEventRow).where(
+                    SecurityAuditEventRow.event_name.in_(
+                        ("session_touched", "session_revoked")
+                    )
+                )
+            )
+        with migration_engine.connect() as connection:
+            _run_alembic(connection, "downgrade", "g16p0008")
+        with engine.connect() as connection:
+            preserved = connection.execute(
+                select(
+                    ApplicationSessionRow.last_seen_at,
+                    ApplicationSessionRow.idle_expires_at,
+                ).where(ApplicationSessionRow.session_id == session_id)
+            ).one()
+            if (
+                _current_revision(connection) != ("g16p0008",)
+                or _schema_function_count(connection) != 8
+                or tuple(preserved)
+                != (
+                    touch_request.observed_at,
+                    touch_request.observed_at + timedelta(hours=12),
+                )
+            ):
+                raise FoundationVerificationError(category)
+        with migration_engine.connect() as connection:
+            _run_alembic(connection, "upgrade", EXPECTED_ALEMBIC_HEAD)
+        _assert_security_ownership_and_grants(engine, role_state)
+        _assert_rls_and_function_catalog(engine)
+
+        concurrent_session_id, concurrent_token = _seed_sign_in_session(
+            engine, user_id=user_id, now=now, token_seed=192
+        )
+        concurrent_requests = tuple(
+            CurrentApplicationSessionTouchRequest(
+                expected_user_id=user_id,
+                current_session_id=concurrent_session_id,
+                current_session_token_hash=concurrent_token,
+                user_session_set_lock_key=920_192,
+                observed_at=now + timedelta(minutes=5),
+                session_touched_event_id=uuid4(),
+                correlation_id=uuid4(),
+            )
+            for _ in range(2)
+        )
+        start = Event()
+
+        def touch_worker(
+            request: CurrentApplicationSessionTouchRequest,
+        ) -> tuple[str, datetime | None, datetime | None, bool]:
+            if not start.wait(timeout=10):
+                raise FoundationVerificationError(category)
+            return _touch_current_session(runtime, request)
+
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            futures = tuple(
+                executor.submit(touch_worker, request)
+                for request in concurrent_requests
+            )
+            start.set()
+            concurrent_results = tuple(future.result(timeout=20) for future in futures)
+        if sorted(result[3] for result in concurrent_results) != [False, True]:
+            raise FoundationVerificationError(category)
+        with engine.connect() as connection:
+            if (
+                int(
+                    connection.scalar(
+                        select(func.count())
+                        .select_from(SecurityAuditEventRow)
+                        .where(
+                            SecurityAuditEventRow.event_name == "session_touched",
+                            SecurityAuditEventRow.application_session_id
+                            == concurrent_session_id,
+                        )
+                    )
+                    or 0
+                )
+                != 1
+            ):
+                raise FoundationVerificationError(category)
+
+        revoke_request = CurrentApplicationSessionRevocationRequest(
+            expected_user_id=user_id,
+            current_session_id=session_id,
+            current_session_token_hash=token_hash,
+            user_session_set_lock_key=lock_key,
+            observed_at=touch_request.observed_at,
+            session_revoked_event_id=uuid4(),
+            correlation_id=uuid4(),
+        )
+        if _revoke_current_session(runtime, revoke_request) != (
+            "revoked",
+            revoke_request.observed_at,
+            "user_logout",
+        ):
+            raise FoundationVerificationError(category)
+        if _revoke_current_session(
+            runtime, replace(revoke_request, session_revoked_event_id=uuid4())
+        ) != ("unavailable", None, None):
+            raise FoundationVerificationError(category)
+        if _touch_current_session(
+            runtime,
+            replace(
+                no_op_request,
+                observed_at=touch_request.observed_at,
+                session_touched_event_id=uuid4(),
+            ),
+        ) != ("unavailable", None, None, False):
+            raise FoundationVerificationError(category)
+        with engine.connect() as connection:
+            revoke_audit = connection.execute(
+                select(
+                    SecurityAuditEventRow.event_name,
+                    SecurityAuditEventRow.outcome,
+                    SecurityAuditEventRow.reason_code,
+                    SecurityAuditEventRow.authorization_attempt_id,
+                    SecurityAuditEventRow.provider_alias,
+                    SecurityAuditEventRow.intent,
+                    SecurityAuditEventRow.subject_user_id,
+                    SecurityAuditEventRow.application_session_id,
+                ).where(
+                    SecurityAuditEventRow.security_audit_event_id
+                    == revoke_request.session_revoked_event_id
+                )
+            ).one()
+        if tuple(revoke_audit) != (
+            "session_revoked",
+            "succeeded",
+            "user_logout",
+            None,
+            "auth0",
+            None,
+            user_id,
+            session_id,
+        ):
+            raise FoundationVerificationError(category)
+        _verify_current_session_state_matrix(engine, migration_engine, runtime)
+        _verify_current_session_concurrency_matrix(engine, runtime)
+    except FoundationVerificationError:
+        raise
+    except Exception:
+        raise FoundationVerificationError(category) from None
+    finally:
+        _cleanup_activation_state(engine)
+
+
 def _assert_sign_in_success_state(
     engine: Engine,
     request: ExistingBindingSignInSessionRequest,
@@ -5536,7 +6985,7 @@ def _verify_existing_binding_sign_in(
                 _sign_in_request(
                     attempt,
                     seed=count_ten_race_seed + offset,
-                    observed_at=now + timedelta(minutes=2 + offset),
+                    observed_at=now + timedelta(minutes=2),
                     user_id=user_id,
                     identity_id=identity_id,
                     provider_subject=(
@@ -6382,7 +7831,7 @@ def _assert_head_state(connection: Connection) -> int:
         any(_forbidden_schema_object_counts(connection))
         or _schema_column_count(connection) != 69
         or _schema_index_count(connection) != 31
-        or _schema_function_count(connection) != 8
+        or _schema_function_count(connection) != 10
         or _schema_policy_count(connection) != 25
     ):
         raise FoundationVerificationError("schema_state_rejected")
@@ -8842,6 +10291,12 @@ def run_foundation_verification() -> SafeVerificationSummary:
             role_runtime,
             role_state,
         )
+        _verify_current_session_lifecycle(
+            engine,
+            migration_engine,
+            role_runtime,
+            role_state,
+        )
         _verify_transaction_context(role_runtime)
         _verify_invitation_removal_lifecycle(
             engine,
@@ -9114,6 +10569,7 @@ def _summary_lines(summary: SafeVerificationSummary) -> tuple[str, ...]:
         f"auth downgrade/re-upgrade: {summary.auth_downgrade_reupgrade}",
         f"verified activation matrix: {summary.verified_activation_matrix}",
         f"stable session-eviction matrix: {summary.stable_session_eviction_matrix}",
+        f"current-session lifecycle matrix: {summary.current_session_lifecycle_matrix}",
         f"security downgrade/re-upgrade: {summary.security_downgrade_reupgrade}",
         f"invitation head absence: {summary.invitation_head_absence}",
         "invitation runtime surface absence: "
@@ -9128,8 +10584,8 @@ def _summary_lines(summary: SafeVerificationSummary) -> tuple[str, ...]:
         f"invitation re-upgrade removal: {summary.invitation_reupgrade_removal}",
         f"six-table mapping parity: {summary.six_table_mapping_parity}",
         f"twenty-five-policy matrix: {summary.twenty_five_policy_matrix}",
-        f"eight-function matrix: {summary.eight_function_matrix}",
-        f"full eight-revision lifecycle: {summary.full_eight_revision_lifecycle}",
+        f"ten-function matrix: {summary.ten_function_matrix}",
+        f"full nine-revision lifecycle: {summary.full_nine_revision_lifecycle}",
         f"invitation cleanup: {summary.invitation_cleanup}",
         f"unexpected-owner rejection: {summary.unexpected_owner_rejection}",
         f"security cleanup: {summary.security_cleanup}",

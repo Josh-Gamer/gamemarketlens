@@ -2711,3 +2711,21 @@ non-null SQLAlchemy mapping, and `ck_security_audit_events_provider` remain
 unchanged. Current head remains `g16p0008`; G16R.1 adds no runtime. AuthDB-3A
 runtime is eligible only after this correction and still requires separate
 explicit approval; it remains unimplemented and not started.
+
+## Phase 6G-G16S implementation relationship
+
+[Phase 6G-G16S](docs/phase_6g_g16s_current_session_touch_idle_expiry_refresh_and_current_session_revocation_runtime_foundation.md)
+implements the corrected G16R/G16R.1 AuthDB-3A contract as an uncomposed
+backend/database-security foundation at linear head `g16r0009`. Current head
+has nine revisions, six business tables, 69 columns, 31 indexes, 25 policies,
+10 functions, 26 auth-function-owner ACL groups, eight auth-runtime EXECUTE
+signatures, eight capability roles, five environment login classes, three
+capability memberships, five environment-login memberships, four Engine/Session
+families, 16 authorization failure categories, and 13 audit event names. The
+two function-only operations implement five-minute-coalesced current-session
+touch/12-hour idle refresh and local current-session revocation with exact
+`user_logout` and `provider_alias = 'auth0'`. They remain disconnected from
+FastAPI. The current application remains filesystem-backed at exactly 30
+operations and 30 health capabilities, with no Auth0 adapter, BFF, Cookie,
+CSRF, or React account UX. AuthDB-3B, AuthDB-3C, and AuthDB-4 remain
+unapproved and unimplemented.

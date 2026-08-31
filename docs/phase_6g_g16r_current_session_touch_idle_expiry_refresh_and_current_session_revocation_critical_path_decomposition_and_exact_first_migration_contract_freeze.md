@@ -765,3 +765,12 @@ migration, downgrade, and verifier wording. G16R remains Closed planning;
 current head remains `g16p0008`; future `g16r0009` and both functions remain
 absent. AuthDB-3A runtime becomes eligible after the correction but remains
 separately unapproved, unimplemented, and not started.
+
+## 40. Later G16S implementation relationship
+
+[G16S](phase_6g_g16s_current_session_touch_idle_expiry_refresh_and_current_session_revocation_runtime_foundation.md)
+later implements this Closed planning contract as corrected by G16R.1. Linear
+head `g16r0009` now contains the two exact function-only touch/revoke operations,
+the 13-name audit vocabulary with exact `auth0`, one logical touch ACL delta,
+two EXECUTE grants, zero policy delta, and guarded downgrade. G16R remains
+Closed planning; AuthDB-3B and AuthDB-3C remain deferred and unimplemented.

@@ -9,6 +9,8 @@ from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
 from game_market_intel.storage.auth import (
+    CurrentApplicationSessionRevocationRequest,
+    CurrentApplicationSessionTouchRequest,
     ExistingBindingSignInSessionRequest,
     VerifiedSelfRegistrationActivationRequest,
 )
@@ -92,6 +94,208 @@ def _sign_in_request() -> ExistingBindingSignInSessionRequest:
         terminal_event_id=uuid4(),
         correlation_id=uuid4(),
     )
+
+
+def _touch_request() -> CurrentApplicationSessionTouchRequest:
+    return CurrentApplicationSessionTouchRequest(
+        expected_user_id=uuid4(),
+        current_session_id=uuid4(),
+        current_session_token_hash=b"t" * 32,
+        user_session_set_lock_key=31,
+        observed_at=datetime(2026, 9, 1, tzinfo=UTC),
+        session_touched_event_id=uuid4(),
+        correlation_id=uuid4(),
+    )
+
+
+def _revocation_request() -> CurrentApplicationSessionRevocationRequest:
+    return CurrentApplicationSessionRevocationRequest(
+        expected_user_id=uuid4(),
+        current_session_id=uuid4(),
+        current_session_token_hash=b"r" * 32,
+        user_session_set_lock_key=32,
+        observed_at=datetime(2026, 9, 1, tzinfo=UTC),
+        session_revoked_event_id=uuid4(),
+        correlation_id=uuid4(),
+    )
+
+
+def test_touch_invokes_exact_function_and_projects_exact_row() -> None:
+    request = _touch_request()
+    row = {
+        "outcome": "available",
+        "user_id": request.expected_user_id,
+        "session_id": request.current_session_id,
+        "last_seen_at": request.observed_at,
+        "idle_expires_at": request.observed_at + timedelta(hours=12),
+        "timestamps_updated": True,
+    }
+    session = _session_with_row(row)
+    guard = Mock()
+    result = PostgresqlAuthPersistenceGateway(
+        session, guard
+    ).touch_current_application_session(request)
+    assert result.outcome == "available" and result.timestamps_updated is True
+    guard.assert_called_once_with()
+    statement, parameters = session.execute.call_args.args
+    rendered = str(statement)
+    assert rendered.count("gmi.touch_current_application_session") == 1
+    assert tuple(parameters) == (
+        "p_expected_user_id",
+        "p_current_session_id",
+        "p_current_session_token_hash",
+        "p_user_session_set_lock_key",
+        "p_observed_at",
+        "p_session_touched_event_id",
+        "p_correlation_id",
+    )
+    for forbidden in ("INSERT", "UPDATE", "DELETE"):
+        assert forbidden not in rendered.upper()
+
+
+def test_revoke_invokes_exact_function_and_projects_exact_row() -> None:
+    request = _revocation_request()
+    row = {
+        "outcome": "revoked",
+        "user_id": request.expected_user_id,
+        "session_id": request.current_session_id,
+        "revoked_at": request.observed_at,
+        "revocation_reason": "user_logout",
+    }
+    session = _session_with_row(row)
+    guard = Mock()
+    result = PostgresqlAuthPersistenceGateway(
+        session, guard
+    ).revoke_current_application_session(request)
+    assert result.outcome == "revoked"
+    assert result.revocation_reason == "user_logout"
+    guard.assert_called_once_with()
+    statement, parameters = session.execute.call_args.args
+    rendered = str(statement)
+    assert rendered.count("gmi.revoke_current_application_session") == 1
+    assert tuple(parameters) == (
+        "p_expected_user_id",
+        "p_current_session_id",
+        "p_current_session_token_hash",
+        "p_user_session_set_lock_key",
+        "p_observed_at",
+        "p_session_revoked_event_id",
+        "p_correlation_id",
+    )
+    for forbidden in ("INSERT", "UPDATE", "DELETE"):
+        assert forbidden not in rendered.upper()
+
+
+@pytest.mark.parametrize("operation", ("touch", "revoke"))
+def test_current_session_unavailable_projection_and_type_guard(
+    operation: str,
+) -> None:
+    if operation == "touch":
+        session = _session_with_row(
+            {
+                "outcome": "unavailable",
+                "user_id": None,
+                "session_id": None,
+                "last_seen_at": None,
+                "idle_expires_at": None,
+                "timestamps_updated": False,
+            }
+        )
+        gateway = PostgresqlAuthPersistenceGateway(session, Mock())
+        assert gateway.touch_current_application_session(_touch_request()).outcome == (
+            "unavailable"
+        )
+        untouched = MagicMock(spec=Session)
+        gateway = PostgresqlAuthPersistenceGateway(untouched, Mock())
+        with pytest.raises(PersistenceValidationError):
+            gateway.touch_current_application_session(object())  # type: ignore[arg-type]
+    else:
+        session = _session_with_row(
+            {
+                "outcome": "unavailable",
+                "user_id": None,
+                "session_id": None,
+                "revoked_at": None,
+                "revocation_reason": None,
+            }
+        )
+        gateway = PostgresqlAuthPersistenceGateway(session, Mock())
+        assert (
+            gateway.revoke_current_application_session(_revocation_request()).outcome
+            == "unavailable"
+        )
+        untouched = MagicMock(spec=Session)
+        gateway = PostgresqlAuthPersistenceGateway(untouched, Mock())
+        with pytest.raises(PersistenceValidationError):
+            gateway.revoke_current_application_session(object())  # type: ignore[arg-type]
+    untouched.execute.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    ("operation", "mutation"),
+    (
+        ("touch", {"outcome": "unexpected"}),
+        ("touch", {"user_id": "not-a-uuid"}),
+        ("touch", {"timestamps_updated": 1}),
+        ("touch", {"idle_expires_at": datetime(2026, 9, 1)}),
+        ("revoke", {"outcome": "unexpected"}),
+        ("revoke", {"session_id": "not-a-uuid"}),
+        ("revoke", {"revoked_at": datetime(2026, 9, 1)}),
+        ("revoke", {"revocation_reason": "session_capacity_eviction"}),
+    ),
+)
+def test_current_session_gateway_rejects_malformed_projection(
+    operation: str,
+    mutation: dict[str, object],
+) -> None:
+    if operation == "touch":
+        touch_request = _touch_request()
+        row = {
+            "outcome": "available",
+            "user_id": touch_request.expected_user_id,
+            "session_id": touch_request.current_session_id,
+            "last_seen_at": touch_request.observed_at,
+            "idle_expires_at": touch_request.observed_at + timedelta(hours=12),
+            "timestamps_updated": True,
+        } | mutation
+        gateway = PostgresqlAuthPersistenceGateway(_session_with_row(row), Mock())
+        with pytest.raises(PersistenceValidationError):
+            gateway.touch_current_application_session(touch_request)
+    else:
+        revocation_request = _revocation_request()
+        row = {
+            "outcome": "revoked",
+            "user_id": revocation_request.expected_user_id,
+            "session_id": revocation_request.current_session_id,
+            "revoked_at": revocation_request.observed_at,
+            "revocation_reason": "user_logout",
+        } | mutation
+        gateway = PostgresqlAuthPersistenceGateway(_session_with_row(row), Mock())
+        with pytest.raises(PersistenceValidationError):
+            gateway.revoke_current_application_session(revocation_request)
+
+
+def test_current_session_gateway_requires_exact_one_row_and_key_order() -> None:
+    request = _touch_request()
+    exact = {
+        "outcome": "available",
+        "user_id": request.expected_user_id,
+        "session_id": request.current_session_id,
+        "last_seen_at": request.observed_at,
+        "idle_expires_at": request.observed_at + timedelta(hours=12),
+        "timestamps_updated": True,
+    }
+    for rows in (
+        [],
+        [exact, exact],
+        [dict(reversed(tuple(exact.items())))],
+        [exact | {"extra": 1}],
+    ):
+        session = MagicMock(spec=Session)
+        session.execute.return_value.mappings.return_value.all.return_value = rows
+        gateway = PostgresqlAuthPersistenceGateway(session, Mock())
+        with pytest.raises(PersistenceValidationError):
+            gateway.touch_current_application_session(request)
 
 
 def test_sign_in_invokes_one_exact_function_and_projects_exact_row() -> None:

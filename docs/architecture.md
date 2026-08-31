@@ -581,7 +581,8 @@ flowchart LR
     P --> Q["G16Q g16p0008 stable-LRS eviction<br/>implemented / uncomposed"]
     Q --> R["G16R AuthDB-3 split + future g16r0009 3A contract<br/>Closed planning / no runtime"]
     R --> R1["G16R.1 exact audit provider-alias correction<br/>Closed docs-only correction / no runtime"]
-    R1 --> A3["AuthDB-3A/3B/3C implementation<br/>unapproved / unimplemented"]
+    R1 --> S["G16S g16r0009 AuthDB-3A touch/revoke<br/>implemented / uncomposed"]
+    S --> A3["AuthDB-3B rotation + 3C own-session set<br/>unapproved / unimplemented"]
     A3 --> A4["AuthDB-4 provider events, account lifecycle,<br/>and operator controls<br/>unapproved / unimplemented"]
     A4 --> SVC["Provider-neutral auth services<br/>future / unimplemented"]
     SVC --> ADAPTER["Auth0 adapter<br/>future / unimplemented"]
@@ -2596,3 +2597,16 @@ family bound to the application session/account context; it does not represent
 an Auth0 request or provider-authored event. The `TEXT NOT NULL` column,
 non-null mapping, `ck_security_audit_events_provider`, five-constraint rebuild
 set, and all inventory values remain exact. G16R.1 adds no runtime node.
+
+## G16S current-session lifecycle foundation — implemented, uncomposed
+
+[G16S](phase_6g_g16s_current_session_touch_idle_expiry_refresh_and_current_session_revocation_runtime_foundation.md)
+advances the single database head to `g16r0009` and implements two hardened
+auth function-gateway operations: five-minute-coalesced current-session touch
+with 12-hour idle refresh capped by absolute expiry, and local current-session
+revocation with `user_logout`. Both reuse G16Q's per-user session-set lock and
+write exact `provider_alias = 'auth0'` audit rows only for persisted mutations.
+The 25 FORCE-RLS policies and all current application edges are unchanged.
+There is deliberately no edge from FastAPI to the auth Session family and no
+React, Auth0, Cookie, CSRF, or provider-network node. AuthDB-3B, AuthDB-3C, and
+AuthDB-4 remain future unapproved work.

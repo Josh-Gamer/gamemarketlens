@@ -137,9 +137,19 @@ count 10, and fails closed above 10. Run the zero-skip verifier with
 composed into FastAPI.
 
 [G16R](../docs/phase_6g_g16r_current_session_touch_idle_expiry_refresh_and_current_session_revocation_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
-is planning only. It freezes future `g16r0009`, with parent `g16p0008`, for
+is Closed planning. It froze `g16r0009`, with parent `g16p0008`, for
 two hardened function-only auth operations: five-minute-coalesced current-
 session touch/12-hour idle refresh and local current-session revocation. It
-creates no revision or Python/SQL runtime surface. Current head remains
-`g16p0008`, the verifier's current inventory remains the G16Q inventory above,
-and PostgreSQL remains disconnected from FastAPI.
+created no revision or Python/SQL runtime surface in that planning slice.
+
+[G16S](../docs/phase_6g_g16s_current_session_touch_idle_expiry_refresh_and_current_session_revocation_runtime_foundation.md)
+implements the corrected G16R/G16R.1 contract. Current head is `g16r0009`:
+9 revisions, 6 business tables, 69 columns, 31 indexes, 25 policies, 10
+functions, 26 auth-function-owner ACL groups, and 8 auth-runtime EXECUTE
+signatures. `touch_current_application_session` and
+`revoke_current_application_session` are available only through the auth
+function gateway and existing auth unit of work. The canonical task-owned
+PostgreSQL 18.6 verifier covers touch, coalescing, idle refresh, local
+revocation, conflict rollback, concurrency, catalog, grants, guarded downgrade,
+re-upgrade, and cleanup with zero mandatory skips. PostgreSQL remains
+disconnected from FastAPI.

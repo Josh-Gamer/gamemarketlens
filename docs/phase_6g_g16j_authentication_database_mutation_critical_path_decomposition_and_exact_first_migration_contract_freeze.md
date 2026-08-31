@@ -1163,3 +1163,12 @@ document's exact `provider_alias = 'auth0'` authority. It does not rewrite
 G16J's decision-time body, AuthDB-1 design, or runtime evidence. The provider
 column remains `TEXT NOT NULL`, the provider constraint remains unchanged, and
 no G16R.1 runtime or migration exists.
+
+## 43. Later G16S AuthDB-3A implementation
+
+[G16S](phase_6g_g16s_current_session_touch_idle_expiry_refresh_and_current_session_revocation_runtime_foundation.md)
+later implements G16R/G16R.1's corrected AuthDB-3A contract at `g16r0009` as
+two function-only current-session mutations. G16J's AuthDB-1 authority and
+decomposition remain unchanged. G16S adds no provider adapter, BFF, Cookie,
+CSRF, route, React account UX, or FastAPI PostgreSQL composition; AuthDB-3B,
+AuthDB-3C, and AuthDB-4 remain unapproved and unimplemented.

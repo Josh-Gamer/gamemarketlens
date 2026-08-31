@@ -27,6 +27,12 @@ from sqlalchemy.orm import Session
 from sqlalchemy.sql.selectable import TextualSelect
 
 from game_market_intel.storage.auth import (
+    CurrentApplicationSessionRevocationOutcome,
+    CurrentApplicationSessionRevocationRequest,
+    CurrentApplicationSessionRevocationResult,
+    CurrentApplicationSessionTouchOutcome,
+    CurrentApplicationSessionTouchRequest,
+    CurrentApplicationSessionTouchResult,
     ExistingBindingSignInSessionOutcome,
     ExistingBindingSignInSessionRequest,
     ExistingBindingSignInSessionResult,
@@ -106,6 +112,86 @@ _SIGN_IN_KEYS = (
     "idle_expires_at",
     "absolute_expires_at",
     "replayed",
+)
+_TOUCH_KEYS = (
+    "outcome",
+    "user_id",
+    "session_id",
+    "last_seen_at",
+    "idle_expires_at",
+    "timestamps_updated",
+)
+_REVOKE_KEYS = (
+    "outcome",
+    "user_id",
+    "session_id",
+    "revoked_at",
+    "revocation_reason",
+)
+
+_TOUCH_STATEMENT = (
+    text(
+        """
+SELECT * FROM gmi.touch_current_application_session(
+    :p_expected_user_id,
+    :p_current_session_id,
+    :p_current_session_token_hash,
+    :p_user_session_set_lock_key,
+    :p_observed_at,
+    :p_session_touched_event_id,
+    :p_correlation_id
+)
+"""
+    )
+    .bindparams(
+        bindparam("p_expected_user_id", type_=POSTGRESQL_UUID(as_uuid=True)),
+        bindparam("p_current_session_id", type_=POSTGRESQL_UUID(as_uuid=True)),
+        bindparam("p_current_session_token_hash", type_=LargeBinary()),
+        bindparam("p_user_session_set_lock_key", type_=BigInteger()),
+        bindparam("p_observed_at", type_=DateTime(timezone=True)),
+        bindparam("p_session_touched_event_id", type_=POSTGRESQL_UUID(as_uuid=True)),
+        bindparam("p_correlation_id", type_=POSTGRESQL_UUID(as_uuid=True)),
+    )
+    .columns(
+        outcome=Text(),
+        user_id=POSTGRESQL_UUID(as_uuid=True),
+        session_id=POSTGRESQL_UUID(as_uuid=True),
+        last_seen_at=DateTime(timezone=True),
+        idle_expires_at=DateTime(timezone=True),
+        timestamps_updated=Boolean(),
+    )
+)
+
+_REVOKE_STATEMENT = (
+    text(
+        """
+SELECT * FROM gmi.revoke_current_application_session(
+    :p_expected_user_id,
+    :p_current_session_id,
+    :p_current_session_token_hash,
+    :p_user_session_set_lock_key,
+    :p_observed_at,
+    :p_session_revoked_event_id,
+    :p_correlation_id
+)
+"""
+    )
+    .bindparams(
+        bindparam("p_expected_user_id", type_=POSTGRESQL_UUID(as_uuid=True)),
+        bindparam("p_current_session_id", type_=POSTGRESQL_UUID(as_uuid=True)),
+        bindparam("p_current_session_token_hash", type_=LargeBinary()),
+        bindparam("p_user_session_set_lock_key", type_=BigInteger()),
+        bindparam("p_observed_at", type_=DateTime(timezone=True)),
+        bindparam("p_session_revoked_event_id", type_=POSTGRESQL_UUID(as_uuid=True)),
+        bindparam("p_correlation_id", type_=POSTGRESQL_UUID(as_uuid=True)),
+    )
+    .columns(
+        outcome=Text(),
+        user_id=POSTGRESQL_UUID(as_uuid=True),
+        session_id=POSTGRESQL_UUID(as_uuid=True),
+        revoked_at=DateTime(timezone=True),
+        revocation_reason=Text(),
+    )
 )
 
 _CREATE_STATEMENT = (
@@ -539,6 +625,39 @@ def _project_sign_in(row: RowMapping) -> ExistingBindingSignInSessionResult:
     )
 
 
+def _project_touch(row: RowMapping) -> CurrentApplicationSessionTouchResult:
+    raw_outcome = row["outcome"]
+    if type(raw_outcome) is not str or raw_outcome not in (
+        "available",
+        "unavailable",
+    ):
+        raise PersistenceValidationError()
+    return CurrentApplicationSessionTouchResult(
+        outcome=cast(CurrentApplicationSessionTouchOutcome, raw_outcome),
+        user_id=_optional_uuid(row["user_id"]),
+        session_id=_optional_uuid(row["session_id"]),
+        last_seen_at=_optional_utc(row["last_seen_at"]),
+        idle_expires_at=_optional_utc(row["idle_expires_at"]),
+        timestamps_updated=_bool(row["timestamps_updated"]),
+    )
+
+
+def _project_revoke(row: RowMapping) -> CurrentApplicationSessionRevocationResult:
+    raw_outcome = row["outcome"]
+    if type(raw_outcome) is not str or raw_outcome not in (
+        "revoked",
+        "unavailable",
+    ):
+        raise PersistenceValidationError()
+    return CurrentApplicationSessionRevocationResult(
+        outcome=cast(CurrentApplicationSessionRevocationOutcome, raw_outcome),
+        user_id=_optional_uuid(row["user_id"]),
+        session_id=_optional_uuid(row["session_id"]),
+        revoked_at=_optional_utc(row["revoked_at"]),
+        revocation_reason=_optional_text(row["revocation_reason"], 64),
+    )
+
+
 def _validate_key_id(value: object) -> str:
     if type(value) is not str or _KEY_ID.fullmatch(value) is None:
         raise PersistenceValidationError()
@@ -614,6 +733,50 @@ class PostgresqlAuthPersistenceGateway:
             },
             _SIGN_IN_KEYS,
             _project_sign_in,
+        )
+
+    def touch_current_application_session(
+        self,
+        request: CurrentApplicationSessionTouchRequest,
+    ) -> CurrentApplicationSessionTouchResult:
+        self._active_guard()
+        if type(request) is not CurrentApplicationSessionTouchRequest:
+            raise PersistenceValidationError()
+        return self._one(
+            _TOUCH_STATEMENT,
+            {
+                "p_expected_user_id": request.expected_user_id,
+                "p_current_session_id": request.current_session_id,
+                "p_current_session_token_hash": request.current_session_token_hash,
+                "p_user_session_set_lock_key": request.user_session_set_lock_key,
+                "p_observed_at": request.observed_at,
+                "p_session_touched_event_id": request.session_touched_event_id,
+                "p_correlation_id": request.correlation_id,
+            },
+            _TOUCH_KEYS,
+            _project_touch,
+        )
+
+    def revoke_current_application_session(
+        self,
+        request: CurrentApplicationSessionRevocationRequest,
+    ) -> CurrentApplicationSessionRevocationResult:
+        self._active_guard()
+        if type(request) is not CurrentApplicationSessionRevocationRequest:
+            raise PersistenceValidationError()
+        return self._one(
+            _REVOKE_STATEMENT,
+            {
+                "p_expected_user_id": request.expected_user_id,
+                "p_current_session_id": request.current_session_id,
+                "p_current_session_token_hash": request.current_session_token_hash,
+                "p_user_session_set_lock_key": request.user_session_set_lock_key,
+                "p_observed_at": request.observed_at,
+                "p_session_revoked_event_id": request.session_revoked_event_id,
+                "p_correlation_id": request.correlation_id,
+            },
+            _REVOKE_KEYS,
+            _project_revoke,
         )
 
     def activate_verified_self_registered_account(

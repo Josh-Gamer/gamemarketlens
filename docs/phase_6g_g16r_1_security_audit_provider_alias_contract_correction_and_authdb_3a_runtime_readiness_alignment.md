@@ -272,3 +272,11 @@ There is no remote feature branch, PR, merge commit, force push, tag, Release,
 asset, or repository-metadata action.
 
 Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## 23. Later G16S implementation relationship
+
+[G16S](phase_6g_g16s_current_session_touch_idle_expiry_refresh_and_current_session_revocation_runtime_foundation.md)
+later implements the corrected runtime contract. Both persisted lifecycle audit
+rows now use exact `provider_alias = 'auth0'`, while the non-null column,
+SQLAlchemy mapping, and provider constraint remain unchanged. G16R.1 remains a
+Closed correction and its historical evidence is not rewritten.

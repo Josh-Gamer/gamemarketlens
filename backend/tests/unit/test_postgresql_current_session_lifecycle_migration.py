@@ -1,0 +1,276 @@
+from __future__ import annotations
+
+import ast
+import hashlib
+from io import StringIO
+from pathlib import Path
+
+from alembic.config import Config
+from alembic.script import ScriptDirectory
+
+from alembic import command
+
+BACKEND_ROOT = Path(__file__).resolve().parents[2]
+VERSIONS = BACKEND_ROOT / "alembic" / "versions"
+MIGRATION = VERSIONS / "g16r0009_add_current_session_touch_and_revocation.py"
+HISTORICAL_HASHES = {
+    "g16b0001_create_gmi_schema.py": (
+        "980e7dff6a79e0387393003ea2e29bc014fc13d8c00e808ac28a8a86d563c26a"
+    ),
+    "g16c0002_create_account_identity_invitation_session_foundation.py": (
+        "c6bf5a620df0dce866a6d39321ec2fcf8cb070f3448a9e122ed3c78ae21ad804"
+    ),
+    "g16g0003_add_account_rls_and_preauth_resolvers.py": (
+        "27fc90541ac6e1335348b0e83c215ba57fbc0e95d04984d9bceb92941096c1b8"
+    ),
+    "g16i0004_remove_dormant_invitation_surface.py": (
+        "f3c970d66ef81886ba44c6f8a4e512ea531b3db110a4c46bf0d0eec1c755fff7"
+    ),
+    "g16j0005_add_oidc_attempt_and_security_audit_foundation.py": (
+        "f68774fe70ae0c3035af90806a6c3570ff84eb67607475b01cbb7c7b1f2e4c8f"
+    ),
+    "g16l0006_add_verified_activation_and_first_session.py": (
+        "d98c6f206dbede7cfdb122842cf7f5f60b481e53e812c3f5af8ba63c2ebc7564"
+    ),
+    "g16n0007_add_existing_binding_sign_in_and_repeat_session.py": (
+        "92740dd7386e2662ac7f7e17b27a9766bb7d92d350b6d0e17a9da214bd9f00f8"
+    ),
+    "g16p0008_add_stable_session_eviction.py": (
+        "b24f9719d32fd3a79fbc453cbc225256d8baa9b7f2964fc599997562990d896c"
+    ),
+}
+
+
+def _source() -> str:
+    return MIGRATION.read_text(encoding="utf-8")
+
+
+def _offline_sql(direction: str) -> str:
+    output = StringIO()
+    config = Config(str(BACKEND_ROOT / "alembic.ini"), output_buffer=output)
+    if direction == "upgrade":
+        command.upgrade(config, "g16p0008:g16r0009", sql=True)
+    else:
+        command.downgrade(config, "g16r0009:g16p0008", sql=True)
+    return output.getvalue()
+
+
+def test_revision_identity_graph_and_predecessor_hashes_are_exact() -> None:
+    tree = ast.parse(_source())
+    assignments = {
+        node.target.id: ast.literal_eval(node.value)
+        for node in tree.body
+        if isinstance(node, ast.AnnAssign)
+        and isinstance(node.target, ast.Name)
+        and node.value is not None
+        and node.target.id
+        in {"revision", "down_revision", "branch_labels", "depends_on"}
+    }
+    assert assignments == {
+        "revision": "g16r0009",
+        "down_revision": "g16p0008",
+        "branch_labels": None,
+        "depends_on": None,
+    }
+    script = ScriptDirectory.from_config(Config(str(BACKEND_ROOT / "alembic.ini")))
+    assert tuple(script.get_heads()) == ("g16r0009",)
+    assert tuple(script.get_bases()) == ("g16b0001",)
+    assert [revision.revision for revision in script.walk_revisions()] == [
+        "g16r0009",
+        "g16p0008",
+        "g16n0007",
+        "g16l0006",
+        "g16j0005",
+        "g16i0004",
+        "g16g0003",
+        "g16c0002",
+        "g16b0001",
+    ]
+    assert {
+        name: hashlib.sha256((VERSIONS / name).read_bytes()).hexdigest()
+        for name in HISTORICAL_HASHES
+    } == HISTORICAL_HASHES
+
+
+def test_structural_policy_role_and_provider_constraint_delta_is_zero() -> None:
+    source = _source()
+    upper = source.upper()
+    for token in (
+        "CREATE TABLE",
+        "DROP TABLE",
+        "ADD COLUMN",
+        "DROP COLUMN",
+        "CREATE INDEX",
+        "DROP INDEX",
+        "CREATE POLICY",
+        "DROP POLICY",
+        "ALTER POLICY",
+        "CREATE ROLE",
+        "ALTER ROLE",
+        "DROP ROLE",
+        "CREATE OR REPLACE FUNCTION",
+        "IF EXISTS",
+        "IF NOT EXISTS",
+        "CASCADE",
+        "EXECUTE FORMAT",
+        "EXECUTE IMMEDIATE",
+    ):
+        assert token not in upper
+    assert "DROP CONSTRAINT ck_security_audit_events_provider" not in source
+    assert "ADD CONSTRAINT ck_security_audit_events_provider" not in source
+    assert source.count("ck_security_audit_events_provider") == 4
+    assert source.count("provider_alias = ''auth0''::text") == 4
+
+
+def test_exact_functions_signatures_results_and_hardening_are_literal() -> None:
+    source = _source()
+    for name in (
+        "touch_current_application_session",
+        "revoke_current_application_session",
+    ):
+        assert source.count(f"CREATE FUNCTION gmi.{name}(") == 1
+        assert source.count(f"DROP FUNCTION gmi.{name}(") == 1
+        assert f"REVOKE EXECUTE ON FUNCTION gmi.{name}(" in source
+        assert f"GRANT EXECUTE ON FUNCTION gmi.{name}(" in source
+    for token in (
+        "p_expected_user_id uuid",
+        "p_current_session_id uuid",
+        "p_current_session_token_hash bytea",
+        "p_user_session_set_lock_key bigint",
+        "p_observed_at timestamptz",
+        "p_session_touched_event_id uuid",
+        "p_session_revoked_event_id uuid",
+        "p_correlation_id uuid",
+        "timestamps_updated boolean",
+        "revocation_reason text",
+    ):
+        assert token in source
+    assert source.count("LANGUAGE plpgsql") == 2
+    assert source.count("VOLATILE") == 2
+    assert source.count("PARALLEL UNSAFE") == 2
+    assert source.count("\nSTRICT\nSECURITY DEFINER\n") == 2
+    assert source.count("SET search_path = pg_catalog, gmi, pg_temp") == 2
+    assert source.count(") FROM PUBLIC;") == 2
+    assert source.count(") TO gmi_auth_runtime;") == 2
+
+
+def test_touch_semantics_lock_order_coalescing_refresh_and_audit_are_exact() -> None:
+    source = _source()
+    touch = source.split("CREATE FUNCTION gmi.touch_current_application_session(", 1)[
+        1
+    ].split("CREATE FUNCTION gmi.revoke_current_application_session(", 1)[0]
+    positions = [
+        touch.index("FROM gmi.users AS candidate"),
+        touch.index("pg_advisory_xact_lock(p_user_session_set_lock_key)"),
+        touch.index("FROM gmi.application_sessions AS candidate"),
+        touch.index("pg_advisory_xact_lock(event_lock_key)"),
+        touch.index("UPDATE gmi.application_sessions AS session_row"),
+        touch.index("INSERT INTO gmi.security_audit_events"),
+    ]
+    assert positions == sorted(positions)
+    for token in (
+        "octet_length(p_current_session_token_hash) <> 32",
+        "p_observed_at > transaction_timestamp() + INTERVAL '5 minutes'",
+        "current_session.idle_expires_at <= p_observed_at",
+        "current_session.absolute_expires_at <= p_observed_at",
+        "p_observed_at < current_session.last_seen_at",
+        "current_session.last_seen_at + INTERVAL '5 minutes'",
+        "idle_expires_at = LEAST(",
+        "p_observed_at + INTERVAL '12 hours'",
+        "'session_touched', 'succeeded', NULL, NULL, 'auth0', NULL",
+    ):
+        assert token in touch
+    assert (
+        "session_token_hash ="
+        not in touch.split("UPDATE gmi.application_sessions AS session_row", 1)[1]
+    )
+
+
+def test_revoke_semantics_lock_order_mutation_and_audit_are_exact() -> None:
+    source = _source()
+    revoke = source.split("CREATE FUNCTION gmi.revoke_current_application_session(", 1)[
+        1
+    ].split("DO $g16r_upgrade_final_state$", 1)[0]
+    positions = [
+        revoke.index("FROM gmi.users AS candidate"),
+        revoke.index("pg_advisory_xact_lock(p_user_session_set_lock_key)"),
+        revoke.index("FROM gmi.application_sessions AS candidate"),
+        revoke.index("pg_advisory_xact_lock(event_lock_key)"),
+        revoke.index("UPDATE gmi.application_sessions AS session_row"),
+        revoke.index("INSERT INTO gmi.security_audit_events"),
+    ]
+    assert positions == sorted(positions)
+    for token in (
+        "SET revoked_at = p_observed_at",
+        "revocation_reason = 'user_logout'",
+        "'session_revoked', 'succeeded', 'user_logout', NULL, 'auth0', NULL",
+        "'revoked'::text",
+    ):
+        assert token in revoke
+    assert "DELETE FROM gmi.application_sessions" not in source
+    assert "SKIP LOCKED" not in source
+
+
+def test_audit_constraints_grant_and_inventory_are_exact() -> None:
+    source = _source()
+    for name in (
+        "ck_security_audit_events_name",
+        "ck_security_audit_events_reason",
+        "ck_security_audit_events_intent",
+        "ck_security_audit_events_attempt",
+        "ck_security_audit_events_subject_links",
+    ):
+        assert source.count(f"DROP CONSTRAINT {name} RESTRICT") == 2
+        assert source.count(f"ADD CONSTRAINT {name}") == 2
+    assert source.count("'session_touched'") >= 8
+    assert source.count("'session_revoked'") >= 8
+    assert source.count("'user_logout'") >= 5
+    assert source.count("GRANT UPDATE (last_seen_at, idle_expires_at)") == 1
+    assert source.count("REVOKE UPDATE (last_seen_at, idle_expires_at)") == 1
+    for count in (
+        "table_count <> 6",
+        "column_count <> 69",
+        "index_count <> 31",
+        "policy_count <> 25",
+        "function_count <> 8",
+        "function_count <> 10",
+        "lifecycle_function_count <> 2",
+        "runtime_execute_count <> 2",
+    ):
+        assert count in source
+
+
+def test_upgrade_and_downgrade_locks_and_fail_closed_guards_are_exact() -> None:
+    source = _source()
+    locks = (
+        "LOCK TABLE gmi.application_sessions IN ACCESS EXCLUSIVE MODE;",
+        "LOCK TABLE gmi.security_audit_events IN ACCESS EXCLUSIVE MODE;",
+        "LOCK TABLE gmi.users IN ACCESS EXCLUSIVE MODE;",
+    )
+    assert all(source.count(lock) == 2 for lock in locks)
+    first_positions = tuple(source.index(lock) for lock in locks)
+    assert first_positions == tuple(sorted(first_positions))
+    downgrade = source[source.index("def downgrade") :]
+    for token in (
+        "event_name IN ('session_touched', 'session_revoked')",
+        "revocation_reason = 'user_logout'",
+        "dependency_present",
+        "DROP FUNCTION gmi.touch_current_application_session(",
+        "DROP FUNCTION gmi.revoke_current_application_session(",
+        ") RESTRICT;",
+        "GRANT UPDATE (last_seen_at)",
+    ):
+        assert token in downgrade
+    assert "DELETE FROM" not in downgrade
+    assert "TRUNCATE" not in downgrade
+
+
+def test_offline_upgrade_and_downgrade_are_exactly_bounded() -> None:
+    upgrade_sql = _offline_sql("upgrade")
+    downgrade_sql = _offline_sql("downgrade")
+    assert "-- Running upgrade g16p0008 -> g16r0009" in upgrade_sql
+    assert "CREATE FUNCTION gmi.touch_current_application_session(" in upgrade_sql
+    assert "CREATE FUNCTION gmi.revoke_current_application_session(" in upgrade_sql
+    assert "-- Running downgrade g16r0009 -> g16p0008" in downgrade_sql
+    assert "DROP FUNCTION gmi.touch_current_application_session(" in downgrade_sql
+    assert "DROP FUNCTION gmi.revoke_current_application_session(" in downgrade_sql

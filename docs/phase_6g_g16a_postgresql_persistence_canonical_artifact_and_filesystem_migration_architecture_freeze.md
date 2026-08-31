@@ -724,3 +724,11 @@ locking/audit/ACL semantics, fail-closed downgrade guards, and future PostgreSQL
 18 acceptance. It leaves G16A's report/project artifacts, filesystem migration,
 cutover, backup/restore/PITR, and deployment contracts unchanged. No revision or
 runtime is created; the application remains filesystem-backed 30/30.
+
+## Later G16S current-session lifecycle implementation relationship
+
+[G16S](phase_6g_g16s_current_session_touch_idle_expiry_refresh_and_current_session_revocation_runtime_foundation.md)
+later advances the implemented database-security foundation to `g16r0009` with
+two function-only current-session mutations. It does not compose application
+persistence, migrate filesystem artifacts, change canonical-artifact authority,
+or alter G16A's cutover, backup, recovery, and deployment gates.

@@ -86,8 +86,14 @@ an uncomposed database/security foundation. It adds no hosted login or FastAPI
 PostgreSQL composition. [Phase 6G-G16R](docs/phase_6g_g16r_current_session_touch_idle_expiry_refresh_and_current_session_revocation_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
 is the closed planning-only AuthDB-3 split and exact future `g16r0009`
 AuthDB-3A contract for current-session touch, idle refresh, and current-session
-revocation. It creates no migration or runtime; current head and the
-filesystem-backed 30/30 product remain unchanged.
+revocation. It created no migration or runtime at planning closure.
+[Phase 6G-G16R.1](docs/phase_6g_g16r_1_security_audit_provider_alias_contract_correction_and_authdb_3a_runtime_readiness_alignment.md)
+later corrected both planned audit rows to exact `provider_alias = 'auth0'`.
+[Phase 6G-G16S](docs/phase_6g_g16s_current_session_touch_idle_expiry_refresh_and_current_session_revocation_runtime_foundation.md)
+now implements that corrected contract at current head `g16r0009` as a
+function-only, uncomposed database/security foundation. The filesystem-backed
+30/30 product remains unchanged; no login, browser session, Cookie/CSRF,
+Auth0, React account UX, or FastAPI PostgreSQL composition is shipped.
 [G13](docs/phase_6g_g13_v1_0_product_scope_local_first_operating_model_and_post_v1_hosted_postgresql_direction_freeze.md)
 is retained as closed historical planning authority. The current shipped product
 remains the local runtime documented below; G15 planning is not implementation.
@@ -750,3 +756,10 @@ only future `g16r0009` for current-session touch, five-minute-coalesced
 12-hour idle refresh, and current-session local revocation. Rotation and
 own-session inventory/set revocation remain deferred. See the
 [G16R authority](docs/phase_6g_g16r_current_session_touch_idle_expiry_refresh_and_current_session_revocation_critical_path_decomposition_and_exact_first_migration_contract_freeze.md).
+
+Phase 6G-G16S implements the corrected G16R/G16R.1 AuthDB-3A contract at
+Alembic head `g16r0009`: exact function-only current-session touch with
+five-minute coalescing and bounded idle refresh, plus local current-session
+revocation with `user_logout`. It remains an uncomposed backend/database-
+security foundation. The current product remains filesystem-backed 30/30 and
+exposes none of these operations through FastAPI.

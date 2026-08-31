@@ -1149,3 +1149,11 @@ accept already-validated UUID/digest/time/event/lock inputs. G16H continues to
 own opaque-token decoding, HMAC keyring, CSRF and request checks, Cookie
 set/clear, Auth0 logout separation, BFF sequencing, and React UX. G16R creates
 no provider, Cookie, route, or hosted-authentication runtime.
+
+## Later G16S current-session lifecycle implementation relationship
+
+[G16S](phase_6g_g16s_current_session_touch_idle_expiry_refresh_and_current_session_revocation_runtime_foundation.md)
+later implements the database-only AuthDB-3A touch and local revocation
+foundation at `g16r0009`. G16H continues to own Auth0, opaque-token, Cookie,
+CSRF, BFF, browser-session, and logout sequencing. G16S performs no provider
+logout or network call and adds no current authentication capability.

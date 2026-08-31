@@ -10,6 +10,10 @@ import game_market_intel.storage.auth as auth
 from game_market_intel.storage.auth import (
     AuthPersistenceGateway,
     AuthPersistenceUnitOfWork,
+    CurrentApplicationSessionRevocationRequest,
+    CurrentApplicationSessionRevocationResult,
+    CurrentApplicationSessionTouchRequest,
+    CurrentApplicationSessionTouchResult,
     ExistingBindingSignInSessionRequest,
     ExistingBindingSignInSessionResult,
     OidcAuthorizationAttemptCleanupResult,
@@ -33,6 +37,8 @@ def test_protocol_surfaces_are_exact_and_function_only() -> None:
         "record_oidc_authorization_attempt_failure",
         "cleanup_oidc_authorization_attempts",
         "sign_in_existing_binding_and_issue_application_session",
+        "touch_current_application_session",
+        "revoke_current_application_session",
     }
     assert _public_members(AuthPersistenceUnitOfWork) == {
         "gateway",
@@ -98,6 +104,244 @@ def _sign_in_request(**overrides: object) -> ExistingBindingSignInSessionRequest
     }
     values.update(overrides)
     return ExistingBindingSignInSessionRequest(**values)  # type: ignore[arg-type]
+
+
+def _touch_request(
+    **overrides: object,
+) -> CurrentApplicationSessionTouchRequest:
+    values: dict[str, object] = {
+        "expected_user_id": uuid4(),
+        "current_session_id": uuid4(),
+        "current_session_token_hash": bytes(bytearray(b"t" * 32)),
+        "user_session_set_lock_key": 0,
+        "observed_at": datetime(2026, 9, 1, 12, 0, tzinfo=UTC),
+        "session_touched_event_id": uuid4(),
+        "correlation_id": uuid4(),
+    }
+    values.update(overrides)
+    return CurrentApplicationSessionTouchRequest(**values)  # type: ignore[arg-type]
+
+
+def _revocation_request(
+    **overrides: object,
+) -> CurrentApplicationSessionRevocationRequest:
+    values: dict[str, object] = {
+        "expected_user_id": uuid4(),
+        "current_session_id": uuid4(),
+        "current_session_token_hash": bytes(bytearray(b"r" * 32)),
+        "user_session_set_lock_key": 0,
+        "observed_at": datetime(2026, 9, 1, 12, 0, tzinfo=UTC),
+        "session_revoked_event_id": uuid4(),
+        "correlation_id": uuid4(),
+    }
+    values.update(overrides)
+    return CurrentApplicationSessionRevocationRequest(**values)  # type: ignore[arg-type]
+
+
+def test_current_session_touch_records_are_exact_private_and_defensive() -> None:
+    assert tuple(
+        field_.name for field_ in fields(CurrentApplicationSessionTouchRequest)
+    ) == (
+        "expected_user_id",
+        "current_session_id",
+        "current_session_token_hash",
+        "user_session_set_lock_key",
+        "observed_at",
+        "session_touched_event_id",
+        "correlation_id",
+    )
+    assert tuple(
+        field_.name for field_ in fields(CurrentApplicationSessionTouchResult)
+    ) == (
+        "outcome",
+        "user_id",
+        "session_id",
+        "last_seen_at",
+        "idle_expires_at",
+        "timestamps_updated",
+    )
+    digest = bytes(bytearray(b"t" * 32))
+    request = _touch_request(
+        current_session_token_hash=digest,
+        user_session_set_lock_key=-(2**63),
+        observed_at=datetime(
+            2026,
+            9,
+            1,
+            20,
+            0,
+            tzinfo=timezone(timedelta(hours=8)),
+        ),
+    )
+    assert request.current_session_token_hash == digest
+    assert request.current_session_token_hash is not digest
+    assert request.observed_at.tzinfo is UTC
+    assert not hasattr(request, "__dict__")
+    with pytest.raises(FrozenInstanceError):
+        request.user_session_set_lock_key = 1  # type: ignore[misc]
+    rendered = repr(request)
+    for private in (
+        str(request.expected_user_id),
+        str(request.current_session_id),
+        str(request.user_session_set_lock_key),
+        "b'ttt",
+    ):
+        assert private not in rendered
+
+    result = CurrentApplicationSessionTouchResult(
+        outcome="available",
+        user_id=request.expected_user_id,
+        session_id=request.current_session_id,
+        last_seen_at=request.observed_at,
+        idle_expires_at=request.observed_at + timedelta(hours=12),
+        timestamps_updated=True,
+    )
+    assert result.last_seen_at is not None and result.last_seen_at.tzinfo is UTC
+    assert str(request.expected_user_id) not in repr(result)
+
+
+@pytest.mark.parametrize(
+    ("field_name", "invalid"),
+    (
+        ("expected_user_id", "not-a-uuid"),
+        ("current_session_id", 1),
+        ("current_session_token_hash", bytearray(b"t" * 32)),
+        ("current_session_token_hash", b"short"),
+        ("user_session_set_lock_key", True),
+        ("user_session_set_lock_key", -(2**63) - 1),
+        ("user_session_set_lock_key", 2**63),
+        ("observed_at", datetime(2026, 9, 1)),
+        ("session_touched_event_id", "not-a-uuid"),
+        ("correlation_id", "not-a-uuid"),
+    ),
+)
+def test_current_session_touch_request_rejects_invalid_inputs(
+    field_name: str,
+    invalid: object,
+) -> None:
+    with pytest.raises(ValueError):
+        _touch_request(**{field_name: invalid})
+
+
+def test_current_session_touch_result_completeness_is_exact() -> None:
+    request = _touch_request(user_session_set_lock_key=2**63 - 1)
+    unavailable = CurrentApplicationSessionTouchResult(
+        outcome="unavailable",
+        user_id=None,
+        session_id=None,
+        last_seen_at=None,
+        idle_expires_at=None,
+        timestamps_updated=False,
+    )
+    assert unavailable.timestamps_updated is False
+    with pytest.raises(ValueError, match="empty"):
+        CurrentApplicationSessionTouchResult(
+            outcome="unavailable",
+            user_id=request.expected_user_id,
+            session_id=None,
+            last_seen_at=None,
+            idle_expires_at=None,
+            timestamps_updated=False,
+        )
+    with pytest.raises(ValueError, match="empty"):
+        CurrentApplicationSessionTouchResult(
+            outcome="unavailable",
+            user_id=None,
+            session_id=None,
+            last_seen_at=None,
+            idle_expires_at=None,
+            timestamps_updated=True,
+        )
+    with pytest.raises(ValueError, match="state"):
+        CurrentApplicationSessionTouchResult(
+            outcome="unavailable",
+            user_id=None,
+            session_id=None,
+            last_seen_at=None,
+            idle_expires_at=None,
+            timestamps_updated=1,  # type: ignore[arg-type]
+        )
+
+
+def test_current_session_revocation_records_and_invariants_are_exact() -> None:
+    assert tuple(
+        field_.name for field_ in fields(CurrentApplicationSessionRevocationRequest)
+    ) == (
+        "expected_user_id",
+        "current_session_id",
+        "current_session_token_hash",
+        "user_session_set_lock_key",
+        "observed_at",
+        "session_revoked_event_id",
+        "correlation_id",
+    )
+    assert tuple(
+        field_.name for field_ in fields(CurrentApplicationSessionRevocationResult)
+    ) == (
+        "outcome",
+        "user_id",
+        "session_id",
+        "revoked_at",
+        "revocation_reason",
+    )
+    request = _revocation_request(user_session_set_lock_key=2**63 - 1)
+    result = CurrentApplicationSessionRevocationResult(
+        outcome="revoked",
+        user_id=request.expected_user_id,
+        session_id=request.current_session_id,
+        revoked_at=request.observed_at,
+        revocation_reason="user_logout",
+    )
+    assert result.revocation_reason == "user_logout"
+    assert result.revoked_at is not None and result.revoked_at.tzinfo is UTC
+    assert str(request.expected_user_id) not in repr(result)
+
+    unavailable = CurrentApplicationSessionRevocationResult(
+        outcome="unavailable",
+        user_id=None,
+        session_id=None,
+        revoked_at=None,
+        revocation_reason=None,
+    )
+    assert unavailable.outcome == "unavailable"
+    with pytest.raises(ValueError, match="complete"):
+        CurrentApplicationSessionRevocationResult(
+            outcome="revoked",
+            user_id=request.expected_user_id,
+            session_id=request.current_session_id,
+            revoked_at=request.observed_at,
+            revocation_reason="session_capacity_eviction",
+        )
+    with pytest.raises(ValueError, match="empty"):
+        CurrentApplicationSessionRevocationResult(
+            outcome="unavailable",
+            user_id=None,
+            session_id=None,
+            revoked_at=None,
+            revocation_reason="user_logout",
+        )
+
+
+@pytest.mark.parametrize(
+    ("field_name", "invalid"),
+    (
+        ("expected_user_id", "not-a-uuid"),
+        ("current_session_id", 1),
+        ("current_session_token_hash", memoryview(b"r" * 32)),
+        ("current_session_token_hash", b"short"),
+        ("user_session_set_lock_key", False),
+        ("user_session_set_lock_key", 2**63),
+        ("observed_at", datetime(2026, 9, 1)),
+        ("session_revoked_event_id", "not-a-uuid"),
+        ("correlation_id", "not-a-uuid"),
+    ),
+)
+def test_current_session_revocation_request_rejects_invalid_inputs(
+    field_name: str,
+    invalid: object,
+) -> None:
+    with pytest.raises(ValueError):
+        _revocation_request(**{field_name: invalid})
 
 
 def test_sign_in_records_are_exact_frozen_slotted_utc_and_defensive() -> None:

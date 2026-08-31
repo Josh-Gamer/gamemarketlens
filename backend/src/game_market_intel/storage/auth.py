@@ -24,6 +24,8 @@ type OidcAuthorizationConsumeOutcome = Literal["consumed", "unavailable"]
 type OidcAuthorizationFailureOutcome = Literal["failed", "unavailable"]
 type VerifiedSelfRegistrationActivationOutcome = Literal["activated", "unavailable"]
 type ExistingBindingSignInSessionOutcome = Literal["issued", "unavailable"]
+type CurrentApplicationSessionTouchOutcome = Literal["available", "unavailable"]
+type CurrentApplicationSessionRevocationOutcome = Literal["revoked", "unavailable"]
 type _JsonSafeScalar = str | int | float | bool | None
 
 _SIGNED_BIGINT_MIN = -(2**63)
@@ -375,6 +377,138 @@ class ExistingBindingSignInSessionResult:
 
 
 @dataclass(frozen=True, slots=True)
+class CurrentApplicationSessionTouchRequest:
+    """Validated opaque inputs for one current-session touch transaction."""
+
+    expected_user_id: UUID = field(repr=False)
+    current_session_id: UUID = field(repr=False)
+    current_session_token_hash: bytes = field(repr=False)
+    user_session_set_lock_key: int = field(repr=False)
+    observed_at: datetime = field(repr=False)
+    session_touched_event_id: UUID = field(repr=False)
+    correlation_id: UUID = field(repr=False)
+
+    def __post_init__(self) -> None:
+        for name in (
+            "expected_user_id",
+            "current_session_id",
+            "session_touched_event_id",
+            "correlation_id",
+        ):
+            object.__setattr__(self, name, _uuid(getattr(self, name)))
+        object.__setattr__(
+            self,
+            "current_session_token_hash",
+            _exact_bytes(self.current_session_token_hash, 32),
+        )
+        object.__setattr__(
+            self,
+            "user_session_set_lock_key",
+            _signed_bigint(self.user_session_set_lock_key),
+        )
+        object.__setattr__(self, "observed_at", _utc(self.observed_at))
+
+
+@dataclass(frozen=True, slots=True)
+class CurrentApplicationSessionTouchResult:
+    """Bounded current-session availability and persisted-touch projection."""
+
+    outcome: CurrentApplicationSessionTouchOutcome
+    user_id: UUID | None = field(repr=False)
+    session_id: UUID | None = field(repr=False)
+    last_seen_at: datetime | None
+    idle_expires_at: datetime | None
+    timestamps_updated: bool
+
+    def __post_init__(self) -> None:
+        if type(self.timestamps_updated) is not bool:
+            raise ValueError("Touch timestamp update state is invalid.")
+        identifiers = (self.user_id, self.session_id)
+        timestamps = (self.last_seen_at, self.idle_expires_at)
+        if self.outcome == "available":
+            if any(value is None for value in identifiers + timestamps):
+                raise ValueError("Available touch result must be complete.")
+            for value in identifiers:
+                _uuid(value)  # type: ignore[arg-type]
+            for name in ("last_seen_at", "idle_expires_at"):
+                object.__setattr__(self, name, _utc(getattr(self, name)))
+        elif self.outcome == "unavailable":
+            if (
+                any(value is not None for value in identifiers + timestamps)
+                or self.timestamps_updated
+            ):
+                raise ValueError("Unavailable touch result must be empty.")
+        else:
+            raise ValueError("Touch outcome is invalid.")
+
+
+@dataclass(frozen=True, slots=True)
+class CurrentApplicationSessionRevocationRequest:
+    """Validated opaque inputs for one current-session revocation transaction."""
+
+    expected_user_id: UUID = field(repr=False)
+    current_session_id: UUID = field(repr=False)
+    current_session_token_hash: bytes = field(repr=False)
+    user_session_set_lock_key: int = field(repr=False)
+    observed_at: datetime = field(repr=False)
+    session_revoked_event_id: UUID = field(repr=False)
+    correlation_id: UUID = field(repr=False)
+
+    def __post_init__(self) -> None:
+        for name in (
+            "expected_user_id",
+            "current_session_id",
+            "session_revoked_event_id",
+            "correlation_id",
+        ):
+            object.__setattr__(self, name, _uuid(getattr(self, name)))
+        object.__setattr__(
+            self,
+            "current_session_token_hash",
+            _exact_bytes(self.current_session_token_hash, 32),
+        )
+        object.__setattr__(
+            self,
+            "user_session_set_lock_key",
+            _signed_bigint(self.user_session_set_lock_key),
+        )
+        object.__setattr__(self, "observed_at", _utc(self.observed_at))
+
+
+@dataclass(frozen=True, slots=True)
+class CurrentApplicationSessionRevocationResult:
+    """Bounded current-session revocation or generic unavailable projection."""
+
+    outcome: CurrentApplicationSessionRevocationOutcome
+    user_id: UUID | None = field(repr=False)
+    session_id: UUID | None = field(repr=False)
+    revoked_at: datetime | None
+    revocation_reason: str | None
+
+    def __post_init__(self) -> None:
+        identifiers = (self.user_id, self.session_id)
+        if self.outcome == "revoked":
+            if (
+                any(value is None for value in identifiers)
+                or self.revoked_at is None
+                or self.revocation_reason != "user_logout"
+            ):
+                raise ValueError("Revoked session result must be complete.")
+            for value in identifiers:
+                _uuid(value)  # type: ignore[arg-type]
+            object.__setattr__(self, "revoked_at", _utc(self.revoked_at))
+        elif self.outcome == "unavailable":
+            if (
+                any(value is not None for value in identifiers)
+                or self.revoked_at is not None
+                or self.revocation_reason is not None
+            ):
+                raise ValueError("Unavailable revocation result must be empty.")
+        else:
+            raise ValueError("Revocation outcome is invalid.")
+
+
+@dataclass(frozen=True, slots=True)
 class OidcAuthorizationAttemptCreateResult:
     """Safe result of creating or exactly replaying one authorization attempt."""
 
@@ -476,6 +610,16 @@ class OidcAuthorizationAttemptCleanupResult:
 
 
 class AuthPersistenceGateway(Protocol):
+    def touch_current_application_session(
+        self,
+        request: CurrentApplicationSessionTouchRequest,
+    ) -> CurrentApplicationSessionTouchResult: ...
+
+    def revoke_current_application_session(
+        self,
+        request: CurrentApplicationSessionRevocationRequest,
+    ) -> CurrentApplicationSessionRevocationResult: ...
+
     def sign_in_existing_binding_and_issue_application_session(
         self,
         request: ExistingBindingSignInSessionRequest,

@@ -209,6 +209,26 @@ def test_audit_constraints_include_the_exact_session_eviction_shape() -> None:
     assert "application_session_id IS NOT NULL" in combined
 
 
+def test_audit_constraints_include_exact_current_session_lifecycle_shapes() -> None:
+    table = cast(Table, SecurityAuditEventRow.__table__)
+    checks = {
+        constraint.name: str(constraint.sqltext)
+        for constraint in table.constraints
+        if isinstance(constraint, CheckConstraint)
+    }
+    assert checks["ck_security_audit_events_provider"] == "provider_alias = 'auth0'"
+    assert table.c.provider_alias.nullable is False
+    combined = " ".join(checks.values())
+    assert combined.count("session_touched") >= 5
+    assert combined.count("session_revoked") >= 5
+    assert "reason_code = 'user_logout'" in combined
+    assert "authorization_attempt_id IS NULL" in combined
+    assert "intent IS NULL" in combined
+    assert "subject_user_id IS NOT NULL" in combined
+    assert "external_identity_id IS NULL" in combined
+    assert "application_session_id IS NOT NULL" in combined
+
+
 def test_registration_control_singleton_shape_and_constraints_are_exact() -> None:
     table = AuthenticationControlStateRow.__table__
     assert isinstance(table, Table)
