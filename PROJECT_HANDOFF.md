@@ -10,6 +10,96 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G16Q — Stable Least-Recently-Seen Session Eviction Runtime Foundation
+
+Phase 6G-G16Q is **Closed** as the bounded backend/database-security runtime
+implementation of G16P's exact eviction contract. It started from pushed `main`
+`f832bd7a6180926b36e38ce919a25aaf36885263`, title
+`docs: record Phase 6G-G16P push status`, tree
+`b5854e2bc6cb48c8abaf8387cd3b9d7e7433f8ca`, sole parent
+`438a8a26ee58b4c2dddbdc88b2f50a8a08ad16a6`. Fresh native fetch,
+`FETCH_HEAD`, local `main`, `origin/main`, direct remote and GitHub read-back
+agreed; ahead/behind was `0/0`, all registered worktrees were clean, pushed
+`main` did not move, and fixed v0.9 was exact.
+
+The [G16Q authority](docs/phase_6g_g16q_stable_least_recently_seen_session_eviction_runtime_foundation.md)
+implements linear head `g16p0008` over immutable `g16n0007`. Current inventory
+is 8 revisions, 6 business tables, 69 columns, 31 physical indexes, 25 RLS
+policies, 8 production functions, 25 auth-function-owner ACL groups, 6
+auth-runtime EXECUTE signatures, 8 capability roles, 5 environment login
+classes, 3 capability-role memberships, 5 environment-login memberships, 4
+Engine/Session families, 16 failure categories, and 11 audit event names.
+Policy and function-identity/type-signature deltas are zero.
+
+The provider-neutral request and seventeenth function input are now
+`terminal_event_id` and `p_terminal_event_id` at unchanged UUID position. The
+gateway method, positional 18-input invocation, ten result fields, five other
+auth methods, and byte-identical auth UoW remain unchanged. No provider,
+cryptography, Auth0, BFF, Cookie/CSRF, FastAPI or React composition was added.
+
+Counts 0–9 issue without eviction. Count ten locks the active set, chooses one
+victim by `last_seen_at`, `created_at`, then `session_id`, changes only
+`revoked_at` and `revocation_reason = session_capacity_eviction`, issues one new
+session, and appends `session_evicted` under the neutral terminal event. Counts
+above ten raise SQLSTATE `23514` with no victim, mutation, terminal audit or
+attempt terminalization. Success below capacity has two terminal audit rows,
+eviction success three, and expected local failure one.
+
+New v2 no-eviction and eviction replay are durable and write-free; eviction
+replay performs no second eviction or session insert. Historical G16O v1
+success, ordinary local failure and `session_capacity_reached` failure remain
+replayable. The current positional gateway also replays representable state
+after guarded downgrade to exact `g16n0007` without Python source rollback.
+
+PostgreSQL 18.6 (`server_version_num` 180006) passed the zero-skip canonical
+matrix: exact catalogs/ownership/RLS/ACL/EXECUTE, count-nine and count-ten
+concurrency, stable UUID ties, sequential waiting-transaction evictions,
+terminal/session/advisory collisions, replay, rollback, protocol/dependency
+guards, downgrade/re-upgrade, invitation/history lifecycle, safe output and
+complete row/object/role/Engine/database/container/listener/image/temp cleanup.
+Mandatory skips were zero.
+
+Material commit `c155d133269034a3007bde5f111252e21cd27e1c`, title
+`feat: add stable session eviction`, tree
+`deb343004459c4c6a74ea0e642c03ff9a8f1de34`, sole parent
+`f832bd7a6180926b36e38ce919a25aaf36885263`, changes exactly 31 approved paths
+with 2,817 insertions and 79 deletions. Predecessor hashes and protected paths
+remain exact. Ruff format/lint passed 266 files, strict mypy passed 255 files,
+focused tests passed 135, independent clean and exact hostile full pytest each
+passed 2,614 tests, clean/hostile offline CLI each passed 7 paths/8 outputs/0
+provider calls, offline Alembic emitted 5,524 upgrade and 2,035 downgrade lines,
+no-connect FastAPI remained 30/30, and the PostgreSQL verifier passed as above.
+
+Pre-final failures were corrected and excluded from acceptance: an initial
+Windows editable-root URI probe parsed incorrectly; the first migration draft
+used the wrong role for data guards and a presentation-sensitive signature
+comparison; one test insertion had an indentation/type-import defect; one root-
+relative Alembic static call used the wrong working directory; and initial
+combined CLI cleanup commands were rejected or ineffective before explicit safe
+cleanup. Fresh complete gates then passed without retry, skip, timeout, worker or
+assertion weakening.
+
+Frontend typecheck/Vitest/build, WebExtension typecheck/tests/build, browser,
+real Chrome, native download, Auth0/OIDC network, email, live game/source/model
+providers, composed-BFF penetration testing, hosted deployment, managed
+PostgreSQL, backup/restore/PITR and Gate 2 were **OMITTED — NOT PASSED**.
+
+The current application remains filesystem-backed with exactly 30 FastAPI
+operations and 30 health capabilities. AuthDB-3/4, account/session UX,
+report/project PostgreSQL persistence, filesystem migration, selected-source
+runtime, deployment and recovery remain unimplemented. AuthDB-3 is unapproved
+and not started. Fixed v0.9 remains tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`; Release 370723421 remains
+published, non-prerelease, latest and asset-free.
+
+Direct fast-forward delivery first-pushed only `main` at the exact material
+commit; native/direct/GitHub reconciliation aligned at ahead/behind `0/0`.
+This handoff and milestone history are the only compact status-correction paths;
+the status commit does not recursively record its own SHA. No feature-branch
+push, PR, merge commit, force push, tag, Release, asset or repository-metadata
+action occurs.
+
 ## Phase 6G-G16P — Stable Least-Recently-Seen Session Eviction Contract Freeze
 
 Phase 6G-G16P is **Closed** as the approved docs-only/planning-only G16O closure

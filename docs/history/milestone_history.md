@@ -29,6 +29,59 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G16Q delivered
+
+G16Q is **Closed** as the bounded stable least-recently-seen session-eviction
+runtime foundation. Starting authority was pushed `main`
+`f832bd7a6180926b36e38ce919a25aaf36885263`, title
+`docs: record Phase 6G-G16P push status`, tree
+`b5854e2bc6cb48c8abaf8387cd3b9d7e7433f8ca`, sole parent
+`438a8a26ee58b4c2dddbdc88b2f50a8a08ad16a6`; native/local/tracking/direct/
+GitHub authority, clean worktrees, ahead/behind `0/0`, moved-main and fixed-v0.9
+checks agreed.
+
+The [G16Q authority](../phase_6g_g16q_stable_least_recently_seen_session_eviction_runtime_foundation.md)
+implements `g16p0008` with exact 8/6/69/31/25/8 catalogs, 25/6 ACL/EXECUTE,
+8/5/3/5/4 role/login/membership/Engine counts, 16 failure categories and 11
+audit events. It preserves the canonical function identity/type signature,
+renames only the neutral seventeenth event input, adds one two-column revocation
+ACL group, changes no policy, and leaves the auth UoW byte-identical.
+
+Counts 0–9 issue without eviction; count ten stably selects one locked victim by
+last-seen/created/UUID, changes exactly revoked-at/reason, issues once and writes
+`session_evicted`; counts above ten roll back without terminalization. New v2
+no-eviction and eviction replay are zero-write and historical v1 success,
+ordinary local-failure and capacity-failure replay remain exact. Current
+positional gateway replay works after guarded downgrade to `g16n0007`.
+
+Material commit `c155d133269034a3007bde5f111252e21cd27e1c`, title
+`feat: add stable session eviction`, tree
+`deb343004459c4c6a74ea0e642c03ff9a8f1de34`, sole parent
+`f832bd7a6180926b36e38ce919a25aaf36885263`, changes exactly 31 approved paths
+with 2,817 insertions and 79 deletions. Ruff passed 266 files; strict mypy passed
+255; focused pytest passed 135; independent clean/hostile full pytest each
+passed 2,614; clean/hostile CLI each passed 7 paths/8 outputs/0 provider calls;
+offline Alembic produced 5,524/2,035 upgrade/downgrade lines; FastAPI no-connect
+remained 30/30. PostgreSQL 18.6 passed catalog, replay, count-nine/count-ten
+concurrency, sequential/stable victim, collision, rollback, downgrade/history,
+safe-output and cleanup matrices with mandatory skips zero.
+
+Corrected pre-final evidence included a Windows URI probe, migration data-guard
+role and catalog-signature checks, test indentation/type imports, root-relative
+Alembic invocation, and task-temp cleanup command construction. Fresh complete
+gates passed without weakening. Frontend, WebExtension, browser/Chrome/native
+download, Auth0/OIDC/email, live providers, BFF penetration, hosted/managed
+PostgreSQL, deployment/recovery and Gate 2 were **OMITTED — NOT PASSED**.
+
+The application remains filesystem-backed 30/30 with no authentication runtime,
+Cookie/CSRF, React account UX, AuthDB-3/4, report/project PostgreSQL,
+filesystem migration or selected-source runtime. AuthDB-3 is unapproved and not
+started. Fixed v0.9 is unchanged. Direct fast-forward first-pushed only `main`;
+native/direct/GitHub material read-back aligned. This history and
+`PROJECT_HANDOFF.md` are the exact two status paths; the status commit does not
+self-record its SHA. No feature-branch push, PR, merge commit, force push, tag,
+Release, asset or repository-metadata action occurs.
+
 ## Phase 6G-G16P delivered
 
 G16P is **Closed** as the approved docs-only/planning-only stable least-recently-
