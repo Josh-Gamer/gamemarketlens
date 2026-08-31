@@ -29,6 +29,61 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G16R.1 delivered
+
+G16R.1 is **Closed** as the approved docs-only/planning-only security-audit
+provider-alias contract correction. Starting authority was pushed `main`
+`505c7e4641830e21386fd4aca769b44e55cc0fdd`, title
+`docs: record Phase 6G-G16R push status`, tree
+`a33d7f66cb59239f30077c071e24fb370d7699cb`, sole parent
+`da1a8f8a5d53da93c938ed40f247fddeb73394ba`; native Git, direct remote,
+GitHub connector, exact G16R topology/scope, clean 12-worktree state, and fixed
+v0.9 checks agreed. G16R's delivered commits and files remain unchanged.
+
+The correction resolves one independently proven contradiction. G16R assigned
+null `provider_alias` to future `session_touched` and `session_revoked` audit
+rows, but current `g16j0005`, ORM, catalog verifier, and G16J require the column
+to be non-null and exactly `auth0`. The selected exact correction is
+`provider_alias = 'auth0'` for both events. The `NOT NULL` column, provider
+check constraint, ORM mapping, verifier expectation, and five-constraint
+inventory do not change.
+
+The [G16R.1 authority](../phase_6g_g16r_1_security_audit_provider_alias_contract_correction_and_authdb_3a_runtime_readiness_alignment.md)
+freezes the corrected shapes and aligns G16J/G16R relationships. G16R's Outcome
+B, AuthDB-3A/3B/3C split, function signatures and semantics, lock order,
+authorization and reason contracts, downgrade/re-upgrade rules, privacy
+boundary, and future inventory remain unchanged. Future `g16r0009` remains
+absent over current `g16p0008`; its two future current-session functions remain
+absent.
+
+Material commit `b878fb0139c1232b20770a9c18ff4e0ee39f2f32`
+(`docs: correct current-session audit provider alias`) has tree
+`4fba3e66bd4d22309f1259c37cf924a2c95aef17`, sole parent
+`505c7e4641830e21386fd4aca769b44e55cc0fdd`, and exact 5-path /
+368-insertion / 19-deletion documentation scope. Allowlist, complete/staged
+diff, `git diff --check`, strict UTF-8/LF/final-newline/trailing-whitespace,
+heading/fence/table/link structure, exact title and 22 sections, stale-null and
+placeholder scans, privacy, immutable migration hashes, zero-runtime scope, and
+staged-blob equality passed.
+
+Ruff, mypy, pytest, Alembic execution, PostgreSQL, Docker, CLI, frontend,
+WebExtension, browser/Chrome, Auth0, live-provider, deployment, recovery, and
+Gate 2 were **OMITTED — NOT PASSED**. The application remains filesystem-backed
+at exactly 30 operations and 30 health capabilities; current database head is
+`g16p0008`. AuthDB-3A is eligible for separate approval but remains unapproved,
+unimplemented, and not started. AuthDB-3B, AuthDB-3C, and AuthDB-4 remain future
+scope.
+
+Direct fast-forward delivery used only `main`; the feature branch remained
+local-only and absent remotely. Native/direct/GitHub material read-back agreed.
+Fixed v0.9 remains unchanged at tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, with published latest
+non-prerelease asset-free Release 370723421. No PR, merge commit, force push,
+feature-branch push, tag, Release, asset, or repository-metadata action
+occurred. The compact status correction is limited to `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md` and does not record its own commit SHA.
+
 ## Phase 6G-G16R delivered
 
 G16R is **Closed** as the approved docs-only/planning-only current-session

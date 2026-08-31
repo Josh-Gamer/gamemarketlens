@@ -10,6 +10,81 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G16R.1 — Security-Audit Provider-Alias Contract Correction
+
+Phase 6G-G16R.1 is **Closed** as an approved docs-only, planning-only contract
+correction. It started from pushed `main`
+`505c7e4641830e21386fd4aca769b44e55cc0fdd`, title
+`docs: record Phase 6G-G16R push status`, tree
+`a33d7f66cb59239f30077c071e24fb370d7699cb`, sole parent
+`da1a8f8a5d53da93c938ed40f247fddeb73394ba`. Native Git and the GitHub
+connector agreed on that authority, the G16R material/status topology and exact
+12-path combined scope, and all 12 registered worktrees were clean. The G16R
+Git delivery remains intact and immutable.
+
+Independent current-source inspection found one contradiction in G16R's
+future audit-event contract: G16R specified a null `provider_alias` for
+`session_touched` and `session_revoked`, while current `g16j0005`, ORM mapping,
+catalog verifier, and G16J authority require `security_audit_events.provider_alias`
+to be non-null and exactly `auth0`. G16R.1 selects the only current-schema-
+compatible correction: both future event rows use exact `provider_alias =
+'auth0'`. The column remains `NOT NULL`; the provider check constraint, ORM
+mapping, verifier expectation, and existing five-constraint inventory remain
+unchanged. No migration, schema, model, verifier, persistence, function, route,
+or runtime file changed.
+
+The [G16R.1 authority](docs/phase_6g_g16r_1_security_audit_provider_alias_contract_correction_and_authdb_3a_runtime_readiness_alignment.md)
+records the corrected event shapes, downgrade/re-upgrade expectation, privacy
+boundary, verification matrix, and relationship to G16J and G16R. G16R's
+Outcome B, three-slice decomposition, signatures, semantics, lock order,
+authorization failures, reason literals, data guards, and future inventory are
+otherwise unchanged: 9 revisions, 6 business tables, 69 columns, 31 physical
+indexes, 25 RLS policies, 10 production functions, 26 auth-function-owner ACL
+groups, 8 auth-runtime EXECUTE signatures, 8 capability roles, 5 environment
+login classes, 3 capability-role memberships, 5 environment-login memberships,
+4 Engine/Session families, 16 authorization failure categories, and 13 audit
+event names.
+
+Future `g16r0009` remains an absent linear child of current `g16p0008`.
+`gmi.touch_current_application_session` and
+`gmi.revoke_current_application_session` remain absent. G16R.1 implements no
+Auth0, BFF, Cookie/CSRF, authentication runtime, provider-neutral service,
+frontend, deployment, recovery, or application PostgreSQL composition.
+
+Material commit `b878fb0139c1232b20770a9c18ff4e0ee39f2f32`, title
+`docs: correct current-session audit provider alias`, tree
+`4fba3e66bd4d22309f1259c37cf924a2c95aef17`, sole parent
+`505c7e4641830e21386fd4aca769b44e55cc0fdd`, changes exactly 5 approved
+documentation paths with 368 insertions and 19 deletions. Exact allowlists,
+complete and staged diffs, `git diff --check`, strict UTF-8 without BOM,
+LF/final-newline/trailing-whitespace checks, heading hierarchy, balanced fences,
+tables, relative links, exact title/22-section structure, stale-null wording,
+privacy, forbidden-placeholder, no-runtime-change, immutable-migration-hash, and
+staged-blob-equality gates passed.
+
+Ruff, mypy, pytest, Alembic execution, PostgreSQL, Docker, CLI, frontend,
+WebExtension, browser/Chrome, Auth0, live-provider, deployment, recovery, and
+Gate 2 were **OMITTED — NOT PASSED**. No historical execution evidence is
+counted as a G16R.1 execution result.
+
+The current application remains filesystem-backed with exactly 30 FastAPI
+operations and 30 health capabilities. Current Alembic head remains
+`g16p0008`. AuthDB-3A is now eligible for a separately approved runtime slice,
+but remains unapproved, unimplemented, and not started. AuthDB-3B, AuthDB-3C,
+and AuthDB-4 remain future scope.
+
+Direct fast-forward delivery first-pushed only `main`; native/direct/GitHub
+material read-back aligned one commit ahead and zero behind the starting
+authority, while the feature branch remained local-only and absent remotely.
+Fixed v0.9 remains tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`; Release 370723421 remains
+published, non-prerelease, latest, and asset-free. No PR, merge commit, force
+push, feature-branch push, tag, Release, asset, or repository-metadata action
+occurred. This compact status correction changes only `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md`; it intentionally does not record its own
+commit SHA.
+
 ## Phase 6G-G16R — Current-Session Lifecycle Contract Freeze
 
 Phase 6G-G16R is **Closed** as an approved docs-only, planning-only
