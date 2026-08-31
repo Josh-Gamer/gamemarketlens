@@ -5,7 +5,7 @@
 Phase 6G-G16U is the approved bounded backend/database-security AuthDB-3B
 runtime slice. It started from pushed `main` commit
 `50cdd9ed98af105678848bc26202ed19736af70b`, whose tree is
-`b96a98140af79586cb3c4cd90e59613e10686681` and whose sole parent is the G16T
+`b96a89510f8e687e4441eb6707a6c6a6fb5ef315` and whose sole parent is the G16T
 material commit `c1cc1bd0a9b082efa8d5c038cff5aca70da1db64`. G16U implements the
 exact G16T contract without composing PostgreSQL into the current application.
 
@@ -379,3 +379,10 @@ commit titled `feat: add application-session rotation`, fast-forward into clean
 `main`, push only `main`, then an exact two-file pushed-status correction titled
 `docs: record Phase 6G-G16U push status` and a second `main` push. There is no PR,
 merge commit, tag, or GitHub Release action.
+
+## 48. Later G16U.1 correction relationship
+
+[G16U.1](phase_6g_g16u_1_g16u_starting_authority_tree_correction_and_closure_alignment.md)
+corrects only the recorded starting tree. The runtime implementation, migration,
+source, tests, verifier, inventory, closure result, material commit, and status
+commit are unchanged.

@@ -2762,3 +2762,12 @@ The current application remains filesystem-backed at exactly 30 operations and
 30 health capabilities. G16U adds no provider-neutral token service, FastAPI
 composition, Auth0 adapter, BFF, Cookie, CSRF, or React account UX. AuthDB-3C
 and AuthDB-4 remain future.
+
+## Phase 6G-G16U.1 correction relationship
+
+[Phase 6G-G16U.1](docs/phase_6g_g16u_1_g16u_starting_authority_tree_correction_and_closure_alignment.md)
+corrects G16U's recorded starting tree to canonical
+`b96a89510f8e687e4441eb6707a6c6a6fb5ef315`; the prior values were documentation-
+only transcription errors. G16U runtime remains Closed at current head
+`g16t0010`; runtime, inventory, and the filesystem-backed 30/30 application are
+unchanged. G16U.1 adds no runtime. AuthDB-3C still requires separate approval.
