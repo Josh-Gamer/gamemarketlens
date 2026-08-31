@@ -29,6 +29,78 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G16U delivered
+
+G16U is **Closed** as the bounded backend/database-security runtime
+implementation of AuthDB-3B. Starting pushed `main` was
+`50cdd9ed98af105678848bc26202ed19736af70b` (`docs: record Phase 6G-G16T push
+status`), tree `b96a720ceab06e93770c8a9881bbd0bc3cba8662`, sole parent
+`c1cc1bd0a9b082efa8d5c038cff5aca70da1db64`. Native/local/tracking/direct/
+GitHub authority, moved-main, fixed-v0.9, branch, and clean 16-worktree checks
+agreed. Independent source, migration, test, graph, catalog, and documentation
+inspection revalidated G16S and G16T as **Pass** before implementation.
+
+The [G16U authority](../phase_6g_g16u_application_session_rotation_runtime_foundation.md)
+records the implemented but uncomposed foundation. Exact provider-neutral
+request/result contracts and one function-only gateway method dispatch linear
+head `g16t0010` over `g16r0009` through the unchanged auth UoW. The exact
+function is `gmi.rotate_application_session(uuid, uuid, bytea, bytea, bigint,
+bigint, jsonb, timestamptz, uuid, uuid)`.
+
+Each lawful rotation preserves the session row/UUID, absolute expiry,
+revocation state, and active count while replacing the digest, refreshing
+last-seen/capped idle expiry, incrementing the server counter, and replacing
+safe metadata. It appends one exact `session_rotated`/`succeeded` audit with
+`provider_alias = 'auth0'`. Generic unavailable writes nothing; collision and
+counter errors roll back completely. Old-digest grace/replay, replacement rows,
+raw tokens, durable lost-response reconstruction, and expected-counter input do
+not exist.
+
+Final inventory is exactly 10 revisions, 6 tables, 69 columns, 31 indexes, 25
+forced policies, 11 functions, 27 function-owner ACL groups, 9 auth-runtime
+EXECUTEs, 8/5/3/5/4 role/login/membership/Engine counts, and 16/14 failure/
+audit-name counts. Policy delta is zero and all nine predecessors remain byte-
+identical. Real PostgreSQL covers success/replay, no-grace, digest/event/counter
+boundaries, rotation with rotation/touch/revoke/sign-in/count-ten eviction,
+same-new-digest and advisory-lock collisions, temporary object/search-path
+poisoning, guarded downgrade, row preservation, re-upgrade, and cleanup.
+
+Material commit `97ede98a031bbeb4218f8576a215237d51a5a695`
+(`feat: add application-session rotation`) has tree
+`11dc138dd9c338607fd4a1bc54aa31900cf92ff0`, sole parent
+`50cdd9ed98af105678848bc26202ed19736af70b`, and exact 31-path /
+4,101-insertion / 219-deletion scope. Python 3.13.11 editable-install and `pip
+check`, Ruff 270 files, strict mypy 250 files, 164 focused tests, independent
+clean/exact-hostile full pytest at 2,696/2,696 with 15 known warnings each, and
+clean/hostile offline CLI at seven paths/eight outputs/mock-fixture/zero calls/
+outbound guard passed. Alembic proved sole head and ten linear revisions;
+no-connect passed 2/2 at exact 30/30.
+
+The PostgreSQL 18.6 verifier passed exact 10/6/69/31/25/11, 27/9, and
+8/5/3/5/4 inventories, all mandatory matrices, zero mandatory skips, and
+cleanup. Exact scope/staged diff, encoding, Markdown/link, predecessor-hash,
+protected-path, privacy, and synthetic-fixture gates passed. All task rows,
+roles, memberships, credentials, database contents, external outputs,
+container/volume, and task-pulled image were removed. Invalid output-root
+probes, wrapper-path/regex errors, and one discarded parallel pytest shared-
+directory race were excluded; independent or corrected reruns passed without
+weakening any contract.
+
+The current application remains filesystem-backed and PostgreSQL-uncomposed at
+30/30, without FastAPI DB startup composition, browser auth/Cookie/CSRF,
+Auth0/provider network, BFF, React account UX, provider-neutral service, or
+hosted deployment. AuthDB-3C/4 and browser-auth composition remain unapproved,
+unimplemented, and not started.
+
+Direct fast-forward first-pushed only `main`; native/direct/GitHub read-back
+aligned at material with ahead/behind zero/zero. The feature branch stayed local-
+only and remote-absent; fixed v0.9 stayed unchanged. Frontend/WebExtension,
+browser/real Chrome 200%, native download, Auth0/OIDC/OAuth/email, live-provider/
+network, hosted deployment, backup/restore/PITR, and Gate 2 were **OMITTED — NOT
+PASSED**. No PR, merge/force push, feature-branch push, tag, Release, asset, or
+repository-metadata mutation occurred. The compact correction is limited to
+`PROJECT_HANDOFF.md` and this file and intentionally omits its own commit SHA.
+
 ## Phase 6G-G16T delivered
 
 G16T is **Closed** as an approved docs-only, planning-only, zero-runtime

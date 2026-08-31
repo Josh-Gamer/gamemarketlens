@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-08-31
+Last updated: 2026-09-01
 
 ## Authority and repository baseline
 
@@ -9,6 +9,103 @@ Repository: [Josh-Gamer/game-market-intelligence-agent](https://github.com/Josh-
 Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
+
+## Phase 6G-G16U — Application-Session Rotation Runtime Foundation
+
+Phase 6G-G16U is **Closed** as the bounded backend/database-security runtime
+implementation of AuthDB-3B. It started from pushed `main`
+`50cdd9ed98af105678848bc26202ed19736af70b`, title
+`docs: record Phase 6G-G16T push status`, tree
+`b96a720ceab06e93770c8a9881bbd0bc3cba8662`, sole parent
+`c1cc1bd0a9b082efa8d5c038cff5aca70da1db64`. Native fetch, `FETCH_HEAD`,
+local/tracking/direct remote, GitHub connector, fixed-v0.9, moved-main, branch,
+and clean 16-worktree checks agreed. Independent source, migration, test, graph,
+catalog, and documentation inspection revalidated G16S and G16T as **Pass**
+before implementation.
+
+The [G16U authority](docs/phase_6g_g16u_application_session_rotation_runtime_foundation.md)
+delivers the implemented but uncomposed rotation foundation. Provider-neutral
+Python adds the exact frozen/slotted request/result contracts and protocol
+method; the function-only auth gateway adds one typed operation; the existing
+auth unit of work remains byte-identical. New linear head `g16t0010`, the sole
+child of `g16r0009`, implements
+`gmi.rotate_application_session(uuid, uuid, bytea, bytea, bigint, bigint,
+jsonb, timestamptz, uuid, uuid)` with no branch or merge head.
+
+Rotation proves the expected active account, current session UUID, and old
+digest; preserves the row, session UUID, absolute expiry, revocation state, and
+active-session count; and updates only token digest, last-seen, capped idle
+expiry, server-owned rotation counter, and safe client metadata. A success
+writes exactly one `session_rotated`/`succeeded` audit with exact non-null
+`provider_alias = 'auth0'`; unavailable or rejected outcomes write none. The
+old digest has no grace, replayed success, replacement row, or durable recovery
+record. Digest/event collision and counter-ceiling errors fail safely with
+complete rollback.
+
+The current inventory is exactly 10 revisions, 6 business tables, 69 columns,
+31 indexes, 25 FORCE-RLS policies, 11 production functions, 27 auth-function-
+owner ACL groups, 9 auth-runtime EXECUTE signatures, 8 capability roles, 5
+environment login classes, 3 capability-role memberships, 5 environment-login
+memberships, 4 Engine/Session families, 16 authentication failure categories,
+and 14 audit event names. Policy delta is zero. All nine predecessor migrations
+remain byte-identical. Downgrade rejects rotation history, dependencies,
+overloads, and catalog/security drift; a lawful downgrade preserves rotated
+session state and re-upgrades cleanly.
+
+Real PostgreSQL acceptance proves user/operator rotation, sequential and
+same-session concurrency, old/new pre-auth resolution, no-grace replay,
+active/revoked/expired digest collisions, event collision, counter ceiling,
+rotation with touch, current revoke, ordinary sign-in, count-ten stable
+eviction, same-new-digest sign-in, digest advisory-lock-key collision, temporary
+relation/function and search-path poisoning, guarded downgrade/re-upgrade, and
+full cleanup without retry or mandatory skip.
+
+Material commit `97ede98a031bbeb4218f8576a215237d51a5a695`, title
+`feat: add application-session rotation`, tree
+`11dc138dd9c338607fd4a1bc54aa31900cf92ff0`, sole parent
+`50cdd9ed98af105678848bc26202ed19736af70b`, changes exactly 31 approved paths
+with 4,101 insertions and 219 deletions. Python 3.13.11 editable-install and
+`pip check`, Ruff over 270 files, strict mypy over 250 files, 164 focused tests,
+and independent clean plus exact-seven-variable-hostile full pytest at
+2,696/2,696 passed with only 15 known Alembic warnings per run. Clean and
+hostile canonical offline CLI each passed 7 paths / 8 outputs with mock/fixture
+authority, zero provider calls, and the outbound guard active.
+
+Alembic proved sole head `g16t0010`, a linear ten-revision graph, and complete
+upgrade/downgrade offline SQL. No-connect acceptance passed 2/2 and preserved
+exactly 30 FastAPI operations / 30 health capabilities. The repository-owned
+PostgreSQL 18.6 verifier passed exact 10/6/69/31/25/11, 27/9, and 8/5/3/5/4
+inventories, all graph/catalog/role/ACL/RLS/behavior/concurrency/lifecycle
+matrices, zero mandatory skips, and cleanup. Exact 31-path scope, complete and
+staged diffs, UTF-8/no-BOM, LF/final-LF, `git diff --check`, 13 Markdown files,
+207 relative links, protected paths, nine predecessor hashes, privacy, and
+synthetic-fixture classification passed. Task rows, roles, memberships,
+credentials, database contents, external output roots, container, anonymous
+volume, and task-pulled PostgreSQL image were removed.
+
+Invalid output-root probes, one Markdown wrapper path bug, one deliberately
+discarded parallel full-pytest invocation with a shared test-output race, and
+Alembic/privacy wrapper-regex mistakes were excluded from acceptance. The exact
+commands were rerun independently or with corrected read-only wrappers; no test,
+assertion, timeout, worker, skip, or runtime contract was weakened.
+
+The shipped application remains filesystem-backed and PostgreSQL-uncomposed at
+30/30: no FastAPI database composition/startup connection, browser session,
+Cookie, CSRF, Auth0 adapter/network, BFF, React account UX, provider-neutral
+service, hosted deployment, or automatic session eviction change was added.
+AuthDB-3C, AuthDB-4, provider-neutral services, and all browser-auth composition
+remain unapproved, unimplemented, and not started.
+
+Direct fast-forward delivery first pushed only `main`; native fetch, local/
+tracking/direct refs, ahead/behind 0/0, and GitHub connector read-back aligned at
+the material commit. The feature branch remained local-only and absent remotely.
+Fixed v0.9 remains unchanged. Frontend/WebExtension, browser/real Chrome 200%,
+native download, Auth0/OIDC/OAuth/email, live-provider/network, hosted
+deployment, backup/restore/PITR, and Gate 2 were **OMITTED — NOT PASSED**. No PR,
+merge commit, force push, feature-branch push, tag, Release, asset, or repository-
+metadata action occurred. This compact status correction changes only
+`PROJECT_HANDOFF.md` and `docs/history/milestone_history.md`; it intentionally
+does not record its own commit SHA.
 
 ## Phase 6G-G16T — Application-Session Rotation Exact Contract Freeze
 
