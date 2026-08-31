@@ -10,6 +10,130 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G16T — Application-Session Rotation Exact Contract Freeze
+
+Phase 6G-G16T is **Closed** as an approved docs-only, planning-only,
+zero-runtime AuthDB-3B exact-contract freeze. Starting pushed `main` was
+`ad074bcae195e8488c8caf320d38dd6e13952966`, title
+`docs: record Phase 6G-G16S push status`, tree
+`e4bae18b8ed09ec5141745fbe371a623edee305c`, sole parent
+`26833adfa1e56f255870e7d2dbbad8f3678f4fde`. Native fetch, local/tracking/
+direct refs, GitHub connector, clean-worktree, branch-ownership, moved-main,
+and fixed-v0.9 checks agreed. The bounded G16S closure review is **Pass**:
+current source and commits were independently inspected; historical G16S gate
+results remain repository-recorded, were not rerun, and prior external
+PostgreSQL state/cleanup is not independently verifiable through the GitHub
+connector.
+
+The [G16T authority](docs/phase_6g_g16t_application_session_rotation_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+selects Outcome A over replacement-row, service-first, and generic-repository
+candidates: one future in-place same-row rotation that preserves the session
+UUID and active-session count. Future `g16t0010` is frozen as the sole linear
+child of current `g16r0009`, but no revision file exists. Its exact target
+inventory is 10 revisions, 6 tables, 69 columns, 31 indexes, 25 FORCE-RLS
+policies, 11 production functions, 27 auth-function-owner ACL groups, 9
+auth-runtime EXECUTE signatures, 8/5/3/5/4 capability-role/environment-login/
+membership/Engine counts, 16 authorization-failure categories, and 14 audit
+event names.
+
+The future function is exactly
+`gmi.rotate_application_session(uuid, uuid, bytea, bytea, bigint, bigint,
+jsonb, timestamptz, uuid, uuid)`, returning outcome, user/session UUIDs,
+last-seen, idle/absolute expiry, and rotation counter. Provider-neutral Python
+freezes `ApplicationSessionRotationOutcome = Literal["rotated", "unavailable"]`,
+`ApplicationSessionRotationRequest` fields in exact order as expected user,
+current session, current/new digest, user-session-set/new-digest lock keys, safe
+client metadata, observed time, event ID, and correlation ID, and
+`ApplicationSessionRotationResult` fields as outcome, user/session UUIDs,
+last-seen, idle/absolute expiry, and rotation counter. The request and SQL
+signature contain no expected-counter input.
+
+The exact named SQL inputs are `p_expected_user_id uuid`,
+`p_current_session_id uuid`, `p_current_session_token_hash bytea`,
+`p_new_session_token_hash bytea`, `p_user_session_set_lock_key bigint`,
+`p_new_session_digest_lock_key bigint`, `p_safe_client_metadata jsonb`,
+`p_observed_at timestamptz`, `p_session_rotated_event_id uuid`, and
+`p_correlation_id uuid`. The exact returned columns are `outcome text`,
+`user_id uuid`, `session_id uuid`, `last_seen_at timestamptz`,
+`idle_expires_at timestamptz`, `absolute_expires_at timestamptz`, and
+`rotation_counter integer`.
+
+The exact request field order/types are `expected_user_id: UUID`,
+`current_session_id: UUID`, `current_session_token_hash: bytes`,
+`new_session_token_hash: bytes`, `user_session_set_lock_key: int`,
+`new_session_digest_lock_key: int`,
+`safe_client_metadata: Mapping[str, _JsonSafeScalar]`,
+`observed_at: datetime`, `session_rotated_event_id: UUID`, and
+`correlation_id: UUID`, all private in repr. The exact result field order/types
+are `outcome: ApplicationSessionRotationOutcome`, `user_id: UUID | None`,
+`session_id: UUID | None`, `last_seen_at: datetime | None`,
+`idle_expires_at: datetime | None`, `absolute_expires_at: datetime | None`, and
+`rotation_counter: int | None`, with identifiers private in repr.
+
+Successful rotation proves the exact current active session and old digest,
+then updates only `session_token_hash`, `last_seen_at`, `idle_expires_at`,
+`rotation_counter`, and `safe_client_metadata`. It retains the same row and
+UUID, caps idle expiry at the lesser of observed time plus 12 hours and absolute
+expiry, and increments the server-owned counter without exceeding 2147483647.
+Exact serialization is user row → per-user session-set advisory lock → current
+session row → locked proof reread → new-digest advisory lock → collision read →
+event advisory lock → update → audit. The new-digest claimant owns the collision
+decision; collision inspection does not lock a foreign user's row, preserving
+cross-user deadlock avoidance.
+
+The first lawful commit wins. There is no prior-digest column, replacement row,
+grace interval, dual-token acceptance, or durable replay reconstruction. If the
+database commit succeeds but replacement Cookie delivery is lost, a future BFF
+clears local state and requires fresh authentication. Each success appends
+exactly one `session_rotated`/`succeeded` audit with null reason, attempt,
+intent, and external identity; non-null subject user/current session; and exact
+`provider_alias = 'auth0'`. Unavailable/rejected calls append none. The future
+migration rebuilds only the exact five name/reason/intent/attempt/subject-links
+constraints and preserves the provider constraint.
+
+The policy delta is zero and all 25 policies remain enabled and forced. The
+future delta is one logical function-owner UPDATE ACL group and one exact
+auth-runtime EXECUTE. SECURITY DEFINER ownership, empty public/anonymous ACL,
+fixed search path, exact dependency/overload/config checks, and predecessor-hash
+guards remain mandatory. Downgrade fails closed on any rotation audit history or
+catalog/security drift; after all guards it removes only the exact function,
+EXECUTE, new ACL group, and rotation audit vocabulary while preserving lawful
+session data. Future acceptance must cover unit/static and real PostgreSQL
+graph, catalog, privilege, behavior, collision, concurrency, downgrade,
+re-upgrade, and cleanup matrices with zero mandatory skips.
+
+Material commit `c1cc1bd0a9b082efa8d5c038cff5aca70da1db64`, title
+`docs: freeze application-session rotation slice`, tree
+`bce84ba873a836f84414a351ffc1d49c0d6d1dcb`, sole parent
+`ad074bcae195e8488c8caf320d38dd6e13952966`, changes exactly 11 approved
+documentation paths with 1,038 insertions and 4 deletions. Exact allowlist,
+complete/staged diff, `git diff --check`, UTF-8/no-BOM, LF/final-newline,
+whitespace, heading, fence, table, Mermaid, relative-link, exact-contract,
+privacy, fixed-v0.9, staged-tree/blob, and no-runtime-change checks passed.
+Ruff, mypy, pytest, Alembic execution, PostgreSQL, Docker, CLI, frontend,
+WebExtension, browser/real Chrome, native download, Auth0/OIDC/OAuth/email, live
+providers, hosted deployment, backup/restore/PITR, and Gate 2 were
+**OMITTED — NOT PASSED**.
+
+The current application remains filesystem-backed and PostgreSQL-uncomposed at
+exactly 30 operations and 30 health capabilities. Current head remains
+`g16r0009`; `g16t0010` and `gmi.rotate_application_session` do not exist. G16S
+and AuthDB-3A remain Closed. AuthDB-3B runtime is now separately eligible but
+remains unapproved, unimplemented, and not started; AuthDB-3C, AuthDB-4,
+provider-neutral services, Auth0/BFF/Cookie/CSRF, and React account UX remain
+future. Source-method planning may continue independently.
+
+Direct fast-forward delivery first pushed only `main`; native/direct/GitHub
+material read-back matched the exact commit, scope, statistics, and one-ahead/
+zero-behind topology. The feature branch remained local-only. Fixed v0.9 remains
+tag object `3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, with published latest,
+non-prerelease, asset-free Release 370723421. No PR, merge commit, force push,
+feature-branch push, tag, Release, asset, or repository-metadata action occurred.
+This compact status correction changes only `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md`; it intentionally does not record its own
+commit SHA.
+
 ## Phase 6G-G16S — Current-Session Lifecycle Runtime Foundation
 
 Phase 6G-G16S is **Closed** as the bounded backend/database-security runtime

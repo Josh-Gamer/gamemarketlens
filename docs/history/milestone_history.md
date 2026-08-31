@@ -29,6 +29,87 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G16T delivered
+
+G16T is **Closed** as an approved docs-only, planning-only, zero-runtime
+AuthDB-3B exact-contract freeze. Starting pushed `main` was
+`ad074bcae195e8488c8caf320d38dd6e13952966` (`docs: record Phase 6G-G16S
+push status`), tree `e4bae18b8ed09ec5141745fbe371a623edee305c`, sole parent
+`26833adfa1e56f255870e7d2dbbad8f3678f4fde`; native/local/tracking/direct/
+GitHub authority, clean-worktree, moved-main, branch-ownership, and fixed-v0.9
+checks agreed. Independent current-source and commit inspection classified G16S
+**Pass**. Its historical gates remained repository-recorded and were not rerun;
+prior external PostgreSQL state and cleanup were not independently connector-
+verifiable.
+
+The [G16T authority](../phase_6g_g16t_application_session_rotation_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+selects Outcome A: future `g16t0010`, the sole child of current `g16r0009`,
+would implement one in-place same-row rotation with the same session UUID and
+unchanged active count. Replacement-row, provider-neutral-service-first, and
+generic-repository candidates are rejected. Target inventory is exactly
+10/6/69/31/25/11 revisions/tables/columns/indexes/policies/functions, 27/9
+function-owner ACL groups/runtime EXECUTEs, 8/5/3/5/4 role/login/membership/
+Engine counts, and 16/14 authorization-failure/audit-event counts.
+
+The exact future function is
+`gmi.rotate_application_session(uuid, uuid, bytea, bytea, bigint, bigint,
+jsonb, timestamptz, uuid, uuid)` with outcome, user/session UUID, timestamp,
+expiry, and counter results. `ApplicationSessionRotationOutcome`,
+`ApplicationSessionRotationRequest`, and `ApplicationSessionRotationResult`
+freeze exact provider-neutral fields/order/private repr; request order is
+expected user, current session, old/new digest, user-session-set/new-digest lock
+keys, safe metadata, observed time, event ID, correlation ID. Result order is
+outcome, user/session UUIDs, last-seen, idle/absolute expiry, counter. No
+expected-counter input exists.
+
+Success proves the exact active current session and old digest; takes user-row,
+per-user session-set, current-row, proof-reread, new-digest, collision-read,
+event, update, and audit locks/steps in that order; and updates only token digest,
+last-seen, idle expiry, rotation counter, and safe client metadata. The new-
+digest claimant owns collision serialization without locking a foreign user's
+row. Idle expiry remains capped by absolute expiry and the counter is server-
+owned. The first lawful commit wins; no replacement row, grace, dual-token
+acceptance, or replay repair exists. A committed rotation with lost Cookie
+delivery requires future local-state clearing and fresh authentication.
+
+Each success writes exactly one `session_rotated`/`succeeded` audit with exact
+`provider_alias = 'auth0'`, null reason/attempt/intent/external identity, and
+non-null subject user/current session; unavailable or rejected calls write none.
+The policy delta is zero. The future migration adds one logical function-owner
+UPDATE ACL group and one runtime EXECUTE, rebuilds only the five exact audit
+constraints, and preserves all RLS/provider/role/session-family structure.
+Upgrade and downgrade are predecessor-hash/catalog/privilege guarded; rotation
+audit history blocks downgrade and lawful session data is never reversed.
+Future unit/static and real-PostgreSQL acceptance must prove graph, catalog,
+behavior, collision, concurrency, downgrade/re-upgrade, and cleanup with zero
+mandatory skips.
+
+Material commit `c1cc1bd0a9b082efa8d5c038cff5aca70da1db64`
+(`docs: freeze application-session rotation slice`) has tree
+`bce84ba873a836f84414a351ffc1d49c0d6d1dcb`, sole parent
+`ad074bcae195e8488c8caf320d38dd6e13952966`, and exact 11-path /
+1,038-insertion / 4-deletion documentation scope. Documentation/static,
+encoding, link, privacy, exact-contract, fixed-release, and staged-blob gates
+passed. All runtime/tool/browser/provider/deployment/recovery/Gate-2 gates were
+**OMITTED — NOT PASSED**.
+
+The current application remains filesystem-backed and PostgreSQL-uncomposed at
+30/30. Head remains `g16r0009`; future `g16t0010` and the rotation function do
+not exist. G16S/AuthDB-3A remain Closed. AuthDB-3B runtime becomes separately
+eligible but remains unapproved, unimplemented, and not started; AuthDB-3C/4,
+provider-neutral services, Auth0/BFF/Cookie/CSRF, and React account UX remain
+future, while source-method planning may proceed independently.
+
+Direct fast-forward first-pushed only `main`, and native/direct/GitHub material
+read-back agreed at one ahead and zero behind. The feature branch remained
+local-only. Fixed v0.9 stayed unchanged at tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, with published latest,
+non-prerelease, asset-free Release 370723421. No PR, merge/force push, remote
+feature branch, tag, Release, asset, or repository-metadata mutation occurred.
+The compact status correction is limited to `PROJECT_HANDOFF.md` and this file
+and does not record its own commit SHA.
+
 ## Phase 6G-G16S delivered
 
 G16S is **Closed** as the bounded backend/database-security runtime
