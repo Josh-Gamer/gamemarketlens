@@ -10,6 +10,129 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G16O — Existing-Binding Sign-In and Repeat Application-Session Hard-Cap Foundation
+
+Phase 6G-G16O is **Closed** as the approved bounded AuthDB-2B backend/database-
+security runtime slice. It started from pushed `main`
+`dd59d659138beba2bb975cabd65f356186260355`, title
+`docs: record Phase 6G-G16N push status`, tree
+`2190363f503ac7be777b21d573d7107ecf1f1864`, sole parent
+`38fcc2d532aab575c65a12c12a3fb5ef465451e0`. Native FETCH_HEAD/local/tracking/
+direct remote and GitHub authority agreed at that exact commit, ahead/behind was
+`0/0`, all eight accessible worktrees were clean, and pushed `main` did not move
+before delivery.
+
+The [G16O authority](docs/phase_6g_g16o_existing_binding_sign_in_repeat_application_session_hard_cap_foundation.md)
+implements G16N's exact hard-cap first sub-slice as linear head `g16n0007` over
+`g16l0006`. Exact current inventory is seven revisions, six business tables, 69
+columns, 31 indexes, 25 FORCE-RLS policies, eight production functions, 24 auth-
+function-owner ACL groups, six auth-runtime EXECUTE signatures, and preserved
+8/5/3/5/4 role/login/capability-membership/login-membership/Engine counts.
+
+Provider-neutral frozen/slotted request and result records map exactly to one
+18-input/10-output function-only gateway operation. The existing auth UoW remains
+byte-identical. Inputs protect opaque subject/email/digest/lock/metadata and
+private UUID values; PostgreSQL receives no raw session token and implements no
+HMAC, provider SDK, cryptography, Auth0, BFF, Cookie, CSRF, route, response model,
+or current-application composition.
+
+The function revalidates the consumed `sign_in` attempt, issuer+subject binding,
+expected identity/user UUIDs, exact ownership, active lifecycle, and ordinary or
+operator-admin basic-sign-in role. Registration pause is not read or locked and
+does not block a lawful existing binding. Success updates only the verified
+normalized-email snapshot, `email_verified`, and identity last-seen state, then
+inserts one 12-hour-idle/30-day-absolute application session. It never links or
+merges by email, changes account/operator state, or refreshes an old session.
+
+The sole active predicate is null revocation plus both expiries strictly after
+observed time. Counts 0–9 issue exactly one session; count 10 or greater commits
+generic `session_capacity_reached` with no identity update or session. No
+eleventh active session can commit. No victim is selected and no session is
+revoked, deleted, updated, or audited as eviction. Stable least-recently-seen
+eviction remains unapproved, unimplemented, not started, and without a revision
+or final phase number.
+
+Four `sign_in_*` attempt fields preserve success/failure linkage and opaque
+durable replay. Exact success replay reconstructs the same identity, session,
+times, and two audit rows without writes; exact local-failure replay reconstructs
+generic unavailable and one audit row. Divergence is conflict. The six committed
+local categories are `sign_in_intent_rejected`, `identity_not_found`,
+`account_unavailable`, `normalized_email_conflict`,
+`session_issuance_conflict`, and `session_capacity_reached`. Success emits
+`login_succeeded` plus sign-in `session_issued`; failure emits `login_failed`.
+The five rebuilt audit constraint groups align exactly as name, reason, intent,
+attempt, and subject-links. G16O also corrects the two G16N-recorded module
+docstrings to bounded authentication-persistence wording.
+
+The exact function lock order is attempt; identity key; email key; UUID-ordered
+identities; UUID-ordered users; user-session-set key; active rows ordered by
+last-seen/created/session UUID; digest key; proposed collision rows; sorted event
+keys; audit collision reads; then mutations. Same-attempt/identity/email/user/
+digest/session/event races, advisory collisions, count-nine/ten capacity, exact
+replay, rollback, preserve-compatible downgrade/re-upgrade, and the full
+historical lifecycle passed on PostgreSQL 18.6 (`server_version_num=180006`).
+Mandatory skips were zero and row/object/role/Engine/database/container/listener/
+image/external-root cleanup passed.
+
+Material commit `b6fb31e42b2e16807d67ddc677c5a41d2be710ac`, title
+`feat: add existing-binding session issuance`, tree
+`5a2a07b373e27206445fb9052ccf45ae71b73f8e`, sole parent
+`dd59d659138beba2bb975cabd65f356186260355`, changes exactly 31 approved paths
+with 3,856 insertions and 99 deletions. Protected UoW/roles/Session-family/error-
+translation/config/FastAPI/frontend/WebExtension paths and all six predecessor
+migrations remain byte-identical; dependencies and lockfiles are unchanged.
+
+Environment Setup, Python 3.13.11, editable-install authority, and `pip check`
+passed. Ruff format/lint passed 262 files; strict mypy passed 247 source/test
+files; focused tests passed 129; independent clean and exact seven-variable-
+hostile full pytest each passed 2,602. Fresh clean/hostile canonical offline CLI
+each passed seven paths/eight outputs with mock/fixture authority, outbound guard
+active, and zero provider calls. Alembic one-head/seven-revision history,
+4,562-line upgrade SQL, 1,263-line `g16n0007:base` downgrade SQL, historical
+hashes, exact mapping/catalog/ACL/EXECUTE inventory, 30/30 no-connect behavior,
+complete allowlist/diff/staging/UTF-8/LF/Markdown/link/privacy/mode/static checks,
+and `git diff --check` passed.
+
+Pre-final corrections were retained rather than hidden: two Environment Setup
+invocation corrections preceded the successful repository-owned setup; the
+PostgreSQL image pull was retried after an incomplete attempt; safe verifier
+iterations corrected expected index order, historical activation intent/audit
+fixtures, completion linkage, sign-in replay/audit/control-state projections,
+and the initial task-database naming wrapper. Ruff exposed line/import formatting;
+focused tests exposed two incorrect new assertions and one module-import
+ambiguity; mypy exposed three generic `FromClause` insert types; command policy
+rejected three unverified recursive-temp cleanup wrappers before any test ran;
+and two overly narrow Alembic output markers were corrected. All replacements
+used fresh complete gates with no retry mechanism, skip, timeout/worker override,
+assertion reduction, or contract weakening. A read-only `v0.9` shorthand lookup
+was discarded after resolving the actual fixed tag ref.
+
+Frontend typecheck/Vitest/build; WebExtension typecheck/tests/build; browser
+acceptance, real Chrome, and native download; Auth0/OIDC network and email; live
+game/source/model providers; composed-BFF penetration testing; hosted deployment;
+managed PostgreSQL; backup/restore/PITR; and Gate 2 are **OMITTED — NOT PASSED**.
+
+The current application remains PostgreSQL-disconnected and filesystem-backed at
+exactly 30 FastAPI operations and 30 health capabilities. There is no Auth0
+tenant/adapter, OIDC network flow, Cookie/CSRF, FastAPI composition, React account
+UX, automatic eviction, session/account lifecycle, operator controls, report/
+project PostgreSQL persistence, filesystem migration, or selected-source runtime.
+Gates 2–6 remain not started.
+
+Local `main` fast-forwarded directly and the first push advanced only `main`.
+Fresh native/direct/GitHub reconciliation proved the material SHA/title/tree/
+sole-parent, exact statistics, ahead/behind `0/0`, clean worktrees, and remote
+absence of the feature branch. This compact correction changes only this handoff
+and `docs/history/milestone_history.md`, titled
+`docs: record Phase 6G-G16O push status`; its own final pushed SHA is intentionally
+not self-recorded. Delivery uses exactly two `main`-only pushes. No PR, merge
+commit, force push, tag, Release, asset, or repository-metadata action occurs.
+Fixed tag `v0.9-provider-neutral-game-research` remains object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`; Release 370723421, title
+`v0.9 — Provider-Neutral Game Research`, remains unchanged, published,
+non-prerelease, latest, and asset-free.
+
 ## Phase 6G-G16N — Existing-Binding Sign-In and Repeat Application-Session Contract Freeze
 
 Phase 6G-G16N is **Closed** as the approved docs-only/planning-only AuthDB-2B
