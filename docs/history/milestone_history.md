@@ -29,6 +29,82 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G16S delivered
+
+G16S is **Closed** as the bounded backend/database-security runtime
+implementation of AuthDB-3A. Starting authority was pushed `main`
+`673de94ba7788114e8a0c33cbb16752d06169c49`, title
+`docs: record Phase 6G-G16R.1 push status`, tree
+`69fe898aceec50aea564dd033a1688daa8a701e1`, sole parent
+`b878fb0139c1232b20770a9c18ff4e0ee39f2f32`; native/local/tracking/direct/
+GitHub authority, moved-main, clean-worktree, branch-ownership, and fixed-v0.9
+checks agreed. Independent source, migration, test, graph, catalog, and
+documentation inspection revalidated G16R and G16R.1 as **Pass** before G16S
+implemented their corrected exact-`auth0` AuthDB-3A contract.
+
+The [G16S authority](../phase_6g_g16s_current_session_touch_idle_expiry_refresh_and_current_session_revocation_runtime_foundation.md)
+records the implemented but uncomposed foundation. Provider-neutral Python adds
+two request/result pairs; the function-only auth gateway adds exactly touch and
+current-revoke methods; the existing auth unit of work stays byte-identical. New
+linear head `g16r0009` implements
+`gmi.touch_current_application_session(uuid, uuid, bytea, bigint,
+timestamptz, uuid, uuid)` and
+`gmi.revoke_current_application_session(uuid, uuid, bytea, bigint,
+timestamptz, uuid, uuid)` over `g16p0008` with no graph branch or merge.
+
+Touch proves the exact active current session and token digest, coalesces below
+five minutes, and otherwise refreshes last-seen plus the 12-hour idle window
+without exceeding absolute expiry. Current revoke changes only revoked-at and
+reason `user_logout`. Persisted touch and first lawful revoke each write exactly
+one corresponding succeeded audit with exact non-null `provider_alias =
+'auth0'`; coalesced, repeat, and unavailable outcomes write none. Both operations
+reuse G16Q's per-user session-set advisory lock and deterministic row/event lock
+order, preserving serial commit-order outcomes with sign-in/eviction and complete
+rollback on event-ID conflict.
+
+Final inventory is exactly 9 revisions, 6 tables, 69 columns, 31 indexes, 25
+forced policies, 10 functions, 26 auth-function-owner ACL groups, 8 auth-runtime
+EXECUTEs, 8/5/3/5/4 capability-role/environment-login/membership/Engine counts,
+16 authorization failure categories, and 13 audit names. Policy delta is zero;
+one logical touch UPDATE ACL group and two runtime EXECUTEs are added while
+revoke reuses its predecessor grant. Historical migrations remain byte-identical.
+Downgrade is fail-closed for lifecycle data or catalog/security drift and a clean
+downgrade preserves written touch timestamps.
+
+Material commit `26833adfa1e56f255870e7d2dbbad8f3678f4fde`
+(`feat: add current-session lifecycle mutations`) has tree
+`7ba1d60a30e6c538194e215949a3014c3d5604a8`, sole parent
+`673de94ba7788114e8a0c33cbb16752d06169c49`, and exact 29-path /
+4,268-insertion / 240-deletion scope. Python 3.13.11 editable-install and
+`pip check`, Ruff 268 files, strict mypy 249 files, focused pytest 179 tests,
+clean and exact-hostile full pytest 2,658 tests each, and clean/hostile offline
+CLI with 7 paths, 8 files, mock/fixture providers, zero provider calls, and the
+outbound guard passed. Alembic proved one head, nine revisions, and 6,110/2,468
+upgrade/downgrade SQL lines; no-connect remained exact 30/30.
+
+The repository-owned PostgreSQL 18.6 verifier passed graph, catalog, role,
+function, behavior, concurrency, downgrade/re-upgrade, and cleanup acceptance
+with zero mandatory skips. Static/documentation/privacy/encoding/link/hash/
+staged-blob gates passed. Task rows, scratch objects, grants, roles, credentials,
+database contents, external task infrastructure, untracked artifacts, and
+repository-external test artifacts were removed.
+
+The filesystem-backed current application remains PostgreSQL-uncomposed at
+30/30: no FastAPI composition/startup connection, browser session, Cookie, CSRF,
+Auth0 adapter/network, BFF, React account UX, provider-neutral service, or hosted
+deployment was added. AuthDB-3B, AuthDB-3C, and AuthDB-4 remain unapproved and
+unimplemented.
+
+Direct fast-forward first-pushed only `main`; native/direct/GitHub material
+read-back agreed at one ahead and zero behind. The feature branch remained
+local-only and absent remotely. Fixed v0.9 stayed unchanged at tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, with published latest
+non-prerelease asset-free Release 370723421. No PR, merge/force push, remote
+feature branch, tag, Release, asset, or repository-metadata action occurred.
+The compact status correction is limited to `PROJECT_HANDOFF.md` and this file
+and does not record its own commit SHA.
+
 ## Phase 6G-G16R.1 delivered
 
 G16R.1 is **Closed** as the approved docs-only/planning-only security-audit
