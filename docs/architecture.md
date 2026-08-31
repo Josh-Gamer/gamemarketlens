@@ -577,7 +577,8 @@ flowchart LR
     L --> A2A["G16M AuthDB-2A verified first activation + first session<br/>implemented / uncomposed"]
     A2A --> N["G16N AuthDB-2B split and first contract<br/>Closed planning / no runtime"]
     N --> A2BH["G16O g16n0007 existing binding + repeat issuance<br/>implemented / uncomposed / hard cap / no eviction"]
-    A2BH --> A2BE["Eviction follow-on<br/>descriptive / unapproved"]
+    A2BH --> P["G16P stable-LRS eviction contract<br/>Closed planning / future g16p0008 / no runtime"]
+    P --> A2BE["Stable-LRS eviction runtime<br/>unapproved / unimplemented"]
     A2BE --> A3["AuthDB-3 application-session lifecycle<br/>unapproved / unimplemented"]
     A3 --> A4["AuthDB-4 provider events, account lifecycle,<br/>and operator controls<br/>unapproved / unimplemented"]
     A4 --> SVC["Provider-neutral auth services<br/>future / unimplemented"]
@@ -628,9 +629,15 @@ was `g16l0006` at its decision point. [Phase 6G-G16O](phase_6g_g16o_existing_bin
 later implements only that hard-cap first sub-slice at `g16n0007`: seven
 revisions, six tables, 69 columns, 31 indexes, 25 policies, eight functions, 24
 ACL groups, and six auth EXECUTEs. The foundation remains disconnected from the
-current application graph. Eviction, AuthDB-3/4, provider-neutral services,
-Auth0 integration, BFF composition, and React account UX remain future and
-unimplemented.
+current application graph.
+[Phase 6G-G16P](phase_6g_g16p_stable_least_recently_seen_session_eviction_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+later selects exact in-place evolution of the same sign-in signature and freezes
+future linear child `g16p0008`: a stable count-ten victim, two-column revocation,
+one `session_evicted` audit row, neutral terminal-event ownership, historical
+v1/new-v2 replay compatibility, zero policy delta, and one ACL-group delta.
+G16P is planning only. Current head remains `g16n0007`; eviction runtime,
+AuthDB-3/4, provider-neutral services, Auth0 integration, BFF composition, and
+React account UX remain future and unimplemented.
 
 ## Delivery layers
 
@@ -2511,7 +2518,9 @@ AuthDB-1 at `g16j0005`, G16L freezes the split AuthDB-2A contract, and G16M
 implements only that uncomposed database/persistence foundation at current
 `g16l0006`. G16N freezes `g16n0007` for the hard-cap, no-eviction first
 AuthDB-2B sub-slice, and G16O later implements exactly that uncomposed foundation.
-Eviction remains separately unapproved. Authentication composition, AuthDB-3/4,
+G16P later freezes future `g16p0008` for in-place stable least-recently-seen
+count-ten eviction; it creates no runtime, so eviction remains separately
+unapproved and unimplemented. Authentication composition, AuthDB-3/4,
 report/project PostgreSQL persistence,
 filesystem migration, hosted deployment, and all three sources remain
 unimplemented. The current local runtime is unchanged.
@@ -2523,6 +2532,7 @@ delivery layers thin over shared services. Planning references include the
 [the G16L verified-activation first-sub-slice contract](phase_6g_g16l_verified_account_activation_initial_session_issuance_critical_path_decomposition_and_exact_first_migration_contract_freeze.md),
 [the G16N existing-binding hard-cap first-sub-slice contract](phase_6g_g16n_existing_binding_sign_in_repeat_application_session_issuance_critical_path_decomposition_and_exact_first_migration_contract_freeze.md),
 [the G16O existing-binding hard-cap implementation](phase_6g_g16o_existing_binding_sign_in_repeat_application_session_hard_cap_foundation.md),
+[the G16P stable least-recently-seen eviction contract](phase_6g_g16p_stable_least_recently_seen_session_eviction_critical_path_decomposition_and_exact_migration_contract_freeze.md),
 the [historical Phase 6G-G13 decision](phase_6g_g13_v1_0_product_scope_local_first_operating_model_and_post_v1_hosted_postgresql_direction_freeze.md),
 the [predecessor Phase 6G-G0 product north star](game_name_to_automatic_research_report_north_star_rebaseline_planning.md),
 [historical Phase 6B-B0 guided-autonomy boundary](game_name_first_product_north_star_autonomous_research_boundary_planning.md),

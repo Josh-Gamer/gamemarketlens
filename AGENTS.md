@@ -167,6 +167,16 @@ PostgreSQL composition; the product remains filesystem-backed at exactly 30
 operations and 30 health capabilities. Stable least-recently-seen eviction
 remains unapproved, unimplemented, not started, and without a revision or final
 phase number.
+[Phase 6G-G16P](docs/phase_6g_g16p_stable_least_recently_seen_session_eviction_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+closes the docs-only stable least-recently-seen eviction decomposition and exact
+future-migration contract. It selects in-place evolution of the existing sign-in
+function and freezes future linear child `g16p0008`, one deterministic count-ten
+victim, exact revocation/audit, neutral terminal-event ownership, v1/v2 replay
+compatibility, one ACL-group delta, preserve-compatible downgrade guards, and a
+future PostgreSQL 18.6 verifier matrix. G16P creates no migration or runtime
+artifact. Current head remains `g16n0007`; the application remains filesystem-
+backed at 30/30; eviction implementation remains unapproved, unimplemented, not
+started, and without a final implementation phase number.
 [Phase 6G-G13](docs/phase_6g_g13_v1_0_product_scope_local_first_operating_model_and_post_v1_hosted_postgresql_direction_freeze.md)
 is closed, retained historical planning authority and is superseded only for
 current v1.0 planning. The shipped product remains the unchanged local 30-operation/

@@ -873,3 +873,16 @@ order is aligned to the exact constraint list: name, reason, intent, attempt,
 subject-links. Stable least-recently-seen eviction remains descriptive,
 unapproved, unimplemented, not started, and without a revision or final phase
 number. The current application remains filesystem-backed 30/30.
+
+## 37. Later G16P planning relationship
+
+[G16P](phase_6g_g16p_stable_least_recently_seen_session_eviction_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+later closes the separately approved planning-only eviction decomposition. It
+preserves G16N's decision-time hard-cap/eviction split and selects future
+`g16p0008` as an in-place evolution of G16O's canonical sign-in signature rather
+than a parallel function or AuthDB-3 deferral. The future contract freezes one
+stable count-ten victim, `session_capacity_eviction`, `session_evicted`, neutral
+terminal-event ownership, v1/v2 replay compatibility, zero policy delta, one ACL
+group, exact downgrade guards, and PostgreSQL 18.6 acceptance. G16P creates no
+migration or runtime, assigns no final implementation phase number, and leaves
+current `g16n0007` plus the filesystem-backed 30/30 application unchanged.

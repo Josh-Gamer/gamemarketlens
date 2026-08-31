@@ -1122,3 +1122,15 @@ at `g16n0007` behind the unchanged function-only auth boundary. This does not
 rewrite G16H's decision-time history or implement Auth0, provider networking,
 opaque-token generation, Cookie/CSRF, lifecycle, BFF routes, React account UX,
 or hosted login. Stable least-recently-seen eviction remains unapproved.
+
+## Later G16P planning relationship
+
+[G16P](phase_6g_g16p_stable_least_recently_seen_session_eviction_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+later freezes future `g16p0008` as an in-place evolution of G16O's same canonical
+sign-in function. It owns only stable count-ten victim selection, exact capacity
+revocation/audit, neutral terminal-event ownership, historical v1/new-v2 replay,
+one ACL-group delta, downgrade guards, and future verifier acceptance. It does
+not rewrite G16H's Auth0, email-normalization, opaque-token, Cookie/CSRF,
+AuthDB-3/4 lifecycle, BFF, or React decisions; it creates no migration,
+authentication runtime, or hosted-login capability. Current head remains
+`g16n0007` and eviction implementation remains separately unapproved.

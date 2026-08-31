@@ -75,6 +75,11 @@ implements that exact hard-cap first sub-slice at `g16n0007` as an uncomposed
 persistence/security foundation. It does not make login or browser sessions a
 current application capability, does not evict sessions, and does not connect
 PostgreSQL to FastAPI; the filesystem-backed 30/30 application remains current.
+[Phase 6G-G16P](docs/phase_6g_g16p_stable_least_recently_seen_session_eviction_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+is the closed planning-only contract for a future in-place, stable least-
+recently-seen count-ten eviction evolution at `g16p0008`. It implements no
+eviction, migration, login, or application composition; current head remains
+`g16n0007` and the filesystem-backed 30/30 application remains current.
 [G13](docs/phase_6g_g13_v1_0_product_scope_local_first_operating_model_and_post_v1_hosted_postgresql_direction_freeze.md)
 is retained as closed historical planning authority. The current shipped product
 remains the local runtime documented below; G15 planning is not implementation.

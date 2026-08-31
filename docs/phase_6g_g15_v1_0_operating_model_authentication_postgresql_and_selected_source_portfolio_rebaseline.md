@@ -844,3 +844,15 @@ later implements exactly G16N's hard-cap, no-eviction first sub-slice at
 Model H, the conditional source portfolio, Gate 2, or the filesystem-backed
 30/30 application, and it is not a hosted login capability. Stable least-
 recently-seen eviction, Auth0, BFF, Cookie/CSRF, and deployment remain future.
+
+## Later G16P planning relationship
+
+[G16P](phase_6g_g16p_stable_least_recently_seen_session_eviction_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+later closes the planning-only capacity-eviction decomposition and freezes future
+`g16p0008` as an in-place evolution of the existing sign-in signature. The exact
+contract adds one stable count-ten victim, revocation/audit semantics, neutral
+terminal-event ownership, v1/v2 replay compatibility, one ACL group, and no
+policy or net function-signature delta. It creates no migration or runtime and
+does not alter Model H, the conditional source portfolio, Gate 2, current
+`g16n0007`, or the filesystem-backed 30/30 application. Eviction implementation,
+Auth0, BFF, Cookie/CSRF, and deployment remain future.

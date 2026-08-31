@@ -322,3 +322,16 @@ final reconciliation. No feature-branch push, pull request, merge commit, force
 push, tag, Release, asset, or repository-metadata action belongs to G16O.
 
 Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## 39. Later G16P planning relationship
+
+[G16P](phase_6g_g16p_stable_least_recently_seen_session_eviction_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+later records a **Pass** closure review of G16O and freezes future `g16p0008` as
+an in-place evolution of the same 18-input/10-output sign-in type signature.
+That future contract replaces count-ten capacity failure with one stable
+least-recently-seen revocation plus issuance, adds one `session_evicted` audit
+event and one two-column ACL group, renames the seventeenth input to neutral
+terminal-event ownership, and preserves exact historical v1 replay including
+`session_capacity_reached`. G16P creates no migration or runtime. The current
+G16O function still performs no eviction, current head remains `g16n0007`, and
+the current application remains filesystem-backed 30/30.

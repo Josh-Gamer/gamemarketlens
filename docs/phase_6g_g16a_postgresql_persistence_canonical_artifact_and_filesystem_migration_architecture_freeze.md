@@ -695,3 +695,15 @@ uncomposed database/persistence foundation. It leaves G16A's report/project
 canonical artifacts, filesystem migration, cutover, backup/restore/PITR, and
 deployment contracts unchanged. The current application remains filesystem-
 backed 30/30; stable least-recently-seen eviction remains unapproved.
+
+## Later G16P subordinate migration-contract relationship
+
+[G16P](phase_6g_g16p_stable_least_recently_seen_session_eviction_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+is the subordinate planning-only authority for future linear child `g16p0008`
+over implemented `g16n0007`. It freezes in-place stable least-recently-seen
+count-ten eviction, exact revocation/audit/replay/ACL semantics, preserve-
+compatible downgrade guards, and a future PostgreSQL 18.6 verifier contract.
+G16P creates no migration or runtime. It leaves G16A's report/project canonical
+artifacts, filesystem migration, cutover, backup/restore/PITR, and deployment
+contracts unchanged; current head remains `g16n0007` and the current application
+remains filesystem-backed 30/30.
