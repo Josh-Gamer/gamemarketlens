@@ -1157,3 +1157,13 @@ later implements the database-only AuthDB-3A touch and local revocation
 foundation at `g16r0009`. G16H continues to own Auth0, opaque-token, Cookie,
 CSRF, BFF, browser-session, and logout sequencing. G16S performs no provider
 logout or network call and adds no current authentication capability.
+
+## Later G16T application-session rotation planning relationship
+
+[G16T](phase_6g_g16t_application_session_rotation_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+later freezes the exact future AuthDB-3B database contract at planned
+`g16t0010`: same-row/same-session rotation, no grace, one audit, and no active-
+count change. G16H continues to own raw-token generation, HMAC keyring, digest
+lock-key derivation, Cookie replacement, CSRF, Auth0 separation, BFF, browser
+session, and React UX. G16T creates no provider, service, Cookie, route, or
+authentication runtime; current head remains `g16r0009`.

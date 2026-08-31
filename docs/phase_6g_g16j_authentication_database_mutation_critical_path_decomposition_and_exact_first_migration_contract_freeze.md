@@ -1172,3 +1172,14 @@ two function-only current-session mutations. G16J's AuthDB-1 authority and
 decomposition remain unchanged. G16S adds no provider adapter, BFF, Cookie,
 CSRF, route, React account UX, or FastAPI PostgreSQL composition; AuthDB-3B,
 AuthDB-3C, and AuthDB-4 remain unapproved and unimplemented.
+
+## 44. Later G16T AuthDB-3B exact contract
+
+[G16T](phase_6g_g16t_application_session_rotation_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+later exacts G16J/G16R's broad rotation node. It freezes future linear child
+`g16t0010` and one hardened function-only in-place rotation contract with no
+expected-counter input, no replacement row, no grace, one `session_rotated`
+audit, one ACL group, and one runtime EXECUTE. G16J's AuthDB-1 design and broad
+decomposition remain unchanged. G16T creates no runtime, provider service,
+Auth0/BFF/Cookie/CSRF behavior, or application composition; current head remains
+`g16r0009` and AuthDB-3C/4 remain future.

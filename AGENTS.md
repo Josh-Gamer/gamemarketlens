@@ -2729,3 +2729,18 @@ FastAPI. The current application remains filesystem-backed at exactly 30
 operations and 30 health capabilities, with no Auth0 adapter, BFF, Cookie,
 CSRF, or React account UX. AuthDB-3B, AuthDB-3C, and AuthDB-4 remain
 unapproved and unimplemented.
+
+## Phase 6G-G16T planning relationship
+
+[Phase 6G-G16T](docs/phase_6g_g16t_application_session_rotation_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+closes the docs-only AuthDB-3B exact contract with Outcome A: one future
+in-place same-row application-session rotation over the unchanged G16S head.
+It freezes future linear child `g16t0010`, same session UUID and active count,
+old/new digest proof, server-owned counter increment, no grace, exact locking,
+one `session_rotated` audit, one ACL-group delta, one EXECUTE, and guarded
+downgrade. G16T creates no migration, function, Python surface, test, verifier,
+service, BFF, Cookie, CSRF, Auth0, or React runtime. G16S remains Closed;
+current head remains `g16r0009`; future `g16t0010` does not exist. The current
+application remains filesystem-backed 30/30. AuthDB-3B runtime becomes
+separately eligible but remains unapproved, unimplemented, and not started;
+AuthDB-3C and AuthDB-4 remain future.

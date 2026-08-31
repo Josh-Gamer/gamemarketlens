@@ -274,3 +274,13 @@ two-file pushed-status correction. It creates no PR, merge commit, remote featur
 branch, force push, tag, Release, asset, or repository-setting mutation.
 
 Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## 41. Later G16T application-session rotation planning relationship
+
+[G16T](phase_6g_g16t_application_session_rotation_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+later closes only the docs-only AuthDB-3B exact contract for future in-place
+same-row rotation. G16S remains Closed and unchanged at current head
+`g16r0009`; `g16t0010` and `gmi.rotate_application_session` do not exist.
+G16T does not modify G16S source, migration, tests, verifier, evidence, or
+30/30 preservation. Rotation runtime remains separately unapproved,
+unimplemented, and not started; AuthDB-3C and AuthDB-4 remain future.

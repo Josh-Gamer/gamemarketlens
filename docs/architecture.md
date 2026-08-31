@@ -582,7 +582,8 @@ flowchart LR
     Q --> R["G16R AuthDB-3 split + future g16r0009 3A contract<br/>Closed planning / no runtime"]
     R --> R1["G16R.1 exact audit provider-alias correction<br/>Closed docs-only correction / no runtime"]
     R1 --> S["G16S g16r0009 AuthDB-3A touch/revoke<br/>implemented / uncomposed"]
-    S --> A3["AuthDB-3B rotation + 3C own-session set<br/>unapproved / unimplemented"]
+    S --> T["G16T future g16t0010 AuthDB-3B rotation contract<br/>Closed planning / no runtime"]
+    T --> A3["AuthDB-3B runtime + 3C own-session set<br/>unapproved / unimplemented"]
     A3 --> A4["AuthDB-4 provider events, account lifecycle,<br/>and operator controls<br/>unapproved / unimplemented"]
     A4 --> SVC["Provider-neutral auth services<br/>future / unimplemented"]
     SVC --> ADAPTER["Auth0 adapter<br/>future / unimplemented"]
@@ -650,9 +651,14 @@ then closes the AuthDB-3 split and freezes only future `g16r0009` 3A
 planning. [G16R.1](phase_6g_g16r_1_security_audit_provider_alias_contract_correction_and_authdb_3a_runtime_readiness_alignment.md)
 later corrects only the two future audit rows to exact
 `provider_alias = 'auth0'`; the non-null column/mapping, provider constraint,
-five-constraint rebuild set, and inventory remain unchanged. Authentication
-composition, all AuthDB-3 runtime, provider-neutral services, Auth0 integration,
-BFF composition, and React account UX remain future and unimplemented.
+five-constraint rebuild set, and inventory remain unchanged. G16S later
+implements the corrected 3A contract at current head `g16r0009` as an
+uncomposed foundation. [G16T](phase_6g_g16t_application_session_rotation_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+then closes the exact future `g16t0010` in-place same-row rotation contract as
+planning only. The current runtime graph gains no rotation node:
+`g16t0010`, its function, AuthDB-3C/4, provider-neutral services, Auth0
+integration, BFF composition, and React account UX remain unimplemented.
+Source-method planning stays a parallel track.
 
 ## Delivery layers
 

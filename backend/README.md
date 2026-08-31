@@ -153,3 +153,10 @@ PostgreSQL 18.6 verifier covers touch, coalescing, idle refresh, local
 revocation, conflict rollback, concurrency, catalog, grants, guarded downgrade,
 re-upgrade, and cleanup with zero mandatory skips. PostgreSQL remains
 disconnected from FastAPI.
+
+[G16T](../docs/phase_6g_g16t_application_session_rotation_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+is Closed planning only. It freezes future `g16t0010` over current
+`g16r0009` for in-place same-row application-session rotation, but no such
+revision file or `gmi.rotate_application_session` function exists. It provides
+no migration command or runtime surface. PostgreSQL remains uncomposed from
+FastAPI and the application remains filesystem-backed 30/30.

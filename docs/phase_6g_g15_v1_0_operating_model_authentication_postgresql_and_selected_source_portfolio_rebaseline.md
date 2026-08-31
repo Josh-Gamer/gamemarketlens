@@ -881,3 +881,14 @@ Its function-only touch and local revocation remain uncomposed. This does not
 change G15's decision-time hosted-product, Auth0, BFF, Cookie/CSRF, source-
 portfolio, deployment, or Gate-2 authority; the current application remains
 filesystem-backed 30/30.
+
+## Later G16T application-session rotation planning relationship
+
+[G16T](phase_6g_g16t_application_session_rotation_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+later closes only the exact AuthDB-3B planning contract. It freezes future
+`g16t0010` for one in-place same-row rotation function with unchanged session
+identity and active count, no grace, exact audit/locking/ACL/downgrade
+semantics, and future PostgreSQL acceptance. G16T creates no runtime and does
+not alter Model H, Auth0/BFF/Cookie/CSRF sequencing, conditional source
+portfolio, deployment, Gate 2, or the current filesystem-backed 30/30 product.
+Current database head remains `g16r0009`.

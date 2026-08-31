@@ -774,3 +774,13 @@ head `g16r0009` now contains the two exact function-only touch/revoke operations
 the 13-name audit vocabulary with exact `auth0`, one logical touch ACL delta,
 two EXECUTE grants, zero policy delta, and guarded downgrade. G16R remains
 Closed planning; AuthDB-3B and AuthDB-3C remain deferred and unimplemented.
+
+## 41. Later G16T AuthDB-3B exact planning relationship
+
+[G16T](phase_6g_g16t_application_session_rotation_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+later closes the exact AuthDB-3B planning contract with Outcome A. It freezes
+future `g16t0010` over implemented `g16r0009` for one in-place same-row
+rotation with unchanged session UUID/active count, old/new digest proof, no
+expected-counter input, no grace, exact lock/audit/ACL/downgrade semantics, and
+future PostgreSQL acceptance. G16R remains Closed; AuthDB-3A remains implemented
+by G16S; AuthDB-3C remains deferred. G16T creates no runtime.

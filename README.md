@@ -94,6 +94,13 @@ now implements that corrected contract at current head `g16r0009` as a
 function-only, uncomposed database/security foundation. The filesystem-backed
 30/30 product remains unchanged; no login, browser session, Cookie/CSRF,
 Auth0, React account UX, or FastAPI PostgreSQL composition is shipped.
+[Phase 6G-G16T](docs/phase_6g_g16t_application_session_rotation_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+now closes only the docs-only AuthDB-3B exact planning contract for future
+in-place same-row rotation. Current implemented database foundation still ends
+at G16S head `g16r0009`; `g16t0010` and
+`gmi.rotate_application_session` do not exist. No login, browser session,
+Cookie/CSRF, Auth0, React account UX, or FastAPI PostgreSQL composition is
+shipped.
 [G13](docs/phase_6g_g13_v1_0_product_scope_local_first_operating_model_and_post_v1_hosted_postgresql_direction_freeze.md)
 is retained as closed historical planning authority. The current shipped product
 remains the local runtime documented below; G15 planning is not implementation.

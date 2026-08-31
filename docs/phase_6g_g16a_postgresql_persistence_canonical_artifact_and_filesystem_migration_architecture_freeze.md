@@ -732,3 +732,13 @@ later advances the implemented database-security foundation to `g16r0009` with
 two function-only current-session mutations. It does not compose application
 persistence, migrate filesystem artifacts, change canonical-artifact authority,
 or alter G16A's cutover, backup, recovery, and deployment gates.
+
+## Later G16T subordinate rotation-contract relationship
+
+[G16T](phase_6g_g16t_application_session_rotation_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+later freezes only future linear child `g16t0010` over implemented
+`g16r0009`: in-place same-row session rotation, exact old/new digest and lock
+contract, one audit/ACL/EXECUTE delta, no grace, and guarded downgrade. It
+creates no revision or runtime and leaves G16A's canonical-artifact,
+filesystem-migration, cutover, backup/restore/PITR, and deployment authority
+unchanged. The application remains filesystem-backed 30/30.
