@@ -23,6 +23,7 @@ type OidcAuthorizationFailureCategory = Literal[
 type OidcAuthorizationConsumeOutcome = Literal["consumed", "unavailable"]
 type OidcAuthorizationFailureOutcome = Literal["failed", "unavailable"]
 type VerifiedSelfRegistrationActivationOutcome = Literal["activated", "unavailable"]
+type ExistingBindingSignInSessionOutcome = Literal["issued", "unavailable"]
 type _JsonSafeScalar = str | int | float | bool | None
 
 _SIGNED_BIGINT_MIN = -(2**63)
@@ -259,6 +260,121 @@ class VerifiedSelfRegistrationActivationResult:
 
 
 @dataclass(frozen=True, slots=True)
+class ExistingBindingSignInSessionRequest:
+    """Validated opaque inputs for one existing-binding sign-in transaction."""
+
+    authorization_attempt_id: UUID = field(repr=False)
+    provider_subject: str = field(repr=False)
+    normalized_email: str = field(repr=False)
+    identity_lock_key: int = field(repr=False)
+    email_lock_key: int = field(repr=False)
+    user_session_set_lock_key: int = field(repr=False)
+    session_digest_lock_key: int = field(repr=False)
+    expected_external_identity_id: UUID = field(repr=False)
+    expected_user_id: UUID = field(repr=False)
+    session_id: UUID = field(repr=False)
+    session_token_hash: bytes = field(repr=False)
+    sign_in_replay_digest: bytes = field(repr=False)
+    safe_client_metadata: Mapping[str, _JsonSafeScalar] = field(repr=False)
+    observed_at: datetime = field(repr=False)
+    login_succeeded_event_id: UUID = field(repr=False)
+    session_issued_event_id: UUID = field(repr=False)
+    login_failed_event_id: UUID = field(repr=False)
+    correlation_id: UUID = field(repr=False)
+
+    def __post_init__(self) -> None:
+        for name in (
+            "authorization_attempt_id",
+            "expected_external_identity_id",
+            "expected_user_id",
+            "session_id",
+            "login_succeeded_event_id",
+            "session_issued_event_id",
+            "login_failed_event_id",
+            "correlation_id",
+        ):
+            object.__setattr__(self, name, _uuid(getattr(self, name)))
+        object.__setattr__(
+            self,
+            "provider_subject",
+            _bounded_text(self.provider_subject, minimum=1, maximum=512),
+        )
+        object.__setattr__(
+            self, "normalized_email", _normalized_email(self.normalized_email)
+        )
+        for name in (
+            "identity_lock_key",
+            "email_lock_key",
+            "user_session_set_lock_key",
+            "session_digest_lock_key",
+        ):
+            object.__setattr__(self, name, _signed_bigint(getattr(self, name)))
+        object.__setattr__(
+            self, "session_token_hash", _exact_bytes(self.session_token_hash, 32)
+        )
+        object.__setattr__(
+            self,
+            "sign_in_replay_digest",
+            _exact_bytes(self.sign_in_replay_digest, 32),
+        )
+        object.__setattr__(
+            self,
+            "safe_client_metadata",
+            _safe_client_metadata(self.safe_client_metadata),
+        )
+        object.__setattr__(self, "observed_at", _utc(self.observed_at))
+
+
+@dataclass(frozen=True, slots=True)
+class ExistingBindingSignInSessionResult:
+    """Bounded existing-binding sign-in result or generic unavailable result."""
+
+    outcome: ExistingBindingSignInSessionOutcome
+    authorization_attempt_id: UUID | None = field(repr=False)
+    user_id: UUID | None = field(repr=False)
+    external_identity_id: UUID | None = field(repr=False)
+    session_id: UUID | None = field(repr=False)
+    signed_in_at: datetime | None
+    session_created_at: datetime | None
+    idle_expires_at: datetime | None
+    absolute_expires_at: datetime | None
+    replayed: bool
+
+    def __post_init__(self) -> None:
+        if type(self.replayed) is not bool:
+            raise ValueError("Sign-in replay state is invalid.")
+        identifiers = (
+            self.authorization_attempt_id,
+            self.user_id,
+            self.external_identity_id,
+            self.session_id,
+        )
+        timestamps = (
+            self.signed_in_at,
+            self.session_created_at,
+            self.idle_expires_at,
+            self.absolute_expires_at,
+        )
+        if self.outcome == "issued":
+            if any(value is None for value in identifiers + timestamps):
+                raise ValueError("Issued sign-in result must be complete.")
+            for value in identifiers:
+                _uuid(value)  # type: ignore[arg-type]
+            for name in (
+                "signed_in_at",
+                "session_created_at",
+                "idle_expires_at",
+                "absolute_expires_at",
+            ):
+                object.__setattr__(self, name, _utc(getattr(self, name)))
+        elif self.outcome == "unavailable":
+            if any(value is not None for value in identifiers + timestamps):
+                raise ValueError("Unavailable sign-in result must be empty.")
+        else:
+            raise ValueError("Sign-in outcome is invalid.")
+
+
+@dataclass(frozen=True, slots=True)
 class OidcAuthorizationAttemptCreateResult:
     """Safe result of creating or exactly replaying one authorization attempt."""
 
@@ -360,6 +476,11 @@ class OidcAuthorizationAttemptCleanupResult:
 
 
 class AuthPersistenceGateway(Protocol):
+    def sign_in_existing_binding_and_issue_application_session(
+        self,
+        request: ExistingBindingSignInSessionRequest,
+    ) -> ExistingBindingSignInSessionResult: ...
+
     def activate_verified_self_registered_account(
         self,
         request: VerifiedSelfRegistrationActivationRequest,

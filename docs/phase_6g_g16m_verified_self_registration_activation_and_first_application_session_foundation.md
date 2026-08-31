@@ -285,3 +285,12 @@ application-session issuance, and a hard maximum of ten active sessions without
 eviction. Eviction remains a descriptive, separately approved follow-on without
 a revision or final phase number. G16M's implemented `g16l0006` foundation and
 verification results remain unchanged; G16N creates no migration or runtime.
+
+## 36. Later G16O implementation relationship
+
+[G16O](phase_6g_g16o_existing_binding_sign_in_repeat_application_session_hard_cap_foundation.md)
+later implements exactly G16N's hard-cap first sub-slice as child `g16n0007`,
+preserving G16M's activation function, gateway behavior, historical migration,
+and acceptance evidence. G16O adds existing-binding sign-in and repeat issuance
+without eviction but remains uncomposed; the current application stays
+filesystem-backed 30/30. Stable least-recently-seen eviction remains unapproved.

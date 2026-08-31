@@ -1129,3 +1129,12 @@ application-session issuance, and a hard maximum of ten active sessions with no
 eviction. Eviction remains a descriptive, unapproved follow-on without a
 revision or final phase number. Current head remains `g16l0006`; G16N creates no
 runtime and does not alter G16J's decision-time AuthDB-1 authority.
+
+## 39. Later G16O AuthDB-2B implementation
+
+[G16O](phase_6g_g16o_existing_binding_sign_in_repeat_application_session_hard_cap_foundation.md)
+later implements only G16N's first AuthDB-2B sub-slice as linear child
+`g16n0007`: existing-binding sign-in, repeat application-session issuance, and a
+hard ten-active-session cap without eviction. G16J remains Closed historical
+decomposition authority. G16O remains uncomposed and does not approve or
+implement eviction, AuthDB-3/4, provider services, Auth0, or the FastAPI BFF.

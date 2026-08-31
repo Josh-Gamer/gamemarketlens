@@ -7,6 +7,8 @@ from typing import cast
 
 import psycopg
 import pytest
+from fastapi.routing import APIRoute
+from fastapi.testclient import TestClient
 from pydantic import SecretStr
 from pytest import MonkeyPatch
 from sqlalchemy.engine import Engine
@@ -15,6 +17,8 @@ from sqlalchemy.orm import Session
 import game_market_intel.storage.postgresql as postgresql
 import game_market_intel.storage.postgresql.engine as engine_module
 import game_market_intel.storage.postgresql.session as session_module
+from game_market_intel.api.app import create_app
+from game_market_intel.config import AppSettings
 from game_market_intel.storage.postgresql import (
     POSTGRESQL_DRIVER,
     POSTGRESQL_METADATA,
@@ -63,6 +67,13 @@ def test_metadata_foundation_has_exact_account_tables_and_is_deterministic() -> 
         "ck": "ck_%(table_name)s_%(constraint_name)s",
         "fk": "fk_%(table_name)s_%(column_0_name)s_%(referred_table_name)s",
         "pk": "pk_%(table_name)s",
+    }
+    assert (
+        sum(len(table.columns) for table in POSTGRESQL_METADATA.tables.values()) == 69
+    )
+    session_indexes = POSTGRESQL_METADATA.tables["gmi.application_sessions"].indexes
+    assert {index.name for index in session_indexes} >= {
+        "ix_application_sessions_user_active_order"
     }
 
 
@@ -232,3 +243,44 @@ def test_current_fastapi_composition_has_no_postgresql_import() -> None:
 
     assert "storage.postgresql" not in source
     assert "GMI_DATABASE_URL" not in source
+
+
+def test_current_fastapi_ignores_valid_unreachable_database_setting(
+    monkeypatch: MonkeyPatch,
+) -> None:
+    engine_constructions = 0
+    connection_attempts = 0
+
+    def reject_engine_construction(*_args: object, **_kwargs: object) -> None:
+        nonlocal engine_constructions
+        engine_constructions += 1
+        raise AssertionError("Current FastAPI constructed a PostgreSQL Engine.")
+
+    def reject_connection(*_args: object, **_kwargs: object) -> None:
+        nonlocal connection_attempts
+        connection_attempts += 1
+        raise AssertionError("Current FastAPI attempted a PostgreSQL connection.")
+
+    monkeypatch.setattr(engine_module, "create_engine", reject_engine_construction)
+    monkeypatch.setattr(psycopg, "connect", reject_connection)
+    settings = AppSettings(
+        database_url=SecretStr(
+            "postgresql+psycopg://unit_user@unreachable.invalid/unit_database"
+        ),
+        _env_file=None,
+    )  # type: ignore[call-arg]
+
+    backend = create_app(settings=settings)
+    with TestClient(backend) as client:
+        capabilities = client.get("/api/health").json()["data"]["capabilities"]
+    operations = {
+        (method, route.path)
+        for route in backend.routes
+        if isinstance(route, APIRoute)
+        for method in (route.methods or ())
+    }
+
+    assert len(operations) == 30
+    assert len(capabilities) == 30
+    assert engine_constructions == 0
+    assert connection_attempts == 0

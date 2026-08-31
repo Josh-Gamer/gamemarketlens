@@ -1,4 +1,4 @@
-"""Adapter-private AuthDB-1 mappings for PostgreSQL."""
+"""Adapter-private PostgreSQL mappings for bounded authentication persistence."""
 
 from __future__ import annotations
 
@@ -43,6 +43,9 @@ OIDC_AUTHORIZATION_FAILURE_CATEGORIES: Final = (
     "normalized_email_conflict",
     "account_unavailable",
     "session_issuance_conflict",
+    "sign_in_intent_rejected",
+    "identity_not_found",
+    "session_capacity_reached",
 )
 SELF_REGISTRATION_ACTIVATION_FAILURE_CATEGORIES: Final = (
     "registration_paused",
@@ -51,6 +54,14 @@ SELF_REGISTRATION_ACTIVATION_FAILURE_CATEGORIES: Final = (
     "normalized_email_conflict",
     "account_unavailable",
     "session_issuance_conflict",
+)
+EXISTING_BINDING_SIGN_IN_FAILURE_CATEGORIES: Final = (
+    "sign_in_intent_rejected",
+    "identity_not_found",
+    "account_unavailable",
+    "normalized_email_conflict",
+    "session_issuance_conflict",
+    "session_capacity_reached",
 )
 AUTHENTICATION_CONTROL_SINGLETON_ID: Final = 1
 
@@ -178,7 +189,9 @@ class OidcAuthorizationAttemptRow(PostgresqlBase):
             "'token_validation_failed', 'sealed_verifier_unavailable', "
             "'registration_paused', 'activation_intent_rejected', "
             "'identity_conflict', 'normalized_email_conflict', "
-            "'account_unavailable', 'session_issuance_conflict')",
+            "'account_unavailable', 'session_issuance_conflict', "
+            "'sign_in_intent_rejected', 'identity_not_found', "
+            "'session_capacity_reached')",
             name="failure_category",
         ),
         CheckConstraint(
@@ -187,29 +200,90 @@ class OidcAuthorizationAttemptRow(PostgresqlBase):
             name="activation_replay_digest_32",
         ),
         CheckConstraint(
-            "(completed_at IS NOT NULL "
+            "sign_in_replay_digest IS NULL OR octet_length(sign_in_replay_digest) = 32",
+            name="sign_in_replay_digest_32",
+        ),
+        CheckConstraint(
+            "(completed_at IS NOT NULL AND intent = 'sign_up' "
             "AND activation_user_id IS NOT NULL "
             "AND activation_external_identity_id IS NOT NULL "
             "AND activation_session_id IS NOT NULL "
-            "AND activation_replay_digest IS NOT NULL) "
-            "OR (failure_category IN ('registration_paused', "
-            "'activation_intent_rejected', 'identity_conflict', "
-            "'normalized_email_conflict', 'account_unavailable', "
-            "'session_issuance_conflict') AND completed_at IS NULL "
+            "AND activation_replay_digest IS NOT NULL "
+            "AND sign_in_user_id IS NULL "
+            "AND sign_in_external_identity_id IS NULL "
+            "AND sign_in_session_id IS NULL "
+            "AND sign_in_replay_digest IS NULL) "
+            "OR (completed_at IS NOT NULL AND intent = 'sign_in' "
             "AND activation_user_id IS NULL "
             "AND activation_external_identity_id IS NULL "
             "AND activation_session_id IS NULL "
-            "AND activation_replay_digest IS NOT NULL) "
+            "AND activation_replay_digest IS NULL "
+            "AND sign_in_user_id IS NOT NULL "
+            "AND sign_in_external_identity_id IS NOT NULL "
+            "AND sign_in_session_id IS NOT NULL "
+            "AND sign_in_replay_digest IS NOT NULL) "
+            "OR (failure_category = 'activation_intent_rejected' "
+            "AND intent IN ('sign_in', 'operator_step_up') "
+            "AND completed_at IS NULL "
+            "AND activation_user_id IS NULL "
+            "AND activation_external_identity_id IS NULL "
+            "AND activation_session_id IS NULL "
+            "AND activation_replay_digest IS NOT NULL "
+            "AND sign_in_user_id IS NULL "
+            "AND sign_in_external_identity_id IS NULL "
+            "AND sign_in_session_id IS NULL "
+            "AND sign_in_replay_digest IS NULL) "
+            "OR (failure_category IN ('registration_paused', 'identity_conflict', "
+            "'normalized_email_conflict', 'account_unavailable', "
+            "'session_issuance_conflict') AND intent = 'sign_up' "
+            "AND completed_at IS NULL "
+            "AND activation_user_id IS NULL "
+            "AND activation_external_identity_id IS NULL "
+            "AND activation_session_id IS NULL "
+            "AND activation_replay_digest IS NOT NULL "
+            "AND sign_in_user_id IS NULL "
+            "AND sign_in_external_identity_id IS NULL "
+            "AND sign_in_session_id IS NULL "
+            "AND sign_in_replay_digest IS NULL) "
+            "OR (failure_category = 'sign_in_intent_rejected' "
+            "AND intent IN ('sign_up', 'operator_step_up') "
+            "AND completed_at IS NULL "
+            "AND activation_user_id IS NULL "
+            "AND activation_external_identity_id IS NULL "
+            "AND activation_session_id IS NULL "
+            "AND activation_replay_digest IS NULL "
+            "AND sign_in_user_id IS NULL "
+            "AND sign_in_external_identity_id IS NULL "
+            "AND sign_in_session_id IS NULL "
+            "AND sign_in_replay_digest IS NOT NULL) "
+            "OR (failure_category IN ('identity_not_found', 'account_unavailable', "
+            "'normalized_email_conflict', 'session_issuance_conflict', "
+            "'session_capacity_reached') AND intent = 'sign_in' "
+            "AND completed_at IS NULL "
+            "AND activation_user_id IS NULL "
+            "AND activation_external_identity_id IS NULL "
+            "AND activation_session_id IS NULL "
+            "AND activation_replay_digest IS NULL "
+            "AND sign_in_user_id IS NULL "
+            "AND sign_in_external_identity_id IS NULL "
+            "AND sign_in_session_id IS NULL "
+            "AND sign_in_replay_digest IS NOT NULL) "
             "OR (completed_at IS NULL "
             "AND (failure_category IS NULL OR failure_category NOT IN ("
-            "'registration_paused', 'activation_intent_rejected', "
-            "'identity_conflict', 'normalized_email_conflict', "
-            "'account_unavailable', 'session_issuance_conflict')) "
+            "'registration_paused', 'activation_intent_rejected', 'identity_conflict', "
+            "'normalized_email_conflict', "
+            "'account_unavailable', 'session_issuance_conflict', "
+            "'sign_in_intent_rejected', 'identity_not_found', "
+            "'session_capacity_reached')) "
             "AND activation_user_id IS NULL "
             "AND activation_external_identity_id IS NULL "
             "AND activation_session_id IS NULL "
-            "AND activation_replay_digest IS NULL)",
-            name="activation_linkage",
+            "AND activation_replay_digest IS NULL "
+            "AND sign_in_user_id IS NULL "
+            "AND sign_in_external_identity_id IS NULL "
+            "AND sign_in_session_id IS NULL "
+            "AND sign_in_replay_digest IS NULL)",
+            name="completion_linkage",
         ),
         Index(
             "uq_oidc_authorization_attempts_envelope_nonce",
@@ -300,6 +374,16 @@ class OidcAuthorizationAttemptRow(PostgresqlBase):
         POSTGRESQL_UUID(as_uuid=True), nullable=True
     )
     activation_replay_digest: Mapped[bytes | None] = mapped_column(BYTEA, nullable=True)
+    sign_in_user_id: Mapped[UUID | None] = mapped_column(
+        POSTGRESQL_UUID(as_uuid=True), nullable=True
+    )
+    sign_in_external_identity_id: Mapped[UUID | None] = mapped_column(
+        POSTGRESQL_UUID(as_uuid=True), nullable=True
+    )
+    sign_in_session_id: Mapped[UUID | None] = mapped_column(
+        POSTGRESQL_UUID(as_uuid=True), nullable=True
+    )
+    sign_in_replay_digest: Mapped[bytes | None] = mapped_column(BYTEA, nullable=True)
 
 
 class SecurityAuditEventRow(PostgresqlBase):
@@ -313,7 +397,8 @@ class SecurityAuditEventRow(PostgresqlBase):
             "'self_registration_started', 'oidc_authorization_consumed', "
             "'oidc_callback_failed', 'self_registration_completed', "
             "'account_activated', 'session_issued', "
-            "'self_registration_failed')",
+            "'self_registration_failed', 'login_succeeded', "
+            "'login_failed')",
             name="name",
         ),
         CheckConstraint(
@@ -335,13 +420,18 @@ class SecurityAuditEventRow(PostgresqlBase):
             "AND reason_code IN ('provider_unavailable', "
             "'sealed_verifier_unavailable')) OR "
             "(event_name IN ('self_registration_completed', "
-            "'account_activated', 'session_issued') "
+            "'account_activated', 'session_issued', 'login_succeeded') "
             "AND outcome = 'succeeded' AND reason_code IS NULL) OR "
             "(event_name = 'self_registration_failed' "
             "AND outcome = 'rejected' AND reason_code IN ("
             "'registration_paused', 'activation_intent_rejected', "
             "'identity_conflict', 'normalized_email_conflict', "
-            "'account_unavailable', 'session_issuance_conflict'))",
+            "'account_unavailable', 'session_issuance_conflict')) OR "
+            "(event_name = 'login_failed' "
+            "AND outcome = 'rejected' AND reason_code IN ("
+            "'sign_in_intent_rejected', 'identity_not_found', "
+            "'account_unavailable', 'normalized_email_conflict', "
+            "'session_issuance_conflict', 'session_capacity_reached'))",
             name="reason",
         ),
         CheckConstraint("provider_alias = 'auth0'", name="provider"),
@@ -354,8 +444,12 @@ class SecurityAuditEventRow(PostgresqlBase):
             "AND (event_name <> 'self_registration_started' "
             "OR intent = 'sign_up') "
             "AND (event_name NOT IN ('self_registration_completed', "
-            "'account_activated', 'session_issued', "
-            "'self_registration_failed') OR intent = 'sign_up')",
+            "'account_activated', 'self_registration_failed') "
+            "OR intent = 'sign_up') "
+            "AND (event_name <> 'session_issued' "
+            "OR intent IN ('sign_up', 'sign_in')) "
+            "AND (event_name NOT IN ('login_succeeded', 'login_failed') "
+            "OR intent = 'sign_in')",
             name="intent",
         ),
         CheckConstraint(
@@ -367,7 +461,7 @@ class SecurityAuditEventRow(PostgresqlBase):
             "OR reason_code = 'callback_rejected') "
             "AND (event_name NOT IN ('self_registration_completed', "
             "'account_activated', 'session_issued', "
-            "'self_registration_failed') "
+            "'self_registration_failed', 'login_succeeded', 'login_failed') "
             "OR authorization_attempt_id IS NOT NULL)",
             name="attempt",
         ),
@@ -388,9 +482,17 @@ class SecurityAuditEventRow(PostgresqlBase):
             "AND subject_user_id IS NULL "
             "AND external_identity_id IS NULL "
             "AND application_session_id IS NULL) OR "
+            "(event_name = 'login_succeeded' "
+            "AND subject_user_id IS NOT NULL "
+            "AND external_identity_id IS NOT NULL "
+            "AND application_session_id IS NOT NULL) OR "
+            "(event_name = 'login_failed' "
+            "AND subject_user_id IS NULL "
+            "AND external_identity_id IS NULL "
+            "AND application_session_id IS NULL) OR "
             "(event_name NOT IN ('self_registration_completed', "
             "'account_activated', 'session_issued', "
-            "'self_registration_failed') "
+            "'self_registration_failed', 'login_succeeded', 'login_failed') "
             "AND subject_user_id IS NULL "
             "AND external_identity_id IS NULL "
             "AND application_session_id IS NULL)",

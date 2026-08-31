@@ -70,8 +70,11 @@ session, Cookie/CSRF, Auth0, or FastAPI behavior. [Phase 6G-G16N](docs/phase_6g_
 is the closed planning-only AuthDB-2B split: future `g16n0007` is frozen for
 existing-binding sign-in, repeat issuance, and a hard ten-active-session maximum
 without eviction, while eviction remains a separate unapproved follow-on. G16N
-creates no runtime; current head remains `g16l0006`, and the filesystem-backed
-30/30 application remains current.
+creates no runtime. [Phase 6G-G16O](docs/phase_6g_g16o_existing_binding_sign_in_repeat_application_session_hard_cap_foundation.md)
+implements that exact hard-cap first sub-slice at `g16n0007` as an uncomposed
+persistence/security foundation. It does not make login or browser sessions a
+current application capability, does not evict sessions, and does not connect
+PostgreSQL to FastAPI; the filesystem-backed 30/30 application remains current.
 [G13](docs/phase_6g_g13_v1_0_product_scope_local_first_operating_model_and_post_v1_hosted_postgresql_direction_freeze.md)
 is retained as closed historical planning authority. The current shipped product
 remains the local runtime documented below; G15 planning is not implementation.

@@ -14,6 +14,7 @@ from sqlalchemy import (
     Integer,
     String,
     UniqueConstraint,
+    text,
 )
 from sqlalchemy.dialects.postgresql import BYTEA, JSONB, TIMESTAMP
 from sqlalchemy.dialects.postgresql import UUID as POSTGRESQL_UUID
@@ -232,6 +233,14 @@ class ApplicationSessionRow(PostgresqlBase):
             "ix_application_sessions_user_absolute_expiry",
             "user_id",
             "absolute_expires_at",
+        ),
+        Index(
+            "ix_application_sessions_user_active_order",
+            "user_id",
+            "last_seen_at",
+            "created_at",
+            "session_id",
+            postgresql_where=text("revoked_at IS NULL"),
         ),
     )
 

@@ -1,4 +1,4 @@
-"""Verify the G16B-to-G16M security foundation on task-owned PostgreSQL 18.6."""
+"""Verify the G16B-to-G16O security foundation on task-owned PostgreSQL 18.6."""
 
 from __future__ import annotations
 
@@ -29,6 +29,7 @@ from sqlalchemy import (
     Integer,
     SmallInteger,
     String,
+    Table,
     delete,
     func,
     inspect,
@@ -47,7 +48,10 @@ from game_market_intel.storage.account_records import (
     ExternalIdentityRecord,
     UserRecord,
 )
-from game_market_intel.storage.auth import VerifiedSelfRegistrationActivationRequest
+from game_market_intel.storage.auth import (
+    ExistingBindingSignInSessionRequest,
+    VerifiedSelfRegistrationActivationRequest,
+)
 from game_market_intel.storage.persistence_errors import (
     PersistenceConflictError,
     PersistenceError,
@@ -96,8 +100,8 @@ from game_market_intel.storage.pre_auth import (
 )
 
 EXPECTED_ALEMBIC_ROOT: Final = "g16b0001"
-EXPECTED_ALEMBIC_HEAD: Final = "g16l0006"
-EXPECTED_REVISION_COUNT: Final = 6
+EXPECTED_ALEMBIC_HEAD: Final = "g16n0007"
+EXPECTED_REVISION_COUNT: Final = 7
 EXPECTED_DOMAIN_TABLE_NAMES: Final = (
     "application_sessions",
     "authentication_control_state",
@@ -116,10 +120,10 @@ EXPECTED_DOMAIN_TABLE_COUNT: Final = len(EXPECTED_DOMAIN_TABLE_NAMES)
 MINIMUM_SERVER_VERSION_NUM: Final = 180006
 MAXIMUM_SERVER_VERSION_NUM: Final = 190000
 TASK_DATABASE_NAME_PATTERN: Final = re.compile(
-    r"^gmi_g16m_(?P<suffix>[0-9a-f]{12,32})$"
+    r"^gmi_g16o_(?P<suffix>[0-9a-f]{12,32})$"
 )
 TASK_ADMIN_NAME_PATTERN: Final = re.compile(
-    r"^gmi_g16m_admin_(?P<suffix>[0-9a-f]{12,32})$"
+    r"^gmi_g16o_admin_(?P<suffix>[0-9a-f]{12,32})$"
 )
 _TASK_ROLE_NAME_PATTERN: Final = re.compile(r"^[a-z][a-z0-9_]{0,62}$")
 BACKEND_ROOT: Final = Path(__file__).resolve().parents[2]
@@ -179,6 +183,7 @@ FailureCategory = Literal[
     "concurrent_identity_mutation_failed",
     "security_downgrade_reupgrade_failed",
     "verified_activation_failed",
+    "existing_binding_sign_in_failed",
     "invitation_head_absence_failed",
     "invitation_nonempty_rejection_failed",
     "invitation_dependency_rejection_failed",
@@ -256,6 +261,7 @@ SAFE_FAILURE_CATEGORIES: Final[tuple[FailureCategory, ...]] = (
     "concurrent_identity_mutation_failed",
     "security_downgrade_reupgrade_failed",
     "verified_activation_failed",
+    "existing_binding_sign_in_failed",
     "invitation_head_absence_failed",
     "invitation_nonempty_rejection_failed",
     "invitation_dependency_rejection_failed",
@@ -298,10 +304,12 @@ class SafeVerificationSummary:
     alembic_head: str
     revision_count: int
     domain_table_count: int
-    column_count: Literal[65] = 65
-    index_count: Literal[30] = 30
+    column_count: Literal[69] = 69
+    index_count: Literal[31] = 31
     policy_count: Literal[25] = 25
-    function_count: Literal[7] = 7
+    function_count: Literal[8] = 8
+    auth_function_owner_acl_group_count: Literal[24] = 24
+    auth_runtime_execute_signature_count: Literal[6] = 6
     capability_role_count: Literal[8] = 8
     environment_login_count: Literal[5] = 5
     capability_membership_count: Literal[3] = 3
@@ -364,6 +372,7 @@ class SafeVerificationSummary:
     auth_failure_cleanup: Literal["passed"] = "passed"
     auth_downgrade_reupgrade: Literal["passed"] = "passed"
     verified_activation_matrix: Literal["passed"] = "passed"
+    existing_binding_sign_in_matrix: Literal["passed"] = "passed"
     security_downgrade_reupgrade: Literal["passed"] = "passed"
     invitation_head_absence: Literal["passed"] = "passed"
     invitation_runtime_surface_absence: Literal["passed"] = "passed"
@@ -375,8 +384,8 @@ class SafeVerificationSummary:
     invitation_reupgrade_removal: Literal["passed"] = "passed"
     six_table_mapping_parity: Literal["passed"] = "passed"
     twenty_five_policy_matrix: Literal["passed"] = "passed"
-    seven_function_matrix: Literal["passed"] = "passed"
-    full_six_revision_lifecycle: Literal["passed"] = "passed"
+    eight_function_matrix: Literal["passed"] = "passed"
+    full_seven_revision_lifecycle: Literal["passed"] = "passed"
     invitation_cleanup: Literal["passed"] = "passed"
     unexpected_owner_rejection: Literal["passed"] = "passed"
     security_cleanup: Literal["passed"] = "passed"
@@ -399,6 +408,12 @@ class SafeVerificationSummary:
             "index_count": self.index_count,
             "policy_count": self.policy_count,
             "function_count": self.function_count,
+            "auth_function_owner_acl_group_count": (
+                self.auth_function_owner_acl_group_count
+            ),
+            "auth_runtime_execute_signature_count": (
+                self.auth_runtime_execute_signature_count
+            ),
             "capability_role_count": self.capability_role_count,
             "environment_login_count": self.environment_login_count,
             "capability_membership_count": self.capability_membership_count,
@@ -469,6 +484,7 @@ class SafeVerificationSummary:
             "auth_failure_cleanup": self.auth_failure_cleanup,
             "auth_downgrade_reupgrade": self.auth_downgrade_reupgrade,
             "verified_activation_matrix": self.verified_activation_matrix,
+            "existing_binding_sign_in_matrix": (self.existing_binding_sign_in_matrix),
             "security_downgrade_reupgrade": self.security_downgrade_reupgrade,
             "invitation_head_absence": self.invitation_head_absence,
             "invitation_runtime_surface_absence": (
@@ -486,8 +502,8 @@ class SafeVerificationSummary:
             "invitation_reupgrade_removal": self.invitation_reupgrade_removal,
             "six_table_mapping_parity": self.six_table_mapping_parity,
             "twenty_five_policy_matrix": self.twenty_five_policy_matrix,
-            "seven_function_matrix": self.seven_function_matrix,
-            "full_six_revision_lifecycle": self.full_six_revision_lifecycle,
+            "eight_function_matrix": self.eight_function_matrix,
+            "full_seven_revision_lifecycle": self.full_seven_revision_lifecycle,
             "invitation_cleanup": self.invitation_cleanup,
             "unexpected_owner_rejection": self.unexpected_owner_rejection,
             "security_cleanup": self.security_cleanup,
@@ -861,8 +877,8 @@ def _assert_task_cluster_ownership(
     url: URL,
     suffix: str,
 ) -> None:
-    expected_admin = f"gmi_g16m_admin_{suffix}"
-    expected_database = f"gmi_g16m_{suffix}"
+    expected_admin = f"gmi_g16o_admin_{suffix}"
+    expected_database = f"gmi_g16o_{suffix}"
     current_user = str(connection.exec_driver_sql("SELECT current_user").scalar_one())
     current_database = str(
         connection.exec_driver_sql("SELECT current_database()").scalar_one()
@@ -2160,6 +2176,7 @@ def _assert_revision_graph() -> None:
             "g16g0003",
             "g16i0004",
             "g16j0005",
+            "g16l0006",
             EXPECTED_ALEMBIC_HEAD,
         }
     ):
@@ -2169,6 +2186,7 @@ def _assert_revision_graph() -> None:
     security_foundation = by_revision["g16g0003"]
     invitation_removal = by_revision["g16i0004"]
     auth_foundation = by_revision["g16j0005"]
+    activation_foundation = by_revision["g16l0006"]
     head = by_revision[EXPECTED_ALEMBIC_HEAD]
     if (
         root.down_revision is not None
@@ -2176,7 +2194,8 @@ def _assert_revision_graph() -> None:
         or security_foundation.down_revision != "g16c0002"
         or invitation_removal.down_revision != "g16g0003"
         or auth_foundation.down_revision != "g16i0004"
-        or head.down_revision != "g16j0005"
+        or activation_foundation.down_revision != "g16j0005"
+        or head.down_revision != "g16l0006"
         or any(revision.is_branch_point for revision in revisions)
         or any(revision.is_merge_point for revision in revisions)
     ):
@@ -2753,6 +2772,10 @@ def _assert_security_ownership_and_grants(
                         "activation_external_identity_id",
                         "activation_session_id",
                         "activation_replay_digest",
+                        "sign_in_user_id",
+                        "sign_in_external_identity_id",
+                        "sign_in_session_id",
+                        "sign_in_replay_digest",
                     ),
                     "INSERT": (
                         "authorization_attempt_id",
@@ -2778,6 +2801,10 @@ def _assert_security_ownership_and_grants(
                         "activation_external_identity_id",
                         "activation_session_id",
                         "activation_replay_digest",
+                        "sign_in_user_id",
+                        "sign_in_external_identity_id",
+                        "sign_in_session_id",
+                        "sign_in_replay_digest",
                     ),
                 }.items()
                 for column in columns
@@ -2863,7 +2890,11 @@ def _assert_security_ownership_and_grants(
                         "created_at",
                         "last_seen_at",
                     ),
-                    "UPDATE": ("last_seen_at",),
+                    "UPDATE": (
+                        "normalized_email",
+                        "email_verified",
+                        "last_seen_at",
+                    ),
                 },
                 "application_sessions": {
                     "SELECT": (
@@ -3184,6 +3215,11 @@ def _assert_rls_and_function_catalog(engine: Engine) -> None:
                     "bytea, bytea, jsonb, timestamp with time zone, uuid, uuid, "
                     "uuid, uuid, uuid"
                 ),
+                "sign_in_existing_binding_and_issue_application_session": (
+                    "uuid, text, text, bigint, bigint, bigint, bigint, uuid, "
+                    "uuid, uuid, bytea, bytea, jsonb, timestamp with time zone, "
+                    "uuid, uuid, uuid, uuid"
+                ),
             }
             expected_result_fragments = {
                 "preauth_resolve_external_identity": (
@@ -3221,8 +3257,20 @@ def _assert_rls_and_function_catalog(engine: Engine) -> None:
                     "absolute_expires_at timestamp with time zone",
                     "replayed boolean",
                 ),
+                "sign_in_existing_binding_and_issue_application_session": (
+                    "outcome text",
+                    "authorization_attempt_id uuid",
+                    "user_id uuid",
+                    "external_identity_id uuid",
+                    "session_id uuid",
+                    "signed_in_at timestamp with time zone",
+                    "session_created_at timestamp with time zone",
+                    "idle_expires_at timestamp with time zone",
+                    "absolute_expires_at timestamp with time zone",
+                    "replayed boolean",
+                ),
             }
-            if len(functions) != 7:
+            if len(functions) != 8:
                 raise FoundationVerificationError("preauth_function_contracts_failed")
             for row in functions:
                 name = str(row[0])
@@ -3367,7 +3415,7 @@ def _expect_auth_downgrade_rejected(
                 _current_revision(connection) != (EXPECTED_ALEMBIC_HEAD,)
                 or tuple(sorted(inspect(connection).get_table_names(schema="gmi")))
                 != EXPECTED_DOMAIN_TABLE_NAMES
-                or _schema_function_count(connection) != 7
+                or _schema_function_count(connection) != 8
                 or _schema_policy_count(connection) != 25
             ):
                 raise FoundationVerificationError("migration_failed") from None
@@ -3516,7 +3564,7 @@ def _verify_authdb1_persistence(
         if outcomes != ["consumed", "unavailable"]:
             raise FoundationVerificationError("concurrent_session_mutation_failed")
 
-        replay_attempt = _auth_attempt_parameters(19, now, "sign_in")
+        replay_attempt = _auth_attempt_parameters(19, now, "sign_up")
         _create_auth_attempt(runtime, replay_attempt)
         replay_event_id = uuid4()
         replay_correlation_id = uuid4()
@@ -3681,7 +3729,7 @@ def _verify_authdb1_persistence(
         cleanup_completed = _auth_attempt_parameters(
             40,
             now - timedelta(days=4),
-            "sign_in",
+            "sign_up",
         )
         cleanup_failed = _auth_attempt_parameters(
             41,
@@ -3943,7 +3991,7 @@ def _verify_authdb1_persistence(
             }
             if (
                 int(event_counts.get("oidc_authorization_started", 0)) < 4
-                or int(event_counts.get("self_registration_started", 0)) != 1
+                or int(event_counts.get("self_registration_started", 0)) != 3
                 or int(event_counts.get("oidc_authorization_consumed", 0)) < 2
                 or int(event_counts.get("oidc_callback_failed", 0)) < 2
             ):
@@ -4698,6 +4746,841 @@ def _verify_authdb2a_activation(
         raise FoundationVerificationError("verified_activation_failed") from None
 
 
+def _seed_sign_in_identity(
+    engine: Engine,
+    *,
+    seed: int,
+    now: datetime,
+    role: str = "user",
+    status: str = "active",
+    normalized_email: str | None = None,
+    last_seen_at: datetime | None = None,
+) -> tuple[UUID, UUID]:
+    user_id = uuid4()
+    identity_id = uuid4()
+    with engine.begin() as connection:
+        connection.execute(
+            cast(Table, UserRow.__table__).insert(),
+            {
+                "user_id": user_id,
+                "role": role,
+                "status": status,
+                "created_at": now,
+                "updated_at": now,
+                "deleted_at": now if status == "deleted" else None,
+            },
+        )
+        connection.execute(
+            cast(Table, ExternalIdentityRow.__table__).insert(),
+            {
+                "external_identity_id": identity_id,
+                "user_id": user_id,
+                "issuer": "https://synthetic-issuer.example.invalid/",
+                "subject": f"synthetic-existing-subject-{seed}",
+                "normalized_email": (
+                    normalized_email or f"existing-{seed}@example.invalid"
+                ),
+                "email_verified": True,
+                "created_at": now,
+                "last_seen_at": last_seen_at or now,
+            },
+        )
+    return user_id, identity_id
+
+
+def _sign_in_request(
+    attempt: dict[str, Any],
+    *,
+    seed: int,
+    observed_at: datetime,
+    user_id: UUID,
+    identity_id: UUID,
+    provider_subject: str | None = None,
+    normalized_email: str | None = None,
+    session_id: UUID | None = None,
+    session_token_hash: bytes | None = None,
+) -> ExistingBindingSignInSessionRequest:
+    return ExistingBindingSignInSessionRequest(
+        authorization_attempt_id=cast(UUID, attempt["authorization_attempt_id"]),
+        provider_subject=(provider_subject or f"synthetic-existing-subject-{seed}"),
+        normalized_email=(normalized_email or f"existing-{seed}@example.invalid"),
+        identity_lock_key=300_000 + seed * 4,
+        email_lock_key=300_001 + seed * 4,
+        user_session_set_lock_key=300_002 + seed * 4,
+        session_digest_lock_key=300_003 + seed * 4,
+        expected_external_identity_id=identity_id,
+        expected_user_id=user_id,
+        session_id=session_id or uuid4(),
+        session_token_hash=(
+            session_token_hash or (seed + 2_000).to_bytes(4, "big") * 8
+        ),
+        sign_in_replay_digest=(seed + 4_000).to_bytes(4, "big") * 8,
+        safe_client_metadata={
+            "client_kind": "browser",
+            "browser_family": "other",
+            "operating_system_family": "other",
+        },
+        observed_at=observed_at,
+        login_succeeded_event_id=uuid4(),
+        session_issued_event_id=uuid4(),
+        login_failed_event_id=uuid4(),
+        correlation_id=uuid4(),
+    )
+
+
+def _sign_in(
+    runtime: _RoleSpecificRuntime,
+    request: ExistingBindingSignInSessionRequest,
+) -> tuple[str, bool]:
+    with PostgresqlAuthPersistenceUnitOfWork(runtime.factories.auth) as unit:
+        result = unit.gateway.sign_in_existing_binding_and_issue_application_session(
+            request
+        )
+        unit.commit()
+    return (str(result.outcome), bool(result.replayed))
+
+
+def _sign_in_category(engine: Engine, attempt_id: UUID) -> str | None:
+    with engine.connect() as connection:
+        value = connection.scalar(
+            select(OidcAuthorizationAttemptRow.failure_category).where(
+                OidcAuthorizationAttemptRow.authorization_attempt_id == attempt_id
+            )
+        )
+    return None if value is None else str(value)
+
+
+def _expect_sign_in_conflict(
+    runtime: _RoleSpecificRuntime,
+    request: ExistingBindingSignInSessionRequest,
+) -> None:
+    try:
+        _sign_in(runtime, request)
+    except PersistenceConflictError:
+        return
+    raise FoundationVerificationError("existing_binding_sign_in_failed")
+
+
+def _seed_sign_in_session(
+    engine: Engine,
+    *,
+    user_id: UUID,
+    now: datetime,
+    token_seed: int,
+    revoked: bool = False,
+    idle_delta: timedelta = timedelta(hours=12),
+    future_state: bool = False,
+) -> tuple[UUID, bytes]:
+    session_id = uuid4()
+    token_hash = (token_seed + 8_000).to_bytes(4, "big") * 8
+    created_at = now + timedelta(minutes=1) if future_state else now
+    with engine.begin() as connection:
+        connection.execute(
+            cast(Table, ApplicationSessionRow.__table__).insert(),
+            {
+                "session_id": session_id,
+                "user_id": user_id,
+                "session_token_hash": token_hash,
+                "created_at": created_at,
+                "last_seen_at": created_at,
+                "idle_expires_at": created_at + idle_delta,
+                "absolute_expires_at": created_at + timedelta(days=30),
+                "revoked_at": created_at if revoked else None,
+                "revocation_reason": "synthetic-revocation" if revoked else None,
+                "rotation_counter": 0,
+                "safe_client_metadata": {"client_kind": "browser"},
+            },
+        )
+    return session_id, token_hash
+
+
+def _assert_sign_in_success_state(
+    engine: Engine,
+    request: ExistingBindingSignInSessionRequest,
+) -> None:
+    try:
+        with engine.connect() as connection:
+            identity = connection.execute(
+                select(
+                    ExternalIdentityRow.normalized_email,
+                    ExternalIdentityRow.email_verified,
+                    ExternalIdentityRow.last_seen_at,
+                ).where(
+                    ExternalIdentityRow.external_identity_id
+                    == request.expected_external_identity_id
+                )
+            ).one()
+            session_row = (
+                connection.execute(
+                    text(
+                        "SELECT user_id, session_token_hash, created_at, last_seen_at, "
+                        "idle_expires_at, absolute_expires_at, revoked_at, "
+                        "revocation_reason, rotation_counter, safe_client_metadata "
+                        "FROM gmi.application_sessions WHERE session_id = :session_id"
+                    ),
+                    {"session_id": request.session_id},
+                )
+                .mappings()
+                .first()
+            )
+            if session_row is None:
+                raise FoundationVerificationError("existing_binding_sign_in_failed")
+            attempt = (
+                connection.execute(
+                    text(
+                        "SELECT completed_at, sign_in_user_id, "
+                        "sign_in_external_identity_id, sign_in_session_id, "
+                        "sign_in_replay_digest, activation_user_id, "
+                        "activation_external_identity_id, activation_session_id, "
+                        "activation_replay_digest FROM gmi.oidc_authorization_attempts "
+                        "WHERE authorization_attempt_id = :attempt_id"
+                    ),
+                    {"attempt_id": request.authorization_attempt_id},
+                )
+                .mappings()
+                .first()
+            )
+            if attempt is None:
+                raise FoundationVerificationError("existing_binding_sign_in_failed")
+            audits = tuple(
+                connection.execute(
+                    text(
+                        "SELECT event_name, intent, authorization_attempt_id "
+                        "FROM gmi.security_audit_events "
+                        "WHERE authorization_attempt_id = :attempt_id "
+                        "AND event_name IN ('login_succeeded', 'session_issued')"
+                    ),
+                    {"attempt_id": request.authorization_attempt_id},
+                )
+                .mappings()
+                .all()
+            )
+    except FoundationVerificationError:
+        raise
+    except Exception:
+        raise FoundationVerificationError("existing_binding_sign_in_failed") from None
+    if tuple(identity) != (
+        request.normalized_email,
+        True,
+        request.observed_at,
+    ):
+        raise FoundationVerificationError("existing_binding_sign_in_failed")
+    if (
+        session_row["user_id"] != request.expected_user_id
+        or session_row["session_token_hash"] != request.session_token_hash
+        or session_row["created_at"] != request.observed_at
+        or session_row["last_seen_at"] != request.observed_at
+        or session_row["idle_expires_at"] != request.observed_at + timedelta(hours=12)
+        or session_row["absolute_expires_at"]
+        != request.observed_at + timedelta(days=30)
+        or session_row["revoked_at"] is not None
+        or session_row["revocation_reason"] is not None
+        or session_row["rotation_counter"] != 0
+        or session_row["safe_client_metadata"] != dict(request.safe_client_metadata)
+        or attempt["completed_at"] != request.observed_at
+        or attempt["sign_in_user_id"] != request.expected_user_id
+        or attempt["sign_in_external_identity_id"]
+        != request.expected_external_identity_id
+        or attempt["sign_in_session_id"] != request.session_id
+        or attempt["sign_in_replay_digest"] != request.sign_in_replay_digest
+        or any(
+            value is not None
+            for value in (
+                attempt["activation_user_id"],
+                attempt["activation_external_identity_id"],
+                attempt["activation_session_id"],
+                attempt["activation_replay_digest"],
+            )
+        )
+        or {(audit["event_name"], audit["intent"]) for audit in audits}
+        != {("login_succeeded", "sign_in"), ("session_issued", "sign_in")}
+        or any(audit["authorization_attempt_id"] is None for audit in audits)
+    ):
+        raise FoundationVerificationError("existing_binding_sign_in_failed")
+
+
+def _expect_g16o_downgrade_rejected(
+    engine: Engine,
+    migration_engine: Engine,
+) -> None:
+    try:
+        with migration_engine.connect() as connection:
+            _run_alembic(connection, "downgrade", "g16l0006")
+    except FoundationVerificationError:
+        with engine.connect() as connection:
+            if _current_revision(connection) != (EXPECTED_ALEMBIC_HEAD,):
+                raise FoundationVerificationError(
+                    "existing_binding_sign_in_failed"
+                ) from None
+        return
+    raise FoundationVerificationError("existing_binding_sign_in_failed")
+
+
+def _concurrent_sign_in_results(
+    runtime: _RoleSpecificRuntime,
+    requests: tuple[
+        ExistingBindingSignInSessionRequest,
+        ExistingBindingSignInSessionRequest,
+    ],
+) -> tuple[tuple[str, bool], tuple[str, bool]]:
+    start = Event()
+
+    def worker(request: ExistingBindingSignInSessionRequest) -> tuple[str, bool]:
+        if not start.wait(timeout=10):
+            raise FoundationVerificationError("existing_binding_sign_in_failed")
+        return _sign_in(runtime, request)
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        futures = tuple(executor.submit(worker, request) for request in requests)
+        start.set()
+        results = tuple(future.result(timeout=20) for future in futures)
+    return cast(tuple[tuple[str, bool], tuple[str, bool]], tuple(sorted(results)))
+
+
+def _verify_existing_binding_sign_in(
+    engine: Engine,
+    migration_engine: Engine,
+    runtime: _RoleSpecificRuntime,
+    role_state: _TaskRoleState,
+) -> None:
+    now = datetime.now(UTC).replace(microsecond=0)
+    stage_category: FailureCategory = "existing_binding_sign_in_failed"
+    try:
+        _cleanup_activation_state(engine)
+        _reset_registration_control(engine)
+
+        for seed, role, paused in ((150, "user", False), (151, "operator_admin", True)):
+            stage_category = "existing_binding_sign_in_failed"
+            try:
+                user_id, identity_id = _seed_sign_in_identity(
+                    engine, seed=seed, now=now, role=role
+                )
+            except SQLAlchemyError:
+                raise FoundationVerificationError(stage_category) from None
+            if paused:
+                with engine.begin() as connection:
+                    connection.execute(
+                        text(
+                            "UPDATE gmi.authentication_control_state "
+                            "SET registration_enabled = false, version = version + 1, "
+                            "changed_at = transaction_timestamp(), "
+                            "changed_by = :changed_by, "
+                            "change_reason = 'synthetic' "
+                            "WHERE singleton_id = 1"
+                        ),
+                        {"changed_by": uuid4()},
+                    )
+            stage_category = "existing_binding_sign_in_failed"
+            attempt = _consumed_activation_attempt(
+                runtime, seed=seed, now=now, intent="sign_in"
+            )
+            request = _sign_in_request(
+                attempt,
+                seed=seed,
+                observed_at=now + timedelta(minutes=2),
+                user_id=user_id,
+                identity_id=identity_id,
+            )
+            stage_category = "existing_binding_sign_in_failed"
+            if _sign_in(runtime, request) != ("issued", False):
+                raise FoundationVerificationError(stage_category)
+            with engine.connect() as connection:
+                durable_session_count = int(
+                    connection.scalar(
+                        select(func.count())
+                        .select_from(ApplicationSessionRow)
+                        .where(ApplicationSessionRow.session_id == request.session_id)
+                    )
+                    or 0
+                )
+            if durable_session_count != 1:
+                raise FoundationVerificationError(stage_category)
+            stage_category = "existing_binding_sign_in_failed"
+            _assert_sign_in_success_state(engine, request)
+            stage_category = "existing_binding_sign_in_failed"
+            if _sign_in(runtime, request) != ("issued", True):
+                raise FoundationVerificationError(stage_category)
+            stage_category = "existing_binding_sign_in_failed"
+            _expect_sign_in_conflict(
+                runtime, replace(request, session_issued_event_id=uuid4())
+            )
+            if seed == 150:
+                _expect_g16o_downgrade_rejected(engine, migration_engine)
+            stage_category = "existing_binding_sign_in_failed"
+            _cleanup_activation_state(engine)
+            _reset_registration_control(engine)
+
+        stage_category = "existing_binding_sign_in_failed"
+        failure_cases = (
+            (152, "sign_up", "active", "sign_in_intent_rejected", False),
+            (153, "operator_step_up", "active", "sign_in_intent_rejected", False),
+            (154, "sign_in", "active", "identity_not_found", False),
+            (155, "sign_in", "disabled", "account_unavailable", True),
+            (156, "sign_in", "deletion_pending", "account_unavailable", True),
+            (157, "sign_in", "deleted", "account_unavailable", True),
+        )
+        for seed, intent, status, category, with_identity in failure_cases:
+            stage_category = "existing_binding_sign_in_failed"
+            if with_identity:
+                user_id, identity_id = _seed_sign_in_identity(
+                    engine, seed=seed, now=now, status=status
+                )
+            else:
+                user_id, identity_id = uuid4(), uuid4()
+            stage_category = "existing_binding_sign_in_failed"
+            attempt = _consumed_activation_attempt(
+                runtime, seed=seed, now=now, intent=intent
+            )
+            request = _sign_in_request(
+                attempt,
+                seed=seed,
+                observed_at=now + timedelta(minutes=2),
+                user_id=user_id,
+                identity_id=identity_id,
+            )
+            stage_category = "existing_binding_sign_in_failed"
+            if _sign_in(runtime, request) != ("unavailable", False):
+                raise FoundationVerificationError(stage_category)
+            stage_category = "existing_binding_sign_in_failed"
+            if _sign_in_category(engine, request.authorization_attempt_id) != category:
+                raise FoundationVerificationError(stage_category)
+            stage_category = "existing_binding_sign_in_failed"
+            if _sign_in(runtime, request) != ("unavailable", True):
+                raise FoundationVerificationError(stage_category)
+            stage_category = "existing_binding_sign_in_failed"
+            _expect_sign_in_conflict(runtime, replace(request, correlation_id=uuid4()))
+            stage_category = "existing_binding_sign_in_failed"
+            _cleanup_activation_state(engine)
+
+        for seed, mismatch in ((161, "identity"), (162, "user")):
+            user_id, identity_id = _seed_sign_in_identity(engine, seed=seed, now=now)
+            attempt = _consumed_activation_attempt(
+                runtime, seed=seed, now=now, intent="sign_in"
+            )
+            request = _sign_in_request(
+                attempt,
+                seed=seed,
+                observed_at=now + timedelta(minutes=2),
+                user_id=(uuid4() if mismatch == "user" else user_id),
+                identity_id=(uuid4() if mismatch == "identity" else identity_id),
+            )
+            if (
+                _sign_in(runtime, request) != ("unavailable", False)
+                or _sign_in_category(engine, request.authorization_attempt_id)
+                != "identity_not_found"
+            ):
+                raise FoundationVerificationError(stage_category)
+            _cleanup_activation_state(engine)
+
+        for seed, establish_null in ((163, False), (164, True)):
+            user_id, identity_id = _seed_sign_in_identity(
+                engine,
+                seed=seed,
+                now=now,
+                normalized_email=f"old-{seed}@example.invalid",
+            )
+            if establish_null:
+                with engine.begin() as connection:
+                    connection.execute(
+                        text(
+                            "UPDATE gmi.external_identities "
+                            "SET normalized_email = NULL, email_verified = false "
+                            "WHERE external_identity_id = :identity_id"
+                        ),
+                        {"identity_id": identity_id},
+                    )
+            attempt = _consumed_activation_attempt(
+                runtime, seed=seed, now=now, intent="sign_in"
+            )
+            request = _sign_in_request(
+                attempt,
+                seed=seed,
+                observed_at=now + timedelta(minutes=2),
+                user_id=user_id,
+                identity_id=identity_id,
+                normalized_email=f"new-{seed}@example.invalid",
+            )
+            if _sign_in(runtime, request) != ("issued", False):
+                raise FoundationVerificationError(stage_category)
+            _assert_sign_in_success_state(engine, request)
+            _cleanup_activation_state(engine)
+
+        email_seed = 165
+        user_id, identity_id = _seed_sign_in_identity(engine, seed=email_seed, now=now)
+        _other_user, _other_identity = _seed_sign_in_identity(
+            engine,
+            seed=166,
+            now=now,
+            normalized_email="occupied-email@example.invalid",
+        )
+        attempt = _consumed_activation_attempt(
+            runtime, seed=email_seed, now=now, intent="sign_in"
+        )
+        request = _sign_in_request(
+            attempt,
+            seed=email_seed,
+            observed_at=now + timedelta(minutes=2),
+            user_id=user_id,
+            identity_id=identity_id,
+            normalized_email="occupied-email@example.invalid",
+        )
+        if (
+            _sign_in(runtime, request) != ("unavailable", False)
+            or _sign_in_category(engine, request.authorization_attempt_id)
+            != "normalized_email_conflict"
+        ):
+            raise FoundationVerificationError(stage_category)
+        _cleanup_activation_state(engine)
+
+        future_identity_seed = 167
+        user_id, identity_id = _seed_sign_in_identity(
+            engine,
+            seed=future_identity_seed,
+            now=now,
+            last_seen_at=now + timedelta(minutes=5),
+        )
+        attempt = _consumed_activation_attempt(
+            runtime, seed=future_identity_seed, now=now, intent="sign_in"
+        )
+        request = _sign_in_request(
+            attempt,
+            seed=future_identity_seed,
+            observed_at=now + timedelta(minutes=2),
+            user_id=user_id,
+            identity_id=identity_id,
+        )
+        try:
+            _sign_in(runtime, request)
+        except PersistenceValidationError:
+            pass
+        else:
+            raise FoundationVerificationError(stage_category)
+        if _sign_in_category(engine, request.authorization_attempt_id) is not None:
+            raise FoundationVerificationError(stage_category)
+        _cleanup_activation_state(engine)
+
+        nine_seed = 168
+        user_id, identity_id = _seed_sign_in_identity(engine, seed=nine_seed, now=now)
+        for offset in range(9):
+            _seed_sign_in_session(
+                engine,
+                user_id=user_id,
+                now=now,
+                token_seed=nine_seed * 10 + offset,
+            )
+        attempt = _consumed_activation_attempt(
+            runtime, seed=nine_seed, now=now, intent="sign_in"
+        )
+        request = _sign_in_request(
+            attempt,
+            seed=nine_seed,
+            observed_at=now + timedelta(minutes=2),
+            user_id=user_id,
+            identity_id=identity_id,
+        )
+        if _sign_in(runtime, request) != ("issued", False):
+            raise FoundationVerificationError(stage_category)
+        with engine.connect() as connection:
+            active_count = int(
+                connection.scalar(
+                    select(func.count())
+                    .select_from(ApplicationSessionRow)
+                    .where(
+                        ApplicationSessionRow.user_id == user_id,
+                        ApplicationSessionRow.revoked_at.is_(None),
+                        ApplicationSessionRow.idle_expires_at > request.observed_at,
+                        ApplicationSessionRow.absolute_expires_at > request.observed_at,
+                    )
+                )
+                or 0
+            )
+        if active_count != 10:
+            raise FoundationVerificationError(stage_category)
+        _cleanup_activation_state(engine)
+
+        exclusion_seed = 169
+        user_id, identity_id = _seed_sign_in_identity(
+            engine, seed=exclusion_seed, now=now
+        )
+        for offset in range(5):
+            _seed_sign_in_session(
+                engine,
+                user_id=user_id,
+                now=now,
+                token_seed=exclusion_seed * 10 + offset,
+                idle_delta=timedelta(minutes=2),
+            )
+        for offset in range(5, 10):
+            _seed_sign_in_session(
+                engine,
+                user_id=user_id,
+                now=now,
+                token_seed=exclusion_seed * 10 + offset,
+                revoked=True,
+            )
+        attempt = _consumed_activation_attempt(
+            runtime, seed=exclusion_seed, now=now, intent="sign_in"
+        )
+        request = _sign_in_request(
+            attempt,
+            seed=exclusion_seed,
+            observed_at=now + timedelta(minutes=2),
+            user_id=user_id,
+            identity_id=identity_id,
+        )
+        if _sign_in(runtime, request) != ("issued", False):
+            raise FoundationVerificationError(stage_category)
+        with engine.connect() as connection:
+            total_rows = int(
+                connection.scalar(
+                    select(func.count())
+                    .select_from(ApplicationSessionRow)
+                    .where(ApplicationSessionRow.user_id == user_id)
+                )
+                or 0
+            )
+            active_count = int(
+                connection.scalar(
+                    select(func.count())
+                    .select_from(ApplicationSessionRow)
+                    .where(
+                        ApplicationSessionRow.user_id == user_id,
+                        ApplicationSessionRow.revoked_at.is_(None),
+                        ApplicationSessionRow.idle_expires_at > request.observed_at,
+                        ApplicationSessionRow.absolute_expires_at > request.observed_at,
+                    )
+                )
+                or 0
+            )
+        if (total_rows, active_count) != (11, 1):
+            raise FoundationVerificationError(stage_category)
+        _cleanup_activation_state(engine)
+
+        future_session_seed = 170
+        user_id, identity_id = _seed_sign_in_identity(
+            engine, seed=future_session_seed, now=now
+        )
+        _future_session, _future_hash = _seed_sign_in_session(
+            engine,
+            user_id=user_id,
+            now=now + timedelta(minutes=5),
+            token_seed=future_session_seed,
+        )
+        attempt = _consumed_activation_attempt(
+            runtime, seed=future_session_seed, now=now, intent="sign_in"
+        )
+        request = _sign_in_request(
+            attempt,
+            seed=future_session_seed,
+            observed_at=now + timedelta(minutes=2),
+            user_id=user_id,
+            identity_id=identity_id,
+        )
+        try:
+            _sign_in(runtime, request)
+        except PersistenceValidationError:
+            pass
+        else:
+            raise FoundationVerificationError(stage_category)
+        if _sign_in_category(engine, request.authorization_attempt_id) is not None:
+            raise FoundationVerificationError(stage_category)
+        _cleanup_activation_state(engine)
+
+        same_attempt_seed = 171
+        user_id, identity_id = _seed_sign_in_identity(
+            engine, seed=same_attempt_seed, now=now
+        )
+        attempt = _consumed_activation_attempt(
+            runtime, seed=same_attempt_seed, now=now, intent="sign_in"
+        )
+        request = _sign_in_request(
+            attempt,
+            seed=same_attempt_seed,
+            observed_at=now + timedelta(minutes=2),
+            user_id=user_id,
+            identity_id=identity_id,
+        )
+        if _concurrent_sign_in_results(runtime, (request, request)) != (
+            ("issued", False),
+            ("issued", True),
+        ):
+            raise FoundationVerificationError(stage_category)
+        _cleanup_activation_state(engine)
+
+        capacity_race_seed = 172
+        user_id, identity_id = _seed_sign_in_identity(
+            engine, seed=capacity_race_seed, now=now
+        )
+        for offset in range(9):
+            _seed_sign_in_session(
+                engine,
+                user_id=user_id,
+                now=now,
+                token_seed=capacity_race_seed * 10 + offset,
+            )
+        attempts = (
+            _consumed_activation_attempt(
+                runtime, seed=capacity_race_seed, now=now, intent="sign_in"
+            ),
+            _consumed_activation_attempt(
+                runtime, seed=capacity_race_seed + 1, now=now, intent="sign_in"
+            ),
+        )
+        requests = tuple(
+            replace(
+                _sign_in_request(
+                    attempt,
+                    seed=seed,
+                    observed_at=now + timedelta(minutes=2),
+                    user_id=user_id,
+                    identity_id=identity_id,
+                    provider_subject=(
+                        f"synthetic-existing-subject-{capacity_race_seed}"
+                    ),
+                    normalized_email=f"existing-{capacity_race_seed}@example.invalid",
+                ),
+                user_session_set_lock_key=900_001,
+            )
+            for seed, attempt in zip(
+                (capacity_race_seed, capacity_race_seed + 1),
+                attempts,
+                strict=True,
+            )
+        )
+        if _concurrent_sign_in_results(
+            runtime,
+            cast(
+                tuple[
+                    ExistingBindingSignInSessionRequest,
+                    ExistingBindingSignInSessionRequest,
+                ],
+                requests,
+            ),
+        ) != (("issued", False), ("unavailable", False)):
+            raise FoundationVerificationError(stage_category)
+        categories = sorted(
+            filter(
+                None,
+                (
+                    _sign_in_category(engine, request.authorization_attempt_id)
+                    for request in requests
+                ),
+            )
+        )
+        if categories != ["session_capacity_reached"]:
+            raise FoundationVerificationError(stage_category)
+        _cleanup_activation_state(engine)
+
+        stage_category = "existing_binding_sign_in_failed"
+        collision_seed = 158
+        user_id, identity_id = _seed_sign_in_identity(
+            engine, seed=collision_seed, now=now
+        )
+        other_user, _other_identity = _seed_sign_in_identity(engine, seed=159, now=now)
+        occupied_session, _occupied_hash = _seed_sign_in_session(
+            engine, user_id=other_user, now=now, token_seed=159
+        )
+        attempt = _consumed_activation_attempt(
+            runtime, seed=collision_seed, now=now, intent="sign_in"
+        )
+        request = _sign_in_request(
+            attempt,
+            seed=collision_seed,
+            observed_at=now + timedelta(minutes=2),
+            user_id=user_id,
+            identity_id=identity_id,
+            session_id=occupied_session,
+        )
+        if (
+            _sign_in(runtime, request) != ("unavailable", False)
+            or _sign_in_category(engine, request.authorization_attempt_id)
+            != "session_issuance_conflict"
+        ):
+            raise FoundationVerificationError(stage_category)
+        _cleanup_activation_state(engine)
+
+        stage_category = "existing_binding_sign_in_failed"
+        capacity_seed = 160
+        user_id, identity_id = _seed_sign_in_identity(
+            engine, seed=capacity_seed, now=now
+        )
+        for offset in range(10):
+            _seed_sign_in_session(
+                engine,
+                user_id=user_id,
+                now=now,
+                token_seed=capacity_seed * 10 + offset,
+            )
+        attempt = _consumed_activation_attempt(
+            runtime, seed=capacity_seed, now=now, intent="sign_in"
+        )
+        request = _sign_in_request(
+            attempt,
+            seed=capacity_seed,
+            observed_at=now + timedelta(minutes=2),
+            user_id=user_id,
+            identity_id=identity_id,
+        )
+        if (
+            _sign_in(runtime, request) != ("unavailable", False)
+            or _sign_in_category(engine, request.authorization_attempt_id)
+            != "session_capacity_reached"
+        ):
+            raise FoundationVerificationError(stage_category)
+        with engine.connect() as connection:
+            active_count = int(
+                connection.scalar(
+                    select(func.count())
+                    .select_from(ApplicationSessionRow)
+                    .where(
+                        ApplicationSessionRow.user_id == user_id,
+                        ApplicationSessionRow.revoked_at.is_(None),
+                        ApplicationSessionRow.idle_expires_at > request.observed_at,
+                        ApplicationSessionRow.absolute_expires_at > request.observed_at,
+                    )
+                )
+                or 0
+            )
+        if active_count != 10 or _sign_in(runtime, request) != ("unavailable", True):
+            raise FoundationVerificationError(stage_category)
+        _cleanup_activation_state(engine)
+
+        stage_category = "existing_binding_sign_in_failed"
+        with migration_engine.connect() as connection:
+            _run_alembic(connection, "downgrade", "g16l0006")
+        over_capacity_user, _over_capacity_identity = _seed_sign_in_identity(
+            engine, seed=174, now=now
+        )
+        for offset in range(11):
+            _seed_sign_in_session(
+                engine,
+                user_id=over_capacity_user,
+                now=now,
+                token_seed=1740 + offset,
+            )
+        try:
+            with migration_engine.connect() as connection:
+                _run_alembic(connection, "upgrade", EXPECTED_ALEMBIC_HEAD)
+        except FoundationVerificationError:
+            with engine.connect() as connection:
+                if _current_revision(connection) != ("g16l0006",):
+                    raise FoundationVerificationError(stage_category) from None
+        else:
+            raise FoundationVerificationError(stage_category)
+        _cleanup_activation_state(engine)
+        with migration_engine.connect() as connection:
+            _run_alembic(connection, "upgrade", EXPECTED_ALEMBIC_HEAD)
+        _assert_security_ownership_and_grants(engine, role_state)
+        _assert_rls_and_function_catalog(engine)
+    except FoundationVerificationError:
+        raise
+    except Exception:
+        raise FoundationVerificationError(stage_category) from None
+    finally:
+        _cleanup_activation_state(engine)
+        _reset_registration_control(engine)
+
+
 def _current_revision(connection: Connection) -> tuple[str, ...]:
     return tuple(
         str(value)
@@ -4802,6 +5685,10 @@ _EXPECTED_COLUMNS: Final = {
         ("activation_external_identity_id", "uuid", None, True),
         ("activation_session_id", "uuid", None, True),
         ("activation_replay_digest", "bytea", None, True),
+        ("sign_in_user_id", "uuid", None, True),
+        ("sign_in_external_identity_id", "uuid", None, True),
+        ("sign_in_session_id", "uuid", None, True),
+        ("sign_in_replay_digest", "bytea", None, True),
     ),
     "security_audit_events": (
         ("security_audit_event_id", "uuid", None, False),
@@ -4947,8 +5834,9 @@ _EXPECTED_CHECKS: Final = {
         "ck_application_sessions_session_token_hash_length",
     },
     "oidc_authorization_attempts": {
-        "ck_oidc_authorization_attempts_activation_linkage",
+        "ck_oidc_authorization_attempts_completion_linkage",
         "ck_oidc_authorization_attempts_activation_replay_digest_32",
+        "ck_oidc_authorization_attempts_sign_in_replay_digest_32",
         "ck_oidc_authorization_attempts_client",
         "ck_oidc_authorization_attempts_envelope",
         "ck_oidc_authorization_attempts_failure_category",
@@ -4992,6 +5880,10 @@ _EXPECTED_INDEXES: Final = {
         (
             "ix_application_sessions_user_absolute_expiry",
             ("user_id", "absolute_expires_at"),
+        ),
+        (
+            "ix_application_sessions_user_active_order",
+            ("user_id", "last_seen_at", "created_at", "session_id"),
         ),
         ("ix_application_sessions_user_id", ("user_id",)),
     ),
@@ -5163,9 +6055,9 @@ def _assert_head_state(connection: Connection) -> int:
         raise FoundationVerificationError("schema_state_rejected")
     if (
         any(_forbidden_schema_object_counts(connection))
-        or _schema_column_count(connection) != 65
-        or _schema_index_count(connection) != 30
-        or _schema_function_count(connection) != 7
+        or _schema_column_count(connection) != 69
+        or _schema_index_count(connection) != 31
+        or _schema_function_count(connection) != 8
         or _schema_policy_count(connection) != 25
     ):
         raise FoundationVerificationError("schema_state_rejected")
@@ -7619,6 +8511,12 @@ def run_foundation_verification() -> SafeVerificationSummary:
             role_runtime,
             role_state,
         )
+        _verify_existing_binding_sign_in(
+            engine,
+            migration_engine,
+            role_runtime,
+            role_state,
+        )
         _verify_transaction_context(role_runtime)
         _verify_invitation_removal_lifecycle(
             engine,
@@ -7818,6 +8716,10 @@ def _summary_lines(summary: SafeVerificationSummary) -> tuple[str, ...]:
         f"index count: {summary.index_count}",
         f"policy count: {summary.policy_count}",
         f"function count: {summary.function_count}",
+        "auth function-owner ACL group count: "
+        f"{summary.auth_function_owner_acl_group_count}",
+        "auth runtime EXECUTE signature count: "
+        f"{summary.auth_runtime_execute_signature_count}",
         f"capability role count: {summary.capability_role_count}",
         f"environment login count: {summary.environment_login_count}",
         f"capability membership count: {summary.capability_membership_count}",
@@ -7886,6 +8788,7 @@ def _summary_lines(summary: SafeVerificationSummary) -> tuple[str, ...]:
         f"auth failure/cleanup: {summary.auth_failure_cleanup}",
         f"auth downgrade/re-upgrade: {summary.auth_downgrade_reupgrade}",
         f"verified activation matrix: {summary.verified_activation_matrix}",
+        f"existing-binding sign-in matrix: {summary.existing_binding_sign_in_matrix}",
         f"security downgrade/re-upgrade: {summary.security_downgrade_reupgrade}",
         f"invitation head absence: {summary.invitation_head_absence}",
         "invitation runtime surface absence: "
@@ -7900,8 +8803,8 @@ def _summary_lines(summary: SafeVerificationSummary) -> tuple[str, ...]:
         f"invitation re-upgrade removal: {summary.invitation_reupgrade_removal}",
         f"six-table mapping parity: {summary.six_table_mapping_parity}",
         f"twenty-five-policy matrix: {summary.twenty_five_policy_matrix}",
-        f"seven-function matrix: {summary.seven_function_matrix}",
-        f"full six-revision lifecycle: {summary.full_six_revision_lifecycle}",
+        f"eight-function matrix: {summary.eight_function_matrix}",
+        f"full seven-revision lifecycle: {summary.full_seven_revision_lifecycle}",
         f"invitation cleanup: {summary.invitation_cleanup}",
         f"unexpected-owner rejection: {summary.unexpected_owner_rejection}",
         f"security cleanup: {summary.security_cleanup}",

@@ -835,3 +835,12 @@ sign-in, repeat application-session issuance, and a hard maximum of ten active
 sessions without eviction. Eviction remains a separately approved descriptive
 follow-on. G16N creates no migration or runtime and does not alter Model H, the
 selected source portfolio, Gate 2, or the filesystem-backed 30/30 application.
+
+## Later G16O implementation relationship
+
+[G16O](phase_6g_g16o_existing_binding_sign_in_repeat_application_session_hard_cap_foundation.md)
+later implements exactly G16N's hard-cap, no-eviction first sub-slice at
+`g16n0007` as an uncomposed database/persistence foundation. This does not alter
+Model H, the conditional source portfolio, Gate 2, or the filesystem-backed
+30/30 application, and it is not a hosted login capability. Stable least-
+recently-seen eviction, Auth0, BFF, Cookie/CSRF, and deployment remain future.

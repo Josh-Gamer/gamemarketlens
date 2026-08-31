@@ -686,3 +686,12 @@ eviction; eviction remains a separately approved descriptive follow-on. G16N
 creates no migration and leaves G16A's report/project canonical artifacts,
 filesystem migration, cutover, backup/restore/PITR, and deployment contracts
 unchanged. The current application remains filesystem-backed 30/30.
+
+## Later G16O subordinate implementation relationship
+
+[G16O](phase_6g_g16o_existing_binding_sign_in_repeat_application_session_hard_cap_foundation.md)
+later implements the exact G16N `g16n0007` hard-cap, no-eviction child as an
+uncomposed database/persistence foundation. It leaves G16A's report/project
+canonical artifacts, filesystem migration, cutover, backup/restore/PITR, and
+deployment contracts unchanged. The current application remains filesystem-
+backed 30/30; stable least-recently-seen eviction remains unapproved.

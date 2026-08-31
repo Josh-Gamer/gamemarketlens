@@ -9,7 +9,10 @@ from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session, sessionmaker
 
 import game_market_intel.storage.postgresql.unit_of_work as module
-from game_market_intel.storage.auth import AuthPersistenceUnitOfWork
+from game_market_intel.storage.auth import (
+    AuthPersistenceUnitOfWork,
+    ExistingBindingSignInSessionRequest,
+)
 from game_market_intel.storage.persistence_errors import (
     PersistenceUnavailableError,
     PersistenceUnitOfWorkStateError,
@@ -86,6 +89,10 @@ def test_gateway_is_active_only_until_terminal_operation_or_exit() -> None:
             gateway.cleanup_oidc_authorization_attempts(
                 observed_at=datetime.now(UTC),
                 max_rows=1,
+            )
+        with pytest.raises(PersistenceUnitOfWorkStateError):
+            gateway.sign_in_existing_binding_and_issue_application_session(
+                cast(ExistingBindingSignInSessionRequest, object())
             )
     with pytest.raises(PersistenceUnitOfWorkStateError):
         _ = unit.gateway

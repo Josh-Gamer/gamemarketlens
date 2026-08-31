@@ -85,16 +85,20 @@ they do not authenticate a caller or accept invitation, session, or user
 lifecycle state. Authenticated, pre-auth, and operator Engines/pools remain
 distinct, caller-owned, and uncomposed. No operator function exists.
 
-[G16M](../docs/phase_6g_g16m_verified_self_registration_activation_and_first_application_session_foundation.md)
-implements the G16L AuthDB-2A first sub-slice as linear Alembic head `g16l0006`:
-six revisions, six business tables, 65 columns, 30 indexes, 25 FORCE-RLS
-policies, seven production functions, eight stable capability roles, five
-environment-login classes, and four distinct request/service Session pools. The
+[G16O](../docs/phase_6g_g16o_existing_binding_sign_in_repeat_application_session_hard_cap_foundation.md)
+extends the implemented G16M AuthDB-2A foundation with G16N's exact hard-cap
+first sub-slice as linear Alembic head `g16n0007`: seven revisions, six business
+tables, 69 columns, 31 indexes, 25 FORCE-RLS policies, eight production
+functions, 24 exact auth-function-owner ACL groups, six auth-runtime EXECUTE
+signatures, eight stable capability roles, five environment-login classes,
+three capability-role memberships, five environment-login memberships, and
+four distinct request/service Session pools. The
 canonical command remains `python -m tools.verification.postgresql_foundation`
 against one exclusive task-owned PostgreSQL 18.6+ database. This verified
-activation/first-session foundation remains uncomposed: current FastAPI creates
-no Engine or Session, opens no database connection, and remains filesystem-backed
-30/30. AuthDB-2B remains unapproved and not started.
+activation/sign-in/session foundation remains uncomposed: current FastAPI creates
+no Engine or Session, opens no database connection, and remains filesystem-
+backed 30/30. G16O implements no automatic eviction; stable least-recently-seen
+eviction remains unapproved and not started.
 
 The current application still does not consume PostgreSQL. Current FastAPI
 constructs no Engine, Session, security factory, or UoW; startup remains

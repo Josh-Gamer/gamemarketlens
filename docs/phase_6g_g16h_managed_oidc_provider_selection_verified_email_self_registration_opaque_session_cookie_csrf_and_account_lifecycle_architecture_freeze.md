@@ -1113,3 +1113,12 @@ eviction. Eviction remains a descriptive, separately approved follow-on without
 a revision or final phase number. G16H's Auth0, opaque-token, Cookie/CSRF,
 lifecycle, and BFF decisions remain future and unchanged; G16N creates no
 authentication runtime.
+
+## Later G16O implementation relationship
+
+[G16O](phase_6g_g16o_existing_binding_sign_in_repeat_application_session_hard_cap_foundation.md)
+later implements exactly G16N's existing-binding, repeat-session hard-cap child
+at `g16n0007` behind the unchanged function-only auth boundary. This does not
+rewrite G16H's decision-time history or implement Auth0, provider networking,
+opaque-token generation, Cookie/CSRF, lifecycle, BFF routes, React account UX,
+or hosted login. Stable least-recently-seen eviction remains unapproved.

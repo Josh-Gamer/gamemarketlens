@@ -849,3 +849,12 @@ session issuance, and a hard maximum of ten active sessions without eviction.
 Eviction remains a separate descriptive, unapproved follow-on without a revision
 or final phase number. G16L's decision-time planning statements remain historical;
 G16N creates no runtime, and current head remains implemented `g16l0006`.
+
+## 37. Later G16O AuthDB-2B implementation
+
+[G16O](phase_6g_g16o_existing_binding_sign_in_repeat_application_session_hard_cap_foundation.md)
+later implements exactly G16N's hard-cap first sub-slice as linear child
+`g16n0007`. G16L remains the Closed AuthDB-2A planning authority and G16M's
+`g16l0006` evidence remains historical and unchanged. The resulting foundation
+is still uncomposed: the current application remains filesystem-backed 30/30,
+and stable least-recently-seen eviction remains unapproved and unimplemented.

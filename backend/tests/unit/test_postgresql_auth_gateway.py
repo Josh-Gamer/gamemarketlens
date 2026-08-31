@@ -8,7 +8,10 @@ import pytest
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
-from game_market_intel.storage.auth import VerifiedSelfRegistrationActivationRequest
+from game_market_intel.storage.auth import (
+    ExistingBindingSignInSessionRequest,
+    VerifiedSelfRegistrationActivationRequest,
+)
 from game_market_intel.storage.persistence_errors import (
     PersistenceUnavailableError,
     PersistenceValidationError,
@@ -66,6 +69,145 @@ def _activation_request() -> VerifiedSelfRegistrationActivationRequest:
         self_registration_failed_event_id=uuid4(),
         correlation_id=uuid4(),
     )
+
+
+def _sign_in_request() -> ExistingBindingSignInSessionRequest:
+    return ExistingBindingSignInSessionRequest(
+        authorization_attempt_id=uuid4(),
+        provider_subject="provider-subject",
+        normalized_email="player@example.invalid",
+        identity_lock_key=21,
+        email_lock_key=22,
+        user_session_set_lock_key=23,
+        session_digest_lock_key=24,
+        expected_external_identity_id=uuid4(),
+        expected_user_id=uuid4(),
+        session_id=uuid4(),
+        session_token_hash=b"t" * 32,
+        sign_in_replay_digest=b"r" * 32,
+        safe_client_metadata={"client_kind": "browser"},
+        observed_at=datetime(2026, 8, 31, tzinfo=UTC),
+        login_succeeded_event_id=uuid4(),
+        session_issued_event_id=uuid4(),
+        login_failed_event_id=uuid4(),
+        correlation_id=uuid4(),
+    )
+
+
+def test_sign_in_invokes_one_exact_function_and_projects_exact_row() -> None:
+    request = _sign_in_request()
+    row = {
+        "outcome": "issued",
+        "authorization_attempt_id": request.authorization_attempt_id,
+        "user_id": request.expected_user_id,
+        "external_identity_id": request.expected_external_identity_id,
+        "session_id": request.session_id,
+        "signed_in_at": request.observed_at,
+        "session_created_at": request.observed_at,
+        "idle_expires_at": request.observed_at + timedelta(hours=12),
+        "absolute_expires_at": request.observed_at + timedelta(days=30),
+        "replayed": False,
+    }
+    session = _session_with_row(row)
+    guard = Mock()
+    result = PostgresqlAuthPersistenceGateway(
+        session, guard
+    ).sign_in_existing_binding_and_issue_application_session(request)
+
+    assert result.outcome == "issued"
+    assert result.user_id == request.expected_user_id
+    guard.assert_called_once_with()
+    statement, parameters = session.execute.call_args.args
+    rendered = str(statement)
+    assert (
+        rendered.count("gmi.sign_in_existing_binding_and_issue_application_session")
+        == 1
+    )
+    for forbidden in ("INSERT", "UPDATE", "DELETE"):
+        assert forbidden not in rendered.upper()
+    assert tuple(parameters) == (
+        "p_authorization_attempt_id",
+        "p_provider_subject",
+        "p_normalized_email",
+        "p_identity_lock_key",
+        "p_email_lock_key",
+        "p_user_session_set_lock_key",
+        "p_session_digest_lock_key",
+        "p_expected_external_identity_id",
+        "p_expected_user_id",
+        "p_session_id",
+        "p_session_token_hash",
+        "p_sign_in_replay_digest",
+        "p_safe_client_metadata",
+        "p_observed_at",
+        "p_login_succeeded_event_id",
+        "p_session_issued_event_id",
+        "p_login_failed_event_id",
+        "p_correlation_id",
+    )
+    assert parameters["p_safe_client_metadata"] == {"client_kind": "browser"}
+
+
+def test_sign_in_unavailable_and_validation_precede_session() -> None:
+    session = _session_with_row(
+        {"outcome": "unavailable"}
+        | dict.fromkeys(
+            (
+                "authorization_attempt_id",
+                "user_id",
+                "external_identity_id",
+                "session_id",
+                "signed_in_at",
+                "session_created_at",
+                "idle_expires_at",
+                "absolute_expires_at",
+            )
+        )
+        | {"replayed": True}
+    )
+    gateway = PostgresqlAuthPersistenceGateway(session, Mock())
+    result = gateway.sign_in_existing_binding_and_issue_application_session(
+        _sign_in_request()
+    )
+    assert result.outcome == "unavailable" and result.replayed is True
+
+    untouched = MagicMock(spec=Session)
+    guarded = PostgresqlAuthPersistenceGateway(untouched, Mock())
+    with pytest.raises(PersistenceValidationError):
+        guarded.sign_in_existing_binding_and_issue_application_session(
+            object()  # type: ignore[arg-type]
+        )
+    untouched.execute.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "row_mutation",
+    (
+        {"outcome": "unexpected"},
+        {"user_id": "not-a-uuid"},
+        {"replayed": 1},
+        {"idle_expires_at": datetime(2026, 8, 31)},
+    ),
+)
+def test_sign_in_rejects_invalid_database_projection(
+    row_mutation: dict[str, object],
+) -> None:
+    request = _sign_in_request()
+    row = {
+        "outcome": "issued",
+        "authorization_attempt_id": request.authorization_attempt_id,
+        "user_id": request.expected_user_id,
+        "external_identity_id": request.expected_external_identity_id,
+        "session_id": request.session_id,
+        "signed_in_at": request.observed_at,
+        "session_created_at": request.observed_at,
+        "idle_expires_at": request.observed_at + timedelta(hours=12),
+        "absolute_expires_at": request.observed_at + timedelta(days=30),
+        "replayed": False,
+    } | row_mutation
+    gateway = PostgresqlAuthPersistenceGateway(_session_with_row(row), Mock())
+    with pytest.raises(PersistenceValidationError):
+        gateway.sign_in_existing_binding_and_issue_application_session(request)
 
 
 def test_activation_invokes_one_exact_function_and_projects_exact_row() -> None:

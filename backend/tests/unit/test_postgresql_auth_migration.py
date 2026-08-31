@@ -7,6 +7,10 @@ MIGRATION = (
     Path(__file__).resolve().parents[2]
     / "alembic/versions/g16j0005_add_oidc_attempt_and_security_audit_foundation.py"
 )
+G16O_MIGRATION = (
+    Path(__file__).resolve().parents[2]
+    / "alembic/versions/g16n0007_add_existing_binding_sign_in_and_repeat_session.py"
+)
 
 
 def test_migration_identity_and_linear_parent_are_exact() -> None:
@@ -94,3 +98,12 @@ def test_premature_consume_is_generic_rejection_not_expiry_mutation() -> None:
 
     assert "AND p_observed_at >= attempt.expires_at THEN" in source
     assert "OR p_observed_at < attempt.created_at" not in source
+
+
+def test_g16o_extends_the_immutable_authdb1_revision_linearly() -> None:
+    historical = MIGRATION.read_bytes()
+    successor = G16O_MIGRATION.read_text(encoding="utf-8")
+
+    assert b'revision: str = "g16j0005"' in historical
+    assert 'down_revision: str | Sequence[str] | None = "g16l0006"' in successor
+    assert "g16j0005_add_oidc_attempt_and_security_audit_foundation" not in successor

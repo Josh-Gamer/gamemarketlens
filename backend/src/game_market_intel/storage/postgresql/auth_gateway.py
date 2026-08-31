@@ -1,4 +1,4 @@
-"""Function-only PostgreSQL gateway for the bounded AuthDB-1 surface."""
+"""Function-only PostgreSQL gateway for bounded authentication persistence."""
 
 from __future__ import annotations
 
@@ -27,6 +27,9 @@ from sqlalchemy.orm import Session
 from sqlalchemy.sql.selectable import TextualSelect
 
 from game_market_intel.storage.auth import (
+    ExistingBindingSignInSessionOutcome,
+    ExistingBindingSignInSessionRequest,
+    ExistingBindingSignInSessionResult,
     OidcAuthorizationAttemptCleanupResult,
     OidcAuthorizationAttemptConsumeResult,
     OidcAuthorizationAttemptCreateResult,
@@ -87,6 +90,18 @@ _ACTIVATION_KEYS = (
     "external_identity_id",
     "session_id",
     "activated_at",
+    "session_created_at",
+    "idle_expires_at",
+    "absolute_expires_at",
+    "replayed",
+)
+_SIGN_IN_KEYS = (
+    "outcome",
+    "authorization_attempt_id",
+    "user_id",
+    "external_identity_id",
+    "session_id",
+    "signed_in_at",
     "session_created_at",
     "idle_expires_at",
     "absolute_expires_at",
@@ -288,6 +303,67 @@ SELECT * FROM gmi.activate_verified_self_registered_account(
     )
 )
 
+_SIGN_IN_STATEMENT = (
+    text(
+        """
+SELECT * FROM gmi.sign_in_existing_binding_and_issue_application_session(
+    :p_authorization_attempt_id,
+    :p_provider_subject,
+    :p_normalized_email,
+    :p_identity_lock_key,
+    :p_email_lock_key,
+    :p_user_session_set_lock_key,
+    :p_session_digest_lock_key,
+    :p_expected_external_identity_id,
+    :p_expected_user_id,
+    :p_session_id,
+    :p_session_token_hash,
+    :p_sign_in_replay_digest,
+    :p_safe_client_metadata,
+    :p_observed_at,
+    :p_login_succeeded_event_id,
+    :p_session_issued_event_id,
+    :p_login_failed_event_id,
+    :p_correlation_id
+)
+"""
+    )
+    .bindparams(
+        bindparam("p_authorization_attempt_id", type_=POSTGRESQL_UUID(as_uuid=True)),
+        bindparam("p_provider_subject", type_=Text()),
+        bindparam("p_normalized_email", type_=Text()),
+        bindparam("p_identity_lock_key", type_=BigInteger()),
+        bindparam("p_email_lock_key", type_=BigInteger()),
+        bindparam("p_user_session_set_lock_key", type_=BigInteger()),
+        bindparam("p_session_digest_lock_key", type_=BigInteger()),
+        bindparam(
+            "p_expected_external_identity_id", type_=POSTGRESQL_UUID(as_uuid=True)
+        ),
+        bindparam("p_expected_user_id", type_=POSTGRESQL_UUID(as_uuid=True)),
+        bindparam("p_session_id", type_=POSTGRESQL_UUID(as_uuid=True)),
+        bindparam("p_session_token_hash", type_=LargeBinary()),
+        bindparam("p_sign_in_replay_digest", type_=LargeBinary()),
+        bindparam("p_safe_client_metadata", type_=JSONB()),
+        bindparam("p_observed_at", type_=DateTime(timezone=True)),
+        bindparam("p_login_succeeded_event_id", type_=POSTGRESQL_UUID(as_uuid=True)),
+        bindparam("p_session_issued_event_id", type_=POSTGRESQL_UUID(as_uuid=True)),
+        bindparam("p_login_failed_event_id", type_=POSTGRESQL_UUID(as_uuid=True)),
+        bindparam("p_correlation_id", type_=POSTGRESQL_UUID(as_uuid=True)),
+    )
+    .columns(
+        outcome=Text(),
+        authorization_attempt_id=POSTGRESQL_UUID(as_uuid=True),
+        user_id=POSTGRESQL_UUID(as_uuid=True),
+        external_identity_id=POSTGRESQL_UUID(as_uuid=True),
+        session_id=POSTGRESQL_UUID(as_uuid=True),
+        signed_in_at=DateTime(timezone=True),
+        session_created_at=DateTime(timezone=True),
+        idle_expires_at=DateTime(timezone=True),
+        absolute_expires_at=DateTime(timezone=True),
+        replayed=Boolean(),
+    )
+)
+
 
 def _uuid(value: object) -> UUID:
     if not isinstance(value, UUID):
@@ -445,6 +521,24 @@ def _project_activation(row: RowMapping) -> VerifiedSelfRegistrationActivationRe
     )
 
 
+def _project_sign_in(row: RowMapping) -> ExistingBindingSignInSessionResult:
+    raw_outcome = row["outcome"]
+    if raw_outcome not in ("issued", "unavailable"):
+        raise PersistenceValidationError()
+    return ExistingBindingSignInSessionResult(
+        outcome=cast(ExistingBindingSignInSessionOutcome, raw_outcome),
+        authorization_attempt_id=_optional_uuid(row["authorization_attempt_id"]),
+        user_id=_optional_uuid(row["user_id"]),
+        external_identity_id=_optional_uuid(row["external_identity_id"]),
+        session_id=_optional_uuid(row["session_id"]),
+        signed_in_at=_optional_utc(row["signed_in_at"]),
+        session_created_at=_optional_utc(row["session_created_at"]),
+        idle_expires_at=_optional_utc(row["idle_expires_at"]),
+        absolute_expires_at=_optional_utc(row["absolute_expires_at"]),
+        replayed=_bool(row["replayed"]),
+    )
+
+
 def _validate_key_id(value: object) -> str:
     if type(value) is not str or _KEY_ID.fullmatch(value) is None:
         raise PersistenceValidationError()
@@ -486,6 +580,41 @@ class PostgresqlAuthPersistenceGateway:
             return projector(rows[0])
         except (KeyError, TypeError, ValueError):
             raise PersistenceValidationError() from None
+
+    def sign_in_existing_binding_and_issue_application_session(
+        self,
+        request: ExistingBindingSignInSessionRequest,
+    ) -> ExistingBindingSignInSessionResult:
+        self._active_guard()
+        if type(request) is not ExistingBindingSignInSessionRequest:
+            raise PersistenceValidationError()
+        return self._one(
+            _SIGN_IN_STATEMENT,
+            {
+                "p_authorization_attempt_id": request.authorization_attempt_id,
+                "p_provider_subject": request.provider_subject,
+                "p_normalized_email": request.normalized_email,
+                "p_identity_lock_key": request.identity_lock_key,
+                "p_email_lock_key": request.email_lock_key,
+                "p_user_session_set_lock_key": request.user_session_set_lock_key,
+                "p_session_digest_lock_key": request.session_digest_lock_key,
+                "p_expected_external_identity_id": (
+                    request.expected_external_identity_id
+                ),
+                "p_expected_user_id": request.expected_user_id,
+                "p_session_id": request.session_id,
+                "p_session_token_hash": request.session_token_hash,
+                "p_sign_in_replay_digest": request.sign_in_replay_digest,
+                "p_safe_client_metadata": dict(request.safe_client_metadata),
+                "p_observed_at": request.observed_at,
+                "p_login_succeeded_event_id": request.login_succeeded_event_id,
+                "p_session_issued_event_id": request.session_issued_event_id,
+                "p_login_failed_event_id": request.login_failed_event_id,
+                "p_correlation_id": request.correlation_id,
+            },
+            _SIGN_IN_KEYS,
+            _project_sign_in,
+        )
 
     def activate_verified_self_registered_account(
         self,

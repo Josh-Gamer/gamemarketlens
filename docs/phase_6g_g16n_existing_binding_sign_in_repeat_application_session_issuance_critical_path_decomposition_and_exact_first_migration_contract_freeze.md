@@ -73,8 +73,9 @@ natively and through GitHub.
 
 The non-blocking alignment is documentation wording corrected by this slice and
 two non-authoritative Python module docstrings recorded for later lawful code
-work. No production, migration, RLS, grant, replay, or verifier defect was found.
-G16M remains **Closed**.
+work. Those two module-docstring drifts were later resolved by G16O. No
+production, migration, RLS, grant, replay, or verifier defect was found. G16M
+remains **Closed**.
 
 ## 3. Relationship to G15 and G16A–G16M
 
@@ -133,7 +134,8 @@ authorization intent is exactly `sign_up`, and normalized-email uniqueness means
 still describes “AuthDB-1 mappings” although each contains G16M additions. These
 module docstrings are non-authoritative drift; G16N does not modify Python. A
 future runtime slice that lawfully changes those paths must use current
-authentication-persistence/foundation wording.
+authentication-persistence/foundation wording. Those two exact module-docstring
+drifts were later resolved by G16O without changing this decision-time record.
 
 ## 6. Why direct AuthDB-2B implementation is not yet approved
 
@@ -680,7 +682,7 @@ begin as migration login and verify
   users in lexical order and repeat preconditions
 → add four sign-in columns and the active-order index
 → replace exact attempt failure/linkage constraints
-→ replace exact audit name/reason/intent/subject-link constraints
+→ replace exact audit name/reason/intent/attempt/subject-links constraints
 → grant three exact ACL groups
 → SET LOCAL ROLE gmi_auth_function_owner
 → create the exact sign-in/session function
@@ -859,3 +861,15 @@ No feature branch is pushed. No PR, merge commit, force push, tag, Release,
 asset, or repository-metadata action occurs. No implementation prompt is
 generated. Delivery was authorized, but no executable tag or Release contract
 was part of this slice.
+
+## 36. Later G16O implementation relationship
+
+[G16O](phase_6g_g16o_existing_binding_sign_in_repeat_application_session_hard_cap_foundation.md)
+later implements exactly the frozen hard-cap first sub-slice as linear child
+`g16n0007`. G16N remains the Closed exact planning authority and its
+decision-time planning-only and module-docstring drift records remain historical;
+G16O records both docstring drifts as resolved. The implemented audit migration
+order is aligned to the exact constraint list: name, reason, intent, attempt,
+subject-links. Stable least-recently-seen eviction remains descriptive,
+unapproved, unimplemented, not started, and without a revision or final phase
+number. The current application remains filesystem-backed 30/30.

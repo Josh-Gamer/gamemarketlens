@@ -155,6 +155,18 @@ business tables, 65 columns, 30 indexes, 25 policies, and seven production
 functions; the application remains filesystem-backed at exactly 30 operations
 and 30 health capabilities. All AuthDB-2B implementation remains unapproved,
 unimplemented, and not started.
+[Phase 6G-G16O](docs/phase_6g_g16o_existing_binding_sign_in_repeat_application_session_hard_cap_foundation.md)
+later implements exactly G16N's hard-cap first sub-slice as an uncomposed
+database/persistence foundation: linear head `g16n0007`, existing-binding
+sign-in, repeat application-session issuance, durable replay, verified-email
+snapshot refresh, and a hard maximum of ten active sessions with no eviction.
+Current head has seven revisions, six business tables, 69 columns, 31 indexes,
+25 policies, and eight production functions. G16O adds no Auth0, BFF,
+Cookie/CSRF, route, health capability, automatic eviction, or current-application
+PostgreSQL composition; the product remains filesystem-backed at exactly 30
+operations and 30 health capabilities. Stable least-recently-seen eviction
+remains unapproved, unimplemented, not started, and without a revision or final
+phase number.
 [Phase 6G-G13](docs/phase_6g_g13_v1_0_product_scope_local_first_operating_model_and_post_v1_hosted_postgresql_direction_freeze.md)
 is closed, retained historical planning authority and is superseded only for
 current v1.0 planning. The shipped product remains the unchanged local 30-operation/

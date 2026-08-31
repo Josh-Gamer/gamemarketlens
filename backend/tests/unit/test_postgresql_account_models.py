@@ -114,6 +114,7 @@ EXPECTED_INDEXES = {
     "external_identities": {"ix_external_identities_user_id"},
     "application_sessions": {
         "ix_application_sessions_absolute_expires_at",
+        "ix_application_sessions_user_active_order",
         "ix_application_sessions_user_absolute_expiry",
         "ix_application_sessions_user_id",
     },
@@ -235,6 +236,20 @@ def test_relational_names_uniqueness_and_indexes_are_exact() -> None:
         if constraint.name == "uq_application_sessions_session_token_hash"
     )
     assert tuple(session_unique.columns.keys()) == ("session_token_hash",)
+    active_order = next(
+        index
+        for index in session_table.indexes
+        if index.name == "ix_application_sessions_user_active_order"
+    )
+    assert tuple(active_order.columns.keys()) == (
+        "user_id",
+        "last_seen_at",
+        "created_at",
+        "session_id",
+    )
+    assert str(active_order.dialect_options["postgresql"]["where"]) == (
+        "revoked_at IS NULL"
+    )
 
 
 def test_checks_cover_hash_width_and_bounded_json_object() -> None:

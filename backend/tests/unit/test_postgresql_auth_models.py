@@ -7,6 +7,7 @@ from sqlalchemy.orm import RelationshipProperty
 from game_market_intel.storage.postgresql import (
     AUTH_DIGEST_BYTE_LENGTH,
     AUTHENTICATION_CONTROL_SINGLETON_ID,
+    EXISTING_BINDING_SIGN_IN_FAILURE_CATEGORIES,
     OIDC_AUTHORIZATION_FAILURE_CATEGORIES,
     POSTGRESQL_METADATA,
     SEALED_PKCE_ENVELOPE_BYTE_LENGTH,
@@ -35,6 +36,9 @@ def test_auth_mappings_have_exact_tables_and_columns() -> None:
         "normalized_email_conflict",
         "account_unavailable",
         "session_issuance_conflict",
+        "sign_in_intent_rejected",
+        "identity_not_found",
+        "session_capacity_reached",
     )
     assert SELF_REGISTRATION_ACTIVATION_FAILURE_CATEGORIES == (
         "registration_paused",
@@ -43,6 +47,14 @@ def test_auth_mappings_have_exact_tables_and_columns() -> None:
         "normalized_email_conflict",
         "account_unavailable",
         "session_issuance_conflict",
+    )
+    assert EXISTING_BINDING_SIGN_IN_FAILURE_CATEGORIES == (
+        "sign_in_intent_rejected",
+        "identity_not_found",
+        "account_unavailable",
+        "normalized_email_conflict",
+        "session_issuance_conflict",
+        "session_capacity_reached",
     )
     expected = {
         "authentication_control_state": (
@@ -76,6 +88,10 @@ def test_auth_mappings_have_exact_tables_and_columns() -> None:
             "activation_external_identity_id",
             "activation_session_id",
             "activation_replay_digest",
+            "sign_in_user_id",
+            "sign_in_external_identity_id",
+            "sign_in_session_id",
+            "sign_in_replay_digest",
         ),
         "security_audit_events": (
             "security_audit_event_id",
@@ -126,7 +142,10 @@ def test_attempt_indexes_uniques_checks_and_binary_types_are_exact() -> None:
     assert "octet_length(sealed_pkce_verifier) = 61" in checks
     assert "get_byte(sealed_pkce_verifier, 0) = 1" in checks
     assert "octet_length(activation_replay_digest) = 32" in checks
+    assert "octet_length(sign_in_replay_digest) = 32" in checks
     assert "activation_user_id IS NOT NULL" in checks
+    assert "sign_in_user_id IS NOT NULL" in checks
+    assert "intent IN ('sign_up', 'operator_step_up')" in checks
     for column in (
         "handle_digest",
         "state_digest",
