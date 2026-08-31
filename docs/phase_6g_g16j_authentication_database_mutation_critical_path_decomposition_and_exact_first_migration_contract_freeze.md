@@ -1183,3 +1183,12 @@ audit, one ACL group, and one runtime EXECUTE. G16J's AuthDB-1 design and broad
 decomposition remain unchanged. G16T creates no runtime, provider service,
 Auth0/BFF/Cookie/CSRF behavior, or application composition; current head remains
 `g16r0009` and AuthDB-3C/4 remain future.
+
+## 45. Later G16U AuthDB-3B implementation
+
+[G16U](phase_6g_g16u_application_session_rotation_runtime_foundation.md)
+later implements G16T's exact contract at `g16t0010` as an uncomposed
+function-only same-row rotation foundation. G16J's AuthDB-1 decisions and broad
+decomposition remain unchanged. G16U adds no provider service,
+Auth0/BFF/Cookie/CSRF behavior, or application composition; AuthDB-3C and
+AuthDB-4 remain future.

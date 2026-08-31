@@ -784,3 +784,11 @@ rotation with unchanged session UUID/active count, old/new digest proof, no
 expected-counter input, no grace, exact lock/audit/ACL/downgrade semantics, and
 future PostgreSQL acceptance. G16R remains Closed; AuthDB-3A remains implemented
 by G16S; AuthDB-3C remains deferred. G16T creates no runtime.
+
+## 42. Later G16U AuthDB-3B implementation relationship
+
+[G16U](phase_6g_g16u_application_session_rotation_runtime_foundation.md)
+later implements G16T's exact AuthDB-3B contract at `g16t0010`. G16R remains
+Closed planning: AuthDB-3A is implemented by G16S, AuthDB-3B is implemented by
+G16U, and AuthDB-3C remains deferred. Rotation shares the per-user session-set
+lock with touch/revoke but adds no service, route, Cookie, or provider runtime.

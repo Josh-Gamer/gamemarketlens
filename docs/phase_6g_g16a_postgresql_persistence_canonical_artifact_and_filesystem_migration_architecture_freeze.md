@@ -742,3 +742,11 @@ contract, one audit/ACL/EXECUTE delta, no grace, and guarded downgrade. It
 creates no revision or runtime and leaves G16A's canonical-artifact,
 filesystem-migration, cutover, backup/restore/PITR, and deployment authority
 unchanged. The application remains filesystem-backed 30/30.
+
+## Later G16U subordinate rotation implementation relationship
+
+[G16U](phase_6g_g16u_application_session_rotation_runtime_foundation.md)
+later implements that exact contract at linear head `g16t0010`. It adds one
+uncomposed function-only same-row rotation operation and changes no canonical-
+artifact, filesystem-migration, cutover, backup/restore/PITR, deployment, or
+FastAPI composition authority. The application remains filesystem-backed 30/30.

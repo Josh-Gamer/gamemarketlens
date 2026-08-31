@@ -935,3 +935,12 @@ Release, asset, repository-metadata mutation, runtime implementation prompt, or
 automatic start of AuthDB-3B runtime.
 
 Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## 47. Later G16U implementation relationship
+
+[G16U](phase_6g_g16u_application_session_rotation_runtime_foundation.md)
+later implements this exact closed planning contract at linear head `g16t0010`:
+one hardened function-only same-row rotation, provider-neutral Python records,
+one `session_rotated` audit, the exact ACL/EXECUTE delta, no grace or replay
+reconstruction, guarded downgrade, PostgreSQL 18.6 acceptance, and no FastAPI
+composition. G16T remains Closed planning. AuthDB-3C and AuthDB-4 remain future.

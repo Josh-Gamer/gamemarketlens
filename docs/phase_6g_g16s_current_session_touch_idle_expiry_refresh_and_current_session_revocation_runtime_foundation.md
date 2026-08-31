@@ -284,3 +284,12 @@ same-row rotation. G16S remains Closed and unchanged at current head
 G16T does not modify G16S source, migration, tests, verifier, evidence, or
 30/30 preservation. Rotation runtime remains separately unapproved,
 unimplemented, and not started; AuthDB-3C and AuthDB-4 remain future.
+
+## 42. Later G16U application-session rotation implementation relationship
+
+[G16U](phase_6g_g16u_application_session_rotation_runtime_foundation.md)
+later implements the exact G16T contract as linear child `g16t0010`. G16S
+remains Closed and its touch/coalescing/idle-refresh/local-revocation semantics
+remain unchanged. Rotation and G16S mutations serialize through the shared
+per-user session-set lock and re-read the current digest/state after waiting.
+AuthDB-3C and AuthDB-4 remain future.

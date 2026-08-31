@@ -27,6 +27,9 @@ from sqlalchemy.orm import Session
 from sqlalchemy.sql.selectable import TextualSelect
 
 from game_market_intel.storage.auth import (
+    ApplicationSessionRotationOutcome,
+    ApplicationSessionRotationRequest,
+    ApplicationSessionRotationResult,
     CurrentApplicationSessionRevocationOutcome,
     CurrentApplicationSessionRevocationRequest,
     CurrentApplicationSessionRevocationResult,
@@ -113,6 +116,15 @@ _SIGN_IN_KEYS = (
     "absolute_expires_at",
     "replayed",
 )
+_ROTATE_KEYS = (
+    "outcome",
+    "user_id",
+    "session_id",
+    "last_seen_at",
+    "idle_expires_at",
+    "absolute_expires_at",
+    "rotation_counter",
+)
 _TOUCH_KEYS = (
     "outcome",
     "user_id",
@@ -127,6 +139,46 @@ _REVOKE_KEYS = (
     "session_id",
     "revoked_at",
     "revocation_reason",
+)
+
+_ROTATE_STATEMENT = (
+    text(
+        """
+SELECT * FROM gmi.rotate_application_session(
+    :p_expected_user_id,
+    :p_current_session_id,
+    :p_current_session_token_hash,
+    :p_new_session_token_hash,
+    :p_user_session_set_lock_key,
+    :p_new_session_digest_lock_key,
+    :p_safe_client_metadata,
+    :p_observed_at,
+    :p_session_rotated_event_id,
+    :p_correlation_id
+)
+"""
+    )
+    .bindparams(
+        bindparam("p_expected_user_id", type_=POSTGRESQL_UUID(as_uuid=True)),
+        bindparam("p_current_session_id", type_=POSTGRESQL_UUID(as_uuid=True)),
+        bindparam("p_current_session_token_hash", type_=LargeBinary()),
+        bindparam("p_new_session_token_hash", type_=LargeBinary()),
+        bindparam("p_user_session_set_lock_key", type_=BigInteger()),
+        bindparam("p_new_session_digest_lock_key", type_=BigInteger()),
+        bindparam("p_safe_client_metadata", type_=JSONB()),
+        bindparam("p_observed_at", type_=DateTime(timezone=True)),
+        bindparam("p_session_rotated_event_id", type_=POSTGRESQL_UUID(as_uuid=True)),
+        bindparam("p_correlation_id", type_=POSTGRESQL_UUID(as_uuid=True)),
+    )
+    .columns(
+        outcome=Text(),
+        user_id=POSTGRESQL_UUID(as_uuid=True),
+        session_id=POSTGRESQL_UUID(as_uuid=True),
+        last_seen_at=DateTime(timezone=True),
+        idle_expires_at=DateTime(timezone=True),
+        absolute_expires_at=DateTime(timezone=True),
+        rotation_counter=Integer(),
+    )
 )
 
 _TOUCH_STATEMENT = (
@@ -658,6 +710,28 @@ def _project_revoke(row: RowMapping) -> CurrentApplicationSessionRevocationResul
     )
 
 
+def _project_rotation(row: RowMapping) -> ApplicationSessionRotationResult:
+    raw_outcome = row["outcome"]
+    if type(raw_outcome) is not str or raw_outcome not in (
+        "rotated",
+        "unavailable",
+    ):
+        raise PersistenceValidationError()
+    return ApplicationSessionRotationResult(
+        outcome=cast(ApplicationSessionRotationOutcome, raw_outcome),
+        user_id=_optional_uuid(row["user_id"]),
+        session_id=_optional_uuid(row["session_id"]),
+        last_seen_at=_optional_utc(row["last_seen_at"]),
+        idle_expires_at=_optional_utc(row["idle_expires_at"]),
+        absolute_expires_at=_optional_utc(row["absolute_expires_at"]),
+        rotation_counter=(
+            None
+            if row["rotation_counter"] is None
+            else _integer(row["rotation_counter"], minimum=1, maximum=2_147_483_647)
+        ),
+    )
+
+
 def _validate_key_id(value: object) -> str:
     if type(value) is not str or _KEY_ID.fullmatch(value) is None:
         raise PersistenceValidationError()
@@ -733,6 +807,31 @@ class PostgresqlAuthPersistenceGateway:
             },
             _SIGN_IN_KEYS,
             _project_sign_in,
+        )
+
+    def rotate_application_session(
+        self,
+        request: ApplicationSessionRotationRequest,
+    ) -> ApplicationSessionRotationResult:
+        self._active_guard()
+        if type(request) is not ApplicationSessionRotationRequest:
+            raise PersistenceValidationError()
+        return self._one(
+            _ROTATE_STATEMENT,
+            {
+                "p_expected_user_id": request.expected_user_id,
+                "p_current_session_id": request.current_session_id,
+                "p_current_session_token_hash": request.current_session_token_hash,
+                "p_new_session_token_hash": request.new_session_token_hash,
+                "p_user_session_set_lock_key": request.user_session_set_lock_key,
+                "p_new_session_digest_lock_key": (request.new_session_digest_lock_key),
+                "p_safe_client_metadata": dict(request.safe_client_metadata),
+                "p_observed_at": request.observed_at,
+                "p_session_rotated_event_id": request.session_rotated_event_id,
+                "p_correlation_id": request.correlation_id,
+            },
+            _ROTATE_KEYS,
+            _project_rotation,
         )
 
     def touch_current_application_session(

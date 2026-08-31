@@ -90,17 +90,17 @@ revocation. It created no migration or runtime at planning closure.
 [Phase 6G-G16R.1](docs/phase_6g_g16r_1_security_audit_provider_alias_contract_correction_and_authdb_3a_runtime_readiness_alignment.md)
 later corrected both planned audit rows to exact `provider_alias = 'auth0'`.
 [Phase 6G-G16S](docs/phase_6g_g16s_current_session_touch_idle_expiry_refresh_and_current_session_revocation_runtime_foundation.md)
-now implements that corrected contract at current head `g16r0009` as a
+implements that corrected contract at its `g16r0009` head as a
 function-only, uncomposed database/security foundation. The filesystem-backed
 30/30 product remains unchanged; no login, browser session, Cookie/CSRF,
 Auth0, React account UX, or FastAPI PostgreSQL composition is shipped.
 [Phase 6G-G16T](docs/phase_6g_g16t_application_session_rotation_critical_path_decomposition_and_exact_migration_contract_freeze.md)
-now closes only the docs-only AuthDB-3B exact planning contract for future
-in-place same-row rotation. Current implemented database foundation still ends
-at G16S head `g16r0009`; `g16t0010` and
-`gmi.rotate_application_session` do not exist. No login, browser session,
+closes the docs-only AuthDB-3B exact planning contract for in-place same-row
+rotation. [Phase 6G-G16U](docs/phase_6g_g16u_application_session_rotation_runtime_foundation.md)
+implements that exact contract at current head `g16t0010` as a function-only,
+uncomposed database/security foundation. No login, browser session,
 Cookie/CSRF, Auth0, React account UX, or FastAPI PostgreSQL composition is
-shipped.
+shipped; the filesystem-backed 30/30 application remains current.
 [G13](docs/phase_6g_g13_v1_0_product_scope_local_first_operating_model_and_post_v1_hosted_postgresql_direction_freeze.md)
 is retained as closed historical planning authority. The current shipped product
 remains the local runtime documented below; G15 planning is not implementation.
@@ -770,3 +770,9 @@ five-minute coalescing and bounded idle refresh, plus local current-session
 revocation with `user_logout`. It remains an uncomposed backend/database-
 security foundation. The current product remains filesystem-backed 30/30 and
 exposes none of these operations through FastAPI.
+
+Phase 6G-G16U implements G16T's exact AuthDB-3B contract at current Alembic
+head `g16t0010`: one function-only in-place same-row session rotation with no
+old-digest grace or replay reconstruction. The current product remains
+filesystem-backed 30/30 and exposes no authentication operation through
+FastAPI. See the [G16U authority](docs/phase_6g_g16u_application_session_rotation_runtime_foundation.md).

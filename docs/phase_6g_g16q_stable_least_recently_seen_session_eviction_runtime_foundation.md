@@ -272,3 +272,12 @@ later implements the corrected first AuthDB-3 slice as linear child
 `g16r0009`. Touch and local revocation reuse G16Q's per-user session-set lock
 domain and preserve stable count-ten eviction, deterministic victim selection,
 terminal-event ownership, and v1/v2 replay. G16Q remains Closed.
+
+## 44. Later G16U rotation compatibility relationship
+
+[G16U](phase_6g_g16u_application_session_rotation_runtime_foundation.md)
+later implements G16T's same-row rotation contract at `g16t0010`. Rotation
+reuses G16Q's per-user session-set lock and a distinct new-digest lock, changes
+no active-session count, and preserves the hard maximum of ten, stable victim
+ordering, single-victim eviction, and historical sign-in replay. G16Q remains
+Closed.

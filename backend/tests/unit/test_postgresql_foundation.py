@@ -45,9 +45,9 @@ def _secret_url(value: str) -> SecretStr:
     return SecretStr(value)
 
 
-def test_current_foundation_revision_inventory_is_g16s() -> None:
-    assert EXPECTED_ALEMBIC_HEAD == "g16r0009"
-    assert EXPECTED_REVISION_COUNT == 9
+def test_current_foundation_revision_inventory_is_g16u() -> None:
+    assert EXPECTED_ALEMBIC_HEAD == "g16t0010"
+    assert EXPECTED_REVISION_COUNT == 10
 
 
 def test_metadata_foundation_has_exact_account_tables_and_is_deterministic() -> None:

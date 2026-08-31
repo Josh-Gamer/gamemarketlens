@@ -582,8 +582,9 @@ flowchart LR
     Q --> R["G16R AuthDB-3 split + future g16r0009 3A contract<br/>Closed planning / no runtime"]
     R --> R1["G16R.1 exact audit provider-alias correction<br/>Closed docs-only correction / no runtime"]
     R1 --> S["G16S g16r0009 AuthDB-3A touch/revoke<br/>implemented / uncomposed"]
-    S --> T["G16T future g16t0010 AuthDB-3B rotation contract<br/>Closed planning / no runtime"]
-    T --> A3["AuthDB-3B runtime + 3C own-session set<br/>unapproved / unimplemented"]
+    S --> T["G16T g16t0010 AuthDB-3B rotation contract<br/>Closed planning"]
+    T --> U["G16U g16t0010 same-row rotation<br/>implemented / uncomposed"]
+    U --> A3["AuthDB-3C own-session set<br/>future / unimplemented"]
     A3 --> A4["AuthDB-4 provider events, account lifecycle,<br/>and operator controls<br/>unapproved / unimplemented"]
     A4 --> SVC["Provider-neutral auth services<br/>future / unimplemented"]
     SVC --> ADAPTER["Auth0 adapter<br/>future / unimplemented"]
@@ -652,12 +653,13 @@ planning. [G16R.1](phase_6g_g16r_1_security_audit_provider_alias_contract_correc
 later corrects only the two future audit rows to exact
 `provider_alias = 'auth0'`; the non-null column/mapping, provider constraint,
 five-constraint rebuild set, and inventory remain unchanged. G16S later
-implements the corrected 3A contract at current head `g16r0009` as an
-uncomposed foundation. [G16T](phase_6g_g16t_application_session_rotation_critical_path_decomposition_and_exact_migration_contract_freeze.md)
-then closes the exact future `g16t0010` in-place same-row rotation contract as
-planning only. The current runtime graph gains no rotation node:
-`g16t0010`, its function, AuthDB-3C/4, provider-neutral services, Auth0
-integration, BFF composition, and React account UX remain unimplemented.
+implements the corrected 3A contract at `g16r0009` as an uncomposed foundation.
+[G16T](phase_6g_g16t_application_session_rotation_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+then closes the exact `g16t0010` in-place same-row rotation contract as planning.
+[G16U](phase_6g_g16u_application_session_rotation_runtime_foundation.md)
+implements that exact function-only contract at current head `g16t0010` without
+adding a FastAPI edge. AuthDB-3C/4, provider-neutral services, Auth0 integration,
+BFF composition, and React account UX remain future.
 Source-method planning stays a parallel track.
 
 ## Delivery layers
@@ -2614,5 +2616,17 @@ revocation with `user_logout`. Both reuse G16Q's per-user session-set lock and
 write exact `provider_alias = 'auth0'` audit rows only for persisted mutations.
 The 25 FORCE-RLS policies and all current application edges are unchanged.
 There is deliberately no edge from FastAPI to the auth Session family and no
-React, Auth0, Cookie, CSRF, or provider-network node. AuthDB-3B, AuthDB-3C, and
-AuthDB-4 remain future unapproved work.
+React, Auth0, Cookie, CSRF, or provider-network node.
+
+## G16U application-session rotation foundation — implemented, uncomposed
+
+[G16U](phase_6g_g16u_application_session_rotation_runtime_foundation.md)
+advances the single database head to `g16t0010` and implements one hardened auth
+function-gateway operation for in-place same-row application-session rotation.
+It preserves the session UUID and active count, replaces only the digest and
+four bounded lifecycle/metadata values, increments the server-owned counter,
+provides no old-digest grace or replay reconstruction, and appends exact
+`session_rotated` with `provider_alias = 'auth0'`. G16Q capacity/eviction and
+G16S touch/revoke share the per-user session-set lock domain. The graph adds no
+FastAPI, React, Auth0, Cookie, CSRF, or provider-network edge. AuthDB-3C and
+AuthDB-4 remain future.

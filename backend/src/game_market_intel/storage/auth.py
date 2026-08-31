@@ -26,6 +26,7 @@ type VerifiedSelfRegistrationActivationOutcome = Literal["activated", "unavailab
 type ExistingBindingSignInSessionOutcome = Literal["issued", "unavailable"]
 type CurrentApplicationSessionTouchOutcome = Literal["available", "unavailable"]
 type CurrentApplicationSessionRevocationOutcome = Literal["revoked", "unavailable"]
+type ApplicationSessionRotationOutcome = Literal["rotated", "unavailable"]
 type _JsonSafeScalar = str | int | float | bool | None
 
 _SIGNED_BIGINT_MIN = -(2**63)
@@ -509,6 +510,93 @@ class CurrentApplicationSessionRevocationResult:
 
 
 @dataclass(frozen=True, slots=True)
+class ApplicationSessionRotationRequest:
+    """Validated opaque inputs for one same-row session rotation."""
+
+    expected_user_id: UUID = field(repr=False)
+    current_session_id: UUID = field(repr=False)
+    current_session_token_hash: bytes = field(repr=False)
+    new_session_token_hash: bytes = field(repr=False)
+    user_session_set_lock_key: int = field(repr=False)
+    new_session_digest_lock_key: int = field(repr=False)
+    safe_client_metadata: Mapping[str, _JsonSafeScalar] = field(repr=False)
+    observed_at: datetime = field(repr=False)
+    session_rotated_event_id: UUID = field(repr=False)
+    correlation_id: UUID = field(repr=False)
+
+    def __post_init__(self) -> None:
+        for name in (
+            "expected_user_id",
+            "current_session_id",
+            "session_rotated_event_id",
+            "correlation_id",
+        ):
+            object.__setattr__(self, name, _uuid(getattr(self, name)))
+        for name in (
+            "current_session_token_hash",
+            "new_session_token_hash",
+        ):
+            object.__setattr__(self, name, _exact_bytes(getattr(self, name), 32))
+        if self.current_session_token_hash == self.new_session_token_hash:
+            raise ValueError("Session rotation digests must differ.")
+        for name in (
+            "user_session_set_lock_key",
+            "new_session_digest_lock_key",
+        ):
+            object.__setattr__(self, name, _signed_bigint(getattr(self, name)))
+        object.__setattr__(
+            self,
+            "safe_client_metadata",
+            _safe_client_metadata(self.safe_client_metadata),
+        )
+        object.__setattr__(self, "observed_at", _utc(self.observed_at))
+
+
+@dataclass(frozen=True, slots=True)
+class ApplicationSessionRotationResult:
+    """Bounded same-row rotation or generic unavailable projection."""
+
+    outcome: ApplicationSessionRotationOutcome
+    user_id: UUID | None = field(repr=False)
+    session_id: UUID | None = field(repr=False)
+    last_seen_at: datetime | None
+    idle_expires_at: datetime | None
+    absolute_expires_at: datetime | None
+    rotation_counter: int | None
+
+    def __post_init__(self) -> None:
+        identifiers = (self.user_id, self.session_id)
+        timestamps = (
+            self.last_seen_at,
+            self.idle_expires_at,
+            self.absolute_expires_at,
+        )
+        if self.outcome == "rotated":
+            if any(value is None for value in identifiers + timestamps):
+                raise ValueError("Rotated session result must be complete.")
+            for value in identifiers:
+                _uuid(value)  # type: ignore[arg-type]
+            for name in (
+                "last_seen_at",
+                "idle_expires_at",
+                "absolute_expires_at",
+            ):
+                object.__setattr__(self, name, _utc(getattr(self, name)))
+            if (
+                type(self.rotation_counter) is not int
+                or not 1 <= self.rotation_counter <= 2_147_483_647
+            ):
+                raise ValueError("Session rotation counter is invalid.")
+        elif self.outcome == "unavailable":
+            if any(value is not None for value in identifiers + timestamps) or (
+                self.rotation_counter is not None
+            ):
+                raise ValueError("Unavailable rotation result must be empty.")
+        else:
+            raise ValueError("Session rotation outcome is invalid.")
+
+
+@dataclass(frozen=True, slots=True)
 class OidcAuthorizationAttemptCreateResult:
     """Safe result of creating or exactly replaying one authorization attempt."""
 
@@ -610,6 +698,11 @@ class OidcAuthorizationAttemptCleanupResult:
 
 
 class AuthPersistenceGateway(Protocol):
+    def rotate_application_session(
+        self,
+        request: ApplicationSessionRotationRequest,
+    ) -> ApplicationSessionRotationResult: ...
+
     def touch_current_application_session(
         self,
         request: CurrentApplicationSessionTouchRequest,

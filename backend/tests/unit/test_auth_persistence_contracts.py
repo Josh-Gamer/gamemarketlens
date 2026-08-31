@@ -8,6 +8,8 @@ import pytest
 
 import game_market_intel.storage.auth as auth
 from game_market_intel.storage.auth import (
+    ApplicationSessionRotationRequest,
+    ApplicationSessionRotationResult,
     AuthPersistenceGateway,
     AuthPersistenceUnitOfWork,
     CurrentApplicationSessionRevocationRequest,
@@ -37,6 +39,7 @@ def test_protocol_surfaces_are_exact_and_function_only() -> None:
         "record_oidc_authorization_attempt_failure",
         "cleanup_oidc_authorization_attempts",
         "sign_in_existing_binding_and_issue_application_session",
+        "rotate_application_session",
         "touch_current_application_session",
         "revoke_current_application_session",
     }
@@ -136,6 +139,182 @@ def _revocation_request(
     }
     values.update(overrides)
     return CurrentApplicationSessionRevocationRequest(**values)  # type: ignore[arg-type]
+
+
+def _rotation_request(**overrides: object) -> ApplicationSessionRotationRequest:
+    values: dict[str, object] = {
+        "expected_user_id": uuid4(),
+        "current_session_id": uuid4(),
+        "current_session_token_hash": bytes(bytearray(b"o" * 32)),
+        "new_session_token_hash": bytes(bytearray(b"n" * 32)),
+        "user_session_set_lock_key": 0,
+        "new_session_digest_lock_key": 1,
+        "safe_client_metadata": {
+            "client_kind": "browser",
+            "browser_family": "chrome",
+            "operating_system_family": "windows",
+        },
+        "observed_at": datetime(2026, 9, 1, 12, 0, tzinfo=UTC),
+        "session_rotated_event_id": uuid4(),
+        "correlation_id": uuid4(),
+    }
+    values.update(overrides)
+    return ApplicationSessionRotationRequest(**values)  # type: ignore[arg-type]
+
+
+def test_rotation_records_are_exact_private_frozen_slotted_and_defensive() -> None:
+    assert tuple(
+        field_.name for field_ in fields(ApplicationSessionRotationRequest)
+    ) == (
+        "expected_user_id",
+        "current_session_id",
+        "current_session_token_hash",
+        "new_session_token_hash",
+        "user_session_set_lock_key",
+        "new_session_digest_lock_key",
+        "safe_client_metadata",
+        "observed_at",
+        "session_rotated_event_id",
+        "correlation_id",
+    )
+    assert all(
+        field_.repr is False for field_ in fields(ApplicationSessionRotationRequest)
+    )
+    assert tuple(
+        field_.name for field_ in fields(ApplicationSessionRotationResult)
+    ) == (
+        "outcome",
+        "user_id",
+        "session_id",
+        "last_seen_at",
+        "idle_expires_at",
+        "absolute_expires_at",
+        "rotation_counter",
+    )
+    old_digest = bytes(bytearray(b"o" * 32))
+    new_digest = bytes(bytearray(b"n" * 32))
+    metadata = {"client_kind": "browser", "browser_family": "chrome"}
+    request = _rotation_request(
+        current_session_token_hash=old_digest,
+        new_session_token_hash=new_digest,
+        user_session_set_lock_key=-(2**63),
+        new_session_digest_lock_key=2**63 - 1,
+        safe_client_metadata=metadata,
+        observed_at=datetime(2026, 9, 1, 20, 0, tzinfo=timezone(timedelta(hours=8))),
+    )
+    metadata["browser_family"] = "firefox"
+    assert request.current_session_token_hash == old_digest
+    assert request.current_session_token_hash is not old_digest
+    assert request.new_session_token_hash == new_digest
+    assert request.new_session_token_hash is not new_digest
+    assert dict(request.safe_client_metadata) == {
+        "client_kind": "browser",
+        "browser_family": "chrome",
+    }
+    assert request.observed_at.tzinfo is UTC
+    assert not hasattr(request, "__dict__")
+    assert repr(request) == "ApplicationSessionRotationRequest()"
+    with pytest.raises(FrozenInstanceError):
+        request.observed_at = datetime.now(UTC)  # type: ignore[misc]
+
+
+@pytest.mark.parametrize(
+    ("field_name", "invalid"),
+    (
+        ("expected_user_id", "not-a-uuid"),
+        ("current_session_id", "not-a-uuid"),
+        ("current_session_token_hash", bytearray(b"o" * 32)),
+        ("current_session_token_hash", b"short"),
+        ("new_session_token_hash", memoryview(b"n" * 32)),
+        ("new_session_token_hash", b"short"),
+        ("new_session_token_hash", b"o" * 32),
+        ("user_session_set_lock_key", True),
+        ("new_session_digest_lock_key", False),
+        ("user_session_set_lock_key", -(2**63) - 1),
+        ("new_session_digest_lock_key", 2**63),
+        ("observed_at", datetime(2026, 9, 1)),
+        ("safe_client_metadata", {"client_kind": "native"}),
+        ("safe_client_metadata", {"client_kind": "browser", "extra": "value"}),
+        (
+            "safe_client_metadata",
+            {"client_kind": "browser", "browser_family": "netscape"},
+        ),
+        (
+            "safe_client_metadata",
+            {"client_kind": "browser", "operating_system_family": "beos"},
+        ),
+        (
+            "safe_client_metadata",
+            {"client_kind": "browser", "browser_family": {}},
+        ),
+        ("safe_client_metadata", {"client_kind": "browser" * 200}),
+    ),
+)
+def test_rotation_request_rejects_noncanonical_or_unbounded_inputs(
+    field_name: str,
+    invalid: object,
+) -> None:
+    with pytest.raises(ValueError):
+        _rotation_request(**{field_name: invalid})
+
+
+def test_rotation_result_invariants_and_utc_normalization_are_exact() -> None:
+    observed = datetime(2026, 9, 1, 20, 0, tzinfo=timezone(timedelta(hours=8)))
+    for counter in (1, 2_147_483_647):
+        result = ApplicationSessionRotationResult(
+            outcome="rotated",
+            user_id=uuid4(),
+            session_id=uuid4(),
+            last_seen_at=observed,
+            idle_expires_at=observed + timedelta(hours=12),
+            absolute_expires_at=observed + timedelta(days=30),
+            rotation_counter=counter,
+        )
+        assert result.last_seen_at is not None and result.last_seen_at.tzinfo is UTC
+        assert not hasattr(result, "__dict__")
+
+    unavailable = ApplicationSessionRotationResult(
+        outcome="unavailable",
+        user_id=None,
+        session_id=None,
+        last_seen_at=None,
+        idle_expires_at=None,
+        absolute_expires_at=None,
+        rotation_counter=None,
+    )
+    assert unavailable.outcome == "unavailable"
+
+    for invalid_counter in (True, 0, -1, 2_147_483_648, None):
+        with pytest.raises(ValueError):
+            ApplicationSessionRotationResult(
+                outcome="rotated",
+                user_id=uuid4(),
+                session_id=uuid4(),
+                last_seen_at=observed,
+                idle_expires_at=observed + timedelta(hours=12),
+                absolute_expires_at=observed + timedelta(days=30),
+                rotation_counter=invalid_counter,
+            )
+    with pytest.raises(ValueError, match="empty"):
+        ApplicationSessionRotationResult(
+            outcome="unavailable",
+            user_id=uuid4(),
+            session_id=None,
+            last_seen_at=None,
+            idle_expires_at=None,
+            absolute_expires_at=None,
+            rotation_counter=None,
+        )
+    with pytest.raises(ValueError, match="outcome"):
+        ApplicationSessionRotationResult(
+            outcome="replayed",  # type: ignore[arg-type]
+            user_id=None,
+            session_id=None,
+            last_seen_at=None,
+            idle_expires_at=None,
+            absolute_expires_at=None,
+            rotation_counter=None,
+        )
 
 
 def test_current_session_touch_records_are_exact_private_and_defensive() -> None:

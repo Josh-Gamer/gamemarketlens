@@ -892,3 +892,12 @@ semantics, and future PostgreSQL acceptance. G16T creates no runtime and does
 not alter Model H, Auth0/BFF/Cookie/CSRF sequencing, conditional source
 portfolio, deployment, Gate 2, or the current filesystem-backed 30/30 product.
 Current database head remains `g16r0009`.
+
+## Later G16U application-session rotation implementation relationship
+
+[G16U](phase_6g_g16u_application_session_rotation_runtime_foundation.md)
+later implements G16T's exact AuthDB-3B contract at current head `g16t0010` as
+one function-only, same-row rotation foundation. G15's Model H, hosted-product,
+Auth0/BFF/Cookie/CSRF, source-portfolio, deployment, and Gate-2 authority remain
+unchanged. The current application remains filesystem-backed 30/30; AuthDB-3C
+and AuthDB-4 remain future.

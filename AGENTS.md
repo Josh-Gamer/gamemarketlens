@@ -2744,3 +2744,21 @@ current head remains `g16r0009`; future `g16t0010` does not exist. The current
 application remains filesystem-backed 30/30. AuthDB-3B runtime becomes
 separately eligible but remains unapproved, unimplemented, and not started;
 AuthDB-3C and AuthDB-4 remain future.
+
+## Phase 6G-G16U implementation relationship
+
+[Phase 6G-G16U](docs/phase_6g_g16u_application_session_rotation_runtime_foundation.md)
+implements G16T's exact AuthDB-3B contract as an uncomposed backend/database-
+security foundation at linear head `g16t0010`. Current head has 10 revisions,
+6 business tables, 69 columns, 31 indexes, 25 policies, 11 functions, 27
+auth-function-owner ACL groups, 9 auth-runtime EXECUTE signatures, 8 capability
+roles, 5 environment-login classes, 3 capability memberships, 5 environment-
+login memberships, 4 Engine/Session families, 16 auth failure categories, and
+14 audit event names. One function-only operation rotates the same session row
+and UUID, replaces the digest, increments the counter, refreshes last-seen/idle
+expiry within the absolute ceiling, writes exact `session_rotated` with
+`provider_alias = 'auth0'`, and provides no grace or replay reconstruction.
+The current application remains filesystem-backed at exactly 30 operations and
+30 health capabilities. G16U adds no provider-neutral token service, FastAPI
+composition, Auth0 adapter, BFF, Cookie, CSRF, or React account UX. AuthDB-3C
+and AuthDB-4 remain future.

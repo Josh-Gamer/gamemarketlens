@@ -15,6 +15,7 @@ from datetime import UTC, datetime, timedelta
 from functools import partial
 from pathlib import Path
 from threading import Event
+from time import monotonic, sleep
 from typing import Any, Final, Literal, cast
 from uuid import UUID, uuid4
 
@@ -50,6 +51,7 @@ from game_market_intel.storage.account_records import (
     UserRecord,
 )
 from game_market_intel.storage.auth import (
+    ApplicationSessionRotationRequest,
     CurrentApplicationSessionRevocationRequest,
     CurrentApplicationSessionTouchRequest,
     ExistingBindingSignInSessionRequest,
@@ -103,8 +105,8 @@ from game_market_intel.storage.pre_auth import (
 )
 
 EXPECTED_ALEMBIC_ROOT: Final = "g16b0001"
-EXPECTED_ALEMBIC_HEAD: Final = "g16r0009"
-EXPECTED_REVISION_COUNT: Final = 9
+EXPECTED_ALEMBIC_HEAD: Final = "g16t0010"
+EXPECTED_REVISION_COUNT: Final = 10
 EXPECTED_DOMAIN_TABLE_NAMES: Final = (
     "application_sessions",
     "authentication_control_state",
@@ -123,10 +125,10 @@ EXPECTED_DOMAIN_TABLE_COUNT: Final = len(EXPECTED_DOMAIN_TABLE_NAMES)
 MINIMUM_SERVER_VERSION_NUM: Final = 180006
 MAXIMUM_SERVER_VERSION_NUM: Final = 190000
 TASK_DATABASE_NAME_PATTERN: Final = re.compile(
-    r"^gmi_g16s_(?P<suffix>[0-9a-f]{12,32})$"
+    r"^gmi_g16u_(?P<suffix>[0-9a-f]{12,32})$"
 )
 TASK_ADMIN_NAME_PATTERN: Final = re.compile(
-    r"^gmi_g16s_admin_(?P<suffix>[0-9a-f]{12,32})$"
+    r"^gmi_g16u_admin_(?P<suffix>[0-9a-f]{12,32})$"
 )
 _TASK_ROLE_NAME_PATTERN: Final = re.compile(r"^[a-z][a-z0-9_]{0,62}$")
 BACKEND_ROOT: Final = Path(__file__).resolve().parents[2]
@@ -188,6 +190,7 @@ FailureCategory = Literal[
     "verified_activation_failed",
     "existing_binding_sign_in_failed",
     "current_session_lifecycle_failed",
+    "application_session_rotation_failed",
     "invitation_head_absence_failed",
     "invitation_nonempty_rejection_failed",
     "invitation_dependency_rejection_failed",
@@ -267,6 +270,7 @@ SAFE_FAILURE_CATEGORIES: Final[tuple[FailureCategory, ...]] = (
     "verified_activation_failed",
     "existing_binding_sign_in_failed",
     "current_session_lifecycle_failed",
+    "application_session_rotation_failed",
     "invitation_head_absence_failed",
     "invitation_nonempty_rejection_failed",
     "invitation_dependency_rejection_failed",
@@ -312,9 +316,9 @@ class SafeVerificationSummary:
     column_count: Literal[69] = 69
     index_count: Literal[31] = 31
     policy_count: Literal[25] = 25
-    function_count: Literal[10] = 10
-    auth_function_owner_acl_group_count: Literal[26] = 26
-    auth_runtime_execute_signature_count: Literal[8] = 8
+    function_count: Literal[11] = 11
+    auth_function_owner_acl_group_count: Literal[27] = 27
+    auth_runtime_execute_signature_count: Literal[9] = 9
     capability_role_count: Literal[8] = 8
     environment_login_count: Literal[5] = 5
     capability_membership_count: Literal[3] = 3
@@ -379,6 +383,7 @@ class SafeVerificationSummary:
     verified_activation_matrix: Literal["passed"] = "passed"
     stable_session_eviction_matrix: Literal["passed"] = "passed"
     current_session_lifecycle_matrix: Literal["passed"] = "passed"
+    application_session_rotation_matrix: Literal["passed"] = "passed"
     security_downgrade_reupgrade: Literal["passed"] = "passed"
     invitation_head_absence: Literal["passed"] = "passed"
     invitation_runtime_surface_absence: Literal["passed"] = "passed"
@@ -390,8 +395,8 @@ class SafeVerificationSummary:
     invitation_reupgrade_removal: Literal["passed"] = "passed"
     six_table_mapping_parity: Literal["passed"] = "passed"
     twenty_five_policy_matrix: Literal["passed"] = "passed"
-    ten_function_matrix: Literal["passed"] = "passed"
-    full_nine_revision_lifecycle: Literal["passed"] = "passed"
+    eleven_function_matrix: Literal["passed"] = "passed"
+    full_ten_revision_lifecycle: Literal["passed"] = "passed"
     invitation_cleanup: Literal["passed"] = "passed"
     unexpected_owner_rejection: Literal["passed"] = "passed"
     security_cleanup: Literal["passed"] = "passed"
@@ -492,6 +497,9 @@ class SafeVerificationSummary:
             "verified_activation_matrix": self.verified_activation_matrix,
             "stable_session_eviction_matrix": self.stable_session_eviction_matrix,
             "current_session_lifecycle_matrix": self.current_session_lifecycle_matrix,
+            "application_session_rotation_matrix": (
+                self.application_session_rotation_matrix
+            ),
             "security_downgrade_reupgrade": self.security_downgrade_reupgrade,
             "invitation_head_absence": self.invitation_head_absence,
             "invitation_runtime_surface_absence": (
@@ -509,8 +517,8 @@ class SafeVerificationSummary:
             "invitation_reupgrade_removal": self.invitation_reupgrade_removal,
             "six_table_mapping_parity": self.six_table_mapping_parity,
             "twenty_five_policy_matrix": self.twenty_five_policy_matrix,
-            "ten_function_matrix": self.ten_function_matrix,
-            "full_nine_revision_lifecycle": self.full_nine_revision_lifecycle,
+            "eleven_function_matrix": self.eleven_function_matrix,
+            "full_ten_revision_lifecycle": self.full_ten_revision_lifecycle,
             "invitation_cleanup": self.invitation_cleanup,
             "unexpected_owner_rejection": self.unexpected_owner_rejection,
             "security_cleanup": self.security_cleanup,
@@ -884,8 +892,8 @@ def _assert_task_cluster_ownership(
     url: URL,
     suffix: str,
 ) -> None:
-    expected_admin = f"gmi_g16s_admin_{suffix}"
-    expected_database = f"gmi_g16s_{suffix}"
+    expected_admin = f"gmi_g16u_admin_{suffix}"
+    expected_database = f"gmi_g16u_{suffix}"
     current_user = str(connection.exec_driver_sql("SELECT current_user").scalar_one())
     current_database = str(
         connection.exec_driver_sql("SELECT current_database()").scalar_one()
@@ -2186,6 +2194,7 @@ def _assert_revision_graph() -> None:
             "g16l0006",
             "g16n0007",
             "g16p0008",
+            "g16r0009",
             EXPECTED_ALEMBIC_HEAD,
         }
     ):
@@ -2198,6 +2207,7 @@ def _assert_revision_graph() -> None:
     activation_foundation = by_revision["g16l0006"]
     sign_in_foundation = by_revision["g16n0007"]
     eviction_foundation = by_revision["g16p0008"]
+    current_session_foundation = by_revision["g16r0009"]
     head = by_revision[EXPECTED_ALEMBIC_HEAD]
     if (
         root.down_revision is not None
@@ -2208,7 +2218,8 @@ def _assert_revision_graph() -> None:
         or activation_foundation.down_revision != "g16j0005"
         or sign_in_foundation.down_revision != "g16l0006"
         or eviction_foundation.down_revision != "g16n0007"
-        or head.down_revision != "g16p0008"
+        or current_session_foundation.down_revision != "g16p0008"
+        or head.down_revision != "g16r0009"
         or any(revision.is_branch_point for revision in revisions)
         or any(revision.is_merge_point for revision in revisions)
     ):
@@ -2937,10 +2948,13 @@ def _assert_security_ownership_and_grants(
                         "safe_client_metadata",
                     ),
                     "UPDATE": (
+                        "session_token_hash",
                         "last_seen_at",
                         "idle_expires_at",
                         "revoked_at",
                         "revocation_reason",
+                        "rotation_counter",
+                        "safe_client_metadata",
                     ),
                 },
                 "authentication_control_state": {
@@ -3244,6 +3258,10 @@ def _assert_rls_and_function_catalog(engine: Engine) -> None:
                 "revoke_current_application_session": (
                     "uuid, uuid, bytea, bigint, timestamp with time zone, uuid, uuid"
                 ),
+                "rotate_application_session": (
+                    "uuid, uuid, bytea, bytea, bigint, bigint, jsonb, "
+                    "timestamp with time zone, uuid, uuid"
+                ),
             }
             expected_result_fragments = {
                 "preauth_resolve_external_identity": (
@@ -3308,8 +3326,17 @@ def _assert_rls_and_function_catalog(engine: Engine) -> None:
                     "revoked_at timestamp with time zone",
                     "revocation_reason text",
                 ),
+                "rotate_application_session": (
+                    "outcome text",
+                    "user_id uuid",
+                    "session_id uuid",
+                    "last_seen_at timestamp with time zone",
+                    "idle_expires_at timestamp with time zone",
+                    "absolute_expires_at timestamp with time zone",
+                    "rotation_counter integer",
+                ),
             }
-            if len(functions) != 10:
+            if len(functions) != 11:
                 raise FoundationVerificationError("preauth_function_contracts_failed")
             for row in functions:
                 name = str(row[0])
@@ -3454,7 +3481,7 @@ def _expect_auth_downgrade_rejected(
                 _current_revision(connection) != (EXPECTED_ALEMBIC_HEAD,)
                 or tuple(sorted(inspect(connection).get_table_names(schema="gmi")))
                 != EXPECTED_DOMAIN_TABLE_NAMES
-                or _schema_function_count(connection) != 10
+                or _schema_function_count(connection) != 11
                 or _schema_policy_count(connection) != 25
             ):
                 raise FoundationVerificationError("migration_failed") from None
@@ -4958,6 +4985,82 @@ def _revoke_current_session(
     return (str(result.outcome), result.revoked_at, result.revocation_reason)
 
 
+def _rotation_request(
+    *,
+    user_id: UUID,
+    session_id: UUID,
+    old_digest: bytes,
+    new_digest: bytes,
+    observed_at: datetime,
+    user_lock_key: int,
+    digest_lock_key: int,
+    event_id: UUID | None = None,
+) -> ApplicationSessionRotationRequest:
+    return ApplicationSessionRotationRequest(
+        expected_user_id=user_id,
+        current_session_id=session_id,
+        current_session_token_hash=old_digest,
+        new_session_token_hash=new_digest,
+        user_session_set_lock_key=user_lock_key,
+        new_session_digest_lock_key=digest_lock_key,
+        safe_client_metadata={
+            "client_kind": "browser",
+            "browser_family": "other",
+            "operating_system_family": "other",
+        },
+        observed_at=observed_at,
+        session_rotated_event_id=event_id or uuid4(),
+        correlation_id=uuid4(),
+    )
+
+
+def _rotate_application_session(
+    runtime: _RoleSpecificRuntime,
+    request: ApplicationSessionRotationRequest,
+) -> tuple[
+    str,
+    UUID | None,
+    UUID | None,
+    datetime | None,
+    datetime | None,
+    datetime | None,
+    int | None,
+]:
+    with PostgresqlAuthPersistenceUnitOfWork(runtime.factories.auth) as unit:
+        result = unit.gateway.rotate_application_session(request)
+        unit.commit()
+    return (
+        str(result.outcome),
+        result.user_id,
+        result.session_id,
+        result.last_seen_at,
+        result.idle_expires_at,
+        result.absolute_expires_at,
+        result.rotation_counter,
+    )
+
+
+def _resolve_session(
+    runtime: _RoleSpecificRuntime,
+    digest: bytes,
+) -> PreAuthApplicationSessionProjection | None:
+    with PostgresqlPreAuthPersistenceUnitOfWork(
+        runtime.factories.pre_auth
+    ) as unit_of_work:
+        return unit_of_work.resolver.resolve_application_session(digest)
+
+
+def _expect_rotation_conflict(
+    runtime: _RoleSpecificRuntime,
+    request: ApplicationSessionRotationRequest,
+) -> None:
+    try:
+        _rotate_application_session(runtime, request)
+    except PersistenceConflictError:
+        return
+    raise FoundationVerificationError("application_session_rotation_failed")
+
+
 def _current_session_touch_request(
     *,
     user_id: UUID,
@@ -6348,6 +6451,1358 @@ def _verify_current_session_lifecycle(
         raise FoundationVerificationError(category) from None
     finally:
         _cleanup_activation_state(engine)
+
+
+def _verify_rotation_success_and_replay(
+    engine: Engine,
+    runtime: _RoleSpecificRuntime,
+) -> None:
+    category: FailureCategory = "application_session_rotation_failed"
+    now = datetime.now(UTC).replace(microsecond=0)
+    try:
+        for seed, role in ((211, "user"), (212, "operator_admin")):
+            _cleanup_activation_state(engine)
+            user_id, _identity_id = _seed_sign_in_identity(
+                engine, seed=seed, now=now, role=role
+            )
+            session_id, old_digest = _seed_sign_in_session(
+                engine, user_id=user_id, now=now, token_seed=seed
+            )
+            other_session, other_digest = _seed_sign_in_session(
+                engine, user_id=user_id, now=now, token_seed=seed + 10_000
+            )
+            new_digest = (seed + 20_000).to_bytes(4, "big") * 8
+            request = _rotation_request(
+                user_id=user_id,
+                session_id=session_id,
+                old_digest=old_digest,
+                new_digest=new_digest,
+                observed_at=now + timedelta(minutes=1),
+                user_lock_key=940_000 + seed,
+                digest_lock_key=950_000 + seed,
+            )
+            expected = (
+                "rotated",
+                user_id,
+                session_id,
+                request.observed_at,
+                request.observed_at + timedelta(hours=12),
+                now + timedelta(days=30),
+                1,
+            )
+            if _rotate_application_session(runtime, request) != expected:
+                raise FoundationVerificationError(category)
+
+            with engine.connect() as connection:
+                row = connection.execute(
+                    select(
+                        ApplicationSessionRow.user_id,
+                        ApplicationSessionRow.session_token_hash,
+                        ApplicationSessionRow.created_at,
+                        ApplicationSessionRow.last_seen_at,
+                        ApplicationSessionRow.idle_expires_at,
+                        ApplicationSessionRow.absolute_expires_at,
+                        ApplicationSessionRow.revoked_at,
+                        ApplicationSessionRow.revocation_reason,
+                        ApplicationSessionRow.rotation_counter,
+                        ApplicationSessionRow.safe_client_metadata,
+                    ).where(ApplicationSessionRow.session_id == session_id)
+                ).one()
+                other = connection.execute(
+                    select(
+                        ApplicationSessionRow.session_token_hash,
+                        ApplicationSessionRow.rotation_counter,
+                    ).where(ApplicationSessionRow.session_id == other_session)
+                ).one()
+                audit = connection.execute(
+                    select(
+                        SecurityAuditEventRow.occurred_at,
+                        SecurityAuditEventRow.event_name,
+                        SecurityAuditEventRow.outcome,
+                        SecurityAuditEventRow.reason_code,
+                        SecurityAuditEventRow.authorization_attempt_id,
+                        SecurityAuditEventRow.provider_alias,
+                        SecurityAuditEventRow.intent,
+                        SecurityAuditEventRow.correlation_id,
+                        SecurityAuditEventRow.subject_user_id,
+                        SecurityAuditEventRow.external_identity_id,
+                        SecurityAuditEventRow.application_session_id,
+                    ).where(
+                        SecurityAuditEventRow.security_audit_event_id
+                        == request.session_rotated_event_id
+                    )
+                ).one()
+                active_count = int(
+                    connection.scalar(
+                        select(func.count())
+                        .select_from(ApplicationSessionRow)
+                        .where(
+                            ApplicationSessionRow.user_id == user_id,
+                            ApplicationSessionRow.revoked_at.is_(None),
+                        )
+                    )
+                    or 0
+                )
+            if (
+                tuple(row)
+                != (
+                    user_id,
+                    new_digest,
+                    now,
+                    request.observed_at,
+                    request.observed_at + timedelta(hours=12),
+                    now + timedelta(days=30),
+                    None,
+                    None,
+                    1,
+                    dict(request.safe_client_metadata),
+                )
+                or tuple(other) != (other_digest, 0)
+                or tuple(audit)
+                != (
+                    request.observed_at,
+                    "session_rotated",
+                    "succeeded",
+                    None,
+                    None,
+                    "auth0",
+                    None,
+                    request.correlation_id,
+                    user_id,
+                    None,
+                    session_id,
+                )
+                or active_count != 2
+                or _resolve_session(runtime, old_digest) is not None
+            ):
+                raise FoundationVerificationError(category)
+            new_projection = _resolve_session(runtime, new_digest)
+            if new_projection is None or new_projection.session_id != session_id:
+                raise FoundationVerificationError(category)
+
+            next_digest = (seed + 30_000).to_bytes(4, "big") * 8
+            second = _rotation_request(
+                user_id=user_id,
+                session_id=session_id,
+                old_digest=new_digest,
+                new_digest=next_digest,
+                observed_at=now + timedelta(minutes=2),
+                user_lock_key=request.user_session_set_lock_key,
+                digest_lock_key=960_000 + seed,
+            )
+            if _rotate_application_session(runtime, second)[-1] != 2:
+                raise FoundationVerificationError(category)
+            replay = _rotate_application_session(
+                runtime,
+                replace(request, session_rotated_event_id=uuid4()),
+            )
+            with engine.connect() as connection:
+                counter, audit_count, row_count = connection.execute(
+                    select(
+                        ApplicationSessionRow.rotation_counter,
+                        select(func.count())
+                        .select_from(SecurityAuditEventRow)
+                        .where(
+                            SecurityAuditEventRow.application_session_id == session_id,
+                            SecurityAuditEventRow.event_name == "session_rotated",
+                        )
+                        .scalar_subquery(),
+                        select(func.count())
+                        .select_from(ApplicationSessionRow)
+                        .where(ApplicationSessionRow.session_id == session_id)
+                        .scalar_subquery(),
+                    ).where(ApplicationSessionRow.session_id == session_id)
+                ).one()
+            if (
+                replay != ("unavailable", None, None, None, None, None, None)
+                or tuple((counter, audit_count, row_count)) != (2, 2, 1)
+                or _resolve_session(runtime, new_digest) is not None
+                or _resolve_session(runtime, next_digest) is None
+            ):
+                raise FoundationVerificationError(category)
+    except FoundationVerificationError:
+        raise
+    except Exception:
+        raise FoundationVerificationError(category) from None
+    finally:
+        _cleanup_activation_state(engine)
+
+
+def _verify_rotation_unavailable_and_conflicts(
+    engine: Engine,
+    runtime: _RoleSpecificRuntime,
+) -> None:
+    category: FailureCategory = "application_session_rotation_failed"
+    now = datetime.now(UTC).replace(microsecond=0)
+    try:
+        unavailable = ("unavailable", None, None, None, None, None, None)
+        for seed, status in (
+            (221, "disabled"),
+            (222, "deletion_pending"),
+            (223, "deleted"),
+        ):
+            _cleanup_activation_state(engine)
+            user_id, _identity_id = _seed_sign_in_identity(
+                engine, seed=seed, now=now, status=status
+            )
+            session_id, digest = _seed_sign_in_session(
+                engine, user_id=user_id, now=now, token_seed=seed
+            )
+            request = _rotation_request(
+                user_id=user_id,
+                session_id=session_id,
+                old_digest=digest,
+                new_digest=(seed + 20_000).to_bytes(4, "big") * 8,
+                observed_at=now,
+                user_lock_key=970_000 + seed,
+                digest_lock_key=980_000 + seed,
+            )
+            if _rotate_application_session(runtime, request) != unavailable:
+                raise FoundationVerificationError(category)
+
+        _cleanup_activation_state(engine)
+        user_id, _identity_id = _seed_sign_in_identity(engine, seed=224, now=now)
+        session_id, digest = _seed_sign_in_session(
+            engine, user_id=user_id, now=now, token_seed=224
+        )
+        base = _rotation_request(
+            user_id=user_id,
+            session_id=session_id,
+            old_digest=digest,
+            new_digest=(20_224).to_bytes(4, "big") * 8,
+            observed_at=now,
+            user_lock_key=970_224,
+            digest_lock_key=980_224,
+        )
+        missing_cases = (
+            replace(base, expected_user_id=uuid4()),
+            replace(base, current_session_id=uuid4()),
+            replace(base, current_session_token_hash=b"w" * 32),
+        )
+        for request in missing_cases:
+            if _rotate_application_session(runtime, request) != unavailable:
+                raise FoundationVerificationError(category)
+
+        foreign_user, _foreign_identity = _seed_sign_in_identity(
+            engine, seed=225, now=now
+        )
+        if (
+            _rotate_application_session(
+                runtime, replace(base, expected_user_id=foreign_user)
+            )
+            != unavailable
+        ):
+            raise FoundationVerificationError(category)
+
+        state_cases: list[ApplicationSessionRotationRequest] = []
+        for offset, (revoked, session_now, idle_delta) in enumerate(
+            (
+                (True, now, timedelta(hours=12)),
+                (False, now - timedelta(hours=1), timedelta(hours=1)),
+            ),
+            start=1,
+        ):
+            state_session, state_digest = _seed_sign_in_session(
+                engine,
+                user_id=user_id,
+                now=session_now,
+                token_seed=224 + offset,
+                revoked=revoked,
+                idle_delta=idle_delta,
+            )
+            state_cases.append(
+                replace(
+                    base,
+                    current_session_id=state_session,
+                    current_session_token_hash=state_digest,
+                    new_session_token_hash=(30_224 + offset).to_bytes(4, "big") * 8,
+                    session_rotated_event_id=uuid4(),
+                )
+            )
+        absolute_session, absolute_digest = _seed_sign_in_session(
+            engine,
+            user_id=user_id,
+            now=now - timedelta(days=1),
+            token_seed=228,
+        )
+        backward_session, backward_digest = _seed_sign_in_session(
+            engine,
+            user_id=user_id,
+            now=now,
+            token_seed=229,
+            future_state=True,
+        )
+        with engine.begin() as connection:
+            connection.execute(
+                cast(Table, ApplicationSessionRow.__table__)
+                .update()
+                .where(ApplicationSessionRow.session_id == absolute_session)
+                .values(absolute_expires_at=now, idle_expires_at=now)
+            )
+        state_cases.extend(
+            (
+                replace(
+                    base,
+                    current_session_id=absolute_session,
+                    current_session_token_hash=absolute_digest,
+                    new_session_token_hash=(30_228).to_bytes(4, "big") * 8,
+                    session_rotated_event_id=uuid4(),
+                ),
+                replace(
+                    base,
+                    current_session_id=backward_session,
+                    current_session_token_hash=backward_digest,
+                    new_session_token_hash=(30_229).to_bytes(4, "big") * 8,
+                    session_rotated_event_id=uuid4(),
+                ),
+            )
+        )
+        for request in state_cases:
+            if _rotate_application_session(runtime, request) != unavailable:
+                raise FoundationVerificationError(category)
+
+        collision_digests: list[bytes] = []
+        for offset, (revoked, session_now, idle_delta) in enumerate(
+            (
+                (False, now, timedelta(hours=12)),
+                (True, now, timedelta(hours=12)),
+                (False, now - timedelta(hours=1), timedelta(hours=1)),
+            ),
+            start=1,
+        ):
+            _session, collision_digest = _seed_sign_in_session(
+                engine,
+                user_id=foreign_user,
+                now=session_now,
+                token_seed=300 + offset,
+                revoked=revoked,
+                idle_delta=idle_delta,
+            )
+            collision_digests.append(collision_digest)
+        for offset, collision_digest in enumerate(collision_digests, start=1):
+            request = replace(
+                base,
+                new_session_token_hash=collision_digest,
+                new_session_digest_lock_key=990_000 + offset,
+                session_rotated_event_id=uuid4(),
+            )
+            _expect_rotation_conflict(runtime, request)
+
+        event_owner = replace(
+            base,
+            new_session_token_hash=(40_224).to_bytes(4, "big") * 8,
+            session_rotated_event_id=uuid4(),
+        )
+        if _rotate_application_session(runtime, event_owner)[0] != "rotated":
+            raise FoundationVerificationError(category)
+        collision_session, collision_old = _seed_sign_in_session(
+            engine, user_id=user_id, now=now, token_seed=330
+        )
+        event_collision = _rotation_request(
+            user_id=user_id,
+            session_id=collision_session,
+            old_digest=collision_old,
+            new_digest=(40_330).to_bytes(4, "big") * 8,
+            observed_at=now + timedelta(minutes=1),
+            user_lock_key=970_224,
+            digest_lock_key=990_330,
+            event_id=event_owner.session_rotated_event_id,
+        )
+        _expect_rotation_conflict(runtime, event_collision)
+
+        ceiling_session, ceiling_old = _seed_sign_in_session(
+            engine, user_id=user_id, now=now, token_seed=331
+        )
+        with engine.begin() as connection:
+            connection.execute(
+                cast(Table, ApplicationSessionRow.__table__)
+                .update()
+                .where(ApplicationSessionRow.session_id == ceiling_session)
+                .values(rotation_counter=2_147_483_646)
+            )
+        ceiling_first = _rotation_request(
+            user_id=user_id,
+            session_id=ceiling_session,
+            old_digest=ceiling_old,
+            new_digest=(40_331).to_bytes(4, "big") * 8,
+            observed_at=now + timedelta(minutes=1),
+            user_lock_key=970_331,
+            digest_lock_key=990_331,
+        )
+        if _rotate_application_session(runtime, ceiling_first)[-1] != 2_147_483_647:
+            raise FoundationVerificationError(category)
+        try:
+            _rotate_application_session(
+                runtime,
+                replace(
+                    ceiling_first,
+                    current_session_token_hash=ceiling_first.new_session_token_hash,
+                    new_session_token_hash=(50_331).to_bytes(4, "big") * 8,
+                    observed_at=now + timedelta(minutes=2),
+                    session_rotated_event_id=uuid4(),
+                ),
+            )
+        except PersistenceValidationError:
+            pass
+        else:
+            raise FoundationVerificationError(category)
+    except FoundationVerificationError:
+        raise
+    except Exception:
+        raise FoundationVerificationError(category) from None
+    finally:
+        _cleanup_activation_state(engine)
+
+
+def _verify_rotation_concurrency(
+    engine: Engine,
+    runtime: _RoleSpecificRuntime,
+) -> None:
+    category: FailureCategory = "application_session_rotation_failed"
+    now = datetime.now(UTC).replace(microsecond=0)
+    try:
+        user_id, _identity_id = _seed_sign_in_identity(engine, seed=241, now=now)
+        session_id, old_digest = _seed_sign_in_session(
+            engine, user_id=user_id, now=now, token_seed=241
+        )
+        requests = tuple(
+            _rotation_request(
+                user_id=user_id,
+                session_id=session_id,
+                old_digest=old_digest,
+                new_digest=(60_241 + offset).to_bytes(4, "big") * 8,
+                observed_at=now + timedelta(minutes=1),
+                user_lock_key=1_000_241,
+                digest_lock_key=1_010_241 + offset,
+            )
+            for offset in range(2)
+        )
+        start = Event()
+
+        def rotate_worker(request: ApplicationSessionRotationRequest) -> str:
+            if not start.wait(timeout=10):
+                raise FoundationVerificationError(category)
+            return _rotate_application_session(runtime, request)[0]
+
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            futures = tuple(
+                executor.submit(rotate_worker, request) for request in requests
+            )
+            start.set()
+            outcomes = sorted(future.result(timeout=20) for future in futures)
+        with engine.connect() as connection:
+            counter, audit_count = connection.execute(
+                select(
+                    ApplicationSessionRow.rotation_counter,
+                    select(func.count())
+                    .select_from(SecurityAuditEventRow)
+                    .where(SecurityAuditEventRow.event_name == "session_rotated")
+                    .scalar_subquery(),
+                ).where(ApplicationSessionRow.session_id == session_id)
+            ).one()
+        if outcomes != ["rotated", "unavailable"] or (counter, audit_count) != (1, 1):
+            raise FoundationVerificationError(category)
+
+        _cleanup_activation_state(engine)
+        user_a, _identity_a = _seed_sign_in_identity(engine, seed=242, now=now)
+        user_b, _identity_b = _seed_sign_in_identity(engine, seed=243, now=now)
+        session_a, digest_a = _seed_sign_in_session(
+            engine, user_id=user_a, now=now, token_seed=242
+        )
+        session_b, digest_b = _seed_sign_in_session(
+            engine, user_id=user_b, now=now, token_seed=243
+        )
+        shared_new_digest = (60_300).to_bytes(4, "big") * 8
+        collision_requests = (
+            _rotation_request(
+                user_id=user_a,
+                session_id=session_a,
+                old_digest=digest_a,
+                new_digest=shared_new_digest,
+                observed_at=now + timedelta(minutes=1),
+                user_lock_key=1_000_242,
+                digest_lock_key=1_010_300,
+            ),
+            _rotation_request(
+                user_id=user_b,
+                session_id=session_b,
+                old_digest=digest_b,
+                new_digest=shared_new_digest,
+                observed_at=now + timedelta(minutes=1),
+                user_lock_key=1_000_243,
+                digest_lock_key=1_010_300,
+            ),
+        )
+        start = Event()
+
+        def collision_worker(request: ApplicationSessionRotationRequest) -> str:
+            if not start.wait(timeout=10):
+                raise FoundationVerificationError(category)
+            try:
+                return _rotate_application_session(runtime, request)[0]
+            except PersistenceConflictError:
+                return "conflict"
+
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            futures = tuple(
+                executor.submit(collision_worker, request)
+                for request in collision_requests
+            )
+            start.set()
+            collision_outcomes = sorted(future.result(timeout=20) for future in futures)
+        with engine.connect() as connection:
+            digest_owner_count = int(
+                connection.scalar(
+                    select(func.count())
+                    .select_from(ApplicationSessionRow)
+                    .where(
+                        ApplicationSessionRow.session_token_hash == shared_new_digest
+                    )
+                )
+                or 0
+            )
+            audit_count = int(
+                connection.scalar(
+                    select(func.count())
+                    .select_from(SecurityAuditEventRow)
+                    .where(SecurityAuditEventRow.event_name == "session_rotated")
+                )
+                or 0
+            )
+        if (
+            collision_outcomes != ["conflict", "rotated"]
+            or digest_owner_count != 1
+            or audit_count != 1
+        ):
+            raise FoundationVerificationError(category)
+    except FoundationVerificationError:
+        raise
+    except Exception:
+        raise FoundationVerificationError(category) from None
+    finally:
+        _cleanup_activation_state(engine)
+
+
+def _verify_rotation_touch_and_revoke_concurrency(
+    engine: Engine,
+    runtime: _RoleSpecificRuntime,
+) -> None:
+    category: FailureCategory = "application_session_rotation_failed"
+    now = datetime.now(UTC).replace(microsecond=0)
+    try:
+        user_id, _identity_id = _seed_sign_in_identity(
+            engine, seed=244, now=now - timedelta(minutes=5)
+        )
+        session_id, old_digest = _seed_sign_in_session(
+            engine,
+            user_id=user_id,
+            now=now - timedelta(minutes=5),
+            token_seed=244,
+        )
+        shared_lock_key = 1_000_244
+        new_digest = (60_244).to_bytes(4, "big") * 8
+        rotation = _rotation_request(
+            user_id=user_id,
+            session_id=session_id,
+            old_digest=old_digest,
+            new_digest=new_digest,
+            observed_at=now + timedelta(minutes=1),
+            user_lock_key=shared_lock_key,
+            digest_lock_key=1_010_244,
+        )
+        touch = _current_session_touch_request(
+            user_id=user_id,
+            session_id=session_id,
+            token_hash=old_digest,
+            lock_key=shared_lock_key,
+            observed_at=now,
+        )
+        start = Event()
+
+        def rotation_worker() -> tuple[
+            str,
+            UUID | None,
+            UUID | None,
+            datetime | None,
+            datetime | None,
+            datetime | None,
+            int | None,
+        ]:
+            if not start.wait(timeout=10):
+                raise FoundationVerificationError(category)
+            return _rotate_application_session(runtime, rotation)
+
+        def touch_worker() -> tuple[str, datetime | None, datetime | None, bool]:
+            if not start.wait(timeout=10):
+                raise FoundationVerificationError(category)
+            return _touch_current_session(runtime, touch)
+
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            rotation_future = executor.submit(rotation_worker)
+            touch_future = executor.submit(touch_worker)
+            start.set()
+            rotation_result = rotation_future.result(timeout=20)
+            touch_result = touch_future.result(timeout=20)
+        if rotation_result[0] != "rotated" or touch_result not in (
+            (
+                "available",
+                touch.observed_at,
+                touch.observed_at + timedelta(hours=12),
+                True,
+            ),
+            ("unavailable", None, None, False),
+        ):
+            raise FoundationVerificationError(category)
+        with engine.connect() as connection:
+            touch_row = connection.execute(
+                select(
+                    ApplicationSessionRow.session_token_hash,
+                    ApplicationSessionRow.last_seen_at,
+                    ApplicationSessionRow.idle_expires_at,
+                    ApplicationSessionRow.revoked_at,
+                    ApplicationSessionRow.rotation_counter,
+                ).where(ApplicationSessionRow.session_id == session_id)
+            ).one()
+            audit_counts = {
+                str(event_name): int(event_count)
+                for event_name, event_count in connection.execute(
+                    select(
+                        SecurityAuditEventRow.event_name,
+                        func.count(),
+                    )
+                    .where(
+                        SecurityAuditEventRow.application_session_id == session_id,
+                        SecurityAuditEventRow.event_name.in_(
+                            ("session_rotated", "session_touched")
+                        ),
+                    )
+                    .group_by(SecurityAuditEventRow.event_name)
+                )
+            }
+        expected_touch_audits = 1 if touch_result[0] == "available" else 0
+        if (
+            tuple(touch_row)
+            != (
+                new_digest,
+                rotation.observed_at,
+                rotation.observed_at + timedelta(hours=12),
+                None,
+                1,
+            )
+            or audit_counts.get("session_rotated", 0) != 1
+            or audit_counts.get("session_touched", 0) != expected_touch_audits
+        ):
+            raise FoundationVerificationError(category)
+
+        _cleanup_activation_state(engine)
+        user_id, _identity_id = _seed_sign_in_identity(
+            engine, seed=245, now=now - timedelta(minutes=5)
+        )
+        session_id, old_digest = _seed_sign_in_session(
+            engine,
+            user_id=user_id,
+            now=now - timedelta(minutes=5),
+            token_seed=245,
+        )
+        shared_lock_key = 1_000_245
+        new_digest = (60_245).to_bytes(4, "big") * 8
+        rotation = _rotation_request(
+            user_id=user_id,
+            session_id=session_id,
+            old_digest=old_digest,
+            new_digest=new_digest,
+            observed_at=now,
+            user_lock_key=shared_lock_key,
+            digest_lock_key=1_010_245,
+        )
+        revocation = _current_session_revocation_request(
+            user_id=user_id,
+            session_id=session_id,
+            token_hash=old_digest,
+            lock_key=shared_lock_key,
+            observed_at=now,
+        )
+        start = Event()
+
+        def competing_rotation_worker() -> str:
+            if not start.wait(timeout=10):
+                raise FoundationVerificationError(category)
+            return _rotate_application_session(runtime, rotation)[0]
+
+        def revocation_worker() -> str:
+            if not start.wait(timeout=10):
+                raise FoundationVerificationError(category)
+            return _revoke_current_session(runtime, revocation)[0]
+
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            competing_rotation_future = executor.submit(competing_rotation_worker)
+            revocation_future = executor.submit(revocation_worker)
+            start.set()
+            outcomes = (
+                competing_rotation_future.result(timeout=20),
+                revocation_future.result(timeout=20),
+            )
+        if outcomes not in (("rotated", "unavailable"), ("unavailable", "revoked")):
+            raise FoundationVerificationError(category)
+        with engine.connect() as connection:
+            revocation_row = connection.execute(
+                select(
+                    ApplicationSessionRow.session_token_hash,
+                    ApplicationSessionRow.revoked_at,
+                    ApplicationSessionRow.revocation_reason,
+                    ApplicationSessionRow.rotation_counter,
+                ).where(ApplicationSessionRow.session_id == session_id)
+            ).one()
+            audit_counts = {
+                str(event_name): int(event_count)
+                for event_name, event_count in connection.execute(
+                    select(SecurityAuditEventRow.event_name, func.count())
+                    .where(
+                        SecurityAuditEventRow.application_session_id == session_id,
+                        SecurityAuditEventRow.event_name.in_(
+                            ("session_rotated", "session_revoked")
+                        ),
+                    )
+                    .group_by(SecurityAuditEventRow.event_name)
+                )
+            }
+        if outcomes[0] == "rotated":
+            if tuple(revocation_row) != (
+                new_digest,
+                None,
+                None,
+                1,
+            ) or audit_counts != {"session_rotated": 1}:
+                raise FoundationVerificationError(category)
+        else:
+            if tuple(revocation_row) != (
+                old_digest,
+                revocation.observed_at,
+                "user_logout",
+                0,
+            ) or audit_counts != {"session_revoked": 1}:
+                raise FoundationVerificationError(category)
+    except FoundationVerificationError:
+        raise
+    except Exception:
+        raise FoundationVerificationError(category) from None
+    finally:
+        _cleanup_activation_state(engine)
+
+
+def _verify_rotation_sign_in_and_eviction_concurrency(
+    engine: Engine,
+    runtime: _RoleSpecificRuntime,
+) -> None:
+    category: FailureCategory = "application_session_rotation_failed"
+    now = datetime.now(UTC).replace(microsecond=0)
+    try:
+        _reset_registration_control(engine)
+        user_id, identity_id = _seed_sign_in_identity(
+            engine, seed=146, now=now - timedelta(minutes=5)
+        )
+        session_id, old_digest = _seed_sign_in_session(
+            engine,
+            user_id=user_id,
+            now=now - timedelta(minutes=5),
+            token_seed=146,
+        )
+        shared_lock_key = 1_000_246
+        new_digest = (60_246).to_bytes(4, "big") * 8
+        rotation = _rotation_request(
+            user_id=user_id,
+            session_id=session_id,
+            old_digest=old_digest,
+            new_digest=new_digest,
+            observed_at=now + timedelta(minutes=1),
+            user_lock_key=shared_lock_key,
+            digest_lock_key=1_010_246,
+        )
+        attempt = _consumed_activation_attempt(
+            runtime, seed=146, now=now, intent="sign_in"
+        )
+        sign_in = replace(
+            _sign_in_request(
+                attempt,
+                seed=146,
+                observed_at=now + timedelta(minutes=2),
+                user_id=user_id,
+                identity_id=identity_id,
+            ),
+            user_session_set_lock_key=shared_lock_key,
+        )
+        start = Event()
+
+        def rotation_worker() -> str:
+            if not start.wait(timeout=10):
+                raise FoundationVerificationError(category)
+            return _rotate_application_session(runtime, rotation)[0]
+
+        def sign_in_worker() -> tuple[str, bool]:
+            if not start.wait(timeout=10):
+                raise FoundationVerificationError(category)
+            return _sign_in(runtime, sign_in)
+
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            rotation_future = executor.submit(rotation_worker)
+            sign_in_future = executor.submit(sign_in_worker)
+            start.set()
+            rotation_outcome = rotation_future.result(timeout=20)
+            sign_in_outcome = sign_in_future.result(timeout=20)
+        with engine.connect() as connection:
+            ordinary_target = connection.execute(
+                select(
+                    ApplicationSessionRow.session_token_hash,
+                    ApplicationSessionRow.rotation_counter,
+                    ApplicationSessionRow.revoked_at,
+                ).where(ApplicationSessionRow.session_id == session_id)
+            ).one()
+            active_count = int(
+                connection.scalar(
+                    select(func.count())
+                    .select_from(ApplicationSessionRow)
+                    .where(
+                        ApplicationSessionRow.user_id == user_id,
+                        ApplicationSessionRow.revoked_at.is_(None),
+                        ApplicationSessionRow.idle_expires_at > sign_in.observed_at,
+                        ApplicationSessionRow.absolute_expires_at > sign_in.observed_at,
+                    )
+                )
+                or 0
+            )
+        if (
+            rotation_outcome != "rotated"
+            or sign_in_outcome != ("issued", False)
+            or tuple(ordinary_target) != (new_digest, 1, None)
+            or active_count != 2
+        ):
+            raise FoundationVerificationError(category)
+
+        _cleanup_activation_state(engine)
+        _reset_registration_control(engine)
+        user_id, identity_id = _seed_sign_in_identity(
+            engine, seed=147, now=now - timedelta(minutes=20)
+        )
+        target_session, target_digest = _seed_sign_in_session(
+            engine,
+            user_id=user_id,
+            now=now - timedelta(minutes=10),
+            token_seed=147,
+        )
+        other_sessions = tuple(
+            _seed_sign_in_session(
+                engine,
+                user_id=user_id,
+                now=now - timedelta(minutes=10 - offset),
+                token_seed=147 + offset,
+            )[0]
+            for offset in range(1, 10)
+        )
+        shared_lock_key = 1_000_247
+        rotated_digest = (60_247).to_bytes(4, "big") * 8
+        rotation = _rotation_request(
+            user_id=user_id,
+            session_id=target_session,
+            old_digest=target_digest,
+            new_digest=rotated_digest,
+            observed_at=now + timedelta(minutes=1),
+            user_lock_key=shared_lock_key,
+            digest_lock_key=1_010_247,
+        )
+        attempt = _consumed_activation_attempt(
+            runtime, seed=147, now=now, intent="sign_in"
+        )
+        sign_in = replace(
+            _sign_in_request(
+                attempt,
+                seed=147,
+                observed_at=now + timedelta(minutes=2),
+                user_id=user_id,
+                identity_id=identity_id,
+            ),
+            user_session_set_lock_key=shared_lock_key,
+        )
+        start = Event()
+
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            rotation_future = executor.submit(rotation_worker)
+            sign_in_future = executor.submit(sign_in_worker)
+            start.set()
+            rotation_outcome = rotation_future.result(timeout=20)
+            sign_in_outcome = sign_in_future.result(timeout=20)
+        with engine.connect() as connection:
+            capacity_target = connection.execute(
+                select(
+                    ApplicationSessionRow.session_token_hash,
+                    ApplicationSessionRow.revoked_at,
+                    ApplicationSessionRow.revocation_reason,
+                    ApplicationSessionRow.rotation_counter,
+                ).where(ApplicationSessionRow.session_id == target_session)
+            ).one()
+            active_count = int(
+                connection.scalar(
+                    select(func.count())
+                    .select_from(ApplicationSessionRow)
+                    .where(
+                        ApplicationSessionRow.user_id == user_id,
+                        ApplicationSessionRow.revoked_at.is_(None),
+                        ApplicationSessionRow.idle_expires_at > sign_in.observed_at,
+                        ApplicationSessionRow.absolute_expires_at > sign_in.observed_at,
+                    )
+                )
+                or 0
+            )
+            evicted_rows = tuple(
+                connection.execute(
+                    select(ApplicationSessionRow.session_id).where(
+                        ApplicationSessionRow.user_id == user_id,
+                        ApplicationSessionRow.revocation_reason
+                        == "session_capacity_eviction",
+                    )
+                ).scalars()
+            )
+            eviction_audit_count = int(
+                connection.scalar(
+                    select(func.count())
+                    .select_from(SecurityAuditEventRow)
+                    .where(SecurityAuditEventRow.event_name == "session_evicted")
+                )
+                or 0
+            )
+        if sign_in_outcome != ("issued", False) or active_count != 10:
+            raise FoundationVerificationError(category)
+        if rotation_outcome == "rotated":
+            if (
+                tuple(capacity_target) != (rotated_digest, None, None, 1)
+                or len(evicted_rows) != 1
+                or evicted_rows[0] not in other_sessions
+            ):
+                raise FoundationVerificationError(category)
+        elif rotation_outcome == "unavailable":
+            if tuple(capacity_target) != (
+                target_digest,
+                sign_in.observed_at,
+                "session_capacity_eviction",
+                0,
+            ) or evicted_rows != (target_session,):
+                raise FoundationVerificationError(category)
+        else:
+            raise FoundationVerificationError(category)
+        if eviction_audit_count != 1:
+            raise FoundationVerificationError(category)
+    except FoundationVerificationError:
+        raise
+    except Exception:
+        raise FoundationVerificationError(category) from None
+    finally:
+        _cleanup_activation_state(engine)
+        _reset_registration_control(engine)
+
+
+def _wait_for_backend_lock_wait(engine: Engine, backend_pid: int) -> None:
+    deadline = monotonic() + 10
+    while monotonic() < deadline:
+        with engine.connect() as connection:
+            waiting = bool(
+                connection.scalar(
+                    text(
+                        "SELECT EXISTS (SELECT 1 FROM pg_catalog.pg_stat_activity "
+                        "WHERE pid = :backend_pid AND wait_event_type = 'Lock')"
+                    ),
+                    {"backend_pid": backend_pid},
+                )
+            )
+        if waiting:
+            return
+        sleep(0.01)
+    raise FoundationVerificationError("application_session_rotation_failed")
+
+
+def _verify_rotation_digest_lock_concurrency(
+    engine: Engine,
+    runtime: _RoleSpecificRuntime,
+) -> None:
+    category: FailureCategory = "application_session_rotation_failed"
+    now = datetime.now(UTC).replace(microsecond=0)
+    try:
+        user_a, _identity_a = _seed_sign_in_identity(engine, seed=248, now=now)
+        user_b, _identity_b = _seed_sign_in_identity(engine, seed=249, now=now)
+        session_a, digest_a = _seed_sign_in_session(
+            engine, user_id=user_a, now=now, token_seed=248
+        )
+        session_b, digest_b = _seed_sign_in_session(
+            engine, user_id=user_b, now=now, token_seed=249
+        )
+        shared_digest_lock_key = 1_010_248
+        requests = (
+            _rotation_request(
+                user_id=user_a,
+                session_id=session_a,
+                old_digest=digest_a,
+                new_digest=(60_248).to_bytes(4, "big") * 8,
+                observed_at=now + timedelta(minutes=1),
+                user_lock_key=1_000_248,
+                digest_lock_key=shared_digest_lock_key,
+            ),
+            _rotation_request(
+                user_id=user_b,
+                session_id=session_b,
+                old_digest=digest_b,
+                new_digest=(60_249).to_bytes(4, "big") * 8,
+                observed_at=now + timedelta(minutes=1),
+                user_lock_key=1_000_249,
+                digest_lock_key=shared_digest_lock_key,
+            ),
+        )
+        start = Event()
+
+        def rotation_worker(request: ApplicationSessionRotationRequest) -> str:
+            if not start.wait(timeout=10):
+                raise FoundationVerificationError(category)
+            return _rotate_application_session(runtime, request)[0]
+
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            futures = tuple(
+                executor.submit(rotation_worker, request) for request in requests
+            )
+            start.set()
+            outcomes = tuple(future.result(timeout=20) for future in futures)
+        if outcomes != ("rotated", "rotated"):
+            raise FoundationVerificationError(category)
+        with engine.connect() as connection:
+            rows = tuple(
+                connection.execute(
+                    select(
+                        ApplicationSessionRow.session_id,
+                        ApplicationSessionRow.session_token_hash,
+                        ApplicationSessionRow.rotation_counter,
+                    ).where(
+                        ApplicationSessionRow.session_id.in_((session_a, session_b))
+                    )
+                )
+            )
+        expected_rows = {
+            (request.current_session_id, request.new_session_token_hash, 1)
+            for request in requests
+        }
+        if set(rows) != expected_rows:
+            raise FoundationVerificationError(category)
+
+        _cleanup_activation_state(engine)
+        _reset_registration_control(engine)
+        user_id, identity_id = _seed_sign_in_identity(
+            engine, seed=150, now=now - timedelta(minutes=5)
+        )
+        target_session, old_digest = _seed_sign_in_session(
+            engine,
+            user_id=user_id,
+            now=now - timedelta(minutes=5),
+            token_seed=150,
+        )
+        shared_new_digest = (60_250).to_bytes(4, "big") * 8
+        shared_user_lock_key = 1_000_250
+        shared_digest_lock_key = 1_010_250
+        rotation = _rotation_request(
+            user_id=user_id,
+            session_id=target_session,
+            old_digest=old_digest,
+            new_digest=shared_new_digest,
+            observed_at=now + timedelta(minutes=1),
+            user_lock_key=shared_user_lock_key,
+            digest_lock_key=shared_digest_lock_key,
+        )
+        attempt = _consumed_activation_attempt(
+            runtime, seed=150, now=now, intent="sign_in"
+        )
+        sign_in = replace(
+            _sign_in_request(
+                attempt,
+                seed=150,
+                observed_at=now + timedelta(minutes=2),
+                user_id=user_id,
+                identity_id=identity_id,
+                session_token_hash=shared_new_digest,
+            ),
+            user_session_set_lock_key=shared_user_lock_key,
+            session_digest_lock_key=shared_digest_lock_key,
+        )
+        sign_in_pid: list[int] = []
+        sign_in_started = Event()
+        rotation_started = Event()
+
+        def blocked_sign_in_worker() -> tuple[str, bool]:
+            with runtime.factories.auth() as session:
+                session.begin()
+                sign_in_pid.append(
+                    int(session.scalar(text("SELECT pg_catalog.pg_backend_pid()")) or 0)
+                )
+                sign_in_started.set()
+                result = PostgresqlAuthPersistenceGateway(
+                    session, lambda: None
+                ).sign_in_existing_binding_and_issue_application_session(sign_in)
+                session.commit()
+            return (str(result.outcome), bool(result.replayed))
+
+        def losing_rotation_worker() -> str:
+            rotation_started.set()
+            try:
+                _rotate_application_session(runtime, rotation)
+            except PersistenceConflictError:
+                return "conflict"
+            return "unexpected"
+
+        with engine.connect() as blocker:
+            blocker.begin()
+            blocker.execute(
+                text("SELECT pg_catalog.pg_advisory_xact_lock(:lock_key)"),
+                {"lock_key": shared_digest_lock_key},
+            )
+            with ThreadPoolExecutor(max_workers=2) as executor:
+                sign_in_future = executor.submit(blocked_sign_in_worker)
+                if not sign_in_started.wait(timeout=10) or not sign_in_pid:
+                    raise FoundationVerificationError(category)
+                _wait_for_backend_lock_wait(engine, sign_in_pid[0])
+                rotation_future = executor.submit(losing_rotation_worker)
+                if not rotation_started.wait(timeout=10):
+                    raise FoundationVerificationError(category)
+                blocker.commit()
+                sign_in_outcome = sign_in_future.result(timeout=20)
+                rotation_outcome = rotation_future.result(timeout=20)
+        with engine.connect() as connection:
+            target = connection.execute(
+                select(
+                    ApplicationSessionRow.session_token_hash,
+                    ApplicationSessionRow.rotation_counter,
+                    ApplicationSessionRow.last_seen_at,
+                ).where(ApplicationSessionRow.session_id == target_session)
+            ).one()
+            digest_owners = tuple(
+                connection.execute(
+                    select(ApplicationSessionRow.session_id).where(
+                        ApplicationSessionRow.session_token_hash == shared_new_digest
+                    )
+                ).scalars()
+            )
+            rotation_audit_count = int(
+                connection.scalar(
+                    select(func.count())
+                    .select_from(SecurityAuditEventRow)
+                    .where(SecurityAuditEventRow.event_name == "session_rotated")
+                )
+                or 0
+            )
+        if (
+            sign_in_outcome != ("issued", False)
+            or rotation_outcome != "conflict"
+            or tuple(target) != (old_digest, 0, now - timedelta(minutes=5))
+            or digest_owners != (sign_in.session_id,)
+            or rotation_audit_count != 0
+        ):
+            raise FoundationVerificationError(category)
+    except FoundationVerificationError:
+        raise
+    except Exception:
+        raise FoundationVerificationError(category) from None
+    finally:
+        _cleanup_activation_state(engine)
+        _reset_registration_control(engine)
+
+
+def _verify_rotation_search_path_poisoning(
+    engine: Engine,
+    _runtime: _RoleSpecificRuntime,
+) -> None:
+    category: FailureCategory = "application_session_rotation_failed"
+    now = datetime.now(UTC).replace(microsecond=0)
+    try:
+        user_id, _identity_id = _seed_sign_in_identity(engine, seed=252, now=now)
+        session_id, old_digest = _seed_sign_in_session(
+            engine, user_id=user_id, now=now, token_seed=252
+        )
+        request = _rotation_request(
+            user_id=user_id,
+            session_id=session_id,
+            old_digest=old_digest,
+            new_digest=(60_252).to_bytes(4, "big") * 8,
+            observed_at=now + timedelta(minutes=1),
+            user_lock_key=1_000_252,
+            digest_lock_key=1_010_252,
+        )
+        with engine.connect() as connection:
+            transaction = connection.begin()
+            connection.execute(text("SET LOCAL search_path = pg_temp"))
+            connection.execute(
+                text(
+                    "CREATE TEMP TABLE application_sessions (session_id uuid, "
+                    "session_token_hash bytea, rotation_counter integer)"
+                )
+            )
+            connection.execute(
+                text(
+                    "CREATE FUNCTION pg_temp.rotate_application_session("
+                    "uuid, uuid, bytea, bytea, bigint, bigint, jsonb, "
+                    "timestamptz, uuid, uuid) RETURNS TABLE ("
+                    "outcome text, user_id uuid, session_id uuid, "
+                    "last_seen_at timestamptz, idle_expires_at timestamptz, "
+                    "absolute_expires_at timestamptz, rotation_counter integer) "
+                    "LANGUAGE SQL AS 'SELECT ''unavailable''::text, NULL::uuid, "
+                    "NULL::uuid, NULL::timestamptz, NULL::timestamptz, "
+                    "NULL::timestamptz, NULL::integer'"
+                )
+            )
+            connection.execute(text("SET LOCAL ROLE gmi_auth_runtime"))
+            with Session(bind=connection) as session:
+                result = PostgresqlAuthPersistenceGateway(
+                    session, lambda: None
+                ).rotate_application_session(request)
+                if result.outcome != "rotated" or result.rotation_counter != 1:
+                    raise FoundationVerificationError(category)
+            transaction.rollback()
+        with engine.connect() as connection:
+            row = connection.execute(
+                select(
+                    ApplicationSessionRow.session_token_hash,
+                    ApplicationSessionRow.last_seen_at,
+                    ApplicationSessionRow.rotation_counter,
+                ).where(ApplicationSessionRow.session_id == session_id)
+            ).one()
+            audit_count = int(
+                connection.scalar(
+                    select(func.count())
+                    .select_from(SecurityAuditEventRow)
+                    .where(
+                        SecurityAuditEventRow.security_audit_event_id
+                        == request.session_rotated_event_id
+                    )
+                )
+                or 0
+            )
+        if tuple(row) != (old_digest, now, 0) or audit_count != 0:
+            raise FoundationVerificationError(category)
+    except FoundationVerificationError:
+        raise
+    except Exception:
+        raise FoundationVerificationError(category) from None
+    finally:
+        _cleanup_activation_state(engine)
+
+
+def _verify_rotation_migration_lifecycle(
+    engine: Engine,
+    migration_engine: Engine,
+    runtime: _RoleSpecificRuntime,
+    role_state: _TaskRoleState,
+) -> None:
+    category: FailureCategory = "application_session_rotation_failed"
+    now = datetime.now(UTC).replace(microsecond=0)
+    try:
+        user_id, _identity_id = _seed_sign_in_identity(engine, seed=251, now=now)
+        session_id, old_digest = _seed_sign_in_session(
+            engine, user_id=user_id, now=now, token_seed=251
+        )
+        new_digest = (70_251).to_bytes(4, "big") * 8
+        request = _rotation_request(
+            user_id=user_id,
+            session_id=session_id,
+            old_digest=old_digest,
+            new_digest=new_digest,
+            observed_at=now + timedelta(minutes=1),
+            user_lock_key=1_020_251,
+            digest_lock_key=1_030_251,
+        )
+        if _rotate_application_session(runtime, request)[0] != "rotated":
+            raise FoundationVerificationError(category)
+        try:
+            with migration_engine.connect() as connection:
+                _run_alembic(connection, "downgrade", "g16r0009")
+        except FoundationVerificationError:
+            with engine.connect() as connection:
+                if _current_revision(connection) != (EXPECTED_ALEMBIC_HEAD,):
+                    raise FoundationVerificationError(category) from None
+        else:
+            raise FoundationVerificationError(category)
+
+        with engine.begin() as connection:
+            connection.execute(
+                delete(SecurityAuditEventRow).where(
+                    SecurityAuditEventRow.event_name == "session_rotated"
+                )
+            )
+        with migration_engine.connect() as connection:
+            _run_alembic(connection, "downgrade", "g16r0009")
+        with engine.connect() as connection:
+            preserved = connection.execute(
+                select(
+                    ApplicationSessionRow.session_token_hash,
+                    ApplicationSessionRow.last_seen_at,
+                    ApplicationSessionRow.idle_expires_at,
+                    ApplicationSessionRow.rotation_counter,
+                    ApplicationSessionRow.safe_client_metadata,
+                ).where(ApplicationSessionRow.session_id == session_id)
+            ).one()
+            if (
+                _current_revision(connection) != ("g16r0009",)
+                or _schema_function_count(connection) != 10
+                or tuple(preserved)
+                != (
+                    new_digest,
+                    request.observed_at,
+                    request.observed_at + timedelta(hours=12),
+                    1,
+                    dict(request.safe_client_metadata),
+                )
+            ):
+                raise FoundationVerificationError(category)
+        with migration_engine.connect() as connection:
+            _run_alembic(connection, "upgrade", EXPECTED_ALEMBIC_HEAD)
+        _assert_security_ownership_and_grants(engine, role_state)
+        _assert_rls_and_function_catalog(engine)
+
+        _cleanup_activation_state(engine)
+        with migration_engine.begin() as connection:
+            connection.exec_driver_sql("SET LOCAL ROLE gmi_schema_owner")
+            connection.exec_driver_sql("SET LOCAL ROLE gmi_auth_function_owner")
+            connection.exec_driver_sql(
+                "CREATE VIEW gmi.g16u_dependency_probe AS SELECT outcome FROM "
+                "gmi.rotate_application_session(NULL::uuid, NULL::uuid, "
+                "NULL::bytea, NULL::bytea, NULL::bigint, NULL::bigint, "
+                "NULL::jsonb, NULL::timestamptz, NULL::uuid, NULL::uuid)"
+            )
+        try:
+            with migration_engine.connect() as connection:
+                _run_alembic(connection, "downgrade", "g16r0009")
+        except FoundationVerificationError:
+            with engine.connect() as connection:
+                if _current_revision(connection) != (EXPECTED_ALEMBIC_HEAD,):
+                    raise FoundationVerificationError(category) from None
+        else:
+            raise FoundationVerificationError(category)
+        with migration_engine.begin() as connection:
+            connection.exec_driver_sql("SET LOCAL ROLE gmi_schema_owner")
+            connection.exec_driver_sql("SET LOCAL ROLE gmi_auth_function_owner")
+            connection.exec_driver_sql("DROP VIEW gmi.g16u_dependency_probe RESTRICT")
+    except FoundationVerificationError:
+        raise
+    except Exception:
+        raise FoundationVerificationError(category) from None
+    finally:
+        _cleanup_activation_state(engine)
+
+
+def _verify_application_session_rotation(
+    engine: Engine,
+    migration_engine: Engine,
+    runtime: _RoleSpecificRuntime,
+    role_state: _TaskRoleState,
+) -> None:
+    _verify_rotation_success_and_replay(engine, runtime)
+    _verify_rotation_unavailable_and_conflicts(engine, runtime)
+    _verify_rotation_concurrency(engine, runtime)
+    _verify_rotation_touch_and_revoke_concurrency(engine, runtime)
+    _verify_rotation_sign_in_and_eviction_concurrency(engine, runtime)
+    _verify_rotation_digest_lock_concurrency(engine, runtime)
+    _verify_rotation_search_path_poisoning(engine, runtime)
+    _verify_rotation_migration_lifecycle(engine, migration_engine, runtime, role_state)
 
 
 def _assert_sign_in_success_state(
@@ -7831,7 +9286,7 @@ def _assert_head_state(connection: Connection) -> int:
         any(_forbidden_schema_object_counts(connection))
         or _schema_column_count(connection) != 69
         or _schema_index_count(connection) != 31
-        or _schema_function_count(connection) != 10
+        or _schema_function_count(connection) != 11
         or _schema_policy_count(connection) != 25
     ):
         raise FoundationVerificationError("schema_state_rejected")
@@ -10297,6 +11752,12 @@ def run_foundation_verification() -> SafeVerificationSummary:
             role_runtime,
             role_state,
         )
+        _verify_application_session_rotation(
+            engine,
+            migration_engine,
+            role_runtime,
+            role_state,
+        )
         _verify_transaction_context(role_runtime)
         _verify_invitation_removal_lifecycle(
             engine,
@@ -10570,6 +12031,8 @@ def _summary_lines(summary: SafeVerificationSummary) -> tuple[str, ...]:
         f"verified activation matrix: {summary.verified_activation_matrix}",
         f"stable session-eviction matrix: {summary.stable_session_eviction_matrix}",
         f"current-session lifecycle matrix: {summary.current_session_lifecycle_matrix}",
+        "application-session rotation matrix: "
+        f"{summary.application_session_rotation_matrix}",
         f"security downgrade/re-upgrade: {summary.security_downgrade_reupgrade}",
         f"invitation head absence: {summary.invitation_head_absence}",
         "invitation runtime surface absence: "
@@ -10584,8 +12047,8 @@ def _summary_lines(summary: SafeVerificationSummary) -> tuple[str, ...]:
         f"invitation re-upgrade removal: {summary.invitation_reupgrade_removal}",
         f"six-table mapping parity: {summary.six_table_mapping_parity}",
         f"twenty-five-policy matrix: {summary.twenty_five_policy_matrix}",
-        f"ten-function matrix: {summary.ten_function_matrix}",
-        f"full nine-revision lifecycle: {summary.full_nine_revision_lifecycle}",
+        f"eleven-function matrix: {summary.eleven_function_matrix}",
+        f"full ten-revision lifecycle: {summary.full_ten_revision_lifecycle}",
         f"invitation cleanup: {summary.invitation_cleanup}",
         f"unexpected-owner rejection: {summary.unexpected_owner_rejection}",
         f"security cleanup: {summary.security_cleanup}",

@@ -143,7 +143,7 @@ session touch/12-hour idle refresh and local current-session revocation. It
 created no revision or Python/SQL runtime surface in that planning slice.
 
 [G16S](../docs/phase_6g_g16s_current_session_touch_idle_expiry_refresh_and_current_session_revocation_runtime_foundation.md)
-implements the corrected G16R/G16R.1 contract. Current head is `g16r0009`:
+implements the corrected G16R/G16R.1 contract. Its head is `g16r0009`:
 9 revisions, 6 business tables, 69 columns, 31 indexes, 25 policies, 10
 functions, 26 auth-function-owner ACL groups, and 8 auth-runtime EXECUTE
 signatures. `touch_current_application_session` and
@@ -155,8 +155,16 @@ re-upgrade, and cleanup with zero mandatory skips. PostgreSQL remains
 disconnected from FastAPI.
 
 [G16T](../docs/phase_6g_g16t_application_session_rotation_critical_path_decomposition_and_exact_migration_contract_freeze.md)
-is Closed planning only. It freezes future `g16t0010` over current
-`g16r0009` for in-place same-row application-session rotation, but no such
-revision file or `gmi.rotate_application_session` function exists. It provides
-no migration command or runtime surface. PostgreSQL remains uncomposed from
+is Closed planning and freezes `g16t0010` over `g16r0009` for in-place
+same-row application-session rotation.
+
+[G16U](../docs/phase_6g_g16u_application_session_rotation_runtime_foundation.md)
+implements that exact contract. Current head is `g16t0010`: 10 revisions, 6
+business tables, 69 columns, 31 indexes, 25 policies, 11 functions, 27 logical
+auth-function-owner ACL groups, and 9 auth-runtime EXECUTE signatures.
+`rotate_application_session` is exposed only by the typed auth function gateway
+and unchanged auth unit of work. The PostgreSQL 18.6 verifier covers same-row
+success, no-grace/repeated-old behavior, generic unavailable state, digest and
+event collisions, counter ceiling, concurrency, guarded downgrade, re-upgrade,
+and cleanup with zero mandatory skips. PostgreSQL remains uncomposed from
 FastAPI and the application remains filesystem-backed 30/30.

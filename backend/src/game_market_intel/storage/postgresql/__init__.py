@@ -1,6 +1,9 @@
 """Safe PostgreSQL workspace foundation exports."""
 
 from game_market_intel.storage.auth import (
+    ApplicationSessionRotationOutcome,
+    ApplicationSessionRotationRequest,
+    ApplicationSessionRotationResult,
     AuthPersistenceGateway,
     AuthPersistenceUnitOfWork,
     CurrentApplicationSessionRevocationOutcome,
@@ -109,6 +112,9 @@ __all__ = [
     "USER_ROLES",
     "USER_STATUSES",
     "ApplicationSessionRow",
+    "ApplicationSessionRotationOutcome",
+    "ApplicationSessionRotationRequest",
+    "ApplicationSessionRotationResult",
     "AuthenticationControlStateRow",
     "AuthPersistenceGateway",
     "AuthPersistenceUnitOfWork",

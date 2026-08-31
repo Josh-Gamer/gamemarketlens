@@ -1167,3 +1167,12 @@ count change. G16H continues to own raw-token generation, HMAC keyring, digest
 lock-key derivation, Cookie replacement, CSRF, Auth0 separation, BFF, browser
 session, and React UX. G16T creates no provider, service, Cookie, route, or
 authentication runtime; current head remains `g16r0009`.
+
+## Later G16U application-session rotation implementation relationship
+
+[G16U](phase_6g_g16u_application_session_rotation_runtime_foundation.md)
+later implements G16T's exact database contract at current head `g16t0010`.
+It preserves same-row identity, no grace, one exact audit, and zero active-count
+change. G16H continues to own raw-token generation, HMAC keyring, digest-key
+derivation, Cookie replacement, CSRF, Auth0 separation, BFF/browser behavior,
+and React UX; none becomes current runtime in G16U.

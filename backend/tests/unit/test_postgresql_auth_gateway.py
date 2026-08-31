@@ -9,6 +9,7 @@ from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
 from game_market_intel.storage.auth import (
+    ApplicationSessionRotationRequest,
     CurrentApplicationSessionRevocationRequest,
     CurrentApplicationSessionTouchRequest,
     ExistingBindingSignInSessionRequest,
@@ -118,6 +119,141 @@ def _revocation_request() -> CurrentApplicationSessionRevocationRequest:
         session_revoked_event_id=uuid4(),
         correlation_id=uuid4(),
     )
+
+
+def _rotation_request() -> ApplicationSessionRotationRequest:
+    return ApplicationSessionRotationRequest(
+        expected_user_id=uuid4(),
+        current_session_id=uuid4(),
+        current_session_token_hash=b"o" * 32,
+        new_session_token_hash=b"n" * 32,
+        user_session_set_lock_key=33,
+        new_session_digest_lock_key=34,
+        safe_client_metadata={
+            "client_kind": "browser",
+            "browser_family": "chrome",
+        },
+        observed_at=datetime(2026, 9, 1, tzinfo=UTC),
+        session_rotated_event_id=uuid4(),
+        correlation_id=uuid4(),
+    )
+
+
+def test_rotation_invokes_exact_function_and_projects_exact_row() -> None:
+    request = _rotation_request()
+    row = {
+        "outcome": "rotated",
+        "user_id": request.expected_user_id,
+        "session_id": request.current_session_id,
+        "last_seen_at": request.observed_at,
+        "idle_expires_at": request.observed_at + timedelta(hours=12),
+        "absolute_expires_at": request.observed_at + timedelta(days=30),
+        "rotation_counter": 1,
+    }
+    session = _session_with_row(row)
+    guard = Mock()
+    result = PostgresqlAuthPersistenceGateway(
+        session, guard
+    ).rotate_application_session(request)
+    assert result.outcome == "rotated" and result.rotation_counter == 1
+    guard.assert_called_once_with()
+    statement, parameters = session.execute.call_args.args
+    rendered = str(statement)
+    assert rendered.count("gmi.rotate_application_session") == 1
+    assert tuple(parameters) == (
+        "p_expected_user_id",
+        "p_current_session_id",
+        "p_current_session_token_hash",
+        "p_new_session_token_hash",
+        "p_user_session_set_lock_key",
+        "p_new_session_digest_lock_key",
+        "p_safe_client_metadata",
+        "p_observed_at",
+        "p_session_rotated_event_id",
+        "p_correlation_id",
+    )
+    assert parameters["p_safe_client_metadata"] == {
+        "client_kind": "browser",
+        "browser_family": "chrome",
+    }
+    assert type(parameters["p_safe_client_metadata"]) is dict
+    for forbidden in ("INSERT", "UPDATE", "DELETE"):
+        assert forbidden not in rendered.upper()
+
+
+def test_rotation_unavailable_type_guard_and_exact_row_shape() -> None:
+    request = _rotation_request()
+    exact: dict[str, object] = {
+        "outcome": "unavailable",
+        "user_id": None,
+        "session_id": None,
+        "last_seen_at": None,
+        "idle_expires_at": None,
+        "absolute_expires_at": None,
+        "rotation_counter": None,
+    }
+    gateway = PostgresqlAuthPersistenceGateway(_session_with_row(exact), Mock())
+    assert gateway.rotate_application_session(request).outcome == "unavailable"
+
+    untouched = MagicMock(spec=Session)
+    gateway = PostgresqlAuthPersistenceGateway(untouched, Mock())
+    with pytest.raises(PersistenceValidationError):
+        gateway.rotate_application_session(object())  # type: ignore[arg-type]
+    untouched.execute.assert_not_called()
+
+    for rows in (
+        [],
+        [exact, exact],
+        [dict(reversed(tuple(exact.items())))],
+        [exact | {"extra": 1}],
+    ):
+        session = MagicMock(spec=Session)
+        session.execute.return_value.mappings.return_value.all.return_value = rows
+        with pytest.raises(PersistenceValidationError):
+            PostgresqlAuthPersistenceGateway(
+                session, Mock()
+            ).rotate_application_session(request)
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    (
+        {"outcome": "unexpected"},
+        {"user_id": "not-a-uuid"},
+        {"session_id": "not-a-uuid"},
+        {"last_seen_at": datetime(2026, 9, 1)},
+        {"rotation_counter": True},
+        {"rotation_counter": 0},
+        {"rotation_counter": 2_147_483_648},
+    ),
+)
+def test_rotation_rejects_malformed_projection(mutation: dict[str, object]) -> None:
+    request = _rotation_request()
+    row = {
+        "outcome": "rotated",
+        "user_id": request.expected_user_id,
+        "session_id": request.current_session_id,
+        "last_seen_at": request.observed_at,
+        "idle_expires_at": request.observed_at + timedelta(hours=12),
+        "absolute_expires_at": request.observed_at + timedelta(days=30),
+        "rotation_counter": 1,
+    } | mutation
+    with pytest.raises(PersistenceValidationError):
+        PostgresqlAuthPersistenceGateway(
+            _session_with_row(row), Mock()
+        ).rotate_application_session(request)
+
+
+def test_rotation_database_error_translation_is_safe() -> None:
+    failing = MagicMock(spec=Session)
+    failing.execute.side_effect = OperationalError(
+        "private SQL", {"private": "value"}, RuntimeError("private driver")
+    )
+    with pytest.raises(PersistenceUnavailableError) as raised:
+        PostgresqlAuthPersistenceGateway(failing, Mock()).rotate_application_session(
+            _rotation_request()
+        )
+    assert "private" not in str(raised.value).lower()
 
 
 def test_touch_invokes_exact_function_and_projects_exact_row() -> None:
