@@ -2699,3 +2699,15 @@ AuthDB-3A/3B/3C, and freezes only future linear child `g16r0009` for the exact
 authentication composition, tag, or Release. Current head remains `g16p0008`;
 the application remains filesystem-backed 30/30. All AuthDB-3 implementation
 remains separately approved, unimplemented, and not started.
+
+## Phase 6G-G16R.1 correction relationship
+
+[Phase 6G-G16R.1](docs/phase_6g_g16r_1_security_audit_provider_alias_contract_correction_and_authdb_3a_runtime_readiness_alignment.md)
+corrects only G16R's future `session_touched` and `session_revoked` audit-row
+provider value from null to exact `auth0`. G16R's Outcome B decomposition,
+future `g16r0009`, inventory, RLS/ACL/EXECUTE plan, migration lifecycle, and
+Closed status remain unchanged. Current `provider_alias TEXT NOT NULL`, its
+non-null SQLAlchemy mapping, and `ck_security_audit_events_provider` remain
+unchanged. Current head remains `g16p0008`; G16R.1 adds no runtime. AuthDB-3A
+runtime is eligible only after this correction and still requires separate
+explicit approval; it remains unimplemented and not started.

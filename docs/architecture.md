@@ -580,7 +580,8 @@ flowchart LR
     A2BH --> P["G16P stable-LRS eviction contract<br/>Closed planning"]
     P --> Q["G16Q g16p0008 stable-LRS eviction<br/>implemented / uncomposed"]
     Q --> R["G16R AuthDB-3 split + future g16r0009 3A contract<br/>Closed planning / no runtime"]
-    R --> A3["AuthDB-3A/3B/3C implementation<br/>unapproved / unimplemented"]
+    R --> R1["G16R.1 exact audit provider-alias correction<br/>Closed docs-only correction / no runtime"]
+    R1 --> A3["AuthDB-3A/3B/3C implementation<br/>unapproved / unimplemented"]
     A3 --> A4["AuthDB-4 provider events, account lifecycle,<br/>and operator controls<br/>unapproved / unimplemented"]
     A4 --> SVC["Provider-neutral auth services<br/>future / unimplemented"]
     SVC --> ADAPTER["Auth0 adapter<br/>future / unimplemented"]
@@ -645,9 +646,12 @@ eight revisions, six tables, 69 columns, 31 indexes, 25 policies, eight
 functions, 25 auth-function-owner ACL groups, and six auth-runtime EXECUTEs.
 [Phase 6G-G16R](phase_6g_g16r_current_session_touch_idle_expiry_refresh_and_current_session_revocation_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
 then closes the AuthDB-3 split and freezes only future `g16r0009` 3A
-planning. Authentication composition, all AuthDB-3 runtime, provider-neutral
-services, Auth0 integration, BFF composition, and React account UX remain
-future and unimplemented.
+planning. [G16R.1](phase_6g_g16r_1_security_audit_provider_alias_contract_correction_and_authdb_3a_runtime_readiness_alignment.md)
+later corrects only the two future audit rows to exact
+`provider_alias = 'auth0'`; the non-null column/mapping, provider constraint,
+five-constraint rebuild set, and inventory remain unchanged. Authentication
+composition, all AuthDB-3 runtime, provider-neutral services, Auth0 integration,
+BFF composition, and React account UX remain future and unimplemented.
 
 ## Delivery layers
 
@@ -2532,8 +2536,9 @@ G16P later freezes future `g16p0008` for in-place stable least-recently-seen
 count-ten eviction, and G16Q implements exactly that uncomposed foundation at
 current database head `g16p0008`. G16R later splits AuthDB-3 into three
 bounded slices and freezes only future `g16r0009` for 3A touch/idle-refresh/
-current-revocation planning; it creates no runtime. Authentication composition,
-AuthDB-3/4,
+current-revocation planning; it creates no runtime. G16R.1 later corrects the
+two future audit rows to exact `auth0` without changing the provider constraint,
+mapping, inventory, or runtime graph. Authentication composition, AuthDB-3/4,
 report/project PostgreSQL persistence,
 filesystem migration, hosted deployment, and all three sources remain
 unimplemented. The current local runtime is unchanged.
@@ -2583,3 +2588,11 @@ future functions share G16Q's per-user session-set lock domain and preserve the
 25-policy matrix. Rotation and own-session inventory/set revocation remain
 separate deferred slices. G16R adds no runtime; AuthDB-3/4, provider-neutral
 services, Auth0, BFF and React account/session UX remain future.
+
+[G16R.1](phase_6g_g16r_1_security_audit_provider_alias_contract_correction_and_authdb_3a_runtime_readiness_alignment.md)
+corrects only the future `session_touched` and `session_revoked` rows to exact
+`provider_alias = 'auth0'`. That bounded value identifies the selected provider
+family bound to the application session/account context; it does not represent
+an Auth0 request or provider-authored event. The `TEXT NOT NULL` column,
+non-null mapping, `ck_security_audit_events_provider`, five-constraint rebuild
+set, and all inventory values remain exact. G16R.1 adds no runtime node.

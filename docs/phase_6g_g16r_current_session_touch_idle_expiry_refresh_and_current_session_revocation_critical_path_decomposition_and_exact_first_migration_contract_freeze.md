@@ -39,6 +39,11 @@ slices and freeze the exact first slice.** G16R is Closed when this planning
 artifact is delivered. Every runtime item below remains future, unimplemented,
 unapproved, and not started.
 
+[G16R.1](phase_6g_g16r_1_security_audit_provider_alias_contract_correction_and_authdb_3a_runtime_readiness_alignment.md)
+later corrects only the two future audit rows' `provider_alias` value to exact
+`auth0`. It preserves this Closed decomposition, current head `g16p0008`,
+future `g16r0009`, every inventory value, and the no-runtime boundary.
+
 ## 2. G16Q closure review
 
 G16Q revalidation is **Pass**. Current source proves:
@@ -455,13 +460,13 @@ and lifecycle reasons belong to AuthDB-4.
 ## 23. Audit row shapes and cardinality
 
 `session_touched` is a succeeded event with null authorization attempt,
-current subject user/session, null external identity, null provider alias,
-**null intent**, null reason code, the exact correlation UUID, and
+current subject user/session, null external identity, provider alias exactly
+`auth0`, **null intent**, null reason code, the exact correlation UUID, and
 `occurred_at = p_observed_at`. It is emitted only after a persisted touch.
 
 `session_revoked` is a succeeded event with null authorization attempt,
-current subject user/session, null external identity, null provider alias,
-**null intent**, reason `user_logout`, the exact correlation UUID, and
+current subject user/session, null external identity, provider alias exactly
+`auth0`, **null intent**, reason `user_logout`, the exact correlation UUID, and
 `occurred_at = revoked_at`.
 
 Neither event contains a token, digest, key ID, metadata, IP, email, issuer,
@@ -472,9 +477,18 @@ request and a distinct operation-specific event UUID; PostgreSQL derives
 neither. The future migration aligns exactly the five existing constraints
 `ck_security_audit_events_name`, `ck_security_audit_events_reason`,
 `ck_security_audit_events_intent`, `ck_security_audit_events_attempt`,
-and `ck_security_audit_events_subject_links`. Provider alias nullness is
-fixed by each static INSERT and remains representable by the unchanged current
-provider constraint. Every G16K/G16M/G16O/G16Q row remains unchanged.
+and `ck_security_audit_events_subject_links`. Each static INSERT supplies exact
+`auth0`. The `provider_alias TEXT NOT NULL` column, ORM non-null mapping, and
+unchanged `ck_security_audit_events_provider` constraint
+`provider_alias = 'auth0'` represent both rows without schema expansion. The
+provider constraint is not dropped, rebuilt, or changed. Every
+G16K/G16M/G16O/G16Q row remains unchanged.
+
+For these local events, `auth0` identifies the revised-v1.0 single managed
+identity-provider family bound to the application session and account context.
+It does not state that touch or revocation called Auth0, came from Auth0, or was
+confirmed, accepted, or observed by Auth0. The GMI PostgreSQL transaction owns
+the local mutation and audit append.
 
 ## 24. RLS and policy preservation
 
@@ -570,8 +584,10 @@ is:
    guards through FORCE RLS;
 5. set back to `gmi_schema_owner`, drop the five audit constraints in
    exact order name → reason → intent → attempt → subject-links, add them in
-   that same order with the two new event branches, and issue the exact touch
-   column grant;
+   that same order with the two new event branches, leave
+   `ck_security_audit_events_provider` and `provider_alias TEXT NOT NULL`
+   unchanged, require exact `auth0` in both static event INSERTs, and issue the
+   exact touch column grant;
 6. switch to `gmi_auth_function_owner`, create touch then revoke, revoke
    PUBLIC EXECUTE immediately after each create, then grant both exact runtime
    EXECUTEs;
@@ -601,7 +617,10 @@ After guards pass it revokes both new EXECUTEs, drops the two functions with
 restores predecessor `UPDATE (last_seen_at)`, restores the exact G16Q audit
 constraints, validates 8/6/69/31/25/8 and 25/6, returns to the migration role,
 and lets Alembic update the version. All representable business fields are
-preserved and exact re-upgrade is supported.
+preserved and exact re-upgrade is supported. The provider column remains
+`TEXT NOT NULL`, its ORM mapping remains non-null, and
+`ck_security_audit_events_provider` remains exactly
+`provider_alias = 'auth0'` throughout downgrade and re-upgrade.
 
 ## 30. Historical migration immutability
 
@@ -620,15 +639,18 @@ zero:
 - touch below, at, and above five minutes; stored-time coalesced return; exact
   two-column update; 12-hour refresh with absolute ceiling; every lifecycle,
   owner, digest, missing, backward-time, and five-minute future-skew case; exact
-  audit cardinality; zero unrelated mutation;
+  audit cardinality; exact `provider_alias = 'auth0'` on every
+  `session_touched` row; zero unrelated mutation;
 - first revoke, exact two-column mutation, `user_logout`, exact audit,
-  repeat zero-write, generic unavailable equivalence, no delete, and no
+  exact `provider_alias = 'auth0'` on every `session_revoked` row, repeat
+  zero-write, generic unavailable equivalence, no delete, and no
   unrelated/other-session mutation;
 - touch/touch, touch/revoke, touch/G16Q eviction, revoke/issuance,
   revoke/G16Q eviction, waiter re-evaluation, event collision, deadlock
   absence, and no-retry correctness;
 - RLS/ACL, function-only runtime, no PUBLIC/owner/BYPASSRLS, search-path and
-  temporary-object poisoning, safe errors, and secret-safe output;
+  temporary-object poisoning, unchanged non-null provider mapping and exact
+  provider constraint, safe errors, and secret-safe output;
 - empty→head, head→guarded G16Q, G16Q→head, head→base, base→head, historical
   invitation lifecycle, G16M activation, G16O sign-in/hard cap, G16Q
   eviction/replay, G16R touch/revoke, downgrade guards, and dependency
@@ -694,6 +716,13 @@ persistence, or verifier output. Database unavailable results contain only the
 closed outcome and nullable safe projection. The BFF owns the final public
 idempotent logout response.
 
+The bounded audit value `provider_alias = 'auth0'` is retained because current
+relational and mapping authority requires it. It reveals only the selected
+revised-v1.0 provider family; it contains no issuer, subject, tenant, email,
+token, digest, Cookie, CSRF value, provider payload, request metadata, IP,
+free-form text, SQL, connection value, or credential. It is not evidence of
+provider network activity.
+
 ## 37. Docs-only verification results
 
 G16R verification is limited to native Git authority/read-back, clean-worktree
@@ -724,3 +753,15 @@ There is no PR, remote feature branch, merge commit, tag, Release, asset, or
 repository-setting change.
 
 Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## 39. Later G16R.1 provider-alias correction
+
+[G16R.1](phase_6g_g16r_1_security_audit_provider_alias_contract_correction_and_authdb_3a_runtime_readiness_alignment.md)
+later records that this document's original null-provider wording contradicted
+current `provider_alias TEXT NOT NULL`, the non-null ORM mapping, G16J's exact
+`auth0` authority, and `ck_security_audit_events_provider`. G16R.1 corrects only
+the future `session_touched` and `session_revoked` row value and related privacy,
+migration, downgrade, and verifier wording. G16R remains Closed planning;
+current head remains `g16p0008`; future `g16r0009` and both functions remain
+absent. AuthDB-3A runtime becomes eligible after the correction but remains
+separately unapproved, unimplemented, and not started.

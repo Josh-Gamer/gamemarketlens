@@ -1154,3 +1154,12 @@ rotation, and 3C own-session inventory/set revocation. It freezes only future
 `g16r0009` for 3A and approves no implementation. G16J's AuthDB-1 authority
 and G16H's provider/BFF authority remain unchanged; current head is
 `g16p0008`.
+
+## 42. Later G16R.1 provider-alias correction
+
+[G16R.1](phase_6g_g16r_1_security_audit_provider_alias_contract_correction_and_authdb_3a_runtime_readiness_alignment.md)
+later corrects G16R's two future session-lifecycle audit rows to preserve this
+document's exact `provider_alias = 'auth0'` authority. It does not rewrite
+G16J's decision-time body, AuthDB-1 design, or runtime evidence. The provider
+column remains `TEXT NOT NULL`, the provider constraint remains unchanged, and
+no G16R.1 runtime or migration exists.
