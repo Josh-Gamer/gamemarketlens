@@ -912,3 +912,14 @@ session revocation mutations. G16V does not change G15's Model H, Auth0/BFF/
 Cookie/CSRF, conditional source portfolio, deployment, or Gate-2 authority.
 Current head remains `g16t0010`, the filesystem-backed application remains
 30/30, and AuthDB-3C runtime and AuthDB-4 remain future.
+
+## Later G16W own-session management implementation relationship
+
+[G16W](phase_6g_g16w_own_session_inventory_revoke_one_other_and_revoke_all_runtime_foundation.md)
+later implements the exact G16V AuthDB-3C persistence contract at linear head
+`g16v0011`: an owner-safe authenticated summary and two function-only own-
+session revocations with narrower direct session privileges. G15's Model H,
+Auth0/BFF/Cookie/CSRF, source portfolio, deployment, and Gate-2 decisions remain
+unchanged. The current application is still filesystem-backed 30/30; the
+current-marker service, browser authentication composition, and AuthDB-4 remain
+future.

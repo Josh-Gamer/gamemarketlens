@@ -215,3 +215,12 @@ canonical G16T tree, material/status metadata, and no-runtime classification are
 unchanged. Current head remains `g16t0010`; future `g16v0011` and its planned
 safe summary and two functions do not exist. G16V adds no runtime, and AuthDB-4
 remains future.
+
+## 21. Later G16W implementation relationship
+
+[G16W](phase_6g_g16w_own_session_inventory_revoke_one_other_and_revoke_all_runtime_foundation.md)
+later implements the G16V contract at linear head `g16v0011`. This correction
+remains Closed; G16W changes neither the canonical G16T starting tree nor G16U.1
+material/status metadata. G16U runtime remains Pass and Closed. The current
+application stays filesystem-backed 30/30, while application composition and
+AuthDB-4 remain future.

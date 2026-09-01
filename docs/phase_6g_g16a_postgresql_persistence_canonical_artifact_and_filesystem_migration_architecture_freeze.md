@@ -761,3 +761,13 @@ creates no revision or runtime and changes no canonical-artifact, filesystem-
 migration, cutover, backup/restore/PITR, deployment, or FastAPI composition
 authority. Current head remains `g16t0010` and the application remains
 filesystem-backed 30/30.
+
+## Later G16W subordinate owner-session implementation relationship
+
+[G16W](phase_6g_g16w_own_session_inventory_revoke_one_other_and_revoke_all_runtime_foundation.md)
+later implements the G16V contract at linear head `g16v0011`. Its safe summary,
+authenticated privilege narrowing, and two function-only revocations remain an
+uncomposed PostgreSQL foundation. G16A's canonical-artifact, filesystem-
+migration, cutover, backup/restore/PITR, deployment, and FastAPI-composition
+authority is unchanged; the current application remains filesystem-backed
+30/30.

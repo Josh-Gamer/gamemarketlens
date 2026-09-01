@@ -97,17 +97,20 @@ Auth0, React account UX, or FastAPI PostgreSQL composition is shipped.
 [Phase 6G-G16T](docs/phase_6g_g16t_application_session_rotation_critical_path_decomposition_and_exact_migration_contract_freeze.md)
 closes the docs-only AuthDB-3B exact planning contract for in-place same-row
 rotation. [Phase 6G-G16U](docs/phase_6g_g16u_application_session_rotation_runtime_foundation.md)
-implements that exact contract at current head `g16t0010` as a function-only,
+implements that exact contract at its `g16t0010` checkpoint as a function-only,
 uncomposed database/security foundation. No login, browser session,
 Cookie/CSRF, Auth0, React account UX, or FastAPI PostgreSQL composition is
 shipped; the filesystem-backed 30/30 application remains current.
 [Phase 6G-G16V](docs/phase_6g_g16v_own_session_inventory_revoke_one_other_and_revoke_all_critical_path_decomposition_and_exact_migration_contract_freeze.md)
-closes planning only for future owner-safe active-session inventory, a service-
-derived current marker, revoke-one-other, revoke-all, and narrower authenticated
-session access. Current head remains `g16t0010`; `g16v0011`, the safe summary,
-and both planned functions do not exist. The implemented foundation still ends
-at G16U, with no browser authentication, Cookie/CSRF, Auth0, BFF, or React
-account/session UX.
+closes planning for owner-safe active-session inventory, a service-derived
+current marker, revoke-one-other, revoke-all, and narrower authenticated session
+access. [Phase 6G-G16W](docs/phase_6g_g16w_own_session_inventory_revoke_one_other_and_revoke_all_runtime_foundation.md)
+implements that exact persistence contract at current head `g16v0011`: the safe
+summary is an authenticated owner-context read, while both mutations remain
+function-only auth operations. This foundation is not a current user-facing
+session capability. The application remains filesystem-backed at 30/30, with no
+browser authentication, Cookie/CSRF, Auth0, BFF, React account/session UX, or
+FastAPI PostgreSQL composition.
 [G13](docs/phase_6g_g13_v1_0_product_scope_local_first_operating_model_and_post_v1_hosted_postgresql_direction_freeze.md)
 is retained as closed historical planning authority. The current shipped product
 remains the local runtime documented below; G15 planning is not implementation.
@@ -778,8 +781,15 @@ revocation with `user_logout`. It remains an uncomposed backend/database-
 security foundation. The current product remains filesystem-backed 30/30 and
 exposes none of these operations through FastAPI.
 
-Phase 6G-G16U implements G16T's exact AuthDB-3B contract at current Alembic
-head `g16t0010`: one function-only in-place same-row session rotation with no
+Phase 6G-G16U implements G16T's exact AuthDB-3B contract at Alembic checkpoint
+`g16t0010`: one function-only in-place same-row session rotation with no
 old-digest grace or replay reconstruction. The current product remains
 filesystem-backed 30/30 and exposes no authentication operation through
 FastAPI. See the [G16U authority](docs/phase_6g_g16u_application_session_rotation_runtime_foundation.md).
+
+Phase 6G-G16W implements G16V's exact AuthDB-3C persistence contract at current
+Alembic head `g16v0011`: one owner-safe active-session summary plus function-
+only revoke-one-other and revoke-all operations, with authenticated direct
+session access narrowed to safe reads. The current product remains filesystem-
+backed 30/30 and exposes no authentication or session-management operation
+through FastAPI. See the [G16W authority](docs/phase_6g_g16w_own_session_inventory_revoke_one_other_and_revoke_all_runtime_foundation.md).

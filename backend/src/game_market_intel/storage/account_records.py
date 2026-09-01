@@ -12,11 +12,33 @@ from uuid import UUID
 
 type UserRole = Literal["user", "operator_admin"]
 type UserStatus = Literal["active", "disabled", "deletion_pending", "deleted"]
+type ApplicationSessionBrowserFamily = Literal[
+    "chrome",
+    "edge",
+    "firefox",
+    "safari",
+    "other",
+]
+type ApplicationSessionOperatingSystemFamily = Literal[
+    "windows",
+    "macos",
+    "linux",
+    "ios",
+    "android",
+    "other",
+]
 type JsonScalar = str | int | float | bool | None
 type JsonValue = (
     JsonScalar | list[JsonValue] | tuple[JsonValue, ...] | Mapping[str, JsonValue]
 )
 type SafeClientMetadata = Mapping[str, JsonValue]
+
+_APPLICATION_SESSION_BROWSER_FAMILIES = frozenset(
+    {"chrome", "edge", "firefox", "safari", "other"}
+)
+_APPLICATION_SESSION_OPERATING_SYSTEM_FAMILIES = frozenset(
+    {"windows", "macos", "linux", "ios", "android", "other"}
+)
 
 
 def _utc(value: datetime) -> datetime:
@@ -142,3 +164,46 @@ class ApplicationSessionRecord:
             "safe_client_metadata",
             _freeze_metadata(self.safe_client_metadata),
         )
+
+
+@dataclass(frozen=True, slots=True)
+class AuthenticatedApplicationSessionSummary:
+    """Owner-safe active-session metadata without token or lifecycle internals."""
+
+    session_id: UUID = field(repr=False)
+    created_at: datetime
+    last_seen_at: datetime
+    idle_expires_at: datetime
+    absolute_expires_at: datetime
+    browser_family: ApplicationSessionBrowserFamily | None
+    operating_system_family: ApplicationSessionOperatingSystemFamily | None
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.session_id, UUID):
+            raise ValueError("Application session summary identifier is invalid.")
+        for name in (
+            "created_at",
+            "last_seen_at",
+            "idle_expires_at",
+            "absolute_expires_at",
+        ):
+            object.__setattr__(self, name, _utc(getattr(self, name)))
+        if (
+            self.created_at > self.last_seen_at
+            or self.last_seen_at > self.absolute_expires_at
+            or self.idle_expires_at <= self.created_at
+            or self.idle_expires_at > self.absolute_expires_at
+            or self.absolute_expires_at <= self.created_at
+        ):
+            raise ValueError("Application session summary timestamps are invalid.")
+        if self.browser_family is not None and (
+            type(self.browser_family) is not str
+            or self.browser_family not in _APPLICATION_SESSION_BROWSER_FAMILIES
+        ):
+            raise ValueError("Application session browser family is invalid.")
+        if self.operating_system_family is not None and (
+            type(self.operating_system_family) is not str
+            or self.operating_system_family
+            not in _APPLICATION_SESSION_OPERATING_SYSTEM_FAMILIES
+        ):
+            raise ValueError("Application session operating system family is invalid.")

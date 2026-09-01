@@ -584,8 +584,9 @@ flowchart LR
     R1 --> S["G16S g16r0009 AuthDB-3A touch/revoke<br/>implemented / uncomposed"]
     S --> T["G16T g16t0010 AuthDB-3B rotation contract<br/>Closed planning"]
     T --> U["G16U g16t0010 same-row rotation<br/>implemented / uncomposed"]
-    U --> A3["AuthDB-3C own-session set<br/>future / unimplemented"]
-    A3 --> A4["AuthDB-4 provider events, account lifecycle,<br/>and operator controls<br/>unapproved / unimplemented"]
+    U --> V["G16V g16v0011 own-session contract<br/>Closed planning"]
+    V --> W["G16W g16v0011 safe inventory + revoke one/all<br/>implemented / uncomposed"]
+    W --> A4["AuthDB-4 provider events, account lifecycle,<br/>and operator controls<br/>unapproved / unimplemented"]
     A4 --> SVC["Provider-neutral auth services<br/>future / unimplemented"]
     SVC --> ADAPTER["Auth0 adapter<br/>future / unimplemented"]
     ADAPTER --> COMPOSE["FastAPI BFF composition<br/>future / unimplemented"]
@@ -657,9 +658,14 @@ implements the corrected 3A contract at `g16r0009` as an uncomposed foundation.
 [G16T](phase_6g_g16t_application_session_rotation_critical_path_decomposition_and_exact_migration_contract_freeze.md)
 then closes the exact `g16t0010` in-place same-row rotation contract as planning.
 [G16U](phase_6g_g16u_application_session_rotation_runtime_foundation.md)
-implements that exact function-only contract at current head `g16t0010` without
-adding a FastAPI edge. AuthDB-3C/4, provider-neutral services, Auth0 integration,
-BFF composition, and React account UX remain future.
+implements that exact function-only contract at `g16t0010` without adding a
+FastAPI edge. [G16V](phase_6g_g16v_own_session_inventory_revoke_one_other_and_revoke_all_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+then closes the AuthDB-3C contract, and
+[G16W](phase_6g_g16w_own_session_inventory_revoke_one_other_and_revoke_all_runtime_foundation.md)
+implements its safe owner-session inventory and two function-only revocation
+operations at current head `g16v0011`. AuthDB-4, the current-marker service,
+provider-neutral services, Auth0 integration, BFF composition, and React account
+UX remain future.
 Source-method planning stays a parallel track.
 
 ## Delivery layers
@@ -2631,16 +2637,24 @@ G16S touch/revoke share the per-user session-set lock domain. The graph adds no
 FastAPI, React, Auth0, Cookie, CSRF, or provider-network edge. AuthDB-3C and
 AuthDB-4 remain future.
 
-## G16V owner-session management contract — planned, unimplemented
+## G16V owner-session management contract — Closed planning
 
 [G16V](phase_6g_g16v_own_session_inventory_revoke_one_other_and_revoke_all_critical_path_decomposition_and_exact_migration_contract_freeze.md)
-closes the AuthDB-3C planning node without adding a runtime node. The future
-graph has planned linear child `g16v0011` over implemented `g16t0010`, one
-authenticated owner-context read edge for a safe active-session summary, a later
-service-derived current marker, and two auth function-gateway mutation edges for
-revoke-one-other and revoke-all. The plan narrows authenticated session columns
-and removes authenticated direct mutation authority while preserving all 25 RLS
-policies. None of these future edges or objects exists in the current graph.
-AuthDB-4, provider-neutral token/session services, Auth0, BFF, Cookie/CSRF,
-React account/session UX, and source-method work remain future; the source-method
-track stays parallel.
+closes the AuthDB-3C planning node. It freezes linear child `g16v0011` over
+implemented `g16t0010`, one authenticated owner-context read edge for a safe
+active-session summary, a later service-derived current marker, and two auth
+function-gateway mutation edges for revoke-one-other and revoke-all.
+
+## G16W owner-session management foundation — implemented, uncomposed
+
+[G16W](phase_6g_g16w_own_session_inventory_revoke_one_other_and_revoke_all_runtime_foundation.md)
+advances the single database head to `g16v0011` and implements the G16V
+persistence edges. The authenticated read edge projects only session UUID and
+bounded timestamps/browser/OS families, uses the active owner predicate and
+stable ordering, and fails closed at an eleventh row. Authenticated direct
+session access is narrowed to eight safe SELECT columns with zero UPDATE.
+Revoke-one-other and revoke-all use two hardened auth function-gateway edges,
+the shared session-set lock, exact Auth0-labelled audits, and zero policy delta.
+No edge is added from FastAPI, React, Auth0, Cookie, CSRF, or provider network.
+The current-marker service and AuthDB-4 remain future; the source-method track
+stays parallel.

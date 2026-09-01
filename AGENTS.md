@@ -2784,3 +2784,20 @@ head remains `g16t0010`, and `g16v0011`, the safe summary, and both functions do
 not exist. G16V adds no runtime or application composition. The current product
 remains filesystem-backed at exactly 30 operations and 30 health capabilities;
 AuthDB-3C runtime requires separate approval and AuthDB-4 remains future.
+
+## Phase 6G-G16W implementation relationship
+
+[Phase 6G-G16W](docs/phase_6g_g16w_own_session_inventory_revoke_one_other_and_revoke_all_runtime_foundation.md)
+implements G16V's exact AuthDB-3C contract as an uncomposed backend/database-
+security foundation at linear head `g16v0011`. Current head has 11 revisions,
+6 business tables, 69 columns, 31 indexes, 25 policies, 13 functions, 27
+auth-function-owner logical ACL groups, 11 auth-runtime EXECUTE signatures,
+8 capability roles, 5 environment-login classes, 3 capability memberships,
+5 environment-login memberships, 4 Engine/Session families, 16 authentication
+failure categories, and 15 audit event names. The authenticated session facade
+now exposes only an owner-safe active-session summary and has only eight safe
+direct SELECT columns with zero UPDATE privilege. Revoke-one-other and revoke-
+all are available only through two hardened auth functions. The current-marker
+service remains future. The current application remains filesystem-backed at
+exactly 30 operations and 30 health capabilities, with no FastAPI PostgreSQL
+composition, Auth0/BFF, Cookie/CSRF, React account UX, or AuthDB-4 runtime.

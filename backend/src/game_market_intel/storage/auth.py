@@ -27,6 +27,8 @@ type ExistingBindingSignInSessionOutcome = Literal["issued", "unavailable"]
 type CurrentApplicationSessionTouchOutcome = Literal["available", "unavailable"]
 type CurrentApplicationSessionRevocationOutcome = Literal["revoked", "unavailable"]
 type ApplicationSessionRotationOutcome = Literal["rotated", "unavailable"]
+type OtherApplicationSessionRevocationOutcome = Literal["revoked", "unavailable"]
+type AllApplicationSessionsRevocationOutcome = Literal["revoked", "unavailable"]
 type _JsonSafeScalar = str | int | float | bool | None
 
 _SIGNED_BIGINT_MIN = -(2**63)
@@ -510,6 +512,138 @@ class CurrentApplicationSessionRevocationResult:
 
 
 @dataclass(frozen=True, slots=True)
+class OtherApplicationSessionRevocationRequest:
+    """Validated opaque inputs for revoking one other own session."""
+
+    expected_user_id: UUID = field(repr=False)
+    current_session_id: UUID = field(repr=False)
+    current_session_token_hash: bytes = field(repr=False)
+    target_session_id: UUID = field(repr=False)
+    user_session_set_lock_key: int = field(repr=False)
+    observed_at: datetime = field(repr=False)
+    session_revoked_event_id: UUID = field(repr=False)
+    correlation_id: UUID = field(repr=False)
+
+    def __post_init__(self) -> None:
+        for name in (
+            "expected_user_id",
+            "current_session_id",
+            "target_session_id",
+            "session_revoked_event_id",
+            "correlation_id",
+        ):
+            object.__setattr__(self, name, _uuid(getattr(self, name)))
+        object.__setattr__(
+            self,
+            "current_session_token_hash",
+            _exact_bytes(self.current_session_token_hash, 32),
+        )
+        object.__setattr__(
+            self,
+            "user_session_set_lock_key",
+            _signed_bigint(self.user_session_set_lock_key),
+        )
+        object.__setattr__(self, "observed_at", _utc(self.observed_at))
+
+
+@dataclass(frozen=True, slots=True)
+class OtherApplicationSessionRevocationResult:
+    """Bounded target-session revocation or generic unavailable projection."""
+
+    outcome: OtherApplicationSessionRevocationOutcome
+    user_id: UUID | None = field(repr=False)
+    session_id: UUID | None = field(repr=False)
+    revoked_at: datetime | None
+    revocation_reason: str | None
+
+    def __post_init__(self) -> None:
+        identifiers = (self.user_id, self.session_id)
+        if self.outcome == "revoked":
+            if (
+                any(value is None for value in identifiers)
+                or self.revoked_at is None
+                or self.revocation_reason != "user_revoked_session"
+            ):
+                raise ValueError("Revoked other-session result must be complete.")
+            for value in identifiers:
+                _uuid(value)  # type: ignore[arg-type]
+            object.__setattr__(self, "revoked_at", _utc(self.revoked_at))
+        elif self.outcome == "unavailable":
+            if (
+                any(value is not None for value in identifiers)
+                or self.revoked_at is not None
+                or self.revocation_reason is not None
+            ):
+                raise ValueError("Unavailable other-session result must be empty.")
+        else:
+            raise ValueError("Other-session revocation outcome is invalid.")
+
+
+@dataclass(frozen=True, slots=True)
+class AllApplicationSessionsRevocationRequest:
+    """Validated opaque inputs for revoking every active own session."""
+
+    expected_user_id: UUID = field(repr=False)
+    current_session_id: UUID = field(repr=False)
+    current_session_token_hash: bytes = field(repr=False)
+    user_session_set_lock_key: int = field(repr=False)
+    observed_at: datetime = field(repr=False)
+    all_sessions_revoked_event_id: UUID = field(repr=False)
+    correlation_id: UUID = field(repr=False)
+
+    def __post_init__(self) -> None:
+        for name in (
+            "expected_user_id",
+            "current_session_id",
+            "all_sessions_revoked_event_id",
+            "correlation_id",
+        ):
+            object.__setattr__(self, name, _uuid(getattr(self, name)))
+        object.__setattr__(
+            self,
+            "current_session_token_hash",
+            _exact_bytes(self.current_session_token_hash, 32),
+        )
+        object.__setattr__(
+            self,
+            "user_session_set_lock_key",
+            _signed_bigint(self.user_session_set_lock_key),
+        )
+        object.__setattr__(self, "observed_at", _utc(self.observed_at))
+
+
+@dataclass(frozen=True, slots=True)
+class AllApplicationSessionsRevocationResult:
+    """Bounded all-session revocation count or generic unavailable projection."""
+
+    outcome: AllApplicationSessionsRevocationOutcome
+    user_id: UUID | None = field(repr=False)
+    revoked_at: datetime | None
+    revoked_count: int | None
+
+    def __post_init__(self) -> None:
+        if self.outcome == "revoked":
+            if (
+                self.user_id is None
+                or self.revoked_at is None
+                or type(self.revoked_count) is not int
+                or not 1 <= self.revoked_count <= 10
+            ):
+                raise ValueError("Revoked all-session result must be complete.")
+            _uuid(self.user_id)
+            object.__setattr__(self, "revoked_at", _utc(self.revoked_at))
+        elif self.outcome == "unavailable":
+            if (
+                self.user_id is not None
+                or self.revoked_at is not None
+                or self.revoked_count is not None
+            ):
+                raise ValueError("Unavailable all-session result must be empty.")
+        else:
+            raise ValueError("All-session revocation outcome is invalid.")
+
+
+@dataclass(frozen=True, slots=True)
 class ApplicationSessionRotationRequest:
     """Validated opaque inputs for one same-row session rotation."""
 
@@ -698,6 +832,16 @@ class OidcAuthorizationAttemptCleanupResult:
 
 
 class AuthPersistenceGateway(Protocol):
+    def revoke_one_other_own_application_session(
+        self,
+        request: OtherApplicationSessionRevocationRequest,
+    ) -> OtherApplicationSessionRevocationResult: ...
+
+    def revoke_all_application_sessions(
+        self,
+        request: AllApplicationSessionsRevocationRequest,
+    ) -> AllApplicationSessionsRevocationResult: ...
+
     def rotate_application_session(
         self,
         request: ApplicationSessionRotationRequest,

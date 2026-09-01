@@ -1,15 +1,23 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
-from unittest.mock import create_autospec
+from unittest.mock import Mock, create_autospec
 from uuid import uuid4
 
 import pytest
+from sqlalchemy.exc import OperationalError
+from sqlalchemy.orm import Session
 
-from game_market_intel.storage.persistence_errors import PersistenceNotFoundError
+from game_market_intel.storage.account_records import (
+    AuthenticatedApplicationSessionSummary,
+)
+from game_market_intel.storage.persistence_errors import (
+    PersistenceNotFoundError,
+    PersistenceUnavailableError,
+    PersistenceValidationError,
+)
 from game_market_intel.storage.postgresql.account_repositories import (
     PostgresqlAccountRepository,
-    PostgresqlApplicationSessionRepository,
     PostgresqlExternalIdentityRepository,
 )
 from game_market_intel.storage.postgresql.authenticated_repositories import (
@@ -24,7 +32,8 @@ def test_owner_mismatch_returns_absence_without_underlying_access() -> None:
     other_user_id = uuid4()
     users = create_autospec(PostgresqlAccountRepository, instance=True)
     identities = create_autospec(PostgresqlExternalIdentityRepository, instance=True)
-    sessions = create_autospec(PostgresqlApplicationSessionRepository, instance=True)
+    session = create_autospec(Session, instance=True)
+    active_guard = Mock()
     user_facade = PostgresqlAuthenticatedAccountRepository(owner_user_id, users)
     identity_facade = PostgresqlAuthenticatedExternalIdentityRepository(
         owner_user_id,
@@ -32,30 +41,33 @@ def test_owner_mismatch_returns_absence_without_underlying_access() -> None:
     )
     session_facade = PostgresqlAuthenticatedApplicationSessionRepository(
         owner_user_id,
-        sessions,
+        session,
+        active_guard,
     )
 
     assert user_facade.get(other_user_id) is None
     assert identity_facade.list_for_user(other_user_id, limit=1) == ()
-    assert session_facade.list_for_user(other_user_id, limit=1) == ()
+    assert (
+        session_facade.list_active_summaries(
+            other_user_id,
+            observed_at=datetime.now(UTC),
+        )
+        == ()
+    )
     users.get.assert_not_called()
     identities.list_for_user.assert_not_called()
-    sessions.list_for_user.assert_not_called()
+    active_guard.assert_called_once_with()
+    session.execute.assert_not_called()
 
 
-def test_owner_mismatch_mutations_raise_not_found_without_underlying_access() -> None:
+def test_owner_mismatch_mutation_surface_is_absent() -> None:
     owner_user_id = uuid4()
     other_user_id = uuid4()
     now = datetime.now(UTC)
     identities = create_autospec(PostgresqlExternalIdentityRepository, instance=True)
-    sessions = create_autospec(PostgresqlApplicationSessionRepository, instance=True)
     identity_facade = PostgresqlAuthenticatedExternalIdentityRepository(
         owner_user_id,
         identities,
-    )
-    session_facade = PostgresqlAuthenticatedApplicationSessionRepository(
-        owner_user_id,
-        sessions,
     )
 
     with pytest.raises(PersistenceNotFoundError):
@@ -66,26 +78,13 @@ def test_owner_mismatch_mutations_raise_not_found_without_underlying_access() ->
             email_verified=False,
             last_seen_at=now,
         )
-    with pytest.raises(PersistenceNotFoundError):
-        session_facade.rotate(
-            uuid4(),
-            user_id=other_user_id,
-            expected_rotation_counter=0,
-            new_session_token_hash=b"x" * 32,
-            last_seen_at=now,
-            idle_expires_at=now + timedelta(hours=1),
-            safe_client_metadata={},
-        )
-    with pytest.raises(PersistenceNotFoundError):
-        session_facade.revoke(
-            uuid4(),
-            user_id=other_user_id,
-            revoked_at=now,
-            revocation_reason=None,
-        )
     identities.update_observation.assert_not_called()
-    sessions.rotate.assert_not_called()
-    sessions.revoke.assert_not_called()
+    assert not hasattr(PostgresqlAuthenticatedApplicationSessionRepository, "rotate")
+    assert not hasattr(PostgresqlAuthenticatedApplicationSessionRepository, "revoke")
+    assert not hasattr(
+        PostgresqlAuthenticatedApplicationSessionRepository,
+        "list_for_user",
+    )
 
 
 def test_matching_owner_delegates_explicit_user_and_arguments() -> None:
@@ -124,3 +123,101 @@ def test_facade_representation_exposes_no_adapter_or_owner_detail() -> None:
 
     assert str(owner_user_id) not in rendered
     assert repr(users) not in rendered
+
+
+def _summary_row(
+    now: datetime,
+    *,
+    session_id: object | None = None,
+) -> dict[str, object]:
+    return {
+        "session_id": uuid4() if session_id is None else session_id,
+        "created_at": now - timedelta(days=1),
+        "last_seen_at": now - timedelta(minutes=1),
+        "idle_expires_at": now + timedelta(hours=1),
+        "absolute_expires_at": now + timedelta(days=20),
+        "client_kind": "browser",
+        "browser_family": "chrome",
+        "operating_system_family": "windows",
+    }
+
+
+def test_matching_owner_uses_one_dedicated_bounded_projection() -> None:
+    owner_user_id = uuid4()
+    observed_at = datetime(2026, 9, 1, 20, tzinfo=UTC)
+    session = create_autospec(Session, instance=True)
+    active_guard = Mock()
+    row = _summary_row(observed_at)
+    session.execute.return_value.mappings.return_value.all.return_value = [row]
+    facade = PostgresqlAuthenticatedApplicationSessionRepository(
+        owner_user_id,
+        session,
+        active_guard,
+    )
+
+    result = facade.list_active_summaries(owner_user_id, observed_at=observed_at)
+
+    active_guard.assert_called_once_with()
+    assert len(result) == 1
+    assert isinstance(result[0], AuthenticatedApplicationSessionSummary)
+    statement = session.execute.call_args.args[0]
+    compiled = str(statement.compile(compile_kwargs={"literal_binds": True}))
+    for token in (
+        "application_sessions.session_id",
+        "users.status = 'active'",
+        "application_sessions.revoked_at IS NULL",
+        "application_sessions.idle_expires_at >",
+        "application_sessions.absolute_expires_at >",
+        "application_sessions.last_seen_at DESC",
+        "application_sessions.created_at DESC",
+        "application_sessions.session_id ASC",
+        "LIMIT 11",
+    ):
+        assert token in compiled
+    assert "FOR UPDATE" not in compiled
+
+
+@pytest.mark.parametrize(
+    "mutate",
+    (
+        lambda row, now: row.update(session_id="not-a-uuid"),
+        lambda row, now: row.update(client_kind="native"),
+        lambda row, now: row.update(browser_family="netscape"),
+        lambda row, now: row.update(operating_system_family="beos"),
+        lambda row, now: row.update(last_seen_at=now + timedelta(seconds=1)),
+        lambda row, now: row.update(idle_expires_at=now),
+        lambda row, now: row.update(absolute_expires_at=now),
+    ),
+)
+def test_summary_projection_fails_closed_on_invalid_rows(mutate: object) -> None:
+    observed_at = datetime(2026, 9, 1, 20, tzinfo=UTC)
+    row = _summary_row(observed_at)
+    mutate(row, observed_at)  # type: ignore[operator]
+    session = create_autospec(Session, instance=True)
+    session.execute.return_value.mappings.return_value.all.return_value = [row]
+    facade = PostgresqlAuthenticatedApplicationSessionRepository(
+        uuid4(),
+        session,
+        Mock(),
+    )
+    with pytest.raises(PersistenceValidationError):
+        facade.list_active_summaries(facade._owner_user_id, observed_at=observed_at)
+
+
+def test_limit_eleven_and_sql_errors_fail_closed() -> None:
+    observed_at = datetime(2026, 9, 1, 20, tzinfo=UTC)
+    owner_user_id = uuid4()
+    session = create_autospec(Session, instance=True)
+    facade = PostgresqlAuthenticatedApplicationSessionRepository(
+        owner_user_id,
+        session,
+        Mock(),
+    )
+    session.execute.return_value.mappings.return_value.all.return_value = [
+        _summary_row(observed_at) for _ in range(11)
+    ]
+    with pytest.raises(PersistenceValidationError):
+        facade.list_active_summaries(owner_user_id, observed_at=observed_at)
+    session.execute.side_effect = OperationalError("private", {}, RuntimeError())
+    with pytest.raises(PersistenceUnavailableError):
+        facade.list_active_summaries(owner_user_id, observed_at=observed_at)

@@ -12,6 +12,7 @@ import pytest
 import game_market_intel.storage.account_records as account_records
 from game_market_intel.storage.account_records import (
     ApplicationSessionRecord,
+    AuthenticatedApplicationSessionSummary,
     ExternalIdentityRecord,
     JsonValue,
     UserRecord,
@@ -208,3 +209,104 @@ def test_record_module_has_no_orm_or_api_model_ownership() -> None:
     assert "pydantic" not in source.lower()
     assert "fastapi" not in source.lower()
     assert not hasattr(account_records, "InvitationRecord")
+
+
+def test_authenticated_session_summary_is_exact_private_frozen_and_slotted() -> None:
+    created_at = datetime(2026, 9, 1, 8, tzinfo=timezone(timedelta(hours=8)))
+    session_id = uuid4()
+    summary = AuthenticatedApplicationSessionSummary(
+        session_id=session_id,
+        created_at=created_at,
+        last_seen_at=created_at + timedelta(minutes=1),
+        idle_expires_at=created_at + timedelta(hours=1),
+        absolute_expires_at=created_at + timedelta(days=30),
+        browser_family="chrome",
+        operating_system_family="windows",
+    )
+    assert tuple(field.name for field in dataclasses.fields(type(summary))) == (
+        "session_id",
+        "created_at",
+        "last_seen_at",
+        "idle_expires_at",
+        "absolute_expires_at",
+        "browser_family",
+        "operating_system_family",
+    )
+    assert summary.created_at.tzinfo is UTC
+    assert summary.last_seen_at.tzinfo is UTC
+    assert summary.idle_expires_at.tzinfo is UTC
+    assert summary.absolute_expires_at.tzinfo is UTC
+    assert str(session_id) not in repr(summary)
+    assert not hasattr(summary, "__dict__")
+    with pytest.raises(dataclasses.FrozenInstanceError):
+        summary.browser_family = "edge"  # type: ignore[misc]
+    forbidden = {
+        "user_id",
+        "session_token_hash",
+        "raw_token",
+        "key_id",
+        "rotation_counter",
+        "revoked_at",
+        "revocation_reason",
+        "safe_client_metadata",
+        "current",
+    }
+    assert forbidden.isdisjoint(summary.__dataclass_fields__)
+
+
+@pytest.mark.parametrize(
+    ("field_name", "invalid"),
+    (
+        ("session_id", "not-a-uuid"),
+        ("created_at", datetime(2026, 9, 1)),
+        ("last_seen_at", datetime(2026, 9, 1)),
+        ("idle_expires_at", datetime(2026, 9, 1)),
+        ("absolute_expires_at", datetime(2026, 9, 1)),
+        ("browser_family", "netscape"),
+        ("operating_system_family", "beos"),
+    ),
+)
+def test_authenticated_session_summary_rejects_invalid_values(
+    field_name: str,
+    invalid: object,
+) -> None:
+    created_at = datetime(2026, 9, 1, tzinfo=UTC)
+    values: dict[str, object] = {
+        "session_id": uuid4(),
+        "created_at": created_at,
+        "last_seen_at": created_at,
+        "idle_expires_at": created_at + timedelta(hours=1),
+        "absolute_expires_at": created_at + timedelta(days=1),
+        "browser_family": None,
+        "operating_system_family": None,
+    }
+    values[field_name] = invalid
+    with pytest.raises(ValueError):
+        AuthenticatedApplicationSessionSummary(**values)  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize(
+    "timestamps",
+    (
+        (2, 1, 3, 4),
+        (0, 1, 0, 4),
+        (0, 1, 5, 4),
+        (0, 5, 3, 4),
+        (0, 0, 1, 0),
+    ),
+)
+def test_authenticated_session_summary_rejects_temporal_invariant_violations(
+    timestamps: tuple[int, int, int, int],
+) -> None:
+    base = datetime(2026, 9, 1, tzinfo=UTC)
+    created, seen, idle, absolute = timestamps
+    with pytest.raises(ValueError):
+        AuthenticatedApplicationSessionSummary(
+            session_id=uuid4(),
+            created_at=base + timedelta(hours=created),
+            last_seen_at=base + timedelta(hours=seen),
+            idle_expires_at=base + timedelta(hours=idle),
+            absolute_expires_at=base + timedelta(hours=absolute),
+            browser_family=None,
+            operating_system_family=None,
+        )

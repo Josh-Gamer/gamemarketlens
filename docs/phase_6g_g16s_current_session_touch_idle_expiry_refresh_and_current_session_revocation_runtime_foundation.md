@@ -303,3 +303,13 @@ shared session-set lock semantics remain unchanged. The future revoke-one and
 revoke-all functions reuse that lock domain, while the safe list remains a
 separate authenticated owner-context read. G16V creates no runtime; current head
 remains `g16t0010` and AuthDB-4 remains future.
+
+## 44. Later G16W own-session management implementation relationship
+
+[G16W](phase_6g_g16w_own_session_inventory_revoke_one_other_and_revoke_all_runtime_foundation.md)
+later implements the G16V contract at `g16v0011`. Revoke-one and revoke-all use
+G16S's shared per-user session-set lock and re-prove the current actor after
+waiting; concurrent touch and current revoke retain their existing outcomes.
+G16S remains Closed, and its coalescing, idle-refresh, local-current-revocation,
+audit, and downgrade semantics are unchanged. AuthDB-4 and application
+composition remain future.

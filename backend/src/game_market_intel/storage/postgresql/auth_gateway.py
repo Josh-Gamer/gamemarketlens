@@ -27,6 +27,9 @@ from sqlalchemy.orm import Session
 from sqlalchemy.sql.selectable import TextualSelect
 
 from game_market_intel.storage.auth import (
+    AllApplicationSessionsRevocationOutcome,
+    AllApplicationSessionsRevocationRequest,
+    AllApplicationSessionsRevocationResult,
     ApplicationSessionRotationOutcome,
     ApplicationSessionRotationRequest,
     ApplicationSessionRotationResult,
@@ -47,6 +50,9 @@ from game_market_intel.storage.auth import (
     OidcAuthorizationFailureCategory,
     OidcAuthorizationFailureOutcome,
     OidcAuthorizationIntent,
+    OtherApplicationSessionRevocationOutcome,
+    OtherApplicationSessionRevocationRequest,
+    OtherApplicationSessionRevocationResult,
     VerifiedSelfRegistrationActivationOutcome,
     VerifiedSelfRegistrationActivationRequest,
     VerifiedSelfRegistrationActivationResult,
@@ -139,6 +145,19 @@ _REVOKE_KEYS = (
     "session_id",
     "revoked_at",
     "revocation_reason",
+)
+_REVOKE_ONE_OTHER_KEYS = (
+    "outcome",
+    "user_id",
+    "session_id",
+    "revoked_at",
+    "revocation_reason",
+)
+_REVOKE_ALL_KEYS = (
+    "outcome",
+    "user_id",
+    "revoked_at",
+    "revoked_count",
 )
 
 _ROTATE_STATEMENT = (
@@ -243,6 +262,74 @@ SELECT * FROM gmi.revoke_current_application_session(
         session_id=POSTGRESQL_UUID(as_uuid=True),
         revoked_at=DateTime(timezone=True),
         revocation_reason=Text(),
+    )
+)
+
+_REVOKE_ONE_OTHER_STATEMENT = (
+    text(
+        """
+SELECT * FROM gmi.revoke_one_other_own_application_session(
+    :p_expected_user_id,
+    :p_current_session_id,
+    :p_current_session_token_hash,
+    :p_target_session_id,
+    :p_user_session_set_lock_key,
+    :p_observed_at,
+    :p_session_revoked_event_id,
+    :p_correlation_id
+)
+"""
+    )
+    .bindparams(
+        bindparam("p_expected_user_id", type_=POSTGRESQL_UUID(as_uuid=True)),
+        bindparam("p_current_session_id", type_=POSTGRESQL_UUID(as_uuid=True)),
+        bindparam("p_current_session_token_hash", type_=LargeBinary()),
+        bindparam("p_target_session_id", type_=POSTGRESQL_UUID(as_uuid=True)),
+        bindparam("p_user_session_set_lock_key", type_=BigInteger()),
+        bindparam("p_observed_at", type_=DateTime(timezone=True)),
+        bindparam("p_session_revoked_event_id", type_=POSTGRESQL_UUID(as_uuid=True)),
+        bindparam("p_correlation_id", type_=POSTGRESQL_UUID(as_uuid=True)),
+    )
+    .columns(
+        outcome=Text(),
+        user_id=POSTGRESQL_UUID(as_uuid=True),
+        session_id=POSTGRESQL_UUID(as_uuid=True),
+        revoked_at=DateTime(timezone=True),
+        revocation_reason=Text(),
+    )
+)
+
+_REVOKE_ALL_STATEMENT = (
+    text(
+        """
+SELECT * FROM gmi.revoke_all_application_sessions(
+    :p_expected_user_id,
+    :p_current_session_id,
+    :p_current_session_token_hash,
+    :p_user_session_set_lock_key,
+    :p_observed_at,
+    :p_all_sessions_revoked_event_id,
+    :p_correlation_id
+)
+"""
+    )
+    .bindparams(
+        bindparam("p_expected_user_id", type_=POSTGRESQL_UUID(as_uuid=True)),
+        bindparam("p_current_session_id", type_=POSTGRESQL_UUID(as_uuid=True)),
+        bindparam("p_current_session_token_hash", type_=LargeBinary()),
+        bindparam("p_user_session_set_lock_key", type_=BigInteger()),
+        bindparam("p_observed_at", type_=DateTime(timezone=True)),
+        bindparam(
+            "p_all_sessions_revoked_event_id",
+            type_=POSTGRESQL_UUID(as_uuid=True),
+        ),
+        bindparam("p_correlation_id", type_=POSTGRESQL_UUID(as_uuid=True)),
+    )
+    .columns(
+        outcome=Text(),
+        user_id=POSTGRESQL_UUID(as_uuid=True),
+        revoked_at=DateTime(timezone=True),
+        revoked_count=Integer(),
     )
 )
 
@@ -710,6 +797,43 @@ def _project_revoke(row: RowMapping) -> CurrentApplicationSessionRevocationResul
     )
 
 
+def _project_revoke_one_other(
+    row: RowMapping,
+) -> OtherApplicationSessionRevocationResult:
+    raw_outcome = row["outcome"]
+    if type(raw_outcome) is not str or raw_outcome not in (
+        "revoked",
+        "unavailable",
+    ):
+        raise PersistenceValidationError()
+    return OtherApplicationSessionRevocationResult(
+        outcome=cast(OtherApplicationSessionRevocationOutcome, raw_outcome),
+        user_id=_optional_uuid(row["user_id"]),
+        session_id=_optional_uuid(row["session_id"]),
+        revoked_at=_optional_utc(row["revoked_at"]),
+        revocation_reason=_optional_text(row["revocation_reason"], 64),
+    )
+
+
+def _project_revoke_all(row: RowMapping) -> AllApplicationSessionsRevocationResult:
+    raw_outcome = row["outcome"]
+    if type(raw_outcome) is not str or raw_outcome not in (
+        "revoked",
+        "unavailable",
+    ):
+        raise PersistenceValidationError()
+    return AllApplicationSessionsRevocationResult(
+        outcome=cast(AllApplicationSessionsRevocationOutcome, raw_outcome),
+        user_id=_optional_uuid(row["user_id"]),
+        revoked_at=_optional_utc(row["revoked_at"]),
+        revoked_count=(
+            None
+            if row["revoked_count"] is None
+            else _integer(row["revoked_count"], minimum=1, maximum=10)
+        ),
+    )
+
+
 def _project_rotation(row: RowMapping) -> ApplicationSessionRotationResult:
     raw_outcome = row["outcome"]
     if type(raw_outcome) is not str or raw_outcome not in (
@@ -807,6 +931,53 @@ class PostgresqlAuthPersistenceGateway:
             },
             _SIGN_IN_KEYS,
             _project_sign_in,
+        )
+
+    def revoke_one_other_own_application_session(
+        self,
+        request: OtherApplicationSessionRevocationRequest,
+    ) -> OtherApplicationSessionRevocationResult:
+        self._active_guard()
+        if type(request) is not OtherApplicationSessionRevocationRequest:
+            raise PersistenceValidationError()
+        return self._one(
+            _REVOKE_ONE_OTHER_STATEMENT,
+            {
+                "p_expected_user_id": request.expected_user_id,
+                "p_current_session_id": request.current_session_id,
+                "p_current_session_token_hash": request.current_session_token_hash,
+                "p_target_session_id": request.target_session_id,
+                "p_user_session_set_lock_key": request.user_session_set_lock_key,
+                "p_observed_at": request.observed_at,
+                "p_session_revoked_event_id": request.session_revoked_event_id,
+                "p_correlation_id": request.correlation_id,
+            },
+            _REVOKE_ONE_OTHER_KEYS,
+            _project_revoke_one_other,
+        )
+
+    def revoke_all_application_sessions(
+        self,
+        request: AllApplicationSessionsRevocationRequest,
+    ) -> AllApplicationSessionsRevocationResult:
+        self._active_guard()
+        if type(request) is not AllApplicationSessionsRevocationRequest:
+            raise PersistenceValidationError()
+        return self._one(
+            _REVOKE_ALL_STATEMENT,
+            {
+                "p_expected_user_id": request.expected_user_id,
+                "p_current_session_id": request.current_session_id,
+                "p_current_session_token_hash": request.current_session_token_hash,
+                "p_user_session_set_lock_key": request.user_session_set_lock_key,
+                "p_observed_at": request.observed_at,
+                "p_all_sessions_revoked_event_id": (
+                    request.all_sessions_revoked_event_id
+                ),
+                "p_correlation_id": request.correlation_id,
+            },
+            _REVOKE_ALL_KEYS,
+            _project_revoke_all,
         )
 
     def rotate_application_session(

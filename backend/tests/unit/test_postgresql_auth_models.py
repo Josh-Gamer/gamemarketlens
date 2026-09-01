@@ -221,7 +221,9 @@ def test_audit_constraints_include_exact_current_session_lifecycle_shapes() -> N
     combined = " ".join(checks.values())
     assert combined.count("session_touched") >= 5
     assert combined.count("session_revoked") >= 5
-    assert "reason_code = 'user_logout'" in combined
+    assert "reason_code IN ('user_logout', 'user_revoked_session')" in combined
+    assert combined.count("all_sessions_revoked") >= 5
+    assert "reason_code = 'user_revoked_all_sessions'" in combined
     assert "authorization_attempt_id IS NULL" in combined
     assert "intent IS NULL" in combined
     assert "subject_user_id IS NOT NULL" in combined

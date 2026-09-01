@@ -1,6 +1,14 @@
 """Safe PostgreSQL workspace foundation exports."""
 
+from game_market_intel.storage.account_records import (
+    ApplicationSessionBrowserFamily,
+    ApplicationSessionOperatingSystemFamily,
+    AuthenticatedApplicationSessionSummary,
+)
 from game_market_intel.storage.auth import (
+    AllApplicationSessionsRevocationOutcome,
+    AllApplicationSessionsRevocationRequest,
+    AllApplicationSessionsRevocationResult,
     ApplicationSessionRotationOutcome,
     ApplicationSessionRotationRequest,
     ApplicationSessionRotationResult,
@@ -19,6 +27,9 @@ from game_market_intel.storage.auth import (
     OidcAuthorizationAttemptConsumeResult,
     OidcAuthorizationAttemptCreateResult,
     OidcAuthorizationAttemptFailureResult,
+    OtherApplicationSessionRevocationOutcome,
+    OtherApplicationSessionRevocationRequest,
+    OtherApplicationSessionRevocationResult,
     VerifiedSelfRegistrationActivationRequest,
     VerifiedSelfRegistrationActivationResult,
 )
@@ -111,6 +122,11 @@ __all__ = [
     "TOKEN_HASH_BYTE_LENGTH",
     "USER_ROLES",
     "USER_STATUSES",
+    "AllApplicationSessionsRevocationOutcome",
+    "AllApplicationSessionsRevocationRequest",
+    "AllApplicationSessionsRevocationResult",
+    "ApplicationSessionBrowserFamily",
+    "ApplicationSessionOperatingSystemFamily",
     "ApplicationSessionRow",
     "ApplicationSessionRotationOutcome",
     "ApplicationSessionRotationRequest",
@@ -120,6 +136,7 @@ __all__ = [
     "AuthPersistenceUnitOfWork",
     "AuthPostgresqlSessionFactory",
     "AuthenticatedPostgresqlSessionFactory",
+    "AuthenticatedApplicationSessionSummary",
     "CAPABILITY_ROLE_MEMBERSHIPS",
     "CAPABILITY_ROLE_SPECIFICATIONS",
     "CapabilityRoleMembership",
@@ -152,6 +169,9 @@ __all__ = [
     "OidcAuthorizationAttemptCreateResult",
     "OidcAuthorizationAttemptFailureResult",
     "OidcAuthorizationAttemptRow",
+    "OtherApplicationSessionRevocationOutcome",
+    "OtherApplicationSessionRevocationRequest",
+    "OtherApplicationSessionRevocationResult",
     "PostgresqlBase",
     "PostgresqlAccountRepository",
     "PostgresqlAuthenticatedAccountRepository",

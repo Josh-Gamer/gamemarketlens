@@ -991,3 +991,15 @@ push, tag, Release, asset, repository-metadata mutation, runtime implementation,
 future runtime prompt, AuthDB-4 start, or final runtime phase number.
 
 Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## 49. Later G16W implementation relationship
+
+[G16W](phase_6g_g16w_own_session_inventory_revoke_one_other_and_revoke_all_runtime_foundation.md)
+implements this exact AuthDB-3C contract at linear head `g16v0011`. The owner-
+safe active-session summary, authenticated protocol and direct-privilege
+narrowing, two function-only mutations, exact audit evolution, lock/concurrency
+semantics, guarded downgrade, PostgreSQL 18.6 verifier, and zero-skip cleanup are
+now implemented and uncomposed. G16V remains Closed planning. The current-marker
+service, provider-neutral token service, Auth0/BFF/Cookie/CSRF/React account UX,
+FastAPI PostgreSQL composition, and AuthDB-4 remain future; the current product
+stays filesystem-backed 30/30.

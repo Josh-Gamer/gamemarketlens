@@ -159,7 +159,7 @@ is Closed planning and freezes `g16t0010` over `g16r0009` for in-place
 same-row application-session rotation.
 
 [G16U](../docs/phase_6g_g16u_application_session_rotation_runtime_foundation.md)
-implements that exact contract. Current head is `g16t0010`: 10 revisions, 6
+implements that exact contract. Its `g16t0010` checkpoint has 10 revisions, 6
 business tables, 69 columns, 31 indexes, 25 policies, 11 functions, 27 logical
 auth-function-owner ACL groups, and 9 auth-runtime EXECUTE signatures.
 `rotate_application_session` is exposed only by the typed auth function gateway
@@ -170,10 +170,20 @@ and cleanup with zero mandatory skips. PostgreSQL remains uncomposed from
 FastAPI and the application remains filesystem-backed 30/30.
 
 [G16V](../docs/phase_6g_g16v_own_session_inventory_revoke_one_other_and_revoke_all_critical_path_decomposition_and_exact_migration_contract_freeze.md)
-is Closed planning only. It freezes future `g16v0011` for an owner-safe active-
-session summary, authenticated facade and privilege narrowing, revoke-one-other,
-and revoke-all. Current head remains `g16t0010`; the future migration file, safe
-summary, and `gmi.revoke_one_other_own_application_session` and
-`gmi.revoke_all_application_sessions` functions do not exist. No migration
-command is supplied for this planned revision. PostgreSQL remains uncomposed
-from FastAPI and the current application remains filesystem-backed 30/30.
+is Closed planning and freezes `g16v0011` for an owner-safe active-session
+summary, authenticated facade and privilege narrowing, revoke-one-other, and
+revoke-all.
+
+[G16W](../docs/phase_6g_g16w_own_session_inventory_revoke_one_other_and_revoke_all_runtime_foundation.md)
+implements that exact contract. Current head is `g16v0011`: 11 revisions,
+6 business tables, 69 columns, 31 indexes, 25 policies, 13 functions, 27 logical
+auth-function-owner ACL groups, and 11 auth-runtime EXECUTE signatures. The
+authenticated owner-context repository returns only safe active-session
+summaries through eight direct SELECT columns and has no session UPDATE grant.
+`gmi.revoke_one_other_own_application_session` and
+`gmi.revoke_all_application_sessions` are exposed only through the typed auth
+function gateway and unchanged auth UoW. The PostgreSQL 18.6 verifier covers
+summary safety, actor/target isolation, both mutations, audit/count invariants,
+concurrency, guarded downgrade/re-upgrade, and cleanup with zero mandatory
+skips. PostgreSQL remains uncomposed from FastAPI; the current application stays
+filesystem-backed 30/30 and the current-marker service remains future.

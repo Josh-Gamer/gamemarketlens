@@ -802,3 +802,12 @@ freezes future `g16v0011` for a safe owner-session summary plus two function-
 only own-session revocation mutations under separate read and mutation
 transaction owners. G16R remains Closed. G16V creates no runtime; AuthDB-4,
 provider-neutral services, Auth0, BFF, Cookie/CSRF, and React UX remain future.
+
+## 44. Later G16W AuthDB-3C implementation relationship
+
+[G16W](phase_6g_g16w_own_session_inventory_revoke_one_other_and_revoke_all_runtime_foundation.md)
+later implements G16V's exact 3C persistence contract at `g16v0011`. AuthDB-3A,
+3B, and 3C persistence foundations are now implemented by G16S, G16U, and G16W
+respectively. G16R remains Closed planning. The current-marker service,
+provider-neutral services, Auth0, BFF, Cookie/CSRF, React UX, and AuthDB-4 remain
+future.

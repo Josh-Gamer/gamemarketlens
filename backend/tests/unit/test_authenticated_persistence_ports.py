@@ -18,9 +18,7 @@ def test_authenticated_ports_expose_only_the_restricted_repository_surface() -> 
         "update_observation",
     }
     assert _public_members(AuthenticatedApplicationSessionRepository) == {
-        "list_for_user",
-        "revoke",
-        "rotate",
+        "list_active_summaries",
     }
 
 
@@ -31,6 +29,8 @@ def test_authenticated_ports_expose_no_invitation_or_bootstrap_methods() -> None
         "get_by_token_hash",
         "invitations",
         "update_lifecycle",
+        "revoke",
+        "rotate",
     }
     protocols = (
         AuthenticatedAccountRepository,

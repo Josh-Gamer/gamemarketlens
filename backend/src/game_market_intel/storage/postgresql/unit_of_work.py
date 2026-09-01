@@ -251,10 +251,6 @@ class PostgresqlAuthenticatedPersistenceUnitOfWork:
             session,
             self._assert_repository_active,
         )
-        broad_application_sessions = PostgresqlApplicationSessionRepository(
-            session,
-            self._assert_repository_active,
-        )
         self._users = PostgresqlAuthenticatedAccountRepository(
             self._owner_user_id,
             broad_users,
@@ -266,7 +262,8 @@ class PostgresqlAuthenticatedPersistenceUnitOfWork:
         self._application_sessions = (
             PostgresqlAuthenticatedApplicationSessionRepository(
                 self._owner_user_id,
-                broad_application_sessions,
+                session,
+                self._assert_repository_active,
             )
         )
         self._state = "active"

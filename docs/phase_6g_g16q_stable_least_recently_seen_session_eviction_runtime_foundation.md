@@ -281,3 +281,12 @@ reuses G16Q's per-user session-set lock and a distinct new-digest lock, changes
 no active-session count, and preserves the hard maximum of ten, stable victim
 ordering, single-victim eviction, and historical sign-in replay. G16Q remains
 Closed.
+
+## 45. Later G16W own-session compatibility relationship
+
+[G16W](phase_6g_g16w_own_session_inventory_revoke_one_other_and_revoke_all_runtime_foundation.md)
+later implements the G16V owner-session contract at `g16v0011`. Revoke-one and
+revoke-all reuse G16Q's per-user session-set lock; summary and revoke-all enforce
+the existing maximum-ten invariant. Stable least-recently-seen eviction,
+deterministic victim selection, terminal-event ownership, and sign-in replay are
+unchanged. G16Q remains Closed.

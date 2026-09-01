@@ -8,6 +8,8 @@ import pytest
 
 import game_market_intel.storage.auth as auth
 from game_market_intel.storage.auth import (
+    AllApplicationSessionsRevocationRequest,
+    AllApplicationSessionsRevocationResult,
     ApplicationSessionRotationRequest,
     ApplicationSessionRotationResult,
     AuthPersistenceGateway,
@@ -22,6 +24,8 @@ from game_market_intel.storage.auth import (
     OidcAuthorizationAttemptConsumeResult,
     OidcAuthorizationAttemptCreateResult,
     OidcAuthorizationAttemptFailureResult,
+    OtherApplicationSessionRevocationRequest,
+    OtherApplicationSessionRevocationResult,
     VerifiedSelfRegistrationActivationRequest,
     VerifiedSelfRegistrationActivationResult,
 )
@@ -42,6 +46,8 @@ def test_protocol_surfaces_are_exact_and_function_only() -> None:
         "rotate_application_session",
         "touch_current_application_session",
         "revoke_current_application_session",
+        "revoke_one_other_own_application_session",
+        "revoke_all_application_sessions",
     }
     assert _public_members(AuthPersistenceUnitOfWork) == {
         "gateway",
@@ -160,6 +166,185 @@ def _rotation_request(**overrides: object) -> ApplicationSessionRotationRequest:
     }
     values.update(overrides)
     return ApplicationSessionRotationRequest(**values)  # type: ignore[arg-type]
+
+
+def _other_revocation_request(
+    **overrides: object,
+) -> OtherApplicationSessionRevocationRequest:
+    values: dict[str, object] = {
+        "expected_user_id": uuid4(),
+        "current_session_id": uuid4(),
+        "current_session_token_hash": bytes(bytearray(b"o" * 32)),
+        "target_session_id": uuid4(),
+        "user_session_set_lock_key": 0,
+        "observed_at": datetime(2026, 9, 1, 12, 0, tzinfo=UTC),
+        "session_revoked_event_id": uuid4(),
+        "correlation_id": uuid4(),
+    }
+    values.update(overrides)
+    return OtherApplicationSessionRevocationRequest(**values)  # type: ignore[arg-type]
+
+
+def _all_revocation_request(
+    **overrides: object,
+) -> AllApplicationSessionsRevocationRequest:
+    values: dict[str, object] = {
+        "expected_user_id": uuid4(),
+        "current_session_id": uuid4(),
+        "current_session_token_hash": bytes(bytearray(b"a" * 32)),
+        "user_session_set_lock_key": 0,
+        "observed_at": datetime(2026, 9, 1, 12, 0, tzinfo=UTC),
+        "all_sessions_revoked_event_id": uuid4(),
+        "correlation_id": uuid4(),
+    }
+    values.update(overrides)
+    return AllApplicationSessionsRevocationRequest(**values)  # type: ignore[arg-type]
+
+
+def test_own_session_revocation_records_are_exact_private_frozen_and_slotted() -> None:
+    assert tuple(
+        field_.name for field_ in fields(OtherApplicationSessionRevocationRequest)
+    ) == (
+        "expected_user_id",
+        "current_session_id",
+        "current_session_token_hash",
+        "target_session_id",
+        "user_session_set_lock_key",
+        "observed_at",
+        "session_revoked_event_id",
+        "correlation_id",
+    )
+    assert tuple(
+        field_.name for field_ in fields(OtherApplicationSessionRevocationResult)
+    ) == (
+        "outcome",
+        "user_id",
+        "session_id",
+        "revoked_at",
+        "revocation_reason",
+    )
+    assert tuple(
+        field_.name for field_ in fields(AllApplicationSessionsRevocationRequest)
+    ) == (
+        "expected_user_id",
+        "current_session_id",
+        "current_session_token_hash",
+        "user_session_set_lock_key",
+        "observed_at",
+        "all_sessions_revoked_event_id",
+        "correlation_id",
+    )
+    assert tuple(
+        field_.name for field_ in fields(AllApplicationSessionsRevocationResult)
+    ) == ("outcome", "user_id", "revoked_at", "revoked_count")
+    for request in (_other_revocation_request(), _all_revocation_request()):
+        assert all(field_.repr is False for field_ in fields(type(request)))
+        assert not hasattr(request, "__dict__")
+        with pytest.raises(FrozenInstanceError):
+            request.observed_at = datetime.now(UTC)  # type: ignore[misc]
+
+
+@pytest.mark.parametrize(
+    ("factory", "field_name", "invalid"),
+    (
+        (_other_revocation_request, "expected_user_id", "not-a-uuid"),
+        (_other_revocation_request, "current_session_id", 1),
+        (_other_revocation_request, "target_session_id", object()),
+        (_other_revocation_request, "current_session_token_hash", bytearray(32)),
+        (_other_revocation_request, "current_session_token_hash", b"short"),
+        (_other_revocation_request, "user_session_set_lock_key", True),
+        (_other_revocation_request, "user_session_set_lock_key", 2**63),
+        (_other_revocation_request, "observed_at", datetime(2026, 9, 1)),
+        (_all_revocation_request, "expected_user_id", "not-a-uuid"),
+        (_all_revocation_request, "current_session_id", 1),
+        (_all_revocation_request, "current_session_token_hash", memoryview(b"a" * 32)),
+        (_all_revocation_request, "current_session_token_hash", b"short"),
+        (_all_revocation_request, "user_session_set_lock_key", False),
+        (_all_revocation_request, "user_session_set_lock_key", -(2**63) - 1),
+        (_all_revocation_request, "observed_at", datetime(2026, 9, 1)),
+    ),
+)
+def test_own_session_revocation_requests_reject_invalid_inputs(
+    factory: object,
+    field_name: str,
+    invalid: object,
+) -> None:
+    with pytest.raises(ValueError):
+        factory(**{field_name: invalid})  # type: ignore[operator]
+
+
+def test_own_session_revocation_results_enforce_exact_shapes() -> None:
+    observed_at = datetime(2026, 9, 1, 20, tzinfo=timezone(timedelta(hours=8)))
+    other = OtherApplicationSessionRevocationResult(
+        outcome="revoked",
+        user_id=uuid4(),
+        session_id=uuid4(),
+        revoked_at=observed_at,
+        revocation_reason="user_revoked_session",
+    )
+    assert other.revoked_at is not None and other.revoked_at.tzinfo is UTC
+    all_result = AllApplicationSessionsRevocationResult(
+        outcome="revoked",
+        user_id=uuid4(),
+        revoked_at=observed_at,
+        revoked_count=10,
+    )
+    assert all_result.revoked_at is not None and all_result.revoked_at.tzinfo is UTC
+    OtherApplicationSessionRevocationResult(
+        outcome="unavailable",
+        user_id=None,
+        session_id=None,
+        revoked_at=None,
+        revocation_reason=None,
+    )
+    AllApplicationSessionsRevocationResult(
+        outcome="unavailable",
+        user_id=None,
+        revoked_at=None,
+        revoked_count=None,
+    )
+    with pytest.raises(ValueError):
+        OtherApplicationSessionRevocationResult(
+            outcome="revoked",
+            user_id=uuid4(),
+            session_id=uuid4(),
+            revoked_at=observed_at,
+            revocation_reason="user_logout",
+        )
+    for invalid_count in (True, 0, 11, None):
+        with pytest.raises(ValueError):
+            AllApplicationSessionsRevocationResult(
+                outcome="revoked",
+                user_id=uuid4(),
+                revoked_at=observed_at,
+                revoked_count=invalid_count,
+            )
+
+
+def test_own_session_revocation_requests_defensively_copy_and_hide_inputs() -> None:
+    digest = bytes(bytearray(b"z" * 32))
+    request = _other_revocation_request(
+        current_session_token_hash=digest,
+        user_session_set_lock_key=-(2**63),
+        observed_at=datetime(
+            2026,
+            9,
+            1,
+            20,
+            tzinfo=timezone(timedelta(hours=8)),
+        ),
+    )
+    assert request.current_session_token_hash == digest
+    assert request.current_session_token_hash is not digest
+    assert request.observed_at.tzinfo is UTC
+    rendered = repr(request)
+    for value in (
+        request.expected_user_id,
+        request.current_session_id,
+        request.target_session_id,
+        request.user_session_set_lock_key,
+    ):
+        assert str(value) not in rendered
 
 
 def test_rotation_records_are_exact_private_frozen_slotted_and_defensive() -> None:

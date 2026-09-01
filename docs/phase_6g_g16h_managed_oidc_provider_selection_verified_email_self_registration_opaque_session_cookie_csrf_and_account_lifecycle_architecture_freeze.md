@@ -1187,3 +1187,12 @@ trusted current-session proof orchestration, token decoding and hashing, CSRF,
 Cookie clear, Auth0 separation, BFF request handling, and React UX. G16V creates
 no provider, service, Cookie, route, migration, or authentication runtime;
 current head remains `g16t0010`.
+
+## Later G16W owner-session management implementation relationship
+
+[G16W](phase_6g_g16w_own_session_inventory_revoke_one_other_and_revoke_all_runtime_foundation.md)
+later implements G16V's database/persistence contract at `g16v0011`, including
+the safe summary and two function-only revocations. G16H still owns the future
+trusted current-session service, token proof, Auth0 separation, BFF request
+handling, Cookie clear, CSRF, and React UX. G16W composes none of those layers;
+the filesystem-backed application remains 30/30 and AuthDB-4 remains future.

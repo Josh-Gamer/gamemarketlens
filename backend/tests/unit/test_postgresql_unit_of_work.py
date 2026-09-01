@@ -270,7 +270,9 @@ def test_authenticated_enter_orders_begin_context_then_facades(
         )
         assert users._repository._session is session
         assert identities._repository._session is session
-        assert sessions._repository._session is session
+        assert sessions._session is session
+        assert sessions._active_guard == unit_of_work._assert_repository_active
+        assert not hasattr(sessions, "_repository")
 
     assert events == ["begin", "context", "facades_accessible"]
     factory.assert_called_once_with()

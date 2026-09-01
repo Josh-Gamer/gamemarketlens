@@ -396,3 +396,13 @@ same-row identity, no-grace behavior, provider alias, and inventory remain
 unchanged. Future `g16v0011`, the safe summary, and both planned revocation
 functions do not exist. G16V creates no runtime or FastAPI composition, and
 AuthDB-4 remains future.
+
+## 50. Later G16W own-session management implementation relationship
+
+[G16W](phase_6g_g16w_own_session_inventory_revoke_one_other_and_revoke_all_runtime_foundation.md)
+later advances the linear head to `g16v0011` and implements G16V's safe summary,
+authenticated access narrowing, revoke-one-other, and revoke-all. G16U remains
+Closed: same-row identity, no-grace rotation, digest/counter mutation, exact
+`session_rotated` audit, source, migration, tests, verifier, and canonical tree
+metadata remain unchanged. Both new mutations share the session-set lock with
+rotation. FastAPI composition and AuthDB-4 remain future.

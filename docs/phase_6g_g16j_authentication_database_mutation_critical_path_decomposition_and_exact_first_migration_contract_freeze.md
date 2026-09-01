@@ -1203,3 +1203,12 @@ hardened function-only revocation mutations. G16J's AuthDB-1 decisions and broad
 decomposition remain unchanged. G16V creates no runtime, provider service,
 Auth0/BFF/Cookie/CSRF behavior, or application composition; current head remains
 `g16t0010` and AuthDB-4 remains future.
+
+## 47. Later G16W AuthDB-3C implementation
+
+[G16W](phase_6g_g16w_own_session_inventory_revoke_one_other_and_revoke_all_runtime_foundation.md)
+later implements the exact G16V contract at `g16v0011`: one restricted
+authenticated summary repository and two hardened auth-function mutations.
+G16J's AuthDB-1 decisions and decomposition remain unchanged. The current-marker
+service, Auth0/BFF/Cookie/CSRF behavior, application composition, and AuthDB-4
+remain future; the current product stays filesystem-backed 30/30.

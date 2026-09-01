@@ -954,3 +954,12 @@ locking, audit, no-grace, and downgrade decisions remain unchanged. Future
 `g16v0011` adds only planned safe owner-session inventory, authenticated access
 narrowing, revoke-one-other, and revoke-all contracts. G16V creates no runtime;
 AuthDB-4 and all service/BFF/browser composition remain future.
+
+## 49. Later G16W AuthDB-3C implementation relationship
+
+[G16W](phase_6g_g16w_own_session_inventory_revoke_one_other_and_revoke_all_runtime_foundation.md)
+later implements G16V's exact persistence contract at `g16v0011`. G16T remains
+Closed; rotation identity, digest, counter, shared locking, exact audit,
+no-grace behavior, and downgrade semantics remain unchanged. Revoke-one and
+revoke-all serialize in the same session-set domain without changing rotation.
+AuthDB-4 and service/BFF/browser composition remain future.
