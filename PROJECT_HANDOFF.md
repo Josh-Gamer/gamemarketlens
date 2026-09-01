@@ -10,6 +10,97 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G16V — Own-Session Management Exact Contract Freeze
+
+Phase 6G-G16V is **Closed** as the approved docs-only, planning-only,
+authentication/database-architecture and security slice for AuthDB-3C. It
+started from pushed `main` `5f2acdcf4c16d391bb801b8bf3461d6e0e9f9bd1`,
+title `docs: record Phase 6G-G16U.1 push status`, tree
+`16410ef4fd09dcba15d44a1d354e6126fd16f68e`, sole parent
+`2ca577eb042c71f98be265ea521b4e7262f81cec`. Native fetch, `FETCH_HEAD`,
+local/tracking/direct remote, GitHub connector, zero/zero ahead/behind,
+moved-main, 17 clean registered worktrees, existing-task-worktree, Automatic
+Setup, branch-ownership, and fixed-v0.9 checks agreed. No second worktree was
+created. Independent review classified G16U **Pass** and G16U.1 **Pass**;
+historical runtime execution remains repository-recorded, was not rerun, and is
+not independently verifiable through the GitHub connector.
+
+The [G16V authority](docs/phase_6g_g16v_own_session_inventory_revoke_one_other_and_revoke_all_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+selects **Outcome A — Freeze one coherent AuthDB-3C owner-session management
+contract, while preserving separate read and mutation transaction owners.** A
+future linear `g16v0011` child of `g16t0010` would target exact inventory
+11 revisions, 6 tables, 69 columns, 31 indexes, 25 policies, 13 functions,
+27 auth-function-owner ACL groups, 11 auth-runtime EXECUTE signatures,
+8/5/3/5/4 role/login/membership/Engine counts, and 16/15 failure/audit-name
+counts. That revision and every described runtime artifact remain absent.
+
+The future owner-safe active-session projection contains only session UUID,
+creation, last-seen, idle-expiry, absolute-expiry, closed browser family, and
+closed operating-system family. It returns zero through ten active rows in
+stable last-seen/creation/UUID order, using `LIMIT 11` only as a fail-closed
+invariant probe. A later service derives the current marker from one trusted
+current-session UUID and requires exactly one match. The authenticated facade
+would remove full-record `list_for_user`, `rotate`, and `revoke`, expose only
+`list_active_summaries`, lose table-level session SELECT and every UPDATE grant,
+and retain only the exact eight safe predicate/projection SELECT columns.
+Authenticated owner-context UoW owns reads; the auth function-only UoW owns
+mutations.
+
+The exact future mutations are
+`gmi.revoke_one_other_own_application_session(uuid, uuid, bytea, uuid, bigint,
+timestamptz, uuid, uuid)` and
+`gmi.revoke_all_application_sessions(uuid, uuid, bytea, bigint, timestamptz,
+uuid, uuid)`. Both re-prove the expected active account and active current
+session UUID/digest after the user-row and per-user session-set locks. Revoke-one
+places the owner predicate before target `FOR UPDATE`, never locks a foreign
+target, rejects current as generic unavailable, and writes exact
+`user_revoked_session`. Revoke-all locks the stable active own set including
+current, requires exact count 1 through 10, and writes exact
+`user_revoked_all_sessions`.
+
+First revoke-one success reuses one exact `session_revoked` audit; first
+revoke-all success writes one aggregate `all_sessions_revoked` audit. Both use
+`provider_alias = 'auth0'`; unavailable and repeat paths write no audit. Policy
+delta is zero, auth-function-owner ACL groups remain 27, and auth-runtime
+EXECUTEs rise from 9 to 11 only in the future target. Upgrade is fail-closed,
+ordered, and replacement/conditional-DDL-free. Downgrade preserves all rows and
+fails closed on new reasons/audits or catalog/security drift. Future unit/static
+and PostgreSQL 18.6 acceptance must prove projection safety, owner isolation,
+locks, concurrency, privileges, lifecycle, downgrade/re-upgrade, preservation,
+and cleanup with zero mandatory skips.
+
+Material commit `79d3dddb8068053a9dce791a2a1cb4f0e9e3c14a`, title
+`docs: freeze own-session management slice`, tree
+`643fd2830dc7e8539e97ee964f5ad38787c089e8`, sole parent
+`5f2acdcf4c16d391bb801b8bf3461d6e0e9f9bd1`, changes exactly 14 approved
+documentation paths with 1,130 insertions and 0 deletions. Exact allowlists,
+complete and staged diff review, `git diff --check`, UTF-8/no-BOM, LF/final-LF,
+trailing whitespace, heading, fence, table, relative-link, title/path, exact
+contract strings/counts, predecessor hash, staged-blob, mode, binary/rename/
+delete, privacy, no-runtime, and fixed-v0.9 checks passed.
+
+Python, Ruff, mypy, pytest, Alembic execution, PostgreSQL, Docker, CLI,
+frontend, WebExtension, browser/real Chrome, native download,
+Auth0/OIDC/OAuth/email, live providers, hosted deployment,
+backup/restore/PITR, and Gate 2 were **OMITTED — NOT PASSED**. Current database
+head remains `g16t0010`; the filesystem-backed, PostgreSQL-uncomposed application
+remains exactly 30 operations and 30 health capabilities. AuthDB-3C runtime is
+eligible but remains unapproved, unimplemented, and not started. AuthDB-4,
+provider-neutral services, Auth0/BFF/Cookie/CSRF/React account UX, and the
+source-method track remain future or separate. No next runtime prompt was
+generated.
+
+Direct fast-forward delivery first pushed only `main`; native, direct, and
+GitHub read-back agreed on the material commit. The feature branch remained
+local-only and remote-absent. No PR, merge commit, force push, tag, Release,
+asset, or repository-metadata action occurred. Fixed v0.9 remains tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, latest published Release
+`370723421`, non-draft, non-prerelease, with zero custom assets. This compact
+status correction changes only `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md` and intentionally does not record its own
+commit SHA.
+
 ## Phase 6G-G16U.1 — G16U Starting-Authority Tree Correction and Closure Alignment
 
 Phase 6G-G16U.1 is **Closed** as the docs-only, authority-correction-only,

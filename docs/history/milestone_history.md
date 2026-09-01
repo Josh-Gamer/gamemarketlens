@@ -29,6 +29,78 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G16V delivered
+
+G16V is **Closed** as the approved docs-only, planning-only, zero-runtime
+AuthDB-3C exact-contract freeze. Starting pushed `main` was
+`5f2acdcf4c16d391bb801b8bf3461d6e0e9f9bd1`
+(`docs: record Phase 6G-G16U.1 push status`), tree
+`16410ef4fd09dcba15d44a1d354e6126fd16f68e`, sole parent
+`2ca577eb042c71f98be265ea521b4e7262f81cec`. Native/local/tracking/direct/
+GitHub authority, zero/zero ahead/behind, moved-main, 17 clean worktrees,
+existing-task-worktree, Automatic Setup, branch, and fixed-v0.9 checks agreed;
+no second worktree was created. Independent closure review classified G16U
+**Pass** and G16U.1 **Pass**. Historical runtime evidence was not rerun, and its
+prior local execution and external cleanup are not independently verifiable
+through the GitHub connector.
+
+The [G16V authority](../phase_6g_g16v_own_session_inventory_revoke_one_other_and_revoke_all_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+selects Outcome A: one coherent owner-session management contract with separate
+read and mutation transaction owners. Future `g16v0011` would be the sole child
+of `g16t0010` and target exact 11/6/69/31/25/13 revision/table/column/index/
+policy/function counts, 27/11 ACL/EXECUTE counts, 8/5/3/5/4 role/login/
+membership/Engine counts, and 16/15 failure/audit-name counts.
+
+The frozen safe read returns only active owner-session summary fields in stable
+order with a limit-11 invariant probe and no caller limit. A later service
+derives current from a trusted UUID that must match exactly once. The future
+authenticated facade narrows to `list_active_summaries`, removes broad full-row
+and mutation methods, loses table-level SELECT and UPDATE, and retains the exact
+eight safe SELECT columns. Reads use authenticated owner context plus explicit
+predicates and RLS; mutations use the auth function-only UoW.
+
+The two exact future functions revoke one non-current own active session or the
+stable 1-through-10 active own set including current. Both re-prove the active
+account and current actor session. Foreign targets are never locked and all
+unavailable actor/target states are non-oracular. Exact reasons are
+`user_revoked_session` and `user_revoked_all_sessions`; audits are one reused
+`session_revoked` or one aggregate new `all_sessions_revoked`, both with
+`provider_alias = 'auth0'`. Policy delta is zero, ACL groups remain 27, and
+runtime EXECUTEs would rise from 9 to 11. Ordered fail-closed upgrade,
+data-preserving guarded downgrade, concurrency, least privilege, lifecycle,
+re-upgrade, and cleanup are frozen for future PostgreSQL 18.6 acceptance.
+
+Material commit `79d3dddb8068053a9dce791a2a1cb4f0e9e3c14a`
+(`docs: freeze own-session management slice`) has tree
+`643fd2830dc7e8539e97ee964f5ad38787c089e8`, sole parent
+`5f2acdcf4c16d391bb801b8bf3461d6e0e9f9bd1`, and exact 14-path /
+1,130-insertion / 0-deletion documentation scope. Exact allowlists, complete and
+staged diff review, `git diff --check`, UTF-8/no-BOM, LF/final-LF, whitespace,
+heading/fence/table/link, exact contract strings/counts, predecessor hash,
+staged-object, mode, no-binary/rename/delete, privacy, no-runtime, and fixed-v0.9
+checks passed.
+
+Python, Ruff, mypy, pytest, Alembic execution, PostgreSQL, Docker, CLI,
+frontend, WebExtension, browser/real Chrome, native download,
+Auth0/OIDC/OAuth/email, live providers, hosted deployment,
+backup/restore/PITR, and Gate 2 were **OMITTED — NOT PASSED**. Current head
+remains `g16t0010`; the application remains filesystem-backed and PostgreSQL-
+uncomposed at exact 30/30. Future `g16v0011`, the safe summary, and both
+functions do not exist. AuthDB-3C runtime is eligible but remains unapproved,
+unimplemented, and not started. AuthDB-4, provider-neutral services, browser
+authentication composition, and source-method work remain future or separate;
+no next runtime prompt was generated.
+
+Direct fast-forward delivery first pushed only `main`, with native/direct/
+GitHub read-back aligned at material and the feature branch local-only and
+remote-absent. No PR, merge/force push, feature-branch push, tag, Release, asset,
+or repository-metadata action occurred. Fixed v0.9 remains tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, latest published Release
+`370723421`, non-draft, non-prerelease, with zero custom assets. The compact
+status correction changes only `PROJECT_HANDOFF.md` and this file and
+intentionally omits its own commit SHA.
+
 ## Phase 6G-G16U.1 delivered
 
 G16U.1 is **Closed** as a docs-only authority correction. Starting pushed
