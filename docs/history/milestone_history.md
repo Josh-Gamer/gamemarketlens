@@ -29,6 +29,58 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G16W delivered
+
+G16W is **Closed** as the bounded backend/database-security implementation of
+G16V's exact AuthDB-3C persistence contract. Starting pushed `main` was
+`89298c8b57063b0a77b848d6c56b4e141a5afc53`
+(`docs: record Phase 6G-G16V push status`), tree
+`fc1e9c80681afd0497f8fa31fe1b5d9136a1f245`, sole parent
+`79d3dddb8068053a9dce791a2a1cb4f0e9e3c14a`. Native/direct/GitHub authority,
+moved-main, 18 clean worktrees, existing-task-worktree, Automatic Setup, branch,
+and fixed-v0.9 checks agreed; no second worktree was created. G16U, G16U.1, and
+G16V revalidated as Pass.
+
+Material commit `91ed22b5ece41754b8f94ebf880f31b77d21b217`
+(`feat: add own-session management`) has tree
+`555ec5b726fede2102702af6f6927109a70280d3`, sole parent
+`89298c8b57063b0a77b848d6c56b4e141a5afc53`, and exact 43-path /
+4,492-insertion / 606-deletion scope. Linear head `g16v0011` implements the
+owner-safe active-session summary with stable order and limit-11 invariant,
+narrows authenticated session access to the summary protocol plus eight safe
+SELECT columns and zero UPDATE, and adds exact function-only revoke-one-other
+and revoke-all operations. Both re-prove the current actor under the shared
+session-set lock; write exact `user_revoked_session` or
+`user_revoked_all_sessions`; append one `session_revoked` or aggregate
+`all_sessions_revoked` audit with `provider_alias = 'auth0'`; preserve all 25
+RLS policies and 27 logical ACL groups; and bring auth-runtime EXECUTEs to 11.
+Current inventory is exact 11/6/69/31/25/13, 27/11, 8/5/3/5/4, and 16/15.
+Guarded downgrade preserves compatible rows and rejects new history/reasons,
+dependencies, overloads, or catalog/security drift.
+
+Ruff passed 272 files; strict mypy passed 251 files; focused pytest passed 311;
+independent clean and hostile full pytest each passed 2,756 with 18 known
+Alembic warnings. Clean/hostile canonical CLI each passed 7 paths / 8 outputs /
+zero provider calls / active outbound guard. Alembic head/history/full offline
+upgrade and downgrade SQL, 2/2 exact 30/30 no-connect, and the final PostgreSQL
+18.6 verifier passed with exact inventory, zero mandatory skips, and complete
+cleanup. Exact scope, staged/worktree blob equality, protected paths, all ten
+predecessor hashes, UTF-8/no-BOM, LF/final-LF, links/fences, privacy, and
+`git diff --check` passed.
+
+The current application remains filesystem-backed and PostgreSQL-uncomposed at
+30/30. No current-marker/token service, FastAPI auth composition, Auth0/BFF,
+Cookie/CSRF, React account UX, frontend/WebExtension/browser, live provider,
+deployment, backup/PITR, or AuthDB-4 runtime was added. Frontend/WebExtension,
+browser/real Chrome/native-download, Auth0/OIDC/OAuth/email, live-provider,
+hosted-deployment, backup/PITR, and Gate-2 gates were omitted—not passed. Direct
+fast-forward first-pushed only `main`; native/direct/GitHub material read-back
+aligned, the feature branch remained local-only and remote-absent, and no PR,
+merge/force push, tag, Release, asset, or metadata action occurred. Fixed v0.9
+tag object/peeled target and latest published Release `370723421` remained
+unchanged. This compact correction changes only this file and
+`PROJECT_HANDOFF.md` and intentionally omits its own commit SHA.
+
 ## Phase 6G-G16V delivered
 
 G16V is **Closed** as the approved docs-only, planning-only, zero-runtime

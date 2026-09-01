@@ -10,6 +10,102 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G16W — Own-Session Management Runtime Foundation
+
+Phase 6G-G16W is **Closed** as the approved bounded backend/database-security
+runtime implementation of the G16V AuthDB-3C contract. It started from pushed
+`main` `89298c8b57063b0a77b848d6c56b4e141a5afc53`, title
+`docs: record Phase 6G-G16V push status`, tree
+`fc1e9c80681afd0497f8fa31fe1b5d9136a1f245`, sole parent
+`79d3dddb8068053a9dce791a2a1cb4f0e9e3c14a`. Native fetch, `FETCH_HEAD`, local/
+tracking/direct remote, GitHub connector, zero/zero ahead/behind, moved-main,
+18 clean registered worktrees, existing-task-worktree, Automatic Setup,
+branch-ownership, and fixed-v0.9 checks agreed. No second worktree was created.
+Independent inspection and the newly rerun G16W gates classify G16U **Pass**,
+G16U.1 **Pass**, and G16V **Pass**; historical local execution remains
+repository-recorded where the GitHub connector cannot independently reproduce
+process cleanup.
+
+The [G16W authority](docs/phase_6g_g16w_own_session_inventory_revoke_one_other_and_revoke_all_runtime_foundation.md)
+implements the approved provider-neutral records/ports, authenticated summary
+adapter and UoW construction, typed auth contracts/gateway, audit constraints,
+linear migration, tests, verifier, and authority documentation. Material commit
+`91ed22b5ece41754b8f94ebf880f31b77d21b217`, title
+`feat: add own-session management`, tree
+`555ec5b726fede2102702af6f6927109a70280d3`, sole parent
+`89298c8b57063b0a77b848d6c56b4e141a5afc53`, has exact 43-path /
+4,492-insertion / 606-deletion scope. It contains no pushed-status, frontend,
+WebExtension, FastAPI-composition, dependency, configuration, binary, rename,
+delete, or mode-change path.
+
+New sole head `g16v0011` is the linear child of `g16t0010`. Current inventory is
+exactly 11 revisions, 6 business tables, 69 columns, 31 indexes, 25 FORCE-RLS
+policies, 13 production functions, 27 auth-function-owner logical ACL groups,
+11 auth-runtime EXECUTE signatures, 8/5/3/5/4 role/login/membership/Engine
+counts, and 16/15 safe failure/audit-event-name counts. All ten predecessor
+migrations remain byte-identical and the graph has no branch or merge head.
+
+`AuthenticatedApplicationSessionSummary` contains only session UUID, creation,
+last-seen, idle-expiry, absolute-expiry, closed browser family, and closed OS
+family. Active owner rows use revoked/idle/absolute predicates and stable
+last-seen/creation/UUID order. `LIMIT 11` is a fail-closed maximum-ten probe.
+The authenticated session protocol now exposes only `list_active_summaries`;
+its direct table authority is exactly eight safe SELECT columns and zero UPDATE.
+The later service derives a current marker from one trusted UUID and requires
+exactly one match; that service is not implemented.
+
+The two exact function-only mutations are
+`gmi.revoke_one_other_own_application_session(uuid, uuid, bytea, uuid, bigint,
+timestamptz, uuid, uuid)` and
+`gmi.revoke_all_application_sessions(uuid, uuid, bytea, bigint, timestamptz,
+uuid, uuid)`. Both acquire the shared per-user session-set lock and re-prove the
+active account plus current session UUID/digest. Revoke-one applies owner and
+non-current predicates before target locking and writes exact
+`user_revoked_session`; unavailable/repeat paths are non-oracular. Revoke-all
+locks the stable active own set including current, requires count 1 through 10,
+and writes exact `user_revoked_all_sessions`. First success writes one
+`session_revoked` audit or one aggregate `all_sessions_revoked` audit, both with
+exact `provider_alias = 'auth0'`; policy delta is zero and auth EXECUTEs rise
+only from 9 to 11. Event collision, mutation-count mismatch, future time, and
+concurrent operations fail safely with atomic rollback. Downgrade blocks new
+history/reasons, dependencies, overloads, and catalog/security drift, while a
+lawful downgrade preserves compatible rows and restores G16T grants and
+constraints.
+
+Automatic Setup, editable-install authority, Python, dependency hashes, and
+`pip check` passed. Ruff passed 272 files; strict mypy passed 251 source/test
+files; focused pytest passed 311; independent clean and exact-seven-variable-
+hostile full pytest each passed 2,756 with 18 known Alembic warnings. Clean and
+hostile canonical CLI each passed 7 paths / 8 outputs / mock-fixture only /
+zero provider calls / active outbound guard. Alembic proved one head, eleven
+revisions, exact history, full offline upgrade and `g16v0011:base` downgrade
+SQL. No-connect passed 2/2 at exact 30 operations / 30 capabilities. The final
+PostgreSQL 18.6 verifier passed all inventory, mapping, RLS, grant, summary,
+mutation, concurrency, lifecycle, downgrade/re-upgrade, privacy, and cleanup
+matrices with zero mandatory skips. All Sessions, workers, Engines, rows, roles,
+memberships, task database/container/storage, and repository-external CLI roots
+were cleaned.
+
+The current application remains filesystem-backed and PostgreSQL-uncomposed at
+exactly 30 operations and 30 health capabilities. G16W adds no FastAPI auth
+route, provider-neutral current-marker/token service, Auth0/OIDC/OAuth/email
+runtime, BFF, Cookie, CSRF, React account UX, hosted deployment, backup/PITR, or
+AuthDB-4 capability. Frontend, WebExtension, browser/real Chrome,
+native-download, live-provider, hosted-deployment, backup/PITR, and Gate-2 gates
+were omitted—not passed.
+
+Direct fast-forward delivery first pushed only `main`; native/direct/GitHub
+read-back agreed on the material commit and its exact 43-file statistics. The
+feature branch remains local-only and remote-absent. No PR, merge commit, rebase,
+force push, tag, Release, asset, or repository-metadata action occurred. Fixed
+annotated tag `v0.9-provider-neutral-game-research` remains object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`; GitHub Release `370723421` remains
+the latest published, non-draft, non-prerelease Release with zero custom assets.
+This compact status correction changes only `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md` and intentionally does not record its own
+commit SHA.
+
 ## Phase 6G-G16V — Own-Session Management Exact Contract Freeze
 
 Phase 6G-G16V is **Closed** as the approved docs-only, planning-only,
