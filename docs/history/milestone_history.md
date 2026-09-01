@@ -29,6 +29,60 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G16W.1 delivered
+
+G16W.1 is **Closed** as a docs-only authority correction. Starting pushed
+`main` was `d45b60ec5b00ad64b4ce7e3caacbd8a4352baff6`
+(`docs: record Phase 6G-G16W push status`), tree
+`3c51549b579bdbb019bb8f4776634eadedb3ed86`, sole parent
+`91ed22b5ece41754b8f94ebf880f31b77d21b217`. Native/direct/GitHub authority,
+zero/zero ahead/behind, clean registered worktrees, branch availability, and
+fixed-v0.9 checks agreed before the local-only branch was created.
+
+G16W's retained material commit is
+`91ed22b5ece41754b8f94ebf880f31b77d21b217`
+(`feat: add own-session management`), tree
+`555ec5b726fede2102702af6f6927109a70280d3`, sole parent
+`89298c8b57063b0a77b848d6c56b4e141a5afc53`. G16W.1 material commit
+`a5f0303f5d2e04452bcd42273f7af0543f96edcc`
+(`docs: align G16W session-management authority`) has tree
+`ba5e3b4490d3b1ecfc074235771cc5040379fc11`, sole parent
+`d45b60ec5b00ad64b4ce7e3caacbd8a4352baff6`, and exact three-path /
+261-insertion / 21-deletion scope: `AGENTS.md` (15/0), the new G16W.1 authority
+document (195/0), and the corrected G16W subject (51/21).
+
+The corrected contract is exact expected-user row `FOR UPDATE` → per-user
+session-set advisory transaction lock → current actor session row `FOR UPDATE`.
+Session-summary display remains `last_seen_at DESC` → `created_at DESC` →
+`session_id ASC`, while revoke-all active-row locking is only `session_id ASC`.
+Both exact functions are `LANGUAGE plpgsql`, `VOLATILE`, `PARALLEL UNSAFE`,
+`STRICT`, `SECURITY DEFINER`, non-LEAKPROOF, owned by
+`gmi_auth_function_owner`, use `search_path = pg_catalog, gmi, pg_temp`, and
+have no PUBLIC EXECUTE. The G16W subject now records these facts without
+changing the already-correct runtime.
+
+G16W runtime remains **Pass and Closed**. G16W.1 changes zero runtime, database,
+migration, production Python, test, verifier, RLS, ACL, function signature/body,
+inventory, route, or health capability. The AuthDB-3 persistence/database family
+remains **Closed** at `g16v0011`; the current application remains filesystem-
+backed and PostgreSQL-uncomposed at exact 30/30. Historical G16W execution is
+repository-recorded evidence and was not rerun.
+
+Documentation/static checks passed. Python environment execution, Ruff, mypy,
+pytest, Alembic execution, PostgreSQL, Docker, CLI, frontend, WebExtension,
+browser, real Chrome, native download, Auth0/OIDC/OAuth/email, live provider,
+deployment, backup/restore/PITR, and Gate 2 were **OMITTED — NOT PASSED**.
+
+Direct fast-forward delivery first pushed only `main`; native/direct/GitHub
+material read-back agreed with zero/zero ahead/behind. The feature branch stayed
+local-only and remote-absent. No PR, merge/force push, tag, Release, asset, or
+repository-metadata action occurred. Fixed v0.9 remains tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and latest published Release
+`370723421`, titled `v0.9 — Provider-Neutral Game Research`, non-draft,
+non-prerelease, with zero custom assets. This compact correction changes only
+this file and `PROJECT_HANDOFF.md` and intentionally omits its own commit SHA.
+
 ## Phase 6G-G16W delivered
 
 G16W is **Closed** as the bounded backend/database-security implementation of

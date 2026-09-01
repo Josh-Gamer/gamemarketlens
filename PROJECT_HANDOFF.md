@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-09-01
+Last updated: 2026-09-02
 
 ## Authority and repository baseline
 
@@ -9,6 +9,83 @@ Repository: [Josh-Gamer/game-market-intelligence-agent](https://github.com/Josh-
 Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
+
+## Phase 6G-G16W.1 — Own-Session Authority Documentation Alignment
+
+Phase 6G-G16W.1 is **Closed** as a docs-only authority correction. It started
+from pushed `main` `d45b60ec5b00ad64b4ce7e3caacbd8a4352baff6`, title
+`docs: record Phase 6G-G16W push status`, tree
+`3c51549b579bdbb019bb8f4776634eadedb3ed86`, sole parent
+`91ed22b5ece41754b8f94ebf880f31b77d21b217`. Native fetch, direct remote, and
+GitHub read-back agreed on that identity with zero/zero ahead/behind; all
+registered worktrees were clean, and the exact feature-branch name was free
+locally and remotely.
+
+The retained G16W material commit is
+`91ed22b5ece41754b8f94ebf880f31b77d21b217`, title
+`feat: add own-session management`, tree
+`555ec5b726fede2102702af6f6927109a70280d3`, sole parent
+`89298c8b57063b0a77b848d6c56b4e141a5afc53`. G16W.1 material commit
+`a5f0303f5d2e04452bcd42273f7af0543f96edcc`, title
+`docs: align G16W session-management authority`, tree
+`ba5e3b4490d3b1ecfc074235771cc5040379fc11`, sole parent
+`d45b60ec5b00ad64b4ce7e3caacbd8a4352baff6`, changes exactly three paths with
+261 insertions and 21 deletions: `AGENTS.md` (15/0), the new G16W.1 authority
+document (195/0), and the corrected G16W subject (51/21).
+
+The correction records the already-implemented contracts exactly:
+
+```text
+actor:
+expected user row FOR UPDATE
+→ per-user session-set advisory transaction lock
+→ current actor session row FOR UPDATE
+
+summary display:
+last_seen_at DESC
+→ created_at DESC
+→ session_id ASC
+
+revoke-all row lock:
+session_id ASC
+
+function hardening:
+LANGUAGE plpgsql
+VOLATILE
+PARALLEL UNSAFE
+STRICT
+SECURITY DEFINER
+non-LEAKPROOF
+owner gmi_auth_function_owner
+search_path pg_catalog, gmi, pg_temp
+PUBLIC EXECUTE absent
+```
+
+G16W runtime remains **Pass and Closed**, and the AuthDB-3 persistence/database
+family remains **Closed** at database head `g16v0011`. G16W.1 changes zero
+runtime, database, migration, production Python, test, verifier, RLS, ACL,
+function signature/body, inventory, route, or health capability. The current
+application remains filesystem-backed and PostgreSQL-uncomposed at exactly 30
+FastAPI operations and 30 health capabilities. Historical G16W results remain
+repository-recorded evidence and were not rerun.
+
+Documentation/static gates passed. Python environment execution, Ruff, mypy,
+pytest, Alembic execution, PostgreSQL, Docker, CLI, frontend, WebExtension,
+browser, real Chrome, native download, Auth0/OIDC/OAuth/email, live provider,
+deployment, backup/restore/PITR, and Gate 2 were **OMITTED — NOT PASSED**.
+
+Direct fast-forward delivery pushed only `main`. Native/direct/GitHub material
+read-back agreed at the material commit with zero/zero ahead/behind. The feature
+branch remains local-only and remote-absent; no PR, merge commit, rebase, force
+push, tag, Release, asset, or repository-metadata action occurred. Fixed tag
+`v0.9-provider-neutral-game-research` remains object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`; GitHub Release `370723421`
+remains titled `v0.9 — Provider-Neutral Game Research`, latest, published,
+non-draft, non-prerelease, with zero custom uploaded assets. This compact status
+correction changes only `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md` and intentionally does not record its own
+commit SHA.
 
 ## Phase 6G-G16W — Own-Session Management Runtime Foundation
 
