@@ -29,6 +29,77 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G16X delivered
+
+G16X is **Closed as planning and exact-contract authority**: docs-only,
+planning-only, and zero runtime. Starting pushed `main` was
+`28cb85267e33b06c054f4227c970bc7394fe5724`
+(`docs: record Phase 6G-G16W.1 push status`), tree
+`15a922f8425243ad2ff61fa0c859dea9adadfe86`, sole parent
+`a5f0303f5d2e04452bcd42273f7af0543f96edcc`. Native/direct/GitHub authority,
+zero/zero ahead/behind, clean registered worktrees, branch availability, and
+fixed-v0.9 checks agreed before the local-only branch was created.
+
+The bounded G16W.1 closure review verdict was **Pass**. Its material/status
+identity, pure linear ancestry, exact 261/21 three-path material scope, actor
+lock order, revoke-all `session_id ASC` row-lock order, summary display order,
+and function-hardening/search-path/PUBLIC-EXECUTE wording match current source.
+G16W remains **Pass and Closed**, AuthDB-3 remains **Closed**, head remains
+`g16v0011`, and historical G16W execution was not rerun.
+
+The [G16X authority](../phase_6g_g16x_provider_neutral_session_security_current_session_proof_session_bootstrap_and_csrf_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md)
+selects Outcome B: split provider-neutral session work into SessionSvc-1 token/
+keyring/digest/advisory-key/current-proof/touch/safe-context foundation,
+SessionSvc-2 session-bound CSRF and same-origin mutation guard, and SessionSvc-3
+inventory/current-marker/rotation/logout/revoke-one/revoke-all orchestration.
+Only SessionSvc-1 receives an exact first future runtime contract. SessionSvc-1,
+SessionSvc-2, and SessionSvc-3 all remain unapproved, unimplemented, and not
+started. AuthDB-4, OIDC Core, Auth0, FastAPI BFF, Cookie mutation, and React
+account/session UX remain future; AuthDB-4 exact planning and selected-source
+method planning may proceed independently.
+
+Material commit `7d8cbc5a456d31038cba70ee3b7384ce406f78a4`
+(`docs: freeze provider-neutral session security contract`) has tree
+`dc0b0b97b8aa28fa72ee45ea040e20664b7ee1e6`, sole parent
+`28cb85267e33b06c054f4227c970bc7394fe5724`, and exact seven-path / 892-
+insertion / zero-deletion scope: `AGENTS.md` (15/0), `README.md` (17/0),
+`docs/architecture.md` (34/0),
+`docs/phase_6g_g15_v1_0_operating_model_authentication_postgresql_and_selected_source_portfolio_rebaseline.md`
+(14/0),
+`docs/phase_6g_g16h_managed_oidc_provider_selection_verified_email_self_registration_opaque_session_cookie_csrf_and_account_lifecycle_architecture_freeze.md`
+(15/0),
+`docs/phase_6g_g16j_authentication_database_mutation_critical_path_decomposition_and_exact_first_migration_contract_freeze.md`
+(15/0), and
+`docs/phase_6g_g16x_provider_neutral_session_security_current_session_proof_session_bootstrap_and_csrf_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md`
+(782/0).
+
+Official primary sources were retrieved on 2026-09-02 with mechanism facts,
+guidance, dated observations, repository decisions, and inference distinguished.
+Exact scope, complete unstaged/staged review, staged/worktree equality,
+`git diff --check`, UTF-8/no-BOM, LF/final-LF, whitespace, Markdown structure,
+Mermaid relationships, links, terminology, placeholders, source/date, privacy,
+and binary/rename/delete/mode/runtime preservation passed. Python environment
+execution, Ruff, mypy, pytest, Alembic execution, PostgreSQL, Docker, CLI,
+frontend, WebExtension, browser, real Chrome, native download,
+Auth0/OIDC/OAuth/email, live provider, penetration testing, deployment,
+backup/restore/PITR, and Gate 2 were **OMITTED — NOT PASSED**.
+
+G16X changes zero runtime, database, migration, dependency, configuration, API,
+health capability, frontend, or WebExtension. Database head remains `g16v0011`;
+the application remains filesystem-backed and PostgreSQL-uncomposed at 30
+operations and 30 health capabilities. No application-session token, CSRF,
+Cookie, Auth0, BFF, or current authentication behavior was implemented.
+
+Direct fast-forward delivery pushed only `main`; native/direct/GitHub material
+read-back agreed with zero/zero ahead/behind. The feature branch stayed local-
+only and remote-absent. No PR, merge/rebase/squash/cherry-pick/force push, tag,
+Release, asset, or metadata action occurred. Fixed v0.9 remains tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and latest published Release
+`370723421`, titled `v0.9 — Provider-Neutral Game Research`, non-draft,
+non-prerelease, with zero custom assets. This compact correction changes only
+this file and `PROJECT_HANDOFF.md` and intentionally omits its own commit SHA.
+
 ## Phase 6G-G16W.1 delivered
 
 G16W.1 is **Closed** as a docs-only authority correction. Starting pushed
