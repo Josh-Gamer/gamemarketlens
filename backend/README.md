@@ -168,3 +168,12 @@ success, no-grace/repeated-old behavior, generic unavailable state, digest and
 event collisions, counter ceiling, concurrency, guarded downgrade, re-upgrade,
 and cleanup with zero mandatory skips. PostgreSQL remains uncomposed from
 FastAPI and the application remains filesystem-backed 30/30.
+
+[G16V](../docs/phase_6g_g16v_own_session_inventory_revoke_one_other_and_revoke_all_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+is Closed planning only. It freezes future `g16v0011` for an owner-safe active-
+session summary, authenticated facade and privilege narrowing, revoke-one-other,
+and revoke-all. Current head remains `g16t0010`; the future migration file, safe
+summary, and `gmi.revoke_one_other_own_application_session` and
+`gmi.revoke_all_application_sessions` functions do not exist. No migration
+command is supplied for this planned revision. PostgreSQL remains uncomposed
+from FastAPI and the current application remains filesystem-backed 30/30.

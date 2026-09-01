@@ -901,3 +901,14 @@ one function-only, same-row rotation foundation. G15's Model H, hosted-product,
 Auth0/BFF/Cookie/CSRF, source-portfolio, deployment, and Gate-2 authority remain
 unchanged. The current application remains filesystem-backed 30/30; AuthDB-3C
 and AuthDB-4 remain future.
+
+## Later G16V own-session management planning relationship
+
+[G16V](phase_6g_g16v_own_session_inventory_revoke_one_other_and_revoke_all_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+later closes only the exact AuthDB-3C planning contract. It freezes future
+`g16v0011` for one owner-safe active-session summary, service-derived current
+marker, authenticated session-access narrowing, and two function-only own-
+session revocation mutations. G16V does not change G15's Model H, Auth0/BFF/
+Cookie/CSRF, conditional source portfolio, deployment, or Gate-2 authority.
+Current head remains `g16t0010`, the filesystem-backed application remains
+30/30, and AuthDB-3C runtime and AuthDB-4 remain future.

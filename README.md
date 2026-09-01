@@ -101,6 +101,13 @@ implements that exact contract at current head `g16t0010` as a function-only,
 uncomposed database/security foundation. No login, browser session,
 Cookie/CSRF, Auth0, React account UX, or FastAPI PostgreSQL composition is
 shipped; the filesystem-backed 30/30 application remains current.
+[Phase 6G-G16V](docs/phase_6g_g16v_own_session_inventory_revoke_one_other_and_revoke_all_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+closes planning only for future owner-safe active-session inventory, a service-
+derived current marker, revoke-one-other, revoke-all, and narrower authenticated
+session access. Current head remains `g16t0010`; `g16v0011`, the safe summary,
+and both planned functions do not exist. The implemented foundation still ends
+at G16U, with no browser authentication, Cookie/CSRF, Auth0, BFF, or React
+account/session UX.
 [G13](docs/phase_6g_g13_v1_0_product_scope_local_first_operating_model_and_post_v1_hosted_postgresql_direction_freeze.md)
 is retained as closed historical planning authority. The current shipped product
 remains the local runtime documented below; G15 planning is not implementation.

@@ -2771,3 +2771,16 @@ corrects G16U's recorded starting tree to canonical
 only transcription errors. G16U runtime remains Closed at current head
 `g16t0010`; runtime, inventory, and the filesystem-backed 30/30 application are
 unchanged. G16U.1 adds no runtime. AuthDB-3C still requires separate approval.
+
+## Phase 6G-G16V planning relationship
+
+[Phase 6G-G16V](docs/phase_6g_g16v_own_session_inventory_revoke_one_other_and_revoke_all_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+closes the docs-only AuthDB-3C exact planning contract with Outcome A. It freezes
+future linear child `g16v0011` for one owner-safe active-session summary, a
+service-derived current marker, authenticated session-facade and direct-privilege
+narrowing, and two function-only mutations for revoking one other own session or
+all active own sessions including current. G16U and G16U.1 remain Closed; current
+head remains `g16t0010`, and `g16v0011`, the safe summary, and both functions do
+not exist. G16V adds no runtime or application composition. The current product
+remains filesystem-backed at exactly 30 operations and 30 health capabilities;
+AuthDB-3C runtime requires separate approval and AuthDB-4 remains future.

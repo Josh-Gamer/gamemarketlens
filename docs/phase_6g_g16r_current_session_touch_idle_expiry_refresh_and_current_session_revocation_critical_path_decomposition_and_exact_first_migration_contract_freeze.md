@@ -792,3 +792,13 @@ later implements G16T's exact AuthDB-3B contract at `g16t0010`. G16R remains
 Closed planning: AuthDB-3A is implemented by G16S, AuthDB-3B is implemented by
 G16U, and AuthDB-3C remains deferred. Rotation shares the per-user session-set
 lock with touch/revoke but adds no service, route, Cookie, or provider runtime.
+
+## 43. Later G16V AuthDB-3C exact planning relationship
+
+[G16V](phase_6g_g16v_own_session_inventory_revoke_one_other_and_revoke_all_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+later closes the exact AuthDB-3C planning contract with Outcome A. AuthDB-3A
+remains implemented by G16S, AuthDB-3B remains implemented by G16U, and G16V
+freezes future `g16v0011` for a safe owner-session summary plus two function-
+only own-session revocation mutations under separate read and mutation
+transaction owners. G16R remains Closed. G16V creates no runtime; AuthDB-4,
+provider-neutral services, Auth0, BFF, Cookie/CSRF, and React UX remain future.

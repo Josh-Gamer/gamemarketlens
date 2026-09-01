@@ -386,3 +386,13 @@ merge commit, tag, or GitHub Release action.
 corrects only the recorded starting tree. The runtime implementation, migration,
 source, tests, verifier, inventory, closure result, material commit, and status
 commit are unchanged.
+
+## 49. Later G16V own-session management planning relationship
+
+[G16V](phase_6g_g16v_own_session_inventory_revoke_one_other_and_revoke_all_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+later closes the docs-only AuthDB-3C exact contract. G16U remains Closed at
+implemented head `g16t0010`; rotation source, migration, tests, verifier,
+same-row identity, no-grace behavior, provider alias, and inventory remain
+unchanged. Future `g16v0011`, the safe summary, and both planned revocation
+functions do not exist. G16V creates no runtime or FastAPI composition, and
+AuthDB-4 remains future.

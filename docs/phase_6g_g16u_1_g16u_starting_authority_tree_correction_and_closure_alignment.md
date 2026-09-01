@@ -205,3 +205,13 @@ history. There is no remote feature branch, PR, merge commit, rebase, force push
 tag, Release, asset, Git-history rewrite, or runtime action.
 
 Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## 20. Later G16V planning relationship
+
+[G16V](phase_6g_g16v_own_session_inventory_revoke_one_other_and_revoke_all_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+later closes the docs-only AuthDB-3C exact planning contract after independently
+revalidating G16U and G16U.1 as Pass. This correction remains Closed; its
+canonical G16T tree, material/status metadata, and no-runtime classification are
+unchanged. Current head remains `g16t0010`; future `g16v0011` and its planned
+safe summary and two functions do not exist. G16V adds no runtime, and AuthDB-4
+remains future.

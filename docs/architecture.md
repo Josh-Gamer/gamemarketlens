@@ -2630,3 +2630,17 @@ provides no old-digest grace or replay reconstruction, and appends exact
 G16S touch/revoke share the per-user session-set lock domain. The graph adds no
 FastAPI, React, Auth0, Cookie, CSRF, or provider-network edge. AuthDB-3C and
 AuthDB-4 remain future.
+
+## G16V owner-session management contract — planned, unimplemented
+
+[G16V](phase_6g_g16v_own_session_inventory_revoke_one_other_and_revoke_all_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+closes the AuthDB-3C planning node without adding a runtime node. The future
+graph has planned linear child `g16v0011` over implemented `g16t0010`, one
+authenticated owner-context read edge for a safe active-session summary, a later
+service-derived current marker, and two auth function-gateway mutation edges for
+revoke-one-other and revoke-all. The plan narrows authenticated session columns
+and removes authenticated direct mutation authority while preserving all 25 RLS
+policies. None of these future edges or objects exists in the current graph.
+AuthDB-4, provider-neutral token/session services, Auth0, BFF, Cookie/CSRF,
+React account/session UX, and source-method work remain future; the source-method
+track stays parallel.

@@ -944,3 +944,13 @@ one hardened function-only same-row rotation, provider-neutral Python records,
 one `session_rotated` audit, the exact ACL/EXECUTE delta, no grace or replay
 reconstruction, guarded downgrade, PostgreSQL 18.6 acceptance, and no FastAPI
 composition. G16T remains Closed planning. AuthDB-3C and AuthDB-4 remain future.
+
+## 48. Later G16V AuthDB-3C planning relationship
+
+[G16V](phase_6g_g16v_own_session_inventory_revoke_one_other_and_revoke_all_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+later closes the exact AuthDB-3C planning contract over implemented G16U head
+`g16t0010`. G16T remains Closed and its rotation identity, digest, counter,
+locking, audit, no-grace, and downgrade decisions remain unchanged. Future
+`g16v0011` adds only planned safe owner-session inventory, authenticated access
+narrowing, revoke-one-other, and revoke-all contracts. G16V creates no runtime;
+AuthDB-4 and all service/BFF/browser composition remain future.

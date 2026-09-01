@@ -750,3 +750,14 @@ later implements that exact contract at linear head `g16t0010`. It adds one
 uncomposed function-only same-row rotation operation and changes no canonical-
 artifact, filesystem-migration, cutover, backup/restore/PITR, deployment, or
 FastAPI composition authority. The application remains filesystem-backed 30/30.
+
+## Later G16V subordinate owner-session contract relationship
+
+[G16V](phase_6g_g16v_own_session_inventory_revoke_one_other_and_revoke_all_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+later freezes future linear child `g16v0011` as the exact AuthDB-3C owner-
+session management contract: a safe authenticated read projection, narrower
+authenticated session grants, and two function-only revocation mutations. It
+creates no revision or runtime and changes no canonical-artifact, filesystem-
+migration, cutover, backup/restore/PITR, deployment, or FastAPI composition
+authority. Current head remains `g16t0010` and the application remains
+filesystem-backed 30/30.

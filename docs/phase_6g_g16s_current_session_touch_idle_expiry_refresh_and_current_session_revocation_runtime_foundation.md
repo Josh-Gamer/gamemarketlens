@@ -293,3 +293,13 @@ remains Closed and its touch/coalescing/idle-refresh/local-revocation semantics
 remain unchanged. Rotation and G16S mutations serialize through the shared
 per-user session-set lock and re-read the current digest/state after waiting.
 AuthDB-3C and AuthDB-4 remain future.
+
+## 43. Later G16V own-session management planning relationship
+
+[G16V](phase_6g_g16v_own_session_inventory_revoke_one_other_and_revoke_all_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+later freezes the exact AuthDB-3C future contract. G16S remains Closed and its
+touch, coalescing, idle-refresh, local-current-revocation, provider-alias, and
+shared session-set lock semantics remain unchanged. The future revoke-one and
+revoke-all functions reuse that lock domain, while the safe list remains a
+separate authenticated owner-context read. G16V creates no runtime; current head
+remains `g16t0010` and AuthDB-4 remains future.

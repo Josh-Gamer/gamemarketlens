@@ -1192,3 +1192,14 @@ function-only same-row rotation foundation. G16J's AuthDB-1 decisions and broad
 decomposition remain unchanged. G16U adds no provider service,
 Auth0/BFF/Cookie/CSRF behavior, or application composition; AuthDB-3C and
 AuthDB-4 remain future.
+
+## 46. Later G16V AuthDB-3C exact contract
+
+[G16V](phase_6g_g16v_own_session_inventory_revoke_one_other_and_revoke_all_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+later exacts G16J/G16R's broad AuthDB-3C node. It freezes future linear child
+`g16v0011`, one safe authenticated owner-context session projection, service-
+derived current marking, authenticated facade and grant narrowing, and two
+hardened function-only revocation mutations. G16J's AuthDB-1 decisions and broad
+decomposition remain unchanged. G16V creates no runtime, provider service,
+Auth0/BFF/Cookie/CSRF behavior, or application composition; current head remains
+`g16t0010` and AuthDB-4 remains future.

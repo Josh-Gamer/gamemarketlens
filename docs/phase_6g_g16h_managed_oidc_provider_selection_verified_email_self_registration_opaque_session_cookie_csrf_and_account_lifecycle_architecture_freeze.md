@@ -1176,3 +1176,14 @@ It preserves same-row identity, no grace, one exact audit, and zero active-count
 change. G16H continues to own raw-token generation, HMAC keyring, digest-key
 derivation, Cookie replacement, CSRF, Auth0 separation, BFF/browser behavior,
 and React UX; none becomes current runtime in G16U.
+
+## Later G16V owner-session management planning relationship
+
+[G16V](phase_6g_g16v_own_session_inventory_revoke_one_other_and_revoke_all_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+later freezes the exact future AuthDB-3C database and persistence contract for
+safe active-session inventory, a service-derived current marker, revoke-one-
+other, revoke-all, and authenticated access narrowing. G16H continues to own
+trusted current-session proof orchestration, token decoding and hashing, CSRF,
+Cookie clear, Auth0 separation, BFF request handling, and React UX. G16V creates
+no provider, service, Cookie, route, migration, or authentication runtime;
+current head remains `g16t0010`.
