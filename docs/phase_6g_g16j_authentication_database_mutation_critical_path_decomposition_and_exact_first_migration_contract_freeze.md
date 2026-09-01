@@ -1212,3 +1212,18 @@ authenticated summary repository and two hardened auth-function mutations.
 G16J's AuthDB-1 decisions and decomposition remain unchanged. The current-marker
 service, Auth0/BFF/Cookie/CSRF behavior, application composition, and AuthDB-4
 remain future; the current product stays filesystem-backed 30/30.
+
+## 48. Later G16X provider-neutral service decomposition
+
+[G16X](phase_6g_g16x_provider_neutral_session_security_current_session_proof_session_bootstrap_and_csrf_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md)
+later records that AuthDB-1, AuthDB-2, and AuthDB-3 are implemented but
+uncomposed persistence/database foundations, while AuthDB-4 remains without an
+exact planning contract. G16X selects Outcome B for a separate provider-neutral
+service family and freezes only SessionSvc-1's exact future token/keyring/
+digest/advisory-key/current-proof/touch/safe-context contract. SessionSvc-2 and
+SessionSvc-3 remain unapproved future boundaries. Provider-neutral service
+planning or runtime may proceed in parallel with a separately approved AuthDB-4
+planning track; neither makes AuthDB-4 planned or implemented. G16X creates no
+migration, provider, Auth0/BFF/Cookie/CSRF behavior, route, application
+composition, or current authentication capability. Database head remains
+`g16v0011` and the current product stays filesystem-backed 30/30.

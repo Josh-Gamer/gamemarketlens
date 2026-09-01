@@ -111,6 +111,15 @@ function-only auth operations. This foundation is not a current user-facing
 session capability. The application remains filesystem-backed at 30/30, with no
 browser authentication, Cookie/CSRF, Auth0, BFF, React account/session UX, or
 FastAPI PostgreSQL composition.
+[Phase 6G-G16X](docs/phase_6g_g16x_provider_neutral_session_security_current_session_proof_session_bootstrap_and_csrf_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md)
+then closes planning only for Outcome B's provider-neutral three-slice service
+split. SessionSvc-1 is the exact first future runtime candidate for opaque
+token/keyring/digest/advisory-key/current-proof/touch/safe context;
+SessionSvc-2 owns future session-bound CSRF and same-origin mutation guards; and
+SessionSvc-3 owns future inventory/current-marker and session-lifecycle
+orchestration. None is implemented or approved for runtime. AuthDB-3 remains an
+uncomposed Closed persistence family at `g16v0011`; AuthDB-4, OIDC, Auth0, BFF,
+Cookie/CSRF behavior, and React account/session UX remain future.
 [G13](docs/phase_6g_g13_v1_0_product_scope_local_first_operating_model_and_post_v1_hosted_postgresql_direction_freeze.md)
 is retained as closed historical planning authority. The current shipped product
 remains the local runtime documented below; G15 planning is not implementation.
@@ -793,3 +802,11 @@ only revoke-one-other and revoke-all operations, with authenticated direct
 session access narrowed to safe reads. The current product remains filesystem-
 backed 30/30 and exposes no authentication or session-management operation
 through FastAPI. See the [G16W authority](docs/phase_6g_g16w_own_session_inventory_revoke_one_other_and_revoke_all_runtime_foundation.md).
+
+Phase 6G-G16X closes the planning-only provider-neutral session-security
+decomposition with Outcome B. It freezes SessionSvc-1 as the exact first future
+runtime contract and leaves SessionSvc-2 and SessionSvc-3 unapproved,
+unimplemented, and not started. The current shipped local application and
+30/30 inventory are unchanged; no session token codec, Cookie, CSRF, Auth0,
+OIDC, BFF, or React account/session behavior is current. See the
+[G16X authority](docs/phase_6g_g16x_provider_neutral_session_security_current_session_proof_session_bootstrap_and_csrf_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md).

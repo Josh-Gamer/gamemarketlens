@@ -1196,3 +1196,18 @@ the safe summary and two function-only revocations. G16H still owns the future
 trusted current-session service, token proof, Auth0 separation, BFF request
 handling, Cookie clear, CSRF, and React UX. G16W composes none of those layers;
 the filesystem-backed application remains 30/30 and AuthDB-4 remains future.
+
+## Later G16X provider-neutral session-service decomposition relationship
+
+[G16X](phase_6g_g16x_provider_neutral_session_security_current_session_proof_session_bootstrap_and_csrf_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md)
+later decomposes G16H's broad provider-neutral auth/session-service node using
+Outcome B. SessionSvc-1 freezes the exact future opaque-token/keyring/digest/
+advisory-key/current-proof/touch/safe-context contract. SessionSvc-2 preserves
+and exacts G16H's separate session-bound `c1` CSRF and same-origin mutation-
+guard boundary. SessionSvc-3 preserves the separate inventory/current-marker,
+rotation, logout, and own-session orchestration boundary. G16H remains governing
+authority for the token, Cookie/CSRF, Auth0, OIDC, lifecycle, BFF, and React
+sequencing decisions. G16X creates no runtime: SessionSvc-1 is frozen but
+unimplemented, while CSRF, OIDC, Auth0 configuration, BFF composition, Cookie
+mutation, and React account/session UX remain future. AuthDB-4 remains a
+separate track.

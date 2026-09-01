@@ -2816,3 +2816,18 @@ summary display remains `last_seen_at DESC`, then `created_at DESC`, then
 `search_path = pg_catalog, gmi, pg_temp` and no PUBLIC EXECUTE. The current
 application remains filesystem-backed and PostgreSQL-uncomposed at exactly 30
 operations and 30 health capabilities.
+
+## Phase 6G-G16X provider-neutral session-security planning relationship
+
+[Phase 6G-G16X](docs/phase_6g_g16x_provider_neutral_session_security_current_session_proof_session_bootstrap_and_csrf_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md)
+is planning-only exact-contract authority after G16W.1 closure and the Closed
+AuthDB-3 persistence family. It selects Outcome B: SessionSvc-1 owns the future
+opaque-token/keyring/digest/advisory-key/current-proof/touch/safe-context
+foundation; SessionSvc-2 separately owns future session-bound CSRF and the
+same-origin mutation guard; SessionSvc-3 separately owns future current-marker,
+inventory, rotation, logout, and own-session revocation orchestration. Only
+SessionSvc-1 is the exact first future runtime candidate; all three runtime
+slices remain unapproved, unimplemented, and not started. Current database head
+remains `g16v0011`, and the current application remains filesystem-backed and
+PostgreSQL-uncomposed at 30 operations and 30 health capabilities, with no
+current Cookie, CSRF, Auth0, BFF, or browser-authentication behavior.

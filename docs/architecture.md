@@ -2658,3 +2658,37 @@ the shared session-set lock, exact Auth0-labelled audits, and zero policy delta.
 No edge is added from FastAPI, React, Auth0, Cookie, CSRF, or provider network.
 The current-marker service and AuthDB-4 remain future; the source-method track
 stays parallel.
+
+## G16X provider-neutral session-security contract — Closed planning
+
+[G16X](phase_6g_g16x_provider_neutral_session_security_current_session_proof_session_bootstrap_and_csrf_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md)
+closes planning only for Outcome B's three-slice provider-neutral service
+decomposition. The AuthDB-3 persistence/database family is Closed and remains
+implemented but uncomposed at `g16v0011`. SessionSvc-1 is the exact first future
+runtime candidate for opaque token/keyring/digest/advisory-key derivation,
+current-session proof, one touch transaction, and a safe context. SessionSvc-2
+separately owns future session-bound CSRF and the same-origin mutation guard.
+SessionSvc-3 separately owns future inventory/current-marker, rotation, logout,
+revoke-one, and revoke-all application orchestration. All three runtimes remain
+unapproved, unimplemented, and not started.
+
+The selected-future dependency graph is:
+
+```mermaid
+flowchart LR
+    DB3["AuthDB-3 persistence<br/>Closed / uncomposed"] --> S1["SessionSvc-1<br/>future / unimplemented"]
+    S1 --> S2["SessionSvc-2 CSRF<br/>future / unimplemented"]
+    S2 --> S3["SessionSvc-3 lifecycle<br/>future / unimplemented"]
+    S2 --> OIDC["OIDC Core<br/>future / unimplemented"]
+    OIDC --> AUTH0["Auth0 adapter/configuration<br/>future / unconfigured"]
+    AUTH0 --> BFF["FastAPI BFF<br/>future / uncomposed"]
+    S3 --> BFF
+    BFF --> UX["React account/session UX<br/>future / unimplemented"]
+    A4["AuthDB-4<br/>separate future track"] -. "planning may proceed in parallel" .-> S1
+```
+
+This future graph adds no edge to the current application graph. FastAPI still
+constructs no PostgreSQL Engine/Session/UoW, performs no Cookie or CSRF work,
+and exposes no authentication or session route. The current application remains
+filesystem-backed and PostgreSQL-uncomposed at 30 operations and 30 health
+capabilities.

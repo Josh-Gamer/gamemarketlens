@@ -923,3 +923,17 @@ Auth0/BFF/Cookie/CSRF, source portfolio, deployment, and Gate-2 decisions remain
 unchanged. The current application is still filesystem-backed 30/30; the
 current-marker service, browser authentication composition, and AuthDB-4 remain
 future.
+
+## Later G16X provider-neutral session-service planning relationship
+
+[G16X](phase_6g_g16x_provider_neutral_session_security_current_session_proof_session_bootstrap_and_csrf_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md)
+later closes planning only for Outcome B's provider-neutral service split after
+the AuthDB-3 persistence family closes at `g16v0011`. It freezes SessionSvc-1 as
+the exact first future runtime candidate for opaque token/keyring/digest/
+advisory-key derivation, current-session proof, touch, and safe context;
+SessionSvc-2 and SessionSvc-3 remain bounded but unapproved future slices. This
+prospective roadmap alignment does not rewrite G15's decision-time Model H,
+hosted-product, Auth0/BFF/Cookie/CSRF, selected-source, deployment, or Gate-2
+decisions. The current application remains filesystem-backed 30/30, and no
+SessionSvc, OIDC, Auth0, BFF, Cookie, CSRF, or React account runtime is
+implemented.
