@@ -35,6 +35,13 @@ G16R's AuthDB-3A, G16T's AuthDB-3B, and G16V's AuthDB-3C contracts are now
 implemented by G16S, G16U, and G16W respectively. None is composed into the
 current FastAPI application.
 
+[G16W.1](phase_6g_g16w_1_own_session_lock_order_and_function_hardening_authority_documentation_alignment.md)
+later corrects only G16W documentation describing actor lock order, revoke-all
+active-row lock order, and exact function-hardening/search-path attributes. The
+G16W runtime, migration, tests, verifier, inventory, acceptance evidence,
+closure, and application-composition boundary were already correct and remain
+unchanged.
+
 ## 5. Exact material boundary
 
 G16W changes only the approved provider-neutral persistence records and ports,
@@ -200,16 +207,20 @@ gmi.revoke_one_other_own_application_session(
 )
 ```
 
-It is owned by the auth function owner, SECURITY DEFINER, non-volatile only as
-declared in the catalog contract, and hardened to `search_path=pg_catalog,gmi`
-with PUBLIC execution removed.
+Its exact catalog and DDL contract is `LANGUAGE plpgsql`, `VOLATILE`,
+`PARALLEL UNSAFE`, `STRICT`, `SECURITY DEFINER`, non-LEAKPROOF, owner
+`gmi_auth_function_owner`, and `search_path = pg_catalog, gmi, pg_temp`.
+PUBLIC EXECUTE is absent, the only EXECUTE grant is the exact signature grant to
+`gmi_auth_runtime`, and no overload exists.
 
 ## 26. Actor current-session proof
 
-The function validates input shapes and bounded observation time, acquires the
-per-user advisory transaction lock, locks the expected user row, requires an
-active account, then locks and proves the current session by UUID, owner,
-32-byte digest, active lifetime, and monotonic observation time.
+The function validates bounded inputs and observation time, locks the expected
+user row `FOR UPDATE`, acquires the per-user session-set advisory transaction
+lock, then locks and proves the current actor application-session row `FOR
+UPDATE` by UUID, owner, 32-byte digest, active lifetime, and monotonic
+observation time. Only after that actor proof does it apply the target-owner and
+noncurrent predicates before target `FOR UPDATE`.
 
 ## 27. Owner-safe target locking
 
@@ -235,14 +246,28 @@ gmi.revoke_all_application_sessions(
 )
 ```
 
-It has the same owner, SECURITY DEFINER hardening, fixed search path, and PUBLIC
-execution removal as revoke-one.
+Its exact catalog and DDL contract is `LANGUAGE plpgsql`, `VOLATILE`,
+`PARALLEL UNSAFE`, `STRICT`, `SECURITY DEFINER`, non-LEAKPROOF, owner
+`gmi_auth_function_owner`, and `search_path = pg_catalog, gmi, pg_temp`.
+PUBLIC EXECUTE is absent, the only EXECUTE grant is the exact signature grant to
+`gmi_auth_runtime`, and no overload exists.
 
 ## 30. Stable active-set locking
 
-After actor proof, revoke-all locks the owner's active session set in stable
-`last_seen_at DESC`, `created_at DESC`, `session_id ASC` order. The set includes
-the proven current session and excludes revoked or expired rows.
+Revoke-all validates bounded inputs and observation time, locks the expected
+user row `FOR UPDATE`, acquires the per-user session-set advisory transaction
+lock, then locks and proves the current actor application-session row `FOR
+UPDATE`. After that actor proof it locks the exact active own set in database
+lock order `session_id ASC`, matching the implemented SQL:
+
+```sql
+ORDER BY candidate.session_id ASC
+FOR UPDATE
+```
+
+The set includes the proven current session and excludes revoked or expired
+rows. This mutation lock order is distinct from the section 11 session-summary
+display order: `last_seen_at DESC`, `created_at DESC`, then `session_id ASC`.
 
 ## 31. Revoke-all exact mutation/count/audit
 
@@ -287,10 +312,13 @@ functions. No new role or role membership is added.
 
 ## 37. SECURITY DEFINER hardening
 
-Both functions use exact signatures, stable owners, revoked PUBLIC execution,
-fixed catalog-qualified references, bounded result rows, and a fixed secure
-search path. Temporary objects and search-path poisoning do not redirect their
-queries.
+Both functions use exact signatures and `LANGUAGE plpgsql`, `VOLATILE`,
+`PARALLEL UNSAFE`, `STRICT`, `SECURITY DEFINER`, non-LEAKPROOF, owner
+`gmi_auth_function_owner`, and `search_path = pg_catalog, gmi, pg_temp`.
+PUBLIC EXECUTE is absent, only each exact `gmi_auth_runtime` EXECUTE grant
+exists, and no overload exists. Catalog-qualified references and the exact
+search path prevent temporary objects and search-path poisoning from
+redirecting their queries.
 
 ## 38. Upgrade preconditions and order
 
@@ -375,11 +403,13 @@ only the uncomposed persistence boundary those layers can call later.
 
 ## 49. Current product state and compatibility
 
-The current application is still the local filesystem-backed 30/30 product.
-G16W is implemented and tested backend/database infrastructure, not a current
-user-facing session screen or authentication flow. Existing provider-neutral
-game identity, reports, Report History, Project Records, and Manual Intake remain
-behaviorally unchanged.
+G16W's runtime verdict is **Pass**, and G16W is **Closed**. Current database head
+remains `g16v0011`; AuthDB-3A/3B/3C persistence runtime is implemented,
+uncomposed, and Closed. The current application is still the local filesystem-
+backed and PostgreSQL-uncomposed 30/30 product. G16W is implemented and tested
+backend/database infrastructure, not a current user-facing session screen or
+authentication flow. Existing provider-neutral game identity, reports, Report
+History, Project Records, and Manual Intake remain behaviorally unchanged.
 
 ## 50. Delivery
 

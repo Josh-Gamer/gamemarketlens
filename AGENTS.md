@@ -2801,3 +2801,18 @@ all are available only through two hardened auth functions. The current-marker
 service remains future. The current application remains filesystem-backed at
 exactly 30 operations and 30 health capabilities, with no FastAPI PostgreSQL
 composition, Auth0/BFF, Cookie/CSRF, React account UX, or AuthDB-4 runtime.
+
+## Phase 6G-G16W.1 documentation-correction relationship
+
+[Phase 6G-G16W.1](docs/phase_6g_g16w_1_own_session_lock_order_and_function_hardening_authority_documentation_alignment.md)
+corrects documentation only; G16W runtime remains Pass and Closed and the
+AuthDB-3 persistence family is Closed. Exact actor order is expected user row
+`FOR UPDATE` → per-user session-set advisory transaction lock → current actor
+session row `FOR UPDATE`. Revoke-all row-lock order is `session_id ASC`, while
+summary display remains `last_seen_at DESC`, then `created_at DESC`, then
+`session_id ASC`. Both functions are PL/pgSQL and `VOLATILE`,
+`PARALLEL UNSAFE`, `STRICT`, `SECURITY DEFINER`, non-LEAKPROOF, owned by
+`gmi_auth_function_owner`, with
+`search_path = pg_catalog, gmi, pg_temp` and no PUBLIC EXECUTE. The current
+application remains filesystem-backed and PostgreSQL-uncomposed at exactly 30
+operations and 30 health capabilities.
