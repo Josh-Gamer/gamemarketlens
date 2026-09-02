@@ -10,6 +10,114 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G16Y — Provider-Neutral SessionSvc-1 Runtime Foundation
+
+Phase 6G-G16Y is **Closed** as an approved runtime-foundation slice.
+SessionSvc-1 is implemented, accepted, uncomposed, and not user-facing. It
+started from pushed `main` `69722bf589e8f64c5befb183bbaa59e83e75db22`,
+title `docs: record Phase 6G-G16X push status`, tree
+`3842bf48a7f36cfddc3a76204806eb94eb707788`, sole parent
+`7d8cbc5a456d31038cba70ee3b7384ce406f78a4`. Native local/tracking refs,
+direct remote, and GitHub agreed; ahead/behind was `0/0`, registered worktrees
+were clean, the exact feature branch was free locally/remotely, and pushed
+`main` did not move before delivery.
+
+G16X material commit `7d8cbc5a456d31038cba70ee3b7384ce406f78a4`
+(`docs: freeze provider-neutral session security contract`) has tree
+`dc0b0b97b8aa28fa72ee45ea040e20664b7ee1e6`, sole parent
+`28cb85267e33b06c054f4227c970bc7394fe5724`, and exact seven-path 892/0
+scope. Its status commit is the G16Y starting commit above, with exact two-path
+168/0 scope. The bounded G16X closure-review verdict was **Pass**: Outcome B,
+its six frozen implementation paths, seven public names, transaction/privacy
+boundaries, and SessionSvc-2/3 exclusions agree with current persistence. No
+planning correction or authority contradiction was required.
+
+The [G16Y authority](docs/phase_6g_g16y_provider_neutral_opaque_application_session_token_keyring_current_session_proof_touch_and_safe_session_context_runtime_foundation.md)
+implements exactly three production files and three test files. Package
+`game_market_intel.authentication` exports exactly
+`ApplicationSessionTokenCodec`, `SessionHmacKeyring`, `CurrentSessionService`,
+`CurrentSessionOutcome`, `CookieDisposition`,
+`SafeAuthenticatedSessionContext`, and `CurrentSessionResolution`. The strict
+`s1` codec owns canonical 32-byte opaque issuance/decoding; the immutable
+one-active/zero-to-two-retiring 32-byte HMAC keyring enforces the exact 31-day
+verification window; the exact HMAC-SHA-256 session digest and signed-bigint
+advisory-key vectors passed; private secret records and current proof are
+request-scoped and repr-safe; and the service publishes only the closed safe
+context/outcome/Cookie-disposition intent.
+
+Resolution reads one clock, fully completes a pre-auth read-only UoW, validates
+and classifies stored projection data, then uses one separate auth function-only
+UoW for the exact touch request. Success validates timestamps before one commit;
+unavailable explicitly rolls back; ordinary dependency, persistence, terminal,
+or result-shape failure returns only `service_unavailable`. No raw token/session
+bytes enter persistence, no direct DML or network call exists, and no UoWs
+overlap.
+
+Material commit `6bddbc1e1731951fc4c1da5219e6239707228584`, title
+`feat: add provider-neutral session security`, tree
+`a359c274f361e58d73f628086912d5480f973495`, sole parent
+`69722bf589e8f64c5befb183bbaa59e83e75db22`, changes exactly 15 approved
+paths with 3,363 insertions and 3 deletions:
+
+```text
+AGENTS.md  14/0
+README.md  15/3
+backend/README.md  12/0
+backend/src/game_market_intel/authentication/__init__.py  23/0
+backend/src/game_market_intel/authentication/current_session.py  383/0
+backend/src/game_market_intel/authentication/session_security.py  352/0
+backend/tests/integration/test_current_session_service_postgresql.py  1014/0
+backend/tests/unit/test_current_session_service.py  730/0
+backend/tests/unit/test_session_security.py  412/0
+docs/architecture.md  27/0
+docs/phase_6g_g15_v1_0_operating_model_authentication_postgresql_and_selected_source_portfolio_rebaseline.md  10/0
+docs/phase_6g_g16h_managed_oidc_provider_selection_verified_email_self_registration_opaque_session_cookie_csrf_and_account_lifecycle_architecture_freeze.md  10/0
+docs/phase_6g_g16j_authentication_database_mutation_critical_path_decomposition_and_exact_first_migration_contract_freeze.md  9/0
+docs/phase_6g_g16x_provider_neutral_session_security_current_session_proof_session_bootstrap_and_csrf_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md  11/0
+docs/phase_6g_g16y_provider_neutral_opaque_application_session_token_keyring_current_session_proof_touch_and_safe_session_context_runtime_foundation.md  341/0
+```
+
+Environment Setup resolved worktree-local Python 3.13.11, the exact editable
+root/imports, unchanged manifest/lock hashes, and a clean `pip check`. Ruff
+format/lint passed 278 files; strict `mypy src tests` passed 257 files; the
+focused persistence/security matrix passed 368 tests; independent clean and
+exact-seven-variable-hostile full pytest each passed 2,872 tests with the same
+18 known Alembic deprecation warnings. Clean and hostile canonical CLI each
+passed 7 paths / 8 outputs / mock-fixture only / zero provider calls / active
+outbound guard, and both external roots were cleaned.
+
+Alembic remains one root, one `g16v0011` head, and 11 revisions; full offline
+upgrade and `g16v0011:base` downgrade passed and migration bytes were unchanged.
+Exact no-connect preservation passed at 30 operations / 30 capabilities with
+zero Engine constructions/connections. The unchanged PostgreSQL foundation
+verifier passed its full PostgreSQL 18.6 matrix with zero mandatory skips and
+cleanup. The separate explicit SessionSvc-1 PostgreSQL 18.6 acceptance passed
+token/digest isolation, current-session resolve/touch, lifecycle classification,
+atomic rollback, direct-DML denial, safe output, zero mandatory skips, and
+cleanup. All task containers, anonymous volumes, roles, schema/data, Engines,
+environment values, pytest roots, and CLI roots were cleaned.
+
+G16Y changes zero migration, persistence contract, configuration, dependency,
+API, frontend, or WebExtension surface. Current FastAPI imports no G16Y package,
+constructs no PostgreSQL object, and exposes no authentication/session route.
+The application remains filesystem-backed and PostgreSQL-uncomposed at exact
+30/30 with no browser authentication, authentication Cookie, or CSRF.
+SessionSvc-2/3, OIDC Core, Auth0 adapter/configuration, AuthDB-4, FastAPI BFF,
+and React account/session UX remain future and unstarted.
+
+Direct fast-forward delivery pushed only `main`. Native/direct/GitHub material
+read-back agreed on the exact commit and 15-file scope with `0/0` final
+ahead/behind. The feature branch remains local-only and remote-absent; no PR,
+merge commit, rebase, squash, cherry-pick, force push, tag, Release, asset, or
+repository-metadata action occurred. Fixed annotated tag
+`v0.9-provider-neutral-game-research` remains object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`; Release `370723421` remains
+`v0.9 — Provider-Neutral Game Research`, latest, published, non-draft,
+non-prerelease, with zero assets. This compact correction changes only this file
+and `docs/history/milestone_history.md` and intentionally omits its own commit
+SHA.
+
 ## Phase 6G-G16X — Provider-Neutral Session-Security Exact Contract Freeze
 
 Phase 6G-G16X is **Closed as planning and exact-contract authority**. It is a

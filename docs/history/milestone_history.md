@@ -29,6 +29,78 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G16Y delivered
+
+G16Y is **Closed** as an approved runtime-foundation slice. SessionSvc-1 is
+implemented, accepted, uncomposed, and not user-facing. Starting pushed `main`
+was `69722bf589e8f64c5befb183bbaa59e83e75db22`
+(`docs: record Phase 6G-G16X push status`), tree
+`3842bf48a7f36cfddc3a76204806eb94eb707788`, sole parent
+`7d8cbc5a456d31038cba70ee3b7384ce406f78a4`. Native/direct/GitHub authority,
+zero/zero ahead/behind, clean worktrees, branch availability, and fixed-v0.9
+checks agreed before work began; `main` did not move before delivery.
+
+G16X material `7d8cbc5a456d31038cba70ee3b7384ce406f78a4`, tree
+`dc0b0b97b8aa28fa72ee45ea040e20664b7ee1e6`, parent
+`28cb85267e33b06c054f4227c970bc7394fe5724`, retains exact seven-path 892/0
+scope. Its exact two-path 168/0 status commit is the G16Y starting commit. The
+G16X closure verdict was **Pass**: Outcome B, six frozen paths, seven public
+names, and current persistence/transaction/privacy boundaries agree without a
+planning correction.
+
+The [G16Y authority](../phase_6g_g16y_provider_neutral_opaque_application_session_token_keyring_current_session_proof_touch_and_safe_session_context_runtime_foundation.md)
+implements only SessionSvc-1 in three production files with three test files.
+The package exports exactly `ApplicationSessionTokenCodec`,
+`SessionHmacKeyring`, `CurrentSessionService`, `CurrentSessionOutcome`,
+`CookieDisposition`, `SafeAuthenticatedSessionContext`, and
+`CurrentSessionResolution`. It implements the strict canonical `s1` opaque
+token, one-active/zero-to-two-retiring keyring, exact digest and advisory keys,
+request-scoped private current proof, safe context, closed outcomes/Cookie
+intent, complete pre-auth-read then auth-function-only touch order, exact
+commit/rollback behavior, and secret-safe failure/representation boundaries.
+There is no raw-token persistence, direct DML, provider/network call, or current
+FastAPI/Cookie/CSRF composition.
+
+Material commit `6bddbc1e1731951fc4c1da5219e6239707228584`
+(`feat: add provider-neutral session security`) has tree
+`a359c274f361e58d73f628086912d5480f973495`, sole parent
+`69722bf589e8f64c5befb183bbaa59e83e75db22`, and exact 15-path / 3,363-
+insertion / 3-deletion scope: `AGENTS.md` (14/0), `README.md` (15/3),
+`backend/README.md` (12/0), authentication `__init__.py` (23/0),
+`current_session.py` (383/0), `session_security.py` (352/0), explicit
+PostgreSQL acceptance (1014/0), current-session unit tests (730/0), token/
+keyring unit tests (412/0), `docs/architecture.md` (27/0), G15 (10/0), G16H
+(10/0), G16J (9/0), G16X (11/0), and the G16Y authority (341/0).
+
+Environment Setup and `pip check` passed with Python 3.13.11, exact editable
+root/imports, and unchanged manifests/locks. Ruff passed 278 files, strict mypy
+passed 257 files, focused pytest passed 368 tests, and independent clean and
+exact-seven-variable-hostile full pytest each passed 2,872 with 18 known
+Alembic warnings. Clean/hostile canonical CLI each passed 7 paths / 8 outputs /
+mock-fixture only / zero provider calls / active outbound guard. Alembic stayed
+one root, one `g16v0011` head, 11 revisions, bidirectional offline-SQL clean,
+and byte-unchanged. Exact 30/30 no-connect passed. The unchanged PostgreSQL
+18.6 foundation verifier and new explicit SessionSvc-1 PostgreSQL 18.6
+acceptance each passed with zero mandatory skips and cleanup; all task-owned
+database/container/volume/environment and external temporary artifacts were
+removed.
+
+There is zero migration, persistence-contract, configuration, dependency, API,
+frontend, or WebExtension delta. The application remains filesystem-backed,
+PostgreSQL-uncomposed, and exact 30/30 with no current browser authentication,
+authentication Cookie, or CSRF. SessionSvc-2/3, OIDC Core, Auth0 configuration,
+AuthDB-4, FastAPI BFF, and React account/session UX remain future.
+
+Direct fast-forward delivery pushed only `main`; native/direct/GitHub material
+read-back agreed at `0/0`. The feature branch stayed local-only and remote-
+absent, with no PR, merge/rebase/squash/cherry-pick/force push, tag, Release,
+asset, or metadata action. Fixed v0.9 remains tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and latest published Release
+`370723421`, title `v0.9 — Provider-Neutral Game Research`, non-draft,
+non-prerelease, with zero assets. This compact correction changes only this file
+and `PROJECT_HANDOFF.md` and intentionally omits its own commit SHA.
+
 ## Phase 6G-G16X delivered
 
 G16X is **Closed as planning and exact-contract authority**: docs-only,
