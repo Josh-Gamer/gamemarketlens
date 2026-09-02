@@ -10,6 +10,122 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G17A.1 — G16Z Authority-Path Portability Correction
+
+Phase 6G-G17A.1 is **Closed** as an approved docs-only Windows worktree
+path-portability correction. It started from pushed `main`
+`81846fe63927c4482a8184ad42c6cce2b08204db`, title
+`docs: record Phase 6G-G17A push status`, tree
+`5453f53b3a1a9edd1bf48ec48365a288cec4c365`, sole parent
+`ed3f7723978bca2ac23f0d49c55f0c7e8a6ad3b4`. Native Git, direct remote, and
+GitHub agreed on that identity at `0/0`; 24 registered worktrees were accessible,
+clean, and free of lock/prunable state, and pushed `main` did not move before
+delivery.
+
+G17A material `ed3f7723978bca2ac23f0d49c55f0c7e8a6ad3b4`, title
+`feat: add session-bound CSRF bootstrap`, tree
+`2caa53fb943e18708305fb33e849b7709d14092d`, sole parent
+`7d249a1a82773ec370f89a32252c13fda7ba3938`, retains exact 19-path 2,179/23
+scope. G17A status is the G17A.1 starting commit and retains exact two-path
+243/0 scope. The bounded G17A closure verdict was **Pass**: SessionSvc-1 and
+SessionSvc-2A remain implemented, accepted, uncomposed, and not user-facing;
+the exact ten exports, private proof, and `c1` bootstrap remain present while
+same-origin guarding, Cookie delivery, FastAPI composition, and complete browser
+CSRF protection remain absent.
+
+The observed checkout failure class was `Filename too long` followed by
+`Could not reset index file to revision 'HEAD'`. Native tree inventory reported
+719 starting tracked paths. The old current G16Z path measured 191
+repository-relative ASCII characters and 186 filename-component characters,
+projecting to 272 UTF-16 code units under the approved 80-unit root:
+
+```text
+docs/phase_6g_g16z_session_svc_2_private_current_session_proof_handoff_session_bound_csrf_and_same_origin_mutation_guard_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md
+```
+
+It was the only tracked path above the selected 259-unit maximum. It was renamed
+path-only to the current 51/46 path, a 140-character reduction:
+
+```text
+docs/phase_6g_g16z_session_svc_2_contract_freeze.md
+```
+
+The [G17A.1 authority](docs/phase_6g_g17a_1_g16z_path_portability_correction.md)
+records the exact audit and bounded acceptance. The old and new G16Z objects are
+both mode `100644`, blob `db6d21b0c6b7d627add18c25737baa482f4e22ef`, 33,570
+bytes, 707 LF-terminated lines, and SHA-256
+`0bbe4a31c52f170453cef99c2a6397d550027f96a4a4abae4f8e2047ffa6d3c5`.
+Encoding, LF/final newline, H1, headings, prose, tables, fences, embedded links,
+decisions, and historical relationships are unchanged; Git reports `R100`.
+
+Material commit `2b64a1a83982fda72d06d5cd6c93c815afc37ff6`, title
+`docs: shorten G16Z authority path`, tree
+`33fbbc16ab3c8aad48f04844bacf7a237dab6d47`, sole parent the starting commit,
+has exact 13-entry 298/9 scope:
+
+```text
+AGENTS.md  14/1
+README.md  1/1
+backend/README.md  1/1
+docs/architecture.md  1/1
+docs/phase_6g_g15_v1_0_operating_model_authentication_postgresql_and_selected_source_portfolio_rebaseline.md  1/1
+docs/phase_6g_g16h_managed_oidc_provider_selection_verified_email_self_registration_opaque_session_cookie_csrf_and_account_lifecycle_architecture_freeze.md  1/1
+docs/phase_6g_g16j_authentication_database_mutation_critical_path_decomposition_and_exact_first_migration_contract_freeze.md  1/1
+docs/phase_6g_g16x_provider_neutral_session_security_current_session_proof_session_bootstrap_and_csrf_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md  1/1
+docs/phase_6g_g16y_provider_neutral_opaque_application_session_token_keyring_current_session_proof_touch_and_safe_session_context_runtime_foundation.md  1/1
+docs/phase_6g_g16z_1_session_svc_2a_future_path_allowlist_and_existing_export_test_alignment_correction.md  9/0
+docs/phase_6g_g16z_session_svc_2_private_current_session_proof_handoff_session_bound_csrf_and_same_origin_mutation_guard_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md -> docs/phase_6g_g16z_session_svc_2_contract_freeze.md  R100  0/0
+docs/phase_6g_g17a_1_g16z_path_portability_correction.md  258/0
+docs/phase_6g_g17a_session_svc_2a_csrf_bootstrap_runtime_foundation.md  9/0
+```
+
+The command-scoped `git -c core.longpaths=false worktree add` acceptance used
+one repository-external ASCII GUID-scoped detached root of exactly 80 UTF-16
+code units. It checked out material HEAD/tree exactly, clean, with all 720 tree
+and index paths present, no sparse/skip-worktree state, old path absent, new path
+present, and the G16Z blob unchanged. The maximum actual full path was the G16X
+authority at 253 units. Normal worktree removal succeeded; the exact root and
+empty task parent are absent, the registered count returned to 24, and no
+lock/prunable residue exists. The command override changed no persistent Git
+setting; the pre-existing local execution context is not repository authority.
+This proves only the approved 80-unit-root envelope, not arbitrary roots or all
+Windows/editing/archive tools.
+
+Current links now use the compact G16Z path. Historical G16Z/G16Z.1/G17A exact
+commit-path inventories retain the old literal and remain explicitly historical;
+the rename does not rewrite prior Git history. `AGENTS.md` prospectively limits
+new `docs/` phase-authority paths to 120 ASCII characters and final filename
+components to 100 ASCII characters, keeps full titles in H1, and requires a
+separate portability review for a longer new path. It neither claims historical
+compliance nor authorizes other renames or a universal operating-system result.
+
+Executed gates were native Git authority, tracked-path and occurrence inventory,
+path arithmetic, rename/blob integrity, Markdown/link/history/static validation,
+the bounded detached checkout, cleanup, and native/direct/GitHub read-back.
+Automatic Setup, Python environment execution, `pip check`, Ruff, mypy, pytest,
+Alembic, PostgreSQL, Docker, CLI, frontend, WebExtension, browser/real Chrome,
+native download, SessionSvc-2B/3, OIDC, Auth0, OAuth, email, live providers,
+penetration testing, deployment, backup/restore/PITR, and Gate 2 were **OMITTED
+— NOT PASSED**. G17A runtime evidence remains historical and was not rerun.
+
+There is zero runtime, test, database, migration, verifier, dependency,
+configuration, API, frontend, or WebExtension delta. G17A remains Closed;
+G17A.1 is Closed; SessionSvc-2B/3 remain unapproved, unimplemented, and not
+started. AuthDB-3 remains Closed at `g16v0011` with inventory
+11/6/69/31/25/13 and ACL/EXECUTE 27/11. The application remains
+filesystem-backed, PostgreSQL-uncomposed, and exact 30/30.
+
+Direct fast-forward delivery first-pushed only `main`; native/direct/GitHub
+material read-back agreed on commit, tree, parent, scope, rename, paths, and
+blob at `0/0`. The feature branch remains local-only and remote-absent, with no
+PR, merge commit, rebase, squash, cherry-pick, force push, tag, Release, asset,
+visibility, ruleset, branch-protection, or metadata action. Fixed v0.9 remains
+tag object `3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and latest published Release
+`370723421`, `v0.9 — Provider-Neutral Game Research`, non-draft,
+non-prerelease, with zero assets. This status correction changes only this file
+and `docs/history/milestone_history.md` and omits its own future commit SHA.
+
 ## Phase 6G-G17A — SessionSvc-2A CSRF Bootstrap Runtime Foundation
 
 Phase 6G-G17A is **Closed** as an approved backend-only runtime-foundation
@@ -305,7 +421,7 @@ discard is an intentional G16Y boundary, not a defect. G16Y tests, PostgreSQL
 acceptance, and cleanup are repository-recorded historical evidence reported by
 Codex but were not rerun in G16Z.
 
-The [G16Z authority](docs/phase_6g_g16z_session_svc_2_private_current_session_proof_handoff_session_bound_csrf_and_same_origin_mutation_guard_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md)
+The [G16Z authority](docs/phase_6g_g16z_session_svc_2_contract_freeze.md)
 compares Candidate A combined runtime, Candidate B bounded 2A/2B split,
 Candidate C public proof/raw bytes, Candidate D direct FastAPI CSRF/BFF, and
 Candidate E OIDC Core or SessionSvc-3 first. It selects **Outcome B**. Candidate

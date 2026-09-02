@@ -29,6 +29,92 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G17A.1 delivered
+
+G17A.1 is **Closed** as an approved docs-only Windows worktree path-portability
+correction. Starting pushed `main` was
+`81846fe63927c4482a8184ad42c6cce2b08204db`, title
+`docs: record Phase 6G-G17A push status`, tree
+`5453f53b3a1a9edd1bf48ec48365a288cec4c365`, sole parent G17A material
+`ed3f7723978bca2ac23f0d49c55f0c7e8a6ad3b4`. Native/direct/GitHub authority,
+`0/0`, 24 clean unlocked/non-prunable worktrees, branch availability, and fixed
+v0.9 agreed. G17A material retains exact tree
+`2caa53fb943e18708305fb33e849b7709d14092d`, parent
+`7d249a1a82773ec370f89a32252c13fda7ba3938`, and 19-path 2,179/23 scope; its
+two-path 243/0 status is the starting commit. The bounded G17A closure verdict
+was **Pass** and its SessionSvc-1/2A runtime boundary remains unchanged.
+
+The observed `Filename too long` / `Could not reset index file to revision
+'HEAD'` class traced to the sole starting tracked path above the approved
+80-root/259-full-path envelope. Its old measurements were 191 relative and 186
+filename characters, projecting to 272. The current compact path measures
+51/46, a 140-character reduction:
+
+```text
+historical old current path:
+docs/phase_6g_g16z_session_svc_2_private_current_session_proof_handoff_session_bound_csrf_and_same_origin_mutation_guard_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md
+
+current path:
+docs/phase_6g_g16z_session_svc_2_contract_freeze.md
+```
+
+The [G17A.1 authority](../phase_6g_g17a_1_g16z_path_portability_correction.md)
+records the 719-path pre-audit, sole-offender result, exact mapping, and bounded
+acceptance. The G16Z object remains mode `100644`, blob
+`db6d21b0c6b7d627add18c25737baa482f4e22ef`, 33,570 bytes, 707 LF-terminated
+lines, and SHA-256
+`0bbe4a31c52f170453cef99c2a6397d550027f96a4a4abae4f8e2047ffa6d3c5`.
+Git reports `R100`; content, encoding, LF/final newline, H1, links, and decisions
+are byte-identical.
+
+Material `2b64a1a83982fda72d06d5cd6c93c815afc37ff6`, title
+`docs: shorten G16Z authority path`, tree
+`33fbbc16ab3c8aad48f04844bacf7a237dab6d47`, sole parent the starting commit,
+has exact 13-entry 298/9 scope: `AGENTS.md` 14/1; README, backend README,
+architecture, G15, G16H, G16J, G16X, and G16Y each 1/1; G16Z.1 9/0; the
+old-to-new G16Z `R100` rename 0/0; new G17A.1 authority 258/0; and G17A 9/0.
+
+One repository-external ASCII GUID-scoped detached root resolved to exactly 80
+UTF-16 code units. Command-scoped `core.longpaths=false` checked out the exact
+material HEAD/tree, clean, with all 720 tree/index paths present, no sparse or
+skip-worktree state, old path absent, compact path present, and blob equality.
+The maximum actual full path was the G16X authority at 253 units. Normal cleanup
+removed the worktree and empty task parent, restored 24 registrations, and left
+no lock/prunable or filesystem residue. No persistent Git setting changed; the
+local configuration context is not repository authority. This is the approved
+80-root envelope only, not arbitrary-root or universal tool certification.
+
+Current links use the compact path; historical exact G16Z/G16Z.1/G17A commit
+inventories retain the old path. The new prospective contributor rule limits
+new `docs/` phase-authority paths to 120 ASCII characters and filename
+components to 100, keeps the full title in H1, and requires a separate review
+for a longer new path. It does not auto-rename history or promise universal
+operating-system support.
+
+Executed gates were Git/path/occurrence/rename/blob/Markdown/link/history/static
+validation, bounded detached checkout, cleanup, and native/direct/GitHub
+read-back. Automatic Setup, Python, `pip check`, Ruff, mypy, pytest, Alembic,
+PostgreSQL, Docker, CLI, frontend, WebExtension, browser/real Chrome, native
+download, SessionSvc-2B/3, OIDC, Auth0, OAuth, email, providers, penetration,
+deployment, backup/restore/PITR, and Gate 2 were **OMITTED — NOT PASSED**.
+Historical G17A runtime evidence was not rerun.
+
+There is zero runtime/test/database/configuration/dependency/API/frontend/
+WebExtension delta. G17A and G17A.1 are Closed; SessionSvc-1/2A remain
+implemented, accepted, uncomposed, and not user-facing; SessionSvc-2B/3 remain
+future. AuthDB-3 stays Closed at `g16v0011`, 11/6/69/31/25/13 with ACL/EXECUTE
+27/11, and the filesystem-backed PostgreSQL-uncomposed application stays 30/30.
+
+Direct fast-forward delivery first-pushed only `main`; three-way material
+read-back agreed at `0/0`. The feature branch remains local-only and remote-
+absent, with no PR, merge/rebase/squash/cherry-pick/force push, tag, Release,
+asset, or metadata action. Fixed v0.9 remains tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and latest published Release
+`370723421`, `v0.9 — Provider-Neutral Game Research`, non-draft,
+non-prerelease, with zero assets. This correction changes only this file and
+`PROJECT_HANDOFF.md` and omits its own future commit SHA.
+
 ## Phase 6G-G17A delivered
 
 G17A is **Closed** as an approved backend-only runtime-foundation slice.
@@ -256,7 +342,7 @@ behavior. `_CurrentApplicationSessionProof` remains private, request-scoped,
 unexported, uncached, and intentionally released before public `resolve()`
 returns. Historical G16Y test/PostgreSQL/cleanup evidence was not rerun in G16Z.
 
-The [G16Z authority](../phase_6g_g16z_session_svc_2_private_current_session_proof_handoff_session_bound_csrf_and_same_origin_mutation_guard_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md)
+The [G16Z authority](../phase_6g_g16z_session_svc_2_contract_freeze.md)
 compares Candidate A combined runtime, B bounded split, C public proof/raw
 bytes, D direct FastAPI CSRF/BFF, and E OIDC or SessionSvc-3 first. **Outcome B**
 is selected: A is decomposed, C/D are rejected, and E is not immediate. Public
