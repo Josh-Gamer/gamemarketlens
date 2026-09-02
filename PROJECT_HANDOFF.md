@@ -10,6 +10,171 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G17B — SessionSvc-2B Exact Contract Freeze
+
+Phase 6G-G17B is **Closed as a docs-only exact-contract planning slice**. It
+started from pushed `main` `f83bc807aeb31e2a6f6d59e2bdc9bd31837c7703`,
+title `docs: record Phase 6G-G17A.1 push status`, tree
+`7ddbb86128e0d8e15fb48742d1c1ece23dec4e5f`, sole parent
+`2b64a1a83982fda72d06d5cd6c93c815afc37ff6`. Native Git, direct remote, and
+GitHub agreed at `0/0`; 25 registered worktrees were accessible, clean, and
+free of lock/prunable state. Pushed `main` did not move before delivery. The
+current G16Z authority is
+`docs/phase_6g_g16z_session_svc_2_contract_freeze.md`; the historical long path
+is absent from the current tree and remains only in historical facts.
+
+The bounded G17A and G17A.1 verdicts were separately **Pass**. G17A material/
+status remain `ed3f7723978bca2ac23f0d49c55f0c7e8a6ad3b4` /
+`81846fe63927c4482a8184ad42c6cce2b08204db`; G17A.1 material/status remain
+`2b64a1a83982fda72d06d5cd6c93c815afc37ff6` / the starting commit. G17A.1's
+material rename remains a truthful byte-identical `R100`. G17A and G17A.1 Ruff,
+mypy, pytest, CLI, Alembic, PostgreSQL, detached-worktree, and cleanup results
+are repository-recorded historical evidence reported by Codex and were not
+rerun in G17B.
+
+Current source still exports exactly, in order,
+`ApplicationSessionTokenCodec`, `SessionHmacKeyring`, `CurrentSessionService`,
+`CurrentSessionOutcome`, `CookieDisposition`, `SafeAuthenticatedSessionContext`,
+`CurrentSessionResolution`, `CsrfHmacKeyring`,
+`SessionCsrfBootstrapService`, and `SessionCsrfBootstrapResult`. Public
+`resolve()` delegates once to private `_resolve_with_proof()` and returns only
+the safe resolution; private `_CurrentSessionProofResolution` preserves
+proof/context parity; `_CurrentApplicationSessionProof` and the strict proof-
+bound `_SessionBoundCsrfTokenCodec` remain nonpublic. One current-session
+resolution owns one service clock, at most one pre-auth UoW, at most one auth
+touch UoW, and terminal commit/rollback. The 2B module and test remain absent.
+
+The 2026-09-02 public review used RFC 6454, RFC 9110, RFC 8259 and RFC 6838
+(IETF standards/BCP), WHATWG Fetch (Living Standard), W3C Fetch Metadata
+(standards-track Working Draft), Python 3.13 `urllib.parse`, `email.message`, and
+`hmac` (official library docs), plus OWASP CSRF guidance. Standards support
+origin/media/method/parser/HMAC facts; GMI names, bounds, ordering, outcomes,
+c1/key windows, paths, and phase sequence remain repository decisions.
+
+Candidates A–F were compared. A, one provider-neutral guard, was selected; B's
+split was rejected because it adds a policy-result misuse seam; C transport-
+owned booleans, D premature FastAPI composition, and F public proof/c1 APIs were
+rejected; E deferral was not selected because the guard is a browser-mutation
+prerequisite. Terminal **Outcome A** freezes one future
+`backend/src/game_market_intel/authentication/mutation_guard.py`; its exact
+reserved implementation phase is 6G-G17C only if separately approved.
+
+The current ten exports remain ordered and future 2B appends exactly
+`SessionMutationGuard`, `SessionMutationOutcome`,
+`SessionMutationRequestMetadata`, and `SessionMutationAuthorizationResult`, for
+14. The public immutable request holds method, selected Origin, Referer,
+`Sec-Fetch-Site`, `Content-Type`, `X-GMI-CSRF`, selected session Cookie, and
+correlation UUID with suppressed repr. The result is immutable and flattened;
+context exists only on authorization. `_TrustedOrigin` is the sole new private
+record; the existing proof and c1 types remain private.
+
+The trusted origin is parsed once at construction: strict HTTPS, lowercase
+ASCII DNS/A-label form, no localhost/IP/IPv6/trailing dot/Unicode conversion,
+effective default port 443, matching explicit nondefault ports, and no userinfo,
+path/query/fragment, percent encoding, control, whitespace, DNS, PSL, or network
+work. A present Origin is authoritative and must match the normalized scheme/
+host/effective-port tuple; invalid/null/list/foreign Origin never falls back.
+Referer is absolute-HTTPS same-origin fallback only when Origin is absent.
+Protected mutations require exact `Sec-Fetch-Site: same-origin` and strict,
+parameter-free, case-insensitive-essence `application/json`; simple types,
+suffix JSON, lists, whitespace, parameters, and missing values are rejected.
+
+Methods are case-sensitive: `GET`/`HEAD`/`OPTIONS` return non-authenticating
+`not_applicable`; `POST`/`PUT`/`PATCH`/`DELETE` are protected; `TRACE`, unknown,
+malformed, or case variants reject. The exact order is caller/type and method
+validation, safe return/closed method rejection, protected metadata preflight,
+one private session resolution, non-authenticated mapping, one guard clock, and
+one private c1 verify. Safe/preflight rejection is 0/0/0 session/clock/c1;
+preflight pass resolves once; non-authentication performs no guard clock/c1;
+authentication reads one clock and, when valid, verifies c1 exactly once. No
+second decode, lookup, touch, UoW, retry, entropy, UUID, provider, or network work
+is allowed.
+
+The closed outcomes are `not_applicable`, `authorized`, `rejected`, `anonymous`,
+`invalid_session`, `account_unavailable`, `deletion_pending`, and
+`service_unavailable`. Request/c1 rejection is generic, returns no context, and
+does not clear a valid Cookie; current invalid/account/deletion outcomes clear;
+anonymous performs no Cookie action; service-unavailable retains a syntactically
+valid Cookie. Wrong caller types raise generic pre-dependency `ValueError`;
+malformed metadata rejects; ordinary dependency/invariant failure closes without
+original text; non-`Exception` `BaseException` propagates. Raw Cookie/session/
+proof/c1/key/origin/referer/content-type/UUID/dependency data is absent from
+public repr/error/result/log/audit, and 2B performs no persistence or logging.
+
+The exact future source/test allowlist is three existing plus two new, five
+total:
+
+```text
+backend/src/game_market_intel/authentication/__init__.py
+backend/src/game_market_intel/authentication/mutation_guard.py
+backend/tests/unit/test_session_security.py
+backend/tests/unit/test_session_mutation_guard.py
+backend/tests/integration/test_current_session_service_postgresql.py
+```
+
+Future unit acceptance owns the complete parser/method/result/privacy/call
+matrix. The existing PostgreSQL integration file owns valid stored-session plus
+same-origin JSON plus proof-bound c1 authorization, one-touch/UoW limits, zero-
+database preflight rejection, no c1 work after non-authentication, and database/
+audit secret absence. No migration, verifier, role, grant, function, schema,
+dependency, configuration, or API change belongs to future 2B. Future
+SessionSvc-3 must call the guard internally from request metadata; it cannot
+accept a boolean, caller-created context/proof/origin success, or precomputed
+result. The BFF later owns raw duplicates, Cookie parsing, body/status/envelope,
+Set-Cookie/clear, CORS, host, and proxy composition.
+
+Material `392bed1989b6d1676bafcf27cc899fa5978db4f1`, title
+`docs: freeze SessionSvc-2B mutation guard contract`, tree
+`285a87cc4eaffe39d82c76ce2aa559601c8bd8b2`, sole parent the starting commit,
+has exact 10-path 701/0 scope; the new authority blob is
+`b6635a9163fe007ad8f4e4570dbfaa3bd8dcdc3a`:
+
+```text
+AGENTS.md  11/0
+README.md  10/0
+backend/README.md  8/0
+docs/architecture.md  11/0
+docs/phase_6g_g15_v1_0_operating_model_authentication_postgresql_and_selected_source_portfolio_rebaseline.md  10/0
+docs/phase_6g_g16h_managed_oidc_provider_selection_verified_email_self_registration_opaque_session_cookie_csrf_and_account_lifecycle_architecture_freeze.md  11/0
+docs/phase_6g_g16x_provider_neutral_session_security_current_session_proof_session_bootstrap_and_csrf_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md  9/0
+docs/phase_6g_g16z_session_svc_2_contract_freeze.md  11/0
+docs/phase_6g_g17a_session_svc_2a_csrf_bootstrap_runtime_foundation.md  9/0
+docs/phase_6g_g17b_session_svc_2b_contract_freeze.md  611/0
+```
+
+Exact scope, 52/47 ASCII filename limits, UTF-8 without BOM, LF/final newline,
+whitespace, headings/fences/tables/inline code, relative and official links,
+privacy, historical-path classification, staged/worktree equality, and
+`git diff --check` passed. There is zero runtime, test, database, migration,
+verifier, dependency, configuration, API, frontend, or WebExtension delta.
+Automatic Setup, Python, `pip check`, Ruff, mypy, pytest, Alembic, PostgreSQL,
+Docker, CLI, frontend/WebExtension checks/builds, browser/Chrome/native download,
+SessionSvc-2B/3 runtime, OIDC/Auth0/OAuth/email/providers, penetration testing,
+deployment, managed PostgreSQL, backup/restore/PITR, and Gate 2 were **OMITTED —
+NOT PASSED**.
+
+G17A and G17A.1 remain Closed. SessionSvc-1 and SessionSvc-2A remain implemented,
+accepted, uncomposed, and not user-facing. SessionSvc-2B's exact contract is
+frozen; its runtime is unapproved, unimplemented, uncomposed, not started, and
+not user-facing. SessionSvc-3, OIDC Core, Auth0, AuthDB-4, BFF/Cookie/React,
+report/project PostgreSQL, migration, sources, deployment, and Gates 2–6 remain
+future. AuthDB-3 remains Closed at `g16v0011`; the application remains
+filesystem-backed, PostgreSQL-uncomposed, exact 30/30, and has no browser auth,
+authentication Cookie, FastAPI CSRF route, same-origin guard, or complete CSRF
+protection.
+
+Direct fast-forward delivery first-pushed only `main`; native/direct/GitHub
+read-back agreed on material identity, exact scope/blob, one-ahead/zero-behind
+from the start, then `0/0`. The feature branch remains local-only and remote-
+absent; associated PR is absent. Fixed v0.9 remains tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and latest published Release
+`370723421`, `v0.9 — Provider-Neutral Game Research`, non-draft,
+non-prerelease, with zero assets. No PR, merge, rebase, squash, cherry-pick,
+force push, tag, Release, asset, or metadata action occurred. This correction
+changes only this file and `docs/history/milestone_history.md` and omits its own
+future commit SHA.
+
 ## Phase 6G-G17A.1 — G16Z Authority-Path Portability Correction
 
 Phase 6G-G17A.1 is **Closed** as an approved docs-only Windows worktree
