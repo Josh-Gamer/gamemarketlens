@@ -970,3 +970,13 @@ portfolio, deployment direction, Gate requirements, Auth0/OIDC/BFF sequencing,
 or decision-time body. SessionSvc-2B, SessionSvc-3, AuthDB-4, and all
 current-application authentication composition remain future; the shipped
 application stays filesystem-backed at exact 30/30.
+
+## Later G17B SessionSvc-2B contract-freeze relationship
+
+[G17B](phase_6g_g17b_session_svc_2b_contract_freeze.md) later selects and
+freezes one bounded provider-neutral SessionSvc-2B guard contract. It resolves
+the remaining parser, API, ordering, call-count, result, privacy, path, and
+acceptance decisions without changing G15's Model H, source portfolio,
+deployment, Gates, Auth0/OIDC/BFF sequence, or decision-time body. SessionSvc-2B
+runtime and every current-application authentication edge remain future; the
+shipped application stays filesystem-backed at exact 30/30.

@@ -843,3 +843,13 @@ Cookie, FastAPI CSRF endpoint, delivered `c1` token, or complete browser CSRF
 enforcement. SessionSvc-2B, SessionSvc-3, OIDC/Auth0, FastAPI BFF composition,
 and React account/session UX remain future. See the
 [G17A authority](docs/phase_6g_g17a_session_svc_2a_csrf_bootstrap_runtime_foundation.md).
+
+Phase 6G-G17B freezes, but does not implement, one exact provider-neutral
+SessionSvc-2B same-origin JSON mutation-guard contract. It keeps parsing and
+authorization outside FastAPI, reuses the private G17A proof/c1 seams, and fixes
+metadata-first rejection, exact call limits, closed outcomes, Cookie handling,
+and a five-path future implementation/acceptance boundary. SessionSvc-2B remains
+unapproved, unimplemented, uncomposed, and not user-facing; the shipped product
+remains filesystem-backed 30/30 with no authentication Cookie, BFF guard, or
+complete browser CSRF protection. See the
+[G17B authority](docs/phase_6g_g17b_session_svc_2b_contract_freeze.md).

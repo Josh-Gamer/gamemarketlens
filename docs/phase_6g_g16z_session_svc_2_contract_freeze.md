@@ -705,3 +705,14 @@ governing: the private proof handoff and session-bound CSRF bootstrap are now
 implemented but uncomposed, while SessionSvc-2B same-origin JSON mutation
 guarding remains future. G17A does not rewrite this document's decision-time
 contract or widen it into browser delivery or request enforcement.
+
+## 32. Later G17B SessionSvc-2B contract-freeze relationship
+
+[G17B](phase_6g_g17b_session_svc_2b_contract_freeze.md) later selects Outcome A
+for G16Z's bounded successor and freezes one exact future provider-neutral
+`mutation_guard.py` contract. It resolves final public names, private trusted
+origin, parser policy, metadata-first ordering, call counts, outcomes, Cookie
+dispositions, privacy, five-path scope, and acceptance ownership. G17A.1's
+material commit remains a truthful byte-identical `R100` rename; this later
+append changes only the current compact-path document after that event. G17B
+implements no runtime, test, database, configuration, API, or browser behavior.

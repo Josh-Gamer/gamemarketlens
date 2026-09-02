@@ -2895,3 +2895,14 @@ is accepted but uncomposed: it adds no database object, migration, persistence,
 configuration, dependency, API, frontend, or WebExtension change. SessionSvc-2B
 and SessionSvc-3 remain future, and the current application remains the
 filesystem-backed, PostgreSQL-uncomposed 30-operation/30-capability product.
+
+## Phase 6G-G17B SessionSvc-2B contract-freeze relationship
+
+[Phase 6G-G17B](docs/phase_6g_g17b_session_svc_2b_contract_freeze.md)
+selects Outcome A and freezes one exact future provider-neutral
+`mutation_guard.py` contract. It fixes strict HTTPS trusted-origin,
+Origin/Referer, Fetch Metadata, method, parameter-free JSON, metadata-first,
+private proof/c1, call-count, outcome, Cookie-disposition, privacy, five-path,
+and future acceptance boundaries. G17B is docs-only: SessionSvc-2B runtime
+remains unapproved, unimplemented, uncomposed, not started, and not user-facing.
+The application remains filesystem-backed and PostgreSQL-uncomposed at 30/30.

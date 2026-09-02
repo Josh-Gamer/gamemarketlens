@@ -811,3 +811,12 @@ B. SessionSvc-1 and SessionSvc-2A are implemented but uncomposed; SessionSvc-2B
 same-origin mutation guarding and SessionSvc-3 lifecycle orchestration remain
 future. The private proof remains nonpublic, and this later implementation does
 not rewrite G16X's decision-time decomposition.
+
+## 35. Later G17B SessionSvc-2B contract-freeze relationship
+
+[G17B](phase_6g_g17b_session_svc_2b_contract_freeze.md) later preserves G16X's
+governing Outcome B and freezes the exact second SessionSvc-2 sub-slice as one
+future provider-neutral guard. The existing proof resolution and c1 codec remain
+private; no proof, raw session material, framework request, storage surface, or
+database object is added. G17B is docs-only, so SessionSvc-2B runtime,
+SessionSvc-3, and FastAPI/Cookie/browser composition remain future.

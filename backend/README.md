@@ -220,3 +220,11 @@ connection, and exposes no authentication or CSRF route. The shipped product
 remains filesystem-backed 30/30 with no authentication Cookie or complete
 browser CSRF enforcement. SessionSvc-2B, SessionSvc-3, OIDC/Auth0, FastAPI BFF,
 and React account/session UX remain future.
+
+[G17B](../docs/phase_6g_g17b_session_svc_2b_contract_freeze.md) later freezes
+one exact future `authentication/mutation_guard.py` contract with four appended
+public names, one private trusted-origin record, strict same-origin JSON policy,
+metadata-first ordering, one private session resolution, and at most one guard
+clock/c1 verification. The exhaustive future runtime/test scope is five paths;
+the current Python, tests, database, configuration, and API are unchanged.
+SessionSvc-2B remains unapproved, unimplemented, uncomposed, and not user-facing.

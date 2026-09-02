@@ -286,3 +286,12 @@ only G16Z's current repository pathname to
 unchanged; the former pathname in Section 4 remains the truthful exact path
 changed by G17A's material commit. Current authority links use the compact path,
 while G16Z, G16Z.1, and G17A closure and runtime results remain unchanged.
+
+## 29. Later G17B SessionSvc-2B contract-freeze relationship
+
+[G17B](phase_6g_g17b_session_svc_2b_contract_freeze.md) later closes the
+remaining 2B planning questions and freezes one future provider-neutral mutation
+guard. It reuses G17A's same-package private proof resolution and private c1
+codec without changing either source file or exposing either seam. G17A remains
+Closed and uncomposed; G17B is docs-only, and SessionSvc-2B runtime, BFF/Cookie
+transport, routes, and browser enforcement remain unapproved and unimplemented.

@@ -1244,3 +1244,14 @@ enforcement remain future SessionSvc-2B work, while browser Cookie delivery,
 OIDC/Auth0 configuration and calls, FastAPI BFF composition, and React
 account/session UX remain future. SameSite remains defense in depth rather than
 the implemented bootstrap's enforcement boundary.
+
+## Later G17B SessionSvc-2B contract-freeze relationship
+
+[G17B](phase_6g_g17b_session_svc_2b_contract_freeze.md) later freezes the exact
+future provider-neutral same-origin JSON mutation guard while preserving G16H's
+required defense conjunction. It fixes strict Origin with Referer-only-when-
+absent fallback, exact `same-origin` Fetch Metadata, parameter-free
+`application/json`, valid private session proof, and proof-bound c1 checks. Its
+metadata-first order avoids malformed/cross-origin database touch without making
+the public result a session oracle. This is docs-only; Cookie delivery, BFF,
+OIDC/Auth0, routes, and complete browser CSRF protection remain future.

@@ -2765,3 +2765,14 @@ constructs no CSRF keyring or bootstrap service, reads no CSRF key, opens no
 PostgreSQL connection, runs no migration, and exposes no authentication/CSRF
 route. The current application remains filesystem-backed and
 PostgreSQL-uncomposed at exact 30/30.
+
+## G17B frozen SessionSvc-2B contract boundary
+
+[G17B](phase_6g_g17b_session_svc_2b_contract_freeze.md) selects one bounded
+future `mutation_guard.py`: strict metadata preflight precedes one private
+current-session proof resolution, and only an authenticated result reaches one
+guard clock read and one private c1 verification. Safe methods do no session
+work; denied mutations return no authenticated context. This is a docs-only
+contract freeze with no new edge to the current FastAPI graph. SessionSvc-2B
+runtime and all BFF/Cookie/browser composition remain future; current 30/30 is
+unchanged.
