@@ -1227,3 +1227,12 @@ planning track; neither makes AuthDB-4 planned or implemented. G16X creates no
 migration, provider, Auth0/BFF/Cookie/CSRF behavior, route, application
 composition, or current authentication capability. Database head remains
 `g16v0011` and the current product stays filesystem-backed 30/30.
+
+## 49. Later G16Y SessionSvc-1 implementation
+
+[G16Y](phase_6g_g16y_provider_neutral_opaque_application_session_token_keyring_current_session_proof_touch_and_safe_session_context_runtime_foundation.md)
+later implements only the G16X SessionSvc-1 provider-neutral runtime foundation
+over existing pre-auth read-only and auth function-only UoWs. AuthDB-3
+persistence/database work remains Closed at `g16v0011`. G16Y composes no
+PostgreSQL object into FastAPI and changes no migration, persistence contract,
+role, grant, function, or schema. AuthDB-4 remains future and unstarted.

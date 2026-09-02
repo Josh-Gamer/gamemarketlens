@@ -117,9 +117,12 @@ split. SessionSvc-1 is the exact first future runtime candidate for opaque
 token/keyring/digest/advisory-key/current-proof/touch/safe context;
 SessionSvc-2 owns future session-bound CSRF and same-origin mutation guards; and
 SessionSvc-3 owns future inventory/current-marker and session-lifecycle
-orchestration. None is implemented or approved for runtime. AuthDB-3 remains an
-uncomposed Closed persistence family at `g16v0011`; AuthDB-4, OIDC, Auth0, BFF,
-Cookie/CSRF behavior, and React account/session UX remain future.
+orchestration. At G16X decision time none was implemented or approved for
+runtime. [Phase 6G-G16Y](docs/phase_6g_g16y_provider_neutral_opaque_application_session_token_keyring_current_session_proof_touch_and_safe_session_context_runtime_foundation.md)
+later implements only SessionSvc-1 as a provider-neutral, accepted but
+uncomposed Python foundation. AuthDB-3 remains an uncomposed Closed persistence
+family at `g16v0011`; SessionSvc-2/3, AuthDB-4, OIDC, Auth0, BFF, browser Cookie/
+CSRF behavior, and React account/session UX remain future.
 [G13](docs/phase_6g_g13_v1_0_product_scope_local_first_operating_model_and_post_v1_hosted_postgresql_direction_freeze.md)
 is retained as closed historical planning authority. The current shipped product
 remains the local runtime documented below; G15 planning is not implementation.
@@ -810,3 +813,12 @@ unimplemented, and not started. The current shipped local application and
 30/30 inventory are unchanged; no session token codec, Cookie, CSRF, Auth0,
 OIDC, BFF, or React account/session behavior is current. See the
 [G16X authority](docs/phase_6g_g16x_provider_neutral_session_security_current_session_proof_session_bootstrap_and_csrf_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md).
+
+Phase 6G-G16Y later implements the exact SessionSvc-1 provider-neutral Python
+foundation: strict opaque `s1` token codec, immutable bounded HMAC keyring,
+session digest and advisory-key derivation, request-scoped current proof, closed
+safe session context, and one pre-auth-read/auth-function-only touch flow. It is
+accepted but deliberately uncomposed and not user-facing. The shipped local
+application remains filesystem-backed at exact 30/30 with no usable login,
+authentication Cookie, CSRF, OIDC/Auth0, BFF, or React account/session UX. See
+the [G16Y authority](docs/phase_6g_g16y_provider_neutral_opaque_application_session_token_keyring_current_session_proof_touch_and_safe_session_context_runtime_foundation.md).

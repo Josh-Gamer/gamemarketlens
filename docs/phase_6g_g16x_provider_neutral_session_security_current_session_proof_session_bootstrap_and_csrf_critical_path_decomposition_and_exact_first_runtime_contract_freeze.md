@@ -780,3 +780,14 @@ change `PROJECT_HANDOFF.md` and `docs/history/milestone_history.md`.
 
 Delivery was authorized, but no executable tag or Release contract was part of
 this slice.
+
+## 32. Later G16Y SessionSvc-1 implementation relationship
+
+[G16Y](phase_6g_g16y_provider_neutral_opaque_application_session_token_keyring_current_session_proof_touch_and_safe_session_context_runtime_foundation.md)
+later implements only SessionSvc-1 under this document's Outcome B and exact
+first-runtime contract. The implementation adds the strict token/keyring/
+digest/advisory-key/current-proof/touch/safe-context foundation and remains
+uncomposed from the current application. SessionSvc-2 and SessionSvc-3 remain
+future, unapproved, unimplemented, and not started. This later relationship does
+not rewrite any G16X decision-time body or its six frozen implementation paths
+and seven public names.

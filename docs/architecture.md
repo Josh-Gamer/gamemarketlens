@@ -2692,3 +2692,30 @@ constructs no PostgreSQL Engine/Session/UoW, performs no Cookie or CSRF work,
 and exposes no authentication or session route. The current application remains
 filesystem-backed and PostgreSQL-uncomposed at 30 operations and 30 health
 capabilities.
+
+## G16Y SessionSvc-1 foundation — implemented, uncomposed
+
+[G16Y](phase_6g_g16y_provider_neutral_opaque_application_session_token_keyring_current_session_proof_touch_and_safe_session_context_runtime_foundation.md)
+implements only the first G16X service slice. The new provider-neutral Python
+package owns strict opaque `s1` token parsing/issuance, a one-active/two-retiring
+HMAC keyring, exact session digests, deterministic advisory-key serialization,
+request-scoped secret records, a closed safe session context, and one ordered
+pre-auth-read/auth-function-only current-session touch flow. It reuses existing
+AuthDB-3 ports and UoWs without altering persistence or database state.
+
+```mermaid
+flowchart LR
+    DB3["AuthDB-3 persistence<br/>Closed / implemented / uncomposed"] --> S1["G16Y SessionSvc-1<br/>implemented / accepted / uncomposed"]
+    S1 --> S2["SessionSvc-2 CSRF<br/>future / unimplemented"]
+    S2 --> S3["SessionSvc-3 lifecycle<br/>future / unimplemented"]
+    S2 --> OIDC["OIDC Core / Auth0<br/>future / unconfigured"]
+    S3 --> BFF["FastAPI BFF<br/>future / uncomposed"]
+    OIDC --> BFF
+    BFF --> UX["React account/session UX<br/>future / unimplemented"]
+    A4["AuthDB-4<br/>future"] -. "separate track" .-> S1
+```
+
+There is deliberately no edge from G16Y to the current FastAPI graph. FastAPI
+still creates no PostgreSQL Engine/Session/UoW, uses no authentication Cookie or
+CSRF mechanism, and exposes no authentication/session route. The application
+remains filesystem-backed and PostgreSQL-uncomposed at exact 30/30.

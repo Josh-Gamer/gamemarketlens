@@ -1211,3 +1211,13 @@ sequencing decisions. G16X creates no runtime: SessionSvc-1 is frozen but
 unimplemented, while CSRF, OIDC, Auth0 configuration, BFF composition, Cookie
 mutation, and React account/session UX remain future. AuthDB-4 remains a
 separate track.
+
+## Later G16Y SessionSvc-1 implementation relationship
+
+[G16Y](phase_6g_g16y_provider_neutral_opaque_application_session_token_keyring_current_session_proof_touch_and_safe_session_context_runtime_foundation.md)
+later implements the G16X SessionSvc-1 opaque token/keyring/digest/advisory-key,
+current-proof, touch, and safe-context foundation. It is accepted but remains
+uncomposed. G16H's decision-time Auth0/OIDC provider architecture and sequencing
+are not rewritten: browser Cookie behavior, session-bound CSRF, provider
+configuration/calls, FastAPI BFF composition, and React account/session UX all
+remain future.

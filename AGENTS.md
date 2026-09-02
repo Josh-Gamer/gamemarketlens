@@ -2831,3 +2831,17 @@ slices remain unapproved, unimplemented, and not started. Current database head
 remains `g16v0011`, and the current application remains filesystem-backed and
 PostgreSQL-uncomposed at 30 operations and 30 health capabilities, with no
 current Cookie, CSRF, Auth0, BFF, or browser-authentication behavior.
+
+## Phase 6G-G16Y SessionSvc-1 runtime-foundation status
+
+[Phase 6G-G16Y](docs/phase_6g_g16y_provider_neutral_opaque_application_session_token_keyring_current_session_proof_touch_and_safe_session_context_runtime_foundation.md)
+later implements only SessionSvc-1 in `game_market_intel.authentication` with
+the exact seven public names `ApplicationSessionTokenCodec`,
+`SessionHmacKeyring`, `CurrentSessionService`, `CurrentSessionOutcome`,
+`CookieDisposition`, `SafeAuthenticatedSessionContext`, and
+`CurrentSessionResolution`. Its strict `s1` token, bounded HMAC keyring, digest,
+advisory-key, private current-proof, function-only touch, and closed safe-context
+boundary is implemented and accepted but uncomposed. It changes no database,
+Alembic, persistence port/adapter/UoW, API, configuration, dependency, frontend,
+or WebExtension surface. SessionSvc-2 and SessionSvc-3 remain future; the
+application remains filesystem-backed and PostgreSQL-uncomposed at exact 30/30.

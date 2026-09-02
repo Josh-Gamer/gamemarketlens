@@ -937,3 +937,13 @@ hosted-product, Auth0/BFF/Cookie/CSRF, selected-source, deployment, or Gate-2
 decisions. The current application remains filesystem-backed 30/30, and no
 SessionSvc, OIDC, Auth0, BFF, Cookie, CSRF, or React account runtime is
 implemented.
+
+## Later G16Y SessionSvc-1 implementation relationship
+
+[G16Y](phase_6g_g16y_provider_neutral_opaque_application_session_token_keyring_current_session_proof_touch_and_safe_session_context_runtime_foundation.md)
+later implements only G16X SessionSvc-1 as an accepted but uncomposed
+provider-neutral Python foundation. This prospective roadmap advancement does
+not rewrite G15's Model H, hosted-product, selected source portfolio, deployment,
+Gate, Auth0/OIDC, BFF, Cookie/CSRF, or decision-time scope. SessionSvc-2,
+SessionSvc-3, AuthDB-4, and all current-application authentication composition
+remain future; the shipped application stays filesystem-backed at exact 30/30.

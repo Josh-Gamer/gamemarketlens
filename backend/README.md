@@ -187,3 +187,15 @@ summary safety, actor/target isolation, both mutations, audit/count invariants,
 concurrency, guarded downgrade/re-upgrade, and cleanup with zero mandatory
 skips. PostgreSQL remains uncomposed from FastAPI; the current application stays
 filesystem-backed 30/30 and the current-marker service remains future.
+
+[G16X](../docs/phase_6g_g16x_provider_neutral_session_security_current_session_proof_session_bootstrap_and_csrf_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md)
+then closes Outcome B planning for three bounded provider-neutral service
+slices. [G16Y](../docs/phase_6g_g16y_provider_neutral_opaque_application_session_token_keyring_current_session_proof_touch_and_safe_session_context_runtime_foundation.md)
+implements only SessionSvc-1 in `game_market_intel.authentication`: strict
+opaque `s1` token/keyring/digest/advisory-key primitives and one current-session
+resolve/touch service over the existing pre-auth read-only and auth function-
+only UoWs. The foundation is accepted but uncomposed; current FastAPI does not
+import it, construct PostgreSQL objects, read/write an authentication Cookie, or
+expose authentication/session routes. The local product remains filesystem-
+backed at 30/30. SessionSvc-2 CSRF, SessionSvc-3 lifecycle orchestration, OIDC,
+Auth0 configuration, FastAPI BFF, and React account/session UX remain future.

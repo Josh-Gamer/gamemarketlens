@@ -1,0 +1,1014 @@
+"""Explicit real-PostgreSQL acceptance for the uncomposed SessionSvc-1 runtime."""
+
+from __future__ import annotations
+
+import io
+import os
+import re
+import secrets
+import sys
+from collections.abc import Callable, Sequence
+from contextlib import redirect_stderr
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+from types import TracebackType
+from typing import Literal
+from uuid import UUID
+
+from alembic.config import Config
+from alembic.script import ScriptDirectory
+from pydantic import SecretStr
+from sqlalchemy import text
+from sqlalchemy.engine import URL, Engine
+from sqlalchemy.exc import SQLAlchemyError
+
+from alembic import command
+from game_market_intel.authentication import (
+    ApplicationSessionTokenCodec,
+    CurrentSessionService,
+    SessionHmacKeyring,
+)
+from game_market_intel.storage.auth import (
+    AuthPersistenceGateway,
+    CurrentApplicationSessionTouchRequest,
+)
+from game_market_intel.storage.postgresql import (
+    CAPABILITY_ROLE_MEMBERSHIPS,
+    CAPABILITY_ROLE_SPECIFICATIONS,
+    ENVIRONMENT_LOGIN_MEMBERSHIPS,
+    AuthPostgresqlSessionFactory,
+    PostgresqlAuthPersistenceUnitOfWork,
+    PostgresqlPreAuthPersistenceUnitOfWork,
+    PostgresqlSecuritySessionFactories,
+    create_postgresql_engine,
+    create_postgresql_security_session_factories,
+    parse_postgresql_url,
+)
+
+_BACKEND_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
+_ALEMBIC_INI = os.path.join(_BACKEND_ROOT, "alembic.ini")
+_DATABASE_PATTERN = re.compile(r"^gmi_g16w_(?P<suffix>[0-9a-f]{12,32})$")
+_ADMIN_PATTERN = re.compile(r"^gmi_g16w_admin_(?P<suffix>[0-9a-f]{12,32})$")
+_ROLE_PATTERN = re.compile(r"^[a-z][a-z0-9_]{0,62}$")
+_EXPECTED_HEAD = "g16v0011"
+_EXPECTED_ROOT = "g16b0001"
+_EXPECTED_REVISIONS = 11
+_NOW = datetime.now(UTC).replace(microsecond=0)
+_KEY = b"k" * 32
+
+
+class _AcceptanceFailure(Exception):
+    pass
+
+
+@dataclass(slots=True, repr=False)
+class _Principal:
+    login_class: str
+    name: str
+    credential: str
+    target: str
+    inherit: bool
+    set_role: bool
+
+
+@dataclass(slots=True, repr=False)
+class _Runtime:
+    admin_engine: Engine
+    migration_engine: Engine | None = None
+    authenticated_engine: Engine | None = None
+    pre_auth_engine: Engine | None = None
+    auth_engine: Engine | None = None
+    operator_engine: Engine | None = None
+    factories: PostgresqlSecuritySessionFactories | None = None
+
+    def dispose_capability_engines(self) -> None:
+        for name in (
+            "authenticated_engine",
+            "pre_auth_engine",
+            "auth_engine",
+            "operator_engine",
+            "migration_engine",
+        ):
+            engine = getattr(self, name)
+            if engine is not None:
+                engine.dispose()
+                setattr(self, name, None)
+        self.factories = None
+
+
+class _CountingAuthUnitOfWork:
+    def __init__(self, wrapped: PostgresqlAuthPersistenceUnitOfWork) -> None:
+        self._wrapped = wrapped
+        self.commits = 0
+        self.rollbacks = 0
+
+    @property
+    def gateway(self) -> AuthPersistenceGateway:
+        return self._wrapped.gateway
+
+    def __enter__(self) -> _CountingAuthUnitOfWork:
+        self._wrapped.__enter__()
+        return self
+
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_value: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> Literal[False]:
+        self._wrapped.__exit__(exc_type, exc_value, traceback)
+        return False
+
+    def commit(self) -> None:
+        self.commits += 1
+        self._wrapped.commit()
+
+    def rollback(self) -> None:
+        self.rollbacks += 1
+        self._wrapped.rollback()
+
+
+class _AuthFactory:
+    def __init__(
+        self,
+        session_factory: AuthPostgresqlSessionFactory,
+        *,
+        before_first: Callable[[], None] | None = None,
+    ) -> None:
+        self._session_factory = session_factory
+        self._before_first = before_first
+        self.instances: list[_CountingAuthUnitOfWork] = []
+
+    def __call__(self) -> _CountingAuthUnitOfWork:
+        if self._before_first is not None:
+            action = self._before_first
+            self._before_first = None
+            action()
+        unit_of_work = _CountingAuthUnitOfWork(
+            PostgresqlAuthPersistenceUnitOfWork(self._session_factory)
+        )
+        self.instances.append(unit_of_work)
+        return unit_of_work
+
+
+def _quoted_role(name: str) -> str:
+    if _ROLE_PATTERN.fullmatch(name) is None:
+        raise _AcceptanceFailure()
+    return f'"{name}"'
+
+
+def _validate_task_url(raw_url: str) -> tuple[URL, str]:
+    try:
+        url = parse_postgresql_url(SecretStr(raw_url))
+    except Exception:
+        raise _AcceptanceFailure() from None
+    database_match = (
+        None if url.database is None else _DATABASE_PATTERN.fullmatch(url.database)
+    )
+    admin_match = (
+        None if url.username is None else _ADMIN_PATTERN.fullmatch(url.username)
+    )
+    if (
+        database_match is None
+        or admin_match is None
+        or database_match.group("suffix") != admin_match.group("suffix")
+    ):
+        raise _AcceptanceFailure()
+    return url, database_match.group("suffix")
+
+
+def _alembic_config(connection: object | None = None) -> Config:
+    config = Config(_ALEMBIC_INI)
+    config.set_section_option("logger_alembic", "level", "WARNING")
+    if connection is not None:
+        config.attributes["connection"] = connection
+    return config
+
+
+def _assert_revision_graph() -> None:
+    scripts = ScriptDirectory.from_config(_alembic_config())
+    revisions = list(scripts.walk_revisions())
+    by_revision = {revision.revision: revision for revision in revisions}
+    if (
+        scripts.get_heads() != [_EXPECTED_HEAD]
+        or len(revisions) != _EXPECTED_REVISIONS
+        or _EXPECTED_ROOT not in by_revision
+        or by_revision[_EXPECTED_ROOT].down_revision is not None
+        or any(item.is_branch_point or item.is_merge_point for item in revisions)
+    ):
+        raise _AcceptanceFailure()
+
+
+def _principals(suffix: str) -> tuple[_Principal, ...]:
+    memberships = {
+        membership.login_class: membership
+        for membership in ENVIRONMENT_LOGIN_MEMBERSHIPS
+    }
+    prefixes: tuple[
+        tuple[
+            Literal["authenticated", "pre_auth", "operator", "auth", "migration"],
+            str,
+        ],
+        ...,
+    ] = (
+        ("authenticated", "gmi_g16k_authenticated"),
+        ("pre_auth", "gmi_g16k_preauth"),
+        ("operator", "gmi_g16k_operator"),
+        ("auth", "gmi_g16k_auth"),
+        ("migration", "gmi_g16k_migration"),
+    )
+    return tuple(
+        _Principal(
+            login_class=login_class,
+            name=f"{prefix}_{suffix}",
+            credential=secrets.token_urlsafe(32),
+            target=memberships[login_class].target,
+            inherit=memberships[login_class].inherit,
+            set_role=memberships[login_class].set_role,
+        )
+        for login_class, prefix in prefixes
+    )
+
+
+def _principal(principals: tuple[_Principal, ...], login_class: str) -> _Principal:
+    for principal in principals:
+        if principal.login_class == login_class:
+            return principal
+    raise _AcceptanceFailure()
+
+
+def _provision_roles(
+    engine: Engine,
+    principals: tuple[_Principal, ...],
+) -> None:
+    with engine.begin() as connection:
+        current_user = str(
+            connection.exec_driver_sql("SELECT current_user").scalar_one()
+        )
+        current_database = str(
+            connection.exec_driver_sql("SELECT current_database()").scalar_one()
+        )
+        if current_user != principals[0].name.replace(
+            "gmi_g16k_authenticated", "gmi_g16w_admin"
+        ) or current_database != principals[0].name.replace(
+            "gmi_g16k_authenticated", "gmi_g16w"
+        ):
+            raise _AcceptanceFailure()
+        server_version = int(
+            connection.exec_driver_sql("SHOW server_version_num").scalar_one()
+        )
+        if server_version != 180006:
+            raise _AcceptanceFailure()
+        existing = int(
+            connection.execute(
+                text(
+                    "SELECT count(*) FROM pg_catalog.pg_roles "
+                    "WHERE rolname = ANY(CAST(:names AS text[]))"
+                ),
+                {
+                    "names": [
+                        specification.name
+                        for specification in CAPABILITY_ROLE_SPECIFICATIONS
+                    ]
+                },
+            ).scalar_one()
+        )
+        if existing:
+            raise _AcceptanceFailure()
+        for specification in CAPABILITY_ROLE_SPECIFICATIONS:
+            connection.exec_driver_sql(
+                f"CREATE ROLE {_quoted_role(specification.name)} "
+                "NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE "
+                "NOREPLICATION NOBYPASSRLS"
+            )
+        for principal in principals:
+            connection.execute(
+                text(
+                    "SELECT pg_catalog.set_config("
+                    "'gmi.g16y_acceptance_credential', :credential, true)"
+                ),
+                {"credential": principal.credential},
+            )
+            connection.exec_driver_sql(
+                "DO $gmi_g16y$ DECLARE acceptance_credential text := "
+                "pg_catalog.current_setting('gmi.g16y_acceptance_credential', false); "
+                "BEGIN EXECUTE pg_catalog.format("
+                "'CREATE ROLE %%I LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE "
+                "NOREPLICATION NOBYPASSRLS PASSWORD %%L', "
+                f"'{principal.name}', acceptance_credential); END; $gmi_g16y$;"
+            )
+            connection.exec_driver_sql(
+                "SELECT pg_catalog.set_config("
+                "'gmi.g16y_acceptance_credential', '', true)"
+            )
+            inherit = "TRUE" if principal.inherit else "FALSE"
+            set_role = "TRUE" if principal.set_role else "FALSE"
+            connection.exec_driver_sql(
+                f"GRANT {_quoted_role(principal.target)} "
+                f"TO {_quoted_role(principal.name)} "
+                f"WITH INHERIT {inherit}, SET {set_role}, ADMIN FALSE"
+            )
+        for membership in CAPABILITY_ROLE_MEMBERSHIPS:
+            inherit = "TRUE" if membership.inherit else "FALSE"
+            set_role = "TRUE" if membership.set_role else "FALSE"
+            admin = "TRUE" if membership.admin else "FALSE"
+            connection.exec_driver_sql(
+                f"GRANT {_quoted_role(membership.granted_role)} "
+                f"TO {_quoted_role(membership.member_role)} "
+                f"WITH INHERIT {inherit}, SET {set_role}, ADMIN {admin}"
+            )
+        connection.exec_driver_sql(
+            f"REVOKE TEMPORARY ON DATABASE {_quoted_role(current_database)} FROM PUBLIC"
+        )
+        for principal in principals:
+            if principal.login_class != "auth":
+                connection.exec_driver_sql(
+                    f"GRANT TEMPORARY ON DATABASE {_quoted_role(current_database)} "
+                    f"TO {_quoted_role(principal.name)}"
+                )
+        connection.exec_driver_sql(
+            f"GRANT CREATE ON DATABASE {_quoted_role(current_database)} "
+            "TO gmi_schema_owner"
+        )
+
+
+def _migration_privileges(
+    engine: Engine,
+    migration: _Principal,
+    *,
+    enabled: bool,
+) -> None:
+    action = "GRANT" if enabled else "REVOKE"
+    connector = "TO" if enabled else "FROM"
+    with engine.begin() as connection:
+        database = str(
+            connection.exec_driver_sql("SELECT current_database()").scalar_one()
+        )
+        connection.exec_driver_sql(
+            f"{action} CREATE ON DATABASE {_quoted_role(database)} {connector} "
+            f"{_quoted_role(migration.name)}"
+        )
+        connection.exec_driver_sql(
+            f"{action} CREATE ON SCHEMA public {connector} "
+            f"{_quoted_role(migration.name)}"
+        )
+
+
+def _role_url(url: URL, principal: _Principal) -> URL:
+    return url.set(username=principal.name, password=principal.credential)
+
+
+def _migrate(engine: Engine, direction: str, revision: str) -> None:
+    with engine.connect() as connection:
+        try:
+            with redirect_stderr(io.StringIO()):
+                if direction == "upgrade":
+                    command.upgrade(_alembic_config(connection), revision)
+                elif direction == "downgrade":
+                    command.downgrade(_alembic_config(connection), revision)
+                else:
+                    raise _AcceptanceFailure()
+        except _AcceptanceFailure:
+            raise
+        except Exception:
+            raise _AcceptanceFailure() from None
+
+
+def _build_runtime(
+    url: URL,
+    principals: tuple[_Principal, ...],
+    runtime: _Runtime,
+) -> None:
+    runtime.authenticated_engine = create_postgresql_engine(
+        _role_url(url, _principal(principals, "authenticated"))
+    )
+    runtime.pre_auth_engine = create_postgresql_engine(
+        _role_url(url, _principal(principals, "pre_auth"))
+    )
+    runtime.auth_engine = create_postgresql_engine(
+        _role_url(url, _principal(principals, "auth"))
+    )
+    runtime.operator_engine = create_postgresql_engine(
+        _role_url(url, _principal(principals, "operator"))
+    )
+    runtime.factories = create_postgresql_security_session_factories(
+        runtime.authenticated_engine,
+        runtime.pre_auth_engine,
+        runtime.auth_engine,
+        runtime.operator_engine,
+    )
+
+
+def _insert_user(
+    engine: Engine,
+    user_id: UUID,
+    role: str,
+    status: str,
+    *,
+    deleted_at: datetime | None = None,
+) -> None:
+    created_at = _NOW - timedelta(days=5)
+    with engine.begin() as connection:
+        connection.execute(
+            text(
+                "INSERT INTO gmi.users "
+                "(user_id, role, status, created_at, updated_at, deleted_at) "
+                "VALUES (:user_id, :role, :status, :created_at, :updated_at, "
+                ":deleted_at)"
+            ),
+            {
+                "user_id": user_id,
+                "role": role,
+                "status": status,
+                "created_at": created_at,
+                "updated_at": _NOW - timedelta(days=1),
+                "deleted_at": deleted_at,
+            },
+        )
+
+
+def _insert_session(
+    engine: Engine,
+    *,
+    session_id: UUID,
+    user_id: UUID,
+    digest: bytes,
+    last_seen_at: datetime,
+    idle_expires_at: datetime,
+    absolute_expires_at: datetime,
+    revoked_at: datetime | None = None,
+    revocation_reason: str | None = None,
+) -> None:
+    with engine.begin() as connection:
+        connection.execute(
+            text(
+                "INSERT INTO gmi.application_sessions "
+                "(session_id, user_id, session_token_hash, created_at, "
+                "last_seen_at, idle_expires_at, absolute_expires_at, revoked_at, "
+                "revocation_reason, rotation_counter, safe_client_metadata) "
+                "VALUES (:session_id, :user_id, :digest, :created_at, "
+                ":last_seen_at, :idle_expires_at, :absolute_expires_at, "
+                ":revoked_at, :revocation_reason, 0, "
+                "CAST(:metadata AS jsonb))"
+            ),
+            {
+                "session_id": session_id,
+                "user_id": user_id,
+                "digest": digest,
+                "created_at": _NOW - timedelta(days=1),
+                "last_seen_at": last_seen_at,
+                "idle_expires_at": idle_expires_at,
+                "absolute_expires_at": absolute_expires_at,
+                "revoked_at": revoked_at,
+                "revocation_reason": revocation_reason,
+                "metadata": '{"client_kind":"browser"}',
+            },
+        )
+
+
+def _token(raw: bytes) -> tuple[str, bytes]:
+    deterministic = ApplicationSessionTokenCodec(
+        SessionHmacKeyring(active_key_id="key_1", active_key_bytes=_KEY),
+        entropy=lambda: raw,
+    )
+    issued = deterministic.issue()
+    return issued.wire_token, issued.session_digest
+
+
+def _service(
+    codec: ApplicationSessionTokenCodec,
+    factories: PostgresqlSecuritySessionFactories,
+    event_id: UUID,
+    *,
+    auth_factory: _AuthFactory | None = None,
+) -> tuple[CurrentSessionService, _AuthFactory]:
+    selected_auth_factory = auth_factory or _AuthFactory(factories.auth)
+    return (
+        CurrentSessionService(
+            codec,
+            pre_auth_uow_factory=lambda: PostgresqlPreAuthPersistenceUnitOfWork(
+                factories.pre_auth
+            ),
+            auth_uow_factory=selected_auth_factory,
+            clock=lambda: _NOW,
+            uuid_factory=lambda: event_id,
+        ),
+        selected_auth_factory,
+    )
+
+
+def _assert_resolution(
+    service: CurrentSessionService,
+    token: str,
+    expected_outcome: str,
+    correlation_id: UUID,
+) -> None:
+    result = service.resolve(token, correlation_id=correlation_id)
+    if result.outcome != expected_outcome:
+        raise _AcceptanceFailure()
+
+
+def _verify_service_matrix(
+    runtime: _Runtime,
+    codec: ApplicationSessionTokenCodec,
+) -> None:
+    if runtime.factories is None:
+        raise _AcceptanceFailure()
+    factories = runtime.factories
+    users = {
+        "ordinary": UUID("10000000-0000-0000-0000-000000000001"),
+        "operator": UUID("10000000-0000-0000-0000-000000000002"),
+        "disabled": UUID("10000000-0000-0000-0000-000000000003"),
+        "pending": UUID("10000000-0000-0000-0000-000000000004"),
+        "deleted": UUID("10000000-0000-0000-0000-000000000005"),
+        "foreign": UUID("10000000-0000-0000-0000-000000000006"),
+    }
+    _insert_user(runtime.admin_engine, users["ordinary"], "user", "active")
+    _insert_user(
+        runtime.admin_engine,
+        users["operator"],
+        "operator_admin",
+        "active",
+    )
+    _insert_user(runtime.admin_engine, users["disabled"], "user", "disabled")
+    _insert_user(runtime.admin_engine, users["pending"], "user", "deletion_pending")
+    _insert_user(
+        runtime.admin_engine,
+        users["deleted"],
+        "user",
+        "deleted",
+        deleted_at=_NOW - timedelta(hours=1),
+    )
+    _insert_user(runtime.admin_engine, users["foreign"], "user", "active")
+
+    scenarios = (
+        (
+            "ordinary",
+            1,
+            "authenticated",
+            _NOW - timedelta(minutes=10),
+            _NOW + timedelta(hours=1),
+            _NOW + timedelta(days=1),
+            None,
+            None,
+        ),
+        (
+            "operator",
+            2,
+            "authenticated",
+            _NOW - timedelta(minutes=10),
+            _NOW + timedelta(hours=1),
+            _NOW + timedelta(days=1),
+            None,
+            None,
+        ),
+        (
+            "ordinary",
+            3,
+            "authenticated",
+            _NOW - timedelta(minutes=1),
+            _NOW + timedelta(hours=3),
+            _NOW + timedelta(days=1),
+            None,
+            None,
+        ),
+        (
+            "ordinary",
+            4,
+            "authenticated",
+            _NOW - timedelta(minutes=10),
+            _NOW + timedelta(hours=1),
+            _NOW + timedelta(hours=2),
+            None,
+            None,
+        ),
+        (
+            "ordinary",
+            5,
+            "invalid_session",
+            _NOW - timedelta(minutes=10),
+            _NOW + timedelta(hours=1),
+            _NOW + timedelta(days=1),
+            _NOW - timedelta(minutes=1),
+            "user_logout",
+        ),
+        (
+            "ordinary",
+            6,
+            "invalid_session",
+            _NOW - timedelta(minutes=10),
+            _NOW,
+            _NOW + timedelta(days=1),
+            None,
+            None,
+        ),
+        (
+            "ordinary",
+            7,
+            "invalid_session",
+            _NOW - timedelta(minutes=10),
+            _NOW,
+            _NOW,
+            None,
+            None,
+        ),
+        (
+            "disabled",
+            8,
+            "account_unavailable",
+            _NOW - timedelta(minutes=10),
+            _NOW + timedelta(hours=1),
+            _NOW + timedelta(days=1),
+            None,
+            None,
+        ),
+        (
+            "pending",
+            9,
+            "deletion_pending",
+            _NOW - timedelta(minutes=10),
+            _NOW + timedelta(hours=1),
+            _NOW + timedelta(days=1),
+            None,
+            None,
+        ),
+        (
+            "deleted",
+            10,
+            "account_unavailable",
+            _NOW - timedelta(minutes=10),
+            _NOW + timedelta(hours=1),
+            _NOW + timedelta(days=1),
+            None,
+            None,
+        ),
+    )
+    tokens: dict[int, tuple[str, bytes, UUID]] = {}
+    for (
+        user_key,
+        marker,
+        expected,
+        last_seen,
+        idle,
+        absolute,
+        revoked,
+        reason,
+    ) in scenarios:
+        raw = bytes([marker]) * 32
+        wire_token, digest = _token(raw)
+        session_id = UUID(int=marker)
+        _insert_session(
+            runtime.admin_engine,
+            session_id=session_id,
+            user_id=users[user_key],
+            digest=digest,
+            last_seen_at=last_seen,
+            idle_expires_at=idle,
+            absolute_expires_at=absolute,
+            revoked_at=revoked,
+            revocation_reason=reason,
+        )
+        service, auth_factory = _service(codec, factories, UUID(int=1000 + marker))
+        _assert_resolution(service, wire_token, expected, UUID(int=2000 + marker))
+        if expected == "authenticated":
+            if len(auth_factory.instances) != 1:
+                raise _AcceptanceFailure()
+            instance = auth_factory.instances[0]
+            if instance.commits != 1 or instance.rollbacks != 0:
+                raise _AcceptanceFailure()
+        elif auth_factory.instances:
+            raise _AcceptanceFailure()
+        tokens[marker] = (wire_token, digest, session_id)
+
+    with runtime.admin_engine.connect() as connection:
+        persisted = connection.execute(
+            text(
+                "SELECT last_seen_at, idle_expires_at FROM gmi.application_sessions "
+                "WHERE session_id = :session_id"
+            ),
+            {"session_id": UUID(int=1)},
+        ).one()
+        if persisted != (_NOW, _NOW + timedelta(hours=12)):
+            raise _AcceptanceFailure()
+        coalesced = connection.execute(
+            text(
+                "SELECT last_seen_at, idle_expires_at FROM gmi.application_sessions "
+                "WHERE session_id = :session_id"
+            ),
+            {"session_id": UUID(int=3)},
+        ).one()
+        if coalesced != (_NOW - timedelta(minutes=1), _NOW + timedelta(hours=3)):
+            raise _AcceptanceFailure()
+        ceiling = connection.execute(
+            text(
+                "SELECT idle_expires_at FROM gmi.application_sessions "
+                "WHERE session_id = :session_id"
+            ),
+            {"session_id": UUID(int=4)},
+        ).scalar_one()
+        if ceiling != _NOW + timedelta(hours=2):
+            raise _AcceptanceFailure()
+        audit_rows = tuple(
+            connection.execute(
+                text(
+                    "SELECT event_name, provider_alias, application_session_id "
+                    "FROM gmi.security_audit_events ORDER BY occurred_at, "
+                    "security_audit_event_id"
+                )
+            )
+        )
+        if len(audit_rows) != 3 or any(
+            row[0] != "session_touched" or row[1] != "auth0" for row in audit_rows
+        ):
+            raise _AcceptanceFailure()
+        if UUID(int=3) in {row[2] for row in audit_rows}:
+            raise _AcceptanceFailure()
+        raw_values = [bytes([marker]) * 32 for marker in range(1, 11)] + [_KEY]
+        raw_count = int(
+            connection.execute(
+                text(
+                    "SELECT count(*) FROM gmi.application_sessions "
+                    "WHERE session_token_hash = ANY(CAST(:values AS bytea[]))"
+                ),
+                {"values": raw_values},
+            ).scalar_one()
+        )
+        if raw_count:
+            raise _AcceptanceFailure()
+
+    race_token, race_digest = _token(b"r" * 32)
+    race_session = UUID(int=20)
+    _insert_session(
+        runtime.admin_engine,
+        session_id=race_session,
+        user_id=users["ordinary"],
+        digest=race_digest,
+        last_seen_at=_NOW - timedelta(minutes=10),
+        idle_expires_at=_NOW + timedelta(hours=1),
+        absolute_expires_at=_NOW + timedelta(days=1),
+    )
+
+    def revoke_race() -> None:
+        with runtime.admin_engine.begin() as connection:
+            connection.execute(
+                text(
+                    "UPDATE gmi.application_sessions SET revoked_at = :observed, "
+                    "revocation_reason = 'user_logout' WHERE session_id = :session_id"
+                ),
+                {"observed": _NOW, "session_id": race_session},
+            )
+
+    race_factory = _AuthFactory(factories.auth, before_first=revoke_race)
+    race_service, _ = _service(
+        codec,
+        factories,
+        UUID(int=3020),
+        auth_factory=race_factory,
+    )
+    _assert_resolution(race_service, race_token, "invalid_session", UUID(int=4020))
+    if len(race_factory.instances) != 1:
+        raise _AcceptanceFailure()
+    race_uow = race_factory.instances[0]
+    if race_uow.rollbacks != 1 or race_uow.commits != 0:
+        raise _AcceptanceFailure()
+
+    collision_token, collision_digest = _token(b"c" * 32)
+    collision_session = UUID(int=21)
+    _insert_session(
+        runtime.admin_engine,
+        session_id=collision_session,
+        user_id=users["ordinary"],
+        digest=collision_digest,
+        last_seen_at=_NOW - timedelta(minutes=10),
+        idle_expires_at=_NOW + timedelta(hours=1),
+        absolute_expires_at=_NOW + timedelta(days=1),
+    )
+    collision_service, collision_factory = _service(
+        codec,
+        factories,
+        UUID(int=1001),
+    )
+    _assert_resolution(
+        collision_service,
+        collision_token,
+        "service_unavailable",
+        UUID(int=4021),
+    )
+    if len(collision_factory.instances) != 1:
+        raise _AcceptanceFailure()
+    with runtime.admin_engine.connect() as connection:
+        collision_state = connection.execute(
+            text(
+                "SELECT last_seen_at, idle_expires_at FROM gmi.application_sessions "
+                "WHERE session_id = :session_id"
+            ),
+            {"session_id": collision_session},
+        ).one()
+        if collision_state != (
+            _NOW - timedelta(minutes=10),
+            _NOW + timedelta(hours=1),
+        ):
+            raise _AcceptanceFailure()
+
+    _, foreign_digest, foreign_session = tokens[2]
+    mismatch_uow = PostgresqlAuthPersistenceUnitOfWork(factories.auth)
+    with mismatch_uow:
+        mismatch = mismatch_uow.gateway.touch_current_application_session(
+            CurrentApplicationSessionTouchRequest(
+                expected_user_id=users["foreign"],
+                current_session_id=foreign_session,
+                current_session_token_hash=foreign_digest,
+                user_session_set_lock_key=-7568818703673959662,
+                observed_at=_NOW,
+                session_touched_event_id=UUID(int=5000),
+                correlation_id=UUID(int=5001),
+            )
+        )
+        if mismatch.outcome != "unavailable":
+            raise _AcceptanceFailure()
+        mismatch_uow.rollback()
+
+    if runtime.authenticated_engine is None:
+        raise _AcceptanceFailure()
+    try:
+        with runtime.authenticated_engine.begin() as connection:
+            connection.execute(
+                text(
+                    "UPDATE gmi.application_sessions SET last_seen_at = :observed "
+                    "WHERE session_id = :session_id"
+                ),
+                {"observed": _NOW, "session_id": UUID(int=1)},
+            )
+    except SQLAlchemyError:
+        pass
+    else:
+        raise _AcceptanceFailure()
+
+
+def _cleanup(
+    runtime: _Runtime,
+    principals: tuple[_Principal, ...],
+) -> bool:
+    cleanup_ok = True
+    migration = _principal(principals, "migration")
+    try:
+        runtime.dispose_capability_engines()
+    except Exception:
+        cleanup_ok = False
+    try:
+        with runtime.admin_engine.begin() as connection:
+            connection.exec_driver_sql(
+                "TRUNCATE TABLE gmi.security_audit_events, "
+                "gmi.application_sessions, gmi.external_identities, "
+                "gmi.oidc_authorization_attempts, gmi.users CASCADE"
+            )
+    except Exception:
+        cleanup_ok = False
+    try:
+        _migration_privileges(runtime.admin_engine, migration, enabled=True)
+        cleanup_engine = create_postgresql_engine(
+            runtime.admin_engine.url.set(
+                username=migration.name,
+                password=migration.credential,
+            )
+        )
+        try:
+            _migrate(cleanup_engine, "downgrade", "base")
+        finally:
+            cleanup_engine.dispose()
+    except Exception:
+        cleanup_ok = False
+    try:
+        with runtime.admin_engine.begin() as connection:
+            database = str(
+                connection.exec_driver_sql("SELECT current_database()").scalar_one()
+            )
+            connection.exec_driver_sql(
+                f"REVOKE CREATE ON DATABASE {_quoted_role(database)} "
+                f"FROM {_quoted_role(migration.name)}"
+            )
+            connection.exec_driver_sql(
+                f"REVOKE CREATE ON SCHEMA public FROM {_quoted_role(migration.name)}"
+            )
+            connection.exec_driver_sql(
+                f"REVOKE CREATE ON DATABASE {_quoted_role(database)} "
+                "FROM gmi_schema_owner"
+            )
+            for principal in principals:
+                connection.exec_driver_sql(
+                    f"REVOKE TEMPORARY ON DATABASE {_quoted_role(database)} "
+                    f"FROM {_quoted_role(principal.name)}"
+                )
+            connection.exec_driver_sql(
+                "DROP TABLE IF EXISTS public.gmi_alembic_version"
+            )
+            connection.exec_driver_sql("DROP SCHEMA IF EXISTS gmi")
+            for principal in reversed(principals):
+                connection.exec_driver_sql(f"DROP ROLE {_quoted_role(principal.name)}")
+            for specification in reversed(CAPABILITY_ROLE_SPECIFICATIONS):
+                connection.exec_driver_sql(
+                    f"DROP ROLE {_quoted_role(specification.name)}"
+                )
+        with runtime.admin_engine.connect() as connection:
+            residue = int(
+                connection.execute(
+                    text(
+                        "SELECT count(*) FROM pg_catalog.pg_roles "
+                        "WHERE rolname = ANY(CAST(:names AS text[]))"
+                    ),
+                    {
+                        "names": [principal.name for principal in principals]
+                        + [
+                            specification.name
+                            for specification in CAPABILITY_ROLE_SPECIFICATIONS
+                        ]
+                    },
+                ).scalar_one()
+            )
+            schema = connection.exec_driver_sql(
+                "SELECT to_regnamespace('gmi') IS NOT NULL"
+            ).scalar_one()
+            version_table = connection.exec_driver_sql(
+                "SELECT to_regclass('public.gmi_alembic_version') IS NOT NULL"
+            ).scalar_one()
+            if residue or schema or version_table:
+                cleanup_ok = False
+    except Exception:
+        cleanup_ok = False
+    for principal in principals:
+        principal.credential = ""
+    runtime.admin_engine.dispose()
+    return cleanup_ok
+
+
+def verify_current_session_service_postgresql(raw_url: str) -> None:
+    """Run explicit SessionSvc-1 acceptance and clean every task-owned object."""
+
+    url, suffix = _validate_task_url(raw_url)
+    _assert_revision_graph()
+    principals = _principals(suffix)
+    runtime = _Runtime(admin_engine=create_postgresql_engine(url))
+    acceptance_ok = False
+    cleanup_ok = False
+    try:
+        _provision_roles(runtime.admin_engine, principals)
+        migration = _principal(principals, "migration")
+        _migration_privileges(runtime.admin_engine, migration, enabled=True)
+        runtime.migration_engine = create_postgresql_engine(_role_url(url, migration))
+        _migrate(runtime.migration_engine, "upgrade", _EXPECTED_HEAD)
+        _migration_privileges(runtime.admin_engine, migration, enabled=False)
+        with runtime.admin_engine.connect() as connection:
+            head = connection.exec_driver_sql(
+                "SELECT version_num FROM public.gmi_alembic_version"
+            ).scalar_one()
+            if head != _EXPECTED_HEAD:
+                raise _AcceptanceFailure()
+        _build_runtime(url, principals, runtime)
+        codec = ApplicationSessionTokenCodec(
+            SessionHmacKeyring(active_key_id="key_1", active_key_bytes=_KEY)
+        )
+        _verify_service_matrix(runtime, codec)
+        acceptance_ok = True
+    except Exception:
+        acceptance_ok = False
+    finally:
+        cleanup_ok = _cleanup(runtime, principals)
+    if not acceptance_ok or not cleanup_ok:
+        raise _AcceptanceFailure()
+
+
+def _success_lines() -> tuple[str, ...]:
+    return (
+        "PostgreSQL version: 18.6",
+        "current database head: g16v0011",
+        "session token/digest boundary: passed",
+        "current-session resolve/touch: passed",
+        "lifecycle classification: passed",
+        "transaction rollback: passed",
+        "safe output: passed",
+        "mandatory skips: 0",
+        "cleanup: passed",
+    )
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    arguments = tuple(sys.argv[1:] if argv is None else argv)
+    if arguments:
+        print("SessionSvc-1 PostgreSQL acceptance failed safely.")
+        return 2
+    raw_url = os.environ.get("GMI_TEST_DATABASE_URL")
+    if raw_url is None or not raw_url.strip():
+        print("SessionSvc-1 PostgreSQL acceptance failed safely.")
+        return 2
+    try:
+        verify_current_session_service_postgresql(raw_url)
+    except Exception:
+        print("SessionSvc-1 PostgreSQL acceptance failed safely.")
+        return 1
+    for line in _success_lines():
+        print(line)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
