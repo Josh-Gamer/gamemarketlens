@@ -10,6 +10,155 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G17A — SessionSvc-2A CSRF Bootstrap Runtime Foundation
+
+Phase 6G-G17A is **Closed** as an approved backend-only runtime-foundation
+slice. SessionSvc-2A is implemented, accepted, uncomposed, and not user-facing.
+It started from pushed `main` `7d249a1a82773ec370f89a32252c13fda7ba3938`,
+title `docs: record Phase 6G-G16Z.1 push status`, tree
+`3fd3c98b5a2f2373074907cb8d3cc083fd7b0817`, sole parent
+`041baddad7a47804e7c1711319d754617036458a`. Native Git, direct remote, and
+GitHub agreed on that identity, `0/0` ahead/behind, clean registered worktrees,
+branch availability, and unchanged fixed v0.9; pushed `main` did not move before
+delivery.
+
+G16Z material `fa1f6a20b7cf4de4842c07ff00c1a7d887ec71e4`, title
+`docs: freeze session-bound CSRF bootstrap contract`, tree
+`3a42628b72ecf4c9474a85d9cb061bff212973e4`, sole parent
+`29b556d6eab18aed4fb4f0eb463dd8f74e2b8a3d`, retains exact 10-path 765/0
+scope. G16Z status `277d2e7f6ba06cce87d6c8d177996df3f562d7fd` has tree
+`2ac0eb573b42ac62aca378929e4fe4831cbc65e3`, sole parent G16Z material, and
+exact two-path 323/0 scope. G16Z.1 material
+`041baddad7a47804e7c1711319d754617036458a`, title
+`docs: align G16Z SessionSvc-2A path contract`, tree
+`4a66229a419ade6c5916e1d5a7e80c26849f1e70`, sole parent G16Z status, has
+exact three-path 301/6 scope. Its exact two-path 236/0 status commit is the G17A
+starting commit. The bounded G16Z/G16Z.1 closure verdict was **Pass**: Outcome B,
+the corrected seven paths, five-existing/two-new arithmetic, ten-name export
+order, fixed vector, failure and privacy contracts, and SessionSvc-2B exclusion
+agree with current source without another planning correction.
+
+The [G17A authority](docs/phase_6g_g17a_session_svc_2a_csrf_bootstrap_runtime_foundation.md)
+implements exactly these seven Python paths:
+
+```text
+backend/src/game_market_intel/authentication/__init__.py
+backend/src/game_market_intel/authentication/current_session.py
+backend/src/game_market_intel/authentication/csrf.py
+backend/tests/unit/test_current_session_service.py
+backend/tests/unit/test_session_security.py
+backend/tests/unit/test_session_csrf.py
+backend/tests/integration/test_current_session_service_postgresql.py
+```
+
+Exactly five existing files were modified and exactly two files—`csrf.py` and
+`test_session_csrf.py`—were created. Package exports retain the original seven
+names and append exactly `CsrfHmacKeyring`, `SessionCsrfBootstrapService`, and
+`SessionCsrfBootstrapResult`, for this ordered ten-name contract:
+
+```text
+ApplicationSessionTokenCodec
+SessionHmacKeyring
+CurrentSessionService
+CurrentSessionOutcome
+CookieDisposition
+SafeAuthenticatedSessionContext
+CurrentSessionResolution
+CsrfHmacKeyring
+SessionCsrfBootstrapService
+SessionCsrfBootstrapResult
+```
+
+Private `_CurrentSessionProofResolution` now carries the exact public resolution
+plus one repr-suppressed request proof with authenticated proof/context parity
+and `proof=None` for every non-authenticated outcome. Public
+`CurrentSessionService.resolve()` delegates exactly once and returns only the
+existing safe resolution, preserving all SessionSvc-1 behavior. The separate
+immutable one-active/zero-to-two-retiring 32-byte CSRF keyring, private strict
+`c1` codec, `gmi.csrf.v1 || 0x00 || raw_session_bytes` HMAC, exclusive 31-day
+retiring window, and constant-time verification are implemented. The literal
+fixed vector passed at digest
+`521b048d493a0bbcb14d34d2fc90997d1d49d3d1b39fc99c3ea4038530a5f5ea` and
+token `c1.csrf_1.UhsEjUk6C7yxTTTS_JCZfR1J09Gzn8mcPqQDhTCl9eo`, length 53.
+
+`SessionCsrfBootstrapService` validates exact caller input, calls the private
+resolution method exactly once, preserves ordinary non-authenticated resolution
+objects with no token, and issues exactly one repr-suppressed token only for an
+authenticated proof/context pair. It adds no clock, UUID, entropy, re-decode,
+pre-auth/auth UoW, touch, query, commit, rollback, provider, or network call.
+Unexpected ordinary private-result/proof/issuance failure maps closed to
+unavailable/retain/no-context/no-token. Key IDs/bytes, raw session bytes, session
+digests, CSRF HMACs/tokens, private proofs, and UUIDs stay out of package-root
+exports, repr, errors, verifier output, database values, and audit rows.
+
+Material commit `ed3f7723978bca2ac23f0d49c55f0c7e8a6ad3b4`, title
+`feat: add session-bound CSRF bootstrap`, tree
+`2caa53fb943e18708305fb33e849b7709d14092d`, sole parent
+`7d249a1a82773ec370f89a32252c13fda7ba3938`, changes exactly 19 approved paths
+with 2,179 insertions and 23 deletions:
+
+```text
+AGENTS.md  12/0
+README.md  12/0
+backend/README.md  11/0
+backend/src/game_market_intel/authentication/__init__.py  8/0
+backend/src/game_market_intel/authentication/csrf.py  355/0
+backend/src/game_market_intel/authentication/current_session.py  79/15
+backend/tests/integration/test_current_session_service_postgresql.py  294/8
+backend/tests/unit/test_current_session_service.py  267/0
+backend/tests/unit/test_session_csrf.py  765/0
+backend/tests/unit/test_session_security.py  7/0
+docs/architecture.md  23/0
+docs/phase_6g_g15_v1_0_operating_model_authentication_postgresql_and_selected_source_portfolio_rebaseline.md  12/0
+docs/phase_6g_g16h_managed_oidc_provider_selection_verified_email_self_registration_opaque_session_cookie_csrf_and_account_lifecycle_architecture_freeze.md  11/0
+docs/phase_6g_g16j_authentication_database_mutation_critical_path_decomposition_and_exact_first_migration_contract_freeze.md  8/0
+docs/phase_6g_g16x_provider_neutral_session_security_current_session_proof_session_bootstrap_and_csrf_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md  9/0
+docs/phase_6g_g16y_provider_neutral_opaque_application_session_token_keyring_current_session_proof_touch_and_safe_session_context_runtime_foundation.md  9/0
+docs/phase_6g_g16z_1_session_svc_2a_future_path_allowlist_and_existing_export_test_alignment_correction.md  9/0
+docs/phase_6g_g16z_session_svc_2_private_current_session_proof_handoff_session_bound_csrf_and_same_origin_mutation_guard_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md  9/0
+docs/phase_6g_g17a_session_svc_2a_csrf_bootstrap_runtime_foundation.md  279/0
+```
+
+Repository Environment Setup passed with worktree-local Python 3.13.11, exact
+editable root/imports, unchanged manifest/lock hashes, and clean `pip check`.
+Ruff format/lint passed exactly 280 visible files; strict `mypy src tests`
+passed 259 files; focused pytest passed 459 tests. Independent clean and exact-
+seven-variable-hostile full pytest each passed 2,955 tests with the same 18
+known Alembic warnings. Clean/hostile canonical CLI each passed 7 paths / 8
+outputs / mock-fixture only / zero provider calls / active outbound guard.
+
+Alembic remains one `g16b0001` root, one `g16v0011` head, and 11 revisions;
+7,530-line upgrade and 3,302-line downgrade SQL passed, and all 13 Alembic blobs
+match the starting tree. Absent and valid-unreachable database settings each
+proved exact 30/30 with zero Engine constructions/connections and unused
+authentication/CSRF startup composition. The unchanged PostgreSQL foundation
+verifier passed its full PostgreSQL 18.6 matrix. The extended SessionSvc-1/2A
+acceptance passed resolve/touch/proof/bootstrap, fixed-vector, call/audit bounds,
+lifecycle, race/collision, rollback, material-absence, and safe-output checks.
+Both real-PostgreSQL gates had zero mandatory skips and cleanup passed. Pytest
+and CLI roots, task roles/schema/data, Engines, environment values, the task
+container, and its named volume were removed.
+
+There is zero migration, persistence-contract, database-object, configuration,
+dependency, API, frontend, or WebExtension delta. The shipped application
+remains filesystem-backed, PostgreSQL-uncomposed, and exact 30/30 with no browser
+authentication, Cookie, delivered `c1`, FastAPI CSRF endpoint, same-origin guard,
+or complete browser CSRF protection. SessionSvc-2B/3, OIDC Core, Auth0,
+AuthDB-4, FastAPI BFF, and React account/session UX remain future.
+
+Direct fast-forward delivery first-pushed only `main`; native/direct/GitHub
+material read-back agreed on the exact commit and 19-path 2,179/23 scope at
+`0/0`. The feature branch remains local-only and remote-absent. No PR, merge
+commit, rebase, squash, cherry-pick, force push, tag, Release, asset, visibility,
+ruleset, branch-protection, or repository-metadata action occurred. Fixed tag
+`v0.9-provider-neutral-game-research` remains object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`; latest published GitHub Release
+`370723421` remains `v0.9 — Provider-Neutral Game Research`, non-draft,
+non-prerelease, with zero assets. This compact correction changes only this
+file and `docs/history/milestone_history.md` and intentionally omits its own
+future commit SHA.
+
 ## Phase 6G-G16Z.1 — SessionSvc-2A Path-Authority Correction
 
 Phase 6G-G16Z.1 is **Closed** as a docs-only, authority-correction-only,

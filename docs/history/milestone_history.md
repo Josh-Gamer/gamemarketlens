@@ -29,6 +29,100 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G17A delivered
+
+G17A is **Closed** as an approved backend-only runtime-foundation slice.
+SessionSvc-2A is implemented, accepted, uncomposed, and not user-facing.
+Starting pushed `main` was `7d249a1a82773ec370f89a32252c13fda7ba3938`,
+title `docs: record Phase 6G-G16Z.1 push status`, tree
+`3fd3c98b5a2f2373074907cb8d3cc083fd7b0817`, sole parent
+`041baddad7a47804e7c1711319d754617036458a`. Native/direct/GitHub authority,
+zero/zero ahead/behind, clean worktrees, branch availability, and fixed-v0.9
+checks agreed; pushed `main` did not move before delivery.
+
+G16Z material `fa1f6a20b7cf4de4842c07ff00c1a7d887ec71e4`, tree
+`3a42628b72ecf4c9474a85d9cb061bff212973e4`, parent
+`29b556d6eab18aed4fb4f0eb463dd8f74e2b8a3d`, retains exact 10-path 765/0
+scope; its status `277d2e7f6ba06cce87d6c8d177996df3f562d7fd`, tree
+`2ac0eb573b42ac62aca378929e4fe4831cbc65e3`, parent G16Z material, retains
+exact two-path 323/0 scope. G16Z.1 material
+`041baddad7a47804e7c1711319d754617036458a`, tree
+`4a66229a419ade6c5916e1d5a7e80c26849f1e70`, parent G16Z status, retains
+exact three-path 301/6 scope; its exact two-path 236/0 status is the G17A
+starting commit. The G16Z/G16Z.1 closure verdict was **Pass**: Outcome B, the
+corrected seven paths, five-existing/two-new arithmetic, exact ten exports,
+fixed vector, failure/privacy boundaries, and SessionSvc-2B exclusion agree
+with current source.
+
+The [G17A authority](../phase_6g_g17a_session_svc_2a_csrf_bootstrap_runtime_foundation.md)
+implements exactly seven Python paths: existing authentication `__init__.py`,
+`current_session.py`, current-session unit tests, package-export unit tests, and
+PostgreSQL acceptance plus new `csrf.py` and `test_session_csrf.py`. Package
+exports are exactly `ApplicationSessionTokenCodec`, `SessionHmacKeyring`,
+`CurrentSessionService`, `CurrentSessionOutcome`, `CookieDisposition`,
+`SafeAuthenticatedSessionContext`, `CurrentSessionResolution`,
+`CsrfHmacKeyring`, `SessionCsrfBootstrapService`, and
+`SessionCsrfBootstrapResult`, in that order; all proof/key-record/codec/decoded
+types remain private and root-absent.
+
+Private `_CurrentSessionProofResolution` preserves proof/context parity while
+public `resolve()` delegates once and returns only the compatible safe
+resolution. The separate immutable bounded CSRF keyring, private strict `c1`
+codec, exact `gmi.csrf.v1` HMAC and exclusive 31-day retiring window passed.
+The fixed digest is
+`521b048d493a0bbcb14d34d2fc90997d1d49d3d1b39fc99c3ea4038530a5f5ea`; the
+53-character token is
+`c1.csrf_1.UhsEjUk6C7yxTTTS_JCZfR1J09Gzn8mcPqQDhTCl9eo`. Bootstrap calls
+private resolution once, preserves ordinary non-authenticated outcomes, issues
+one token only for valid authenticated proof/context, and adds no clock, UUID,
+entropy, decode, UoW, touch, query, transaction, provider, or network work.
+Unexpected ordinary private/issuance failure maps closed. Secret material is
+absent from public exports, repr/errors/output, persistence, and audit.
+
+Material commit `ed3f7723978bca2ac23f0d49c55f0c7e8a6ad3b4`, title
+`feat: add session-bound CSRF bootstrap`, tree
+`2caa53fb943e18708305fb33e849b7709d14092d`, sole parent
+`7d249a1a82773ec370f89a32252c13fda7ba3938`, has exact 19-path / 2,179-
+insertion / 23-deletion scope: `AGENTS.md` (12/0), `README.md` (12/0), backend
+README (11/0), authentication `__init__.py` (8/0), new `csrf.py` (355/0),
+`current_session.py` (79/15), PostgreSQL acceptance (294/8), current-session
+tests (267/0), new CSRF tests (765/0), package-export tests (7/0), architecture
+(23/0), G15 (12/0), G16H (11/0), G16J (8/0), G16X/G16Y/G16Z/G16Z.1 (9/0
+each), and new G17A authority (279/0).
+
+Environment Setup and `pip check` passed with Python 3.13.11, exact editable
+root/imports, and unchanged manifests/locks. Ruff passed exactly 280 files,
+strict mypy passed 259 files, and focused pytest passed 459 tests. Independent
+clean and exact-seven-variable-hostile full pytest each passed 2,955 with 18
+known Alembic warnings. Clean/hostile CLI each passed 7 paths / 8 outputs /
+mock-fixture only / zero provider calls / active outbound guard.
+
+Alembic stayed one `g16b0001` root, one `g16v0011` head, 11 revisions,
+7,530-line upgrade, 3,302-line downgrade, and 13 byte-identical Alembic files.
+Absent/unreachable database configuration each retained exact 30/30 and zero
+Engine constructions/connections. The unchanged PostgreSQL 18.6 foundation
+verifier and extended SessionSvc-1/2A PostgreSQL 18.6 acceptance each passed
+with zero mandatory skips and cleanup. All task roots, roles/schema/data,
+Engines, environment values, container, and volume were removed.
+
+There is zero migration, database-object, persistence-contract, configuration,
+dependency, API, frontend, or WebExtension delta. The current application stays
+filesystem-backed, PostgreSQL-uncomposed, and exact 30/30 with no browser
+authentication, Cookie, delivered `c1`, CSRF endpoint, same-origin guard, or
+complete browser CSRF protection. SessionSvc-2B/3, OIDC/Auth0, AuthDB-4, BFF,
+and React account/session UX remain future.
+
+Direct fast-forward delivery first-pushed only `main`; native/direct/GitHub
+material read-back agreed at `0/0`. The feature branch stayed local-only and
+remote-absent. No PR, merge/rebase/squash/cherry-pick/force push, tag, Release,
+asset, visibility, ruleset, branch-protection, or metadata action occurred.
+Fixed v0.9 remains tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and latest published Release
+`370723421`, title `v0.9 — Provider-Neutral Game Research`, non-draft,
+non-prerelease, with zero assets. This compact correction changes only this file
+and `PROJECT_HANDOFF.md` and intentionally omits its own future commit SHA.
+
 ## Phase 6G-G16Z.1 delivered
 
 G16Z.1 is **Closed** as a docs-only, authority-correction-only,
