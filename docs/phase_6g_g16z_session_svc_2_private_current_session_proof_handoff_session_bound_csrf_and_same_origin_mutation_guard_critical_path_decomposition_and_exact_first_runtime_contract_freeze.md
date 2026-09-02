@@ -23,6 +23,20 @@ G15, G16H, G16J, G16X, G16Y, closed AuthDB-3 authorities, current source and
 tests, and then public/architecture/history documents remain the authority
 order. Historical records do not grant new implementation approval.
 
+### G16Z.1 later path-authority correction
+
+[G16Z.1](phase_6g_g16z_1_session_svc_2a_future_path_allowlist_and_existing_export_test_alignment_correction.md)
+later corrects only this document's exact future SessionSvc-2A Python-path
+allowlist and existing/new file arithmetic. Before that correction, Section 10
+omitted the existing `backend/tests/unit/test_session_security.py` even though
+its exact ordered package-export assertion must evolve from the current seven
+names to G16Z's future ten names during a separately approved SessionSvc-2A
+runtime. The current runtime and its seven-name test are correct today.
+
+G16Z Outcome B, the 2A/2B decomposition, security design, public/private API
+contract, fixed vector, acceptance matrix, sequencing, closure, and zero-runtime
+delivery remain unchanged.
+
 ## 2. G16Y closure review
 
 The G16Y closure verdict is **Pass**. Its material commit is a linear 15-path
@@ -165,16 +179,45 @@ backend/src/game_market_intel/authentication/__init__.py
 backend/src/game_market_intel/authentication/current_session.py
 backend/src/game_market_intel/authentication/csrf.py
 backend/tests/unit/test_current_session_service.py
+backend/tests/unit/test_session_security.py
 backend/tests/unit/test_session_csrf.py
 backend/tests/integration/test_current_session_service_postgresql.py
 ```
 
-The future runtime modifies four existing files and creates only `csrf.py` and
-`test_session_csrf.py`. It creates no other Python file. The existing explicit
-PostgreSQL integration script must be extended rather than duplicating its task
-cluster, bootstrap, and cleanup machinery. No `mutation_guard.py`, `cookie.py`,
-`bff.py`, `middleware.py`, `origin.py`, `request.py`, verifier, Alembic,
-configuration, or dependency file belongs to 2A.
+The future runtime modifies exactly five existing files:
+
+```text
+backend/src/game_market_intel/authentication/__init__.py
+backend/src/game_market_intel/authentication/current_session.py
+backend/tests/unit/test_current_session_service.py
+backend/tests/unit/test_session_security.py
+backend/tests/integration/test_current_session_service_postgresql.py
+```
+
+It creates exactly two new files:
+
+```text
+backend/src/game_market_intel/authentication/csrf.py
+backend/tests/unit/test_session_csrf.py
+```
+
+These are exactly seven future Python source/test paths. It creates no other
+Python file. The existing explicit PostgreSQL integration script must be
+extended rather than duplicating its task cluster, bootstrap, and cleanup
+machinery. No `mutation_guard.py`, `cookie.py`, `bff.py`, `middleware.py`,
+`origin.py`, `request.py`, verifier, Alembic, configuration, or dependency file
+belongs to 2A.
+
+The separately approved future 2A runtime must update the expected package
+export value inside the existing
+`test_package_exports_are_exact_ordered_and_secret_minimized` test. It must
+retain ordered exact-list equality, retain the original seven names and their
+order, append the three G16Z public names in their frozen order, preserve the
+existing private-name absence checks, and extend those checks for
+`_CurrentSessionProofResolution`, `_CurrentApplicationSessionProof`,
+`_CsrfHmacKeyRecord`, `_SessionBoundCsrfTokenCodec`, and `_DecodedCsrfToken` as
+appropriate. Deletion, skipping, subset checks, and unordered comparisons do
+not satisfy the future contract. G16Z.1 itself changes no test.
 
 ## 11. Future package exports and private names
 

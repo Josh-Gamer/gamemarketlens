@@ -2857,3 +2857,16 @@ session-bound CSRF bootstrap and future 2B same-origin mutation guarding; only
 unapproved, unimplemented, and not started. The proof remains private, and the
 current application remains filesystem-backed and PostgreSQL-uncomposed at
 exact 30 operations and 30 health capabilities with no current CSRF behavior.
+
+## Phase 6G-G16Z.1 SessionSvc-2A path-authority correction
+
+[Phase 6G-G16Z.1](docs/phase_6g_g16z_1_session_svc_2a_future_path_allowlist_and_existing_export_test_alignment_correction.md)
+is a docs-only correction under G16Z's unchanged governing Outcome B. It adds
+`backend/tests/unit/test_session_security.py` to the future SessionSvc-2A
+allowlist, which now contains seven Python source/test paths: five existing
+files to modify and two new files to create. The existing exact ordered
+seven-name package-export test is correct for the current runtime; a separately
+approved future 2A runtime must update its expected value to G16Z's exact
+ten-name order without weakening its private-name checks. SessionSvc-2A remains
+unapproved, unimplemented, and not started, and the current runtime remains the
+filesystem-backed, PostgreSQL-uncomposed 30-operation/30-capability product.
