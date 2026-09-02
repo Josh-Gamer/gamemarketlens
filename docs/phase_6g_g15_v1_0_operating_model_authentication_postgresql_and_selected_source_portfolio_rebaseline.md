@@ -991,3 +991,15 @@ decision-time body. The guard remains uncomposed and not user-facing; complete
 browser CSRF protection, SessionSvc-3, AuthDB-4, and all current-application
 authentication composition remain future. The shipped application stays
 filesystem-backed and PostgreSQL-uncomposed at exact 30/30.
+
+## Later G17D SessionSvc-3 contract-freeze relationship
+
+[G17D](phase_6g_g17d_session_svc_3_contract_freeze.md) later selects three
+bounded future SessionSvc-3 runtimes and freezes only 3A as the exact first
+runtime contract, with Phase 6G-G17E reserved but not approved. It also records
+future private mutation-material and safe browser metadata ownership without
+changing runtime or database authority. This prospective roadmap refinement does
+not rewrite G15's Model H, selected source portfolio, deployment direction,
+Gates, Auth0/OIDC/BFF sequence, or decision-time body. G17C remains Closed;
+SessionSvc-1/2A/2B remain implemented and uncomposed; the shipped application
+stays filesystem-backed and PostgreSQL-uncomposed at exact 30/30.

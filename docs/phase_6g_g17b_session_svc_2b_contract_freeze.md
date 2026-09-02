@@ -620,3 +620,15 @@ historically true. The guard is uncomposed and not user-facing: no database,
 migration, verifier, dependency, configuration, FastAPI route, Cookie transport,
 frontend, or WebExtension behavior is added. Complete browser CSRF protection,
 SessionSvc-3, OIDC/Auth0, AuthDB-4, and BFF composition remain future.
+
+## 33. Later G17D SessionSvc-3 contract-freeze relationship
+
+[G17D](phase_6g_g17d_session_svc_3_contract_freeze.md) later freezes the
+SessionSvc-3 decomposition and future private mutation-material direction. Its
+prospective clarification preserves one guard-owned authoritative execution
+path: public `authorize()` discards private material, while future 3B/3C may
+invoke the same private path once without calling public `authorize()` first.
+The private method does not make proof or digest public and does not authorize
+raw token exposure or a second current-session resolution. This is not a G17C
+defect and does not rewrite G17B's decision-time body. G17C remains Closed and
+unchanged; G17E is reserved but unapproved.

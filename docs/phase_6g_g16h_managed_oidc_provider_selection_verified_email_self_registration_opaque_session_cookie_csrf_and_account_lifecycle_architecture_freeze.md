@@ -1266,3 +1266,15 @@ G16H's decision-time Auth0/OIDC architecture and SameSite defense-in-depth role
 are unchanged. Browser Cookie delivery, BFF request/response integration,
 OIDC/Auth0 configuration and calls, React account/session UX, and complete
 browser CSRF protection remain future.
+
+## Later G17D SessionSvc-3 contract-freeze relationship
+
+[G17D](phase_6g_g17d_session_svc_3_contract_freeze.md) later decomposes
+SessionSvc-3 into bounded inventory, rotation, and revocation runtimes. It freezes
+only the exact future 3A inventory/current-marker contract and reserves G17E
+without approval. The future 3B direction accepts only typed provider-neutral
+safe browser metadata classified by transport/BFF and maps it to the existing
+database contract; raw User-Agent, IP address, provider request objects, Cookie,
+proof, and digest remain excluded from public/browser surfaces. G16H's Auth0/
+OIDC, SameSite, Cookie/CSRF, BFF, and React sequencing remains unchanged and
+future. G17D adds no runtime or current application edge.

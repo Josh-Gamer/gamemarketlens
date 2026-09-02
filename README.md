@@ -865,3 +865,16 @@ browser mutation integration, or complete browser CSRF protection. SessionSvc-3,
 OIDC/Auth0, AuthDB-4, BFF composition, and React account/session UX remain
 future. See the
 [G17C authority](docs/phase_6g_g17c_session_mutation_guard_runtime_foundation.md).
+
+Phase 6G-G17D freezes planning only for SessionSvc-3. It selects three bounded
+future runtimes: 3A owner-safe active-session inventory with exactly one current
+marker, 3B current-session rotation with replacement-Cookie intent, and 3C
+logout/revoke-one-other/revoke-all orchestration. The exact five-path 3A contract
+is frozen and Phase 6G-G17E is reserved for it, but G17E is not approved,
+implemented, or started. Future 3B/3C may use one guard-owned private digest/
+observation handoff, while future transport owns a strictly typed provider-
+neutral safe browser metadata record; neither direction exposes raw token,
+proof, digest, User-Agent, or IP data. G17D is docs-only. The shipped application
+remains filesystem-backed and PostgreSQL-uncomposed at exact 30/30 with no
+SessionSvc-3, authentication Cookie, BFF composition, Auth0, or OIDC behavior.
+See the [G17D authority](docs/phase_6g_g17d_session_svc_3_contract_freeze.md).

@@ -239,3 +239,17 @@ but uncomposed: FastAPI imports and constructs no guard, opens no PostgreSQL
 connection for it, and exposes no authentication/session route. The current
 application remains filesystem-backed 30/30; browser Cookie delivery, complete
 CSRF enforcement, SessionSvc-3, OIDC/Auth0, AuthDB-4, and BFF remain future.
+
+[G17D](../docs/phase_6g_g17d_session_svc_3_contract_freeze.md) later freezes
+SessionSvc-3 as three bounded future application-service runtimes. 3A owns one
+public current-session resolution, one owner-bound `list_active_summaries` read,
+and exactly one service-derived current marker; its exact five-path contract is
+reserved as unapproved Phase 6G-G17E. 3B separately owns fresh-secret rotation
+and replacement-Cookie/c1 intent. 3C separately owns logout, revoke-one-other,
+and revoke-all orchestration. A later same-package guard path may hand private
+digest/observation material directly to 3B/3C without making it public or
+resolving the current session twice. Future transport classifies a typed safe
+browser metadata record and 3B maps it to the existing persistence contract.
+G17D changes no Python, database, configuration, dependency, or FastAPI surface;
+the current application remains filesystem-backed and PostgreSQL-uncomposed at
+30/30.

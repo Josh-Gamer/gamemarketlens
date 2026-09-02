@@ -726,3 +726,13 @@ same-origin mutation guard from SessionSvc-2B are now implemented but remain
 uncomposed. No browser Cookie, route, BFF request edge, or complete browser CSRF
 protection is added. SessionSvc-3 remains future, and G16Z's decision-time body
 and frozen 2A/2B decomposition remain unchanged.
+
+## 34. Later G17D SessionSvc-3 contract-freeze relationship
+
+[G17D](phase_6g_g17d_session_svc_3_contract_freeze.md) later plans the separate
+SessionSvc-3 node without modifying SessionSvc-2A or SessionSvc-2B. Both 2A and
+2B remain implemented and uncomposed. G17D freezes 3A inventory/current-marker
+as the exact first future contract, reserves unapproved G17E, and leaves 3B/3C
+as descriptive future boundaries. It adds no browser Cookie, route, BFF request
+edge, runtime, or complete browser CSRF behavior; G16Z's decision-time split is
+unchanged.

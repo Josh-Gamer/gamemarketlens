@@ -327,3 +327,15 @@ configuration, AuthDB-4, FastAPI BFF composition, Cookie parsing and transport,
 Set-Cookie/clear behavior, CORS/host/proxy integration, complete browser CSRF
 protection, React account/session UX, hosted deployment, and later operating
 Gates remain separately approved future work.
+
+## 18. Later G17D SessionSvc-3 contract-freeze relationship
+
+[G17D](phase_6g_g17d_session_svc_3_contract_freeze.md) later freezes the
+SessionSvc-3 decomposition and future private mutation-material direction. The
+prospective private material method remains one guard-owned authoritative
+execution path and does not make proof, digest, raw token, Cookie, or c1 public.
+Public `authorize()` remains compatible and discards private material; future
+3B/3C may consume the same-package result once without duplicate authorization
+or a second current-session resolution. G17C remains **Closed and unchanged**;
+this direction is neither a correction nor a hardening slice. Future 3A uses the
+public current-session service and does not modify the guard.

@@ -831,3 +831,14 @@ record, current-session proof, and c1 codec stay private, and no database,
 configuration, FastAPI, Cookie, frontend, or WebExtension edge is added.
 SessionSvc-3 and complete browser CSRF protection remain future; this later
 relationship does not rewrite G16X's decision-time decomposition.
+
+## 37. Later G17D SessionSvc-3 contract-freeze relationship
+
+[G17D](phase_6g_g17d_session_svc_3_contract_freeze.md) later preserves G16X's
+governing Outcome B and decomposes only the remaining SessionSvc-3 node into 3A
+inventory/current marker, 3B rotation/replacement intent, and 3C revocation
+orchestration. The exact 3A five-path future contract is reserved as G17E but is
+unapproved and unimplemented. A future guard-owned private material path may
+serve 3B/3C without exposing proof/digest or performing a second current-session
+resolution. SessionSvc-1/2A/2B remain implemented and uncomposed; no G16X
+decision-time body or private-proof boundary is rewritten.

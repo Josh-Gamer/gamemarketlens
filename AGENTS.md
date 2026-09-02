@@ -2919,3 +2919,18 @@ Cookie transport, frontend, or WebExtension behavior. Complete browser CSRF
 protection, SessionSvc-3, OIDC/Auth0, AuthDB-4, and BFF composition remain
 future. The current product stays filesystem-backed and PostgreSQL-uncomposed at
 exactly 30 operations and 30 health capabilities.
+
+## Phase 6G-G17D SessionSvc-3 contract-freeze relationship
+
+[Phase 6G-G17D](docs/phase_6g_g17d_session_svc_3_contract_freeze.md)
+is the current docs-only SessionSvc-3 decomposition and exact first-runtime
+contract authority. It selects three bounded future slices: 3A owner-safe active-
+session inventory with exactly one current marker, 3B current-session rotation
+with replacement-Cookie intent, and 3C logout/revoke-one-other/revoke-all
+orchestration. Phase 6G-G17E is reserved only for 3A and is not approved,
+implemented, or started. G17D also freezes a later guard-owned private mutation-
+material direction and transport-owned typed safe browser metadata direction
+without exposing proof/digest/token material or modifying any runtime. G17C
+remains Closed; SessionSvc-1/2A/2B remain implemented and uncomposed. Database
+head `g16v0011`, the exact database catalog, and the filesystem-backed,
+PostgreSQL-uncomposed 30-operation/30-capability application are unchanged.

@@ -304,3 +304,13 @@ resolution and private c1 codec without changing either protected source file.
 G17A remains Closed and uncomposed. SessionSvc-1, SessionSvc-2A, and
 SessionSvc-2B are backend foundations only; FastAPI/Cookie/browser composition,
 complete browser CSRF protection, and SessionSvc-3 remain future.
+
+## 31. Later G17D SessionSvc-3 contract-freeze relationship
+
+[G17D](phase_6g_g17d_session_svc_3_contract_freeze.md) later plans SessionSvc-3
+without modifying the SessionSvc-2A or SessionSvc-2B runtimes. Both remain
+implemented and uncomposed. The exact future 3A inventory/current-marker
+contract uses only public `CurrentSessionService.resolve`; it does not consume
+G17A's private proof or c1 seam. Future 3B/3C may consume one guard-owned private
+material result, but proof/digest remain nonpublic and G17A remains Closed and
+unchanged.

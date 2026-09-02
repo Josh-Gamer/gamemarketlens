@@ -2799,3 +2799,32 @@ constructs none of SessionSvc-1/2A/2B, so there is no authentication Cookie,
 browser mutation enforcement, or complete browser CSRF protection. The current
 application remains filesystem-backed and PostgreSQL-uncomposed at exact 30/30;
 database head `g16v0011` and its catalog remain unchanged.
+
+## G17D frozen SessionSvc-3 decomposition
+
+[G17D](phase_6g_g17d_session_svc_3_contract_freeze.md) selects three bounded
+future SessionSvc-3 runtimes without adding an edge to the current application:
+
+```mermaid
+flowchart LR
+    DB3["AuthDB-3<br/>implemented / uncomposed"] --> S1["G16Y SessionSvc-1<br/>implemented / uncomposed"]
+    S1 --> S2A["G17A SessionSvc-2A<br/>implemented / uncomposed"]
+    S2A --> S2B["G17C SessionSvc-2B<br/>implemented / uncomposed"]
+    S1 --> S3A["G17E reserved: 3A inventory<br/>unapproved"]
+    S2B --> S3B["3B rotation<br/>future"]
+    S2B --> S3C["3C revocations<br/>future"]
+    S3A --> BFF["FastAPI BFF<br/>future"]
+    S3B --> BFF
+    S3C --> BFF
+    OIDC["OIDC Core + Auth0<br/>future"] --> BFF
+    BFF --> UX["React account/session UX<br/>future"]
+```
+
+3A uses one public current-session resolution and one owner-bound authenticated
+read UoW, explicitly rolls the successful read back, and publishes inventory
+only with exactly one current marker. 3B/3C remain descriptive future mutation
+boundaries over one guard-owned private material path; proof/digest stay private.
+Future transport owns typed safe browser classification and 3B alone maps it to
+the existing persistence metadata contract. G17D creates no runtime or
+composition. Database head `g16v0011`, its catalog, and current 30/30 remain
+unchanged.
