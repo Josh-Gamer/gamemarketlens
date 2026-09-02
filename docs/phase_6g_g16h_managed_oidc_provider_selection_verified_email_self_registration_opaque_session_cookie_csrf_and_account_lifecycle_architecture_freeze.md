@@ -1278,3 +1278,15 @@ database contract; raw User-Agent, IP address, provider request objects, Cookie,
 proof, and digest remain excluded from public/browser surfaces. G16H's Auth0/
 OIDC, SameSite, Cookie/CSRF, BFF, and React sequencing remains unchanged and
 future. G17D adds no runtime or current application edge.
+
+## Later G17E SessionSvc-3A implementation relationship
+
+[G17E](phase_6g_g17e_session_svc_3a_inventory_runtime_foundation.md) later
+implements and accepts the owner-safe active-session inventory foundation frozen
+by G17D/G17D.1. The service publishes only closed browser/OS family metadata and
+safe timestamps, derives exactly one current marker from the resolved session,
+and retains no raw Cookie, token, digest, proof, User-Agent, or IP surface.
+CurrentSessionService may perform its existing touch; the inventory read itself
+is explicitly rolled back and adds no mutation, commit, or audit. G16H's Auth0/
+OIDC, SameSite, Cookie/CSRF, BFF, and React sequence remains future. G17E is
+uncomposed and creates no current-application edge.

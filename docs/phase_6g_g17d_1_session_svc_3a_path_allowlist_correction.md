@@ -337,3 +337,13 @@ After G17D.1 closure, G17E may become eligible for separate user approval. G17E
 remains reserved, not approved, not implemented, and not started.
 
 Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## 14. Later G17E implementation relationship
+
+[G17E](phase_6g_g17e_session_svc_3a_inventory_runtime_foundation.md) later
+implements and accepts SessionSvc-3A within this exact corrected six-Python-path
+allowlist. Both existing ordered-export owners are updated; the two new paths
+are `authentication/session_inventory.py` and its owning unit test. No seventh
+Python path or hidden export-test owner is introduced. G17D.1 remains a Closed
+docs-only correction; its historical reservation/non-approval statement records
+the state at its decision time and does not describe the later G17E runtime.

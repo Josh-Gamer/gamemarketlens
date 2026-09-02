@@ -419,3 +419,15 @@ commit `feat: add own-session management`, fast-forward of clean `main`, push of
 `docs: record Phase 6G-G16W push status`. The feature branch stays local-only.
 No PR, merge commit, force push, tag, Release, asset, or Release-metadata action
 belongs to this slice.
+
+## 51. Later G17E SessionSvc-3A implementation relationship
+
+[G17E](phase_6g_g17e_session_svc_3a_inventory_runtime_foundation.md) later
+composes G16W's existing owner-bound `list_active_summaries` port through one
+uncomposed application service. The G16W storage summary, exact maximum-ten
+bound, canonical `last_seen_at DESC, created_at DESC, session_id ASC` order,
+closed browser/OS families, RLS ownership, grants, functions, and database
+catalog remain unchanged. A successful G17E inventory read receives the raw
+tuple, explicitly rolls the read UoW back, closes it, and validates/projects only
+after close. G17E adds no persistence mutation, commit, audit, migration, or
+database object and does not alter G16W's Closed verdict.

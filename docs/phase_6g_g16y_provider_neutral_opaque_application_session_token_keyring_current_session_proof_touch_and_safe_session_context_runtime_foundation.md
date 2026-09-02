@@ -359,3 +359,15 @@ without changing public `CurrentSessionService.resolve()` or any safe public
 resolution. G16Y remains Pass and Closed, and its accepted SessionSvc-1 token,
 resolution, touch, database-interaction, failure-mapping, and privacy behavior
 is preserved. G17A's new bootstrap remains uncomposed.
+
+## 31. Later G17E SessionSvc-3A implementation relationship
+
+[G17E](phase_6g_g17e_session_svc_3a_inventory_runtime_foundation.md) later
+implements an uncomposed inventory caller over the unchanged public
+`CurrentSessionService.resolve()`. Each operation resolves exactly once. That
+delegated resolution may execute G16Y's existing eligible touch, commit, and
+audit before returning safe context; G17E does not relabel those effects as
+inventory effects. Only after an authenticated result does G17E read its own
+independent clock and open one owner-bound read UoW, which it explicitly rolls
+back. It adds zero inventory-owned mutation, commit, or audit and preserves all
+G16Y token, digest, touch, failure-mapping, and privacy contracts.

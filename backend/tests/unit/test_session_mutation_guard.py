@@ -254,6 +254,10 @@ def test_package_surface_is_exact_ordered_and_private_seams_remain_hidden() -> N
         "SessionMutationOutcome",
         "SessionMutationRequestMetadata",
         "SessionMutationAuthorizationResult",
+        "OwnSessionInventoryService",
+        "OwnSessionInventoryOutcome",
+        "OwnApplicationSessionSummary",
+        "OwnSessionInventoryResult",
     ]
     for name in (
         "_TrustedOrigin",
@@ -265,6 +269,11 @@ def test_package_surface_is_exact_ordered_and_private_seams_remain_hidden() -> N
         "_SessionHmacKeyRecord",
         "_DecodedApplicationSessionToken",
         "_IssuedApplicationSessionToken",
+        "AuthenticatedApplicationSessionSummary",
+        "AuthenticatedPersistenceUnitOfWork",
+        "ApplicationSessionBrowserFamily",
+        "ApplicationSessionOperatingSystemFamily",
+        "_validate_project_and_mark_current",
     ):
         assert not hasattr(authentication, name)
 

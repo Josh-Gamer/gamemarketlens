@@ -1,8 +1,9 @@
-"""Explicit PostgreSQL acceptance for uncomposed SessionSvc-1 through 2B."""
+"""Explicit PostgreSQL acceptance for uncomposed SessionSvc-1 through 3A."""
 
 from __future__ import annotations
 
 import io
+import json
 import os
 import re
 import secrets
@@ -12,7 +13,8 @@ from contextlib import redirect_stderr
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from types import TracebackType
-from typing import Literal
+from typing import Literal, cast
+from unittest.mock import patch
 from uuid import UUID
 
 from alembic.config import Config
@@ -27,20 +29,30 @@ from game_market_intel.authentication import (
     ApplicationSessionTokenCodec,
     CsrfHmacKeyring,
     CurrentSessionService,
+    OwnSessionInventoryResult,
+    OwnSessionInventoryService,
     SessionCsrfBootstrapService,
     SessionHmacKeyring,
     SessionMutationGuard,
     SessionMutationRequestMetadata,
 )
+from game_market_intel.storage.account_records import (
+    AuthenticatedApplicationSessionSummary,
+)
 from game_market_intel.storage.auth import (
     AuthPersistenceGateway,
     CurrentApplicationSessionTouchRequest,
+)
+from game_market_intel.storage.authenticated_ports import (
+    AuthenticatedApplicationSessionRepository,
 )
 from game_market_intel.storage.postgresql import (
     CAPABILITY_ROLE_MEMBERSHIPS,
     CAPABILITY_ROLE_SPECIFICATIONS,
     ENVIRONMENT_LOGIN_MEMBERSHIPS,
+    AuthenticatedPostgresqlSessionFactory,
     AuthPostgresqlSessionFactory,
+    PostgresqlAuthenticatedPersistenceUnitOfWork,
     PostgresqlAuthPersistenceUnitOfWork,
     PostgresqlPreAuthPersistenceUnitOfWork,
     PostgresqlSecuritySessionFactories,
@@ -48,6 +60,9 @@ from game_market_intel.storage.postgresql import (
     create_postgresql_engine,
     create_postgresql_security_session_factories,
     parse_postgresql_url,
+)
+from game_market_intel.storage.unit_of_work import (
+    AuthenticatedPersistenceUnitOfWork,
 )
 
 _BACKEND_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
@@ -164,6 +179,158 @@ class _PreAuthFactory:
     def __call__(self) -> PostgresqlPreAuthPersistenceUnitOfWork:
         self.calls += 1
         return PostgresqlPreAuthPersistenceUnitOfWork(self._session_factory)
+
+
+class _CountingSummaryRepository:
+    def __init__(
+        self,
+        wrapped: AuthenticatedApplicationSessionRepository,
+        *,
+        transform: Callable[
+            [tuple[AuthenticatedApplicationSessionSummary, ...]],
+            object,
+        ]
+        | None = None,
+        after_read_error: Exception | None = None,
+    ) -> None:
+        self._wrapped = wrapped
+        self._transform = transform
+        self._after_read_error = after_read_error
+        self.calls: list[tuple[UUID, datetime]] = []
+
+    def list_active_summaries(
+        self,
+        user_id: UUID,
+        *,
+        observed_at: datetime,
+    ) -> tuple[AuthenticatedApplicationSessionSummary, ...]:
+        self.calls.append((user_id, observed_at))
+        summaries = self._wrapped.list_active_summaries(
+            user_id,
+            observed_at=observed_at,
+        )
+        if self._after_read_error is not None:
+            raise self._after_read_error
+        if self._transform is None:
+            return summaries
+        return cast(
+            tuple[AuthenticatedApplicationSessionSummary, ...],
+            self._transform(summaries),
+        )
+
+
+class _CountingAuthenticatedUnitOfWork:
+    def __init__(
+        self,
+        wrapped: PostgresqlAuthenticatedPersistenceUnitOfWork,
+        *,
+        transform: Callable[
+            [tuple[AuthenticatedApplicationSessionSummary, ...]],
+            object,
+        ]
+        | None = None,
+        after_read_error: Exception | None = None,
+    ) -> None:
+        self._wrapped = wrapped
+        self._transform = transform
+        self._after_read_error = after_read_error
+        self.repository: _CountingSummaryRepository | None = None
+        self.commits = 0
+        self.rollbacks = 0
+
+    @property
+    def owner_user_id(self) -> UUID:
+        return self._wrapped.owner_user_id
+
+    @property
+    def application_sessions(self) -> AuthenticatedApplicationSessionRepository:
+        if self.repository is not None:
+            raise _AcceptanceFailure()
+        self.repository = _CountingSummaryRepository(
+            self._wrapped.application_sessions,
+            transform=self._transform,
+            after_read_error=self._after_read_error,
+        )
+        return self.repository
+
+    @property
+    def users(self) -> object:
+        return self._wrapped.users
+
+    @property
+    def external_identities(self) -> object:
+        return self._wrapped.external_identities
+
+    def __enter__(self) -> _CountingAuthenticatedUnitOfWork:
+        self._wrapped.__enter__()
+        return self
+
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_value: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> Literal[False]:
+        self._wrapped.__exit__(exc_type, exc_value, traceback)
+        return False
+
+    def commit(self) -> None:
+        self.commits += 1
+        self._wrapped.commit()
+
+    def rollback(self) -> None:
+        self.rollbacks += 1
+        self._wrapped.rollback()
+
+
+class _AuthenticatedFactory:
+    def __init__(
+        self,
+        session_factory: AuthenticatedPostgresqlSessionFactory,
+        *,
+        before_first: Callable[[], None] | None = None,
+        override_owner: UUID | None = None,
+        transform: Callable[
+            [tuple[AuthenticatedApplicationSessionSummary, ...]],
+            object,
+        ]
+        | None = None,
+        after_read_error: Exception | None = None,
+    ) -> None:
+        self._session_factory = session_factory
+        self._before_first = before_first
+        self._override_owner = override_owner
+        self._transform = transform
+        self._after_read_error = after_read_error
+        self.owner_arguments: list[UUID] = []
+        self.instances: list[_CountingAuthenticatedUnitOfWork] = []
+
+    def __call__(self, owner_user_id: UUID) -> AuthenticatedPersistenceUnitOfWork:
+        self.owner_arguments.append(owner_user_id)
+        if self._before_first is not None:
+            action = self._before_first
+            self._before_first = None
+            action()
+        unit_of_work = _CountingAuthenticatedUnitOfWork(
+            PostgresqlAuthenticatedPersistenceUnitOfWork(
+                self._session_factory,
+                owner_user_id=self._override_owner or owner_user_id,
+            ),
+            transform=self._transform,
+            after_read_error=self._after_read_error,
+        )
+        self.instances.append(unit_of_work)
+        return cast(AuthenticatedPersistenceUnitOfWork, unit_of_work)
+
+
+@dataclass(slots=True, repr=False)
+class _InventoryRun:
+    result: OwnSessionInventoryResult
+    resolve_calls: int
+    pre_auth_factory: _PreAuthFactory
+    auth_factory: _AuthFactory
+    inventory_factory: _AuthenticatedFactory
+    inventory_clock_calls: list[str]
 
 
 def _quoted_role(name: str) -> str:
@@ -451,9 +618,17 @@ def _insert_session(
     last_seen_at: datetime,
     idle_expires_at: datetime,
     absolute_expires_at: datetime,
+    created_at: datetime | None = None,
+    browser_family: str | None = None,
+    operating_system_family: str | None = None,
     revoked_at: datetime | None = None,
     revocation_reason: str | None = None,
 ) -> None:
+    metadata = {"client_kind": "browser"}
+    if browser_family is not None:
+        metadata["browser_family"] = browser_family
+    if operating_system_family is not None:
+        metadata["operating_system_family"] = operating_system_family
     with engine.begin() as connection:
         connection.execute(
             text(
@@ -470,13 +645,13 @@ def _insert_session(
                 "session_id": session_id,
                 "user_id": user_id,
                 "digest": digest,
-                "created_at": _NOW - timedelta(days=1),
+                "created_at": created_at or _NOW - timedelta(days=1),
                 "last_seen_at": last_seen_at,
                 "idle_expires_at": idle_expires_at,
                 "absolute_expires_at": absolute_expires_at,
                 "revoked_at": revoked_at,
                 "revocation_reason": revocation_reason,
-                "metadata": '{"client_kind":"browser"}',
+                "metadata": json.dumps(metadata, separators=(",", ":")),
             },
         )
 
@@ -1399,6 +1574,592 @@ def _verify_service_matrix(
         raise _AcceptanceFailure()
 
 
+def _verify_inventory_matrix(
+    runtime: _Runtime,
+    codec: ApplicationSessionTokenCodec,
+) -> None:
+    if runtime.factories is None:
+        raise _AcceptanceFailure()
+    factories = runtime.factories
+    observed_at = _NOW + timedelta(minutes=1)
+    users = {
+        "one": UUID(int=200001),
+        "ten": UUID(int=200002),
+        "eleven": UUID(int=200003),
+        "isolation": UUID(int=200004),
+        "foreign": UUID(int=200005),
+        "advance": UUID(int=200006),
+        "future": UUID(int=200007),
+        "revoked_race": UUID(int=200008),
+        "expiry_race": UUID(int=200009),
+        "duplicate": UUID(int=200010),
+        "invalid_clock": UUID(int=200011),
+        "unavailable": UUID(int=200012),
+        "disabled": UUID(int=200013),
+        "pending": UUID(int=200014),
+        "parity": UUID(int=200015),
+    }
+    for name, user_id in users.items():
+        status = (
+            "disabled"
+            if name == "disabled"
+            else "deletion_pending"
+            if name == "pending"
+            else "active"
+        )
+        _insert_user(runtime.admin_engine, user_id, "user", status)
+
+    def insert_session(
+        user_id: UUID,
+        marker: int,
+        *,
+        created_at: datetime | None = None,
+        last_seen_at: datetime | None = None,
+        browser_family: str | None = "chrome",
+        operating_system_family: str | None = "windows",
+    ) -> tuple[str, bytes, UUID, bytes]:
+        raw = marker.to_bytes(2, "big") * 16
+        token, digest = _token(raw)
+        session_id = UUID(int=300000 + marker)
+        _insert_session(
+            runtime.admin_engine,
+            session_id=session_id,
+            user_id=user_id,
+            digest=digest,
+            created_at=created_at,
+            last_seen_at=last_seen_at or _NOW - timedelta(minutes=10),
+            idle_expires_at=_NOW + timedelta(hours=1),
+            absolute_expires_at=_NOW + timedelta(days=1),
+            browser_family=browser_family,
+            operating_system_family=operating_system_family,
+        )
+        return token, digest, session_id, raw
+
+    event_counter = 400000
+
+    def run_inventory(
+        session_cookie: str | None,
+        *,
+        inventory_observed_at: datetime = observed_at,
+        before_inventory: Callable[[], None] | None = None,
+        override_owner: UUID | None = None,
+        transform: Callable[
+            [tuple[AuthenticatedApplicationSessionSummary, ...]],
+            object,
+        ]
+        | None = None,
+        after_read_error: Exception | None = None,
+    ) -> _InventoryRun:
+        nonlocal event_counter
+        event_counter += 1
+        pre_auth_factory = _PreAuthFactory(factories.pre_auth)
+        auth_factory = _AuthFactory(factories.auth)
+        current_service, _ = _service(
+            codec,
+            factories,
+            UUID(int=event_counter),
+            auth_factory=auth_factory,
+            pre_auth_factory=pre_auth_factory,
+        )
+        inventory_factory = _AuthenticatedFactory(
+            factories.authenticated,
+            before_first=before_inventory,
+            override_owner=override_owner,
+            transform=transform,
+            after_read_error=after_read_error,
+        )
+        inventory_clock_calls: list[str] = []
+
+        def inventory_clock() -> datetime:
+            inventory_clock_calls.append("clock")
+            return inventory_observed_at
+
+        inventory_service = OwnSessionInventoryService(
+            current_service,
+            authenticated_uow_factory=inventory_factory,
+            clock=inventory_clock,
+        )
+        original_resolve = CurrentSessionService.resolve
+        resolve_calls = 0
+
+        def counting_resolve(
+            self: CurrentSessionService,
+            selected_cookie: str | None,
+            *,
+            correlation_id: UUID,
+        ) -> object:
+            nonlocal resolve_calls
+            resolve_calls += 1
+            return original_resolve(
+                self,
+                selected_cookie,
+                correlation_id=correlation_id,
+            )
+
+        with patch.object(CurrentSessionService, "resolve", counting_resolve):
+            result = inventory_service.list_active_sessions(
+                session_cookie,
+                correlation_id=UUID(int=event_counter + 100000),
+            )
+        return _InventoryRun(
+            result=result,
+            resolve_calls=resolve_calls,
+            pre_auth_factory=pre_auth_factory,
+            auth_factory=auth_factory,
+            inventory_factory=inventory_factory,
+            inventory_clock_calls=inventory_clock_calls,
+        )
+
+    one_token, _one_digest, one_session, one_raw = insert_session(
+        users["one"],
+        100,
+        browser_family="edge",
+        operating_system_family="macos",
+    )
+    one = run_inventory(one_token)
+    if (
+        one.result.outcome != "available"
+        or one.result.cookie_disposition != "retain_cookie"
+        or len(one.result.sessions) != 1
+        or one.result.sessions[0].session_id != one_session
+        or one.result.sessions[0].is_current is not True
+        or one.result.sessions[0].browser_family != "edge"
+        or one.result.sessions[0].operating_system_family != "macos"
+        or one.resolve_calls != 1
+        or one.pre_auth_factory.calls != 1
+        or len(one.auth_factory.instances) != 1
+        or one.auth_factory.instances[0].commits != 1
+        or one.auth_factory.instances[0].rollbacks != 0
+        or one.inventory_clock_calls != ["clock"]
+        or one.inventory_factory.owner_arguments != [users["one"]]
+        or len(one.inventory_factory.instances) != 1
+    ):
+        raise _AcceptanceFailure()
+    one_uow = one.inventory_factory.instances[0]
+    if (
+        one_uow.commits != 0
+        or one_uow.rollbacks != 1
+        or one_uow.repository is None
+        or one_uow.repository.calls != [(users["one"], observed_at)]
+        or one.result.sessions[0].created_at != _NOW - timedelta(days=1)
+        or one.result.sessions[0].last_seen_at != _NOW
+        or one.result.sessions[0].idle_expires_at != _NOW + timedelta(hours=12)
+        or one.result.sessions[0].absolute_expires_at != _NOW + timedelta(days=1)
+    ):
+        raise _AcceptanceFailure()
+    safe_rendering = repr(one.result) + str(one.result)
+    if any(
+        marker in safe_rendering
+        for marker in (
+            one_token,
+            str(users["one"]),
+            str(one_session),
+            one_raw.hex(),
+        )
+    ):
+        raise _AcceptanceFailure()
+
+    ten_token, _ten_digest, ten_current, ten_raw = insert_session(users["ten"], 101)
+    expected_ten_ids = [ten_current]
+    for offset in range(9):
+        marker = 102 + offset
+        if offset == 0:
+            last_seen = _NOW - timedelta(minutes=2)
+            created = _NOW - timedelta(days=1)
+        elif offset in {1, 2}:
+            last_seen = _NOW - timedelta(minutes=2)
+            created = _NOW - timedelta(days=2)
+        else:
+            last_seen = _NOW - timedelta(minutes=offset + 1)
+            created = _NOW - timedelta(days=2)
+        _, _, session_id, _ = insert_session(
+            users["ten"],
+            marker,
+            created_at=created,
+            last_seen_at=last_seen,
+            browser_family=None if offset == 8 else "firefox",
+            operating_system_family=None if offset == 8 else "linux",
+        )
+        expected_ten_ids.append(session_id)
+    ten = run_inventory(ten_token)
+    if (
+        ten.result.outcome != "available"
+        or len(ten.result.sessions) != 10
+        or [summary.session_id for summary in ten.result.sessions] != expected_ten_ids
+        or sum(summary.is_current for summary in ten.result.sessions) != 1
+        or ten.result.sessions[-1].browser_family is not None
+        or ten.result.sessions[-1].operating_system_family is not None
+        or len(set(summary.session_id for summary in ten.result.sessions)) != 10
+        or len(ten.inventory_factory.instances) != 1
+        or ten.inventory_factory.instances[0].rollbacks != 1
+        or ten.inventory_factory.instances[0].commits != 0
+    ):
+        raise _AcceptanceFailure()
+
+    eleven_token, _eleven_digest, _eleven_current, eleven_raw = insert_session(
+        users["eleven"],
+        111,
+    )
+    for marker in range(112, 122):
+        insert_session(
+            users["eleven"],
+            marker,
+            last_seen_at=_NOW - timedelta(minutes=marker - 109),
+        )
+    eleven = run_inventory(eleven_token)
+    if (
+        eleven.result.outcome != "service_unavailable"
+        or eleven.result.cookie_disposition != "retain_cookie"
+        or eleven.result.sessions
+        or len(eleven.inventory_factory.instances) != 1
+        or eleven.inventory_factory.instances[0].repository is None
+        or len(eleven.inventory_factory.instances[0].repository.calls) != 1
+        or eleven.inventory_factory.instances[0].rollbacks != 0
+        or eleven.inventory_factory.instances[0].commits != 0
+    ):
+        raise _AcceptanceFailure()
+
+    isolation_token, _isolation_digest, isolation_session, isolation_raw = (
+        insert_session(users["isolation"], 122)
+    )
+    _, _, foreign_session, foreign_raw = insert_session(users["foreign"], 123)
+    isolation = run_inventory(isolation_token)
+    if (
+        isolation.result.outcome != "available"
+        or tuple(summary.session_id for summary in isolation.result.sessions)
+        != (isolation_session,)
+        or foreign_session
+        in {summary.session_id for summary in isolation.result.sessions}
+    ):
+        raise _AcceptanceFailure()
+
+    for cookie, expected, pre_auth_calls in (
+        (None, "anonymous", 0),
+        ("synthetic-malformed-cookie", "invalid_session", 0),
+    ):
+        denied = run_inventory(cookie)
+        if (
+            denied.result.outcome != expected
+            or denied.result.sessions
+            or denied.resolve_calls != 1
+            or denied.pre_auth_factory.calls != pre_auth_calls
+            or denied.auth_factory.instances
+            or denied.inventory_clock_calls
+            or denied.inventory_factory.owner_arguments
+            or denied.inventory_factory.instances
+        ):
+            raise _AcceptanceFailure()
+
+    for name, marker, expected in (
+        ("disabled", 124, "account_unavailable"),
+        ("pending", 125, "deletion_pending"),
+    ):
+        state_token, _, _, _ = insert_session(users[name], marker)
+        denied = run_inventory(state_token)
+        if (
+            denied.result.outcome != expected
+            or denied.result.cookie_disposition != "clear_cookie"
+            or denied.result.sessions
+            or denied.resolve_calls != 1
+            or denied.pre_auth_factory.calls != 1
+            or denied.auth_factory.instances
+            or denied.inventory_clock_calls
+            or denied.inventory_factory.instances
+        ):
+            raise _AcceptanceFailure()
+
+    invalid_clock_token, _, _, invalid_clock_raw = insert_session(
+        users["invalid_clock"],
+        126,
+    )
+    invalid_clock = run_inventory(
+        invalid_clock_token,
+        inventory_observed_at=datetime(2026, 9, 3, 12, 1),
+    )
+    if (
+        invalid_clock.result.outcome != "service_unavailable"
+        or invalid_clock.result.cookie_disposition != "retain_cookie"
+        or invalid_clock.result.sessions
+        or invalid_clock.inventory_clock_calls != ["clock"]
+        or invalid_clock.inventory_factory.owner_arguments
+    ):
+        raise _AcceptanceFailure()
+
+    unavailable_token, _, _, unavailable_raw = insert_session(
+        users["unavailable"],
+        127,
+    )
+
+    def unavailable_factory() -> None:
+        raise RuntimeError("synthetic inventory factory unavailable")
+
+    unavailable = run_inventory(
+        unavailable_token,
+        before_inventory=unavailable_factory,
+    )
+    if (
+        unavailable.result.outcome != "service_unavailable"
+        or unavailable.result.cookie_disposition != "retain_cookie"
+        or unavailable.result.sessions
+        or unavailable.inventory_factory.owner_arguments != [users["unavailable"]]
+        or unavailable.inventory_factory.instances
+    ):
+        raise _AcceptanceFailure()
+
+    owner_mismatch = run_inventory(
+        one_token,
+        override_owner=users["foreign"],
+    )
+    if (
+        owner_mismatch.result.outcome != "service_unavailable"
+        or owner_mismatch.result.sessions
+        or len(owner_mismatch.inventory_factory.instances) != 1
+        or owner_mismatch.inventory_factory.instances[0].repository is not None
+        or owner_mismatch.inventory_factory.instances[0].rollbacks != 0
+        or owner_mismatch.inventory_factory.instances[0].commits != 0
+    ):
+        raise _AcceptanceFailure()
+
+    repository_unavailable = run_inventory(
+        one_token,
+        after_read_error=RuntimeError("synthetic inventory repository unavailable"),
+    )
+    if (
+        repository_unavailable.result.outcome != "service_unavailable"
+        or repository_unavailable.result.sessions
+        or len(repository_unavailable.inventory_factory.instances) != 1
+        or repository_unavailable.inventory_factory.instances[0].repository is None
+        or len(repository_unavailable.inventory_factory.instances[0].repository.calls)
+        != 1
+        or repository_unavailable.inventory_factory.instances[0].rollbacks != 0
+        or repository_unavailable.inventory_factory.instances[0].commits != 0
+    ):
+        raise _AcceptanceFailure()
+
+    advance_token, _, advance_session, advance_raw = insert_session(
+        users["advance"],
+        128,
+    )
+
+    def advance_current() -> None:
+        with runtime.admin_engine.begin() as connection:
+            connection.execute(
+                text(
+                    "UPDATE gmi.application_sessions SET last_seen_at = :advanced "
+                    "WHERE session_id = :session_id"
+                ),
+                {
+                    "advanced": _NOW + timedelta(seconds=30),
+                    "session_id": advance_session,
+                },
+            )
+
+    advance = run_inventory(advance_token, before_inventory=advance_current)
+    if (
+        advance.result.outcome != "available"
+        or advance.result.sessions[0].last_seen_at != _NOW + timedelta(seconds=30)
+        or advance.result.sessions[0].is_current is not True
+        or len(advance.inventory_factory.instances) != 1
+        or advance.inventory_factory.instances[0].rollbacks != 1
+    ):
+        raise _AcceptanceFailure()
+
+    future_token, _, future_session, future_raw = insert_session(
+        users["future"],
+        129,
+    )
+
+    def advance_after_observation() -> None:
+        with runtime.admin_engine.begin() as connection:
+            connection.execute(
+                text(
+                    "UPDATE gmi.application_sessions SET last_seen_at = :advanced "
+                    "WHERE session_id = :session_id"
+                ),
+                {
+                    "advanced": observed_at + timedelta(seconds=1),
+                    "session_id": future_session,
+                },
+            )
+
+    future = run_inventory(future_token, before_inventory=advance_after_observation)
+    if (
+        future.result.outcome != "service_unavailable"
+        or future.result.cookie_disposition != "retain_cookie"
+        or future.result.sessions
+        or len(future.inventory_factory.instances) != 1
+        or future.inventory_factory.instances[0].rollbacks != 0
+    ):
+        raise _AcceptanceFailure()
+
+    revoked_token, _, revoked_session, revoked_raw = insert_session(
+        users["revoked_race"],
+        130,
+    )
+
+    def revoke_after_resolution() -> None:
+        with runtime.admin_engine.begin() as connection:
+            connection.execute(
+                text(
+                    "UPDATE gmi.application_sessions SET revoked_at = :revoked_at, "
+                    "revocation_reason = 'user_logout' WHERE session_id = :session_id"
+                ),
+                {
+                    "revoked_at": _NOW + timedelta(seconds=30),
+                    "session_id": revoked_session,
+                },
+            )
+
+    revoked = run_inventory(revoked_token, before_inventory=revoke_after_resolution)
+    if (
+        revoked.result.outcome != "service_unavailable"
+        or revoked.result.cookie_disposition != "retain_cookie"
+        or revoked.result.sessions
+        or revoked.resolve_calls != 1
+        or len(revoked.inventory_factory.instances) != 1
+        or revoked.inventory_factory.instances[0].rollbacks != 1
+    ):
+        raise _AcceptanceFailure()
+
+    expiry_token, _, expiry_session, expiry_raw = insert_session(
+        users["expiry_race"],
+        131,
+    )
+
+    def expire_after_resolution() -> None:
+        with runtime.admin_engine.begin() as connection:
+            connection.execute(
+                text(
+                    "UPDATE gmi.application_sessions SET idle_expires_at = :expired "
+                    "WHERE session_id = :session_id"
+                ),
+                {"expired": observed_at, "session_id": expiry_session},
+            )
+
+    expired = run_inventory(expiry_token, before_inventory=expire_after_resolution)
+    if (
+        expired.result.outcome != "service_unavailable"
+        or expired.result.cookie_disposition != "retain_cookie"
+        or expired.result.sessions
+        or expired.resolve_calls != 1
+        or len(expired.inventory_factory.instances) != 1
+        or expired.inventory_factory.instances[0].rollbacks != 1
+    ):
+        raise _AcceptanceFailure()
+
+    duplicate_token, _, duplicate_session, duplicate_raw = insert_session(
+        users["duplicate"],
+        132,
+    )
+
+    def duplicate_current(
+        summaries: tuple[AuthenticatedApplicationSessionSummary, ...],
+    ) -> object:
+        if len(summaries) != 1 or summaries[0].session_id != duplicate_session:
+            raise _AcceptanceFailure()
+        return (summaries[0], summaries[0])
+
+    duplicate = run_inventory(duplicate_token, transform=duplicate_current)
+    if (
+        duplicate.result.outcome != "service_unavailable"
+        or duplicate.result.cookie_disposition != "retain_cookie"
+        or duplicate.result.sessions
+        or duplicate.resolve_calls != 1
+        or len(duplicate.inventory_factory.instances) != 1
+        or duplicate.inventory_factory.instances[0].rollbacks != 1
+    ):
+        raise _AcceptanceFailure()
+
+    parity_token, _, parity_session, parity_raw = insert_session(
+        users["parity"],
+        133,
+    )
+
+    def change_creation_after_resolution() -> None:
+        with runtime.admin_engine.begin() as connection:
+            connection.execute(
+                text(
+                    "UPDATE gmi.application_sessions SET created_at = :created_at "
+                    "WHERE session_id = :session_id"
+                ),
+                {
+                    "created_at": _NOW - timedelta(days=2),
+                    "session_id": parity_session,
+                },
+            )
+
+    parity = run_inventory(
+        parity_token,
+        before_inventory=change_creation_after_resolution,
+    )
+    if (
+        parity.result.outcome != "service_unavailable"
+        or parity.result.sessions
+        or len(parity.inventory_factory.instances) != 1
+        or parity.inventory_factory.instances[0].rollbacks != 1
+    ):
+        raise _AcceptanceFailure()
+
+    with runtime.admin_engine.connect() as connection:
+        one_audit = tuple(
+            tuple(row)
+            for row in connection.execute(
+                text(
+                    "SELECT event_name, outcome, reason_code "
+                    "FROM gmi.security_audit_events "
+                    "WHERE application_session_id = :session_id"
+                ),
+                {"session_id": one_session},
+            )
+        )
+        event_names = tuple(
+            connection.execute(
+                text(
+                    "SELECT DISTINCT event_name FROM gmi.security_audit_events "
+                    "ORDER BY event_name"
+                )
+            ).scalars()
+        )
+    if one_audit != (("session_touched", "succeeded", None),) or event_names != (
+        "session_touched",
+    ):
+        raise _AcceptanceFailure()
+
+    _assert_material_absent_from_database(
+        runtime.admin_engine,
+        forbidden_bytes=(
+            one_raw,
+            ten_raw,
+            eleven_raw,
+            isolation_raw,
+            foreign_raw,
+            invalid_clock_raw,
+            unavailable_raw,
+            advance_raw,
+            future_raw,
+            revoked_raw,
+            expiry_raw,
+            duplicate_raw,
+            parity_raw,
+            _KEY,
+        ),
+        forbidden_text=(
+            one_token,
+            ten_token,
+            eleven_token,
+            isolation_token,
+            invalid_clock_token,
+            unavailable_token,
+            advance_token,
+            future_token,
+            revoked_token,
+            expiry_token,
+            duplicate_token,
+            parity_token,
+        ),
+    )
+
+
 def _cleanup(
     runtime: _Runtime,
     principals: tuple[_Principal, ...],
@@ -1496,7 +2257,7 @@ def _cleanup(
 
 
 def verify_current_session_service_postgresql(raw_url: str) -> None:
-    """Run SessionSvc-1/2A/2B acceptance and clean every task-owned object."""
+    """Run SessionSvc-1/2A/2B/3A acceptance and clean every task-owned object."""
 
     url, suffix = _validate_task_url(raw_url)
     _assert_revision_graph()
@@ -1522,6 +2283,7 @@ def verify_current_session_service_postgresql(raw_url: str) -> None:
             SessionHmacKeyring(active_key_id="key_1", active_key_bytes=_KEY)
         )
         _verify_service_matrix(runtime, codec)
+        _verify_inventory_matrix(runtime, codec)
         acceptance_ok = True
     except Exception:
         acceptance_ok = False
@@ -1539,6 +2301,7 @@ def _success_lines() -> tuple[str, ...]:
         "current-session resolve/touch: passed",
         "session-bound CSRF bootstrap: passed",
         "same-origin session mutation guard: passed",
+        "owner-safe active-session inventory: passed",
         "lifecycle classification: passed",
         "transaction rollback: passed",
         "safe output: passed",
@@ -1550,16 +2313,16 @@ def _success_lines() -> tuple[str, ...]:
 def main(argv: Sequence[str] | None = None) -> int:
     arguments = tuple(sys.argv[1:] if argv is None else argv)
     if arguments:
-        print("SessionSvc-1/2A/2B PostgreSQL acceptance failed safely.")
+        print("SessionSvc-1/2A/2B/3A PostgreSQL acceptance failed safely.")
         return 2
     raw_url = os.environ.get("GMI_TEST_DATABASE_URL")
     if raw_url is None or not raw_url.strip():
-        print("SessionSvc-1/2A/2B PostgreSQL acceptance failed safely.")
+        print("SessionSvc-1/2A/2B/3A PostgreSQL acceptance failed safely.")
         return 2
     try:
         verify_current_session_service_postgresql(raw_url)
     except Exception:
-        print("SessionSvc-1/2A/2B PostgreSQL acceptance failed safely.")
+        print("SessionSvc-1/2A/2B/3A PostgreSQL acceptance failed safely.")
         return 1
     for line in _success_lines():
         print(line)

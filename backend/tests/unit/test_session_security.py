@@ -61,6 +61,10 @@ def test_package_exports_are_exact_ordered_and_secret_minimized() -> None:
         "SessionMutationOutcome",
         "SessionMutationRequestMetadata",
         "SessionMutationAuthorizationResult",
+        "OwnSessionInventoryService",
+        "OwnSessionInventoryOutcome",
+        "OwnApplicationSessionSummary",
+        "OwnSessionInventoryResult",
     ]
     for name in (
         "_SessionHmacKeyRecord",
@@ -72,6 +76,11 @@ def test_package_exports_are_exact_ordered_and_secret_minimized() -> None:
         "_SessionBoundCsrfTokenCodec",
         "_DecodedCsrfToken",
         "_TrustedOrigin",
+        "AuthenticatedApplicationSessionSummary",
+        "AuthenticatedPersistenceUnitOfWork",
+        "ApplicationSessionBrowserFamily",
+        "ApplicationSessionOperatingSystemFamily",
+        "_validate_project_and_mark_current",
     ):
         assert not hasattr(authentication, name)
 

@@ -866,17 +866,19 @@ OIDC/Auth0, AuthDB-4, BFF composition, and React account/session UX remain
 future. See the
 [G17C authority](docs/phase_6g_g17c_session_mutation_guard_runtime_foundation.md).
 
-Phase 6G-G17D freezes planning only for SessionSvc-3. It selects three bounded
-future runtimes: 3A owner-safe active-session inventory with exactly one current
+Phase 6G-G17D froze planning only for SessionSvc-3. It selected three bounded
+runtimes: 3A owner-safe active-session inventory with exactly one current
 marker, 3B current-session rotation with replacement-Cookie intent, and 3C
 logout/revoke-one-other/revoke-all orchestration. The exact six-path 3A contract
-is frozen by G17D as corrected by G17D.1, and Phase 6G-G17E is reserved for it,
-but G17E is not approved, implemented, or started. Future 3B/3C may use one
+is frozen by G17D as corrected by G17D.1. G17E implements and accepts that 3A
+contract; 3B/3C remain future and may use one
 guard-owned private digest/observation handoff, while future transport owns a
 strictly typed provider-neutral safe browser metadata record; neither direction
 exposes raw token, proof, digest, User-Agent, or IP data. G17D and G17D.1 are
-docs-only. The shipped application remains filesystem-backed and PostgreSQL-
-uncomposed at exact 30/30 with no SessionSvc-3, authentication Cookie, BFF
+closed docs-only authorities. G17E is an uncomposed backend foundation. The
+shipped application remains filesystem-backed and PostgreSQL-uncomposed at exact
+30/30 with no session-inventory route, authentication Cookie, BFF
 composition, Auth0, or OIDC behavior. See the
 [G17D authority](docs/phase_6g_g17d_session_svc_3_contract_freeze.md) and its
-[G17D.1 path correction](docs/phase_6g_g17d_1_session_svc_3a_path_allowlist_correction.md).
+[G17D.1 path correction](docs/phase_6g_g17d_1_session_svc_3a_path_allowlist_correction.md),
+then the [G17E runtime authority](docs/phase_6g_g17e_session_svc_3a_inventory_runtime_foundation.md).

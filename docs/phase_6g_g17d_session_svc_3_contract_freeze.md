@@ -751,3 +751,17 @@ Gate.
 
 After a truthful G17D closure, G17E may be eligible for separate user approval.
 No G17E implementation prompt is created by this slice.
+
+## 29. Later G17D.1 correction and G17E implementation relationship
+
+[G17D.1](phase_6g_g17d_1_session_svc_3a_path_allowlist_correction.md) later
+corrected only the 3A Python allowlist to four existing paths plus two new paths.
+[G17E](phase_6g_g17e_session_svc_3a_inventory_runtime_foundation.md) then
+implements and accepts Candidate B exactly within that corrected six-path
+authority. The public signatures, result matrix, one-resolution/one-clock/one-
+read sequence, explicit successful-read rollback, post-close validation, stable
+storage order, exactly-one current marker, timestamp parity, and privacy
+contracts frozen here remain authoritative. G17D itself remains a Closed docs-
+only slice; its historical non-approval language describes its decision time.
+SessionSvc-3B/3C, private mutation-material runtime, and safe browser metadata
+runtime remain future.

@@ -2923,12 +2923,12 @@ exactly 30 operations and 30 health capabilities.
 ## Phase 6G-G17D SessionSvc-3 contract-freeze relationship
 
 [Phase 6G-G17D](docs/phase_6g_g17d_session_svc_3_contract_freeze.md)
-is the current docs-only SessionSvc-3 decomposition and exact first-runtime
-contract authority. It selects three bounded future slices: 3A owner-safe active-
+is the closed docs-only SessionSvc-3 decomposition and exact first-runtime
+contract authority. It selected three bounded slices: 3A owner-safe active-
 session inventory with exactly one current marker, 3B current-session rotation
 with replacement-Cookie intent, and 3C logout/revoke-one-other/revoke-all
-orchestration. Phase 6G-G17E is reserved only for 3A and is not approved,
-implemented, or started. G17D also freezes a later guard-owned private mutation-
+orchestration. G17E later implements only 3A; 3B and 3C remain future. G17D also
+freezes a later guard-owned private mutation-
 material direction and transport-owned typed safe browser metadata direction
 without exposing proof/digest/token material or modifying any runtime. G17C
 remains Closed; SessionSvc-1/2A/2B remain implemented and uncomposed. Database
@@ -2938,8 +2938,25 @@ PostgreSQL-uncomposed 30-operation/30-capability application are unchanged.
 ## Phase 6G-G17D.1 SessionSvc-3A path-authority correction relationship
 
 [Phase 6G-G17D.1](docs/phase_6g_g17d_1_session_svc_3a_path_allowlist_correction.md)
-corrects only the future SessionSvc-3A path allowlist by adding the existing
+corrects only the SessionSvc-3A path allowlist by adding the existing
 mutation-guard export-test owner. The corrected G17E scope is six Python source/
-test paths: four existing plus two new. G17D Candidate B, the G17E reservation,
+test paths: four existing plus two new. G17D Candidate B, the G17E boundary,
 and every SessionSvc-3A API, execution, result, privacy, and security contract
-remain unchanged; G17E is still unapproved, unimplemented, and not started.
+remain unchanged. G17E later honors that corrected path authority exactly.
+
+## Phase 6G-G17E SessionSvc-3A runtime relationship
+
+[Phase 6G-G17E](docs/phase_6g_g17e_session_svc_3a_inventory_runtime_foundation.md)
+implements and accepts only the corrected SessionSvc-3A owner-safe active-session
+inventory foundation. The authentication package has eighteen ordered public
+exports. One public `CurrentSessionService.resolve` call gates one independent
+inventory clock and one owner-bound authenticated read UoW; a successful read is
+explicitly rolled back and validated only after close. Safe summaries preserve
+the storage order and expose exactly one service-derived current marker. G17E
+adds no inventory-owned mutation, commit, audit, migration, database object,
+configuration, dependency, API, Cookie, frontend, or WebExtension behavior.
+CurrentSessionService may still perform its existing touch. The service is
+uncomposed and not user-facing; the filesystem-backed current application stays
+at exactly 30 operations and 30 health capabilities. SessionSvc-3B/3C, private
+mutation-material runtime, safe browser metadata runtime, OIDC/Auth0/AuthDB-4,
+FastAPI BFF, Cookie transport, and React account/session UX remain future.

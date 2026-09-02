@@ -1003,3 +1003,15 @@ not rewrite G15's Model H, selected source portfolio, deployment direction,
 Gates, Auth0/OIDC/BFF sequence, or decision-time body. G17C remains Closed;
 SessionSvc-1/2A/2B remain implemented and uncomposed; the shipped application
 stays filesystem-backed and PostgreSQL-uncomposed at exact 30/30.
+
+## Later G17E SessionSvc-3A implementation relationship
+
+[G17E](phase_6g_g17e_session_svc_3a_inventory_runtime_foundation.md) later
+implements and accepts only G17D/G17D.1 SessionSvc-3A as an uncomposed provider-
+neutral backend foundation. It uses one public current-session resolution, one
+independent inventory observation, and one owner-bound summary read followed by
+explicit rollback and post-close validation. This does not rewrite G15's Model
+H, selected source portfolio, deployment direction, Gates, or Auth0/OIDC/BFF
+sequence. The current application remains filesystem-backed and PostgreSQL-
+uncomposed at exact 30/30; SessionSvc-3B/3C, AuthDB-4, Cookie transport, React
+account/session UX, and every hosted composition edge remain future.

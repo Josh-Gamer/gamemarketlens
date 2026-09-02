@@ -18,6 +18,12 @@ from game_market_intel.authentication.mutation_guard import (
     SessionMutationOutcome,
     SessionMutationRequestMetadata,
 )
+from game_market_intel.authentication.session_inventory import (
+    OwnApplicationSessionSummary,
+    OwnSessionInventoryOutcome,
+    OwnSessionInventoryResult,
+    OwnSessionInventoryService,
+)
 from game_market_intel.authentication.session_security import (
     ApplicationSessionTokenCodec,
     SessionHmacKeyring,
@@ -38,4 +44,8 @@ __all__ = [
     "SessionMutationOutcome",
     "SessionMutationRequestMetadata",
     "SessionMutationAuthorizationResult",
+    "OwnSessionInventoryService",
+    "OwnSessionInventoryOutcome",
+    "OwnApplicationSessionSummary",
+    "OwnSessionInventoryResult",
 ]

@@ -2810,7 +2810,7 @@ flowchart LR
     DB3["AuthDB-3<br/>implemented / uncomposed"] --> S1["G16Y SessionSvc-1<br/>implemented / uncomposed"]
     S1 --> S2A["G17A SessionSvc-2A<br/>implemented / uncomposed"]
     S2A --> S2B["G17C SessionSvc-2B<br/>implemented / uncomposed"]
-    S1 --> S3A["G17E reserved: 3A inventory<br/>unapproved"]
+    S1 --> S3A["G17E SessionSvc-3A inventory<br/>implemented / uncomposed"]
     S2B --> S3B["3B rotation<br/>future"]
     S2B --> S3C["3C revocations<br/>future"]
     S3A --> BFF["FastAPI BFF<br/>future"]
@@ -2826,5 +2826,11 @@ only with exactly one current marker. 3B/3C remain descriptive future mutation
 boundaries over one guard-owned private material path; proof/digest stay private.
 Future transport owns typed safe browser classification and 3B alone maps it to
 the existing persistence metadata contract. G17D creates no runtime or
-composition. Database head `g16v0011`, its catalog, and current 30/30 remain
-unchanged.
+composition. G17E later implements only the S1-to-S3A foundation: it calls the
+public resolver once, uses an independent inventory observation and one owner-
+bound read UoW, explicitly rolls a successful read back, closes the UoW, and
+only then validates/project summaries in the existing stable order with exactly
+one current marker. CurrentSessionService may retain its existing touch;
+SessionSvc-3A adds no inventory-owned mutation, commit, or audit. No edge from
+S3A to current FastAPI exists. Database head `g16v0011`, its catalog, and the
+filesystem-backed current 30/30 application remain unchanged.

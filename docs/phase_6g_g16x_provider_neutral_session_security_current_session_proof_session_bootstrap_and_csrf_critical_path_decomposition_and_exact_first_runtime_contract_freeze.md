@@ -844,3 +844,15 @@ future guard-owned private material path may serve 3B/3C without exposing proof/
 digest or performing a second current-session resolution. SessionSvc-1/2A/2B
 remain implemented and uncomposed; no G16X decision-time body or private-proof
 boundary is rewritten.
+
+## 38. Later G17E SessionSvc-3A implementation relationship
+
+[G17E](phase_6g_g17e_session_svc_3a_inventory_runtime_foundation.md) later
+implements only the corrected 3A inventory/current-marker contract. It consumes
+public `CurrentSessionService.resolve` exactly once and never accesses the
+private proof, digest, token codec, CSRF codec, or mutation material. Its owner-
+bound read uses an independent clock, explicit successful-read rollback, and
+post-close safe projection. G17E leaves SessionSvc-1/2A/2B behavior intact and
+uncomposed, adds no FastAPI/Cookie/browser edge, and does not rewrite G16X's
+decision-time Outcome B or private-proof boundary. SessionSvc-3B/3C remain
+future.
