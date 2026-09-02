@@ -791,3 +791,14 @@ uncomposed from the current application. SessionSvc-2 and SessionSvc-3 remain
 future, unapproved, unimplemented, and not started. This later relationship does
 not rewrite any G16X decision-time body or its six frozen implementation paths
 and seven public names.
+
+## 33. Later G16Z SessionSvc-2 decomposition relationship
+
+[G16Z](phase_6g_g16z_session_svc_2_private_current_session_proof_handoff_session_bound_csrf_and_same_origin_mutation_guard_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md)
+later preserves this document's governing Outcome B and further splits only
+SessionSvc-2. G16Y already implemented and closed SessionSvc-1. G16Z freezes
+future SessionSvc-2A private proof handoff plus session-bound CSRF bootstrap as
+the exact first future runtime candidate, with future SessionSvc-2B same-origin
+JSON mutation guarding as its bounded successor. Both remain unapproved,
+unimplemented, and not started; SessionSvc-3 remains future. This relationship
+does not change G16X's decision-time body or expose the private proof publicly.

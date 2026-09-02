@@ -1221,3 +1221,15 @@ uncomposed. G16H's decision-time Auth0/OIDC provider architecture and sequencing
 are not rewritten: browser Cookie behavior, session-bound CSRF, provider
 configuration/calls, FastAPI BFF composition, and React account/session UX all
 remain future.
+
+## Later G16Z SessionSvc-2 decomposition relationship
+
+[G16Z](phase_6g_g16z_session_svc_2_private_current_session_proof_handoff_session_bound_csrf_and_same_origin_mutation_guard_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md)
+later further decomposes G16H's broad CSRF node without rewriting this
+decision-time architecture. Future SessionSvc-2A preserves a separate CSRF key
+family, private session-bound `c1` derivation, and safe bootstrap. Future
+SessionSvc-2B preserves `X-GMI-CSRF`, Origin with Referer fallback, Fetch
+Metadata, exact JSON media type, and same-origin mutation policy. SameSite
+remains defense in depth. Both future runtimes remain unapproved,
+unimplemented, and not started; Auth0/OIDC, Cookie delivery, BFF composition,
+and React account/session UX remain future.

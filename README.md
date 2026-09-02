@@ -822,3 +822,12 @@ accepted but deliberately uncomposed and not user-facing. The shipped local
 application remains filesystem-backed at exact 30/30 with no usable login,
 authentication Cookie, CSRF, OIDC/Auth0, BFF, or React account/session UX. See
 the [G16Y authority](docs/phase_6g_g16y_provider_neutral_opaque_application_session_token_keyring_current_session_proof_touch_and_safe_session_context_runtime_foundation.md).
+
+Phase 6G-G16Z closes planning only for the next security boundary. Outcome B
+splits SessionSvc-2 into future 2A private proof handoff and session-bound CSRF
+bootstrap, then future 2B same-origin JSON mutation guarding. SessionSvc-2A is
+the exact first future runtime candidate; neither 2A nor 2B is approved,
+implemented, or started. The shipped local product remains filesystem-backed
+30/30, SessionSvc-1 remains implemented but uncomposed, and browser CSRF,
+authentication Cookie, Auth0/OIDC, and FastAPI BFF behavior remain future. See
+the [G16Z authority](docs/phase_6g_g16z_session_svc_2_private_current_session_proof_handoff_session_bound_csrf_and_same_origin_mutation_guard_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md).

@@ -2719,3 +2719,26 @@ There is deliberately no edge from G16Y to the current FastAPI graph. FastAPI
 still creates no PostgreSQL Engine/Session/UoW, uses no authentication Cookie or
 CSRF mechanism, and exposes no authentication/session route. The application
 remains filesystem-backed and PostgreSQL-uncomposed at exact 30/30.
+
+## G16Z selected-future SessionSvc-2 split — planning only
+
+[G16Z](phase_6g_g16z_session_svc_2_private_current_session_proof_handoff_session_bound_csrf_and_same_origin_mutation_guard_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md)
+selects Outcome B and further decomposes only the future SessionSvc-2 node. The
+selected-future graph is now:
+
+```mermaid
+flowchart LR
+    DB3["AuthDB-3 persistence<br/>Closed / implemented / uncomposed"] --> S1["G16Y SessionSvc-1<br/>implemented / accepted / uncomposed"]
+    S1 --> S2A["SessionSvc-2A proof + CSRF bootstrap<br/>future / unapproved"]
+    S2A --> S2B["SessionSvc-2B same-origin guard<br/>future / unapproved"]
+    S2B --> BFF["FastAPI BFF<br/>future / uncomposed"]
+    OIDC["OIDC Core + Auth0<br/>future / unconfigured"] --> BFF
+    BFF --> UX["React account/session UX<br/>future / unimplemented"]
+    S1 --> S3["SessionSvc-3 lifecycle<br/>future / unapproved"]
+    A4["AuthDB-4<br/>future"] -. "separate planning track" .-> S2A
+```
+
+This is a selected-future graph only. It adds no edge to the current application
+graph. SessionSvc-2A and SessionSvc-2B remain unapproved, unimplemented, and not
+started; current FastAPI remains filesystem-backed, PostgreSQL-uncomposed, and
+exact 30/30 with no authentication Cookie or CSRF enforcement.

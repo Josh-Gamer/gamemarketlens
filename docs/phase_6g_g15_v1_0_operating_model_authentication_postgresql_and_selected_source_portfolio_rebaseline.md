@@ -947,3 +947,14 @@ not rewrite G15's Model H, hosted-product, selected source portfolio, deployment
 Gate, Auth0/OIDC, BFF, Cookie/CSRF, or decision-time scope. SessionSvc-2,
 SessionSvc-3, AuthDB-4, and all current-application authentication composition
 remain future; the shipped application stays filesystem-backed at exact 30/30.
+
+## Later G16Z SessionSvc-2 planning relationship
+
+[G16Z](phase_6g_g16z_session_svc_2_private_current_session_proof_handoff_session_bound_csrf_and_same_origin_mutation_guard_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md)
+later closes planning only for Outcome B's split of SessionSvc-2 into future 2A
+private proof handoff/session-bound CSRF bootstrap and future 2B same-origin JSON
+mutation guarding. Only 2A is frozen as the exact first future runtime candidate;
+both remain unapproved and unimplemented. This prospective roadmap refinement
+does not rewrite G15's Model H, source portfolio, deployment, Gate, Auth0/OIDC,
+BFF, Cookie/CSRF, or decision-time body. The current product remains
+filesystem-backed and PostgreSQL-uncomposed at exact 30/30.

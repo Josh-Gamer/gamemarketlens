@@ -2845,3 +2845,15 @@ boundary is implemented and accepted but uncomposed. It changes no database,
 Alembic, persistence port/adapter/UoW, API, configuration, dependency, frontend,
 or WebExtension surface. SessionSvc-2 and SessionSvc-3 remain future; the
 application remains filesystem-backed and PostgreSQL-uncomposed at exact 30/30.
+
+## Phase 6G-G16Z SessionSvc-2 planning relationship
+
+[Phase 6G-G16Z](docs/phase_6g_g16z_session_svc_2_private_current_session_proof_handoff_session_bound_csrf_and_same_origin_mutation_guard_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md)
+is planning-only exact-contract authority. G16Y remains Closed and SessionSvc-1
+remains implemented, accepted, uncomposed, and not user-facing. G16Z selects
+Outcome B to split SessionSvc-2 into future 2A private proof handoff plus
+session-bound CSRF bootstrap and future 2B same-origin mutation guarding; only
+2A is frozen as the exact first future runtime candidate. Both remain
+unapproved, unimplemented, and not started. The proof remains private, and the
+current application remains filesystem-backed and PostgreSQL-uncomposed at
+exact 30 operations and 30 health capabilities with no current CSRF behavior.

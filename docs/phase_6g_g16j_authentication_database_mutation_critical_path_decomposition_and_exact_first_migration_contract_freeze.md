@@ -1236,3 +1236,14 @@ over existing pre-auth read-only and auth function-only UoWs. AuthDB-3
 persistence/database work remains Closed at `g16v0011`. G16Y composes no
 PostgreSQL object into FastAPI and changes no migration, persistence contract,
 role, grant, function, or schema. AuthDB-4 remains future and unstarted.
+
+## 50. Later G16Z SessionSvc-2 planning
+
+[G16Z](phase_6g_g16z_session_svc_2_private_current_session_proof_handoff_session_bound_csrf_and_same_origin_mutation_guard_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md)
+later freezes only a provider-neutral service contract: future SessionSvc-2A
+private proof handoff and CSRF bootstrap first, then future SessionSvc-2B request
+guarding. AuthDB-3 remains Closed at `g16v0011`; G16Y and G16Z implement no
+AuthDB-4 artifact. Service work and a separately approved AuthDB-4 planning
+track may proceed in parallel, but neither makes AuthDB-4 planned or implemented.
+No database, migration, FastAPI, Cookie, or browser-authentication behavior is
+added by G16Z.

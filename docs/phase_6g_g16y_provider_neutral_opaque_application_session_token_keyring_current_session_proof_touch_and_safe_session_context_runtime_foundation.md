@@ -339,3 +339,14 @@ feature branch remains local-only. No PR, merge commit, rebase, force push, tag,
 Release, asset, or metadata action belongs to this slice. Commit identities and
 push/read-back claims are intentionally recorded only after those events in the
 status correction.
+
+## 29. Later G16Z planning relationship
+
+[G16Z](phase_6g_g16z_session_svc_2_private_current_session_proof_handoff_session_bound_csrf_and_same_origin_mutation_guard_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md)
+later closes planning only for the SessionSvc-2 critical path. G16Y remains Pass
+and Closed. Its release of the request-scoped private proof before public
+`resolve()` returns was intentional, not a runtime defect. G16Z freezes a future
+same-package private handoff for SessionSvc-2A without changing G16Y behavior,
+public exports, or safe result types. SessionSvc-2A and SessionSvc-2B remain
+unapproved, unimplemented, and not started; no current CSRF, Cookie, BFF, or
+browser-authentication capability is added.
