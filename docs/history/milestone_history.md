@@ -29,6 +29,85 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G17C delivered
+
+G17C is **Closed as an accepted backend-only runtime-foundation slice**.
+Starting pushed `main` was
+`cc41e8dd1e8fe474248315ee1c6c1500cb481c08`, title
+`docs: record Phase 6G-G17B push status`, tree
+`df58e1387bd1b2705ba8d68ed1c7efb05fa99828`, sole parent G17B material
+`392bed1989b6d1676bafcf27cc899fa5978db4f1`. Native/direct/GitHub agreed and
+did not move before delivery. G17B's docs-only closure revalidated **Pass** and
+its Outcome A/five-Python-path contract remains governing.
+
+SessionSvc-2B is implemented, accepted, uncomposed and not user-facing. The
+original ten ordered authentication exports append exactly
+`SessionMutationGuard`, `SessionMutationOutcome`,
+`SessionMutationRequestMetadata`, and `SessionMutationAuthorizationResult`.
+The sole new private record is `_TrustedOrigin`; existing proof and c1 seams
+remain private. The implementation enforces the frozen strict trusted-origin,
+Origin/Referer, Fetch Metadata, method, parameter-free JSON, value-bound,
+metadata-first, one-resolution/one-clock/one-verify, closed-result, Cookie, and
+privacy contracts.
+
+Material `652e12b604612cc6cc8113ec345ca19f5f0eddfe`, title
+`feat: add session mutation guard`, tree
+`da6340c5f81260bc525679dd39d50d8bfcfdba10`, sole parent the starting commit,
+has exact 16-path `2443/5` scope:
+
+```text
+AGENTS.md
+README.md
+backend/README.md
+backend/src/game_market_intel/authentication/__init__.py
+backend/src/game_market_intel/authentication/mutation_guard.py
+backend/tests/integration/test_current_session_service_postgresql.py
+backend/tests/unit/test_session_mutation_guard.py
+backend/tests/unit/test_session_security.py
+docs/architecture.md
+docs/phase_6g_g15_v1_0_operating_model_authentication_postgresql_and_selected_source_portfolio_rebaseline.md
+docs/phase_6g_g16h_managed_oidc_provider_selection_verified_email_self_registration_opaque_session_cookie_csrf_and_account_lifecycle_architecture_freeze.md
+docs/phase_6g_g16x_provider_neutral_session_security_current_session_proof_session_bootstrap_and_csrf_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md
+docs/phase_6g_g16z_session_svc_2_contract_freeze.md
+docs/phase_6g_g17a_session_svc_2a_csrf_bootstrap_runtime_foundation.md
+docs/phase_6g_g17b_session_svc_2b_contract_freeze.md
+docs/phase_6g_g17c_session_mutation_guard_runtime_foundation.md
+```
+
+The exact new-guard unit, focused, clean-full, and hostile-full counts were
+236, 578, 3191, and 3191 passed; both full runs reported the same 18 known
+Alembic warnings. `pip check`, all-282-file Ruff format/lint, and strict
+261-file mypy passed. Clean and hostile Offline CLI each passed 7 paths,
+8 outputs, fixture-only authority, active outbound guard, and 0 provider calls;
+both external roots were cleaned. Alembic stayed byte-identical at one root,
+one `g16v0011` head, and 11 revisions with bidirectional offline SQL clean.
+
+The unchanged PostgreSQL 18.6 verifier and extended G17C integration each
+passed separately with `mandatory skips: 0` and cleanup. Foundation inventory
+remains 11/6/69/31/25/13 with ACL/EXECUTE 27/11. The task container was removed.
+Absent and valid-unreachable `GMI_DATABASE_URL` matrices each preserved exact
+30/30 with zero Engine, connection, migration, auth/session route, or guard
+construction. There is zero migration/database/config/dependency/API/frontend/
+WebExtension delta, zero live provider request, and no unclean output root.
+
+The material commit was fast-forwarded and pushed only to `main`. Native fetch,
+local/tracking/FETCH_HEAD/direct/GitHub read-back agreed at the material commit
+and `0/0`; GitHub reported 16 files. The feature branch remains local-only;
+remote branch and PR are absent; all worktrees were clean. Fixed v0.9 tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and Release `370723421` title,
+published/non-draft/non-prerelease/latest state, and zero assets are unchanged.
+
+FastAPI still exposes no authentication/session/CSRF route. No browser Cookie
+is read, written, replaced or cleared. Complete browser CSRF protection is not
+shipped. Frontend/WebExtension/browser/real-Chrome/native-download/BFF-
+penetration/OIDC/Auth0/email/live-provider/hosted-deployment/managed-production-
+PostgreSQL/backup/PITR/Gate-2 work is **OMITTED — NOT PASSED**. SessionSvc-3,
+OIDC, Auth0, AuthDB-4, BFF, and React remain future.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G17B delivered
 
 G17B is **Closed as a docs-only exact-contract planning slice**. Starting pushed

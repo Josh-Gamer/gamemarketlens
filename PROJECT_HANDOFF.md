@@ -10,6 +10,105 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G17C — SessionSvc-2B Mutation Guard Runtime Foundation
+
+Phase 6G-G17C is **Closed as an accepted backend-only runtime-foundation
+slice**. It started from pushed `main`
+`cc41e8dd1e8fe474248315ee1c6c1500cb481c08`, title
+`docs: record Phase 6G-G17B push status`, tree
+`df58e1387bd1b2705ba8d68ed1c7efb05fa99828`, sole parent G17B material
+`392bed1989b6d1676bafcf27cc899fa5978db4f1`. Native/direct/GitHub authority
+agreed before work and did not move before delivery. G17B closure was
+revalidated **Pass**; its Outcome A and exact five-Python-path contract remain
+governing.
+
+SessionSvc-2B is implemented, accepted, uncomposed and not user-facing. The
+authentication package now retains the original ten exports in order and
+appends exactly `SessionMutationGuard`, `SessionMutationOutcome`,
+`SessionMutationRequestMetadata`, and `SessionMutationAuthorizationResult`.
+`_TrustedOrigin` is the sole new private record; the existing private current-
+session proof and c1 codec remain private. The guard implements strict HTTPS
+trusted-origin parsing, authoritative Origin with Referer-only-when-absent
+fallback, exact `same-origin` Fetch Metadata, case-sensitive method policy,
+parameter-free `application/json`, bounded selected values, metadata-first
+rejection, one private session resolution, one guard clock, at most one c1
+verification, closed outcomes, exact Cookie dispositions, and generic privacy-
+safe failure behavior.
+
+Material `652e12b604612cc6cc8113ec345ca19f5f0eddfe`, title
+`feat: add session mutation guard`, tree
+`da6340c5f81260bc525679dd39d50d8bfcfdba10`, sole parent the starting commit,
+has exact 16-path `2443/5` scope: 3 existing Python files modified, 2 Python
+files created, and 11 documentation/current-authority paths:
+
+```text
+AGENTS.md
+README.md
+backend/README.md
+backend/src/game_market_intel/authentication/__init__.py
+backend/src/game_market_intel/authentication/mutation_guard.py
+backend/tests/integration/test_current_session_service_postgresql.py
+backend/tests/unit/test_session_mutation_guard.py
+backend/tests/unit/test_session_security.py
+docs/architecture.md
+docs/phase_6g_g15_v1_0_operating_model_authentication_postgresql_and_selected_source_portfolio_rebaseline.md
+docs/phase_6g_g16h_managed_oidc_provider_selection_verified_email_self_registration_opaque_session_cookie_csrf_and_account_lifecycle_architecture_freeze.md
+docs/phase_6g_g16x_provider_neutral_session_security_current_session_proof_session_bootstrap_and_csrf_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md
+docs/phase_6g_g16z_session_svc_2_contract_freeze.md
+docs/phase_6g_g17a_session_svc_2a_csrf_bootstrap_runtime_foundation.md
+docs/phase_6g_g17b_session_svc_2b_contract_freeze.md
+docs/phase_6g_g17c_session_mutation_guard_runtime_foundation.md
+```
+
+The new guard unit matrix passed `236` tests; the focused authentication and
+persistence suite passed `578`. Full clean pytest passed `3191` with 18 known
+Alembic warnings, and the exact seven-variable hostile run also passed `3191`
+with the same 18 warnings. `pip check` reported no broken requirements; full
+Ruff reported 282 files formatted and all checks passed; strict mypy reported
+no issues in 261 source files. Clean and hostile canonical Offline CLI each
+proved 7 paths, 8 outputs, mock/fixture-only authority, active outbound guard,
+and 0 provider calls, then both external GUID-scoped roots were removed.
+
+Alembic remains byte-identical at one root, one `g16v0011` head, and 11
+revisions; full offline upgrade and downgrade SQL passed. The unchanged
+PostgreSQL 18.6 foundation verifier passed its complete security/lifecycle
+matrix with `mandatory skips: 0` and cleanup. The extended G17C SessionSvc
+integration separately passed stored-session same-origin authorization,
+metadata-first zero-database rejection, session/c1 lifecycle, exact call/UoW,
+rollback, safe-output, database/audit secret-absence, `mandatory skips: 0`, and
+cleanup. The task container was removed. Database inventory remains
+11 revisions / 6 business tables / 69 columns / 31 indexes / 25 policies / 13
+production functions, with ACL/EXECUTE counts 27/11.
+
+With `GMI_DATABASE_URL` absent and syntactically valid but unreachable, current
+FastAPI stayed exactly 30 operations and 30 health capabilities, with zero
+Engine construction, database connection, migration, auth/session route, or
+guard construction. FastAPI still exposes no authentication/session/CSRF route.
+No browser Cookie is read, written, replaced or cleared. Complete browser CSRF
+protection is not shipped. There is zero migration/database/configuration/
+dependency/API/frontend/WebExtension delta and zero live provider request.
+
+The material commit was fast-forwarded and pushed only to `main`. Fresh native
+fetch, local `main`, `origin/main`, `FETCH_HEAD`, direct remote, and GitHub all
+read back the material SHA/tree/title/parent at `0/0`; GitHub reported the exact
+16 files. The feature branch remains local-only at the material commit; the
+remote feature branch and pull request are absent. All worktrees were clean.
+
+Fixed annotated tag `v0.9-provider-neutral-game-research` remains tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled to
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`. Release `370723421`,
+`v0.9 — Provider-Neutral Game Research`, remains published, non-draft,
+non-prerelease, latest, and has zero custom assets.
+
+Frontend/Vitest/build, WebExtension checks/build, browser acceptance, real
+Chrome, native download, complete browser CSRF protection, BFF penetration,
+OIDC/Auth0/email, live provider/source/model, hosted deployment, managed
+production PostgreSQL, backup/restore/PITR, and Gate 2 are **OMITTED — NOT
+PASSED**. SessionSvc-3/OIDC/Auth0/AuthDB-4/BFF/React remain future.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G17B — SessionSvc-2B Exact Contract Freeze
 
 Phase 6G-G17B is **Closed as a docs-only exact-contract planning slice**. It
