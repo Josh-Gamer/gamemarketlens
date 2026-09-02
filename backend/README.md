@@ -228,3 +228,14 @@ metadata-first ordering, one private session resolution, and at most one guard
 clock/c1 verification. The exhaustive future runtime/test scope is five paths;
 the current Python, tests, database, configuration, and API are unchanged.
 SessionSvc-2B remains unapproved, unimplemented, uncomposed, and not user-facing.
+
+[G17C](../docs/phase_6g_g17c_session_mutation_guard_runtime_foundation.md)
+implements exactly that five-path SessionSvc-2B foundation. The authentication
+package now exposes fourteen ordered safe public names and adds one strict,
+provider-neutral guard over the existing private proof and c1 seams. Metadata
+preflight remains ahead of session work, and only an authenticated proof reaches
+one guard clock read and one c1 verification. The implementation is accepted
+but uncomposed: FastAPI imports and constructs no guard, opens no PostgreSQL
+connection for it, and exposes no authentication/session route. The current
+application remains filesystem-backed 30/30; browser Cookie delivery, complete
+CSRF enforcement, SessionSvc-3, OIDC/Auth0, AuthDB-4, and BFF remain future.

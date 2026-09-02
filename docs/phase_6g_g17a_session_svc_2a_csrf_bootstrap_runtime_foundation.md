@@ -295,3 +295,12 @@ guard. It reuses G17A's same-package private proof resolution and private c1
 codec without changing either source file or exposing either seam. G17A remains
 Closed and uncomposed; G17B is docs-only, and SessionSvc-2B runtime, BFF/Cookie
 transport, routes, and browser enforcement remain unapproved and unimplemented.
+
+## 30. Later G17C SessionSvc-2B implementation relationship
+
+[G17C](phase_6g_g17c_session_mutation_guard_runtime_foundation.md) later
+implements and accepts the exact G17B guard while reusing G17A's private proof
+resolution and private c1 codec without changing either protected source file.
+G17A remains Closed and uncomposed. SessionSvc-1, SessionSvc-2A, and
+SessionSvc-2B are backend foundations only; FastAPI/Cookie/browser composition,
+complete browser CSRF protection, and SessionSvc-3 remain future.

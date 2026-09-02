@@ -820,3 +820,14 @@ future provider-neutral guard. The existing proof resolution and c1 codec remain
 private; no proof, raw session material, framework request, storage surface, or
 database object is added. G17B is docs-only, so SessionSvc-2B runtime,
 SessionSvc-3, and FastAPI/Cookie/browser composition remain future.
+
+## 36. Later G17C SessionSvc-2B implementation relationship
+
+[G17C](phase_6g_g17c_session_mutation_guard_runtime_foundation.md) later
+implements and accepts the exact second SessionSvc-2 sub-slice under G16X's
+governing Outcome B. SessionSvc-1, SessionSvc-2A, and SessionSvc-2B are now
+implemented but remain uncomposed and not user-facing. The trusted-origin
+record, current-session proof, and c1 codec stay private, and no database,
+configuration, FastAPI, Cookie, frontend, or WebExtension edge is added.
+SessionSvc-3 and complete browser CSRF protection remain future; this later
+relationship does not rewrite G16X's decision-time decomposition.

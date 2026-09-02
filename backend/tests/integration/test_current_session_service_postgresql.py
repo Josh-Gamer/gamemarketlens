@@ -1,4 +1,4 @@
-"""Explicit PostgreSQL acceptance for uncomposed SessionSvc-1 and SessionSvc-2A."""
+"""Explicit PostgreSQL acceptance for uncomposed SessionSvc-1 through 2B."""
 
 from __future__ import annotations
 
@@ -29,6 +29,8 @@ from game_market_intel.authentication import (
     CurrentSessionService,
     SessionCsrfBootstrapService,
     SessionHmacKeyring,
+    SessionMutationGuard,
+    SessionMutationRequestMetadata,
 )
 from game_market_intel.storage.auth import (
     AuthPersistenceGateway,
@@ -893,6 +895,273 @@ def _verify_service_matrix(
         forbidden_text=(bootstrap_token, expected_csrf_token, "csrf_1"),
     )
 
+    mutation_audit_before: int
+    with runtime.admin_engine.connect() as connection:
+        mutation_audit_before = int(
+            connection.execute(
+                text(
+                    "SELECT count(*) FROM gmi.security_audit_events "
+                    "WHERE application_session_id = :session_id"
+                ),
+                {"session_id": bootstrap_session},
+            ).scalar_one()
+        )
+
+    def mutation_request(
+        *,
+        origin: str | None = "https://app.example.test",
+        csrf_token: str = expected_csrf_token,
+        session_cookie: str | None = bootstrap_token,
+        correlation_id: UUID = UUID(int=12030),
+    ) -> SessionMutationRequestMetadata:
+        return SessionMutationRequestMetadata(
+            method="POST",
+            origin=origin,
+            referer=None,
+            sec_fetch_site="same-origin",
+            content_type="application/json",
+            csrf_token=csrf_token,
+            session_cookie=session_cookie,
+            correlation_id=correlation_id,
+        )
+
+    def mutation_guard(
+        *,
+        pre_auth_factory: _PreAuthFactory,
+        auth_factory: _AuthFactory,
+        csrf_keyring: CsrfHmacKeyring | None = None,
+        clock_calls: list[str],
+        event_id: UUID,
+    ) -> SessionMutationGuard:
+        current, _ = _service(
+            codec,
+            factories,
+            event_id,
+            auth_factory=auth_factory,
+            pre_auth_factory=pre_auth_factory,
+        )
+
+        def guard_clock() -> datetime:
+            clock_calls.append("clock")
+            return _NOW
+
+        return SessionMutationGuard(
+            current,
+            csrf_keyring=csrf_keyring
+            or CsrfHmacKeyring(
+                active_key_id="csrf_1",
+                active_key_bytes=b"\x02" * 32,
+            ),
+            expected_origin="https://app.example.test",
+            clock=guard_clock,
+        )
+
+    mutation_pre_auth = _PreAuthFactory(factories.pre_auth)
+    mutation_auth = _AuthFactory(factories.auth)
+    mutation_clock: list[str] = []
+    authorized = mutation_guard(
+        pre_auth_factory=mutation_pre_auth,
+        auth_factory=mutation_auth,
+        clock_calls=mutation_clock,
+        event_id=UUID(int=11030),
+    ).authorize(mutation_request())
+    if (
+        authorized.outcome != "authorized"
+        or authorized.cookie_disposition != "retain_cookie"
+        or authorized.context is None
+        or authorized.context.session_id != bootstrap_session
+        or mutation_pre_auth.calls != 1
+        or len(mutation_auth.instances) != 1
+        or mutation_clock != ["clock"]
+    ):
+        raise _AcceptanceFailure()
+    mutation_uow = mutation_auth.instances[0]
+    if mutation_uow.commits != 1 or mutation_uow.rollbacks != 0:
+        raise _AcceptanceFailure()
+
+    preflight_pre_auth = _PreAuthFactory(factories.pre_auth)
+    preflight_auth = _AuthFactory(factories.auth)
+    preflight_clock: list[str] = []
+    preflight = mutation_guard(
+        pre_auth_factory=preflight_pre_auth,
+        auth_factory=preflight_auth,
+        clock_calls=preflight_clock,
+        event_id=UUID(int=11031),
+    ).authorize(mutation_request(origin="https://foreign.example.test"))
+    if (
+        preflight.outcome != "rejected"
+        or preflight.cookie_disposition != "no_cookie_action"
+        or preflight.context is not None
+        or preflight_pre_auth.calls != 0
+        or preflight_auth.instances
+        or preflight_clock
+    ):
+        raise _AcceptanceFailure()
+
+    for cookie, expected_outcome, expected_cookie in (
+        (None, "anonymous", "no_cookie_action"),
+        ("malformed-selected-cookie", "invalid_session", "clear_cookie"),
+    ):
+        non_auth_pre_auth = _PreAuthFactory(factories.pre_auth)
+        non_auth_auth = _AuthFactory(factories.auth)
+        non_auth_clock: list[str] = []
+        non_auth = mutation_guard(
+            pre_auth_factory=non_auth_pre_auth,
+            auth_factory=non_auth_auth,
+            clock_calls=non_auth_clock,
+            event_id=UUID(int=11032),
+        ).authorize(mutation_request(session_cookie=cookie))
+        if (
+            non_auth.outcome != expected_outcome
+            or non_auth.cookie_disposition != expected_cookie
+            or non_auth.context is not None
+            or non_auth_pre_auth.calls != 0
+            or non_auth_auth.instances
+            or non_auth_clock
+        ):
+            raise _AcceptanceFailure()
+
+    for marker, expected_outcome, expected_cookie in (
+        (5, "invalid_session", "clear_cookie"),
+        (6, "invalid_session", "clear_cookie"),
+        (7, "invalid_session", "clear_cookie"),
+        (8, "account_unavailable", "clear_cookie"),
+        (9, "deletion_pending", "clear_cookie"),
+        (10, "account_unavailable", "clear_cookie"),
+    ):
+        state_token, _digest, _session_id = tokens[marker]
+        state_pre_auth = _PreAuthFactory(factories.pre_auth)
+        state_auth = _AuthFactory(factories.auth)
+        state_clock: list[str] = []
+        state = mutation_guard(
+            pre_auth_factory=state_pre_auth,
+            auth_factory=state_auth,
+            clock_calls=state_clock,
+            event_id=UUID(int=11100 + marker),
+        ).authorize(
+            mutation_request(
+                session_cookie=state_token,
+                correlation_id=UUID(int=12100 + marker),
+            )
+        )
+        if (
+            state.outcome != expected_outcome
+            or state.cookie_disposition != expected_cookie
+            or state.context is not None
+            or state_pre_auth.calls != 1
+            or state_auth.instances
+            or state_clock
+        ):
+            raise _AcceptanceFailure()
+
+    def unavailable_pre_auth() -> PostgresqlPreAuthPersistenceUnitOfWork:
+        raise RuntimeError("synthetic unavailable pre-auth")
+
+    unavailable_current = CurrentSessionService(
+        codec,
+        pre_auth_uow_factory=unavailable_pre_auth,
+        auth_uow_factory=lambda: PostgresqlAuthPersistenceUnitOfWork(factories.auth),
+        clock=lambda: _NOW,
+        uuid_factory=lambda: UUID(int=11200),
+    )
+    unavailable_clock: list[str] = []
+
+    def unavailable_guard_clock() -> datetime:
+        unavailable_clock.append("clock")
+        return _NOW
+
+    unavailable = SessionMutationGuard(
+        unavailable_current,
+        csrf_keyring=CsrfHmacKeyring(
+            active_key_id="csrf_1",
+            active_key_bytes=b"\x02" * 32,
+        ),
+        expected_origin="https://app.example.test",
+        clock=unavailable_guard_clock,
+    ).authorize(mutation_request(correlation_id=UUID(int=12200)))
+    if (
+        unavailable.outcome != "service_unavailable"
+        or unavailable.cookie_disposition != "retain_cookie"
+        or unavailable.context is not None
+        or unavailable_clock
+    ):
+        raise _AcceptanceFailure()
+
+    other_token, _other_digest, _other_session = tokens[2]
+    wrong_bootstrap_service, _ = _service(codec, factories, UUID(int=11300))
+    wrong_csrf = (
+        SessionCsrfBootstrapService(
+            wrong_bootstrap_service,
+            csrf_keyring=CsrfHmacKeyring(
+                active_key_id="csrf_1",
+                active_key_bytes=b"\x02" * 32,
+            ),
+        )
+        .bootstrap(other_token, correlation_id=UUID(int=12300))
+        .csrf_token
+    )
+    if wrong_csrf is None:
+        raise _AcceptanceFailure()
+
+    expired_keyring = CsrfHmacKeyring(
+        active_key_id="new",
+        active_key_bytes=b"n" * 32,
+        retiring_keys=(("csrf_1", b"\x02" * 32, _NOW - timedelta(days=31)),),
+    )
+    for csrf_value, selected_keyring in (
+        ("x" * len(expected_csrf_token), None),
+        (wrong_csrf, None),
+        (expected_csrf_token, expired_keyring),
+    ):
+        denied_pre_auth = _PreAuthFactory(factories.pre_auth)
+        denied_auth = _AuthFactory(factories.auth)
+        denied_clock: list[str] = []
+        denied = mutation_guard(
+            pre_auth_factory=denied_pre_auth,
+            auth_factory=denied_auth,
+            csrf_keyring=selected_keyring,
+            clock_calls=denied_clock,
+            event_id=UUID(int=11400 + len(denied_auth.instances)),
+        ).authorize(mutation_request(csrf_token=csrf_value))
+        if (
+            denied.outcome != "rejected"
+            or denied.cookie_disposition != "retain_cookie"
+            or denied.context is not None
+            or denied_pre_auth.calls != 1
+            or len(denied_auth.instances) != 1
+            or denied_clock != ["clock"]
+            or denied_auth.instances[0].commits != 1
+            or denied_auth.instances[0].rollbacks != 0
+        ):
+            raise _AcceptanceFailure()
+
+    with runtime.admin_engine.connect() as connection:
+        mutation_audit_after = int(
+            connection.execute(
+                text(
+                    "SELECT count(*) FROM gmi.security_audit_events "
+                    "WHERE application_session_id = :session_id"
+                ),
+                {"session_id": bootstrap_session},
+            ).scalar_one()
+        )
+    if mutation_audit_after != mutation_audit_before:
+        raise _AcceptanceFailure()
+    _assert_material_absent_from_database(
+        runtime.admin_engine,
+        forbidden_bytes=(
+            bootstrap_raw,
+            b"\x02" * 32,
+            expected_csrf_hmac,
+        ),
+        forbidden_text=(
+            bootstrap_token,
+            expected_csrf_token,
+            wrong_csrf,
+            "csrf_1",
+        ),
+    )
+
     for marker in (5, 6, 7, 8, 9, 10):
         invalid_token, _digest, _session_id = tokens[marker]
         invalid_service, invalid_auth_factory = _service(
@@ -1227,7 +1496,7 @@ def _cleanup(
 
 
 def verify_current_session_service_postgresql(raw_url: str) -> None:
-    """Run SessionSvc-1/2A acceptance and clean every task-owned object."""
+    """Run SessionSvc-1/2A/2B acceptance and clean every task-owned object."""
 
     url, suffix = _validate_task_url(raw_url)
     _assert_revision_graph()
@@ -1269,6 +1538,7 @@ def _success_lines() -> tuple[str, ...]:
         "session token/digest boundary: passed",
         "current-session resolve/touch: passed",
         "session-bound CSRF bootstrap: passed",
+        "same-origin session mutation guard: passed",
         "lifecycle classification: passed",
         "transaction rollback: passed",
         "safe output: passed",
@@ -1280,16 +1550,16 @@ def _success_lines() -> tuple[str, ...]:
 def main(argv: Sequence[str] | None = None) -> int:
     arguments = tuple(sys.argv[1:] if argv is None else argv)
     if arguments:
-        print("SessionSvc-1/2A PostgreSQL acceptance failed safely.")
+        print("SessionSvc-1/2A/2B PostgreSQL acceptance failed safely.")
         return 2
     raw_url = os.environ.get("GMI_TEST_DATABASE_URL")
     if raw_url is None or not raw_url.strip():
-        print("SessionSvc-1/2A PostgreSQL acceptance failed safely.")
+        print("SessionSvc-1/2A/2B PostgreSQL acceptance failed safely.")
         return 2
     try:
         verify_current_session_service_postgresql(raw_url)
     except Exception:
-        print("SessionSvc-1/2A PostgreSQL acceptance failed safely.")
+        print("SessionSvc-1/2A/2B PostgreSQL acceptance failed safely.")
         return 1
     for line in _success_lines():
         print(line)

@@ -1255,3 +1255,14 @@ absent fallback, exact `same-origin` Fetch Metadata, parameter-free
 metadata-first order avoids malformed/cross-origin database touch without making
 the public result a session oracle. This is docs-only; Cookie delivery, BFF,
 OIDC/Auth0, routes, and complete browser CSRF protection remain future.
+
+## Later G17C SessionSvc-2B implementation relationship
+
+[G17C](phase_6g_g17c_session_mutation_guard_runtime_foundation.md) later
+implements and accepts the exact provider-neutral same-origin JSON mutation
+guard frozen by G17B. The implemented conjunction remains metadata-first and
+uses the existing private proof and c1 seams, but is deliberately uncomposed.
+G16H's decision-time Auth0/OIDC architecture and SameSite defense-in-depth role
+are unchanged. Browser Cookie delivery, BFF request/response integration,
+OIDC/Auth0 configuration and calls, React account/session UX, and complete
+browser CSRF protection remain future.

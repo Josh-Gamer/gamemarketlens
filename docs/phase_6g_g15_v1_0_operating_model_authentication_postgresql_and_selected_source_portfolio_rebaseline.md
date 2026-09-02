@@ -980,3 +980,14 @@ acceptance decisions without changing G15's Model H, source portfolio,
 deployment, Gates, Auth0/OIDC/BFF sequence, or decision-time body. SessionSvc-2B
 runtime and every current-application authentication edge remain future; the
 shipped application stays filesystem-backed at exact 30/30.
+
+## Later G17C SessionSvc-2B implementation relationship
+
+[G17C](phase_6g_g17c_session_mutation_guard_runtime_foundation.md) later
+implements and accepts exactly G17B's provider-neutral mutation-guard contract.
+This bounded roadmap advancement does not rewrite G15's Model H, selected source
+portfolio, deployment direction, Gates, Auth0/OIDC/BFF sequence, or
+decision-time body. The guard remains uncomposed and not user-facing; complete
+browser CSRF protection, SessionSvc-3, AuthDB-4, and all current-application
+authentication composition remain future. The shipped application stays
+filesystem-backed and PostgreSQL-uncomposed at exact 30/30.

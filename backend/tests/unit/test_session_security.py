@@ -57,6 +57,10 @@ def test_package_exports_are_exact_ordered_and_secret_minimized() -> None:
         "CsrfHmacKeyring",
         "SessionCsrfBootstrapService",
         "SessionCsrfBootstrapResult",
+        "SessionMutationGuard",
+        "SessionMutationOutcome",
+        "SessionMutationRequestMetadata",
+        "SessionMutationAuthorizationResult",
     ]
     for name in (
         "_SessionHmacKeyRecord",
@@ -67,6 +71,7 @@ def test_package_exports_are_exact_ordered_and_secret_minimized() -> None:
         "_CsrfHmacKeyRecord",
         "_SessionBoundCsrfTokenCodec",
         "_DecodedCsrfToken",
+        "_TrustedOrigin",
     ):
         assert not hasattr(authentication, name)
 

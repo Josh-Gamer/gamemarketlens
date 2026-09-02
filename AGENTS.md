@@ -2906,3 +2906,16 @@ private proof/c1, call-count, outcome, Cookie-disposition, privacy, five-path,
 and future acceptance boundaries. G17B is docs-only: SessionSvc-2B runtime
 remains unapproved, unimplemented, uncomposed, not started, and not user-facing.
 The application remains filesystem-backed and PostgreSQL-uncomposed at 30/30.
+
+## Phase 6G-G17C SessionSvc-2B runtime relationship
+
+[Phase 6G-G17C](docs/phase_6g_g17c_session_mutation_guard_runtime_foundation.md)
+implements and accepts exactly G17B's provider-neutral same-origin session-bound
+mutation guard. The authentication package now has fourteen ordered public
+exports while the trusted-origin, current-session proof, and c1 codec remain
+private. G17C is deliberately uncomposed and not user-facing: it adds no
+database object, migration, verifier, configuration, dependency, FastAPI route,
+Cookie transport, frontend, or WebExtension behavior. Complete browser CSRF
+protection, SessionSvc-3, OIDC/Auth0, AuthDB-4, and BFF composition remain
+future. The current product stays filesystem-backed and PostgreSQL-uncomposed at
+exactly 30 operations and 30 health capabilities.

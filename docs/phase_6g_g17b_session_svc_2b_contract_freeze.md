@@ -609,3 +609,14 @@ main-only push. There is no pull request, remote feature branch, merge commit,
 rebase, squash, force push, tag, Release, asset, or repository-metadata action.
 This authority document records no future commit identity or pre-delivery success
 claim.
+
+## 32. Later G17C implementation relationship
+
+[G17C](phase_6g_g17c_session_mutation_guard_runtime_foundation.md) later
+implements and accepts exactly this frozen five-Python-path contract after its
+mandatory runtime, PostgreSQL, 30/30, and static gates pass. G17B remains the
+docs-only contract-freeze authority and its decision-time statements remain
+historically true. The guard is uncomposed and not user-facing: no database,
+migration, verifier, dependency, configuration, FastAPI route, Cookie transport,
+frontend, or WebExtension behavior is added. Complete browser CSRF protection,
+SessionSvc-3, OIDC/Auth0, AuthDB-4, and BFF composition remain future.

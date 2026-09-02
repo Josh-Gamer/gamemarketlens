@@ -12,6 +12,12 @@ from game_market_intel.authentication.current_session import (
     CurrentSessionService,
     SafeAuthenticatedSessionContext,
 )
+from game_market_intel.authentication.mutation_guard import (
+    SessionMutationAuthorizationResult,
+    SessionMutationGuard,
+    SessionMutationOutcome,
+    SessionMutationRequestMetadata,
+)
 from game_market_intel.authentication.session_security import (
     ApplicationSessionTokenCodec,
     SessionHmacKeyring,
@@ -28,4 +34,8 @@ __all__ = [
     "CsrfHmacKeyring",
     "SessionCsrfBootstrapService",
     "SessionCsrfBootstrapResult",
+    "SessionMutationGuard",
+    "SessionMutationOutcome",
+    "SessionMutationRequestMetadata",
+    "SessionMutationAuthorizationResult",
 ]

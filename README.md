@@ -853,3 +853,15 @@ unapproved, unimplemented, uncomposed, and not user-facing; the shipped product
 remains filesystem-backed 30/30 with no authentication Cookie, BFF guard, or
 complete browser CSRF protection. See the
 [G17B authority](docs/phase_6g_g17b_session_svc_2b_contract_freeze.md).
+
+Phase 6G-G17C implements and accepts exactly the frozen SessionSvc-2B
+provider-neutral mutation guard. It applies strict same-origin, Fetch Metadata,
+method, parameter-free JSON, current-session proof, and proof-bound c1 policy in
+the frozen metadata-first order with closed outcomes and Cookie dispositions.
+The guard remains a backend foundation only: current FastAPI does not import or
+construct it, and the shipped product stays filesystem-backed and
+PostgreSQL-uncomposed at exact 30/30. There is still no authentication Cookie,
+browser mutation integration, or complete browser CSRF protection. SessionSvc-3,
+OIDC/Auth0, AuthDB-4, BFF composition, and React account/session UX remain
+future. See the
+[G17C authority](docs/phase_6g_g17c_session_mutation_guard_runtime_foundation.md).

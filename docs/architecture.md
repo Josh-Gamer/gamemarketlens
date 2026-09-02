@@ -2776,3 +2776,26 @@ work; denied mutations return no authenticated context. This is a docs-only
 contract freeze with no new edge to the current FastAPI graph. SessionSvc-2B
 runtime and all BFF/Cookie/browser composition remain future; current 30/30 is
 unchanged.
+
+## G17C implemented SessionSvc-2B boundary
+
+[G17C](phase_6g_g17c_session_mutation_guard_runtime_foundation.md) implements
+and accepts the frozen provider-neutral guard without adding an edge to the
+current FastAPI application graph:
+
+```mermaid
+flowchart LR
+    DB3["AuthDB-3<br/>implemented / uncomposed"] --> S1["G16Y SessionSvc-1<br/>implemented / uncomposed"]
+    S1 --> S2A["G17A SessionSvc-2A proof + c1 bootstrap<br/>implemented / uncomposed"]
+    S2A --> S2B["G17C SessionSvc-2B mutation guard<br/>implemented / uncomposed"]
+    S1 --> S3["SessionSvc-3 lifecycle<br/>future"]
+    S2B --> BFF["FastAPI BFF<br/>future / uncomposed"]
+    OIDC["OIDC Core + Auth0<br/>future / unconfigured"] --> BFF
+    BFF --> UX["React account/session UX<br/>future / unimplemented"]
+```
+
+The guard owns request-policy authorization only. Current FastAPI imports and
+constructs none of SessionSvc-1/2A/2B, so there is no authentication Cookie,
+browser mutation enforcement, or complete browser CSRF protection. The current
+application remains filesystem-backed and PostgreSQL-uncomposed at exact 30/30;
+database head `g16v0011` and its catalog remain unchanged.

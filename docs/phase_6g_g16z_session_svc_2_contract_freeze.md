@@ -716,3 +716,13 @@ dispositions, privacy, five-path scope, and acceptance ownership. G17A.1's
 material commit remains a truthful byte-identical `R100` rename; this later
 append changes only the current compact-path document after that event. G17B
 implements no runtime, test, database, configuration, API, or browser behavior.
+
+## 33. Later G17C SessionSvc-2B implementation relationship
+
+[G17C](phase_6g_g17c_session_mutation_guard_runtime_foundation.md) later
+implements and accepts exactly G17B's bounded successor under G16Z's governing
+Outcome B. The proof handoff and c1 bootstrap from SessionSvc-2A and the
+same-origin mutation guard from SessionSvc-2B are now implemented but remain
+uncomposed. No browser Cookie, route, BFF request edge, or complete browser CSRF
+protection is added. SessionSvc-3 remains future, and G16Z's decision-time body
+and frozen 2A/2B decomposition remain unchanged.
