@@ -2934,3 +2934,12 @@ without exposing proof/digest/token material or modifying any runtime. G17C
 remains Closed; SessionSvc-1/2A/2B remain implemented and uncomposed. Database
 head `g16v0011`, the exact database catalog, and the filesystem-backed,
 PostgreSQL-uncomposed 30-operation/30-capability application are unchanged.
+
+## Phase 6G-G17D.1 SessionSvc-3A path-authority correction relationship
+
+[Phase 6G-G17D.1](docs/phase_6g_g17d_1_session_svc_3a_path_allowlist_correction.md)
+corrects only the future SessionSvc-3A path allowlist by adding the existing
+mutation-guard export-test owner. The corrected G17E scope is six Python source/
+test paths: four existing plus two new. G17D Candidate B, the G17E reservation,
+and every SessionSvc-3A API, execution, result, privacy, and security contract
+remain unchanged; G17E is still unapproved, unimplemented, and not started.

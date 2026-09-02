@@ -243,13 +243,17 @@ CSRF enforcement, SessionSvc-3, OIDC/Auth0, AuthDB-4, and BFF remain future.
 [G17D](../docs/phase_6g_g17d_session_svc_3_contract_freeze.md) later freezes
 SessionSvc-3 as three bounded future application-service runtimes. 3A owns one
 public current-session resolution, one owner-bound `list_active_summaries` read,
-and exactly one service-derived current marker; its exact five-path contract is
-reserved as unapproved Phase 6G-G17E. 3B separately owns fresh-secret rotation
-and replacement-Cookie/c1 intent. 3C separately owns logout, revoke-one-other,
-and revoke-all orchestration. A later same-package guard path may hand private
-digest/observation material directly to 3B/3C without making it public or
-resolving the current session twice. Future transport classifies a typed safe
-browser metadata record and 3B maps it to the existing persistence contract.
-G17D changes no Python, database, configuration, dependency, or FastAPI surface;
-the current application remains filesystem-backed and PostgreSQL-uncomposed at
-30/30.
+and exactly one service-derived current marker. Its exact six-path contract,
+corrected by
+[G17D.1](../docs/phase_6g_g17d_1_session_svc_3a_path_allowlist_correction.md),
+adds existing export-test owner
+`backend/tests/unit/test_session_mutation_guard.py` as the fourth modified file
+and remains reserved as unapproved Phase 6G-G17E. 3B separately owns fresh-
+secret rotation and replacement-Cookie/c1 intent. 3C separately owns logout,
+revoke-one-other, and revoke-all orchestration. A later same-package guard path
+may hand private digest/observation material directly to 3B/3C without making it
+public or resolving the current session twice. Future transport classifies a
+typed safe browser metadata record and 3B maps it to the existing persistence
+contract. G17D.1 changes no Python, test, database, configuration, dependency,
+or FastAPI surface; the current application remains filesystem-backed and
+PostgreSQL-uncomposed at 30/30.

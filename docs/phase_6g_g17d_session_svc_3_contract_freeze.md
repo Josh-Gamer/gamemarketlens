@@ -23,6 +23,19 @@ migration, verifier, database, configuration, dependency, API, frontend, or
 WebExtension artifact and performs no runtime, browser, provider, or deployment
 work.
 
+### G17D.1 later path-authority correction
+
+[G17D.1](phase_6g_g17d_1_session_svc_3a_path_allowlist_correction.md) supersedes
+only Section 7's five-path allowlist, three-existing/two-new arithmetic, and
+sixth-path stop condition, together with Section 15's incomplete existing
+export-test ownership. The corrected future G17E authority is six Python source/
+test paths—four existing and two new—and includes
+`backend/tests/unit/test_session_mutation_guard.py` as the additional existing
+export-test owner. All other G17D decisions remain unchanged. The original G17D
+material identity, 12-path `890/0` scope, and decision-time record below remain
+truthful history rather than being rewritten as though G17D originally froze six
+paths.
+
 ## 2. G17C closure preservation
 
 G17C revalidation is **Pass** and G17C remains **Closed**. No correction or

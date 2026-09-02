@@ -837,8 +837,10 @@ relationship does not rewrite G16X's decision-time decomposition.
 [G17D](phase_6g_g17d_session_svc_3_contract_freeze.md) later preserves G16X's
 governing Outcome B and decomposes only the remaining SessionSvc-3 node into 3A
 inventory/current marker, 3B rotation/replacement intent, and 3C revocation
-orchestration. The exact 3A five-path future contract is reserved as G17E but is
-unapproved and unimplemented. A future guard-owned private material path may
-serve 3B/3C without exposing proof/digest or performing a second current-session
-resolution. SessionSvc-1/2A/2B remain implemented and uncomposed; no G16X
-decision-time body or private-proof boundary is rewritten.
+orchestration. [G17D.1](phase_6g_g17d_1_session_svc_3a_path_allowlist_correction.md)
+later corrects only the exact 3A future path contract to six paths—four existing
+plus two new—while G17E remains reserved, unapproved, and unimplemented. A
+future guard-owned private material path may serve 3B/3C without exposing proof/
+digest or performing a second current-session resolution. SessionSvc-1/2A/2B
+remain implemented and uncomposed; no G16X decision-time body or private-proof
+boundary is rewritten.
