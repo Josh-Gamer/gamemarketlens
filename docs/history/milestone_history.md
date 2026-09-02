@@ -29,6 +29,91 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G17E delivered
+
+Phase 6G-G17E is Closed. SessionSvc-3A is implemented, accepted, uncomposed and
+not user-facing. Starting pushed `main` was
+`15e6502565b7f49d5fa8a23279164f62b0e6de0c`, title
+`docs: record Phase 6G-G17D.1 push status`, tree
+`8bae83e72921b1253b1d0abdb0e26b5e587b7551`, sole parent G17D.1 material
+`be961bdd4ce34c7be91b8d0e3635bd0b3959a9a8`. Native/direct/GitHub authority
+agreed, ahead/behind was `0/0`, every worktree was clean and operation-free, and
+the moved-main guard passed. G17D material/status
+`6cd058fc60b1e738f92353011127a9c6000a294e` /
+`c36f514bcdbaf4f326bad8e8c78d37692fd19d6c` and G17D.1 material/status
+`be961bdd4ce34c7be91b8d0e3635bd0b3959a9a8` /
+`15e6502565b7f49d5fa8a23279164f62b0e6de0c` remain Closed and preserved.
+
+G17E honors the corrected six-Python-path contract: four existing files changed
+and two new files created. Both existing ordered-export tests advance from
+fourteen to eighteen names, the new unit owner independently asserts the same
+surface, and no hidden fourth owner or seventh Python path exists. The original
+fourteen package exports append `OwnSessionInventoryService`,
+`OwnSessionInventoryOutcome`, `OwnApplicationSessionSummary`, and
+`OwnSessionInventoryResult` in exact order.
+
+The service consumes public `CurrentSessionService.resolve` exactly once.
+Unauthenticated outcomes do no inventory work. An authenticated outcome reads one
+independent clock, opens one owner-bound UoW, verifies the owner, performs one
+ordered `list_active_summaries` read, explicitly rolls a successful read back,
+closes, and only then validates/projects. Available output is exactly one through
+ten already-canonical safe summaries with unique IDs, closed metadata families,
+valid UTC timestamps, exactly one derived current marker, and frozen current-row
+timestamp parity. Ordinary inconsistency returns service-unavailable/retain/
+empty with no retry or partial list.
+
+CurrentSessionService may still perform its existing touch, commit, and audit.
+G17E adds no inventory-owned mutation, commit or audit. It accesses no private
+proof/digest/token seam and adds no logging or telemetry.
+
+Material `027a6005163006aa83c7eb29a5e8172c215bb6d5`, title
+`feat: add own-session inventory service`, tree
+`3dacd7f955dc9ee31df0ece340a2071252cfc882`, sole parent the starting commit,
+has exact eighteen-path `2753/31` scope: six Python paths and twelve documentation
+paths. The three new files are `authentication/session_inventory.py`, its owning
+unit test, and the G17E authority. Protected current-session/token/CSRF/mutation-
+guard/persistence/Alembic/verifier/configuration/API/frontend/WebExtension blobs
+remain byte-identical.
+
+Python 3.13.11 Environment Setup and `pip check` passed. Ruff and strict mypy each
+passed 270 files. The G17E unit module passed 129 tests, the focused suite passed
+596, and independent clean/hostile full pytest each passed 3,320 with the same 19
+known deprecation warnings. Clean/hostile canonical CLI each passed 7 paths / 8
+outputs / mock-fixture only / active outbound guard / 0 provider calls, followed
+by external-root cleanup. Alembic remained one root, one `g16v0011` head, eleven
+linear revisions, byte-identical, with full offline SQL pass.
+
+The unchanged PostgreSQL 18.6 foundation verifier and the extended SessionSvc-
+1/2A/2B/3A integration each passed with `mandatory skips: 0` and cleanup. The
+database stays 11 revisions / 6 tables / 69 columns / 31 indexes / 25 policies /
+13 functions and ACL/EXECUTE 27/11. The task container/storage were removed.
+Absent and valid-unreachable database settings preserved exact FastAPI 30/30 with
+zero Engine/connection/migration/auth-session route/guard/inventory-service
+construction. Current application remains filesystem-backed and PostgreSQL-
+uncomposed; no provider/live request occurred.
+
+The material fast-forwarded to clean `main`, first-pushed only `main`, and read
+back through native/direct/GitHub authority at `0/0` with exact identity and
+scope. The feature branch remains local-only at material; remote feature branch
+and associated PR are absent. This exact two-file compact status correction
+records the first push without self-recording its own future status SHA.
+
+Browser session-list, production security, hosted, Auth0/OIDC, and human-user
+acceptance were **OMITTED — NOT PASSED**. SessionSvc-3B/3C, private mutation
+material, SafeBrowserClientMetadata, OIDC Core, Auth0 adapter/configuration,
+AuthDB-4, FastAPI BFF, Cookie transport, React session UX, report/project
+PostgreSQL, filesystem migration, selected sources, deployment/recovery, and
+Gates 2–6 remain future. FastAPI exposes no inventory route and current
+application reads/writes/replaces/clears no browser Cookie.
+
+Fixed v0.9 remains annotated tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, with latest published non-draft,
+non-prerelease zero-asset Release `370723421`,
+`v0.9 — Provider-Neutral Game Research`.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
 ## Phase 6G-G17D.1 delivered
 
 G17D.1 is Closed as a docs-only authority and future-path correction. Starting
