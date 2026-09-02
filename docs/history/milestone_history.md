@@ -29,6 +29,116 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G16Z.1 delivered
+
+G16Z.1 is **Closed** as a docs-only, authority-correction-only,
+future-runtime-path-alignment-only slice. Starting pushed `main` was
+`277d2e7f6ba06cce87d6c8d177996df3f562d7fd`, title
+`docs: record Phase 6G-G16Z push status`, tree
+`2ac0eb573b42ac62aca378929e4fe4831cbc65e3`, sole parent
+`fa1f6a20b7cf4de4842c07ff00c1a7d887ec71e4`. Native/direct/GitHub authority,
+zero/zero ahead/behind, clean worktrees, branch availability, and fixed-v0.9
+checks agreed; pushed `main` did not move before delivery.
+
+G16Z material `fa1f6a20b7cf4de4842c07ff00c1a7d887ec71e4`, title
+`docs: freeze session-bound CSRF bootstrap contract`, tree
+`3a42628b72ecf4c9474a85d9cb061bff212973e4`, parent
+`29b556d6eab18aed4fb4f0eb463dd8f74e2b8a3d`, retains exact 10-path 765/0
+scope. Its exact two-path 323/0 status commit is the G16Z.1 starting commit.
+G16Z's governing **Outcome B**, SessionSvc-2A/2B split, security design,
+public/private API, fixed vector, acceptance matrix, sequencing, closure, and
+zero-runtime delivery remain unchanged.
+
+Current `backend/tests/unit/test_session_security.py` uses ordered list equality
+to assert the current exact seven-name package `__all__` and checks that
+`_SessionHmacKeyRecord`, `_DecodedApplicationSessionToken`,
+`_IssuedApplicationSessionToken`, and `_CurrentApplicationSessionProof` are
+absent from the package root. The test is correct for the current seven-name
+runtime and was not changed or weakened. G16Z freezes a future exact ten-name
+export contract, so the separately approved future 2A runtime must update the
+existing expected ordered list. G16Z's pre-correction complete path list was
+internally incomplete because it omitted that existing test.
+
+The [G16Z.1 authority](../phase_6g_g16z_1_session_svc_2a_future_path_allowlist_and_existing_export_test_alignment_correction.md)
+corrects the exact future 2A paths to:
+
+```text
+backend/src/game_market_intel/authentication/__init__.py
+backend/src/game_market_intel/authentication/current_session.py
+backend/src/game_market_intel/authentication/csrf.py
+backend/tests/unit/test_current_session_service.py
+backend/tests/unit/test_session_security.py
+backend/tests/unit/test_session_csrf.py
+backend/tests/integration/test_current_session_service_postgresql.py
+```
+
+The future arithmetic is exactly seven paths: five existing files to modify and
+two new files—`csrf.py` and `test_session_csrf.py`—to create. The future exact
+export order remains:
+
+```text
+ApplicationSessionTokenCodec
+SessionHmacKeyring
+CurrentSessionService
+CurrentSessionOutcome
+CookieDisposition
+SafeAuthenticatedSessionContext
+CurrentSessionResolution
+CsrfHmacKeyring
+SessionCsrfBootstrapService
+SessionCsrfBootstrapResult
+```
+
+Future 2A must retain exact ordered-list equality, original-name order, existing
+private-name absence checks, and the secret-minimized package root and must add
+appropriate checks for `_CurrentSessionProofResolution`,
+`_CurrentApplicationSessionProof`, `_CsrfHmacKeyRecord`,
+`_SessionBoundCsrfTokenCodec`, and `_DecodedCsrfToken`. Delete, skip/xfail,
+subset, unordered-set, dynamic-`__all__`, and accepted full-suite-failure
+workarounds remain forbidden.
+
+Material commit `041baddad7a47804e7c1711319d754617036458a`, title
+`docs: align G16Z SessionSvc-2A path contract`, tree
+`4a66229a419ade6c5916e1d5a7e80c26849f1e70`, sole parent
+`277d2e7f6ba06cce87d6c8d177996df3f562d7fd`, has exact three-path 301/6 scope:
+
+```text
+AGENTS.md  13/0
+docs/phase_6g_g16z_1_session_svc_2a_future_path_allowlist_and_existing_export_test_alignment_correction.md  239/0
+docs/phase_6g_g16z_session_svc_2_private_current_session_proof_handoff_session_bound_csrf_and_same_origin_mutation_guard_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md  49/6
+```
+
+Executed checks covered exact scope, complete unstaged/staged review,
+staged/worktree equality, `git diff --check`, UTF-8/no-BOM, LF/final-LF,
+whitespace, headings, fences, tables, inline code, relative links, privacy,
+seven-path and five-plus-two arithmetic, future ten-name order, fixed-vector
+preservation, and protected runtime/test/verifier/configuration/migration blobs.
+
+Automatic Setup, Python environment execution, `pip check`, Ruff, mypy, pytest,
+Alembic execution, PostgreSQL, Docker, CLI, frontend, WebExtension, browser,
+real Chrome, native download, SessionSvc-2A/2B/3 runtime, OIDC, Auth0, OAuth,
+email, live provider, penetration testing, deployment, backup/restore/PITR, and
+Gate 2 were **OMITTED — NOT PASSED**. Historical G16Y runtime/PostgreSQL and
+G16Z documentation/static evidence were not rerun as G16Z.1 evidence.
+
+G16Y remains Closed and SessionSvc-1 implemented, accepted, uncomposed, and not
+user-facing. G16Z remains **Closed as corrected planning and exact-contract
+authority**; G16Z.1 is Closed. SessionSvc-2A, SessionSvc-2B, and SessionSvc-3
+remain unapproved, unimplemented, and not started. AuthDB-3 remains Closed;
+database head is `g16v0011`, inventory 11/6/69/31/25/13, ACL/EXECUTE 27/11.
+The current product remains filesystem-backed, PostgreSQL-uncomposed, and exact
+30/30 with no browser authentication, authentication Cookie, or CSRF.
+
+Direct fast-forward delivery pushed only `main`; native/direct/GitHub material
+read-back agreed at `0/0`. The feature branch stayed local-only and remote-
+absent, with no PR, merge/rebase/squash/cherry-pick/force push, tag, Release,
+asset, or metadata action. Fixed v0.9 remains tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and latest published Release
+`370723421`, title `v0.9 — Provider-Neutral Game Research`, non-draft,
+non-prerelease, with zero assets. This compact correction changes only this file
+and `PROJECT_HANDOFF.md` and intentionally omits its own future commit SHA.
+
 ## Phase 6G-G16Z delivered
 
 G16Z is **Closed as planning and exact-contract authority**: docs-only,
@@ -71,9 +181,13 @@ backend/src/game_market_intel/authentication/__init__.py
 backend/src/game_market_intel/authentication/current_session.py
 backend/src/game_market_intel/authentication/csrf.py
 backend/tests/unit/test_current_session_service.py
+backend/tests/unit/test_session_security.py
 backend/tests/unit/test_session_csrf.py
 backend/tests/integration/test_current_session_service_postgresql.py
 ```
+
+As corrected by G16Z.1, the list contains exactly seven future Python
+source/test paths: five existing files and two new files.
 
 Future package exports preserve this exact ten-name order:
 
