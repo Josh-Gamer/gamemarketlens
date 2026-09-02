@@ -54,12 +54,19 @@ def test_package_exports_are_exact_ordered_and_secret_minimized() -> None:
         "CookieDisposition",
         "SafeAuthenticatedSessionContext",
         "CurrentSessionResolution",
+        "CsrfHmacKeyring",
+        "SessionCsrfBootstrapService",
+        "SessionCsrfBootstrapResult",
     ]
     for name in (
         "_SessionHmacKeyRecord",
         "_DecodedApplicationSessionToken",
         "_IssuedApplicationSessionToken",
+        "_CurrentSessionProofResolution",
         "_CurrentApplicationSessionProof",
+        "_CsrfHmacKeyRecord",
+        "_SessionBoundCsrfTokenCodec",
+        "_DecodedCsrfToken",
     ):
         assert not hasattr(authentication, name)
 

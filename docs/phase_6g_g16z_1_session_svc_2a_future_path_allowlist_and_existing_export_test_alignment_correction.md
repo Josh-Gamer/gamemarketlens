@@ -237,3 +237,12 @@ implementation prompt belongs to this slice.
 
 Delivery was authorized, but no executable tag or Release contract was part of
 this slice.
+
+## 17. Later G17A implementation relationship
+
+[G17A](phase_6g_g17a_session_svc_2a_csrf_bootstrap_runtime_foundation.md)
+later implements exactly the corrected seven-Python-path SessionSvc-2A scope.
+The five-existing/two-new arithmetic was honored, and
+`test_session_security.py` updates the exact ordered public-export assertion
+from seven names to G16Z's ten names without weakening private-name absence
+checks. G16Z.1 remains Closed.

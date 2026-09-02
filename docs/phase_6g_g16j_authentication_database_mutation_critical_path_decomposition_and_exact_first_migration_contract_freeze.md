@@ -1247,3 +1247,11 @@ AuthDB-4 artifact. Service work and a separately approved AuthDB-4 planning
 track may proceed in parallel, but neither makes AuthDB-4 planned or implemented.
 No database, migration, FastAPI, Cookie, or browser-authentication behavior is
 added by G16Z.
+
+## 51. Later G17A SessionSvc-2A implementation
+
+[G17A](phase_6g_g17a_session_svc_2a_csrf_bootstrap_runtime_foundation.md)
+later implements only the provider-neutral SessionSvc-2A service foundation.
+AuthDB-3 remains Closed at `g16v0011`; G17A adds no database object, migration,
+role, grant, function, repository, unit-of-work contract, or FastAPI PostgreSQL
+composition. AuthDB-4 remains future and unstarted.

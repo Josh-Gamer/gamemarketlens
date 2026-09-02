@@ -112,6 +112,24 @@ class CurrentSessionResolution:
             raise ValueError(_SERVICE_CONFIG_ERROR)
 
 
+@dataclass(frozen=True, slots=True)
+class _CurrentSessionProofResolution:
+    resolution: CurrentSessionResolution
+    proof: _CurrentApplicationSessionProof | None = field(repr=False)
+
+    def __post_init__(self) -> None:
+        if type(self.resolution) is not CurrentSessionResolution:
+            raise ValueError(_SERVICE_CONFIG_ERROR)
+        if self.resolution.outcome == "authenticated":
+            if (
+                type(self.proof) is not _CurrentApplicationSessionProof
+                or self.proof.context != self.resolution.context
+            ):
+                raise ValueError(_SERVICE_CONFIG_ERROR)
+        elif self.proof is not None:
+            raise ValueError(_SERVICE_CONFIG_ERROR)
+
+
 def _resolution(outcome: CurrentSessionOutcome) -> CurrentSessionResolution:
     dispositions: dict[CurrentSessionOutcome, CookieDisposition] = {
         "anonymous": "no_cookie_action",
@@ -298,6 +316,18 @@ class CurrentSessionService:
         *,
         correlation_id: UUID,
     ) -> CurrentSessionResolution:
+        proof_resolution = self._resolve_with_proof(
+            session_cookie,
+            correlation_id=correlation_id,
+        )
+        return proof_resolution.resolution
+
+    def _resolve_with_proof(
+        self,
+        session_cookie: str | None,
+        *,
+        correlation_id: UUID,
+    ) -> _CurrentSessionProofResolution:
         if type(correlation_id) is not UUID or (
             session_cookie is not None and type(session_cookie) is not str
         ):
@@ -305,18 +335,27 @@ class CurrentSessionService:
         try:
             observed_at = _utc(self._clock())
         except Exception:
-            return _resolution("service_unavailable")
+            return _CurrentSessionProofResolution(
+                _resolution("service_unavailable"),
+                None,
+            )
         if session_cookie is None:
-            return _resolution("anonymous")
+            return _CurrentSessionProofResolution(_resolution("anonymous"), None)
         try:
             decoded_and_digest = self._token_codec.decode_and_digest(
                 session_cookie,
                 observed_at=observed_at,
             )
         except Exception:
-            return _resolution("service_unavailable")
+            return _CurrentSessionProofResolution(
+                _resolution("service_unavailable"),
+                None,
+            )
         if decoded_and_digest is None:
-            return _resolution("invalid_session")
+            return _CurrentSessionProofResolution(
+                _resolution("invalid_session"),
+                None,
+            )
         decoded, session_digest = decoded_and_digest
         try:
             with self._pre_auth_uow_factory() as pre_auth_uow:
@@ -324,16 +363,25 @@ class CurrentSessionService:
                     session_digest
                 )
         except Exception:
-            return _resolution("service_unavailable")
+            return _CurrentSessionProofResolution(
+                _resolution("service_unavailable"),
+                None,
+            )
         if projection_value is None:
-            return _resolution("invalid_session")
+            return _CurrentSessionProofResolution(
+                _resolution("invalid_session"),
+                None,
+            )
         try:
             projection = _validate_projection(projection_value, observed_at)
         except Exception:
-            return _resolution("service_unavailable")
+            return _CurrentSessionProofResolution(
+                _resolution("service_unavailable"),
+                None,
+            )
         classified = _classify_projection(projection, observed_at)
         if classified is not None:
-            return _resolution(classified)
+            return _CurrentSessionProofResolution(_resolution(classified), None)
         try:
             lock_key = _derive_user_session_set_advisory_lock_key(projection.user_id)
             event_id = self._uuid_factory()
@@ -349,17 +397,26 @@ class CurrentSessionService:
                 correlation_id=correlation_id,
             )
         except Exception:
-            return _resolution("service_unavailable")
+            return _CurrentSessionProofResolution(
+                _resolution("service_unavailable"),
+                None,
+            )
         try:
             with self._auth_uow_factory() as auth_uow:
                 result = auth_uow.gateway.touch_current_application_session(request)
                 validated = _validate_touch_result(result, projection, observed_at)
                 if validated is None:
                     auth_uow.rollback()
-                    return _resolution("invalid_session")
+                    return _CurrentSessionProofResolution(
+                        _resolution("invalid_session"),
+                        None,
+                    )
                 auth_uow.commit()
         except Exception:
-            return _resolution("service_unavailable")
+            return _CurrentSessionProofResolution(
+                _resolution("service_unavailable"),
+                None,
+            )
         last_seen_at, idle_expires_at = validated
         try:
             context = SafeAuthenticatedSessionContext(
@@ -371,13 +428,20 @@ class CurrentSessionService:
                 idle_expires_at=idle_expires_at,
                 absolute_expires_at=projection.absolute_expires_at,
             )
-            _proof = _CurrentApplicationSessionProof(
+            proof = _CurrentApplicationSessionProof(
                 key_id=decoded.key_id,
                 raw_session_bytes=decoded.raw_session_bytes,
                 session_digest=session_digest,
                 context=context,
             )
-            del _proof
-            return CurrentSessionResolution("authenticated", "retain_cookie", context)
+            resolution = CurrentSessionResolution(
+                "authenticated",
+                "retain_cookie",
+                context,
+            )
+            return _CurrentSessionProofResolution(resolution, proof)
         except Exception:
-            return _resolution("service_unavailable")
+            return _CurrentSessionProofResolution(
+                _resolution("service_unavailable"),
+                None,
+            )

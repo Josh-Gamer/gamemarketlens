@@ -1,5 +1,10 @@
 """Provider-neutral authentication/session service foundation."""
 
+from game_market_intel.authentication.csrf import (
+    CsrfHmacKeyring,
+    SessionCsrfBootstrapResult,
+    SessionCsrfBootstrapService,
+)
 from game_market_intel.authentication.current_session import (
     CookieDisposition,
     CurrentSessionOutcome,
@@ -20,4 +25,7 @@ __all__ = [
     "CookieDisposition",
     "SafeAuthenticatedSessionContext",
     "CurrentSessionResolution",
+    "CsrfHmacKeyring",
+    "SessionCsrfBootstrapService",
+    "SessionCsrfBootstrapResult",
 ]

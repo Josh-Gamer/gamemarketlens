@@ -2870,3 +2870,15 @@ approved future 2A runtime must update its expected value to G16Z's exact
 ten-name order without weakening its private-name checks. SessionSvc-2A remains
 unapproved, unimplemented, and not started, and the current runtime remains the
 filesystem-backed, PostgreSQL-uncomposed 30-operation/30-capability product.
+
+## Phase 6G-G17A SessionSvc-2A implementation relationship
+
+[Phase 6G-G17A](docs/phase_6g_g17a_session_svc_2a_csrf_bootstrap_runtime_foundation.md)
+implements exactly SessionSvc-2A with ten ordered public authentication exports,
+a private same-package current-session proof handoff, and an immutable separate
+CSRF HMAC keyring plus private `c1` codec and safe bootstrap service. The proof
+remains nonpublic and secret-bearing objects retain safe representations. G17A
+is accepted but uncomposed: it adds no database object, migration, persistence,
+configuration, dependency, API, frontend, or WebExtension change. SessionSvc-2B
+and SessionSvc-3 remain future, and the current application remains the
+filesystem-backed, PostgreSQL-uncomposed 30-operation/30-capability product.

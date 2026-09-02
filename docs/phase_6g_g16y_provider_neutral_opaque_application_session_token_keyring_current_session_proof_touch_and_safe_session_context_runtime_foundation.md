@@ -350,3 +350,12 @@ same-package private handoff for SessionSvc-2A without changing G16Y behavior,
 public exports, or safe result types. SessionSvc-2A and SessionSvc-2B remain
 unapproved, unimplemented, and not started; no current CSRF, Cookie, BFF, or
 browser-authentication capability is added.
+
+## 30. Later G17A SessionSvc-2A implementation relationship
+
+[G17A](phase_6g_g17a_session_svc_2a_csrf_bootstrap_runtime_foundation.md)
+later adds the private same-package proof handoff required by SessionSvc-2A
+without changing public `CurrentSessionService.resolve()` or any safe public
+resolution. G16Y remains Pass and Closed, and its accepted SessionSvc-1 token,
+resolution, touch, database-interaction, failure-mapping, and privacy behavior
+is preserved. G17A's new bootstrap remains uncomposed.

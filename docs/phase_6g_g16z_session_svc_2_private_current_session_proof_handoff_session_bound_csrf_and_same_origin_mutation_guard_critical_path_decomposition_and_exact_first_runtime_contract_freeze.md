@@ -696,3 +696,12 @@ status correction.
 
 Delivery was authorized, but no executable tag or Release contract was part of
 this slice.
+
+## 31. Later G17A implementation relationship
+
+[G17A](phase_6g_g17a_session_svc_2a_csrf_bootstrap_runtime_foundation.md)
+later implements and accepts exactly SessionSvc-2A. G16Z's Outcome B remains
+governing: the private proof handoff and session-bound CSRF bootstrap are now
+implemented but uncomposed, while SessionSvc-2B same-origin JSON mutation
+guarding remains future. G17A does not rewrite this document's decision-time
+contract or widen it into browser delivery or request enforcement.

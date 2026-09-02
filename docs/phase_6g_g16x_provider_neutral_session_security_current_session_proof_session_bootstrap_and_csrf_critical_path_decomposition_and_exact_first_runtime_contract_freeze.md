@@ -802,3 +802,12 @@ the exact first future runtime candidate, with future SessionSvc-2B same-origin
 JSON mutation guarding as its bounded successor. Both remain unapproved,
 unimplemented, and not started; SessionSvc-3 remains future. This relationship
 does not change G16X's decision-time body or expose the private proof publicly.
+
+## 34. Later G17A SessionSvc-2A implementation relationship
+
+[G17A](phase_6g_g17a_session_svc_2a_csrf_bootstrap_runtime_foundation.md)
+later implements and accepts only SessionSvc-2A under G16X's governing Outcome
+B. SessionSvc-1 and SessionSvc-2A are implemented but uncomposed; SessionSvc-2B
+same-origin mutation guarding and SessionSvc-3 lifecycle orchestration remain
+future. The private proof remains nonpublic, and this later implementation does
+not rewrite G16X's decision-time decomposition.

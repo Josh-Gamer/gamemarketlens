@@ -209,3 +209,14 @@ public safe resolution; future SessionSvc-2B would separately own request
 policy. Neither runtime is approved or present, and there is no current
 configuration, environment, API, Cookie, or BFF edge. The local application
 remains filesystem-backed and PostgreSQL-uncomposed at 30/30.
+
+[G17A](../docs/phase_6g_g17a_session_svc_2a_csrf_bootstrap_runtime_foundation.md)
+implements only the corrected SessionSvc-2A Python foundation. The package has
+ten ordered public exports and adds a private same-package proof handoff, a
+separate bounded CSRF HMAC keyring, a private strict `c1` codec, and a safe
+bootstrap service. SessionSvc-1 and SessionSvc-2A are accepted but uncomposed:
+FastAPI still constructs neither service, reads no CSRF key, opens no PostgreSQL
+connection, and exposes no authentication or CSRF route. The shipped product
+remains filesystem-backed 30/30 with no authentication Cookie or complete
+browser CSRF enforcement. SessionSvc-2B, SessionSvc-3, OIDC/Auth0, FastAPI BFF,
+and React account/session UX remain future.

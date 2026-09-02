@@ -958,3 +958,15 @@ both remain unapproved and unimplemented. This prospective roadmap refinement
 does not rewrite G15's Model H, source portfolio, deployment, Gate, Auth0/OIDC,
 BFF, Cookie/CSRF, or decision-time body. The current product remains
 filesystem-backed and PostgreSQL-uncomposed at exact 30/30.
+
+## Later G17A SessionSvc-2A implementation relationship
+
+[G17A](phase_6g_g17a_session_svc_2a_csrf_bootstrap_runtime_foundation.md)
+later implements only G16Z/G16Z.1 SessionSvc-2A as an accepted but uncomposed
+provider-neutral Python foundation. The private current-session proof handoff,
+separate CSRF HMAC keyring, private `c1` derivation, and safe bootstrap advance
+the prospective roadmap without rewriting G15's Model H, selected source
+portfolio, deployment direction, Gate requirements, Auth0/OIDC/BFF sequencing,
+or decision-time body. SessionSvc-2B, SessionSvc-3, AuthDB-4, and all
+current-application authentication composition remain future; the shipped
+application stays filesystem-backed at exact 30/30.

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import inspect
 from collections.abc import Callable
 from dataclasses import FrozenInstanceError, fields
 from datetime import UTC, datetime, timedelta
@@ -8,6 +9,8 @@ from uuid import UUID
 
 import pytest
 
+import game_market_intel.authentication.current_session as current_session
+import game_market_intel.authentication.session_security as session_security
 from game_market_intel.authentication import (
     ApplicationSessionTokenCodec,
     CurrentSessionResolution,
@@ -728,3 +731,267 @@ def test_resolution_repr_and_service_state_never_retain_secrets_or_proof() -> No
     assert "key_1" not in rendered
     assert not hasattr(service, "proof")
     assert not hasattr(service, "last_proof")
+
+
+def test_private_proof_resolution_is_exact_frozen_slotted_and_secret_safe() -> None:
+    context = SafeAuthenticatedSessionContext(
+        USER_ID,
+        "user",
+        SESSION_ID,
+        NOW - timedelta(days=1),
+        NOW,
+        NOW + timedelta(hours=1),
+        NOW + timedelta(days=1),
+    )
+    proof = session_security._CurrentApplicationSessionProof(
+        key_id="key_1",
+        raw_session_bytes=RAW,
+        session_digest=b"d" * 32,
+        context=context,
+    )
+    resolution = CurrentSessionResolution(
+        "authenticated",
+        "retain_cookie",
+        context,
+    )
+    value = current_session._CurrentSessionProofResolution(resolution, proof)
+
+    assert tuple(item.name for item in fields(type(value))) == ("resolution", "proof")
+    assert fields(type(value))[1].repr is False
+    assert value.resolution is resolution
+    assert value.proof is proof
+    assert not hasattr(value, "__dict__")
+    rendered = repr(value)
+    assert "key_1" not in rendered
+    assert RAW.hex() not in rendered
+    assert (b"d" * 32).hex() not in rendered
+    with pytest.raises(FrozenInstanceError):
+        value.proof = None  # type: ignore[misc]
+
+
+def test_private_proof_resolution_invariants_fail_generically() -> None:
+    context = SafeAuthenticatedSessionContext(
+        USER_ID,
+        "user",
+        SESSION_ID,
+        NOW - timedelta(days=1),
+        NOW,
+        NOW + timedelta(hours=1),
+        NOW + timedelta(days=1),
+    )
+    other_context = SafeAuthenticatedSessionContext(
+        USER_ID,
+        "user",
+        UUID(int=42),
+        NOW - timedelta(days=1),
+        NOW,
+        NOW + timedelta(hours=1),
+        NOW + timedelta(days=1),
+    )
+    proof = session_security._CurrentApplicationSessionProof(
+        "key_1",
+        RAW,
+        b"d" * 32,
+        context,
+    )
+    mismatched = session_security._CurrentApplicationSessionProof(
+        "key_1",
+        RAW,
+        b"d" * 32,
+        other_context,
+    )
+    authenticated = CurrentSessionResolution(
+        "authenticated",
+        "retain_cookie",
+        context,
+    )
+    anonymous = CurrentSessionResolution("anonymous", "no_cookie_action", None)
+
+    invalid = (
+        (cast(CurrentSessionResolution, object()), None),
+        (authenticated, None),
+        (authenticated, mismatched),
+        (anonymous, proof),
+    )
+    for resolution, candidate_proof in invalid:
+        with pytest.raises(
+            ValueError,
+            match=r"^Current session service configuration is invalid\.$",
+        ):
+            current_session._CurrentSessionProofResolution(
+                resolution,
+                candidate_proof,
+            )
+
+
+def test_public_resolve_signature_delegates_once_and_returns_no_proof(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    service, _token, _digest, ledger, _resolver, _auth = _service()
+    resolution = CurrentSessionResolution("anonymous", "no_cookie_action", None)
+    proof_resolution = current_session._CurrentSessionProofResolution(resolution, None)
+    calls: list[tuple[str | None, UUID]] = []
+
+    def fake_private_resolve(
+        _self: CurrentSessionService,
+        session_cookie: str | None,
+        *,
+        correlation_id: UUID,
+    ) -> current_session._CurrentSessionProofResolution:
+        calls.append((session_cookie, correlation_id))
+        return proof_resolution
+
+    monkeypatch.setattr(
+        CurrentSessionService,
+        "_resolve_with_proof",
+        fake_private_resolve,
+    )
+    signature = inspect.signature(CurrentSessionService.resolve)
+    result = service.resolve(None, correlation_id=CORRELATION_ID)
+
+    assert tuple(signature.parameters) == ("self", "session_cookie", "correlation_id")
+    assert signature.parameters["correlation_id"].kind is inspect.Parameter.KEYWORD_ONLY
+    assert result is resolution
+    assert calls == [(None, CORRELATION_ID)]
+    assert ledger == []
+    assert not hasattr(result, "proof")
+
+
+@pytest.mark.parametrize("role", ["user", "operator_admin"])
+def test_private_resolve_returns_one_exact_proof_after_one_resolution_chain(
+    role: str,
+) -> None:
+    service, token, digest, ledger, resolver, auth_uow = _service(
+        projection=_projection(user_role=role)
+    )
+
+    value = service._resolve_with_proof(token, correlation_id=CORRELATION_ID)
+
+    assert type(value) is current_session._CurrentSessionProofResolution
+    assert value.resolution.outcome == "authenticated"
+    assert type(value.resolution.context) is SafeAuthenticatedSessionContext
+    assert type(value.proof) is session_security._CurrentApplicationSessionProof
+    assert value.proof.key_id == "key_1"
+    assert value.proof.raw_session_bytes == RAW
+    assert value.proof.session_digest == digest
+    assert value.proof.context == value.resolution.context
+    assert resolver.digest == digest
+    assert auth_uow.commit_count == 1 and auth_uow.rollback_count == 0
+    assert ledger == [
+        "clock",
+        "pre_auth.factory",
+        "pre_auth.enter",
+        "pre_auth.resolve",
+        "pre_auth.exit",
+        "uuid",
+        "auth.factory",
+        "auth.enter",
+        "auth.touch",
+        "auth.commit",
+        "auth.exit",
+    ]
+
+
+@pytest.mark.parametrize(
+    "scenario",
+    [
+        "missing_cookie",
+        "malformed_cookie",
+        "missing_projection",
+        "disabled",
+        "deleted",
+        "deletion_pending",
+        "revoked",
+        "idle_expired",
+        "absolute_expired",
+        "pre_auth_failure",
+        "touch_unavailable",
+        "touch_failure",
+    ],
+)
+def test_private_resolve_never_returns_proof_for_non_authenticated_outcomes(
+    scenario: str,
+) -> None:
+    projection = _projection()
+    result = _updated_result()
+    pre_auth_error: Exception | None = None
+    gateway_error: Exception | None = None
+    cookie_kind = "valid"
+    if scenario == "missing_cookie":
+        cookie_kind = "missing"
+    elif scenario == "malformed_cookie":
+        cookie_kind = "malformed"
+    elif scenario == "disabled":
+        projection = _projection(user_status="disabled")
+    elif scenario == "deleted":
+        projection = _projection(
+            user_status="deleted",
+            user_deleted_at=NOW - timedelta(seconds=1),
+        )
+    elif scenario == "deletion_pending":
+        projection = _projection(user_status="deletion_pending")
+    elif scenario == "revoked":
+        projection = _projection(revoked_at=NOW - timedelta(seconds=1))
+    elif scenario == "idle_expired":
+        projection = _projection(idle_expires_at=NOW)
+    elif scenario == "absolute_expired":
+        projection = _projection(idle_expires_at=NOW, absolute_expires_at=NOW)
+    elif scenario == "pre_auth_failure":
+        pre_auth_error = PersistenceUnavailableError()
+    elif scenario == "touch_unavailable":
+        result = _unavailable_result()
+    elif scenario == "touch_failure":
+        gateway_error = PersistenceUnavailableError()
+
+    service, token, _digest, ledger, resolver, _auth = _service(
+        projection=projection,
+        result=result,
+        pre_auth_error=pre_auth_error,
+        gateway_error=gateway_error,
+    )
+    if scenario == "missing_projection":
+        resolver.projection = None
+    cookie = (
+        None
+        if cookie_kind == "missing"
+        else "bad"
+        if cookie_kind == "malformed"
+        else token
+    )
+
+    value = service._resolve_with_proof(cookie, correlation_id=CORRELATION_ID)
+
+    assert value.resolution.outcome != "authenticated"
+    assert value.proof is None
+    assert "proof" not in repr(value)
+    assert ledger.count("clock") == 1
+
+
+@pytest.mark.parametrize("role", ["user", "operator_admin"])
+def test_public_and_private_resolution_are_compatible_on_fresh_services(
+    role: str,
+) -> None:
+    public_service, public_token, _digest, public_ledger, _resolver, _auth = _service(
+        projection=_projection(user_role=role)
+    )
+    private_service, private_token, _digest, private_ledger, _resolver, _auth = (
+        _service(projection=_projection(user_role=role))
+    )
+
+    public = public_service.resolve(public_token, correlation_id=CORRELATION_ID)
+    private = private_service._resolve_with_proof(
+        private_token,
+        correlation_id=CORRELATION_ID,
+    )
+
+    assert public == private.resolution
+    assert type(private.proof) is session_security._CurrentApplicationSessionProof
+    assert public_ledger == private_ledger
+
+
+def test_private_resolve_invalid_input_has_zero_dependency_calls() -> None:
+    service, _token, _digest, ledger, _resolver, _auth = _service()
+
+    with pytest.raises(ValueError, match="service input is invalid"):
+        service._resolve_with_proof(None, correlation_id=cast(UUID, "invalid"))
+    assert ledger == []

@@ -1,4 +1,4 @@
-"""Explicit real-PostgreSQL acceptance for the uncomposed SessionSvc-1 runtime."""
+"""Explicit PostgreSQL acceptance for uncomposed SessionSvc-1 and SessionSvc-2A."""
 
 from __future__ import annotations
 
@@ -25,7 +25,9 @@ from sqlalchemy.exc import SQLAlchemyError
 from alembic import command
 from game_market_intel.authentication import (
     ApplicationSessionTokenCodec,
+    CsrfHmacKeyring,
     CurrentSessionService,
+    SessionCsrfBootstrapService,
     SessionHmacKeyring,
 )
 from game_market_intel.storage.auth import (
@@ -40,6 +42,7 @@ from game_market_intel.storage.postgresql import (
     PostgresqlAuthPersistenceUnitOfWork,
     PostgresqlPreAuthPersistenceUnitOfWork,
     PostgresqlSecuritySessionFactories,
+    PreAuthPostgresqlSessionFactory,
     create_postgresql_engine,
     create_postgresql_security_session_factories,
     parse_postgresql_url,
@@ -149,6 +152,16 @@ class _AuthFactory:
         )
         self.instances.append(unit_of_work)
         return unit_of_work
+
+
+class _PreAuthFactory:
+    def __init__(self, session_factory: PreAuthPostgresqlSessionFactory) -> None:
+        self._session_factory = session_factory
+        self.calls = 0
+
+    def __call__(self) -> PostgresqlPreAuthPersistenceUnitOfWork:
+        self.calls += 1
+        return PostgresqlPreAuthPersistenceUnitOfWork(self._session_factory)
 
 
 def _quoted_role(name: str) -> str:
@@ -481,14 +494,14 @@ def _service(
     event_id: UUID,
     *,
     auth_factory: _AuthFactory | None = None,
+    pre_auth_factory: _PreAuthFactory | None = None,
 ) -> tuple[CurrentSessionService, _AuthFactory]:
     selected_auth_factory = auth_factory or _AuthFactory(factories.auth)
+    selected_pre_auth_factory = pre_auth_factory or _PreAuthFactory(factories.pre_auth)
     return (
         CurrentSessionService(
             codec,
-            pre_auth_uow_factory=lambda: PostgresqlPreAuthPersistenceUnitOfWork(
-                factories.pre_auth
-            ),
+            pre_auth_uow_factory=selected_pre_auth_factory,
             auth_uow_factory=selected_auth_factory,
             clock=lambda: _NOW,
             uuid_factory=lambda: event_id,
@@ -506,6 +519,61 @@ def _assert_resolution(
     result = service.resolve(token, correlation_id=correlation_id)
     if result.outcome != expected_outcome:
         raise _AcceptanceFailure()
+
+
+def _assert_material_absent_from_database(
+    engine: Engine,
+    *,
+    forbidden_bytes: tuple[bytes, ...],
+    forbidden_text: tuple[str, ...],
+) -> None:
+    with engine.connect() as connection:
+        columns = tuple(
+            connection.execute(
+                text(
+                    "SELECT table_name, column_name, data_type "
+                    "FROM information_schema.columns "
+                    "WHERE table_schema = 'gmi' "
+                    "AND data_type = ANY(CAST(:types AS text[])) "
+                    "ORDER BY table_name, ordinal_position"
+                ),
+                {"types": ["bytea", "text", "character varying", "jsonb"]},
+            )
+        )
+        if not columns:
+            raise _AcceptanceFailure()
+        for table_name, column_name, data_type in columns:
+            if (
+                type(table_name) is not str
+                or type(column_name) is not str
+                or type(data_type) is not str
+            ):
+                raise _AcceptanceFailure()
+            table = _quoted_role(table_name)
+            column = _quoted_role(column_name)
+            if data_type == "bytea":
+                count = int(
+                    connection.execute(
+                        text(
+                            f"SELECT count(*) FROM gmi.{table} "
+                            f"WHERE {column} = ANY(CAST(:values AS bytea[]))"
+                        ),
+                        {"values": list(forbidden_bytes)},
+                    ).scalar_one()
+                )
+            else:
+                count = int(
+                    connection.execute(
+                        text(
+                            f"SELECT count(*) FROM gmi.{table} "
+                            f"WHERE {column} IS NOT NULL "
+                            f"AND CAST({column} AS text) = ANY(CAST(:values AS text[]))"
+                        ),
+                        {"values": list(forbidden_text)},
+                    ).scalar_one()
+                )
+            if count:
+                raise _AcceptanceFailure()
 
 
 def _verify_service_matrix(
@@ -736,6 +804,115 @@ def _verify_service_matrix(
         if raw_count:
             raise _AcceptanceFailure()
 
+    bootstrap_raw = bytes(range(32))
+    bootstrap_token, bootstrap_digest = _token(bootstrap_raw)
+    bootstrap_session = UUID(int=30)
+    _insert_session(
+        runtime.admin_engine,
+        session_id=bootstrap_session,
+        user_id=users["ordinary"],
+        digest=bootstrap_digest,
+        last_seen_at=_NOW - timedelta(minutes=10),
+        idle_expires_at=_NOW + timedelta(hours=1),
+        absolute_expires_at=_NOW + timedelta(days=1),
+    )
+    bootstrap_pre_auth_factory = _PreAuthFactory(factories.pre_auth)
+    bootstrap_auth_factory = _AuthFactory(factories.auth)
+    bootstrap_current_service, _ = _service(
+        codec,
+        factories,
+        UUID(int=1030),
+        auth_factory=bootstrap_auth_factory,
+        pre_auth_factory=bootstrap_pre_auth_factory,
+    )
+    bootstrap_service = SessionCsrfBootstrapService(
+        bootstrap_current_service,
+        csrf_keyring=CsrfHmacKeyring(
+            active_key_id="csrf_1",
+            active_key_bytes=b"\x02" * 32,
+        ),
+    )
+    bootstrap = bootstrap_service.bootstrap(
+        bootstrap_token,
+        correlation_id=UUID(int=2030),
+    )
+    expected_csrf_hmac = bytes.fromhex(
+        "521b048d493a0bbcb14d34d2fc90997d1d49d3d1b39fc99c3ea4038530a5f5ea"
+    )
+    expected_csrf_token = "c1.csrf_1.UhsEjUk6C7yxTTTS_JCZfR1J09Gzn8mcPqQDhTCl9eo"
+    if (
+        bootstrap.session_resolution.outcome != "authenticated"
+        or bootstrap.session_resolution.cookie_disposition != "retain_cookie"
+        or bootstrap.session_resolution.context is None
+        or bootstrap.csrf_token != expected_csrf_token
+        or bootstrap_pre_auth_factory.calls != 1
+        or len(bootstrap_auth_factory.instances) != 1
+    ):
+        raise _AcceptanceFailure()
+    bootstrap_uow = bootstrap_auth_factory.instances[0]
+    if bootstrap_uow.commits != 1 or bootstrap_uow.rollbacks != 0:
+        raise _AcceptanceFailure()
+    with runtime.admin_engine.connect() as connection:
+        persisted_bootstrap = connection.execute(
+            text(
+                "SELECT last_seen_at, idle_expires_at, revocation_reason "
+                "FROM gmi.application_sessions WHERE session_id = :session_id"
+            ),
+            {"session_id": bootstrap_session},
+        ).one()
+        if persisted_bootstrap != (_NOW, _NOW + timedelta(hours=12), None):
+            raise _AcceptanceFailure()
+        bootstrap_audit = tuple(
+            tuple(row)
+            for row in connection.execute(
+                text(
+                    "SELECT event_name, outcome, reason_code, provider_alias "
+                    "FROM gmi.security_audit_events "
+                    "WHERE application_session_id = :session_id"
+                ),
+                {"session_id": bootstrap_session},
+            )
+        )
+        if bootstrap_audit != (("session_touched", "succeeded", None, "auth0"),):
+            raise _AcceptanceFailure()
+        audit_vocabulary = tuple(
+            tuple(row)
+            for row in connection.execute(
+                text(
+                    "SELECT DISTINCT event_name, reason_code "
+                    "FROM gmi.security_audit_events "
+                    "ORDER BY event_name, reason_code NULLS FIRST"
+                )
+            )
+        )
+        if audit_vocabulary != (("session_touched", None),):
+            raise _AcceptanceFailure()
+    _assert_material_absent_from_database(
+        runtime.admin_engine,
+        forbidden_bytes=(bootstrap_raw, b"\x02" * 32, expected_csrf_hmac),
+        forbidden_text=(bootstrap_token, expected_csrf_token, "csrf_1"),
+    )
+
+    for marker in (5, 6, 7, 8, 9, 10):
+        invalid_token, _digest, _session_id = tokens[marker]
+        invalid_service, invalid_auth_factory = _service(
+            codec,
+            factories,
+            UUID(int=6000 + marker),
+        )
+        invalid_bootstrap = SessionCsrfBootstrapService(
+            invalid_service,
+            csrf_keyring=CsrfHmacKeyring(
+                active_key_id="csrf_1",
+                active_key_bytes=b"\x02" * 32,
+            ),
+        ).bootstrap(
+            invalid_token,
+            correlation_id=UUID(int=7000 + marker),
+        )
+        if invalid_bootstrap.csrf_token is not None or invalid_auth_factory.instances:
+            raise _AcceptanceFailure()
+
     race_token, race_digest = _token(b"r" * 32)
     race_session = UUID(int=20)
     _insert_session(
@@ -805,6 +982,114 @@ def _verify_service_matrix(
             {"session_id": collision_session},
         ).one()
         if collision_state != (
+            _NOW - timedelta(minutes=10),
+            _NOW + timedelta(hours=1),
+        ):
+            raise _AcceptanceFailure()
+
+    bootstrap_race_token, bootstrap_race_digest = _token(b"b" * 32)
+    bootstrap_race_session = UUID(int=40)
+    _insert_session(
+        runtime.admin_engine,
+        session_id=bootstrap_race_session,
+        user_id=users["ordinary"],
+        digest=bootstrap_race_digest,
+        last_seen_at=_NOW - timedelta(minutes=10),
+        idle_expires_at=_NOW + timedelta(hours=1),
+        absolute_expires_at=_NOW + timedelta(days=1),
+    )
+
+    def revoke_bootstrap_race() -> None:
+        with runtime.admin_engine.begin() as connection:
+            connection.execute(
+                text(
+                    "UPDATE gmi.application_sessions SET revoked_at = :observed, "
+                    "revocation_reason = 'user_logout' WHERE session_id = :session_id"
+                ),
+                {"observed": _NOW, "session_id": bootstrap_race_session},
+            )
+
+    bootstrap_race_pre_auth = _PreAuthFactory(factories.pre_auth)
+    bootstrap_race_auth = _AuthFactory(
+        factories.auth,
+        before_first=revoke_bootstrap_race,
+    )
+    bootstrap_race_current, _ = _service(
+        codec,
+        factories,
+        UUID(int=8040),
+        auth_factory=bootstrap_race_auth,
+        pre_auth_factory=bootstrap_race_pre_auth,
+    )
+    bootstrap_race = SessionCsrfBootstrapService(
+        bootstrap_race_current,
+        csrf_keyring=CsrfHmacKeyring(
+            active_key_id="csrf_1",
+            active_key_bytes=b"\x02" * 32,
+        ),
+    ).bootstrap(
+        bootstrap_race_token,
+        correlation_id=UUID(int=9040),
+    )
+    if (
+        bootstrap_race.session_resolution.outcome != "invalid_session"
+        or bootstrap_race.session_resolution.cookie_disposition != "clear_cookie"
+        or bootstrap_race.csrf_token is not None
+        or bootstrap_race_pre_auth.calls != 1
+        or len(bootstrap_race_auth.instances) != 1
+        or bootstrap_race_auth.instances[0].rollbacks != 1
+        or bootstrap_race_auth.instances[0].commits != 0
+    ):
+        raise _AcceptanceFailure()
+
+    bootstrap_collision_token, bootstrap_collision_digest = _token(b"z" * 32)
+    bootstrap_collision_session = UUID(int=41)
+    _insert_session(
+        runtime.admin_engine,
+        session_id=bootstrap_collision_session,
+        user_id=users["ordinary"],
+        digest=bootstrap_collision_digest,
+        last_seen_at=_NOW - timedelta(minutes=10),
+        idle_expires_at=_NOW + timedelta(hours=1),
+        absolute_expires_at=_NOW + timedelta(days=1),
+    )
+    bootstrap_collision_pre_auth = _PreAuthFactory(factories.pre_auth)
+    bootstrap_collision_auth = _AuthFactory(factories.auth)
+    bootstrap_collision_current, _ = _service(
+        codec,
+        factories,
+        UUID(int=1001),
+        auth_factory=bootstrap_collision_auth,
+        pre_auth_factory=bootstrap_collision_pre_auth,
+    )
+    bootstrap_collision = SessionCsrfBootstrapService(
+        bootstrap_collision_current,
+        csrf_keyring=CsrfHmacKeyring(
+            active_key_id="csrf_1",
+            active_key_bytes=b"\x02" * 32,
+        ),
+    ).bootstrap(
+        bootstrap_collision_token,
+        correlation_id=UUID(int=9041),
+    )
+    if (
+        bootstrap_collision.session_resolution.outcome != "service_unavailable"
+        or bootstrap_collision.session_resolution.cookie_disposition != "retain_cookie"
+        or bootstrap_collision.csrf_token is not None
+        or bootstrap_collision_pre_auth.calls != 1
+        or len(bootstrap_collision_auth.instances) != 1
+        or bootstrap_collision_auth.instances[0].commits != 0
+    ):
+        raise _AcceptanceFailure()
+    with runtime.admin_engine.connect() as connection:
+        bootstrap_collision_state = connection.execute(
+            text(
+                "SELECT last_seen_at, idle_expires_at FROM gmi.application_sessions "
+                "WHERE session_id = :session_id"
+            ),
+            {"session_id": bootstrap_collision_session},
+        ).one()
+        if bootstrap_collision_state != (
             _NOW - timedelta(minutes=10),
             _NOW + timedelta(hours=1),
         ):
@@ -942,7 +1227,7 @@ def _cleanup(
 
 
 def verify_current_session_service_postgresql(raw_url: str) -> None:
-    """Run explicit SessionSvc-1 acceptance and clean every task-owned object."""
+    """Run SessionSvc-1/2A acceptance and clean every task-owned object."""
 
     url, suffix = _validate_task_url(raw_url)
     _assert_revision_graph()
@@ -983,6 +1268,7 @@ def _success_lines() -> tuple[str, ...]:
         "current database head: g16v0011",
         "session token/digest boundary: passed",
         "current-session resolve/touch: passed",
+        "session-bound CSRF bootstrap: passed",
         "lifecycle classification: passed",
         "transaction rollback: passed",
         "safe output: passed",
@@ -994,16 +1280,16 @@ def _success_lines() -> tuple[str, ...]:
 def main(argv: Sequence[str] | None = None) -> int:
     arguments = tuple(sys.argv[1:] if argv is None else argv)
     if arguments:
-        print("SessionSvc-1 PostgreSQL acceptance failed safely.")
+        print("SessionSvc-1/2A PostgreSQL acceptance failed safely.")
         return 2
     raw_url = os.environ.get("GMI_TEST_DATABASE_URL")
     if raw_url is None or not raw_url.strip():
-        print("SessionSvc-1 PostgreSQL acceptance failed safely.")
+        print("SessionSvc-1/2A PostgreSQL acceptance failed safely.")
         return 2
     try:
         verify_current_session_service_postgresql(raw_url)
     except Exception:
-        print("SessionSvc-1 PostgreSQL acceptance failed safely.")
+        print("SessionSvc-1/2A PostgreSQL acceptance failed safely.")
         return 1
     for line in _success_lines():
         print(line)

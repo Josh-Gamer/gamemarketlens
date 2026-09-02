@@ -1233,3 +1233,14 @@ Metadata, exact JSON media type, and same-origin mutation policy. SameSite
 remains defense in depth. Both future runtimes remain unapproved,
 unimplemented, and not started; Auth0/OIDC, Cookie delivery, BFF composition,
 and React account/session UX remain future.
+
+## Later G17A SessionSvc-2A implementation relationship
+
+[G17A](phase_6g_g17a_session_svc_2a_csrf_bootstrap_runtime_foundation.md)
+later implements and accepts the provider-neutral session-bound `c1` bootstrap
+foundation while leaving it uncomposed. G16H's decision-time architecture is
+unchanged: Origin/Referer, Fetch Metadata, and exact JSON content-type
+enforcement remain future SessionSvc-2B work, while browser Cookie delivery,
+OIDC/Auth0 configuration and calls, FastAPI BFF composition, and React
+account/session UX remain future. SameSite remains defense in depth rather than
+the implemented bootstrap's enforcement boundary.

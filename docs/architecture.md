@@ -2742,3 +2742,26 @@ This is a selected-future graph only. It adds no edge to the current application
 graph. SessionSvc-2A and SessionSvc-2B remain unapproved, unimplemented, and not
 started; current FastAPI remains filesystem-backed, PostgreSQL-uncomposed, and
 exact 30/30 with no authentication Cookie or CSRF enforcement.
+
+## G17A implemented SessionSvc-2A boundary
+
+[G17A](phase_6g_g17a_session_svc_2a_csrf_bootstrap_runtime_foundation.md)
+implements and accepts only SessionSvc-2A while preserving the current
+application graph:
+
+```mermaid
+flowchart LR
+    DB3["AuthDB-3<br/>implemented / uncomposed"] --> S1["G16Y SessionSvc-1<br/>implemented / uncomposed"]
+    S1 --> S2A["G17A SessionSvc-2A proof + CSRF bootstrap<br/>implemented / uncomposed"]
+    S2A --> S2B["SessionSvc-2B same-origin guard<br/>future"]
+    S1 --> S3["SessionSvc-3 lifecycle<br/>future"]
+    S2B --> BFF["FastAPI BFF<br/>future / uncomposed"]
+    OIDC["OIDC Core + Auth0<br/>future / unconfigured"] --> BFF
+    BFF --> UX["React account/session UX<br/>future / unimplemented"]
+```
+
+There is deliberately no edge from G17A to the current FastAPI graph. FastAPI
+constructs no CSRF keyring or bootstrap service, reads no CSRF key, opens no
+PostgreSQL connection, runs no migration, and exposes no authentication/CSRF
+route. The current application remains filesystem-backed and
+PostgreSQL-uncomposed at exact 30/30.
