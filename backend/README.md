@@ -200,7 +200,7 @@ expose authentication/session routes. The local product remains filesystem-
 backed at 30/30. SessionSvc-2 CSRF, SessionSvc-3 lifecycle orchestration, OIDC,
 Auth0 configuration, FastAPI BFF, and React account/session UX remain future.
 
-[G16Z](../docs/phase_6g_g16z_session_svc_2_private_current_session_proof_handoff_session_bound_csrf_and_same_origin_mutation_guard_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md)
+[G16Z](../docs/phase_6g_g16z_session_svc_2_contract_freeze.md)
 later closes planning only for Outcome B's SessionSvc-2 split. The current
 authentication package still has exactly `__init__.py`, `session_security.py`,
 and `current_session.py`. Future SessionSvc-2A would add `csrf.py`, extend the

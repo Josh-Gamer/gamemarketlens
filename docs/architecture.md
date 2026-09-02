@@ -2722,7 +2722,7 @@ remains filesystem-backed and PostgreSQL-uncomposed at exact 30/30.
 
 ## G16Z selected-future SessionSvc-2 split — planning only
 
-[G16Z](phase_6g_g16z_session_svc_2_private_current_session_proof_handoff_session_bound_csrf_and_same_origin_mutation_guard_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md)
+[G16Z](phase_6g_g16z_session_svc_2_contract_freeze.md)
 selects Outcome B and further decomposes only the future SessionSvc-2 node. The
 selected-future graph is now:
 

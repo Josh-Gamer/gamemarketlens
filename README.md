@@ -830,7 +830,7 @@ the exact first future runtime candidate; neither 2A nor 2B is approved,
 implemented, or started. The shipped local product remains filesystem-backed
 30/30, SessionSvc-1 remains implemented but uncomposed, and browser CSRF,
 authentication Cookie, Auth0/OIDC, and FastAPI BFF behavior remain future. See
-the [G16Z authority](docs/phase_6g_g16z_session_svc_2_private_current_session_proof_handoff_session_bound_csrf_and_same_origin_mutation_guard_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md).
+the [G16Z authority](docs/phase_6g_g16z_session_svc_2_contract_freeze.md).
 
 Phase 6G-G17A implements only the corrected SessionSvc-2A foundation. The
 provider-neutral authentication package now exposes ten ordered safe public

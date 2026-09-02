@@ -794,7 +794,7 @@ and seven public names.
 
 ## 33. Later G16Z SessionSvc-2 decomposition relationship
 
-[G16Z](phase_6g_g16z_session_svc_2_private_current_session_proof_handoff_session_bound_csrf_and_same_origin_mutation_guard_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md)
+[G16Z](phase_6g_g16z_session_svc_2_contract_freeze.md)
 later preserves this document's governing Outcome B and further splits only
 SessionSvc-2. G16Y already implemented and closed SessionSvc-1. G16Z freezes
 future SessionSvc-2A private proof handoff plus session-bound CSRF bootstrap as

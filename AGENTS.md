@@ -604,6 +604,19 @@ not evade that prohibition through a localhost tunnel.
   number as the milestone name.
 - Do not describe an unapproved future number as an implemented capability.
 
+### Phase-authority filename portability
+
+Starting after G17A.1, every newly created phase-authority Markdown file under
+`docs/` must use an ASCII repository-relative path of at most 120 characters
+and an ASCII final filename component of at most 100 characters. Keep the full
+descriptive English title in the Markdown H1; use a compact phase-and-subject
+slug for the ASCII filename. A longer new path requires a separately approved
+portability review.
+
+This rule is prospective only. It does not claim that every historical path
+already satisfies these limits, does not automatically authorize renaming any
+historical authority, and is not a universal operating-system guarantee.
+
 ### Productization operating principles
 
 The project may continue toward a usable product through small, approved,
@@ -2848,7 +2861,7 @@ application remains filesystem-backed and PostgreSQL-uncomposed at exact 30/30.
 
 ## Phase 6G-G16Z SessionSvc-2 planning relationship
 
-[Phase 6G-G16Z](docs/phase_6g_g16z_session_svc_2_private_current_session_proof_handoff_session_bound_csrf_and_same_origin_mutation_guard_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md)
+[Phase 6G-G16Z](docs/phase_6g_g16z_session_svc_2_contract_freeze.md)
 is planning-only exact-contract authority. G16Y remains Closed and SessionSvc-1
 remains implemented, accepted, uncomposed, and not user-facing. G16Z selects
 Outcome B to split SessionSvc-2 into future 2A private proof handoff plus

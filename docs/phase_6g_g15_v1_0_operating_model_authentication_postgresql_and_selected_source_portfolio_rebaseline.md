@@ -950,7 +950,7 @@ remain future; the shipped application stays filesystem-backed at exact 30/30.
 
 ## Later G16Z SessionSvc-2 planning relationship
 
-[G16Z](phase_6g_g16z_session_svc_2_private_current_session_proof_handoff_session_bound_csrf_and_same_origin_mutation_guard_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md)
+[G16Z](phase_6g_g16z_session_svc_2_contract_freeze.md)
 later closes planning only for Outcome B's split of SessionSvc-2 into future 2A
 private proof handoff/session-bound CSRF bootstrap and future 2B same-origin JSON
 mutation guarding. Only 2A is frozen as the exact first future runtime candidate;

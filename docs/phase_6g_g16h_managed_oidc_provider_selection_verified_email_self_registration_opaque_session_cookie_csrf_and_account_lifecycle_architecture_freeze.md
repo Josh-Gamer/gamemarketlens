@@ -1224,7 +1224,7 @@ remain future.
 
 ## Later G16Z SessionSvc-2 decomposition relationship
 
-[G16Z](phase_6g_g16z_session_svc_2_private_current_session_proof_handoff_session_bound_csrf_and_same_origin_mutation_guard_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md)
+[G16Z](phase_6g_g16z_session_svc_2_contract_freeze.md)
 later further decomposes G16H's broad CSRF node without rewriting this
 decision-time architecture. Future SessionSvc-2A preserves a separate CSRF key
 family, private session-bound `c1` derivation, and safe bootstrap. Future

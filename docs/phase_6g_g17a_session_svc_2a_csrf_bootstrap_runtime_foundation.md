@@ -277,3 +277,12 @@ the compact status correction after they exist.
 
 Delivery was authorized, but no executable tag or Release contract was part of
 this slice.
+
+## 28. Later G17A.1 authority-path relationship
+
+[G17A.1](phase_6g_g17a_1_g16z_path_portability_correction.md) later changes
+only G16Z's current repository pathname to
+`phase_6g_g16z_session_svc_2_contract_freeze.md`. The G16Z content and blob stay
+unchanged; the former pathname in Section 4 remains the truthful exact path
+changed by G17A's material commit. Current authority links use the compact path,
+while G16Z, G16Z.1, and G17A closure and runtime results remain unchanged.

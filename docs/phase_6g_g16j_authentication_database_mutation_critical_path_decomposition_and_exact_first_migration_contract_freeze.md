@@ -1239,7 +1239,7 @@ role, grant, function, or schema. AuthDB-4 remains future and unstarted.
 
 ## 50. Later G16Z SessionSvc-2 planning
 
-[G16Z](phase_6g_g16z_session_svc_2_private_current_session_proof_handoff_session_bound_csrf_and_same_origin_mutation_guard_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md)
+[G16Z](phase_6g_g16z_session_svc_2_contract_freeze.md)
 later freezes only a provider-neutral service contract: future SessionSvc-2A
 private proof handoff and CSRF bootstrap first, then future SessionSvc-2B request
 guarding. AuthDB-3 remains Closed at `g16v0011`; G16Y and G16Z implement no

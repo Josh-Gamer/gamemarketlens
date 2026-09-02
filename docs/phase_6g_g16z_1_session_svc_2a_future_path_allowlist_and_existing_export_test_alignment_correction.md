@@ -246,3 +246,12 @@ The five-existing/two-new arithmetic was honored, and
 `test_session_security.py` updates the exact ordered public-export assertion
 from seven names to G16Z's ten names without weakening private-name absence
 checks. G16Z.1 remains Closed.
+
+## 18. Later G17A.1 authority-path relationship
+
+[G17A.1](phase_6g_g17a_1_g16z_path_portability_correction.md) later changes
+only G16Z's current repository pathname to
+`phase_6g_g16z_session_svc_2_contract_freeze.md`. The G16Z content and blob stay
+unchanged; the former pathname remains truthful where it records exact
+historical commit scope. Current authority links use the compact path, while
+G16Z, G16Z.1, and G17A closure and runtime results remain unchanged.
