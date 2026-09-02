@@ -29,6 +29,111 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G17D delivered
+
+G17D is Closed as a docs-only exact-contract planning slice. Starting
+pushed `main` was `ca3a195d4d29b7e590b14918d7330f48c8b53a44`, title
+`docs: record Phase 6G-G17C push status`, tree
+`1a72cf33bd06d8224ff1f3232dc6dcd4abf6d298`, sole parent G17C material
+`652e12b604612cc6cc8113ec345ca19f5f0eddfe`. Native/direct/GitHub authority
+agreed, local/tracking were `0/0`, all worktrees were clean, and the moved-main
+guard passed. G17C closure revalidated **Pass** with no correction or hardening;
+SessionSvc-2B remains implemented, accepted, uncomposed, and not user-facing.
+Its recorded runtime evidence was not rerun by this docs-only slice.
+
+Candidate B was selected: SessionSvc-3A owns owner-safe active-session inventory
+and exactly one current marker; SessionSvc-3B owns current-session rotation and
+replacement-Cookie intent; SessionSvc-3C owns logout, revoke-one-other, and
+revoke-all orchestration. The broad, two-slice all-mutation, per-revocation
+micro-slice, and OIDC/Auth0/BFF-deferral candidates were rejected because read
+and mutation UoWs, fresh-secret/digest ownership, Cookie/race models,
+acceptance, and BFF misuse resistance require the selected boundaries.
+
+Phase 6G-G17E is reserved only for exact-planned SessionSvc-3A and remains
+unapproved, unimplemented, and not started. Its future contract changes exactly
+three existing and creates two new Python paths: authentication `__init__.py`,
+new `session_inventory.py`, existing export tests, new inventory unit tests, and
+the existing PostgreSQL current-session integration. The fourteen current
+exports append `OwnSessionInventoryService`, `OwnSessionInventoryOutcome`,
+`OwnApplicationSessionSummary`, and `OwnSessionInventoryResult`, producing an
+exact eighteen-name order.
+
+The future 3A execution contract performs one public current-session resolution,
+then only on authentication one independent aware-UTC inventory clock, one
+owner-bound authenticated UoW, one ordered `list_active_summaries` call, one
+explicit successful-read rollback, zero commits, and independent post-close
+validation. Available inventory has 1–10 unique safe rows in repository order
+and exactly one service-derived current marker with current-context timestamp
+parity. All other current-session and failure outcomes retain the frozen closed
+Cookie matrix and publish no unsafe information.
+
+Future 3B/3C may use one guard-owned same-package private material path carrying
+only public authorization, a defensive 32-byte current digest, and one aware-
+UTC guard observation time on authorization. Public `authorize()` remains
+unchanged and discards private material; 3B/3C call the private path once with no
+second resolution. Proof, digest, token, Cookie, and c1 remain nonpublic. Future
+transport/BFF owns typed `SafeBrowserClientMetadata`; 3B validates it and maps
+only closed browser/OS families plus `client_kind = "browser"` into the existing
+database contract. Raw User-Agent, IP, provider requests, old summaries,
+unknown stored metadata, and placeholders are excluded. Exact 3B/3C runtime
+contracts remain separately gated.
+
+Material `6cd058fc60b1e738f92353011127a9c6000a294e`, title
+`docs: freeze SessionSvc-3 contract`, tree
+`2dd2926fb39cd24096979cd7887f738c34321dc2`, sole parent the starting commit,
+has exact 12-path `890/0` scope:
+
+```text
+15/0  AGENTS.md
+13/0  README.md
+14/0  backend/README.md
+29/0  docs/architecture.md
+12/0  docs/phase_6g_g15_v1_0_operating_model_authentication_postgresql_and_selected_source_portfolio_rebaseline.md
+12/0  docs/phase_6g_g16h_managed_oidc_provider_selection_verified_email_self_registration_opaque_session_cookie_csrf_and_account_lifecycle_architecture_freeze.md
+11/0  docs/phase_6g_g16x_provider_neutral_session_security_current_session_proof_session_bootstrap_and_csrf_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md
+10/0  docs/phase_6g_g16z_session_svc_2_contract_freeze.md
+10/0  docs/phase_6g_g17a_session_svc_2a_csrf_bootstrap_runtime_foundation.md
+12/0  docs/phase_6g_g17b_session_svc_2b_contract_freeze.md
+12/0  docs/phase_6g_g17c_session_mutation_guard_runtime_foundation.md
+740/0 docs/phase_6g_g17d_session_svc_3_contract_freeze.md
+```
+
+All proportional documentation/static gates passed: exact scope and complete
+unstaged/staged review, index/worktree equality, diff/encoding/line-ending/
+whitespace checks, Markdown/Mermaid/table/link structure, portability, authority
+and arithmetic, matrices/call counts, privacy, fixed-v0.9, and zero runtime delta.
+Environment Setup, pip/Ruff/mypy/pytest/CLI, Alembic/PostgreSQL/Docker,
+frontend/WebExtension/browser/Chrome/native-download, OIDC/Auth0/email/live
+providers, penetration testing, deployment, backup/PITR/restore, and Gate 2 were
+**OMITTED — NOT PASSED**.
+
+The material was fast-forwarded with no merge commit and pushed only to `main`.
+Fresh native/direct/GitHub read-back agreed on SHA/title/tree/parent, 12 files,
+`890/0`, and `0/0`. The feature branch remains local-only at material; remote
+branch and PR are absent. There is zero Python/test/migration/database/config/
+dependency/API/frontend/WebExtension delta and zero provider/live request.
+
+Database root/head remain `g16b0001` / `g16v0011`; exact inventory remains
+11/6/69/31/25/13 with ACL/EXECUTE 27/11, roles/login/membership/session-family
+counts 8/5/3/5/4, and authorization/audit counts 16/15. The shipped application
+remains filesystem-backed, PostgreSQL-uncomposed, and exact 30/30 with no
+SessionSvc-3, FastAPI auth/Cookie/CSRF composition, Auth0, or OIDC behavior.
+
+Fixed v0.9 remains tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and latest published Release
+`370723421`, `v0.9 — Provider-Neutral Game Research`, non-draft,
+non-prerelease, with zero custom assets. SessionSvc-3B/3C, OIDC/Auth0, AuthDB-4,
+BFF/React, report/project PostgreSQL and migration, selected sources, hosted
+operations, deployment/recovery, formative testing, and Gates 2–6 remain
+separately gated.
+
+SessionSvc-3A is exact-planned but unapproved, unimplemented and not started.
+SessionSvc-3B and SessionSvc-3C remain descriptive future runtime boundaries.
+G17E is reserved only and is not approved.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
 ## Phase 6G-G17C delivered
 
 G17C is **Closed as an accepted backend-only runtime-foundation slice**.
