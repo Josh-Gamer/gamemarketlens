@@ -29,6 +29,92 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G17D.1 delivered
+
+G17D.1 is Closed as a docs-only authority and future-path correction. Starting
+pushed `main` was `c36f514bcdbaf4f326bad8e8c78d37692fd19d6c`, title
+`docs: record Phase 6G-G17D push status`, tree
+`ca1d0d7abe9b9ed7b066679f81702f52b92c9445`, sole parent G17D material
+`6cd058fc60b1e738f92353011127a9c6000a294e`. Native/direct/GitHub authority
+agreed, local/tracking were `0/0`, every worktree was clean and operation-free,
+and the moved-main guard passed. The correction authority and future G17E
+runtime paths, local/remote branch, and associated PR were absent at preflight.
+
+G17D originally delivered an incomplete five-path future G17E contract while
+freezing an exact 18-name package export order. Current
+`test_session_security.py` and `test_session_mutation_guard.py` both correctly
+assert exact ordered equality against the current 14-name
+`authentication.__all__`; no third current exact assertion exists. The second
+test would fail after the four G17D names were appended if it remained outside
+the future implementation allowlist. This was a future-path authority omission,
+not a current test, G17C runtime, G17D decomposition, or SessionSvc-3A API defect.
+
+The corrected future G17E allowlist is exactly:
+
+```text
+backend/src/game_market_intel/authentication/__init__.py
+backend/src/game_market_intel/authentication/session_inventory.py
+backend/tests/unit/test_session_security.py
+backend/tests/unit/test_session_mutation_guard.py
+backend/tests/unit/test_session_inventory.py
+backend/tests/integration/test_current_session_service_postgresql.py
+```
+
+Future arithmetic is four existing modified plus two new created, six total;
+`test_session_mutation_guard.py` is the added existing export-test owner. Both
+existing ordered assertions must evolve from 14 to 18 without weakening, and
+the new inventory test cannot replace them. A seventh Python path is a future
+stop. The exact 18 export names/order, Candidate B, 3A/3B/3C boundaries, public
+API, execution order and call limits, explicit read rollback/zero commit,
+inventory/current-marker/timestamp/result/Cookie/privacy contracts, PostgreSQL
+acceptance owner, private mutation-material direction, typed safe-browser-
+metadata direction, roadmap, and Gates are unchanged. G17E remains reserved,
+unapproved, unimplemented, and not started.
+
+Material `be961bdd4ce34c7be91b8d0e3635bd0b3959a9a8`, title
+`docs: correct SessionSvc-3A future path scope`, tree
+`0bc127f6aa7fddc39008dd947e37bb65db0de148`, sole parent the starting commit,
+has exact six-path `393/24` Markdown scope:
+
+```text
+9/0    AGENTS.md
+11/9   README.md
+14/10  backend/README.md
+7/5    docs/phase_6g_g16x_provider_neutral_session_security_current_session_proof_session_bootstrap_and_csrf_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md
+339/0  docs/phase_6g_g17d_1_session_svc_3a_path_allowlist_correction.md
+13/0   docs/phase_6g_g17d_session_svc_3_contract_freeze.md
+```
+
+Complete unstaged/staged review, index/worktree equality, diff, strict UTF-8/
+LF/final-newline/whitespace, heading/fence/table/inline-code/link, path-
+portability, authority identity and arithmetic, export-test ownership, 14-to-18,
+seventh-path stop, historical five-path, Candidate B, privacy, fixed-v0.9,
+secret/path, and zero-runtime-delta checks passed. Two initial verifier
+assertions had literal/array-parsing false negatives; corrected checks passed
+without artifact changes. Environment Setup, pip/Ruff/mypy/pytest/CLI,
+Alembic/PostgreSQL/Docker, frontend/WebExtension/browser/Chrome/native-download,
+OIDC/Auth0/email/live providers, penetration testing, deployment, backup/PITR/
+restore, and Gate 2 were **OMITTED — NOT PASSED**.
+
+The material was fast-forwarded with no merge commit and first-pushed only to
+`main`. Fresh native/local/tracking/FETCH_HEAD/direct/GitHub read-back agreed on
+SHA/title/tree/parent, six files, `393/24`, and `0/0`. The feature branch remains
+local-only at material; remote branch and PR are absent. Fixed v0.9 remains tag
+object `3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, with latest published non-draft,
+non-prerelease zero-asset Release `370723421`,
+`v0.9 — Provider-Neutral Game Research`.
+
+There is zero Python/test/migration/verifier/database/config/dependency/API/
+frontend/WebExtension delta. Database root/head and exact inventory remain
+`g16b0001` / `g16v0011`, 11/6/69/31/25/13, ACL/EXECUTE 27/11, role/login/
+membership/session-family 8/5/3/5/4, and authorization/audit 16/15. The shipped
+application remains filesystem-backed, PostgreSQL-uncomposed, and exact 30/30.
+G17D is Closed as corrected planning authority; after G17D.1 closure, G17E may
+become eligible for separate user approval.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
 ## Phase 6G-G17D delivered
 
 G17D is Closed as a docs-only exact-contract planning slice. Starting
