@@ -29,6 +29,73 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G17L delivered
+
+Phase 6G-G17L is Closed as a docs-only, planning-only exact-contract freeze.
+G17K closes Pass with no correction, hardening, or hidden contradiction; its
+recorded runtime verification remains historical and was not rerun here.
+
+The slice started from pushed G17K status
+`7bfcaa99d7a1f5abad8a68c96973a763240614b6`, tree
+`fe4e7cf3e67eeb4e4f8e17c0271e4f1bcfae2d4f`, sole parent material
+`ee8940faf248664d3fd261c941722b3135e2366c`. Native and GitHub authority agreed,
+38 worktrees were clean/operation-free, and future implementation, remote branch,
+and PR checks passed.
+
+One Runtime-2 family is now exactized as two future slices. Reserved G17M owns
+strict JSON/HTTPX, discovery, exact origins, discovery/JWKS caches, and typed
+authorization adaptation without a dependency change. Reserved G17N later owns
+`PyJWT>=2.13.0,<3`, confidential exchange, JWK/JWS/fixed-RS256 verification,
+claims, hash claims, and private staged output. Neither is approved or
+implemented.
+
+The freeze selects H2 with HC1+HC4 Cookie isolation, identity-only streaming and
+hard body caps; S1 immutable origins plus hosted egress denial with no naive
+pre-DNS or DNS-pinning claim; strict bounded JSON; exact HTTP caching/304/
+single-flight; bounded JWKS and 2,048..8,192-bit RSA; and J1 strict preparse plus
+documented `decode_complete` with exact parser comparison. Audience trust is
+only the configured client identity; additional audiences reject. OIDC `sub` is
+1..255 case-sensitive ASCII characters.
+
+E2 preserves bounded Unicode raw email for Runtime-4 normalization. N2 keeps
+Runtime-2 output claim-valid, Runtime 3 transaction-bound after nonce-digest
+comparison, and Runtime 4 safe for handoff after normalization. X1 validates
+present `at_hash`/`c_hash`; UserInfo is excluded. A provider-neutral pure policy
+seam admits later P1 signed Auth0 connection evidence without hardcoding its
+future namespace/schema. The BFF retains raw HTTP and Cookie ownership.
+
+Material `d1cbfe5c64e9052bfba0c111527d55daad980d6d`, title
+`docs: freeze provider-neutral OIDC protocol adapter contract`, tree
+`3895d3d60dad757349c55f1d9b3c69f74cec764c`, sole parent the starting
+authority, has exactly four documentation paths and `772/0`: 14 lines in
+`AGENTS.md`, 15 in G16H, 14 in G17J, and 729 in the new G17L authority. Its new
+path has exact 59/54 ASCII lengths.
+
+All docs/static gates passed, including exact scope/diff, encoding/line endings,
+Markdown structure/links, official-source mapping, decision consistency,
+path/export/runtime preservation, privacy scan, object review, and staged blob
+equality. Runtime gates were **OMITTED — NOT PASSED**. The package root remains
+28 names with five equality owners; the shipped application remains filesystem-
+backed 30/30 with no browser authentication, protocol network, Auth0, or
+PostgreSQL startup composition.
+
+The first direct fast-forward pushed only `main` as `7bfcaa9..d1cbfe5`.
+Native/direct/GitHub read-back agreed at `0/0`, the remote feature branch was
+absent, and the material had no associated PR. This exact two-file correction
+does not record its own future SHA. Fixed v0.9 remains tag
+`v0.9-provider-neutral-game-research`, tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and latest published non-draft,
+non-prerelease, zero-asset Release 370723421, title
+`v0.9 — Provider-Neutral Game Research`. No PR, tag, Release, asset,
+latest-state, or metadata action occurred.
+
+The only next eligible sequential action is separately approved G17M. G17N
+remains reserved and unapproved.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G17K delivered
 
 Phase 6G-G17K is Closed. It implements and accepts G17J's exact first provider-

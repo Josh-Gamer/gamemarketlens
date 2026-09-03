@@ -10,6 +10,100 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G17L — Provider-Neutral OIDC Runtime 2A/2B Protocol Adapter Exact Contract Freeze
+
+Phase 6G-G17L is **Closed** as a docs-only, planning-only exact-contract slice.
+G17K closes Pass with no correction, no hardening, and no hidden blocking
+contradiction. Its Ruff, mypy, pytest, CLI, FastAPI, and PostgreSQL results are
+historical G17K evidence and were not independently rerun in G17L.
+
+G17L started from pushed G17K status
+`7bfcaa99d7a1f5abad8a68c96973a763240614b6`, title
+`docs: record Phase 6G-G17K push status`, tree
+`fe4e7cf3e67eeb4e4f8e17c0271e4f1bcfae2d4f`, sole parent G17K material
+`ee8940faf248664d3fd261c941722b3135e2366c`. `FETCH_HEAD`, local `main`,
+`origin/main`, direct remote, and GitHub agreed; all 38 registered worktrees were
+clean and operation-free; no G17L runtime path, parallel implementation, remote
+feature branch, or associated PR existed. Fixed v0.9 matched.
+
+The exact authority freezes one Runtime-2 family delivered through two future
+slices. G17M is reserved for Runtime 2A: strict OIDC JSON/HTTPX, discovery,
+origin policy, validated discovery/JWKS caching, and typed authorization
+adaptation, with no dependency change. G17N is reserved for Runtime 2B: future
+`PyJWT>=2.13.0,<3`, confidential code exchange, JWK/JWS/fixed-RS256 verification,
+ID-token claims, hash claims, and the private staged projection. Neither slice
+is approved or implemented.
+
+The selected protocol boundary uses one long-lived H2 async HTTPX wrapper with
+exact timeout/pool/TLS/no-proxy/no-redirect/no-retry settings. HC1+HC4 uses raw
+requests plus a transport decorator that rejects outbound Cookie and strips
+response Set-Cookie before client extraction, including concurrent responses.
+Identity content encoding and raw streaming caps are mandatory. S1 combines an
+immutable exact HTTPS-origin allowlist with TLS hostname checks and separately
+enforced hosted egress denial; naive pre-DNS S3 is explicitly rejected and no
+DNS-pinning or production-SSRF claim is made.
+
+One strict bounded standard-library JSON parser owns all six JSON document
+families. Discovery uses byte-exact issuer equality. Cache deadlines are
+monotonic; HTTP dates use aware UTC; freshness, Age, validators, 304, no-stale,
+and cancellation-safe per-resource single-flight behavior are exact. JWKS is
+bounded to 16 entries with unique key IDs and local 2,048..8,192-bit RSA policy;
+unknown key gets one forced refresh.
+
+Runtime 2B selects J1 strict preparse plus documented PyJWT
+`decode_complete`, fixed `algorithms=["RS256"]`, enforced minimum key length,
+and recursive exact-type/value comparison. The v1 trusted-audience allowlist is
+exactly the configured client identity and additional audiences are rejected.
+OIDC `sub` is exactly 1..255 case-sensitive ASCII characters. NumericDate,
+E2 Unicode raw-email envelope, exact-true `email_verified`, ordinary optional
+`auth_time`/`amr`, and X1 validate-if-present `at_hash`/`c_hash` are frozen.
+
+N2 makes Runtime 2 output only signature-verified, claim-valid
+`OidcValidatedIdTokenClaims`; Runtime 3 later binds nonce through the K2 digest
+and consumed AuthDB-1 attempt; Runtime 4 later normalizes email and makes the
+identity safe for authentication handoff. UserInfo is excluded. P1 leaves exact
+Auth0 namespace/schema/connection values to a later adapter while a pure
+provider-neutral policy seam validates signed extension evidence after standard
+claims. The BFF alone will own raw HTTP, URI serialization, 303, and Cookie
+headers.
+
+Material `d1cbfe5c64e9052bfba0c111527d55daad980d6d`, title
+`docs: freeze provider-neutral OIDC protocol adapter contract`, tree
+`3895d3d60dad757349c55f1d9b3c69f74cec764c`, sole parent the starting
+authority, has exactly four paths, 772 additions, and zero deletions: 14 in
+`AGENTS.md`, 15 in G16H, 14 in G17J, and 729 in the new G17L authority. The new
+path has exact 59/54 repository-relative/filename ASCII lengths.
+
+Exact allowlist/status/diff, `git diff --check`, UTF-8/no-BOM/LF/final-newline/
+whitespace, headings/fences/tables/unchanged Mermaid/links, official-source
+classification/date/mapping, current/future and every protocol decision,
+59/54 path arithmetic, package-root/runtime/config preservation, unresolved-
+marker/privacy, binary/mode/rename/delete, and staged/worktree equality checks
+passed. Package root remains 28 names with five equality owners.
+
+Automatic Setup, Python, pip, Ruff, mypy, pytest, Alembic, PostgreSQL, frontend,
+WebExtension, browser, provider/Auth0/OIDC, and Gate 2 were **OMITTED — NOT
+PASSED**. The application remains filesystem-backed FastAPI 30/30 with no
+browser auth, actual OIDC Cookie, discovery/JWKS/exchange/JWT, Auth0, or
+PostgreSQL startup composition.
+
+The first main-only direct fast-forward pushed `7bfcaa9..d1cbfe5`. Native,
+direct, and GitHub read-back agreed at `0/0`; only remote `main` existed and the
+material had zero associated PRs. This exact two-file status correction does not
+record its own future commit SHA. Fixed v0.9 remains tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and latest published non-draft,
+non-prerelease, zero-asset Release 370723421 with unchanged title. No PR, tag,
+Release, asset, latest-state, or repository-metadata action occurred.
+
+The only next eligible sequential action is **Phase 6G-G17M —
+Provider-Neutral OIDC Strict HTTP, Discovery, JWKS Cache, and Authorization
+Adaptation Runtime Foundation**, subject to separate review and approval. G17N
+remains reserved and unapproved.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G17K — Provider-Neutral OIDC Authorization Transaction Initiation Runtime Foundation
 
 Phase 6G-G17K is **Closed**. OIDC Runtime 1 is implemented, accepted,
