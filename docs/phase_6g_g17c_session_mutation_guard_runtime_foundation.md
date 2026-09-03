@@ -349,3 +349,15 @@ codec identity predicate, and one guard-owned replacement-c1 issuer. Public
 `authorize()` retains its signature and delegates once to the same path. Every
 shipped G17C behavior remains unchanged, and G17F adds no runtime, BFF, Cookie,
 database, or API composition.
+
+## 20. Later G17G private guard implementation relationship
+
+[G17G](phase_6g_g17g_session_svc_3b_rotation_runtime_foundation.md) later
+implements the exact private extension without changing the public guard
+contract. One authoritative private path owns the former `authorize()` body;
+public `authorize()` delegates once and returns only the existing authorization
+result. The same execution may privately retain the current digest and guard
+observation for an authorized rotation. Exact codec identity and replacement-
+`c1` issuance are guard-owned. All G17C public outcomes, request policy, Cookie
+semantics, resolution/clock/verification call counts, privacy, and failure
+behavior remain accepted; there is no second authorization or resolution.

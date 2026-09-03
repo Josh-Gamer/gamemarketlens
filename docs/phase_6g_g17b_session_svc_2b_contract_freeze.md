@@ -642,3 +642,14 @@ count, Cookie, failure, and privacy behavior remain unchanged. G17B's statement
 that `_TrustedOrigin` was the sole new private record remains truthful for the
 G17C slice at its decision time; G17F does not rewrite that history or expose
 proof, digest, token, or c1 material publicly.
+
+## 35. Later G17G private-material runtime relationship
+
+[G17G](phase_6g_g17g_session_svc_3b_rotation_runtime_foundation.md) later adds
+the frozen private material record, authoritative private authorization path,
+exact codec-identity predicate, and guard-owned replacement-`c1` issuer. Public
+`authorize()` retains the G17C signature and public result and delegates exactly
+once; G17C policy, Cookie mapping, call counts, ordinary-failure closure,
+`BaseException` propagation, and privacy remain compatible. The decision-time
+statement about G17C's `_TrustedOrigin` is historical and unchanged. No private
+material becomes a package export or HTTP value.

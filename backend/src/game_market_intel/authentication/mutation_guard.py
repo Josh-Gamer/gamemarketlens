@@ -13,6 +13,9 @@ from game_market_intel.authentication.csrf import (
     CsrfHmacKeyring,
     _SessionBoundCsrfTokenCodec,
 )
+from game_market_intel.authentication.csrf import (
+    _parse_wire_token as _parse_csrf_wire_token,
+)
 from game_market_intel.authentication.current_session import (
     CookieDisposition,
     CurrentSessionResolution,
@@ -21,6 +24,7 @@ from game_market_intel.authentication.current_session import (
     _CurrentSessionProofResolution,
 )
 from game_market_intel.authentication.session_security import (
+    ApplicationSessionTokenCodec,
     _CurrentApplicationSessionProof,
 )
 
@@ -38,6 +42,8 @@ type SessionMutationOutcome = Literal[
 _REQUEST_ERROR = "Session mutation request metadata is invalid."
 _RESULT_ERROR = "Session mutation authorization result is invalid."
 _GUARD_ERROR = "Session mutation guard configuration is invalid."
+_PRIVATE_MATERIAL_ERROR = "Session mutation authorization material is invalid."
+_PRIVATE_GUARD_ERROR = "Session mutation guard private operation is invalid."
 _SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
 _PROTECTED_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 _HOST_LABEL = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?")
@@ -99,6 +105,43 @@ class SessionMutationAuthorizationResult:
                 raise ValueError(_RESULT_ERROR)
         elif self.context is not None:
             raise ValueError(_RESULT_ERROR)
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class _SessionMutationAuthorizationMaterial:
+    authorization: SessionMutationAuthorizationResult
+    current_session_digest: bytes | None = field(repr=False)
+    observed_at: datetime | None = field(repr=False)
+
+    def __post_init__(self) -> None:
+        try:
+            if type(self.authorization) is not SessionMutationAuthorizationResult:
+                raise ValueError(_PRIVATE_MATERIAL_ERROR)
+            if self.authorization.outcome == "authorized":
+                if (
+                    self.authorization.cookie_disposition != "retain_cookie"
+                    or type(self.authorization.context)
+                    is not SafeAuthenticatedSessionContext
+                    or type(self.current_session_digest) is not bytes
+                    or len(self.current_session_digest) != 32
+                    or type(self.observed_at) is not datetime
+                    or self.observed_at.tzinfo is None
+                    or self.observed_at.utcoffset() is None
+                ):
+                    raise ValueError(_PRIVATE_MATERIAL_ERROR)
+                digest = memoryview(self.current_session_digest).tobytes()
+                observed_at = self.observed_at.astimezone(UTC)
+                object.__setattr__(self, "current_session_digest", digest)
+                object.__setattr__(self, "observed_at", observed_at)
+            elif (
+                self.current_session_digest is not None or self.observed_at is not None
+            ):
+                raise ValueError(_PRIVATE_MATERIAL_ERROR)
+        except Exception:
+            raise ValueError(_PRIVATE_MATERIAL_ERROR) from None
+
+    def __repr__(self) -> str:
+        return "_SessionMutationAuthorizationMaterial()"
 
 
 def _request_field_types_are_exact(request: SessionMutationRequestMetadata) -> bool:
@@ -366,24 +409,34 @@ class SessionMutationGuard:
         self,
         request: SessionMutationRequestMetadata,
     ) -> SessionMutationAuthorizationResult:
+        return self._authorize_with_mutation_material(request).authorization
+
+    def _authorize_with_mutation_material(
+        self,
+        request: SessionMutationRequestMetadata,
+    ) -> _SessionMutationAuthorizationMaterial:
         if type(request) is not SessionMutationRequestMetadata or not (
             _request_field_types_are_exact(request)
         ):
             raise ValueError(_REQUEST_ERROR)
         method = request.method
         if method in _SAFE_METHODS:
-            return SessionMutationAuthorizationResult(
-                "not_applicable",
-                "no_cookie_action",
+            return _SessionMutationAuthorizationMaterial(
+                SessionMutationAuthorizationResult(
+                    "not_applicable",
+                    "no_cookie_action",
+                    None,
+                ),
+                None,
                 None,
             )
         if method not in _PROTECTED_METHODS:
-            return _rejected()
+            return _SessionMutationAuthorizationMaterial(_rejected(), None, None)
         try:
             if not _preflight_passes(request, self._trusted_origin):
-                return _rejected()
+                return _SessionMutationAuthorizationMaterial(_rejected(), None, None)
         except Exception:
-            return _rejected()
+            return _SessionMutationAuthorizationMaterial(_rejected(), None, None)
         try:
             proof_resolution = self._current_session_service._resolve_with_proof(
                 request.session_cookie,
@@ -391,18 +444,28 @@ class SessionMutationGuard:
             )
             validated = _validate_private_resolution(proof_resolution)
         except Exception:
-            return _service_unavailable()
+            return _SessionMutationAuthorizationMaterial(
+                _service_unavailable(), None, None
+            )
         if validated is None:
-            return _service_unavailable()
+            return _SessionMutationAuthorizationMaterial(
+                _service_unavailable(), None, None
+            )
         resolution, proof = validated
         if resolution.outcome != "authenticated":
-            return SessionMutationAuthorizationResult(
-                resolution.outcome,
-                resolution.cookie_disposition,
+            return _SessionMutationAuthorizationMaterial(
+                SessionMutationAuthorizationResult(
+                    resolution.outcome,
+                    resolution.cookie_disposition,
+                    None,
+                ),
+                None,
                 None,
             )
         if type(proof) is not _CurrentApplicationSessionProof:
-            return _service_unavailable()
+            return _SessionMutationAuthorizationMaterial(
+                _service_unavailable(), None, None
+            )
         try:
             observed_at = self._clock()
             if (
@@ -410,27 +473,64 @@ class SessionMutationGuard:
                 or observed_at.tzinfo is None
                 or observed_at.utcoffset() is None
             ):
-                return _service_unavailable()
+                return _SessionMutationAuthorizationMaterial(
+                    _service_unavailable(), None, None
+                )
             observed_at = observed_at.astimezone(UTC)
         except Exception:
-            return _service_unavailable()
+            return _SessionMutationAuthorizationMaterial(
+                _service_unavailable(), None, None
+            )
         try:
             csrf_token = request.csrf_token
             if type(csrf_token) is not str:
-                return _rejected()
+                return _SessionMutationAuthorizationMaterial(_rejected(), None, None)
             verified = self._codec.verify(
                 csrf_token,
                 proof=proof,
                 observed_at=observed_at,
             )
         except Exception:
-            return _service_unavailable()
+            return _SessionMutationAuthorizationMaterial(
+                _service_unavailable(), None, None
+            )
         if type(verified) is not bool:
-            return _service_unavailable()
+            return _SessionMutationAuthorizationMaterial(
+                _service_unavailable(), None, None
+            )
         if not verified:
-            return _rejected(retain_cookie=True)
-        return SessionMutationAuthorizationResult(
-            "authorized",
-            "retain_cookie",
-            resolution.context,
+            return _SessionMutationAuthorizationMaterial(
+                _rejected(retain_cookie=True), None, None
+            )
+        return _SessionMutationAuthorizationMaterial(
+            SessionMutationAuthorizationResult(
+                "authorized",
+                "retain_cookie",
+                resolution.context,
+            ),
+            proof.session_digest,
+            observed_at,
         )
+
+    def _uses_session_token_codec(
+        self,
+        token_codec: ApplicationSessionTokenCodec,
+    ) -> bool:
+        return (
+            type(token_codec) is ApplicationSessionTokenCodec
+            and token_codec is self._current_session_service._token_codec
+        )
+
+    def _issue_replacement_csrf_token(
+        self,
+        proof: _CurrentApplicationSessionProof,
+    ) -> str:
+        try:
+            if type(proof) is not _CurrentApplicationSessionProof:
+                raise ValueError(_PRIVATE_GUARD_ERROR)
+            token = self._codec.issue(proof)
+            if type(token) is not str or _parse_csrf_wire_token(token) is None:
+                raise ValueError(_PRIVATE_GUARD_ERROR)
+            return token
+        except Exception:
+            raise ValueError(_PRIVATE_GUARD_ERROR) from None

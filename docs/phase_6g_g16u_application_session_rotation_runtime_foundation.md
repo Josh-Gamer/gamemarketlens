@@ -416,3 +416,15 @@ UoW call, but generic database `unavailable` retains the Cookie and discloses no
 terminal reason. Commit ambiguity and known commit followed by close failure
 instead require reauthentication and clear intent. G17F adds no schema,
 migration, function, gateway, UoW, verifier, or current FastAPI composition.
+
+## 52. Later G17G application-service runtime relationship
+
+[G17G](phase_6g_g17g_session_svc_3b_rotation_runtime_foundation.md) later uses
+G16U's existing request/result/gateway/UoW and database function once, with no
+change to persistence source or database inventory. One fresh digest replaces
+the old digest on the same row and the existing function remains the sole owner
+of the `session_rotated` audit. Exact generic unavailable retains and publishes
+no replacement; commit ambiguity and post-commit close failure require
+reauthentication. Only successful commit and close expose the request-local
+replacement intent to a future caller. FastAPI and browser transport remain
+uncomposed.

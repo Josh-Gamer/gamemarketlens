@@ -273,3 +273,16 @@ The current 18 exports would append exactly six to reach 24. Generic database
 guard `invalid_session` clears. G17F changes no Python, persistence, migration,
 verifier, configuration, dependency, API, frontend, or WebExtension file, and
 G17G remains unapproved and unstarted.
+
+[G17G](../docs/phase_6g_g17g_session_svc_3b_rotation_runtime_foundation.md)
+later implements that exact nine-path/24-export contract. The uncomposed
+`CurrentSessionRotationService` validates one private guard material result and
+the complete temporal prerequisite, issues one fresh canonical `s1` plus one
+guard-owned replacement `c1`, derives the existing locks, and composes the
+unchanged rotation request/gateway/UoW once. Exact generic `unavailable` rolls
+back and retains; commit ambiguity or successful commit followed by close
+failure clears and requires reauthentication; only commit plus close returns the
+replacement intent. There is no FastAPI route, Cookie serialization, database-
+object, configuration, dependency, frontend, or WebExtension change. The
+current application remains filesystem-backed and PostgreSQL-uncomposed at
+30/30; SessionSvc-3C and transport composition remain future.

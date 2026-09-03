@@ -973,3 +973,14 @@ backward-observation later-touch race, remains deliberately non-oracular and
 maps to retained Cookie at service level. G17F changes no schema, migration,
 function, policy, grant, persistence signature, counter, lock, audit, or no-
 grace decision.
+
+## 51. Later G17G application-service composition
+
+[G17G](phase_6g_g17g_session_svc_3b_rotation_runtime_foundation.md) later
+composes the existing unchanged rotation request, result, gateway, and function-
+only auth UoW exactly once. It adds no schema, migration, function, policy,
+grant, table, index, column, counter, lock, audit, or verifier change. The
+service validates exact persistence parity, explicitly rolls back exact generic
+`unavailable`, and returns replacement material only after successful commit and
+close. G16T's same-row identity, no-grace, locking, and single
+`session_rotated` database-audit ownership remain authoritative.

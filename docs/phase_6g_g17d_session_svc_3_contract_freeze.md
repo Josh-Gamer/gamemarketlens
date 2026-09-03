@@ -775,3 +775,14 @@ reserves G17G without approval, and freezes the private material, safe metadata,
 fresh credential, K2 Cookie action, generic-unavailable retain, temporal,
 transaction, close, and response-loss contracts. G17E remains Closed; 3C stays
 separately gated.
+
+## 31. Later G17G SessionSvc-3B implementation relationship
+
+[G17G](phase_6g_g17g_session_svc_3b_rotation_runtime_foundation.md) later
+implements exactly Candidate B's SessionSvc-3B segment across the frozen nine
+Python paths and 24-name package surface. It adds safe browser metadata, one
+private guard handoff, fresh `s1`/digest and replacement `c1`, and one existing
+function-only rotation transaction. It remains uncomposed and not user-facing.
+G17D and G17E remain Closed without correction, while SessionSvc-3C and its
+logout/current, revoke-one-other, and revoke-all services remain future and
+separately gated.

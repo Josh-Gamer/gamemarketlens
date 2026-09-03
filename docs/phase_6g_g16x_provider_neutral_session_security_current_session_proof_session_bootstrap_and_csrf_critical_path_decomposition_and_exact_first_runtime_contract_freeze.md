@@ -865,3 +865,15 @@ foundations. One same-package private guard material path preserves proof and
 digest confidentiality while T2 proves exact codec identity and C1 keeps new-c1
 issuance guard-owned. The future bounded runtime remains unapproved and adds no
 BFF, browser Cookie transport, OIDC/Auth0, database, or current FastAPI edge.
+
+## 40. Later G17G SessionSvc-3B runtime relationship
+
+[G17G](phase_6g_g17g_session_svc_3b_rotation_runtime_foundation.md) later
+implements the same-package private handoff exactly as frozen: public
+`authorize()` delegates once and remains compatible, while the rotation service
+consumes one private digest/observation result without a second resolution. T2
+proves exact codec-object identity through the guard and C1 keeps replacement-
+`c1` issuance guard-owned from the exact new proof. Proof, digest, raw token,
+parser, lock helpers, and persistence types remain private. SessionSvc-3B is
+accepted but uncomposed; SessionSvc-3C, BFF, browser Cookie transport, and
+OIDC/Auth0 remain future.

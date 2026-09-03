@@ -893,3 +893,15 @@ result retains it because a later lawful touch is indistinguishable from
 terminal state. Future Phase 6G-G17G is reserved only; the current product
 remains filesystem-backed and PostgreSQL-uncomposed at 30/30. See the
 [G17F authority](docs/phase_6g_g17f_session_rotation_contract_freeze.md).
+
+Phase 6G-G17G now implements that exact contract as the uncomposed
+SessionSvc-3B backend foundation. One exact private guard result supplies the
+current digest and guard observation; the exact existing token codec creates one
+fresh `s1` and digest; the guard binds one replacement `c1` to the exact new
+private proof; and one existing function-only auth UoW rotates the same session
+row. Generic database `unavailable` retains the old Cookie without a lifecycle
+oracle, while commit ambiguity or post-commit close failure requires
+reauthentication and a clear action. No credential crosses HTTP: FastAPI still
+has no rotation route and the current product remains filesystem-backed and
+PostgreSQL-uncomposed at 30/30. See the
+[G17G runtime authority](docs/phase_6g_g17g_session_svc_3b_rotation_runtime_foundation.md).

@@ -65,6 +65,12 @@ def test_package_exports_are_exact_ordered_and_secret_minimized() -> None:
         "OwnSessionInventoryOutcome",
         "OwnApplicationSessionSummary",
         "OwnSessionInventoryResult",
+        "SafeBrowserClientMetadata",
+        "CurrentSessionRotationService",
+        "CurrentSessionRotationOutcome",
+        "CurrentSessionRotationCookieAction",
+        "SessionCredentialReplacementIntent",
+        "CurrentSessionRotationResult",
     ]
     for name in (
         "_SessionHmacKeyRecord",
@@ -81,6 +87,14 @@ def test_package_exports_are_exact_ordered_and_secret_minimized() -> None:
         "ApplicationSessionBrowserFamily",
         "ApplicationSessionOperatingSystemFamily",
         "_validate_project_and_mark_current",
+        "_SessionMutationAuthorizationMaterial",
+        "ApplicationSessionRotationRequest",
+        "ApplicationSessionRotationResult",
+        "AuthPersistenceUnitOfWork",
+        "SafeClientMetadata",
+        "_parse_wire_token",
+        "_derive_user_session_set_advisory_lock_key",
+        "_derive_session_digest_advisory_lock_key",
     ):
         assert not hasattr(authentication, name)
 

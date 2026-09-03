@@ -2973,3 +2973,17 @@ retain-Cookie correction, complete temporal prerequisite, and commit/close/
 response-loss state machine. G17G is unapproved, unimplemented, and not started.
 No current Python, test, database, configuration, API, frontend, WebExtension,
 or 30/30 application behavior changes.
+
+## Phase 6G-G17G SessionSvc-3B runtime relationship
+
+[Phase 6G-G17G](docs/phase_6g_g17g_session_svc_3b_rotation_runtime_foundation.md)
+later implements the exact G17F contract as an uncomposed backend runtime
+foundation. It adds the closed safe-browser metadata value, private guard
+material/authorization, exact codec-identity predicate, guard-owned replacement
+`c1`, fresh `s1`/digest/locks/predicted context, one function-only auth UoW and
+rotation call, and the closed replacement-intent/result boundary. SessionSvc-3B
+is implemented and accepted but not user-facing. The current application remains
+filesystem-backed and PostgreSQL-uncomposed at exactly 30 operations and 30
+health capabilities; it exposes no rotation route or authentication Cookie.
+SessionSvc-3C, OIDC/Auth0/AuthDB-4, BFF/Cookie transport, React, and hosted
+composition remain future.

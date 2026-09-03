@@ -1300,3 +1300,15 @@ semantics: guard `invalid_session` clears, while the rotation function's generic
 `unavailable` retains because it may represent a later lawful touch rather than
 terminal Cookie invalidity. No second resolution or lifecycle oracle is added.
 Auth0/OIDC, Cookie serialization, BFF, and React remain future.
+
+## Later G17G SessionSvc-3B runtime relationship
+
+[G17G](phase_6g_g17g_session_svc_3b_rotation_runtime_foundation.md) later
+implements only the provider-neutral in-process rotation boundary frozen by
+G17F. The guard supplies one private digest/observation result and owns the new
+session-bound `c1`; one exact codec issues the fresh `s1`; one existing auth UoW
+rotates the row. Known guard invalidity clears, generic database unavailable
+retains without a second-resolution oracle, and commit ambiguity requires
+reauthentication. G16H's Auth0/OIDC selection and future Cookie attributes,
+header serialization, BFF response, browser receipt, CSRF delivery, and React
+sequence remain unimplemented. G17G is uncomposed and preserves 30/30.

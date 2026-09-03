@@ -231,3 +231,14 @@ one public resolution, inventory clock, owner-bound read UoW, explicit rollback,
 post-close validation, stable order, exactly-one current marker, and zero
 inventory-owned mutation/commit/audit remain unchanged. G17G is reserved only;
 SessionSvc-3B remains unapproved, unimplemented, and not started.
+
+## 13. Later G17G SessionSvc-3B implementation relationship
+
+[G17G](phase_6g_g17g_session_svc_3b_rotation_runtime_foundation.md) later
+implements the separately approved rotation foundation without modifying or
+composing SessionSvc-3A. G17E remains Pass and Closed; its exact source,
+resolution, inventory-clock, read-UoW, explicit-rollback, post-close validation,
+stable ordering, current-marker, and zero inventory-owned mutation/commit/audit
+contracts remain unchanged. The package surface expands only by G17F's six
+appended names to exact 24. Inventory has no access to the new proof, digest,
+credential, auth UoW, or rotation service. SessionSvc-3C remains future.

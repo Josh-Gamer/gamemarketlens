@@ -371,3 +371,14 @@ inventory effects. Only after an authenticated result does G17E read its own
 independent clock and open one owner-bound read UoW, which it explicitly rolls
 back. It adds zero inventory-owned mutation, commit, or audit and preserves all
 G16Y token, digest, touch, failure-mapping, and privacy contracts.
+
+## 32. Later G17G SessionSvc-3B runtime relationship
+
+[G17G](phase_6g_g17g_session_svc_3b_rotation_runtime_foundation.md) later reuses
+the exact existing `ApplicationSessionTokenCodec` instance and the private
+issued-token, proof, and advisory-lock helpers without changing
+`session_security.py`. One private guard authorization provides the already-
+resolved current digest and observation, so rotation performs no second Cookie
+decode, resolution, touch, or clock read. The new proof and raw secret remain
+request-local and private; only the new digest reaches the unchanged database
+function. G16Y remains Closed and all public SessionSvc-1 behavior is preserved.

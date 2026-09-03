@@ -1026,3 +1026,15 @@ semantics, generic-unavailable Cookie retention, and commit/close/response-loss
 handling. This docs-only refinement does not rewrite G15's Model H, source
 order, deployment direction, BFF convergence, or Gates. The current application
 remains filesystem-backed and PostgreSQL-uncomposed at exact 30/30.
+
+## Later G17G SessionSvc-3B runtime relationship
+
+[G17G](phase_6g_g17g_session_svc_3b_rotation_runtime_foundation.md) later
+implements G17F's bounded provider-neutral rotation service without changing
+G15's Model H, selected-source portfolio, hosted direction, Auth0/OIDC/BFF
+sequence, or Gates. One fresh `s1`/digest and replacement `c1` are prepared
+request-locally and one unchanged function-only auth UoW performs same-row
+rotation. The service is accepted but uncomposed and not user-facing; no
+credential crosses HTTP. The current filesystem-backed application and exact
+30/30 inventory remain unchanged, while SessionSvc-3C, AuthDB-4, browser Cookie
+transport, React, and hosted composition remain future.

@@ -999,3 +999,16 @@ session key, CSRF key, provider dashboard, or private external evidence.
 After truthful G17F closure, G17G may become eligible for separate user
 approval. G17F creates no successor implementation prompt and grants no runtime
 approval.
+
+## 32. Later G17G implementation relationship
+
+[G17G](phase_6g_g17g_session_svc_3b_rotation_runtime_foundation.md) later
+receives separate explicit approval and implements this exact contract without a
+G17F correction. The nine-Python-path and 24-export surfaces, T2 exact codec
+identity, C1 guard-owned replacement `c1`, safe browser metadata, private
+material, complete temporal prerequisite, generic-unavailable retained Cookie,
+precommit/postcommit state machine, and HTTP response-loss boundary are all
+honored. SessionSvc-3B is implemented, accepted, uncomposed, and not user-facing.
+FastAPI exposes no rotation route, no replacement credential crosses HTTP, and
+SessionSvc-3C, OIDC/Auth0/AuthDB-4, BFF/Cookie transport, and React remain
+future. G17F remains Closed as the decision-time exact-contract authority.

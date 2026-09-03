@@ -24,6 +24,7 @@ from game_market_intel.authentication import (
     SessionHmacKeyring,
     SessionMutationAuthorizationResult,
     SessionMutationGuard,
+    SessionMutationOutcome,
     SessionMutationRequestMetadata,
 )
 from game_market_intel.storage.auth import AuthPersistenceUnitOfWork
@@ -238,6 +239,268 @@ def _install_resolution(
     monkeypatch.setattr(CurrentSessionService, "_resolve_with_proof", resolve)
 
 
+def test_private_authorization_material_is_exact_frozen_slotted_and_suppressed() -> (
+    None
+):
+    digest = bytes(bytearray(b"d" * 32))
+    offset_time = NOW.astimezone(timezone(timedelta(hours=8)))
+    authorization = SessionMutationAuthorizationResult(
+        "authorized",
+        "retain_cookie",
+        _context(),
+    )
+    material = mutation_guard._SessionMutationAuthorizationMaterial(
+        authorization,
+        digest,
+        offset_time,
+    )
+
+    assert tuple(item.name for item in fields(material)) == (
+        "authorization",
+        "current_session_digest",
+        "observed_at",
+    )
+    assert material.current_session_digest == digest
+    assert material.current_session_digest is not digest
+    assert material.observed_at == NOW
+    assert material.observed_at is not offset_time
+    assert repr(material) == "_SessionMutationAuthorizationMaterial()"
+    assert not hasattr(material, "__dict__")
+    with pytest.raises(FrozenInstanceError):
+        material.observed_at = NOW  # type: ignore[misc]
+
+
+@pytest.mark.parametrize(
+    "outcome",
+    [
+        "not_applicable",
+        "rejected",
+        "anonymous",
+        "invalid_session",
+        "account_unavailable",
+        "deletion_pending",
+        "service_unavailable",
+    ],
+)
+def test_private_material_requires_empty_private_values_for_denied_outcomes(
+    outcome: str,
+) -> None:
+    dispositions = {
+        "not_applicable": "no_cookie_action",
+        "rejected": "no_cookie_action",
+        "anonymous": "no_cookie_action",
+        "invalid_session": "clear_cookie",
+        "account_unavailable": "clear_cookie",
+        "deletion_pending": "clear_cookie",
+        "service_unavailable": "retain_cookie",
+    }
+    authorization = SessionMutationAuthorizationResult(
+        cast(SessionMutationOutcome, outcome),
+        cast(current_session.CookieDisposition, dispositions[outcome]),
+        None,
+    )
+    material = mutation_guard._SessionMutationAuthorizationMaterial(
+        authorization,
+        None,
+        None,
+    )
+    assert material.authorization is authorization
+    for private_values in ((b"d" * 32, None), (None, NOW), (b"d" * 32, NOW)):
+        with pytest.raises(ValueError) as raised:
+            mutation_guard._SessionMutationAuthorizationMaterial(
+                authorization,
+                private_values[0],
+                private_values[1],
+            )
+        assert str(raised.value) == (
+            "Session mutation authorization material is invalid."
+        )
+
+
+@pytest.mark.parametrize(
+    ("digest", "observed"),
+    [
+        (b"short", NOW),
+        (bytearray(b"d" * 32), NOW),
+        (b"d" * 32, datetime(2026, 9, 3, 12, 0)),
+        (b"d" * 32, "private-observed-marker"),
+    ],
+)
+def test_private_authorized_material_rejects_invalid_private_values_generically(
+    digest: object,
+    observed: object,
+) -> None:
+    authorization = SessionMutationAuthorizationResult(
+        "authorized",
+        "retain_cookie",
+        _context(),
+    )
+    with pytest.raises(ValueError) as raised:
+        mutation_guard._SessionMutationAuthorizationMaterial(
+            authorization,
+            digest,  # type: ignore[arg-type]
+            observed,  # type: ignore[arg-type]
+        )
+    assert str(raised.value) == "Session mutation authorization material is invalid."
+    assert "private-observed-marker" not in str(raised.value)
+
+
+def test_public_authorize_delegates_once_and_returns_exact_authorization(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    guard = _guard()
+    authorization = SessionMutationAuthorizationResult(
+        "rejected",
+        "no_cookie_action",
+        None,
+    )
+    material = mutation_guard._SessionMutationAuthorizationMaterial(
+        authorization,
+        None,
+        None,
+    )
+    calls: list[SessionMutationRequestMetadata] = []
+
+    def private_authorize(
+        _self: SessionMutationGuard,
+        request: SessionMutationRequestMetadata,
+    ) -> mutation_guard._SessionMutationAuthorizationMaterial:
+        calls.append(request)
+        return material
+
+    monkeypatch.setattr(
+        SessionMutationGuard,
+        "_authorize_with_mutation_material",
+        private_authorize,
+    )
+    request = _request()
+    assert guard.authorize(request) is authorization
+    assert calls == [request]
+
+
+def test_private_authorized_path_uses_one_resolution_clock_and_verification(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    guard_clock_calls: list[str] = []
+
+    def guard_clock() -> datetime:
+        guard_clock_calls.append("clock")
+        return NOW
+
+    guard = _guard(clock=guard_clock)
+    resolution_calls: list[tuple[str | None, UUID]] = []
+    proof = _proof()
+    _install_resolution(
+        monkeypatch,
+        _private_resolution(proof=proof),
+        resolution_calls,
+    )
+    verification_calls: list[str] = []
+    original_verify = csrf._SessionBoundCsrfTokenCodec.verify
+
+    def verify(
+        codec: csrf._SessionBoundCsrfTokenCodec,
+        token: str,
+        *,
+        proof: session_security._CurrentApplicationSessionProof,
+        observed_at: datetime,
+    ) -> bool:
+        verification_calls.append(token)
+        return original_verify(codec, token, proof=proof, observed_at=observed_at)
+
+    monkeypatch.setattr(csrf._SessionBoundCsrfTokenCodec, "verify", verify)
+    request = _request()
+    material = guard._authorize_with_mutation_material(request)
+    assert material.authorization.outcome == "authorized"
+    assert material.current_session_digest == proof.session_digest
+    assert material.observed_at == NOW
+    assert resolution_calls == [(request.session_cookie, CORRELATION_ID)]
+    assert guard_clock_calls == ["clock"]
+    assert verification_calls == [request.csrf_token]
+
+
+def test_guard_codec_identity_is_exact_object_and_side_effect_free() -> None:
+    calls: list[str] = []
+    current = _current_service(calls)
+
+    def guard_clock() -> datetime:
+        calls.append("guard_clock")
+        return NOW
+
+    guard = SessionMutationGuard(
+        current,
+        csrf_keyring=_keyring(),
+        expected_origin=EXPECTED_ORIGIN,
+        clock=guard_clock,
+    )
+    exact = current._token_codec
+
+    def equivalent_entropy() -> bytes:
+        calls.append("equivalent_entropy")
+        return RAW
+
+    equivalent = ApplicationSessionTokenCodec(
+        SessionHmacKeyring(
+            active_key_id="session_1",
+            active_key_bytes=SESSION_KEY,
+        ),
+        entropy=equivalent_entropy,
+    )
+    assert guard._uses_session_token_codec(exact) is True
+    assert guard._uses_session_token_codec(equivalent) is False
+    assert guard._uses_session_token_codec(object()) is False  # type: ignore[arg-type]
+    assert calls == []
+
+
+def test_guard_owned_replacement_csrf_issue_is_canonical_single_call_and_private(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    guard = _guard()
+    proof = _proof()
+    calls: list[session_security._CurrentApplicationSessionProof] = []
+    original_issue = csrf._SessionBoundCsrfTokenCodec.issue
+
+    def issue(
+        codec: csrf._SessionBoundCsrfTokenCodec,
+        value: session_security._CurrentApplicationSessionProof,
+    ) -> str:
+        calls.append(value)
+        return original_issue(codec, value)
+
+    monkeypatch.setattr(csrf._SessionBoundCsrfTokenCodec, "issue", issue)
+    token = guard._issue_replacement_csrf_token(proof)
+    assert csrf._parse_wire_token(token) is not None
+    assert calls == [proof]
+    assert token not in repr(guard)
+
+
+def test_guard_owned_replacement_csrf_issue_closes_ordinary_errors_and_propagates_base(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    guard = _guard()
+    with pytest.raises(ValueError) as wrong_proof:
+        guard._issue_replacement_csrf_token(object())  # type: ignore[arg-type]
+    assert str(wrong_proof.value) == (
+        "Session mutation guard private operation is invalid."
+    )
+
+    monkeypatch.setattr(
+        csrf._SessionBoundCsrfTokenCodec,
+        "issue",
+        lambda *_args: "malformed-private-token",
+    )
+    with pytest.raises(ValueError) as malformed:
+        guard._issue_replacement_csrf_token(_proof())
+    assert "malformed" not in str(malformed.value)
+
+    def interrupt(*_args: object) -> str:
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(csrf._SessionBoundCsrfTokenCodec, "issue", interrupt)
+    with pytest.raises(KeyboardInterrupt):
+        guard._issue_replacement_csrf_token(_proof())
+
+
 def test_package_surface_is_exact_ordered_and_private_seams_remain_hidden() -> None:
     assert authentication.__all__ == [
         "ApplicationSessionTokenCodec",
@@ -258,6 +521,12 @@ def test_package_surface_is_exact_ordered_and_private_seams_remain_hidden() -> N
         "OwnSessionInventoryOutcome",
         "OwnApplicationSessionSummary",
         "OwnSessionInventoryResult",
+        "SafeBrowserClientMetadata",
+        "CurrentSessionRotationService",
+        "CurrentSessionRotationOutcome",
+        "CurrentSessionRotationCookieAction",
+        "SessionCredentialReplacementIntent",
+        "CurrentSessionRotationResult",
     ]
     for name in (
         "_TrustedOrigin",
@@ -274,6 +543,14 @@ def test_package_surface_is_exact_ordered_and_private_seams_remain_hidden() -> N
         "ApplicationSessionBrowserFamily",
         "ApplicationSessionOperatingSystemFamily",
         "_validate_project_and_mark_current",
+        "_SessionMutationAuthorizationMaterial",
+        "ApplicationSessionRotationRequest",
+        "ApplicationSessionRotationResult",
+        "AuthPersistenceUnitOfWork",
+        "SafeClientMetadata",
+        "_parse_wire_token",
+        "_derive_user_session_set_advisory_lock_key",
+        "_derive_session_digest_advisory_lock_key",
     ):
         assert not hasattr(authentication, name)
 

@@ -349,6 +349,12 @@ def test_public_surface_is_exact_and_framework_free() -> None:
         "OwnSessionInventoryOutcome",
         "OwnApplicationSessionSummary",
         "OwnSessionInventoryResult",
+        "SafeBrowserClientMetadata",
+        "CurrentSessionRotationService",
+        "CurrentSessionRotationOutcome",
+        "CurrentSessionRotationCookieAction",
+        "SessionCredentialReplacementIntent",
+        "CurrentSessionRotationResult",
     ]
     for name in (
         "AuthenticatedApplicationSessionSummary",
@@ -362,6 +368,16 @@ def test_public_surface_is_exact_and_framework_free() -> None:
         "_SessionMutationAuthorizationMaterial",
         "_validate_context",
         "_validated_storage_summary",
+        "_SessionMutationAuthorizationMaterial",
+        "_IssuedApplicationSessionToken",
+        "_DecodedApplicationSessionToken",
+        "ApplicationSessionRotationRequest",
+        "ApplicationSessionRotationResult",
+        "AuthPersistenceUnitOfWork",
+        "SafeClientMetadata",
+        "_parse_wire_token",
+        "_derive_user_session_set_advisory_lock_key",
+        "_derive_session_digest_advisory_lock_key",
     ):
         assert not hasattr(authentication, name)
     source = inspect.getsource(session_inventory).lower()

@@ -18,11 +18,21 @@ from game_market_intel.authentication.mutation_guard import (
     SessionMutationOutcome,
     SessionMutationRequestMetadata,
 )
+from game_market_intel.authentication.session_client_metadata import (
+    SafeBrowserClientMetadata,
+)
 from game_market_intel.authentication.session_inventory import (
     OwnApplicationSessionSummary,
     OwnSessionInventoryOutcome,
     OwnSessionInventoryResult,
     OwnSessionInventoryService,
+)
+from game_market_intel.authentication.session_rotation import (
+    CurrentSessionRotationCookieAction,
+    CurrentSessionRotationOutcome,
+    CurrentSessionRotationResult,
+    CurrentSessionRotationService,
+    SessionCredentialReplacementIntent,
 )
 from game_market_intel.authentication.session_security import (
     ApplicationSessionTokenCodec,
@@ -48,4 +58,10 @@ __all__ = [
     "OwnSessionInventoryOutcome",
     "OwnApplicationSessionSummary",
     "OwnSessionInventoryResult",
+    "SafeBrowserClientMetadata",
+    "CurrentSessionRotationService",
+    "CurrentSessionRotationOutcome",
+    "CurrentSessionRotationCookieAction",
+    "SessionCredentialReplacementIntent",
+    "CurrentSessionRotationResult",
 ]

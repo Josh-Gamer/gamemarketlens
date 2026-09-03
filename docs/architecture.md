@@ -856,6 +856,20 @@ text, and the existing receive bounds remain atomic projection failures. The
 existing 2,000-scalar projection cap and typed truncation event remain fixed.
 The shared strict text normalizer and all ordinary IGDB text fields are
 unchanged.
+
+## Phase 6G-G17G implemented rotation foundation
+
+[G17G](phase_6g_g17g_session_svc_3b_rotation_runtime_foundation.md) now
+implements the G17F graph through the replacement-intent node only. The exact
+existing token codec is identity-checked through the guard, the unchanged
+private proof and advisory-lock helpers build one fresh credential transition,
+and the unchanged function-only auth UoW rotates one existing row. The guard's
+same execution supplies the old digest and observation and owns replacement-
+`c1` issuance; no proof or digest becomes public. Generic database unavailable
+retains without a second resolution, while commit ambiguity or post-commit close
+failure requires reauthentication. The BFF edge remains absent: the 30/30 local
+application imports or constructs none of the new service and transports no
+authentication Cookie or `c1`.
 Maintenance.10C keeps those transport and aggregation boundaries fixed while making
 their public terminal semantics precise. Token-stage timeout, no-trusted-response
 transport failure, and invalid bounded response retain separate existing categories

@@ -8,6 +8,7 @@ import os
 import re
 import secrets
 import sys
+import threading
 from collections.abc import Callable, Sequence
 from contextlib import redirect_stderr
 from dataclasses import dataclass
@@ -28,9 +29,12 @@ from alembic import command
 from game_market_intel.authentication import (
     ApplicationSessionTokenCodec,
     CsrfHmacKeyring,
+    CurrentSessionRotationResult,
+    CurrentSessionRotationService,
     CurrentSessionService,
     OwnSessionInventoryResult,
     OwnSessionInventoryService,
+    SafeBrowserClientMetadata,
     SessionCsrfBootstrapService,
     SessionHmacKeyring,
     SessionMutationGuard,
@@ -40,7 +44,10 @@ from game_market_intel.storage.account_records import (
     AuthenticatedApplicationSessionSummary,
 )
 from game_market_intel.storage.auth import (
+    ApplicationSessionRotationRequest,
+    ApplicationSessionRotationResult,
     AuthPersistenceGateway,
+    AuthPersistenceUnitOfWork,
     CurrentApplicationSessionTouchRequest,
 )
 from game_market_intel.storage.authenticated_ports import (
@@ -169,6 +176,125 @@ class _AuthFactory:
         )
         self.instances.append(unit_of_work)
         return unit_of_work
+
+
+class _RotationGateway:
+    def __init__(
+        self,
+        wrapped: AuthPersistenceGateway,
+        *,
+        transform: Callable[[ApplicationSessionRotationResult], object] | None = None,
+    ) -> None:
+        self._wrapped = wrapped
+        self._transform = transform
+        self.calls = 0
+        self.requests: list[ApplicationSessionRotationRequest] = []
+
+    def rotate_application_session(
+        self,
+        request: ApplicationSessionRotationRequest,
+    ) -> ApplicationSessionRotationResult:
+        self.calls += 1
+        self.requests.append(request)
+        result = self._wrapped.rotate_application_session(request)
+        if self._transform is None:
+            return result
+        return cast(ApplicationSessionRotationResult, self._transform(result))
+
+
+class _RotationAuthUnitOfWork:
+    def __init__(
+        self,
+        wrapped: PostgresqlAuthPersistenceUnitOfWork,
+        *,
+        transform: Callable[[ApplicationSessionRotationResult], object] | None = None,
+        commit_mode: Literal["normal", "raise_before", "raise_after"] = "normal",
+        close_failure: bool = False,
+    ) -> None:
+        self._wrapped = wrapped
+        self._transform = transform
+        self._commit_mode = commit_mode
+        self._close_failure = close_failure
+        self.gateway_wrapper: _RotationGateway | None = None
+        self.gateway_accesses = 0
+        self.commits = 0
+        self.rollbacks = 0
+
+    @property
+    def gateway(self) -> AuthPersistenceGateway:
+        self.gateway_accesses += 1
+        if self.gateway_wrapper is not None:
+            raise _AcceptanceFailure()
+        self.gateway_wrapper = _RotationGateway(
+            self._wrapped.gateway,
+            transform=self._transform,
+        )
+        return cast(AuthPersistenceGateway, self.gateway_wrapper)
+
+    def __enter__(self) -> _RotationAuthUnitOfWork:
+        self._wrapped.__enter__()
+        return self
+
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_value: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> Literal[False]:
+        self._wrapped.__exit__(exc_type, exc_value, traceback)
+        if self._close_failure:
+            raise RuntimeError("controlled rotation close failure")
+        return False
+
+    def commit(self) -> None:
+        self.commits += 1
+        if self._commit_mode == "raise_before":
+            raise RuntimeError("controlled rotation commit failure")
+        self._wrapped.commit()
+        if self._commit_mode == "raise_after":
+            raise RuntimeError("controlled post-durability commit failure")
+
+    def rollback(self) -> None:
+        self.rollbacks += 1
+        self._wrapped.rollback()
+
+
+class _RotationAuthFactory:
+    def __init__(
+        self,
+        session_factory: AuthPostgresqlSessionFactory,
+        *,
+        before_first: Callable[[], None] | None = None,
+        barrier: threading.Barrier | None = None,
+        transform: Callable[[ApplicationSessionRotationResult], object] | None = None,
+        commit_mode: Literal["normal", "raise_before", "raise_after"] = "normal",
+        close_failure: bool = False,
+    ) -> None:
+        self._session_factory = session_factory
+        self._before_first = before_first
+        self._barrier = barrier
+        self._transform = transform
+        self._commit_mode = commit_mode
+        self._close_failure = close_failure
+        self.calls = 0
+        self.instances: list[_RotationAuthUnitOfWork] = []
+
+    def __call__(self) -> AuthPersistenceUnitOfWork:
+        self.calls += 1
+        if self._before_first is not None:
+            action = self._before_first
+            self._before_first = None
+            action()
+        if self._barrier is not None:
+            self._barrier.wait()
+        unit_of_work = _RotationAuthUnitOfWork(
+            PostgresqlAuthPersistenceUnitOfWork(self._session_factory),
+            transform=self._transform,
+            commit_mode=self._commit_mode,
+            close_failure=self._close_failure,
+        )
+        self.instances.append(unit_of_work)
+        return cast(AuthPersistenceUnitOfWork, unit_of_work)
 
 
 class _PreAuthFactory:
@@ -331,6 +457,16 @@ class _InventoryRun:
     auth_factory: _AuthFactory
     inventory_factory: _AuthenticatedFactory
     inventory_clock_calls: list[str]
+
+
+@dataclass(slots=True, repr=False)
+class _RotationRun:
+    result: CurrentSessionRotationResult
+    resolve_calls: int
+    guard_pre_auth_factory: _PreAuthFactory
+    guard_auth_factory: _AuthFactory
+    rotation_auth_factory: _RotationAuthFactory
+    event_calls: int
 
 
 def _quoted_role(name: str) -> str:
@@ -684,6 +820,120 @@ def _service(
             uuid_factory=lambda: event_id,
         ),
         selected_auth_factory,
+    )
+
+
+def _bootstrap_csrf_token(
+    codec: ApplicationSessionTokenCodec,
+    factories: PostgresqlSecuritySessionFactories,
+    session_cookie: str,
+    *,
+    event_id: UUID,
+    correlation_id: UUID,
+) -> str:
+    current, _ = _service(codec, factories, event_id)
+    result = SessionCsrfBootstrapService(
+        current,
+        csrf_keyring=CsrfHmacKeyring(
+            active_key_id="csrf_1",
+            active_key_bytes=b"\x02" * 32,
+        ),
+    ).bootstrap(session_cookie, correlation_id=correlation_id)
+    if (
+        result.session_resolution.outcome != "authenticated"
+        or result.csrf_token is None
+    ):
+        raise _AcceptanceFailure()
+    return result.csrf_token
+
+
+def _rotation_run(
+    codec: ApplicationSessionTokenCodec,
+    factories: PostgresqlSecuritySessionFactories,
+    *,
+    session_cookie: str,
+    csrf_token: str,
+    touch_event_id: UUID,
+    rotation_event_id: UUID,
+    correlation_id: UUID,
+    rotation_auth_factory: _RotationAuthFactory,
+    client_metadata: SafeBrowserClientMetadata | None = None,
+) -> _RotationRun:
+    guard_pre_auth_factory = _PreAuthFactory(factories.pre_auth)
+    guard_auth_factory = _AuthFactory(factories.auth)
+    current, _ = _service(
+        codec,
+        factories,
+        touch_event_id,
+        auth_factory=guard_auth_factory,
+        pre_auth_factory=guard_pre_auth_factory,
+    )
+    guard = SessionMutationGuard(
+        current,
+        csrf_keyring=CsrfHmacKeyring(
+            active_key_id="csrf_1",
+            active_key_bytes=b"\x02" * 32,
+        ),
+        expected_origin="https://app.example.test",
+        clock=lambda: _NOW,
+    )
+    event_calls = 0
+
+    def event_factory() -> UUID:
+        nonlocal event_calls
+        event_calls += 1
+        return rotation_event_id
+
+    service = CurrentSessionRotationService(
+        guard,
+        token_codec=codec,
+        auth_uow_factory=rotation_auth_factory,
+        uuid_factory=event_factory,
+    )
+    request = SessionMutationRequestMetadata(
+        method="POST",
+        origin="https://app.example.test",
+        referer=None,
+        sec_fetch_site="same-origin",
+        content_type="application/json",
+        csrf_token=csrf_token,
+        session_cookie=session_cookie,
+        correlation_id=correlation_id,
+    )
+    original_resolution = CurrentSessionService._resolve_with_proof
+    resolve_calls = 0
+
+    def counting_resolution(
+        selected_service: CurrentSessionService,
+        selected_cookie: str | None,
+        *,
+        correlation_id: UUID,
+    ) -> object:
+        nonlocal resolve_calls
+        resolve_calls += 1
+        return original_resolution(
+            selected_service,
+            selected_cookie,
+            correlation_id=correlation_id,
+        )
+
+    with patch.object(
+        CurrentSessionService,
+        "_resolve_with_proof",
+        counting_resolution,
+    ):
+        result = service.rotate_current_session(
+            request,
+            client_metadata=client_metadata
+            or SafeBrowserClientMetadata("edge", "windows"),
+        )
+    return _RotationRun(
+        result=result,
+        resolve_calls=resolve_calls,
+        guard_pre_auth_factory=guard_pre_auth_factory,
+        guard_auth_factory=guard_auth_factory,
+        rotation_auth_factory=rotation_auth_factory,
+        event_calls=event_calls,
     )
 
 
@@ -1574,6 +1824,730 @@ def _verify_service_matrix(
         raise _AcceptanceFailure()
 
 
+def _verify_rotation_matrix(
+    runtime: _Runtime,
+    base_codec: ApplicationSessionTokenCodec,
+) -> None:
+    if runtime.factories is None:
+        raise _AcceptanceFailure()
+    factories = runtime.factories
+    users = {
+        name: UUID(int=500000 + marker)
+        for marker, name in enumerate(
+            (
+                "success",
+                "later_touch",
+                "digest_collision",
+                "event_collision",
+                "counter_ceiling",
+                "lifecycle",
+                "malformed",
+                "commit_before",
+                "commit_after",
+                "close_after",
+                "concurrent",
+            ),
+            start=1,
+        )
+    }
+    for user_id in users.values():
+        _insert_user(runtime.admin_engine, user_id, "user", "active")
+
+    def insert_rotation_session(
+        name: str,
+        marker: int,
+        raw: bytes,
+    ) -> tuple[str, bytes, UUID]:
+        token, digest = _token(raw)
+        session_id = UUID(int=510000 + marker)
+        _insert_session(
+            runtime.admin_engine,
+            session_id=session_id,
+            user_id=users[name],
+            digest=digest,
+            created_at=_NOW - timedelta(days=1),
+            last_seen_at=_NOW - timedelta(minutes=10),
+            idle_expires_at=_NOW + timedelta(hours=1),
+            absolute_expires_at=_NOW + timedelta(days=1),
+        )
+        return token, digest, session_id
+
+    def rotating_codec(raw: bytes) -> ApplicationSessionTokenCodec:
+        return ApplicationSessionTokenCodec(
+            SessionHmacKeyring(active_key_id="key_1", active_key_bytes=_KEY),
+            entropy=lambda: raw,
+        )
+
+    success_old_raw = b"A" * 32
+    success_new_raw = b"B" * 32
+    success_token, success_old_digest, success_session = insert_rotation_session(
+        "success",
+        1,
+        success_old_raw,
+    )
+    success_csrf = _bootstrap_csrf_token(
+        base_codec,
+        factories,
+        success_token,
+        event_id=UUID(int=520001),
+        correlation_id=UUID(int=530001),
+    )
+    success_rotation_factory = _RotationAuthFactory(factories.auth)
+    success = _rotation_run(
+        rotating_codec(success_new_raw),
+        factories,
+        session_cookie=success_token,
+        csrf_token=success_csrf,
+        touch_event_id=UUID(int=520002),
+        rotation_event_id=UUID(int=520003),
+        correlation_id=UUID(int=530002),
+        rotation_auth_factory=success_rotation_factory,
+    )
+    if (
+        success.result.outcome != "rotated"
+        or success.result.cookie_action != "replace_cookie"
+        or success.result.context is None
+        or success.result.replacement_intent is None
+        or success.result.context.user_id != users["success"]
+        or success.result.context.session_id != success_session
+        or success.result.context.created_at != _NOW - timedelta(days=1)
+        or success.result.context.last_seen_at != _NOW
+        or success.result.context.idle_expires_at != _NOW + timedelta(hours=12)
+        or success.result.context.absolute_expires_at != _NOW + timedelta(days=1)
+        or success.resolve_calls != 1
+        or success.guard_pre_auth_factory.calls != 1
+        or len(success.guard_auth_factory.instances) != 1
+        or success.event_calls != 1
+        or success.rotation_auth_factory.calls != 1
+        or len(success.rotation_auth_factory.instances) != 1
+    ):
+        raise _AcceptanceFailure()
+    success_uow = success.rotation_auth_factory.instances[0]
+    if (
+        success_uow.gateway_accesses != 1
+        or success_uow.gateway_wrapper is None
+        or success_uow.gateway_wrapper.calls != 1
+        or success_uow.commits != 1
+        or success_uow.rollbacks != 0
+    ):
+        raise _AcceptanceFailure()
+    success_request = success_uow.gateway_wrapper.requests[0]
+    success_new_digest = success_request.new_session_token_hash
+    if (
+        success_request.expected_user_id != users["success"]
+        or success_request.current_session_id != success_session
+        or success_request.current_session_token_hash != success_old_digest
+        or success_new_digest == success_old_digest
+        or success_request.observed_at != _NOW
+        or success_request.session_rotated_event_id != UUID(int=520003)
+        or success_request.correlation_id != UUID(int=530002)
+        or dict(success_request.safe_client_metadata)
+        != {
+            "client_kind": "browser",
+            "browser_family": "edge",
+            "operating_system_family": "windows",
+        }
+    ):
+        raise _AcceptanceFailure()
+    with runtime.admin_engine.connect() as connection:
+        persisted = tuple(
+            connection.execute(
+                text(
+                    "SELECT user_id, session_id, session_token_hash, created_at, "
+                    "last_seen_at, idle_expires_at, absolute_expires_at, "
+                    "rotation_counter, safe_client_metadata "
+                    "FROM gmi.application_sessions WHERE session_id = :session_id"
+                ),
+                {"session_id": success_session},
+            ).one()
+        )
+        if (
+            persisted[0] != users["success"]
+            or persisted[1] != success_session
+            or bytes(persisted[2]) != success_new_digest
+            or persisted[3] != _NOW - timedelta(days=1)
+            or persisted[4] != _NOW
+            or persisted[5] != _NOW + timedelta(hours=12)
+            or persisted[6] != _NOW + timedelta(days=1)
+            or persisted[7] != 1
+            or persisted[8]
+            != {
+                "client_kind": "browser",
+                "browser_family": "edge",
+                "operating_system_family": "windows",
+            }
+        ):
+            raise _AcceptanceFailure()
+        rotated_audit = int(
+            connection.execute(
+                text(
+                    "SELECT count(*) FROM gmi.security_audit_events "
+                    "WHERE application_session_id = :session_id "
+                    "AND event_name = 'session_rotated'"
+                ),
+                {"session_id": success_session},
+            ).scalar_one()
+        )
+        if rotated_audit != 1:
+            raise _AcceptanceFailure()
+
+    old_probe, _ = _service(base_codec, factories, UUID(int=520004))
+    old_result = old_probe.resolve(success_token, correlation_id=UUID(int=530004))
+    if (
+        old_result.outcome != "invalid_session"
+        or old_result.cookie_disposition != "clear_cookie"
+    ):
+        raise _AcceptanceFailure()
+    replacement = success.result.replacement_intent
+    new_probe, _ = _service(base_codec, factories, UUID(int=520005))
+    new_result = new_probe.resolve(
+        replacement.session_cookie_value,
+        correlation_id=UUID(int=530005),
+    )
+    if (
+        new_result.outcome != "authenticated"
+        or new_result.context is None
+        or new_result.context.session_id != success_session
+    ):
+        raise _AcceptanceFailure()
+    new_guard_current, _ = _service(base_codec, factories, UUID(int=520006))
+    new_guard = SessionMutationGuard(
+        new_guard_current,
+        csrf_keyring=CsrfHmacKeyring(
+            active_key_id="csrf_1",
+            active_key_bytes=b"\x02" * 32,
+        ),
+        expected_origin="https://app.example.test",
+        clock=lambda: _NOW,
+    )
+    new_authorization = new_guard.authorize(
+        SessionMutationRequestMetadata(
+            method="POST",
+            origin="https://app.example.test",
+            referer=None,
+            sec_fetch_site="same-origin",
+            content_type="application/json",
+            csrf_token=replacement.csrf_token,
+            session_cookie=replacement.session_cookie_value,
+            correlation_id=UUID(int=530006),
+        )
+    )
+    if new_authorization.outcome != "authorized":
+        raise _AcceptanceFailure()
+    _assert_material_absent_from_database(
+        runtime.admin_engine,
+        forbidden_bytes=(
+            success_old_raw,
+            success_new_raw,
+            b"\x02" * 32,
+        ),
+        forbidden_text=(
+            success_token,
+            replacement.session_cookie_value,
+            success_csrf,
+            replacement.csrf_token,
+            "csrf_1",
+        ),
+    )
+
+    later_token, later_digest, later_session = insert_rotation_session(
+        "later_touch",
+        2,
+        b"C" * 32,
+    )
+    later_csrf = _bootstrap_csrf_token(
+        base_codec,
+        factories,
+        later_token,
+        event_id=UUID(int=520020),
+        correlation_id=UUID(int=530020),
+    )
+
+    def later_lawful_touch() -> None:
+        with runtime.admin_engine.begin() as connection:
+            connection.execute(
+                text(
+                    "UPDATE gmi.application_sessions "
+                    "SET last_seen_at = :last_seen, idle_expires_at = :idle "
+                    "WHERE session_id = :session_id"
+                ),
+                {
+                    "last_seen": _NOW + timedelta(minutes=1),
+                    "idle": _NOW + timedelta(hours=13),
+                    "session_id": later_session,
+                },
+            )
+
+    later_factory = _RotationAuthFactory(
+        factories.auth,
+        before_first=later_lawful_touch,
+    )
+    later = _rotation_run(
+        rotating_codec(b"D" * 32),
+        factories,
+        session_cookie=later_token,
+        csrf_token=later_csrf,
+        touch_event_id=UUID(int=520021),
+        rotation_event_id=UUID(int=520022),
+        correlation_id=UUID(int=530021),
+        rotation_auth_factory=later_factory,
+    )
+    if (
+        later.result.outcome != "service_unavailable"
+        or later.result.cookie_action != "retain_cookie"
+        or later.result.context is not None
+        or later.result.replacement_intent is not None
+        or later.resolve_calls != 1
+        or later_factory.calls != 1
+        or later_factory.instances[0].rollbacks != 1
+        or later_factory.instances[0].commits != 0
+    ):
+        raise _AcceptanceFailure()
+    with runtime.admin_engine.connect() as connection:
+        retained_digest = bytes(
+            connection.execute(
+                text(
+                    "SELECT session_token_hash FROM gmi.application_sessions "
+                    "WHERE session_id = :session_id"
+                ),
+                {"session_id": later_session},
+            ).scalar_one()
+        )
+        if retained_digest != later_digest:
+            raise _AcceptanceFailure()
+
+    collision_token, collision_old_digest, collision_session = insert_rotation_session(
+        "digest_collision", 3, b"E" * 32
+    )
+    collision_new_token, collision_new_digest = _token(b"F" * 32)
+    del collision_new_token
+    _insert_session(
+        runtime.admin_engine,
+        session_id=UUID(int=510103),
+        user_id=users["digest_collision"],
+        digest=collision_new_digest,
+        last_seen_at=_NOW - timedelta(minutes=5),
+        idle_expires_at=_NOW + timedelta(hours=2),
+        absolute_expires_at=_NOW + timedelta(days=1),
+    )
+    collision_csrf = _bootstrap_csrf_token(
+        base_codec,
+        factories,
+        collision_token,
+        event_id=UUID(int=520030),
+        correlation_id=UUID(int=530030),
+    )
+    collision_factory = _RotationAuthFactory(factories.auth)
+    collision = _rotation_run(
+        rotating_codec(b"F" * 32),
+        factories,
+        session_cookie=collision_token,
+        csrf_token=collision_csrf,
+        touch_event_id=UUID(int=520031),
+        rotation_event_id=UUID(int=520032),
+        correlation_id=UUID(int=530031),
+        rotation_auth_factory=collision_factory,
+    )
+    if (
+        collision.result.outcome != "service_unavailable"
+        or collision.result.cookie_action != "retain_cookie"
+        or collision.result.replacement_intent is not None
+        or collision_factory.instances[0].rollbacks != 0
+    ):
+        raise _AcceptanceFailure()
+    with runtime.admin_engine.connect() as connection:
+        if (
+            bytes(
+                connection.execute(
+                    text(
+                        "SELECT session_token_hash FROM gmi.application_sessions "
+                        "WHERE session_id = :session_id"
+                    ),
+                    {"session_id": collision_session},
+                ).scalar_one()
+            )
+            != collision_old_digest
+        ):
+            raise _AcceptanceFailure()
+
+    event_token, event_old_digest, event_session = insert_rotation_session(
+        "event_collision",
+        4,
+        b"G" * 32,
+    )
+    repeated_event_id = UUID(int=520040)
+    event_csrf = _bootstrap_csrf_token(
+        base_codec,
+        factories,
+        event_token,
+        event_id=repeated_event_id,
+        correlation_id=UUID(int=530040),
+    )
+    event_factory = _RotationAuthFactory(factories.auth)
+    event_collision = _rotation_run(
+        rotating_codec(b"H" * 32),
+        factories,
+        session_cookie=event_token,
+        csrf_token=event_csrf,
+        touch_event_id=UUID(int=520041),
+        rotation_event_id=repeated_event_id,
+        correlation_id=UUID(int=530041),
+        rotation_auth_factory=event_factory,
+    )
+    if (
+        event_collision.result.outcome != "service_unavailable"
+        or event_collision.result.cookie_action != "retain_cookie"
+        or event_factory.instances[0].rollbacks != 0
+    ):
+        raise _AcceptanceFailure()
+    with runtime.admin_engine.connect() as connection:
+        if (
+            bytes(
+                connection.execute(
+                    text(
+                        "SELECT session_token_hash FROM gmi.application_sessions "
+                        "WHERE session_id = :session_id"
+                    ),
+                    {"session_id": event_session},
+                ).scalar_one()
+            )
+            != event_old_digest
+        ):
+            raise _AcceptanceFailure()
+
+    ceiling_token, ceiling_digest, ceiling_session = insert_rotation_session(
+        "counter_ceiling",
+        5,
+        b"I" * 32,
+    )
+    ceiling_csrf = _bootstrap_csrf_token(
+        base_codec,
+        factories,
+        ceiling_token,
+        event_id=UUID(int=520050),
+        correlation_id=UUID(int=530050),
+    )
+    with runtime.admin_engine.begin() as connection:
+        connection.execute(
+            text(
+                "UPDATE gmi.application_sessions SET rotation_counter = 2147483647 "
+                "WHERE session_id = :session_id"
+            ),
+            {"session_id": ceiling_session},
+        )
+    ceiling_factory = _RotationAuthFactory(factories.auth)
+    ceiling = _rotation_run(
+        rotating_codec(b"J" * 32),
+        factories,
+        session_cookie=ceiling_token,
+        csrf_token=ceiling_csrf,
+        touch_event_id=UUID(int=520051),
+        rotation_event_id=UUID(int=520052),
+        correlation_id=UUID(int=530051),
+        rotation_auth_factory=ceiling_factory,
+    )
+    if (
+        ceiling.result.outcome != "service_unavailable"
+        or ceiling.result.cookie_action != "retain_cookie"
+        or ceiling_factory.instances[0].rollbacks != 0
+    ):
+        raise _AcceptanceFailure()
+    with runtime.admin_engine.connect() as connection:
+        ceiling_state = connection.execute(
+            text(
+                "SELECT session_token_hash, rotation_counter "
+                "FROM gmi.application_sessions WHERE session_id = :session_id"
+            ),
+            {"session_id": ceiling_session},
+        ).one()
+        if bytes(ceiling_state[0]) != ceiling_digest or ceiling_state[1] != 2147483647:
+            raise _AcceptanceFailure()
+
+    lifecycle_token, _lifecycle_digest, lifecycle_session = insert_rotation_session(
+        "lifecycle",
+        6,
+        b"K" * 32,
+    )
+    lifecycle_csrf = _bootstrap_csrf_token(
+        base_codec,
+        factories,
+        lifecycle_token,
+        event_id=UUID(int=520060),
+        correlation_id=UUID(int=530060),
+    )
+    with runtime.admin_engine.begin() as connection:
+        connection.execute(
+            text(
+                "UPDATE gmi.application_sessions "
+                "SET revoked_at = :observed, revocation_reason = 'user_logout' "
+                "WHERE session_id = :session_id"
+            ),
+            {"observed": _NOW, "session_id": lifecycle_session},
+        )
+    lifecycle_factory = _RotationAuthFactory(factories.auth)
+    lifecycle = _rotation_run(
+        rotating_codec(b"L" * 32),
+        factories,
+        session_cookie=lifecycle_token,
+        csrf_token=lifecycle_csrf,
+        touch_event_id=UUID(int=520061),
+        rotation_event_id=UUID(int=520062),
+        correlation_id=UUID(int=530061),
+        rotation_auth_factory=lifecycle_factory,
+    )
+    if (
+        lifecycle.result.outcome != "invalid_session"
+        or lifecycle.result.cookie_action != "clear_cookie"
+        or lifecycle_factory.calls != 0
+        or lifecycle.event_calls != 0
+    ):
+        raise _AcceptanceFailure()
+
+    malformed_token, malformed_digest, malformed_session = insert_rotation_session(
+        "malformed",
+        7,
+        b"M" * 32,
+    )
+    malformed_csrf = _bootstrap_csrf_token(
+        base_codec,
+        factories,
+        malformed_token,
+        event_id=UUID(int=520070),
+        correlation_id=UUID(int=530070),
+    )
+    malformed_factory = _RotationAuthFactory(
+        factories.auth,
+        transform=lambda _result: object(),
+    )
+    malformed = _rotation_run(
+        rotating_codec(b"N" * 32),
+        factories,
+        session_cookie=malformed_token,
+        csrf_token=malformed_csrf,
+        touch_event_id=UUID(int=520071),
+        rotation_event_id=UUID(int=520072),
+        correlation_id=UUID(int=530071),
+        rotation_auth_factory=malformed_factory,
+    )
+    if (
+        malformed.result.outcome != "service_unavailable"
+        or malformed.result.cookie_action != "retain_cookie"
+        or malformed_factory.instances[0].commits != 0
+        or malformed_factory.instances[0].rollbacks != 0
+    ):
+        raise _AcceptanceFailure()
+    with runtime.admin_engine.connect() as connection:
+        if (
+            bytes(
+                connection.execute(
+                    text(
+                        "SELECT session_token_hash FROM gmi.application_sessions "
+                        "WHERE session_id = :session_id"
+                    ),
+                    {"session_id": malformed_session},
+                ).scalar_one()
+            )
+            != malformed_digest
+        ):
+            raise _AcceptanceFailure()
+
+    for offset, name, commit_mode, close_failure, durable in (
+        (80, "commit_before", "raise_before", False, False),
+        (90, "commit_after", "raise_after", False, True),
+        (100, "close_after", "normal", True, True),
+    ):
+        old_raw = bytes([offset]) * 32
+        new_raw = bytes([offset + 1]) * 32
+        token, old_digest, session_id = insert_rotation_session(
+            name,
+            offset,
+            old_raw,
+        )
+        old_csrf = _bootstrap_csrf_token(
+            base_codec,
+            factories,
+            token,
+            event_id=UUID(int=520000 + offset),
+            correlation_id=UUID(int=530000 + offset),
+        )
+        transaction_factory = _RotationAuthFactory(
+            factories.auth,
+            commit_mode=cast(
+                Literal["normal", "raise_before", "raise_after"],
+                commit_mode,
+            ),
+            close_failure=close_failure,
+        )
+        transaction = _rotation_run(
+            rotating_codec(new_raw),
+            factories,
+            session_cookie=token,
+            csrf_token=old_csrf,
+            touch_event_id=UUID(int=521000 + offset),
+            rotation_event_id=UUID(int=522000 + offset),
+            correlation_id=UUID(int=531000 + offset),
+            rotation_auth_factory=transaction_factory,
+        )
+        if (
+            transaction.result.outcome != "reauthentication_required"
+            or transaction.result.cookie_action != "clear_cookie"
+            or transaction.result.context is not None
+            or transaction.result.replacement_intent is not None
+            or transaction_factory.instances[0].commits != 1
+            or transaction_factory.instances[0].rollbacks != 0
+            or transaction_factory.instances[0].gateway_wrapper is None
+        ):
+            raise _AcceptanceFailure()
+        attempted_digest = (
+            transaction_factory.instances[0]
+            .gateway_wrapper.requests[0]
+            .new_session_token_hash
+        )
+        with runtime.admin_engine.connect() as connection:
+            persisted_digest = bytes(
+                connection.execute(
+                    text(
+                        "SELECT session_token_hash FROM gmi.application_sessions "
+                        "WHERE session_id = :session_id"
+                    ),
+                    {"session_id": session_id},
+                ).scalar_one()
+            )
+            audit_count = int(
+                connection.execute(
+                    text(
+                        "SELECT count(*) FROM gmi.security_audit_events "
+                        "WHERE application_session_id = :session_id "
+                        "AND event_name = 'session_rotated'"
+                    ),
+                    {"session_id": session_id},
+                ).scalar_one()
+            )
+        expected_digest = attempted_digest if durable else old_digest
+        if persisted_digest != expected_digest or audit_count != (1 if durable else 0):
+            raise _AcceptanceFailure()
+
+    concurrent_token, _concurrent_digest, concurrent_session = insert_rotation_session(
+        "concurrent", 110, b"O" * 32
+    )
+    concurrent_csrf = _bootstrap_csrf_token(
+        base_codec,
+        factories,
+        concurrent_token,
+        event_id=UUID(int=520110),
+        correlation_id=UUID(int=530110),
+    )
+    barrier = threading.Barrier(2, timeout=30)
+    concurrent_results: list[CurrentSessionRotationResult] = []
+    concurrent_errors: list[BaseException] = []
+
+    def concurrent_worker(marker: int, raw: bytes) -> None:
+        try:
+            selected_codec = rotating_codec(raw)
+            current, _ = _service(
+                selected_codec,
+                factories,
+                UUID(int=521100 + marker),
+            )
+            guard = SessionMutationGuard(
+                current,
+                csrf_keyring=CsrfHmacKeyring(
+                    active_key_id="csrf_1",
+                    active_key_bytes=b"\x02" * 32,
+                ),
+                expected_origin="https://app.example.test",
+                clock=lambda: _NOW,
+            )
+            rotation_factory = _RotationAuthFactory(
+                factories.auth,
+                barrier=barrier,
+            )
+            service = CurrentSessionRotationService(
+                guard,
+                token_codec=selected_codec,
+                auth_uow_factory=rotation_factory,
+                uuid_factory=lambda: UUID(int=522100 + marker),
+            )
+            concurrent_results.append(
+                service.rotate_current_session(
+                    SessionMutationRequestMetadata(
+                        method="POST",
+                        origin="https://app.example.test",
+                        referer=None,
+                        sec_fetch_site="same-origin",
+                        content_type="application/json",
+                        csrf_token=concurrent_csrf,
+                        session_cookie=concurrent_token,
+                        correlation_id=UUID(int=532100 + marker),
+                    ),
+                    client_metadata=SafeBrowserClientMetadata("chrome", "linux"),
+                )
+            )
+        except BaseException as error:
+            concurrent_errors.append(error)
+
+    threads = (
+        threading.Thread(target=concurrent_worker, args=(1, b"P" * 32)),
+        threading.Thread(target=concurrent_worker, args=(2, b"Q" * 32)),
+    )
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(timeout=45)
+    if (
+        any(thread.is_alive() for thread in threads)
+        or concurrent_errors
+        or len(concurrent_results) != 2
+        or sum(result.outcome == "rotated" for result in concurrent_results) != 1
+        or sum(
+            result.outcome == "service_unavailable"
+            and result.cookie_action == "retain_cookie"
+            and result.context is None
+            and result.replacement_intent is None
+            for result in concurrent_results
+        )
+        != 1
+    ):
+        raise _AcceptanceFailure()
+    concurrent_probe, _ = _service(base_codec, factories, UUID(int=523110))
+    concurrent_old = concurrent_probe.resolve(
+        concurrent_token,
+        correlation_id=UUID(int=533110),
+    )
+    if (
+        concurrent_old.outcome != "invalid_session"
+        or concurrent_old.cookie_disposition != "clear_cookie"
+    ):
+        raise _AcceptanceFailure()
+    with runtime.admin_engine.connect() as connection:
+        concurrent_audit = int(
+            connection.execute(
+                text(
+                    "SELECT count(*) FROM gmi.security_audit_events "
+                    "WHERE application_session_id = :session_id "
+                    "AND event_name = 'session_rotated'"
+                ),
+                {"session_id": concurrent_session},
+            ).scalar_one()
+        )
+        if concurrent_audit != 1:
+            raise _AcceptanceFailure()
+
+    with runtime.admin_engine.connect() as connection:
+        unsafe_audit = int(
+            connection.execute(
+                text(
+                    "SELECT count(*) FROM gmi.security_audit_events AS audit "
+                    "WHERE CAST(to_jsonb(audit) AS text) "
+                    "ILIKE ANY(CAST(:markers AS text[]))"
+                ),
+                {"markers": ["%cookie%", "%user-agent%", "%127.0.0.1%"]},
+            ).scalar_one()
+        )
+        if unsafe_audit:
+            raise _AcceptanceFailure()
+
+
 def _verify_inventory_matrix(
     runtime: _Runtime,
     codec: ApplicationSessionTokenCodec,
@@ -2257,7 +3231,7 @@ def _cleanup(
 
 
 def verify_current_session_service_postgresql(raw_url: str) -> None:
-    """Run SessionSvc-1/2A/2B/3A acceptance and clean every task-owned object."""
+    """Run SessionSvc-1/2A/2B/3A/3B acceptance and clean task-owned objects."""
 
     url, suffix = _validate_task_url(raw_url)
     _assert_revision_graph()
@@ -2284,6 +3258,7 @@ def verify_current_session_service_postgresql(raw_url: str) -> None:
         )
         _verify_service_matrix(runtime, codec)
         _verify_inventory_matrix(runtime, codec)
+        _verify_rotation_matrix(runtime, codec)
         acceptance_ok = True
     except Exception:
         acceptance_ok = False
@@ -2302,6 +3277,9 @@ def _success_lines() -> tuple[str, ...]:
         "session-bound CSRF bootstrap: passed",
         "same-origin session mutation guard: passed",
         "owner-safe active-session inventory: passed",
+        "current-session rotation and replacement credential: passed",
+        "rotation no-oracle and transaction ambiguity: passed",
+        "same-session concurrent rotation: passed",
         "lifecycle classification: passed",
         "transaction rollback: passed",
         "safe output: passed",
@@ -2313,16 +3291,16 @@ def _success_lines() -> tuple[str, ...]:
 def main(argv: Sequence[str] | None = None) -> int:
     arguments = tuple(sys.argv[1:] if argv is None else argv)
     if arguments:
-        print("SessionSvc-1/2A/2B/3A PostgreSQL acceptance failed safely.")
+        print("SessionSvc-1/2A/2B/3A/3B PostgreSQL acceptance failed safely.")
         return 2
     raw_url = os.environ.get("GMI_TEST_DATABASE_URL")
     if raw_url is None or not raw_url.strip():
-        print("SessionSvc-1/2A/2B/3A PostgreSQL acceptance failed safely.")
+        print("SessionSvc-1/2A/2B/3A/3B PostgreSQL acceptance failed safely.")
         return 2
     try:
         verify_current_session_service_postgresql(raw_url)
     except Exception:
-        print("SessionSvc-1/2A/2B/3A PostgreSQL acceptance failed safely.")
+        print("SessionSvc-1/2A/2B/3A/3B PostgreSQL acceptance failed safely.")
         return 1
     for line in _success_lines():
         print(line)
