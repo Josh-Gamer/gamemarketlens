@@ -3016,3 +3016,14 @@ SessionSvc-3C. G17I is implemented and accepted but remains uncomposed and not
 user-facing; it adds no migration, route, Cookie/header transport, Auth0 or
 provider logout, React UX, application PostgreSQL composition, or change to the
 filesystem-backed 30-operation/30-capability application.
+
+## Phase 6G-G17J OIDC Core planning relationship
+
+[Phase 6G-G17J](docs/phase_6g_g17j_oidc_core_first_runtime_contract_freeze.md)
+closes G17I as Pass and is the docs-only authority for the provider-neutral OIDC
+Core decomposition, dependency strategy, transaction-HMAC/PKCE-sealing rotation
+separation, and exact first-runtime contract. It selects four bounded runtimes,
+`httpx` plus staged explicit `cryptography`/PyJWT dependencies, and a versioned
+K2 transaction Cookie selecting one three-key HMAC bundle without an AuthDB-1
+schema change. It reserves G17K only; no dependency, Python runtime, database,
+provider/Auth0, BFF/Cookie transport, React, or current 30/30 behavior changes.

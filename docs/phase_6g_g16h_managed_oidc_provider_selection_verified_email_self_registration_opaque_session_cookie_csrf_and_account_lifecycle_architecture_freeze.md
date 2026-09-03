@@ -1337,3 +1337,20 @@ logout. The latter remains later BFF/OIDC ownership after the local transaction;
 provider failure cannot restore a committed revocation. G16H's Auth0 selection,
 Cookie attributes, CSRF sequence, registration model, and Gates remain unchanged.
 G17I remains uncomposed and the application remains 30/30.
+
+## Later G17J OIDC transaction-key alignment relationship
+
+[G17J](phase_6g_g17j_oidc_core_first_runtime_contract_freeze.md) later finds that
+G16H's decision-time grouped active/retiring OIDC sealing/HMAC statement was not
+an executable zero-downtime transaction-HMAC rotation contract when combined
+with the raw-only transaction Cookie and AuthDB-1's lack of HMAC key-ID columns.
+G17J preserves that historical context but is the later exact authority: the
+future Cookie is `t1.<eight-character-bundle-id>.<43-character-raw-handle-wire>`,
+and the non-secret bundle ID selects three independent handle/state/nonce HMAC
+keys before exactly one AuthDB-1 consume call. One active and zero to two
+retiring bundles use an exact ten-minute planned retirement window; unknown or
+removed IDs fail closed, and emergency removal invalidates affected attempts.
+PKCE sealing remains a separate AES-256-GCM keyring keyed by the existing
+`sealing_key_id`, with its own active/retiring rules. G17J is planning-only,
+reserves G17K without approval, and implements no dependency, runtime, provider,
+Auth0, BFF/Cookie transport, database, or current application change.
