@@ -10,6 +10,123 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G17H — SessionSvc-3C Revocation Contract Freeze
+
+Phase 6G-G17H is **Closed** as a docs-only, planning-only exact-contract slice.
+SessionSvc-3C is exact-planned, unapproved for runtime, unimplemented, not
+started, uncomposed, and not user-facing. Phase 6G-G17I is reserved by number
+only; no runtime is approved.
+
+G17H started from exact pushed `main`
+`4a9deef11415b4d7691c54f972b7e074780f7c02`, title
+`docs: record Phase 6G-G17G push status`, tree
+`2ac9c9a60cc88544c8d7c940dda68eeb8c0f850b`, sole parent G17G material
+`0527c79228d02a6a09b754efdd9357eca4e9e3e2`. Fresh `FETCH_HEAD`, local
+`main`, `origin/main`, direct remote `main`, and GitHub agreed; ahead/behind was
+`0/0`. Every registered worktree was clean and operation-free, with no locked
+or prunable registration or branch-ownership conflict. GitHub exposed only
+remote branch `main` and no G17G-associated pull request.
+
+The carried G17G closure is **Mixed / non-blocking**. There is no blocking
+runtime contradiction and no standalone correction or hardening slice. Its
+sole current issue is the non-authoritative module docstring in
+`backend/tests/integration/test_current_session_service_postgresql.py`, which
+still says `SessionSvc-1 through 3A` although that owner now accepts 3B
+rotation. The next lawful modification of that file must correct it to
+`SessionSvc-1 through 3C`; docs-only G17H does not modify Python.
+
+G17H selects Candidate A: one bounded future runtime containing current-session
+logout/revocation, revoke-one-other, and revoke-all under one
+`OwnSessionRevocationService`. It freezes exactly three operation-specific
+result types, reuses `CookieDisposition`, keeps
+`CurrentSessionRotationCookieAction` rotation-local, uses exactly one private
+guard-material call, validates
+`created <= last_seen <= observed < idle <= absolute`, derives one existing
+user-session-set lock before one operation event UUID, and uses one function-
+only auth UoW and exact gateway operation with zero retry.
+
+Only successful commit and successful UoW close publish `revoked`: current and
+all clear the Cookie, while one-other retains it. Exact persistence unavailable
+and ordinary precommit failure are generic service-unavailable/retain. Commit
+ambiguity or postcommit close failure clears and requires reauthentication for
+current/all, but remains generic service-unavailable/retain for one-other. No
+public uncertain state, target-existence oracle, UUID/count/context projection,
+second resolution/touch/clock/old-`c1`, provider call, or application-owned
+audit/log/telemetry is introduced.
+
+Local PostgreSQL-backed application-session revocation remains service-owned;
+HTTP Cookie clearing and provider-logout orchestration remain future FastAPI
+BFF work; provider-neutral logout protocol and Auth0-specific configuration
+remain future OIDC Core/Auth0 adapter work. Local revocation must commit first,
+and provider failure can never restore a local session.
+
+The future G17I Python allowlist is frozen at exactly eight paths: six existing
+modified plus new `authentication/session_revocation.py` and its owning unit
+test. Current package exports remain exactly 24; future append-only exports are
+the service and three public result records for exactly 28. The four current
+ordered package-export test owners must update, and the new unit owner must
+assert the full surface, for exactly five future owners. The existing explicit
+PostgreSQL integration owner is retained and extended; no second harness or
+infrastructure refactor is selected.
+
+Material commit `46aa08f9e2dd64192266ceb9089fe9ffe9c2cda7`, title
+`docs: freeze session revocation orchestration contract`, tree
+`0b95386046d391b6111b6d7f05d849f3858ccc84`, sole parent the starting
+authority, has exact 10-Markdown-path / 1,070-insertion / zero-deletion scope:
+
+```text
+17/0   AGENTS.md
+13/0   README.md
+14/0   backend/README.md
+24/0   docs/architecture.md
+13/0   docs/phase_6g_g15_v1_0_operating_model_authentication_postgresql_and_selected_source_portfolio_rebaseline.md
+15/0   docs/phase_6g_g16h_managed_oidc_provider_selection_verified_email_self_registration_opaque_session_cookie_csrf_and_account_lifecycle_architecture_freeze.md
+14/0   docs/phase_6g_g17d_session_svc_3_contract_freeze.md
+13/0   docs/phase_6g_g17f_session_rotation_contract_freeze.md
+15/0   docs/phase_6g_g17g_session_svc_3b_rotation_runtime_foundation.md
+932/0  docs/phase_6g_g17h_session_revocation_contract_freeze.md
+```
+
+Exact allowlist and status, complete diff, `git diff --check`, strict UTF-8
+without BOM, LF/final-newline/trailing-whitespace, heading/fence/table/Mermaid,
+relative/external-link, current/future/phase/SessionSvc/Cookie/outcome/export,
+path arithmetic, placeholder/secret/private-path, binary/mode/rename/delete,
+and staged/worktree blob-equality checks passed. The new subject path is 56
+ASCII characters and its filename component is 51, within 120/100.
+
+Python, pip, Ruff, mypy, pytest, Alembic execution, PostgreSQL, Docker, Offline
+CLI, frontend, WebExtension, browser, Chrome, native download, provider/model/
+source requests, and Auth0/OIDC were **OMITTED — NOT PASSED**. No `.env`,
+credential, database URL, Cookie, application-session/CSRF key, provider
+dashboard, private G14 evidence, or external provider fact was accessed.
+
+Clean local `main` fast-forwarded without a merge commit and first-pushed only
+`main` as `4a9deef..46aa08f`. Fresh native/direct/GitHub read-back agreed on the
+exact material SHA/title/tree/parent, ten paths, `1070/0`, and ahead/behind
+`0/0`. The feature branch remains local-only at material; the remote feature
+branch and associated PR are absent. This exact two-file correction records the
+first pushed state without self-recording its own future status SHA.
+
+The shipped application remains the local filesystem-backed 30-operation/
+30-capability product, with no authentication/session API composition, Cookie
+or CSRF transport, Auth0/OIDC composition, PostgreSQL startup connection, or
+PostgreSQL-backed report/project persistence. AuthDB-1/2A/2B/3A/3B/3C and
+SessionSvc-1/2A/2B/3A/3B remain implemented, accepted, and uncomposed.
+
+Fixed v0.9 remains annotated tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and latest published non-draft,
+non-prerelease, zero-asset Release `370723421`,
+`v0.9 — Provider-Neutral Game Research`. No PR, tag, Release, asset, latest-
+state, or repository-metadata action occurred.
+
+Gate 1 remains Mixed / Narrow, accepted with retained bounded limitations and
+Closed. Gate 2 remains mandatory, unapproved, and not started; Gate 5 remains
+blocked. OIDC Core, AuthDB-4, Report/Project PostgreSQL, selected-source method,
+and hosted-operations planning may proceed in parallel under separate approval.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
 ## Phase 6G-G17G — SessionSvc-3B Current-Session Rotation Foundation
 
 Phase 6G-G17G is **Closed**.
