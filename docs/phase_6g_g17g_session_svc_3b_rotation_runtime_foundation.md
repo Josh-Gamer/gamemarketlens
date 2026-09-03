@@ -287,3 +287,18 @@ and Gates 2–6 remain future and separately gated.
 
 Fixed v0.9 remains unchanged. Delivery was authorized, but no executable tag or
 Release contract was part of this slice.
+
+## 11. Later G17H SessionSvc-3C contract-freeze relationship
+
+[G17H](phase_6g_g17h_session_revocation_contract_freeze.md) later records the
+G17G closure as Mixed/non-blocking: runtime contradiction none, standalone
+correction none, hardening slice none, with only the integration owner's stale
+3A module description deferred to its next lawful modification. G17H freezes
+the remaining three revocation operations over G17G's existing private guard
+material without changing it. The future service uses one lock/event/UoW/
+gateway call per operation, reuses `CookieDisposition`, exposes no context,
+UUID, count, or target oracle, and keeps current/all versus one-other commit/
+close behavior distinct. G17I is reserved but unapproved and unstarted. G17G
+remains implemented, accepted, uncomposed, and not user-facing; G17H changes no
+Python, persistence, database, API, Cookie/CSRF transport, or 30/30 application
+behavior.

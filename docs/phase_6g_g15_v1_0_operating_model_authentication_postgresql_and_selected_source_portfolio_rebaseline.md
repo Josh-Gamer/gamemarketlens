@@ -1038,3 +1038,16 @@ rotation. The service is accepted but uncomposed and not user-facing; no
 credential crosses HTTP. The current filesystem-backed application and exact
 30/30 inventory remain unchanged, while SessionSvc-3C, AuthDB-4, browser Cookie
 transport, React, and hosted composition remain future.
+
+## Later G17H SessionSvc-3C contract-freeze relationship
+
+[G17H](phase_6g_g17h_session_revocation_contract_freeze.md) later freezes one
+bounded future SessionSvc-3C service owning current, one-other, and all-session
+revocation. It reuses the existing guard material, lock, auth UoW/gateway, and
+database functions while preserving operation-specific Cookie, no-oracle,
+commit/close, HTTP-response-loss, and provider-logout ownership. G17I is reserved
+only and remains unapproved. This docs-only refinement does not rewrite G15's
+Model H, public verified-email self-registration, selected-source order,
+PostgreSQL/filesystem-migration direction, hosted operations, or Gates. The
+current application remains filesystem-backed and PostgreSQL-uncomposed at exact
+30/30 with no auth/session API or Cookie/CSRF transport.

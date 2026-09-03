@@ -905,3 +905,16 @@ reauthentication and a clear action. No credential crosses HTTP: FastAPI still
 has no rotation route and the current product remains filesystem-backed and
 PostgreSQL-uncomposed at 30/30. See the
 [G17G runtime authority](docs/phase_6g_g17g_session_svc_3b_rotation_runtime_foundation.md).
+
+Phase 6G-G17H now freezes the remaining SessionSvc-3C revocation family without
+implementing it. One future `OwnSessionRevocationService` owns logout/current
+revoke, revoke-one-other, and revoke-all through exactly one existing private
+guard-material call and one existing function-only auth UoW per operation. It
+reuses `CookieDisposition`, keeps operation-specific public results, hides
+target existence and persistence causes, clears on current/all success, retains
+on other-session success, and applies different postcommit ambiguity behavior
+without retry. Provider logout remains outside the local PostgreSQL transaction.
+Future G17I is reserved but not approved; current FastAPI still exposes no auth
+or session route, transports no authentication Cookie/CSRF value, and remains
+filesystem-backed and PostgreSQL-uncomposed at 30/30. See the
+[G17H authority](docs/phase_6g_g17h_session_revocation_contract_freeze.md).

@@ -786,3 +786,17 @@ function-only rotation transaction. It remains uncomposed and not user-facing.
 G17D and G17E remain Closed without correction, while SessionSvc-3C and its
 logout/current, revoke-one-other, and revoke-all services remain future and
 separately gated.
+
+## 32. Later G17H SessionSvc-3C exact-contract relationship
+
+[G17H](phase_6g_g17h_session_revocation_contract_freeze.md) later exactizes this
+document's descriptive SessionSvc-3C boundary and preserves Candidate B's
+3A/3B/3C decomposition. Within 3C, it selects one bounded three-operation
+runtime: one future `OwnSessionRevocationService`, one private guard execution,
+one temporal prerequisite, one lock/event/UoW pattern, three operation-specific
+results, generic unavailable/no-oracle mapping, and operation-specific commit/
+close semantics. The future allowlist is eight Python paths; the package moves
+from 24 to 28 exports with five executable export owners; the existing
+PostgreSQL integration owner remains. G17I is reserved only and unapproved.
+G17H implements no runtime, database, API, Cookie/CSRF transport, OIDC/Auth0,
+frontend, or application-composition edge.

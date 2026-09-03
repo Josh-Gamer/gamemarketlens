@@ -1312,3 +1312,18 @@ retains without a second-resolution oracle, and commit ambiguity requires
 reauthentication. G16H's Auth0/OIDC selection and future Cookie attributes,
 header serialization, BFF response, browser receipt, CSRF delivery, and React
 sequence remain unimplemented. G17G is uncomposed and preserves 30/30.
+
+## Later G17H SessionSvc-3C contract-freeze relationship
+
+[G17H](phase_6g_g17h_session_revocation_contract_freeze.md) later exactizes the
+provider-neutral local revocation service without composing browser or provider
+transport. It reuses `CookieDisposition`: current/all durable success clears,
+one-other success retains, generic unavailable retains, and commit/close
+ambiguity clears only where the current session may have been revoked. The
+service returns no provider-logout intent or token. Future BFF owns Cookie
+clearing and provider-logout orchestration; provider-neutral OIDC owns the
+protocol, Auth0 owns provider-specific configuration/call, and provider failure
+never restores committed local revocation. G16H's Auth0 selection, SameSite,
+Cookie attributes, CSRF/BFF/React sequence, public-registration model, and Gates
+remain unchanged. G17I is reserved but unapproved; G17H is docs-only and
+preserves the current 30/30 application.

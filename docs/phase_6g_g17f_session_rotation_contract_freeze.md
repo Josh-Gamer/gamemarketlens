@@ -1012,3 +1012,16 @@ honored. SessionSvc-3B is implemented, accepted, uncomposed, and not user-facing
 FastAPI exposes no rotation route, no replacement credential crosses HTTP, and
 SessionSvc-3C, OIDC/Auth0/AuthDB-4, BFF/Cookie transport, and React remain
 future. G17F remains Closed as the decision-time exact-contract authority.
+
+## 33. Later G17H SessionSvc-3C exact-contract relationship
+
+[G17H](phase_6g_g17h_session_revocation_contract_freeze.md) later freezes the
+separate revocation family without changing G17F's rotation-local token,
+replacement-`c1`, metadata, `CurrentSessionRotationCookieAction`, replacement
+intent, or transaction state machine. SessionSvc-3C reuses the implemented
+private guard material and complete temporal prerequisite but performs zero
+entropy, token, digest, or replacement-`c1` work. It reuses
+`CookieDisposition`, keeps three operation-specific result families, and
+distinguishes current/all from one-other commit/close ambiguity. G17I is reserved
+but unapproved. G17F remains Closed; G17H is docs-only and creates no current-
+application edge.

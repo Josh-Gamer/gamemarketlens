@@ -286,3 +286,17 @@ replacement intent. There is no FastAPI route, Cookie serialization, database-
 object, configuration, dependency, frontend, or WebExtension change. The
 current application remains filesystem-backed and PostgreSQL-uncomposed at
 30/30; SessionSvc-3C and transport composition remain future.
+
+[G17H](../docs/phase_6g_g17h_session_revocation_contract_freeze.md) later
+freezes SessionSvc-3C as one bounded future `OwnSessionRevocationService` with
+current, one-other, and all-session methods. The contract reuses one exact
+private guard-material execution, `CookieDisposition`, the deterministic user-
+session-set lock, and the existing auth gateway/UoW requests without changing
+them. Operation-specific public results preserve clear-on-current/all success,
+retain-on-other success, generic unavailable/no-oracle behavior, and different
+commit/close ambiguity semantics with zero retry. The future runtime has an
+exact eight-Python-path boundary, 28 package exports, five export owners, and
+extends the existing PostgreSQL integration owner, including its stale module-
+description correction. G17H is docs-only: no Python, persistence, migration,
+API, Cookie/CSRF transport, OIDC/Auth0, frontend, or WebExtension runtime changes.
+G17I is reserved but unapproved and unstarted; the current product stays 30/30.

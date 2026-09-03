@@ -2987,3 +2987,20 @@ filesystem-backed and PostgreSQL-uncomposed at exactly 30 operations and 30
 health capabilities; it exposes no rotation route or authentication Cookie.
 SessionSvc-3C, OIDC/Auth0/AuthDB-4, BFF/Cookie transport, React, and hosted
 composition remain future.
+
+## Phase 6G-G17H SessionSvc-3C exact-contract relationship
+
+[Phase 6G-G17H](docs/phase_6g_g17h_session_revocation_contract_freeze.md)
+is the docs-only exact-contract authority for the remaining SessionSvc-3C
+revocation family. It carries G17G as Mixed/non-blocking because the integration
+owner's stale 3A module description is non-authoritative drift, selects one
+bounded future three-operation runtime, and reserves G17I without approval. The
+future `OwnSessionRevocationService` reuses one private guard material path,
+`CookieDisposition`, the existing session-set lock and auth UoW/gateway family,
+and operation-specific current/other/all result, parity, no-oracle, commit/close,
+and response-loss rules. Its runtime allowlist is eight Python paths, future
+package surface is 28 names with five export owners, and the existing PostgreSQL
+integration owner remains authoritative. G17H changes no Python, database,
+configuration, API, frontend, or WebExtension behavior; SessionSvc-3C remains
+unapproved, unimplemented, unstarted, uncomposed, and not user-facing. The
+filesystem-backed shipped application remains exactly 30/30.

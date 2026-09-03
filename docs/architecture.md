@@ -2874,3 +2874,27 @@ ambiguity or known commit followed by close failure requires reauthentication
 and clear intent. G17F itself is documentation only: current database head,
 30/30 FastAPI graph, SessionSvc-3A runtime, and all browser transport remain
 unchanged.
+
+## G17H frozen SessionSvc-3C revocation contract
+
+[G17H](phase_6g_g17h_session_revocation_contract_freeze.md) exactizes the
+remaining revocation node without adding a current application edge:
+
+```mermaid
+flowchart LR
+    GUARD["Existing private guard material<br/>one authorization execution"] --> REV["Future G17I SessionSvc-3C<br/>reserved / unapproved"]
+    LOCK["Existing user-session-set lock"] --> REV
+    PG["Existing current / one-other / all functions<br/>one auth UoW per operation"] --> REV
+    REV --> LOCAL["Operation-specific result<br/>CookieDisposition"]
+    LOCAL --> BFF["FastAPI BFF + provider logout<br/>future / outside DB transaction"]
+```
+
+The future service validates
+`created <= last_seen <= observed < idle <= absolute`, derives the actor lock
+before one event UUID, and calls exactly one existing persistence operation.
+Current/all success clears; one-other success retains. Generic unavailable
+retains without target or lifecycle oracle. Commit/close ambiguity clears and
+requires reauthentication only when the current session may have been revoked;
+one-other ambiguity retains. Provider logout is later BFF/OIDC/Auth0 ownership
+after local commit. G17H is documentation only: the current 30/30 filesystem-
+backed application, database, Python surface, and browser transport are unchanged.
