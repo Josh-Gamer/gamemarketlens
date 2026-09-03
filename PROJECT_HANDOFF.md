@@ -10,6 +10,181 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G17F — SessionSvc-3B Exact Contract Freeze
+
+Phase 6G-G17F is Closed as a docs-only exact-contract planning slice.
+
+SessionSvc-3B is exact-planned but unapproved, unimplemented and not started.
+Phase 6G-G17G is reserved only and is not approved.
+
+G17F started from pushed `main`
+`6e92d72c3e034511b4f212c702b31f77602f78a5`, title
+`docs: record Phase 6G-G17E push status`, tree
+`4b398e44ac7fd7ba39d7654a19c3d4721896b9e8`, sole parent G17E material
+`027a6005163006aa83c7eb29a5e8172c215bb6d5`. Fresh native fetch, local
+`main`, `origin/main`, `FETCH_HEAD`, direct HTTPS remote, and GitHub agreed;
+ahead/behind was `0/0`; every registered worktree was clean and operation-free;
+the local/remote feature branch, associated PR, G17F authority, three future
+runtime paths, and four future private guard symbols were absent. The final
+moved-main guard passed against the same starting authority.
+
+G17E remains **Pass** and **Closed**, with no correction or hardening required.
+Its material/status identities remain
+`027a6005163006aa83c7eb29a5e8172c215bb6d5` /
+`6e92d72c3e034511b4f212c702b31f77602f78a5`. The exact 18-path material,
+18-name package surface, one public current-session resolution, one inventory
+clock, one owner-bound read UoW, one `list_active_summaries` read, successful-
+read rollback, post-close validation, stable order, exactly-one current marker,
+and zero inventory-owned mutation/commit/audit are unchanged. Its recorded
+runtime evidence was closure input and was not rerun by G17F.
+
+G17F selects Candidate A: one docs freeze followed, only after separate user
+approval, by one bounded SessionSvc-3B runtime. Future G17G owns one private
+guard mutation-material path, shared `SafeBrowserClientMetadata`, fresh s1/new
+digest, two advisory locks, guard-owned replacement c1, one auth function-only
+UoW and rotation call, one repr-suppressed replacement intent, and one closed
+rotation result. A standalone private seam, speculative credential slice,
+split credential/database runtimes, and deferral to Auth0/BFF are rejected.
+
+The exact future Python allowlist is nine paths: six existing modified plus
+three new created equals nine total.
+
+```text
+backend/src/game_market_intel/authentication/__init__.py
+backend/src/game_market_intel/authentication/mutation_guard.py
+backend/src/game_market_intel/authentication/session_client_metadata.py
+backend/src/game_market_intel/authentication/session_rotation.py
+backend/tests/unit/test_session_security.py
+backend/tests/unit/test_session_mutation_guard.py
+backend/tests/unit/test_session_inventory.py
+backend/tests/unit/test_session_rotation.py
+backend/tests/integration/test_current_session_service_postgresql.py
+```
+
+The current eighteen ordered exports remain unchanged. Future G17G appends
+exactly `SafeBrowserClientMetadata`, `CurrentSessionRotationService`,
+`CurrentSessionRotationOutcome`, `CurrentSessionRotationCookieAction`,
+`SessionCredentialReplacementIntent`, and `CurrentSessionRotationResult`, for
+exactly 24. The three current exact-list test owners remain and the new rotation
+test becomes the fourth. No persistence, proof, digest, token, key, parser,
+lock, UoW, or validator type becomes a package-root export.
+
+T2 freezes exact constructor-time object identity between the service's token
+codec and the guard-owned CurrentSessionService codec. C1 freezes guard-owned
+private replacement-c1 issuance from one exact new proof. The shared safe
+browser metadata value contains only closed browser/OS families; no header,
+User-Agent, Client Hints, IP, provider object, or free-form value crosses the
+service boundary. The public replacement intent validates canonical s1/c1,
+hides both values from repr, is not a JSON/React schema, and leaves Cookie
+serialization to a future BFF. K2 adds a rotation-specific Cookie action
+without changing `CookieDisposition`.
+
+Known guard `invalid_session` maps to `invalid_session / clear_cookie`.
+Database rotation `unavailable` maps to
+`service_unavailable / retain_cookie`, no context or replacement intent, no
+retry, and no second resolution. The database result deliberately hides
+absence, mismatch, digest/lifecycle invalidity, and the benign later-touch case
+where `observed_at` is behind the now-current row. Retention therefore avoids a
+lifecycle/existence oracle and lets the next request re-resolve the Cookie.
+
+Credential work is forbidden unless the exact private material satisfies:
+
+```text
+context.created_at
+<= context.last_seen_at
+<= guard observed_at
+< context.idle_expires_at
+<= context.absolute_expires_at
+```
+
+Failure of that relation is the same non-oracular service-unavailable/retain
+result with zero UUID, entropy, credential, or UoW work. The successful future
+path generates exactly one event UUID, token, new digest, pair of locks,
+predicted context, new proof, and c1 before one UoW/rotation call. It validates
+all persistence parity and preconstructs every public result before commit.
+
+Precommit ordinary failure retains the old Cookie. Exact generic unavailable
+explicitly rolls back once and retains it. A commit exception is durability-
+ambiguous; a successful commit followed by close failure is known durable but
+replacement delivery is unsafe. Both postcommit classes return
+`reauthentication_required / clear_cookie`, without context, replacement
+intent, retry, or second rollback. Only successful commit and close return
+`rotated / replace_cookie`. No avoidable fallible construction occurs after
+commit, while non-`Exception` `BaseException` values still propagate.
+
+HTTP delivery remains outside SessionSvc-3B. Loss before the new Cookie reaches
+the browser may require fresh authentication. Receipt of the new HttpOnly
+Cookie with loss of only response-body c1 may later use a separately composed
+CSRF bootstrap. There is no old-token grace, previous digest, raw-token
+recovery, rotation replay, or retry with the old Cookie.
+
+Material `53331a8f4f7f6a71a8b74361f6597b3cedcc5569`, title
+`docs: freeze current-session rotation service contract`, tree
+`4ed858affb8c5b313953b0c1948bd8515fb098ad`, sole parent the starting commit,
+has exact 14-Markdown-path `1152/0` scope:
+
+```text
+13/0    AGENTS.md
+11/0    README.md
+11/0    backend/README.md
+26/0    docs/architecture.md
+11/0    docs/phase_6g_g15_v1_0_operating_model_authentication_postgresql_and_selected_source_portfolio_rebaseline.md
+10/0    docs/phase_6g_g16h_managed_oidc_provider_selection_verified_email_self_registration_opaque_session_cookie_csrf_and_account_lifecycle_architecture_freeze.md
+10/0    docs/phase_6g_g16t_application_session_rotation_critical_path_decomposition_and_exact_migration_contract_freeze.md
+10/0    docs/phase_6g_g16u_application_session_rotation_runtime_foundation.md
+9/0     docs/phase_6g_g16x_provider_neutral_session_security_current_session_proof_session_bootstrap_and_csrf_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md
+10/0    docs/phase_6g_g17b_session_svc_2b_contract_freeze.md
+10/0    docs/phase_6g_g17c_session_mutation_guard_runtime_foundation.md
+10/0    docs/phase_6g_g17d_session_svc_3_contract_freeze.md
+10/0    docs/phase_6g_g17e_session_svc_3a_inventory_runtime_foundation.md
+1001/0  docs/phase_6g_g17f_session_rotation_contract_freeze.md
+```
+
+Complete unstaged/staged diff and blob-equality review passed. Exact scope,
+`git diff --check`, strict UTF-8 without BOM, LF/final-newline/trailing-
+whitespace, heading, fence, table, inline-code, Mermaid relationship, 281-link,
+path-portability, arithmetic, export-owner, public/private, result/Cookie,
+temporal, call-count, transaction, no-oracle, history, privacy, fixed-v0.9, and
+file-mode/static checks passed. There was no binary, rename, delete, mode, or
+unexpected path.
+
+Environment Setup including Automatic Setup, `pip check`, Ruff, mypy, pytest,
+Offline CLI, Alembic execution, PostgreSQL, Docker, frontend, WebExtension,
+browser, real Chrome, native download, OIDC/Auth0/email, live provider/source/
+model, penetration testing, deployment, backup/restore/PITR, and Gate 2 were
+**OMITTED — NOT PASSED**.
+
+Database head remains `g16v0011`: 11 revisions, 6 business tables, 69 columns,
+31 indexes, 25 policies, 13 production functions, ACL/EXECUTE 27/11, 8
+capability roles, 5 environment-login classes, memberships 3/5, 4 Engine/
+Session families, 16 authorization failure categories, and 15 audit events.
+The application remains filesystem-backed and PostgreSQL-uncomposed at exactly
+30 FastAPI operations / 30 health capabilities, with no rotation runtime,
+authentication Cookie, session route, FastAPI CSRF, Auth0/OIDC, or React edge.
+There is zero Python, test, database, migration, verifier, configuration,
+dependency, API, frontend, or WebExtension delta and zero provider/live request.
+
+The material fast-forwarded without a merge commit and was first-pushed only to
+`main`. Fresh native fetch, local/tracking/FETCH_HEAD, direct remote, and GitHub
+read back its exact identity, paths, and `1152/0` at `0/0`. The feature branch
+remains local-only at material; remote feature branch and associated PR are
+absent. This exact two-file correction records those pushed facts without
+self-recording its own future status SHA.
+
+Fixed v0.9 remains annotated tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, with latest published non-draft,
+non-prerelease zero-asset Release `370723421`,
+`v0.9 — Provider-Neutral Game Research`.
+
+Next sequencing is future separately approved G17G, then separately gated
+SessionSvc-3C. OIDC Core/Auth0, AuthDB-4, database composition/key loading,
+report/project PostgreSQL, filesystem migration, selected sources, hosted
+operations/recovery, BFF/React convergence, and Gates 2–6 remain separately
+gated.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
 ## Phase 6G-G17E — SessionSvc-3A Owner-Safe Active-Session Inventory
 
 Phase 6G-G17E is **Closed**.
