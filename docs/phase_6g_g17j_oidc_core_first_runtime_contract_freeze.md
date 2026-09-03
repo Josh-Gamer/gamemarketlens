@@ -1008,3 +1008,17 @@ order, call counts, AuthDB-1 parity, six dependency/Python paths, and package-ro
 non-export policy remain unchanged. G17K is accepted but uncomposed and not
 user-facing; the remaining protocol/provider, callback-validation, AuthDB-2
 handoff, and BFF transport runtimes remain future and separately approved.
+
+## 30. Later G17L Runtime-2 relationship
+
+[G17L](phase_6g_g17l_oidc_protocol_adapter_contract_freeze.md) later closes
+G17K as Pass and exactizes this document's single Runtime-2 family as two future
+implementation slices. G17M is reserved for strict HTTP/JSON, discovery,
+JWKS/cache, and authorization adaptation; G17N is reserved for PyJWT,
+confidential token exchange, JWK/JWS/signature, and ID-token claim validation.
+G17L selects J1 strict preparse plus documented PyJWT `decode_complete` and deep
+exact comparison, N2 nonce staging, and E2 raw-email staging. It also corrects
+the OIDC `sub` bound to 1..255 case-sensitive ASCII characters and freezes the
+v1 trusted-audience allowlist as exactly the configured client identity. These
+are later exact authorities rather than rewrites of G17J's decision-time text.
+Neither G17M nor G17N is approved or implemented by G17L.

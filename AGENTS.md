@@ -3042,3 +3042,17 @@ handoff, Auth0 configuration, React UX, or application PostgreSQL composition.
 The package root remains exactly 28 names with five executable equality owners,
 the database remains at `g16v0011`, and the shipped application remains the
 filesystem-backed 30-operation/30-capability runtime.
+
+## Phase 6G-G17L OIDC protocol-adapter planning relationship
+
+[Phase 6G-G17L](docs/phase_6g_g17l_oidc_protocol_adapter_contract_freeze.md)
+closes G17K as Pass and is the docs-only exact-contract authority for the one
+provider-neutral OIDC Runtime-2 family delivered through two future slices. It
+reserves G17M for strict HTTP/JSON, discovery, JWKS/cache, and authorization
+adaptation, and G17N for PyJWT, confidential token exchange, JWK/JWS/signature
+and ID-token claim validation. It freezes exact Cookie isolation, origin/SSRF,
+cache/concurrency, strict-parser, audience, 255-ASCII `sub`, N2 nonce binding,
+E2 raw-email staging, and Auth0 extension-seam boundaries. Neither reservation
+is approved or implemented. G17L changes no dependency, Python, database,
+configuration, API, frontend, WebExtension, or current 30/30 application
+behavior.

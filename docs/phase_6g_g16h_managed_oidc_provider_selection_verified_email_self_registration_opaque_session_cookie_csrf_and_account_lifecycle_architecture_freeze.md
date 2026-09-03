@@ -1366,3 +1366,18 @@ not perform an HTTP redirect or `Set-Cookie`, access discovery/JWKS/token
 endpoints, validate JWTs, consume a callback, activate/sign in an account, or
 configure Auth0. G16H's selected provider, future Cookie attributes, CSRF order,
 account lifecycle, abuse controls, and Gates remain unchanged.
+
+## Later G17L OIDC protocol-adapter contract relationship
+
+[G17L](phase_6g_g17l_oidc_protocol_adapter_contract_freeze.md) later freezes the
+one provider-neutral Runtime-2 family as two separately approved delivery
+slices: G17M is reserved for strict HTTP/JSON, discovery, JWKS/cache, and
+authorization adaptation; G17N is reserved for PyJWT, confidential token
+exchange, JWK/JWS/signature, and ID-token claim validation. Its N2 terminology
+keeps Runtime 2 claim-valid, Runtime 3 transaction-bound after nonce-digest
+comparison, and Runtime 4 safe for authentication handoff after normalization.
+For OIDC, G17L's later exact rule supersedes this document's descriptive broader
+subject candidate: `sub` is 1..255 case-sensitive ASCII characters. Its v1
+audience policy trusts only the configured client identity and rejects
+additional audiences. G17L is docs-only; Auth0 configuration, protocol runtime,
+BFF/Cookie transport, and the account lifecycle remain future.
