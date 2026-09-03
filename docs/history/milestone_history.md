@@ -29,6 +29,82 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G17I delivered
+
+Phase 6G-G17I is Closed. SessionSvc-3C is implemented, accepted, uncomposed,
+and not user-facing. G17H remains the Closed frozen-contract authority and its
+decision-time unapproved statement remains historical. G17G remains Closed and
+accepted with its historical `Mixed / non-blocking` verdict; G17I resolves the
+sole carried integration-owner description drift through SessionSvc-3C.
+
+The slice started from pushed `main`
+`6fd869b0f1b8e83aa52d3166e8696756ae555f9b`, tree
+`ace9588e1c77440f0eb050c694c53f9dbab4c233`, sole parent G17H material
+`46aa08f9e2dd64192266ceb9089fe9ffe9c2cda7`. Native, direct remote, and
+GitHub authority agreed at preflight and the moved-main guard; ahead/behind was
+`0/0`; future paths/branch/PR were absent; all worktrees were clean and
+operation-free; and fixed v0.9 matched.
+
+Material `273c6c9e2b05f73a0c6bf6ab5c9872f7149e5fbc`, title
+`feat: add own-session revocation service`, tree
+`7572db2e16ce6f29bc13ae9905f15e0613ff46c3`, sole parent the starting
+authority, contains exactly 29 paths, 3,572 additions, and five deletions. The
+boundary is exactly eight Python paths and 21 documentation paths. New files are
+`backend/src/game_market_intel/authentication/session_revocation.py`,
+`backend/tests/unit/test_session_revocation.py`, and
+`docs/phase_6g_g17i_session_revocation_runtime_foundation.md`; the new authority
+path has exact 59/54 ASCII lengths. All protected storage, PostgreSQL, Alembic,
+API, config, dependency, frontend, and WebExtension paths remain byte-identical.
+
+`OwnSessionRevocationService` implements exact current, one-other, and all-
+session revocation with three bounded two-field result records, one private
+guard-material execution, exact temporal validation, actor lock before event
+UUID, one auth UoW/gateway/call, no retry, generic no-oracle unavailable, target-
+current rejection, and operation-specific commit/close ambiguity. The package
+has exactly 28 ordered exports and five executable equality owners; rotation's
+Cookie-action family remains unchanged.
+
+Environment Setup finished against the final material tree with Python 3.13,
+backend-local editable authority, current manifest/lock hashes, and `pip check`.
+Ruff passed 289 files; strict mypy passed 268 files; focused pytest passed 1,013
+with one known warning; the final revocation/export group passed 674; and clean
+and exact-seven-variable hostile full pytest each passed 3,575 with the same 19
+known deprecation warnings and no provider call or retry. Clean/hostile Offline
+CLI each passed 7 paths/8 outputs/0 provider calls with outbound guard. Alembic
+static/bidirectional offline SQL passed 60 tests with 18 known warnings.
+
+The unchanged canonical verifier and extended SessionSvc-1/2A/2B/3A/3B/3C
+integration owner both passed on exclusive task-owned PostgreSQL 18.6 with
+mandatory skips zero and cleanup passed. Database inventory remains 11 linear
+revisions from `g16b0001` to `g16v0011`, 6 tables, 69 columns, 31 indexes, 25
+policies, 13 functions, 27/11 ACL/execute groups, 8/5/3/5 roles/login/membership
+counts, 4 Engine/Session families, 16 failure categories, and 15 audit names.
+
+Database-URL-absent and valid-unreachable acceptance retained zero Engine and
+connection work plus exact FastAPI 30/30. Frontend, WebExtension, browser,
+Chrome, native download, browser Cookie/authentication/CSRF, provider/Auth0/OIDC,
+and Gate 2 were **OMITTED — NOT PASSED**.
+
+Clean local `main` fast-forwarded and first-pushed only `main` as
+`6fd869b..273c6c9`. Native/direct/GitHub read-back confirmed the exact material
+identity, 29 paths, `3572/5`, and `0/0`; the feature branch remained local-only,
+and remote branch and PR were absent. This exact two-file status correction does
+not self-record its own future commit SHA.
+
+Fixed v0.9 remains tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and latest published non-draft,
+non-prerelease, zero-asset Release 370723421 with unchanged title. No PR, tag,
+Release, asset, latest-state, or repository-metadata action occurred.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
+No FastAPI route, Cookie/header transport, Auth0/provider logout execution,
+React UX, database migration, adjacent authentication phase, report/project
+PostgreSQL path, filesystem migration, selected-source runtime, hosted
+deployment, Gate 2, tag, or Release action was authorized by Phase 6G-G17I.
+
 ## Phase 6G-G17H delivered
 
 Phase 6G-G17H is Closed as a docs-only exact-contract planning slice.

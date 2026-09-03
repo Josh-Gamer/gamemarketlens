@@ -10,6 +10,161 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G17I — SessionSvc-3C Revocation Runtime Foundation
+
+Phase 6G-G17I is **Closed**. SessionSvc-3C is implemented, accepted,
+uncomposed, and not user-facing. G17H remains the revalidated Closed exact-
+contract planning authority, and its decision-time unapproved/unimplemented
+statement remains historical. G17G remains Closed and accepted; its historical
+`Mixed / non-blocking` verdict is preserved, and its sole carried integration-
+owner description issue is now resolved through SessionSvc-3C.
+
+G17I started from exact pushed `main`
+`6fd869b0f1b8e83aa52d3166e8696756ae555f9b`, title
+`docs: record Phase 6G-G17H push status`, tree
+`ace9588e1c77440f0eb050c694c53f9dbab4c233`, sole parent G17H material
+`46aa08f9e2dd64192266ceb9089fe9ffe9c2cda7`. Fresh `FETCH_HEAD`, local
+`main`, `origin/main`, direct remote `main`, and GitHub agreed; ahead/behind was
+`0/0`. The intended future paths and local/remote branch/PR were absent, all
+registered worktrees were clean and operation-free, and fixed v0.9 matched.
+
+The material commit is `273c6c9e2b05f73a0c6bf6ab5c9872f7149e5fbc`,
+title `feat: add own-session revocation service`, tree
+`7572db2e16ce6f29bc13ae9905f15e0613ff46c3`, sole parent the starting
+authority. It has exactly 29 paths, 3,572 additions, and five deletions:
+
+```text
+12/0    AGENTS.md
+11/0    README.md
+12/0    backend/README.md
+10/0    backend/src/game_market_intel/authentication/__init__.py
+570/0   backend/src/game_market_intel/authentication/session_revocation.py
+1023/5  backend/tests/integration/test_current_session_service_postgresql.py
+7/0     backend/tests/unit/test_session_inventory.py
+7/0     backend/tests/unit/test_session_mutation_guard.py
+1418/0  backend/tests/unit/test_session_revocation.py
+7/0     backend/tests/unit/test_session_rotation.py
+7/0     backend/tests/unit/test_session_security.py
+12/0    docs/architecture.md
+10/0    docs/phase_6g_g15_v1_0_operating_model_authentication_postgresql_and_selected_source_portfolio_rebaseline.md
+10/0    docs/phase_6g_g16h_managed_oidc_provider_selection_verified_email_self_registration_opaque_session_cookie_csrf_and_account_lifecycle_architecture_freeze.md
+9/0     docs/phase_6g_g16r_current_session_touch_idle_expiry_refresh_and_current_session_revocation_critical_path_decomposition_and_exact_first_migration_contract_freeze.md
+10/0    docs/phase_6g_g16s_current_session_touch_idle_expiry_refresh_and_current_session_revocation_runtime_foundation.md
+10/0    docs/phase_6g_g16v_own_session_inventory_revoke_one_other_and_revoke_all_critical_path_decomposition_and_exact_migration_contract_freeze.md
+9/0     docs/phase_6g_g16w_1_own_session_lock_order_and_function_hardening_authority_documentation_alignment.md
+10/0    docs/phase_6g_g16w_own_session_inventory_revoke_one_other_and_revoke_all_runtime_foundation.md
+10/0    docs/phase_6g_g16x_provider_neutral_session_security_current_session_proof_session_bootstrap_and_csrf_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md
+8/0     docs/phase_6g_g16y_provider_neutral_opaque_application_session_token_keyring_current_session_proof_touch_and_safe_session_context_runtime_foundation.md
+8/0     docs/phase_6g_g17b_session_svc_2b_contract_freeze.md
+9/0     docs/phase_6g_g17c_session_mutation_guard_runtime_foundation.md
+8/0     docs/phase_6g_g17d_session_svc_3_contract_freeze.md
+9/0     docs/phase_6g_g17e_session_svc_3a_inventory_runtime_foundation.md
+9/0     docs/phase_6g_g17f_session_rotation_contract_freeze.md
+9/0     docs/phase_6g_g17g_session_svc_3b_rotation_runtime_foundation.md
+18/0    docs/phase_6g_g17h_session_revocation_contract_freeze.md
+320/0   docs/phase_6g_g17i_session_revocation_runtime_foundation.md
+```
+
+The exact Python arithmetic is eight paths: six existing modifications and two
+new files. Documentation/current-authority arithmetic is 21 paths. The new G17I
+authority path has repository-relative/filename-component ASCII lengths 59/54.
+All other Python, storage, PostgreSQL adapter/UoW, Alembic, API, configuration,
+dependency, frontend, and WebExtension paths remain byte-identical.
+
+`OwnSessionRevocationService` exposes exact current, one-other, and all-session
+revoke methods. Its constructor receives an exact `SessionMutationGuard`, an
+auth-UoW factory, and a UUID factory. The three public frozen/slotted result
+records expose only outcome and `CookieDisposition`; their direct-module-only
+outcome aliases stay off the package root. The package root is exactly 28
+ordered names with five executable ordered-equality owners, while
+`CurrentSessionRotationCookieAction` remains rotation-local.
+
+Each operation executes exactly one private guard-material path and performs no
+second resolution, Cookie decode, touch, clock, old-C1 verification, token
+issuance, entropy, digest, or replacement-C1 work. It validates exact private
+shape and
+`created <= last_seen <= observed < idle <= absolute`, derives one actor lock
+before one event UUID, creates one exact persistence request, and uses one auth
+UoW/gateway/call with zero retry.
+
+Current success is `revoked / clear_cookie`; one-other success is
+`revoked / retain_cookie`; all success is `revoked / clear_cookie`. Target equal
+to current is rejected after valid authorization and before lock/UUID/UoW work.
+Missing, foreign, expired, revoked, stale, and concurrent targets disclose no
+target fact. Exact persistence unavailable explicitly rolls back once and is
+generic `service_unavailable / retain_cookie`. Current/all commit or postcommit-
+close ambiguity is `reauthentication_required / clear_cookie`; one-other uses
+`service_unavailable / retain_cookie`. Success requires successful commit and
+close. Non-`Exception` `BaseException` values propagate, and there is no retry or
+rollback after commit attempt.
+
+Worktree Environment Setup completed against the final material tree with
+Python 3.13, backend-local interpreter, editable backend root, current manifest/
+lock hashes, and successful `pip check`. Ruff format/check passed 289 Python
+files and strict mypy passed 268 source/test files. The required focused suite
+passed 1,013 tests with one known Starlette/AnyIO deprecation warning; the final
+revocation/guard/export group passed 674 tests without warnings. Independent
+clean and exact-seven-variable hostile full pytest runs each collected and
+passed 3,575 tests with the same 19 known deprecation warnings: one Starlette/
+AnyIO warning and 18 Alembic configuration warnings. No provider call or retry
+occurred.
+
+Clean and hostile canonical Offline CLI each passed seven paths and eight
+outputs with fixture/mock-only authority, active outbound guard, and zero
+provider calls; both repository-external GUID roots were removed. Nine Alembic
+static/bidirectional-offline-SQL owners passed 60 tests with the same 18 known
+Alembic warnings. The migration graph remains one `g16b0001` root, one
+`g16v0011` head, and 11 linear revisions; all migration and canonical verifier
+bytes remain unchanged.
+
+The canonical PostgreSQL foundation verifier and the extended existing
+SessionSvc-1/2A/2B/3A/3B/3C integration owner both passed against one exclusive
+task-owned PostgreSQL 18.6 environment with mandatory skips zero and cleanup
+passed. Revocation current/one/all, no-oracle states, malformed projections,
+event collisions, transaction ambiguity, and bounded rotation/revocation
+concurrency passed. Task rows, schemas, roles, database, Sessions, Engines,
+container, volume, listener, process database URL, and temporary roots were
+cleaned.
+
+The database remains exactly six business tables, 69 columns, 31 indexes, 25
+policies, 13 production functions, 27 function-owner ACL groups, 11 runtime
+execute signatures, eight capability roles, five environment login classes,
+three capability memberships, five environment-login memberships, four Engine/
+Session families, 16 authorization failure categories, and 15 security-audit
+event names. Existing PostgreSQL functions remain sole audit owners.
+
+With `GMI_DATABASE_URL` absent and, separately, syntactically valid but
+unreachable, FastAPI remained at exactly 30 method/path operations and 30 health
+capabilities with zero Engine construction or connection. G17I adds no route,
+Cookie/header/CSRF transport, provider logout, React UX, migration, or current-
+application PostgreSQL composition.
+
+Frontend typecheck/Vitest/build, WebExtension typecheck/tests/build, browser
+acceptance, real Chrome, native download, browser Cookie clearing, complete
+browser authentication/CSRF, Auth0/OIDC/provider execution, and Gate 2 were
+**OMITTED — NOT PASSED**.
+
+The material push fast-forwarded clean local `main` and pushed only `main` as
+`6fd869b..273c6c9`. Fresh native/direct/GitHub read-back agreed on material
+identity, 29 paths, `3572/5`, and `0/0`; only remote `main` existed and no
+associated PR existed. This two-file status correction records first-push truth
+without recursively recording its own commit SHA.
+
+Fixed v0.9 remains annotated tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and latest published non-draft,
+non-prerelease, zero-asset Release 370723421,
+`v0.9 — Provider-Neutral Game Research`. No PR, tag, Release, asset, latest-state,
+or repository-metadata action occurred.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
+No FastAPI route, Cookie/header transport, Auth0/provider logout execution,
+React UX, database migration, adjacent authentication phase, report/project
+PostgreSQL path, filesystem migration, selected-source runtime, hosted
+deployment, Gate 2, tag, or Release action was implemented by G17I.
+
 ## Phase 6G-G17H — SessionSvc-3C Revocation Contract Freeze
 
 Phase 6G-G17H is **Closed** as a docs-only, planning-only exact-contract slice.
