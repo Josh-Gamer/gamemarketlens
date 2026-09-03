@@ -29,6 +29,79 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G17M delivered
+
+Phase 6G-G17M is Closed as the accepted, uncomposed, not-user-facing OIDC
+Runtime-2A backend foundation. It revalidated G17L's exact contract and G17K
+closure, then implemented strict bounded JSON and HTTPX, HC1+HC4 Cookie
+isolation, S1 exact-origin discovery, discovery/JWKS validator-aware caches,
+bounded local RSA projection and unknown-key refresh, A2 typed authorization
+adaptation, and one provider-neutral façade. It is network-capable only when a
+future caller explicitly composes it; MockTransport acceptance made zero live
+provider requests and proves no live-provider, DNS-pinning, production-SSRF, or
+hosted-egress claim.
+
+The slice started from pushed G17L status
+`bac0b7a0d8ae920da706a612a2516784d0f1f6e8`, tree
+`24ef2a258033a8b2ba761461299080d235f87099`, sole parent G17L material
+`d1cbfe5c64e9052bfba0c111527d55daad980d6d`. Native/direct/GitHub authority
+agreed at `0/0`, 39 worktrees were clean/operation-free, future paths and
+parallel work were absent, and local/remote branch and PR checks passed before
+the isolated task branch was created.
+
+Material `4529f6413735a8078b00f88787b32275a51e96dc`, title
+`feat: add OIDC protocol metadata adapter`, tree
+`93be8ce0d4e77abc97c5c9b2741bba513ff69b83`, sole parent the starting
+authority, has exactly 21 paths and `5030/0`: 11 new Python source/test paths
+and ten documentation/current-authority paths, with no deletion, rename, binary,
+or mode change. The new authority path has exact 63/58 repository-relative/
+filename ASCII lengths. Its first main-only direct fast-forward push and fresh
+native/direct/GitHub read-back agreed at material with ahead/behind `0/0`; the
+remote feature branch and associated PR were absent.
+
+The repository Environment matched the exact task root and unchanged pyproject
+hash. Python 3.13.11, backend-local editable resolution, task-local dependencies,
+and `pip check` passed. Ruff passed 305 targets and strict mypy passed 284 files.
+New Runtime-2A tests passed 207 unit plus 9 MockTransport integration tests, 216
+total. Runtime-1/OIDC, package/session, relevant persistence/static, and final
+security groups passed 178, 674, 188, and 1,068 respectively.
+
+Independent clean and exact-hostile full pytest each passed 3,969 tests. Clean
+reported 19 known Starlette/AnyIO and Alembic warnings; hostile reported those
+plus one existing Pydantic warning. Clean/hostile Offline CLI each passed seven
+paths/eight inspected outputs with mock/fixture-only authority, active outbound
+guard, zero provider calls, and removed GUID roots. FastAPI no-composition/
+unreachable-database acceptance passed 2/2 at exact 30/30 with zero Engine,
+connection, migration, adapter construction, or auth route. Nine Alembic static/
+bidirectional-offline-SQL owners passed 60 with 18 known warnings, retaining one
+base, root `g16b0001`, head `g16v0011`, 11 linear revisions, unchanged hashes,
+and unchanged SQL. No skip, retry, weakening, deletion, or live request was used.
+
+Authentication remains 28 ordered exports with five equality owners and no
+sixth. Dependency/pyproject, Runtime-1, storage/AuthDB/UoW, Alembic/verifier,
+configuration, API, Environment, frontend, and WebExtension paths remain byte-
+identical. PostgreSQL, frontend, WebExtension, browser, real Chrome, download,
+actual redirect/Set-Cookie, live discovery/JWKS, exchange, JWT validation,
+Auth0, and Gate 2 were **OMITTED — NOT PASSED**. The shipped application remains
+filesystem-backed 30/30 with no browser auth, protocol composition, Auth0, or
+PostgreSQL startup composition.
+
+This exact two-file status correction does not record its own future SHA. Fixed
+v0.9 remains annotated tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and latest published non-draft,
+non-prerelease, zero-asset Release 370723421 with unchanged title. No PR, tag,
+Release, asset, latest-state, or metadata action occurred.
+
+Runtime 2B remains exactly planned by G17L and unimplemented. G17N may become
+eligible only through separate review and approval; Runtime 3 callback and
+Runtime 4 authentication handoff remain downstream. Auth0 adapter, AuthDB-4,
+Report/Project PostgreSQL, selected-source method, and hosted-operations planning
+remain independent approval tracks.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G17L delivered
 
 Phase 6G-G17L is Closed as a docs-only, planning-only exact-contract freeze.

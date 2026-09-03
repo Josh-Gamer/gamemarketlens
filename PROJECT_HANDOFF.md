@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-09-03
+Last updated: 2026-09-04
 
 ## Authority and repository baseline
 
@@ -9,6 +9,128 @@ Repository: [Josh-Gamer/game-market-intelligence-agent](https://github.com/Josh-
 Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
+
+## Phase 6G-G17M — Provider-Neutral OIDC Strict HTTP, Discovery, JWKS Cache, and Authorization Adaptation Runtime Foundation
+
+Phase 6G-G17M is **Closed**. OIDC Runtime 2A is implemented, accepted,
+uncomposed, and not user-facing. It is provider-network capable only when a
+future caller explicitly composes it; mandatory acceptance used MockTransport
+only and made zero live provider requests. G17L's exact contract, G17K closure,
+material/status ancestry, H2/HC1+HC4/S1/A2 choices, and exact 21-path boundary
+were revalidated without redesign.
+
+G17M started from pushed G17L status
+`bac0b7a0d8ae920da706a612a2516784d0f1f6e8`, title
+`docs: record Phase 6G-G17L push status`, tree
+`24ef2a258033a8b2ba761461299080d235f87099`, sole parent G17L material
+`d1cbfe5c64e9052bfba0c111527d55daad980d6d`. `FETCH_HEAD`, local `main`,
+`origin/main`, direct remote, and GitHub agreed at preflight with ahead/behind
+`0/0`; all 39 registered worktrees were clean and operation-free. Future paths,
+parallel implementation, the local/remote G17M branch, and associated PR were
+absent before the exact task worktree and local-only branch were created.
+
+The runtime adds five direct-module implementation files. `oidc_json.py` owns
+strict UTF-8/no-BOM/unique-name standard-library parsing with 16-depth, 2,048-
+node, 128-member/item, 16,384-byte string/key, and 128-character number caps,
+deep freeze, and exact recursive type/value comparison. `oidc_http.py` owns
+frozen request/result records and one long-lived bounded async HTTPX client with
+raw request/send, verified TLS, `trust_env=False`, no redirects/retries, exact
+timeouts/pool, identity content encoding, resource body caps, and selected
+headers.
+
+HC1+HC4 rejects outbound Cookie below the client and strips all inbound
+Set-Cookie before extraction, including concurrent responses. The S1 policy
+allows only one to four exact canonical HTTPS origins and rejects IP, localhost,
+`.local`, userinfo, and ambiguous URI forms. G17M performs no DNS precheck and
+claims no DNS pinning, hosted-egress, DNS-rebinding, production-SSRF, live-
+provider, or production-security certification.
+
+Discovery requires byte-exact issuer equality and the bounded code/RS256/
+endpoint matrix. Separate wall/monotonic clocks, five-minute fallback, six-hour
+cap, no-store/no-cache/must-revalidate, ETag/Last-Modified, valid 304 reuse,
+no-stale behavior, and cancellation-safe per-resource single-flight are
+implemented. JWKS admits at most 16 keys, rejects duplicate present key IDs and
+remote/private material, validates canonical base64url RSA `n`/`e`, enforces an
+odd 2,048..8,192-bit modulus and bounded odd exponent, and performs one forced
+refresh for an unknown valid `kid`.
+
+A2 strictly revalidates the Runtime-1 intent and metadata, parses no more than
+eight nonreserved provider query pairs, appends the exact ordered eight standard
+OIDC parameters, and returns only a typed endpoint/parameter intent after the
+8..16-pair and 4,096-character serialization probe. It creates no URL, 303, or
+header. The provider façade owns preflight, pure adaptation, key selection,
+closed outcome matrices, safe post-close behavior, and idempotent close with
+zero AuthDB/UoW/log/audit/telemetry coupling.
+
+The material commit is
+`4529f6413735a8078b00f88787b32275a51e96dc`, title
+`feat: add OIDC protocol metadata adapter`, tree
+`93be8ce0d4e77abc97c5c9b2741bba513ff69b83`, sole parent the starting
+authority. It has exactly 21 paths and `5030/0`: 11 new Runtime-2A Python
+source/test paths and ten documentation/current-authority paths. The new G17M
+authority path has exact 63/58 repository-relative/filename ASCII lengths.
+There are no deletions, renames, binary or mode changes.
+
+The repository Environment marker matched this exact worktree and unchanged
+pyproject hash. Python 3.13.11, backend-local interpreter, exact editable-root
+resolution, task-local HTTPX/cryptography, and `pip check` passed. Ruff format/
+lint passed exactly 305 targets; strict mypy passed 284 source/test files. New
+Runtime-2A tests passed 207 units plus 9 MockTransport integration tests, 216
+total. Runtime-1/OIDC preservation passed 178; package/session preservation
+passed 674; relevant persistence/static preservation passed 188 with one known
+Starlette/AnyIO warning; and the final Runtime-2A security group passed 1,068.
+
+Independent clean and exact-seven-variable hostile full pytest each collected
+and passed 3,969 tests. Clean reported 19 known warnings: one Starlette/AnyIO and
+18 Alembic deprecations. Hostile reported those plus one existing Pydantic
+warning. Clean and hostile canonical Offline CLI each passed seven paths/eight
+inspected UTF-8/LF outputs, fixture/mock-only authority, active outbound guard,
+and zero provider calls; both external GUID roots were removed. No skip, xfail,
+retry, worker reduction, timeout widening, assertion weakening, test deletion,
+provider call, or non-MockTransport Runtime-2 request was used.
+
+FastAPI no-composition/unreachable-database acceptance passed 2/2 and retained
+exactly 30 method/path operations and 30 health capabilities with zero Engine
+construction, connection, migration, protocol-adapter construction, or auth
+route. Nine Alembic static/bidirectional-offline-SQL owners passed 60 tests with
+18 known warnings and retained one base, one `g16v0011` head, root `g16b0001`,
+11 linear revisions, unchanged migration hashes, and unchanged SQL.
+
+The authentication package remains exactly 28 ordered exports with exactly five
+full equality owners and no sixth. `pyproject.toml`, Runtime-1, storage/AuthDB/
+UoW, Alembic/verifier, configuration/`.env.example`, API, Environment, frontend,
+and WebExtension paths are byte-identical. No PyJWT, idna, dependency, production
+issuer/origin/client/endpoint configuration, PostgreSQL requirement, or current
+application composition was added.
+
+PostgreSQL, frontend, WebExtension, browser, real Chrome, native download,
+actual OIDC redirect, actual Set-Cookie, live discovery/JWKS, token exchange,
+JWT validation, Auth0, and Gate 2 were **OMITTED — NOT PASSED**. The current
+application remains filesystem-backed 30/30 with no browser authentication,
+auth route, actual OIDC Cookie, discovery/JWKS composition, exchange/JWT, Auth0,
+or PostgreSQL startup composition.
+
+The first main-only direct fast-forward pushed `bac0b7a..4529f64`. Fresh native,
+direct, and GitHub read-back agreed at material with ahead/behind `0/0`; the
+remote feature branch and material-associated PR were absent. This exact two-
+file status correction does not record its own future commit SHA. Fixed v0.9
+remains annotated tag object `3146118e5184a0ed50e0f26ab17e54443a47faa1`,
+peeled target `6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and latest published
+non-draft, non-prerelease, zero-asset Release 370723421, title
+`v0.9 — Provider-Neutral Game Research`. No PR, tag, Release, asset,
+latest-state, or repository-metadata action occurred.
+
+OIDC Runtime 1 remains implemented/accepted/uncomposed. Runtime 2A is now
+implemented/accepted/uncomposed/not user-facing. Runtime 2B remains exactly
+planned by G17L and unimplemented. **Phase 6G-G17N — Provider-Neutral OIDC
+Confidential Token Exchange, JWK/JWS/RS256, and ID-Token Validation Runtime
+Foundation may become eligible for separate review and approval.** Runtime 3
+callback and Runtime 4 authentication handoff remain downstream; Auth0 adapter,
+AuthDB-4, Report/Project PostgreSQL, selected-source method, and hosted-
+operations planning require separate approval.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
 
 ## Phase 6G-G17L — Provider-Neutral OIDC Runtime 2A/2B Protocol Adapter Exact Contract Freeze
 
