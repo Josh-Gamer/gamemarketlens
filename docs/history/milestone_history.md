@@ -29,6 +29,109 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G17G delivered
+
+Phase 6G-G17G is Closed. SessionSvc-3B is implemented, accepted, uncomposed and
+not user-facing; SessionSvc-3C remains future.
+
+The slice started from exact pushed G17F status
+`92d468069db09605fa83bf57c379e063d840e184`, title
+`docs: record Phase 6G-G17F push status`, tree
+`dc6adae66f5991da8e9d5087c37c0308b0813e49`, sole parent G17F material
+`53331a8f4f7f6a71a8b74361f6597b3cedcc5569`. Native/local/tracking/
+FETCH_HEAD/direct/GitHub authority aligned at preflight and moved-main guard;
+ahead/behind was `0/0`; 33 registered worktrees were clean and operation-free;
+the local/remote branch, future material, associated PR, and fixed-v0.9 state
+matched the approved contract.
+
+G17F remains Closed without correction. The exact nine-Python-path/24-export
+contract is implemented: one closed `SafeBrowserClientMetadata`, one repr-
+suppressed private authorization material, one authoritative private guard path,
+public `authorize()` compatibility, T2 exact token-codec object identity, C1
+guard-owned replacement `c1`, one fresh `s1`/digest, two existing lock helpers,
+one predicted safe context/private proof, one repr-suppressed replacement intent,
+one closed rotation result/Cookie-action matrix, and one unchanged function-only
+auth UoW/rotation call.
+
+Credential generation requires exact
+`created <= last_seen <= observed < idle <= absolute`. Known guard invalidity
+clears. Exact generic database unavailable explicitly rolls back and retains
+without a second-resolution oracle. Precommit ordinary failure retains; commit
+ambiguity and successful commit followed by close failure require
+reauthentication and clear with no replacement material. Only successful commit
+and close publish the preconstructed replacement intent to the in-process caller.
+There is zero duplicate decode/resolution/touch/clock/token/`c1`/UoW work and
+zero retry, service-owned audit, log, telemetry, provider, or network call.
+
+Material `0527c79228d02a6a09b754efdd9357eca4e9e3e2`, title
+`feat: add current-session rotation service`, tree
+`8fb9a153d2f34e333a60faee57c72486fdf4452a`, sole parent the starting
+authority, has exact 25-file / 3,740-insertion / 26-deletion scope: nine Python
+source/test paths (six existing plus three new) and sixteen Markdown/current-
+authority paths. The four new files are
+`authentication/session_client_metadata.py`,
+`authentication/session_rotation.py`, its owning unit test, and the G17G
+authority. `mutation_guard.py`, package exports, three existing export owners,
+and the single PostgreSQL integration owner are the only other Python changes.
+The full exact path/per-file statistics ledger is in `PROJECT_HANDOFF.md`.
+
+All protected current-session/token/CSRF/inventory/storage/Alembic/verifier/API/
+configuration/dependency/lock/Environment/frontend/WebExtension blobs remain
+byte-identical. There is no migration, database object, binary, rename, delete,
+mode, or unexpected path. The package surface is exactly 24 ordered exports with
+four executable exact-equality owners and no private proof/digest/parser/lock/
+persistence export.
+
+Python 3.13.11 Environment Setup, editable imports, `pip check`, all-287-file
+Ruff, and strict 266-file mypy passed. The exact focused preservation suite
+passed 856 tests with three known Alembic warnings; the final rotation/guard/
+export group passed 522. Independent clean and exact-seven-variable-hostile full
+pytest each passed 3,423 with the same 19 known deprecation warnings, default
+execution settings, and zero retry. Clean/hostile canonical CLI each passed 7
+paths / 8 outputs / fixture-only / outbound guard / zero provider calls; both
+external roots were removed.
+
+Alembic remains byte-identical at `g16b0001` → `g16v0011`, eleven linear
+revisions, with 7,530-line upgrade and 3,302-line downgrade offline SQL. The
+unchanged PostgreSQL 18.6 foundation verifier and the extended SessionSvc-
+1/2A/2B/3A/3B integration both passed with `mandatory skips: 0` and complete
+cleanup. The latter accepted success/new credential/no-grace, exact audit,
+later-touch no-oracle, collision/counter/lifecycle/concurrency, commit/close
+ambiguity, and privacy matrices. Task database, roles, schema/data, credentials,
+Engines, container, and volume were removed.
+
+Database inventory remains 11/6/69/31/25/13 with ACL/EXECUTE 27/11, capability
+roles/environment logins 8/5, memberships 3/5, four Engine/Session families, 16
+failure categories, and 15 audit events. Absent/unreachable database settings
+each preserve exact FastAPI 30/30 and zero Engine/connection/migration/auth-
+session route/guard/inventory/rotation construction. The current product remains
+filesystem-backed and PostgreSQL-uncomposed.
+
+FastAPI exposes no rotation route. The current application reads, writes,
+replaces and clears no authentication Cookie, and no replacement credential
+crosses HTTP. Frontend/WebExtension/browser/real-Chrome/native-download/Cookie-
+replacement/complete-authentication/complete-CSRF/BFF penetration/OIDC/Auth0/
+email/live-provider/hosted/managed-production-PostgreSQL/backup/PITR/Gate-2
+acceptance was **OMITTED — NOT PASSED**. There is no production security or
+hosted-readiness certification and no human-user validation.
+
+Clean local `main` fast-forwarded and first-pushed only `main` as
+`92d4680..0527c79`. Fresh native/direct/GitHub read-back agreed on exact material
+identity, 25 files, `3740/26`, `0/0`, remote-feature absence, and PR absence.
+The feature branch remains local-only at material. This exact two-file status
+correction records the first pushed state and intentionally does not self-record
+its own future status SHA.
+
+Fixed v0.9 remains tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and latest published non-draft,
+non-prerelease zero-asset Release `370723421`,
+`v0.9 — Provider-Neutral Game Research`. SessionSvc-3C and its revoke services,
+OIDC/Auth0/AuthDB-4, BFF/Cookie/React, report/project PostgreSQL, filesystem
+migration, selected sources, deployment/recovery, and Gates 2–6 remain future.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
 ## Phase 6G-G17F delivered
 
 Phase 6G-G17F is Closed as a docs-only exact-contract planning slice.
