@@ -1255,3 +1255,15 @@ later implements only the provider-neutral SessionSvc-2A service foundation.
 AuthDB-3 remains Closed at `g16v0011`; G17A adds no database object, migration,
 role, grant, function, repository, unit-of-work contract, or FastAPI PostgreSQL
 composition. AuthDB-4 remains future and unstarted.
+
+## 52. Later G17K AuthDB-1 application-service composition
+
+[G17K](phase_6g_g17k_oidc_authorization_initiation_runtime_foundation.md)
+later reuses, without changing, the exact AuthDB-1 authorization-attempt create
+contract implemented from this freeze. One provider-neutral initiation service
+passes the existing 15 keyword arguments once, accepts only exact create-result
+identity/time parity for both create and replay, commits once, and returns
+private intents only after close succeeds. Divergence and ordinary persistence
+failure remain generic unavailable outcomes with no retry. G17K adds no table,
+column, constraint, policy, role, grant, function, audit name, failure category,
+migration, gateway contract, or AuthDB-2 composition.

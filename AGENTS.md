@@ -3027,3 +3027,18 @@ separation, and exact first-runtime contract. It selects four bounded runtimes,
 K2 transaction Cookie selecting one three-key HMAC bundle without an AuthDB-1
 schema change. It reserves G17K only; no dependency, Python runtime, database,
 provider/Auth0, BFF/Cookie transport, React, or current 30/30 behavior changes.
+
+## Phase 6G-G17K OIDC initiation runtime relationship
+
+[Phase 6G-G17K](docs/phase_6g_g17k_oidc_authorization_initiation_runtime_foundation.md)
+implements and accepts G17J's exact first provider-neutral OIDC runtime. It adds
+the explicit `cryptography>=50.0.1,<51` dependency, direct-module transaction
+HMAC/PKCE sealing primitives, and an uncomposed authorization-initiation service
+that creates AuthDB-1 attempts through the existing gateway and unit of work.
+The K2 transaction-Cookie value and authorization request remain private intents;
+no FastAPI route or header serializes them. G17K adds no migration, provider
+network, discovery, JWKS, JWT validation, token exchange, callback, AuthDB-2
+handoff, Auth0 configuration, React UX, or application PostgreSQL composition.
+The package root remains exactly 28 names with five executable equality owners,
+the database remains at `g16v0011`, and the shipped application remains the
+filesystem-backed 30-operation/30-capability runtime.

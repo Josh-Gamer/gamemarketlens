@@ -229,3 +229,16 @@ counts and verification remain immutable historical checkpoint evidence. G16M
 adds a registration-control singleton, the verified activation/first-session
 function and private gateway surface, but remains uncomposed; the current
 application stays filesystem-backed 30/30 and AuthDB-2B remains unapproved.
+
+## 34. Later G17K AuthDB-1 runtime relationship
+
+[G17K](phase_6g_g17k_oidc_authorization_initiation_runtime_foundation.md)
+later implements the bounded provider-neutral application-service caller of
+G16K's unchanged `create_oidc_authorization_attempt` gateway. It supplies the
+exact handle/state/nonce digests, AES-GCM-sealed PKCE verifier, sealing key ID,
+issuer/client/intent/destination/times/correlation, and started-event IDs. Exact
+database replay is accepted only with exact identity/time parity; divergent
+collision or persistence ambiguity returns no private intent and is not retried.
+G16K remains the sole database/audit owner. G17K changes no storage source,
+migration, schema, role, grant, function, policy, event vocabulary, or database
+inventory and remains uncomposed from FastAPI.

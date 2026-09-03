@@ -312,3 +312,15 @@ ordered exports with five equality owners. The existing PostgreSQL integration
 owner now truthfully covers SessionSvc-1/2A/2B/3A/3B/3C. The service remains
 uncomposed and not user-facing, and current FastAPI remains filesystem-backed
 30/30.
+
+## Phase 6G-G17K current relationship
+
+G17K implements G17J's first provider-neutral OIDC runtime in two direct-only
+authentication modules. `oidc_transaction.py` owns the K2 wire, three-domain
+transaction HMAC bundle, PKCE S256, AES-256-GCM verifier envelope, and canonical
+AAD. `oidc_initiation.py` owns immutable request/configuration/result records and
+the uncomposed AuthDB-1 authorization-attempt initiation service. The package
+root remains exactly 28 exports and the five existing equality owners are
+unchanged. There is no API route, Cookie serialization, provider network,
+callback, migration, configuration reader, or startup composition; FastAPI
+remains filesystem-backed 30/30.

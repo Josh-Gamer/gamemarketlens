@@ -2910,3 +2910,30 @@ all postcommit ambiguity clear and require reauthentication, while one-other
 retains and remains generically unavailable. The no-oracle and provider-logout
 separation remain exact. This is an uncomposed backend foundation with no route,
 transport, provider, schema, or 30/30 application change.
+
+## Phase 6G-G17K provider-neutral initiation runtime
+
+G17K implements only the first G17J OIDC Core runtime. A caller-supplied,
+immutable provider configuration and a closed ordinary sign-in/sign-up request
+enter `OidcAuthorizationInitiationService`. The service snapshots independent
+transaction-HMAC and PKCE-sealing keyrings, creates short-lived material, and
+calls the existing AuthDB-1 create function once in one auth unit of work.
+
+```mermaid
+flowchart LR
+    CALLER["future BFF / not composed"] --> INIT["OIDC initiation service"]
+    INIT --> TX["K2 + HMAC + PKCE/AES-GCM"]
+    INIT --> AUTHDB["existing AuthDB-1 create"]
+    INIT --> AR["private authorization-request intent"]
+    INIT --> CI["private transaction-Cookie intent"]
+    AR --> STOP["no current HTTP/provider boundary"]
+    CI --> STOP
+```
+
+The K2 wire is `t1.<bundle-id>.<raw-handle-wire>` (55 ASCII characters).
+Provider-facing state and nonce are canonical base64url strings; only their
+domain-separated HMAC-SHA-256 digests are stored. The 32-byte PKCE verifier is
+sealed in one 61-byte AES-256-GCM envelope with canonical length-prefixed AAD.
+Both keyring retirement deadlines are exclusive at ten minutes. No route,
+actual Cookie/header, discovery, JWKS, token exchange, JWT validation, callback,
+Auth0 adapter, migration, or application PostgreSQL composition is introduced.

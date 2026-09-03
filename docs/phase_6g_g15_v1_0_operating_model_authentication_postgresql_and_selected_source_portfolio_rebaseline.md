@@ -1061,3 +1061,15 @@ direction, hosted operations, or Gates. Logout/provider execution, BFF Cookie
 transport, application composition, and hosted readiness remain future. The
 implemented service is uncomposed and not user-facing, and the current product
 remains filesystem-backed 30/30.
+
+## Later G17K OIDC initiation relationship
+
+[G17K](phase_6g_g17k_oidc_authorization_initiation_runtime_foundation.md)
+later implements and accepts only the first provider-neutral OIDC Core runtime
+frozen by G17J. It composes short-lived K2/HMAC/PKCE material with the existing
+AuthDB-1 create operation but remains uncomposed and not user-facing. It does not
+revise Model H, Auth0 selection, public verified-email registration, selected-
+source ordering, PostgreSQL/filesystem-migration direction, hosted operations,
+or Gates. Provider discovery, redirect transport, callback/JWT validation,
+AuthDB-2 handoff, browser authentication, and hosted readiness remain future;
+the shipped application remains filesystem-backed 30/30.

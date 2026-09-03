@@ -996,3 +996,15 @@ G17J does not generate its implementation prompt and does not start it. Auth0
 adapter planning remains downstream of provider-neutral contracts. AuthDB-4,
 Report/Project PostgreSQL, selected-source method, and hosted-operations planning
 may proceed in parallel.
+
+## 29. Later G17K implementation relationship
+
+[G17K](phase_6g_g17k_oidc_authorization_initiation_runtime_foundation.md)
+later receives separate approval and implements this exact first-runtime
+contract. The L3 dependency choice, Candidate-D four-runtime decomposition, K2
+wire, transaction-HMAC bundle, ten-minute retiring windows, separate PKCE
+sealing keyring, 61-byte envelope, canonical AAD, APIs, result matrix, execution
+order, call counts, AuthDB-1 parity, six dependency/Python paths, and package-root
+non-export policy remain unchanged. G17K is accepted but uncomposed and not
+user-facing; the remaining protocol/provider, callback-validation, AuthDB-2
+handoff, and BFF transport runtimes remain future and separately approved.

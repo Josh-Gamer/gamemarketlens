@@ -929,3 +929,15 @@ and a no-oracle one-other result. It is still uncomposed and not user-facing:
 there is no route, Cookie/header transport, provider logout, migration, or React
 UX, and the filesystem-backed application remains 30/30. See the
 [G17I runtime authority](docs/phase_6g_g17i_session_revocation_runtime_foundation.md).
+
+## Phase 6G-G17K current relationship
+
+G17J subsequently froze the provider-neutral OIDC Core decomposition, and G17K
+now implements and accepts only its first runtime: transaction HMAC and PKCE
+sealing primitives plus an authorization-initiation service over the existing
+AuthDB-1 create operation. The service returns private authorization-request and
+K2 transaction-Cookie intents only after a successful unit-of-work close. It is
+uncomposed and not user-facing: no route, actual Cookie/header, provider request,
+discovery, JWKS, JWT validation, exchange, callback, Auth0 configuration, or
+AuthDB-2 handoff exists. The database and filesystem-backed 30/30 application are
+unchanged. See the [G17K runtime authority](docs/phase_6g_g17k_oidc_authorization_initiation_runtime_foundation.md).

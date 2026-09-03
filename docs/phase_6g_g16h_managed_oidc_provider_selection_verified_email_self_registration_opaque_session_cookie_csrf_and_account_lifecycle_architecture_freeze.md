@@ -1354,3 +1354,15 @@ PKCE sealing remains a separate AES-256-GCM keyring keyed by the existing
 `sealing_key_id`, with its own active/retiring rules. G17J is planning-only,
 reserves G17K without approval, and implements no dependency, runtime, provider,
 Auth0, BFF/Cookie transport, database, or current application change.
+
+## Later G17K OIDC initiation runtime relationship
+
+[G17K](phase_6g_g17k_oidc_authorization_initiation_runtime_foundation.md)
+later implements and accepts G17J's first provider-neutral runtime exactly. It
+materializes the K2 transaction-Cookie wire, independent transaction-HMAC bundle,
+PKCE S256 verifier sealing, canonical AAD, and one AuthDB-1 attempt-creation
+service. The Cookie and authorization request remain private intents; G17K does
+not perform an HTTP redirect or `Set-Cookie`, access discovery/JWKS/token
+endpoints, validate JWTs, consume a callback, activate/sign in an account, or
+configure Auth0. G16H's selected provider, future Cookie attributes, CSRF order,
+account lifecycle, abuse controls, and Gates remain unchanged.
