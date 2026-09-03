@@ -29,6 +29,92 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G17J delivered
+
+Phase 6G-G17J is Closed as a docs-only, planning-only OIDC/security exact-
+contract freeze. G17I closes as Pass with no correction, hardening, or hidden
+blocking contradiction. Its recorded runtime verification is historical G17I
+evidence and was not rerun in G17J.
+
+The slice started from pushed G17I status
+`4fa2ae825a66d7e74ba8727603ff06addec48118`, title
+`docs: record Phase 6G-G17I push status`, tree
+`924068094b2ed6d8e24f391ea877e6bb736765d4`, sole parent G17I material
+`273c6c9e2b05f73a0c6bf6ab5c9872f7149e5fbc`. Native, direct remote, and
+GitHub authority agreed with ahead/behind `0/0`; all worktrees were clean and
+operation-free; future paths, branch, remote branch, PR, and unknown parallel
+work were absent; fixed v0.9 matched.
+
+Official-source retrieval on 2026-09-03 supports L3: existing `httpx`, future
+explicit `cryptography>=50.0.1,<51` for Runtime 1, and future explicit
+`PyJWT>=2.13.0,<3` for Runtime 2. The reviewed releases cover Python 3.12/3.13,
+current relevant security floors, typing metadata, and 64-bit Windows. No
+dependency was added or installed.
+
+Candidate D freezes four runtimes: transaction initiation, provider-neutral
+protocol adapter, callback orchestration, and authentication handoff. K2 resolves
+G16H's grouped HMAC/sealing ambiguity with the exact 55-character
+`t1.<8-char-bundle-id>.<43-char-handle>` transaction Cookie and one bundle of
+three independent 32-byte handle/state/nonce HMAC keys. One active plus zero to
+two retiring bundles use an exact ten-minute planned retirement window; unknown
+or removed IDs fail closed; no AuthDB-1 schema change or multi-probe consume is
+introduced.
+
+PKCE sealing remains separate: AES-256-GCM with a 32-byte key/plaintext, fresh
+12-byte nonce, 16-byte tag, exact 61-byte envelope, existing sealing key-ID
+syntax, and a separate active/retiring keyring. The versioned, length-prefixed
+AAD binds domain, attempt UUID, issuer, client identity, and sealing key ID, with
+an exact current-bound maximum of 2,366 bytes.
+
+The first future capability is the provider-neutral authorization-transaction
+initiation foundation. It freezes exact direct-module service/request/result/
+intent/keyring/config types, strict ordinary sign-in/sign-up input, canonical
+state/nonce/PKCE/HMAC/AES-GCM material, exact AuthDB-1 create/replay parity, one
+UoW/create/commit maximum, commit/close ambiguity, zero retry/network, and
+request-local privacy. Future G17K is reserved only and unapproved.
+
+Its future boundary is one existing dependency manifest plus five new Python
+source/test paths, exactly six total. Storage, PostgreSQL, Alembic, config,
+Environment, API, frontend, and WebExtension remain protected. Authentication
+package exports remain 28 and the five export owners remain unchanged. The
+selected integration filename is capability-specific and owns no provider
+network, callback, or AuthDB-2 handoff.
+
+Material `9e30293c82ac18d001a0ef8db14b864188710230`, title
+`docs: freeze first provider-neutral OIDC runtime contract`, tree
+`4bf5cb03782d7379f8f37d34a6255cbd52a4229e`, sole parent the starting
+authority, has exact three-document / 1,026-addition / zero-deletion scope:
+11 lines in `AGENTS.md`, 17 in G16H, and 998 in the new G17J authority. The new
+path has exact 61/56 repository-relative/filename ASCII lengths.
+
+Exact path/diff/blob, encoding/line/whitespace, Markdown headings/fences/tables/
+links, official-source date and mapping, current/future/phase/dependency/K1–K4,
+wire/envelope/AAD/entropy/UUID/call/path arithmetic, exports, unresolved-marker/
+privacy, and binary/mode/rename/delete checks passed. Python, pip, Ruff, mypy,
+pytest, Alembic, PostgreSQL, Docker/CLI, frontend, WebExtension, browser,
+Auth0/OIDC/provider, and Gate 2 were **OMITTED — NOT PASSED**.
+
+Clean local `main` fast-forwarded and first-pushed only `main` as
+`4fa2ae8..9e30293`. Native/direct/GitHub read-back confirmed exact material
+identity, three paths, `1026/0`, and `0/0`; only remote `main` existed and no PR
+was associated. This two-file status correction does not record its own future
+commit SHA.
+
+The database remains unchanged at 11 revisions, 6 tables, 69 columns, 31
+indexes, 25 policies, 13 functions, 27/11 ACL/execute groups, 8/5/3/5 role/
+login/membership counts, 4 Engine/Session families, 16 failure categories, and
+15 audit names. The shipped application remains filesystem-backed FastAPI 30/30
+with no browser authentication, OIDC transaction Cookie, auth route, Auth0, or
+PostgreSQL startup composition.
+
+Fixed v0.9 remains tag object `3146118e5184a0ed50e0f26ab17e54443a47faa1`,
+peeled target `6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and latest published
+non-draft, non-prerelease, zero-asset Release 370723421 with unchanged title. No
+PR, tag, Release, asset, latest-state, or repository-metadata action occurred.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G17I delivered
 
 Phase 6G-G17I is Closed. SessionSvc-3C is implemented, accepted, uncomposed,
