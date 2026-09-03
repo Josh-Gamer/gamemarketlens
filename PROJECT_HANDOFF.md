@@ -10,6 +10,146 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G17K — Provider-Neutral OIDC Authorization Transaction Initiation Runtime Foundation
+
+Phase 6G-G17K is **Closed**. OIDC Runtime 1 is implemented, accepted,
+uncomposed, not user-facing, and performs zero provider-network calls. G17J's
+exact contract, material/status ancestry, K2 decision, four-runtime split, and
+six-path dependency/Python boundary were revalidated without redesign.
+
+G17K started from pushed G17J status
+`efad4a4e5ba148d8e48ad5efa7f06d38679f5330`, title
+`docs: record Phase 6G-G17J push status`, tree
+`b1dcc6ec43740a35d8e4881f9708949efebfdf8e`, sole parent G17J material
+`9e30293c82ac18d001a0ef8db14b864188710230`. Native Git, direct remote, and
+GitHub connector agreed; worktree, branch, operation-state, future-path,
+parallel-implementation, remote-branch, PR, and fixed-v0.9 preflight passed.
+
+The backend now declares exactly one new direct runtime dependency,
+`cryptography>=50.0.1,<51`; `httpx>=0.28,<1` is unchanged and PyJWT is absent.
+Official primary package evidence revalidated release 50.0.1 as published and
+not yanked, Python 3.12/3.13 and Windows x86-64 compatible, and above the
+currently relevant advisory floors. Installed task-worktree version was exactly
+50.0.1. The client supplied no automatic Setup-dispatch evidence. Hydration is
+therefore classified as **manual exact tracked-Setup-body execution authorized
+for this one dependency-changing task**, not automatic dispatch. An earlier
+over-broad wrapper result was rejected after it crossed into tracked Cleanup;
+the succeeding exact-body run proved schema-v2 root-bound marker/hash parity,
+Python 3.13, backend-local interpreter, exact editable-root resolution, task-
+local cryptography/AESGCM, and clean `pip check`.
+
+`OidcTransactionHmacKeyring` implements one active plus zero to two retiring
+eight-character bundle IDs, each with independent 32-byte handle/state/nonce
+keys. `OidcPkceSealingKeyring` separately owns one active plus zero to two
+decrypt-only retiring AES-256-GCM keys. Both retirement windows are start-
+inclusive and ten-minute-deadline-exclusive. K2 is exactly
+`t1.<bundle-id>.<43-character-handle>`, 55 ASCII characters. Strict canonical
+base64url, three domain-separated HMAC-SHA-256 digests, RFC 7636 S256, the exact
+61-byte `1 + 12 + 32 + 16` verifier envelope, and the exact 2366-byte maximum
+canonical AAD are implemented with value-free failures and redacted repr.
+
+`OidcAuthorizationInitiationService` has the frozen keyword-only constructor and
+`initiate(OidcInitiationRequest) -> OidcInitiationResult` signature. Its direct-
+module configuration, request, authorization-request intent, transaction-Cookie
+intent, non-string two-value outcome Enum, and closed result matrix use exact
+types, frozen/slotted records, no serializer, and redacted repr. Public input is
+validated before hidden work. Sign-in uses one clock, two UUIDs, two key
+snapshots, entropy `32/32/32/32/12`, three HMACs, one PKCE SHA-256, one seal,
+one UoW/gateway/create/commit, and zero retry/network; sign-up differs only by
+its third UUID. Key snapshots occur after the required UUIDs and before entropy.
+
+The service passes the unchanged existing AuthDB-1 gateway exactly 15 keyword
+arguments. Sign-in records only authorization-started; sign-up also records the
+exact self-registration-started event. Fresh create and exact replay require
+exact result class, attempt UUID, UTC created/expiry parity, and bool replay
+type. Divergent collision, malformed projection, and ordinary persistence
+failure return generic unavailable with no intents and no retry. Before-UoW and
+factory/entry failure owns no invented rollback; active precommit failure owns
+one explicit rollback; rollback ordinary failure is suppressed into the same
+closed result; commit or postcommit-close failure is durability-ambiguous with
+no service rollback; started is returned only after close. Non-`Exception`
+`BaseException` propagates at all tested boundaries.
+
+Material `ee8940faf248664d3fd261c941722b3135e2366c`, title
+`feat: add OIDC authorization initiation service`, tree
+`c48de2e28c9f02762dbe6084dad0f69863a93556`, sole parent the starting
+authority, has exactly 16 paths, 4,111 additions, and zero deletions:
+
+```text
+15/0    AGENTS.md
+12/0    README.md
+12/0    backend/README.md
+1/0     backend/pyproject.toml
+485/0   backend/src/game_market_intel/authentication/oidc_initiation.py
+513/0   backend/src/game_market_intel/authentication/oidc_transaction.py
+1121/0  backend/tests/integration/test_oidc_authorization_initiation_postgresql.py
+979/0   backend/tests/unit/test_oidc_initiation.py
+649/0   backend/tests/unit/test_oidc_transaction.py
+27/0    docs/architecture.md
+12/0    docs/phase_6g_g15_v1_0_operating_model_authentication_postgresql_and_selected_source_portfolio_rebaseline.md
+12/0    docs/phase_6g_g16h_managed_oidc_provider_selection_verified_email_self_registration_opaque_session_cookie_csrf_and_account_lifecycle_architecture_freeze.md
+12/0    docs/phase_6g_g16j_authentication_database_mutation_critical_path_decomposition_and_exact_first_migration_contract_freeze.md
+13/0    docs/phase_6g_g16k_authentication_capability_oidc_attempt_and_minimal_security_audit_foundation.md
+12/0    docs/phase_6g_g17j_oidc_core_first_runtime_contract_freeze.md
+236/0   docs/phase_6g_g17k_oidc_authorization_initiation_runtime_foundation.md
+```
+
+Ruff format/lint passed exactly 294 files and strict mypy passed 273 files. The
+two new unit owners passed 178 tests; focused AuthDB/OIDC passed 373 tests with
+one known Starlette/AnyIO deprecation; SessionSvc/OIDC preservation passed 852.
+The final independent clean full suite passed 3,753 tests with 19 warnings; the
+exact seven-variable hostile suite passed the same 3,753 tests with 20 warnings.
+Known classes were Starlette/AnyIO and Alembic deprecations, plus one existing
+Pydantic unsupported-field warning in the hostile run. No skip, xfail, retry,
+worker reduction, timeout widening, test weakening, deletion, or provider call
+was introduced.
+
+Clean and hostile canonical Offline CLI each passed 7 paths/8 inspected outputs,
+fixture/mock-only execution, active outbound guard, zero provider calls, and
+complete external-root cleanup. Alembic remained one root/head, `g16b0001` to
+`g16v0011`, 11 linear revisions, with 7,530-line upgrade and 3,302-line
+downgrade offline SQL and byte-identical migrations. FastAPI probes with
+`GMI_DATABASE_URL` absent and syntactically valid but unreachable each proved
+30 operations, 30 health capabilities, zero Engine construction/connection,
+zero migration, zero OIDC-service construction, and zero auth route.
+
+One exclusive disposable PostgreSQL 18.6 environment passed the unchanged
+canonical foundation verifier, unchanged SessionSvc-1/2A/2B/3A/3B/3C
+integration, and new OIDC initiation integration. Every owner reported
+`mandatory skips: 0` and `cleanup: passed`; task database/roles, engines,
+Sessions, container, anonymous volume, and listener were removed. New coverage
+included sign-in/sign-up row/audit parity, exact replay, divergent collision,
+pre-/post-commit and close ambiguity, bounded concurrency, raw-material privacy,
+and no retry.
+
+The database remains 11 revisions, 6 business tables, 69 columns, 31 indexes,
+25 policies, 13 production functions, 27 function-owner ACL groups, 11 runtime
+EXECUTE signatures, 8 capability roles, 5 environment login classes, 3
+capability memberships, 5 environment-login memberships, 4 Engine/Session
+families, 16 authorization-failure categories, and 15 audit names.
+Authentication package root remains exactly 28 ordered names with the same five
+full-equality owners and no sixth owner. Storage/gateway/UoW, Alembic, config,
+`.env.example`, Environment, API, frontend, and WebExtension remain unchanged.
+
+Frontend, WebExtension, browser, real Chrome, native download, actual OIDC
+redirect, actual transaction `Set-Cookie`, discovery/JWKS/token exchange, JWT
+validation, Auth0, complete browser authentication/CSRF, and Gate 2 were
+**OMITTED — NOT PASSED**. The shipped product remains filesystem-backed FastAPI
+30/30 with no browser authentication, actual OIDC Cookie, auth route, Auth0, or
+PostgreSQL startup composition.
+
+The first main-only direct fast-forward pushed `efad4a4..ee8940f`. Native,
+direct, and GitHub read-back agreed at ahead/behind `0/0`; the remote G17K branch
+was absent and the material had zero associated PRs. Fixed v0.9 remains tag
+object `3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and latest published non-draft,
+non-prerelease, zero-asset Release 370723421 with title
+`v0.9 — Provider-Neutral Game Research`. No PR, tag, Release, asset,
+latest-state, or repository-metadata action occurred.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G17J — Provider-Neutral OIDC Core First Runtime Contract Freeze
 
 Phase 6G-G17J is **Closed** as a docs-only, planning-only authentication/OIDC

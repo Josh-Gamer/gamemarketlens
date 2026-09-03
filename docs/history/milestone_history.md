@@ -29,6 +29,81 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G17K delivered
+
+Phase 6G-G17K is Closed. It implements and accepts G17J's exact first provider-
+neutral OIDC runtime while remaining uncomposed, not user-facing, and zero-
+provider-network. G17J ancestry, K2, separate transaction-HMAC/PKCE keyrings,
+four-runtime decomposition, and the exact six-path dependency/Python boundary
+were revalidated before implementation.
+
+The material adds exactly `cryptography>=50.0.1,<51`; installed version 50.0.1
+passed the official not-yanked, Python 3.12/3.13, Windows x86-64 wheel, and
+current relevant advisory-floor recheck. No PyJWT was added. Environment
+hydration evidence is manual exact tracked-Setup-body execution authorized for
+this dependency-changing task, not automatic client dispatch. Its schema-v2
+root marker, modified-pyproject hash, Python 3.13, backend-local editable root,
+AESGCM import, and `pip check` passed; a prior over-broad wrapper result was
+rejected after tracked Cleanup removed its products.
+
+The runtime implements canonical 55-character K2, three independent domain-
+separated HMAC-SHA-256 digests, exact start-inclusive/deadline-exclusive ten-
+minute retiring windows, RFC 7636 S256, a separate AES-256-GCM sealing keyring,
+the exact 61-byte envelope, and canonical maximum-2366-byte AAD. The exact
+service/config/request/authorization-intent/Cookie-intent/non-string-Enum/result
+API is frozen/slotted/redacted and direct-module-only.
+
+One valid sign-in reads one clock, two UUIDs, two key snapshots after UUIDs and
+before entropy, `32/32/32/32/12` entropy, three HMACs, one SHA-256, one seal,
+and one UoW/gateway/AuthDB-1 create/commit with zero retry/network; sign-up adds
+only the third event UUID. Exact create and replay parity is accepted. Divergent
+collision and all ordinary failure/rollback/commit/close ambiguity paths publish
+no private intents. Started is returned only after close, and non-`Exception`
+`BaseException` propagates.
+
+Material `ee8940faf248664d3fd261c941722b3135e2366c`, title
+`feat: add OIDC authorization initiation service`, tree
+`c48de2e28c9f02762dbe6084dad0f69863a93556`, sole parent
+`efad4a4e5ba148d8e48ad5efa7f06d38679f5330`, has exactly 16 paths and
+`4111/0`: six dependency/Python paths and ten current-authority documentation
+paths. The first main-only push was a clean direct fast-forward; native/direct/
+GitHub read-back agreed at `0/0`, with no remote feature branch or associated PR.
+
+Ruff passed 294 files; strict mypy passed 273; new units passed 178; focused
+AuthDB/OIDC passed 373; preservation passed 852. Final clean and exact hostile
+full suites each passed 3,753 tests; clean reported 19 known warnings and hostile
+20, adding one existing Pydantic warning to Starlette/AnyIO plus Alembic
+deprecations. Clean/hostile Offline CLI each passed 7 paths/8 inspected outputs,
+fixture/mock-only, outbound guard, zero provider calls, and cleanup.
+
+Alembic remains byte-identical and linear `g16b0001` to `g16v0011` with 11
+revisions and bidirectional 7,530/3,302-line offline SQL. FastAPI absent and
+unreachable-database probes remain 30/30 with zero Engine, connection, migration,
+OIDC-service construction, or auth route. PostgreSQL 18.6 canonical, unchanged
+SessionSvc, and new OIDC initiation acceptance each passed mandatory skips 0 and
+cleanup, including creation/audit parity, replay, collision, ambiguity,
+concurrency, privacy, and external resource cleanup.
+
+The database remains 6 tables, 69 columns, 31 indexes, 25 policies, 13 functions,
+27/11 ACL/execute groups, 8/5/3/5 role/login/membership counts, 4 Engine/Session
+families, 16 failure categories, and 15 audit names. Authentication remains 28
+ordered package exports with five equality owners. Storage, migration, config,
+Environment, API, frontend, and WebExtension paths are unchanged.
+
+Frontend, WebExtension, browser/real Chrome/native download, actual redirect and
+`Set-Cookie`, discovery/JWKS/exchange, JWT validation, Auth0, complete browser
+authentication/CSRF, and Gate 2 were **OMITTED — NOT PASSED**. The application
+remains filesystem-backed 30/30 with no browser auth or PostgreSQL startup
+composition.
+
+Fixed v0.9 remains exact tag object `3146118e5184a0ed50e0f26ab17e54443a47faa1`,
+peeled target `6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and latest published
+non-draft, non-prerelease, zero-asset Release 370723421 with unchanged title. No
+PR, tag, Release, asset, latest-state, or metadata action occurred.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G17J delivered
 
 Phase 6G-G17J is Closed as a docs-only, planning-only OIDC/security exact-
