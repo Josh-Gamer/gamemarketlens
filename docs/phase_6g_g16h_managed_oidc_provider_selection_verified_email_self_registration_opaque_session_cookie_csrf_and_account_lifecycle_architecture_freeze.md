@@ -1381,3 +1381,16 @@ subject candidate: `sub` is 1..255 case-sensitive ASCII characters. Its v1
 audience policy trusts only the configured client identity and rejects
 additional audiences. G17L is docs-only; Auth0 configuration, protocol runtime,
 BFF/Cookie transport, and the account lifecycle remain future.
+
+## Later G17M OIDC protocol-metadata runtime relationship
+
+[G17M](phase_6g_g17m_oidc_protocol_metadata_runtime_foundation.md) later
+implements and accepts only G17L Runtime 2A. It adds strict bounded JSON and one
+HC1+HC4 Cookie-isolated HTTPX wrapper, S1 exact-origin discovery, bounded
+discovery/JWKS caches and RSA projection, typed authorization adaptation, and a
+provider-neutral façade. It does not configure Auth0, consume a callback, perform
+token exchange or JWT validation, bind an identity, issue a session, or serialize
+an actual redirect/Cookie/header. Runtime 2A remains uncomposed and not user-
+facing; acceptance uses MockTransport with zero live provider requests. G16H's
+provider selection, future Cookie attributes, CSRF order, account lifecycle,
+abuse controls, and Gates remain unchanged.

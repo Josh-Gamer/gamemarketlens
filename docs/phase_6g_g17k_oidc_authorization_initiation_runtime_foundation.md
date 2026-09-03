@@ -234,3 +234,15 @@ approved work. G17K does not deliver discovery, JWKS, JWT/JWS/JWK validation,
 token exchange, callback, Auth0 adapter or tenant, actual Cookie/header transport,
 React UX, AuthDB-4, report/project PostgreSQL, filesystem migration, selected-
 source runtime, hosted deployment, Gate 2, tag, or Release action.
+
+## 9. Later G17M Runtime-2A relationship
+
+[G17M](phase_6g_g17m_oidc_protocol_metadata_runtime_foundation.md) later
+implements and accepts G17L's separately approved Runtime-2A protocol-metadata
+foundation. It consumes G17K's private authorization-request intent only through
+strict revalidation and returns a typed endpoint/parameter intent; it does not
+change G17K's K2, HMAC/PKCE, AuthDB-1 create, UoW, ambiguity, or private-intent
+boundaries. Discovery/JWKS network capability remains uncomposed and was accepted
+with MockTransport and zero live provider requests. No actual redirect, Cookie/
+header transport, token exchange, JWT validation, callback, AuthDB-2 handoff,
+Auth0 adapter, migration, dependency, or 30/30 application change is introduced.

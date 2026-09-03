@@ -727,3 +727,18 @@ remain downstream. Auth0 adapter planning may proceed under a separate approval
 after G17L. AuthDB-4, Report/Project PostgreSQL, selected-source method, and
 hosted-operations planning may proceed in parallel under separate approvals.
 G17L neither generates a G17M implementation prompt nor starts G17M or G17N.
+
+## 33. Later G17M Runtime-2A implementation relationship
+
+[G17M](phase_6g_g17m_oidc_protocol_metadata_runtime_foundation.md) later
+receives separate approval and implements this document's exact Runtime-2A
+slice. Strict JSON, the H2 HTTP lifecycle, HC1+HC4 Cookie isolation, S1 exact
+origins, discovery/JWKS validation and caching, validator/304/single-flight
+rules, bounded RSA selection with unknown-key refresh, A2 typed authorization
+adaptation, and the provider façade are accepted without a dependency change.
+The runtime is uncomposed, not user-facing, and network-capable only when
+explicitly composed; mandatory acceptance uses MockTransport only and makes zero
+live provider requests. G17N Runtime 2B remains exactly planned here but
+unimplemented and separately approved. Runtime 3 callback, Runtime 4 handoff,
+Auth0 provisioning, BFF transport, and the shipped filesystem-backed 30/30
+application remain unchanged.

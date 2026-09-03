@@ -2937,3 +2937,32 @@ sealed in one 61-byte AES-256-GCM envelope with canonical length-prefixed AAD.
 Both keyring retirement deadlines are exclusive at ten minutes. No route,
 actual Cookie/header, discovery, JWKS, token exchange, JWT validation, callback,
 Auth0 adapter, migration, or application PostgreSQL composition is introduced.
+
+## Phase 6G-G17M provider-neutral protocol-metadata runtime
+
+G17M implements G17L Runtime 2A as an uncomposed direct-module foundation.
+Strict JSON feeds a Cookie-isolated bounded HTTPX wrapper; exact-origin discovery
+and validator-aware per-resource caches produce validated metadata and bounded
+local RSA projections; pure authorization adaptation then returns an ordered
+redirect intent rather than a URL or HTTP response.
+
+```mermaid
+flowchart LR
+    CALLER["future explicit caller / not composed"] --> FACADE["OIDC protocol adapter"]
+    FACADE --> HTTP["Cookie-isolated bounded HTTPX"]
+    HTTP --> DISC["discovery cache + validation"]
+    DISC --> JWKS["JWKS cache + bounded RSA selection"]
+    DISC --> ADAPT["typed authorization adaptation"]
+    ADAPT --> INTENT["endpoint + ordered parameter intent"]
+    INTENT --> STOP["no current URL / 303 / Cookie header"]
+```
+
+Origin policy admits only an immutable one-to-four exact canonical HTTPS-origin
+set. The runtime performs no DNS precheck and claims no DNS pinning or production
+SSRF certification. Cache deadlines are monotonic, HTTP dates use aware UTC,
+freshness is capped at six hours with a five-minute fallback, and stale entries
+are never returned. ETag/Last-Modified, valid 304 reuse, cancellation-safe
+single-flight, unknown-`kid` forced refresh, and 2,048..8,192-bit local RSA
+policy are bounded. The application does not construct this adapter: there is no
+route, actual redirect/Cookie transport, token exchange, JWT validation, Auth0
+adapter, database change, or filesystem-backed 30/30 composition change.

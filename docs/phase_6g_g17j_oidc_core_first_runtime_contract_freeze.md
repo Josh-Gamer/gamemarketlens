@@ -1022,3 +1022,15 @@ the OIDC `sub` bound to 1..255 case-sensitive ASCII characters and freezes the
 v1 trusted-audience allowlist as exactly the configured client identity. These
 are later exact authorities rather than rewrites of G17J's decision-time text.
 Neither G17M nor G17N is approved or implemented by G17L.
+
+## 31. Later G17M Runtime-2A implementation relationship
+
+[G17M](phase_6g_g17m_oidc_protocol_metadata_runtime_foundation.md) later
+receives separate approval and implements G17L Runtime 2A without changing this
+document's four-runtime decomposition. It adds strict bounded JSON, a fixed
+Cookie-isolated HTTPX lifecycle, exact-origin discovery, validator-aware
+discovery/JWKS caches, bounded RSA key selection, typed authorization adaptation,
+and a provider-neutral façade. The runtime remains direct-module-only,
+uncomposed, and not user-facing; MockTransport acceptance makes zero live
+provider requests. It adds no dependency and does not implement G17L Runtime 2B,
+callback binding, AuthDB-2 handoff, BFF transport, or Auth0 provisioning.

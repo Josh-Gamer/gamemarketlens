@@ -941,3 +941,16 @@ uncomposed and not user-facing: no route, actual Cookie/header, provider request
 discovery, JWKS, JWT validation, exchange, callback, Auth0 configuration, or
 AuthDB-2 handoff exists. The database and filesystem-backed 30/30 application are
 unchanged. See the [G17K runtime authority](docs/phase_6g_g17k_oidc_authorization_initiation_runtime_foundation.md).
+
+## Phase 6G-G17M current relationship
+
+G17M now implements and accepts the provider-neutral OIDC Runtime-2A protocol-
+metadata foundation frozen by G17L: strict bounded JSON and HTTP, exact HTTPS-
+origin discovery, validator-aware discovery/JWKS caches, bounded RSA key
+selection, typed authorization adaptation, and one direct-module façade. It is
+uncomposed and not user-facing. MockTransport acceptance made zero live provider
+requests, and no current route constructs the adapter. There is no actual
+redirect or Cookie/header transport, token exchange, JWT validation, callback,
+Auth0 adapter, dependency or database change, or PostgreSQL startup composition;
+the shipped application remains filesystem-backed at 30/30. See the
+[G17M runtime authority](docs/phase_6g_g17m_oidc_protocol_metadata_runtime_foundation.md).

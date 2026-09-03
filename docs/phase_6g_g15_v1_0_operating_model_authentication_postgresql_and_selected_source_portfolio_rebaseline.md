@@ -1073,3 +1073,16 @@ source ordering, PostgreSQL/filesystem-migration direction, hosted operations,
 or Gates. Provider discovery, redirect transport, callback/JWT validation,
 AuthDB-2 handoff, browser authentication, and hosted readiness remain future;
 the shipped application remains filesystem-backed 30/30.
+
+## Later G17M OIDC protocol-metadata relationship
+
+[G17M](phase_6g_g17m_oidc_protocol_metadata_runtime_foundation.md) later
+implements and accepts G17L Runtime 2A: strict bounded JSON/HTTP, exact-origin
+discovery, discovery/JWKS caching, bounded RSA key selection, authorization
+adaptation, and a provider-neutral façade. It remains uncomposed, not user-
+facing, and network-capable only when explicitly composed; acceptance uses only
+MockTransport and makes zero live provider requests. It does not revise Model H,
+Auth0 selection, registration, PostgreSQL/filesystem-migration direction,
+selected-source ordering, hosted operations, or Gates. Runtime 2B, browser
+authentication, BFF transport, and hosted readiness remain future; the shipped
+application remains filesystem-backed 30/30.

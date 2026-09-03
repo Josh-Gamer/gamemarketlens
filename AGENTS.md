@@ -3056,3 +3056,18 @@ E2 raw-email staging, and Auth0 extension-seam boundaries. Neither reservation
 is approved or implemented. G17L changes no dependency, Python, database,
 configuration, API, frontend, WebExtension, or current 30/30 application
 behavior.
+
+## Phase 6G-G17M OIDC protocol-metadata runtime relationship
+
+[Phase 6G-G17M](docs/phase_6g_g17m_oidc_protocol_metadata_runtime_foundation.md)
+later implements and accepts G17L's exact Runtime-2A slice: strict bounded JSON,
+one Cookie-isolated HTTPX client, exact-origin discovery, discovery/JWKS caches,
+bounded local RSA key projection, typed authorization adaptation, and a provider-
+neutral façade. The five new runtime modules remain direct-import-only; the
+authentication package root stays at 28 exports with five equality owners.
+Runtime 2A is uncomposed, not user-facing, and network-capable only when a future
+caller explicitly composes it; acceptance used MockTransport and made zero live
+provider requests. G17M adds no dependency, migration, configuration, API,
+Cookie/header transport, frontend, WebExtension, token exchange, JWT validation,
+Auth0, or current filesystem-backed 30/30 application change. G17N remains
+planned by G17L but unimplemented and requires separate approval.

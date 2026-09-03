@@ -324,3 +324,16 @@ root remains exactly 28 exports and the five existing equality owners are
 unchanged. There is no API route, Cookie serialization, provider network,
 callback, migration, configuration reader, or startup composition; FastAPI
 remains filesystem-backed 30/30.
+
+## Phase 6G-G17M current relationship
+
+G17M adds five direct-only authentication runtime modules for strict OIDC JSON,
+Cookie-isolated bounded HTTPX, discovery/JWKS validation and caching, typed
+authorization adaptation, and a provider-neutral façade. The adapter requires
+explicit immutable configuration, clocks, and optional transport; no application
+startup path constructs it. Its tests use MockTransport and perform zero live
+provider calls. `pyproject.toml`, configuration, storage, AuthDB, Alembic, API,
+and package-root exports remain unchanged; PyJWT and idna are not added. Runtime
+2A remains uncomposed and not user-facing, Runtime 2B is unimplemented, and
+FastAPI remains the filesystem-backed 30/30 application. See the
+[G17M runtime authority](../docs/phase_6g_g17m_oidc_protocol_metadata_runtime_foundation.md).
