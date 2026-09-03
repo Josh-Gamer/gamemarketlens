@@ -1025,3 +1025,12 @@ entropy, token, digest, or replacement-`c1` work. It reuses
 distinguishes current/all from one-other commit/close ambiguity. G17I is reserved
 but unapproved. G17F remains Closed; G17H is docs-only and creates no current-
 application edge.
+
+## Later G17I relationship
+
+G17I separately implements the three G17H revocation operations while preserving
+G17F/G17G rotation. `CurrentSessionRotationCookieAction` remains rotation-local;
+revocation reuses only `CookieDisposition`. Both services share one private guard-
+material path and actor-lock authority, but neither calls the other's public
+method. Token issuance, entropy, new digest, and replacement C1 remain rotation-
+only. G17F remains Closed planning.

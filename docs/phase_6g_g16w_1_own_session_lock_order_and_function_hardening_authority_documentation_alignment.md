@@ -193,3 +193,12 @@ material push and read-back may the compact status correction update
 
 Delivery was authorized, but no executable tag or Release contract was part of
 this slice.
+
+## Later G17I relationship
+
+G17I separately reuses the corrected current lock-order and function-hardening
+authority without changing a migration, function, verifier, or catalog object.
+The application service derives the actor's user-session-set lock exactly once
+before event UUID generation and supplies that key to the existing function.
+G16W.1 remains Closed documentation alignment; G17I is an uncomposed runtime
+consumer, not a replacement authority.

@@ -382,3 +382,11 @@ resolved current digest and observation, so rotation performs no second Cookie
 decode, resolution, touch, or clock read. The new proof and raw secret remain
 request-local and private; only the new digest reaches the unchanged database
 function. G16Y remains Closed and all public SessionSvc-1 behavior is preserved.
+
+## Later G17I relationship
+
+G17I separately reuses G16Y's safe authenticated-session context and opaque
+current digest through G17C's private guard material. The revocation service
+validates exact types and the complete created/last-seen/observed/idle/absolute
+temporal relation without another clock or resolution. No raw token, proof,
+digest, key, or C1 is exposed or regenerated. G16Y remains Closed and unchanged.

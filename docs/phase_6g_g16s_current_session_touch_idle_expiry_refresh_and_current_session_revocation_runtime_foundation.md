@@ -313,3 +313,13 @@ waiting; concurrent touch and current revoke retain their existing outcomes.
 G16S remains Closed, and its coalescing, idle-refresh, local-current-revocation,
 audit, and downgrade semantics are unchanged. AuthDB-4 and application
 composition remain future.
+
+## Later G17I relationship
+
+G17I separately uses G16S's existing current-session revoke function as the
+current-logout persistence edge. The service supplies the exact current digest,
+actor/session identities, normalized guard observation, shared actor lock, event
+UUID, and correlation ID, then independently validates the `user_logout`
+projection. Current commit or close ambiguity produces
+`reauthentication_required / clear_cookie`; no retry or post-commit rollback is
+introduced. G16S remains Closed and byte-identical.

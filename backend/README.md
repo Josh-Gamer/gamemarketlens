@@ -300,3 +300,15 @@ extends the existing PostgreSQL integration owner, including its stale module-
 description correction. G17H is docs-only: no Python, persistence, migration,
 API, Cookie/CSRF transport, OIDC/Auth0, frontend, or WebExtension runtime changes.
 G17I is reserved but unapproved and unstarted; the current product stays 30/30.
+
+## Later Phase 6G-G17I relationship
+
+G17I separately implements and accepts the exact G17H contract in
+`authentication/session_revocation.py`. The service exposes current, one-other,
+and all-session revoke methods; reuses the existing mutation-guard private
+material and storage contracts; and adds no adapter, migration, API, Cookie,
+provider, or framework ownership. The authentication package has exactly 28
+ordered exports with five equality owners. The existing PostgreSQL integration
+owner now truthfully covers SessionSvc-1/2A/2B/3A/3B/3C. The service remains
+uncomposed and not user-facing, and current FastAPI remains filesystem-backed
+30/30.

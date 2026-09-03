@@ -242,3 +242,12 @@ stable ordering, current-marker, and zero inventory-owned mutation/commit/audit
 contracts remain unchanged. The package surface expands only by G17F's six
 appended names to exact 24. Inventory has no access to the new proof, digest,
 credential, auth UoW, or rotation service. SessionSvc-3C remains future.
+
+## Later G17I relationship
+
+G17I separately implements SessionSvc-3C without calling or changing
+`OwnSessionInventoryService`. Inventory remains read-only, explicitly rolls back,
+and exposes only its bounded summaries. Revocation uses an auth UoW and existing
+mutation functions, never an inventory query or target lookup. G17E remains
+Closed, accepted, uncomposed, and unchanged; its decision-time future statement
+above remains historical.

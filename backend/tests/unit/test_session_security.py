@@ -71,6 +71,10 @@ def test_package_exports_are_exact_ordered_and_secret_minimized() -> None:
         "CurrentSessionRotationCookieAction",
         "SessionCredentialReplacementIntent",
         "CurrentSessionRotationResult",
+        "OwnSessionRevocationService",
+        "CurrentSessionRevocationResult",
+        "OtherSessionRevocationResult",
+        "AllSessionsRevocationResult",
     ]
     for name in (
         "_SessionHmacKeyRecord",
@@ -95,6 +99,9 @@ def test_package_exports_are_exact_ordered_and_secret_minimized() -> None:
         "_parse_wire_token",
         "_derive_user_session_set_advisory_lock_key",
         "_derive_session_digest_advisory_lock_key",
+        "CurrentSessionRevocationOutcome",
+        "OtherSessionRevocationOutcome",
+        "AllSessionsRevocationOutcome",
     ):
         assert not hasattr(authentication, name)
 

@@ -918,3 +918,14 @@ Future G17I is reserved but not approved; current FastAPI still exposes no auth
 or session route, transports no authentication Cookie/CSRF value, and remains
 filesystem-backed and PostgreSQL-uncomposed at 30/30. See the
 [G17H authority](docs/phase_6g_g17h_session_revocation_contract_freeze.md).
+
+## Phase 6G-G17I current relationship
+
+G17I separately implements and accepts G17H's frozen provider-neutral
+SessionSvc-3C contract. `OwnSessionRevocationService` now composes the existing
+current, one-other, and all-session persistence operations behind one private
+mutation-guard material execution, operation-specific transaction ambiguity,
+and a no-oracle one-other result. It is still uncomposed and not user-facing:
+there is no route, Cookie/header transport, provider logout, migration, or React
+UX, and the filesystem-backed application remains 30/30. See the
+[G17I runtime authority](docs/phase_6g_g17i_session_revocation_runtime_foundation.md).

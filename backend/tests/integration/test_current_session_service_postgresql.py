@@ -1,4 +1,4 @@
-"""Explicit PostgreSQL acceptance for uncomposed SessionSvc-1 through 3A."""
+"""Explicit PostgreSQL acceptance for uncomposed SessionSvc-1 through 3C."""
 
 from __future__ import annotations
 
@@ -27,13 +27,17 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from alembic import command
 from game_market_intel.authentication import (
+    AllSessionsRevocationResult,
     ApplicationSessionTokenCodec,
     CsrfHmacKeyring,
+    CurrentSessionRevocationResult,
     CurrentSessionRotationResult,
     CurrentSessionRotationService,
     CurrentSessionService,
+    OtherSessionRevocationResult,
     OwnSessionInventoryResult,
     OwnSessionInventoryService,
+    OwnSessionRevocationService,
     SafeBrowserClientMetadata,
     SessionCsrfBootstrapService,
     SessionHmacKeyring,
@@ -44,11 +48,17 @@ from game_market_intel.storage.account_records import (
     AuthenticatedApplicationSessionSummary,
 )
 from game_market_intel.storage.auth import (
+    AllApplicationSessionsRevocationRequest,
+    AllApplicationSessionsRevocationResult,
     ApplicationSessionRotationRequest,
     ApplicationSessionRotationResult,
     AuthPersistenceGateway,
     AuthPersistenceUnitOfWork,
+    CurrentApplicationSessionRevocationRequest,
+    CurrentApplicationSessionRevocationResult,
     CurrentApplicationSessionTouchRequest,
+    OtherApplicationSessionRevocationRequest,
+    OtherApplicationSessionRevocationResult,
 )
 from game_market_intel.storage.authenticated_ports import (
     AuthenticatedApplicationSessionRepository,
@@ -297,6 +307,155 @@ class _RotationAuthFactory:
         return cast(AuthPersistenceUnitOfWork, unit_of_work)
 
 
+type _RevocationPersistenceResult = (
+    CurrentApplicationSessionRevocationResult
+    | OtherApplicationSessionRevocationResult
+    | AllApplicationSessionsRevocationResult
+)
+
+
+class _RevocationGateway:
+    def __init__(
+        self,
+        wrapped: AuthPersistenceGateway,
+        *,
+        transform: Callable[[_RevocationPersistenceResult], object] | None = None,
+    ) -> None:
+        self._wrapped = wrapped
+        self._transform = transform
+        self.calls: list[str] = []
+        self.requests: list[object] = []
+
+    def _project(self, value: _RevocationPersistenceResult) -> object:
+        if self._transform is None:
+            return value
+        return self._transform(value)
+
+    def revoke_current_application_session(
+        self,
+        request: CurrentApplicationSessionRevocationRequest,
+    ) -> CurrentApplicationSessionRevocationResult:
+        self.calls.append("current")
+        self.requests.append(request)
+        return cast(
+            CurrentApplicationSessionRevocationResult,
+            self._project(self._wrapped.revoke_current_application_session(request)),
+        )
+
+    def revoke_one_other_own_application_session(
+        self,
+        request: OtherApplicationSessionRevocationRequest,
+    ) -> OtherApplicationSessionRevocationResult:
+        self.calls.append("other")
+        self.requests.append(request)
+        return cast(
+            OtherApplicationSessionRevocationResult,
+            self._project(
+                self._wrapped.revoke_one_other_own_application_session(request)
+            ),
+        )
+
+    def revoke_all_application_sessions(
+        self,
+        request: AllApplicationSessionsRevocationRequest,
+    ) -> AllApplicationSessionsRevocationResult:
+        self.calls.append("all")
+        self.requests.append(request)
+        return cast(
+            AllApplicationSessionsRevocationResult,
+            self._project(self._wrapped.revoke_all_application_sessions(request)),
+        )
+
+
+class _RevocationAuthUnitOfWork:
+    def __init__(
+        self,
+        wrapped: PostgresqlAuthPersistenceUnitOfWork,
+        *,
+        transform: Callable[[_RevocationPersistenceResult], object] | None = None,
+        commit_mode: Literal["normal", "raise_before", "raise_after"] = "normal",
+        close_failure: bool = False,
+    ) -> None:
+        self._wrapped = wrapped
+        self._transform = transform
+        self._commit_mode = commit_mode
+        self._close_failure = close_failure
+        self.gateway_wrapper: _RevocationGateway | None = None
+        self.gateway_accesses = 0
+        self.commits = 0
+        self.rollbacks = 0
+
+    @property
+    def gateway(self) -> AuthPersistenceGateway:
+        self.gateway_accesses += 1
+        if self.gateway_wrapper is not None:
+            raise _AcceptanceFailure()
+        self.gateway_wrapper = _RevocationGateway(
+            self._wrapped.gateway,
+            transform=self._transform,
+        )
+        return cast(AuthPersistenceGateway, self.gateway_wrapper)
+
+    def __enter__(self) -> _RevocationAuthUnitOfWork:
+        self._wrapped.__enter__()
+        return self
+
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_value: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> Literal[False]:
+        self._wrapped.__exit__(exc_type, exc_value, traceback)
+        if self._close_failure:
+            raise RuntimeError("controlled revocation close failure")
+        return False
+
+    def commit(self) -> None:
+        self.commits += 1
+        if self._commit_mode == "raise_before":
+            raise RuntimeError("controlled revocation commit failure")
+        self._wrapped.commit()
+        if self._commit_mode == "raise_after":
+            raise RuntimeError("controlled post-durability revocation failure")
+
+    def rollback(self) -> None:
+        self.rollbacks += 1
+        self._wrapped.rollback()
+
+
+class _RevocationAuthFactory:
+    def __init__(
+        self,
+        session_factory: AuthPostgresqlSessionFactory,
+        *,
+        barrier: threading.Barrier | None = None,
+        transform: Callable[[_RevocationPersistenceResult], object] | None = None,
+        commit_mode: Literal["normal", "raise_before", "raise_after"] = "normal",
+        close_failure: bool = False,
+    ) -> None:
+        self._session_factory = session_factory
+        self._barrier = barrier
+        self._transform = transform
+        self._commit_mode = commit_mode
+        self._close_failure = close_failure
+        self.calls = 0
+        self.instances: list[_RevocationAuthUnitOfWork] = []
+
+    def __call__(self) -> AuthPersistenceUnitOfWork:
+        self.calls += 1
+        if self._barrier is not None:
+            self._barrier.wait()
+        unit_of_work = _RevocationAuthUnitOfWork(
+            PostgresqlAuthPersistenceUnitOfWork(self._session_factory),
+            transform=self._transform,
+            commit_mode=self._commit_mode,
+            close_failure=self._close_failure,
+        )
+        self.instances.append(unit_of_work)
+        return cast(AuthPersistenceUnitOfWork, unit_of_work)
+
+
 class _PreAuthFactory:
     def __init__(self, session_factory: PreAuthPostgresqlSessionFactory) -> None:
         self._session_factory = session_factory
@@ -466,6 +625,20 @@ class _RotationRun:
     guard_pre_auth_factory: _PreAuthFactory
     guard_auth_factory: _AuthFactory
     rotation_auth_factory: _RotationAuthFactory
+    event_calls: int
+
+
+@dataclass(slots=True, repr=False)
+class _RevocationRun:
+    result: (
+        CurrentSessionRevocationResult
+        | OtherSessionRevocationResult
+        | AllSessionsRevocationResult
+    )
+    resolve_calls: int
+    guard_pre_auth_factory: _PreAuthFactory
+    guard_auth_factory: _AuthFactory
+    revocation_auth_factory: _RevocationAuthFactory
     event_calls: int
 
 
@@ -933,6 +1106,107 @@ def _rotation_run(
         guard_pre_auth_factory=guard_pre_auth_factory,
         guard_auth_factory=guard_auth_factory,
         rotation_auth_factory=rotation_auth_factory,
+        event_calls=event_calls,
+    )
+
+
+def _revocation_run(
+    codec: ApplicationSessionTokenCodec,
+    factories: PostgresqlSecuritySessionFactories,
+    *,
+    operation: Literal["current", "other", "all"],
+    session_cookie: str,
+    csrf_token: str,
+    touch_event_id: UUID,
+    revocation_event_id: UUID,
+    correlation_id: UUID,
+    revocation_auth_factory: _RevocationAuthFactory,
+    target_session_id: UUID | None = None,
+) -> _RevocationRun:
+    guard_pre_auth_factory = _PreAuthFactory(factories.pre_auth)
+    guard_auth_factory = _AuthFactory(factories.auth)
+    current, _ = _service(
+        codec,
+        factories,
+        touch_event_id,
+        auth_factory=guard_auth_factory,
+        pre_auth_factory=guard_pre_auth_factory,
+    )
+    guard = SessionMutationGuard(
+        current,
+        csrf_keyring=CsrfHmacKeyring(
+            active_key_id="csrf_1",
+            active_key_bytes=b"\x02" * 32,
+        ),
+        expected_origin="https://app.example.test",
+        clock=lambda: _NOW,
+    )
+    event_calls = 0
+
+    def event_factory() -> UUID:
+        nonlocal event_calls
+        event_calls += 1
+        return revocation_event_id
+
+    service = OwnSessionRevocationService(
+        guard,
+        auth_uow_factory=revocation_auth_factory,
+        uuid_factory=event_factory,
+    )
+    request = SessionMutationRequestMetadata(
+        method="POST",
+        origin="https://app.example.test",
+        referer=None,
+        sec_fetch_site="same-origin",
+        content_type="application/json",
+        csrf_token=csrf_token,
+        session_cookie=session_cookie,
+        correlation_id=correlation_id,
+    )
+    original_resolution = CurrentSessionService._resolve_with_proof
+    resolve_calls = 0
+
+    def counting_resolution(
+        selected_service: CurrentSessionService,
+        selected_cookie: str | None,
+        *,
+        correlation_id: UUID,
+    ) -> object:
+        nonlocal resolve_calls
+        resolve_calls += 1
+        return original_resolution(
+            selected_service,
+            selected_cookie,
+            correlation_id=correlation_id,
+        )
+
+    with patch.object(
+        CurrentSessionService,
+        "_resolve_with_proof",
+        counting_resolution,
+    ):
+        result: (
+            CurrentSessionRevocationResult
+            | OtherSessionRevocationResult
+            | AllSessionsRevocationResult
+        )
+        if operation == "current":
+            result = service.revoke_current_session(request)
+        elif operation == "other":
+            if type(target_session_id) is not UUID:
+                raise _AcceptanceFailure()
+            result = service.revoke_other_session(
+                request,
+                target_session_id=target_session_id,
+            )
+        else:
+            result = service.revoke_all_sessions(request)
+    return _RevocationRun(
+        result=result,
+        resolve_calls=resolve_calls,
+        guard_pre_auth_factory=guard_pre_auth_factory,
+        guard_auth_factory=guard_auth_factory,
+        revocation_auth_factory=revocation_auth_factory,
         event_calls=event_calls,
     )
 
@@ -3134,6 +3408,746 @@ def _verify_inventory_matrix(
     )
 
 
+def _verify_revocation_matrix(
+    runtime: _Runtime,
+    codec: ApplicationSessionTokenCodec,
+) -> None:
+    factories = runtime.factories
+    if factories is None:
+        raise _AcceptanceFailure()
+
+    private_raw_values: list[bytes] = []
+    private_tokens: list[str] = []
+
+    def insert_actor(
+        marker: int,
+        raw: bytes,
+        *,
+        active_sessions: int = 1,
+    ) -> tuple[UUID, str, UUID, tuple[UUID, ...]]:
+        del raw
+        user_id = UUID(int=700000 + marker)
+        current_id = UUID(int=710000 + marker * 20)
+        actor_raw = b"\xfe" + marker.to_bytes(2, "big") + b"\xa5" * 29
+        token, digest = _token(actor_raw)
+        private_raw_values.append(actor_raw)
+        private_tokens.append(token)
+        _insert_user(runtime.admin_engine, user_id, "user", "active")
+        _insert_session(
+            runtime.admin_engine,
+            session_id=current_id,
+            user_id=user_id,
+            digest=digest,
+            last_seen_at=_NOW - timedelta(minutes=10),
+            idle_expires_at=_NOW + timedelta(hours=2),
+            absolute_expires_at=_NOW + timedelta(days=1),
+        )
+        others: list[UUID] = []
+        for offset in range(1, active_sessions):
+            target_id = UUID(int=710000 + marker * 20 + offset)
+            target_raw = (
+                b"\xfd"
+                + marker.to_bytes(2, "big")
+                + offset.to_bytes(2, "big")
+                + b"\x5a" * 27
+            )
+            _target_token, target_digest = _token(target_raw)
+            private_raw_values.append(target_raw)
+            private_tokens.append(_target_token)
+            _insert_session(
+                runtime.admin_engine,
+                session_id=target_id,
+                user_id=user_id,
+                digest=target_digest,
+                last_seen_at=_NOW - timedelta(minutes=10 + offset),
+                idle_expires_at=_NOW + timedelta(hours=2),
+                absolute_expires_at=_NOW + timedelta(days=1),
+            )
+            others.append(target_id)
+        return user_id, token, current_id, tuple(others)
+
+    current_user, current_token, current_id, _ = insert_actor(1, b"r" * 32)
+    current_csrf = _bootstrap_csrf_token(
+        codec,
+        factories,
+        current_token,
+        event_id=UUID(int=720001),
+        correlation_id=UUID(int=730001),
+    )
+    current_factory = _RevocationAuthFactory(factories.auth)
+    current_run = _revocation_run(
+        codec,
+        factories,
+        operation="current",
+        session_cookie=current_token,
+        csrf_token=current_csrf,
+        touch_event_id=UUID(int=720002),
+        revocation_event_id=UUID(int=720003),
+        correlation_id=UUID(int=730002),
+        revocation_auth_factory=current_factory,
+    )
+    if (
+        current_run.result != CurrentSessionRevocationResult("revoked", "clear_cookie")
+        or current_run.resolve_calls != 1
+        or current_run.event_calls != 1
+        or current_factory.calls != 1
+        or len(current_factory.instances) != 1
+        or current_factory.instances[0].gateway_accesses != 1
+        or current_factory.instances[0].commits != 1
+        or current_factory.instances[0].rollbacks != 0
+        or current_factory.instances[0].gateway_wrapper is None
+        or current_factory.instances[0].gateway_wrapper.calls != ["current"]
+    ):
+        raise _AcceptanceFailure()
+    with runtime.admin_engine.connect() as connection:
+        current_state = connection.execute(
+            text(
+                "SELECT revoked_at, revocation_reason FROM gmi.application_sessions "
+                "WHERE session_id = :session_id"
+            ),
+            {"session_id": current_id},
+        ).one()
+        current_audit = int(
+            connection.execute(
+                text(
+                    "SELECT count(*) FROM gmi.security_audit_events "
+                    "WHERE event_name = 'session_revoked' "
+                    "AND application_session_id = :session_id"
+                ),
+                {"session_id": current_id},
+            ).scalar_one()
+        )
+    if current_state != (_NOW, "user_logout") or current_audit != 1:
+        raise _AcceptanceFailure()
+    current_probe, _ = _service(codec, factories, UUID(int=720004))
+    _assert_resolution(
+        current_probe,
+        current_token,
+        "invalid_session",
+        UUID(int=730003),
+    )
+
+    other_user, other_token, other_current, other_targets = insert_actor(
+        2, b"s" * 32, active_sessions=2
+    )
+    other_target = other_targets[0]
+    other_csrf = _bootstrap_csrf_token(
+        codec,
+        factories,
+        other_token,
+        event_id=UUID(int=720010),
+        correlation_id=UUID(int=730010),
+    )
+    other_factory = _RevocationAuthFactory(factories.auth)
+    other_run = _revocation_run(
+        codec,
+        factories,
+        operation="other",
+        session_cookie=other_token,
+        csrf_token=other_csrf,
+        touch_event_id=UUID(int=720011),
+        revocation_event_id=UUID(int=720012),
+        correlation_id=UUID(int=730011),
+        revocation_auth_factory=other_factory,
+        target_session_id=other_target,
+    )
+    if (
+        other_run.result != OtherSessionRevocationResult("revoked", "retain_cookie")
+        or hasattr(other_run.result, "session_id")
+        or other_run.resolve_calls != 1
+        or other_run.event_calls != 1
+        or other_factory.calls != 1
+        or other_factory.instances[0].commits != 1
+        or other_factory.instances[0].rollbacks != 0
+    ):
+        raise _AcceptanceFailure()
+    with runtime.admin_engine.connect() as connection:
+        target_state = connection.execute(
+            text(
+                "SELECT revoked_at, revocation_reason FROM gmi.application_sessions "
+                "WHERE session_id = :session_id"
+            ),
+            {"session_id": other_target},
+        ).one()
+        actor_state = connection.execute(
+            text(
+                "SELECT revoked_at FROM gmi.application_sessions "
+                "WHERE session_id = :session_id"
+            ),
+            {"session_id": other_current},
+        ).scalar_one_or_none()
+        target_audit = int(
+            connection.execute(
+                text(
+                    "SELECT count(*) FROM gmi.security_audit_events "
+                    "WHERE event_name = 'session_revoked' "
+                    "AND application_session_id = :session_id"
+                ),
+                {"session_id": other_target},
+            ).scalar_one()
+        )
+    if (
+        target_state != (_NOW, "user_revoked_session")
+        or actor_state is not None
+        or target_audit != 1
+    ):
+        raise _AcceptanceFailure()
+    other_probe, _ = _service(codec, factories, UUID(int=720013))
+    _assert_resolution(other_probe, other_token, "authenticated", UUID(int=730012))
+
+    reject_factory = _RevocationAuthFactory(factories.auth)
+    rejected = _revocation_run(
+        codec,
+        factories,
+        operation="other",
+        session_cookie=other_token,
+        csrf_token=other_csrf,
+        touch_event_id=UUID(int=720014),
+        revocation_event_id=UUID(int=720015),
+        correlation_id=UUID(int=730013),
+        revocation_auth_factory=reject_factory,
+        target_session_id=other_current,
+    )
+    if (
+        rejected.result != OtherSessionRevocationResult("rejected", "retain_cookie")
+        or rejected.resolve_calls != 1
+        or rejected.event_calls != 0
+        or reject_factory.calls != 0
+    ):
+        raise _AcceptanceFailure()
+
+    foreign_user = UUID(int=700099)
+    _insert_user(runtime.admin_engine, foreign_user, "user", "active")
+    missing_target = UUID(int=719991)
+    foreign_target = UUID(int=719992)
+    expired_target = UUID(int=719993)
+    revoked_target = UUID(int=719994)
+    for target_id, user_id, idle, revoked_at, reason, raw in (
+        (
+            foreign_target,
+            foreign_user,
+            _NOW + timedelta(hours=1),
+            None,
+            None,
+            b"t" * 32,
+        ),
+        (
+            expired_target,
+            other_user,
+            _NOW - timedelta(seconds=1),
+            None,
+            None,
+            b"u" * 32,
+        ),
+        (
+            revoked_target,
+            other_user,
+            _NOW + timedelta(hours=1),
+            _NOW - timedelta(hours=1),
+            "user_logout",
+            b"v" * 32,
+        ),
+    ):
+        _target_token, target_digest = _token(raw)
+        private_raw_values.append(raw)
+        private_tokens.append(_target_token)
+        _insert_session(
+            runtime.admin_engine,
+            session_id=target_id,
+            user_id=user_id,
+            digest=target_digest,
+            last_seen_at=_NOW - timedelta(minutes=20),
+            idle_expires_at=idle,
+            absolute_expires_at=_NOW + timedelta(days=1),
+            revoked_at=revoked_at,
+            revocation_reason=reason,
+        )
+    for offset, target_id in enumerate(
+        (missing_target, foreign_target, expired_target, revoked_target), start=20
+    ):
+        unavailable_factory = _RevocationAuthFactory(factories.auth)
+        unavailable = _revocation_run(
+            codec,
+            factories,
+            operation="other",
+            session_cookie=other_token,
+            csrf_token=other_csrf,
+            touch_event_id=UUID(int=720000 + offset),
+            revocation_event_id=UUID(int=721000 + offset),
+            correlation_id=UUID(int=730000 + offset),
+            revocation_auth_factory=unavailable_factory,
+            target_session_id=target_id,
+        )
+        if (
+            unavailable.result
+            != OtherSessionRevocationResult("service_unavailable", "retain_cookie")
+            or unavailable.event_calls != 1
+            or unavailable_factory.calls != 1
+            or unavailable_factory.instances[0].commits != 0
+            or unavailable_factory.instances[0].rollbacks != 1
+        ):
+            raise _AcceptanceFailure()
+
+    all_user, all_token, all_current, all_targets = insert_actor(
+        3, b"w" * 32, active_sessions=10
+    )
+    all_csrf = _bootstrap_csrf_token(
+        codec,
+        factories,
+        all_token,
+        event_id=UUID(int=720030),
+        correlation_id=UUID(int=730030),
+    )
+    all_factory = _RevocationAuthFactory(factories.auth)
+    all_run = _revocation_run(
+        codec,
+        factories,
+        operation="all",
+        session_cookie=all_token,
+        csrf_token=all_csrf,
+        touch_event_id=UUID(int=720031),
+        revocation_event_id=UUID(int=720032),
+        correlation_id=UUID(int=730031),
+        revocation_auth_factory=all_factory,
+    )
+    if (
+        all_run.result != AllSessionsRevocationResult("revoked", "clear_cookie")
+        or hasattr(all_run.result, "revoked_count")
+        or all_run.resolve_calls != 1
+        or all_run.event_calls != 1
+        or all_factory.calls != 1
+        or all_factory.instances[0].commits != 1
+        or all_factory.instances[0].rollbacks != 0
+    ):
+        raise _AcceptanceFailure()
+    with runtime.admin_engine.connect() as connection:
+        revoked_count = int(
+            connection.execute(
+                text(
+                    "SELECT count(*) FROM gmi.application_sessions "
+                    "WHERE user_id = :user_id AND revoked_at = :observed"
+                ),
+                {"user_id": all_user, "observed": _NOW},
+            ).scalar_one()
+        )
+        active_count = int(
+            connection.execute(
+                text(
+                    "SELECT count(*) FROM gmi.application_sessions "
+                    "WHERE user_id = :user_id AND revoked_at IS NULL"
+                ),
+                {"user_id": all_user},
+            ).scalar_one()
+        )
+        aggregate_audit = int(
+            connection.execute(
+                text(
+                    "SELECT count(*) FROM gmi.security_audit_events "
+                    "WHERE event_name = 'all_sessions_revoked' "
+                    "AND subject_user_id = :user_id"
+                ),
+                {"user_id": all_user},
+            ).scalar_one()
+        )
+    if revoked_count != 10 or active_count != 0 or aggregate_audit != 1:
+        raise _AcceptanceFailure()
+    all_probe, _ = _service(codec, factories, UUID(int=720033))
+    _assert_resolution(all_probe, all_token, "invalid_session", UUID(int=730032))
+    if len(all_targets) != 9 or all_current in all_targets:
+        raise _AcceptanceFailure()
+
+    malformed_user, malformed_token, malformed_current, _ = insert_actor(4, b"x" * 32)
+    malformed_csrf = _bootstrap_csrf_token(
+        codec,
+        factories,
+        malformed_token,
+        event_id=UUID(int=720040),
+        correlation_id=UUID(int=730040),
+    )
+
+    def partial_unavailable(
+        value: _RevocationPersistenceResult,
+    ) -> object:
+        if type(value) is not CurrentApplicationSessionRevocationResult:
+            raise _AcceptanceFailure()
+        forged = object.__new__(CurrentApplicationSessionRevocationResult)
+        object.__setattr__(forged, "outcome", "unavailable")
+        object.__setattr__(forged, "user_id", malformed_user)
+        object.__setattr__(forged, "session_id", None)
+        object.__setattr__(forged, "revoked_at", None)
+        object.__setattr__(forged, "revocation_reason", None)
+        return forged
+
+    transforms: tuple[Callable[[_RevocationPersistenceResult], object], ...] = (
+        lambda _value: object(),
+        lambda _value: CurrentApplicationSessionRevocationResult(
+            "revoked",
+            UUID(int=799999),
+            malformed_current,
+            _NOW,
+            "user_logout",
+        ),
+        lambda _value: CurrentApplicationSessionRevocationResult(
+            "revoked",
+            malformed_user,
+            malformed_current,
+            _NOW + timedelta(seconds=1),
+            "user_logout",
+        ),
+        partial_unavailable,
+    )
+    for offset, transform in enumerate(transforms, start=41):
+        malformed_factory = _RevocationAuthFactory(
+            factories.auth,
+            transform=transform,
+        )
+        malformed = _revocation_run(
+            codec,
+            factories,
+            operation="current",
+            session_cookie=malformed_token,
+            csrf_token=malformed_csrf,
+            touch_event_id=UUID(int=720000 + offset),
+            revocation_event_id=UUID(int=721000 + offset),
+            correlation_id=UUID(int=730000 + offset),
+            revocation_auth_factory=malformed_factory,
+        )
+        if (
+            malformed.result
+            != CurrentSessionRevocationResult("service_unavailable", "retain_cookie")
+            or malformed_factory.instances[0].commits != 0
+            or malformed_factory.instances[0].rollbacks != 0
+        ):
+            raise _AcceptanceFailure()
+        with runtime.admin_engine.connect() as connection:
+            state = connection.execute(
+                text(
+                    "SELECT revoked_at, revocation_reason "
+                    "FROM gmi.application_sessions WHERE session_id = :session_id"
+                ),
+                {"session_id": malformed_current},
+            ).one()
+            audit = int(
+                connection.execute(
+                    text(
+                        "SELECT count(*) FROM gmi.security_audit_events "
+                        "WHERE event_name = 'session_revoked' "
+                        "AND application_session_id = :session_id"
+                    ),
+                    {"session_id": malformed_current},
+                ).scalar_one()
+            )
+        if state != (None, None) or audit != 0:
+            raise _AcceptanceFailure()
+
+    for marker, operation in enumerate(("current", "other", "all"), start=50):
+        _event_user, event_token, event_current, event_targets = insert_actor(
+            marker,
+            bytes([marker]) * 32,
+            active_sessions=2,
+        )
+        collision_id = UUID(int=722000 + marker)
+        event_csrf = _bootstrap_csrf_token(
+            codec,
+            factories,
+            event_token,
+            event_id=collision_id,
+            correlation_id=UUID(int=732000 + marker),
+        )
+        collision_factory = _RevocationAuthFactory(factories.auth)
+        collision = _revocation_run(
+            codec,
+            factories,
+            operation=cast(Literal["current", "other", "all"], operation),
+            session_cookie=event_token,
+            csrf_token=event_csrf,
+            touch_event_id=UUID(int=723000 + marker),
+            revocation_event_id=collision_id,
+            correlation_id=UUID(int=733000 + marker),
+            revocation_auth_factory=collision_factory,
+            target_session_id=event_targets[0] if operation == "other" else None,
+        )
+        if (
+            collision.result.outcome != "service_unavailable"
+            or collision.result.cookie_disposition != "retain_cookie"
+            or collision_factory.calls != 1
+            or collision_factory.instances[0].commits != 0
+        ):
+            raise _AcceptanceFailure()
+        with runtime.admin_engine.connect() as connection:
+            rows = tuple(
+                connection.execute(
+                    text(
+                        "SELECT session_id, revoked_at FROM gmi.application_sessions "
+                        "WHERE user_id = :user_id ORDER BY session_id"
+                    ),
+                    {"user_id": _event_user},
+                )
+            )
+        if any(row[1] is not None for row in rows) or event_current not in {
+            row[0] for row in rows
+        }:
+            raise _AcceptanceFailure()
+
+    ambiguity_expectations = {
+        "current": ("reauthentication_required", "clear_cookie"),
+        "other": ("service_unavailable", "retain_cookie"),
+        "all": ("reauthentication_required", "clear_cookie"),
+    }
+    for operation_index, operation in enumerate(("current", "other", "all")):
+        for mode_index, (commit_mode, close_failure, durable) in enumerate(
+            (
+                ("raise_before", False, False),
+                ("raise_after", False, True),
+                ("normal", True, True),
+            )
+        ):
+            marker = 60 + operation_index * 3 + mode_index
+            ambiguity_user, ambiguity_token, ambiguity_current, ambiguity_targets = (
+                insert_actor(
+                    marker,
+                    bytes([marker]) * 32,
+                    active_sessions=2,
+                )
+            )
+            ambiguity_csrf = _bootstrap_csrf_token(
+                codec,
+                factories,
+                ambiguity_token,
+                event_id=UUID(int=724000 + marker),
+                correlation_id=UUID(int=734000 + marker),
+            )
+            ambiguity_factory = _RevocationAuthFactory(
+                factories.auth,
+                commit_mode=cast(
+                    Literal["normal", "raise_before", "raise_after"],
+                    commit_mode,
+                ),
+                close_failure=close_failure,
+            )
+            ambiguity = _revocation_run(
+                codec,
+                factories,
+                operation=cast(Literal["current", "other", "all"], operation),
+                session_cookie=ambiguity_token,
+                csrf_token=ambiguity_csrf,
+                touch_event_id=UUID(int=725000 + marker),
+                revocation_event_id=UUID(int=726000 + marker),
+                correlation_id=UUID(int=735000 + marker),
+                revocation_auth_factory=ambiguity_factory,
+                target_session_id=(
+                    ambiguity_targets[0] if operation == "other" else None
+                ),
+            )
+            if (
+                (
+                    ambiguity.result.outcome,
+                    ambiguity.result.cookie_disposition,
+                )
+                != ambiguity_expectations[operation]
+                or ambiguity_factory.calls != 1
+                or ambiguity_factory.instances[0].commits != 1
+                or ambiguity_factory.instances[0].rollbacks != 0
+            ):
+                raise _AcceptanceFailure()
+            expected_session = (
+                ambiguity_targets[0] if operation == "other" else ambiguity_current
+            )
+            with runtime.admin_engine.connect() as connection:
+                observed_revocation = connection.execute(
+                    text(
+                        "SELECT revoked_at FROM gmi.application_sessions "
+                        "WHERE session_id = :session_id"
+                    ),
+                    {"session_id": expected_session},
+                ).scalar_one_or_none()
+                active_own = int(
+                    connection.execute(
+                        text(
+                            "SELECT count(*) FROM gmi.application_sessions "
+                            "WHERE user_id = :user_id AND revoked_at IS NULL"
+                        ),
+                        {"user_id": ambiguity_user},
+                    ).scalar_one()
+                )
+            if durable:
+                if observed_revocation != _NOW:
+                    raise _AcceptanceFailure()
+                if operation == "all" and active_own != 0:
+                    raise _AcceptanceFailure()
+            elif observed_revocation is not None:
+                raise _AcceptanceFailure()
+
+    def concurrent_pair(
+        marker: int,
+        first: Literal["current", "other", "all", "rotation"],
+        second: Literal["current", "other", "all", "rotation"],
+    ) -> None:
+        _user_id, token, _current_id, targets = insert_actor(
+            marker,
+            bytes([marker]) * 32,
+            active_sessions=2,
+        )
+        csrf_token = _bootstrap_csrf_token(
+            codec,
+            factories,
+            token,
+            event_id=UUID(int=727000 + marker),
+            correlation_id=UUID(int=737000 + marker),
+        )
+        barrier = threading.Barrier(2, timeout=30)
+        results: list[object] = []
+        failures: list[BaseException] = []
+        factory_calls: list[Callable[[], int]] = []
+
+        def worker(
+            operation: Literal["current", "other", "all", "rotation"],
+            offset: int,
+        ) -> None:
+            try:
+                selected_codec = codec
+                if operation == "rotation":
+                    selected_codec = ApplicationSessionTokenCodec(
+                        SessionHmacKeyring(
+                            active_key_id="key_1",
+                            active_key_bytes=_KEY,
+                        ),
+                        entropy=lambda: bytes([150 + offset]) * 32,
+                    )
+                current, _ = _service(
+                    selected_codec,
+                    factories,
+                    UUID(int=728000 + marker * 10 + offset),
+                )
+                guard = SessionMutationGuard(
+                    current,
+                    csrf_keyring=CsrfHmacKeyring(
+                        active_key_id="csrf_1",
+                        active_key_bytes=b"\x02" * 32,
+                    ),
+                    expected_origin="https://app.example.test",
+                    clock=lambda: _NOW,
+                )
+                request = SessionMutationRequestMetadata(
+                    method="POST",
+                    origin="https://app.example.test",
+                    referer=None,
+                    sec_fetch_site="same-origin",
+                    content_type="application/json",
+                    csrf_token=csrf_token,
+                    session_cookie=token,
+                    correlation_id=UUID(int=738000 + marker * 10 + offset),
+                )
+                if operation == "rotation":
+                    rotation_factory = _RotationAuthFactory(
+                        factories.auth,
+                        barrier=barrier,
+                    )
+                    factory_calls.append(lambda: rotation_factory.calls)
+                    rotation_service = CurrentSessionRotationService(
+                        guard,
+                        token_codec=selected_codec,
+                        auth_uow_factory=rotation_factory,
+                        uuid_factory=lambda: UUID(int=729000 + marker * 10 + offset),
+                    )
+                    results.append(
+                        rotation_service.rotate_current_session(
+                            request,
+                            client_metadata=SafeBrowserClientMetadata(
+                                "edge", "windows"
+                            ),
+                        )
+                    )
+                else:
+                    revocation_factory = _RevocationAuthFactory(
+                        factories.auth,
+                        barrier=barrier,
+                    )
+                    factory_calls.append(lambda: revocation_factory.calls)
+                    revocation_service = OwnSessionRevocationService(
+                        guard,
+                        auth_uow_factory=revocation_factory,
+                        uuid_factory=lambda: UUID(int=729000 + marker * 10 + offset),
+                    )
+                    if operation == "current":
+                        results.append(
+                            revocation_service.revoke_current_session(request)
+                        )
+                    elif operation == "other":
+                        results.append(
+                            revocation_service.revoke_other_session(
+                                request,
+                                target_session_id=targets[0],
+                            )
+                        )
+                    else:
+                        results.append(revocation_service.revoke_all_sessions(request))
+            except BaseException as error:
+                failures.append(error)
+
+        threads = (
+            threading.Thread(target=worker, args=(first, 1)),
+            threading.Thread(target=worker, args=(second, 2)),
+        )
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join(timeout=45)
+        if (
+            any(thread.is_alive() for thread in threads)
+            or failures
+            or len(results) != 2
+            or len(factory_calls) != 2
+            or any(call_count() != 1 for call_count in factory_calls)
+        ):
+            raise _AcceptanceFailure()
+        success_count = sum(
+            getattr(result, "outcome", None) in {"revoked", "rotated"}
+            for result in results
+        )
+        if success_count not in ({1, 2} if "other" in {first, second} else {1}):
+            raise _AcceptanceFailure()
+        if success_count == 2 and "other" not in {first, second}:
+            raise _AcceptanceFailure()
+        for result in results:
+            outcome = getattr(result, "outcome", None)
+            if outcome not in {"revoked", "rotated", "service_unavailable"}:
+                raise _AcceptanceFailure()
+            if outcome == "service_unavailable":
+                disposition = getattr(
+                    result,
+                    "cookie_disposition",
+                    getattr(result, "cookie_action", None),
+                )
+                if disposition != "retain_cookie":
+                    raise _AcceptanceFailure()
+
+    for marker, pair in enumerate(
+        (
+            ("current", "current"),
+            ("current", "other"),
+            ("current", "all"),
+            ("other", "all"),
+            ("all", "all"),
+            ("rotation", "current"),
+            ("rotation", "other"),
+            ("rotation", "all"),
+        ),
+        start=80,
+    ):
+        concurrent_pair(
+            marker,
+            cast(Literal["current", "other", "all", "rotation"], pair[0]),
+            cast(Literal["current", "other", "all", "rotation"], pair[1]),
+        )
+
+    _assert_material_absent_from_database(
+        runtime.admin_engine,
+        forbidden_bytes=tuple(private_raw_values) + (_KEY, b"\x02" * 32),
+        forbidden_text=tuple(private_tokens),
+    )
+
+
 def _cleanup(
     runtime: _Runtime,
     principals: tuple[_Principal, ...],
@@ -3231,7 +4245,7 @@ def _cleanup(
 
 
 def verify_current_session_service_postgresql(raw_url: str) -> None:
-    """Run SessionSvc-1/2A/2B/3A/3B acceptance and clean task-owned objects."""
+    """Run SessionSvc-1/2A/2B/3A/3B/3C acceptance and clean task-owned objects."""
 
     url, suffix = _validate_task_url(raw_url)
     _assert_revision_graph()
@@ -3259,6 +4273,7 @@ def verify_current_session_service_postgresql(raw_url: str) -> None:
         _verify_service_matrix(runtime, codec)
         _verify_inventory_matrix(runtime, codec)
         _verify_rotation_matrix(runtime, codec)
+        _verify_revocation_matrix(runtime, codec)
         acceptance_ok = True
     except Exception:
         acceptance_ok = False
@@ -3280,6 +4295,9 @@ def _success_lines() -> tuple[str, ...]:
         "current-session rotation and replacement credential: passed",
         "rotation no-oracle and transaction ambiguity: passed",
         "same-session concurrent rotation: passed",
+        "own-session revocation orchestration: passed",
+        "revocation no-oracle and transaction ambiguity: passed",
+        "revocation concurrency: passed",
         "lifecycle classification: passed",
         "transaction rollback: passed",
         "safe output: passed",
@@ -3291,16 +4309,16 @@ def _success_lines() -> tuple[str, ...]:
 def main(argv: Sequence[str] | None = None) -> int:
     arguments = tuple(sys.argv[1:] if argv is None else argv)
     if arguments:
-        print("SessionSvc-1/2A/2B/3A/3B PostgreSQL acceptance failed safely.")
+        print("SessionSvc-1/2A/2B/3A/3B/3C PostgreSQL acceptance failed safely.")
         return 2
     raw_url = os.environ.get("GMI_TEST_DATABASE_URL")
     if raw_url is None or not raw_url.strip():
-        print("SessionSvc-1/2A/2B/3A/3B PostgreSQL acceptance failed safely.")
+        print("SessionSvc-1/2A/2B/3A/3B/3C PostgreSQL acceptance failed safely.")
         return 2
     try:
         verify_current_session_service_postgresql(raw_url)
     except Exception:
-        print("SessionSvc-1/2A/2B/3A/3B PostgreSQL acceptance failed safely.")
+        print("SessionSvc-1/2A/2B/3A/3B/3C PostgreSQL acceptance failed safely.")
         return 1
     for line in _success_lines():
         print(line)

@@ -800,3 +800,11 @@ from 24 to 28 exports with five executable export owners; the existing
 PostgreSQL integration owner remains. G17I is reserved only and unapproved.
 G17H implements no runtime, database, API, Cookie/CSRF transport, OIDC/Auth0,
 frontend, or application-composition edge.
+
+## Later G17I relationship
+
+G17I separately implements G17H's SessionSvc-3C contract inside G17D's frozen
+SessionSvc-3 family. The exact eight-Python-path boundary, 28 package exports,
+five executable export owners, and existing PostgreSQL integration owner are now
+realized and accepted. G17D remains Closed planning; G17I adds no route, browser
+transport, provider execution, migration, or application composition.

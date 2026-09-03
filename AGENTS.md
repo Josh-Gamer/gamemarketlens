@@ -3004,3 +3004,15 @@ integration owner remains authoritative. G17H changes no Python, database,
 configuration, API, frontend, or WebExtension behavior; SessionSvc-3C remains
 unapproved, unimplemented, unstarted, uncomposed, and not user-facing. The
 filesystem-backed shipped application remains exactly 30/30.
+
+## Later Phase 6G-G17I relationship
+
+[Phase 6G-G17I](docs/phase_6g_g17i_session_revocation_runtime_foundation.md)
+separately implements G17H's frozen SessionSvc-3C contract as the uncomposed
+`OwnSessionRevocationService` with current, one-other, and all-session revoke
+operations. The package surface is now exactly 28 names with five executable
+export owners, and the carried integration-owner description is aligned through
+SessionSvc-3C. G17I is implemented and accepted but remains uncomposed and not
+user-facing; it adds no migration, route, Cookie/header transport, Auth0 or
+provider logout, React UX, application PostgreSQL composition, or change to the
+filesystem-backed 30-operation/30-capability application.

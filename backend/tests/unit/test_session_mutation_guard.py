@@ -527,6 +527,10 @@ def test_package_surface_is_exact_ordered_and_private_seams_remain_hidden() -> N
         "CurrentSessionRotationCookieAction",
         "SessionCredentialReplacementIntent",
         "CurrentSessionRotationResult",
+        "OwnSessionRevocationService",
+        "CurrentSessionRevocationResult",
+        "OtherSessionRevocationResult",
+        "AllSessionsRevocationResult",
     ]
     for name in (
         "_TrustedOrigin",
@@ -551,6 +555,9 @@ def test_package_surface_is_exact_ordered_and_private_seams_remain_hidden() -> N
         "_parse_wire_token",
         "_derive_user_session_set_advisory_lock_key",
         "_derive_session_digest_advisory_lock_key",
+        "CurrentSessionRevocationOutcome",
+        "OtherSessionRevocationOutcome",
+        "AllSessionsRevocationOutcome",
     ):
         assert not hasattr(authentication, name)
 

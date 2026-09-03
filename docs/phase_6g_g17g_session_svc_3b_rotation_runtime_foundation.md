@@ -302,3 +302,12 @@ close behavior distinct. G17I is reserved but unapproved and unstarted. G17G
 remains implemented, accepted, uncomposed, and not user-facing; G17H changes no
 Python, persistence, database, API, Cookie/CSRF transport, or 30/30 application
 behavior.
+
+## Later G17I relationship
+
+G17I separately implements and accepts SessionSvc-3C. G17G's decision-time
+`Mixed / non-blocking` verdict remains historical, and its sole carried issue is
+resolved: the existing integration owner now truthfully describes and reports
+SessionSvc-1/2A/2B/3A/3B/3C. Rotation source, results, token/C1 ownership, and
+transaction semantics remain unchanged. G17G remains Closed, accepted,
+uncomposed, and not user-facing.

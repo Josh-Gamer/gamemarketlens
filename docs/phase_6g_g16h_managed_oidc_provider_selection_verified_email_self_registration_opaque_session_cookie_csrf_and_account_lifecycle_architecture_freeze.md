@@ -1327,3 +1327,13 @@ never restores committed local revocation. G16H's Auth0 selection, SameSite,
 Cookie attributes, CSRF/BFF/React sequence, public-registration model, and Gates
 remain unchanged. G17I is reserved but unapproved; G17H is docs-only and
 preserves the current 30/30 application.
+
+## Later G17I relationship
+
+G17I separately implements local own-session revocation orchestration for
+current, one-other, and all sessions. It deliberately returns only a Cookie
+disposition intent and never executes browser Cookie mutation or Auth0/provider
+logout. The latter remains later BFF/OIDC ownership after the local transaction;
+provider failure cannot restore a committed revocation. G16H's Auth0 selection,
+Cookie attributes, CSRF sequence, registration model, and Gates remain unchanged.
+G17I remains uncomposed and the application remains 30/30.

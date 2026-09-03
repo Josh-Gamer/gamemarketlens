@@ -811,3 +811,12 @@ later implements G16V's exact 3C persistence contract at `g16v0011`. AuthDB-3A,
 respectively. G16R remains Closed planning. The current-marker service,
 provider-neutral services, Auth0, BFF, Cookie/CSRF, React UX, and AuthDB-4 remain
 future.
+
+## Later G17I relationship
+
+G17I separately composes G16S's existing current-session revocation persistence
+operation behind G17C/G17H guard and service contracts. It performs one
+authorization-material execution, one actor/session-set-lock derivation, one
+event UUID, and one auth UoW, returning success only after commit and close.
+G16R remains Closed planning and its database semantics are unchanged; G17I adds
+no migration or API composition.

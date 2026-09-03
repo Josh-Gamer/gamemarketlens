@@ -2898,3 +2898,15 @@ requires reauthentication only when the current session may have been revoked;
 one-other ambiguity retains. Provider logout is later BFF/OIDC/Auth0 ownership
 after local commit. G17H is documentation only: the current 30/30 filesystem-
 backed application, database, Python surface, and browser transport are unchanged.
+
+## Later G17I runtime relationship
+
+G17I separately implements G17H's frozen SessionSvc-3C application-service
+boundary. One exact mutation-guard material execution supplies the already-
+resolved context, digest, and observation; the service then validates the full
+temporal relation, derives the actor lock before the event UUID, and calls one
+existing current/one-other/all persistence function in one auth UoW. Current and
+all postcommit ambiguity clear and require reauthentication, while one-other
+retains and remains generically unavailable. The no-oracle and provider-logout
+separation remain exact. This is an uncomposed backend foundation with no route,
+transport, provider, schema, or 30/30 application change.

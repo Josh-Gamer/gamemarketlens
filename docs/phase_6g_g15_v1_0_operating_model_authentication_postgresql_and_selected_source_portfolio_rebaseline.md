@@ -1051,3 +1051,13 @@ Model H, public verified-email self-registration, selected-source order,
 PostgreSQL/filesystem-migration direction, hosted operations, or Gates. The
 current application remains filesystem-backed and PostgreSQL-uncomposed at exact
 30/30 with no auth/session API or Cookie/CSRF transport.
+
+## Later G17I relationship
+
+G17I separately implements and accepts the provider-neutral SessionSvc-3C
+application-service foundation frozen by G17H. It does not revise Model H,
+public verified-email registration, source ordering, PostgreSQL migration
+direction, hosted operations, or Gates. Logout/provider execution, BFF Cookie
+transport, application composition, and hosted readiness remain future. The
+implemented service is uncomposed and not user-facing, and the current product
+remains filesystem-backed 30/30.

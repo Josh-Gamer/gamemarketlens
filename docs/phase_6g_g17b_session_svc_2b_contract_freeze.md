@@ -653,3 +653,11 @@ once; G17C policy, Cookie mapping, call counts, ordinary-failure closure,
 `BaseException` propagation, and privacy remain compatible. The decision-time
 statement about G17C's `_TrustedOrigin` is historical and unchanged. No private
 material becomes a package export or HTTP value.
+
+## Later G17I relationship
+
+G17I separately consumes G17C's private authorization material for all three
+revocation operations. Each public method invokes that private path exactly once
+and preserves G17B/G17C's origin, CSRF, Cookie, resolution, clock, verification,
+failure, and privacy contracts. The material remains private and no HTTP or
+package-root surface exposes it.

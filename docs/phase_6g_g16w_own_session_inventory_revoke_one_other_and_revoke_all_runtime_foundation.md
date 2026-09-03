@@ -431,3 +431,13 @@ catalog remain unchanged. A successful G17E inventory read receives the raw
 tuple, explicitly rolls the read UoW back, closes it, and validates/projects only
 after close. G17E adds no persistence mutation, commit, audit, migration, or
 database object and does not alter G16W's Closed verdict.
+
+## Later G17I relationship
+
+G17I separately composes G16W's three existing revocation gateway operations in
+the provider-neutral `OwnSessionRevocationService`. It neither changes nor
+duplicates G16W's functions, grants, policies, audit ownership, lock order,
+failure categories, or database verifier. One-other remains a target no-oracle;
+all-session count remains internal. Real PostgreSQL service acceptance passes
+with zero mandatory skips and full cleanup. G16W remains Closed and its database
+inventory is unchanged.

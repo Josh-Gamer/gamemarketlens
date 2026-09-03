@@ -361,3 +361,12 @@ observation for an authorized rotation. Exact codec identity and replacement-
 `c1` issuance are guard-owned. All G17C public outcomes, request policy, Cookie
 semantics, resolution/clock/verification call counts, privacy, and failure
 behavior remain accepted; there is no second authorization or resolution.
+
+## Later G17I relationship
+
+G17I separately uses `_authorize_with_mutation_material` as the sole guard path
+for current, one-other, and all-session revocation. It validates the exact
+material and full temporal relation before any lock, UUID, or UoW work. Denied
+guard results preserve their exact outcome/Cookie pair; malformed or
+contradictory material fails closed without persistence. G17C remains Closed,
+accepted, byte-identical, and package-private where intended.

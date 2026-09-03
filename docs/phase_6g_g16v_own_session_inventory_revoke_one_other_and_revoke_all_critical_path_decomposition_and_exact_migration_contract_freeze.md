@@ -1003,3 +1003,13 @@ now implemented and uncomposed. G16V remains Closed planning. The current-marker
 service, provider-neutral token service, Auth0/BFF/Cookie/CSRF/React account UX,
 FastAPI PostgreSQL composition, and AuthDB-4 remain future; the current product
 stays filesystem-backed 30/30.
+
+## Later G17I relationship
+
+G17I separately composes G16V/G16W's already implemented revoke-one-other and
+revoke-all persistence contracts behind the G17H application-service boundary.
+Target-current rejection occurs only after valid authorization and before lock,
+UUID, or UoW work; all database target failures remain indistinguishable. Revoke-
+all validates an internal count of one through ten while exposing no count.
+G16V remains Closed planning; no catalog, migration, verifier, or 30/30 product
+surface changes.

@@ -930,3 +930,21 @@ parallel under separate approvals.
 No SessionSvc-3C runtime, OIDC/Auth0/AuthDB-4/BFF/React implementation, database
 migration, provider execution, Gate 2, tag, or Release action is authorized by
 Phase 6G-G17H.
+
+## 43. Later G17I implementation relationship
+
+G17H remains the Closed exact-contract planning authority. Its decision-time
+statements that G17I was reserved, unapproved, unimplemented, and unstarted are
+historical and remain unchanged above. Phase 6G-G17I was separately approved and
+implemented this frozen contract as `OwnSessionRevocationService` with exact
+current, one-other, and all-session methods, three bounded public results, one
+private guard-material execution, lock-before-UUID preparation, no-oracle target
+handling, and operation-specific commit/close ambiguity.
+
+G17I uses the exact eight-Python-path boundary, advances the package from 24 to
+28 ordered exports with exactly five equality owners, and extends the existing
+PostgreSQL integration owner through SessionSvc-3C. It changes no storage
+contract or adapter, migration, database catalog, API, configuration, dependency,
+frontend, WebExtension, browser transport, or provider edge. G17I is implemented,
+accepted, uncomposed, and not user-facing; the current application remains
+filesystem-backed 30/30.

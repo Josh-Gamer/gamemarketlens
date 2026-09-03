@@ -27,6 +27,12 @@ from game_market_intel.authentication.session_inventory import (
     OwnSessionInventoryResult,
     OwnSessionInventoryService,
 )
+from game_market_intel.authentication.session_revocation import (
+    AllSessionsRevocationResult,
+    CurrentSessionRevocationResult,
+    OtherSessionRevocationResult,
+    OwnSessionRevocationService,
+)
 from game_market_intel.authentication.session_rotation import (
     CurrentSessionRotationCookieAction,
     CurrentSessionRotationOutcome,
@@ -64,4 +70,8 @@ __all__ = [
     "CurrentSessionRotationCookieAction",
     "SessionCredentialReplacementIntent",
     "CurrentSessionRotationResult",
+    "OwnSessionRevocationService",
+    "CurrentSessionRevocationResult",
+    "OtherSessionRevocationResult",
+    "AllSessionsRevocationResult",
 ]

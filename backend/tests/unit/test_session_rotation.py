@@ -76,6 +76,10 @@ EXPECTED_EXPORTS = [
     "CurrentSessionRotationCookieAction",
     "SessionCredentialReplacementIntent",
     "CurrentSessionRotationResult",
+    "OwnSessionRevocationService",
+    "CurrentSessionRevocationResult",
+    "OtherSessionRevocationResult",
+    "AllSessionsRevocationResult",
 ]
 
 
@@ -380,6 +384,9 @@ def test_package_surface_is_exact_ordered_and_private_names_are_hidden() -> None
         "_parse_wire_token",
         "_derive_user_session_set_advisory_lock_key",
         "_derive_session_digest_advisory_lock_key",
+        "CurrentSessionRevocationOutcome",
+        "OtherSessionRevocationOutcome",
+        "AllSessionsRevocationOutcome",
     ):
         assert not hasattr(authentication, name)
 

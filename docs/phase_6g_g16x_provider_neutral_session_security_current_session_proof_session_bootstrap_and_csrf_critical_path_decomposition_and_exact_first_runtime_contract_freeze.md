@@ -877,3 +877,13 @@ proves exact codec-object identity through the guard and C1 keeps replacement-
 parser, lock helpers, and persistence types remain private. SessionSvc-3B is
 accepted but uncomposed; SessionSvc-3C, BFF, browser Cookie transport, and
 OIDC/Auth0 remain future.
+
+## Later G17I relationship
+
+G17I separately implements SessionSvc-3C and consumes the same single private
+guard-material path used by rotation. Revocation receives only the already-
+resolved safe context, defensive current digest, and normalized observation; it
+does not issue a token, digest, or replacement C1 and performs no second decode,
+resolution, touch, clock, or verifier call. All proof and persistence types
+remain private. BFF, browser transport, OIDC/Auth0, and application composition
+remain future.
