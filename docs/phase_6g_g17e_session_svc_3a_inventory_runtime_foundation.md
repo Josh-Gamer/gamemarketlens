@@ -221,3 +221,13 @@ metadata action belongs to G17E. Material/status identities and push success are
 recorded only after those events.
 
 Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## 12. Later G17F SessionSvc-3B contract-freeze relationship
+
+[G17F](phase_6g_g17f_session_rotation_contract_freeze.md) later plans rotation
+after this inventory foundation without modifying or composing SessionSvc-3A.
+G17E remains Pass and Closed, its exact 18-path material, 18-name export surface,
+one public resolution, inventory clock, owner-bound read UoW, explicit rollback,
+post-close validation, stable order, exactly-one current marker, and zero
+inventory-owned mutation/commit/audit remain unchanged. G17G is reserved only;
+SessionSvc-3B remains unapproved, unimplemented, and not started.

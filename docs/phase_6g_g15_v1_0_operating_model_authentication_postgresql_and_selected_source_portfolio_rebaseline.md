@@ -1015,3 +1015,14 @@ H, selected source portfolio, deployment direction, Gates, or Auth0/OIDC/BFF
 sequence. The current application remains filesystem-backed and PostgreSQL-
 uncomposed at exact 30/30; SessionSvc-3B/3C, AuthDB-4, Cookie transport, React
 account/session UX, and every hosted composition edge remain future.
+
+## Later G17F SessionSvc-3B contract-freeze relationship
+
+[G17F](phase_6g_g17f_session_rotation_contract_freeze.md) later selects one
+bounded future SessionSvc-3B runtime and reserves G17G without approving it.
+It freezes private guard material, exact token-codec identity, guard-owned
+replacement c1, shared safe browser metadata, rotation-specific Cookie/result
+semantics, generic-unavailable Cookie retention, and commit/close/response-loss
+handling. This docs-only refinement does not rewrite G15's Model H, source
+order, deployment direction, BFF convergence, or Gates. The current application
+remains filesystem-backed and PostgreSQL-uncomposed at exact 30/30.

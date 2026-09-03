@@ -882,3 +882,14 @@ composition, Auth0, or OIDC behavior. See the
 [G17D authority](docs/phase_6g_g17d_session_svc_3_contract_freeze.md) and its
 [G17D.1 path correction](docs/phase_6g_g17d_1_session_svc_3a_path_allowlist_correction.md),
 then the [G17E runtime authority](docs/phase_6g_g17e_session_svc_3a_inventory_runtime_foundation.md).
+
+Phase 6G-G17F now freezes SessionSvc-3B as one future bounded current-session
+rotation runtime without implementing it. The exact contract uses one guard-
+owned private digest/observation handoff, T2 exact token-codec identity, C1
+guard-owned replacement c1, shared closed browser metadata, one rotation UoW,
+and one repr-suppressed replacement-credential intent. A known guard-invalid
+session clears the Cookie, while the rotation function's generic unavailable
+result retains it because a later lawful touch is indistinguishable from
+terminal state. Future Phase 6G-G17G is reserved only; the current product
+remains filesystem-backed and PostgreSQL-uncomposed at 30/30. See the
+[G17F authority](docs/phase_6g_g17f_session_rotation_contract_freeze.md).

@@ -406,3 +406,13 @@ Closed: same-row identity, no-grace rotation, digest/counter mutation, exact
 `session_rotated` audit, source, migration, tests, verifier, and canonical tree
 metadata remain unchanged. Both new mutations share the session-set lock with
 rotation. FastAPI composition and AuthDB-4 remain future.
+
+## 51. Later G17F provider-neutral rotation-service contract
+
+[G17F](phase_6g_g17f_session_rotation_contract_freeze.md) later exactizes one
+future service over G16U's unchanged same-row rotation runtime. The service may
+generate one fresh s1/new digest and replacement c1 before one function-only
+UoW call, but generic database `unavailable` retains the Cookie and discloses no
+terminal reason. Commit ambiguity and known commit followed by close failure
+instead require reauthentication and clear intent. G17F adds no schema,
+migration, function, gateway, UoW, verifier, or current FastAPI composition.

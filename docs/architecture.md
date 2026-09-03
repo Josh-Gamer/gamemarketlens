@@ -2834,3 +2834,29 @@ one current marker. CurrentSessionService may retain its existing touch;
 SessionSvc-3A adds no inventory-owned mutation, commit, or audit. No edge from
 S3A to current FastAPI exists. Database head `g16v0011`, its catalog, and the
 filesystem-backed current 30/30 application remain unchanged.
+
+## G17F frozen SessionSvc-3B rotation contract
+
+[G17F](phase_6g_g17f_session_rotation_contract_freeze.md) exactizes the
+previously descriptive rotation boundary without adding a current application
+edge:
+
+```mermaid
+flowchart LR
+    GUARD["G17C guard + future private material<br/>implemented base / future extension"] --> ROT["G17G SessionSvc-3B<br/>reserved / unapproved"]
+    TOKEN["Existing s1 codec<br/>fresh secret + digest"] --> ROT
+    PG["Existing g16v0011 rotation function<br/>function-only auth UoW"] --> ROT
+    META["SafeBrowserClientMetadata<br/>future shared value"] --> ROT
+    ROT --> INTENT["Replacement Cookie/c1 intent<br/>future Python value"]
+    INTENT --> BFF["FastAPI BFF transport<br/>future / uncomposed"]
+```
+
+The future service validates exact codec identity and the complete
+`created <= last_seen <= observed < idle <= absolute` relationship before
+credential generation. Known guard invalidity clears the Cookie. Generic
+rotation `unavailable` retains it because the locked row may have received a
+later lawful touch; no second resolution or lifecycle oracle is added. Commit
+ambiguity or known commit followed by close failure requires reauthentication
+and clear intent. G17F itself is documentation only: current database head,
+30/30 FastAPI graph, SessionSvc-3A runtime, and all browser transport remain
+unchanged.

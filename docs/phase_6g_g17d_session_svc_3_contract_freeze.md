@@ -765,3 +765,13 @@ contracts frozen here remain authoritative. G17D itself remains a Closed docs-
 only slice; its historical non-approval language describes its decision time.
 SessionSvc-3B/3C, private mutation-material runtime, and safe browser metadata
 runtime remain future.
+
+## 30. Later G17F SessionSvc-3B exact-contract relationship
+
+[G17F](phase_6g_g17f_session_rotation_contract_freeze.md) exactizes only this
+document's previously descriptive SessionSvc-3B boundary. G17D Candidate B's
+3A/3B/3C decomposition is unchanged. G17F selects one future bounded 3B runtime,
+reserves G17G without approval, and freezes the private material, safe metadata,
+fresh credential, K2 Cookie action, generic-unavailable retain, temporal,
+transaction, close, and response-loss contracts. G17E remains Closed; 3C stays
+separately gated.

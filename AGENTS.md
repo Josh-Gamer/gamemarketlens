@@ -2960,3 +2960,16 @@ uncomposed and not user-facing; the filesystem-backed current application stays
 at exactly 30 operations and 30 health capabilities. SessionSvc-3B/3C, private
 mutation-material runtime, safe browser metadata runtime, OIDC/Auth0/AuthDB-4,
 FastAPI BFF, Cookie transport, and React account/session UX remain future.
+
+## Phase 6G-G17F SessionSvc-3B exact-contract relationship
+
+[Phase 6G-G17F](docs/phase_6g_g17f_session_rotation_contract_freeze.md)
+is the docs-only exact-contract authority for future SessionSvc-3B. It preserves
+G17E as Pass and Closed, selects one bounded rotation runtime under future
+reserved G17G, and freezes the nine-path/24-export surface, T2 exact codec
+identity, C1 guard-owned replacement c1, shared safe browser metadata, private
+mutation material, K2 rotation-specific Cookie action, generic-unavailable
+retain-Cookie correction, complete temporal prerequisite, and commit/close/
+response-loss state machine. G17G is unapproved, unimplemented, and not started.
+No current Python, test, database, configuration, API, frontend, WebExtension,
+or 30/30 application behavior changes.

@@ -963,3 +963,13 @@ Closed; rotation identity, digest, counter, shared locking, exact audit,
 no-grace behavior, and downgrade semantics remain unchanged. Revoke-one and
 revoke-all serialize in the same session-set domain without changing rotation.
 AuthDB-4 and service/BFF/browser composition remain future.
+
+## 50. Later G17F provider-neutral rotation-service contract
+
+[G17F](phase_6g_g17f_session_rotation_contract_freeze.md) later freezes the
+provider-neutral application-service composition over this unchanged rotation
+request/result/gateway/UoW foundation. Generic `unavailable`, including the
+backward-observation later-touch race, remains deliberately non-oracular and
+maps to retained Cookie at service level. G17F changes no schema, migration,
+function, policy, grant, persistence signature, counter, lock, audit, or no-
+grace decision.

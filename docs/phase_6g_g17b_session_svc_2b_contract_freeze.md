@@ -632,3 +632,13 @@ The private method does not make proof or digest public and does not authorize
 raw token exposure or a second current-session resolution. This is not a G17C
 defect and does not rewrite G17B's decision-time body. G17C remains Closed and
 unchanged; G17E is reserved but unapproved.
+
+## 34. Later G17F private-material and rotation relationship
+
+[G17F](phase_6g_g17f_session_rotation_contract_freeze.md) prospectively adds
+same-package private material, codec-identity, and replacement-c1 methods for
+future G17G. Public `authorize()` and every shipped G17C request-policy, call-
+count, Cookie, failure, and privacy behavior remain unchanged. G17B's statement
+that `_TrustedOrigin` was the sole new private record remains truthful for the
+G17C slice at its decision time; G17F does not rewrite that history or expose
+proof, digest, token, or c1 material publicly.

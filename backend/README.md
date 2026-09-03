@@ -262,3 +262,14 @@ no inventory-owned mutation, commit, or audit. CurrentSessionService may still
 perform its existing touch. There is no database, migration, configuration,
 dependency, FastAPI, Cookie, frontend, or WebExtension delta; the current
 application remains filesystem-backed and PostgreSQL-uncomposed at 30/30.
+
+[G17F](../docs/phase_6g_g17f_session_rotation_contract_freeze.md) later
+exactizes only SessionSvc-3B. Future reserved G17G may add one private guard
+material path, one shared `SafeBrowserClientMetadata`, one fresh s1/new digest,
+one guard-owned replacement c1, one existing auth UoW/rotation call, and one
+closed replacement intent/result across exactly nine Python source/test paths.
+The current 18 exports would append exactly six to reach 24. Generic database
+`unavailable` maps to service unavailable with retained Cookie; only a known
+guard `invalid_session` clears. G17F changes no Python, persistence, migration,
+verifier, configuration, dependency, API, frontend, or WebExtension file, and
+G17G remains unapproved and unstarted.

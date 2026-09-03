@@ -856,3 +856,12 @@ post-close safe projection. G17E leaves SessionSvc-1/2A/2B behavior intact and
 uncomposed, adds no FastAPI/Cookie/browser edge, and does not rewrite G16X's
 decision-time Outcome B or private-proof boundary. SessionSvc-3B/3C remain
 future.
+
+## 39. Later G17F SessionSvc-3B contract-freeze relationship
+
+[G17F](phase_6g_g17f_session_rotation_contract_freeze.md) later freezes
+SessionSvc-3B after the implemented SessionSvc-2A/2B and SessionSvc-3A
+foundations. One same-package private guard material path preserves proof and
+digest confidentiality while T2 proves exact codec identity and C1 keeps new-c1
+issuance guard-owned. The future bounded runtime remains unapproved and adds no
+BFF, browser Cookie transport, OIDC/Auth0, database, or current FastAPI edge.

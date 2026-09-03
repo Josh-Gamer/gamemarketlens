@@ -339,3 +339,13 @@ Public `authorize()` remains compatible and discards private material; future
 or a second current-session resolution. G17C remains **Closed and unchanged**;
 this direction is neither a correction nor a hardening slice. Future 3A uses the
 public current-session service and does not modify the guard.
+
+## 19. Later G17F SessionSvc-3B private guard contract
+
+[G17F](phase_6g_g17f_session_rotation_contract_freeze.md) later exactizes the
+prospective private extension for future G17G: one repr-suppressed authorization
+material record, one authoritative private authorization path, one exact token-
+codec identity predicate, and one guard-owned replacement-c1 issuer. Public
+`authorize()` retains its signature and delegates once to the same path. Every
+shipped G17C behavior remains unchanged, and G17F adds no runtime, BFF, Cookie,
+database, or API composition.

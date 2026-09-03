@@ -1290,3 +1290,13 @@ CurrentSessionService may perform its existing touch; the inventory read itself
 is explicitly rolled back and adds no mutation, commit, or audit. G16H's Auth0/
 OIDC, SameSite, Cookie/CSRF, BFF, and React sequence remains future. G17E is
 uncomposed and creates no current-application edge.
+
+## Later G17F SessionSvc-3B contract-freeze relationship
+
+[G17F](phase_6g_g17f_session_rotation_contract_freeze.md) later freezes the
+provider-neutral rotation-service contract without composing browser transport.
+It preserves G16H's clear-on-known-terminal and retain-on-generic-or-transient
+semantics: guard `invalid_session` clears, while the rotation function's generic
+`unavailable` retains because it may represent a later lawful touch rather than
+terminal Cookie invalidity. No second resolution or lifecycle oracle is added.
+Auth0/OIDC, Cookie serialization, BFF, and React remain future.
