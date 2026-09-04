@@ -12,6 +12,7 @@ import httpx
 import pytest
 
 import game_market_intel.authentication as authentication
+import game_market_intel.authentication.oidc_provider as oidc_provider
 from game_market_intel.authentication.oidc_authorization import (
     OidcAuthorizationAdaptationOutcome,
 )
@@ -24,11 +25,18 @@ from game_market_intel.authentication.oidc_initiation import (
     OidcAuthorizationRequestIntent,
     OidcInitiationProviderConfiguration,
 )
+from game_market_intel.authentication.oidc_jwt import (
+    OidcProviderClaimPolicy,
+    OidcValidatedIdTokenClaims,
+)
 from game_market_intel.authentication.oidc_provider import (
+    OidcAuthorizationCodeExchangeRequest,
     OidcDiscoveryPreflightResult,
     OidcJwkSelectionResult,
     OidcProtocolOutcome,
     OidcProviderProtocolAdapter,
+    OidcTokenClientCredential,
+    OidcTokenExchangeResult,
 )
 
 _ISSUER = "https://issuer.example"
@@ -123,6 +131,31 @@ def _adapter(
             wall_clock=used_clock.wall,
             monotonic_clock=used_clock.mono,
             transport=handler,
+        ),
+        used_clock,
+    )
+
+
+def _full_adapter(
+    handler: httpx.AsyncBaseTransport | httpx.MockTransport,
+    clock: _Clock | None = None,
+    *,
+    configuration: OidcInitiationProviderConfiguration = _CONFIGURATION,
+    credential: OidcTokenClientCredential | None = None,
+    claim_policy: OidcProviderClaimPolicy | None = None,
+) -> tuple[OidcProviderProtocolAdapter, _Clock]:
+    used_clock = clock or _Clock()
+    return (
+        OidcProviderProtocolAdapter(
+            provider_configuration=configuration,
+            endpoint_origin_policy=_POLICY,
+            wall_clock=used_clock.wall,
+            monotonic_clock=used_clock.mono,
+            transport=handler,
+            token_client_credential=credential
+            or OidcTokenClientCredential(configuration.client_identity, "secret"),
+            provider_claim_policy=claim_policy
+            or OidcProviderClaimPolicy(validator=lambda _claims: True),
         ),
         used_clock,
     )
@@ -563,4 +596,510 @@ def test_runtime_two_names_are_absent_from_package_root() -> None:
         "OidcDiscoveryPreflightResult",
         "OidcJwkSelectionResult",
         "OidcProviderProtocolAdapter",
+    }.intersection(authentication.__all__)
+
+
+def _fake_id_token(kid: str = "key-1") -> str:
+    return ".".join(
+        base64.urlsafe_b64encode(value).rstrip(b"=").decode()
+        for value in (
+            json.dumps({"alg": "RS256", "kid": kid, "typ": "JWT"}).encode(),
+            json.dumps({"private": True}).encode(),
+            b"s" * 256,
+        )
+    )
+
+
+def _token_response(
+    *,
+    status: int = 200,
+    body: dict[str, object] | bytes | None = None,
+    content_type: str = "application/json",
+) -> httpx.Response:
+    value = (
+        {
+            "access_token": "access-token",
+            "token_type": "Bearer",
+            "id_token": _fake_id_token(),
+        }
+        if body is None
+        else body
+    )
+    content = (
+        value
+        if type(value) is bytes
+        else json.dumps(value, separators=(",", ":")).encode()
+    )
+    return httpx.Response(
+        status, headers={"Content-Type": content_type}, content=content
+    )
+
+
+def test_runtime_two_b_records_fields_validation_matrices_and_redaction() -> None:
+    assert [field.name for field in fields(OidcTokenClientCredential)] == [
+        "client_identity",
+        "client_secret",
+    ]
+    assert [field.name for field in fields(OidcAuthorizationCodeExchangeRequest)] == [
+        "authorization_code",
+        "pkce_verifier",
+    ]
+    assert [field.name for field in fields(OidcTokenExchangeResult)] == [
+        "outcome",
+        "validated_claims",
+    ]
+    credential = OidcTokenClientCredential("client-id", "private secret")
+    request = OidcAuthorizationCodeExchangeRequest("code", _WIRE)
+    claims = OidcValidatedIdTokenClaims(
+        _ISSUER, "subject", "person@example.test", _WIRE
+    )
+    success = OidcTokenExchangeResult(OidcProtocolOutcome.AVAILABLE, claims)
+    assert not hasattr(credential, "__dict__")
+    assert not hasattr(request, "__dict__")
+    assert not hasattr(success, "__dict__")
+    assert repr(credential) == "<OidcTokenClientCredential redacted>"
+    assert repr(request) == "<OidcAuthorizationCodeExchangeRequest redacted>"
+    assert repr(success) == "<OidcTokenExchangeResult redacted>"
+    for value in (credential, request, success):
+        with pytest.raises((FrozenInstanceError, AttributeError, TypeError)):
+            setattr(value, "private", "changed")
+    for outcome in OidcProtocolOutcome:
+        if outcome is OidcProtocolOutcome.AVAILABLE:
+            with pytest.raises(ValueError):
+                OidcTokenExchangeResult(outcome, None)
+        else:
+            assert OidcTokenExchangeResult(outcome, None).validated_claims is None
+            with pytest.raises(ValueError):
+                OidcTokenExchangeResult(outcome, claims)
+
+
+@pytest.mark.parametrize(
+    "values",
+    [
+        ("", "secret"),
+        (" client", "secret"),
+        ("client ", "secret"),
+        ("client", ""),
+        ("client", "bad\x00secret"),
+        ("client", "x" * 4097),
+    ],
+)
+def test_token_credential_validation_is_value_free(values: tuple[str, str]) -> None:
+    with pytest.raises(
+        ValueError, match="^invalid OIDC token exchange input$"
+    ) as error:
+        OidcTokenClientCredential(*values)
+    assert all(value not in repr(error.value) for value in values if value)
+
+
+@pytest.mark.parametrize(
+    "values",
+    [
+        ("", _WIRE),
+        ("bad code", _WIRE),
+        ('bad"code', _WIRE),
+        ("bad\\code", _WIRE),
+        ("é", _WIRE),
+        ("code", ""),
+        ("code", _WIRE + "="),
+        ("code", "A" * 42),
+    ],
+)
+def test_exchange_request_validation_is_value_free(values: tuple[str, str]) -> None:
+    with pytest.raises(ValueError, match="^invalid OIDC token exchange input$"):
+        OidcAuthorizationCodeExchangeRequest(*values)
+
+
+def test_extended_constructor_modes_dependencies_and_zero_hidden_work() -> None:
+    calls = 0
+    policy_calls = 0
+
+    def handler(_request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        raise AssertionError
+
+    def policy(_claims: object) -> bool:
+        nonlocal policy_calls
+        policy_calls += 1
+        return True
+
+    transport = httpx.MockTransport(handler)
+    metadata_adapter, metadata_clock = _adapter(transport)
+    full_adapter, full_clock = _full_adapter(
+        transport,
+        claim_policy=OidcProviderClaimPolicy(validator=policy),
+    )
+    assert calls == policy_calls == 0
+    assert metadata_clock.wall_calls == metadata_clock.mono_calls == 0
+    assert full_clock.wall_calls == full_clock.mono_calls == 0
+    asyncio.run(metadata_adapter.aclose())
+    asyncio.run(full_adapter.aclose())
+    with pytest.raises(ValueError):
+        OidcProviderProtocolAdapter(
+            provider_configuration=_CONFIGURATION,
+            endpoint_origin_policy=_POLICY,
+            wall_clock=_Clock().wall,
+            monotonic_clock=_Clock().mono,
+            token_client_credential=OidcTokenClientCredential("client-id", "secret"),
+        )
+    with pytest.raises(ValueError):
+        OidcProviderProtocolAdapter(
+            provider_configuration=_CONFIGURATION,
+            endpoint_origin_policy=_POLICY,
+            wall_clock=_Clock().wall,
+            monotonic_clock=_Clock().mono,
+            provider_claim_policy=OidcProviderClaimPolicy(
+                validator=lambda _claims: True
+            ),
+        )
+    with pytest.raises(ValueError):
+        OidcProviderProtocolAdapter(
+            provider_configuration=_CONFIGURATION,
+            endpoint_origin_policy=_POLICY,
+            wall_clock=_Clock().wall,
+            monotonic_clock=_Clock().mono,
+            token_client_credential=cast(OidcTokenClientCredential, object()),
+            provider_claim_policy=OidcProviderClaimPolicy(
+                validator=lambda _claims: True
+            ),
+        )
+    with pytest.raises(ValueError):
+        OidcProviderProtocolAdapter(
+            provider_configuration=_CONFIGURATION,
+            endpoint_origin_policy=_POLICY,
+            wall_clock=_Clock().wall,
+            monotonic_clock=_Clock().mono,
+            token_client_credential=OidcTokenClientCredential("client-id", "secret"),
+            provider_claim_policy=cast(OidcProviderClaimPolicy, object()),
+        )
+    with pytest.raises(ValueError):
+        OidcProviderProtocolAdapter(
+            provider_configuration=_CONFIGURATION,
+            endpoint_origin_policy=_POLICY,
+            wall_clock=_Clock().wall,
+            monotonic_clock=_Clock().mono,
+            token_client_credential=OidcTokenClientCredential("other", "secret"),
+            provider_claim_policy=OidcProviderClaimPolicy(
+                validator=lambda _claims: True
+            ),
+        )
+
+
+def test_metadata_only_and_post_close_exchange_perform_zero_network() -> None:
+    calls = 0
+
+    def handler(_request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        raise AssertionError
+
+    async def run() -> None:
+        metadata_adapter, _clock = _adapter(httpx.MockTransport(handler))
+        request = OidcAuthorizationCodeExchangeRequest("code", _WIRE)
+        assert (
+            await metadata_adapter.exchange_authorization_code(request)
+        ).outcome is OidcProtocolOutcome.CONFIGURATION_UNAVAILABLE
+        await metadata_adapter.aclose()
+        assert (
+            await metadata_adapter.exchange_authorization_code(request)
+        ).outcome is OidcProtocolOutcome.CONFIGURATION_UNAVAILABLE
+
+        full_adapter, _clock = _full_adapter(httpx.MockTransport(handler))
+        await full_adapter.aclose()
+        assert (
+            await full_adapter.exchange_authorization_code(request)
+        ).outcome is OidcProtocolOutcome.CONFIGURATION_UNAVAILABLE
+
+    asyncio.run(run())
+    assert calls == 0
+
+
+def test_wrong_exchange_request_type_fails_before_hidden_work() -> None:
+    adapter, clock = _full_adapter(
+        httpx.MockTransport(lambda _request: pytest.fail("network"))
+    )
+    with pytest.raises(ValueError, match="^invalid OIDC token exchange input$"):
+        asyncio.run(
+            adapter.exchange_authorization_code(
+                cast(OidcAuthorizationCodeExchangeRequest, object())
+            )
+        )
+    assert clock.wall_calls == clock.mono_calls == 0
+    asyncio.run(adapter.aclose())
+
+
+def test_exact_basic_header_form_order_single_snapshot_and_success_mapping(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    configuration = OidcInitiationProviderConfiguration(
+        _ISSUER,
+        "client +:ü",
+        "https://client.example/callback?fixed=one",
+        ("openid", "email"),
+    )
+    credential = OidcTokenClientCredential("client +:ü", "sëcret +:value")
+    requests: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requests.append(request)
+        if request.url.path.endswith("openid-configuration"):
+            response = httpx.Response(
+                200,
+                headers={"Content-Type": "application/json"},
+                content=_discovery().replace(b'"client-id"', b'"client +:u"'),
+                request=request,
+            )
+        elif request.url.path == "/token":
+            response = _token_response()
+            response.request = request
+        else:
+            response = httpx.Response(
+                200,
+                headers={"Content-Type": "application/json"},
+                content=_jwks(),
+                request=request,
+            )
+        return response
+
+    expected_claims = OidcValidatedIdTokenClaims(
+        _ISSUER, "subject", "person@example.test", _WIRE
+    )
+    validation_calls = 0
+
+    def validate(*_args: object, **_kwargs: object) -> OidcValidatedIdTokenClaims:
+        nonlocal validation_calls
+        validation_calls += 1
+        return expected_claims
+
+    monkeypatch.setattr(oidc_provider, "_validate_preparsed_oidc_id_token", validate)
+
+    async def run() -> None:
+        adapter, _clock = _full_adapter(
+            httpx.MockTransport(handler),
+            configuration=configuration,
+            credential=credential,
+        )
+        result = await adapter.exchange_authorization_code(
+            OidcAuthorizationCodeExchangeRequest("code+value", _WIRE)
+        )
+        assert result == OidcTokenExchangeResult(
+            OidcProtocolOutcome.AVAILABLE, expected_claims
+        )
+        assert not hasattr(adapter, "access_token")
+        assert not hasattr(adapter, "refresh_token")
+        await adapter.aclose()
+
+    asyncio.run(run())
+    token_requests = [request for request in requests if request.url.path == "/token"]
+    assert len(token_requests) == validation_calls == 1
+    token_request = token_requests[0]
+    encoded_identity = "client+%2B%3A%C3%BC"
+    encoded_secret = "s%C3%ABcret+%2B%3Avalue"
+    expected_basic = base64.b64encode(
+        f"{encoded_identity}:{encoded_secret}".encode()
+    ).decode()
+    owned_header_names = {
+        "accept",
+        "accept-encoding",
+        "user-agent",
+        "content-type",
+        "authorization",
+    }
+    assert [
+        name for name in token_request.headers.keys() if name in owned_header_names
+    ] == [
+        "accept",
+        "accept-encoding",
+        "user-agent",
+        "content-type",
+        "authorization",
+    ]
+    assert token_request.headers["Authorization"] == f"Basic {expected_basic}"
+    body = token_request.content.decode()
+    assert body.split("&") == [
+        "grant_type=authorization_code",
+        "code=code%2Bvalue",
+        "redirect_uri=https%3A%2F%2Fclient.example%2Fcallback%3Ffixed%3Done",
+        f"code_verifier={_WIRE}",
+    ]
+    assert credential.client_secret not in body
+    assert "\r" not in expected_basic and "\n" not in expected_basic
+    assert [request.url.path for request in requests].count(
+        "/.well-known/openid-configuration"
+    ) == 1
+
+
+@pytest.mark.parametrize(
+    ("response", "expected"),
+    [
+        (httpx.Response(408), OidcProtocolOutcome.PROVIDER_UNAVAILABLE),
+        (httpx.Response(429), OidcProtocolOutcome.PROVIDER_UNAVAILABLE),
+        (httpx.Response(500), OidcProtocolOutcome.PROVIDER_UNAVAILABLE),
+        (httpx.Response(503), OidcProtocolOutcome.PROVIDER_UNAVAILABLE),
+        (httpx.Response(401), OidcProtocolOutcome.CONFIGURATION_UNAVAILABLE),
+        (httpx.Response(404), OidcProtocolOutcome.CONFIGURATION_UNAVAILABLE),
+        (httpx.Response(405), OidcProtocolOutcome.CONFIGURATION_UNAVAILABLE),
+        (httpx.Response(302), OidcProtocolOutcome.CONFIGURATION_UNAVAILABLE),
+        (
+            _token_response(
+                status=400,
+                body={"error": "invalid_client", "error_description": "private"},
+            ),
+            OidcProtocolOutcome.CONFIGURATION_UNAVAILABLE,
+        ),
+        (
+            _token_response(status=400, body={"error": "invalid_grant"}),
+            OidcProtocolOutcome.PROVIDER_REJECTED,
+        ),
+        (
+            _token_response(
+                status=400,
+                body={"error": "temporarily_unavailable"},
+            ),
+            OidcProtocolOutcome.PROVIDER_REJECTED,
+        ),
+        (
+            _token_response(status=418, body={"error": "temporarily_unavailable"}),
+            OidcProtocolOutcome.PROVIDER_REJECTED,
+        ),
+        (
+            _token_response(status=400, body={"error": "bad\\error"}),
+            OidcProtocolOutcome.TOKEN_VALIDATION_FAILED,
+        ),
+        (
+            _token_response(
+                status=400,
+                body={"error": "invalid_grant", "error_uri": "https://error.test/#"},
+            ),
+            OidcProtocolOutcome.TOKEN_VALIDATION_FAILED,
+        ),
+        (
+            _token_response(
+                status=400,
+                body={
+                    "error": "invalid_grant",
+                    "error_uri": "https://error.test:not-a-port/path",
+                },
+            ),
+            OidcProtocolOutcome.TOKEN_VALIDATION_FAILED,
+        ),
+        (
+            _token_response(status=201),
+            OidcProtocolOutcome.TOKEN_VALIDATION_FAILED,
+        ),
+        (
+            _token_response(status=199),
+            OidcProtocolOutcome.TOKEN_VALIDATION_FAILED,
+        ),
+        (
+            _token_response(status=299),
+            OidcProtocolOutcome.TOKEN_VALIDATION_FAILED,
+        ),
+        (
+            _token_response(status=600),
+            OidcProtocolOutcome.TOKEN_VALIDATION_FAILED,
+        ),
+        (
+            httpx.Response(
+                200,
+                headers={
+                    "Content-Type": "application/json",
+                    "Content-Encoding": "gzip",
+                },
+                content=b"",
+            ),
+            OidcProtocolOutcome.CONFIGURATION_UNAVAILABLE,
+        ),
+        (
+            _token_response(body=b"not-json"),
+            OidcProtocolOutcome.TOKEN_VALIDATION_FAILED,
+        ),
+        (
+            _token_response(content_type="text/plain"),
+            OidcProtocolOutcome.CONFIGURATION_UNAVAILABLE,
+        ),
+    ],
+)
+def test_token_http_and_error_outcome_matrix(
+    response: httpx.Response,
+    expected: OidcProtocolOutcome,
+) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path.endswith("openid-configuration"):
+            return httpx.Response(
+                200,
+                headers={"Content-Type": "application/json"},
+                content=_discovery(),
+                request=request,
+            )
+        response.request = request
+        return response
+
+    async def run() -> None:
+        adapter, _clock = _full_adapter(httpx.MockTransport(handler))
+        result = await adapter.exchange_authorization_code(
+            OidcAuthorizationCodeExchangeRequest("code", _WIRE)
+        )
+        assert result.outcome is expected and result.validated_claims is None
+        await adapter.aclose()
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"access_token": None},
+        {"token_type": None},
+        {"id_token": None},
+        {"error": "invalid_grant"},
+        {"access_token": ""},
+        {"token_type": "Basic"},
+        {"refresh_token": "bad value"},
+        {"expires_in": True},
+        {"expires_in": -1},
+        {"scope": "openid  email"},
+        {"scope": "openid openid"},
+    ],
+)
+def test_token_success_shape_rejection(change: dict[str, object]) -> None:
+    body: dict[str, object] = {
+        "access_token": "access-token",
+        "token_type": "bearer",
+        "id_token": _fake_id_token(),
+    }
+    body.update(change)
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        response = (
+            httpx.Response(
+                200,
+                headers={"Content-Type": "application/json"},
+                content=_discovery(),
+            )
+            if request.url.path.endswith("openid-configuration")
+            else _token_response(body=body)
+        )
+        response.request = request
+        return response
+
+    async def run() -> None:
+        adapter, _clock = _full_adapter(httpx.MockTransport(handler))
+        result = await adapter.exchange_authorization_code(
+            OidcAuthorizationCodeExchangeRequest("code", _WIRE)
+        )
+        assert result.outcome is OidcProtocolOutcome.TOKEN_VALIDATION_FAILED
+        await adapter.aclose()
+
+    asyncio.run(run())
+
+
+def test_runtime_two_b_names_are_absent_from_package_root() -> None:
+    assert not {
+        "OidcTokenClientCredential",
+        "OidcAuthorizationCodeExchangeRequest",
+        "OidcTokenExchangeResult",
+        "OidcProviderClaimPolicy",
+        "OidcValidatedIdTokenClaims",
     }.intersection(authentication.__all__)

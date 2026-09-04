@@ -3071,3 +3071,18 @@ provider requests. G17M adds no dependency, migration, configuration, API,
 Cookie/header transport, frontend, WebExtension, token exchange, JWT validation,
 Auth0, or current filesystem-backed 30/30 application change. G17N remains
 planned by G17L but unimplemented and requires separate approval.
+
+## Phase 6G-G17N OIDC token-validation runtime relationship
+
+[Phase 6G-G17N](docs/phase_6g_g17n_oidc_token_validation_runtime_foundation.md)
+later implements and accepts G17L's exact Runtime-2B slice. It adds only the
+bounded PyJWT dependency, confidential `client_secret_basic` authorization-code
+exchange, strict compact-JWS preprocessing, validated local RSA-key construction,
+fixed-RS256 verification, exact parser-differential closure, standard and frozen
+extension-claim validation, and a provider-neutral policy seam. Runtime 2B reuses
+G17M's single HTTP client and captured discovery/JWKS metadata, remains direct-
+module-only, uncomposed, and not user-facing, and is accepted with MockTransport
+and ephemeral local RSA keys with zero live provider calls. It adds no provider
+configuration, route, Cookie/header transport, callback consume, nonce-digest
+binding, AuthDB handoff, migration, Auth0 provisioning, frontend, WebExtension,
+or current filesystem-backed 30-operation/30-capability application change.

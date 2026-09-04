@@ -1394,3 +1394,16 @@ an actual redirect/Cookie/header. Runtime 2A remains uncomposed and not user-
 facing; acceptance uses MockTransport with zero live provider requests. G16H's
 provider selection, future Cookie attributes, CSRF order, account lifecycle,
 abuse controls, and Gates remain unchanged.
+
+## Later G17N OIDC token-validation runtime relationship
+
+[G17N](phase_6g_g17n_oidc_token_validation_runtime_foundation.md) later
+implements and accepts G17L Runtime 2B without turning this planning document's
+Auth0 selection into current composition. Provider-neutral confidential code
+exchange, strict compact-JWS parsing, fixed-RS256 verification, E2 raw verified-
+email staging, N2 nonce shape staging, optional hash validation, and a pure
+provider extension-policy seam are now available only through direct-module
+construction. Acceptance remains synthetic and offline. No Auth0 tenant,
+application, Action, live endpoint, production client secret, callback consume,
+nonce-digest binding, authentication Cookie, FastAPI BFF, account mutation, or
+React lifecycle is created by G17N.

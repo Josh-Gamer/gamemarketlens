@@ -337,3 +337,18 @@ and package-root exports remain unchanged; PyJWT and idna are not added. Runtime
 2A remains uncomposed and not user-facing, Runtime 2B is unimplemented, and
 FastAPI remains the filesystem-backed 30/30 application. See the
 [G17M runtime authority](../docs/phase_6g_g17m_oidc_protocol_metadata_runtime_foundation.md).
+
+## Phase 6G-G17N current relationship
+
+G17N extends the direct-only provider adapter with the separately approved
+Runtime-2B mode. `oidc_jwt.py` owns strict compact-JWS preprocessing, local RSA
+key construction, one fixed-RS256 PyJWT `decode_complete` verification, exact
+strict/PyJWT parser comparison, bounded claim validation, and the deep-frozen
+provider-policy seam. `oidc_provider.py` owns the confidential
+`client_secret_basic` token request, strict success/error parsing, and closed
+five-outcome result. The package root remains exactly 28 ordered exports and no
+new full-equality owner is added. Runtime 2B is uncomposed and accepted with
+MockTransport and ephemeral keys only; there is no live provider call, route,
+Cookie/header transport, callback, AuthDB handoff, migration, provider config,
+frontend, or change to the filesystem-backed 30/30 application. See the
+[G17N runtime authority](../docs/phase_6g_g17n_oidc_token_validation_runtime_foundation.md).

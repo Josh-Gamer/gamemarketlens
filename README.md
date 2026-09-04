@@ -954,3 +954,19 @@ redirect or Cookie/header transport, token exchange, JWT validation, callback,
 Auth0 adapter, dependency or database change, or PostgreSQL startup composition;
 the shipped application remains filesystem-backed at 30/30. See the
 [G17M runtime authority](docs/phase_6g_g17m_oidc_protocol_metadata_runtime_foundation.md).
+
+## Phase 6G-G17N current relationship
+
+G17N now implements and accepts the provider-neutral OIDC Runtime-2B token-
+validation foundation frozen by G17L. The existing G17M adapter can, only when
+explicitly constructed in full-protocol mode, perform one confidential
+`client_secret_basic` code exchange, strictly parse a compact JWS, select a
+validated local RSA key, verify exactly RS256 with PyJWT, validate bounded OIDC
+claims and optional token/code hashes, and return a four-field redacted claims
+projection after a pure provider-claim policy accepts. The runtime is uncomposed
+and not user-facing; acceptance uses MockTransport and ephemeral local RSA keys
+and makes zero live provider calls. There is still no auth route, actual redirect
+or Cookie/header transport, callback consume, nonce-digest binding, AuthDB-2
+handoff, Auth0 adapter, database change, or PostgreSQL startup composition. The
+shipped application remains filesystem-backed at 30/30. See the
+[G17N runtime authority](docs/phase_6g_g17n_oidc_token_validation_runtime_foundation.md).

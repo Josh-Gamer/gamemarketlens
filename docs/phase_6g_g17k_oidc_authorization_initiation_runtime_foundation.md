@@ -246,3 +246,15 @@ boundaries. Discovery/JWKS network capability remains uncomposed and was accepte
 with MockTransport and zero live provider requests. No actual redirect, Cookie/
 header transport, token exchange, JWT validation, callback, AuthDB-2 handoff,
 Auth0 adapter, migration, dependency, or 30/30 application change is introduced.
+
+## 10. Later G17N Runtime-2B relationship
+
+[G17N](phase_6g_g17n_oidc_token_validation_runtime_foundation.md) later
+implements and accepts G17L's Runtime-2B protocol work. It deliberately receives
+only a validated authorization code and PKCE verifier, not G17K's transaction
+HMAC key, K2 Cookie, nonce digest, or AuthDB attempt. It performs confidential
+exchange and validates the returned ID token, including nonce shape but not
+transaction binding. G17K's initiation wire, HMAC/PKCE sealing, AuthDB-1 create,
+UoW, ambiguity, and private-intent contracts remain unchanged. Runtime 3 must
+later consume the attempt, unseal PKCE, compare the nonce digest, and bind the
+two foundations before any Runtime-4 account handoff.

@@ -317,3 +317,18 @@ actual redirect/Cookie/header transport, React account/session UX, AuthDB-4,
 report/project PostgreSQL, filesystem migration, selected-source runtime,
 hosted deployment, Gate 2, tag, or Release action was authorized by
 Phase 6G-G17M.
+
+## 15. Later G17N Runtime-2B implementation relationship
+
+[G17N](phase_6g_g17n_oidc_token_validation_runtime_foundation.md) later
+receives separate approval and extends this same façade with the exact G17L
+Runtime-2B pair of confidential credential and provider policy. Metadata-only
+construction and all Runtime-2A public behavior remain compatible. Full-protocol
+exchange reuses the exact owned HTTP client and one discovery snapshot, performs
+one token POST, strict-parses the result and compact JWS, selects a validated JWK
+through the existing cache/refresh path, and completes one fixed-RS256 PyJWT
+verification plus bounded claims/hash/policy validation. G17N acceptance uses
+MockTransport and ephemeral local RSA keys and makes zero live provider calls.
+The combined Runtime-2 foundation remains uncomposed and adds no route, actual
+redirect/Cookie/header transport, callback consume, nonce-digest binding, AuthDB
+handoff, Auth0 provisioning, database change, or 30/30 application edge.

@@ -742,3 +742,17 @@ live provider requests. G17N Runtime 2B remains exactly planned here but
 unimplemented and separately approved. Runtime 3 callback, Runtime 4 handoff,
 Auth0 provisioning, BFF transport, and the shipped filesystem-backed 30/30
 application remain unchanged.
+
+## 34. Later G17N Runtime-2B implementation relationship
+
+[G17N](phase_6g_g17n_oidc_token_validation_runtime_foundation.md) later
+receives separate approval and implements this document's exact Runtime-2B
+slice. The implementation preserves C1 `client_secret_basic`, J1 strict parser
+authority plus one PyJWT `decode_complete` differential, fixed RS256, the exact
+trusted audience, 255-ASCII subject, E2 raw verified email, N2 nonce staging,
+X1 optional hash validation, and P1 pure provider-policy seam. It reuses the
+single G17M HTTP/cache lifecycle and captured metadata, remains uncomposed and
+not user-facing, and passes zero-live-network MockTransport/ephemeral-RSA
+acceptance. Runtime 3 callback consume and nonce-digest binding, Runtime 4 account
+handoff, Auth0 provisioning, BFF/Cookie transport, and the shipped filesystem-
+backed 30/30 application remain unchanged.

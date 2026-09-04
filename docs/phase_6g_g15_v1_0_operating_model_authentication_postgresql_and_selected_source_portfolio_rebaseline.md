@@ -1086,3 +1086,15 @@ Auth0 selection, registration, PostgreSQL/filesystem-migration direction,
 selected-source ordering, hosted operations, or Gates. Runtime 2B, browser
 authentication, BFF transport, and hosted readiness remain future; the shipped
 application remains filesystem-backed 30/30.
+
+## Later G17N OIDC token-validation relationship
+
+[G17N](phase_6g_g17n_oidc_token_validation_runtime_foundation.md) later
+implements and accepts only G17L Runtime 2B: confidential code exchange, strict
+compact-JWS/JWK processing, fixed-RS256 PyJWT verification, bounded OIDC claim
+and token/code-hash validation, and a pure provider-claim policy seam. It reuses
+the G17M adapter lifecycle, remains uncomposed and not user-facing, and is
+accepted with MockTransport and ephemeral local keys with zero live provider
+requests. It does not compose Auth0, FastAPI, Cookie/header transport, callback
+consume, nonce binding, AuthDB activation/sign-in, PostgreSQL startup, or React;
+the shipped product remains filesystem-backed at exactly 30/30.

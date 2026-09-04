@@ -1034,3 +1034,15 @@ and a provider-neutral façade. The runtime remains direct-module-only,
 uncomposed, and not user-facing; MockTransport acceptance makes zero live
 provider requests. It adds no dependency and does not implement G17L Runtime 2B,
 callback binding, AuthDB-2 handoff, BFF transport, or Auth0 provisioning.
+
+## 32. Later G17N Runtime-2B implementation relationship
+
+[G17N](phase_6g_g17n_oidc_token_validation_runtime_foundation.md) later
+receives separate approval and completes the second half of G17L's Runtime-2
+family without changing this document's four-runtime decomposition. The bounded
+PyJWT dependency, confidential token POST, strict compact-JWS preprocessing,
+validated local RSA key, one fixed-RS256 verification, exact parser differential,
+bounded claims/hashes, and pure provider policy are accepted offline. G17N does
+not implement Runtime 3 callback consume/nonce-digest binding, Runtime 4 AuthDB-2
+handoff, FastAPI/Cookie transport, or Auth0 provisioning. Runtime 1 and Runtime 2
+remain separate uncomposed backend foundations.

@@ -2966,3 +2966,36 @@ single-flight, unknown-`kid` forced refresh, and 2,048..8,192-bit local RSA
 policy are bounded. The application does not construct this adapter: there is no
 route, actual redirect/Cookie transport, token exchange, JWT validation, Auth0
 adapter, database change, or filesystem-backed 30/30 composition change.
+
+## Phase 6G-G17N provider-neutral token-validation runtime
+
+G17N implements G17L Runtime 2B by extending the same uncomposed protocol
+adapter. Full-protocol construction injects one immutable confidential-client
+credential and one pure claim policy; metadata-only G17M construction remains
+lawful and cannot exchange a code.
+
+```mermaid
+flowchart LR
+    CALLER["future explicit caller / not composed"] --> ADAPTER["G17M/G17N protocol adapter"]
+    ADAPTER --> DISC["one captured discovery snapshot"]
+    DISC --> TOKEN["one confidential token POST"]
+    TOKEN --> STRICT["strict JSON + compact-JWS parse"]
+    STRICT --> JWKS["validated local JWK selection"]
+    JWKS --> RS256["one fixed-RS256 PyJWT verification"]
+    RS256 --> CLAIMS["standard/hash validation"]
+    CLAIMS --> POLICY["deep-frozen provider policy"]
+    POLICY --> RESULT["redacted four-field claims result"]
+    RESULT --> STOP["no callback / Cookie / AuthDB handoff"]
+```
+
+The token request uses independently form-encoded client identity and secret in
+one bounded Basic header; the secret is never a form field. Strict repository
+JSON remains semantic authority and must exactly match PyJWT's verified header,
+payload, and signature. Only local validated RSA material and exactly RS256 are
+accepted. Issuer, one trusted audience, optional `azp`, NumericDate bounds,
+255-ASCII subject, E2 raw verified email, N2 nonce shape, optional `auth_time`/
+`amr`, and present `at_hash`/`c_hash` are validated before the policy sees a
+deep-frozen payload. Runtime 2B remains direct-module-only, uncomposed, and not
+user-facing. It adds no current API edge, database edge, provider configuration,
+actual redirect/Cookie/header transport, callback consume, nonce-digest binding,
+Auth0 provisioning, or change to the filesystem-backed 30/30 application.
