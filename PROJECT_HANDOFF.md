@@ -10,6 +10,105 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G17N.1 — OIDC Runtime-2B RSA Signature-Wire and Repository-Authority Identity Alignment
+
+Phase 6G-G17N.1 is **Closed — bounded correction accepted, with no new
+primary capability**. The independent post-G17N review reproduced a **Valid
+Fail — blocking provider-neutral correctness issue**: the old 1,024-character /
+768-byte signature wire failed closed for a legal 8,192-bit RSA signature even
+though JWK admission allowed 2,048..8,192 bits. The approved S1 correction
+widens only the signature wire to 1,366 encoded characters / 1,024 decoded
+bytes, preserves the 8,192-bit JWK maximum and 32,768-byte total compact-token
+cap, and keeps every verification and claim invariant unchanged.
+
+The slice started from pushed G17N status
+`104e7f0b2be5f306b6c533e36527be316da379f4`, title
+`docs: record Phase 6G-G17N push status`, tree
+`d3cef2c05a97cdc18d936567b939e7f941b2dddb`, and sole parent G17N material
+`e59e92d5681a834d1bfc1abc155f881d77860295`. Native, direct-remote, and
+GitHub authority agreed at preflight with ahead/behind `0/0`; all four
+worktrees were clean and operation-free, all five frozen starting blobs
+matched, and the G17N.1 path, local/remote branch, and associated PR were
+absent before the local-only task branch was created.
+
+G17N.1 also corrects the bounded G17N prose transcription of the G17M material
+tree. The authoritative G17M material is
+`4529f6413735a8078b00f88787b32275a51e96dc`, title
+`feat: add OIDC protocol metadata adapter`, tree
+`93be8ce0d4e77abc97c5c9b2741bba513ff69b83`, and sole parent
+`bac0b7a0d8ae920da706a612a2516784d0f1f6e8`. Git ancestry and the original
+G17M scope were never affected.
+
+The material commit is
+`8016db16e52c0b3cda2b481026dce28ba068b099`, title
+`fix: align OIDC RSA signature wire limits`, tree
+`763e6d2820a247e0c63019480b6814c4a7553ddc`, and sole parent the starting
+authority. It changes exactly six approved paths with `396/19`: two numeric
+production limits; corrected unit and MockTransport integration proofs; the
+G17L and G17N authority corrections; and the new G17N.1 authority. There are
+no other path, dependency, mode, rename, deletion, binary, private-key, or
+checked-in test-key changes.
+
+The former 8,192-bit unit workaround that mutated the parsed record is removed.
+The production parser now proves 4,096-bit 512-byte / 683-character and
+8,192-bit 1,024-byte / 1,366-character acceptance and 1,025-byte /
+1,367-character rejection. A module-scoped ephemeral 8,192-bit private key
+produces one real RS256 token that traverses discovery, token, and JWKS exactly
+once each through MockTransport, with one RSA construction, one
+`decode_complete`, zero retry/UserInfo/live network, and no bearer material in
+the typed result.
+
+Ruff format/lint passed 308 files and strict mypy passed 287 files. The three
+Runtime-2B owners passed 233 tests: 125 JWT, 74 provider, and 34 integration.
+Runtime-2A, Runtime-1, five package/session owners, persistence/static owners,
+and nine Alembic owners passed 269, 178, 674, 237, and 60 tests respectively.
+FastAPI absent/unreachable-database preservation passed 2/2 at exact 30
+method/path operations and 30 health capabilities. Final independent clean and
+exact-seven-variable hostile full pytest each collected and passed 4,181 tests
+with the same 19 existing Starlette/AnyIO and Alembic warnings; one preliminary
+clean run additionally observed one non-failing existing Pydantic concurrency
+warning. Historical G17N counts remain historical and are not represented as
+G17N.1 execution evidence.
+
+Clean and hostile canonical Offline CLI each passed seven paths and eight
+inspected UTF-8/LF outputs with mock/fixture-only authority, active outbound
+guard, zero provider calls, and complete external-root cleanup. Source, scope,
+encoding, Markdown, relative-link, privacy, staged-diff, and protected-path
+checks passed. No skip, xfail, retry, worker reduction, timeout widening,
+assertion weakening, test deletion, or live request was used.
+
+The first main-only direct fast-forward pushed `104e7f0..8016db1`. Fresh native
+fetch, local `main`, `origin/main`, direct remote, and GitHub read-back agreed
+at material with ahead/behind `0/0`; GitHub comparison returned exactly the six
+approved paths and `396/19`. The remote feature branch and associated PR remain
+absent. This exact two-file status correction does not record its own future
+commit SHA.
+
+The current product remains filesystem-backed at exactly 30/30 with no auth
+route, Cookie, Runtime-2 composition, Auth0, or PostgreSQL startup composition.
+The database graph remains unchanged through `g16v0011`; authentication
+`__all__` remains exactly 28 ordered names with five complete equality owners.
+Real PostgreSQL runtime verification; frontend and WebExtension gates; browser,
+real Chrome, and native download; actual redirect/Set-Cookie; live discovery,
+JWKS, token exchange, and Auth0 token; Auth0 tenant/application/Action;
+Runtime-3 nonce binding; Runtime-4 handoff; hosted deployment; backup/restore/
+PITR; and Gate 2 were **OMITTED — NOT PASSED**.
+
+Fixed v0.9 remains annotated tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and latest published non-draft,
+non-prerelease, zero-asset Release 370723421, title
+`v0.9 — Provider-Neutral Game Research`. No PR, remote feature branch, merge
+commit, tag, Release, asset, latest-state, or repository-metadata action
+occurred.
+
+Phase 6G-G17O docs-only Runtime-3 contract freeze may now become eligible for a
+separate review and approval. G17O documentation delivery and Runtime-3
+implementation were not approved or started by G17N.1.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G17N — Provider-Neutral OIDC Confidential Token Exchange, JWK/JWS/RS256, and ID-Token Validation Runtime Foundation
 
 Phase 6G-G17N is **Closed**. G17M closure revalidated Pass with no correction,

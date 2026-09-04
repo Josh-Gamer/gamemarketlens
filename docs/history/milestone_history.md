@@ -29,6 +29,77 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G17N.1 delivered
+
+Phase 6G-G17N.1 is Closed as a bounded Runtime-2B correction with no new
+primary capability. Independent review reproduced a **Valid Fail**: the old
+1,024-character / 768-byte compact-signature wire failed closed for a legal
+8,192-bit RSA signature despite 2,048..8,192-bit JWK admission. The approved
+S1 correction changes only that wire to 1,366 encoded characters / 1,024
+decoded bytes, preserving the 32,768-byte total cap and all verification and
+claim behavior.
+
+The slice started from pushed G17N status
+`104e7f0b2be5f306b6c533e36527be316da379f4`, title
+`docs: record Phase 6G-G17N push status`, tree
+`d3cef2c05a97cdc18d936567b939e7f941b2dddb`, and sole parent G17N material
+`e59e92d5681a834d1bfc1abc155f881d77860295`. Native/direct/GitHub authority
+agreed at `0/0`; four worktrees were clean and operation-free; frozen blobs,
+future-path absence, and local/remote branch and PR checks passed. The corrected
+G17M material identity is commit
+`4529f6413735a8078b00f88787b32275a51e96dc`, tree
+`93be8ce0d4e77abc97c5c9b2741bba513ff69b83`, sole parent
+`bac0b7a0d8ae920da706a612a2516784d0f1f6e8`; the earlier prose transcription
+never affected Git ancestry or scope.
+
+Material `8016db16e52c0b3cda2b481026dce28ba068b099`, title
+`fix: align OIDC RSA signature wire limits`, tree
+`763e6d2820a247e0c63019480b6814c4a7553ddc`, sole parent the starting
+authority, changes exactly six approved paths and `396/19`. The production
+delta is exactly two numeric limits. Corrected unit coverage passes real parser
+wire at 4,096 and 8,192 bits and rejects 1,025 bytes / 1,367 characters. One
+ephemeral test-only 8,192-bit key produces a real RS256 token that traverses
+discovery/token/JWKS via MockTransport exactly once each, with one RSA
+construction, one decode, no retry/UserInfo/live network, and no bearer material
+in the result. No private key is serialized or checked in.
+
+Ruff passed 308 files and strict mypy passed 287. Runtime-2B owners passed 233
+tests: 125 JWT, 74 provider, and 34 integration. Runtime-2A, Runtime-1,
+package/session, persistence/static, and Alembic preservation passed 269, 178,
+674, 237, and 60 tests. FastAPI preservation passed 2/2 at exact 30/30. Final
+independent clean and exact-hostile full pytest each passed 4,181 tests with 19
+existing warnings; historical G17N evidence is not relabeled as G17N.1
+execution evidence.
+
+Clean/hostile Offline CLI each passed seven paths/eight outputs with fixture/
+mock-only authority, outbound guard, zero provider calls, and full cleanup.
+Source, scope, documentation, encoding, links, privacy, staged-diff, and
+protected-path checks passed without weakened tests. The first main-only direct
+fast-forward pushed `104e7f0..8016db1`; fresh native/direct/GitHub read-back
+agreed at material and `0/0`, and GitHub comparison returned exactly six paths
+and `396/19`. The remote feature branch and associated PR remained absent.
+This exact two-file status correction does not record its own future SHA.
+
+The product remains filesystem-backed at 30/30, the unchanged database head is
+`g16v0011`, and authentication remains 28 ordered exports with five equality
+owners. PostgreSQL runtime, frontend, WebExtension, browser/real Chrome,
+download, actual redirect/Set-Cookie, live provider/Auth0, Runtime-3/4, hosted
+deployment, backup/restore/PITR, and Gate 2 were **OMITTED — NOT PASSED**.
+
+Fixed v0.9 remains tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and latest published non-draft,
+non-prerelease, zero-asset Release 370723421 with unchanged title. No PR,
+remote feature branch, merge commit, tag, Release, asset, latest-state, or
+metadata action occurred.
+
+Phase 6G-G17O docs-only Runtime-3 contract freeze may now become eligible for a
+separate review and approval. G17O documentation delivery and Runtime-3
+implementation were not approved or started by G17N.1.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G17N delivered
 
 Phase 6G-G17N is Closed as the accepted, uncomposed, not-user-facing OIDC
