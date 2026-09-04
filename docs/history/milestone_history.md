@@ -29,6 +29,118 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G17Q delivered
+
+Phase 6G-G17Q is Closed as docs-only/planning-only provider-neutral Runtime-4
+exact-contract authority. It started from pushed G17P status
+`125c17ba055318039dc749e5fe97c105fbf9b57a`, title
+`docs: record Phase 6G-G17P push status`, tree
+`63a8493867572d4c0c0ee6569d7e7b77b7e6cb5b`, sole parent G17P material
+`008976048d42953a76fbbe10fe692fe20813e018`. Native/direct/GitHub preflight
+agreed with ahead/behind zero; seven worktrees were clean, expected blobs
+matched, and G17Q branch/PR/path authorities were absent. Independent G17P
+closure was Pass with no correction, hardening, or hidden blocker. Its runtime
+evidence remained historical and was not rerun.
+
+Outcome B reserves, without approving or starting, G17R normalization/security
+primitives followed by G17S pre-auth/AuthDB-2/session-credential orchestration.
+The exact `gmi_verified_email_v1` profile is
+`casefold(NFC(local))` with no second NFC plus canonical lowercase IDNA domain:
+direct `idna>=3.19,<3.20`, Unicode 17.0.0, UTS-46 nontransitional, STD3,
+strict IDNA2008 round trip, trailing-dot rejection, and semantic 254-byte
+maximum. Mutation fleets must share one Python/`unicodedata`/`idna`/table/
+profile generation; every change requires read-only byte-equality,
+no-new-collision, and conformance acceptance.
+
+K1 selects one dedicated auth-mutation HMAC epoch per observed time. The exact
+domains are:
+
+```text
+gmi.auth.lock.identity.v1
+gmi.auth.lock.normalized-email.v1
+gmi.auth.lock.user-session-set.v1
+gmi.auth.lock.session-digest.v1
+gmi.auth.activation-replay.v1
+gmi.auth.sign-in-session-replay.v2
+```
+
+Rotation is a quiesced homogeneous cutover; old key material is retained at
+least 25 hours, key IDs are never persisted, and emergency removal never falls
+back. Replay is discovered only after the database call and repeats all
+deterministic factories; there is no zero-factory replay, automatic retry, or
+secret recovery. R1 keeps absent-binding sign-in on sign-in with opaque expected
+IDs; S1 keeps existing-binding sign-up on activation; C1 publishes a private
+credential intent only after definite success commit and close. Pre-auth and
+mutation UoWs never overlap; unavailable commits, malformed rolls back, and
+ambiguity returns only no-oracle restart with no credential or retry.
+
+Reserved G17R owns exactly:
+
+```text
+backend/pyproject.toml
+backend/src/game_market_intel/authentication/identity_normalization.py
+backend/src/game_market_intel/authentication/auth_mutation_security.py
+backend/tests/unit/test_identity_normalization.py
+backend/tests/unit/test_auth_mutation_security.py
+```
+
+Reserved G17S owns exactly:
+
+```text
+backend/src/game_market_intel/authentication/oidc_handoff.py
+backend/tests/unit/test_oidc_handoff.py
+backend/tests/integration/test_oidc_authentication_handoff_postgresql.py
+```
+
+Material `1d35fbc57f30c529da066226965917440cfc7820`, title
+`docs: freeze OIDC authentication handoff contract`, tree
+`1b03370ae6a32fae3d1c3de0484c6c51df3eb7d7`, sole parent the starting
+authority, has exact per-path `additions/deletions`:
+
+```text
+14/0  AGENTS.md
+12/0  README.md
+31/0  backend/README.md
+19/4  docs/architecture.md
+28/0  docs/phase_6g_g15_v1_0_operating_model_authentication_postgresql_and_selected_source_portfolio_rebaseline.md
+20/0  docs/phase_6g_g16h_managed_oidc_provider_selection_verified_email_self_registration_opaque_session_cookie_csrf_and_account_lifecycle_architecture_freeze.md
+16/0  docs/phase_6g_g16l_verified_account_activation_initial_session_issuance_critical_path_decomposition_and_exact_first_migration_contract_freeze.md
+16/0  docs/phase_6g_g16m_verified_self_registration_activation_and_first_application_session_foundation.md
+12/0  docs/phase_6g_g16n_existing_binding_sign_in_repeat_application_session_issuance_critical_path_decomposition_and_exact_first_migration_contract_freeze.md
+11/0  docs/phase_6g_g16o_existing_binding_sign_in_repeat_application_session_hard_cap_foundation.md
+12/0  docs/phase_6g_g16p_stable_least_recently_seen_session_eviction_critical_path_decomposition_and_exact_migration_contract_freeze.md
+13/0  docs/phase_6g_g16q_stable_least_recently_seen_session_eviction_runtime_foundation.md
+11/0  docs/phase_6g_g17j_oidc_core_first_runtime_contract_freeze.md
+12/0  docs/phase_6g_g17o_oidc_callback_orchestration_contract_freeze.md
+14/12 docs/phase_6g_g17p_oidc_callback_orchestration_runtime_foundation.md
+969/0 docs/phase_6g_g17q_oidc_runtime_4_authentication_handoff_contract_freeze.md
+total: 1210/16 across 16 documentation paths
+```
+
+Docs/static acceptance passed exact scope, text/mode/UTF-8/LF/whitespace,
+fence/heading/table/Mermaid/link structure, `git diff --check`, official-source
+date, cross-document invariants, privacy, contradictions, and protected paths.
+All runtime, dependency, environment, database, provider, browser, hosted, and
+Gate 2 checks were **OMITTED — NOT PASSED**.
+
+Clean local `main` fast-forwarded and first-pushed
+`125c17ba..1d35fbc`. Fresh native/direct/GitHub read-back agreed at material
+with ahead/behind zero; GitHub comparison returned one commit, exact 16 paths,
+and `1210/16`. Remote feature branch and associated PR remained absent. This
+two-path correction records that first push without self-recording its future
+SHA.
+
+The filesystem-backed 30/30 application, database `g16v0011`, and 28
+authentication exports/five equality owners remain unchanged. Fixed v0.9
+remains annotated object `3146118e5184a0ed50e0f26ab17e54443a47faa1`,
+peeled target `6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and latest published,
+non-draft, non-prerelease, zero-asset Release 370723421. No remote feature
+branch, PR, merge commit, tag, Release, or metadata action occurred.
+
+G17R may become eligible for separate implementation review and approval.
+G17R/G17S implementation, Auth0, FastAPI BFF, Cookie transport, React UX, and
+hosted composition were not approved or started by G17Q.
+
 ## Phase 6G-G17P delivered
 
 Phase 6G-G17P is Closed as an implemented and accepted provider-neutral OIDC

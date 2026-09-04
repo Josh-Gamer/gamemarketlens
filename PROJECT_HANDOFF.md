@@ -10,6 +10,146 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G17Q — Provider-Neutral OIDC Runtime-4 Authentication Handoff Contract Freeze
+
+Phase 6G-G17Q is **Closed — docs-only/planning-only exact-contract authority**.
+Its authority is
+[phase_6g_g17q_oidc_runtime_4_authentication_handoff_contract_freeze.md](docs/phase_6g_g17q_oidc_runtime_4_authentication_handoff_contract_freeze.md).
+G17Q adds zero runtime and modifies zero dependency, Python, test, storage,
+migration, configuration, API, frontend, or WebExtension path.
+
+Starting pushed `main` was
+`125c17ba055318039dc749e5fe97c105fbf9b57a`, title
+`docs: record Phase 6G-G17P push status`, tree
+`63a8493867572d4c0c0ee6569d7e7b77b7e6cb5b`, sole parent G17P material
+`008976048d42953a76fbbe10fe692fe20813e018`. Native fetch, local/direct
+refs, and GitHub agreed at preflight with ahead/behind `0/0`; all seven
+registered worktrees were clean and operation-free, expected blobs matched,
+and the G17Q authority, local/remote branch, and associated PR were absent.
+Independent G17P closure was **Pass**, with correction/hardening/hidden blocker
+all absent. Its runtime gates remain historical G17P evidence and were not
+rerun or relabeled by G17Q.
+
+G17Q selects Outcome B. Reserved G17R owns verified-email normalization and
+auth-mutation security primitives; reserved G17S owns pre-auth routing, one
+AuthDB-2 activation or sign-in mutation, and request-local application-session
+credential handoff. Both remain unapproved, unimplemented, not started, and
+uncomposed.
+
+The normalization profile is `gmi_verified_email_v1`: exact built-in string,
+strict UTF-8/safety/assigned-code-point checks, exactly one ASCII `@`, local
+`casefold(NFC(raw_local))` with no second NFC, and direct
+`idna>=3.19,<3.20` using Unicode table 17.0.0, UTS-46 nontransitional mapping
+with STD3, strict IDNA2008 validation, canonical round trip, lowercase ASCII,
+and trailing-root-dot rejection. Raw/final email is at most 254 bytes, local at
+most 64, label at most 63, and ASCII domain at most 253; the existing 320-byte
+storage boundary does not expand the semantic limit. Mutation-capable fleets
+must be homogeneous across Python minor, `unicodedata`, `idna`, IDNA table, and
+profile identifier. Every upgrade requires isolated read-only re-normalization,
+byte equality, no-new-collision, and conformance proof before rollout.
+
+K1 selects one dedicated `AuthMutationHmacKeyring` epoch once by
+`observed_at`. Its four signed-64 lock and two full-digest domains are:
+
+```text
+gmi.auth.lock.identity.v1
+gmi.auth.lock.normalized-email.v1
+gmi.auth.lock.user-session-set.v1
+gmi.auth.lock.session-digest.v1
+gmi.auth.activation-replay.v1
+gmi.auth.sign-in-session-replay.v2
+```
+
+Key IDs are never persisted; no fallback or multi-key trial exists. Rotation is
+a quiesced, drained, homogeneous coordinated cutover with contiguous epochs and
+old-key retention for at least 25 hours after expiry. Emergency removal also
+quiesces and may forfeit old replay, but never falls back or permits mixed
+active generations. Replay is learned only after the one AuthDB-2 call:
+deterministic exact replay repeats clock/token/UUID/metadata/HMAC factories and
+is never a zero-factory branch, automatic retry, or secret recovery.
+
+R1 routes absent-binding sign-in through the sign-in function with fresh opaque
+expected IDs; S1 keeps existing-binding sign-up on activation; C1 publishes a
+new `ApplicationSessionCredentialIntent` only after exact success commit and
+successful close. Every ordinary failure is `RESTART_REQUIRED` with no
+credential or destination. Pre-auth is one closed read-only UoW before at most
+one mutation UoW. One token is issued before mutation for any route that calls
+AuthDB-2. Exact unavailable commits; malformed results roll back; commit/close
+ambiguity never retries, reads to resolve, or publishes credentials. Runtime 4
+creates no CSRF token and serializes no Cookie.
+
+Future G17R path ownership is exactly:
+
+```text
+backend/pyproject.toml
+backend/src/game_market_intel/authentication/identity_normalization.py
+backend/src/game_market_intel/authentication/auth_mutation_security.py
+backend/tests/unit/test_identity_normalization.py
+backend/tests/unit/test_auth_mutation_security.py
+```
+
+Future G17S path ownership is exactly:
+
+```text
+backend/src/game_market_intel/authentication/oidc_handoff.py
+backend/tests/unit/test_oidc_handoff.py
+backend/tests/integration/test_oidc_authentication_handoff_postgresql.py
+```
+
+Material `1d35fbc57f30c529da066226965917440cfc7820`, title
+`docs: freeze OIDC authentication handoff contract`, tree
+`1b03370ae6a32fae3d1c3de0484c6c51df3eb7d7`, sole parent the starting
+authority, has exact per-path `additions/deletions`:
+
+```text
+14/0  AGENTS.md
+12/0  README.md
+31/0  backend/README.md
+19/4  docs/architecture.md
+28/0  docs/phase_6g_g15_v1_0_operating_model_authentication_postgresql_and_selected_source_portfolio_rebaseline.md
+20/0  docs/phase_6g_g16h_managed_oidc_provider_selection_verified_email_self_registration_opaque_session_cookie_csrf_and_account_lifecycle_architecture_freeze.md
+16/0  docs/phase_6g_g16l_verified_account_activation_initial_session_issuance_critical_path_decomposition_and_exact_first_migration_contract_freeze.md
+16/0  docs/phase_6g_g16m_verified_self_registration_activation_and_first_application_session_foundation.md
+12/0  docs/phase_6g_g16n_existing_binding_sign_in_repeat_application_session_issuance_critical_path_decomposition_and_exact_first_migration_contract_freeze.md
+11/0  docs/phase_6g_g16o_existing_binding_sign_in_repeat_application_session_hard_cap_foundation.md
+12/0  docs/phase_6g_g16p_stable_least_recently_seen_session_eviction_critical_path_decomposition_and_exact_migration_contract_freeze.md
+13/0  docs/phase_6g_g16q_stable_least_recently_seen_session_eviction_runtime_foundation.md
+11/0  docs/phase_6g_g17j_oidc_core_first_runtime_contract_freeze.md
+12/0  docs/phase_6g_g17o_oidc_callback_orchestration_contract_freeze.md
+14/12 docs/phase_6g_g17p_oidc_callback_orchestration_runtime_foundation.md
+969/0 docs/phase_6g_g17q_oidc_runtime_4_authentication_handoff_contract_freeze.md
+total: 1210/16 across 16 documentation paths
+```
+
+Docs/static acceptance passed the exact allowlist, one-new-Markdown/zero-runtime
+shape, `100644`, strict UTF-8/no BOM, LF/final newline, whitespace and
+`git diff --check`, headings/fences/tables/Mermaid/links, official-source and
+retrieval-date checks, cross-document invariants, prohibited contradictions,
+privacy, and protected-path equality. Environment Setup, `pip check`, Ruff,
+mypy, pytest, Offline CLI, Alembic, PostgreSQL, Docker, FastAPI, frontend,
+WebExtension, browser/Chrome/download, dependency/runtime implementation,
+redirect/Cookies/live Auth0/provider, deployment/recovery, and Gate 2 were
+**OMITTED — NOT PASSED**.
+
+Local `main` fast-forwarded and first-pushed
+`125c17ba..1d35fbc`. Fresh native/direct/GitHub read-back agreed at material
+with ahead/behind `0/0`; GitHub comparison returned one commit, exact 16 paths,
+and `1210/16`. Remote feature branch and associated PR remain absent. This
+two-path correction records first-push truth and cannot self-record its future
+SHA.
+
+The application remains filesystem-backed 30/30; database head remains
+`g16v0011`; authentication remains 28 ordered exports with five equality
+owners. Fixed v0.9 remains annotated object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and latest published non-draft,
+non-prerelease, zero-asset Release 370723421 with unchanged title. No remote
+feature branch, PR, merge commit, tag, Release, or metadata action occurred.
+
+G17R may become eligible only for a separate implementation review and
+approval. G17R/G17S implementation, Auth0, FastAPI BFF, Cookie transport, React
+account UX, and hosted composition were not approved or started by G17Q.
+
 ## Phase 6G-G17P — Provider-Neutral OIDC Callback Orchestration Runtime Foundation
 
 Phase 6G-G17P is **Closed — implemented, accepted, uncomposed, and not
