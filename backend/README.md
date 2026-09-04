@@ -426,3 +426,29 @@ export. Runtime 4 remains unimplemented and uncomposed; the package stays at 28
 ordered exports with five equality owners, the database stays at `g16v0011`,
 and FastAPI stays the filesystem-backed 30/30 application with no Auth0, BFF,
 route, or Cookie edge.
+
+## Phase 6G-G17R implemented direct-module boundary
+
+G17R now directly owns `idna>=3.19,<3.20` in `[project].dependencies` and
+implements exactly these direct imports:
+
+```python
+from game_market_intel.authentication.identity_normalization import (
+    NormalizedVerifiedEmail,
+    normalize_verified_email,
+)
+from game_market_intel.authentication.auth_mutation_security import (
+    AuthMutationHmacKeyring,
+)
+```
+
+The exact production/test paths are
+`authentication/identity_normalization.py`,
+`authentication/auth_mutation_security.py`,
+`tests/unit/test_identity_normalization.py`, and
+`tests/unit/test_auth_mutation_security.py`. Nothing is re-exported from the
+authentication package root. These synchronous primitives perform no network,
+storage, UoW, entropy, environment, Cookie, or application-service work. G17S
+remains future; FastAPI still has no Runtime-4, Auth0, BFF, route, or Cookie
+edge, and the package/database/application stay at 28 exports, `g16v0011`, and
+filesystem-backed 30/30 respectively.

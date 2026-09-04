@@ -881,3 +881,14 @@ function exactly once, validates its exact result, and commits both exact
 success/replay and exact local-unavailable/replay states. G17Q changes no
 `g16l0006` migration, signature, runtime evidence, gateway, UoW, or database
 authority.
+
+## 40. Later G17R activation replay-builder relationship
+
+[G17R](phase_6g_g17r_oidc_runtime_4a_identity_normalization_and_auth_mutation_security_foundation.md)
+later implements the pure `gmi.auth.activation-replay.v1` builder without
+changing this planning authority or `g16l0006`. The current caller framing uses
+raw fixed-width UUID, signed-int64, and timestamp fields; only variable text,
+32-byte digest, normalized-email, and canonical safe-metadata JSON values receive
+one unsigned four-byte big-endian length. There is no outer frame around fixed
+fields and no historical unsigned-16-bit candidate. G17S remains the future
+caller and database-composition owner.

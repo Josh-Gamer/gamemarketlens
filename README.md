@@ -1003,3 +1003,14 @@ future slice is approved or implemented. The shipped product description is
 unchanged: browser authentication, authentication Cookies, Auth0, FastAPI BFF
 composition, and user-facing account/session capability remain absent, and the
 application remains filesystem-backed at 30/30.
+
+## Phase 6G-G17R Runtime-4A foundation relationship
+
+[G17R](docs/phase_6g_g17r_oidc_runtime_4a_identity_normalization_and_auth_mutation_security_foundation.md)
+now implements and accepts only the pure Runtime-4A security prerequisites: a
+directly owned, versioned verified-email normalizer and deterministic
+auth-mutation key-selection, advisory-lock, and replay-digest primitives. They
+are direct-module-only, uncomposed, and not user-facing. The shipped-product
+description is unchanged: there is still no browser authentication, AuthDB-2
+application-service composition, Cookie transport, Auth0 adapter, FastAPI BFF,
+or account/session UX, and the application remains filesystem-backed at 30/30.

@@ -3139,3 +3139,21 @@ credential handoff. G17R and G17S are reserved only, not approved, not
 implemented, and not started. G17Q changes no runtime, dependency, database,
 package-root export, API, Cookie, Auth0/BFF, or current filesystem-backed 30/30
 application composition.
+
+## Phase 6G-G17R OIDC Runtime-4A security-primitives relationship
+
+[Phase 6G-G17R](docs/phase_6g_g17r_oidc_runtime_4a_identity_normalization_and_auth_mutation_security_foundation.md)
+independently closes G17Q as **Pass** and implements the provider-neutral
+Runtime-4A prerequisite. Its exact dependency/Python owners are
+`backend/pyproject.toml`, `identity_normalization.py`,
+`auth_mutation_security.py`, and their two new unit owners. The manifest now
+directly owns `idna>=3.19,<3.20`; the two new direct modules own the versioned
+verified-email normalizer and dedicated auth-mutation HMAC keyring, advisory
+lock derivation, and activation-v1/sign-in-v2 replay derivation.
+
+G17R is implemented and accepted, but remains uncomposed and not user-facing.
+It changes no existing Python, storage, migration, API, package-root export,
+configuration, frontend, or WebExtension path. G17S remains reserved only for
+future pre-auth routing, AuthDB-2 mutation, session issuance, and private
+credential handoff. The application remains filesystem-backed at 30/30 with no
+Auth0, BFF, route, or Cookie composition.

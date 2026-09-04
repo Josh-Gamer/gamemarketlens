@@ -960,10 +960,26 @@ feature branch, pull request, merge commit, rebase, tag, or Release is allowed.
 
 ## 27. Next boundary
 
-Phase 6G-G17R — Provider-Neutral OIDC Runtime-4A Verified Email
-Normalization and Auth-Mutation Security Primitives Foundation may become
-eligible for a separate implementation review and approval after successful
-G17Q delivery.
+Phase 6G-G17S — Provider-Neutral OIDC Runtime-4B Pre-Auth Routing, AuthDB-2
+Session Issuance, and Application-Session Credential Handoff Foundation may
+become eligible for a separate implementation review and approval after
+successful G17R delivery.
 
-G17R implementation, G17S implementation, Auth0, FastAPI BFF, Cookie transport,
-React account UX and hosted composition remain unapproved and not started.
+G17S implementation, Auth0, FastAPI BFF, Cookie transport, React account UX and
+hosted composition remain unapproved and not started.
+
+## 28. Later G17R implementation relationship
+
+[G17R](phase_6g_g17r_oidc_runtime_4a_identity_normalization_and_auth_mutation_security_foundation.md)
+later independently closes this authority as **Pass** and implements its exact
+five dependency/Python owners. The direct `idna>=3.19,<3.20` dependency,
+`gmi_verified_email_v1` normalizer, K1 epoch selection, four advisory-lock
+builders, activation-v1 variable-only framing, and sign-in-v2 every-field-once
+framing are implemented and accepted with the frozen known-answer vectors.
+There is no second NFC, transitional processing, trailing-dot acceptance, key
+fallback, or replay-field double prefix.
+
+G17R remains uncomposed and not user-facing. It changes no existing Python,
+storage, migration, API, authentication package export, database object, or
+current application edge. G17Q's original docs-only decision and historical
+evidence remain unchanged; G17S remains reserved only.

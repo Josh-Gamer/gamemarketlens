@@ -317,3 +317,14 @@ credential intent
 only after definite commit and close. This later relationship changes no
 G16M migration, function, persistence contract, runtime evidence, or current
 filesystem-backed 30/30 composition.
+
+## 39. Later G17R activation replay implementation relationship
+
+[G17R](phase_6g_g17r_oidc_runtime_4a_identity_normalization_and_auth_mutation_security_foundation.md)
+later implements the dedicated-key activation-v1 replay digest as a pure
+direct-module helper. Fixed UUID/lock/time fields remain raw; each variable text,
+normalized-email, session-digest, or canonical safe-metadata JSON field receives
+exactly one unsigned 32-bit byte-length prefix. This is variable-only framing,
+not sign-in-v2 every-field framing, and performs no double prefix. The existing
+activation database function, gateway, UoW, migration and historical evidence
+are unchanged; G17S remains the future exact caller.

@@ -1465,3 +1465,16 @@ security primitives; future G17S owns pre-auth routing, AuthDB-2 composition,
 and credential handoff. Both are reserved only. No Auth0 tenant, provider
 adapter, BFF, route, Cookie, runtime, dependency, or application composition is
 created by G17Q.
+
+## Later G17R normalization-profile implementation relationship
+
+[G17R](phase_6g_g17r_oidc_runtime_4a_identity_normalization_and_auth_mutation_security_foundation.md)
+later implements the provider-neutral `gmi_verified_email_v1` profile with
+direct `idna>=3.19,<3.20` ownership, Unicode table 17.0.0, UTS-46
+nontransitional mapping, STD3 enforcement, strict IDNA2008 round trip,
+`casefold(NFC(local))` with no second NFC, trailing-dot rejection, and an
+effective 254-byte final limit. It also implements the dedicated K1 keyring and
+pure lock/replay builders. These direct modules remain uncomposed and not
+user-facing; they create no Auth0 tenant/adapter, BFF, route, Cookie, account
+linking, or application-session orchestration and do not rewrite G16H's
+decision-time history.

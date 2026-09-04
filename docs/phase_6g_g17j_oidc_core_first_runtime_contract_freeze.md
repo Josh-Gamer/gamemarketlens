@@ -1086,3 +1086,13 @@ G17S then owns pre-auth routing, one AuthDB-2 session mutation, and private
 application-session credential handoff. Both remain unapproved, unimplemented,
 unstarted, and uncomposed. No current FastAPI, Auth0, BFF, Cookie, redirect, or
 user-facing edge is added.
+
+## 36. Later G17R Runtime-4A implementation relationship
+
+[G17R](phase_6g_g17r_oidc_runtime_4a_identity_normalization_and_auth_mutation_security_foundation.md)
+later implements and accepts only Outcome B's pure Runtime-4A normalizer and
+auth-mutation security primitives. They remain uncomposed and not user-facing;
+Runtime 3 still hands private request-local material only to a future caller.
+G17S remains reserved for future pre-auth routing, AuthDB-2 session mutation,
+and credential handoff. Auth0, FastAPI BFF, Cookie/redirect transport and React
+account UX remain future.

@@ -903,3 +903,13 @@ fresh opaque expected IDs and receives generic `identity_not_found`; S1 keeps
 existing-binding sign-up on the activation function. Future G17R owns keyed
 locks/replay encoding and future G17S owns one exact function call. No
 migration, gateway, UoW, function, or evidence changes here.
+
+## 39. Later G17R sign-in replay-builder relationship
+
+[G17R](phase_6g_g17r_oidc_runtime_4a_identity_normalization_and_auth_mutation_security_foundation.md)
+later implements the pure `gmi.auth.sign-in-session-replay.v2` builder for new
+Runtime-4 calls. It preserves this document's historical v1 behavior while
+hardcoding maximum ten and `stable-lrs-eviction-v1`. After the v2 domain and NUL,
+every raw canonical field receives exactly one unsigned four-byte big-endian
+length; text, digest, and JSON are not double-prefixed. G17S remains the future
+caller and one-AuthDB-2-mutation owner.

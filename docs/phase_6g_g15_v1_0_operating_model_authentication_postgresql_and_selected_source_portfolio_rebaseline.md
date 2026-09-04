@@ -1167,3 +1167,24 @@ formative testing, and Gates 2–6. Parallel AuthDB-4, report/project PostgreSQL
 persistence and migration, export/deletion, selected-source, and hosted
 operations planning remains intact. These are slice estimates, not calendar
 schedules; the shipped product remains filesystem-backed at exact 30/30.
+
+## Later G17R Runtime-4A implementation relationship
+
+[G17R](phase_6g_g17r_oidc_runtime_4a_identity_normalization_and_auth_mutation_security_foundation.md)
+later closes G17Q as Pass and implements only the pure, uncomposed Runtime-4A
+normalization and auth-mutation security prerequisite. It changes no Model H,
+selected-source portfolio, Gates 2–6, hosted/PostgreSQL direction, or current
+filesystem-backed 30/30 product. G17S, Auth0/provider convergence, FastAPI BFF,
+Cookie/session composition, React authentication UX, and hosted convergence
+remain future.
+
+Post-G17R non-schedule estimates are:
+
+| Estimate | Remaining material slices |
+| --- | ---: |
+| Minimum credible gross remaining | 33–58 |
+| Preferred gross remaining | 39–68 |
+| Minimum critical-path depth | 14–23 |
+| Preferred critical-path depth | 16–26 |
+| Minimum parallelizable workload | approximately 19–35 slice-equivalents |
+| Preferred parallelizable workload | approximately 23–42 slice-equivalents |

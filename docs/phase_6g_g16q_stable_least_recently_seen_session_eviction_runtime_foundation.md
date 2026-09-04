@@ -303,3 +303,14 @@ mutation. R1 routes absent binding through generic `identity_not_found`, and
 S1 leaves existing-binding sign-up with activation. G17Q changes no
 `g16p0008` migration, eviction behavior, database evidence, or current 30/30
 application composition.
+
+## 47. Later G17R Runtime-4A replay relationship
+
+[G17R](phase_6g_g17r_oidc_runtime_4a_identity_normalization_and_auth_mutation_security_foundation.md)
+later implements the pure current sign-in-v2 canonical builder with maximum ten
+and `stable-lrs-eviction-v1`. Every raw field is wrapped exactly once in an
+unsigned four-byte big-endian length after the domain/NUL separator; variable
+text, digest, and canonical JSON are not double-prefixed. The dedicated K1
+epoch also derives per-user session-set and session-digest locks. G17S remains
+the future caller. `g16p0008`, stable eviction, historical evidence and current
+filesystem-backed 30/30 composition remain unchanged.

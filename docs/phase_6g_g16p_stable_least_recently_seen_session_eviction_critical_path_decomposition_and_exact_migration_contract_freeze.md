@@ -943,3 +943,13 @@ AuthDB-2 gateway. R1 covers absent binding without account creation and S1
 keeps existing-binding sign-up on activation. G17Q creates no migration,
 function, gateway, UoW, or runtime evidence and does not rewrite G16P's
 decision-time planning.
+
+## 41. Later G17R sign-in-v2 implementation relationship
+
+[G17R](phase_6g_g17r_oidc_runtime_4a_identity_normalization_and_auth_mutation_security_foundation.md)
+later implements the dedicated-key sign-in-v2 replay builder and the user-
+session-set/session-digest lock builders. The builder hardcodes maximum ten and
+`stable-lrs-eviction-v1`; it frames every raw canonical field exactly once with
+an unsigned four-byte big-endian length and never double-prefixes text, bytes, or
+JSON. Historical replay-v1 remains historical. G17S remains the future caller;
+no migration, eviction function, gateway, UoW, or database evidence changes.
