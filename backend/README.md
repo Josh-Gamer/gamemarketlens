@@ -375,3 +375,23 @@ authentication package remains exactly 28 exports with five equality owners,
 the database remains `g16v0011`, and current FastAPI remains the
 filesystem-backed 30/30 application with no callback, route, Cookie, Auth0, or
 BFF edge.
+
+## Phase 6G-G17P direct-module runtime boundary
+
+G17P implements Runtime 3 only in direct module
+`game_market_intel.authentication.oidc_callback`. Its exact Python ownership is:
+
+```text
+backend/src/game_market_intel/authentication/oidc_callback.py
+backend/tests/unit/test_oidc_callback.py
+backend/tests/integration/test_oidc_callback_orchestration_postgresql.py
+```
+
+The service and nine related direct-module types are not exported from
+`authentication.__init__`; the package remains at 28 ordered exports with five
+equality owners. Acceptance passed 62 new unit tests, the requested 1,537-test
+focused suite, clean/hostile 4,243-test full runs, and independent PostgreSQL
+18.6 plus MockTransport acceptance with mandatory skips zero and zero live
+provider calls. Runtime 3 is implemented and accepted but uncomposed and not
+user-facing. There is no FastAPI import or edge, route, Cookie/redirect, Auth0,
+Runtime-4, AuthDB-2, session, storage, migration, or startup composition.

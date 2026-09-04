@@ -1064,3 +1064,14 @@ Runtime 4 retains normalization, lookup, AuthDB-2 mutation, and session
 issuance. G17P is reserved only and remains unapproved, unimplemented, and not
 started. G17O adds no runtime, provider, database, BFF, route, Cookie, or
 current 30/30 application edge.
+
+## 34. Later G17P Runtime-3 implementation relationship
+
+[G17P](phase_6g_g17p_oidc_callback_orchestration_runtime_foundation.md) later
+implements and accepts Runtime 3 against this document's four-runtime
+decomposition. Runtime 1 and Runtime 2 remain their independent implemented and
+uncomposed foundations; Runtime 3 now binds them through unchanged AuthDB-1,
+one post-commit PKCE unseal, at most one Runtime-2 exchange, same-K2 nonce proof,
+and private handoff. Runtime 4 remains future and still owns normalization,
+binding lookup, AuthDB-2, and session issuance. No current FastAPI, BFF, route,
+Cookie, redirect, Auth0, or user-facing edge exists.

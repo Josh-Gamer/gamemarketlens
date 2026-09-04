@@ -3014,14 +3014,15 @@ AuthDB-2 mutation, and session issuance.
 
 ```mermaid
 flowchart LR
-    R1["OIDC Runtime 1<br/>implemented / accepted / uncomposed"] --> R3["OIDC Runtime 3<br/>contract frozen<br/>runtime unimplemented<br/>uncomposed<br/>not user-facing"]
+    R1["OIDC Runtime 1<br/>implemented / accepted / uncomposed"] --> R3["OIDC Runtime 3<br/>implemented / accepted<br/>uncomposed<br/>not user-facing"]
     R2["OIDC Runtime 2A/2B<br/>implemented / accepted / uncomposed"] --> R3
     DB1["AuthDB-1 create/consume/failure<br/>implemented / accepted / uncomposed"] --> R3
-    R3 --> H["Private transaction-bound handoff"]
+    R3 --> H["Private transaction-bound handoff<br/>request-local only"]
     H --> R4["OIDC Runtime 4<br/>future / unimplemented"]
 ```
 
-G17P is reserved only. The diagram is selected-target architecture: every
-Runtime-3 node is contract-frozen, runtime-unimplemented, uncomposed, and not
-user-facing. No current application edge imports, constructs, calls, or
-transports it.
+G17P now implements and accepts the Runtime-3 node. The diagram remains
+selected-target architecture: Runtime 1, Runtime 2, and Runtime 3 are all
+uncomposed and not user-facing, the handoff is private, and Runtime 4 remains
+future. No current FastAPI/application-graph edge imports, constructs, calls, or
+transports Runtime 3.

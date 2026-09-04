@@ -456,3 +456,14 @@ boundary. Runtime 2B remains corrected, accepted, uncomposed, and not
 user-facing. The provider-error callback branch performs zero Runtime-2
 exchange, Runtime 4 still owns raw-email normalization and AuthDB-2 handoff, and
 G17P is reserved but not approved or implemented.
+
+## 16. Later G17P transaction-binding relationship
+
+[G17P](phase_6g_g17p_oidc_callback_orchestration_runtime_foundation.md) later
+implements and accepts the downstream Runtime-3 caller without changing G17N or
+G17N.1 evidence. It invokes the current Runtime-2 adapter once at most only
+after consume commit/close and PKCE unseal, then strict-decodes the validated
+nonce, derives its digest with the same request-local K2 bundle, and compares in
+constant time. Runtime 2 remains claim-valid; Runtime 3 supplies transaction
+binding and a private handoff. Both remain uncomposed and not user-facing, with
+no Runtime-4, Auth0, BFF, route, Cookie, or session issuance.

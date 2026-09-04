@@ -1115,3 +1115,27 @@ minimum/preferred/deferred v1.0 scope, PostgreSQL/filesystem-migration
 direction, hosted operations, or Gates. Runtime 3 remains unimplemented,
 unapproved for runtime, uncomposed, and not user-facing; G17P is reserved only.
 The shipped product remains filesystem-backed at 30/30.
+
+## Later G17P OIDC callback-runtime relationship
+
+[G17P](phase_6g_g17p_oidc_callback_orchestration_runtime_foundation.md) later
+closes G17O as Pass and implements/accepts provider-neutral Runtime 3. The
+service consumes through unchanged AuthDB-1, commits and closes before at most
+one injected Runtime-2 exchange, applies T1 and F1, performs same-K2 nonce
+binding, and returns only private Runtime-4 handoff material. It remains
+uncomposed and not user-facing and adds no current FastAPI, Auth0, BFF, Cookie,
+account, session, storage, migration, source-portfolio, or hosted-operation edge.
+
+G17P changes no Model H decision, selected-source order, minimum/preferred/
+deferred v1.0 scope, PostgreSQL/filesystem-migration direction, or Gates. After
+G17P closure, the non-schedule planning estimates are:
+
+| Estimate | Remaining material slices |
+| --- | ---: |
+| Minimum credible gross remaining | 34–59 |
+| Preferred gross remaining | 40–69 |
+| Minimum critical-path depth | 15–24 |
+| Preferred critical-path depth | 17–27 |
+
+These ranges are planning estimates, not schedules. The shipped product remains
+filesystem-backed at exact 30/30.

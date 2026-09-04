@@ -979,3 +979,15 @@ attempt consumption, PKCE unsealing, one Runtime-2 exchange, nonce binding,
 terminal failure, and private Runtime-4 handoff. No callback runtime, route,
 authentication Cookie, Auth0/BFF composition, or user-facing authentication
 capability is shipped; the current product remains filesystem-backed at 30/30.
+
+## Phase 6G-G17P backend-foundation relationship
+
+[G17P](docs/phase_6g_g17p_oidc_callback_orchestration_runtime_foundation.md)
+now implements and accepts provider-neutral OIDC Runtime 3. The direct backend
+service consumes the current AuthDB-1 attempt, unseals PKCE, invokes the injected
+Runtime-2 adapter at most once, binds nonce with the same transaction key bundle,
+and returns only private handoff material or a uniform restart result. It remains
+uncomposed and not user-facing. No browser authentication route, redirect,
+Cookie/header behavior, Auth0 adapter, account/session issuance, PostgreSQL
+startup composition, or React authentication UX is shipped; the current product
+remains filesystem-backed at 30/30.

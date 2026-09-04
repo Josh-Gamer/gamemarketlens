@@ -258,3 +258,13 @@ transaction binding. G17K's initiation wire, HMAC/PKCE sealing, AuthDB-1 create,
 UoW, ambiguity, and private-intent contracts remain unchanged. Runtime 3 must
 later consume the attempt, unseal PKCE, compare the nonce digest, and bind the
 two foundations before any Runtime-4 account handoff.
+
+## 11. Later G17P initiation/callback relationship
+
+[G17P](phase_6g_g17p_oidc_callback_orchestration_runtime_foundation.md) later
+implements and accepts that Runtime-3 binding. Runtime 1 still initiates and
+stores the exact transaction; G17P decodes its Cookie/state, consumes that stored
+attempt through current AuthDB-1, unseals the stored PKCE envelope, and performs
+same-K2 nonce proof after one Runtime-2 exchange. G17K's source and acceptance
+remain unchanged. No FastAPI/BFF route, actual Cookie/header transport, redirect,
+Auth0 adapter, AuthDB-2 handoff, or application composition exists.

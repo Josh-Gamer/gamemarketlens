@@ -792,3 +792,14 @@ every terminal result, and success produces private raw-email handoff material
 for a later Runtime 4. G17O changes no Runtime-2 source, dependency, execution
 evidence, provider capability, or current application behavior. G17P is
 reserved but not approved or implemented.
+
+## 37. Later G17P Runtime-3 implementation relationship
+
+[G17P](phase_6g_g17p_oidc_callback_orchestration_runtime_foundation.md) later
+implements and accepts the Runtime-3 caller. After exact AuthDB-1 consume commit
+and UoW close, and after one PKCE unseal, it calls the unchanged Runtime-2
+adapter exactly once at most. F1 maps configuration unavailable to the existing
+provider-unavailable category; N2 uses the same K2 nonce key to bind available
+claims. G17P does not change G17L or G17N/G17N.1 source or execution evidence,
+and adds no retry, UserInfo, live provider, BFF, route, Cookie, or application
+composition.

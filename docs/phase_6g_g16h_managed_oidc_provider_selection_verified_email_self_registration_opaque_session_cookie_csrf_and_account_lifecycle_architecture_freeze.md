@@ -1433,3 +1433,15 @@ preserves raw verified email. Runtime 4—not Runtime 3—owns normalization,
 issuer+subject lookup, AuthDB-2 mutation, and application-session issuance.
 G17O is documentation only; G17P is reserved but unapproved, and no callback,
 Auth0, BFF, Cookie, or application capability is implemented here.
+
+## Later G17P callback-runtime relationship
+
+[G17P](phase_6g_g17p_oidc_callback_orchestration_runtime_foundation.md) later
+implements and accepts the provider-neutral Runtime-3 callback service frozen by
+G17O. It consumes the existing AuthDB-1 attempt, unseals PKCE, invokes one
+injected Runtime-2 exchange, binds nonce with the same K2 bundle, and emits only
+private transaction-bound handoff material. It remains uncomposed and not
+user-facing. Runtime 4 email normalization, issuer-plus-subject lookup,
+AuthDB-2/account/session orchestration, an Auth0-specific adapter, and BFF
+route/Cookie/redirect composition are still required and remain future. This
+later relationship does not rewrite G16H's decision-time history.

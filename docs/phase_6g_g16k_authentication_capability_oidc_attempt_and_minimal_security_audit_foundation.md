@@ -242,3 +242,14 @@ collision or persistence ambiguity returns no private intent and is not retried.
 G16K remains the sole database/audit owner. G17K changes no storage source,
 migration, schema, role, grant, function, policy, event vocabulary, or database
 inventory and remains uncomposed from FastAPI.
+
+## 35. Later G17P AuthDB-1 callback relationship
+
+[G17P](phase_6g_g17p_oidc_callback_orchestration_runtime_foundation.md) later
+implements one uncomposed provider-neutral application service over G16K's
+unchanged AuthDB-1 consume and terminal-failure functions through the current
+`PostgresqlAuthPersistenceUnitOfWork`. Exact consume unavailable commits its
+database-owned terminal/audit effect; valid consume commits and closes before
+PKCE or provider work. A separate best-effort UoW records only post-consume
+failure. G17P changes no G16K table, column, index, policy, function, ACL, role,
+gateway, UoW, migration, or execution evidence and adds no FastAPI composition.

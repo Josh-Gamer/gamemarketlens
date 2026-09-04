@@ -3112,3 +3112,16 @@ second-UoW terminal-failure contract. Runtime 3 remains unimplemented,
 unapproved for runtime, uncomposed, and not user-facing. G17P is reserved only;
 Runtime 4, Auth0, BFF, routes/Cookies, and the current filesystem-backed 30/30
 application remain unchanged.
+
+## Phase 6G-G17P OIDC callback runtime relationship
+
+[Phase 6G-G17P](docs/phase_6g_g17p_oidc_callback_orchestration_runtime_foundation.md)
+independently closes G17O as Pass and implements its exact Candidate A Runtime-3
+service. G17P is implemented and accepted, but remains uncomposed and not
+user-facing. Its Python boundary is exactly three new owners: the direct callback
+module, its unit owner, and its independent PostgreSQL integration owner. It
+changes no package-root export, existing Python, storage, migration, API,
+FastAPI composition, dependency, frontend, or WebExtension path. The product
+remains filesystem-backed at exact 30/30; Runtime 4, Auth0, BFF routes/Cookies,
+account/session orchestration, and hosted composition remain future and are not
+approved by G17P.

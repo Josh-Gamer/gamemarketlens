@@ -815,3 +815,20 @@ approval after successful G17O delivery.
 
 G17P implementation, Runtime 4, Auth0, BFF and every user-facing authentication
 edge remain unapproved, unimplemented and not started.
+
+## 27. Later G17P implementation relationship
+
+[G17P](phase_6g_g17p_oidc_callback_orchestration_runtime_foundation.md)
+independently closes this docs-only slice as **Pass** and delivers the reserved
+runtime exactly as frozen: Candidate A, T1, F1, one consume with unavailable
+commit, commit-and-close before provider work, one PKCE unseal, at most one
+Runtime-2 exchange, same-K2 N2 nonce binding, two private handoff records, and
+one independent best-effort terminal-failure UoW with zero automatic retry.
+
+G17P creates exactly the three reserved Python owners and modifies zero existing
+Python. It changes no package root, storage, migration, dependency, API,
+frontend, WebExtension, or current 30/30 application composition. Runtime 3 is
+implemented and accepted but remains uncomposed and not user-facing. Runtime 4,
+Auth0, BFF, routes/Cookies, and account/session orchestration remain future.
+This later relationship preserves the original G17O decision body and does not
+rewrite G17O as runtime execution.
