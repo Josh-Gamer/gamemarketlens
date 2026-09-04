@@ -29,6 +29,84 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G17O delivered
+
+Phase 6G-G17O is Closed as a docs-only/planning-only exact-contract authority
+with zero runtime. It started from pushed G17N.1 status
+`bf252494ea9b03f3d4382e3c9e6e5631283793d5`, tree
+`0c4ac94f23574c40a2947716d27c436091c3efde`, sole parent G17N.1 material
+`8016db16e52c0b3cda2b481026dce28ba068b099`. Independent G17N.1 review was
+Pass with no correction, hardening, or hidden blocking contradiction. Its
+runtime evidence was historical and not rerun by G17O.
+
+Candidate A freezes one coherent future Runtime-3 callback orchestration
+service in direct module `authentication.oidc_callback`: exact typed code/error
+requests; one two-value result; T1 `clear_cookie`; one 55-character Cookie
+decode and one K2 selection; one AuthDB-1 consume transaction; post-commit PKCE
+unseal and Runtime-2 exchange; same-K2 nonce proof; provider-error handling;
+one independent best-effort terminal-failure transaction; and two request-local
+private success records. Exact consume `unavailable` must commit before restart
+because the current function may own terminal/audit effects. Valid consumed
+state also commits and closes before network work. No database transaction
+crosses `await`; there is no retry, second consume, resurrection, or distributed
+transaction.
+
+The exact surface freezes `OidcProviderCallbackError`, code/error request
+records and their union, `OidcCallbackOutcome`,
+`OidcTransactionCookieDisposition`, `OidcTransactionBoundIdentity`,
+`OidcCallbackHandoffMaterial`, `OidcCallbackResult`, and
+`OidcCallbackOrchestrationService.complete_callback`. F1 maps Runtime-2
+`CONFIGURATION_UNAVAILABLE` to existing `provider_unavailable`; the other
+Runtime-2 and provider-error mappings use the existing five database failure
+categories. Nonce proof uses the same request-local K2 bundle and one
+constant-time comparison. Success creates only transaction-bound identity plus
+handoff; Runtime 4 retains normalization, lookup, AuthDB-2, account/session, and
+credential-intent ownership.
+
+Future G17P is frozen to exactly three new Python paths: callback module, unit
+owner, and PostgreSQL integration owner. Mandatory future integration uses
+task-owned PostgreSQL 18.6, current AuthDB-1, real keyrings/PKCE, the current
+provider adapter, MockTransport, and ephemeral synthetic RSA with zero live
+provider. A fourth Python path requires scope re-review.
+
+Material `05322716c697ed128866f59f91f87c94b2343fa6`, title
+`docs: freeze OIDC callback orchestration contract`, tree
+`ec08a180540edb6914f513cd2211fcc4dc4259f9`, sole parent the starting
+authority, changes exactly 11 approved documentation paths and `1008/5`:
+AGENTS, root/backend README, architecture, G15, G16H, G17J, G17L, G17N.1,
+G17N, and the new G17O authority. The new G17O file is the sole add; there is
+no rename, delete, binary, mode, runtime, schema, dependency, config, test,
+frontend, or WebExtension change.
+
+Exact-scope, encoding/line-ending, whitespace, `diff --check`, Markdown
+structure, link, Mermaid, table, privacy/placeholder/secret, staged identity,
+and protected-path checks passed. Runtime, PostgreSQL, provider, CLI, frontend,
+WebExtension, browser/Chrome, deployment, and Gate-2 checks were **OMITTED —
+NOT PASSED**. Historical G17N.1 gates were not relabeled.
+
+Clean local `main` fast-forwarded directly and the first main-only push advanced
+`bf25249..0532271`. Fresh native/direct/GitHub read-back agreed at material and
+ahead/behind `0/0`; GitHub comparison proved the single commit and exact
+11-path `1008/5` scope. The remote feature branch and associated PR remained
+absent. This exact two-file status correction records the first push without
+self-recording its future SHA.
+
+The product remains filesystem-backed at exact 30/30, database head remains
+`g16v0011`, and authentication remains 28 ordered package exports with five
+complete equality owners. Fixed v0.9 remains tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and latest published non-draft,
+non-prerelease, zero-asset Release 370723421 with unchanged title. No PR,
+remote feature branch, merge commit, tag, Release, asset, latest-state, or
+metadata action occurred.
+
+Phase 6G-G17P callback-runtime implementation is reserved for separate review
+and approval. Runtime 4, Auth0, BFF, and every user-facing authentication edge
+remain unapproved, unimplemented, and not started.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G17N.1 delivered
 
 Phase 6G-G17N.1 is Closed as a bounded Runtime-2B correction with no new

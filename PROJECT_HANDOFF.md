@@ -10,6 +10,147 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G17O — Provider-Neutral OIDC Callback Consumption, PKCE Unsealing, Nonce Binding, and Terminal Failure Contract Freeze
+
+Phase 6G-G17O is **Closed — docs-only/planning-only exact-contract authority,
+with zero runtime**. It selects Candidate A: one coherent future Runtime-3
+callback application service after one documentation freeze. Runtime 3 remains
+unimplemented, unapproved, uncomposed, and not user-facing. The authoritative
+contract is
+[phase_6g_g17o_oidc_callback_orchestration_contract_freeze.md](docs/phase_6g_g17o_oidc_callback_orchestration_contract_freeze.md).
+
+The slice started from pushed G17N.1 status
+`bf252494ea9b03f3d4382e3c9e6e5631283793d5`, title
+`docs: record Phase 6G-G17N.1 push status`, tree
+`0c4ac94f23574c40a2947716d27c436091c3efde`, and sole parent G17N.1 material
+`8016db16e52c0b3cda2b481026dce28ba068b099`. Fresh native, direct-remote, and
+GitHub authority agreed at preflight. The independent G17N.1 closure verdict
+was **Pass**: no correction, hardening, or hidden blocking contradiction was
+required. Its recorded runtime gates remain historical evidence and were not
+rerun or relabeled by G17O.
+
+The exact future direct-module-only service surface is
+`game_market_intel.authentication.oidc_callback`, containing
+`OidcProviderCallbackError`, `OidcAuthorizationCodeCallbackRequest`,
+`OidcProviderErrorCallbackRequest`, `OidcCallbackRequest`,
+`OidcCallbackOutcome`, `OidcTransactionCookieDisposition`,
+`OidcTransactionBoundIdentity`, `OidcCallbackHandoffMaterial`,
+`OidcCallbackResult`, and `OidcCallbackOrchestrationService`. The service has
+one async `complete_callback(request)` method and exact constructor dependency
+order: transaction HMAC keyring, PKCE sealing keyring, auth UoW factory,
+provider adapter, wall clock, and UUID factory. These names remain absent from
+the package root, preserving exactly 28 ordered exports and five complete
+equality owners.
+
+The authorization-code request freezes transaction Cookie, state,
+authorization code, and correlation UUID; the provider-error request replaces
+the code with one closed provider-error enum. The result has only
+`handoff_ready` or `restart_required`, always carries T1
+`clear_cookie`, and exposes handoff only for success. The exact private handoff
+is attempt UUID, intent, transaction-bound identity, bounded return
+destination, and correlation UUID. Transaction-bound identity holds issuer,
+subject, and raw verified email only after validated claims and nonce proof.
+
+Runtime 3 must decode the exact 55-character Cookie once, select one K2 bundle
+once, decode state once, derive handle/state digests, and perform one AuthDB-1
+consume UoW before any provider call. Exact consume `unavailable` **must
+commit**, because the database may have terminalized/audited the attempt; it
+then closes and returns restart with zero provider work. A valid consumed
+projection also commits and closes before PKCE unseal. Commit/close ambiguity
+never triggers a second consume, provider call, retry, or resurrection.
+
+The code branch rebuilds attempt-bound AAD, unseals the exact verifier envelope,
+constructs one current Runtime-2 request, and invokes the provider adapter once
+outside every database transaction. Runtime-2 unavailable/rejected/token-
+validation outcomes map to their existing categories; G17O selects F1 so
+`CONFIGURATION_UNAVAILABLE` maps to `provider_unavailable`. No sixth database
+failure category is added. Nonce is strict-decoded and HMACed with the same
+request-local K2 bundle, then constant-time compared with the consumed digest.
+There is no second Cookie decode, K2 lookup, expected-nonce input, retry, or
+UserInfo call.
+
+A typed provider error follows the same consume state machine, performs no
+PKCE/provider/nonce work, and maps denial/login/interaction/other rejection to
+`provider_rejected` and temporary/server failure to `provider_unavailable`.
+Only post-consume failures may open one independent best-effort AuthDB-1 UoW to
+record one terminal failure. That second UoW cannot change the public restart
+result or create success. Success instead creates exactly the two private
+records `OidcTransactionBoundIdentity` and `OidcCallbackHandoffMaterial`, with
+zero AuthDB-2, account, session, email-normalization, Cookie serialization, or
+redirect work. Those belong to Runtime 4 and the future BFF.
+
+Future G17P Python material is frozen to exactly three new paths:
+
+```text
+backend/src/game_market_intel/authentication/oidc_callback.py
+backend/tests/unit/test_oidc_callback.py
+backend/tests/integration/test_oidc_callback_orchestration_postgresql.py
+```
+
+The integration owner must use task-owned PostgreSQL 18.6, current AuthDB-1,
+real keyrings/PKCE, the current provider adapter, MockTransport, and ephemeral
+synthetic RSA with zero live provider. A fourth Python path is a mandatory
+scope-re-review stop.
+
+The G17O material commit is
+`05322716c697ed128866f59f91f87c94b2343fa6`, title
+`docs: freeze OIDC callback orchestration contract`, tree
+`ec08a180540edb6914f513cd2211fcc4dc4259f9`, and sole parent the starting
+authority. It changes exactly 11 approved documentation paths with `1008/5`:
+
+```text
+AGENTS.md
+README.md
+backend/README.md
+docs/architecture.md
+docs/phase_6g_g15_v1_0_operating_model_authentication_postgresql_and_selected_source_portfolio_rebaseline.md
+docs/phase_6g_g16h_managed_oidc_provider_selection_verified_email_self_registration_opaque_session_cookie_csrf_and_account_lifecycle_architecture_freeze.md
+docs/phase_6g_g17j_oidc_core_first_runtime_contract_freeze.md
+docs/phase_6g_g17l_oidc_protocol_adapter_contract_freeze.md
+docs/phase_6g_g17n_1_oidc_runtime_2b_rsa_signature_wire_and_repository_authority_identity_alignment.md
+docs/phase_6g_g17n_oidc_token_validation_runtime_foundation.md
+docs/phase_6g_g17o_oidc_callback_orchestration_contract_freeze.md
+```
+
+The new file is the sole add; there are no rename, delete, binary, mode,
+runtime, schema, dependency, configuration, test, frontend, or WebExtension
+changes. Exact allowlist, UTF-8 without BOM, LF/final-newline/trailing-
+whitespace, `git diff --check`, fence, heading, table, Mermaid, relative-link,
+privacy/placeholder/secret, staged/worktree identity, and protected-path checks
+passed. Runtime, database, provider, CLI, frontend, WebExtension, browser,
+Chrome, deployment, and Gate-2 checks were **OMITTED — NOT PASSED**.
+
+The first main-only direct fast-forward pushed `bf25249..0532271`. Fresh fetch,
+local `main`, `origin/main`, `FETCH_HEAD`, direct remote, and GitHub read-back
+agreed at material with ahead/behind `0/0`; GitHub comparison returned the
+single commit and exact 11-path `1008/5` scope. The remote feature branch and
+associated PR remained absent. This exact two-file status correction records
+that first-push truth and intentionally does not self-record its future SHA.
+
+The shipped product remains filesystem-backed at exactly 30 FastAPI method/path
+operations and 30 health capabilities. The unchanged database head is
+`g16v0011`; the inventory remains 11 revisions, six business tables, 69
+columns, 31 indexes, 25 policies, 13 production functions, 27 ACL groups, 11
+runtime EXECUTE signatures, eight capability roles, five login classes, and
+four Engine/Session families. No authentication route, Cookie, Auth0, BFF,
+Runtime-3/4 composition, or PostgreSQL startup composition exists.
+
+Fixed v0.9 remains annotated tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and latest published non-draft,
+non-prerelease, zero-asset Release 370723421 titled
+`v0.9 — Provider-Neutral Game Research`. No PR, remote feature branch, merge
+commit, tag, Release, asset, latest-state, or repository-metadata action
+occurred.
+
+Phase 6G-G17P — Provider-Neutral OIDC Callback Orchestration Runtime Foundation
+is reserved and may become eligible only through separate implementation review
+and approval. Runtime 4, Auth0, the BFF, and every user-facing authentication
+edge remain unapproved, unimplemented, and not started.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G17N.1 — OIDC Runtime-2B RSA Signature-Wire and Repository-Authority Identity Alignment
 
 Phase 6G-G17N.1 is **Closed — bounded correction accepted, with no new
