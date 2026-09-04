@@ -982,4 +982,18 @@ fallback, or replay-field double prefix.
 G17R remains uncomposed and not user-facing. It changes no existing Python,
 storage, migration, API, authentication package export, database object, or
 current application edge. G17Q's original docs-only decision and historical
-evidence remain unchanged; G17S remains reserved only.
+evidence remain unchanged.
+
+## 29. Later G17S implementation relationship
+
+[G17S](phase_6g_g17s_oidc_runtime_4b_authentication_handoff_foundation.md)
+later independently closes G17R as **Pass** and implements the exact Runtime-4B
+state machine frozen here. R1 and S1, one normalizer call, a closed pre-auth UoW
+before one AuthDB-2 mutation, one clock/epoch/token issue, route-specific UUID
+counts, activation-v1/sign-in-v2 framing, unavailable commit, malformed rollback,
+and C1 publication after commit plus close are implemented and accepted.
+
+G17R and G17S now complete Runtime 4 as an uncomposed, not-user-facing backend
+foundation. This later relationship preserves G17Q's original docs-only body;
+Auth0/provider configuration, FastAPI BFF, Cookie/CSRF transport, and browser UX
+remain future and unapproved.

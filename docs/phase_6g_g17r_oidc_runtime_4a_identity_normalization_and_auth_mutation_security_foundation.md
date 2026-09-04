@@ -339,9 +339,13 @@ this slice.
 Runtime-4A verified-email normalization and auth-mutation security primitives
 are implemented and accepted but remain uncomposed and not user-facing.
 
-Phase 6G-G17S — Provider-Neutral OIDC Runtime-4B Pre-Auth Routing, AuthDB-2
-Session Issuance, and Application-Session Credential Handoff Foundation may
-become eligible for a separate implementation review and approval.
+[G17S](phase_6g_g17s_oidc_runtime_4b_authentication_handoff_foundation.md)
+later independently closes G17R as **Pass** and implements the exact Runtime-4B
+consumer of these unchanged primitives. It uses one public normalization call,
+one selected mutation epoch for every lock/replay helper, activation replay v1,
+and sign-in replay v2. G17R's source, tests, dependency, known-answer vectors,
+and historical execution evidence remain unchanged.
 
-G17S, Auth0, FastAPI BFF, Cookie transport, React account UX, and hosted
-composition are not approved or started by G17R.
+Runtime 4 is now implemented through G17R/G17S but remains uncomposed and not
+user-facing. Auth0, FastAPI BFF, Cookie transport, React account UX, and hosted
+composition remain future and unapproved.

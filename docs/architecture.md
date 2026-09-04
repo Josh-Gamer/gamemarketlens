@@ -3020,15 +3020,16 @@ flowchart LR
     R3 --> H["Private transaction-bound handoff<br/>request-local only"]
     H --> R4["G17Q Runtime-4 contract<br/>frozen"]
     R4 --> R4A["G17R Runtime-4A<br/>implemented / accepted<br/>uncomposed / not user-facing"]
-    R4A --> R4B["G17S Runtime-4B<br/>future / reserved only"]
+    R4A --> R4B["G17S Runtime-4B<br/>implemented / accepted<br/>uncomposed / not user-facing"]
     R4B --> AB["Auth0 adapter and FastAPI BFF<br/>future"]
 ```
 
-G17P implements and accepts Runtime 3; G17Q freezes the handoff contract; and
-G17R implements and accepts the pure Runtime-4A node. Every implemented node is
-still uncomposed and not user-facing. G17S and the Auth0/BFF node remain future
-only. No current FastAPI/application-graph edge imports, constructs, calls, or
-transports Runtime 3 or Runtime 4.
+G17P implements and accepts Runtime 3; G17Q freezes the handoff contract; G17R
+implements the pure Runtime-4A node; and G17S implements the Runtime-4B handoff
+application service. Every implemented node is still uncomposed and not
+user-facing. The Auth0/provider and BFF node remains future only. No current
+FastAPI/application-graph edge imports, constructs, calls, or transports Runtime
+3 or Runtime 4.
 
 ## G17Q Runtime-4 dependency boundary
 
@@ -3036,8 +3037,9 @@ transports Runtime 3 or Runtime 4.
 selects Outcome B. [G17R](phase_6g_g17r_oidc_runtime_4a_identity_normalization_and_auth_mutation_security_foundation.md)
 now supplies a homogeneous, versioned
 verified-email normalization profile and dedicated auth-mutation HMAC/canonical
-builders. G17S then consumes only that accepted pure surface plus the existing
+builders. G17S consumes only that accepted pure surface plus the existing
 private Runtime-3 handoff, pre-auth resolver/UoW, session-token codec, and
 AuthDB-2 UoW. It performs one read-only pre-auth transaction followed by at most
-one non-overlapping mutation transaction. G17R remains uncomposed; G17S remains
-reserved only, unapproved, and unimplemented.
+one non-overlapping mutation transaction. G17R and G17S are implemented and
+accepted but remain uncomposed and not user-facing. Auth0/provider and BFF
+composition remains future.

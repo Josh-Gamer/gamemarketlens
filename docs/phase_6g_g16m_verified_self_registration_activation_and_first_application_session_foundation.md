@@ -327,4 +327,13 @@ normalized-email, session-digest, or canonical safe-metadata JSON field receives
 exactly one unsigned 32-bit byte-length prefix. This is variable-only framing,
 not sign-in-v2 every-field framing, and performs no double prefix. The existing
 activation database function, gateway, UoW, migration and historical evidence
-are unchanged; G17S remains the future exact caller.
+are unchanged; G17S later implements the exact caller.
+
+## 40. Later G17S activation-caller implementation relationship
+
+[G17S](phase_6g_g17s_oidc_runtime_4b_authentication_handoff_foundation.md)
+later implements the uncomposed application caller of G16M's existing
+activation function. It uses one activation-v1 replay digest, passes only the
+session digest to persistence, commits exact activated/unavailable outcomes, and
+publishes a private credential intent only after activated commit and UoW close.
+No `g16l0006` migration, function, gateway, UoW, or historical evidence changes.

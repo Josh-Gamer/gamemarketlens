@@ -396,9 +396,9 @@ provider calls. Runtime 3 is implemented and accepted but uncomposed and not
 user-facing. There is no FastAPI import or edge, route, Cookie/redirect, Auth0,
 Runtime-4, AuthDB-2, session, storage, migration, or startup composition.
 
-## Phase 6G-G17Q future direct-module boundary
+## Phase 6G-G17Q decision-time direct-module boundary
 
-G17Q freezes, but does not implement, the next two direct-module foundations.
+G17Q froze, but did not implement, the next two direct-module foundations.
 Reserved G17R owns exactly:
 
 ```text
@@ -422,7 +422,8 @@ G17R would add the direct-module-only `NormalizedVerifiedEmail`,
 add the direct-module-only credential-intent, request, outcome, result, and
 `OidcAuthenticationHandoffService` surface. Neither slice may change an
 existing Python, storage, migration, or API path, and neither adds a package-root
-export. Runtime 4 remains unimplemented and uncomposed; the package stays at 28
+export. At that decision point Runtime 4 was unimplemented and uncomposed; the
+package stayed at 28
 ordered exports with five equality owners, the database stays at `g16v0011`,
 and FastAPI stays the filesystem-backed 30/30 application with no Auth0, BFF,
 route, or Cookie edge.
@@ -449,6 +450,33 @@ The exact production/test paths are
 `tests/unit/test_auth_mutation_security.py`. Nothing is re-exported from the
 authentication package root. These synchronous primitives perform no network,
 storage, UoW, entropy, environment, Cookie, or application-service work. G17S
-remains future; FastAPI still has no Runtime-4, Auth0, BFF, route, or Cookie
-edge, and the package/database/application stay at 28 exports, `g16v0011`, and
-filesystem-backed 30/30 respectively.
+later consumes these primitives; FastAPI still has no Runtime-4, Auth0, BFF,
+route, or Cookie edge, and the package/database/application stay at 28 exports,
+`g16v0011`, and filesystem-backed 30/30 respectively.
+
+## Phase 6G-G17S implemented direct-module boundary
+
+G17S adds exactly these direct imports:
+
+```python
+from game_market_intel.authentication.oidc_handoff import (
+    ApplicationSessionCredentialIntent,
+    OidcAuthenticationHandoffOutcome,
+    OidcAuthenticationHandoffRequest,
+    OidcAuthenticationHandoffResult,
+    OidcAuthenticationHandoffService,
+)
+```
+
+Its exact new Python paths are
+`src/game_market_intel/authentication/oidc_handoff.py`,
+`tests/unit/test_oidc_handoff.py`, and
+`tests/integration/test_oidc_authentication_handoff_postgresql.py`. The five
+names remain direct-module-only and are not added to the 28-name authentication
+package root. The synchronous service has one public method,
+`complete_handoff`, and composes injected pre-auth/AuthDB-2 UoWs only; it owns no
+Engine, HTTP, provider, route, Cookie, CSRF, or environment configuration.
+
+Runtime 4 is implemented through G17R/G17S but remains uncomposed and not
+user-facing. The database remains `g16v0011`, and FastAPI remains the
+filesystem-backed 30/30 application.

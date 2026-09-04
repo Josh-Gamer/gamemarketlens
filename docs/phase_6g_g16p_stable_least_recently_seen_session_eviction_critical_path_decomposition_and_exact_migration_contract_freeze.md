@@ -951,5 +951,15 @@ later implements the dedicated-key sign-in-v2 replay builder and the user-
 session-set/session-digest lock builders. The builder hardcodes maximum ten and
 `stable-lrs-eviction-v1`; it frames every raw canonical field exactly once with
 an unsigned four-byte big-endian length and never double-prefixes text, bytes, or
-JSON. Historical replay-v1 remains historical. G17S remains the future caller;
-no migration, eviction function, gateway, UoW, or database evidence changes.
+JSON. Historical replay-v1 remains historical. G17S later implements the
+caller; no migration, eviction function, gateway, UoW, or database evidence
+changes.
+
+## 42. Later G17S current sign-in-caller implementation relationship
+
+[G17S](phase_6g_g17s_oidc_runtime_4b_authentication_handoff_foundation.md)
+later implements the uncomposed provider-neutral caller using exactly sign-in
+replay v2, `stable-lrs-eviction-v1`, maximum ten, and one call to the current
+eviction-capable function. Real PostgreSQL acceptance covers deterministic
+count-ten victim revocation, count preservation, exact replay, and concurrency.
+G16P's planning history and the `g16p0008` migration remain unchanged.

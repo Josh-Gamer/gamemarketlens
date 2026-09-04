@@ -311,6 +311,16 @@ later implements the pure current sign-in-v2 canonical builder with maximum ten
 and `stable-lrs-eviction-v1`. Every raw field is wrapped exactly once in an
 unsigned four-byte big-endian length after the domain/NUL separator; variable
 text, digest, and canonical JSON are not double-prefixed. The dedicated K1
-epoch also derives per-user session-set and session-digest locks. G17S remains
-the future caller. `g16p0008`, stable eviction, historical evidence and current
-filesystem-backed 30/30 composition remain unchanged.
+epoch also derives per-user session-set and session-digest locks. G17S later
+implements the caller. `g16p0008`, stable eviction, historical evidence and
+current filesystem-backed 30/30 composition remain unchanged.
+
+## 48. Later G17S eviction-capable caller relationship
+
+[G17S](phase_6g_g17s_oidc_runtime_4b_authentication_handoff_foundation.md)
+later implements one sign-in-v2 call through G16Q's unchanged current function.
+It hardcodes maximum ten and `stable-lrs-eviction-v1`, passes the neutral
+terminal event, commits exact issued/unavailable results, and exposes no victim
+or capacity oracle. Its real PostgreSQL owner proves the stable LRS victim, one
+eviction audit append, exact replay with zero second eviction, and same-user
+concurrency. `g16p0008` and G16Q's historical evidence are unchanged.

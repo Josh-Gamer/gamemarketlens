@@ -995,12 +995,12 @@ remains filesystem-backed at 30/30.
 ## Phase 6G-G17Q Runtime-4 contract relationship
 
 [G17Q](docs/phase_6g_g17q_oidc_runtime_4_authentication_handoff_contract_freeze.md)
-now freezes the exact provider-neutral Runtime-4 contract and reserves two
-sequential future foundations: G17R for verified-email normalization plus
+froze the exact provider-neutral Runtime-4 contract and, at its decision point,
+reserved two sequential foundations: G17R for verified-email normalization plus
 auth-mutation security primitives, then G17S for pre-auth routing, AuthDB-2
-session issuance, and private application-session credential handoff. Neither
-future slice is approved or implemented. The shipped product description is
-unchanged: browser authentication, authentication Cookies, Auth0, FastAPI BFF
+session issuance, and private application-session credential handoff. At that
+point neither slice was approved or implemented. The shipped product description
+remains unchanged: browser authentication, authentication Cookies, Auth0, FastAPI BFF
 composition, and user-facing account/session capability remain absent, and the
 application remains filesystem-backed at 30/30.
 
@@ -1014,3 +1014,17 @@ are direct-module-only, uncomposed, and not user-facing. The shipped-product
 description is unchanged: there is still no browser authentication, AuthDB-2
 application-service composition, Cookie transport, Auth0 adapter, FastAPI BFF,
 or account/session UX, and the application remains filesystem-backed at 30/30.
+
+## Phase 6G-G17S Runtime-4B foundation relationship
+
+[G17S](docs/phase_6g_g17s_oidc_runtime_4b_authentication_handoff_foundation.md)
+now implements and accepts the provider-neutral Runtime-4B application-service
+foundation. It consumes the private Runtime-3 handoff, performs one closed
+verified-email normalization, closes one read-only pre-auth lookup before one
+AuthDB-2 activation or sign-in transaction, and returns either a private
+application-session credential intent or one uniform restart result.
+
+This does not change the shipped product: Runtime 4 is uncomposed and not
+user-facing, and there is still no browser authentication route, Cookie or CSRF
+transport, Auth0 adapter or tenant configuration, FastAPI BFF, or React account
+UX. The application remains filesystem-backed at exact 30/30.

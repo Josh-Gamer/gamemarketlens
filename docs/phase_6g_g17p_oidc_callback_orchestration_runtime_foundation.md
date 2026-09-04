@@ -287,3 +287,12 @@ ordering, private handoff record, test result, or execution evidence. Runtime 3
 remains implemented and accepted but uncomposed and not user-facing. No Auth0
 adapter, FastAPI BFF route, transaction or application-session Cookie
 transport, React account UX, or hosted composition is approved or shipped.
+
+## 22. Later G17S Runtime-4B consumer relationship
+
+[G17S](phase_6g_g17s_oidc_runtime_4b_authentication_handoff_foundation.md)
+later implements the direct consumer of only G17P's exact private
+`OidcCallbackHandoffMaterial`. It revalidates the complete transaction-bound
+record before hidden work and never receives a raw HTTP request, provider token,
+transaction Cookie, or provider adapter. G17P's source, callback state machine,
+MockTransport evidence, and historical execution results remain unchanged.

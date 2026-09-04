@@ -3130,13 +3130,14 @@ approved by G17P.
 
 [Phase 6G-G17Q](docs/phase_6g_g17q_oidc_runtime_4_authentication_handoff_contract_freeze.md)
 independently closes G17P as **Pass** and is the Closed docs-only/planning-only
-exact-contract authority for provider-neutral Runtime 4. It selects Outcome B:
+exact-contract authority for provider-neutral Runtime 4. At G17Q closure it
+selected Outcome B:
 future G17R owns the direct `idna>=3.19,<3.20`, Unicode 17.0.0,
 UTS-46-nontransitional/STD3 verified-email normalizer and dedicated
 auth-mutation HMAC/canonicalization primitives; future G17S owns pre-auth
 routing, one AuthDB-2 mutation, session issuance, and private application-session
-credential handoff. G17R and G17S are reserved only, not approved, not
-implemented, and not started. G17Q changes no runtime, dependency, database,
+credential handoff. At that decision point G17R and G17S were reserved only,
+not approved, implemented, or started. G17Q changed no runtime or database,
 package-root export, API, Cookie, Auth0/BFF, or current filesystem-backed 30/30
 application composition.
 
@@ -3153,7 +3154,23 @@ lock derivation, and activation-v1/sign-in-v2 replay derivation.
 
 G17R is implemented and accepted, but remains uncomposed and not user-facing.
 It changes no existing Python, storage, migration, API, package-root export,
-configuration, frontend, or WebExtension path. G17S remains reserved only for
-future pre-auth routing, AuthDB-2 mutation, session issuance, and private
-credential handoff. The application remains filesystem-backed at 30/30 with no
-Auth0, BFF, route, or Cookie composition.
+configuration, frontend, or WebExtension path. G17S later consumes these
+primitives without changing them. The application remains filesystem-backed at
+30/30 with no Auth0, BFF, route, or Cookie composition.
+
+## Phase 6G-G17S OIDC Runtime-4B handoff relationship
+
+[Phase 6G-G17S](docs/phase_6g_g17s_oidc_runtime_4b_authentication_handoff_foundation.md)
+independently closes G17R as **Pass** and implements and accepts the synchronous,
+provider-neutral Runtime-4B application service. Its exact Python owners are the
+new direct module `authentication/oidc_handoff.py`, its unit owner, and its
+independent PostgreSQL integration owner. One read-only pre-auth UoW closes
+before one selected AuthDB-2 mutation UoW; the service issues one opaque session
+token and publishes its private credential intent only after successful commit
+and close.
+
+Runtime 4 is now implemented through G17R Runtime-4A and G17S Runtime-4B, but
+remains uncomposed and not user-facing. G17S changes no existing Python,
+storage, migration, dependency, configuration, API, frontend, or WebExtension
+path. Auth0/provider composition, FastAPI BFF routes, Cookie serialization,
+CSRF bootstrap, and browser account UX remain future and unapproved.

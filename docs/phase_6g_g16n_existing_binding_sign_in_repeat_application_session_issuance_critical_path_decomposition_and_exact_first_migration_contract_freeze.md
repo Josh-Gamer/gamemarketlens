@@ -911,5 +911,14 @@ later implements the pure `gmi.auth.sign-in-session-replay.v2` builder for new
 Runtime-4 calls. It preserves this document's historical v1 behavior while
 hardcoding maximum ten and `stable-lrs-eviction-v1`. After the v2 domain and NUL,
 every raw canonical field receives exactly one unsigned four-byte big-endian
-length; text, digest, and JSON are not double-prefixed. G17S remains the future
-caller and one-AuthDB-2-mutation owner.
+length; text, digest, and JSON are not double-prefixed. G17S later implements
+the one-AuthDB-2-mutation caller.
+
+## 40. Later G17S sign-in-caller implementation relationship
+
+[G17S](phase_6g_g17s_oidc_runtime_4b_authentication_handoff_foundation.md)
+later implements one current sign-in call for every `sign_in` route. R1 absent
+binding uses fresh opaque expected IDs; existing binding uses the validated
+projection IDs. Both use sign-in replay v2, maximum ten, and
+`stable-lrs-eviction-v1`. This later caller does not rewrite G16N's historical
+sign-in-v1 or hard-cap decision-time behavior.

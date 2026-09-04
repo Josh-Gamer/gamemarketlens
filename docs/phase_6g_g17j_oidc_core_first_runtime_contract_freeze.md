@@ -1096,3 +1096,13 @@ Runtime 3 still hands private request-local material only to a future caller.
 G17S remains reserved for future pre-auth routing, AuthDB-2 session mutation,
 and credential handoff. Auth0, FastAPI BFF, Cookie/redirect transport and React
 account UX remain future.
+
+## 37. Later G17S Runtime-4B implementation relationship
+
+[G17S](phase_6g_g17s_oidc_runtime_4b_authentication_handoff_foundation.md)
+later implements and accepts Runtime-4B. The four provider-neutral OIDC runtime
+foundations are now implemented: Runtime 1 initiation, Runtime 2 protocol and
+token validation, Runtime 3 callback orchestration, and Runtime 4 through G17R
+normalization/security plus G17S pre-auth/AuthDB-2 handoff. All remain
+uncomposed and not user-facing. Auth0/provider composition, FastAPI BFF,
+redirect/Cookie/CSRF transport, and React account UX remain future.

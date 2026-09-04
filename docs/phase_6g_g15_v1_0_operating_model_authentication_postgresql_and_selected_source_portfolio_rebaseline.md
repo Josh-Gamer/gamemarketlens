@@ -1188,3 +1188,24 @@ Post-G17R non-schedule estimates are:
 | Preferred critical-path depth | 16–26 |
 | Minimum parallelizable workload | approximately 19–35 slice-equivalents |
 | Preferred parallelizable workload | approximately 23–42 slice-equivalents |
+
+## Later G17S Runtime-4B implementation relationship
+
+[G17S](phase_6g_g17s_oidc_runtime_4b_authentication_handoff_foundation.md)
+later closes G17R as Pass and implements the provider-neutral, uncomposed
+Runtime-4B handoff service. It changes no Model H decision, selected-source
+portfolio, Gates 2–6, PostgreSQL/filesystem-migration direction, or current
+filesystem-backed 30/30 product. Auth0/provider convergence, FastAPI BFF and
+Cookie/session composition, React authentication UX, and hosted convergence
+remain future.
+
+Post-G17S non-schedule estimates are:
+
+| Estimate | Remaining material slices |
+| --- | ---: |
+| Minimum credible gross remaining | 32–57 |
+| Preferred gross remaining | 38–67 |
+| Minimum critical-path depth | 13–22 |
+| Preferred critical-path depth | 15–25 |
+| Minimum parallelizable workload | approximately 19–35 slice-equivalents |
+| Preferred parallelizable workload | approximately 23–42 slice-equivalents |

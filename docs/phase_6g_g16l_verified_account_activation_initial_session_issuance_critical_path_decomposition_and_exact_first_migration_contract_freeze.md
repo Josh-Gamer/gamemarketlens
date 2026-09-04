@@ -890,5 +890,15 @@ changing this planning authority or `g16l0006`. The current caller framing uses
 raw fixed-width UUID, signed-int64, and timestamp fields; only variable text,
 32-byte digest, normalized-email, and canonical safe-metadata JSON values receive
 one unsigned four-byte big-endian length. There is no outer frame around fixed
-fields and no historical unsigned-16-bit candidate. G17S remains the future
-caller and database-composition owner.
+fields and no historical unsigned-16-bit candidate. G17S later implements this
+caller without changing the database authority.
+
+## 41. Later G17S activation-caller implementation relationship
+
+[G17S](phase_6g_g17s_oidc_runtime_4b_authentication_handoff_foundation.md)
+later implements the exact provider-neutral activation caller. Every `sign_up`
+route, including S1 existing binding, constructs one current
+`VerifiedSelfRegistrationActivationRequest`, uses the accepted activation-v1
+builder, and calls the existing activation function exactly once. Exact success
+and unavailable results commit; malformed projections roll back. The migration,
+function, gateway, UoW, and G16L decision-time evidence remain unchanged.

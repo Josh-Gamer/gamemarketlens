@@ -1478,3 +1478,15 @@ pure lock/replay builders. These direct modules remain uncomposed and not
 user-facing; they create no Auth0 tenant/adapter, BFF, route, Cookie, account
 linking, or application-session orchestration and do not rewrite G16H's
 decision-time history.
+
+## Later G17S authentication-handoff implementation relationship
+
+[G17S](phase_6g_g17s_oidc_runtime_4b_authentication_handoff_foundation.md)
+later consumes G17R normalization and implements the provider-neutral AuthDB-2
+handoff application service. The service uses issuer-plus-subject pre-auth only
+as a routing hint, then lets one current activation or sign-in function recheck
+durable authority. It issues one opaque application-session token and publishes
+only a private credential intent after commit and close. Auth0, the BFF,
+transaction/application-session Cookie serialization, CSRF bootstrap, and
+browser authentication remain uncomposed and not user-facing; this relationship
+does not rewrite G16H's decision-time history.
