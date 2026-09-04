@@ -1445,3 +1445,23 @@ user-facing. Runtime 4 email normalization, issuer-plus-subject lookup,
 AuthDB-2/account/session orchestration, an Auth0-specific adapter, and BFF
 route/Cookie/redirect composition are still required and remain future. This
 later relationship does not rewrite G16H's decision-time history.
+
+## Later G17Q Runtime-4 exactization relationship
+
+[G17Q](phase_6g_g17q_oidc_runtime_4_authentication_handoff_contract_freeze.md)
+later freezes the provider-neutral Runtime-4 boundary without rewriting this
+document's decision-time history. Its collision key is exactly
+`casefold(NFC(local)) + "@" + canonical_ascii_domain`, with no second NFC after
+casefold. Domain handling uses direct `idna` 3.19.x, Unicode table 17.0.0,
+UTS-46 nontransitional processing, STD3 enabled, strict IDNA2008 validation,
+canonical round trip, and rejection rather than stripping of a trailing root
+dot. All mutation-capable instances must run one homogeneous Python,
+`unicodedata`, `idna`, IDNA-table, and normalization-profile generation.
+
+G17Q also selects R1 for absent-binding sign-in, S1 for existing-binding
+sign-up, C1 for the request-local application-session credential intent, and K1
+for a dedicated auth-mutation HMAC keyring. Future G17R owns normalization and
+security primitives; future G17S owns pre-auth routing, AuthDB-2 composition,
+and credential handoff. Both are reserved only. No Auth0 tenant, provider
+adapter, BFF, route, Cookie, runtime, dependency, or application composition is
+created by G17Q.

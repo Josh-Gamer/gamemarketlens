@@ -832,3 +832,15 @@ implemented and accepted but remains uncomposed and not user-facing. Runtime 4,
 Auth0, BFF, routes/Cookies, and account/session orchestration remain future.
 This later relationship preserves the original G17O decision body and does not
 rewrite G17O as runtime execution.
+
+## 28. Later G17Q Runtime-4 contract relationship
+
+[G17Q](phase_6g_g17q_oidc_runtime_4_authentication_handoff_contract_freeze.md)
+later closes G17P as Pass and freezes how a future Runtime-4 service consumes
+G17O/G17P's private handoff. It preserves the exact Runtime-3 service, raw
+verified-email handoff, transaction-bound identity, T1/F1 behavior, and all
+G17P execution evidence. Runtime 4 is decomposed into reserved G17R
+normalization/security primitives followed by reserved G17S
+pre-auth/AuthDB-2/session-credential orchestration. Neither future runtime is
+approved or implemented, and no Auth0, BFF, route, Cookie, or application edge
+is created.

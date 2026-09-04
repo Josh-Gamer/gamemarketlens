@@ -3125,3 +3125,17 @@ FastAPI composition, dependency, frontend, or WebExtension path. The product
 remains filesystem-backed at exact 30/30; Runtime 4, Auth0, BFF routes/Cookies,
 account/session orchestration, and hosted composition remain future and are not
 approved by G17P.
+
+## Phase 6G-G17Q OIDC Runtime-4 contract relationship
+
+[Phase 6G-G17Q](docs/phase_6g_g17q_oidc_runtime_4_authentication_handoff_contract_freeze.md)
+independently closes G17P as **Pass** and is the Closed docs-only/planning-only
+exact-contract authority for provider-neutral Runtime 4. It selects Outcome B:
+future G17R owns the direct `idna>=3.19,<3.20`, Unicode 17.0.0,
+UTS-46-nontransitional/STD3 verified-email normalizer and dedicated
+auth-mutation HMAC/canonicalization primitives; future G17S owns pre-auth
+routing, one AuthDB-2 mutation, session issuance, and private application-session
+credential handoff. G17R and G17S are reserved only, not approved, not
+implemented, and not started. G17Q changes no runtime, dependency, database,
+package-root export, API, Cookie, Auth0/BFF, or current filesystem-backed 30/30
+application composition.

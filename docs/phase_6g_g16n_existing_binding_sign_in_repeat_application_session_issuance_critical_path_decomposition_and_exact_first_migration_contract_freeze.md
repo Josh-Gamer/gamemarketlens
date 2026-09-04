@@ -891,3 +891,15 @@ current `g16n0007` plus the filesystem-backed 30/30 application unchanged.
 later implements G16P's exact in-place count-ten evolution at `g16p0008`.
 G16N's decision-time hard-cap split and G16O historical behavior remain
 authoritative for their time; G16Q changes only the later count-ten behavior.
+
+## 38. Later G17Q Runtime-4 sign-in-caller relationship
+
+[G17Q](phase_6g_g17q_oidc_runtime_4_authentication_handoff_contract_freeze.md)
+later freezes new Runtime-4 calls to the current sign-in replay-v2 domain and
+`stable-lrs-eviction-v1` capacity mode with active maximum ten. It preserves
+this document's historical replay-v1 planning and does not rewrite it. G17Q
+selects R1 so absent-binding sign-in still invokes the sign-in function with
+fresh opaque expected IDs and receives generic `identity_not_found`; S1 keeps
+existing-binding sign-up on the activation function. Future G17R owns keyed
+locks/replay encoding and future G17S owns one exact function call. No
+migration, gateway, UoW, function, or evidence changes here.

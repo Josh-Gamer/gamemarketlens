@@ -290,3 +290,16 @@ revoke-all reuse G16Q's per-user session-set lock; summary and revoke-all enforc
 the existing maximum-ten invariant. Stable least-recently-seen eviction,
 deterministic victim selection, terminal-event ownership, and sign-in replay are
 unchanged. G16Q remains Closed.
+
+## 46. Later G17Q Runtime-4 caller relationship
+
+[G17Q](phase_6g_g17q_oidc_runtime_4_authentication_handoff_contract_freeze.md)
+later freezes the provider-neutral caller of G16Q's unchanged sign-in function.
+New Runtime-4 calls use only `gmi.auth.sign-in-session-replay.v2`,
+`stable-lrs-eviction-v1`, maximum ten, and the exact current field order.
+Future G17R owns dedicated-key lock/replay derivation; future G17S owns
+pre-auth routing, strict request/result parity, and exactly one AuthDB-2
+mutation. R1 routes absent binding through generic `identity_not_found`, and
+S1 leaves existing-binding sign-up with activation. G17Q changes no
+`g16p0008` migration, eviction behavior, database evidence, or current 30/30
+application composition.

@@ -301,3 +301,19 @@ filesystem-backed 30/30. Stable least-recently-seen eviction remains unapproved.
 later evolves only G16O's count-ten sign-in behavior at `g16p0008`, preserving
 G16M's activation function, migration and evidence. No activation, provider,
 BFF or current-application composition changes.
+
+## 38. Later G17Q Runtime-4 activation relationship
+
+[G17Q](phase_6g_g17q_oidc_runtime_4_authentication_handoff_contract_freeze.md)
+later preserves G16M's implemented activation function and exact activation
+replay-v1 field ownership while freezing its future provider-neutral caller.
+G17R would supply the normalized-email collision key plus dedicated keyed lock
+and replay primitives. G17Q exactizes the unimplemented caller encoding to
+unsigned 32-bit text/bytes lengths while preserving the v1 domain and field
+order; the database still treats the digest as opaque. G17S would route sign-up
+through the unchanged activation function, validate exact result parity, commit
+database-owned success or local-unavailable state, and publish a private
+credential intent
+only after definite commit and close. This later relationship changes no
+G16M migration, function, persistence contract, runtime evidence, or current
+filesystem-backed 30/30 composition.

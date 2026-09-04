@@ -1075,3 +1075,14 @@ one post-commit PKCE unseal, at most one Runtime-2 exchange, same-K2 nonce proof
 and private handoff. Runtime 4 remains future and still owns normalization,
 binding lookup, AuthDB-2, and session issuance. No current FastAPI, BFF, route,
 Cookie, redirect, Auth0, or user-facing edge exists.
+
+## 35. Later G17Q Runtime-4 decomposition relationship
+
+[G17Q](phase_6g_g17q_oidc_runtime_4_authentication_handoff_contract_freeze.md)
+later closes G17P as Pass and freezes Outcome B for the remaining Runtime-4
+node in this document's four-runtime topology. Reserved G17R first owns pure
+verified-email normalization and auth-mutation security primitives; reserved
+G17S then owns pre-auth routing, one AuthDB-2 session mutation, and private
+application-session credential handoff. Both remain unapproved, unimplemented,
+unstarted, and uncomposed. No current FastAPI, Auth0, BFF, Cookie, redirect, or
+user-facing edge is added.

@@ -3018,11 +3018,26 @@ flowchart LR
     R2["OIDC Runtime 2A/2B<br/>implemented / accepted / uncomposed"] --> R3
     DB1["AuthDB-1 create/consume/failure<br/>implemented / accepted / uncomposed"] --> R3
     R3 --> H["Private transaction-bound handoff<br/>request-local only"]
-    H --> R4["OIDC Runtime 4<br/>future / unimplemented"]
+    H --> R4["G17Q Runtime-4 contract<br/>frozen / runtime unimplemented"]
+    R4 --> R4A["G17R Runtime-4A<br/>future / reserved only"]
+    R4A --> R4B["G17S Runtime-4B<br/>future / reserved only"]
+    R4B --> AB["Auth0 adapter and FastAPI BFF<br/>future"]
 ```
 
 G17P now implements and accepts the Runtime-3 node. The diagram remains
 selected-target architecture: Runtime 1, Runtime 2, and Runtime 3 are all
-uncomposed and not user-facing, the handoff is private, and Runtime 4 remains
-future. No current FastAPI/application-graph edge imports, constructs, calls, or
-transports Runtime 3.
+uncomposed and not user-facing, the handoff is private, and G17Q freezes only
+the Runtime-4 contract. G17R and G17S are future, reserved-only sequential
+foundations. No current FastAPI/application-graph edge imports, constructs,
+calls, or transports Runtime 3 or Runtime 4; the Auth0/BFF edge is future only.
+
+## G17Q Runtime-4 dependency boundary
+
+[G17Q](phase_6g_g17q_oidc_runtime_4_authentication_handoff_contract_freeze.md)
+selects Outcome B. G17R first supplies a homogeneous, versioned
+verified-email normalization profile and dedicated auth-mutation HMAC/canonical
+builders. G17S then consumes only that accepted pure surface plus the existing
+private Runtime-3 handoff, pre-auth resolver/UoW, session-token codec, and
+AuthDB-2 UoW. It performs one read-only pre-auth transaction followed by at most
+one non-overlapping mutation transaction. Both future nodes remain unapproved,
+unimplemented, and uncomposed.

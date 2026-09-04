@@ -991,3 +991,15 @@ uncomposed and not user-facing. No browser authentication route, redirect,
 Cookie/header behavior, Auth0 adapter, account/session issuance, PostgreSQL
 startup composition, or React authentication UX is shipped; the current product
 remains filesystem-backed at 30/30.
+
+## Phase 6G-G17Q Runtime-4 contract relationship
+
+[G17Q](docs/phase_6g_g17q_oidc_runtime_4_authentication_handoff_contract_freeze.md)
+now freezes the exact provider-neutral Runtime-4 contract and reserves two
+sequential future foundations: G17R for verified-email normalization plus
+auth-mutation security primitives, then G17S for pre-auth routing, AuthDB-2
+session issuance, and private application-session credential handoff. Neither
+future slice is approved or implemented. The shipped product description is
+unchanged: browser authentication, authentication Cookies, Auth0, FastAPI BFF
+composition, and user-facing account/session capability remain absent, and the
+application remains filesystem-backed at 30/30.

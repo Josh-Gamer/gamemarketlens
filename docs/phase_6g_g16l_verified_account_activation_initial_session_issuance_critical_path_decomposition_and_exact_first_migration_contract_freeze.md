@@ -865,3 +865,19 @@ and stable least-recently-seen eviction remains unapproved and unimplemented.
 later implements the frozen count-ten evolution at `g16p0008`. G16L's AuthDB-2A
 planning and G16M evidence remain historical and unchanged; the foundation is
 still uncomposed and the application remains filesystem-backed 30/30.
+
+## 39. Later G17Q Runtime-4 activation-caller relationship
+
+[G17Q](phase_6g_g17q_oidc_runtime_4_authentication_handoff_contract_freeze.md)
+later freezes the future Runtime-4 caller around this document's exact
+activation replay-v1 domain and field order. Future G17R privately owns the
+dedicated HMAC epoch, identity/email/session lock derivation, and canonical
+activation replay encoding. G17Q exactizes the still-unimplemented caller's
+text/bytes framing to unsigned 32-bit lengths while preserving the v1 domain
+and field order; PostgreSQL continues to treat the digest as opaque. Future
+G17S constructs the complete current
+`VerifiedSelfRegistrationActivationRequest`, calls the existing AuthDB-2
+function exactly once, validates its exact result, and commits both exact
+success/replay and exact local-unavailable/replay states. G17Q changes no
+`g16l0006` migration, signature, runtime evidence, gateway, UoW, or database
+authority.

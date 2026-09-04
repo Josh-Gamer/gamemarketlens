@@ -1139,3 +1139,31 @@ G17P closure, the non-schedule planning estimates are:
 
 These ranges are planning estimates, not schedules. The shipped product remains
 filesystem-backed at exact 30/30.
+
+## Later G17Q Runtime-4 exact-contract relationship
+
+[G17Q](phase_6g_g17q_oidc_runtime_4_authentication_handoff_contract_freeze.md)
+later closes G17P as Pass and selects Outcome B for Runtime 4: one docs-only
+freeze, future G17R normalization/security primitives, then future G17S
+pre-auth/AuthDB-2/session-credential orchestration. G17Q changes no Model H
+decision, selected-source portfolio, minimum/preferred/deferred v1.0 scope,
+PostgreSQL/filesystem-migration direction, or Gates 2–6. G17R and G17S are
+reserved only and remain unapproved, unimplemented, and not started.
+
+After G17Q closure, the non-schedule planning estimates are:
+
+| Estimate | Remaining material slices |
+| --- | ---: |
+| Minimum credible gross remaining | 34–59 |
+| Preferred gross remaining | 40–69 |
+| Minimum critical-path depth | 15–24 |
+| Preferred critical-path depth | 17–27 |
+| Minimum parallelizable workload | approximately 19–35 slice-equivalents |
+| Preferred parallelizable workload | approximately 23–42 slice-equivalents |
+
+The critical path remains G17R, G17S, Auth0/provider convergence, FastAPI BFF
+and Cookie/session composition, React authentication UX, hosted convergence,
+formative testing, and Gates 2–6. Parallel AuthDB-4, report/project PostgreSQL
+persistence and migration, export/deletion, selected-source, and hosted
+operations planning remains intact. These are slice estimates, not calendar
+schedules; the shipped product remains filesystem-backed at exact 30/30.

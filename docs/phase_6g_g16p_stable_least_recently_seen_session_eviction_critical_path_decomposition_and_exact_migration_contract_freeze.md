@@ -931,3 +931,15 @@ The stable-LRS victim, neutral terminal event, v1/v2 replay,
 `session_evicted`, two-column revocation and one ACL-group delta are implemented
 as an uncomposed foundation. G16P remains decision-time authority. AuthDB-3 is
 unapproved, unimplemented and not started.
+
+## 40. Later G17Q Runtime-4 caller relationship
+
+[G17Q](phase_6g_g17q_oidc_runtime_4_authentication_handoff_contract_freeze.md)
+later freezes all new Runtime-4 sign-in requests to this document's replay-v2
+field order, `stable-lrs-eviction-v1`, active maximum ten, and neutral terminal
+event. Future G17R owns the dedicated-key canonical v2 replay builder and lock
+builders; future G17S owns pre-auth routing and one call through the existing
+AuthDB-2 gateway. R1 covers absent binding without account creation and S1
+keeps existing-binding sign-up on activation. G17Q creates no migration,
+function, gateway, UoW, or runtime evidence and does not rewrite G16P's
+decision-time planning.

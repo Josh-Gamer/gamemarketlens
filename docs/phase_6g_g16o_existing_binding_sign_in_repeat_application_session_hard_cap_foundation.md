@@ -342,3 +342,14 @@ the current application remains filesystem-backed 30/30.
 later implements G16P's contract at `g16p0008`. G16O remains the historical
 hard-cap implementation authority: G16Q evolves only count-ten behavior while
 preserving G16O v1 success, local-failure and capacity-failure replay.
+
+## 40. Later G17Q Runtime-4 sign-in-caller relationship
+
+[G17Q](phase_6g_g17q_oidc_runtime_4_authentication_handoff_contract_freeze.md)
+later freezes provider-neutral Runtime 4 as the future caller of the evolved
+sign-in function. New calls use replay v2, `stable-lrs-eviction-v1`, and maximum
+ten; G16O's replay-v1 hard-cap behavior remains historical authority for its
+time. R1 routes absent-binding sign-in through the same function with fresh
+opaque expected IDs, while active user and operator projections use their
+exact pre-auth IDs. G17Q changes no G16O migration, runtime behavior, signature,
+gateway, UoW, or acceptance evidence.

@@ -273,15 +273,17 @@ commit, tag, Release, asset, latest-state, or repository-metadata action occurs.
 Delivery was authorized, but no executable tag or Release contract was part of
 this slice.
 
-## 21. Remaining boundary
+## 21. Later G17Q Runtime-4 contract relationship
 
-Runtime 3 is implemented and accepted but remains uncomposed and not
-user-facing.
+[G17Q](phase_6g_g17q_oidc_runtime_4_authentication_handoff_contract_freeze.md)
+independently closes G17P as **Pass** and freezes Outcome B for the future
+Runtime-4 handoff. G17R is reserved for verified-email normalization and
+auth-mutation security primitives; G17S is reserved for pre-auth routing,
+AuthDB-2 session issuance, and private application-session credential handoff.
+Both remain unapproved, unimplemented, not started, and uncomposed.
 
-Runtime 4 email normalization, issuer-plus-subject lookup, AuthDB-2 handoff, and
-session-issuance orchestration may become eligible for a separate docs-only
-contract review.
-
-No Runtime-4 phase number, implementation, Auth0 adapter, BFF route, Cookie,
-React account UX, or hosted composition is approved here. This document does
-not generate or approve a successor implementation prompt.
+G17Q changes no G17P source, service contract, provider seam, transaction
+ordering, private handoff record, test result, or execution evidence. Runtime 3
+remains implemented and accepted but uncomposed and not user-facing. No Auth0
+adapter, FastAPI BFF route, transaction or application-session Cookie
+transport, React account UX, or hosted composition is approved or shipped.

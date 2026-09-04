@@ -395,3 +395,34 @@ focused suite, clean/hostile 4,243-test full runs, and independent PostgreSQL
 provider calls. Runtime 3 is implemented and accepted but uncomposed and not
 user-facing. There is no FastAPI import or edge, route, Cookie/redirect, Auth0,
 Runtime-4, AuthDB-2, session, storage, migration, or startup composition.
+
+## Phase 6G-G17Q future direct-module boundary
+
+G17Q freezes, but does not implement, the next two direct-module foundations.
+Reserved G17R owns exactly:
+
+```text
+backend/pyproject.toml
+backend/src/game_market_intel/authentication/identity_normalization.py
+backend/src/game_market_intel/authentication/auth_mutation_security.py
+backend/tests/unit/test_identity_normalization.py
+backend/tests/unit/test_auth_mutation_security.py
+```
+
+Reserved G17S owns exactly:
+
+```text
+backend/src/game_market_intel/authentication/oidc_handoff.py
+backend/tests/unit/test_oidc_handoff.py
+backend/tests/integration/test_oidc_authentication_handoff_postgresql.py
+```
+
+G17R would add the direct-module-only `NormalizedVerifiedEmail`,
+`normalize_verified_email`, and `AuthMutationHmacKeyring` surface. G17S would
+add the direct-module-only credential-intent, request, outcome, result, and
+`OidcAuthenticationHandoffService` surface. Neither slice may change an
+existing Python, storage, migration, or API path, and neither adds a package-root
+export. Runtime 4 remains unimplemented and uncomposed; the package stays at 28
+ordered exports with five equality owners, the database stays at `g16v0011`,
+and FastAPI stays the filesystem-backed 30/30 application with no Auth0, BFF,
+route, or Cookie edge.
