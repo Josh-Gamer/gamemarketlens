@@ -29,6 +29,92 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G17S delivered
+
+Phase 6G-G17S implements and accepts the synchronous provider-neutral
+Runtime-4B application-service foundation, while remaining uncomposed and not
+user-facing. It independently closes G17R as Pass with no correction, hardening,
+or hidden blocker; G17R execution evidence remains historical G17R evidence.
+Starting pushed `main` was
+`e71282f282aa37b57e1fccf5498accf30f553ab0`, title
+`docs: record Phase 6G-G17R push status`, tree
+`dfdfa21396c6fa6fc9dee20b363561cd71d8a2b8`, and sole parent G17R material
+`5c3691120185d7771fffd4475ab93005351caacd`. Native/direct/GitHub preflight
+agreed at ahead/behind zero; seven worktrees, operation state, expected blobs,
+path/branch/PR absence, and fixed v0.9 matched.
+
+The direct module exports exactly `ApplicationSessionCredentialIntent`,
+`OidcAuthenticationHandoffRequest`, `OidcAuthenticationHandoffOutcome`,
+`OidcAuthenticationHandoffResult`, and `OidcAuthenticationHandoffService`.
+Its exact three new Python owners are the production `oidc_handoff.py`, unit
+owner, and real-PostgreSQL integration owner. Authentication remains 28 ordered
+package exports with five unchanged equality owners.
+
+`complete_handoff` revalidates the Runtime-3 handoff before hidden work, calls
+the public normalizer once, closes one read-only pre-auth transaction before
+later work, validates the complete projection, applies S1 activation or R1/
+existing sign-in routing, maps safe metadata once, reads one observed time,
+selects one mutation epoch, and issues one strict opaque session token. The same
+epoch owns every lock/replay derivation. Activation uses seven UUIDs and replay
+v1; existing sign-in uses four UUIDs; absent R1 sign-in uses six UUIDs. Sign-in
+uses replay v2, maximum ten, and `stable-lrs-eviction-v1`.
+
+One complete request opens at most one mutation UoW and calls exactly one
+current AuthDB-2 function. Exact success/unavailable results commit; malformed
+results roll back. Commit/close ambiguity returns a uniform restart with no
+resolving read or retry. Only definite success commit plus close publishes the
+private credential intent. There is zero provider/network/await, Cookie/CSRF
+serialization, application log, telemetry, new audit event, AuthDB-1 failure
+call, second mutation, or automatic replay.
+
+Environment acceptance used Python 3.13.11, `unicodedata` 15.1.0, idna 3.19,
+IDNA Unicode 17.0.0, BSD-3-Clause metadata, the worktree-local editable install,
+and passing `pip check`. Ruff passed 318 files and strict mypy 297. Unit/focused
+results were 133 new, 110 G17R, 62 Runtime-3, and 1,527 remaining tests. Fresh
+clean and exact-seven-variable-hostile full pytest each passed 4,486 with the
+same 19 existing warnings. Clean/hostile Offline CLI each passed seven paths,
+eight outputs, active outbound guard, zero provider calls, and root cleanup.
+Nine Alembic/static owners passed 60 and retained the unchanged 11-revision
+`g16b0001 -> g16v0011` graph and bidirectional SQL. FastAPI absent/unreachable
+passed 2/2 at exact 30/30.
+
+The canonical PostgreSQL 18.6 foundation verifier passed its complete matrix at
+`server_version_num=180006`, mandatory skips 0, and cleanup. Independent G17P
+and G17S owners passed. G17S proves actual Runtime-3 MockTransport production,
+R1/S1 and lifecycle routing, capacity/stable-LRS eviction/collisions, exact
+success and local-failure replay, divergence, races/concurrency, database-owned
+audit, digest-only storage, transaction separation, and zero Runtime-4 provider
+calls. An initial outer canonical container failed only the task-cluster
+ownership precondition, was fully removed and excluded; the unchanged verifier
+passed on the corrected exact task-owned cluster. Final rows, roles, databases,
+Sessions, Engines, containers, volumes, listeners, and external roots were
+removed.
+
+Material commit `a67fb489ba646b183ec50fa8c28d80713f20a4f4`, title
+`feat: add OIDC authentication handoff service`, tree
+`dc9854e67fd40fce1a7661cb514711bf27876120`, and sole parent the starting
+authority has exactly 19 paths and 4,828/44: four new files, three new Python
+paths, one new Markdown authority, and zero existing Python/dependency/storage/
+migration/configuration/API/frontend/WebExtension modification. The first
+main-only push advanced `e71282f..a67fb48`; native/direct/GitHub read-back
+agreed at material with ahead/behind zero, exact scope/statistics, remote feature
+branch absent, associated PR absent, and fixed v0.9 unchanged. This exact
+two-file correction does not recursively record its future SHA; no PR, remote
+feature branch, tag, or Release was created or changed.
+
+Frontend/WebExtension, browser/real Chrome/native download, actual redirect,
+transaction/application-session Set-Cookie, CSRF browser flow, live OIDC/Auth0,
+verification-email/Resend, FastAPI BFF, React account/session UX, hosted/
+managed PostgreSQL, backup/restore/PITR, and Gate 2 were **OMITTED — NOT
+PASSED**.
+
+The product remains filesystem-backed 30/30. Database inventory remains
+`g16v0011` and 11/6/69/31/25/13 with ACL/EXECUTE 27/11, roles/login 8/5, and
+four Engine/Session families. Runtime 4 is implemented through G17R/G17S but
+remains uncomposed and not user-facing. Auth0/provider-profile and BFF planning
+may become eligible for a separate review; no successor implementation is
+approved here.
+
 ## Phase 6G-G17R delivered
 
 Phase 6G-G17R is the implemented and accepted, but uncomposed and not

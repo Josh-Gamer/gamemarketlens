@@ -10,6 +10,146 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G17S — Provider-Neutral OIDC Runtime-4B Authentication Handoff Foundation
+
+Phase 6G-G17S is **Implemented**, **Accepted**, **Uncomposed**, and **Not
+user-facing**. Its authority is
+[phase_6g_g17s_oidc_runtime_4b_authentication_handoff_foundation.md](docs/phase_6g_g17s_oidc_runtime_4b_authentication_handoff_foundation.md).
+It independently closes G17R as **Pass**, with correction required **No**,
+hardening required **No**, hidden blocking contradiction **No**, and G17S
+readiness **Ready**. G17R's recorded execution remains historical G17R
+evidence and is not relabeled as G17S execution.
+
+Starting pushed `main` was
+`e71282f282aa37b57e1fccf5498accf30f553ab0`, title
+`docs: record Phase 6G-G17R push status`, tree
+`dfdfa21396c6fa6fc9dee20b363561cd71d8a2b8`, and sole parent G17R material
+`5c3691120185d7771fffd4475ab93005351caacd`. Native/direct/GitHub preflight
+agreed at ahead/behind `0/0`; seven registered worktrees were clean and
+operation-free; expected blobs, intended-path absence, local/remote branch
+absence, associated-PR absence, and fixed v0.9 all matched.
+
+The direct `authentication/oidc_handoff.py` module exports exactly:
+
+```text
+ApplicationSessionCredentialIntent
+OidcAuthenticationHandoffRequest
+OidcAuthenticationHandoffOutcome
+OidcAuthenticationHandoffResult
+OidcAuthenticationHandoffService
+```
+
+The exact new Python owners are:
+
+```text
+backend/src/game_market_intel/authentication/oidc_handoff.py
+backend/tests/unit/test_oidc_handoff.py
+backend/tests/integration/test_oidc_authentication_handoff_postgresql.py
+```
+
+Nothing is added to the 28-name authentication package root, so the five
+complete export-equality owners remain unchanged. The three public records are
+frozen, slotted, serializer-free, and redacted. The exact two-member `Enum` is
+`SESSION_READY` / `RESTART_REQUIRED`. The keyword-only synchronous service
+constructor takes the two UoW factories, session-token codec, auth-mutation HMAC
+keyring, wall clock, and UUID factory in frozen order, performs zero hidden
+work, and exposes only `complete_handoff`.
+
+Method entry revalidates the complete private Runtime-3 handoff and safe browser
+metadata before hidden work. It then performs exactly one public verified-email
+normalization; one read-only pre-auth transaction and issuer-plus-subject
+resolver call that fully closes before later work; one safe metadata mapping;
+one aware observed-time read; one mutation-epoch selection; and one strict `s1`
+session-token issuance. All `sign_up` rows use S1 activation. Existing
+`sign_in` rows use projected expected IDs; R1 absent sign-in uses fresh opaque
+expected IDs. Pre-auth is only a routing hint and never mutation authority;
+ordinary operator sign-in grants no step-up evidence.
+
+Activation generates seven UUIDs, derives identity/email/session-digest locks
+with the same selected epoch, binds activation replay v1, and constructs one
+current activation request. Existing sign-in generates four UUIDs; R1 generates
+six. Both sign-in routes derive identity/email/user-session-set/session-digest
+locks with the same epoch, bind sign-in replay v2, maximum ten, and
+`stable-lrs-eviction-v1`, and construct one current sign-in request. Only the
+session digest reaches AuthDB-2.
+
+Exactly one mutation UoW, one gateway, and one selected AuthDB-2 function call
+are permitted. Exact success and fully empty unavailable results are validated;
+success and unavailable commit, while malformed results roll back. Commit or
+post-commit close ambiguity returns the same generic restart without a resolving
+read, credential, second call, or retry. Only exact success commit plus clean
+close publishes the private wire-token/absolute-expiry credential intent and
+bounded return destination. Runtime 4 creates no CSRF token, serializes no
+Cookie/header, performs no provider/network call or `await`, and adds no log,
+telemetry, or audit vocabulary.
+
+Tracked Environment Setup accepted Python 3.13.11, `unicodedata` 15.1.0, idna
+3.19, IDNA Unicode table 17.0.0, BSD-3-Clause metadata, worktree-local editable
+installation, and `pip check`. Ruff format/lint passed 318 files; strict mypy
+passed 297 files. The new unit owner passed 133 tests; G17R preservation passed
+110; Runtime-3 unit preservation passed 62; and remaining focused preservation
+passed 1,527. Independent clean and exact-seven-variable-hostile full pytest
+each passed 4,486 tests with the same 19 existing warnings and no new project,
+IDNA, or transitional-processing warning.
+
+Clean and hostile canonical Offline CLI each passed seven paths, eight UTF-8/LF
+outputs, mock/fixture-only authority, active outbound guard, zero provider
+calls, and complete external-root cleanup. Nine Alembic/static owners passed
+60 tests and retained one `g16b0001` root, one `g16v0011` head, 11 linear
+revisions, bidirectional offline SQL, and unchanged migration/verifier bytes.
+Absent/unreachable FastAPI probes passed 2/2 at exact 30/30 with zero database
+or authentication-runtime composition.
+
+The canonical foundation verifier passed its complete task-owned PostgreSQL
+18.6 matrix at `server_version_num=180006`, mandatory skips 0, and cleanup. The
+independent G17P owner passed. The new G17S owner passed actual Runtime-3
+`httpx.MockTransport` handoff production, lifecycle R1/S1 routing, counts 0–10
+and over-capacity handling, stable-LRS eviction, collisions, activation-v1 and
+sign-in-v2 replay/divergence, races/concurrency, audit and digest-only privacy,
+transaction separation, zero added provider calls, mandatory skips 0, and
+cleanup. An initial outer canonical container with a non-task role was rejected
+at the ownership precondition, fully removed, and excluded; the unchanged
+verifier then passed on the exact task-owned cluster shape. All final task rows,
+roles, databases, Sessions, Engines, containers, volumes, listeners, and
+external roots were removed.
+
+Material commit `a67fb489ba646b183ec50fa8c28d80713f20a4f4`, title
+`feat: add OIDC authentication handoff service`, tree
+`dc9854e67fd40fce1a7661cb514711bf27876120`, and sole parent the starting
+authority changes exactly 19 paths with 4,828 insertions and 44 deletions. Four
+files are new: three Python owners and one Markdown authority; existing Python,
+dependency, storage, migration, configuration, API, frontend, and WebExtension
+modifications are zero. The first main-only push advanced
+`e71282f..a67fb48`; fresh native/direct/GitHub read-back agreed on its exact
+SHA/tree/parent, 19 paths, statistics, and ahead/behind `0/0`. The local feature
+branch remains fixed at material and remote-absent; associated PRs remain zero.
+
+The fixed annotated `v0.9-provider-neutral-game-research` tag remains object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled to
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`. GitHub Release 370723421 remains
+published, non-prerelease, latest, and has zero custom assets. No PR, remote
+feature branch, tag, or Release action belongs to G17S. This compact two-path
+status correction intentionally does not record its own future SHA.
+
+Frontend and WebExtension typecheck/tests/build; browser and real-Chrome/native-
+download acceptance; actual OIDC redirect; transaction/application-session
+Set-Cookie; CSRF browser flow; live discovery/JWKS/token/UserInfo/logout; Auth0
+tenant/application/connection/Action; verification-email/Resend; FastAPI BFF;
+React account/session UX; hosted deployment; managed-production PostgreSQL;
+backup/restore/PITR; and Gate 2 are **OMITTED — NOT PASSED**.
+
+The application remains filesystem-backed at exact 30/30. Database authority
+remains `g16v0011`: 11 revisions, six business tables, 69 columns, 31 indexes,
+25 policies, 13 functions, 27 ACL groups, 11 auth-runtime EXECUTEs, eight
+capability roles, five login classes, and four Engine/Session families. OIDC
+Runtime 4 is implemented through G17R Runtime-4A and G17S Runtime-4B but remains
+uncomposed and not user-facing.
+
+Managed OIDC/Auth0 provider-profile, adapter, tenant and hosted-composition
+exact-contract planning may become eligible for a separate review and approval.
+No successor phase number, Auth0 implementation, tenant configuration, FastAPI
+BFF, Cookie transport, React account UX, or hosted deployment is approved here.
+
 ## Phase 6G-G17R — Provider-Neutral OIDC Runtime-4A Security Primitives Foundation
 
 Phase 6G-G17R is **Implemented**, **Accepted**, **Uncomposed**, and **Not
