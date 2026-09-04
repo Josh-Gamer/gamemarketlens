@@ -10,6 +10,125 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G17N — Provider-Neutral OIDC Confidential Token Exchange, JWK/JWS/RS256, and ID-Token Validation Runtime Foundation
+
+Phase 6G-G17N is **Closed**. G17M closure revalidated Pass with no correction,
+hardening, or hidden blocking contradiction. OIDC Runtime 2A remains
+implemented, accepted, uncomposed, and not user-facing. Runtime 2B is now also
+implemented, accepted, uncomposed, and not user-facing. Both are provider-
+network capable only when a future caller explicitly composes them; mandatory
+G17N acceptance used MockTransport and made zero live provider requests.
+
+G17N started from pushed G17M status
+`591ec9d51eb9a2218a6428afe87b89f4a34b921a`, title
+`docs: record Phase 6G-G17M push status`, tree
+`cc022070965158151b99a96ad6d9403acacccabb`, sole parent G17M material
+`4529f6413735a8078b00f88787b32275a51e96dc`. `FETCH_HEAD`, local `main`,
+`origin/main`, direct remote, and GitHub agreed at preflight with ahead/behind
+`0/0`; all registered worktrees were clean and operation-free. Future G17N
+paths, parallel implementation, the local/remote G17N branch, and associated PR
+were absent before the exact task worktree and local-only branch were created.
+
+The only dependency change is `PyJWT>=2.13.0,<3`; the task-local Environment
+installed PyJWT 2.13.0 alongside cryptography 50.0.1. Automatic hydration did
+not run, so the unchanged repository Environment Setup body was executed
+manually and exactly. Its SHA-256 was
+`f856f48a247e179afff8e1ff23e50b5e03505a280803a622133d80ea3ad5a245`;
+the schema-2 marker, exact task root, current pyproject hash, Python 3.13.11,
+backend-local interpreter and imports, editable project root, and `pip check`
+all passed. No direct `pip install` was used.
+
+`oidc_jwt.py` owns the J1 strict compact-JWT preparse, protected-header
+allowlist, canonical RSA JWK construction, fixed RS256 verification, and the
+single documented PyJWT `decode_complete` operation. PyJWT runs with
+`algorithms=["RS256"]`, required signature verification and disabled built-in
+claim checking; a recursive exact-type/value comparison then proves the strict
+preparse and PyJWT decoded the same protected header and payload. JWK admission
+remains 2,048..8,192 bits, while the separately frozen 1,024-character compact
+signature-segment cap admits at most 768 wire bytes; this contract arithmetic is
+recorded rather than silently widened.
+
+Runtime 2B validates issuer, subject, trusted audience, `azp`, `iat`, `nbf`,
+`exp`, bounded raw Unicode email, exact-true `email_verified`, optional `nonce`,
+`amr`, `auth_time`, and present `at_hash`/`c_hash`. It returns only immutable
+claim-valid staged records. Nonce remains intentionally unbound until Runtime 3
+compares the transaction nonce digest, and raw email remains intentionally
+unnormalized until Runtime 4. The pure provider-policy seam remains available
+for future signed provider-specific connection evidence without introducing an
+Auth0 namespace or schema now.
+
+The provider façade now performs confidential authorization-code exchange from
+one immutable discovery metadata snapshot. It uses exactly one form POST to the
+validated token endpoint, HTTP Basic client authentication, the existing single
+long-lived bounded client, and strict bounded success/error JSON. It rejects
+redirects, Cookie/Set-Cookie, ambiguous media/URI forms, duplicate or unknown
+members, malformed status/body combinations, token-type drift, and unsafe
+bearer material. The closed outcome matrix preserves only typed safe outcomes;
+raw code, client secret, access token, refresh token, and ID token are disposed
+after the operation and never enter result records, exceptions, logs, audit, or
+telemetry. No AuthDB/UoW composition was added.
+
+The material commit is
+`e59e92d5681a834d1bfc1abc155f881d77860295`, title
+`feat: add OIDC token exchange and ID-token validation`, tree
+`8289259d49635698434e151de08aded658fdbb49`, sole parent the starting
+authority. It has exactly 17 paths and `3483/39`: six dependency/Python paths
+and eleven documentation/current-authority paths. The new G17N authority path
+has exact 62/57 repository-relative/filename ASCII lengths. There are no
+deletions, renames, binary or mode changes.
+
+Ruff format/lint passed 308 targets; strict mypy passed 287 source/test files.
+New Runtime-2B tests passed 123 JWT units, 74 provider units, and 33
+MockTransport integration tests, 230 total. Runtime-2A, Runtime-1,
+package/session, relevant persistence/static, and final security groups passed
+195, 178, 674, 188, and 1,277 respectively. Independent clean and exact-seven-
+variable hostile full pytest each collected and passed 4,178 tests with the
+same 19 known warnings: one Starlette/AnyIO and 18 Alembic deprecations.
+
+Clean and hostile canonical Offline CLI each passed seven paths/eight inspected
+UTF-8/LF outputs with fixture/mock-only authority, active outbound guard, zero
+provider calls, and removed external GUID roots. FastAPI no-composition/
+unreachable-database acceptance passed 2/2 and retained exactly 30 method/path
+operations and 30 health capabilities with zero Engine construction,
+connection, migration, or auth route. Nine Alembic static/bidirectional-
+offline-SQL owners passed 60 tests with 18 known warnings; the graph, migrations,
+hashes, and SQL are unchanged. No skip, xfail, retry, worker reduction, timeout
+widening, assertion weakening, test deletion, or live request was used.
+
+The authentication package remains exactly 28 ordered exports with exactly five
+full equality owners and no sixth. Runtime-1, storage/AuthDB/UoW, Alembic/
+verifier, configuration/`.env.example`, API, Environment, frontend, and
+WebExtension paths are byte-identical to the starting authority. The first
+main-only direct fast-forward pushed `591ec9d..e59e92d`; fresh native, direct,
+and GitHub read-back agreed at material with ahead/behind `0/0`, and the remote
+feature branch and material-associated PR were absent. This exact two-file
+status correction does not record its own future commit SHA.
+
+PostgreSQL, frontend, WebExtension, browser, real Chrome, native download,
+actual OIDC redirect, actual Set-Cookie, live discovery/JWKS/token exchange,
+actual Auth0 ID-token validation, callback/nonce binding, Auth0, and Gate 2 were
+**OMITTED — NOT PASSED**. The current application remains filesystem-backed
+30/30 with no browser authentication, auth route, actual OIDC Cookie, Runtime-2
+composition, Auth0, or PostgreSQL startup composition.
+
+Fixed v0.9 remains annotated tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and latest published non-draft,
+non-prerelease, zero-asset Release 370723421, title
+`v0.9 — Provider-Neutral Game Research`. No PR, tag, Release, asset,
+latest-state, or repository-metadata action occurred.
+
+OIDC Runtime 1, Runtime 2A, and Runtime 2B are implemented, accepted, and
+uncomposed; Runtime 2A and 2B are not user-facing. Runtime 3 callback and Runtime
+4 authentication handoff remain unimplemented. The next sequential action is a
+descriptive review of Runtime-3 callback orchestration and transaction-bound
+nonce proof; it has no phase number or implementation approval. Auth0 adapter,
+AuthDB-4, Report/Project PostgreSQL, selected-source method, and hosted-
+operations work remain independent approval tracks.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G17M — Provider-Neutral OIDC Strict HTTP, Discovery, JWKS Cache, and Authorization Adaptation Runtime Foundation
 
 Phase 6G-G17M is **Closed**. OIDC Runtime 2A is implemented, accepted,
