@@ -29,6 +29,78 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G17P delivered
+
+Phase 6G-G17P is Closed as an implemented and accepted provider-neutral OIDC
+Runtime-3 foundation that remains uncomposed and not user-facing. It started
+from pushed G17O status `a0dd04054499b641eb807655fd8a1630efb475ac`, title
+`docs: record Phase 6G-G17O push status`, tree
+`8ddb6269c57d398965499b285dd824f0e073db50`, sole parent G17O material
+`05322716c697ed128866f59f91f87c94b2343fa6`. Native/direct/GitHub authority
+agreed with ahead/behind zero. Independent G17O closure was Pass with no
+correction, hardening, or hidden blocker; its evidence remains historical.
+
+The new direct module implements the exact ten-name request/result/service
+surface frozen by Candidate A. One strict pre-provider pass reads one clock,
+decodes Cookie/K2 and state once, derives handle/state digests, and runs one
+AuthDB-1 consume UoW. Unavailable commits its database-owned terminal/audit
+effect; consumed material is fully validated before commit. Commit/close
+ambiguity produces only T1 restart with no resurrection or retry. Provider
+errors map exactly with zero exchange. The code branch unseals one PKCE envelope
+and calls Runtime 2 at most once outside every UoW; F1 preserves the existing
+taxonomy. Same-K2 constant-time nonce proof creates exactly two private handoff
+records. One independent best-effort second UoW may record terminal failure;
+every non-success path remains a single no-oracle result.
+
+Material `008976048d42953a76fbbe10fe692fe20813e018`, title
+`feat: add OIDC callback orchestration service`, tree
+`0b74e5b2aeb9545552ca2547a114ea8980ee8093`, sole parent the starting
+authority, changes exactly 16 approved paths and `4147/6`. Four files are new:
+three exact Python owners and the G17P authority. No existing Python, package
+root, storage, migration, dependency/lock, configuration, API, frontend, or
+WebExtension path changes.
+
+The new unit owner passed 62 tests and the requested focused suite passed 1,537.
+Ruff passed 311 files; strict mypy passed 290 files. Independent clean and exact
+seven-variable-hostile full pytest each passed 4,243 with the same 19 existing
+warnings. Clean/hostile Offline CLI each passed seven paths/eight outputs with
+mock/fixture authority, outbound guard, zero provider calls, and cleaned roots.
+Alembic/static passed 60; no-connect FastAPI passed 2/2 at 30/30.
+
+The unchanged canonical PostgreSQL foundation, G17K initiation integration,
+and new G17P callback integration each passed on isolated task-owned PostgreSQL
+18.6 at `g16v0011`, 11 revisions, mandatory skips zero, and full cleanup. The
+new verifier used current AuthDB-1/UoW, real keyrings/initiation/PKCE/current
+adapter, MockTransport, and ephemeral RSA with zero live provider. It proved
+success, failure/audit parity, key boundaries, replay/collision, no oracle,
+zero session mutation, and required races with at most one exchange.
+
+The product remains filesystem-backed 30/30. Database inventory remains six
+tables, 69 columns, 31 indexes, 25 policies, 13 functions, 27 ACL groups,
+11 auth-runtime EXECUTEs, eight capability roles, five login classes, and four
+Engine/Session families. Authentication remains 28 exports/five equality
+owners. Frontend/WebExtension, browser/Chrome, redirect/Cookie, live Auth0 or
+provider, deployment, backup/restore/PITR, and Gate 2 are **OMITTED — NOT
+PASSED**.
+
+Clean `main` fast-forwarded and first-pushed `a0dd040..0089760`. Fresh native,
+direct, and GitHub read-back aligned at material; GitHub comparison returned
+one commit, exact 16 paths, and `4147/6`. Remote feature branch and associated
+PR remain absent. This exact two-file correction records the first push without
+self-recording its future SHA. Fixed v0.9 remains annotated tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and latest published non-draft,
+non-prerelease, zero-asset Release 370723421 with unchanged title. No PR, remote
+feature branch, merge commit, tag, Release, asset, latest-state, or metadata
+action occurred.
+
+Runtime 4 normalization, binding lookup, AuthDB-2/session orchestration, Auth0
+adapter, BFF, Cookie/redirect, React account UX, and hosted composition remain
+future. No successor phase number or implementation was approved by G17P.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G17O delivered
 
 Phase 6G-G17O is Closed as a docs-only/planning-only exact-contract authority

@@ -10,6 +10,120 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G17P — Provider-Neutral OIDC Callback Orchestration Runtime Foundation
+
+Phase 6G-G17P is **Closed — implemented, accepted, uncomposed, and not
+user-facing**. The authoritative implementation record is
+[phase_6g_g17p_oidc_callback_orchestration_runtime_foundation.md](docs/phase_6g_g17p_oidc_callback_orchestration_runtime_foundation.md).
+Runtime 3 is provider-network capable only through an explicitly injected
+Runtime-2 adapter; mandatory acceptance used MockTransport and ephemeral
+synthetic RSA with zero live provider requests.
+
+G17P started from pushed G17O status
+`a0dd04054499b641eb807655fd8a1630efb475ac`, title
+`docs: record Phase 6G-G17O push status`, tree
+`8ddb6269c57d398965499b285dd824f0e073db50`, sole parent G17O material
+`05322716c697ed128866f59f91f87c94b2343fa6`. Native fetch, direct remote,
+and GitHub agreed at preflight with ahead/behind `0/0`; all registered
+worktrees were clean and operation-free, and the G17P paths, local/remote
+branch, and associated PR were absent. Independent G17O closure was **Pass**:
+its material/status identities and exact contract matched, with no correction,
+hardening, or hidden blocking contradiction. G17O execution evidence remains
+historical and was not relabeled by G17P.
+
+The direct module implements exactly `OidcProviderCallbackError`, code/error
+request records, their `OidcCallbackRequest` alias, `OidcCallbackOutcome`,
+`OidcTransactionCookieDisposition`, transaction-bound identity, private
+handoff, result, and `OidcCallbackOrchestrationService.complete_callback`.
+The constructor accepts exact transaction and PKCE keyrings, a synchronous auth
+UoW factory, one full-protocol provider adapter, a synchronous wall clock, and a
+synchronous UUID factory. It captures issuer/client identity and the adapter
+without reading client-secret or transport state and performs no hidden work.
+
+After strict method-entry revalidation, the service reads one clock, decodes
+the Cookie and selects K2 once, decodes state, derives handle/state digests, and
+executes one AuthDB-1 consume UoW. Exact unavailable **commits** its possible
+terminal/audit effect; a consumed projection is fully validated before commit.
+Only successful commit and close permit post-consume work. Every consume
+commit/close ambiguity returns the same T1 restart with no resurrection,
+second consume, provider work, or retry.
+
+The provider-error branch maps denial/login/interaction/other rejection to
+`provider_rejected` and temporary/server failure to `provider_unavailable`,
+with zero exchange. The code branch rebuilds attempt-bound AAD, unseals one
+PKCE envelope, and awaits the injected Runtime-2 exchange at most once outside
+all UoWs. F1 maps configuration unavailable to `provider_unavailable`; other
+closed outcomes retain their categories. Available claims become
+transaction-bound only after one nonce digest with the same K2 bundle and one
+constant-time comparison. Success creates exactly the private identity and
+handoff records. A post-consume failure may use one fresh best-effort UoW with
+a second clock/UUID; recording ambiguity never changes restart and never
+retries. All non-success paths are one redacted no-oracle result.
+
+The material commit is
+`008976048d42953a76fbbe10fe692fe20813e018`, title
+`feat: add OIDC callback orchestration service`, tree
+`0b74e5b2aeb9545552ca2547a114ea8980ee8093`, and sole parent the starting
+authority. It changes exactly 16 approved paths with `4147/6`. Four files are
+new: the direct callback module, its unit owner, its independent PostgreSQL
+integration owner, and the G17P authority. The Python boundary is exactly three
+new owners and zero existing-Python modifications. There are no rename,
+deletion, binary, mode, dependency, lock, Environment, storage, migration, API,
+frontend, or WebExtension changes.
+
+The new unit owner passed 62 tests; the complete requested focused suite passed
+1,537. Ruff format/lint passed 311 files and strict mypy passed 290 source/test
+files. Independent clean and exact-seven-variable-hostile full pytest each
+passed 4,243 tests with the same 19 existing dependency/Alembic warnings.
+Clean/hostile canonical Offline CLI each passed seven paths, eight UTF-8/LF
+outputs, mock/fixture-only authority, active outbound guard, zero provider
+calls, and complete caller-owned-root cleanup. Nine Alembic/static owners
+passed 60 tests; absent/unreachable-database FastAPI preservation passed 2/2 at
+exact 30/30.
+
+The unchanged canonical PostgreSQL foundation, unchanged G17K initiation
+integration, and new G17P callback integration all passed independently on
+task-owned PostgreSQL 18.6 with exact `g16b0001` to `g16v0011`, 11 revisions,
+mandatory skips zero, and complete rows/roles/database/container/listener
+cleanup. G17P proved sign-in/sign-up handoff, provider errors, no-oracle
+unavailable cases, active/retiring key boundaries, Runtime-2/F1 failures,
+replay/collision, audit parity, and code/code, code/error, wrong/correct-state,
+duplicate, and consume/cleanup concurrency with at most one token exchange and
+zero application-session mutation.
+
+The current product remains filesystem-backed at exact 30/30. PostgreSQL stays
+`g16v0011`: 11 revisions, six tables, 69 columns, 31 indexes, 25 policies,
+13 functions, 27 ACL groups, 11 auth-runtime EXECUTEs, eight capability roles,
+five login classes, and four Engine/Session families. Authentication remains
+28 ordered exports with five equality owners. Frontend, WebExtension, browser,
+real Chrome, redirect/Set-Cookie, live Auth0/provider, deployment,
+backup/restore/PITR, and Gate 2 were **OMITTED — NOT PASSED**.
+
+The first main-only direct fast-forward pushed `a0dd040..0089760`. Fresh native
+fetch, local `main`, `origin/main`, `FETCH_HEAD`, direct remote, and GitHub
+branch/commit read-back agreed at material with ahead/behind `0/0`; GitHub
+comparison returned one commit and exact 16-path `4147/6` scope. The remote
+feature branch and associated PR remain absent. This exact two-file status
+correction records that first-push truth and intentionally does not self-record
+its future SHA.
+
+Fixed v0.9 remains tag `v0.9-provider-neutral-game-research`, annotated object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and latest published non-draft,
+non-prerelease, zero-asset Release 370723421 titled
+`v0.9 — Provider-Neutral Game Research`. No PR, remote feature branch, merge
+commit, tag, Release, asset, latest-state, or repository-metadata action
+occurred.
+
+Runtime 4 email normalization, issuer-plus-subject lookup, AuthDB-2 handoff, and
+session issuance may become eligible only through a separate docs-only contract
+review. No successor phase number, Runtime-4 implementation, Auth0 adapter,
+FastAPI BFF, Cookie transport, React account UX, or hosted composition was
+approved or started by G17P.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-G17O — Provider-Neutral OIDC Callback Consumption, PKCE Unsealing, Nonce Binding, and Terminal Failure Contract Freeze
 
 Phase 6G-G17O is **Closed — docs-only/planning-only exact-contract authority,
