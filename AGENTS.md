@@ -3086,3 +3086,29 @@ and ephemeral local RSA keys with zero live provider calls. It adds no provider
 configuration, route, Cookie/header transport, callback consume, nonce-digest
 binding, AuthDB handoff, migration, Auth0 provisioning, frontend, WebExtension,
 or current filesystem-backed 30-operation/30-capability application change.
+
+## Phase 6G-G17N.1 OIDC Runtime-2B correction closure
+
+[Phase 6G-G17N.1](docs/phase_6g_g17n_1_oidc_runtime_2b_rsa_signature_wire_and_repository_authority_identity_alignment.md)
+is independently closed by G17O as **Pass**, with no further correction,
+hardening, or hidden blocking contradiction. Its six-path material changes only
+the two production signature-wire limits to 1,366 encoded characters and 1,024
+decoded bytes, preserves 8,192-bit JWK admission and the 32,768-byte compact
+cap, and corrects the G17M prose identity. The resulting Runtime 2B remains
+uncomposed and not user-facing. G17O did not rerun or relabel G17N.1 execution
+evidence.
+
+## Phase 6G-G17O OIDC callback contract relationship
+
+[Phase 6G-G17O](docs/phase_6g_g17o_oidc_callback_orchestration_contract_freeze.md)
+is the closed docs-only/planning-only exact-contract authority for
+provider-neutral Runtime 3. It selects Candidate A: one future
+`OidcCallbackOrchestrationService.complete_callback` over a two-record
+discriminated callback family, with T1 clear-on-every-terminal-path semantics,
+exact unavailable-consume commit, commit-and-close before any provider call,
+one PKCE unseal and at most one Runtime-2 exchange, F1 configuration mapping,
+same-K2 nonce binding, private two-record handoff, and one best-effort
+second-UoW terminal-failure contract. Runtime 3 remains unimplemented,
+unapproved for runtime, uncomposed, and not user-facing. G17P is reserved only;
+Runtime 4, Auth0, BFF, routes/Cookies, and the current filesystem-backed 30/30
+application remain unchanged.

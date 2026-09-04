@@ -209,7 +209,7 @@ API, frontend, or WebExtension delta. No provider or live request occurred.
 Runtime 3, Runtime 4, Auth0, BFF, Cookie/header transport, and React
 account/session composition remain unimplemented and unstarted.
 
-## 10. Delivery and next boundary
+## 10. Delivery and later G17O relationship
 
 G17N.1 uses direct fast-forward delivery: one exact six-path material commit,
 one later compact two-path status correction, and two `main`-only pushes. It uses
@@ -217,10 +217,18 @@ no pull request and creates no remote feature branch, merge commit, tag, Release
 asset, or repository-metadata change. The status correction alone records the
 material object identity and actual push/read-back results.
 
-Phase 6G-G17O docs-only Runtime-3 contract freeze may become eligible for a
-separate review and approval after successful G17N.1 delivery. G17O
-documentation delivery and Runtime-3 implementation are not approved or started
-by G17N.1. No G17O file or implementation prompt is created here.
+G17O later independently closes this correction as **Pass**, with no remaining
+correction, hardening, or hidden blocking contradiction. The
+[G17O authority](phase_6g_g17o_oidc_callback_orchestration_contract_freeze.md)
+freezes Runtime 3 while changing no G17N.1 source, tests, dependency,
+six-path/`396/19` material scope, two-path/`170/0` status scope, commit
+identities, or historical execution evidence. Those results remain historical
+G17N.1 execution evidence and were not rerun by G17O.
+
+G17O is documentation only. Runtime 3 remains unimplemented, unapproved for
+runtime, uncomposed, and not user-facing; G17P is reserved only. Runtime 4,
+Auth0, BFF, Cookie/header transport, and React account/session behavior remain
+future.
 
 Delivery was authorized, but no executable tag or Release contract was part of
 this slice.

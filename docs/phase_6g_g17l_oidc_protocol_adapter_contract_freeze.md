@@ -776,3 +776,19 @@ provider, and application boundaries. It adds no Runtime 3, provider capability,
 route, or user-facing behavior. Historical Git retains the original wording;
 this section records the later correction rather than silently reinterpreting
 G17L.
+
+## 36. Later G17O Runtime-3 relationship
+
+[G17O](phase_6g_g17o_oidc_callback_orchestration_contract_freeze.md) later
+closes G17N.1 as Pass and freezes the downstream Runtime-3 contract. Runtime 3
+consumes/commits/closes before one optional Runtime-2 exchange, maps all five
+Runtime-2 outcomes under F1, and performs N2 transaction binding by decoding the
+validated nonce and comparing its digest with the AuthDB-1 projection using the
+same K2 bundle selected at callback start. Runtime 2 remains claim-valid rather
+than transaction-bound and is unchanged.
+
+The provider-error branch performs zero exchange, T1 directs Cookie clearing on
+every terminal result, and success produces private raw-email handoff material
+for a later Runtime 4. G17O changes no Runtime-2 source, dependency, execution
+evidence, provider capability, or current application behavior. G17P is
+reserved but not approved or implemented.

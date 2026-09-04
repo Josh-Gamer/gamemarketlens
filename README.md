@@ -970,3 +970,12 @@ or Cookie/header transport, callback consume, nonce-digest binding, AuthDB-2
 handoff, Auth0 adapter, database change, or PostgreSQL startup composition. The
 shipped application remains filesystem-backed at 30/30. See the
 [G17N runtime authority](docs/phase_6g_g17n_oidc_token_validation_runtime_foundation.md).
+
+## Phase 6G-G17O target-roadmap relationship
+
+[G17O](docs/phase_6g_g17o_oidc_callback_orchestration_contract_freeze.md)
+now freezes the exact provider-neutral Runtime-3 callback contract, including
+attempt consumption, PKCE unsealing, one Runtime-2 exchange, nonce binding,
+terminal failure, and private Runtime-4 handoff. No callback runtime, route,
+authentication Cookie, Auth0/BFF composition, or user-facing authentication
+capability is shipped; the current product remains filesystem-backed at 30/30.

@@ -1407,3 +1407,29 @@ construction. Acceptance remains synthetic and offline. No Auth0 tenant,
 application, Action, live endpoint, production client secret, callback consume,
 nonce-digest binding, authentication Cookie, FastAPI BFF, account mutation, or
 React lifecycle is created by G17N.
+
+## Later G17O exact callback relationship
+
+[G17O](phase_6g_g17o_oidc_callback_orchestration_contract_freeze.md) is the
+later exact authority for Runtime 3 while preserving this document's
+decision-time Auth0, registration, Cookie-attribute, CSRF, lifecycle, abuse,
+and Gate decisions. Runtime 3 is one
+`OidcCallbackOrchestrationService.complete_callback` method over one
+discriminated authorization-code/provider-error request family. The BFF owns
+raw parsing and eventual transport; the service owns typed/cryptographic
+Cookie/state proof.
+
+The exact callback sequence consumes once in AuthDB-1, validates the complete
+projection, commits and closes, and only then may unseal PKCE and perform at
+most one Runtime-2 exchange. Exact consume `unavailable` also commits because
+the current database function may own terminal/audit effects. The
+provider-error branch performs zero exchange. T1 directs `clear_cookie` on
+every typed terminal path, F1 maps Runtime-2 configuration unavailable to the
+existing `provider_unavailable` category, and one request-local K2 bundle owns
+handle, state, and later nonce proof without reselection.
+
+Runtime 3 returns only private transaction-bound identity/handoff material and
+preserves raw verified email. Runtime 4—not Runtime 3—owns normalization,
+issuer+subject lookup, AuthDB-2 mutation, and application-session issuance.
+G17O is documentation only; G17P is reserved but unapproved, and no callback,
+Auth0, BFF, Cookie, or application capability is implemented here.

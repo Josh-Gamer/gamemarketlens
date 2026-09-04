@@ -352,3 +352,26 @@ MockTransport and ephemeral keys only; there is no live provider call, route,
 Cookie/header transport, callback, AuthDB handoff, migration, provider config,
 frontend, or change to the filesystem-backed 30/30 application. See the
 [G17N runtime authority](../docs/phase_6g_g17n_oidc_token_validation_runtime_foundation.md).
+
+## Phase 6G-G17O callback-contract relationship
+
+[G17O](../docs/phase_6g_g17o_oidc_callback_orchestration_contract_freeze.md)
+independently closes G17N.1 as Pass and freezes Runtime 3 as planning only.
+Runtime 1 and corrected Runtime 2 remain implemented/accepted but uncomposed;
+Runtime 3 remains unimplemented, unapproved for runtime, uncomposed, and not
+user-facing.
+
+Future G17P is reserved, not approved, with exactly three new Python owners:
+
+```text
+backend/src/game_market_intel/authentication/oidc_callback.py
+backend/tests/unit/test_oidc_callback.py
+backend/tests/integration/test_oidc_callback_orchestration_postgresql.py
+```
+
+That future boundary modifies no existing Python path and requires real
+PostgreSQL 18.6 plus MockTransport/ephemeral-RSA integration acceptance. The
+authentication package remains exactly 28 exports with five equality owners,
+the database remains `g16v0011`, and current FastAPI remains the
+filesystem-backed 30/30 application with no callback, route, Cookie, Auth0, or
+BFF edge.

@@ -1046,3 +1046,21 @@ bounded claims/hashes, and pure provider policy are accepted offline. G17N does
 not implement Runtime 3 callback consume/nonce-digest binding, Runtime 4 AuthDB-2
 handoff, FastAPI/Cookie transport, or Auth0 provisioning. Runtime 1 and Runtime 2
 remain separate uncomposed backend foundations.
+
+## 33. Later G17O Runtime-3 exact-contract relationship
+
+[G17O](phase_6g_g17o_oidc_callback_orchestration_contract_freeze.md) later
+exactizes this document's Runtime-3 decomposition without changing the
+four-runtime topology. Candidate A selects one future callback service and one
+typed code/error request family. Its one consume transaction validates the full
+private projection and commits/closes before post-consume work; exact unavailable
+also commits. The code branch performs one PKCE unseal, at most one Runtime-2
+exchange, F1 failure mapping, and same-bundle N2 nonce proof. The provider-error
+branch performs zero exchange. T1 always directs transaction-Cookie clearing,
+and one independent best-effort UoW records post-consume terminal failure.
+
+The successful two-record handoff remains private and raw-email-bearing;
+Runtime 4 retains normalization, lookup, AuthDB-2 mutation, and session
+issuance. G17P is reserved only and remains unapproved, unimplemented, and not
+started. G17O adds no runtime, provider, database, BFF, route, Cookie, or
+current 30/30 application edge.

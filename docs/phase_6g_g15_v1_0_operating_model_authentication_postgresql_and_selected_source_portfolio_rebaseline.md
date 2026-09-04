@@ -1098,3 +1098,20 @@ accepted with MockTransport and ephemeral local keys with zero live provider
 requests. It does not compose Auth0, FastAPI, Cookie/header transport, callback
 consume, nonce binding, AuthDB activation/sign-in, PostgreSQL startup, or React;
 the shipped product remains filesystem-backed at exactly 30/30.
+
+## Later G17O OIDC callback-contract relationship
+
+[G17O](phase_6g_g17o_oidc_callback_orchestration_contract_freeze.md) later
+closes G17N.1 as Pass and freezes provider-neutral Runtime 3 as one future
+callback service over exact code/error request records. Attempt consumption
+commits and closes before one optional provider exchange; exact unavailable also
+commits, T1 always clears the transaction Cookie, F1 preserves the existing
+failure taxonomy, and nonce proof reuses the one K2 bundle. The resulting
+identity and handoff remain private; Runtime 4 still owns email normalization,
+lookup, AuthDB-2 mutation, and session issuance.
+
+G17O changes no Model H decision, Auth0 selection, selected-source order,
+minimum/preferred/deferred v1.0 scope, PostgreSQL/filesystem-migration
+direction, hosted operations, or Gates. Runtime 3 remains unimplemented,
+unapproved for runtime, uncomposed, and not user-facing; G17P is reserved only.
+The shipped product remains filesystem-backed at 30/30.

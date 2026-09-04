@@ -2999,3 +2999,29 @@ deep-frozen payload. Runtime 2B remains direct-module-only, uncomposed, and not
 user-facing. It adds no current API edge, database edge, provider configuration,
 actual redirect/Cookie/header transport, callback consume, nonce-digest binding,
 Auth0 provisioning, or change to the filesystem-backed 30/30 application.
+
+## Phase 6G-G17O provider-neutral callback contract
+
+[G17O](phase_6g_g17o_oidc_callback_orchestration_contract_freeze.md) closes
+G17N.1 as Pass and freezes one future Runtime-3 application-service state
+machine. The callback consumes the AuthDB-1 attempt and commits/closes before
+PKCE unseal or provider work; the code branch performs at most one Runtime-2
+exchange and proves nonce with the same K2 bundle, while the provider-error
+branch performs zero exchange. T1 clears the transaction Cookie on every
+terminal result, F1 maps configuration unavailable to the existing
+`provider_unavailable` bucket, and Runtime 4 retains normalization, lookup,
+AuthDB-2 mutation, and session issuance.
+
+```mermaid
+flowchart LR
+    R1["OIDC Runtime 1<br/>implemented / accepted / uncomposed"] --> R3["OIDC Runtime 3<br/>contract frozen<br/>runtime unimplemented<br/>uncomposed<br/>not user-facing"]
+    R2["OIDC Runtime 2A/2B<br/>implemented / accepted / uncomposed"] --> R3
+    DB1["AuthDB-1 create/consume/failure<br/>implemented / accepted / uncomposed"] --> R3
+    R3 --> H["Private transaction-bound handoff"]
+    H --> R4["OIDC Runtime 4<br/>future / unimplemented"]
+```
+
+G17P is reserved only. The diagram is selected-target architecture: every
+Runtime-3 node is contract-frozen, runtime-unimplemented, uncomposed, and not
+user-facing. No current application edge imports, constructs, calls, or
+transports it.

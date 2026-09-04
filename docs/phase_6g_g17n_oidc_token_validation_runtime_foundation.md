@@ -439,3 +439,20 @@ full-protocol MockTransport exchange. Only after that acceptance does the
 composite current Runtime-2B foundation become corrected, accepted, uncomposed,
 and not user-facing. G17N.1 makes zero live provider requests and adds no Runtime
 3, Runtime 4, Auth0, BFF, Cookie, route, or frontend behavior.
+
+## 15. Later G17O Runtime-3 relationship
+
+[G17O](phase_6g_g17o_oidc_callback_orchestration_contract_freeze.md)
+independently closes G17N.1 as Pass and freezes one future provider-neutral
+Runtime-3 callback service. Only after exact AuthDB-1 consume commit and close
+does the code branch unseal PKCE and invoke this unchanged Runtime-2 adapter at
+most once. F1 maps `CONFIGURATION_UNAVAILABLE` to the existing
+`provider_unavailable` terminal category; the other four outcomes retain their
+exact mapping. An `AVAILABLE` result becomes transaction-bound only after
+same-K2 nonce-digest proof.
+
+G17O changes no G17N source, dependency, test, execution fact, or provider
+boundary. Runtime 2B remains corrected, accepted, uncomposed, and not
+user-facing. The provider-error callback branch performs zero Runtime-2
+exchange, Runtime 4 still owns raw-email normalization and AuthDB-2 handoff, and
+G17P is reserved but not approved or implemented.
