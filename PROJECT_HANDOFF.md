@@ -10,6 +10,138 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G17R — Provider-Neutral OIDC Runtime-4A Security Primitives Foundation
+
+Phase 6G-G17R is **Implemented**, **Accepted**, **Uncomposed**, and **Not
+user-facing**. Its authority is
+[phase_6g_g17r_oidc_runtime_4a_identity_normalization_and_auth_mutation_security_foundation.md](docs/phase_6g_g17r_oidc_runtime_4a_identity_normalization_and_auth_mutation_security_foundation.md).
+It implements only pure verified-email normalization, deterministic K1 epoch
+selection, canonical encoding, four advisory-lock builders, and activation-v1/
+sign-in-v2 replay builders. It creates no Runtime-4B service, database
+composition, credential intent, provider/network call, Cookie, route, Auth0
+adapter, BFF, or user-facing behavior.
+
+Starting pushed `main` was
+`c15a5e831cf8d89b3d8333eeba21cf95a0f71d8b`, title
+`docs: record Phase 6G-G17Q push status`, tree
+`41c56bf7dc2a6a0ebf43a77abbe7375c0fcfdd4e`, sole parent G17Q material
+`1d35fbc57f30c529da066226965917440cfc7820`. Native fetch, `FETCH_HEAD`,
+local `main`, `origin/main`, direct remote, and GitHub agreed with ahead/behind
+`0/0`; seven registered worktrees were clean and operation-free; the local/
+remote G17R branch, associated PR, and five intended new paths were absent; and
+every expected current blob matched. Independent G17Q closure was **Pass** with
+correction required **No**, hardening prerequisite **No**, hidden blocker
+**No**, and G17R readiness **Ready**. G17Q/G17P results remain historical only.
+
+The manifest now directly owns exactly `idna>=3.19,<3.20`. Tracked Environment
+Setup accepted Python 3.13.11, `unicodedata` 15.1.0, idna 3.19, IDNA Unicode
+table 17.0.0, BSD-3-Clause license metadata, unchanged Python
+`>=3.12,<3.14`, exact editable worktree resolution, and `pip check`. No backend
+Python lockfile exists.
+
+`gmi_verified_email_v1` requires exact built-in string, strict UTF-8 and
+safety/assignment checks, one ASCII `@`, local `casefold(NFC(raw_local))` with
+no second NFC, local 1–64 bytes, UTS-46 nontransitional mapping with STD3,
+strict IDNA2008 encode/decode/re-encode with `display=False`, canonical
+lowercase ASCII, trailing-dot rejection, labels at most 63 bytes, domain at
+most 253, and an effective final 254-byte limit. The accepted `ǰ` vector remains
+`j` plus COMBINING CARON and deliberately non-NFC. Errors and repr are
+value-free/redacted; email remains a contact/collision snapshot and never an
+identity/linking authority. A mixed normalizer fleet is forbidden.
+
+`AuthMutationHmacKeyring` owns one current and zero-to-two oldest-to-newest
+historical exact 32-byte epochs. IDs/keys are distinct; intervals are UTC,
+strict, contiguous, nonoverlapping, and selected once by observed time with no
+fallback or multi-key trial. K1 rotation is quiesced/coordinated with 25-hour
+operational history retention. The six exact domains are
+`gmi.auth.lock.identity.v1`, `gmi.auth.lock.normalized-email.v1`,
+`gmi.auth.lock.user-session-set.v1`, `gmi.auth.lock.session-digest.v1`,
+`gmi.auth.activation-replay.v1`, and
+`gmi.auth.sign-in-session-replay.v2`. Activation v1 frames only variable values
+with uint32 lengths and leaves fixed UUID/int/time fields raw. Sign-in v2 wraps
+every raw canonical field exactly once with uint32 length, never double-prefixes
+variable values, and hardcodes maximum ten plus `stable-lrs-eviction-v1`.
+
+The independent synthetic KAT proved lock integers
+`4475051264211662522`, `-2989041439966179187`, `-2627007469495234686`, and
+`8063535433953804528`; activation payload/digest 349 bytes /
+`917d743529a2b08ba14ffb777573475ade24eefe19beccc26f974d4f37a0dfbb`; and
+sign-in-v2 payload/digest 454 bytes /
+`c5a96274c9547133e0fc6fcedefbbe1369b109b33c5cc84cfc1a28341fa7e8bb`.
+No production key was used or recorded.
+
+The exact five dependency/Python owners are:
+
+```text
+backend/pyproject.toml
+backend/src/game_market_intel/authentication/identity_normalization.py
+backend/src/game_market_intel/authentication/auth_mutation_security.py
+backend/tests/unit/test_identity_normalization.py
+backend/tests/unit/test_auth_mutation_security.py
+```
+
+Material commit `5c3691120185d7771fffd4475ab93005351caacd`, title
+`feat: add OIDC handoff security primitives`, tree
+`57a4b03d62d05e8efd3c0708e31907532c29340d`, sole parent the starting
+authority, changes exactly 19 paths with `2251/18`. Five files are new: four
+Python owners and one Markdown authority; no existing Python file changes.
+
+```text
+18/0  AGENTS.md
+11/0  README.md
+26/0  backend/README.md
+1/0   backend/pyproject.toml
+463/0 backend/src/game_market_intel/authentication/auth_mutation_security.py
+201/0 backend/src/game_market_intel/authentication/identity_normalization.py
+776/0 backend/tests/unit/test_auth_mutation_security.py
+277/0 backend/tests/unit/test_identity_normalization.py
+11/11 docs/architecture.md
+21/0  docs/phase_6g_g15_v1_0_operating_model_authentication_postgresql_and_selected_source_portfolio_rebaseline.md
+13/0  docs/phase_6g_g16h_managed_oidc_provider_selection_verified_email_self_registration_opaque_session_cookie_csrf_and_account_lifecycle_architecture_freeze.md
+11/0  docs/phase_6g_g16l_verified_account_activation_initial_session_issuance_critical_path_decomposition_and_exact_first_migration_contract_freeze.md
+11/0  docs/phase_6g_g16m_verified_self_registration_activation_and_first_application_session_foundation.md
+10/0  docs/phase_6g_g16n_existing_binding_sign_in_repeat_application_session_issuance_critical_path_decomposition_and_exact_first_migration_contract_freeze.md
+10/0  docs/phase_6g_g16p_stable_least_recently_seen_session_eviction_critical_path_decomposition_and_exact_migration_contract_freeze.md
+11/0  docs/phase_6g_g16q_stable_least_recently_seen_session_eviction_runtime_foundation.md
+10/0  docs/phase_6g_g17j_oidc_core_first_runtime_contract_freeze.md
+23/7  docs/phase_6g_g17q_oidc_runtime_4_authentication_handoff_contract_freeze.md
+347/0 docs/phase_6g_g17r_oidc_runtime_4a_identity_normalization_and_auth_mutation_security_foundation.md
+```
+
+Final fresh acceptance passed Ruff format/lint for 315 Python files; strict mypy
+for 294 source/test files; normalization owner 57/57; security owner 53/53;
+focused preservation 732/732; independent clean and exact-seven-variable-hostile
+full pytest 4,353/4,353 each; clean/hostile canonical Offline CLI at seven
+paths, eight UTF-8/LF outputs, active outbound guard, fixture/mock-only, zero
+provider calls, and complete external-root cleanup; nine Alembic/static owners
+60/60; and absent/unreachable-database FastAPI 2/2 at exact 30/30. Both full
+runs retained exactly 19 accepted warnings—one existing Starlette/AnyIO and 18
+existing Alembic—with no new IDNA, transitional, or project warning.
+
+Real Runtime-4 PostgreSQL integration, new database/container, G17S,
+frontend/WebExtension, browser/real Chrome/native download, redirects/Cookies,
+live provider/Auth0, BFF, React account UX, hosted/managed PostgreSQL,
+backup/restore/PITR, and Gate 2 are **OMITTED — NOT PASSED**.
+
+The application remains filesystem-backed at 30/30. Database head/inventory
+remain `g16v0011`, 11 revisions, 6 tables, 69 columns, 31 indexes, 25 policies,
+13 functions, 27 ACL groups, 11 auth-runtime EXECUTEs, 8 capability roles, 5
+login classes, and 4 Engine/Session families. Authentication remains 28 ordered
+exports with five unchanged equality owners. Existing Python, storage,
+migrations, verifier, API, configuration, frontend, and WebExtension are
+byte-identical.
+
+The first main-only push advanced `c15a5e8..5c36911`. Fresh native/direct/
+GitHub read-back agreed on material SHA/tree/parent, 19 paths, `2251/18`, and
+ahead/behind `0/0`; the remote feature branch and associated PR remained absent.
+Fixed v0.9 stayed exact. This compact two-path status correction does not record
+its own future SHA. No PR, remote feature branch, tag, or Release action belongs
+to G17R.
+
+G17S may now become eligible for a separate implementation review and approval.
+G17S implementation, Auth0 adapter, FastAPI BFF, Cookie transport, React account
+UX, and hosted composition were not approved or started by G17R.
+
 ## Phase 6G-G17Q — Provider-Neutral OIDC Runtime-4 Authentication Handoff Contract Freeze
 
 Phase 6G-G17Q is **Closed — docs-only/planning-only exact-contract authority**.
