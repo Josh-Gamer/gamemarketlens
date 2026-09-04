@@ -1,6 +1,7 @@
 # Phase 6G-G17N — Provider-Neutral OIDC Confidential Token Exchange, JWK/JWS/RS256, and ID-Token Validation Runtime Foundation
 
-Status: **Closed — implemented, accepted, uncomposed, not user-facing,
+Status: **Closed — implemented and, as corrected by G17N.1, accepted, uncomposed,
+not user-facing,
 provider-network capable only when explicitly composed, and accepted with
 MockTransport and ephemeral synthetic RSA keys with zero live provider
 requests**.
@@ -27,7 +28,7 @@ the future G17N files, local/remote G17N branch, parallel implementation, and
 associated pull request were absent.
 
 G17M material remains commit `4529f6413735a8078b00f88787b32275a51e96dc`,
-tree `93be85b0e104b3d58785b2ea35ecf3c821629b12`, sole parent
+tree `93be8ce0d4e77abc97c5c9b2741bba513ff69b83`, sole parent
 `bac0b7a0d8ae920da706a612a2516784d0f1f6e8`, with 21 paths and `5030/0`.
 Its status commit is the starting commit above, with exactly
 `PROJECT_HANDOFF.md` and `docs/history/milestone_history.md` and `196/1`.
@@ -191,10 +192,10 @@ returned.
 
 `oidc_jwt.py` first requires an exact ASCII compact string of at most 32,768
 bytes with exactly three nonempty components. Header/payload/signature encoded
-limits are 4,096/24,576/1,024 characters; decoded header/payload limits are
-3,072/18,432 bytes and signature must be nonempty. Every component is canonical
-unpadded base64url with no whitespace, padding, wrong alphabet, or alternative
-encoding.
+limits are 4,096/24,576/1,366 characters; decoded header/payload/signature limits
+are 3,072/18,432/1,024 bytes and signature must be nonempty. Every component is
+canonical unpadded base64url with no whitespace, padding, wrong alphabet, or
+alternative encoding.
 
 Decoded header and payload use only the existing bounded unique-member strict
 JSON parser. The protected header allowlist is exactly `alg`, `kid`, and optional
@@ -210,12 +211,12 @@ rejection. Signature length must equal modulus length before PyJWT. One
 failure is configuration unavailable. No raw token JWK, URL, algorithm, or
 caller key can influence this operation.
 
-The frozen 1,024-character signature-segment cap decodes to at most 768 bytes,
-so a compact wire cannot carry a signature above 6,144 bits. An otherwise valid
-larger JWK remains lawful metadata through the frozen 8,192-bit boundary, but
-signature-length parity rejects its compact token before PyJWT. The 8,192-bit
-key-construction boundary is therefore accepted with a bounded synthetic private
-preparse record; no segment cap is widened or bypassed in production parsing.
+The corrected 1,366-character segment carries exactly 1,024 signature bytes:
+ceil(1,024 * 8 / 6) = 1,366. The maximum component sum is 4,096 + 24,576 +
+1,366 + two separators = 30,040, still below the unchanged 32,768-byte compact
+cap. Signature length must continue to equal ceil(modulus bit length / 8), so
+the full admitted 8,192-bit boundary now reaches key construction and PyJWT
+through the production compact parser.
 
 ## 7. J1 verification and parser authority
 
@@ -410,3 +411,31 @@ redirect/Cookie/header transport, React account/session UX, AuthDB-4,
 report/project PostgreSQL, filesystem migration, selected-source runtime,
 hosted deployment, Gate 2, tag, or Release action was authorized by
 Phase 6G-G17N.
+
+## 14. Later G17N.1 correction relationship
+
+An independent post-delivery review classified G17N as **Valid Fail** with a
+blocking provider-neutral correctness issue. Correction and bounded hardening
+were required because the G17M material tree was transcribed incorrectly and the
+original 1,024-character / 768-byte signature wire could not represent the full
+2,048..8,192-bit JWK range that G17N admitted. The implementation failed closed;
+no signature-verification bypass existed, but the admitted-range/capability
+contract was false and an otherwise supported configuration produced a
+misleading token-validation failure. Runtime 3 had not been implemented, and the
+filesystem-backed 30/30 application was not exposed to this uncomposed runtime.
+
+[G17N.1](phase_6g_g17n_1_oidc_runtime_2b_rsa_signature_wire_and_repository_authority_identity_alignment.md)
+selects S1: widen only the signature wire to 1,366 encoded characters / 1,024
+decoded bytes while preserving the 8,192-bit JWK maximum and 32,768-byte total
+cap. It also corrects the current G17M material tree to
+`93be8ce0d4e77abc97c5c9b2741bba513ff69b83`. The actual G17N material/status
+commits, ancestry, 17-path material scope, statistics, and historical execution
+evidence remain unchanged. Those historical counts remain G17N evidence and are
+not represented as G17N.1 execution.
+
+G17N.1 separately proves exact 1,024-byte / 1,366-character parser acceptance,
+1,025-byte / 1,367-character rejection, and one real ephemeral 8,192-bit RS256
+full-protocol MockTransport exchange. Only after that acceptance does the
+composite current Runtime-2B foundation become corrected, accepted, uncomposed,
+and not user-facing. G17N.1 makes zero live provider requests and adds no Runtime
+3, Runtime 4, Auth0, BFF, Cookie, route, or frontend behavior.

@@ -5,6 +5,7 @@ import base64
 import hashlib
 import json
 from collections.abc import Mapping
+from dataclasses import fields
 from datetime import UTC, datetime
 from urllib.parse import quote_plus
 
@@ -44,6 +45,11 @@ _NOW = datetime(2026, 9, 4, 8, tzinfo=UTC)
 _NOW_SECONDS = int(_NOW.timestamp())
 _KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
 _ROTATED_KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+
+
+@pytest.fixture(scope="module")
+def rsa_8192_private_key() -> rsa.RSAPrivateKey:
+    return rsa.generate_private_key(public_exponent=65537, key_size=8192)
 
 
 class _Clock:
@@ -311,6 +317,67 @@ def test_complete_exchange_validates_rs256_claims_hashes_and_discards_tokens() -
         f"code_verifier={_VERIFIER}",
     ]
     assert _SECRET not in token_request.content.decode()
+
+
+def test_complete_exchange_accepts_full_wire_8192_bit_rs256(
+    rsa_8192_private_key: rsa.RSAPrivateKey,
+) -> None:
+    requests: list[httpx.Request] = []
+    id_token = _id_token(key=rsa_8192_private_key, kid="key-8192")
+    signature_segment = id_token.rsplit(".", 1)[1]
+    signature = base64.urlsafe_b64decode(signature_segment + "==")
+    assert len(signature_segment) == 1366
+    assert len(signature) == 1024
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requests.append(request)
+        assert request.headers.get("Cookie") is None
+        if request.url.path == _DISCOVERY_PATH:
+            return _response(request, status=200, body=_discovery())
+        if request.url.path == _TOKEN_PATH:
+            return _response(request, status=200, body=_success_body(id_token))
+        assert request.url.path == _JWKS_PATH
+        return _response(
+            request,
+            status=200,
+            body=_jwks((rsa_8192_private_key, "key-8192")),
+        )
+
+    async def run() -> None:
+        adapter, _clock, seen = _adapter(httpx.MockTransport(handler))
+        result = await adapter.exchange_authorization_code(
+            OidcAuthorizationCodeExchangeRequest(_CODE, _VERIFIER)
+        )
+        assert result.outcome is OidcProtocolOutcome.AVAILABLE
+        assert result.validated_claims is not None
+        assert [field.name for field in fields(result)] == [
+            "outcome",
+            "validated_claims",
+        ]
+        assert [field.name for field in fields(result.validated_claims)] == [
+            "issuer",
+            "subject",
+            "verified_email",
+            "nonce",
+        ]
+        assert (
+            result.validated_claims.issuer,
+            result.validated_claims.subject,
+            result.validated_claims.verified_email,
+            result.validated_claims.nonce,
+        ) == (_ISSUER, "synthetic-subject", _EMAIL, _NONCE)
+        assert len(seen) == 1
+        assert not hasattr(result, "access_token")
+        assert not hasattr(result, "refresh_token")
+        assert not hasattr(result, "id_token")
+        await adapter.aclose()
+
+    asyncio.run(run())
+    assert [request.url.path for request in requests] == [
+        _DISCOVERY_PATH,
+        _TOKEN_PATH,
+        _JWKS_PATH,
+    ]
 
 
 def test_unknown_kid_forces_exactly_one_refresh_and_accepts_rotated_key() -> None:

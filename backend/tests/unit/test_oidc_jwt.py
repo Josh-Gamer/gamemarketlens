@@ -258,7 +258,11 @@ def test_provider_policy_rejects_mutable_mapping_without_call() -> None:
         "A" * 32769,
         f"{'A' * 4097}.e30.cw",
         f"e30.{'A' * 24577}.cw",
-        f"e30.e30.{'A' * 1025}",
+        _compact(
+            b'{"alg":"RS256","kid":"key-1"}',
+            b"{}",
+            b"s" * 1025,
+        ),
     ],
     ids=(
         "empty",
@@ -409,8 +413,15 @@ def test_rsa_8192_bit_boundary_and_one_construction_call(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     modulus = (1 << 8191) | 1
-    parsed = _preparse_oidc_id_token(_token())
-    object.__setattr__(parsed, "signature", b"s" * 1024)
+    token = _compact(
+        b'{"alg":"RS256","kid":"key-1"}',
+        json.dumps(_claims(), separators=(",", ":")).encode(),
+        b"s" * 1024,
+    )
+    signature_segment = token.rsplit(".", 1)[1]
+    assert len(signature_segment) == 1366
+    parsed = _preparse_oidc_id_token(token)
+    assert parsed.signature == b"s" * 1024
     jwk = ValidatedOidcJwk(_KID, modulus, 65537)
     original = rsa.RSAPublicNumbers
     calls = 0
@@ -423,6 +434,30 @@ def test_rsa_8192_bit_boundary_and_one_construction_call(
     monkeypatch.setattr(rsa, "RSAPublicNumbers", construct)
     assert _construct_rsa_public_key(parsed, jwk).key_size == 8192
     assert calls == 1
+
+
+def test_rsa_4096_bit_production_wire_boundary_is_accepted() -> None:
+    token = _compact(
+        b'{"alg":"RS256","kid":"key-1"}',
+        json.dumps(_claims(), separators=(",", ":")).encode(),
+        b"s" * 512,
+    )
+    signature_segment = token.rsplit(".", 1)[1]
+    assert len(signature_segment) == 683
+    parsed = _preparse_oidc_id_token(token)
+    jwk = ValidatedOidcJwk(_KID, (1 << 4095) | 1, 65537)
+    assert _construct_rsa_public_key(parsed, jwk).key_size == 4096
+
+
+def test_signature_wire_rejects_1025_decoded_bytes() -> None:
+    token = _compact(
+        b'{"alg":"RS256","kid":"key-1"}',
+        json.dumps(_claims(), separators=(",", ":")).encode(),
+        b"s" * 1025,
+    )
+    assert len(token.rsplit(".", 1)[1]) == 1367
+    with pytest.raises(_OidcIdTokenValidationError):
+        _preparse_oidc_id_token(token)
 
 
 def test_rsa_construction_failure_is_provider_key_failure(

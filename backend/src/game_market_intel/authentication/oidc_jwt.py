@@ -259,12 +259,12 @@ def _preparse_oidc_id_token(id_token: str) -> _PreparsedOidcIdToken:
     if (
         not 1 <= len(header_segment) <= 4096
         or not 1 <= len(payload_segment) <= 24576
-        or not 1 <= len(signature_segment) <= 1024
+        or not 1 <= len(signature_segment) <= 1366
     ):
         raise _invalid_id_token()
     header_bytes = _canonical_segment_decode(header_segment, decoded_limit=3072)
     payload_bytes = _canonical_segment_decode(payload_segment, decoded_limit=18432)
-    signature = _canonical_segment_decode(signature_segment, decoded_limit=768)
+    signature = _canonical_segment_decode(signature_segment, decoded_limit=1024)
     try:
         header = _parse_oidc_json_object(header_bytes)
         payload = _parse_oidc_json_object(payload_bytes)

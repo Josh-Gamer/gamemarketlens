@@ -314,8 +314,11 @@ ordinary Python equality are rejected.
 An ID token is at most 32,768 ASCII bytes with exactly three nonempty components
 and two periods, no whitespace, and canonical unpadded base64url. Header,
 payload, and signature segments are respectively 1..4,096, 1..24,576, and
-1..1,024 characters; decoded header JSON is at most 3,072 bytes and payload JSON
-at most 18,432 bytes.
+1..1,366 characters; decoded header JSON is at most 3,072 bytes, payload JSON is
+at most 18,432 bytes, and the decoded signature is 1..1,024 bytes. The maximum
+component sum is 4,096 + 24,576 + 1,366 + two separators = 30,040 ASCII bytes,
+which remains below the unchanged 32,768-byte compact-token cap and carries the
+complete 8,192-bit / 1,024-byte RSA signature boundary.
 
 The protected header requires `alg` exact `RS256` and `kid` an exact built-in
 1..128-character ASCII string. `typ` is absent or exact `JWT`. `crit`, `b64`,
@@ -756,3 +759,20 @@ not user-facing, and passes zero-live-network MockTransport/ephemeral-RSA
 acceptance. Runtime 3 callback consume and nonce-digest binding, Runtime 4 account
 handoff, Auth0 provisioning, BFF/Cookie transport, and the shipped filesystem-
 backed 30/30 application remain unchanged.
+
+## 35. Later G17N.1 Runtime-2B correction relationship
+
+[G17N.1](phase_6g_g17n_1_oidc_runtime_2b_rsa_signature_wire_and_repository_authority_identity_alignment.md)
+later receives separate approval and corrects one inconsistent Runtime-2B wire
+bound. The original 1,024-character / 768-byte signature bound admitted JWK
+metadata through 8,192 bits but could represent signatures only through 6,144
+bits. G17N.1 supersedes only that bound with 1..1,366 encoded characters and
+1..1,024 decoded bytes, so the existing 2,048..8,192-bit admission is
+representable through the production compact parser.
+
+The correction preserves the 32,768-byte total compact cap, canonical strict
+parsing, RS256-only algorithm policy, JWK admission range, claims, dependency,
+provider, and application boundaries. It adds no Runtime 3, provider capability,
+route, or user-facing behavior. Historical Git retains the original wording;
+this section records the later correction rather than silently reinterpreting
+G17L.
