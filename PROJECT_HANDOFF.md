@@ -187,6 +187,25 @@ are preserved. Runtime/provider/database/browser/deployment/recovery and Gate 2
 remain **OMITTED — NOT PASSED**. G17U remains unapproved and unimplemented;
 an independent post-delivery closure/readiness review is still required.
 
+#### Identity-correction material delivery
+
+Material [ae595ae138ca30a8f633ed4375808d5ff85522b3](https://github.com/Josh-Gamer/game-market-intelligence-agent/commit/ae595ae138ca30a8f633ed4375808d5ff85522b3),
+title `docs: correct G17T historical Git identities`,
+tree `9329be1f694f34a0c019085b5260e2ba49a1f369`,
+sole parent `119072d7b87756e8f41fa7c7e16cdaeccde5635c`, changed exactly the three existing
+allowlisted Markdown paths at `121/13`: handoff `40/4`, history `40/4`,
+and G17T authority `41/5`. Its staged, committed and pushed identity checks passed.
+The first direct fast-forward and main-only push advanced `119072d→ae595ae`.
+Fresh native fetch/local/direct refs and GitHub main aligned at M, with
+ahead/behind `0/0`. GitHub commit/tree/blob identities and the full pinned G17T
+body matched; full handoff/history content was checked through native fetched
+blobs cross-verified against GitHub blob identities, not connector body reads.
+The feature branch remains local-only at M. This compact status changes only
+handoff/history, records no self SHA/tree and predicts no second-push result.
+The 20 negative cases and static results remain document-identity evidence.
+Runtime/provider/browser gates remain **OMITTED — NOT PASSED**; the preserved
+30/30 product and G17U approval/independent-readiness boundary are unchanged.
+
 ## Phase 6G-G17S — Provider-Neutral OIDC Runtime-4B Authentication Handoff Foundation
 
 Phase 6G-G17S is **Implemented**, **Accepted**, **Uncomposed**, and **Not
