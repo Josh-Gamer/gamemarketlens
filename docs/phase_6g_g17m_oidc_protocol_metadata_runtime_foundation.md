@@ -332,3 +332,15 @@ MockTransport and ephemeral local RSA keys and makes zero live provider calls.
 The combined Runtime-2 foundation remains uncomposed and adds no route, actual
 redirect/Cookie/header transport, callback consume, nonce-digest binding, AuthDB
 handoff, Auth0 provisioning, database change, or 30/30 application edge.
+
+## 16. Later G17T issuer-family relationship
+
+[G17T](phase_6g_g17t_auth0_provider_profile_and_hosted_authentication_composition_contract_freeze.md)
+later freezes I1: production must establish its custom-domain issuer before the
+first production account, because issuer plus subject is durable identity
+authority. Discovery issuer and authorization/token/JWKS endpoints must remain
+within one consistent domain family for each environment; canonical and custom
+families are never mixed in one flow. This does not change G17M metadata source,
+MockTransport evidence, cache behavior, or outcomes. The exact domain and live
+issuer proof remain unresolved production-readiness gates; G17U and tenant
+convergence are not implemented here.

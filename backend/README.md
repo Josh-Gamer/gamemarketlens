@@ -480,3 +480,24 @@ Engine, HTTP, provider, route, Cookie, CSRF, or environment configuration.
 Runtime 4 is implemented through G17R/G17S but remains uncomposed and not
 user-facing. The database remains `g16v0011`, and FastAPI remains the
 filesystem-backed 30/30 application.
+
+## Phase 6G-G17T reserved Auth0 profile boundary
+
+G17T freezes but does not implement G17U's exact direct-module-only surface:
+
+```python
+from game_market_intel.authentication.auth0_profile import (
+    Auth0ProviderProfileConfiguration,
+    adapt_auth0_authorization_request,
+    build_auth0_provider_claim_policy,
+)
+```
+
+The only reserved G17U Python owners are
+`src/game_market_intel/authentication/auth0_profile.py`,
+`tests/unit/test_auth0_profile.py`, and
+`tests/integration/test_auth0_protocol_profile.py`. They will be three new paths
+with zero existing-Python, dependency, configuration, provider-neutral-source,
+or package-root-export changes. G17U is not approved, implemented, or started;
+no setup variable, secret, tenant, provider request, BFF route, or Cookie edge
+exists here. The authentication package root remains exactly 28 ordered names.

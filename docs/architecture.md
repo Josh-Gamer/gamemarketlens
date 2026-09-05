@@ -3043,3 +3043,26 @@ AuthDB-2 UoW. It performs one read-only pre-auth transaction followed by at most
 one non-overlapping mutation transaction. G17R and G17S are implemented and
 accepted but remain uncomposed and not user-facing. Auth0/provider and BFF
 composition remains future.
+
+## G17T selected Auth0 composition graph
+
+[G17T](phase_6g_g17t_auth0_provider_profile_and_hosted_authentication_composition_contract_freeze.md)
+closes G17S as Pass and freezes only the provider-specific hosted-authentication
+contract. The selected target graph is:
+
+```text
+Runtime 1–4 implemented and accepted, uncomposed
+→ G17T Auth0 composition contract frozen
+→ G17U direct-module provider profile future
+→ tenant/Application/Connection/Action/email and live convergence future
+→ separate FastAPI BFF contract and runtime future
+```
+
+P1 reuses the current discovery, authorization, token, JWKS, callback, and
+handoff foundations; A1 decorates only a validated generic authorization result;
+C1 supplies one strict signed Action claim; T1/I1 isolate three tenants and
+require the production custom-domain issuer before the first account; S1/L1/M5
+freeze rotation, local-first logout, and hybrid IaC/readback; D2 keeps BFF work
+downstream. No current FastAPI or application-graph edge imports, constructs,
+calls, or transports Auth0 or Runtime 1–4. G17U and every tenant/BFF edge remain
+unapproved and absent.

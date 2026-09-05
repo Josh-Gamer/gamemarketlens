@@ -467,3 +467,16 @@ nonce, derives its digest with the same request-local K2 bundle, and compares in
 constant time. Runtime 2 remains claim-valid; Runtime 3 supplies transaction
 binding and a private handoff. Both remain uncomposed and not user-facing, with
 no Runtime-4, Auth0, BFF, route, Cookie, or session issuance.
+
+## 17. Later G17T Auth0 claim-policy relationship
+
+[G17T](phase_6g_g17t_auth0_provider_profile_and_hosted_authentication_composition_contract_freeze.md)
+later freezes C1 as a future strict `OidcProviderClaimPolicy` over one signed
+ID-token Action attestation. It requires exactly four keys: schema version one,
+the configured connection ID, strategy `auth0`, and exact true password-method
+presence. It does not duplicate current signature, issuer, audience/`azp`, time,
+nonce, email, verification, or hash validation. Missing/malformed/wrong claims
+remain `token_validation_failed`, policy construction/operation remains
+`configuration_unavailable`, and provider Action denial remains
+`provider_rejected`; no outcome is added. G17N/G17N.1 source and execution
+evidence remain unchanged, and G17U is only reserved.

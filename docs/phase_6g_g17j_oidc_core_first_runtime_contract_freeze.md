@@ -1106,3 +1106,14 @@ token validation, Runtime 3 callback orchestration, and Runtime 4 through G17R
 normalization/security plus G17S pre-auth/AuthDB-2 handoff. All remain
 uncomposed and not user-facing. Auth0/provider composition, FastAPI BFF,
 redirect/Cookie/CSRF transport, and React account UX remain future.
+
+## 38. Later G17T provider-composition relationship
+
+[G17T](phase_6g_g17t_auth0_provider_profile_and_hosted_authentication_composition_contract_freeze.md)
+later closes G17S as Pass and freezes only the provider-specific Auth0 layer
+above this document's four implemented and accepted provider-neutral runtimes.
+P1 reuses their current initiation, discovery, authorization, token/JWKS,
+callback, and handoff boundaries; no new protocol stack or library is selected.
+G17U is reserved for a three-path direct-module profile, while tenant/live and
+the separate BFF contract remain later. No Runtime 1–4 source, execution
+evidence, package export, database, route, Cookie, or current 30/30 edge changes.

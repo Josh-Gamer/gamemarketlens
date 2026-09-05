@@ -1028,3 +1028,17 @@ This does not change the shipped product: Runtime 4 is uncomposed and not
 user-facing, and there is still no browser authentication route, Cookie or CSRF
 transport, Auth0 adapter or tenant configuration, FastAPI BFF, or React account
 UX. The application remains filesystem-backed at exact 30/30.
+
+## Phase 6G-G17T Auth0 composition-contract relationship
+
+[G17T](docs/phase_6g_g17t_auth0_provider_profile_and_hosted_authentication_composition_contract_freeze.md)
+now closes G17S as Pass and freezes the docs-only Auth0 provider-profile,
+tenant/application/connection/Action/email, rotation, logout, IaC, live-
+acceptance, and BFF-predecessor contract. G17U is reserved only for a bounded
+offline provider-profile implementation.
+
+This planning result does not change the shipped product. No Auth0 tenant,
+application, connection, Action, email provider, authentication route, Cookie,
+BFF, PostgreSQL application composition, or user-facing authentication is
+configured or shipped; Runtime 1–4 remain implemented and accepted but
+uncomposed, and the application remains filesystem-backed at exact 30/30.

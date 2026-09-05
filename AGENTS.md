@@ -3174,3 +3174,23 @@ remains uncomposed and not user-facing. G17S changes no existing Python,
 storage, migration, dependency, configuration, API, frontend, or WebExtension
 path. Auth0/provider composition, FastAPI BFF routes, Cookie serialization,
 CSRF bootstrap, and browser account UX remain future and unapproved.
+
+## Phase 6G-G17T Auth0 hosted-authentication contract relationship
+
+[Phase 6G-G17T](docs/phase_6g_g17t_auth0_provider_profile_and_hosted_authentication_composition_contract_freeze.md)
+independently closes G17S as **Pass** and is the Closed docs-only/planning-only
+exact-contract authority for Auth0 provider and hosted-authentication
+composition. It selects Outcome A and freezes P1/A1/C1/T1/I1/S1/L1/M5/D2: a
+thin Auth0 profile over the unchanged provider-neutral runtimes, deterministic
+authorization decoration, strict signed Post-Login attestation, three isolated
+tenants, production custom-domain issuer before its first account, quiesced
+one-secret rotation, mandatory local-first logout, hybrid IaC/readback, and a
+profile-before-tenant-before-BFF sequence.
+
+G17T changes no runtime, tenant, provider resource, dependency, configuration,
+database, API, frontend, or WebExtension artifact. G17U is reserved only for
+the three-path direct-module Auth0 profile foundation and remains unapproved,
+unimplemented, and not started. Tenant/live convergence and the separate BFF
+contract/runtime remain future; the application stays filesystem-backed 30/30,
+PostgreSQL stays `g16v0011`, and authentication stays at 28 ordered exports and
+five equality owners.

@@ -1209,3 +1209,22 @@ Post-G17S non-schedule estimates are:
 | Preferred critical-path depth | 15–25 |
 | Minimum parallelizable workload | approximately 19–35 slice-equivalents |
 | Preferred parallelizable workload | approximately 23–42 slice-equivalents |
+
+## Later G17T Auth0 composition-contract relationship
+
+[G17T](phase_6g_g17t_auth0_provider_profile_and_hosted_authentication_composition_contract_freeze.md)
+later closes G17S as Pass and freezes the docs-only Auth0 hosted-authentication
+contract through P1/A1/C1/T1/I1/S1/L1/M5/D2. It leaves Model H, the selected
+source portfolio, Gates 2–6, database and filesystem-migration direction, and
+the filesystem-backed 30/30 product unchanged. G17U is reserved only; provider
+resources, live acceptance, the BFF and user-facing authentication remain
+unapproved and absent.
+
+Post-G17T estimates are 34–61 minimum or 41–72 preferred gross material slices,
+14–24 minimum or 16–27 preferred critical-path slices, and approximately 20–37
+minimum or 25–45 preferred parallelizable slice-equivalents. Authentication
+composition accounts for approximately 9–14 minimum or 11–17 preferred slices.
+Unchanged database estimates remain 4–7 for AuthDB-4, 11–18 for complete v1.0
+database/data persistence before hosted recovery, and 13–22 including managed
+PostgreSQL plus backup/PITR/restore. These remain slice estimates rather than
+calendar schedules.

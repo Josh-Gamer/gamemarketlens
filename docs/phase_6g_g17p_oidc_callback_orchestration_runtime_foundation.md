@@ -296,3 +296,15 @@ later implements the direct consumer of only G17P's exact private
 record before hidden work and never receives a raw HTTP request, provider token,
 transaction Cookie, or provider adapter. G17P's source, callback state machine,
 MockTransport evidence, and historical execution results remain unchanged.
+
+## 23. Later G17T Auth0 composition relationship
+
+[G17T](phase_6g_g17t_auth0_provider_profile_and_hosted_authentication_composition_contract_freeze.md)
+later freezes the future Auth0 profile and strict Action claim policy that will
+be supplied before and inside the existing Runtime-3 provider exchange. The
+profile decorates only the generic authorization result, while the claim policy
+is consumed by the unchanged Runtime-2 validation invoked by G17P. Callback
+consume/commit/close ordering, PKCE unseal, one exchange maximum, same-K2 nonce
+binding, private handoff, terminal mapping, and Cookie disposition semantics do
+not change. G17U is reserved only; no provider, route, Cookie, or application
+composition exists.

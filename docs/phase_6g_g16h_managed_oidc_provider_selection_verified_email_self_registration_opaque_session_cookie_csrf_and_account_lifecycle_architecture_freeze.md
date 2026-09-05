@@ -1490,3 +1490,45 @@ only a private credential intent after commit and close. Auth0, the BFF,
 transaction/application-session Cookie serialization, CSRF bootstrap, and
 browser authentication remain uncomposed and not user-facing; this relationship
 does not rewrite G16H's decision-time history.
+
+## Later G17T Auth0 exactization relationship
+
+[G17T](phase_6g_g17t_auth0_provider_profile_and_hosted_authentication_composition_contract_freeze.md)
+later closes G17S as Pass and exactizes this document's broad Auth0 direction
+without rewriting G16H's decision-time history or dated commercial evidence.
+It selects P1/A1/C1/T1/I1/S1/L1/M5/D2: one thin direct-module profile over the
+unchanged provider-neutral runtimes; fixed sign-in/sign-up decoration; a strict
+four-key signed Post-Login attestation; isolated development, staging, and
+production tenants; a production custom-domain issuer before its first account;
+one-secret quiesced rotation; mandatory local-first logout; hybrid IaC plus
+sanitized readback; and a profile/tenant/BFF sequence.
+
+GMI selects a 1..35-character alphanumeric/hyphen Database Connection name as a
+cross-surface restriction; Auth0's Management API currently advertises a larger
+128-character maximum, so 35 is not represented as a universal provider limit.
+The ID-token-only claim is named under an unresolved GMI-controlled HTTPS
+namespace and contains exactly `v=1`, stable `connection_id`,
+`connection_strategy=auth0`, and `password_method_present=true`. The Action
+checks exact client, connection ID/name/strategy, verified email, and a `pwd`
+authentication method. The password flag means the Auth0 session includes a
+password first-factor method; it proves neither fresh authentication nor MFA.
+
+Each tenant will have one confidential Regular Web Application with only
+Authorization Code, PKCE S256, `client_secret_basic`, RS256, and `openid email`;
+one Auth0 Database Connection enabled for only that client; New Universal Login,
+Flexible Identifiers, Identifier First, unique email, password, public signup,
+OTP email verification, and provider reset; and no audience, refresh/offline,
+social, passwordless, passkey, enterprise, Organizations, linking, custom DB, or
+migration. Staging and production require Resend; development's built-in email
+is testing-only. Region, tenant name, production domain, and application origin
+remain explicit approval gates.
+
+M5 requires a future exact engine/provider pin. The Auth0 Terraform Provider
+1.56.0 observation is dated 2026-09-05 only; Terraform `sensitive` does not
+exclude a value from state, the current write-only client-secret field requires
+Terraform 1.11 or later, and OpenTofu equivalence remains unresolved. S1 permits
+only one token POST for one code and no secret fallback. L1 requires local
+revocation and Cookie clear; OIDC provider logout is optional and separate,
+legacy/federated logout is excluded, and Back-Channel Logout remains post-v1.0
+or separately gated. G17T creates no tenant/IaC/runtime/BFF artifact; G17U is
+reserved but not approved.

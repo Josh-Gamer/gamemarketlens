@@ -268,3 +268,15 @@ attempt through current AuthDB-1, unseals the stored PKCE envelope, and performs
 same-K2 nonce proof after one Runtime-2 exchange. G17K's source and acceptance
 remain unchanged. No FastAPI/BFF route, actual Cookie/header transport, redirect,
 Auth0 adapter, AuthDB-2 handoff, or application composition exists.
+
+## 12. Later G17T A1 decoration relationship
+
+[G17T](phase_6g_g17t_auth0_provider_profile_and_hosted_authentication_composition_contract_freeze.md)
+later freezes A1 as a future Auth0-only decoration after the current generic
+authorization result is produced. Sign-in prepends only the configured
+connection; sign-up prepends connection, `screen_hint=signup`, and
+`prompt=login`; the final eight Runtime-1 parameters remain byte-for-byte and
+order-for-order unchanged. The decorator accepts no arbitrary provider map and
+does not construct state, nonce, PKCE, or make network calls. This relationship
+changes no G17K source or execution evidence; G17U remains reserved and no BFF
+serializes the result today.

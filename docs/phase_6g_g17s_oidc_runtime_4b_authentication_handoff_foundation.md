@@ -244,13 +244,16 @@ read-back. No remote feature branch, PR, merge commit, tag, or Release occurs.
 Delivery was authorized, but no executable tag or Release contract was part of
 this slice.
 
-## 22. Remaining boundary
+## 22. Later G17T hosted-authentication relationship
 
-OIDC Runtime 4 is now implemented and accepted through the G17R Runtime-4A and
-G17S Runtime-4B foundations, but remains uncomposed and not user-facing.
+OIDC Runtime 4 remains implemented and accepted through G17R Runtime-4A and
+G17S Runtime-4B, but uncomposed and not user-facing. Independent
+[G17T](phase_6g_g17t_auth0_provider_profile_and_hosted_authentication_composition_contract_freeze.md)
+now closes G17S as Pass and freezes the docs-only Auth0 provider-profile,
+tenant/application/connection/Action/email, rotation, logout, IaC, live-
+acceptance, and separate-BFF predecessor contract.
 
-Managed OIDC/Auth0 provider-profile, adapter, tenant and hosted-composition
-exact-contract planning may become eligible for a separate review and approval.
-
-No successor phase number, Auth0 implementation, tenant configuration, FastAPI
-BFF, Cookie transport, React account UX or hosted deployment is approved here.
+G17U is reserved only for a bounded, three-new-path, direct-module provider
+profile and remains unapproved, unimplemented, and not started. G17T changes no
+G17S runtime or test evidence. No Auth0 tenant or runtime, FastAPI BFF, Cookie
+transport, React account UX, or hosted deployment is approved or shipped.

@@ -803,3 +803,13 @@ provider-unavailable category; N2 uses the same K2 nonce key to bind available
 claims. G17P does not change G17L or G17N/G17N.1 source or execution evidence,
 and adds no retry, UserInfo, live provider, BFF, route, Cookie, or application
 composition.
+
+## 38. Later G17T Auth0 profile relationship
+
+[G17T](phase_6g_g17t_auth0_provider_profile_and_hosted_authentication_composition_contract_freeze.md)
+later selects P1: one thin Auth0 profile reuses this contract's current generic
+discovery, authorization, confidential token exchange, JWKS, RS256, and provider
+claim-policy seams. It adds no parallel Auth0 HTTP/JWT stack, SDK, Authlib
+dependency, UserInfo, refresh-token path, new public outcome, or generic-source
+modification. G17U is reserved for exactly one new direct module plus its unit
+and MockTransport owners; it and all tenant/BFF work remain unapproved.
