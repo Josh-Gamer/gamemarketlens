@@ -69,8 +69,9 @@ uses isolated development/staging/production tenants, a production custom-domain
 issuer before accounts, one confidential OIDC Regular Web Application per
 tenant, Authorization Code plus S256, `openid email`, RS256, no refresh/custom
 audience, exact callback/logout/origin allowlists, one Database Connection, New
-Universal Login, Flexible Identifiers disabled, ordinary password auth, and
-verification email OTP. Staging/production Resend remains future accepted work.
+Universal Login, Flexible Identifiers and Identifier First enabled, ordinary
+password auth, and verification email OTP. Staging/production Resend remains
+future accepted work.
 
 M5 requires a future exact engine/provider pin, encrypted restricted state,
 redacted plans, import-first/non-destructive drift, sanitized readback, and no

@@ -67,7 +67,8 @@ production custom-domain issuer before any production account. Each tenant later
 gets one confidential OIDC-conformant Regular Web Application using Authorization
 Code plus PKCE S256, exact `openid email`, RS256, and no refresh/custom audience;
 exact callback/logout/origin allowlists; one Auth0 Database Connection; New
-Universal Login; Flexible Identifiers disabled; ordinary password signup/signin;
+Universal Login; Flexible Identifiers and Identifier First enabled; ordinary
+password signup/signin;
 and email OTP for verification, not as a passwordless first factor. Development
 may use the built-in email path only for bounded setup; staging and production
 require separately accepted Resend domain, delivery, template, bounce/complaint,
@@ -90,9 +91,9 @@ registered return URI and one-use state; legacy `/v2/logout`, federated logout,
 and Back-Channel Logout are excluded from the v1.0 minimum. Ordinary auth makes
 zero Management API calls; later lifecycle access requires a separate M2M
 adapter and scope/secret/rate-limit/idempotency/reconciliation contract. Eight
-future acceptance classes separate offline profile and protocol evidence,
-Action/static evidence, sanitized tenant readback, negative staging, live
-staging, production pre-account, and later BFF/browser/logout evidence. A
+future acceptance classes separate offline profile, MockTransport protocol,
+Action static, sanitized tenant readback, live development, live staging,
+production pre-account, and controlled production smoke evidence. A
 separate docs-only FastAPI BFF contract freeze remains mandatory before BFF
 runtime.
 
