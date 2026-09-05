@@ -29,6 +29,110 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G17T delivered
+
+Phase 6G-G17T closes the docs-only/planning-only Auth0 provider-profile and
+hosted-authentication composition contract as **Outcome A**, and independently
+closes G17S as **Pass** with no correction, hardening prerequisite, or hidden
+blocker. Starting pushed `main` was
+`41b52db45c4fc5482a6a7bd41e4ddfebbcc5fe07`, title
+`docs: record Phase 6G-G17S push status`, tree
+`ffb2a447df7d64ccc224a2e0a94d5fda9a34eea7`, and sole parent G17S material
+`a67fb489ba646b183ec50fa8c28d80713f20a4f4`. Native/direct/GitHub preflight
+agreed at ahead/behind zero, with clean worktrees and expected path, branch, PR,
+and fixed-v0.9 state. G17S material was reverified at exact tree
+`dc9854e67fd40fce1a7661cb514711bf27876120`, 19 paths, and `4828/44`; its
+historical runtime evidence was not reused as G17T execution.
+
+The selected P1/A1/C1/T1/I1/S1/L1/M5/D2 architecture freezes a thin Auth0
+profile, deterministic authorization decoration, strict signed Post-Login
+attestation, three isolated tenants, production custom-domain issuer before the
+first account, one-secret/no-fallback rotation, local-first logout, hybrid IaC,
+and staged profile/convergence/BFF sequencing. G17U is reserved but not approved
+for exactly `auth0_profile.py`, `test_auth0_profile.py`, and
+`test_auth0_protocol_profile.py`; its module-local surface is
+`Auth0ProviderProfileConfiguration`, `adapt_auth0_authorization_request`, and
+`build_auth0_provider_claim_policy`, with no root export or generic-source/
+dependency change. GMI deliberately constrains connection names to ASCII 1..35
+while preserving the separate provider-facing connection-ID 1..128 contract.
+
+The future C1 claim is symbolic
+`https://<GMI-controlled-domain>/claims/auth0-session-attestation` and has only
+`v`, `connection_id`, `connection_strategy`, and
+`password_method_present`. The Action checks configured client and connection,
+exact `auth0`, verified email, and a lawful `pwd` method before setting only that
+ID-token claim. The password flag attests provider-session history, not fresh
+password collection or MFA.
+
+Exact tenant names and regions remain unresolved. The later environment contract
+uses isolated development/staging/production tenants, a production custom-domain
+issuer before accounts, one confidential OIDC Regular Web Application per
+tenant, Authorization Code plus S256, `openid email`, RS256, no refresh/custom
+audience, exact callback/logout/origin allowlists, one Database Connection, New
+Universal Login, Flexible Identifiers disabled, ordinary password auth, and
+verification email OTP. Staging/production Resend remains future accepted work.
+
+M5 requires a future exact engine/provider pin, encrypted restricted state,
+redacted plans, import-first/non-destructive drift, sanitized readback, and no
+unaudited Dashboard mutation. Auth0 Provider `1.56.0` is only a dated
+2026-09-05 observation. Terraform `sensitive` is not state exclusion; observed
+write-only client-secret handling requires Terraform 1.11+, and OpenTofu
+equivalence remains unresolved. S1 quiesces and drains before replacement and
+allows one immutable credential and one token POST, with no fallback. L1 commits
+local revocation and clears the Cookie before optional `/oidc/logout`; legacy
+and federated logout are excluded and Back-Channel Logout is post-v1. Ordinary
+auth makes zero Management API calls. Eight live/offline evidence classes and a
+separate docs-only BFF freeze remain required before hosted composition.
+
+Material commit `c8e0fdfa07b6b7385dac54c598413a2d474eeca1`, title
+`docs: freeze Auth0 hosted authentication contract`, tree
+`01aa78da98e8945566221795535ab56517e62b1b`, and sole parent the starting
+authority changes exactly 14 documentation paths and `1033/10`:
+
+```text
+20/0   AGENTS.md
+14/0   README.md
+21/0   backend/README.md
+23/0   docs/architecture.md
+19/0   docs/phase_6g_g15_v1_0_operating_model_authentication_postgresql_and_selected_source_portfolio_rebaseline.md
+42/0   docs/phase_6g_g16h_managed_oidc_provider_selection_verified_email_self_registration_opaque_session_cookie_csrf_and_account_lifecycle_architecture_freeze.md
+11/0   docs/phase_6g_g17j_oidc_core_first_runtime_contract_freeze.md
+12/0   docs/phase_6g_g17k_oidc_authorization_initiation_runtime_foundation.md
+10/0   docs/phase_6g_g17l_oidc_protocol_adapter_contract_freeze.md
+12/0   docs/phase_6g_g17m_oidc_protocol_metadata_runtime_foundation.md
+13/0   docs/phase_6g_g17n_oidc_token_validation_runtime_foundation.md
+12/0   docs/phase_6g_g17p_oidc_callback_orchestration_runtime_foundation.md
+13/10  docs/phase_6g_g17s_oidc_runtime_4b_authentication_handoff_foundation.md
+811/0  docs/phase_6g_g17t_auth0_provider_profile_and_hosted_authentication_composition_contract_freeze.md
+```
+
+The material passed exact 14-path/one-new-Markdown scope, strict UTF-8/no-BOM/
+LF/final-newline/trailing-whitespace, fence/heading/table/block/link, official-
+source, contradiction/placeholder/privacy, protected-blob, staged-blob, and Git
+checks. All runtime/provider/environment/test/database/browser/deployment/
+recovery and Gate 2 gates were **OMITTED — NOT PASSED**. The product remains
+filesystem-backed 30/30, database head `g16v0011`, and authentication 28 exports
+with five equality owners.
+
+The first main-only push advanced `41b52db..c8e0fdf`, and native/direct/GitHub
+readback agreed. A post-push audit found one transcribed G17S tree SHA. By
+explicit user approval, corrective commit
+`964ba07fa9f9ed0d249b2dd359ab8e8ab3af5f93`, title
+`docs: correct G17S tree in G17T authority`, tree
+`a4ecae946d49c7029c09b3bfff63050176c7e153`, and sole parent material changes
+only the G17T authority at `1/1`. It is delivered with this exact two-file status
+commit in the second main-only push, so the status commit's parent is the
+approved correction. This record intentionally omits its own future SHA.
+
+No PR, remote feature branch, tag, or Release was created or changed. Fixed
+annotated v0.9 remains tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled to
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`; repository-recorded Release
+370723421 remains published, non-prerelease, latest, with zero custom assets.
+G17U may become eligible for separate review and approval, but no G17U, tenant,
+Action, Resend, IaC apply, BFF, Cookie, React, or hosted implementation was
+approved or started.
+
 ## Phase 6G-G17S delivered
 
 Phase 6G-G17S implements and accepts the synchronous provider-neutral

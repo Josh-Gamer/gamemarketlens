@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-09-04
+Last updated: 2026-09-05
 
 ## Authority and repository baseline
 
@@ -9,6 +9,149 @@ Repository: [Josh-Gamer/game-market-intelligence-agent](https://github.com/Josh-
 Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
+
+## Phase 6G-G17T — Auth0 Provider Profile and Hosted Authentication Composition Contract Freeze
+
+Phase 6G-G17T is **Closed**, **Docs-only**, and **Planning-only**. Its authority
+is
+[phase_6g_g17t_auth0_provider_profile_and_hosted_authentication_composition_contract_freeze.md](docs/phase_6g_g17t_auth0_provider_profile_and_hosted_authentication_composition_contract_freeze.md).
+It independently closes G17S as **Pass**, with correction required **No**,
+hardening required **No**, and hidden blocking contradiction **No**. Historical
+G17S execution remains G17S evidence and was not rerun as a G17T gate.
+
+Starting pushed `main` was
+`41b52db45c4fc5482a6a7bd41e4ddfebbcc5fe07`, title
+`docs: record Phase 6G-G17S push status`, tree
+`ffb2a447df7d64ccc224a2e0a94d5fda9a34eea7`, and sole parent G17S material
+`a67fb489ba646b183ec50fa8c28d80713f20a4f4`. Native/direct/GitHub preflight
+agreed at ahead/behind `0/0`; worktrees were clean, intended-path and branch/PR
+absence matched, and fixed v0.9 matched. G17S material was reverified at exact
+tree `dc9854e67fd40fce1a7661cb514711bf27876120`, 19 paths, and `4828/44`.
+
+G17T selects **Outcome A** and freezes **P1/A1/C1/T1/I1/S1/L1/M5/D2**: a thin
+Auth0 profile over the provider-neutral core; deterministic authorization
+decoration; a strict signed Post-Login Action attestation; isolated development,
+staging, and production tenants; a production custom-domain issuer before the
+first production account; quiesced one-secret replacement with no fallback;
+local-first logout; hybrid IaC; and a linear contract-to-convergence-to-BFF
+sequence.
+
+G17U is reserved, not approved, for exactly three new Python paths:
+
+```text
+backend/src/game_market_intel/authentication/auth0_profile.py
+backend/tests/unit/test_auth0_profile.py
+backend/tests/integration/test_auth0_protocol_profile.py
+```
+
+The future module-local surface is exactly
+`Auth0ProviderProfileConfiguration`, `adapt_auth0_authorization_request`, and
+`build_auth0_provider_claim_policy`; it adds no authentication package-root
+export. `connection_id` follows the provider-facing visible-ASCII 1..128
+contract, while `connection_name` deliberately uses GMI's stricter 1..35 ASCII
+cross-surface restriction.
+
+C1 reserves symbolic claim name
+`https://<GMI-controlled-domain>/claims/auth0-session-attestation`, with the
+placeholder unresolved until a separately approved deployment. Its value has
+exactly `v`, `connection_id`, `connection_strategy`, and
+`password_method_present`. The Action fails closed unless configured client,
+connection ID/name and `auth0` strategy match, verified email is exact true,
+and authentication methods contain lawful exact `pwd`; it sets only the ID-token
+claim. The true password flag is session attestation, not proof that this request
+freshly collected a password or completed MFA.
+
+T1 keeps three isolated tenants and leaves exact tenant names and regions
+unresolved pending account/plan and reachability evidence. I1 requires the
+production custom-domain issuer before any production account. Each tenant later
+gets one confidential OIDC-conformant Regular Web Application using Authorization
+Code plus PKCE S256, exact `openid email`, RS256, and no refresh/custom audience;
+exact callback/logout/origin allowlists; one Auth0 Database Connection; New
+Universal Login; Flexible Identifiers disabled; ordinary password signup/signin;
+and email OTP for verification, not as a passwordless first factor. Development
+may use the built-in email path only for bounded setup; staging and production
+require separately accepted Resend domain, delivery, template, bounce/complaint,
+outage, privacy, and abuse evidence.
+
+Client authentication is explicit and secrets remain outside the profile.
+M5 selects a future exactly pinned Terraform-or-OpenTofu/Auth0 Provider
+combination, with manual work limited to bounded unsupported/tenant/plan/region/
+DNS/custom-domain/write-only cases and Deploy CLI readback only. Auth0 Provider
+`1.56.0` was a dated 2026-09-05 observation, not a pin. Terraform `sensitive`
+does not exclude a value from state; the observed write-only client-secret
+surface requires Terraform 1.11 or later, while OpenTofu equivalence remains
+unresolved. S1 permits one immutable credential and at most one token POST per
+authorization code, with quiescence/drain/rotation/canary and no second-secret or
+`invalid_client` fallback.
+
+L1 requires local session revocation commit and Cookie clearing before any
+optional provider logout. A later provider option may use `/oidc/logout` with
+registered return URI and one-use state; legacy `/v2/logout`, federated logout,
+and Back-Channel Logout are excluded from the v1.0 minimum. Ordinary auth makes
+zero Management API calls; later lifecycle access requires a separate M2M
+adapter and scope/secret/rate-limit/idempotency/reconciliation contract. Eight
+future acceptance classes separate offline profile and protocol evidence,
+Action/static evidence, sanitized tenant readback, negative staging, live
+staging, production pre-account, and later BFF/browser/logout evidence. A
+separate docs-only FastAPI BFF contract freeze remains mandatory before BFF
+runtime.
+
+Material commit `c8e0fdfa07b6b7385dac54c598413a2d474eeca1`, title
+`docs: freeze Auth0 hosted authentication contract`, tree
+`01aa78da98e8945566221795535ab56517e62b1b`, and sole parent the starting
+authority changes exactly 14 documentation paths with 1,033 insertions and 10
+deletions:
+
+```text
+20/0   AGENTS.md
+14/0   README.md
+21/0   backend/README.md
+23/0   docs/architecture.md
+19/0   docs/phase_6g_g15_v1_0_operating_model_authentication_postgresql_and_selected_source_portfolio_rebaseline.md
+42/0   docs/phase_6g_g16h_managed_oidc_provider_selection_verified_email_self_registration_opaque_session_cookie_csrf_and_account_lifecycle_architecture_freeze.md
+11/0   docs/phase_6g_g17j_oidc_core_first_runtime_contract_freeze.md
+12/0   docs/phase_6g_g17k_oidc_authorization_initiation_runtime_foundation.md
+10/0   docs/phase_6g_g17l_oidc_protocol_adapter_contract_freeze.md
+12/0   docs/phase_6g_g17m_oidc_protocol_metadata_runtime_foundation.md
+13/0   docs/phase_6g_g17n_oidc_token_validation_runtime_foundation.md
+12/0   docs/phase_6g_g17p_oidc_callback_orchestration_runtime_foundation.md
+13/10  docs/phase_6g_g17s_oidc_runtime_4b_authentication_handoff_foundation.md
+811/0  docs/phase_6g_g17t_auth0_provider_profile_and_hosted_authentication_composition_contract_freeze.md
+```
+
+The material passed exact-scope and one-new-Markdown checks; strict UTF-8
+without BOM, LF/final-newline/trailing-whitespace checks; fence, heading, table,
+Mermaid/text-block and relative-link checks; official-source and contradiction/
+placeholder/privacy review; protected-blob identity; staged/worktree equality;
+and `git diff --check`. Runtime, provider, environment, dependency, test,
+database, browser, deployment, recovery, and Gate 2 checks were **OMITTED — NOT
+PASSED**.
+
+The first main-only push advanced `41b52db..c8e0fdf`; fresh native, direct, and
+GitHub readback agreed on the material identity, exact scope/statistics, and
+ahead/behind `0/0`. A post-push audit found only one transcribed G17S tree SHA in
+the new authority. The user explicitly approved one single-file corrective
+commit: `964ba07fa9f9ed0d249b2dd359ab8e8ab3af5f93`, title
+`docs: correct G17S tree in G17T authority`, tree
+`a4ecae946d49c7029c09b3bfff63050176c7e153`, sole parent the material commit,
+and exact `1/1` in the G17T authority path. It corrects only that SHA and is
+delivered together with this two-path status commit in the second main-only
+push; therefore this status commit's sole parent is the approved corrective
+commit rather than the material commit. This status section intentionally does
+not record its own future SHA.
+
+No PR, remote feature branch, tag, or Release was created or changed. The fixed
+annotated `v0.9-provider-neutral-game-research` tag remains object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled to
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`; repository-recorded GitHub Release
+370723421 remains published, non-prerelease, latest, and has zero custom assets.
+
+The application remains filesystem-backed at exact 30 operations and 30 health
+capabilities. Database authority remains linear head `g16v0011`; authentication
+retains 28 ordered package exports and five equality owners. Runtime 1–4 remain
+uncomposed and not user-facing; Auth0 and the BFF remain unimplemented. G17U may
+now become eligible for separate implementation review and approval, but it was
+not approved or started by G17T.
 
 ## Phase 6G-G17S — Provider-Neutral OIDC Runtime-4B Authentication Handoff Foundation
 
