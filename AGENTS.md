@@ -3206,3 +3206,15 @@ decision-time status. The authentication root remains 28 exports; database head
 remains `g16v0011`; the filesystem-backed application remains 30/30. Independent
 closure is still required. Tenant/Action/IaC/email, live harness and 6a, BFF,
 Cookie/CSRF/browser and 6b, and all other successor work remain separately gated.
+
+## Phase 6G-G17V planning relationship
+
+[Phase 6G-G17V](docs/phase_6g_g17v_auth0_tenant_convergence_and_post_login_action_artifact_contract_freeze.md)
+records the supplied independent bounded offline G17U closure, decomposes tenant
+convergence and freezes the separately approved future Offline Post-Login Action
+Artifact and Contract Tests candidate. It is docs-only/planning-only; it creates
+no Action, resource, harness, BFF or runtime. G17U cleanup remains pending and
+user-owned, with completion not independently verified. G17T P1/A1/C1/T1/I1/S1/L1/
+M5/D2, Runtime 1–4, G17U, filesystem 30/30, the uncomposed database foundation and
+all roadmap/gates/estimates remain unchanged. No implementation phase number or
+successor approval is supplied by this relationship.

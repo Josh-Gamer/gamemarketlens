@@ -1210,3 +1210,16 @@ readiness, the separate BFF freeze/runtime, React account UX and post-BFF 6b
 remain future. G17U does not approve them. All roadmap workstreams, Gates,
 minimum/preferred/post-v1.0 boundaries and inherited Section 26 estimates remain
 unchanged; an independent G17U post-delivery closure review is still required.
+
+## Later relationship — G17V tenant convergence and Action artifact freeze
+
+[G17V](phase_6g_g17v_auth0_tenant_convergence_and_post_login_action_artifact_contract_freeze.md)
+records the supplied independent bounded offline G17U acceptance and freezes the
+future Offline Post-Login Action Artifact and Contract Tests candidate, with
+separate tenant/IaC/email/read-back/harness/6a/production/BFF ownership. G17V is
+docs-only/planning-only and implements none of those successors. The original
+Sections 1–28, historical objects/corrections and G17U relationship remain intact;
+P1/A1/C1/T1/I1/S1/L1/M5/D2, all gates and inherited estimates remain authoritative.
+G17U temporary cleanup was pending at handoff and assigned to the user;
+completion has not been independently verified. No resource or live acceptance
+is inferred from the new offline artifact contract.

@@ -343,3 +343,21 @@ or authorize a successor implementation prompt or phase.
 
 Delivery was authorized, but no executable tag or Release contract was part of
 this slice.
+
+## Later relationship — bounded independent closure and G17V planning
+
+The user-supplied independent web review concluded: **Pass — bounded offline G17U
+foundation accepted; temporary cleanup remains pending and user-owned.** It found
+no blocking source/contract correction requiring G17U or Runtime 1–4 changes.
+[G17V](phase_6g_g17v_auth0_tenant_convergence_and_post_login_action_artifact_contract_freeze.md)
+independently rechecks native/GitHub objects and records that bounded closure;
+the original implementation, tests, warnings, scope and delivery remain historical
+execution evidence, not G17V runtime passes. Earlier pending-closure wording is
+dated by this later relationship, without rewriting its original record.
+
+G17U temporary cleanup was pending at handoff and assigned to the user;
+completion has not been independently verified. G17V neither inspects nor deletes
+the two previously reported external directories. Its next candidate is the
+separately approved future Offline Post-Login Action Artifact and Contract Tests,
+without a final implementation phase number. No Action, tenant, IaC, email,
+harness, BFF or live acceptance is implemented or started by G17V planning.
