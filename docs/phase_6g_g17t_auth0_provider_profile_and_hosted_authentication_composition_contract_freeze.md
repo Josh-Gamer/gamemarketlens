@@ -1186,3 +1186,27 @@ delivery and an independent successor closure/readiness review.
 G17U implementation, tenant/application/connection/Action creation, Resend
 configuration, Terraform/OpenTofu apply, FastAPI BFF, Cookie transport, React
 account UX and hosted deployment remain unapproved and not started.
+
+## Later G17U implementation relationship
+
+[Phase 6G-G17U](phase_6g_g17u_auth0_provider_profile_runtime_foundation.md)
+separately implements only the offline profile portion frozen in Sections 7–12
+and 23: the exact four-field `Auth0ProviderProfileConfiguration`, synchronous
+`adapt_auth0_authorization_request`, and `build_auth0_provider_claim_policy`,
+with one new unit owner and one real-adapter/MockTransport protocol owner.
+The module is direct-only, offline-tested, uncomposed, and not user-facing.
+
+The supplied independent review closes the historical Git-object correction at
+`d2dfc362d753cebb40952f7237341d27892c194a` only for the reviewed documentation and
+identity issues. This neither erases the historical Valid Fail nor supplies
+hosted authentication acceptance. Sections 1–28 and the correction record above
+are preserved byte-for-byte; their G17U future/unimplemented descriptions record
+that decision-time state. G17U adds no existing generic-source or package-root
+export change, dependency, database, configuration, API or current 30/30 edge.
+
+Tenant/Action/IaC/email, sanitized readback, provider-only development/staging
+6a and its separately approved harness, zero-user production pre-account
+readiness, the separate BFF freeze/runtime, React account UX and post-BFF 6b
+remain future. G17U does not approve them. All roadmap workstreams, Gates,
+minimum/preferred/post-v1.0 boundaries and inherited Section 26 estimates remain
+unchanged; an independent G17U post-delivery closure review is still required.

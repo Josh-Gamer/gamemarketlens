@@ -481,9 +481,10 @@ Runtime 4 is implemented through G17R/G17S but remains uncomposed and not
 user-facing. The database remains `g16v0011`, and FastAPI remains the
 filesystem-backed 30/30 application.
 
-## Phase 6G-G17T reserved Auth0 profile boundary
+## Phase 6G-G17U implemented Auth0 profile boundary
 
-G17T freezes but does not implement G17U's exact direct-module-only surface:
+[G17U](../docs/phase_6g_g17u_auth0_provider_profile_runtime_foundation.md)
+implements G17T's pure, synchronous direct-module-only surface:
 
 ```python
 from game_market_intel.authentication.auth0_profile import (
@@ -493,11 +494,21 @@ from game_market_intel.authentication.auth0_profile import (
 )
 ```
 
-The only reserved G17U Python owners are
-`src/game_market_intel/authentication/auth0_profile.py`,
+Its only Python owners are `src/game_market_intel/authentication/auth0_profile.py`,
 `tests/unit/test_auth0_profile.py`, and
-`tests/integration/test_auth0_protocol_profile.py`. They will be three new paths
-with zero existing-Python, dependency, configuration, provider-neutral-source,
-or package-root-export changes. G17U is not approved, implemented, or started;
-no setup variable, secret, tenant, provider request, BFF route, or Cookie edge
-exists here. The authentication package root remains exactly 28 ordered names.
+`tests/integration/test_auth0_protocol_profile.py`. The four-field profile is
+immutable and redacted. A1 checks the same intent's exact eight standard values,
+then prepends the fixed sign-in/sign-up parameters and reuses the generic URL
+bound. C1 constructs the existing deeply frozen claim-policy boundary and checks
+only the exact signed attestation child. Trusted composition still owns issuer,
+metadata, client, redirect and environment provenance; lexical namespace checks
+do not prove ownership. The password-method flag proves neither fresh password
+entry nor MFA.
+
+This is an offline foundation, uncomposed and not user-facing. Its acceptance
+owners use unit tests and the real protocol adapter with MockTransport and
+synthetic RS256 keys. No existing Python, dependency, configuration, storage,
+API or package-root export changes. The package remains 28 ordered names;
+PostgreSQL remains at `g16v0011`; the current filesystem-backed product remains
+30/30. Tenant, Action, live harness, BFF, Cookie/CSRF and browser authentication
+require separately approved work and independent closure after this delivery.

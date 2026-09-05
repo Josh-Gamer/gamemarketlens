@@ -1034,8 +1034,13 @@ UX. The application remains filesystem-backed at exact 30/30.
 [G17T](docs/phase_6g_g17t_auth0_provider_profile_and_hosted_authentication_composition_contract_freeze.md)
 now closes G17S as Pass and freezes the docs-only Auth0 provider-profile,
 tenant/application/connection/Action/email, rotation, logout, IaC, live-
-acceptance, and BFF-predecessor contract. G17U is reserved only for a bounded
-offline provider-profile implementation.
+acceptance, and BFF-predecessor contract. Its G17U reservation was a decision-time
+state. [G17U](docs/phase_6g_g17u_auth0_provider_profile_runtime_foundation.md)
+implements the bounded offline profile: immutable redacted configuration,
+exact authorization decoration, and a signed-attestation claim-policy builder.
+Unit and real-adapter MockTransport owners exercise it with synthetic RS256
+material. This foundation is uncomposed and not user-facing; independent closure
+and separately approved tenant/Action/live/BFF work remain required.
 
 This planning result does not change the shipped product. No Auth0 tenant,
 application, connection, Action, email provider, authentication route, Cookie,

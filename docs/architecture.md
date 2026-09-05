@@ -3053,7 +3053,7 @@ contract. The selected target graph is:
 ```text
 Runtime 1–4 implemented and accepted, uncomposed
 → G17T Auth0 composition contract frozen
-→ G17U direct-module provider profile future
+→ G17U pure direct-module profile implemented, offline-tested, uncomposed
 → tenant/Application/Connection/Action/email and live convergence future
 → separate FastAPI BFF contract and runtime future
 ```
@@ -3064,5 +3064,21 @@ C1 supplies one strict signed Action claim; T1/I1 isolate three tenants and
 require the production custom-domain issuer before the first account; S1/L1/M5
 freeze rotation, local-first logout, and hybrid IaC/readback; D2 keeps BFF work
 downstream. No current FastAPI or application-graph edge imports, constructs,
-calls, or transports Auth0 or Runtime 1–4. G17U and every tenant/BFF edge remain
+calls, or transports Auth0 or Runtime 1–4. Every tenant/BFF edge remains
 unapproved and absent.
+
+[G17U](phase_6g_g17u_auth0_provider_profile_runtime_foundation.md) owns only
+`authentication/auth0_profile.py` and its new unit/MockTransport owners. Its
+four-field profile performs lexical validation without namespace ownership
+proof. Its synchronous decorator revalidates all ten initiation fields and the
+exact eight generic wire pairs, then prepends A1 and reuses generic ASCII/4096
+validation. Metadata/issuer/environment provenance remains trusted composition's
+responsibility. Its C1 validator consumes the existing deeply frozen payload and
+checks only the four-key attestation child; standard signature/claims validation
+and Runtime-3 nonce binding stay with their existing owners. C1 false remains
+token-validation failure; a policy exception/non-bool remains configuration
+unavailable; invalid profile construction blocks composition before Runtime 2.
+No serializer, configuration reader, network, storage or BFF edge is added.
+The foundation is uncomposed and not user-facing; independent closure remains
+required. The current filesystem-backed 30/30 application, `g16v0011`, 28 root
+exports, dependencies and provider-neutral source remain unchanged.

@@ -3194,3 +3194,15 @@ unimplemented, and not started. Tenant/live convergence and the separate BFF
 contract/runtime remain future; the application stays filesystem-backed 30/30,
 PostgreSQL stays `g16v0011`, and authentication stays at 28 ordered exports and
 five equality owners.
+
+## Phase 6G-G17U Auth0 offline-profile implementation relationship
+
+[Phase 6G-G17U](docs/phase_6g_g17u_auth0_provider_profile_runtime_foundation.md)
+implements only G17T's pure four-field profile, exact authorization decoration,
+and signed-attestation claim-policy builder, with new unit and MockTransport
+owners over the unchanged OIDC core. It is implemented, offline-tested,
+uncomposed, and not user-facing. Earlier G17T reservation wording is its
+decision-time status. The authentication root remains 28 exports; database head
+remains `g16v0011`; the filesystem-backed application remains 30/30. Independent
+closure is still required. Tenant/Action/IaC/email, live harness and 6a, BFF,
+Cookie/CSRF/browser and 6b, and all other successor work remain separately gated.
