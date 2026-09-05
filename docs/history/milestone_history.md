@@ -29,7 +29,52 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
-## Phase 6G-G17U offline foundation delivered; closure pending
+## Phase 6G-G17V planning freeze and bounded G17U closure
+
+[G17V](../phase_6g_g17v_auth0_tenant_convergence_and_post_login_action_artifact_contract_freeze.md)
+is Closed, Docs-only and Planning-only. It preserves the supplied independent
+**Pass — bounded offline G17U foundation accepted; temporary cleanup remains
+pending and user-owned.** Native/GitHub objects were separately rechecked; no
+blocking G17U/Runtime 1–4 correction was identified by the supplied source review.
+Historical G17U execution counts were not rerun and are not G17V runtime passes.
+G17U temporary cleanup was pending at handoff and assigned to the user;
+completion has not been independently verified. Those external directories were
+not inspected/read/deleted; earlier pending-closure wording below is historical.
+
+Material M is `3b00046f06f3f09516e0fd89f110e83953b4dede`, title
+`docs: freeze Auth0 Action artifact contract`, tree
+`064004282f805361368c8ec6eac6f18573e7626f`, sole parent
+`c25ad6066c5324b37add63935cef71e07c0a0ddd`. It changes exactly four Markdown paths,
+one added/three modified, 717 additions/zero deletions. AGENTS/G17T/G17U original
+byte prefixes remain intact; the new authority is 674 lines. Runtime/test/config/
+dependency/migration/API/Node paths and modes have zero changes.
+
+The first direct fast-forward/main-only push completed. Fresh native fetched,
+local/tracking/direct and GitHub authority aligned at M, ahead/behind 0/0, with
+complete GitHub tree and all four native fetched material blobs/modes matching.
+Final encoding/Markdown/link/privacy/scope/prefix/protected-tree/diff checks and
+staged/worktree equality passed. Initial Windows argument-length rejection,
+no-match edit guard and over-broad drive-path checker were excluded from passes;
+final bounded writes/checks completed without project runtime execution.
+
+The five-path future Offline Post-Login Action Artifact and Contract Tests
+contract freezes G17U-validated embedded configuration, deterministic bytes/hash,
+exact predicate/effect/failure behavior and actual-artifact Node/Python C1 parity.
+It creates no Action or generated artifact. Tenant/IaC/email/business decisions,
+read-back/drift, harness/6a, zero-user production readiness before BFF freeze,
+then runtime/React/6b remain separately owned and require explicit approval. There is no final
+successor phase number or approval for implementation.
+
+Filesystem 30/30, uncomposed `g16v0011`, root exports and all G15/G17T roadmap,
+gates, scope, language and estimate boundaries remain unchanged. All runtime,
+Action/Node/IaC/provider/harness/BFF/browser/database/hosted/recovery/Gate-2
+execution is OMITTED — NOT PASSED. Fixed v0.9 tag/peeled identity and Release
+370723421 published/non-prerelease/latest/zero-assets state were retained.
+This two-file status records the actual first push only, without predicting its
+own SHA or second-push success. The G17V feature stays local-only at M; no PR,
+remote feature, tag, Release or next implementation prompt is created.
+
+## Historical G17U delivery checkpoint (closure was pending)
 
 [G17U](../phase_6g_g17u_auth0_provider_profile_runtime_foundation.md) implements
 only the pure Auth0 profile, exact same-intent authorization decoration and C1

@@ -10,7 +10,76 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
-## Phase 6G-G17U — Auth0 Offline Provider Profile Foundation
+## Phase 6G-G17V — Tenant Convergence and Action Artifact Contract Freeze
+
+G17V is **Closed**, **Docs-only**, and **Planning-only**. Its
+[G17V authority](docs/phase_6g_g17v_auth0_tenant_convergence_and_post_login_action_artifact_contract_freeze.md)
+records the supplied independent conclusion: **Pass — bounded offline G17U
+foundation accepted; temporary cleanup remains pending and user-owned.** No
+blocking G17U or Runtime 1–4 correction was identified by that independent review.
+G17V separately verified native/GitHub objects; G17U test counts remain historical
+repository-recorded/Codex-reported execution, not G17V runtime passes.
+
+G17U temporary cleanup was pending at handoff and assigned to the user;
+completion has not been independently verified. G17V did not inspect, traverse,
+read or delete those two previously reported external directories. The historical
+G17U delivery checkpoint below retains its decision-time pending-closure wording;
+this later entry records bounded acceptance without claiming cleanup or live proof.
+
+Material M is `3b00046f06f3f09516e0fd89f110e83953b4dede`, title
+`docs: freeze Auth0 Action artifact contract`, tree
+`064004282f805361368c8ec6eac6f18573e7626f`, sole parent
+`c25ad6066c5324b37add63935cef71e07c0a0ddd`. Actual native objects show exactly four
+Markdown paths, one added/three modified, 717 additions/zero deletions: the new
+674-line authority plus 12/13/18-line appends to AGENTS/G17T/G17U. All three
+original byte prefixes are preserved. Every other tracked blob/mode is unchanged;
+five frozen future source/test paths remain absent.
+
+W1 is the separately approved future **Offline Post-Login Action Artifact and
+Contract Tests**, without an implementation phase number. Five exact future
+owners freeze one Python renderer, one tracked JavaScript body, Python unit,
+Node built-in behavior/capture and Python C1 parity. The renderer reuses G17U's
+four-field validation, embeds non-secret configuration in deterministic UTF-8/LF
+bytes and distinguishes template/rendered hashes from provider version/binding.
+W1 needs only synthetic profiles. No Action or generated artifact exists here.
+
+W2–W9 retain separate IaC pins/coverage, business tenant/region/plan/domain
+approval, resources/email, sanitized read-back/drift, harness, provider-only 6a,
+zero-user production readiness, BFF freeze/runtime/React and post-BFF 6b owners.
+Production readiness precedes BFF freeze; full browser acceptance follows runtime.
+Unresolved business/secret values block their deployment/live gates, not the
+synthetic W1 contract. P1/A1/C1/T1/I1/S1/L1/M5/D2 and the full G15/G17T roadmap,
+Gates 1–6, minimum/preferred/post-v1.0 scope, English prose/language boundaries and
+inherited estimates are preserved. No successor implementation is approved here.
+
+The direct fast-forward and first main-only push B → M completed. Fresh native
+fetch/FETCH_HEAD/local main/origin/main/direct remote and GitHub main/commit agreed
+at M with ahead/behind 0/0. GitHub's complete non-truncated tree matched all four
+native fetched material blob identities and modes. Full unstaged/staged content
+review, exact scope, staged/worktree equality, original-prefix bytes, protected
+blobs/modes, encoding, Markdown links/tables/fences, privacy and diff checks passed.
+An oversized write was rejected before execution; a no-match edit guard and an
+over-broad drive-path checker were corrected before final checks. Those initial
+attempts are not passes. No project runtime or repository check-script file was executed or created.
+
+This status changes only handoff/history and records the completed first push;
+it does not predict its own SHA or second-push success. The local-only feature
+`codex/phase-6g-g17v-auth0-action-contract` remains at M. No PR, remote feature,
+tag or Release was created. Fixed v0.9 retains tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`; Release 370723421 remains published,
+non-prerelease, latest, zero custom assets at the verified checkpoint.
+
+Current filesystem runtime remains exactly 30 operations/30 capabilities;
+PostgreSQL remains uncomposed at `g16v0011`, with unchanged inventories and
+28 ordered authentication-root exports/five equality owners. Setup, Python/Node/
+quality/tests/CLI/build, Action/IaC, database/Docker, live provider/source/model,
+OTP/reset/email/harness/6a, BFF/Cookie/CSRF/React/6b, browser/real-Chrome 200%/native
+download, hosted deployment/backup/PITR/restore and Gate 2 are
+**OMITTED — NOT PASSED**. Further runtime/resource/live work requires separate
+approval. G17V delivery ends at this planning boundary, without a next prompt.
+
+## Historical G17U delivery checkpoint
 
 G17U is implemented, offline-tested, uncomposed and not user-facing; independent
 post-delivery closure remains required. The current implementation authority is
