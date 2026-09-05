@@ -94,12 +94,32 @@ database plus managed PostgreSQL/recovery `13–22`.
 Reconciliation preflight independently aligned native/direct/GitHub `main` at
 `8d2cfc…`, found clean worktrees and no conflicting branch/PR, verified protected
 blobs and the three absent future G17U paths, and confirmed fixed v0.9 plus
-GitHub Release `370723421`. The exact three-path documentation/static material
-checks passed on 2026-09-05; immutable commit/push identities are recorded only
-after those actions complete. Runtime/provider/environment/test/database/
-browser/deployment/recovery and Gate 2 checks are **OMITTED — NOT PASSED**. No Python, test,
-dependency, configuration, migration, API, frontend, WebExtension, provider,
-tenant, Action, IaC, email, BFF, Cookie, or runtime behavior is changed.
+GitHub Release `370723421`.
+
+The approved reconciliation material is
+`0bc02a61b7eea1ef8043adf78bb008040446ac6d`, title
+`docs: reconcile G17T authentication contract`, tree
+`39e14a91b886d69f5892389815d6222bb9a33a2d`, sole parent `8d2cfc…`. It modifies
+exactly the three existing allowlisted Markdown paths at `671/380`: handoff
+`118/135`, history `69/102`, and G17T authority `484/143`. Documentation/static
+material checks passed, including complete diff review, encoding/structure/link/
+privacy, protected-path, staged-blob and fresh-authority gates.
+
+The first direct fast-forward and main-only push advanced
+`8d2cfc…→0bc02a6…`. Native fetch/local/remote/direct readback and the primary
+worktree aligned with ahead/behind `0/0`; GitHub commit/compare and three `main`
+file-blob reads independently agreed on the material identity, one-commit
+ancestry, scope, statistics, and content. The local-only feature branch remains
+at material M and was not pushed. The compact status commit changes only this
+ledger and the handoff, is titled `docs: record G17T reconciliation push status`,
+and intentionally records neither its own future SHA nor second-push success.
+
+Runtime/provider/environment/test/database/browser/deployment/recovery and Gate
+2 checks remain **OMITTED — NOT PASSED**. No Python, test, dependency,
+configuration, migration, API, frontend, WebExtension, provider, tenant, Action,
+IaC, email, BFF, Cookie, or runtime behavior is changed. G17U is still
+unapproved/unstarted, and an independent post-delivery closure/readiness review
+remains required.
 
 ## Phase 6G-G17S delivered
 

@@ -118,14 +118,26 @@ history reports three pushes: `41b52d…→c8e0da…`, `c8e0da…→dd9a0f…`, 
 `dd9a0f…→8d2cfc…`.
 
 This reconciliation uses only the G17T authority, this handoff, and milestone
-history. Its material commit title is
-`docs: reconcile G17T authentication contract`; after first-push reconciliation,
-one compact two-file status commit is titled
-`docs: record G17T reconciliation push status`. Actual material acceptance and
-immutable delivery identities are separated: the three-path documentation/static
-material checks passed on 2026-09-05, while commit/push identities are recorded
-only after those actions complete. Runtime/provider/environment/test/database/
-browser/deployment/recovery and Gate 2 checks are **OMITTED — NOT PASSED**.
+history. Material commit
+`0bc02a61b7eea1ef8043adf78bb008040446ac6d`, title
+`docs: reconcile G17T authentication contract`, tree
+`39e14a91b886d69f5892389815d6222bb9a33a2d`, and sole parent
+`8d2cfcde7e3cde2bf4c1ee66a6b99977bd19b955` changes exactly those three existing
+Markdown paths with 671 additions and 380 deletions: handoff `118/135`, history
+`69/102`, and G17T authority `484/143`. The documentation/static material checks
+passed on 2026-09-05, including complete unstaged/staged review, format/structure/
+links/privacy, protected blobs, staged/worktree equality, and moved-main guards.
+
+The first direct fast-forward and main-only push advanced
+`8d2cfc…→0bc02a6…`. Fresh fetch, local `main`, `origin/main`, direct remote read,
+and the primary worktree aligned at the material SHA with ahead/behind `0/0`.
+GitHub fetched the exact material commit, compared it as one commit ahead of the
+baseline with the same three paths/statistics, and returned the exact three
+`main` file blobs. The feature branch remains local-only at the material commit.
+This compact status commit changes only this handoff and milestone history with
+title `docs: record G17T reconciliation push status`; it does not predict its own
+SHA or second-push success. Runtime/provider/environment/test/database/browser/
+deployment/recovery and Gate 2 checks remain **OMITTED — NOT PASSED**.
 
 The current product remains filesystem-backed at exact 30 operations and 30
 health capabilities. Database authority remains `g16v0011`; authentication
@@ -135,7 +147,9 @@ migration, API, frontend, WebExtension, tenant, Action, IaC, email, BFF, Cookie,
 or hosted runtime is changed or approved. The complete v1.0 roadmap—including
 AuthDB-4/operator MFA, report/project PostgreSQL, migration/rollback,
 export/deletion, selected sources, hosted recovery, formative work, and Gates
-2–6—and its inherited non-countdown estimates remain in G17T Section 26.
+2–6—and its inherited non-countdown estimates remain in G17T Section 26. G17U
+is still unapproved and unstarted; an independent post-delivery closure/readiness
+review remains required before any successor approval.
 
 ## Phase 6G-G17S — Provider-Neutral OIDC Runtime-4B Authentication Handoff Foundation
 
