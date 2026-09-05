@@ -29,6 +29,57 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G17U offline foundation delivered; closure pending
+
+[G17U](../phase_6g_g17u_auth0_provider_profile_runtime_foundation.md) implements
+only the pure Auth0 profile, exact same-intent authorization decoration and C1
+signed-attestation policy over the unchanged provider-neutral core. It remains
+offline-tested, uncomposed and not user-facing. The supplied independent review
+closed G17T's historical correction at B for reviewed documentation/identity
+issues; task-native and GitHub preflight independently verified that baseline.
+Earlier G17T future/reservation wording and the original Valid Fail remain
+historical evidence, not a current statement that G17U is unimplemented.
+
+Material M is `9d9242a0285e0413d51e162f6a51f691b7ef2134`, title
+`feat: add Auth0 provider profile`, tree
+`dda777d05d63a3d19f38120b547651fc871d9867`, sole parent
+`d2dfc362d753cebb40952f7237341d27892c194a`. Its exact nine-path scope is four added and
+five modified files, 1,933 additions/13 deletions: three new Python owners, one
+new implementation authority and five compact Markdown relationships. Existing
+Python, root exports, dependencies, settings, database and API changes are zero.
+G17T and AGENTS original prefixes remain byte-identical.
+
+Final unchanged Windows Setup hydration and its current six-input/root marker
+passed. Pip check, Ruff and mypy passed; new unit/integration owners passed
+366 tests with no warnings; 41 existing preservation owners passed 1,895 with
+19 warnings. Independent fresh clean full pytest passed 4,852/20 warnings
+(188.49 seconds), and exact-seven-variable hostile full pytest passed
+4,852/19 warnings (178.57 seconds). Each canonical CLI environment passed seven
+paths/eight outputs/zero provider calls with active guards. No-connect absent/
+unreachable database and static graph/export/blob checks preserved exact 30/30.
+The 68 synthetic protocol attempts assert 198 requests (68 discovery, 68 token,
+62 JWKS); real RS256, Basic form, unknown-kid bounds, error taxonomy, deep freeze,
+privacy and closure are offline evidence. The authority records the clean-only
+Pydantic alias warning, unchanged Starlette/Alembic warnings, two npm hydration
+deprecations and excluded initial Setup/test/static-checker attempts without
+claiming they passed or changing test policy.
+
+The first direct fast-forward/main-only push B → M completed. Native fetched,
+local/tracking/direct and GitHub authority aligned at M, ahead/behind 0/0;
+commit/compare/complete tree and all four new raw bodies agreed with native
+scope and blob identities. This two-file status records that completed first
+push only; it does not predict its own SHA or second-push result. The feature
+branch remains local-only at M; no PR, remote feature branch, tag or Release is
+created. Fixed v0.9 retains its independently checked tag/Release identity.
+
+Filesystem 30/30, PostgreSQL `g16v0011`, 28 ordered authentication exports/five
+equality owners, the full Model-H roadmap, Gate-1 limitations, unstarted Gates
+2–6 and inherited G17T estimates remain unchanged. Real PostgreSQL/Docker, live
+Auth0/tenant/Action/IaC/email, harness/6a, BFF/Cookie/CSRF/React/browser/6b,
+frontend/WebExtension/native downloads, hosted deployment/recovery, selected
+source live acceptance and Gate 2 are **OMITTED — NOT PASSED**. Independent G17U
+post-delivery closure is still required; successor implementation is not granted.
+
 ## Phase 6G-G17T delivered
 
 Phase 6G-G17T closed the docs-only/planning-only Auth0 provider-profile and

@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-09-05
+Last updated: 2026-09-06
 
 ## Authority and repository baseline
 
@@ -9,6 +9,80 @@ Repository: [Josh-Gamer/game-market-intelligence-agent](https://github.com/Josh-
 Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
+
+## Phase 6G-G17U — Auth0 Offline Provider Profile Foundation
+
+G17U is implemented, offline-tested, uncomposed and not user-facing; independent
+post-delivery closure remains required. The current implementation authority is
+[G17U](docs/phase_6g_g17u_auth0_provider_profile_runtime_foundation.md). Earlier G17T reservation statements below retain their
+decision-time meaning. The user-supplied independent review closed G17T's
+historical correction at starting B `d2dfc362d753cebb40952f7237341d27892c194a` for the reviewed documentation/
+identity issues; native and GitHub preflight independently verified B. This
+neither erases the historical Valid Fail nor provides live authentication proof.
+
+Material M is `9d9242a0285e0413d51e162f6a51f691b7ef2134`, title
+`feat: add Auth0 provider profile`, tree
+`dda777d05d63a3d19f38120b547651fc871d9867`, sole parent
+`d2dfc362d753cebb40952f7237341d27892c194a`. Actual native objects show exactly nine paths,
+four added and five modified, with 1,933 additions and 13 deletions. Only three
+Python paths are new: the pure `auth0_profile.py` module, its unit owner and its
+real-adapter MockTransport owner. Existing Python modifications, authentication
+root export delta and new dependencies are all zero. AGENTS and G17T retain
+complete original-byte prefixes with compact implementation appends.
+
+P1 provides four immutable redacted fields; A1 revalidates all ten initiation
+fields and binds the exact eight standard pairs, including scope tuple
+`("openid", "email")` to wire `openid email`, before fixed sign-in/sign-up
+prefixes and generic ASCII/4096 validation. C1 validates only the exact deeply
+frozen signed four-key child; False, policy error and construction failure
+retain distinct existing outcomes. Trusted composition still owns provenance.
+The pwd flag proves neither fresh password entry nor MFA.
+
+Final Windows Setup completed from the unchanged tracked body after the README
+edit; local interpreter/editable ownership and schema-2 root/six-input hashes
+matched. Python 3.13.11 / Unicode 15.1.0 / idna 3.19 / IDNA data 17.0.0 passed
+normalizer compatibility. Pip check, Ruff (321 files) and mypy (300 files) passed.
+New owners passed 366 tests (297 unit, 69 integration), with no warnings;
+41 existing preservation owners passed 1,895 with 19 warnings. Fresh clean full
+pytest passed 4,852 with 20 warnings in 188.49 seconds; the separate seven-variable
+hostile full run passed 4,852 with 19 warnings in 178.57 seconds. Both canonical
+CLI environments passed seven paths/eight outputs/zero provider calls, with
+outbound guards active and external task-owned outputs inspected. Absent and
+unreachable database checks preserved 30/30 with zero Engine/connection attempts.
+The 68 synthetic protocol attempts assert 198 requests: 68 discovery GETs,
+68 token POSTs and 62 JWKS GETs; UserInfo/refresh/live counts are zero.
+
+The authority records actual versions, all warnings and excluded initial
+attempts. Clean alone emitted an existing concurrent Project Records Pydantic
+`target_market` alias warning; both full runs retained one Starlette/AnyIO and
+18 Alembic warnings. Two unchanged-lockfile npm deprecations were hydration
+messages. No tests, workers, timeouts or warning policy were weakened.
+
+The first direct fast-forward and main-only push advanced B to M. Fresh native
+fetch, FETCH_HEAD, local main, origin/main, direct remote main and GitHub commit
+agreed at M with ahead/behind 0/0. GitHub compare proved one commit/nine paths;
+its complete tree and four new raw source/test/authority bodies matched commit
+patches and native blob identities. Full staged/worktree scope, encoding,
+Markdown links/structure, privacy and protected-mode/blob checks passed.
+This compact status changes only handoff/history and does not predict its own
+SHA or second-push success. The feature branch
+`codex/phase-6g-g17u-auth0-provider-profile` remains local-only at M.
+
+The product remains filesystem-backed 30 operations/30 health capabilities;
+PostgreSQL stays `g16v0011` with eleven linear revisions and unchanged inventories;
+the authentication root retains 28 ordered exports and five equality owners.
+Fixed v0.9 remains tag object `3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`; Release 370723421 remains published,
+non-prerelease, latest, with zero custom assets. No tag/Release action is included.
+
+Real PostgreSQL/Docker; live Auth0; tenant/Action/IaC/email/OTP/reset; live harness
+and staging 6a; BFF/Cookie/CSRF/React/browser and 6b; frontend/WebExtension/native
+downloads; hosted deployment/backup/PITR/restore; selected-source live acceptance;
+and Gate 2 are **OMITTED — NOT PASSED**. G15 Model H, the complete roadmap,
+G14.2 Gate-1 limitations, mandatory unstarted Gate 2, unstarted Gates 3–6,
+minimum/preferred/post-v1.0 scope, language boundaries and inherited G17T estimates
+remain unchanged. G17U delivery authorizes no tenant/Action/harness/BFF successor;
+independent closure is the next separate boundary.
 
 ## Phase 6G-G17T — Auth0 Provider Profile and Hosted Authentication Composition Contract Freeze
 
