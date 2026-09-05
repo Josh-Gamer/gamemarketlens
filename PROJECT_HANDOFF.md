@@ -104,8 +104,8 @@ Original G17T delivery history is a four-commit chain, not the planned two:
 
 ```text
 41b52db45c4fc5482a6a7bd41e4ddfebbcc5fe07
-→ c8e0da662d1d92f07002f9982bd8d15911f87b62
-→ 964ba002130b4966037c2b001f9d8f7b2d493847
+→ c8e0fdfa07b6b7385dac54c598413a2d474eeca1
+→ 964ba07fa9f9ed0d249b2dd359ab8e8ab3af5f93
 → dd9a0f728b7f647d5202dfeca317a74b0d0e3ae3
 → 8d2cfcde7e3cde2bf4c1ee66a6b99977bd19b955
 ```
@@ -114,8 +114,8 @@ The commits respectively cover
 14 Markdown paths at `1033/10`, G17T only at `1/1`, handoff/history at `248/1`,
 and handoff/history at `8/6`. The full historical aggregate is 16 unique
 Markdown paths at `1283/11`, not an original 16-path material. Repository
-history reports three pushes: `41b52d…→c8e0da…`, `c8e0da…→dd9a0f…`, and
-`dd9a0f…→8d2cfc…`.
+history reports three pushes: `41b52db→c8e0fdf`, `c8e0fdf→dd9a0f7`, and
+`dd9a0f7→8d2cfcd`.
 
 This reconciliation uses only the G17T authority, this handoff, and milestone
 history. Material commit
@@ -150,6 +150,42 @@ export/deletion, selected sources, hosted recovery, formative work, and Gates
 2–6—and its inherited non-countdown estimates remain in G17T Section 26. G17U
 is still unapproved and unstarted; an independent post-delivery closure/readiness
 review remains required before any successor approval.
+
+### Historical Git-object identity correction (2026-09-06)
+
+Starting B: [119072d7b87756e8f41fa7c7e16cdaeccde5635c](https://github.com/Josh-Gamer/game-market-intelligence-agent/commit/119072d7b87756e8f41fa7c7e16cdaeccde5635c).
+Title: `docs: record G17T reconciliation push status`;
+tree `c95fb453fab55c33ab4c21b47fd7cd1875213371`;
+sole parent `0bc02a61b7eea1ef8043adf78bb008040446ac6d`.
+The completed reconciliation `0bc02a6→119072d` remains intact.
+The original four-commit span ends at `8d2cfcd`; this separately approved
+identity correction continues linearly from B and does not rewrite either span.
+
+The supplied independent web review of B confirmed the reconciliation delivery
+and retained its corrected authentication semantics, but found **Valid Fail —
+limited to the evidenced historical Git-object identity consistency gate.**
+Those checks were reported as passed at that delivery; the subsequent
+independent review found that the historical Git-object identity consistency
+check had not sufficiently validated the final document.
+This does not reopen G17S or accepted Runtime 1–4, or imply that all other
+historical static checks were unexecuted.
+
+This correction derives fields from actual native Git parents, cross-checks
+pinned GitHub objects, and checks generated fields against final staged content.
+Historical push grouping and approval chronology remain repository-recorded /
+execution-reported; this approval supplies no retrospective proof of them.
+
+The staged object/relationship checks passed; across the two ledgers, the same
+checker rejected all 20 in-memory negative cases, then accepted the real content.
+Raw protected-section bytes, all 776 other tracked mode/blob identities,
+staged/worktree equality, Markdown structure, unique prefixes, invalid-reference
+scan, diff checks and privacy review passed. These are document-identity/static
+results only, not product unit tests or runtime/security/provider acceptance.
+
+Authentication contracts, the complete roadmap, Gates and inherited estimates
+are preserved. Runtime/provider/database/browser/deployment/recovery and Gate 2
+remain **OMITTED — NOT PASSED**. G17U remains unapproved and unimplemented;
+an independent post-delivery closure/readiness review is still required.
 
 ## Phase 6G-G17S — Provider-Neutral OIDC Runtime-4B Authentication Handoff Foundation
 

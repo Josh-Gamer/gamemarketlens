@@ -44,15 +44,15 @@ chain:
 
 | Commit | Tree | Sole parent | Title | Scope/statistics |
 | --- | --- | --- | --- | --- |
-| `c8e0da662d1d92f07002f9982bd8d15911f87b62` | `01aa4f770247203f6b10bedc99a923ed851ca2eb` | `41b52db45c4fc5482a6a7bd41e4ddfebbcc5fe07` | `docs: freeze Auth0 hosted authentication contract` | 14 Markdown paths, one new, `1033/10` |
-| `964ba002130b4966037c2b001f9d8f7b2d493847` | `a4ecf5d6b844648e6e1b12b666f4460c3b427776` | `c8e0da662d1d92f07002f9982bd8d15911f87b62` | `docs: correct G17S tree in G17T authority` | G17T only, `1/1` |
-| `dd9a0f728b7f647d5202dfeca317a74b0d0e3ae3` | `04547698559aa555c80d40d3a8581766349e20dd` | `964ba002130b4966037c2b001f9d8f7b2d493847` | `docs: record Phase 6G-G17T push status` | handoff/history, `248/1` |
+| `c8e0fdfa07b6b7385dac54c598413a2d474eeca1` | `01aa78da98e8945566221795535ab56517e62b1b` | `41b52db45c4fc5482a6a7bd41e4ddfebbcc5fe07` | `docs: freeze Auth0 hosted authentication contract` | 14 Markdown paths, one new, `1033/10` |
+| `964ba07fa9f9ed0d249b2dd359ab8e8ab3af5f93` | `a4ecae946d49c7029c09b3bfff63050176c7e153` | `c8e0fdfa07b6b7385dac54c598413a2d474eeca1` | `docs: correct G17S tree in G17T authority` | G17T only, `1/1` |
+| `dd9a0f728b7f647d5202dfeca317a74b0d0e3ae3` | `0454766c199869cdfe735db41480bb8f37ef659b` | `964ba07fa9f9ed0d249b2dd359ab8e8ab3af5f93` | `docs: record Phase 6G-G17T push status` | handoff/history, `248/1` |
 | `8d2cfcde7e3cde2bf4c1ee66a6b99977bd19b955` | `4d6af0cb434c54a82b1c58ca8c80acd8989fa2b1` | `dd9a0f728b7f647d5202dfeca317a74b0d0e3ae3` | `docs: correct G17T status summaries` | handoff/history, `8/6` |
 
 The historical aggregate from `41b52d…` through `8d2cfc…` is 16 unique paths,
 all Markdown, at `1283/11`; it is not the original material commit's 14-path
 scope. Repository records report three main pushes:
-`41b52d…→c8e0da…`, `c8e0da…→dd9a0f…`, and `dd9a0f…→8d2cfc…`. Git proves the
+`41b52db→c8e0fdf`, `c8e0fdf→dd9a0f7`, and `dd9a0f7→8d2cfcd`. Git proves the
 objects, ancestry, trees, paths, and content; push grouping and correction-
 approval chronology remain repository-recorded or execution-reported evidence.
 
@@ -120,6 +120,42 @@ configuration, migration, API, frontend, WebExtension, provider, tenant, Action,
 IaC, email, BFF, Cookie, or runtime behavior is changed. G17U is still
 unapproved/unstarted, and an independent post-delivery closure/readiness review
 remains required.
+
+### Historical Git-object identity correction (2026-09-06)
+
+Starting B: [119072d7b87756e8f41fa7c7e16cdaeccde5635c](https://github.com/Josh-Gamer/game-market-intelligence-agent/commit/119072d7b87756e8f41fa7c7e16cdaeccde5635c).
+Title: `docs: record G17T reconciliation push status`;
+tree `c95fb453fab55c33ab4c21b47fd7cd1875213371`;
+sole parent `0bc02a61b7eea1ef8043adf78bb008040446ac6d`.
+The completed reconciliation `0bc02a6→119072d` remains intact.
+The original four-commit span ends at `8d2cfcd`; this separately approved
+identity correction continues linearly from B and does not rewrite either span.
+
+The supplied independent web review of B confirmed the reconciliation delivery
+and retained its corrected authentication semantics, but found **Valid Fail —
+limited to the evidenced historical Git-object identity consistency gate.**
+Those checks were reported as passed at that delivery; the subsequent
+independent review found that the historical Git-object identity consistency
+check had not sufficiently validated the final document.
+This does not reopen G17S or accepted Runtime 1–4, or imply that all other
+historical static checks were unexecuted.
+
+This correction derives fields from actual native Git parents, cross-checks
+pinned GitHub objects, and checks generated fields against final staged content.
+Historical push grouping and approval chronology remain repository-recorded /
+execution-reported; this approval supplies no retrospective proof of them.
+
+The staged object/relationship checks passed; across the two ledgers, the same
+checker rejected all 20 in-memory negative cases, then accepted the real content.
+Raw protected-section bytes, all 776 other tracked mode/blob identities,
+staged/worktree equality, Markdown structure, unique prefixes, invalid-reference
+scan, diff checks and privacy review passed. These are document-identity/static
+results only, not product unit tests or runtime/security/provider acceptance.
+
+Authentication contracts, the complete roadmap, Gates and inherited estimates
+are preserved. Runtime/provider/database/browser/deployment/recovery and Gate 2
+remain **OMITTED — NOT PASSED**. G17U remains unapproved and unimplemented;
+an independent post-delivery closure/readiness review is still required.
 
 ## Phase 6G-G17S delivered
 
