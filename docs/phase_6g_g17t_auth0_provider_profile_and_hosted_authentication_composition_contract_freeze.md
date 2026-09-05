@@ -9,6 +9,15 @@ runtime, tenant, application, connection, Action, email-provider, DNS, IaC,
 dependency, configuration, API, frontend, WebExtension, storage, migration, or
 database change. It performs no live provider request.
 
+The original G17T delivery and its two delivered corrections were subsequently
+reviewed at pushed `main` commit
+`8d2cfcde7e3cde2bf4c1ee66a6b99977bd19b955`. That web review found residual
+documentation semantics requiring this bounded reconciliation. Its result was
+**documentation Mixed**, not a failure or reopening of the already accepted
+G17S runtime. The reconciled normative contract is the current text in this
+document; historical delivery descriptions remain explicitly labelled as
+history.
+
 The next bounded foundation is reserved as:
 
 > **Phase 6G-G17U — Auth0 Provider Profile, Authorization Decoration, and Signed
@@ -43,10 +52,9 @@ tag object
 `6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, title
 `v0.9 — Provider-Neutral Game Research`. Repository-recorded Release history is
 ID `370723421`, that title, published with draft `false`, prerelease `false`,
-latest `true`, and zero custom assets. No supported Release API was available
-for an independent platform read, so those Release fields remain
-repository-recorded history rather than newly verified platform state. G17T is
-not Release-qualified and does not create or change a tag or Release.
+latest `true`, and zero custom assets. GitHub Release and latest-Release reads on
+2026-09-05 independently agreed with that repository record. G17T is not
+Release-qualified and does not create or change a tag or Release.
 
 ## 3. G17S closure
 
@@ -54,22 +62,57 @@ Independent G17S closure is **Pass**. Its exact material/status identities,
 linear ancestry, path scope, statistics, protected blobs, direct-module exports,
 and unit/integration ownership agree with repository authority.
 
-Source review confirms one synchronous `complete_handoff` orchestration: the
-public request is normalized once; the read-only pre-auth UoW is committed and
-closed before later work; one request-local clock observation selects the
-current mutation epoch; one opaque application-session token is issued; and
-exactly one activation or sign-in mutation runs through one later UoW. An
-available database result commits, closes, and only then exposes the private
-credential intent. Malformed or unavailable results, rollback/commit/close
-failures, and operational exceptions return a uniform restart result without a
-credential. The source contains no provider network, await, retry, Cookie,
-CSRF, route, or provider-specific behavior.
+Source review confirms one synchronous `complete_handoff` orchestration. The
+public handoff request is strictly revalidated before hidden work. The verified
+email is then normalized exactly once through the public normalizer; public
+request validation and email normalization are separate boundaries. Invalid
+public entry raises `ValueError` according to that public boundary. A later
+normalization, persistence, or operational failure is handled through the
+service's generic restart result, with no credential.
+
+The pre-auth UoW opens a lookup-only `READ ONLY` transaction. Its projection is
+only a routing hint, never authentication or mutation authority. The pre-auth
+port has no commit interface, `complete_handoff()` does not commit it, and its
+context manager exits by rollback and then close. Only after that context has
+fully exited may the service observe the clock, select the key and mutation
+epoch, create a session token, or begin the one later activation/sign-in
+mutation UoW.
+
+The transaction and credential-publication matrix is exact:
+
+| Operation/result | Transaction outcome | Credential publication |
+| --- | --- | --- |
+| Read-only pre-auth lookup | rollback, then close | none |
+| Exact AuthDB-2 success | commit and clean close | eligible only after both complete |
+| Exact AuthDB-2 unavailable | commit, then close | none |
+| Malformed AuthDB-2 result | rollback, then close | none |
+| Commit/close ambiguity or operational failure | current fail-closed handling | none |
+
+Committing the exact unavailable result preserves database-owned terminal and
+audit effects. The externally uniform restart response does not imply identical
+transaction outcomes. Runtime 3 separately commits its consume-unavailable
+result; its record-terminal-failure unavailable path rolls back under that
+operation's own contract. There is no global rule that every unavailable result
+must commit or every unavailable result must roll back. No retry, resolving
+read, second mutation, secret replay capsule, or zero-factory/zero-UUID replay
+shortcut is introduced. The source contains no provider network, await, retry,
+Cookie, CSRF, route, or provider-specific behavior.
 
 Historical G17S execution evidence remains G17S evidence; G17T does not rerun or
-relabel it. The preliminary-container guard is correctly interpreted as a
-request-container ownership constraint: no credential escapes before successful
-transaction completion and context close. No G17S correction, hardening slice,
-or blocker remains.
+relabel it. The preliminary PostgreSQL container rejection was the canonical
+verifier enforcing its cluster-ownership precondition because non-task roles
+were present. The rejected instance/volume was reported cleaned and excluded;
+that rejection was not an acceptance Pass. The unchanged verifier later passed
+on the correctly task-owned cluster. Credential publication only after a
+definite success commit and clean close is a separate application invariant,
+not the meaning of that container guard.
+
+Closure vocabulary is fixed: G17Q is the delivered docs-only contract; G17R is
+implemented and accepted Runtime 4A; G17S is implemented and accepted Runtime
+4B; G17T consists of the original docs delivery, two delivered corrections, the
+reviewed residual semantic findings, and this bounded reconciliation; G17U is
+reserved, unapproved, unimplemented, and not started. A separate successor
+closure/readiness review remains required after this reconciliation.
 
 ## 4. Current product and authentication inventory
 
@@ -139,6 +182,9 @@ The strict attestation design uses the documented
 [Post-Login event object](https://auth0.com/docs/actions/reference/post-login/post-login-event-object),
 [Post-Login API](https://auth0.com/docs/actions/reference/post-login/post-login-api-object),
 and [namespaced custom claims](https://auth0.com/docs/secure/tokens/json-web-tokens/create-custom-claims).
+The provider also documents a configurable per-application
+[ID-token lifetime](https://auth0.com/docs/secure/tokens/id-tokens/update-id-token-lifetime);
+that mechanism does not select GMI's unresolved exact value.
 Signing-key and client-secret operations are separate vendor mechanisms:
 [signing-key rotation](https://auth0.com/docs/get-started/tenant-settings/signing-keys/rotate-signing-keys)
 and [client-secret rotation](https://auth0.com/docs/get-started/applications/rotate-client-secret).
@@ -192,20 +238,23 @@ G17T freezes **Outcome A** and exactly these decisions:
 - **L1:** mandatory local logout; provider logout optional and separate.
 - **M5:** hybrid configuration as code, with Terraform or OpenTofu and the
   Auth0 Provider as primary, plus bounded manual/readback exceptions.
-- **D2:** contract, offline profile, tenant convergence, production readiness,
-  separate BFF contract, then BFF runtime.
+- **D2:** reconciled contract, offline profile, provider-only tenant convergence,
+  production pre-account readiness, separate BFF contract and runtime, React UX,
+  then post-BFF browser acceptance.
 
 D2 is the linear sequence:
 
 ```text
-G17T docs-only contract freeze
-→ G17U bounded Auth0 provider-profile implementation/offline acceptance
-→ separately approved tenant/Application/Connection/Action/email IaC and
-  sanitized-readback work
-→ development/staging live convergence
-→ production custom-domain/issuer pre-account readiness
+G17T documentation reconciliation closure
+→ separately approved G17U offline implementation and acceptance
+→ separately approved tenant/Application/Connection/Action/email IaC foundation
+→ sanitized readback
+→ pre-BFF provider-only development/staging acceptance
+→ production region/plan/domain/issuer pre-account readiness
 → separate FastAPI BFF exact-contract freeze
 → BFF runtime slices
+→ React account/session UX
+→ post-BFF full hosted/browser authentication acceptance
 ```
 
 One broad Auth0-plus-BFF slice, tenant-first, BFF-first, a parallel provider
@@ -251,8 +300,9 @@ class Auth0ProviderProfileConfiguration:
 
 Its exact repr is `<Auth0ProviderProfileConfiguration redacted>`. It has no
 client secret, management credential, Resend credential, Action secret,
-provider token, user identifier, or Cookie. All invalid configuration maps to
-one value-free error and no supplied value appears in repr or an exception.
+provider token, user identifier, or Cookie, and adds no custom serializer or
+public transport surface. All invalid configuration maps to one value-free error
+and no supplied value appears in repr or an exception.
 
 `client_identity` is an exact built-in string of 1..255 UTF-8 bytes, without
 surrounding whitespace, NUL, C0/C1, or DEL, and equals the environment's generic
@@ -260,15 +310,19 @@ OIDC client identity. `connection_id` is an exact built-in string of 1..128
 visible ASCII characters without whitespace or controls and equals sanitized
 tenant readback; GMI freezes no undocumented prefix. `connection_name` follows
 Section 9. `attestation_claim_name` is an exact built-in HTTPS URL of 1..2048
-UTF-8 bytes, with canonical ASCII host, no credentials, query, fragment,
+UTF-8 bytes, with canonical ASCII DNS host, no credentials, query, fragment,
 non-default port, IP literal, localhost, `.local`, or Auth0/Webtask-controlled
-namespace, and exact path `/claims/auth0-session-attestation`. GMI controls the
-host; the constructor cannot prove that ownership, so tenant readiness must.
-Fixed internal values are connection strategy `auth0` and schema version `1`.
+namespace, and exact path `/claims/auth0-session-attestation`. Invalid text is
+not accepted through trimming, case correction, URL repair, or query deletion.
+Provider-domain exclusion uses DNS label boundaries rather than arbitrary
+substring matching. Construction performs no DNS, network, or ownership query.
+GMI ownership of the exact namespace and its tenant/environment parity require
+later sanitized readback; lexical validity alone cannot prove them. Fixed
+internal values are connection strategy `auth0` and schema version `1`.
 
 ## 8. Authorization decoration
 
-The future signature is:
+The one selected future signature is:
 
 ```python
 def adapt_auth0_authorization_request(
@@ -280,32 +334,101 @@ def adapt_auth0_authorization_request(
     ...
 ```
 
-Composition order is existing metadata validation, existing generic adaptation,
-Auth0 decoration, then future BFF serialization. The profile performs no
-discovery, HTTP, token exchange, JWT validation, state/nonce/PKCE construction,
-secret read, or arbitrary-map acceptance. Entry requires exact types and client
-identity parity. Generic unavailability propagates exactly without a redirect.
-An available result must contain an exact redirect intent, an HTTPS endpoint
-without query or fragment, exactly the final eight standard parameters, and no
-existing provider parameter. A new result is returned; the generic object is
-never mutated.
+The historical alternative signature that accepted `profile`,
+`ValidatedOidcDiscoveryMetadata`, and `initiation_intent` and invoked generic
+adaptation internally is not selected. G17U must not mix the signatures or add a
+compatibility overload.
+
+The existing generic caller is
+`OidcProviderProtocolAdapter.adapt_authorization`, invoked with `metadata=...`
+and `initiation_intent=...`. Trusted composition obtains validated metadata from its
+controlled provider adapter/cache; checks metadata, provider configuration,
+issuer, client, and redirect consistency for the same environment; calls that
+generic method with one `initiation_intent`; and passes the returned
+`generic_result` plus the same intent to Auth0 decoration. Only a later BFF or
+controlled acceptance-harness transport owner serializes the result. The profile
+does no discovery, holds no adapter, reruns no generic adaptation, creates no
+state/nonce/PKCE, and reads no configuration or secret. Because the generic
+result does not carry full metadata or issuer provenance, same-environment
+provenance remains a trusted-composition responsibility; eight-parameter parity
+alone cannot prove it, and neither the generic record nor the four-field profile
+is widened.
+
+For an `AVAILABLE` input, decoration first strictly revalidates exact profile,
+`OidcAuthorizationRequestIntent`, `OidcAuthorizationAdaptationResult`, outcome,
+and redirect types. The redirect `parameters` must be an exact tuple of exact
+two-string tuples, contain exactly eight items in the exact order below, and
+have no duplicate, missing, extra, or provider-prefix entry:
+
+```python
+expected_standard_parameters = (
+    ("response_type", initiation_intent.response_type),
+    ("client_id", initiation_intent.client_identity),
+    ("redirect_uri", initiation_intent.redirect_uri),
+    ("scope", " ".join(initiation_intent.scope)),
+    ("state", initiation_intent.state),
+    ("nonce", initiation_intent.nonce),
+    ("code_challenge", initiation_intent.code_challenge),
+    ("code_challenge_method", initiation_intent.code_challenge_method),
+)
+```
+
+Prerequisites are exact `response_type == "code"`, exact tuple
+`initiation_intent.scope == ("openid", "email")` with exact strings, exact
+`code_challenge_method == "S256"`, and
+`profile.client_identity == initiation_intent.client_identity`. Wire scope is
+therefore exactly `openid email`. The profile must not stringify the tuple,
+compare the wire value to the tuple, reorder/deduplicate/change case, normalize
+or repair state/nonce/challenge/redirect, substitute newly generated values, or
+check client parity alone. The future negative matrix includes the same client
+with different attempt state, nonce, challenge, or redirect, as well as a
+different client.
+
+The input endpoint must satisfy current generic validation and the narrower
+Auth0 rule: HTTPS; no query or fragment, including a bare `?` or `#` delimiter;
+and no userinfo, control, whitespace, backslash, or invalid URI representation.
+Decoration does not delete a query to repair the endpoint, and an already
+decorated/provider-prefixed parameter tuple is rejected. This narrowing does
+not change generic behavior for other providers.
 
 A1 order for `sign_in` is `connection`, followed by unchanged
 `response_type`, `client_id`, `redirect_uri`, `scope`, `state`, `nonce`,
-`code_challenge`, and `code_challenge_method`. A1 order for `sign_up` is
-`connection`, `screen_hint=signup`, `prompt=login`, then the same unchanged
-eight. `connection` is profile-owned for both intents. `screen_hint` and
-`prompt` are profile-owned constants for sign-up only. The standard values
-remain `response_type=code`, `scope=openid email`, and
-`code_challenge_method=S256`.
+`code_challenge`, and `code_challenge_method`. Ordinary sign-in adds no
+`prompt=login`. A1 order for `sign_up` is `connection`,
+`screen_hint=signup`, `prompt=login`, then the same unchanged eight.
+`connection` is profile-owned for both intents; the other prefix values are
+profile constants.
 
 The ordinary output permanently forbids `login_hint`, `max_age`, `acr_values`,
 `ui_locales`, `audience`, `resource`, `offline_access`, `organization`,
-`invitation`, `connection_scope`, `federated`, caller-supplied `prompt`,
-`screen_hint`, or `connection`, and every arbitrary provider parameter. Browser,
-React, route input, and return destination control none of them. The full
-authorize URL, connection value, state, nonce, PKCE challenge, and redirect-URI
-query are never logged.
+`invitation`, `connection_scope`, `federated`, arbitrary `connection`, `prompt`,
+`screen_hint`, or any arbitrary query map. Browser, React, route input, and
+return destination control none of them. Current
+`OidcAuthorizationRedirectIntent` fields are `authorization_endpoint` and
+`parameters`; there is no `.url` field. Decoration returns a new immutable
+result and leaves all inputs unchanged. Under existing encoding/serialization,
+the full decorated URL must remain ASCII and at most 4096 characters. The future
+negative matrix includes a generic URL that fits while Auth0 prefix decoration
+causes overflow; truncating or modifying standard parameters is forbidden. The
+full authorize URL, connection value, state, nonce, PKCE challenge, and
+redirect-URI query are never logged.
+
+Failure ownership is frozen without changing current generic outcomes:
+
+| Class | Future result |
+| --- | --- |
+| A. Direct invalid `Auth0ProviderProfileConfiguration` construction | one fixed, value-free `ValueError`, without supplied value or exception chaining |
+| B. Invalid profile passed to `build_auth0_provider_claim_policy` | block policy/composition construction before Runtime 2; no token-validation success |
+| C. Decoration input or cross-input validation failure | current `CONFIGURATION_UNAVAILABLE` with `redirect_intent=None`; no partial redirect or new outcome |
+| D. Valid generic `CONFIGURATION_UNAVAILABLE` | equal unavailable plus `None`; no object-identity promise and no bypass of other necessary validation |
+| E. Valid `AVAILABLE` input | a new `AVAILABLE` result with the exact A1 redirect |
+
+Class C includes wrong exact types, tampered or invalid fields, malformed
+results, eight-value mismatch, predecorated parameters, invalid endpoint,
+encoding failure, and decorated-URL overflow. Ordinary validation, encoding, or
+construction errors disclose no supplied values. `BaseException` and process
+interruptions are not treated as ordinary validation success. No current
+generic adapter or Runtime 2 public outcome changes.
 
 ## 9. Connection-name limit clarification
 
@@ -348,7 +471,7 @@ The signed ID-token claim value has exactly four keys and no others:
 }
 ```
 
-`v` is exact integer `1` and rejects bool; `connection_id` is an exact built-in
+`v` is exact integer `1` and rejects bool and `1.0`; `connection_id` is an exact built-in
 string equal to the profile; `connection_strategy` is the exact built-in string
 `auth0`; `password_method_present` is exact built-in `true`. The claim carries
 no client ID, connection name, email, verification flag, subject, user ID, role,
@@ -366,12 +489,28 @@ whose name is exact `pwd`. Other methods may coexist. A mismatch denies with one
 generic value-free reason and sets no claim. A lawful event sets exactly the one
 ID-token claim.
 
+Ordinary GMI flow selects no Organization. Only a missing or JavaScript
+`undefined` `event.organization` counts as absent. An actual organization object,
+or present-but-malformed `null`, `false`, empty string, empty object, or other
+wrong type, fails closed with the same generic denial and no claim. Static
+fixtures must cover those shapes; live acceptance must not create unsupported
+provider state merely to manufacture an event Auth0 cannot legitimately emit.
+This conservative predicate adds no organization request parameter, profile
+field, or claim.
+
 The Action performs no external network, npm dependency, secret read, metadata
 write, role/permission assignment, account linking, email mutation, Management
 API request, raw event logging, or access-token claim. Static acceptance must
 prove exact source/hash/binding; live acceptance must prove denial and lawful
 claim behavior. Development acceptance must also prove the claim is present
 while ID-token `aud` remains the client ID under exact `openid email` scope.
+The authorize request sends no custom API audience and tenant default audience
+remains empty. If the exact C1 ID-token claim cannot be delivered and verified
+under that combination, tenant/live convergence stops for an independently
+approved rebaseline. It must not silently switch to a custom audience, UserInfo,
+refresh token, access-token claim, weaker C1 policy, token-POST retry,
+second-secret fallback, or MockTransport evidence as a substitute for live
+proof.
 
 ## 11. SSO-versus-fresh-auth semantics
 
@@ -398,20 +537,34 @@ def build_auth0_provider_claim_policy(
 ```
 
 It performs zero network, environment, clock, secret, or provider mutation. The
-current `OidcProviderClaimPolicy` validates the complete deeply frozen ID-token
-payload and requires the namespaced claim exactly once as a frozen object with
-the exact four keys, types, schema version, connection ID, strategy, and exact
-true password flag. It does not duplicate signature, issuer, audience/`azp`,
-time, nonce, email, verification, `at_hash`, or `c_hash` validation owned by
-provider-neutral Runtime 2.
+current `OidcProviderClaimPolicy` supplies only the mechanism: one synchronous
+validator receives the complete deeply frozen ID-token payload, with the current
+strict JSON and duplicate-key boundary preserved. The future validator built by
+`build_auth0_provider_claim_policy` owns C1's exact namespaced-claim schema. The
+existing generic policy does not already contain Auth0's four-field rules.
 
-Current outcomes remain unchanged: a missing, malformed, extra, wrong-version,
-or wrong-value claim makes the policy return false and maps to
-`token_validation_failed`; policy construction or validator operational failure
-maps to `configuration_unavailable`; Action-side denial maps to
-`provider_rejected`. Tenant drift is still a token-policy failure at callback;
-separate readiness/readback detects the configuration fault. No public outcome
-is added.
+The C1 child object has exactly four keys, but the full ID-token payload is not
+limited to four. `v` is exact integer `1` and rejects bool and `1.0`;
+`connection_id` is an exact string equal to the profile; strategy is exact
+string `auth0`; and `password_method_present` is exact bool `True`. Missing,
+extra, wrong-type, or wrong-value data returns `False`. The validator does not
+duplicate signature, issuer, audience/`azp`, time, nonce, email,
+`email_verified`, `at_hash`, or `c_hash` validation owned by provider-neutral
+Runtime 2.
+
+| Boundary | Current/future result |
+| --- | --- |
+| Profile or policy cannot be constructed | composition/readiness blocked before Runtime 2; no successful token validation |
+| C1 missing, malformed, extra, or wrong | validator `False` to current `token_validation_failed` |
+| Validator ordinary exception | current generic `configuration_unavailable` |
+| Validator returns a non-exact bool | current generic `configuration_unavailable` |
+| Action-side denial | current provider rejection path |
+| Tenant drift produces a nonconforming claim | callback remains token-policy failure; separate readback identifies drift |
+
+No public outcome is added, and `False` is not collapsed into exception. The
+password flag means only that `pwd` appears among methods completed for the
+provider session; it proves neither fresh authentication, MFA, nor privileged
+operator step-up.
 
 ## 13. Tenant topology and region gate
 
@@ -478,6 +631,30 @@ origins, and Application Login URI are empty. Production forbids wildcard,
 localhost, HTTP, IP-literal, query-bearing, fragment-bearing, and extra callback
 origins. Current local/offline mode registers no callback and constructs no
 Auth0 runtime.
+
+The following requirement differences are explicit; none is silently inferred
+from an Auth0 default or historical observation:
+
+| Requirement | Current disposition | Later owner and closure | Blocks offline G17U? |
+| --- | --- | --- | --- |
+| 300-second ID-token lifetime | candidate requirement, not frozen or configured by original G17T or this reconciliation | tenant/application-setting decision plus exact sanitized readback before tenant live acceptance | no; it blocks tenant acceptance |
+| SSO idle and absolute lifetimes | unresolved | tenant-setting decision, exact values, readback, and behavior evidence | no |
+| Password-policy preset | unresolved | connection-setting decision, readback, and password-flow evidence | no |
+| Brute-force, suspicious-IP, breached-password and other attack protection | settings and exact thresholds unresolved | security/tenant owner, plan-entitlement check, readback, and safe negative evidence | no |
+| Tenant names, regions, residency, team ownership and commercial plan | unresolved | business, privacy/legal, security, billing, and operations approval plus readback | no; they block tenant creation/convergence |
+| Production domain, permanent issuer, origin, callback and C1 namespace | unresolved placeholders only | domain/identity owner proves exact literals, DNS/TLS, namespace ownership, and environment parity | no; they block production readiness |
+| Client and Database Connection identities | unresolved deployment values | tenant/IaC owner plus sanitized readback and enabled-client binding | no |
+| Resend sending domain, From and Reply-To | unresolved, including whether Reply-To is absent | email owner plus DNS, template, delivery, suppression, quota and outage evidence | no |
+| IaC engine/provider pins, state locking and secret-state behavior | unresolved | IaC owner selects exact compatible versions and proves encrypted remote-state behavior | no |
+| Secret-manager vendor and physical paths | unresolved | operations/security owner proves access, separation, rotation and recovery | no |
+
+The 300-second candidate is not replaced by Auth0's default, an SSO lifetime, or
+GMI's local-session lifetime. It adds neither a fifth profile field nor a change
+to generic JWT time policy. No seven-day value, historical password preset,
+current price, or old observed software version becomes a selected setting.
+Flexible Identifiers and Identifier First remain enabled; email remains unique
+and required; and password authentication, verification OTP, and provider-owned
+reset remain selected subject to later tenant evidence.
 
 ## 16. Database Connection and Universal Login
 
@@ -604,17 +781,23 @@ provider-neutral code remains unchanged.
 
 L1 makes local GMI session revocation and GMI session-Cookie clearing mandatory.
 Auth0 provider-session logout is optional, preferred when mature, and separately
-gated. Legacy `/v2/logout`, federated logout, and Back-Channel Logout as a v1.0
-minimum are excluded.
+gated. Current validated discovery metadata and composition do not expose a full
+`end_session_endpoint` or provider-logout surface. A future `/oidc/logout`
+direction is neither callable current runtime nor a G17U deliverable. Legacy
+`/v2/logout`, federated logout, and Back-Channel Logout as a v1.0 minimum are
+excluded.
 
 Order is local revocation commit, Cookie clear, clean signed-out state, then an
 optional provider logout. Provider failure cannot restore the local session.
 The GMI token never goes to Auth0; a raw ID token is not retained merely for
 logout; and `sid` is not added to minimum persistence.
 
-A later provider option uses OIDC `/oidc/logout`, supplies `client_id`, one exact
-preregistered `post_logout_redirect_uri`, and one-use state, and live-tests the
-possible consent behavior without `id_token_hint` or `logout_hint`. Back-Channel
+A later provider option must first freeze metadata/endpoint ownership, return
+URI/state, behavior without `id_token_hint`, UX, and live acceptance. If selected,
+it uses OIDC `/oidc/logout`, supplies `client_id`, one exact preregistered
+`post_logout_redirect_uri`, and one-use state, and live-tests possible consent
+behavior without `id_token_hint` or `logout_hint`. It does not retain a raw ID
+token merely for logout, add `sid`, or reopen the generic OIDC core. Back-Channel
 Logout remains post-v1.0 or separately gated because it requires entitlement,
 public HTTPS callback, durable `sid` mapping, Cookie-independent lookup,
 logout-token JWT validation, a new endpoint/schema/runtime, and eventual
@@ -633,26 +816,37 @@ no browser, Cookie, PostgreSQL, report, Project Record, audit, log, or trace.
 Eight future evidence classes remain separate:
 
 1. **Offline G17U profile acceptance:** pure unit tests for validation, exact A1
-   order and forbidden inputs, exact claim matrix, SSO semantics, and redaction;
+   order and forbidden inputs, exact claim matrix, SSO semantics, redaction, and
    no tenant or credential.
 2. **MockTransport protocol-profile acceptance:** Auth0-shaped synthetic
    discovery/JWKS/token data, synthetic RSA/claim, one Basic-authenticated token
    POST, RS256, one unknown-key refresh, failure outcomes, no live provider, and
    no generic-core change.
 3. **Action static acceptance:** exact client/connection/strategy/verified-email/
-   `pwd` checks, generic denial, exact ID-token claim, no side effects, source
-   hash, and trigger-binding identity.
+   `pwd`/organization checks, generic denial, exact ID-token claim, no side
+   effects, source hash, and trigger-binding identity.
 4. **Sanitized tenant readback:** environment and region, domain/custom-domain
    state, safe client identity, application type, grants/auth/signing, URL sets,
-   connection and
-   enabled-client binding, identifier/auth/signup settings, Action hash/binding,
+   connection and enabled-client binding, identifier/auth/signup settings,
+   lifetime/SSO/password/attack-protection disposition, Action hash/binding,
    email-provider type, and closed attack-protection states; no secret or PII.
 5. **Live development acceptance:** sign-up selection and existing-SSO behavior,
    OTP, first activation, existing-user and SSO sign-in, reset, lawful/denied/
-   missing claims, cancellation, unknown-key refresh, and no token leakage.
-6. **Live staging acceptance:** reproducible IaC and drift detection, Resend
-   delivery/templates/outage, rotation rehearsal, multiprocess adapter lifecycle,
-   and later BFF browser/Cookie/CSRF behavior.
+   missing claims, no-custom-audience claim delivery, cancellation, unknown-key
+   refresh, and no token leakage. Before BFF this is provider-only through the
+   separately approved harness described below.
+6. **Live staging acceptance:** two explicit sub-stages preserve one evidence
+   class without creating a dependency cycle:
+   - **6a pre-BFF provider-only staging readiness:** reproducible IaC, sanitized
+     readback and drift; connection/Action/no-audience claim; signup/OTP/reset/
+     SSO provider behavior; Resend delivery/templates/outage; separately
+     approved provider-secret rotation rehearsal; and acceptance-harness adapter
+     lifecycle. It does not claim BFF lifespan, React UX, application-session
+     Cookie transport, or browser CSRF acceptance.
+   - **6b post-BFF browser/Cookie/CSRF acceptance:** actual BFF/browser Cookie,
+     CSRF, session recovery, logout, rotation, inventory, and revocation
+     end-to-end behavior. It is evidence after BFF implementation, never a
+     prerequisite for that same implementation.
 7. **Production pre-account readiness:** approved region/name/plan, custom
    domain and DNS/TLS, consistent issuer/endpoints, exact callback and Action
    namespace, Resend, secret manager, drift-clean monitoring/runbooks, and zero
@@ -663,25 +857,48 @@ Eight future evidence classes remain separate:
 
 G17T runs none of these provider/live classes and records no secret or user PII.
 
+Pre-BFF signup, claim, and activation evidence has one future owner: a separately
+approved, non-production controlled HTTPS callback acceptance harness. It must
+reuse accepted Runtime 1–4 and G17U; use the exact approved development/staging
+client and callback; preserve state, nonce, PKCE, browser correlation, and one
+code to at most one token POST; and make provider calls outside PostgreSQL
+transactions. First activation, if needed, uses a separately approved
+development/task-owned database with the current migration/security foundation.
+Credentials, codes, and tokens stay only in necessary controlled memory; stored
+evidence is limited to approved sanitized outcomes, counts, and readback. The
+harness requires explicit rejection, cleanup, and data-lifecycle contracts. It
+is not a temporary user-facing BFF, is not wired into current `create_app()`, and
+does not change 30/30. Its browser correlation transport does not prove the
+future application-session Cookie/CSRF transport. Paths, hosting, resources,
+credentials, budgets, callbacks, live permission, and cleanup remain separately
+approved; G17T creates no harness or user and performs no activation.
+
 ## 23. Future G17U acceptance
 
 `backend/tests/unit/test_auth0_profile.py` owns the exact module `__all__`, three
 public names, dataclass field order/frozen/slots/redacted/nonserializable
 behavior, absence of secret fields, all configuration bounds, 35-versus-128
-distinction, namespace
-validation, unavailable propagation, available-result revalidation, exact
-generic-eight requirement, hidden-query rejection, client parity, both A1
-orders, the forbidden matrix, URL bounds/encoding, immutability, exact deeply
-frozen claim matrix and outcomes, SSO semantics, value-free failures, package
-non-export, and zero dependency/network/configuration access.
+distinction, lexical namespace validation, unavailable propagation, all five
+failure classes, available-result exact-type and field revalidation, exact
+tuple-of-pairs/eight-value requirement, actual scope-tuple-to-wire mapping,
+endpoint and bare-delimiter rejection, predecorated-input rejection, client
+parity, same-client cross-attempt state/nonce/challenge/redirect negatives, both
+A1 orders, the forbidden matrix, decorated 4096-boundary overflow, encoding,
+immutability, exact deeply frozen C1 child matrix and outcomes, SSO semantics,
+value-free failures, package non-export, and zero dependency/network/
+configuration access.
 
 `backend/tests/integration/test_auth0_protocol_profile.py` combines the current
 `OidcProviderProtocolAdapter`, current metadata/JWKS/token core, profile
 decoration and claim policy, `httpx.MockTransport`, synthetic RSA, and synthetic
 Action claim. It covers both intents and order, one `client_secret_basic` token
 POST, RS256, valid/missing/extra/wrong-version/wrong-ID/wrong-strategy/wrong-bool
-claims, policy exception, provider denial/outage, one unknown-key refresh, zero
-UserInfo, zero refresh token, zero live provider, and zero generic-source change.
+claims, bool/`1.0` version rejection, policy `False`/exception/non-bool and
+construction ownership, provider denial/outage, one unknown-key refresh, exact
+`openid email` with no custom audience, zero UserInfo, zero refresh token, zero
+live provider, and zero generic-source change. The later Action static matrix
+separately covers absent/`undefined` organization and all present malformed or
+object denial cases.
 
 G17U performs no Action deployment, tenant creation, configuration mutation,
 real login, BFF route, Cookie serialization, or database operation.
@@ -696,10 +913,15 @@ evidence. G17T assigns no post-G17U phase number and creates none of these.
 Offline G17U may precede tenant creation; tenant creation is not the immediate
 G17T successor.
 
-A separate docs-only FastAPI BFF contract is mandatory. Before BFF runtime,
-evidence must include accepted offline G17U, accepted Action source, sanitized
-development readback, development signup/sign-in/claim acceptance, exact
-issuer/client/connection/namespace/callback, and a provider-failure taxonomy.
+A separate docs-only FastAPI BFF contract is mandatory. Before that contract
+freeze, evidence must include accepted offline G17U, accepted Action source,
+sanitized development and staging readback, provider-only claim/signup/sign-in
+proof through the approved harness, exact environment literals, an explicit
+failure taxonomy, and zero-user production region/plan/domain/issuer
+pre-account readiness. Full BFF/browser acceptance follows implementation; it
+is not a circular predecessor. A later controlled production smoke requires
+separate approval and must not create a production account merely to satisfy
+the pre-account gate.
 
 That later contract owns explicit auth configuration, lifespan and adapter/cache
 close, Session families, health/readiness, initiation/callback routes,
@@ -723,6 +945,11 @@ DELETE /api/v1/sessions/{session_id}
 POST   /api/v1/sessions/revoke-all
 ```
 
+The documentation dependency cycle is resolved by the provider-only versus
+post-BFF split above. That does not mean any of its offline, tenant, provider,
+harness, BFF, browser, Cookie, or CSRF evidence has been executed or accepted by
+this docs-only reconciliation.
+
 ## 25. Current application/database preservation
 
 G17T changes zero Python, tests, dependencies, settings, `.env` template, IaC,
@@ -738,50 +965,170 @@ authentication exports and five equality owners; fixed `v0.9` is unchanged.
 ## 26. Full v1.0 roadmap and estimates
 
 The target remains **Bounded Hosted Research Workspace v1.0** under **Model H —
-Privately Hosted Individual-Account v1.0**. After G17T, the critical path is
-G17U, tenant/application/connection/Action/email IaC, development/staging
-convergence, production pre-account issuer readiness, separate BFF freeze and
-runtime, session/CSRF/logout routes, React account/session UX, hosted
-authentication acceptance, final convergence, formative testing, then Gates
-2–6.
+Privately Hosted Individual-Account v1.0**. The register below distinguishes
+closed-with-retained-limitation, unresolved decision, unimplemented requirement,
+and unverified acceptance. A retained historical limitation is not automatically
+a new blocker, and an accepted limitation is not represented as repaired.
 
-Minimum v1.0 still includes Auth0 convergence, BFF, opaque sessions and
-CSRF/same-origin enforcement, React account/session UX, AuthDB-4, PostgreSQL
-report/project persistence and filesystem migration, export/deletion,
-quota/rate/abuse controls, hosted operations/recovery, one accepted selected
-source, formative testing, and Gates 2–6. Preferred scope retains all three
-selected sources, mature optional provider logout and key/outage behavior,
-complete UX, operations dashboards/recovery, and WebExtension only if accepted.
-Organizations, teams, billing, social/enterprise login, linked identities,
-Back-Channel Logout, local/cloud sync, offline authenticated mode, general
-crawling/arbitrary-URL research, other provider families, bilingual switching,
-and browser-store distribution remain post-v1.0 or separately gated.
+| Workstream | Current state | Governing authority | Hard dependency | Next decision | Required evidence | Blocking gate |
+| --- | --- | --- | --- | --- | --- | --- |
+| A. G17T/G17U | This reconciliation addresses reviewed docs findings; G17U reserved, unapproved, unimplemented, not started | G17T and current source | accepted reconciliation and separate approval | approve or reject exact three-path G17U offline slice; later independent closure review | exact signature/caller/parity/failure/C1 matrices, zero generic mutation, static acceptance | G17U approval and acceptance |
+| B. Tenant topology and literals | unresolved decisions and unverified acceptance | G15, G16H, G17T T1/I1 | business/privacy/legal/security/operations ownership | three tenant names, ownership, regions, residency, plan/entitlement; CN/HK/global reachability; production issuer/domain/callback/namespace; TTL/SSO/password/attack settings | approvals, dated reachability/entitlement evidence, sanitized readback, DNS/TLS and zero-user production readiness | tenant/live convergence |
+| C. Action, email, IaC and secrets | unimplemented requirements and unverified acceptance | G17T C1/M5/S1 plus G17R normalizer and G17S handoff | exact tenant/profile values and separately approved provider work | Action/static/deploy/binding/drift/no-audience proof; Resend DNS/templates/bounce/complaint/suppression/quota/outage; IaC pins/coverage/state/locking/write-only/manual reconciliation; secret manager and key separation | source/hash/static fixtures, sanitized readback, live claim/denial, IaC drift/import/export, approved rotation, normalizer parity, mutation-epoch rotation/retention/emergency removal | provider-only 6a and operations readiness |
+| D. FastAPI BFF | unapproved, unimplemented, not started | G16H and future separate BFF freeze | accepted G17U, Action, sanitized readback, provider-only evidence, exact literals, production pre-account readiness | exact `disabled\|auth0` configuration, no-I/O local preservation, lifespan/cache close, four Session families, pre-session abuse/same-origin, initiation/callback/Cookies/303/headers/CSRF, session transport, limits/readiness/outage | contract matrix, offline/runtime integration, process lifecycle, safe-failure evidence | BFF freeze/runtime and 6b |
+| E. React account/session UX | unimplemented requirement | G15 and future BFF/React slices | accepted BFF routes and transport | signup/signin/verification/recovery/session/CSRF/logout/inventory/lifecycle UX | accessibility, 200% zoom, Chrome/Edge, failure recovery and native-download evidence | Gate 3 and 6b |
+| F. AuthDB-4 and account lifecycle | unimplemented requirement | G16H and successor database contracts | provider-event and operator contracts | authenticity/dedupe/replay/out-of-order; lifecycle M2M; block/unblock/export/delete reconciliation; operator enrollment/MFA/fresh step-up/recovery/registration breaker; 30-day deletion grace and restricted cancellation; revocation/finalization/tombstones/re-registration/cross-domain executor; audit retention/minimization/purge; usage/quota/cost | real-PostgreSQL cross-user/replay/concurrency/cleanup, provider event verification, lifecycle reconciliation and retention proof | Gate 3 and cross-domain convergence |
+| G. Report and project PostgreSQL | unimplemented application persistence | G16A and G15 | owner-bound repositories/UoWs/RLS and approved schema slices | Report History and Project Records schemas and composition | canonical Markdown/JSON `BYTEA`; exact bytes/count/hash/media/schema/family/owner/ID/time; per-user latest five; v1 readability/v2 writes; same-scope lineage; independent deletion; atomic publication; provider/model work outside transactions; metadata-only or opt-in decision continuity; no raw retention; cross-user isolation | database/data convergence |
+| H. Filesystem migration | unimplemented requirement | G16A migration architecture | accepted PostgreSQL persistence and explicit bootstrap-owner mapping | inventory, plan, stage, verify, activate, cutover and rollback | copy-before-cutover/backup; stable IDs/hashes/bytes/lineage; idempotent batches; quarantine; no invented values or in-place v1 rewrite; legacy roots read-only; bounded dual-read/write; first accepted migration preserves source filesystem; Manual Intake draft remains local; owner-safe export/status/expiry; deletion/backup non-secure-erase disclosure | Gate 3 migration/rollback |
+| I. Selected source portfolio | OpenCritic, IsThereAnyDeal and Gamalytic remain conditional/unimplemented | G15 | separate source-method/legal approval per source | evaluate in order OpenCritic, IsThereAnyDeal, Gamalytic | identity/platform/edition, legal/commercial/attribution, cache/retention/export/deletion, cost/rate/quota/exit, fixture/live gates, bounded partial/unavailable, family/version, Source→Fact→Claim, no fallback/substitution | at least one accepted source for minimum; all three for preferred |
+| J. Hosted operations | unresolved and unimplemented | G15 and G16A | deployment model, managed PostgreSQL and exact secrets/domain decisions | hosting/runtime/region/budget; TLS/pools/roles/migration owner; Host/CORS/egress; logs/metrics/traces/alerts; quotas/abuse/cost; backup/PITR/export/isolated restore; RPO/RTO/retention/drills/incident/exit; WebExtension go/no-go; worker/queue only by separate decision | artifact parity, recovery drills, portable export, isolated restore and operational runbooks | Gate 3 and hosted readiness |
+| K. Product/release convergence | G12.1–G12.5 closed; G14.2 closed with retained limitations | G12, G14.2 and G15 | accepted account/data/source/operations tracks | preserve seven report families, explicit selection/no truth winner, Custom Preview-before-Run and decision continuity; disposition Vite advisory without weakening warnings; schema/API/artifact compatibility | Gate-1 limitations, native Windows download, formative usability/failure recovery and complete final matrices | Gates 2–6 |
 
-After G17T, the minimum credible gross remainder is 34–61 material slices and
-the preferred remainder 41–72. Critical-path depth is 14–24 minimum and 16–27
-preferred. Approximately 20–37 minimum or 25–45 preferred slice-equivalents are
-parallelizable. Authentication composition accounts for approximately 9–14
-minimum or 11–17 preferred slices. Unchanged database estimates are 4–7 for
-AuthDB-4, 11–18 for complete v1.0 database/data persistence before hosted
-recovery, and 13–22 including managed PostgreSQL plus backup/PITR/restore. These
-are slice estimates, not calendar schedules.
+Minimum v1.0 includes verified-email accounts; accepted Auth0 profile and tenant;
+BFF opaque session and CSRF/same-origin enforcement; React account and recovery
+UX; operator MFA and controlled lifecycle; AuthDB-4; PostgreSQL Report History
+and Project Records; filesystem migration and rollback; export/deletion;
+quota/rate/abuse/audit; hosted security, observability and recovery; at least one
+new source dimension through all gates; formative testing; and Gates 2–6.
 
-Parallel work remains AuthDB-4, both report/project PostgreSQL families,
-filesystem inventory/import/cutover, export/deletion, the three selected-source
-methods, hosting/managed PostgreSQL, secrets/domain/TLS/egress/observability/
-recovery, and hosted WebExtension go/no-go.
+Preferred scope keeps all three selected sources independently accepted, mature
+optional provider logout, maturity beyond minimum for keys/outages/UX/operations,
+and hosted WebExtension only if separately accepted. Minimum-required rotation,
+security and restore behavior is not demoted to optional.
+
+Post-v1.0 or separately gated scope remains organizations, teams, shared
+workspaces, billing, social/enterprise/linked identities, ordinary-user MFA
+unless later selected, Back-Channel Logout, local-cloud sync or offline accounts,
+general crawling/arbitrary-URL and more source families, bilingual UI/report
+switching, browser-store distribution, and object storage or large artifacts
+without separate justification. Email-based automatic linking or merging remains
+forbidden.
+
+Language policy is unchanged: UI and report prose are English; identity/profile
+metadata may be English or Simplified Chinese; Steam reviews are English plus
+Simplified Chinese. Review language is not nationality, geography, or market
+representation.
+
+The authentication critical path is Section 6's corrected D2 sequence. Parallel
+tracks remain:
+
+```text
+AuthDB-4 + Report History PG + Project Records PG
+→ canonical artifacts and owner isolation
+→ migration/cutover/rollback
+→ cross-domain export/deletion
+
+source-specific method/legal work
+→ each separately approved runtime/offline/live acceptance
+
+hosting/managed PostgreSQL/secrets/domain
+→ deployment/TLS/egress/quotas/observability
+→ backup/PITR/isolated restore/recovery drills
+
+account + data + source + operations convergence
+→ formative usability and failure recovery
+→ Gates 2–6
+```
+
+Parallel eligibility is not current implementation approval.
+
+The gate matrix remains exact:
+
+- **Gate 1:** G14.2 is Closed with **Overall Mixed / Narrow — accepted with
+  retained bounded limitations**. It is not upgraded to a clean Pass and is not
+  automatically reopened.
+- **Gate 2:** mandatory, not approved, not started; at least three
+  non-developer participants and at least four games in total. Developer,
+  Codex, or ChatGPT proxies do not count.
+- **Gate 3:** security, dependencies, licences, vulnerabilities and Vite
+  disposition; auth/Cookie/CSRF/RLS/cross-user/operator isolation; Windows,
+  Chrome, Edge, accessibility and native download; PostgreSQL-from-zero,
+  migration/rollback, backup/PITR/restore and artifact parity; export/deletion,
+  source legal/live/cost/quota and incident runbooks.
+- **Gate 4:** separate repository-visibility decision; private hosting does not
+  decide repository visibility.
+- **Gate 5:** exact `main` SHA/tree; final hosted/IdP/PostgreSQL/migration/source/
+  support matrices; API/schema, security, user, legal, live and restore evidence;
+  artifact hashes; upgrade/migration/rollback notes; known limitations; and a
+  tag/Release proposal.
+- **Gate 6:** an independent Release-qualified executable contract is required
+  before any tag, Release, asset, or Release readback action.
+
+Gates 2–6 are neither executed nor closed here.
+
+The inherited starting-G17T estimates remain planning ranges, not a recomputed
+countdown or calendar schedule:
+
+| Estimate | Inherited range |
+| --- | ---: |
+| Minimum gross | 34–61 |
+| Preferred gross | 41–72 |
+| Minimum critical depth | 14–24 |
+| Preferred critical depth | 16–27 |
+| Minimum parallelizable equivalents | 20–37 |
+| Preferred parallelizable equivalents | 25–45 |
+| Authentication minimum | 9–14 |
+| Authentication preferred | 11–17 |
+| AuthDB-4 | 4–7 |
+| Complete database/data persistence before hosted recovery | 11–18 |
+| Database plus managed PostgreSQL/backup/PITR/restore | 13–22 |
+
+This docs-only reconciliation is an additional material delivery but does not
+decrement the implementation backlog, re-add completed G17Q/G17R/G17S/G17T, or
+count the two earlier corrections as future work. The 11–18 range already uses
+the current complete-database/data-persistence definition; AuthDB-4's 4–7 is not
+added again. Gross, critical, parallel and component ranges must not be summed.
+Without an owner-level WBS these remain planning ranges, not fabricated exact
+deduplication.
 
 ## 27. Documentation acceptance and delivery
 
-The final material content passed the docs-only precommit checks across exactly
-14 documentation paths and one new Markdown file: strict UTF-8 without BOM, LF,
-final newline, no trailing whitespace, balanced fences, valid heading hierarchy,
-tables, Mermaid/text blocks and relative links, official-source link review,
-cross-document decision/placeholder/contradiction checks, protected-blob
-identity, no rename/deletion/binary, and clean `git diff --check`. Staged mode,
-blob-equality, exact statistics, worktree cleanliness, and moved-main checks are
-reverified immediately before commit and recorded with the immutable material
-identity in the post-first-push status correction.
+The original Section 27 two-commit/two-push description was its planned delivery
+shape, not the complete historical ledger. The delivered original G17T chain is:
+
+| Commit | Tree | Sole parent | Title | Exact scope/statistics |
+| --- | --- | --- | --- | --- |
+| `c8e0da662d1d92f07002f9982bd8d15911f87b62` | `01aa4f770247203f6b10bedc99a923ed851ca2eb` | `41b52db45c4fc5482a6a7bd41e4ddfebbcc5fe07` | `docs: freeze Auth0 hosted authentication contract` | 14 Markdown paths, one new; 1,033 additions, 10 deletions |
+| `964ba002130b4966037c2b001f9d8f7b2d493847` | `a4ecf5d6b844648e6e1b12b666f4460c3b427776` | `c8e0da662d1d92f07002f9982bd8d15911f87b62` | `docs: correct G17S tree in G17T authority` | G17T authority only; 1 addition, 1 deletion |
+| `dd9a0f728b7f647d5202dfeca317a74b0d0e3ae3` | `04547698559aa555c80d40d3a8581766349e20dd` | `964ba002130b4966037c2b001f9d8f7b2d493847` | `docs: record Phase 6G-G17T push status` | handoff and milestone history; 248 additions, 1 deletion |
+| `8d2cfcde7e3cde2bf4c1ee66a6b99977bd19b955` | `4d6af0cb434c54a82b1c58ca8c80acd8989fa2b1` | `dd9a0f728b7f647d5202dfeca317a74b0d0e3ae3` | `docs: correct G17T status summaries` | handoff and milestone history; 8 additions, 6 deletions |
+
+The aggregate from original starting authority `41b52db45c4fc5482a6a7bd41e4ddfebbcc5fe07`
+through `8d2cfcde7e3cde2bf4c1ee66a6b99977bd19b955` is 16 unique paths, all
+Markdown, with 1,283 additions and 11 deletions. That aggregate is not the
+original material commit's 14-path scope. Repository history records three
+reported main pushes: `41b52d…→c8e0da…`, `c8e0da…→dd9a0f…`, and
+`dd9a0f…→8d2cfc…`; the second reported push included the one-path tree correction
+and the status record. Git independently proves commit objects, ancestry, trees,
+paths, and content; push grouping and correction-approval chronology remain
+repository-recorded or execution-reported evidence.
+
+This approved reconciliation starts exactly at
+`8d2cfcde7e3cde2bf4c1ee66a6b99977bd19b955` and uses its own two-commit chain:
+one three-Markdown material commit titled
+`docs: reconcile G17T authentication contract`, then, only after first-push
+reconciliation, one compact handoff/history status commit titled
+`docs: record G17T reconciliation push status`. Both use direct fast-forward,
+main-only pushes. The local-only branch is
+`codex/phase-6g-g17t-docs-contract-reconciliation`; no remote feature branch,
+PR, merge commit, force push, tag, Release, asset, version bump, or visibility
+change is permitted. A status record never predicts its own SHA or a future
+push.
+
+Before material delivery, the reconciliation must pass exact three-existing-
+Markdown scope; complete unstaged and staged diff review; UTF-8 without BOM, LF,
+final newline and no trailing whitespace; heading/fence/table/inline-code/link/
+fragment checks; source-to-prose, G17U contract, requirement, live-gate, delivery-
+ledger and roadmap matrices; protected-path identity; privacy scan; clean
+`git diff --check`; staged/worktree blob equality; exact statistics; and a fresh
+moved-main guard. On 2026-09-05 the material passed those documentation/static
+checks across exactly the three existing allowlisted Markdown paths, with no
+new, deleted, renamed, binary, mode-changed, protected, future-G17U, runtime,
+test, dependency, configuration, migration, API, frontend, or WebExtension path.
+The complete unstaged diff was reviewed; the staged diff was byte-identical to
+that review; and the final acceptance record was itself restaged and rechecked
+before commit. No secret, token, real identity, private path, raw evidence,
+provider resource value, or machine proxy endpoint was added.
 
 Environment Setup, pip, Ruff, mypy, pytest, Offline CLI, Alembic, PostgreSQL,
 Docker, FastAPI, frontend, WebExtension, browser/Chrome/download, G17U profile,
@@ -790,13 +1137,6 @@ OIDC/token/signup/reset/logout, BFF/Cookie/CSRF, deployment, managed PostgreSQL,
 backup/PITR/restore, and Gate 2 are **OMITTED — NOT PASSED**. Historical G17S
 runtime results are not G17T execution gates.
 
-Delivery is one local-only branch, one material commit titled
-`docs: freeze Auth0 hosted authentication contract`, fast-forward to local
-`main`, a main-only push and native/direct/GitHub readback, then one exact
-two-path status commit titled `docs: record Phase 6G-G17T push status`, a second
-main-only push, and final reconciliation. No remote feature branch, PR, merge
-commit, tag, or Release is created.
-
 Delivery was authorized, but no executable tag or Release contract was part of
 this slice.
 
@@ -804,7 +1144,8 @@ this slice.
 
 Phase 6G-G17U — Auth0 Provider Profile, Authorization Decoration, and Signed
 Attestation Claim-Policy Foundation may become eligible for a separate
-implementation review and approval after successful G17T delivery.
+implementation review and approval only after successful G17T reconciliation
+delivery and an independent successor closure/readiness review.
 
 G17U implementation, tenant/application/connection/Action creation, Resend
 configuration, Terraform/OpenTofu apply, FastAPI BFF, Cookie transport, React

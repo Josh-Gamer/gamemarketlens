@@ -12,147 +12,130 @@ repository files at that SHA as the source of truth.
 
 ## Phase 6G-G17T — Auth0 Provider Profile and Hosted Authentication Composition Contract Freeze
 
-Phase 6G-G17T is **Closed**, **Docs-only**, and **Planning-only**. Its authority
-is
+Phase 6G-G17T is **Closed**, **Docs-only**, and **Planning-only**. Its reconciled
+authority is
 [phase_6g_g17t_auth0_provider_profile_and_hosted_authentication_composition_contract_freeze.md](docs/phase_6g_g17t_auth0_provider_profile_and_hosted_authentication_composition_contract_freeze.md).
-It independently closes G17S as **Pass**, with correction required **No**,
-hardening required **No**, and hidden blocking contradiction **No**. Historical
-G17S execution remains G17S evidence and was not rerun as a G17T gate.
+G17Q is the delivered contract, G17R and G17S are implemented/accepted Runtime
+4A and 4B, and G17U remains reserved, unapproved, unimplemented, and not
+started. A review of the original G17T delivery plus two corrections at pushed
+`main` `8d2cfcde7e3cde2bf4c1ee66a6b99977bd19b955` found residual documentation
+semantics; that result was **documentation Mixed**, not a G17S runtime failure.
+This user-approved reconciliation corrects those semantics without reopening or
+rerunning G17S. An independent successor closure/readiness review remains
+required.
 
-Starting pushed `main` was
-`41b52db45c4fc5482a6a7bd41e4ddfebbcc5fe07`, title
-`docs: record Phase 6G-G17S push status`, tree
-`ffb2a447df7d64ccc224a2e0a94d5fda9a34eea7`, and sole parent G17S material
-`a67fb489ba646b183ec50fa8c28d80713f20a4f4`. Native/direct/GitHub preflight
-agreed at ahead/behind `0/0`; worktrees were clean, intended-path and branch/PR
-absence matched, and fixed v0.9 matched. G17S material was reverified at exact
-tree `dc9854e67fd40fce1a7661cb514711bf27876120`, 19 paths, and `4828/44`.
+The reconciliation preflight independently aligned fetched `main`, local
+`main`, `origin/main`, direct native remote read, and GitHub branch/commit at
+`8d2cfcde7e3cde2bf4c1ee66a6b99977bd19b955`, title
+`docs: correct G17T status summaries`, tree
+`4d6af0cb434c54a82b1c58ca8c80acd8989fa2b1`, sole parent
+`dd9a0f728b7f647d5202dfeca317a74b0d0e3ae3`, ahead/behind `0/0`. All registered
+worktrees were clean; the reconciliation branch/path/PR were absent; protected
+blobs and the three absent future G17U paths matched. Fixed v0.9 remained tag
+object `3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled commit
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`. GitHub Release/latest readback
+independently confirmed Release `370723421`, title
+`v0.9 — Provider-Neutral Game Research`, published, non-prerelease, latest, and
+zero custom assets.
 
-G17T selects **Outcome A** and freezes **P1/A1/C1/T1/I1/S1/L1/M5/D2**: a thin
-Auth0 profile over the provider-neutral core; deterministic authorization
-decoration; a strict signed Post-Login Action attestation; isolated development,
-staging, and production tenants; a production custom-domain issuer before the
-first production account; quiesced one-secret replacement with no fallback;
-local-first logout; hybrid IaC; and a linear contract-to-convergence-to-BFF
-sequence.
+The corrected G17S description distinguishes public request revalidation from
+one public-normalizer email normalization. Pre-auth is a lookup-only `READ ONLY`
+transaction whose projection is a routing hint; its UoW has no commit and exits
+by rollback then close before any clock/key/token/mutation work. The AuthDB-2
+matrix commits exact success and exact unavailable results, rolls back malformed
+results, publishes a credential only after success commit plus clean close, and
+fails closed on ambiguity. Runtime 3 remains operation-specific: consume-
+unavailable commits while record-terminal-failure unavailable rolls back. The
+historical preliminary container rejection enforced task-owned-cluster
+preconditions because non-task roles existed; its reported cleanup was not a
+Pass. The unchanged verifier's later task-owned-cluster Pass remains G17S
+evidence, distinct from the credential-publication invariant.
 
-G17U is reserved, not approved, for exactly three new Python paths:
+G17U remains exactly three future paths and one module-local three-name export.
+The selected decoration signature accepts `profile`, the already returned
+`generic_result`, and the same `initiation_intent`; the rejected historical
+metadata-taking/internal-generic-call signature has no overload. Trusted
+composition calls current `OidcProviderProtocolAdapter.adapt_authorization` with
+`metadata=...` and `initiation_intent=...`, owns same-environment metadata/issuer/client/redirect
+provenance, and only then calls Auth0 decoration. AVAILABLE validation binds an
+exact eight-pair tuple in current order to the same intent, including actual
+scope tuple `("openid", "email")` encoded as wire value `openid email`, with
+same-client cross-attempt negatives. A1 prefixes only `connection` for sign-in
+or `connection`, `screen_hint=signup`, `prompt=login` for sign-up; full decorated
+URL remains ASCII and at most 4096. Inputs remain immutable; endpoint/query,
+forbidden-parameter and failure A–E handling are exact and value-free.
+
+C1 remains the exact four-key child object at
+`https://<GMI-controlled-domain>/claims/auth0-session-attestation`. Current
+`OidcProviderClaimPolicy` supplies the deep-frozen synchronous-validator
+mechanism; only future `build_auth0_provider_claim_policy` owns the exact C1
+schema. `False` maps to token-validation failure, ordinary exception or
+non-exact-bool maps to configuration unavailable, construction failure blocks
+Runtime 2, Action denial follows the provider-rejection path, and tenant drift
+remains a callback policy failure plus separate readback drift. The future
+Action also denies every present organization context, including malformed
+`null`, false, empty-string/object and wrong-type cases; only missing/undefined
+is absent.
+
+The 300-second ID-token lifetime is a candidate requirement, not selected or
+configured, and blocks tenant acceptance but not offline G17U. SSO lifetimes,
+password preset, attack settings/thresholds, tenant/region/plan, production
+domain/issuer/origin/callback/namespace, exact clients/connections, Resend From/
+Reply-To/domain, IaC pins/state behavior, and secret-manager vendor/paths remain
+explicitly unresolved. Authorization remains exact `openid email` with no custom
+audience and empty tenant default audience; live C1 proof is mandatory. Failure
+there stops convergence for a separate rebaseline—no audience/UserInfo/refresh/
+access-token/weak-policy/retry/Mock workaround. Provider logout remains optional:
+current metadata/composition expose no complete `end_session_endpoint`; future
+`/oidc/logout` is neither current runtime nor G17U.
+
+The dependency sequence now separates pre-BFF provider-only development/staging
+acceptance from post-BFF browser/Cookie/CSRF acceptance. A future separately
+approved controlled HTTPS callback harness may own the former while reusing
+accepted Runtime 1–4 and G17U; it is non-production, non-user-facing, outside
+`create_app()`, does not change 30/30, and requires its own path/resource/secret/
+live/data-lifecycle approval. Before a BFF contract freeze, accepted G17U,
+Action source, sanitized dev/staging readback, provider-only proof, exact
+literals/failure taxonomy, and zero-user production pre-account readiness are
+required. Full BFF/browser acceptance follows BFF implementation. Candidate
+nine operations or 39/39 remain unfrozen.
+
+Original G17T delivery history is a four-commit chain, not the planned two:
 
 ```text
-backend/src/game_market_intel/authentication/auth0_profile.py
-backend/tests/unit/test_auth0_profile.py
-backend/tests/integration/test_auth0_protocol_profile.py
+41b52db45c4fc5482a6a7bd41e4ddfebbcc5fe07
+→ c8e0da662d1d92f07002f9982bd8d15911f87b62
+→ 964ba002130b4966037c2b001f9d8f7b2d493847
+→ dd9a0f728b7f647d5202dfeca317a74b0d0e3ae3
+→ 8d2cfcde7e3cde2bf4c1ee66a6b99977bd19b955
 ```
 
-The future module-local surface is exactly
-`Auth0ProviderProfileConfiguration`, `adapt_auth0_authorization_request`, and
-`build_auth0_provider_claim_policy`; it adds no authentication package-root
-export. `connection_id` follows the provider-facing visible-ASCII 1..128
-contract, while `connection_name` deliberately uses GMI's stricter 1..35 ASCII
-cross-surface restriction.
+The commits respectively cover
+14 Markdown paths at `1033/10`, G17T only at `1/1`, handoff/history at `248/1`,
+and handoff/history at `8/6`. The full historical aggregate is 16 unique
+Markdown paths at `1283/11`, not an original 16-path material. Repository
+history reports three pushes: `41b52d…→c8e0da…`, `c8e0da…→dd9a0f…`, and
+`dd9a0f…→8d2cfc…`.
 
-C1 reserves symbolic claim name
-`https://<GMI-controlled-domain>/claims/auth0-session-attestation`, with the
-placeholder unresolved until a separately approved deployment. Its value has
-exactly `v`, `connection_id`, `connection_strategy`, and
-`password_method_present`. The Action fails closed unless configured client,
-connection ID/name and `auth0` strategy match, verified email is exact true,
-and authentication methods contain lawful exact `pwd`; it sets only the ID-token
-claim. The true password flag is session attestation, not proof that this request
-freshly collected a password or completed MFA.
+This reconciliation uses only the G17T authority, this handoff, and milestone
+history. Its material commit title is
+`docs: reconcile G17T authentication contract`; after first-push reconciliation,
+one compact two-file status commit is titled
+`docs: record G17T reconciliation push status`. Actual material acceptance and
+immutable delivery identities are separated: the three-path documentation/static
+material checks passed on 2026-09-05, while commit/push identities are recorded
+only after those actions complete. Runtime/provider/environment/test/database/
+browser/deployment/recovery and Gate 2 checks are **OMITTED — NOT PASSED**.
 
-T1 keeps three isolated tenants and leaves exact tenant names and regions
-unresolved pending account/plan and reachability evidence. I1 requires the
-production custom-domain issuer before any production account. Each tenant later
-gets one confidential OIDC-conformant Regular Web Application using Authorization
-Code plus PKCE S256, exact `openid email`, RS256, and no refresh/custom audience;
-exact callback/logout/origin allowlists; one Auth0 Database Connection; New
-Universal Login; Flexible Identifiers and Identifier First enabled; ordinary
-password signup/signin;
-and email OTP for verification, not as a passwordless first factor. Development
-may use the built-in email path only for bounded setup; staging and production
-require separately accepted Resend domain, delivery, template, bounce/complaint,
-outage, privacy, and abuse evidence.
-
-Client authentication is explicit and secrets remain outside the profile.
-M5 selects a future exactly pinned Terraform-or-OpenTofu/Auth0 Provider
-combination, with manual work limited to bounded unsupported/tenant/plan/region/
-DNS/custom-domain/write-only cases and Deploy CLI readback only. Auth0 Provider
-`1.56.0` was a dated 2026-09-05 observation, not a pin. Terraform `sensitive`
-does not exclude a value from state; the observed write-only client-secret
-surface requires Terraform 1.11 or later, while OpenTofu equivalence remains
-unresolved. S1 permits one immutable credential and at most one token POST per
-authorization code, with quiescence/drain/rotation/canary and no second-secret or
-`invalid_client` fallback.
-
-L1 requires local session revocation commit and Cookie clearing before any
-optional provider logout. A later provider option may use `/oidc/logout` with
-registered return URI and one-use state; legacy `/v2/logout`, federated logout,
-and Back-Channel Logout are excluded from the v1.0 minimum. Ordinary auth makes
-zero Management API calls; later lifecycle access requires a separate M2M
-adapter and scope/secret/rate-limit/idempotency/reconciliation contract. Eight
-future acceptance classes separate offline profile, MockTransport protocol,
-Action static, sanitized tenant readback, live development, live staging,
-production pre-account, and controlled production smoke evidence. A
-separate docs-only FastAPI BFF contract freeze remains mandatory before BFF
-runtime.
-
-Material commit `c8e0fdfa07b6b7385dac54c598413a2d474eeca1`, title
-`docs: freeze Auth0 hosted authentication contract`, tree
-`01aa78da98e8945566221795535ab56517e62b1b`, and sole parent the starting
-authority changes exactly 14 documentation paths with 1,033 insertions and 10
-deletions:
-
-```text
-20/0   AGENTS.md
-14/0   README.md
-21/0   backend/README.md
-23/0   docs/architecture.md
-19/0   docs/phase_6g_g15_v1_0_operating_model_authentication_postgresql_and_selected_source_portfolio_rebaseline.md
-42/0   docs/phase_6g_g16h_managed_oidc_provider_selection_verified_email_self_registration_opaque_session_cookie_csrf_and_account_lifecycle_architecture_freeze.md
-11/0   docs/phase_6g_g17j_oidc_core_first_runtime_contract_freeze.md
-12/0   docs/phase_6g_g17k_oidc_authorization_initiation_runtime_foundation.md
-10/0   docs/phase_6g_g17l_oidc_protocol_adapter_contract_freeze.md
-12/0   docs/phase_6g_g17m_oidc_protocol_metadata_runtime_foundation.md
-13/0   docs/phase_6g_g17n_oidc_token_validation_runtime_foundation.md
-12/0   docs/phase_6g_g17p_oidc_callback_orchestration_runtime_foundation.md
-13/10  docs/phase_6g_g17s_oidc_runtime_4b_authentication_handoff_foundation.md
-811/0  docs/phase_6g_g17t_auth0_provider_profile_and_hosted_authentication_composition_contract_freeze.md
-```
-
-The material passed exact-scope and one-new-Markdown checks; strict UTF-8
-without BOM, LF/final-newline/trailing-whitespace checks; fence, heading, table,
-Mermaid/text-block and relative-link checks; official-source and contradiction/
-placeholder/privacy review; protected-blob identity; staged/worktree equality;
-and `git diff --check`. Runtime, provider, environment, dependency, test,
-database, browser, deployment, recovery, and Gate 2 checks were **OMITTED — NOT
-PASSED**.
-
-The first main-only push advanced `41b52db..c8e0fdf`; fresh native, direct, and
-GitHub readback agreed on the material identity, exact scope/statistics, and
-ahead/behind `0/0`. A post-push audit found only one transcribed G17S tree SHA in
-the new authority. The user explicitly approved one single-file corrective
-commit: `964ba07fa9f9ed0d249b2dd359ab8e8ab3af5f93`, title
-`docs: correct G17S tree in G17T authority`, tree
-`a4ecae946d49c7029c09b3bfff63050176c7e153`, sole parent the material commit,
-and exact `1/1` in the G17T authority path. It corrects only that SHA and is
-delivered together with this two-path status commit in the second main-only
-push; therefore this status commit's sole parent is the approved corrective
-commit rather than the material commit. This status section intentionally does
-not record its own future SHA.
-
-No PR, remote feature branch, tag, or Release was created or changed. The fixed
-annotated `v0.9-provider-neutral-game-research` tag remains object
-`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled to
-`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`; repository-recorded GitHub Release
-370723421 remains published, non-prerelease, latest, and has zero custom assets.
-
-The application remains filesystem-backed at exact 30 operations and 30 health
-capabilities. Database authority remains linear head `g16v0011`; authentication
-retains 28 ordered package exports and five equality owners. Runtime 1–4 remain
-uncomposed and not user-facing; Auth0 and the BFF remain unimplemented. G17U may
-now become eligible for separate implementation review and approval, but it was
-not approved or started by G17T.
+The current product remains filesystem-backed at exact 30 operations and 30
+health capabilities. Database authority remains `g16v0011`; authentication
+retains 28 ordered exports and five equality owners; accepted Runtime 1–4 remain
+uncomposed and not user-facing. No Python, test, dependency, configuration,
+migration, API, frontend, WebExtension, tenant, Action, IaC, email, BFF, Cookie,
+or hosted runtime is changed or approved. The complete v1.0 roadmap—including
+AuthDB-4/operator MFA, report/project PostgreSQL, migration/rollback,
+export/deletion, selected sources, hosted recovery, formative work, and Gates
+2–6—and its inherited non-countdown estimates remain in G17T Section 26.
 
 ## Phase 6G-G17S — Provider-Neutral OIDC Runtime-4B Authentication Handoff Foundation
 
