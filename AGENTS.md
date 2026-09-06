@@ -1733,6 +1733,64 @@ temporary patch root. Report the environment blocker.
 
 ## Mandatory Windows verification execution policy
 
+### Bounded execution and evidence-preserving failure handling
+
+Isolation, the correct toolchain, exact authorized Setup, observable exit codes,
+substantive acceptance and evidence preservation are requirements. A new generic
+external runner is not a default prerequisite for a few bounded operations.
+Prefer the accepted repository-owned verifier/command, then a verified exact
+executable with explicit cwd/arguments, and only when necessary and separately
+allowed a minimal purpose-specific launcher. This is not a script ban: the
+canonical offline CLI verifier, tracked Setup and G17W bounded Node subprocess
+owner retain their network, secret, timeout, output and process boundaries.
+When Setup execution is authorized and needed, obtain its exact nonempty body
+through structured TOML parsing and verify identity before execution; extraction
+alone grants no execution permission.
+
+Give each operation a clear purpose, target and side effects. Prefer transparent
+operations without combining unrelated download, installation, execution,
+deletion and audit work. There is no magic command-length safety threshold:
+short commands are not inherently safe or guaranteed approval, and long commands
+do not establish Auto-review causation. An independently allowed operation may
+use an ordinary approved representation to satisfy OS/argument transport limits;
+that does not authorize reformulating an explicitly policy-denied action.
+
+When isolation is required, construct only the necessary child environment.
+Remove excluded provider-authority keys and prove absence with key-presence
+booleans; empty strings, quiet output or an unverified null-setting API are not
+proof. Never read/print prior secret values. Preserve necessary OS variables and
+discovered Git/Node/Python paths without changing User/Machine or unrelated
+Process state. A child's minimum environment is contextual, not one universal
+allowlist or a reason to build a new environment framework.
+
+On resource-constrained machines, default to serial top-level scheduling of
+heavy acceptance suites such as complete frontend Vitest and backend pytest.
+Keep each canonical command's approved workers, pool, file parallelism,
+timeouts, retries and assertions unchanged. One overlapping timeout does not
+prove all timeouts are load-related; an isolated test failure remains real.
+
+Classify the observed failure before choosing handling: opaque pre-execution
+policy rejection, OS launch error (including 206), closed input channel,
+environment/locator preparation error, outer-wait interruption, child timeout,
+or assertion/test failure. Record process-start status and exact safe error
+text; keep unsupported root causes unknown. For an opaque policy denial, stop
+the rejected action without automatic retry or security-setting changes.
+Continuation must be materially safer and independently allowed; do not execute
+the same denied action through another interpreter, encoding, wrapper or split.
+OS length-error handling is no authority for that bypass.
+
+Retain file-scoped exact-edit/read-back/diff, substantive schema/security/
+semantic/integrity acceptance, privacy, scope and native-Git delivery evidence.
+Static implementation does not make required acceptance optional. Do not add a
+combined final-static runner just to complete a checklist. Apply the existing
+General proportional cleanup and final static review rule when evidence is
+sufficient; concrete safety/correctness/permission/authority gaps still stop
+work. Report omitted, historically user-waived and policy-blocked activities
+separately, never as passed; a new probe cannot rewrite an old disposition.
+Unknown root cause is a valid bounded result, not a reason for unlimited probing.
+See the [maintenance evidence record](docs/maintenance_codex_bounded_execution_and_failure_classification.md)
+for the source limits and incident ledger.
+
 ### Worktree-local Python interpreter authority
 
 For ordinary coding-agent execution in an already prepared Codex worktree,

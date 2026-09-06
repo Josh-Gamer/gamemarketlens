@@ -408,3 +408,32 @@ The preserved tag is `v0.9-provider-neutral-game-research`, annotated object `31
 Independent post-delivery review is still required and has not been performed by this implementation record. The final pushed main SHA must be supplied for that review. Completion of this maintenance does not begin an IaC or authentication successor.
 
 Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## Later independent bounded closure and execution-maintenance relationship
+
+On 2026-09-06 the user supplied: **Pass — bounded jsdom dependency maintenance
+accepted, with documented scope extensions, local timing changes and retained
+diagnostics.** The review inspected GitHub main/commits/compare, both test
+patches, current manifests, this record, current AGENTS and official public
+sources. It did not rerun npm audit, installed-tree scans, tests/build or inspect
+Windows worktrees or old temporary directories.
+
+This records only that bounded closure. Actual delivery was seven material
+paths plus two status paths: exact jsdom 27.4.0 in both workspaces, the recorded
+additional Browserslist 4.28.7 security repair, the focus-effect wait, five
+case deadlines and one navigation wait in two tests. Approval history comes
+from user-supplied execution/review reports and repository records, not missing
+approval conversations independently witnessed by the later task. Prior
+failures, accepted tests, warnings, hashes and delivery facts above remain intact.
+
+The separate [bounded execution maintenance](maintenance_codex_bounded_execution_and_failure_classification.md)
+distinguishes policy rejection, Windows 206, closed stdin, environment/locator
+errors, real test failures and omitted/waived activities. It preserves unknown
+historical root causes and existing proportional waivers. P1 checks current
+exact reads/diffs and P2 checks an in-memory synthetic dictionary; P3 was not
+executed. These are not repeated dependency, product or provider acceptance.
+No old helper/cleanup/final batch or evidence directory was replayed/touched;
+no new runner/framework, test, dependency, configuration or runtime change was
+made. The original 410-line body remains a byte-identical prefix. Historical
+retention and diagnostics remain limitations; G17X scaffold and all inherited
+roadmap/acceptance boundaries remain separately gated and unstarted here.
