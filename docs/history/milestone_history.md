@@ -29,7 +29,91 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
-## Phase 6G-G17V planning freeze and bounded G17U closure
+## Phase 6G-G17W offline Action implementation and general rule amendments
+
+[G17W](../phase_6g_g17w_offline_auth0_post_login_action_artifact_foundation.md)
+implements G17V W1 offline tooling and actual synthetic Action/C1 parity,
+uncomposed and not user-facing. Independent post-delivery closure remains
+required. The supplied independent G17V review closed its bounded planning
+contract; G17W separately verified native/platform B and executed its own gates.
+
+Material M is `b0676ef694191eb1e6163bdeb43404e347638843`, title
+`feat: add offline Auth0 Action artifact`, tree
+`aa1533c4e1b68e508a62030d2d0cbf255ff39b25`, sole parent
+`0e286c3d136c5e9badc8b8045069b38b0993f76c`. It changes eleven paths,
+six added/five modified, 2,212 additions/21 deletions. Three Python and two CJS
+owners are new; no existing production/test/configuration/dependency/migration
+file or authentication-root export changed. The user's later approval changes
+original AGENTS rules, superseding only that original-prefix requirement.
+G17V's original 674-line prefix and existing runtime boundaries remain intact.
+
+The renderer rebuilds the existing exact profile, preserves all four values,
+reads one fixed sibling and returns deterministic UTF-8/LF bytes. The Action
+performs all predicates before one four-key attestation or a bounded deny;
+API/evaluation failures retain fixed classifications and no effect retry.
+Actual captured Node output flows through the existing JSON/freeze/C1 policy.
+
+Actual Python 3.13.11 and official Node 22.23.2 win32/x64 acceptance passed:
+136 focused Python cases; 203 Node behavior tests without fail/skip/todo/cancelled;
+2,619 tests across 52 explicit preservation owners; independent clean and hostile
+full pytest each 4,988 passed; independent canonical CLI each seven paths/eight
+outputs/zero provider calls. Pip, Ruff and strict mypy passed. Absent/unreachable
+DB probes each confirmed 30/30 and zero Engine/connection. Full versions, source/
+binary/rendered hashes and byte counts are in G17W. The source/rendered artifact
+is respectively 3,162/3,575 bytes. These are actual G17W results, not historical
+G17U counts. No hosted provider identity or live acceptance follows.
+
+Each final preservation/full run had one Starlette/AnyIO and eighteen Alembic
+warnings; Setup had two whatwg-encoding warnings. Earlier new-file and task
+launcher/GUID/distribution-name corrections, including failed attempts, remain
+recorded. No assertion, worker, timeout or runtime contract was weakened.
+
+The user explicitly waived (1) recursive task-temporary-directory cleanup and
+(2) the final combined static check, then approved omitting those activities
+when unnecessary, amending mandatory wording and making the original rule-body
+change general. Both G17W activities remain **User-waived — NOT PASSED**.
+AGENTS now requires automatic skipping/reporting for these two classes after
+`blocked by policy` without an actionable reason, even under inherited mandatory
+wording, without repeated retries or fresh waiver requests. Explicit later
+instructions prohibiting a skip still govern. Concrete safety/test failures and
+native-Git authority/delivery checks remain required; no tool policy is bypassed.
+
+The stated reason was the user's report of repeated problems after upgrading to
+GPT-6 Astra. Only opaque policy rejection was observed; model causation was not
+established. This task's temporary artifacts remain retained, not cleaned.
+G17U cleanup was pending at handoff and assigned to the user; completion has not
+been independently verified. Its predecessor directories were not touched.
+
+First-push direct fast-forward B → M and main-only --no-follow-tags delivery
+completed. Fresh native fetch/FETCH_HEAD/main/origin/main/direct remote/GitHub
+agreed at M, ahead/behind 0/0. The complete platform tree and all eleven full
+native fetched/worktree blobs/modes agreed, totaling 643,676 bytes. A first
+read-back launcher failed because multiple Git command matches were selected;
+using the first shell-resolved native Git corrected that invocation and the
+complete read-back passed. No material code/doc correction followed the push.
+
+This two-file status records actual M and the completed first push. It predicts
+neither its own SHA nor second-push success and does not close independent review.
+The local-only feature remains at M. No PR/remote feature/tag/Release was created;
+fixed v0.9 tag object `3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and latest published,
+non-prerelease, zero-asset Release 370723421 retain their verified identity.
+
+Filesystem 30/30, g16v0011 and all protected schema/function/grant/role/session/
+export inventories remain. G15 Model H, G17T's contracts, W2–W9 ordering,
+AuthDB-4, PostgreSQL/canonical-artifact/filesystem migration, deletion/retention,
+selected-source order, hosted recovery, G12 continuity, Gates 1–6, language and
+minimum/preferred/post-v1 boundaries and inherited estimates are preserved.
+No automatic estimate decrement or successor implementation prompt is supplied.
+
+Real PostgreSQL/Docker, Auth0 resources/IaC/deployment/binding, email/OTP/reset,
+harness/6a, BFF/Cookie/CSRF/React/6b, frontend/extension/browser/real-Chrome 200%/
+native download, hosted backup/PITR/restore, selected-source live gates and
+Gate 2 remain **OMITTED — NOT PASSED**.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## Historical G17V planning freeze and bounded G17U closure
 
 [G17V](../phase_6g_g17v_auth0_tenant_convergence_and_post_login_action_artifact_contract_freeze.md)
 is Closed, Docs-only and Planning-only. It preserves the supplied independent

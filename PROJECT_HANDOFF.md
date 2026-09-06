@@ -10,7 +10,121 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
-## Phase 6G-G17V — Tenant Convergence and Action Artifact Contract Freeze
+## Phase 6G-G17W — Offline Auth0 Action foundation
+
+G17W is implemented and offline-tested, uncomposed and not user-facing;
+independent post-delivery closure remains required. The
+[G17W authority](docs/phase_6g_g17w_offline_auth0_post_login_action_artifact_foundation.md)
+records the supplied bounded G17V planning-review Pass, exact five tooling/test
+owners, executed evidence, limitations, two explicit user waivers and the later
+approved general contributor-rule changes. No Auth0 resource or deployed
+authentication is implied.
+
+Starting B was `0e286c3d136c5e9badc8b8045069b38b0993f76c`, tree
+`4ff5ae3469826b36e9d082d1c1416e91029bef36`, sole parent
+`3b00046f06f3f09516e0fd89f110e83953b4dede`. Fresh native/direct/GitHub checks
+agreed; seventeen registered worktrees were inspected, with sixteen other
+worktrees clean and only the current owned changes. No checked operation/lock,
+remote-feature or pull-request conflict was found.
+
+Material M is `b0676ef694191eb1e6163bdeb43404e347638843`, title
+`feat: add offline Auth0 Action artifact`, tree
+`aa1533c4e1b68e508a62030d2d0cbf255ff39b25`, sole parent B.
+Actual Git objects show eleven paths, six added/five modified, 2,212 additions
+and 21 deletions. Exactly three Python/two CJS files are new. Existing
+production/test/configuration/dependency/migration files and the 28-name
+authentication root remain unchanged. The user explicitly superseded the
+original AGENTS-prefix requirement to amend its original rule body; G17V's
+original 674-line prefix remains preserved.
+
+The pure renderer revalidates G17U's exact four-field profile and returns
+deterministic complete bytes from one fixed CommonJS body. The Action evaluates
+every required predicate before its sole C1 claim attempt; policy denial,
+unavailable API, API failure and event-evaluation failure remain distinct.
+Actual Node output passes the existing strict JSON/deep-freeze/C1 boundary.
+The pwd flag establishes neither fresh password entry nor MFA.
+
+| Executed gate | Actual result |
+| --- | --- |
+| Python / actual official Action-test Node | 3.13.11 / 22.23.2 win32 x64 |
+| pip check / Ruff format and lint / strict mypy | Pass; 324 formatted files; mypy src/tests 302 files plus renderer 1 file |
+| New Python focused owners | 136 passed, no warnings |
+| Actual rendered-artifact Node behavior | 203 passed; zero fail/skip/todo/cancelled |
+| Explicit 52 existing preservation owners | 2,619 passed, 19 warnings |
+| Independent clean / hostile full pytest | Each 4,988 passed, each 19 warnings |
+| Independent clean / hostile canonical CLI | Each 7 paths, 8 outputs, 0 provider calls |
+| Absent / unreachable DB startup probes | Each 30 operations/30 capabilities, 0 Engine/connection |
+
+Final warnings were one Starlette/AnyIO and eighteen Alembic deprecations per
+preservation/full run; Setup emitted two whatwg-encoding deprecations.
+New-file corrections and launcher/GUID/distribution-name probe failures are
+recorded in G17W; failed attempts are not passes. Required runtime contracts and
+assertions were not weakened. Full dependency versions, binary/source/rendered
+hashes and byte counts remain in the authority. The tracked body is 3,162 bytes;
+the complete canonical synthetic artifact is 3,575 bytes, deterministic and
+unchanged by execution.
+
+The user first waived recursive cleanup of this task's temporary directory,
+then explicitly waived the final combined static check. Both are **User-waived
+— NOT PASSED**. The user expressly approved omitting these activities when
+unnecessary and modifying rules that required them, and then requested a
+general original-rule-body change. AGENTS now requires automatic skipping and
+reporting for these two classes when the tool only returns `blocked by policy`
+without an actionable reason, including inherited mandatory wording; repeated
+retries and repeated waiver requests are unnecessary. Runtime/security failures,
+concrete safety concerns and native-Git delivery checks remain stop conditions.
+A new explicit instruction prohibiting a particular skip still governs.
+
+The user's stated reason was repeated problems after upgrading to GPT-6 Astra;
+the tool supplied no specific cause, so model causation is not established.
+No rejected action was bypassed. This task's temporary artifacts remain retained,
+not cleaned. G17U cleanup was pending at handoff and assigned to the user;
+completion has not been independently verified. Its two directories were not
+inspected, traversed, read or deleted.
+
+The first direct fast-forward and main-only --no-follow-tags push B → M
+completed. Fresh fetch/FETCH_HEAD/local main/origin/main/direct remote/GitHub
+main and commit agreed at M, ahead/behind 0/0. GitHub's non-truncated tree and
+all eleven full native fetched/worktree blob bytes and modes agreed, totaling
+643,676 bytes. Native objects supplied full bodies; platform tree identities
+were not treated as displayed-body execution evidence. The first blob-reader
+invocation selected multiple installed Git command matches and failed before
+reading; selecting the shell's first resolved native Git corrected that task
+invocation, after which full read-back passed. No material change was needed.
+
+This status changes only handoff/history and records actual M and first-push
+proof. It does not predict its own SHA, second-push success or independent
+closure. The local-only feature `codex/phase-6g-g17w-offline-auth0-action`
+remains at M. No PR, remote feature, tag or Release was created. Fixed v0.9
+retains tag object `3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`; Release 370723421 remains
+published, non-prerelease, latest and without custom assets at read-back.
+
+The filesystem product remains 30/30; uncomposed PostgreSQL remains
+g16b0001 → g16v0011, eleven revisions, six tables, 69 columns, 31 indexes,
+25 policies, thirteen functions, 27 ACL groups, eleven auth EXECUTEs,
+eight capability roles, five login classes, four Session families and
+28 ordered authentication exports/five equality owners.
+
+G15 Model H, G17T P1/A1/C1/T1/I1/S1/L1/M5/D2 and the full G17V/G17W roadmap
+remain. W2–W9 are not started; zero-user production readiness precedes BFF
+freeze and full 6b follows runtime/React. AuthDB-4, owner-RLS/canonical BYTEA
+persistence, copy-first filesystem migration, deletion/retention, selected
+sources OpenCritic → IsThereAnyDeal → Gamalytic and hosted recovery remain
+separate. G12.1–G12.5 remain Closed; Gate 1 stays Mixed-Narrow; Gate 2 remains
+mandatory, unapproved/not started with at least three non-developer participants
+and four games. Gates 3–6, language boundaries, minimum/preferred/post-v1 scope
+and all inherited estimate axes remain unchanged, with no automatic decrement.
+
+Real PostgreSQL/Docker, provider resources/IaC/deployment/binding, email/OTP/reset,
+harness/6a, BFF/Cookie/CSRF/React/6b, frontend/extension build/test, browser/
+real-Chrome 200%/native download, hosting/backup/PITR/restore, selected-source
+live gates and Gate 2 are **OMITTED — NOT PASSED**. No next implementation prompt
+or W2–W9 work is supplied.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## Historical G17V delivery checkpoint
 
 G17V is **Closed**, **Docs-only**, and **Planning-only**. Its
 [G17V authority](docs/phase_6g_g17v_auth0_tenant_convergence_and_post_login_action_artifact_contract_freeze.md)
