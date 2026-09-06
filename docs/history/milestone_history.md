@@ -29,7 +29,81 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
-## Phase 6G-G17W offline Action implementation and general rule amendments
+## Phase 6G-G17X IaC planning freeze and bounded G17W closure
+
+[G17X](../phase_6g_g17x_auth0_iac_engine_provider_resource_coverage_and_state_secret_contract_freeze.md)
+closes only G17V W2, docs-only/planning-only. Primary engine Terraform 1.15.9,
+provider auth0/auth0 1.56.0 and exact equality/lock/platform ownership are
+selected. Resource/setting coverage separates tenant bootstrap, steady-state
+ownership, one complete ordered trigger list and bounded external exceptions.
+The full secret-flow contract distinguishes masking, ephemeral/write-only,
+encryption, transport and custody and records alternative read/import/state
+paths. No executable secret-exclusion proof was performed.
+
+The actual G17W renderer remains unchanged. Real identity creation/readback
+precedes its four-field profile and complete rendered bytes/hash review;
+Action deployment/binding/deployed-version exact-byte readback then precedes
+separate live acceptance. The next Credential-Free Auth0 IaC Scaffold and
+Offline Contract Verification candidate is exact and conditional on future
+toolchain/mock/isolation gates; it is not implemented or assigned a phase.
+Actual provisioning stays blocked by business/identity/settings, backend/
+custody, complete secret omission and native Resend/provider exception gates.
+
+The supplied independent review concluded **Pass — bounded offline G17W
+foundation accepted, with explicitly recorded auxiliary-check and cleanup
+waivers.** It did not rerun tests. Supplied Codex reports/repository records
+support approval history; Git does not prove unseen approval conversations.
+G17W cleanup and final combined static check each remain **User-waived — NOT
+PASSED**. Retained artifacts and unverified user-owned G17U cleanup remain;
+no predecessor external directory was inspected, traversed, read or deleted.
+Existing proportional governance is preserved without new blanket rules.
+
+Starting B is b2bcab0c3240228d168a9a757a688d32626923fc, tree
+4ea5dcdd35fb598033f246c6e8eec4ce86d9d114, sole parent
+b0676ef694191eb1e6163bdeb43404e347638843. Preflight/fresh delivery guards
+matched native/direct/GitHub B and 0/0; all 18 registered worktrees were clean.
+
+Actual M is **389d8d509daa35c345a7f6d2285759f4aca10a8a**, title
+**docs: freeze Auth0 IaC and secret-state contract**, tree
+**17ea32334ed2a718055353f50d9ea1c0d6568620**, sole parent B.
+Exactly four Markdown paths changed, one added/three modified,
+**910 additions/zero deletions**: 860 new authority lines and 13/13/24-line
+AGENTS/G17V/G17W appends. Original prefixes and all other tracked blobs/modes
+are preserved; current runtime/source/test/config changes are zero.
+
+First primary-main fast-forward and main-only --no-follow-tags push completed.
+Fresh fetch/FETCH_HEAD/main/origin/main/direct remote/GitHub main/commit agreed
+at M, 0/0. The complete GitHub tree matched all four material blobs/modes;
+full native fetched/worktree readback matched **377,579 bytes**. Immediate
+file readback/full diffs, exact scope/identity/ancestry and substantive
+source-backed contract review completed. Corrected draft field/dependency
+wording is included in M. Unavailable source lookups are not successful
+evidence. Redundant final-static batch/diff --check and cleanup were omitted,
+not passed; no runtime/test/IaC execution is claimed.
+
+W3–W9, AuthDB-4/operator/lifecycle, owner-RLS/canonical BYTEA persistence,
+copy-first filesystem migration/export/deletion, selected-source order and
+hosted operations/recovery remain separately gated. G12 continuity, Gates
+1–6, scope/language classifications and inherited estimates remain unchanged.
+Filesystem 30/30, g16v0011/eleven revisions, 28 root exports/five equality
+owners and all other schema/security/session inventories remain unchanged.
+
+This handoff/history-only status records actual M and the completed first
+push, not its own future SHA or second-push success. The local-only
+codex/phase-6g-g17x-auth0-iac-contract remains at M; preservation branches
+remain. No remote feature, PR, tag or Release was created. Fixed v0.9
+tag object 3146118e5184a0ed50e0f26ab17e54443a47faa1, peeled
+6f0f503a7367d5b3b5ccaf8d12fa8e583872c005, and latest published/
+non-prerelease/zero-custom-asset Release 370723421 retain their checkpoint.
+
+Setup, Python/Node/tests, IaC/plan/apply/import/schema execution, Auth0 resources/
+Action deployment, harness 6a, BFF 6b, browser/database/hosted/recovery/
+source-live/Gate 2 are **OMITTED — NOT PASSED**. Credentials and real state
+were not accessed. No successor implementation prompt is supplied.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## Historical G17W offline Action implementation and general rule amendments
 
 [G17W](../phase_6g_g17w_offline_auth0_post_login_action_artifact_foundation.md)
 implements G17V W1 offline tooling and actual synthetic Action/C1 parity,

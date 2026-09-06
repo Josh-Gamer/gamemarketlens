@@ -10,7 +10,80 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
-## Phase 6G-G17W — Offline Auth0 Action foundation
+## Phase 6G-G17X — Auth0 IaC planning freeze
+
+[G17X](docs/phase_6g_g17x_auth0_iac_engine_provider_resource_coverage_and_state_secret_contract_freeze.md)
+closes G17V W2 as docs-only/planning-only. It selects Terraform 1.15.9 and
+auth0/auth0 1.56.0 with exact equality constraints and one primary toolchain.
+Resource/setting ownership, bootstrap exceptions, full ordered trigger binding,
+complete secret/state/plan pathways, two-stage identity -> rendered artifact
+-> deployment/readback and the exact credential-free offline scaffold contract
+are frozen. No engine, provider executable, runtime or live resource was run.
+
+The supplied independent review accepted G17W's bounded offline foundation
+with both auxiliary waivers retained. It reviewed sources/GitHub/contracts,
+not rerun tests. Approval-history evidence is the supplied Codex reports and
+repository execution records, not unseen approval messages. Both G17W cleanup
+and final combined static check remain **User-waived — NOT PASSED**; artifacts
+remain retained. G17U cleanup remains user-owned/unverified; no predecessor
+external directory was inspected, traversed, read or deleted.
+
+Starting B was b2bcab0c3240228d168a9a757a688d32626923fc, tree
+4ea5dcdd35fb598033f246c6e8eec4ce86d9d114, sole parent
+b0676ef694191eb1e6163bdeb43404e347638843. Native objects independently confirmed
+the supplied G17W material/status identities and 11+2-path, 2,412+/23- aggregate.
+Fresh preflight and pre-merge native/direct/GitHub authority matched B, 0/0;
+all 18 registered worktrees were clean with no checked operation/lock conflict.
+
+Material M is **389d8d509daa35c345a7f6d2285759f4aca10a8a**, title
+**docs: freeze Auth0 IaC and secret-state contract**, tree
+**17ea32334ed2a718055353f50d9ea1c0d6568620**, sole parent B.
+Actual scope is exactly four Markdown paths, one added/three modified,
+**910 additions/zero deletions**: G17X 860 new lines and 13/13/24-line
+AGENTS/G17V/G17W appends. All three original byte prefixes and every other
+tracked blob/mode remain unchanged. Existing runtime modifications are zero.
+
+First primary-main fast-forward and main-only --no-follow-tags push completed.
+Fresh fetched bytes, main/origin/main/FETCH_HEAD/direct remote and GitHub
+main/commit agree at M, ahead/behind 0/0. GitHub's complete non-truncated tree
+matches all four native material blobs/modes; full native/worktree readback
+matches **377,579 bytes**. File-scoped immediate readback and complete diffs,
+exact scope/identity/ancestry and source-backed contract review completed.
+A redundant combined final-static batch/standalone diff --check was omitted,
+not passed. No additional cleanup or runtime validation is claimed.
+
+The offline candidate has an exact eleven-material-path/two-status-path future
+contract, one draft Action module, fixed synthetic profile, no data sources or
+live mode, denied provider egress and explicit mocked plan runs. It is ready
+for separate approval subject to executable toolchain/mock/isolation gates;
+no final successor phase number or implementation prompt is supplied.
+Actual provisioning remains blocked on business/tenant/region/domain/plan/
+settings, backend/secret custody, complete executable secret-exclusion proof
+and a separately approved bounded native Resend exception or proven alternative.
+Pinned provider email credentials are not write-only; encryption is not exclusion.
+
+W3–W9 remain unstarted; zero-user production readiness precedes BFF freeze,
+then runtime/React/full 6b. Full parallel roadmap, Gates 1–6, minimum/preferred/
+post-v1.0/language boundaries and all inherited estimates remain unchanged.
+Filesystem 30/30, g16v0011/eleven revisions, 28 authentication exports/five
+equality owners and all existing schema/security/session inventories remain.
+
+This two-file status records actual M and first-push evidence only. It predicts
+neither its own SHA nor second-push success. The local-only feature
+codex/phase-6g-g17x-auth0-iac-contract remains at M; preservation branches remain.
+No PR, remote feature, merge commit, tag or Release was created. Fixed v0.9
+retains tag object 3146118e5184a0ed50e0f26ab17e54443a47faa1 and peeled
+6f0f503a7367d5b3b5ccaf8d12fa8e583872c005; published/non-prerelease/latest/
+zero-custom-asset Release 370723421 remains the read-only fixed checkpoint.
+
+Setup, Python/Node/tests, IaC/plan/apply/import/schema execution, resources/
+Action deployment, harness 6a, BFF 6b, browser/database/hosted/recovery/
+source-live/Gate 2 are **OMITTED — NOT PASSED**. No credentials or real state
+were accessed. Public documentation/source reading is not live acceptance.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## Historical G17W delivery checkpoint
 
 G17W is implemented and offline-tested, uncomposed and not user-facing;
 independent post-delivery closure remains required. The
