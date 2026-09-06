@@ -10,6 +10,72 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G17Y — Credential-Free Auth0 IaC Scaffold
+
+[Acceptance record](docs/auth0_iac_offline_scaffold_contract_acceptance.md)
+records the approved G17X Section 7 implementation and supersedes the older
+scaffold-unstarted statements below. The supplied predecessor bounded maintenance
+Pass remains limited to its original evidence; it is not new G17Y execution.
+
+Material M: **911794b3f25accbb5d2318bda4d79f118bcc3325**.
+Title: `feat: add credential-free Auth0 IaC scaffold`.
+Tree: 3c2f45bc49a78a39342cdd1114354fbdbd7a36d5.
+Sole parent / Starting B: cac752b58e237002aee701089bd75ac90cf2bda5.
+Actual material scope: eleven paths, +2229/-0; eight added files, including
+exactly two new Python files, and three append-only authority relationships.
+Existing source/dependency/environment/API/migration changes: zero.
+
+Source is implemented: one fixed offline root, one local Action module,
+exact incoming-authority/source-shape/integrity guards and six native mocked
+command=plan runs. There is one undeployed resource model and zero actual
+resources, drafts, deployed versions or bindings. G17U/G17W remain unchanged.
+The explicitly approved exact-account SeInteractiveLogonRight repair resolved
+Windows 1385; the real official elevated offline entry, restricted token,
+process Job, file boundary, non-loopback network denial and local plugin IPC
+were exercised. Offline Python/Terraform/provider descendants stayed inside
+that entry; administrator repair and Git network authority did not exempt them.
+
+Terraform 1.15.9 and auth0/auth0 1.56.0 selected packages were authenticated
+using isolated public keyrings and actual signature/checksum verification.
+Native lock generation and independent h1 review cover windows_amd64 and
+linux_amd64; only Windows executed native acceptance. The user's acquisition
+amendment permits 48 requests, provider retry limit one and the selected
+discovery client's separate maximum three retries. Evidence bounds actual
+acquisition at 32–35 requests; discovery retries are not fully observable.
+The live trace read failed on file sharing; post-exit reconciliation is retained.
+Offline limits/retries/network denial were not relaxed.
+
+Final source: six native mock plans passed; focused owner 106 passed;
+clean full pytest 5094 passed / 20 warnings / 195.69 s; exact-seven-hostile
+full pytest 5094 passed / 19 warnings / 227.42 s. pip, Ruff and both mypy
+owners passed. Clean/hostile canonical CLI each passed 7 paths / 8 outputs /
+zero provider calls. Existing warnings and classified failed attempts remain;
+older successful suites are not substituted for these final-source runs.
+
+M was directly fast-forwarded in main's primary worktree and first-pushed
+with one main-only refspec and no-follow-tags. Fresh native fetch, direct
+remote and GitHub matched M at 0/0; all eleven material blobs and modes matched.
+All 22 registered worktrees were checked during preflight; the local-only
+`codex/phase-6g-g17y-offline-auth0-iac-scaffold` remains at M.
+This correction changes only handoff/history, records completed first-push
+facts and predicts neither its own SHA, second-push success nor independent
+closure. No PR, remote feature, tag or Release action was performed.
+
+Real secret-exclusion proof: NOT performed. Actual provisioning: NOT ready.
+W3–W9/BFF, live C1 rebaseline, Resend/custody/business/security decisions,
+AuthDB-4, PostgreSQL report/project continuity, migration/export/deletion,
+source portfolio, hosted recovery and all release gates/estimates remain.
+W8 zero-user production readiness still precedes BFF freeze. Current runtime
+is filesystem 30/30, g16v0011/11 revisions, 28 exports/five equality owners;
+accepted authentication foundations remain uncomposed.
+Real Auth0, live IaC/backend/plan/apply/import, email, 6a/6b, real DB/Docker,
+frontend/WebExtension/browser/native download, hosted recovery/source-live
+and Gate 2 are OMITTED — NOT PASSED. New external evidence is retained;
+old cleanup and an extra final-static batch were omitted, not passed.
+Fixed v0.9 remains unchanged; independent post-delivery closure is required.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
 ## Maintenance — bounded execution and failure classification
 
 [Evidence record](docs/maintenance_codex_bounded_execution_and_failure_classification.md)

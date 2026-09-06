@@ -29,6 +29,62 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G17Y — Credential-Free Auth0 IaC Scaffold and Offline Contract Verification
+
+[Acceptance](../auth0_iac_offline_scaffold_contract_acceptance.md) records the
+bounded G17X Section 7 implementation from B
+cac752b58e237002aee701089bd75ac90cf2bda5. Material M is
+**911794b3f25accbb5d2318bda4d79f118bcc3325**, title
+`feat: add credential-free Auth0 IaC scaffold`, tree
+3c2f45bc49a78a39342cdd1114354fbdbd7a36d5, sole parent B.
+Actual material diff: eleven paths, +2229/-0: eight new files and three
+append-only authority relationships; exactly two new Python files.
+Original authority bytes, existing source, dependencies, environment,
+API, migrations and application composition remain unchanged.
+
+The exact root/local module models one undeployed Action with no secrets,
+dependencies or binding. Fixed source/artifact/package guards precede every
+admitted offline command; suspended child assignment to a Windows Job gives
+bounded descendant termination/reap. Six native mocked command=plan runs
+passed; zero actual resources/drafts/deployed versions/bindings were created.
+
+Targeted authorized logon-right repair resolved actual Windows 1385.
+Native elevated offline execution, restricted token/Job, file and outbound
+network boundary, and local IPC were demonstrated. No Terraform/provider
+acceptance used the Full access maintenance or Git network permission.
+Terraform 1.15.9/auth0 1.56.0 signatures/checksums, extracted identities,
+native lock and independent h1 review passed for windows_amd64/linux_amd64;
+only Windows executed native tests. Isolated public keyrings were used.
+The approved acquisition adjustment is a 48-request ceiling, provider retry
+limit one and separate discovery maximum three retries. Actual request count
+is bounded at 32–35, not claimed exact; live trace sharing failure and
+post-exit reconciliation remain explicit. Offline limits were unchanged.
+
+Final focused owner: 106 passed. Clean/hostile full pytest: 5094 each,
+respectively 20 warnings / 195.69 s and 19 warnings / 227.42 s.
+pip/Ruff/mypy passed; each canonical CLI passed 7 paths / 8 outputs /
+zero provider calls. Existing warnings, excluded failed attempts and the
+earlier 728-test related-owner result are classified in acceptance.
+
+M was fast-forwarded in main's primary worktree and first-pushed main-only
+with no-follow-tags. Fresh native/direct/GitHub readback matched at M, 0/0;
+all eleven material blobs/modes matched. Preflight covered 22 actual
+registered worktrees. The local-only feature remains at M. This two-file
+status correction records first-push facts only; its own SHA, second push
+and independent closure are not predicted.
+
+Real secret-exclusion proof is NOT performed; actual provisioning is NOT ready.
+W3–W9/BFF, W8-before-BFF ordering, live C1/Resend/custody/business decisions,
+the complete parallel roadmap, six release gates and inherited estimates
+remain independent. Filesystem 30/30, g16v0011/11 revisions, 28 exports/five
+equality owners and accepted-but-uncomposed foundations are preserved.
+Real Auth0/live IaC/email/6a/6b/real DB/Docker/frontend/WebExtension/browser/
+native download/hosted recovery/source-live/Gate 2 are OMITTED — NOT PASSED.
+New external evidence is retained; old cleanup/extra final batch are omitted,
+not passed. Fixed v0.9 is preserved. Independent post-delivery closure remains.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
 ## Maintenance — bounded execution and evidence-preserving diagnostics
 
 [Record](../maintenance_codex_bounded_execution_and_failure_classification.md)
