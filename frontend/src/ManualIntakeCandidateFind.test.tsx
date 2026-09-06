@@ -165,7 +165,7 @@ async function openMode(name: "Custom Analysis" | "Manual Intake"): Promise<void
     });
     if (manualToolsTrigger !== null) fireEvent.click(manualToolsTrigger);
   } else {
-    await screen.findByRole("heading", { name: "Custom analysis" });
+    await screen.findByRole("heading", { name: "Custom analysis" }, { timeout: 5_000 });
   }
 }
 

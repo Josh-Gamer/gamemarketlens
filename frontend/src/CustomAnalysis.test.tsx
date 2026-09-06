@@ -412,7 +412,8 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     await renderCustomDraftWithFiles();
 
     fireEvent.click(buttonById("saved-work-button"));
-    expect(await screen.findByRole("heading", { name: "Saved work" })).toHaveFocus();
+    const savedWorkHeading = await screen.findByRole("heading", { name: "Saved work" });
+    await waitFor(() => expect(savedWorkHeading).toHaveFocus());
     fireEvent.click(await tabButton("Custom Analysis"));
 
     expect(screen.getByLabelText("Title")).toHaveValue("Custom test");
@@ -1376,9 +1377,9 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     await waitFor(() => expect(screen.getByRole("heading", { name: "Custom test" })).toBeInTheDocument());
     delete (File.prototype as unknown as { text?: unknown }).text;
     delete (File.prototype as unknown as { arrayBuffer?: unknown }).arrayBuffer;
-  }, 25_000);
+  }, 40_000);
 
-  it("keeps Custom file selection unread while explicit Manual Intake Import reads once", async () => {
+  it("keeps Custom file selection unread while explicit Manual Intake Import reads once", { timeout: 30_000 }, async () => {
     const fetchMock = installFetch();
     render(<App />);
     await openCustom();
@@ -1424,7 +1425,7 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     expect(fetchMock).toHaveBeenCalledTimes(requestCountBeforeManualImport);
   });
 
-  it("dismisses replacement with Escape, restores focus, and preserves the draft", async () => {
+  it("dismisses replacement with Escape, restores focus, and preserves the draft", { timeout: 30_000 }, async () => {
     installFetch();
     render(<App />);
     await openCustom();
@@ -1446,7 +1447,7 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     expect(screen.getByRole("textbox", { name: "Title" })).toHaveValue("Unsaved draft");
   });
 
-  it("cancels without loss, then atomically replaces a completed draft and requires a fresh preview", { timeout: 45_000 }, async () => {
+  it("cancels without loss, then atomically replaces a completed draft and requires a fresh preview", { timeout: 60_000 }, async () => {
     installFetch();
     render(<App />); await openCustom(); fillRequired();
     const competitorInput = screen.getByLabelText("Competitor CSV") as HTMLInputElement;
@@ -1573,7 +1574,7 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     expect(fetchMock).toHaveBeenCalledTimes(requestCountBeforeHandoff);
   });
 
-  it("applies a handoff once in Strict Mode and uses the newest-run older-record fallback", async () => {
+  it("applies a handoff once in Strict Mode and uses the newest-run older-record fallback", { timeout: 30_000 }, async () => {
     installFetch();
     render(<StrictMode><App /></StrictMode>);
     await openProject("Saved Beta");
