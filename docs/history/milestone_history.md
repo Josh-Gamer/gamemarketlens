@@ -29,6 +29,71 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Auth0 Synthetic Real-Provider Secret/State Omission Proof — Exact Contract Freeze
+
+[Contract](../auth0_synthetic_provider_secret_state_omission_proof_contract.md)
+records approved docs-only/planning-only delivery from starting B
+2f56b4db5f4946f318667806c5e6a382c218dfa5. Material M is
+**e347cd341f71fdccc68ed4fccbdc8005c18528f0**, title
+`docs: freeze synthetic Auth0 secret-state proof contract`, tree
+cb85e11e0de957250265e602658a09dd9d61d591, sole parent B.
+Actual material scope: four Markdown paths, +1011/-0, one new/three append-only.
+The new contract has 954 lines; AGENTS/G17X/G17Y acceptance add 15/15/27.
+Their original 209874/80654/19687-byte Git prefixes are preserved. Existing
+source/tests/HCL/lock/config/dependency/Environment/API/schema and runtime
+composition changes are zero. Material did not edit handoff/history.
+
+The supplied independent conclusion accepts G17Y's bounded credential-free
+Windows-executed offline scaffold and finds no required G17Y, G17U/G17W or
+Runtime 1–4 correction. This task independently checked exact repository
+objects and read pinned public source; historical executable/package results
+were not rerun. No successor phase number or G17Y correction is assigned.
+
+Outcome B freezes four evidence levels and 34 matrix rows. Only the first
+candidate Linux Release-Binary HTTPS and Fresh Basic Write-Only Proof is ready
+for separate implementation approval, with eleven new future files outside
+G17Y's exact infrastructure/auth0 tree. Selected official Terraform 1.15.9 /
+auth0 1.56.0, owned HTTPS host:port, Linux process-scoped CA trust and namespace
+isolation have source support; package/platform/native gates remain unexecuted.
+Lifecycle/legacy/import/data-source/failure and HTTP-backend spill owners remain
+separate. Full artifact decoding/positive controls, valid omission versus
+unsafe controls versus Invalid execution, finite future budgets, effective
+inner/429 retry distinction and independent kill/reap are explicit. L3 completion
+does not require circular L4 execution and never grants real provisioning.
+
+Documentation review checked authority/source/requirement mapping, full actual
+diff/privacy/scope, encoding/EOF/links/headings/fences/tables, original prefixes,
+staged/disk equality and protected Git identities. Preflight observed 23 clean,
+accessible registered worktrees with no checked conflict. M was directly
+fast-forwarded in primary main and first-pushed with one main-only refspec /
+no-follow-tags. Fresh native main/origin/main/FETCH_HEAD, direct remote and
+GitHub matched M at 0/0; four material blobs/modes matched and task/main were
+clean. The local-only feature remains at M. This two-file status correction
+records that first push only, not its own SHA, second push or independent
+post-delivery closure. Fixed v0.9 was read-only preserved; no PR, remote feature,
+tag/Release/asset/version/visibility/metadata action occurred.
+
+W3/Resend exception/real custody/backend/omission, W4–W9 and W8-before-BFF
+ordering remain. AuthDB-4/operator/lifecycle, owner-bound PG report/project
+artifacts, migration/export-delete, selected sources and hosted security/recovery
+retain independent design tracks and acceptance gates. Minimum/Preferred/Post-
+v1.0, Gate1 Mixed/Narrow, mandatory unstarted Gate2/Gates3–6 and inherited
+ranges remain, without countdown decrement or completed-work re-addition.
+Filesystem 30/30, g16v0011/11 revisions, 28 exports/five equality owners and
+all accepted-but-uncomposed foundations are preserved.
+
+Setup/language tools/tests/CLI, Terraform/provider/acquisition/signature checks,
+synthetic API/TLS/canary/state/plan, real Auth0/Resend/email/backend/DB/Docker/
+migration, frontend/WebExtension/browser/native download, hosted recovery/
+source-live/Gate2 are **OMITTED — NOT PASSED**. Redundant final-static batch and
+nonessential cleanup were omitted, not passed or waived. Historical G17Y
+Windows-only execution/Linux package-lock-only coverage, 48 ceiling/32–35 actual,
+trace failure/reconciliation, 1385 repair, G17U cleanup and G17W waivers remain.
+Independent post-delivery contract review and exact next execution approval are
+still required; no proof/runtime/live work or successor prompt starts here.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
 ## Phase 6G-G17Y — Credential-Free Auth0 IaC Scaffold and Offline Contract Verification
 
 [Acceptance](../auth0_iac_offline_scaffold_contract_acceptance.md) records the

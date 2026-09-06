@@ -10,6 +10,75 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Auth0 Synthetic Real-Provider Secret/State Omission Proof — Exact Contract Freeze
+
+[The full contract](docs/auth0_synthetic_provider_secret_state_omission_proof_contract.md)
+records this approved docs-only/planning-only work and the supplied independent
+bounded G17Y Pass. No G17Y correction or successor phase number is assigned.
+It does not change the historical execution facts below or implement proof.
+
+Material M: **e347cd341f71fdccc68ed4fccbdc8005c18528f0**.
+Title: `docs: freeze synthetic Auth0 secret-state proof contract`.
+Tree: cb85e11e0de957250265e602658a09dd9d61d591.
+Sole parent / Starting B: 2f56b4db5f4946f318667806c5e6a382c218dfa5.
+Actual material scope: four Markdown paths, +1011/-0; one new contract (954
+lines), AGENTS +15, G17X +15 and G17Y acceptance +27. The three original Git
+blob prefixes remain byte-identical (209874 / 80654 / 19687 bytes respectively).
+All existing runtime/test/config/dependency/Environment/infrastructure and
+other protected blobs/modes are unchanged; material did not edit status files.
+
+Outcome B freezes 34 matrix rows, four evidence levels, separate execution and
+omission results, and the first candidate Linux Release-Binary HTTPS and Fresh
+Basic Write-Only Proof. Its eleven future files live outside G17Y's exact tree
+under infrastructure/auth0_synthetic_proof. Terraform 1.15.9/auth0 1.56.0 remain
+selected. Source supports owned host:port HTTPS, Linux process-scoped CA trust
+and namespace isolation; G-PLATFORM/G-PACKAGE and all native proof results remain
+unexecuted. Windows G17Y acceptance is not Linux acceptance. Provider inner
+retry and unbounded outer 429 behavior have separate finite future budgets,
+observer/uncertainty and whole-tree cancellation gates. Ordinary OIDC retains
+one code / at most one token POST / no retry.
+
+Full matrix ownership retains lifecycle/version 2, imports/legacy copies,
+alternate data sources, errors/retries, actual plan/state formats, detector
+controls and HTTP-backend spill/emergency-output diagnostics. An unsafe-control
+detection never approves its operation. L4 real custody/backend acceptance
+remains separate; complete omission and actual provisioning are not ready.
+
+Actual checks covered pinned public primary sources and repository contracts,
+authority/source/requirement mapping, full actual diff/privacy/scope, UTF-8/LF/
+EOF/links/headings/fences/tables, prefix and staged/disk byte equality, exact
+Git identities/parents/scope and protected files. All 23 registered worktrees
+were clean at preflight. M was direct-fast-forwarded in primary main and first-
+pushed with one main-only refspec/no-follow-tags. Fresh native main/origin/main/
+FETCH_HEAD, direct remote and GitHub matched M at 0/0; four material blobs/modes
+matched, and current task/main were clean. The local-only feature
+codex/auth0-synthetic-secret-state-proof-contract remains at M.
+
+This two-file correction records completed first-push facts only, not its own
+SHA, second-push success or independent post-delivery closure. No PR, remote
+feature, tag, Release or visibility/metadata action occurred. Fixed v0.9 was
+read-only preserved; independent review of this contract remains required.
+
+W3/business/settings, unapproved whole-object Resend exception, real credentials/
+backend/custody, W4->W5->W6->W7 6a->W8 zero-user readiness->BFF freeze/runtime->
+React->6b remain. W8 precedes BFF freeze. AuthDB-4/operator/lifecycle, PG report/
+project artifacts, migration/export-delete, sources and hosted recovery retain
+parallel design eligibility and their own gates. Minimum/Preferred/Post-v1.0,
+Gate1 Mixed/Narrow, mandatory unstarted Gate2 and Gates3–6/inherited estimates
+are preserved. Current filesystem product stays 30/30, g16v0011/11 revisions,
+28 ordered exports/five equality owners, accepted foundations uncomposed.
+
+Setup/language tools/tests/CLI, Terraform/provider/packages/signatures, synthetic
+API/TLS/canary/state/plan, real Auth0/Resend/email/backend/DB/Docker/migration,
+frontend/WebExtension/browser/native download, hosted recovery/source-live/Gate2
+are **OMITTED — NOT PASSED**. Extra final-static batch and nonessential cleanup
+were omitted, not passed or newly waived. Historical G17Y 48 ceiling / 32–35
+actual acquisition, trace failure/reconciliation, 1385 repair, G17U cleanup and
+G17W waivers remain unchanged. Stop after authorized status delivery; no proof
+implementation, live service or successor implementation prompt follows.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
 ## Phase 6G-G17Y — Credential-Free Auth0 IaC Scaffold
 
 [Acceptance record](docs/auth0_iac_offline_scaffold_contract_acceptance.md)
