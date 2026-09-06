@@ -3383,3 +3383,19 @@ Mixed within that gap; no runtime failure or G17Y/OIDC correction was establishe
 No tracing, package, platform or P0 execution is authorized. Existing pins, full
 matrix, future files/CLI, security boundaries, roadmap/gates and estimates remain.
 All original bytes, contributor rules and historical checks/waivers are preserved.
+
+## Later synthetic Auth0 P0-BB evidence-scope relationship
+
+[The proof contract](docs/auth0_synthetic_provider_secret_state_omission_proof_contract.md)
+selects p0_isolated_blackbox_v1 for the separately approvable P0-BB candidate.
+The supplied bounded reconciliation/blocked-readiness Pass is accepted;
+original strict P0 remains Outcome C blocked for its stronger client-event claim.
+P0-BB is contract-ready conditional on unexecuted platform/package/native gates,
+not G-OBS-CLIENT Pass. Server/supervisor/scanner owners remain mandatory;
+unobserved client internals stay null/not_observed_by_design, never server counts.
+Only the future fresh-basic-blackbox suite is selected, with three public flags.
+ALL artifacts, canaries, isolation, capture/reap, the 34-row matrix, eleven future
+files, P1/P2/L4 ownership and complete roadmap/gates/estimates remain. No runtime,
+package, Linux executor, proof root, evidence retention or successor phase starts.
+This compact later relationship preserves every original byte, contributor/tool
+boundary, proportional rule, historical check/waiver and cleanup disposition.

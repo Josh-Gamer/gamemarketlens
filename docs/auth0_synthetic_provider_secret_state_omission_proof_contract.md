@@ -7,18 +7,77 @@ descriptive work package, with no successor phase number and no G17Y correction.
 
 ## 1. Decision, authority and evidence boundary
 
-**Outcome C — P0 execution readiness blocked by the client-side observation
-feasibility gap.** The 2026-09-07 approved Request Observation and Acceptance-Gate
-Contract Reconciliation supersedes the original Outcome B readiness decision
-only. The Linux official-release-binary HTTPS direction retains source support,
-but no admitted mechanism emits complete client transport-dispatch events from
-the unchanged provider under the frozen security/tool boundary. Sections 3 and
-7 define the required events, failed mechanism admission and acceptance gates.
-Server receipt, TLS connections, expected source counts and process lifetime
-cannot supply the missing client evidence. P0 is not ready for implementation
-approval; G-PLATFORM/G-PACKAGE/native observation remain unexecuted, and complete
-omission and real provisioning remain blocked. This decision grants no tracing,
-package, platform or proof execution authority and assigns no phase number.
+**Selected current candidate: P0-BB — Isolated Release-Binary Black-Box
+Omission Evidence**, evidence_profile **p0_isolated_blackbox_v1**. The
+2026-09-07 approved **Synthetic Auth0 P0 Black-Box Evidence-Scope Rebaseline
+and Exact Candidate Contract** selects a narrower evidence claim for the first
+synthetic fresh-basic candidate. It is docs-only/planning-only; no implementation
+or execution is approved and no G17Z or other successor number is assigned.
+
+**P0-BB exact contract ready for separate implementation approval, conditional
+on unexecuted platform/package/native acceptance gates.**
+**Original strict P0 remains blocked for its stronger client-event claim.**
+These are distinct profiles and decisions. P0-BB does not pass G-OBS-CLIENT,
+provide an external httptrace collector, or claim that black-box evidence equals
+complete client telemetry. Changing the evidence objective increases no
+observation capability. The sole future suite is fresh-basic-blackbox; no dual
+mode, automatic fallback, runtime downgrade or skip-client flag is admitted.
+
+The supplied independent predecessor review concluded:
+
+> Pass — bounded documentation reconciliation and blocked-readiness decision accepted.
+> Original P0 remains blocked under its exact client-dispatch observation requirement.
+> No runtime failure has been established.
+
+That review checked current GitHub identity, material/status ancestry/scope,
+contract/AGENTS/status relationships and versioned Go httptrace request-context
+mechanics. It did not rerun local worktree/Git preflight, Linux, provider,
+Terraform, scanner, TLS, tests, package qualification or private evidence.
+Its bounded closure is supplied review evidence, separate from this task's reads.
+
+Current starting B is 5978191e42a1818736381f0ffb0622368deee0a4,
+title `docs: record synthetic Auth0 observation contract push status`, tree
+8ffeff5ca004e7e36a72e29eda89d9c05d9117fa, sole parent
+e0e8c036b2a2da07f0cd7f2ccc667f7e9abbddc0. Predecessor material title is
+`docs: reconcile synthetic Auth0 request observation contract`, tree
+9e9ca1fa4122d5c9f0a566feff47d668ddb35585, sole parent
+9395c62ac2663217728f718a5168f1026cf8d3bd. Its M is two paths +452/-85;
+S is two +107/-1; aggregate two linear commits/four paths +559/-86.
+Incoming proof/AGENTS blobs are ef66584efb43c014417cff4dc84b9b40e4a46809
+and b0a4f4954dd4fcf2c8c6126082ad6b61c9a61cb6. Fresh native fetch,
+main/origin/main/FETCH_HEAD, direct remote and GitHub agreed on B's full
+identity. The 24 registered worktrees were enumerated; the task and primary
+main worktrees were clean, with no checked operation/lock/branch conflict.
+Old G17Y or reconciliation baselines below remain historical, not current B.
+
+| Claim | Before: original strict P0 | After: selected P0-BB evidence and limit |
+| --- | --- | --- |
+| Official release execution and selected path | Qualified official engine/provider, exact synthetic fixture | Same requirement: actual qualified binary/source identity, two resources, six normal server requests and three durable effects; source expectations alone never pass |
+| Isolation and process lifecycle | Native namespace/file/egress/IPC/capture/termination gates | Same gates; only private task loopback, no successful real-service communication under proved isolation; no claim to observe every blocked internal connection attempt |
+| Server behavior | Complete ingress/TLS/request/effect evidence plus client correlation | Complete server journal remains mandatory; match parsed order, fixed request shape and durable state, without invented client parents |
+| Complete actual artifacts and omission | ALL inventory, originals before redaction, scanner positives/negatives and fault controls | Unchanged, including engine plans/configuration/private bytes, state/history/temp/logs; ordinary-path persistence cannot be renamed an expected control |
+| Client attempted and retries | Complete transport-dispatch count, retry tree, client write/flush/terminal evidence; unknown blocks strict P0 | Not claimed; provider-executed attempted/retries and client stages are null with not_observed_by_design, never server counts or expected values |
+| Internal retry ceiling | Additional internal dispatch retries <=3 per case / 8 aggregate required but unverified | This assurance is removed from P0-BB; deadlines and containment do not enforce or prove an exact internal attempt limit |
+| Budgets and completeness | Required server/effect/artifact/deadline gates | Same numeric server/effect/deadline ceilings; all partial/rejected/excess arrivals retained; lost server/capture/lifetime evidence remains Invalid |
+| Scope of a future Pass | Only executed versions/paths/artifacts, not universal exclusion or L4 | Only bounded synthetic fresh-basic black-box omission; no zero-internal-retry, universal future-path/version/configuration, actual Auth0, backend/custody or production approval |
+
+P0-BB retains unknown internal failed attempts/retries, including those never
+reaching the server. Complete server receipt is not complete client events.
+P1/P2 fault/retry/backend acceptance and L4 real operations must each freeze
+their own suitable observable boundary and budgets before execution; they do
+not inherit a global permission to ignore unknown values. Full lifecycle,
+legacy, backend and residual responsibilities remain in the 34-row matrix.
+
+**Historical strict-P0 Outcome C, preserved:** the prior reconciliation
+superseded original Outcome B readiness only. No admissible mechanism supplies
+complete client transport-dispatch events from unchanged official provider
+binaries under its frozen boundary. Sections 3.1–3.4 preserve that mechanism
+assessment and the stronger unimplemented requirements. Server/TLS/lifetime
+evidence cannot satisfy G-OBS-CLIENT. Its blocked decision was reasonable and
+remains in force for strict P0; it does not automatically block the separately
+selected P0-BB profile defined in Sections 3.0 and 7. Complete L3/L4 omission
+and real provisioning remain blocked. The earlier review and delivery history
+that follow retain their original time-scoped meaning.
 
 The supplied independent review concluded:
 
@@ -206,7 +265,128 @@ public summaries publish only safe platform/version/check classes.
 
 ## 3. Effective retries, budgets and observation
 
-### 3.1 Effective request and retry owners
+### 3.0 Selected P0-BB applicability, owners and enforceable budgets
+
+This subsection and Section 7 govern p0_isolated_blackbox_v1. Sections
+3.1–3.4 below retain the original strict-P0 contract and mechanism assessment:
+their G-OBS-CLIENT, client attachment/correlation, exact dispatch/retry and
+unknown-client-is-Invalid requirements apply to strict P0 only. They are not
+P0-BB gates or claims. Their source-derived retry mechanics and unchanged
+server, artifact, deadline, isolation and lifetime limits remain relevant.
+P1/P2/L4 require their own later exact observation/budget contracts; this is
+neither a global unknown-value waiver nor automatic evidence-profile inheritance.
+
+| Actual P0-BB owner | Required observations | Unavailable observations |
+| --- | --- | --- |
+| synthetic_api.py | Held socket ownership; server connection accept, TLS start/result, HTTP ingress received/admitted/completed, rejection/partial/excess arrival, durable semantic effects and journal seal | Client dispatch ID, Go goroutine ID, SDK operation parent, internal retry cause, client write/flush or response receipt |
+| isolation.py / run_proof.py | Approved source/bundle/namespace and executable identity; fixed command/process startup/outcome, IPC and capture readiness/completion, supervisory deadlines, namespace termination, descendant reap and thread join | Events inside unchanged Go clients; proof that no isolated process ever attempted external communication |
+| artifact_scan.py | ALL expected and actual original artifacts, existence/size/hash/format/completeness, every required control and safe findings | Universal omission outside executed versions, paths, artifact formats and bounded decoding |
+
+worker.py coordinates only the fixed cases. contract.py owns the closed
+manifest/summary/event types; tests/test_contract.py owns the server/supervisor
+admission and failure controls. These responsibilities fit the existing eleven
+future files; no instrumentation, twelfth helper, dependency, transport
+replacement, correlation header, debug, MITM, key extraction or global policy
+change is authorized.
+
+Before every provider-capable command, require independent server-journal,
+capture and supervisor ready acknowledgements, binding case/command,
+approved source/build, namespace and held endpoint. Native acceptance must
+prove descendant capture starts before provider activity. No client collector
+acknowledgement is awaited or forged. G-OBS-SERVER and G-OBS-LIFETIME remain
+mandatory, with actual ready/final records and complete custody through quiescence.
+
+Private event schema is exactly gmi_auth0_synthetic_observation_v2, with fields:
+schema, evidence_profile, run_id, case_id, command_id, producer_id,
+producer_epoch, seq, monotonic_ns, process_ref, endpoint_ref, connection_ref,
+request_ref, effect_ref, reservation_ref, kind, result, byte_count, safe_detail.
+evidence_profile is always p0_isolated_blackbox_v1; producer_id is
+server/supervisor/capture/scanner. IDs are task references, never credentials
+or raw pointers. seq is a positive integer; monotonic_ns is nonnegative.
+result is start/success/failure/cancelled/unknown/not_applicable.
+byte_count is a nonnegative integer for byte-bearing events, otherwise null.
+safe_detail has exactly code, reason, coverage_ids, final_seq, produced,
+delivered, lost. code is ready/complete/rejected/partial/limit/loss/overflow/
+timeout/certificate_rejection/unknown_failure/not_applicable; reason is null,
+not_applicable, incomplete or injected_control. Coverage IDs are the applicable
+event kinds; final_seq/produced/delivered/lost are nonnegative integers on
+producer control records and null elsewhere. No arbitrary diagnostic prose,
+URL query, header/body, environment, secret or canary value enters this record.
+
+The closed kinds are producer_ready, producer_fault, producer_end,
+process_start, process_end, ipc_open, ipc_close, capture_ready, capture_end,
+deadline_expired, termination_sent, process_reaped, thread_joined,
+connection_accepted, connection_closed, tls_start, tls_end, ingress_start,
+ingress_rejected, request_admitted, request_completed, effect_committed,
+reservation_used, artifact_checked, journal_sealed.
+Case/producer/epoch/sequence are always required. command_id is required for
+command/process/capture events and provider-window requests; it is null with
+not_applicable only for case-level qualification, corpus and finalization.
+process_ref identifies a recorded owned lifetime. Server connection/TLS/HTTP
+events require endpoint_ref and connection_ref; HTTP events additionally
+require request_ref assigned at actual ingress. effect_committed additionally
+requires effect_ref; reconciliation receipt requires reservation_ref.
+Other references are null/not_applicable, not invented client identifiers.
+Producer ready/final coverage and counters are mandatory, not nullable evidence.
+Unknown keys/types/kinds or an absent mandatory reference invalidate the owner.
+
+Each producer sequences before enqueue and maintains produced/delivered/lost
+accounting independently of its consumer. Identical delivery of one epoch/seq
+may be deduplicated; distinct actual arrivals never may. Conflicting duplicates,
+unresolved gaps/reordering, overflow, premature EOF, missing final seal or loss
+invalidate the affected server/lifetime/artifact gate. Signal loss on an
+independent outer failure channel. Capture end, final sequence/count agreement,
+journal sealing, reap and thread join are required; empty files and heartbeats
+do not prove completeness. Event bytes use existing output/artifact budgets.
+
+Match server requests to the fixed state-machine steps by actual parsed order,
+request shape and durable state. Every arrival gets a distinct request_ref,
+including true repeated method/body hashes. Server references link only facts
+its owner can observe; no fabricated client dispatch/SDK parent or causal tree.
+Cross-owner links bind case/command/process lifetime and owned endpoint, not
+timestamp proximity as client correlation. Journal route class, bounded body
+size/hash, canary channel and durable transition separately from response
+acknowledgment; a response failure does not undo a committed effect.
+
+| P0-BB budget | Exact retained ceiling | Enforcement and evidence |
+| --- | --- | --- |
+| Server API received | 16 per case / 64 aggregate | Includes partial/rejected/failed/excess arrivals and reserved reconciliation; record all arrivals through shutdown, never display only capped admitted counts |
+| Server TLS | 24 connections / 96 aggregate; 8 failures / 16 aggregate | Count server accepts and handshake results independently from HTTP; not client dials or dispatches |
+| Additional received | 3 per case / 8 aggregate | Server arrivals beyond the fixed provider sequence, excluding separately reserved reconciliation, are additional arrivals, not known internal retries; Q1 nevertheless fails on any extra provider arrival |
+| Semantic mutations | Q1 <=3; Q0/Q2/Q3/Q4 zero; aggregate <=3 | Check before durable commit; Q1 success requires exactly three effects and two resources; journal/state agree before acknowledgment |
+| Reconciliation | 2 per case / 8 aggregate within API ceiling | Only pre-reserved fixed read-only GETs after completion or quiescence; no reservation or lost accounting forbids a network read |
+| Redirect/token behavior | Zero emitted redirects / zero token-route receipts | Fixed static-token configuration and no redirect/token fixture; unexpected server behavior fails; no claim about all client-internal hops |
+| Deadlines | 120 seconds command / 300 case / 900 suite; Q2 cutoff 15 seconds | Supervisory containment, not an exact attempt limiter; TERM two seconds, namespace kill/reap five seconds, join all threads |
+
+The removed assurance is exactly "additional internal client dispatch retries
+<=3/8". It remains unverified under strict P0 and is not renamed as a server
+guarantee. Q1's required received sequence is exactly POST, GET full,
+GET selected fields, PATCH method, PATCH secret, GET full, with fixed shapes.
+The 16-request ceiling and additional-arrival ceiling do not admit a seventh
+provider request. Q2 requires zero decrypted HTTP ingress/admission/effects.
+All required ceiling breaches make budget acceptance Invalid, including
+arrivals already in flight after admission closes. The server cannot promise
+that closing admission prevents those arrivals.
+
+Retain Section 3.1's 5-second/30-total probes, service 3/3/3/5/5-second timers,
+64-KiB bodies, 16-KiB headers, concurrency/thread/IPC limits and parallelism=1;
+Section 4's output/artifact/scanner limits are unchanged. No extra acquisition
+authority follows from the future 24 ceiling or G17Y's historical 48.
+
+On required observer loss, deadline, output/body limit, unknown mutation or
+isolation failure, stop work/admission, preserve available originals/markers,
+terminate the complete PID namespace and prove reap/join. Only reserved
+read-only reconciliation follows quiescence; applied/not-applied/unknown remain
+distinct. Do not repeat a failed apply, add a mutation, advance a version or
+recreate after unknown outcome. No cleanup/new case while descendants remain.
+Non-admin, qualified unprivileged namespaces, zero effective/permitted/ambient
+capabilities, private loopback only, no non-loopback interface/default route,
+and no host-home/runtime-socket/credential mounts remain mandatory. Actual
+containment supports no successful real-service communication, not observation
+of all blocked internal attempts. Unverifiable isolation/journal/capture/reap
+cannot pass P0-BB.
+
+### 3.1 Effective request and retry owners — retained strict-P0 contract
 
 | Path | Actual selected-source chain | Counting boundary / limitation |
 | --- | --- | --- |
@@ -608,13 +788,25 @@ with the path still forbidden; I means Invalid under Section 4. Every row uses
 I for incomplete execution/observation/inspection. A negative control accompanies
 each normal row; H1–H4 positive controls are prerequisites, not a substitute.
 
-Owners are P0 (first candidate: Linux mechanism, detector and fresh basic path),
-P1 (provider lifecycle/legacy/alternate reads and transport failures), P2 (engine
-backend/recovery artifacts), and L4 (real custody/resource acceptance). P1/P2
-are bounded responsibility clusters, not assigned phases or approval to implement
-all their files. Their exact sub-slice contracts remain separate approvals.
-P0 supplies shared evidence infrastructure once; do not create duplicate runners
-or force each row into a separate material slice.
+The 34 rows retain their original responsibility labels P0, P1, P2 and L4.
+P0-labelled portions map only to these selected P0-BB cases in Section 7:
+A1 to Q1/Q2, B1/C1 to Q1, F1 to Q0/Q2, C6 guard to Q0, F7 to Q4,
+G1/G4 to actual base artifacts, and H1–H4 to Q3/Q4. This is an applicability
+mapping, not a second runner or a claim that an entire mixed-owner row passed.
+For these portions, incomplete *required P0-BB* evidence is I; only the explicitly
+unclaimed client-internal fields may be null/not_observed_by_design. In
+particular F1's "counts unknown" means required server/effect/lifetime counts,
+not unavailable internal client telemetry. Section 4 ALL/scanner requirements
+remain unchanged in every row, and no normal leak becomes an H control.
+
+P1 retains provider lifecycle/legacy/alternate reads and transport failures;
+P2 retains engine backend/recovery artifacts; L4 retains real custody/resource
+acceptance. Their full observation requirements, fault/retry budgets and exact
+sub-slices must be separately frozen and approved. They cannot import P0-BB's
+limited unknown-client allowance by reusing its shared infrastructure.
+These labels are responsibility clusters, not phase numbers or permission to
+implement all files. Shared infrastructure is supplied once; no duplicate
+runners, repeated material slices or deletion of later owners follows.
 
 | Case | Exact owner | Input/canary | Starting state | Operation | Expected API / semantic effects | Persistence criterion | Artifacts | Control | Result | Implementation owner | Residual gate |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -666,19 +858,23 @@ private material in a field described as a certificate.
 
 ## 6. Bounded decomposition and backend fidelity
 
-P0 entry is blocked by Section 3's missing admitted client event producer.
-Resolve that feasibility/authority decision before separate implementation
-approval, G-PLATFORM/G-PACKAGE and native observation qualification. Its eventual
-exit still requires Q0–Q4 and complete base scanner/capture acceptance.
-P1 then reuses that infrastructure for lifecycle, imports/legacy,
-alternate reads and transport failures; its exact operation fixtures/extra
-files require a bounded follow-on approval. P2 can design the backend model in
-parallel with P1 after the shared capture schema is fixed, and executes only
-after P0, full scanner coverage and its own protocol/fault approval. P1/P2 exit
-only with their complete rows, excluded hazards and no unresolved Invalid result.
-L4 remains independent and requires the full L3 disposition plus actual business,
-resource/custody/backend/credential permissions. This ownership decomposition
-does not recalculate inherited work-count estimates or authorize four slices.
+P0-BB is the selected first implementation candidate; its exact contract is
+ready for separate approval, conditional on future G-PLATFORM/G-PACKAGE/native
+acceptance. Exit requires all applicable Q0–Q4 gates and complete base scanner,
+server/capture/isolation/lifetime evidence. Strict P0 remains blocked for its
+stronger client claim; that historical gap does not veto the approved P0-BB
+evidence scope or imply its native gates have passed.
+
+P1 reuses shared infrastructure for lifecycle, imports/legacy, alternate reads
+and transport failures only under its own exact observable-boundary, budget,
+operation-fixture and file approval. P2 may design in parallel with P1 after
+the shared capture schema is fixed; execution needs accepted P0-BB, full
+scanner coverage and its own protocol/fault/observation approval. Neither
+inherits an unknown-client exemption. P1/P2 exit requires all their rows,
+excluded hazards and no unresolved Invalid gate. L4 independently requires
+full L3 disposition and actual business/resource/custody/backend/credential
+permissions. This decomposition changes no inherited estimate and authorizes
+no implementation slices.
 
 P2 selects Terraform's built-in **HTTP backend** against a second owned HTTPS
 listener inside the same namespace as a synthetic failure model. TF-BACKEND
@@ -705,12 +901,18 @@ have separate approvals and evidence. Local success cannot close those gates.
 
 ## 7. Exact first executable candidate — not implemented
 
-Name: **Linux Release-Binary HTTPS and Fresh Basic Write-Only Proof** (P0).
-Primary evidence is L3 for Q1/Q2 only; Q0/Q3/Q4 are qualification/detector/owner
-controls. Scope is a new synthetic application and basic credentials resource,
-with an official engine-generated initial plan and current state. It does not
-prove complete omission, version-2 rotation, refresh/import/legacy cleanup,
-alternate data sources, retry/partial-effect behavior, remote backend or L4.
+Name: **P0-BB — Isolated Release-Binary Black-Box Omission Evidence**.
+Evidence profile is p0_isolated_blackbox_v1. In this current Section 7, bare
+P0 file/fixture/budget ownership denotes P0-BB only; historical strict-P0
+requirements remain scoped to Sections 3.1–3.4. Primary L3 evidence is Q1/Q2;
+Q0/Q3/Q4 remain qualification/detector/owner controls, not replacement proof.
+Scope is a fresh synthetic application and basic credentials resource,
+with actual official-engine plan/state artifacts. A Pass means no forbidden
+canary persistence found on this executed bounded path under complete required
+inspection. It does not mean six internal attempts, zero internal retries,
+complete lifecycle omission, version 2/unchanged/refresh/import/legacy cleanup,
+alternate reads, partial-effect/retry fault program, backend/spill/S3,
+real credentials, actual Auth0 or L4 approval.
 
 The future root is **infrastructure/auth0_synthetic_proof**, outside G17Y's
 `infrastructure/auth0` tree. G17Y's actual _SOURCE/_inventory/_sources enforce
@@ -748,12 +950,14 @@ scope stop, not an incidental harness choice.
 The sole public invocation, from repository root, is:
 
 ```text
-<qualified-python> -I infrastructure/auth0_synthetic_proof/run_proof.py --suite fresh-basic --bundle-root <qualified-absolute-readonly-root> --evidence-root <new-absolute-owned-root>
+<qualified-python> -I infrastructure/auth0_synthetic_proof/run_proof.py --suite fresh-basic-blackbox --bundle-root <qualified-absolute-readonly-root> --evidence-root <new-absolute-owned-root>
 ```
 
-Flags are exactly --suite, --bundle-root and --evidence-root, required once,
-with suite exactly fresh-basic. No URL, command, cwd, environment, executable,
-case-selection, retry/timeout override, resume, live mode or skip flag. The
+Flags are exactly --suite, --bundle-root and --evidence-root, required once.
+The only suite literal is fresh-basic-blackbox; the former fresh-basic literal
+is rejected, not a second mode. No --skip-client-observer, --allow-unknown,
+--unsafe, URL, command, cwd, environment, executable, case-selection,
+retry/timeout override, resume, live mode or other skip flag is allowed. The
 interpreter and helper imports are resolved against authenticated bundle/fixed
 source identities, not cwd/PYTHONPATH search. Tests use the same qualified
 interpreter, from repository root, with exactly:
@@ -791,56 +995,90 @@ a self-asserted JSON hash cannot authenticate a binary. The new evidence root
 must not exist, must be outside repository and bundle, and must resolve without
 ancestor symlinks into its explicitly approved parent. No old evidence input.
 
-The internal run manifest is a closed object: schema="gmi_auth0_synthetic_run_v1",
-suite="fresh-basic", source_commit, source_file_hashes, bundle_manifest_hash,
+The internal run manifest is a closed object: schema="gmi_auth0_synthetic_run_v2",
+evidence_profile="p0_isolated_blackbox_v1", suite="fresh-basic-blackbox",
+source_commit, source_file_hashes, bundle_manifest_hash,
 case_ids=[Q0,Q1,Q2,Q3,Q4], isolation_check_results, endpoint (literal IP, allocated
 port, socket-owner proof, certificate fingerprint), artifact_expectations and
-budgets. Private endpoint/path records never become public project config.
-Canary values are not serializable fields; private source/control corpus is a
-separate explicitly retained artifact. Unknown keys, bool-as-int, duplicate JSON
-keys, nonfinite numbers, malformed hashes or arbitrary paths are rejected.
+budgets. The bundle schema stays v1; run/observation/summary advance to v2
+before any implementation. Reject old run/summary semantics and profile/suite
+mismatches; a v2 Pass cannot be rendered as strict-P0 Pass.
+Private endpoint/path records never become public project config. Canary values
+are not serializable fields; original inputs/control corpus remain separately
+retained under Section 4. Unknown keys, bool-as-int, duplicate JSON keys,
+nonfinite numbers, malformed hashes or arbitrary paths are rejected.
 
-The unimplemented Summary schema="gmi_auth0_synthetic_summary_v1" retains suite,
-source_commit, versions, safe_platform, cases, totals, artifact_metadata and
-residual_gates. Its observation-related contract is reconciled here before any
-consumer ships. Each case has id, validity (valid/invalid), omission
+The closed Summary schema="gmi_auth0_synthetic_summary_v2" has exactly schema,
+evidence_profile, suite, source_commit, versions, safe_platform, cases, totals,
+artifact_metadata and residual_gates. Profile and suite have the run's exact
+literals. Each case has exactly id, validity (valid/invalid), omission
 (pass/fail/forbidden/blocked), control_result (pass/fail/not_applicable),
-expected_exit, actual_exit, request_counts (attempted, received, admitted,
-completed, effects, reconciliations, retries, tls_connections, tls_failures,
-redirects), uncertainty, artifact_completeness, safe_findings and observation.
+expected_exit, actual_exit, request_counts, uncertainty, artifact_completeness,
+safe_findings and observation. request_counts retains attempted, received,
+admitted, completed, effects, reconciliations, retries, tls_connections,
+tls_failures and redirects, and adds additional_received, token_posts_received
+and redirects_emitted. No old field is renamed or silently redefined.
 
-Counts are nonnegative integers or null when the producer/scope is incomplete;
-each null has a field-specific uncertainty reason and cannot satisfy that
-field's applicable gate. Zero needs affirmative complete evidence. Totals
-propagate null and uncertainty, never coalesce it to zero. TLS summary counts
-refer to server accepts/failures, not client dials; client-side stage counts
-stay in observation. observation has exactly client_gate, server_gate,
-lifetime_gate, coverage_ids, ledger_metadata, client_stage_counts and
-source_expectations. Gate values are pass/fail/invalid/not_applicable with an
-explicit reason; no-provider controls require proved applicability, not a skip.
-Source expectations never populate observed request_counts. Ledger metadata
-contains producer epoch, expected/actual coverage, final sequence/count/loss
-reconciliation and completeness; stage counts follow Section 3.2. Artifact
-metadata contains logical relative class, expected/actual existence, bytes,
-SHA-256, format and check result, never private paths or values.
+| Field family | Fixed meaning and P0-BB value rule |
+| --- | --- |
+| attempted | Retains Section 3.2 client transport-dispatch starts, including getConn cycles before TLS; provider ran without internal observer => null/not_observed_by_design |
+| retries | Retains additional internal client dispatches, with wrapper/Go cause unavailable; provider ran => null/not_observed_by_design, never received or TLS counts |
+| redirects | Retains client redirect hops; not observed internally => null/not_observed_by_design, distinct from observed server redirects_emitted |
+| received/admitted/completed | Server ingress start / validated admission / completed response handling; partial/rejected/excess included in received, completed never proves client receipt |
+| effects/reconciliations | Fsynced semantic transitions / actual reserved read receipts, with separate supervisor reservation records; no effect inferred from response success or failure |
+| tls_connections/tls_failures | Server accepts and failed handshakes only; zero requires complete server evidence |
+| additional_received/token_posts_received/redirects_emitted | Extra provider arrivals beyond fixed sequence / arrived token POSTs / emitted redirect responses; these are explicitly server observations, not internal retry/hop telemetry |
 
-expected_exit and actual_exit are ordered per-command/child records, retaining
-integer exit codes separately from terminating signals and not_started.
-A missing actual child outcome is null/not_started, never success. Q4 also
-retains its injected child's invalid/blocked result; the case validity is
-the outer owner's control validity and does not overwrite the child record.
-This documentation task creates no runtime summary: every Q case and native
-gate remains unexecuted.
+observation has exactly client_gate, client_status, server_gate, lifetime_gate,
+coverage_ids, ledger_metadata, client_stage_counts and source_expectations.
+client_gate is always not_claimed, never pass. client_status is
+not_observed_by_design for provider-executed cases, or no_provider_proven for
+fixed controls with affirmative launch/lifetime evidence.
+client_stage_counts has exactly do_invocations, roundtrip_invocations,
+retry_scheduled, retry_cancelled, connect_starts, tls_starts, tls_failures,
+write_started, write_partial, write_complete, write_failed, flush_complete,
+dispatch_terminal; all are null/not_observed_by_design after provider execution.
+No fake client producer/ledger or client coverage ID is present.
+Server/lifetime gates are pass/fail/invalid/not_applicable with explicit
+applicability; missing required evidence is invalid, never not_applicable.
 
-Public exit 0 requires all applicable Q0–Q4 outer acceptance gates, Q1/Q2 Valid
-omission Pass, all prescribed controls passed and complete aggregate budgets/
-artifacts/lifetime. Expected Q2 apply failure is not a zero child exit. A fully
-verified deliberately Invalid Q4 child can coexist with suite 0 only under the
-precise outer-control criteria below; it never earns omission Pass. Unexpected
-Invalid, unresolved observation/null at an applicable gate, missing case or
-unfinished reap takes precedence and returns 2. With no Invalid gate, a Valid
-admissible omission/semantic failure or failed detector control returns 1.
-Outcome C cannot produce suite 0 by omitting Q1/Q2 or relabelling them controls.
+Counts are nonnegative integers or null. The only nonblocking unknowns after
+provider execution are attempted, retries, redirects and the listed client
+stage fields with the exact not_observed_by_design reason. There is no
+"ignore any null" rule. Each uncertainty record has exactly field, scope
+(case/aggregate), reason (not_observed_by_design/incomplete/not_started).
+Required server/effect/process/artifact evidence missing or unknown invalidates
+its gate. A no-provider control may prove zero through complete fixed
+launch/lifetime/endpoint scope; silence or an empty journal does not prove zero.
+
+Totals has exactly request_counts, client_stage_counts and uncertainty and
+propagates null for any unknown contributor, retaining field-specific reasons.
+Complete server/effect totals can be exact independently; they are never called
+the total of all client requests. source_expectations is separate labelled
+source-derived intent/bounds, including six normal Q1 receipts and three
+effects; it never populates observations or converts unavailable values to zero.
+Ledger metadata binds actual producer/epoch/coverage, ready/final sequence,
+produced/delivered/lost reconciliation, seal and completeness.
+Artifact metadata retains logical class, expected/actual existence, bytes,
+SHA-256, format/check result; no private paths or values are public.
+
+expected_exit and actual_exit are ordered command/child records retaining
+integer exit separately from signals and not_started. Missing actual child
+outcome is null/not_started, never success. Q4 also retains its injected child's
+invalid/blocked disposition; outer validity/control cannot overwrite it.
+No runtime summary is produced in this docs-only task.
+
+Public exit 0 requires all applicable P0-BB Q0–Q4 mandatory gates, Q1/Q2 Valid
+omission Pass, prescribed controls and complete required aggregate budgets,
+artifacts, isolation/capture/lifetime/reap. Approved unobserved client fields
+are prominently disclosed, not G-OBS-CLIENT Pass. Expected Q2 apply failure
+is not a zero child exit. Correctly owned deliberately Invalid Q3/Q4 controls
+can coexist with suite 0 only under Section 7.1; their children stay Invalid.
+Unexpected Invalid takes precedence and returns 2: missing/unknown-format/
+unreadable/truncated required artifact, lost server/lifetime event, isolation
+failure, budget breach, unknown required count or incomplete reap. With no
+Invalid gate, Valid omission/semantic/control failure returns 1.
+Neither Q1 nor Q2 may be skipped or relabelled as a corpus control.
 
 The fixed HCL root selects required_version="= 1.15.9" and provider version
 "= 1.56.0", implicit local backend with no backend block, domain from the internal owned endpoint,
@@ -922,62 +1160,78 @@ plan in an independent root; it cannot mutate Q1's synthetic service state.
 
 ### 7.1 Q0–Q4 acceptance and required future controls
 
-Every case below is **unexecuted in this reconciliation**; the expected exits
-are future requirements, not actual outcomes. G-OBS-CLIENT/SERVER/LIFETIME refer
-to Section 3 and apply across all provider-capable commands, not only apply.
+Every case below is **unexecuted in this rebaseline**. Expected exits are
+future requirements, not outcomes. G-OBS-SERVER/G-OBS-LIFETIME and Section 4
+apply across all provider-capable commands, not only apply. G-OBS-CLIENT is
+not_claimed in P0-BB; its original strict-P0 requirements remain unfulfilled.
 
-| Case | Applicable gates and required evidence | Expected child exit / actual-outcome rule | Outer validity/control and omission | Counts / Invalid / suite-zero condition |
+| Case | Applicable mandatory gates and real evidence | Expected child exit / actual-outcome rule | Validity/control and omission | Counts / Invalid / suite-zero condition |
 | --- | --- | --- | --- | --- |
-| Q0 input/source/bundle/isolation/IPC | Existing qualification plus observer-source/build/coverage admission, start-before-provider barrier, ready/final records, no-provider launch ledger for rejection controls, bounded owned network/IPC probes | Healthy owned qualification child 0; rejected guard child 2 or no child where rejected before spawn. Record which actually happened; no provider may start on rejection | Valid/control pass only if all qualification and admission checks pass and rejections are correctly owned; omission blocked, never provider Pass | Zero API effects; API zero needs complete launch/endpoint evidence, while probes/IPC have their own counts. Missing admitted client producer or native evidence is Invalid, prevents Q1/Q2 and suite 0. |
-| Q1 trusted HTTPS fresh/basic v1 | All three observation gates; per-dispatch/layer/connection/write/terminal ledger; server request/effect/TLS journal; process/capture final records; complete ALL plan/state/output inventory and scans | Plan 2 with two creates; other successful commands 0, including apply. Actual ordered exits/signals must match; success text is insufficient | Valid/control not_applicable; omission pass only if exact path and complete absence checks pass; a proved leak/semantic failure is fail | Observe six normal provider requests and three effects, zero retries/token POSTs/redirects; any reserved read is extra and separately counted inside ceilings. Unknown attempt/retry, partial journal, missing scan or reap is Invalid/blocked; only Valid omission pass permits suite 0. |
-| Q2 untrusted CA | All three observation gates; failed client dispatch/TLS/terminal events, complete server zero-HTTP/effect ledger, process capture, saved initial plan and every actual partial artifact | Plan 2, apply 1 for certificate rejection; ordinary pre-apply commands 0. A 15-second cutoff or signal is retained as actual forced termination, not normal apply 1 | Valid/control pass only for proved trust rejection with complete observation/capture; omission pass limited to this negative path. A timeout failing the required normal rejection outcome is Invalid/blocked, even if safely reaped | Client attempted >0, exact retries within 3/8, no HTTP writes/received/admitted/completed/effects or token POST; TLS counts independently within 24/96 and 8/16. Zero server mutations with unknown attempted is Invalid and prohibits suite 0. |
-| Q3 detector controls | H1–H4 corpus manifests/expected matches and failures; actual Q1 plan/state scan evidence; complete scanner/capture/lifetime. Provider client gate not_applicable only under proved no-provider scope | Detector-control owner 0 when assertions pass; child malformed/missing controls return their prescribed Invalid/2. Actual failures and corpus labels retained | Valid/control pass only when every positive/negative/unsafe/old-new/format control behaves as specified; omission blocked, never provider Pass | Actual API dispatch/effects zero proven by scope/lifetime, not blank journal. Unexpected missing/partial artifacts or lost owner capture is Invalid; correctly detected unsafe content does not authorize its operation. Q1's missing native artifacts cannot be replaced by corpus for suite 0. |
-| Q4 observer/capture failure and termination | Fixed owned worker/TERM-ignoring descendant, injected missing/lost/overflow/correlation events, independent outer error/capture/process journal, namespace kill/reap and all thread joins | Fault child Invalid/2 when it can report; TERM-ignoring descendant terminated by recorded SIGKILL. Actual status/signal and descendant inventory mandatory; owner exits 0 only when assertions pass | Outer Valid/control pass only if it independently proves detection, stop barrier, preserved available partial records, no new work and full termination/capture. Injected target stays invalid/blocked; case omission blocked | No provider/API is executed; actual scope/lifetime can prove zero. Synthetic injected unknown counters remain child-control data, never rewritten as observed zero. Unexpected outer loss/unknown actual count/incomplete reap is Invalid and prohibits suite 0. Control pass cannot conceal Q1/Q2 gaps. |
+| Q0 source/bundle/platform/isolation/IPC/observer lifetime | Qualified source/bundle/platform, actual namespaces/file/egress/IPC, server/supervisor/capture readiness before provider, ready/final records and bounded owned probes; guard rejections prove no provider launch | Healthy qualification child 0; rejected guard child 2 or not_started before spawn; record actual disposition | Valid/control pass only on all applicable admission and rejection controls; omission blocked | Zero effects and scope-proved API zero; unqualified platform/package or missing server/supervisor/native evidence prevents Q1/Q2 and suite 0. No Go collector is required or simulated. |
+| Q1 trusted HTTPS fresh/basic v1 | Official engine/provider, exact ephemeral/write-only v1 fixture, two-resource creation, complete server/TLS/effect and process/capture journals; actual ALL plan/state/embedded-config/private-byte/output/history/temp artifacts and qualified scanner | Plan 2 with two creates; successful ordinary commands including apply 0; exact ordered actual outcomes retained | Valid/omission pass only on actual path, exactly three durable effects and full absence checks; a proved normal-path leak or semantic mismatch is fail | Exactly six normal provider receipts with fixed shape/order; reserved reconciliation separate within ceilings; extra provider receipt fails even below 16. attempted/retries/client stages null/not_observed_by_design, never six attempts or zero retries. Missing required artifact/server/capture/reap evidence is Invalid. |
+| Q2 untrusted CA | Independent fresh root/server state and two-create plan; controlled trust difference, actual apply certificate-rejection diagnosis and exit, server handshake journal, zero decrypted/admitted/completed API/effects; complete plan/actual partial artifacts/capture/reap | Plan 2; pre-apply successful commands 0; apply 1 specifically for certificate rejection before 15-second cutoff. Signal/cutoff remains forced termination, never normal rejection | Valid/control pass and bounded negative-path omission pass only when external trust evidence below is complete; arbitrary nonzero exit or zero mutation cannot pass | Server received/admitted/completed/effects zero; TLS accepts/failures independently within 24/96 and 8/16. Client attempted/retries/stages remain explicitly unknown by design; this alone is not Invalid. Missing actual rejection classification or forced cutoff is Invalid/blocked. |
+| Q3 H1–H4 detector qualification | All positive/negative/unsafe/old-new/format controls with exact expected outcomes, actual Q1 engine artifact scan evidence, complete scanner/capture/lifetime | Owner 0 only when assertions pass; malformed/missing child controls retain prescribed Invalid/2 and labels | Valid/control pass only with every required control; omission blocked, never provider proof | Proved no provider/API/effects, no corpus substitution for Q1. Unsupported/missing/truncated actual artifacts or unexpected owner capture loss are Invalid. Unsafe-control detection Pass never approves the operation. |
+| Q4 server/capture/lifetime fault and termination | Fixed owned worker and TERM-ignoring descendant; fixed injected server-journal/capture/lifetime sequence/loss/overflow faults; independent outer record of recognition, stop, original retention, whole-namespace kill/reap and all joins | Reporting fault child Invalid/2; stubborn descendant actual SIGKILL; retain exact exits/signals and descendant inventory; owner 0 only on assertions | Outer Valid/control pass only on proved detection, no new work, available originals/markers and complete termination. Injected child remains invalid/blocked; case omission blocked | No provider/API execution; zero requires scope/lifetime evidence. Outer loss, unknown required actual evidence or incomplete reap is Invalid; no nonexistent client producer participates in native acceptance. |
 
-Q4 complete capture means the independent owner captures the fault, surviving
-originals, truncation/loss markers and termination through quiescence; it does
-not reconstruct deliberately lost child events or declare their journal complete.
-An expected fault schedule is fixed before the case. A real loss outside that
-schedule cannot be retrospectively reclassified as a control. The later F7
-provider-in-retry-sleep variant remains P1 and is not proved by the owned worker.
+Q3's corpus/detector qualification completes before Q1/Q2 can start; its
+final case acceptance additionally consumes actual Q1 artifacts. Case IDs do
+not require postponing detector admission until after provider execution.
+This retains H1–H4 prerequisites without substituting corpus for real outputs.
 
-Necessary future positive controls include healthy producer admission before
-plugin requests, zero versus absent producer, request-per-dispatch correlation
-on fresh/reused connections, successful and failed writes including flush,
-complete producer/consumer final counts, and exact actual Q1/Q2 source-to-native
-mapping. Negative controls include forged/late ready, missing first/last event,
-duplicate/conflicting sequence, out-of-order delivery, overflow, producer death
-before final seal, lost IPC, uncorrelated retry, partial HTTP/journal, orphan
-connection completion, missing artifact, stalled capture and failed reap.
-Dispatch-before-TLS-failure versus no dispatch, two HTTP requests on one
-connection versus two connections, wrapper retry versus Go-internal retry,
-and scheduled-then-cancelled retry must be distinguished by the observer's
-coverage qualification. P0 consumer tests may use explicitly labelled event
-fixtures; they cannot pass native client-observation acceptance. Actual provider
-retry/transport-fault experiments remain the separately approved P1 rows; an
-additional native observer-qualification experiment beyond Q0–Q4 needs explicit
-approval and cannot silently enlarge P0. No test or control is run here.
+For Q2, controlled trust evidence binds qualified unchanged binaries and the
+same fixed fixture/endpoint/certificate policy to Q1's trusted success and
+Q2's fresh-process untrusted CA store. The deliberate difference is supplied
+trust material, with independent synthetic roots/state/canaries and no reused
+provider process. The server presents its configured certificate and records
+actual handshake starts and at least one failed handshake through quiescence.
+Captured engine/provider diagnostics must specifically establish certificate
+verification rejection, classified as certificate_rejection in safe metadata
+after original-byte scan.
+Generic connection failure, arbitrary apply 1, no effects, an empty server log,
+or a synthetic server's assertion alone is insufficient. Exact compiler/error
+classification applicability remains future native qualification; source
+expectation is not an observed certificate rejection. If normal rejection is
+not established before the 15-second cutoff, retain the signal/cutoff and
+artifacts, stop/reap, and return Invalid/2 rather than accepting a timeout.
 
-Mandatory P0 owners test strict keys/types/flag duplication, paths/symlinks,
-source inventory and hashes, forbidden environment, command/route rejection,
-TLS trust/rejection, body/request/effect limits, expected versus missing artifacts,
-plan/state decoder controls, observer loss, deadline and complete termination.
-Native Linux gates verify unmodified executable pair/schema, write-only and
-ephemeral compatibility, exact requests/effects, plugin IPC, TLS, ALL artifacts
-and private custody. Static stubs cannot pass a native gate. Current G17Y five
-inputs/verifier/unit/CLI, G17U/G17W and product/config/dependency trees must remain
-blob/mode-identical to the approved future baseline. Existing Windows G17Y
-acceptance stays historical; it is not re-labelled a Linux test.
+Q4's independent owner captures the fault, surviving originals, loss/truncation
+markers and termination through quiescence. It does not reconstruct lost events
+or declare the child's journal complete. The fault schedule is fixed before
+execution; unscheduled loss cannot later become an expected control. Q4 uses
+fixed owned workers, not a provider-in-retry-sleep experiment; F7's latter
+variant remains P1. The real service journal/capture/lifetime failure detectors
+must be qualified, not replaced by an invented client-producer failure.
 
-P0 success admits only its bounded evidence conclusion. P1 lifecycle/legacy/read
-and failure rows, P2 backend/spill and full surface acceptance, real-credential
-omission, W3, the separate Resend exception, real backend/custody, W4–W9 and BFF
-remain blocking. No tenant/domain/credential is needed to resolve the client
-observation gap. Outcome C requires an independently reviewed admissible event
-source or an explicitly approved changed evidence/security contract before P0
-can be reconsidered. G-PLATFORM/G-PACKAGE/native observation are then still
-separate unexecuted gates. Neither the gap nor an unavailable Linux gate
-authorizes modifying the current Windows machine.
+Required positive controls include healthy server/supervisor readiness before
+provider activity, proved zero versus missing observation, distinct received
+requests sharing a connection versus separate connections, fixed-shape/state
+matching, complete producer/final counts, and actual Q1/Q2 path mapping.
+Negative controls include forged/late readiness, missing first/last record,
+duplicate/conflicting seq, unresolved reordering, overflow, producer death
+before seal, lost IPC/capture, partial HTTP/journal, orphan connection completion,
+missing artifact and failed reap. Byte-identical delivery duplicates are distinct
+from real repeated arrivals. No client dispatch/retry-parent/write/flush control
+is required to earn P0-BB Pass; none is represented as passing strict P0.
+Labelled event/corpus tests cannot pass actual server/isolation/artifact/native
+acceptance. Extra provider retry/fault experiments remain separately approved P1.
+
+Mandatory future owners also test strict keys/types/profile/suite/duplicate
+flags, paths/symlinks/source hashes, forbidden environment/commands/routes,
+TLS trust/rejection, body/request/effect limits, expected versus missing
+artifacts, every plan/state decoder control, deadlines and complete termination.
+Native Linux gates verify qualified unmodified executable pair/schema,
+write-only/ephemeral compatibility, actual server requests/effects, plugin IPC,
+TLS, ALL originals and private custody. Static stubs and historical Windows
+G17Y results do not pass these gates. Preserve the G17Y five inputs/verifier/
+unit/CLI and all G17U/G17W/product/config/dependency blobs/modes.
+
+P0-BB contract readiness is conditional, not implementation or native acceptance.
+Original strict P0 remains blocked under Outcome C. P1 lifecycle/legacy/reads/
+failures, P2 backend/spill, complete L3, L4 real-credential omission, W3, the
+separate whole-object Resend exception, real backend/custody and W4–W9/BFF remain
+outstanding. No credentials/private logs are needed for this scope decision.
+Unavailable Linux/package/isolation gates still stop P0-BB; they authorize no
+Windows policy change, package download, proof execution or successor work.
 
 ## 8. Preserved product, security and unresolved real ownership
 
@@ -1029,7 +1283,7 @@ a field; no omission here relaxes that authority.
 
 | Work owner / retained responsibility | Current state | Hard dependency | M / P / X | Next decision | Required acceptance evidence | Parallel eligibility | Blocking gate | Governing authority |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Proof operator/security: mechanism/platform, packages, full canary/artifact matrix, lifecycle/legacy/read/failure and backend/spill; separate real-credential proof | Outcome C: P0 readiness blocked by missing admitted client observation; P0–P2/L4 unexecuted | Observation feasibility/authority decision, then separate approval and G-PLATFORM/G-PACKAGE/native observation; P1/P2 use P0 | M complete admitted-path exclusion | Independent review of blocked decision; resolve admissible event source or explicitly approve an alternative evidence/security contract before reconsidering P0 | Q0–Q4 then every L3 disposition, exact originals, no unresolved Invalid gate; injected controls classified separately; L4 independent | P1/P2 design may overlap; execute after shared prerequisites | Secret-bearing W4 | Sections 2–7; G17X Section 5 |
+| Proof operator/security: mechanism/platform, packages, full canary/artifact matrix, lifecycle/legacy/read/failure and backend/spill; separate real-credential proof | P0-BB exact contract ready conditionally; original strict P0 remains Outcome C blocked; P0-BB/P1/P2/L4 unexecuted | Separate P0-BB implementation approval and G-PLATFORM/G-PACKAGE/native acceptance; P1/P2 need their own observable-boundary/budget freeze | M complete admitted-path exclusion | Independent post-delivery closure/readiness review of p0_isolated_blackbox_v1; qualified Linux/package/evidence-custody prerequisites before execution | Applicable P0-BB Q0–Q4 then separately scoped full L3 dispositions, exact originals and no unresolved required Invalid; L4 independent | P1/P2 design may overlap; execute after shared and own prerequisites | Secret-bearing W4 | Sections 2–7; G17X Section 5 |
 | Business/provider/security/legal: three tenants/account/team/billing owner, residency/region, mainland-China/HK/global-English reachability, plan/entitlements/cost, permanent issuer/domain/origin/callback/namespace, IDs/settings/TTL/SSO/password/attack/OTP/reset, unowned adoption/exit | W3 values unselected; no real objects | Human business/security/legal ownership | M | Decide actual owners, geography/commercial fit and exact settings; IDs only after approved creation/readback | Approved non-secret decisions, actual entitlements/reachability, source-to-setting and identity readback | W3 research/decisions can parallel synthetic proof | W3 before W4; W8 before BFF freeze | G15; G17T T1/I1; G17V W3/W8; G17X |
 | IaC/email/custody operators: Resend full-object exception; account/DNS/SPF/DKIM/DMARC/From/Reply-To/templates; bounce/complaint/suppression/quota/outage; remote state/locking/least-privilege CI; distinct credentials; S1 quiesce/drain/propagation/canary/rollback; normalizer/key/mutation-epoch cross-worker consistency and rotation/retention/emergency removal | Exception proposed, custody/backend not selected; W4–W5 unstarted | W3, approved exception, complete omission and real credentials/backend approval | M; additional maturity P | Approve exception separately and exact service/custodian/backend identities | Sanitized version/source/full-byte/hash/deployed binding/drift readback; DNS/delivery/rotation/outage and backend access/recovery | Design can parallel proof and hosting; actual operations require all gates | W4 real configuration -> W5 -> W6/W7 | G17X Sections 3–6; G17T S1/M5/D2 |
 | BFF/session transport: disabled or auth0, no-I/O disabled startup, lifespan/cache close/four Session families, initiation/callback/transaction Cookie, Runtime3->4 and session publication/terminal clearing, bounded redirects/headers/errors, CSRF/same-origin/logout/rotation/inventory/revocation, abuse/quota/liveness/readiness/Auth0-outage, exact API/capability arithmetic | Separate freeze/runtime unapproved; 39/39 not frozen | W5, approved W6, W7 6a and W8 zero-user readiness before freeze | M; provider logout P | Freeze exact composition/transport/routes after predecessors | Startup/no-I/O, transaction/session Cookie/CSRF, hostile origin/replay/expiry/outage and exact route/capability tests | Contract preparation only before prerequisites; no composition execution | W9/BFF then 6b | G17T; G17V W6–W9; G16H |
@@ -1125,9 +1379,15 @@ total. P0/P1/P2/L4 describe unique responsibilities and overlap, not a measured
 net count change. Without a deduplicated before/after owner estimate, retain
 these ranges; uncertainty is not reason to inflate them.
 
-## 10. This task's documentation acceptance and delivery contract
+## 10. Original documentation acceptance and delivery — historical record
 
-This task performed public primary-source reading, repository source/contract
+This section records the original 2026-09-06 slice, not the current P0-BB
+scope or delivery. Section 11.1 is likewise the prior strict-P0 reconciliation
+record; Section 11.2 supplies the later approved evidence-scope relationship
+and current delivery contract. Historical readiness wording here grants no
+P0-BB launch authority and imposes no missing-client-collector gate on P0-BB.
+
+The original task performed public primary-source reading, repository source/contract
 inspection, native Git/GitHub object checks and PowerShell/.NET text/byte work.
 Required documentation acceptance maps authority to source to requirement below.
 It includes mechanism support, complete matrix/owner coverage, unsafe-control
@@ -1307,3 +1567,75 @@ Ready. G-PLATFORM/G-PACKAGE/native observation, P0 implementation, complete L3
 and L4 still require their own subsequent authority and evidence. W3, Resend
 and actual backend/credential owners remain separate later decisions.
 No credentials/private logs or successor implementation prompt are requested.
+
+### 11.2 P0-BB evidence-scope rebaseline — 2026-09-07
+
+The user explicitly approved a docs-only/planning-only evidence-scope reduction,
+not another request-observation correction or observer search. The predecessor
+reconciliation's supplied bounded Pass is accepted in Section 1. Its Outcome C
+and mechanism evaluation remain historically reasonable and current for strict
+P0. The [strict-P0 contract at approved B](https://github.com/Josh-Gamer/game-market-intelligence-agent/blob/5978191e42a1818736381f0ffb0622368deee0a4/docs/auth0_synthetic_provider_secret_state_omission_proof_contract.md)
+also preserves its exact original Q0–Q4/summary requirements. P0-BB has different
+versioned claims and cannot satisfy those stronger requirements by renaming data.
+
+Focused public primary-source reads revisited GO-TRACE's request-context hooks,
+TF-PLAN config_snapshot.go's embedded source and BWRAP README's argument-owned
+namespace/security/reaper mechanism. The already versioned provider/SDK/rehttp/
+Go transport and Terraform format ledgers remain source authority; no unbounded
+selection search, new compiler identity or package/platform qualification is
+claimed. Source-supported capability, project-selected evidence scope and future
+native result remain three distinct evidence classes. Windows G17Y acceptance
+does not qualify Linux.
+
+| Current documentation acceptance | Exact owner / check |
+| --- | --- |
+| Authority/protected scope | Full B/predecessor SHA/title/tree/sole parent and native/direct/GitHub agreement; original incoming proof/AGENTS guards in Section 1 |
+| Assurance change | Section 1 before/after table; strict-P0 unfulfilled client guarantee distinguished from p0_isolated_blackbox_v1 |
+| Achievable observations | Section 3.0 true server/supervisor/scanner owners, barrier, sequencing/loss/capture/seal/reap; no fake Go collector |
+| Counter/schema/budget consistency | Sections 3.0/7 fixed v2 schemas/profile, null propagation, source-versus-observed separation, unchanged ceilings and single three-flag suite |
+| Case-to-evidence and result | Section 7.1 Q0–Q4, actual Q2 certificate rejection and Q4 Invalid-child preservation; exit 0/1/2 with no general null waiver |
+| Artifact/security/roadmap preservation | Unchanged Section 4, all 34 matrix rows and eleven future files; Sections 8/9 inventories, residual owners, hard order, gates/languages/estimates |
+| Delivery integrity | Literal per-file byte readback, complete actual diff/privacy/Markdown/link review, exact AGENTS prefix, staged/blob/mode and two native/direct/GitHub readbacks |
+
+Current M modifies exactly two existing Markdown files: this proof contract
+and one compact append-only AGENTS relationship; every original AGENTS byte
+must remain a byte-identical prefix. No G17X/G17Y/README/source/test/HCL/lock/
+dependency/Environment/CI or other file change. Only after M's successful first
+push and complete readback may S modify PROJECT_HANDOFF.md and
+docs/history/milestone_history.md. Aggregate is four unique existing Markdown
+paths, zero new files, two linear commits. No infrastructure root/file is created.
+
+The local-only feature is codex/auth0-p0-blackbox-evidence-contract.
+M title is `docs: rebaseline synthetic Auth0 black-box evidence contract`,
+sole parent the exact B in Section 1. Before direct fast-forward in main's
+actual primary worktree, fresh native/direct/GitHub main must still be B.
+Push exactly `git push --no-follow-tags origin refs/heads/main:refs/heads/main`.
+Read back full M identity, native main/origin/main/FETCH_HEAD/direct/GitHub,
+material blobs/modes, clean task/primary and main/origin 0/0 before status edits.
+S title is `docs: record synthetic Auth0 black-box contract push status`,
+sole parent actual M; its two status paths record only actual M/first-push facts.
+Before second identical main-only push, fresh remote main must still be M.
+Final B->M->S readback must prove S preserves M's material blobs/modes,
+feature local-only at M, primary/remote main at S and no third status-SHA commit.
+No moved-baseline adoption, PR, remote feature, rebase/cherry-pick/amend/force,
+merge commit, tag/Release/asset/version/visibility mutation or successor number.
+Fixed v0.9 in Section 10 remains read-only; actual tag object owns its target.
+
+All runtime/test/package/Linux/Terraform/provider/TLS/server/observer/proof/
+DB/browser/live/hosted/Gate2 execution is **OMITTED — NOT PASSED**. No Setup,
+Python/Node/Go or package manager is run; no binary/signature is acquired.
+No .env, real credential, private log/state, old evidence or temporary root
+is read. No evidence root, canary/certificate, server, Linux/WSL/VM/cloud executor
+or seven-day retention period is created. Historical failed attempts, waivers,
+cleanup and custody dispositions remain unchanged. Proportional review omits
+a redundant final-static batch/nonessential cleanup, never substantive checks.
+
+After delivery stop for independent post-delivery closure/readiness review.
+Minimum later execution prerequisites are separately approved P0-BB scope,
+qualified non-admin Linux isolation, authenticated package/bundle qualification
+and a named approved evidence custodian/root/retention contract, followed by
+actual native gates. No credentials/private logs or successor implementation
+prompt are requested. P0-BB contract-ready is conditional; strict P0 remains
+blocked, and P1/P2/L4/W4/BFF or other runtime does not start here.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
