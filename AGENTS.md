@@ -342,10 +342,11 @@ literally.
 #### Non-runtime class boundaries
 
 Docs-only, planning-only, and governance slices may use automatic commit, merge,
-and push only when the approved scope allows repository changes. Run
-proportional Markdown and static gates, report runtime gates as omitted—not
-passed, do not present planning as runtime capability, and do not record a
-runtime milestone as completed before it ships.
+and push only when the approved scope allows repository changes. Use
+proportional Markdown review under the general final-static-review rule below;
+do not make a redundant final static batch an automatic delivery prerequisite.
+Report omitted checks as omitted, never passed, do not present planning as
+runtime capability, and do not record a runtime milestone before it ships.
 
 Test-only slices may use automatic Git delivery but must not change production
 behavior under that label. Do not delete or skip tests, add retries, reduce
@@ -1577,8 +1578,10 @@ Current phase and approval details belong in `PROJECT_HANDOFF.md`, not here.
   real SDK client or provider request.
 - Each reproducible bug fix requires a regression test when reasonable.
 - Verify in proportion to the approved change. Runtime slices normally require
-  formatting, linting, type checks, focused tests, full offline tests, and
-  `git diff --check`.
+  formatting, linting, type checks, focused tests and full offline tests.
+  Additional final static checks, including a repeated `git diff --check`,
+  follow the general proportional rule below and are not automatically required
+  when they add no necessary evidence. This does not waive runtime test gates.
 - A pure Markdown slice may omit runtime gates only when no source, frontend,
   tests, dependencies, config, data, assets, command contract, report/export
   behavior, or runtime behavior changed. Report omitted gates as omitted, not
@@ -1687,16 +1690,41 @@ declared EOL conversion, preserve BOM state except for separately named and
 approved exceptions, leave binary files, filenames, and file modes untouched,
 and introduce no unrelated formatting or semantic change.
 
-After all edits:
+### General proportional cleanup and final static review
 
-- run `git diff --stat`;
-- run `git diff --check`;
-- run `git status --short`;
-- review every changed file diff;
-- confirm that every newline change matches the path's declared EOL policy or an
-  explicitly approved renormalization;
-- confirm that there is no unapproved encoding change, BOM change, binary
-  conversion, semantic whole-file rewrite, or unrelated formatting change.
+After edits, retain the file-scoped exact-edit/read-back requirements and the
+native-Git scope, status, identity and delivery checks. A separate final static
+batch, repeated diff/encoding/Markdown/link/privacy audit, or standalone
+`git diff --check` is conditional, not an unconditional completion requirement.
+Run it when changed content, a discovered defect or missing evidence makes it
+necessary. When existing evidence is sufficient and the extra check adds no
+necessary assurance, the agent may omit it without another permission request.
+Do not invent an extra mandatory check solely to complete a checklist.
+
+Recursive deletion of task-owned temporary directories and nonessential test
+artifacts is also conditional by default. Retain them when cleanup is
+unnecessary, unsafe or explicitly waived, and report that disposition.
+
+For these two activity classes only, a tool response of `blocked by policy`
+without a specific actionable reason requires the agent to stop that action
+and automatically skip it for the current task. Do not repeatedly retry it or
+request another task-by-task waiver. Record **Skipped — policy-blocked; NOT
+PASSED**, retain available evidence/artifacts and report the limitation. This
+standing user-approved exception also applies when inherited repository rules,
+phase documents or task templates call those two activities mandatory. It does
+not require a fresh edit to each historical document. A new explicit user
+instruction that prohibits skipping a particular gate overrides this default.
+
+Neither such a skipped final static action nor retained temporary artifacts
+alone constitutes a failed product test or delivery blocker. Never wrap,
+encode, change interpreters or otherwise bypass the rejected tool action.
+Record omitted/user-waived activities and retained-artifact status; never label
+them passed or cleaned. This rule does not authorize secret/private-data
+retention, leaving interfering processes active, weakening runtime/security
+tests, or skipping native-Git scope, authority, ancestry and delivery checks.
+An actual test failure, access/permission problem or concrete unresolved safety,
+correctness, scope or authority failure remains a stop condition. These are
+general defaults for all slices, not a G17W-only exception.
 
 If the approved worktree or target file is not writable, or Windows
 permission/writable-root handling fails, stop. Do not change ACLs or
@@ -1976,8 +2004,9 @@ product runtime defaults or repository configuration.
   be resolved or read, report the download gate as incomplete rather than
   checking a guessed directory.
 - Preserve existing user browser windows, tabs, profiles, and session state.
-  Close separate test windows and clean up temporary processes and artifacts
-  after the smoke.
+  Close separate test windows and safely stop task-owned temporary processes
+  after the smoke. Nonessential artifact-directory cleanup follows the general
+  proportional cleanup rule; retained artifacts must be reported.
 
 ### Extensionless offline browser fixtures
 
@@ -2165,9 +2194,11 @@ pytest and mypy temp boundary before running either tool:
    delete an inaccessible fixed temp path.
 6. Give focused pytest, clean full pytest, hostile-environment full pytest, and
    mypy distinct fresh children of the verified root.
-7. After all gates, recursively delete only that exact slice-owned root after
-   rechecking its resolved location. Cleanup failure is a verification failure
-   and must be reported.
+7. After the gates, apply the general proportional cleanup rule. If cleanup is
+   necessary and allowed, recheck the resolved location and recursively delete
+   only that exact slice-owned root. Otherwise retain it and record the omission
+   or user waiver. A blocked or omitted nonessential cleanup is not itself a
+   verification failure; do not claim that retained artifacts were removed.
 
 Do not record the dynamically resolved machine path in public documentation.
 Assign the verified unique children to `$FocusedBaseTemp`, `$FullBaseTemp`,
@@ -3218,3 +3249,25 @@ user-owned, with completion not independently verified. G17T P1/A1/C1/T1/I1/S1/L
 M5/D2, Runtime 1–4, G17U, filesystem 30/30, the uncomposed database foundation and
 all roadmap/gates/estimates remain unchanged. No implementation phase number or
 successor approval is supplied by this relationship.
+
+## Phase 6G-G17W offline Action implementation relationship
+
+[Phase 6G-G17W](docs/phase_6g_g17w_offline_auth0_post_login_action_artifact_foundation.md)
+implements G17V W1 in exactly five new tooling/test owners: a deterministic
+renderer, one CommonJS body, renderer tests, Node behavior/capture and existing-C1
+parity. It is synthetic-only, uncomposed and not user-facing. G17V's supplied
+bounded planning closure is recorded; G17U cleanup remains user-owned and
+unverified. Filesystem 30/30, existing runtime/database/export contracts and all
+G15/G17T/G17V roadmap, gates and estimates remain unchanged. Independent G17W
+closure remains required; W2–W9, resources, deployment, harness, live
+authentication and BFF remain separately gated.
+
+The user explicitly waived G17W recursive task-temporary-directory cleanup and
+its final combined static check, then approved changing the original rule body
+for future slices as well. For these two classes, an unexplained `blocked by
+policy` now leads to automatic skipping and reporting, without repeated retries
+or additional waivers. Record both G17W activities as user-waived, never passed.
+The user reported repeated policy blocks after upgrading to GPT-6 Astra; this is
+their stated reason, not verified model causation. Runtime evidence, native-Git
+identity/ancestry/read-back, exact delivery scope and independent closure remain
+required. No tool-policy bypass or blanket waiver of substantive gates follows.

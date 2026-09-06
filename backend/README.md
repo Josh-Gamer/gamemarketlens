@@ -512,3 +512,46 @@ API or package-root export changes. The package remains 28 ordered names;
 PostgreSQL remains at `g16v0011`; the current filesystem-backed product remains
 30/30. Tenant, Action, live harness, BFF, Cookie/CSRF and browser authentication
 require separately approved work and independent closure after this delivery.
+
+## Phase 6G-G17W offline Auth0 Action tooling
+
+[G17W](../docs/phase_6g_g17w_offline_auth0_post_login_action_artifact_foundation.md)
+owns the pure `tools.auth0_post_login_action.render_auth0_post_login_action`
+function and its fixed sibling CommonJS body. Pass the existing exact
+`Auth0ProviderProfileConfiguration` with four synthetic values. The renderer
+revalidates through its public constructor and returns complete deterministic
+bytes; the caller alone publishes `gmi-auth0-post-login.cjs` after success.
+The body alone is not deployable. No CLI, application configuration, package-root
+export, installation script, SDK or npm dependency is added.
+
+Canonical commands run from this worktree's `backend/`, after the existing
+Environment/interpreter preflight. Replace notation with absolute task-owned,
+repository-external paths and the validated official Node executable:
+
+```text
+<backend-local-python> -m pytest tests/unit/test_auth0_action_renderer.py tests/integration/test_auth0_action_claim_parity.py --basetemp <external-pytest-root>
+<validated-node> --version
+<validated-node> --check <external-synthetic-artifact>
+<validated-node> tests/unit/auth0_post_login_action.test.cjs --artifact <external-synthetic-artifact>
+<validated-node> tests/unit/auth0_post_login_action.test.cjs --capture <external-synthetic-artifact>
+```
+
+Node must be 22.x and at least 22.12.0; G17W acceptance specifically uses the
+official standalone v22.23.2 binary. This is a task execution pin, not an Auth0
+hosted patch guarantee or a production engine change. Missing or incompatible
+Node is a failure, never a skip. Python tests discover Node once through their
+child-only PATH, then invoke its resolved absolute path with minimal OS/temp
+environment, no startup modules, bounded pipes and a ten-second deadline.
+The Node owner uses built-in tests and VM execution with a 1,000 ms synchronous
+limit around the actual entrypoint; VM is not an OS security sandbox.
+
+The capture mode reads one bounded UTF-8 JSON event from stdin and writes only
+the bounded outcome/claims/denials envelope. It is test-only. Standalone behavior
+uses the same canonical synthetic profile and renderer bytes as the Python
+parity owner; the latter also tests independent profile variations. All test
+artifacts stay outside Git and are never promoted to deployment. Existing strict
+`mypy src tests` remains mandatory; the separate renderer check uses
+`mypy tools/auth0_post_login_action.py` with child-only `MYPYPATH=src` to resolve
+the same local source without adding a package export or typing marker.
+Tenant/deployment/binding, harness/live 6a, BFF/Cookie/CSRF/React/6b and hosted
+authentication remain separately approved work. Current product remains 30/30.

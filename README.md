@@ -1047,3 +1047,11 @@ application, connection, Action, email provider, authentication route, Cookie,
 BFF, PostgreSQL application composition, or user-facing authentication is
 configured or shipped; Runtime 1–4 remain implemented and accepted but
 uncomposed, and the application remains filesystem-backed at exact 30/30.
+
+## Phase 6G-G17W offline Action foundation
+
+[G17W](docs/phase_6g_g17w_offline_auth0_post_login_action_artifact_foundation.md)
+implements G17V's offline Auth0 Post-Login Action renderer and synthetic contract
+tests, including actual JavaScript output checked by the existing C1 policy.
+Generated test artifacts are never deployed. User-facing authentication and the
+hosted product remain unimplemented; the current filesystem product stays 30/30.

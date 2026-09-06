@@ -672,3 +672,26 @@ documentation/delivery paths. W2–W9 business/resource/harness/live/BFF approva
 remain separate. No Action, resource, harness, BFF or later runtime is implemented
 or started here. G17V preserves the full roadmap/all gates and does not issue a
 next implementation prompt.
+
+## Later relationship — independent planning closure and G17W implementation
+
+The user-supplied independent web review concluded: **Pass — G17V bounded
+docs-only/planning-only contract freeze accepted; W1 is ready for separately
+approved synthetic offline implementation.** It reviewed GitHub main/commit/
+compare, this complete contract, G17U profile/policy source and official
+mechanisms. It found no blocking correction requiring G17V, G17U or Runtime 1–4
+changes. It did not inspect Windows worktrees or execute Setup, Python, Node
+or tests. G17W's native/platform preflight and execution are separate evidence.
+
+[G17W](phase_6g_g17w_offline_auth0_post_login_action_artifact_foundation.md)
+is the separately approved implementation phase for exactly the five W1 owners
+in Section 7. Its actual offline evidence and limitations belong to that later
+authority; this original 674-line contract remains byte-identical. Hosted target
+node22/post-login-v3, Sections 6–10, W2–W9, the decision register, full roadmap,
+gates and inherited estimates remain unchanged. No tenant, IaC, harness, BFF
+or live acceptance follows automatically. Independent post-delivery G17W closure
+remains required.
+
+G17U cleanup was pending at handoff and assigned to the user;
+completion has not been independently verified. G17W neither inspects nor
+cleans the two predecessor external directories.
