@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-09-06
+Last updated: 2026-09-07
 
 ## Authority and repository baseline
 
@@ -9,6 +9,61 @@ Repository: [Josh-Gamer/game-market-intelligence-agent](https://github.com/Josh-
 Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
+
+## Synthetic Auth0 Proof Request Observation and Acceptance-Gate Contract Reconciliation
+
+Date: 2026-09-07. [Reconciled contract](docs/auth0_synthetic_provider_secret_state_omission_proof_contract.md).
+Approved docs-only delivery, no successor phase number or G17Y correction.
+The supplied review accepted repository delivery and found documentation/readiness
+Mixed only for client request observation and attempt-budget acceptance. No
+runtime failure was established; previous execution and documentation checks
+retain their historical scope.
+
+Material M: **e0e8c036b2a2da07f0cd7f2ccc667f7e9abbddc0**.
+Title: `docs: reconcile synthetic Auth0 request observation contract`.
+Tree: 9e9ca1fa4122d5c9f0a566feff47d668ddb35585.
+Sole parent / B: 9395c62ac2663217728f718a5168f1026cf8d3bd.
+Actual material: exactly two existing Markdown paths, +452/-85:
+contract +440/-85 and AGENTS +12/-0. AGENTS' entire original 210945-byte
+Git blob remains a byte-identical prefix. All other blobs/modes are unchanged.
+
+**Outcome C: P0 execution readiness blocked.** The retained attempted counter
+now has an exact transport-dispatch boundary, separate from HTTP writes,
+server/TLS/effect counts. Source review includes provider/SDK/OAuth2/rehttp and
+Go internal retries. The evaluated httptrace candidate requires in-process
+attachment absent from the unchanged official-provider interface; server and
+supervisor journals cannot close G-OBS-CLIENT. Missing events/unknown retries/
+incomplete reap remain Invalid, with explicit Q0–Q4/control/summary/exit rules.
+The only minimum decision gap is an admissible complete event source or an
+explicitly approved alternative evidence/security contract before P0 readiness.
+
+Actual review covered exact native/GitHub B and predecessor objects/scope,
+selected-source identities and branches, counter/event/gate/security semantics,
+complete per-file diffs/readback/privacy, UTF-8 without BOM/LF/EOF, links/tables/
+fences, AGENTS prefix, staged/disk blob equality and exact material scope.
+The 34-row matrix, artifact/detector contract, eleven future files/three flags,
+product inventory, roadmap/gates/estimates and original execution record were
+verified preserved. Preflight found 24 clean registered worktrees without checked
+operation/lock conflicts. One literal-edit readback initially rejected an old
+anchor retained in new prose; it was corrected and the exact readback passed.
+
+M was fast-forwarded in primary main and pushed with one main-only refspec and
+no-follow-tags. Fresh native main/origin/main/FETCH_HEAD, direct remote and
+GitHub matched M's SHA/title/tree/sole parent; both material blobs/modes matched.
+Task and primary were clean, main/origin/main 0/0. The local-only feature
+codex/auth0-synthetic-request-observation-contract remains at M.
+This status update records only completed first-push/readback facts; its own
+SHA, second-push success and independent closure are not predicted.
+
+G-PLATFORM/G-PACKAGE/native observation and all language/runtime/test/package/
+Terraform/provider/Linux/TLS/server/proof/tracing/DB/browser/live/hosted/Gate2
+execution are **OMITTED — NOT PASSED**. No private evidence/credential/state,
+old temporary root, new proof root or retention period was accessed/started.
+Fixed v0.9 tag object/peeled target and latest published Release metadata were
+read-only reverified unchanged. Full omission/L4 and downstream gates remain;
+independent post-delivery closure/readiness review is still required.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
 
 ## Auth0 Synthetic Real-Provider Secret/State Omission Proof — Exact Contract Freeze
 

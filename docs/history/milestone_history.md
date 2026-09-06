@@ -29,6 +29,57 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Synthetic Auth0 Proof Request Observation and Acceptance-Gate Contract Reconciliation
+
+2026-09-07, approved docs-only delivery; no successor phase number or G17Y
+runtime correction. [Contract](../auth0_synthetic_provider_secret_state_omission_proof_contract.md)
+records the supplied review: repository delivery accepted; documentation/readiness
+Mixed only for unresolved client request observation and attempt-budget acceptance.
+No runtime failure was established; earlier checks and execution remain historical.
+
+Actual material M: **e0e8c036b2a2da07f0cd7f2ccc667f7e9abbddc0**.
+Title: `docs: reconcile synthetic Auth0 request observation contract`.
+Tree: 9e9ca1fa4122d5c9f0a566feff47d668ddb35585.
+Sole parent / B: 9395c62ac2663217728f718a5168f1026cf8d3bd.
+Exactly two existing Markdown paths, +452/-85: contract +440/-85, AGENTS +12/-0.
+The full original 210945-byte AGENTS Git prefix and every other blob/mode were
+preserved. This is a correction to unimplemented proof readiness, not runtime.
+
+Outcome C blocks P0 readiness: no admitted unchanged-binary client event producer
+covers exact transport dispatches, retries and loss/completeness. In-process
+httptrace has source-supported hooks but no exposed provider attachment interface.
+Server/TLS/effect/lifetime observations stay separate; null/partial/uncorrelated
+events invalidate applicable gates. Q0–Q4, control versus omission results,
+aggregate uncertainty and exit precedence were aligned without reducing ceilings.
+The 34-row matrix, eleven future files/three flags, artifact/detector/custody
+contract, product inventory and complete roadmap/gates/estimates were preserved.
+
+Actual checks included fresh native/direct/GitHub authority, predecessor scope,
+pinned provider/SDK/rehttp/OAuth2/Go source paths and identities, substantive
+event-to-gate/security/readiness review, per-file full diff/readback/privacy,
+encoding/EOF/links/tables/fences, prefix and staged/disk/blob identities.
+The initial prose-anchor readback failure was corrected and reverified.
+All 24 registered worktrees were clean at preflight with no checked conflict.
+M was direct-fast-forwarded in primary main and first-pushed main-only with
+no-follow-tags. Fresh native main/origin/main/FETCH_HEAD, direct remote and
+GitHub SHA/title/tree/sole-parent plus both material blobs/modes matched M;
+task/primary were clean and main/origin/main 0/0. The local-only feature
+codex/auth0-synthetic-request-observation-contract remains at M.
+
+This record contains completed first-push/readback facts only, not this status
+commit's SHA, second-push success or independent closure. Fixed v0.9 Git tag/
+peeled target and latest published Release metadata were reverified unchanged.
+No PR, remote feature, tag/Release or visibility mutation occurred.
+Platform/package/native observation and all runtime/language/test/Terraform/
+provider/proof/TLS/tracing/DB/browser/live/hosted/Gate2 execution remain
+**OMITTED — NOT PASSED**. No private evidence/state/credentials or old temporary
+roots were read; no future proof root or retention period began.
+Independent post-delivery closure/readiness review remains required. The minimum
+gap is an admissible client event source or explicit alternative-contract approval;
+P0 implementation, full omission/L4 and downstream gates remain unexecuted.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
 ## Auth0 Synthetic Real-Provider Secret/State Omission Proof — Exact Contract Freeze
 
 [Contract](../auth0_synthetic_provider_secret_state_omission_proof_contract.md)
