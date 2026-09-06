@@ -870,3 +870,18 @@ amendment, execution results and excluded failures. This relationship changes
 none of the preceding planning or safety requirements. Real secret-exclusion
 proof, actual provisioning, backend/custody/business settings, W3–W9/BFF,
 full roadmap/estimates and independent release gates remain outstanding.
+
+## Later synthetic secret/state proof-contract relationship
+
+[The exact synthetic proof contract](auth0_synthetic_provider_secret_state_omission_proof_contract.md)
+refines Section 5's full secret/state/plan proof responsibility. It preserves
+Terraform 1.15.9/auth0 1.56.0 and complete exclusion, distinguishes source/mock/
+synthetic-release/live evidence, and selects Linux process-scoped HTTPS with
+unmodified official binaries subject to unexecuted native qualification.
+Outcome B freezes the complete operation/artifact matrix and a separate first
+candidate under infrastructure/auth0_synthetic_proof, outside G17Y's inventory.
+It neither changes the accepted Section 7 scaffold nor authorizes proof
+execution, real credentials/resources, Resend exception, backend or W3–W9/BFF.
+Full roadmap, gates and inherited estimates remain; all preceding bytes retain
+their exact original identity. Complete omission and actual provisioning are
+still unproved and blocked by their named prerequisites.

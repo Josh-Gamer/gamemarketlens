@@ -306,3 +306,30 @@ peeled 6f0f503a7367d5b3b5ccaf8d12fa8e583872c005, and Release 370723421 were
 read-only checked: published, non-prerelease, latest, zero custom assets.
 
 Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## Supplied independent bounded closure and later proof contract
+
+The user supplied the independent conclusion:
+
+> Pass — bounded credential-free offline Windows-executed Auth0 IaC scaffold foundation accepted.
+
+That review checked final GitHub identity, two-commit ancestry/scope, material
+preservation, the full verifier/unit/HCL/lock/README/acceptance/G17X contract and
+relevant G17U/G17W/Runtime 1–4 seams. It found no mandatory G17Y runtime or
+documentation correction and no required G17U/G17W or Runtime 1–4 production
+correction. This is supplied independent source/contract closure, not a rerun
+of historical executable acceptance or new Linux/live evidence.
+
+[The later exact proof contract](auth0_synthetic_provider_secret_state_omission_proof_contract.md)
+records its own native/GitHub object and public-source checks, freezes full
+synthetic omission ownership and selects one separately approvable Linux
+release-binary HTTPS candidate outside infrastructure/auth0. It creates no
+proof executor and changes no G17Y source, CLI, inventory, pins or test result.
+Windows-only execution/Linux package-lock-only coverage, ceiling 48/actual
+32–35 acquisition, separate registry/discovery retries, failed live trace read
+and retained post-exit reconciliation remain. Historical 1385 repair is not
+reopened; G17U cleanup remains user-owned/unverified; G17W's two User-waived —
+NOT PASSED activities and G17Y/maintenance omitted extras retain their exact
+dispositions. All preceding bytes, failures, warnings and retention facts are
+preserved. Full omission, actual provisioning, W3/Resend/backend/custody,
+W4–W9/BFF, full roadmap/gates and inherited estimates remain outstanding.

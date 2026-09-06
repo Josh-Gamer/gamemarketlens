@@ -3356,3 +3356,18 @@ attempts. This adds no actual resource, authentication composition, dependency,
 migration, API or 30/30 behavior change. Real secret exclusion, provisioning,
 W3–W9/BFF and every independent roadmap/release gate remain unperformed.
 All preceding contributor and safety rules retain their exact original bytes.
+
+## Later synthetic Auth0 secret/state proof-contract relationship
+
+[Auth0 Synthetic Real-Provider Secret/State Omission Proof — Exact Contract Freeze](docs/auth0_synthetic_provider_secret_state_omission_proof_contract.md)
+is the subordinate, docs-only/planning-only refinement of G17X Section 5. It
+records the supplied independent bounded G17Y Pass, selects a source-supported
+Linux official-release-binary HTTPS mechanism, and freezes the complete matrix
+and one separately approvable first candidate outside G17Y's exact source tree.
+Outcome B does not mean executable proof, Linux native qualification, real
+credential omission or provisioning has passed. No successor phase number or
+G17Y correction is assigned. No existing verifier/CLI/inventory, runtime,
+configuration, dependency, schema or contributor rule is changed. Complete
+exclusion, W3/Resend/backend/custody, W4–W9/BFF, the full v1.0 roadmap/gates and
+inherited estimates remain. All preceding bytes and historical dispositions
+are preserved; this relationship grants no future execution authority.
