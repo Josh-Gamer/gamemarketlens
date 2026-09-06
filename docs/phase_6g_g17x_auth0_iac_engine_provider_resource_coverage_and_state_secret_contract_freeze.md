@@ -858,3 +858,15 @@ body/profile were also read; source reading never counts as executing tests.
 | Action/version/binding | [v1.56 Action CRUD](https://github.com/auth0/terraform-provider-auth0/blob/v1.56.0/internal/auth0/action/resource.go), [flatten](https://github.com/auth0/terraform-provider-auth0/blob/v1.56.0/internal/auth0/action/flatten.go), [trigger list CRUD](https://github.com/auth0/terraform-provider-auth0/blob/v1.56.0/internal/auth0/action/resource_trigger_actions.go), [Action docs](https://github.com/auth0/terraform-provider-auth0/blob/v1.56.0/docs/resources/action.md), [Auth0 version management](https://auth0.com/docs/customize/actions/manage-versions). Draft/deploy/read/delete, full binding replacement and revert semantics. |
 | Email gap | [v1.56 email schema/CRUD](https://github.com/auth0/terraform-provider-auth0/blob/v1.56.0/internal/auth0/email/resource.go), [flatten](https://github.com/auth0/terraform-provider-auth0/blob/v1.56.0/internal/auth0/email/flatten.go), [template docs](https://github.com/auth0/terraform-provider-auth0/blob/v1.56.0/docs/resources/email_template.md), [Auth0 API provider enum](https://auth0.com/docs/api/management/v2/emails/patch-provider), [Resend Auth0 integration](https://resend.com/docs/send-with-auth0). Native Resend exists; pinned provider support/secret exclusion differs. Resend's custom-Action examples are not adopted. |
 | Domain separation | [v1.56 custom_domain](https://github.com/auth0/terraform-provider-auth0/blob/v1.56.0/docs/resources/custom_domain.md), [verification](https://github.com/auth0/terraform-provider-auth0/blob/v1.56.0/docs/resources/custom_domain_verification.md), [Auth0 domain features](https://auth0.com/docs/customize/custom-domains/configure-features-to-use-custom-domains), [custom domains](https://auth0.com/docs/customize/custom-domains). Domain/DNS/verification dependency, sensitive self-managed key and management/authentication endpoint distinction. |
+
+## Later Phase 6G-G17Y implementation relationship
+
+[G17Y acceptance](auth0_iac_offline_scaffold_contract_acceptance.md) implements
+only the separately approved Section 7 candidate with the frozen engine/provider
+pair, exact root/module/CLI ownership, authenticated lock/package coverage and
+six Windows native mock-only plans. It records the actual elevated offline
+entry, authorized targeted login repair, acquisition-specific budget/retry
+amendment, execution results and excluded failures. This relationship changes
+none of the preceding planning or safety requirements. Real secret-exclusion
+proof, actual provisioning, backend/custody/business settings, W3–W9/BFF,
+full roadmap/estimates and independent release gates remain outstanding.

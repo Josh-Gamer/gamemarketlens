@@ -708,3 +708,14 @@ roadmap, Gates and estimates remain byte-identical. W3–W9 are not started;
 real secret exclusion, deployment identities/settings/backend/custody and the
 bounded Resend exception remain explicit gates. W8 zero-user production
 readiness still precedes BFF freeze, and full 6b follows runtime/React.
+
+## Later Phase 6G-G17Y offline implementation relationship
+
+[G17Y acceptance](auth0_iac_offline_scaffold_contract_acceptance.md) records the
+separately approved implementation of G17X Section 7: one credential-free draft
+Action model and native offline mocked plans over the unchanged G17U profile
+and complete G17W rendered artifact. It creates no actual tenant, Action,
+version or binding, and proves no real secret exclusion or provider readiness.
+W3–W9, zero-user production readiness before BFF freeze, C1/live rebaseline,
+Resend/custody/business decisions, the full parallel roadmap and inherited
+estimates remain unchanged. Every preceding byte of this authority is retained.

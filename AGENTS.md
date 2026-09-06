@@ -3342,3 +3342,17 @@ exclusion, business identities/settings, backend/custody and Resend exception
 approval remain gates; W3–W9 are unstarted. No IaC/runtime/provider execution or
 user-facing authentication follows. Filesystem 30/30, g16v0011, root exports,
 the full roadmap/gates and inherited estimates remain unchanged.
+
+## Later Phase 6G-G17Y implementation relationship
+
+[Phase 6G-G17Y](docs/auth0_iac_offline_scaffold_contract_acceptance.md)
+implements G17X Section 7's credential-free offline scaffold: one undeployed
+Action resource model, exact Terraform 1.15.9/auth0 1.56.0 requirements,
+authenticated two-platform lock/package coverage and Windows-only native
+mocked-plan acceptance. Its purpose-specific verifier owns incoming-authority,
+source/artifact/integrity, actual OS-isolation and bounded descendant handling.
+The record preserves the user's acquisition budget/retry amendment and excluded
+attempts. This adds no actual resource, authentication composition, dependency,
+migration, API or 30/30 behavior change. Real secret exclusion, provisioning,
+W3–W9/BFF and every independent roadmap/release gate remain unperformed.
+All preceding contributor and safety rules retain their exact original bytes.
