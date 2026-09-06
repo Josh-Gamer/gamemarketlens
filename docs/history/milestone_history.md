@@ -29,7 +29,56 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
-## Synthetic Auth0 Proof Request Observation and Acceptance-Gate Contract Reconciliation
+## Synthetic Auth0 P0 Black-Box Evidence-Scope Rebaseline and Exact Candidate Contract
+
+2026-09-07, approved docs-only/planning-only evidence-scope change.
+[Contract](../auth0_synthetic_provider_secret_state_omission_proof_contract.md).
+Supplied predecessor Pass accepted bounded reconciliation/blocked-readiness,
+with no established runtime failure; this task did not rerun executable proof.
+
+M: **95d2ff0559e087a6aeb26869edfbac061966ed72**.
+Title: `docs: rebaseline synthetic Auth0 black-box evidence contract`.
+Tree: 1e259a1555e457840c178bf958f8391c94575604.
+Sole parent / B: 5978191e42a1818736381f0ffb0622368deee0a4.
+Material: two existing Markdown paths, +495/-147; contract +479/-147,
+AGENTS +16/-0 with its original 211766-byte prefix preserved. All other
+blobs/modes remained unchanged. No successor phase number or runtime file.
+
+Selected p0_isolated_blackbox_v1 is contract-ready for separate implementation
+approval, conditional on unexecuted Linux/platform/package/native gates.
+Original strict P0 remains Outcome C blocked for its stronger client-event
+claim. True server/supervisor/scanner ownership, fixed v2 schemas, one
+fresh-basic-blackbox suite/three flags, explicit null/not_observed_by_design
+client fields, unchanged numeric budgets, Q0–Q4 and exit 0/1/2 were frozen.
+No client-observation improvement, server-count substitution or general
+unknown-value exemption follows. ALL originals/controls/isolation/reap, all
+34 rows/eleven future owners, full roadmap/product/security/gates/estimates
+were preserved; later P1/P2/L4 need their own observation/budget approvals.
+
+Actual checks covered full native/direct/GitHub identity/scope, 24 registered
+worktree enumeration and clean relevant task/primary ownership/operations,
+complete contract reading and focused primary sources, semantic/security/
+privacy/full-diff/per-file readback, UTF-8/LF/EOF/links/fences, original prefix
+and staged whitespace/blob/mode checks. M was direct-fast-forwarded in primary
+main and first-pushed with one main refspec/no-follow-tags. Fresh native
+main/origin/main/FETCH_HEAD/direct/GitHub full identity and material blobs/modes
+matched; task/primary were clean and main/origin 0/0. Local-only feature
+codex/auth0-p0-blackbox-evidence-contract remains at M.
+
+This record contains only completed M/first-push facts, no status SHA, predicted
+second push, independent closure or native result. Fixed v0.9 tag object/target
+and latest published Release metadata were reverified read-only unchanged.
+All runtime/test/package/Linux/Terraform/provider/TLS/server/observer/proof/
+DB/browser/live/hosted/Gate2: **OMITTED — NOT PASSED**. No private-data access,
+evidence root/retention or executor creation; historical failures/waivers/
+cleanup retained. Redundant final-static batch/nonessential cleanup omitted.
+Stop after status delivery for independent closure/readiness review; future
+execution needs separately approved qualified Linux/package/evidence custody.
+No implementation, credentials/private logs or successor prompt follows.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## Historical reconciliation — Synthetic Auth0 Proof Request Observation
 
 2026-09-07, approved docs-only delivery; no successor phase number or G17Y
 runtime correction. [Contract](../auth0_synthetic_provider_secret_state_omission_proof_contract.md)

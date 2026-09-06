@@ -10,7 +10,69 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
-## Synthetic Auth0 Proof Request Observation and Acceptance-Gate Contract Reconciliation
+## Synthetic Auth0 P0 Black-Box Evidence-Scope Rebaseline and Exact Candidate Contract
+
+2026-09-07. [Current contract](docs/auth0_synthetic_provider_secret_state_omission_proof_contract.md).
+Approved docs-only/planning-only evidence-scope change, no successor number.
+The supplied independent predecessor Pass accepts bounded reconciliation and
+blocked-readiness; no runtime failure was established or acceptance rerun.
+
+Material M: **95d2ff0559e087a6aeb26869edfbac061966ed72**.
+Title: `docs: rebaseline synthetic Auth0 black-box evidence contract`.
+Tree: 1e259a1555e457840c178bf958f8391c94575604.
+Sole parent / B: 5978191e42a1818736381f0ffb0622368deee0a4.
+Exactly two existing Markdown paths, +495/-147:
+proof contract +479/-147; AGENTS +16/-0. The original 211766-byte
+AGENTS prefix is byte-identical; all other repository blobs/modes are unchanged.
+
+P0-BB p0_isolated_blackbox_v1 is exact-contract-ready for separate implementation
+approval, conditional on unexecuted platform/package/native gates. Original
+strict P0 remains Outcome C blocked for its stronger client-event claim.
+This is an approved reduction of evidence scope, not improved client observation.
+Server/supervisor/scanner evidence, ALL originals/controls, isolation/capture/
+reap and numeric server/effect/deadline limits remain mandatory. Internal
+attempted/retries/client stages stay null/not_observed_by_design; client_gate
+is not_claimed. New v2 run/summary/observation semantics select only
+fresh-basic-blackbox with the same three public flags. Q0–Q4/exit 0/1/2
+distinguish real trust rejection, omission failure and Invalid evidence;
+no server-to-client count substitution, generic null waiver or runtime fallback.
+
+Actual checks: full baseline/predecessor native/GitHub identities and scope,
+registered-worktree/branch/operation/lock preflight, complete contract read,
+focused official sources, claim/owner/counter/budget/Q-case/security review,
+per-file full diff/readback/privacy, UTF-8/no-BOM/LF/EOF/fences/links and staged
+whitespace/blob/mode checks. All 34 matrix rows, Section 4, eleven future-file
+owners, HCL/command/API fixtures, product/security inventory and remaining
+roadmap except its proof-status row were verified unchanged. The 24 worktrees
+were enumerated; task and primary main were clean, with no checked conflict.
+
+M was direct-fast-forwarded in primary main and pushed main-only/no-follow-tags.
+Fresh native main/origin/main/FETCH_HEAD, direct remote and GitHub matched
+M's full SHA/title/tree/sole parent and both material blobs/modes; task/primary
+were clean and main/origin was 0/0. Local-only feature
+codex/auth0-p0-blackbox-evidence-contract remains at M.
+This status records those completed first-push facts only; it predicts no
+status SHA, second push, independent closure or native proof result.
+
+Filesystem 30/30, g16v0011/11 revisions, 28 exports/five equality owners,
+accepted-but-uncomposed foundations and full P1/P2/L4/W3/Resend/custody/
+W4->W5->W6->W7 6a->W8->BFF freeze/runtime->React->6b remain.
+All other data/source/hosted/recovery/lifecycle/formative/release gates,
+Minimum/Preferred/Post-v1.0, languages/support decisions and estimates remain.
+
+All runtime/test/package/Linux/Terraform/provider/TLS/server/observer/proof/
+DB/browser/live/hosted/Gate2 execution: **OMITTED — NOT PASSED**.
+No package/executor/proof file/evidence root/retention period or private-data
+access; historical failures/waivers/cleanup retained. Redundant final-static
+batch/nonessential cleanup omitted, not passed. Fixed v0.9 tag object/target
+and latest published Release metadata were read-only verified unchanged.
+Next is independent post-delivery closure/readiness review; later execution
+needs qualified Linux, package qualification and approved evidence custody.
+No credentials/private logs, implementation or successor prompt is requested.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## Historical reconciliation — Synthetic Auth0 Proof Request Observation
 
 Date: 2026-09-07. [Reconciled contract](docs/auth0_synthetic_provider_secret_state_omission_proof_contract.md).
 Approved docs-only delivery, no successor phase number or G17Y correction.
