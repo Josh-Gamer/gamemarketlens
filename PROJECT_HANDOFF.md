@@ -10,6 +10,80 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Maintenance — jsdom test dependency chains
+
+[Maintenance record](docs/maintenance_jsdom_test_dependency_chain_upgrade.md)
+records exact jsdom 27.4.0 in frontend and WebExtension, removal of
+whatwg-encoding from both full lock graphs and installed trees, and the
+separately user-approved Browserslist 4.28.5 -> 4.28.7 high-severity repair.
+The original five-path scope was explicitly extended for actual test failures:
+two existing test files retain every assertion, with one focus-effect wait,
+five approved case deadlines and one approved navigation wait adjustment.
+Material is seven paths; status is two paths; aggregate scope is nine paths.
+Business source, global/suite defaults, workers, retry, snapshots and
+configuration files remain unchanged.
+
+Starting B was 758ecdf889e695bbeeaf986526e6decca145c586, tree
+c785c259328f36a20430ed4a1afaf84d6926cb13, sole parent
+389d8d509daa35c345a7f6d2285759f4aca10a8a. Native/direct/GitHub authority
+matched B before delivery. The supplied independent G17X review accepted only
+bounded planning/core contracts; provisioning and executable secret-exclusion
+proof remain unverified.
+
+Material M is **46cd1019ad66426df95b2f4f7315511d0ca6864e**, title
+`chore: upgrade jsdom test dependency chains`, tree
+3bf0c72ed382d0c6d7902250d5661802e0671797, sole parent B.
+Actual material diff: seven paths, 940 additions / 325 deletions.
+The verified material commit was fast-forwarded into main in its owning
+primary worktree and pushed with one main-only refspec and --no-follow-tags.
+Fresh native fetch, direct remote and GitHub read-back matched M, 0/0;
+all seven material file blobs, modes and full bytes matched the native objects.
+All 19 registered worktrees were checked without unrelated dirty work or
+operation/lock conflict. The local maintenance feature remains at M and was
+not pushed; no PR, tag or Release action was performed.
+
+Same-toolchain baseline/final evidence used Node 22.23.2, npm 10.9.3 and
+the exact worktree-local Python 3.13.11. The unchanged tracked Setup passed
+before and after lock changes with a verified final schema-2 marker; this
+was manual task-authorized execution, not automatic lifecycle proof.
+Final frontend: 53 files / 871 tests passed (1029.54 s), typecheck/build
+passed. WebExtension: 12 files / 69 tests, typecheck and both builds passed.
+All three output inventories, 46 files total, matched baseline bytes/SHA-256;
+production dependency identities are unchanged. Encoding probes passed 6/6
+before and after. All four final npm audits exited zero with zero findings.
+
+Backend pip/Ruff/mypy gates passed; clean and exact-seven-hostile full pytest
+each passed 4,988 tests. Both canonical CLI suites passed 7 paths / 8 outputs /
+zero provider calls. Absent/unreachable DB probes retained 30/30 with zero
+engines/connections. Prior real baseline/overlap/isolated failures and the
+user-approved local timing exceptions are retained in the maintenance record.
+Four new WebExtension CSS fixture diagnostics, the existing Vite size advisory
+and 19 backend deprecation warnings per suite remain unsuppressed.
+
+Task artifacts are retained. No extra final-static batch or nonessential
+recursive cleanup was required; both are omitted, not passed. Predecessor
+G17U/G17W external artifacts and waivers remain unchanged. Real browser/Chrome/
+Edge/200%/native-download, real DB/Docker, Auth0/Resend/providers/IaC,
+harness 6a/BFF 6b, hosted recovery/source-live and Gate 2 are
+**OMITTED — NOT PASSED**.
+
+Filesystem 30/30, g16v0011/eleven revisions, 28 auth exports/five equality
+owners and accepted Runtime 1–4/G17U/G17W remain unchanged. G17X W2 stays
+planning-closed with Terraform 1.15.9/auth0 1.56.0; no scaffold or new
+authentication phase started. AuthDB-4/lifecycle, report/project PostgreSQL
+and owner migration/export/deletion, selected source portfolio and hosted
+recovery retain their separate gates. Gate 1 remains Mixed-Narrow; Gate 2
+remains mandatory/unapproved/unstarted (three non-developers/four games);
+Gates 3–6, minimum/preferred/post-v1.0, language boundaries and estimates
+are not closed or recalculated here.
+
+This status records the completed material first-push/read-back only.
+It does not predict its own commit identity, a second push, or independent
+post-delivery closure. A separate independent review of final pushed main
+remains required. No successor implementation prompt was generated.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
 ## Phase 6G-G17X — Auth0 IaC planning freeze
 
 [G17X](docs/phase_6g_g17x_auth0_iac_engine_provider_resource_coverage_and_state_secret_contract_freeze.md)

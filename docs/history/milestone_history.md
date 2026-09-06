@@ -29,6 +29,77 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Maintenance — jsdom test dependency chain upgrade
+
+[Maintenance record](../maintenance_jsdom_test_dependency_chain_upgrade.md)
+captures the bounded maintenance from starting B
+758ecdf889e695bbeeaf986526e6decca145c586, tree
+c785c259328f36a20430ed4a1afaf84d6926cb13, sole parent
+389d8d509daa35c345a7f6d2285759f4aca10a8a. Native/direct/GitHub authority
+matched the approved baseline. The supplied G17X independent review
+accepted bounded docs/planning and core contracts only; real provisioning
+and executable secret-exclusion proof were not verified.
+
+Material M: **46cd1019ad66426df95b2f4f7315511d0ca6864e**.
+Title: `chore: upgrade jsdom test dependency chains`.
+Tree: 3bf0c72ed382d0c6d7902250d5661802e0671797. Sole parent: B.
+Actual diff: seven paths, 940 additions / 325 deletions:
+four dependency files, two existing frontend tests and one new Markdown record.
+The user separately approved fixing Browserslist's high report, repairing
+actual test blockers, and relaxing the specific waits on the slower local
+machine. Status remains handoff/history only; aggregate scope is nine paths.
+
+Frontend/WebExtension jsdom changed from ^26.1.0 to exact 27.4.0.
+The actual new byte chain is html-encoding-sniffer 6.0.0 and
+@exodus/bytes 1.15.1; both full lock graphs and installed trees are free
+of whatwg-encoding. Browserslist 4.28.7 fixes the two baseline high advisories
+on one affected package; only its three necessary data dependencies also
+changed. No unrelated direct or production dependency identity changed.
+
+The exact unchanged Setup passed before/after using verified Node 22.23.2,
+npm 10.9.3 and local Python 3.13.11; final schema-2 hashes matched.
+Final frontend full: 53 files / 871 passed, 1029.54 s; WebExtension full:
+12 files / 69 passed. Both typechecks and all three builds passed.
+The 46 built files matched baseline names/bytes/SHA-256; both phases'
+encoding probes passed 6/6. All four final audits returned zero reports.
+Backend pip/Ruff/mypy passed; clean/hostile pytest each passed 4,988;
+clean/hostile canonical CLI each passed 7/8/0; absent/unreachable DB
+preserved 30/30 with zero engine/connection attempts.
+
+The original baseline focus failure, two failed candidate frontend runs,
+overlapping backend failure and preparation errors are retained, not
+relabeled passed. Assertions remain; the approved exceptions are five
+case deadlines and one navigation wait, plus correct waiting for the
+existing focus effect. Defaults/workers/retry/source/configuration remain.
+Four WebExtension CSS fixture diagnostics, the Vite size advisory and
+19 backend deprecations per full suite remain visible.
+
+M was directly fast-forwarded into the primary worktree's main and pushed
+with one main refspec and --no-follow-tags. Native fetch/direct/GitHub
+read-back matched M at 0/0; seven file blobs/modes/full bytes matched.
+19 actual worktrees had no unrelated dirty state or operation/lock
+conflict. The local maintenance feature remains M; no remote feature,
+PR, tag or Release was created. This entry records the material first
+push only; it does not predict its own SHA or the second-push result.
+
+Task evidence is retained; extra final-static batch and nonessential
+recursive cleanup are omitted, not passed. G17U/G17W artifacts/waivers
+remain unchanged. Real browser/Chrome/Edge/200%/native-download, real
+DB/Docker, Auth0/Resend/provider/IaC, harness 6a/BFF 6b, hosted recovery,
+source-live and Gate 2 are **OMITTED — NOT PASSED**.
+
+Filesystem 30/30, DB head g16v0011/eleven revisions, auth inventories
+and Runtime 1–4/G17U/G17W are preserved. G17X W2 remains planning-closed;
+Terraform 1.15.9/auth0 1.56.0 and all secret/custody/live/scaffold gates
+are unchanged. AuthDB-4/lifecycle, report/project PostgreSQL, migration/
+export/deletion, selected sources and hosting/recovery remain separate.
+Gate 1 remains Mixed-Narrow; Gate 2 is mandatory/unapproved/unstarted
+with three non-developers/four games; Gates 3–6 and inherited scope,
+language and estimates are unchanged. Independent post-delivery review
+is still required; no successor authentication phase or prompt started.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
 ## Phase 6G-G17X IaC planning freeze and bounded G17W closure
 
 [G17X](../phase_6g_g17x_auth0_iac_engine_provider_resource_coverage_and_state_secret_contract_freeze.md)
