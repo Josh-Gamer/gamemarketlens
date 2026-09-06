@@ -3371,3 +3371,15 @@ configuration, dependency, schema or contributor rule is changed. Complete
 exclusion, W3/Resend/backend/custody, W4–W9/BFF, the full v1.0 roadmap/gates and
 inherited estimates remain. All preceding bytes and historical dispositions
 are preserved; this relationship grants no future execution authority.
+
+## Later synthetic Auth0 request-observation reconciliation relationship
+
+[The proof contract](docs/auth0_synthetic_provider_secret_state_omission_proof_contract.md)
+now records Outcome C: P0 readiness is blocked by the missing admissible client
+request-observation mechanism. Its exact dispatch/retry, uncertainty and Q0–Q4
+acceptance requirements supersede the earlier Outcome B readiness summary only.
+The supplied review accepted repository delivery and found documentation/readiness
+Mixed within that gap; no runtime failure or G17Y/OIDC correction was established.
+No tracing, package, platform or P0 execution is authorized. Existing pins, full
+matrix, future files/CLI, security boundaries, roadmap/gates and estimates remain.
+All original bytes, contributor rules and historical checks/waivers are preserved.

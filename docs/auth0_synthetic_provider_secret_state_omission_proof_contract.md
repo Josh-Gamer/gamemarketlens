@@ -7,12 +7,50 @@ descriptive work package, with no successor phase number and no G17Y correction.
 
 ## 1. Decision, authority and evidence boundary
 
-**Outcome B: the full proof program is decomposed; only the named first
-candidate in Section 7 is ready for separate implementation approval.** Its
-release-binary HTTPS mechanism has source support; Linux native qualification,
-actual provider behavior and scanner acceptance are unexecuted mandatory gates.
-Complete omission proof and real provisioning remain blocked. A failed native
-gate stops the candidate; it does not authorize a substitute mechanism.
+**Outcome C — P0 execution readiness blocked by the client-side observation
+feasibility gap.** The 2026-09-07 approved Request Observation and Acceptance-Gate
+Contract Reconciliation supersedes the original Outcome B readiness decision
+only. The Linux official-release-binary HTTPS direction retains source support,
+but no admitted mechanism emits complete client transport-dispatch events from
+the unchanged provider under the frozen security/tool boundary. Sections 3 and
+7 define the required events, failed mechanism admission and acceptance gates.
+Server receipt, TLS connections, expected source counts and process lifetime
+cannot supply the missing client evidence. P0 is not ready for implementation
+approval; G-PLATFORM/G-PACKAGE/native observation remain unexecuted, and complete
+omission and real provisioning remain blocked. This decision grants no tracing,
+package, platform or proof execution authority and assigns no phase number.
+
+The supplied independent review concluded:
+
+> Repository delivery accepted.
+> Documentation/readiness Mixed, limited to the unresolved
+> client-side request-observation and attempt-budget acceptance mechanism.
+
+No runtime failure has been established. No G17Y, G17U/G17W or existing
+OIDC/runtime correction is authorized. That review checked current GitHub main,
+material/status ancestry, scope and append relationships, the full contract,
+provider expansion/credentials, Terraform plan configuration snapshots and
+versioned Go go1.25.8 transport source. It did not rerun local Git preflight,
+verify historical 23-worktree/0/0 claims, execute Linux/Terraform/provider/scanner/
+TLS/tests, or inspect private evidence/credentials/state/old temporary roots.
+Earlier recorded documentation/format/scope/prefix checks remain historical
+checks; they are not retroactively all unexecuted. Source support for HTTPS
+never established a complete native client observer.
+
+Reconciliation starting B is 9395c62ac2663217728f718a5168f1026cf8d3bd,
+title `docs: record synthetic Auth0 proof contract push status`, tree
+41284cff38247c2e475582cec03dcba393609a25, sole parent
+e347cd341f71fdccc68ed4fccbdc8005c18528f0. Its predecessor material has title
+`docs: freeze synthetic Auth0 secret-state proof contract`, tree
+cb85e11e0de957250265e602658a09dd9d61d591, sole parent
+2f56b4db5f4946f318667806c5e6a382c218dfa5. Fresh native fetch/ref/direct-remote
+and GitHub object reads agreed; all 24 actually registered worktrees were clean
+with no checked operation/lock or branch-ownership conflict. Predecessor scope
+was M four Markdown paths +1011/-0 and S two +134/-0, two linear commits/six
+unique paths +1145/-0. These are this reconciliation's Git observations.
+The original 2026-09-06 delivery/execution record below and in Section 10
+remains historical; its original B, counts and delivery scope are not this
+reconciliation's B, counts or scope.
 
 [G15](phase_6g_g15_v1_0_operating_model_authentication_postgresql_and_selected_source_portfolio_rebaseline.md)
 remains product authority;
@@ -81,7 +119,8 @@ release binaries over verified HTTPS.
 
 ## 2. Versioned source and mechanism decision
 
-All public sources in Section 11 were read on 2026-09-06. Provider v1.56.0 tag
+The original Section 11 ledger was read on 2026-09-06; the dated reconciliation
+addendum identifies new 2026-09-07 reads. Provider v1.56.0 tag
 was independently resolved to `573bb7646fdcd2b4bb19064c36ae5622dfe0e876`;
 Terraform v1.15.9 to `87488977e32a400445e0c0b4d95c0713a5eee941`.
 Pins remain Terraform **1.15.9**, source **registry.terraform.io/auth0/auth0**,
@@ -102,7 +141,8 @@ at the same origin's /oauth/token, not necessarily the custom Management API
 transport. SDK3 token-source construction is separate again. Every client must
 remain inside isolation, even when the first case supplies a static token.
 
-**Selected mechanism:** a qualified, non-admin Linux x86-64 executor, unmodified
+**Selected HTTPS/isolation direction, not a client observer:** a qualified,
+non-admin Linux x86-64 executor, unmodified
 official binaries, explicit synthetic api_token, private network namespace with
 only task loopback, and a task CA/server certificate with an exact 127.0.0.1 IP
 SAN. Go's Linux root loader supports process-scoped SSL_CERT_FILE and
@@ -166,27 +206,64 @@ public summaries publish only safe platform/version/check classes.
 
 ## 3. Effective retries, budgets and observation
 
-P-CFG wraps rate-limit logging around a rate-limit transport around a
-retryable-error transport around http.DefaultTransport. Management.WithNoRetries
-turns off the SDK1 retry layer, not these wrappers. The inner rehttp layer allows
-three retries for 500/502/503/504/524 and selected transport errors, with jitter
-bounded by min(500 ms times 2^attempt, 10 s). The error predicate excludes certain
-wrapped redirect/scheme/certificate errors; do not generalize that to every TLS
-error shape. The outer 429 path has no retry-count maximum. X-RateLimit-Reset
-controls waiting; missing/unparseable values fall back to approximately five
-seconds. Large/past reset values require their own cases. Each outer retry can
-restart the inner allowance. rehttp drains retry response bodies, can buffer
-request bodies for replay, and its configured PerAttemptTimeout is zero here.
-An outer metric wrapper cannot count each nested wire retry.
+### 3.1 Effective request and retry owners
 
-SDK3 adds its own maximum-three-attempt retrier for 429/408/5xx and can sleep up
-to 60 seconds; relevant future SDK3 calls require independent observation. Its
-token source and SDK1 OAuth2 client credentials have separate behavior. OAuth2
-AuthStyleUnknown probes Basic first and can try credentials in parameters after
-failure. Neither this nor provider retry changes GMI ordinary OIDC's one code,
-at most one token POST, no retry/second-secret fallback rule. Terraform registry
-acquisition, svchost discovery, provider API retry and ordinary login are four
-separate owners. Read upstream tests are not observed retry counts.
+| Path | Actual selected-source chain | Counting boundary / limitation |
+| --- | --- | --- |
+| P0 static-token Management API | P-CLIENT/P-CRED GetAPI -> SDK1 NewRequest/Do -> http.Client -> SDK header wrappers -> oauth2.Transport with StaticToken -> provider logging -> outer rehttp 429 -> inner rehttp error/status -> Go http.DefaultTransport -> TCP/TLS -> synthetic API | No token-acquisition POST; every wrapper call and Go internal dispatch remains distinct. SDK1 WithNoRetries removes its optional retry layer only. |
+| P1 future SDK1 credential acquisition | SDK1 OAuth2ClientCredentials with context.Background -> clientcredentials.Config.TokenSource -> oauth2.ReuseTokenSource -> RetrieveToken -> ContextClient.Do -> default Go transport -> /oauth/token | Provider custom Management wrappers are not supplied to this background-context token client. AuthStyleUnknown can issue Basic then parameter-body requests after error; successful style is cached. Count token dispatches independently, then the separately authenticated Management request. |
+| Future SDK3 API/token paths | management/client.New -> Caller.Call -> Retrier.Run(client.Do) -> SDK headers/custom-domain transport -> provider custom wrappers -> Go transport; core RequestOptions token source separately uses clientcredentials and ContextClient | Constructor selects MaxAttempts=3, overriding the retrier's standalone default 2. These are up to three Do invocations, not three total transport dispatches. Token source is not the Management transport; constructing SDK3 does not execute/qualify its paths. |
+| Registry acquisition | Terraform discovery/registry/package clients | Separate acquisition owner and future 24-request ceiling; outside provider API/token ledgers and never covered by P0 observation. |
+
+P-CFG's inner rehttp layer permits three additional calls to its wrapped
+RoundTripper for 500/502/503/504/524 and selected errors. Each outer 429 repeat
+re-enters that inner allowance; outer 429 has no retry-count maximum.
+X-RateLimit-Reset controls its delay, with approximately five seconds for
+missing/unparseable values. Inner jitter is bounded by
+min(500 ms times 2^attempt, 10 s); PerAttemptTimeout is zero. In rehttp v1.4.0,
+RoundTrip buffers bodies before its first call, resets a bytes.Reader for
+wrapper replay, drains/closes retry responses, then selects delay versus context/
+Request.Cancel. Buffer failure can prevent any underlying dispatch. A scheduled
+retry cancelled during the wait does not count as a new dispatch. Buffering at
+this layer does not itself establish the lower transport's GetBody/replayability.
+
+**GO-TRANSPORT owns additional behavior below both rehttp wrappers.**
+In go1.25.8 Transport.roundTrip, after validation and context checks, each loop
+builds a transportRequest and calls getConn, then persistConn.roundTrip.
+getConn can fail during dial/TLS before any HTTP write; that failure returns
+to the wrapper without entering shouldRetryRequest. A failed connection
+round trip can enter shouldRetryRequest: missing host or a fresh connection
+does not retry; on a reused connection, nothingWrittenError permits retry
+when outgoing length is zero or GetBody exists. Otherwise replayability is
+required for transportReadFromServerError or errServerClosedIdle.
+Request.isReplayable checks body/GetBody plus GET/HEAD/OPTIONS/TRACE or an
+idempotency-key header; rewindBody can still fail. No new idempotency header,
+transport replacement or connection-close policy is authorized. These actual
+branches defeat a blanket statement that all POST/PATCH requests, or all
+no-fault-looking operations, have exactly one attempt.
+
+The loop also handles the HTTP/2 no-cached-connection path and alternate
+RoundTrippers. P0 requires negotiated HTTP/1.1 at its owned server and no proxy/
+alternate transport. These HTTP/2/alternate/proxy paths are outside its proposed
+coverage, not proven absent from all released-client uses. Their appearance
+fails P0 qualification and needs a separate contract. GO-TRANSPORT does not
+claim a universal finite retry bound or cover later SDK3 streaming/reconnection.
+
+Provider certificate exclusions inspect particular *url.Error shapes. The
+Go addTLS/getConn error can reach the inner predicate before http.Client.do
+wraps it in *url.Error. Upstream tests construct wrapped errors and count
+server handlers; they do not establish Q2's native retry total. SDK3's retrier
+returns Do errors directly, retries 429/408/status >=500, and uses time.Sleep
+before the next context check. Each computed delay, including jitter, is capped
+at 60 s; that sleep is not interrupted by request cancellation and is not a
+whole-call deadline. Body reset and provider/Go retries remain separate
+underneath it.
+
+GO-HTTP's Client.do owns redirects and wraps final errors; send calls the
+configured RoundTripper. None of these provider/token behaviors changes GMI
+ordinary OIDC's one code / at most one token POST / no retry or second-secret
+fallback rule. Source-derived conditional bounds and upstream test reading
+remain inference, never observed counts.
 
 The provider custom http.Client does not set a total timeout or CheckRedirect.
 Go's default redirect policy stops after ten requests; that is not this project's
@@ -207,7 +284,7 @@ exhaustion stops; it is never permission to complete an extra request.
 | Synthetic API requests | 16 / 64 received HTTP requests, including partial/denied/failed requests | 64 per case, 2048 aggregate for the frozen matrix | Admission cap is not proof of unseen client attempts; record all excess arrivals and stop |
 | TLS connections/failed handshakes | 24 / 96 connections; 8 / 16 failures | 96 / 3072 connections; 32 / 1024 failures | Separate from HTTP; record accepted, completed and failed handshakes |
 | Redirects | 0 / 0 | Only F6: 2 owned-origin hops per case, 8 aggregate | Unexpected redirect fails normal path; denied egress never becomes a permitted external fetch |
-| Provider retry attempts | Expected 0 for Q1; ceiling 3 additional received requests per case, 8 aggregate | 16 additional received requests per case, 256 aggregate | Detect from method/route/operation ledger; unknown internal attempts remain unknown; outer 429 is not finite in source |
+| Provider retry attempts | Expected 0 for Q1; ceiling 3 additional client dispatches per case, 8 aggregate; additional received requests retain the same 3 / 8 cap | 16 additional received requests per case, 256 aggregate; later client gate remains separately frozen before execution | Count additional leaf dispatches across wrapper and Go transport retries with layer/parent links; no inference from received totals; unknown client retries invalidate P0 |
 | Credential acquisition | Static token: 0 / 0 token POSTs | A2 only: 2 per case, 8 aggregate | Token and Management client ledgers separate; no CLI/dynamic/private-key mode |
 | Semantic mutations | Q1 at most 3; all other first cases 0; aggregate 3 | 8 per case, 128 aggregate | Count object create, method change and secret replacement independently of repeated requests |
 | Reconciliation | 2 per case, 8 aggregate, reserved inside API ceilings | 4 per case, 128 aggregate, inside API ceilings | Read-only synthetic API plus durable service journal; no blind mutation replay |
@@ -215,8 +292,29 @@ exhaustion stops; it is never permission to complete an extra request.
 | Negative egress | Q0: at most 2 owned probes total; zero successful egress | F6/qualification: 4 per case, 16 aggregate | Never probe real Auth0/cloud metadata/unowned localhost |
 | Real Auth0/cloud/service | 0 | 0 throughout L3 | L4 needs independent exact approval |
 
-Each command has a 120-second wall deadline, case 300 seconds, first suite 900
-seconds; later full program 300 seconds per command, 600 per case, 7200 total.
+The original retry row named additional *received* requests while demanding
+exact outgoing attempts. This reconciliation retains its 3/8 received ceiling
+and applies the same 3/8 ceiling to additional client dispatches, including
+Go internal retries; it neither increases a number nor silently drops the
+client gate. Q1 still expects zero retries and the exact six-request source
+shape must be observed, not assumed. API 16/64 remains a received ceiling,
+not an invented interchangeable attempted ceiling. A finite source-derived
+bound for one layer is not a whole-client cap or evidence of an exact count.
+
+| Budget / uncertainty owner | Before-action enforcement | Observation after action / failure rule |
+| --- | --- | --- |
+| API received 16/64; TLS connections 24/96, failures 8/16 | Server can stop admitting work/connections; it cannot prevent every already-issued arrival or know an unseen client dispatch | Log arrivals/partial/rejected/failed events through shutdown, including excess. Any ceiling breach invalidates budget acceptance; a capped admitted count cannot hide excess received. |
+| Additional client retries 3/8 and received retries 3/8 | No admitted unchanged-binary mechanism can intercept every lower dispatch before it occurs; no claim of a hard client-side limiter | Exact client events plus causal classification required. Missing observer blocks launch/readiness; loss during execution triggers stop and Invalid. Reactive kill can race an in-flight dispatch and cannot guarantee zero overshoot. |
+| Redirects 0; static-token acquisition POSTs 0 | Fixture emits no redirect and admits no token route; fixed auth mode/namespace restrict authority | Client hop/token events and denied server events required. Zero admitted tokens/hops alone does not prove zero attempts. Unknown observation is Invalid. |
+| Effects Q1 <=3, every other P0 case 0 | Server checks state-transition allowance before committing, then fsyncs transition before response | Durable state and complete journal must agree; failed acknowledgment is not no effect. Unknown effect stops mutation/replay. |
+| Reconciliation 2/8 inside API budget | Supervisor reserves before each fixed read; no automatic retry or blind mutation replay | Count actual read dispatches/receipts in their own class and total API ledger; no reservation means no read. Lost accounting forbids new network reconciliation, leaving journal-only reconciliation and unknowns. |
+| Deadlines 120/300/900 s; Q2 cutoff 15 s | Supervisor timer and namespace kill authority, independent of provider sleep/drain | Actual kill/reap/thread join and capture tails required. Timer expiry alone is not successful cancellation. |
+
+Wall deadlines remain 120 seconds per command, 300 per case and 900 for the
+first suite; the later full program retains 300 per command, 600 per case and
+7200 total. These unchanged ceilings apply independently; none permits filling
+a budget after a fault. A received-only six-request Q1 trace with unknown
+dispatches remains Invalid, not a six-attempt Pass.
 Qualification probes have 5 seconds each, 30 total. Server connect acceptance /
 TLS handshake / headers / body / response-write deadlines are 3 / 3 / 3 / 5 / 5
 seconds. These are service/supervisor deadlines; lack of a configurable provider
@@ -225,21 +323,173 @@ seconds even if the provider is still retrying. Limit 64 KiB request/response
 body, 16 KiB headers, 16 concurrent connections and 16 service worker threads;
 first candidate uses one serial operation, Terraform parallelism=1.
 
-Freeze attempted, received, admitted, completed and semantic-effect counters as
-different fields. Attempted means observer-established outgoing attempt, never
-an inference from successful responses. If only server receipt is known,
-attempted=null with an uncertainty reason; do not report an exact client total.
-The observer starts before any tested request, records TLS/partial HTTP ingress
-before admission, fsyncs ordered journal events before acknowledging mutations,
-and preserves rejected arrivals. The request/effect journal stores method, route,
-body size/hash, canary channel labels and semantic transitions, not raw token or
-secret values; raw synthetic wire fixtures, if retained, belong to the separately
-labelled input/control corpus. The supervisor separately captures process
-lifetime, IPC endpoints and timeouts. Server counts alone cannot close the full
-attempt-budget gate; unobserved attempts or lost journal/capture make that gate
-Invalid, even when all received counts fit. Q1's native gate must establish
-sufficient accounting for its bounded no-fault path before acceptance. Later
-retry/redirect cases cannot inherit that no-fault accounting conclusion.
+### 3.2 Counter-to-event contract and required observation gates
+
+Retained `attempted` means **client transport-dispatch starts**, counted once
+when a validated HTTP request enters a connection-acquisition/send cycle of
+the underlying HTTP/1.1 transport, before dial/TLS or reused-connection access.
+For GO-TRANSPORT this is each getConn entry in Transport.roundTrip, including
+a new loop after an internal retry and a fresh invocation from a wrapper.
+This is an outgoing attempt to service an HTTP request, not a claim that HTTP
+bytes were sent. Local validation/body preparation failing before this point
+does not increment it, but must remain a separately recorded failure.
+A retry chosen or scheduled but cancelled before the next dispatch adds zero.
+
+| Unit / field | Raw event owner and count boundary | Distinction / gate |
+| --- | --- | --- |
+| Logical provider operation | Provider CRUD/read entry and exit; parent command/case manifest is intent only | One create can invoke multiple SDK requests; intended operation is not observed operation. |
+| Client Do / RoundTrip invocation | In-process client/wrapper entry/return, with its exact layer ID | One Do can redirect; one wrapper RoundTrip can call its child repeatedly; one base RoundTrip can dispatch repeatedly. No common counter aliases them. |
+| attempted | Client transport event at the dispatch boundary above, including pre-server failures | G-OBS-CLIENT requires exact, complete, correlated events for Q1/Q2; absent producer, lost events or partial coverage gives null and Invalid. |
+| retries / layer classification | Each additional dispatch for the same logical SDK request; causal parent says rehttp-error, rehttp-429, sdk3 or go-transport | Count once at the leaf, not once per enclosing wrapper. Dispatch after a redirect is a hop, not a wrapper retry. Unrelated reads must not be labelled retries. Unknown identity/parent makes retries null and G-OBS-CLIENT Invalid. |
+| Retry scheduled / cancelled | In-process retry decision, wait and cancellation events | Source-derived schedule possibilities are not observed facts; no increment before dispatch. |
+| TCP connection/reconnect and TLS handshake/failure | Separate client connect/TLS events and server accept/handshake events, each labelled by side | One connection can serve many requests; dial can outlive cancellation or be unused. Server accepted connections cannot equal client dials or HTTP attempts. |
+| HTTP write started / partial / complete / failed | Client serialization/write-stage event and final flush/result, tied to dispatch and connection | Keep buffered serialization, bytes accepted by the socket/TLS layer and server receipt distinct. A successful WroteRequest callback alone does not prove the later buffered flush or peer receipt. |
+| received / admitted / completed | synthetic_api.py records a new decrypted HTTP request start, then complete validated admission, then finished server response handling | Count partial/rejected/failed requests once at ingress. Unframeable partial bytes remain an ingress event and invalidate exact framing, never disappear. completed does not prove client received a response. |
+| effects | Durable service state transition, fsynced before acknowledging a mutation | Create, method change and secret replacement count separately; retries can have zero or duplicate effects. |
+| reconciliations | Supervisor reserves an owned read before dispatch; service journal links the read to that reservation | At most 2/8 within 16/64 API received ceilings. A reserved but unused read is not an attempt; journal-only inspection is not an HTTP request. |
+
+G-OBS-SERVER requires a complete ingress/TLS/request/effect journal, including
+denials and failures. G-OBS-LIFETIME requires complete process/IPC/capture/
+termination evidence. G-OBS-CLIENT additionally requires the exact leaf starts,
+request/retry correlation and terminal disposition of every start; it cannot
+be satisfied by the other two gates. In-flight, pre-wire-failed and partial
+attempts stay in the ledger. Numeric totals are null if any required contributing
+count is unknown, with scope/reason; never sum only the known subset as exact.
+A count proven zero by complete no-provider/no-API launch-and-lifetime controls
+may be zero. A provider that ran with no client event producer has unknown
+attempted even if server received=0. Source expectations/bounds occupy a
+separate labelled record and never substitute for these observation gates.
+
+Q2 specifically requires an observed client dispatch, its TLS rejection and
+terminal failure, zero HTTP write/admission/effects, and all failed connection
+events through quiescence. Server receipt/admission/completion/effects may be
+observed zero with an intact server journal while attempted/retries remain
+null; TLS accept/failure counts are independent observations. Do not derive
+one or four attempted from the expected certificate-error path or from handshake
+counts. Without complete client events Q2 is Invalid/blocked, even if the
+child fails as expected and the server proves zero mutation.
+
+### 3.3 Primary mechanism assessment: no admitted client producer
+
+The source-backed primary client-observer candidate examined is **in-process
+Go httptrace**, specifically GetConn for the retained dispatch boundary,
+GotConn/ConnectStart/ConnectDone/TLSHandshakeStart/TLSHandshakeDone for connection
+stages and WroteRequest plus a separately proved flush/terminal boundary for
+write disposition. GO-TRACE shows that WithClientTrace must attach callbacks
+to each request's context; callbacks may run concurrently and after return.
+GO-TRANSPORT reads that context; it does not publish these events to an external
+supervisor. P-CFG and the inspected SDK request constructors expose no
+configuration/CLI/environment interface that attaches this collector to the
+official provider's requests. A parent Python process cannot serialize Go
+callbacks across Terraform plugin IPC. GetConn is a semantic anchor, not an
+existing external event stream.
+
+**Admission result: rejected under the unchanged P0 contract.** No primary
+client mechanism has been established that simultaneously preserves official
+binary bytes, the eleven-file/three-flag/bundle boundary, non-admin zero-capability
+namespace policy, privacy, retry behavior and complete event delivery.
+The retained supervisor plus synthetic-server journals are the primary available
+server/lifetime evidence only. Outcome C is the terminal decision; implementing
+those two observers first cannot restore Ready or earn G-OBS-CLIENT.
+
+| Candidate / source basis | Coverage or interference limit | Decision / additional approval |
+| --- | --- | --- |
+| In-process httptrace collector (GO-TRACE/GO-TRANSPORT) | Meaningful dispatch hooks exist, but no supported external attachment; hooks alone lack wrapper-operation IDs and durable completeness/flush guarantees | Would need explicit provider/request-context instrumentation and correlation design, changed executable/evidence contract and qualification. Recompilation, patching or transport replacement is not a P0 detail. |
+| Existing synthetic TLS/HTTP ingress and supervisor | Covers server arrivals/effects and owned process lifetime; misses pre-server dispatches, reuse failures and cancelled internal retries | Retained unchanged; cannot close the client gate. |
+| Socket/syscall or packet observation alone (GO-TLS-WRITE) | TLS encrypts/splits records before network writes; socket operations/records are not HTTP dispatches, and a cached-connection failure can produce no network packet | Not selected. No syscall tracer, packet tool, TLS key extraction or proxy is authorized; metadata cannot manufacture HTTP request identity. |
+| ptrace/uprobe/eBPF/binary-internal probing | No exact actual-build attachment, privilege/policy, Go ABI/goroutine/retry correlation, loss/completeness or timing-interference contract established here | Unapproved alternative requiring explicit tool/dependency/security/evidence review. Non-admin ancestry is not proof of host permission or semantic coverage; no new capability, sysctl/LSM/seccomp/global-policy change is implicit. |
+| Provider debug/rate metrics or source expected counts | Logging wrapper records only after its inner call; misses nested dispatches and failed returns. Debug dumps may expose synthetic secrets and alter timing | Debug stays disabled; no ambient log authority. Neither mechanism is exact client evidence. |
+
+This is insufficient evidence within the unchanged boundary, not a theorem
+that Linux or Windows observation is impossible. No platform reselection,
+binary acquisition, tracing experiment or Windows-policy diagnosis follows.
+
+### 3.4 Fixed observer interface requirements and fail-closed custody
+
+The following is the required acceptance interface, not an implemented collector
+or permission to add one. No admissible producer currently fills the client
+side. Within the unchanged future file list, contract.py owns its closed types;
+isolation.py owns source/process admission, start barrier and lifetime; worker.py
+coordinates the fixed case; synthetic_api.py owns server/TLS/effect journals;
+run_proof.py owns reconciliation, deadlines and summary; tests/test_contract.py
+owns positive/negative observer controls. These consumer responsibilities do not
+grant Python visibility into Go internals or add a twelfth file/dependency.
+
+Private event schema `gmi_auth0_synthetic_observation_v1` has exactly:
+schema, run_id, case_id, command_id, producer_id, producer_epoch, seq,
+monotonic_ns, process_ref, endpoint_ref, operation_ref, request_ref,
+dispatch_ref, parent_ref, connection_ref, kind, layer, result, byte_count,
+safe_detail. IDs are task-generated references, never raw pointer values or
+credentials. seq is a positive integer; monotonic_ns and byte_count are
+nonnegative integers, with byte_count nullable when unobserved. result is
+start/success/failure/cancelled/unknown/not_applicable. safe_detail has exactly
+code, reason, coverage_ids, final_seq, produced, delivered and lost; unused
+fields are null, code/reason are fixed safe enums, never arbitrary prose.
+Slash notation in the kind list below expands into separate event kinds.
+Producer-start/terminal records and optional references have fixed applicability
+per event kind; loss or missing terminal evidence is not an optional field.
+process_ref resolves to the private namespace/PID/start-lifetime/
+executable-hash record, endpoint_ref to the held loopback socket and certificate.
+Nullable references require a declared applicability/uncertainty reason; a
+missing mandatory correlation invalidates its gate. No raw URL query, headers,
+body, token, canary, environment or arbitrary exception text enters safe_detail;
+it is a closed code/class record. Unknown keys/types/kinds fail validation.
+
+Kinds are producer_ready, operation_start/end, roundtrip_start/end,
+retry_scheduled/cancelled, dispatch_start/end, connect_start/end, tls_start/end,
+write_start/partial/complete/failed, ingress_start/rejected, request_admitted/
+completed, effect_committed, reservation_used, producer_fault/end.
+Layer is supervisor, sdk1, sdk3, rehttp-error, rehttp-429, go-transport,
+oauth-token, server or reconciliation. Producer control records carry only
+declared coverage IDs, last sequence, produced/delivered counts and lost-event
+count in typed safe_detail. All event/journal bytes count against existing
+artifact/capture limits; no extra output budget or raw private memory dump.
+
+Before any provider-capable command, the outer owner must have independent
+ready acknowledgements for the collector, durable server/TLS journal and process
+capture, binding source/build identity, covered event classes, endpoints and
+case. Future native qualification must prove capture of plugin descendants
+before their first request, not merely a parent-start timestamp. Absent client
+attachment acknowledgement means do not release the provider start barrier.
+The present candidate cannot supply that acknowledgement. Claimed startup or
+empty output files alone do not establish coverage.
+
+Each producer assigns a strictly increasing sequence before enqueueing and
+retains produced/delivered/lost counters independently of the consumer. Identical
+delivery of the same epoch/sequence can be deduplicated; conflicting duplicates,
+gaps, reordering not resolved before finalization, overflow, fault or premature
+EOF invalidate the affected gate. Genuine repeated dispatches have distinct
+dispatch IDs and must never be deduplicated by method/body hash. Queue writes
+must not silently drop; loss must be signalled through an independent supervisor
+failure channel. A final producer record plus matched counts, complete child/
+thread reap and journal inventory are required; a heartbeat alone cannot prove
+losslessness. If the producer dies before that record, completeness is unknown.
+Cross-producer ordering uses explicit causal links, not timestamp proximity or
+an assumed total order. Implementability of the missing client producer and
+its independent loss accounting remains part of the blocked gap.
+
+Reconciliation links every server request to one client dispatch using proven
+process/socket/connection/request ordering within the isolated case. Serial
+Terraform intent, six expected responses or matching hashes alone are not
+correlation proof. Pre-server failures must instead have client terminal events;
+unknown request/retry association is Invalid. Client starts after cancellation,
+partial writes, rejected arrivals and late TLS completions remain in the
+quiescence interval, followed by final journal sealing. No synthetic correlation
+header, disabling keep-alive, MITM/proxy or TLS behavior alteration is authorized.
+Collector blocking/fsync/callbacks/probes can change scheduling and retry timing;
+any future alternative must disclose and qualify that interference.
+
+The durable service journal records route class, bounded body size/hash, canary
+channel labels and state transitions before mutation acknowledgment. Original
+synthetic inputs/control corpus and unredacted engine artifacts retain Section 4
+custody/scanning; only safe metadata is public. No real credentials or ambient
+debug/log/key extraction is allowed. Existing 120/300/900-second deadlines and
+TERM two seconds / kill-and-reap five seconds apply. Observer failure closes
+new-work/admission authority immediately, preserves available originals and
+failure markers, and triggers whole-namespace termination. It does not erase
+partial records or let missing records become zero. Complete reap is required
+even when a loss is deliberately injected; an unsealed/lost client journal
+cannot retrospectively pass its exact observation gate.
 
 On timeout, observer loss, body/output limit or unknown mutation outcome: stop
 issuing work, preserve journals and originals, send TERM to the isolated tree,
@@ -416,9 +666,11 @@ private material in a field described as a certificate.
 
 ## 6. Bounded decomposition and backend fidelity
 
-P0 enters only after separate implementation approval plus G-PLATFORM and
-G-PACKAGE qualification; exits with Q0–Q4 and complete base scanner/capture
-acceptance. P1 then reuses that infrastructure for lifecycle, imports/legacy,
+P0 entry is blocked by Section 3's missing admitted client event producer.
+Resolve that feasibility/authority decision before separate implementation
+approval, G-PLATFORM/G-PACKAGE and native observation qualification. Its eventual
+exit still requires Q0–Q4 and complete base scanner/capture acceptance.
+P1 then reuses that infrastructure for lifecycle, imports/legacy,
 alternate reads and transport failures; its exact operation fixtures/extra
 files require a bounded follow-on approval. P2 can design the backend model in
 parallel with P1 after the shared capture schema is fixed, and executes only
@@ -548,22 +800,47 @@ Canary values are not serializable fields; private source/control corpus is a
 separate explicitly retained artifact. Unknown keys, bool-as-int, duplicate JSON
 keys, nonfinite numbers, malformed hashes or arbitrary paths are rejected.
 
-Summary schema="gmi_auth0_synthetic_summary_v1" has suite, source_commit,
-versions, safe_platform, cases, totals, artifact_metadata and residual_gates.
-Each case has id, validity (valid/invalid), omission (pass/fail/forbidden/blocked),
-control_result (pass/fail/not_applicable), expected_exit, actual_exit,
-request_counts (attempted nullable, received, admitted, completed, effects,
-reconciliations, retries, tls_connections, tls_failures, redirects), uncertainty,
-artifact_completeness and safe_findings. Counts are nonnegative integers; null
-attempted requires uncertainty and cannot satisfy its budget gate. Artifact
+The unimplemented Summary schema="gmi_auth0_synthetic_summary_v1" retains suite,
+source_commit, versions, safe_platform, cases, totals, artifact_metadata and
+residual_gates. Its observation-related contract is reconciled here before any
+consumer ships. Each case has id, validity (valid/invalid), omission
+(pass/fail/forbidden/blocked), control_result (pass/fail/not_applicable),
+expected_exit, actual_exit, request_counts (attempted, received, admitted,
+completed, effects, reconciliations, retries, tls_connections, tls_failures,
+redirects), uncertainty, artifact_completeness, safe_findings and observation.
+
+Counts are nonnegative integers or null when the producer/scope is incomplete;
+each null has a field-specific uncertainty reason and cannot satisfy that
+field's applicable gate. Zero needs affirmative complete evidence. Totals
+propagate null and uncertainty, never coalesce it to zero. TLS summary counts
+refer to server accepts/failures, not client dials; client-side stage counts
+stay in observation. observation has exactly client_gate, server_gate,
+lifetime_gate, coverage_ids, ledger_metadata, client_stage_counts and
+source_expectations. Gate values are pass/fail/invalid/not_applicable with an
+explicit reason; no-provider controls require proved applicability, not a skip.
+Source expectations never populate observed request_counts. Ledger metadata
+contains producer epoch, expected/actual coverage, final sequence/count/loss
+reconciliation and completeness; stage counts follow Section 3.2. Artifact
 metadata contains logical relative class, expected/actual existence, bytes,
-SHA-256, format and check result, never private absolute paths or values. Public
-exit: 0 only for all P0 acceptance gates passed, 1 for Valid omission/semantic
-failure, 2 for Invalid guard/platform/observation/format/capture/termination.
-Q2/Q4 expected child failures must be classified correctly, not hidden as zero.
-For predeclared fault controls, the outer control can pass only after proving the
-expected child failure and complete capture/termination; the child outcome stays
-invalid/blocked where applicable. Unexpected outer Invalid results always exit 2.
+SHA-256, format and check result, never private paths or values.
+
+expected_exit and actual_exit are ordered per-command/child records, retaining
+integer exit codes separately from terminating signals and not_started.
+A missing actual child outcome is null/not_started, never success. Q4 also
+retains its injected child's invalid/blocked result; the case validity is
+the outer owner's control validity and does not overwrite the child record.
+This documentation task creates no runtime summary: every Q case and native
+gate remains unexecuted.
+
+Public exit 0 requires all applicable Q0–Q4 outer acceptance gates, Q1/Q2 Valid
+omission Pass, all prescribed controls passed and complete aggregate budgets/
+artifacts/lifetime. Expected Q2 apply failure is not a zero child exit. A fully
+verified deliberately Invalid Q4 child can coexist with suite 0 only under the
+precise outer-control criteria below; it never earns omission Pass. Unexpected
+Invalid, unresolved observation/null at an applicable gate, missing case or
+unfinished reap takes precedence and returns 2. With no Invalid gate, a Valid
+admissible omission/semantic failure or failed detector control returns 1.
+Outcome C cannot produce suite 0 by omitting Q1/Q2 or relabelling them controls.
 
 The fixed HCL root selects required_version="= 1.15.9" and provider version
 "= 1.56.0", implicit local backend with no backend block, domain from the internal owned endpoint,
@@ -643,15 +920,43 @@ signing_keys and absent encryption_key are Q1's explicit response values; B2
 covers their risky alternatives separately. Q2 uses the same two-create saved
 plan in an independent root; it cannot mutate Q1's synthetic service state.
 
-Q0 runs input/source/bundle rejection tests and native isolation/IPC/owned-probe
-qualification before API tests. Q1 is trusted HTTPS fresh create/basic v1 and
-full artifact scan. Q2 is untrusted-CA failure with zero admitted mutations.
-Q3 runs H1–H4 frozen detector controls, including actual Q1 plan/state inspection;
-its synthetic corpus is clearly labelled separately from engine outputs. Q4
-uses only a fixed owned worker/descendant that ignores TERM and an injected
-observer/capture failure: assert deadline, namespace kill/reap, thread join and
-Invalid reporting. No caller-selected child command is accepted. The later F7
-provider-in-retry-sleep variant is not covered by this owned-worker control.
+### 7.1 Q0–Q4 acceptance and required future controls
+
+Every case below is **unexecuted in this reconciliation**; the expected exits
+are future requirements, not actual outcomes. G-OBS-CLIENT/SERVER/LIFETIME refer
+to Section 3 and apply across all provider-capable commands, not only apply.
+
+| Case | Applicable gates and required evidence | Expected child exit / actual-outcome rule | Outer validity/control and omission | Counts / Invalid / suite-zero condition |
+| --- | --- | --- | --- | --- |
+| Q0 input/source/bundle/isolation/IPC | Existing qualification plus observer-source/build/coverage admission, start-before-provider barrier, ready/final records, no-provider launch ledger for rejection controls, bounded owned network/IPC probes | Healthy owned qualification child 0; rejected guard child 2 or no child where rejected before spawn. Record which actually happened; no provider may start on rejection | Valid/control pass only if all qualification and admission checks pass and rejections are correctly owned; omission blocked, never provider Pass | Zero API effects; API zero needs complete launch/endpoint evidence, while probes/IPC have their own counts. Missing admitted client producer or native evidence is Invalid, prevents Q1/Q2 and suite 0. |
+| Q1 trusted HTTPS fresh/basic v1 | All three observation gates; per-dispatch/layer/connection/write/terminal ledger; server request/effect/TLS journal; process/capture final records; complete ALL plan/state/output inventory and scans | Plan 2 with two creates; other successful commands 0, including apply. Actual ordered exits/signals must match; success text is insufficient | Valid/control not_applicable; omission pass only if exact path and complete absence checks pass; a proved leak/semantic failure is fail | Observe six normal provider requests and three effects, zero retries/token POSTs/redirects; any reserved read is extra and separately counted inside ceilings. Unknown attempt/retry, partial journal, missing scan or reap is Invalid/blocked; only Valid omission pass permits suite 0. |
+| Q2 untrusted CA | All three observation gates; failed client dispatch/TLS/terminal events, complete server zero-HTTP/effect ledger, process capture, saved initial plan and every actual partial artifact | Plan 2, apply 1 for certificate rejection; ordinary pre-apply commands 0. A 15-second cutoff or signal is retained as actual forced termination, not normal apply 1 | Valid/control pass only for proved trust rejection with complete observation/capture; omission pass limited to this negative path. A timeout failing the required normal rejection outcome is Invalid/blocked, even if safely reaped | Client attempted >0, exact retries within 3/8, no HTTP writes/received/admitted/completed/effects or token POST; TLS counts independently within 24/96 and 8/16. Zero server mutations with unknown attempted is Invalid and prohibits suite 0. |
+| Q3 detector controls | H1–H4 corpus manifests/expected matches and failures; actual Q1 plan/state scan evidence; complete scanner/capture/lifetime. Provider client gate not_applicable only under proved no-provider scope | Detector-control owner 0 when assertions pass; child malformed/missing controls return their prescribed Invalid/2. Actual failures and corpus labels retained | Valid/control pass only when every positive/negative/unsafe/old-new/format control behaves as specified; omission blocked, never provider Pass | Actual API dispatch/effects zero proven by scope/lifetime, not blank journal. Unexpected missing/partial artifacts or lost owner capture is Invalid; correctly detected unsafe content does not authorize its operation. Q1's missing native artifacts cannot be replaced by corpus for suite 0. |
+| Q4 observer/capture failure and termination | Fixed owned worker/TERM-ignoring descendant, injected missing/lost/overflow/correlation events, independent outer error/capture/process journal, namespace kill/reap and all thread joins | Fault child Invalid/2 when it can report; TERM-ignoring descendant terminated by recorded SIGKILL. Actual status/signal and descendant inventory mandatory; owner exits 0 only when assertions pass | Outer Valid/control pass only if it independently proves detection, stop barrier, preserved available partial records, no new work and full termination/capture. Injected target stays invalid/blocked; case omission blocked | No provider/API is executed; actual scope/lifetime can prove zero. Synthetic injected unknown counters remain child-control data, never rewritten as observed zero. Unexpected outer loss/unknown actual count/incomplete reap is Invalid and prohibits suite 0. Control pass cannot conceal Q1/Q2 gaps. |
+
+Q4 complete capture means the independent owner captures the fault, surviving
+originals, truncation/loss markers and termination through quiescence; it does
+not reconstruct deliberately lost child events or declare their journal complete.
+An expected fault schedule is fixed before the case. A real loss outside that
+schedule cannot be retrospectively reclassified as a control. The later F7
+provider-in-retry-sleep variant remains P1 and is not proved by the owned worker.
+
+Necessary future positive controls include healthy producer admission before
+plugin requests, zero versus absent producer, request-per-dispatch correlation
+on fresh/reused connections, successful and failed writes including flush,
+complete producer/consumer final counts, and exact actual Q1/Q2 source-to-native
+mapping. Negative controls include forged/late ready, missing first/last event,
+duplicate/conflicting sequence, out-of-order delivery, overflow, producer death
+before final seal, lost IPC, uncorrelated retry, partial HTTP/journal, orphan
+connection completion, missing artifact, stalled capture and failed reap.
+Dispatch-before-TLS-failure versus no dispatch, two HTTP requests on one
+connection versus two connections, wrapper retry versus Go-internal retry,
+and scheduled-then-cancelled retry must be distinguished by the observer's
+coverage qualification. P0 consumer tests may use explicitly labelled event
+fixtures; they cannot pass native client-observation acceptance. Actual provider
+retry/transport-fault experiments remain the separately approved P1 rows; an
+additional native observer-qualification experiment beyond Q0–Q4 needs explicit
+approval and cannot silently enlarge P0. No test or control is run here.
 
 Mandatory P0 owners test strict keys/types/flag duplication, paths/symlinks,
 source inventory and hashes, forbidden environment, command/route rejection,
@@ -667,9 +972,12 @@ acceptance stays historical; it is not re-labelled a Linux test.
 P0 success admits only its bounded evidence conclusion. P1 lifecycle/legacy/read
 and failure rows, P2 backend/spill and full surface acceptance, real-credential
 omission, W3, the separate Resend exception, real backend/custody, W4–W9 and BFF
-remain blocking. No tenant/domain/credential is needed to approve this synthetic
-candidate. An unavailable Linux gate requires a new supported-environment
-decision; it never authorizes modifying the current Windows machine.
+remain blocking. No tenant/domain/credential is needed to resolve the client
+observation gap. Outcome C requires an independently reviewed admissible event
+source or an explicitly approved changed evidence/security contract before P0
+can be reconsidered. G-PLATFORM/G-PACKAGE/native observation are then still
+separate unexecuted gates. Neither the gap nor an unavailable Linux gate
+authorizes modifying the current Windows machine.
 
 ## 8. Preserved product, security and unresolved real ownership
 
@@ -721,7 +1029,7 @@ a field; no omission here relaxes that authority.
 
 | Work owner / retained responsibility | Current state | Hard dependency | M / P / X | Next decision | Required acceptance evidence | Parallel eligibility | Blocking gate | Governing authority |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Proof operator/security: mechanism/platform, packages, full canary/artifact matrix, lifecycle/legacy/read/failure and backend/spill; separate real-credential proof | Contract frozen only; P0–P2/L4 unexecuted | Separate approval; G-PLATFORM/G-PACKAGE; P1/P2 use P0 | M complete admitted-path exclusion | Approve only P0 and its qualified Linux execution/retention scope after independent review | Q0–Q4 then every L3 disposition, exact originals, no unresolved Invalid gate; injected controls classified separately; L4 independent | P1/P2 design may overlap; execute after shared prerequisites | Secret-bearing W4 | Sections 2–7; G17X Section 5 |
+| Proof operator/security: mechanism/platform, packages, full canary/artifact matrix, lifecycle/legacy/read/failure and backend/spill; separate real-credential proof | Outcome C: P0 readiness blocked by missing admitted client observation; P0–P2/L4 unexecuted | Observation feasibility/authority decision, then separate approval and G-PLATFORM/G-PACKAGE/native observation; P1/P2 use P0 | M complete admitted-path exclusion | Independent review of blocked decision; resolve admissible event source or explicitly approve an alternative evidence/security contract before reconsidering P0 | Q0–Q4 then every L3 disposition, exact originals, no unresolved Invalid gate; injected controls classified separately; L4 independent | P1/P2 design may overlap; execute after shared prerequisites | Secret-bearing W4 | Sections 2–7; G17X Section 5 |
 | Business/provider/security/legal: three tenants/account/team/billing owner, residency/region, mainland-China/HK/global-English reachability, plan/entitlements/cost, permanent issuer/domain/origin/callback/namespace, IDs/settings/TTL/SSO/password/attack/OTP/reset, unowned adoption/exit | W3 values unselected; no real objects | Human business/security/legal ownership | M | Decide actual owners, geography/commercial fit and exact settings; IDs only after approved creation/readback | Approved non-secret decisions, actual entitlements/reachability, source-to-setting and identity readback | W3 research/decisions can parallel synthetic proof | W3 before W4; W8 before BFF freeze | G15; G17T T1/I1; G17V W3/W8; G17X |
 | IaC/email/custody operators: Resend full-object exception; account/DNS/SPF/DKIM/DMARC/From/Reply-To/templates; bounce/complaint/suppression/quota/outage; remote state/locking/least-privilege CI; distinct credentials; S1 quiesce/drain/propagation/canary/rollback; normalizer/key/mutation-epoch cross-worker consistency and rotation/retention/emergency removal | Exception proposed, custody/backend not selected; W4–W5 unstarted | W3, approved exception, complete omission and real credentials/backend approval | M; additional maturity P | Approve exception separately and exact service/custodian/backend identities | Sanitized version/source/full-byte/hash/deployed binding/drift readback; DNS/delivery/rotation/outage and backend access/recovery | Design can parallel proof and hosting; actual operations require all gates | W4 real configuration -> W5 -> W6/W7 | G17X Sections 3–6; G17T S1/M5/D2 |
 | BFF/session transport: disabled or auth0, no-I/O disabled startup, lifespan/cache close/four Session families, initiation/callback/transaction Cookie, Runtime3->4 and session publication/terminal clearing, bounded redirects/headers/errors, CSRF/same-origin/logout/rotation/inventory/revocation, abuse/quota/liveness/readiness/Auth0-outage, exact API/capability arithmetic | Separate freeze/runtime unapproved; 39/39 not frozen | W5, approved W6, W7 6a and W8 zero-user readiness before freeze | M; provider logout P | Freeze exact composition/transport/routes after predecessors | Startup/no-I/O, transaction/session Cookie/CSRF, hostile origin/replay/expiry/outage and exact route/capability tests | Contract preparation only before prerequisites; no composition execution | W9/BFF then 6b | G17T; G17V W6–W9; G16H |
@@ -945,10 +1253,57 @@ empty display text or truncation is not file absence or a complete read. No
 package download/signature check, test execution or private-service read is
 hidden in this source ledger.
 
-After independent post-delivery review, the minimal next decision packet is
-whether to authorize P0 alone, including an already supported qualified Linux
-executor, its separate package qualification and new synthetic evidence custody/
-seven-day retention. W3 business values, the Resend exception and actual
-backend/credential owners are separate later decisions, not required inputs for
-this synthetic contract and not approved by it. No credentials/private logs or
-successor implementation prompt are requested here.
+### 11.1 Request-observation reconciliation — actual reads on 2026-09-07
+
+Fresh official tag reads reconfirmed the P-CFG/SDK1/SDK3/REHTTP source commits
+above. Go go1.25.8 resolves to 439ff996f0ee506fc2eb84b7f11ffc360a6299f2 and
+OAuth2 v0.36.0 to 4d954e69a88d9e1ccb8439f8d5b6cbef230c4ef9.
+The provider's minimum Go source pin remains distinct from the future binaries'
+actual build versions and from native qualification. No mutable latest pin,
+package download or executable identity is substituted.
+
+| Reconciliation source owner | Exact primary-source reads / conclusion and coverage limit |
+| --- | --- |
+| GO-TRANSPORT | go1.25.8 [transport.go](https://github.com/golang/go/blob/go1.25.8/src/net/http/transport.go), especially roundTrip, getConn, shouldRetryRequest, rewindBody, addTLS and writeLoop; [request.go](https://github.com/golang/go/blob/go1.25.8/src/net/http/request.go), isReplayable and write. These establish dispatch/reuse/zero-write/replay/TLS/error/flush distinctions and the separately excluded HTTP/2/alternate branch. F2/F4/F7 also depend on this owner; no total-client retry or observation proof. |
+| GO-HTTP | go1.25.8 [client.go](https://github.com/golang/go/blob/go1.25.8/src/net/http/client.go), send, Client.do and defaultCheckRedirect: wrapper invocation, error wrapping and redirect ownership, not lower dispatch count. |
+| GO-TRACE | go1.25.8 [httptrace/trace.go](https://github.com/golang/go/blob/go1.25.8/src/net/http/httptrace/trace.go), WithClientTrace/ContextClientTrace, GetConn/GotConn/connect/TLS/WroteRequest and callback concurrency; request.go write plus transport.go flush. In-process hooks are concrete semantic sources, but not externally attachable through the inspected provider configuration; buffering and missing collector completeness remain limits. |
+| GO-TLS-WRITE | go1.25.8 [crypto/tls/conn.go](https://github.com/golang/go/blob/go1.25.8/src/crypto/tls/conn.go), Write/writeRecordLocked: handshake, segmentation and encryption precede network writes. Syscall/TLS-record counts alone cannot establish HTTP dispatches. No tracer privilege or actual-build probe qualification was established. |
+| P-CFG / REHTTP | Provider v1.56.0 [config.go](https://github.com/auth0/terraform-provider-auth0/blob/v1.56.0/internal/config/config.go), [go.mod](https://github.com/auth0/terraform-provider-auth0/blob/v1.56.0/go.mod), [retry tests](https://github.com/auth0/terraform-provider-auth0/blob/v1.56.0/internal/config/client_retry_test.go), [rate metrics tests](https://github.com/auth0/terraform-provider-auth0/blob/v1.56.0/internal/config/rate_limit_logging_test.go); rehttp v1.4.0 [rehttp.go](https://github.com/PuerkitoBio/rehttp/blob/v1.4.0/rehttp.go), RetryMaxRetries and RoundTrip/body/drain/cancel. Source/test assertions do not establish client events or Q2 counts. |
+| SDK1 request/token path | v1.48.0 [management.go](https://github.com/auth0/go-auth0/blob/v1.48.0/management/management.go), [management_option.go](https://github.com/auth0/go-auth0/blob/v1.48.0/management/management_option.go), [management_request.go](https://github.com/auth0/go-auth0/blob/v1.48.0/management/management_request.go), [internal/client/client.go](https://github.com/auth0/go-auth0/blob/v1.48.0/internal/client/client.go); provider [client CRUD](https://github.com/auth0/terraform-provider-auth0/blob/v1.56.0/internal/auth0/client/resource.go) and [credentials CRUD](https://github.com/auth0/terraform-provider-auth0/blob/v1.56.0/internal/auth0/client/resource_credentials.go): selected GetAPI route, NewRequest/Do, static-token wrapping and separate token source; no supported observer attachment. |
+| SDK3 request/token path | v3.3.0 [management constructor](https://github.com/auth0/go-auth0/blob/v3.3.0/management/client/management.go), [core options](https://github.com/auth0/go-auth0/blob/v3.3.0/management/core/request_option.go), [public options](https://github.com/auth0/go-auth0/blob/v3.3.0/management/option/request_option.go), [caller.go](https://github.com/auth0/go-auth0/blob/v3.3.0/management/internal/caller.go), [retrier.go](https://github.com/auth0/go-auth0/blob/v3.3.0/management/internal/retrier.go): constructor's three Do attempts versus retrier default, context/body reset, non-interruptible sleep, jitter and independent token source; future path only. |
+| OAUTH | v0.36.0 [clientcredentials.go](https://github.com/golang/oauth2/blob/v0.36.0/clientcredentials/clientcredentials.go), [internal/token.go](https://github.com/golang/oauth2/blob/v0.36.0/internal/token.go), [internal/transport.go](https://github.com/golang/oauth2/blob/v0.36.0/internal/transport.go), [transport.go](https://github.com/golang/oauth2/blob/v0.36.0/transport.go): cached token/style, Basic/parameter probe, ContextClient default and Bearer base wrapping; no inheritance of provider retry/capture guarantees. |
+
+Public raw-text source reads are separate from package acquisition. A guessed
+SDK3 internal/client.go locator returned 404; the directory listing and actual
+caller.go supplied the call owner. That failed locator is not evidence of
+absence. No upstream test, TLS path, Linux isolation or client observer was
+executed. The prior Section 10 execution/format/scope record is preserved;
+the original observation-readiness conclusion alone is superseded.
+
+This reconciliation is a two-existing-file material change: this contract and
+a compact append-only AGENTS relationship, with the original AGENTS bytes
+preserved. All G17X/G17Y and executable/test/HCL/lock/config/dependency/Environment
+blobs remain protected. Its local-only branch is
+codex/auth0-synthetic-request-observation-contract; material title is
+`docs: reconcile synthetic Auth0 request observation contract`, sole parent
+the reconciliation B in Section 1. Only after its first main-only/no-follow-tags
+push and native/direct/GitHub readback may PROJECT_HANDOFF and milestone_history
+record actual material identity/checks/push and Outcome C, in the sole-child
+status commit `docs: record synthetic Auth0 observation contract push status`.
+The second main-only push/readback completes this delivery contract; no third
+commit, remote feature, PR, tag or Release is authorized. These sentences
+specify delivery, not its future success; actual facts belong to status/final
+readback. No future proof root or seven-day retention period begins here.
+
+After independent post-delivery closure/readiness review, the only minimum
+decision gap is an admissible complete client event source within the unchanged
+contract, or explicit approval to design an alternative with precisely changed
+binary/tool/security/evidence boundaries. Section 3.3 records the bounded
+alternatives and their missing approvals; none is selected for execution.
+Server-received-only acceptance, deleting attempted or replacing unknown with
+zero is not an option adopted here. Until that decision closes, Outcome C
+stands; a future implementation may not decide the mechanism while claiming
+Ready. G-PLATFORM/G-PACKAGE/native observation, P0 implementation, complete L3
+and L4 still require their own subsequent authority and evidence. W3, Resend
+and actual backend/credential owners remain separate later decisions.
+No credentials/private logs or successor implementation prompt are requested.
