@@ -580,3 +580,27 @@ Delivery was authorized, but no executable tag or Release contract was part of t
 G17W's implementation record does not close its own independent review.
 Independent post-delivery closure remains required; W2–W9, tenant/IaC/harness/
 BFF work and future implementation prompts stop outside this slice.
+
+## Later independent bounded closure and G17X relationship
+
+The user-supplied independent web review concluded: **Pass — bounded offline
+G17W foundation accepted, with explicitly recorded auxiliary-check and cleanup
+waivers.** It examined GitHub main/commit/compare, source/tests, implementation
+authority, AGENTS rule changes and status records. It identified no blocking
+G17W/G17U/Runtime 1–4 correction and did not rerun Setup, Python, Node, tests,
+CLI or live acceptance. Approval history is supported by supplied Codex reports
+and repository execution records; this later task did not see missing approval
+messages, and Git does not independently prove those conversations.
+
+Both temporary-directory cleanup and final combined static check remain
+**User-waived — NOT PASSED**; artifacts are retained. G17U cleanup remains
+user-owned and unverified. No predecessor external directory was inspected,
+traversed, read or deleted. All preceding implementation/test/warning/waiver/
+governance/history bytes remain intact. This closes only the bounded offline
+foundation, not deployed Action, tenant, browser or hosted acceptance.
+
+[G17X](phase_6g_g17x_auth0_iac_engine_provider_resource_coverage_and_state_secret_contract_freeze.md)
+is the later W2 docs-only planning freeze. It selects exact engine/provider
+pins and a conditional offline-scaffold contract; W3–W9, real credentials,
+resources, deployed-version readback, harness/live acceptance and BFF remain
+separately gated. Full roadmap, Gates and estimates remain unchanged.

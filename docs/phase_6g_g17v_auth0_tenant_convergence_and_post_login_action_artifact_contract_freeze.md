@@ -695,3 +695,16 @@ remains required.
 G17U cleanup was pending at handoff and assigned to the user;
 completion has not been independently verified. G17W neither inspects nor
 cleans the two predecessor external directories.
+
+## Later W2 relationship — G17X planning freeze
+
+[G17X](phase_6g_g17x_auth0_iac_engine_provider_resource_coverage_and_state_secret_contract_freeze.md)
+closes only W2's engine/provider, resource ownership and state/secret planning:
+Terraform 1.15.9 and auth0/auth0 1.56.0, plus an exact single-Action offline
+scaffold candidate requiring separate approval. It records the user-supplied
+bounded independent G17W Pass without rerunning tests or altering either
+User-waived — NOT PASSED activity. Original W1–W9, Action byte/binding contract,
+roadmap, Gates and estimates remain byte-identical. W3–W9 are not started;
+real secret exclusion, deployment identities/settings/backend/custody and the
+bounded Resend exception remain explicit gates. W8 zero-user production
+readiness still precedes BFF freeze, and full 6b follows runtime/React.

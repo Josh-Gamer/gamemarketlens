@@ -3271,3 +3271,16 @@ The user reported repeated policy blocks after upgrading to GPT-6 Astra; this is
 their stated reason, not verified model causation. Runtime evidence, native-Git
 identity/ancestry/read-back, exact delivery scope and independent closure remain
 required. No tool-policy bypass or blanket waiver of substantive gates follows.
+
+## Later G17X IaC planning relationship
+
+[Phase 6G-G17X](docs/phase_6g_g17x_auth0_iac_engine_provider_resource_coverage_and_state_secret_contract_freeze.md)
+closes G17V W2 planning only: Terraform 1.15.9, auth0/auth0 1.56.0, resource
+ownership, complete secret/state pathways and one conditional credential-free
+offline scaffold contract. It records the supplied bounded independent G17W
+Pass; both G17W activities remain User-waived — NOT PASSED. Existing general
+proportional rules and every preceding byte remain unchanged. Real secret
+exclusion, business identities/settings, backend/custody and Resend exception
+approval remain gates; W3–W9 are unstarted. No IaC/runtime/provider execution or
+user-facing authentication follows. Filesystem 30/30, g16v0011, root exports,
+the full roadmap/gates and inherited estimates remain unchanged.
