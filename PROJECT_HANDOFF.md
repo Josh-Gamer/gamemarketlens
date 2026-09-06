@@ -10,6 +10,52 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Maintenance — bounded execution and failure classification
+
+[Evidence record](docs/maintenance_codex_bounded_execution_and_failure_classification.md)
+records the supplied bounded jsdom maintenance Pass, including its documented
+Browserslist/test scope extensions and local timing changes. The independent
+review did not rerun audits, installed scans or tests/build. Approval history
+is supplied-report/repository evidence, not independently witnessed missing
+conversations. The jsdom record's original 410 lines / 52,654 bytes are preserved.
+
+Material M: **18c3a9e089c8ff4c37c4923d36ca69eff5262bd8**.
+Title: `docs: record bounded execution and failure handling`.
+Tree: a95fe403167bc2840ee516aa94271b8b5b11550c.
+Sole parent B: f25457ffcaf686e8afbe83e8773a52dcbdf0b9c9.
+Actual diff: three Markdown paths, +276/-0: AGENTS +58, new record +189,
+jsdom append +29. The exact original proportional rule remains unchanged;
+canonical verifiers, Setup ownership and substantive gates retain authority.
+
+M was directly fast-forwarded into main in its owning primary worktree and
+pushed with one main-only refspec and no-follow-tags. Fresh native fetch,
+direct remote and GitHub read-back matched M at 0/0; all three material blobs,
+modes and full authored UTF-8 contents matched. Initial 21 registered worktrees
+were clean with no checked operation/lock conflict. The local-only feature
+`codex/maintenance-bounded-execution-diagnostics` stays at M.
+
+P1 exact reads/diffs succeeded. P2's synthetic dictionary proved absent=false,
+empty-present=true and after-Remove=false; no real environment or child was
+observed. P3 was unnecessary and not executed; no new temporary root exists.
+Opaque policy root cause and an old-denial command-length cause remain
+unestablished. Old actions/roots were not replayed/touched. G17W's two
+historical User-waived — NOT PASSED activities and jsdom's proportional
+omissions/retained diagnostics remain. Extra final batch/cleanup and all
+product/runtime/provider/browser/regression gates are OMITTED — NOT PASSED.
+
+This is governance/documentation maintenance only: no runtime/test/dependency/
+config/IaC change or new runner. Filesystem 30/30, g16v0011/11 revisions,
+28 root exports/five equality owners and the full roadmap/gates/estimates remain.
+G17X scaffold is unstarted; secret-exclusion, Resend exception, custody/business
+settings, W3–W9, 6a/6b and production zero-user/BFF order remain separate gates.
+Fixed v0.9 tag/Release was read-only verified and unchanged.
+
+This status records completed material first-push/read-back only. It does not
+predict its own SHA, second-push success or independent closure of this new
+maintenance. No successor implementation phase or prompt starts here.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
 ## Maintenance — jsdom test dependency chains
 
 [Maintenance record](docs/maintenance_jsdom_test_dependency_chain_upgrade.md)

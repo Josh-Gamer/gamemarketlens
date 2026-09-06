@@ -29,6 +29,45 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Maintenance — bounded execution and evidence-preserving diagnostics
+
+[Record](../maintenance_codex_bounded_execution_and_failure_classification.md)
+captures governance/documentation maintenance from B
+f25457ffcaf686e8afbe83e8773a52dcbdf0b9c9. Material M is
+**18c3a9e089c8ff4c37c4923d36ca69eff5262bd8**, title
+`docs: record bounded execution and failure handling`, tree
+a95fe403167bc2840ee516aa94271b8b5b11550c, sole parent B.
+Actual scope: three Markdown paths, +276/-0 (AGENTS +58, new record +189,
+jsdom append +29). Original proportional rules and the 410-line/52,654-byte
+jsdom prefix are preserved. The supplied independent jsdom bounded Pass includes
+documented Browserslist/test extensions and local timing changes; it is not
+a fresh audit, installed scan or tests/build acceptance.
+
+M was directly fast-forwarded in main's primary worktree and pushed main-only
+with no-follow-tags. Fresh native/direct/GitHub read-back agreed at M, 0/0;
+three material blobs/modes/full authored contents matched. Initial 21 registered
+worktrees were clean with no checked operation/lock conflict; the local-only
+maintenance branch stays at M. This entry records that first push only,
+without predicting its own SHA, second-push outcome or independent closure.
+
+P1 exact reads/diffs succeeded; P2 synthetic Dictionary presence was
+false -> true for empty -> false after Remove. No real environment/child
+observation occurred. P3 was not executed and no new probe root exists.
+Historical opaque policy cause/command-length attribution remains unknown;
+206, stdin, environment/locator and real test failures remain distinct.
+No old denied action/root was replayed/touched, no new runner was created,
+and historical waivers/retained diagnostics remain. Extra final batch/cleanup
+and product/runtime/provider/browser gates are OMITTED — NOT PASSED.
+
+Runtime/test/dependency/configuration changes: zero. Filesystem 30/30,
+g16v0011/11 revisions, 28 root exports/five equality owners and all inherited
+roadmap/gates/language/estimates remain. G17X scaffold and authentication
+successors are unstarted; fixed v0.9 is read-only preserved. Canonical CLI,
+tracked Setup and G17W child ownership retain substantive safety/acceptance
+requirements. No successor implementation prompt follows.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
 ## Maintenance — jsdom test dependency chain upgrade
 
 [Maintenance record](../maintenance_jsdom_test_dependency_chain_upgrade.md)
