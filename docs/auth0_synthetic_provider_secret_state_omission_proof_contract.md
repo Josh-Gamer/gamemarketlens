@@ -1745,3 +1745,32 @@ execution records nor P0-BB's original profile/commands. Strict P0/G-OBS-CLIENT
 remains blocked; remaining Proof-P1, P2, full L3/L4 and real custody/provisioning
 retain their evidence gates. All prior bytes and complete product roadmap,
 parallel owners, release gates and estimates are preserved.
+
+## 13. Later Phase 6G-G17AB C5 secret-response relationship
+
+[Phase 6G-G17AB](phase_6g_g17ab_auth0_c5_secret_response_variant_exact_contract_freeze.md)
+records the supplied independent **Pass — G17AA bounded C2–C4 delivery and repaired
+source/contract closure**, combined with repository-recorded final repair-v5
+acceptance. It preserves the exact LC2 amendment, completed-inspection cache,
+checkpoint/registry reconciliation and pre-settlement/final-ledger separation.
+The review did not rerun tests/native or reverify private hashes/platform/custody;
+G17AB likewise executes none. The five failed grants remain Invalid/quarantined.
+Earlier README pending-review language is historical; its bytes remain unchanged.
+
+G17AB freezes one finite C5 candidate under secret_response_c5_blackbox_v1:
+nonempty control, missing, null and empty each traverse a real fresh bootstrap,
+marked normal refresh, refresh-only and marker-advance update. Thirteen selected
+response positions per case preserve distinct raw wire evidence; ID-only SELECTs
+are checked separately and never count as injected missing fields. Exact future
+commands/state/artifacts/observation, closed schemas, nine existing owners,
+compatibility costs, independent future grant and conservative settlement are
+specified there. Candidate readiness requires separate implementation approval and
+unexecuted platform/native/omission acceptance; no successor phase is assigned.
+
+The original 34-row matrix and all prior bytes remain intact. C2–C4 stays accepted
+within G17AA bounds; C5 runtime is unapproved/unimplemented/not_started. Strict
+P0/G-OBS-CLIENT remains blocked. Remaining Proof-P1/P2, full L3, independent L4,
+real credentials/custody, W3–W8 before BFF/React, data/lifecycle/migration/sources/
+hosting, complete product tiers/Gates1–6 and unchanged inherited estimates remain
+explicitly owned in G17AB. No old grant, private evidence or real resource is
+accessed, and no execution permission is created by this later relationship.

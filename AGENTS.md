@@ -3414,3 +3414,21 @@ Original strict P0 remains blocked; remaining Proof-P1/P2/L3/L4, real custody,
 full roadmap/gates/estimates and filesystem30/30 remain unchanged. Every prior
 byte, contributor/proportional/tool rule, historical waiver and command is
 preserved; this relationship creates no execution permission.
+
+## Later Phase 6G-G17AB C5 secret-response contract relationship
+
+[Phase 6G-G17AB](docs/phase_6g_g17ab_auth0_c5_secret_response_variant_exact_contract_freeze.md)
+accepts the supplied independent G17AA bounded C2–C4 source/contract closure Pass,
+with repository-recorded repair-v5 acceptance and historical failures/provenance
+preserved. It freezes only the separately approvable C5 secret-response candidate:
+four fixed fresh-to-marked nonempty/missing/null/empty chains, exact response
+positions, commands, artifacts, observation, closed schemas, future grant/caps,
+settlement and nine existing future owners. G17AB is docs-only; C5 runtime/native
+remains unapproved, unimplemented and not started. Historical tests/private evidence
+are not rerun or reverified. The accepted proof README remains unchanged.
+The complete 34-row Proof-P1/P2/L3/L4 responsibility register, real custody, full
+Model H Minimum/Preferred/Post-v1.0 roadmap, parallel owners, Gates1–6 and inherited
+estimates remain in the new subordinate authority. Product stays filesystem30/30;
+no authentication/data/hosted composition, credential/resource action, grant or
+successor phase starts. Every preceding byte, contributor/tool/proportional rule,
+historical waiver and cleanup disposition is preserved.
