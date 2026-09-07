@@ -29,7 +29,82 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
-## P0-BB — Isolated Release-Binary Black-Box Omission Evidence
+## P0-BB Bounded Closure Correction — Budget and Artifact Recovery
+
+2026-09-07. Approved F1/F2 implementation correction, regression/native
+acceptance and direct fast-forward delivery; no P1, successor phase or
+evidence-scope rebaseline.
+[Complete correction record](../../infrastructure/auth0_synthetic_proof/README.md).
+[Localized contract correction](../auth0_synthetic_provider_secret_state_omission_proof_contract.md).
+
+M: **4f5adcd449406489417554267068e391a70da815**.
+Title: `fix: close Auth0 proof budget and artifact recovery gaps`.
+Tree: a49cda0931f506d7009e7c09d4e10f9afe753028.
+Sole parent / B: 707699b9d8b96a20781926b1c558c34499f0558d.
+Ten existing material paths, +1316/-122; zero new files, 803 other blobs/modes
+preserved. Eight Python execution bytes and unchanged HCL/lock match M.
+The README's later result-only update retains both identities privately.
+
+F1's successful-termination/uncertain-count regression and F2's independent
+tmpfs policy regression were reproduced. The fixed grant persists run/source/
+evidence identity, in-flight reservations, exact observed counts, conservative
+consumption and unknowns before launch. Stable lock/atomic snapshot persistence,
+crash/reopen/duplicate/lost-effect delivery and write/flush/fsync/rename failures
+are covered. Unexpected failure blocks admission regardless of reap.
+Verified completion requires all originals/events/counts/processes and durable
+run/summary. No automated replay or credit renewal was added.
+
+Fresh outputs/tmp and outputs/shm back absolute /tmp and /dev/shm. Q0 validates
+identity/permissions and read-only ordinary directories; Q3's exact no-provider
+positive is separate from normal output; Q4 retains abnormal-exit originals.
+Canonical inventory after namespace termination plus exact declared-input
+identity rejects unknown files, changes, links and size/format gaps.
+
+Eight-file format/lint/strict mypy passed; full two-owner discovery passed
+55 tests in 1.221 seconds. Standalone native Q3 passed before provider execution.
+The sole correction public run returned 0 in 47.168 seconds, stderr zero.
+Q0/Q3 and four Q4 outer controls passed; Q4 targets remain Invalid/2.
+Q1 plan 2/apply 0 and all ten commands passed; Q2 plan 2/apply 1 proved
+certificate rejection before 15 seconds. Nine suite namespaces plus one
+standalone control were fully owned/reaped; all four abnormal-exit files remain.
+
+Exact native counts: received 6, TLS connections 5, TLS failures 4, effects 3,
+additional 0, reconciliation 0, IPC 21. Limits remain 64/96/16/3/8/8 and
+64 IPC per suite. Grant verified_complete has zero reservations, consumption
+equal to those observations and no required budget unknowns. Client fields
+remain null/not_observed_by_design and client_gate not_claimed.
+Metadata: 351 entries / 2,881,773 bytes, eight optional absences; 195 input-
+identity entries, one declared Q3 tmp positive, zero normal-output matches.
+
+First main-only push/readback completed at M, with native main/origin/main/
+FETCH_HEAD/direct/GitHub SHA/title/tree/sole-parent agreement, clean primary
+and material trees and 0/0 main divergence. The local-only correction branch
+remains M. Actual registered worktrees: 27; unrelated trees clean and no
+operation/lock conflict. No remote feature, PR, tag or Release was created.
+This record reports completed first-push facts only, not its own future identity
+or a second-push/independent closure prediction.
+
+User-confirmed predecessor approvals cover WSL2/tool preparation, additional
+investigation/trials, owned tracing, exact mirror exception and effects 3->6->9.
+Historical fourteen runs remain twelve Invalid/2 and two exit0, including
+45.872-second/41-test final acceptance and 18/15/12/9 aggregate observations.
+Their old 9/9 effects were not reset; old ledger/raw evidence was not reread.
+Existing qualified tools/bundle were revalidated; no acquisition or host change.
+Josh-Gamer retains private new evidence 0700/0600 for seven days after
+independent review; failure extensions need explicit custodian decision.
+
+Product filesystem30/30, eleven revisions, 28 authentication exports/five
+equality owners and all uncomposed boundaries remain unchanged. Strict P0,
+P1/P2/L3/L4, W3 + unapproved Resend exception + full omission/custody/backend
+gates -> W4 -> W5 -> W6 -> W7 6a -> W8 -> separate BFF -> React -> 6b,
+parallel owners, Gates 1-6, support/language/estimates are preserved.
+Backend full pytest/CLI, frontend/WebExtension, Windows G17Y, real DB/browser/
+live gates: **OMITTED — NOT PASSED**. Stop for independent closure/readiness
+review; no independent closure or P1 readiness is claimed.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## Historical P0-BB — Isolated Release-Binary Black-Box Omission Evidence
 
 2026-09-07. Approved implementation and bounded native acceptance, using the
 descriptive P0-BB name without a successor phase number.

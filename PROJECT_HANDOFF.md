@@ -10,7 +10,93 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
-## P0-BB — Isolated Release-Binary Black-Box Omission Evidence
+## P0-BB Bounded Closure Correction — Budget and Artifact Recovery
+
+2026-09-07. Approved bounded implementation correction, regression/native
+acceptance and direct fast-forward delivery. This is neither P1 nor a successor
+phase or evidence-scope rebaseline. The user confirmed all predecessor
+additional approvals: existing WSL2/tool preparation, investigation/trials,
+narrow owned tracing, exact read-only mirror symlink and effects 3 -> 6 -> 9.
+That confirmation does not claim a web rerun of historical execution.
+
+Material M: **4f5adcd449406489417554267068e391a70da815**.
+Title: `fix: close Auth0 proof budget and artifact recovery gaps`.
+Tree: a49cda0931f506d7009e7c09d4e10f9afe753028.
+Sole parent / approved B: 707699b9d8b96a20781926b1c558c34499f0558d.
+Exactly ten existing material paths, +1316/-122, zero added files.
+All 803 other tracked blobs/modes remain unchanged, including HCL/lock,
+AGENTS, infrastructure/auth0, backend/frontend/WebExtension and configuration.
+
+F1 and F2 were reproduced before repair. Durable grant-bound in-flight
+reservation precedes any namespace; stable lock plus atomic/fsynced snapshots
+survive replacement, process exit and incomplete delivery. Unexpected failure
+retains reservation/unknowns and refuses readmission even after successful reap.
+Only complete event/original/count/lifetime reconciliation and durable final
+run/summary permit verified_complete. No automatic retry, recovery or credit
+renewal exists. Actual observed counts, conservative consumption, reservation
+and unknown totals remain separate.
+
+Absolute /tmp and TMPDIR share retained outputs/tmp; /dev/shm shares outputs/shm.
+Fresh ownership/mode/alias checks precede launch. Canonical backing is scanned
+after namespace termination. Exact declared-input path/hash identity is separate
+from omission; unknown input changes and ordinary output links/format/size gaps
+reject. Only the predeclared no-provider Q3 temporary positive is unsafe.
+
+Final eight-file format/lint/strict mypy passed; full two-owner discovery passed
+55 tests. A standalone no-provider native Q3 control passed before provider
+execution. The correction's sole public Q0-Q4 run returned 0 in 47.168 seconds,
+with zero stderr. Q0/Q3 and four Q4 outer controls passed; Q4 targets remain
+Invalid/2 with exact fault detection and full SIGKILL/reap. Q1 completed ten
+commands, plan 2/apply 0; Q2 plan 2/apply 1 proved real certificate rejection
+before 15 seconds. Nine suite namespaces plus one prior no-provider control
+were owned and reaped. No unexpected native failure or repeated apply occurred.
+
+The independent correction grant records received 6/64, TLS 5/96, TLS failures
+4/16, effects 3/3, additional 0/8, reconciliation 0/8 and IPC 21/64 per suite.
+It is verified_complete: all reservations zero, exact consumption equal to
+observations and no unknown required budget totals. Client attempted/retries/
+redirects/internal stages remain null/not_observed_by_design, gate not_claimed.
+Metadata has 351 entries, eight optional absences and 2,881,773 bytes; 195 entries
+are input identity checks. One declared Q3 /tmp positive and zero normal-output
+matches; every backing pair and all four abnormal-exit files remain.
+Executed eight Python/HCL/lock bytes match M; the non-executable README records
+actual results afterward with both hashes retained.
+
+The first main-only push and fresh native/direct/GitHub readback completed at M:
+main/origin/main/FETCH_HEAD/direct/GitHub SHA, title, tree and sole parent agree;
+primary and material worktrees are clean, main is 0/0. The local-only
+`codex/auth0-p0bb-budget-artifact-closure-correction` branch stays at M.
+There were 27 actual registered worktrees; unrelated worktrees were clean,
+with no operation/lock conflict. No remote feature, PR, tag or Release was made.
+This status records only those completed first-push facts; it does not predict
+its own commit or second-push result.
+
+All fourteen predecessor runs (twelve Invalid/2, two exit0), final historical
+45.872-second/41-test acceptance and 18/15/12/9 totals remain separate.
+Old 9/9 effects are consumed; old evidence and ledger were not reread or changed.
+Existing qualified tools/bundle were revalidated and reused; acquisition was
+zero. New raw evidence remains private under Josh-Gamer custody, 0700/0600,
+for seven days after independent review; failure extensions need an explicit
+custodian decision. No upload, destroy, background deletion or old-root cleanup.
+
+Product remains filesystem 30/30, eleven revisions g16b0001 -> g16v0011,
+28 authentication exports/five equality owners, with foundations uncomposed.
+Original strict P0/G-OBS-CLIENT, P1/P2, complete L3/L4 and real provisioning
+remain open. W3 + unapproved Resend exception + full omission/custody/backend
+gates -> W4 -> W5 -> W6 -> W7 provider-only 6a -> W8 -> separate BFF
+freeze/runtime -> React -> 6b is unchanged. Independent persistence/migration,
+AuthDB-4/lifecycle, selected sources, hosted recovery, compatibility/formative,
+Gates 1-6, language/support matrices and inherited estimates remain as recorded.
+Backend full pytest/CLI, frontend/WebExtension, Windows G17Y, real DB/browser/
+live gates are **OMITTED — NOT PASSED**. No independent post-delivery closure
+is claimed; stop for independent closure/readiness review, without starting P1.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+Correction details: [implementation and acceptance](infrastructure/auth0_synthetic_proof/README.md);
+[governing contract](docs/auth0_synthetic_provider_secret_state_omission_proof_contract.md).
+
+## Historical P0-BB — Isolated Release-Binary Black-Box Omission Evidence
 
 2026-09-07. Approved implementation and bounded native acceptance, using the
 descriptive P0-BB name without a successor phase number.
