@@ -24,6 +24,7 @@ from contract import (
     TF_VERSION,
     Invalid,
     Record,
+    encode,
     integer,
     mapping,
     require,
@@ -107,6 +108,149 @@ MP: TypeAlias = (
 )
 
 
+def c5_response_observation(
+    checkpoint: str,
+    ordinal: int,
+    request_ref: str,
+    raw: bytes,
+    canaries: dict[str, str],
+) -> Record:
+    """Reparse one retained response, including its exact channel and position."""
+    from contract import C5_VARIANTS, C5_WINDOWS, c5_command, encode
+    from synthetic_api import CREATE
+
+    row = c5_command(checkpoint)
+    window = C5_WINDOWS.get(checkpoint, ())
+    require(type(ordinal) is int and 1 <= ordinal <= len(window), "c5_response_ordinal")
+    require(
+        set(canaries) == {"token", "initial_secret", "login_v1", "login_v2"}
+        and len(set(canaries.values())) == 4
+        and all(
+            re.fullmatch("gmi_" + name + "_[0-9a-f]{48}", value) is not None
+            for name, value in canaries.items()
+        ),
+        "c5_response_canaries",
+    )
+    step = window[ordinal - 1]
+    prior = sum(
+        len(value)
+        for key, value in C5_WINDOWS.items()
+        if key.startswith(row.case_id + "_")
+        and list(C5_WINDOWS).index(key) < list(C5_WINDOWS).index(checkpoint)
+    )
+    number = prior + ordinal
+    require(request_ref == "request-" + str(number), "c5_response_request_identity")
+    revisions: tuple[int, ...]
+    owners: tuple[str, ...]
+    if row.stage == "B":
+        revisions = (1, 1, 1, 2, 3, 3)
+        owners = (
+            "client_create",
+            "client_read",
+            "credentials_select",
+            "credentials_method",
+            "credentials_secret",
+            "credentials_read",
+        )
+    elif row.command == "plan":
+        revisions = (3, 3)
+        owners = ("client_read", "credentials_read")
+    else:
+        revisions = (3, 4, 4)
+        owners = ("credentials_select", "credentials_secret", "credentials_read")
+    revision = revisions[ordinal - 1]
+    selected = step == "SELECT"
+    variant = "not_applicable" if selected else C5_VARIANTS[row.case_id]
+    channel = "G" if revision < 3 else "V1" if revision == 3 else "V2"
+    channel_key = {"G": "initial_secret", "V1": "login_v1", "V2": "login_v2"}[channel]
+    expected: Record = {"client_id": "gmi-synthetic-client"}
+    if not selected:
+        expected.update(CREATE)
+        expected["token_endpoint_auth_method"] = (
+            "client_secret_post" if revision == 1 else "client_secret_basic"
+        )
+        if variant != "missing":
+            expected["client_secret"] = (
+                canaries[channel_key]
+                if variant == "nonempty"
+                else None
+                if variant == "null"
+                else ""
+            )
+    head, separator, body = raw.partition(b"\r\n\r\n")
+    require(bool(separator) and len(raw) <= 65536, "c5_response_wire_shape")
+    status = 201 if step == "CREATE" else 200
+    require(
+        head
+        == (
+            f"HTTP/1.1 {status} OK\r\nContent-Type: application/json\r\n"
+            f"Content-Length: {len(body)}"
+        ).encode("ascii"),
+        "c5_response_headers",
+    )
+    value = mapping(strict_json(body))
+    require(encode(value) == encode(expected), "c5_wire_variant_mismatch")
+    return {
+        "checkpoint_id": checkpoint,
+        "ordinal": ordinal,
+        "owner": owners[ordinal - 1],
+        "request_ref": request_ref,
+        "response_path": row.case_id + "/inputs/response-" + str(number) + ".http",
+        "response_sha256": sha256(raw),
+        "response_bytes": len(raw),
+        "variant": variant,
+        "field_present": "client_secret" in value,
+        "field_type": "absent"
+        if "client_secret" not in value
+        else "null"
+        if value["client_secret"] is None
+        else "string",
+        "value_channel": channel if variant == "nonempty" else None,
+        "service_revision": revision,
+    }
+
+
+def verify_c5_responses(
+    inputs: Path,
+    checkpoint: str,
+    observations: list[JSON],
+    canaries: dict[str, str],
+    *,
+    complete: bool = True,
+) -> list[JSON]:
+    """Resolve originals independently, including an explicitly stopped prefix."""
+    from contract import c5_command, relative_path, validate_c5_response_metadata
+
+    row = c5_command(checkpoint)
+    validate_c5_response_metadata(observations, checkpoint, complete=complete)
+    result: list[JSON] = []
+    for ordinal, item in enumerate(observations, 1):
+        observation = mapping(item)
+        path = relative_path(observation.get("response_path"))
+        prefix = row.case_id + "/inputs/"
+        require(path.startswith(prefix), "c5_response_case_path")
+        original = inputs / path.removeprefix(prefix)
+        info = original.lstat()
+        require(
+            stat.S_ISREG(info.st_mode)
+            and not original.is_symlink()
+            and info.st_nlink == 1
+            and info.st_uid == os.getuid()
+            and stat.S_IMODE(info.st_mode) == 0o600
+            and info.st_size <= 65536,
+            "c5_response_original_identity",
+        )
+        raw = original.read_bytes()
+        expected = c5_response_observation(
+            checkpoint, ordinal, string(observation.get("request_ref")), raw, canaries
+        )
+        require(
+            encode(observation) == encode(expected), "c5_response_metadata_mismatch"
+        )
+        result.append(expected)
+    return result
+
+
 @dataclass
 class Cursor:
     data: bytes
@@ -149,6 +293,27 @@ class Scanner:
     case_bytes: int = 0
     inspected: set[tuple[bytes, int]] = field(default_factory=set, repr=False)
     inspected_bytes: int = 0
+    patterns: tuple[tuple[str, bytes, bytes, bytes], ...] = field(
+        init=False, repr=False
+    )
+    minimum_pattern_bytes: int = field(init=False, repr=False)
+
+    def __post_init__(self) -> None:
+        # Fixed search needles are not decoded-artifact results. Each artifact
+        # still receives independent inspection, accounting and match reporting.
+        self.canaries = dict(self.canaries)
+        self.patterns = tuple(
+            (
+                label,
+                canary.encode("ascii"),
+                canary.encode("utf-16-le"),
+                canary.encode("utf-16-be"),
+            )
+            for label, canary in self.canaries.items()
+        )
+        self.minimum_pattern_bytes = min(
+            (len(pattern[1]) for pattern in self.patterns), default=0
+        )
 
     def tick(self, depth: int = 0) -> None:
         self.nodes += 1
@@ -177,11 +342,10 @@ class Scanner:
 
     def inspect_uncached(self, data: bytes, layer: int) -> None:
         self.tick()
-        for label, canary in self.canaries.items():
-            raw = canary.encode("ascii")
-            patterns = (raw, canary.encode("utf-16-le"), canary.encode("utf-16-be"))
-            if any(pattern in data for pattern in patterns):
-                self.matches.add(label)
+        if len(data) >= self.minimum_pattern_bytes:
+            for label, raw, little_endian, big_endian in self.patterns:
+                if raw in data or little_endian in data or big_endian in data:
+                    self.matches.add(label)
         if layer == 2:
             return
         # Candidate extraction is bounded; only the frozen encodings are admitted.
@@ -699,16 +863,30 @@ def copy_checkpoint_outputs(
     scanner: Scanner,
     bundle: Path,
     required: set[str],
+    *,
+    c5_case: str | None = None,
+    operation_failed: bool = False,
 ) -> tuple[list[JSON], int]:
-    """Exclusively retain all frozen originals outside the writable case mount."""
+    """Retain every frozen original; C5 failures retain recovery outputs too."""
     from contract import (
+        C5_CASES,
+        C5_CHECKPOINT_IDS,
         CHECKPOINT_IDS,
         EXECUTABLE_HASHES,
+        choice,
         relative_path,
         sync_directory,
     )
     from isolation import write_private
 
+    first_apply = "LC1_apply"
+    if c5_case is not None:
+        choice(c5_case, C5_CASES)
+        CHECKPOINT_IDS = tuple(
+            item for item in C5_CHECKPOINT_IDS if item.startswith(c5_case)
+        )
+        first_apply = c5_case + "_B_apply"
+    require(not operation_failed or c5_case is not None, "snapshot_failure_profile")
     require(
         checkpoint in CHECKPOINT_IDS
         and not destination.exists()
@@ -826,8 +1004,9 @@ def copy_checkpoint_outputs(
                 require(total <= 134217728, "snapshot_size_limit")
                 if name == "work/terraform.tfstate" and not raw:
                     require(
-                        CHECKPOINT_IDS.index(checkpoint)
-                        < CHECKPOINT_IDS.index("LC1_apply"),
+                        operation_failed
+                        or CHECKPOINT_IDS.index(checkpoint)
+                        < CHECKPOINT_IDS.index(first_apply),
                         "snapshot_empty_state_context",
                     )
                     record = {
@@ -842,19 +1021,27 @@ def copy_checkpoint_outputs(
                     }
                 else:
                     record = scanner.artifact(copy)
-                    if original.parent.parent.name == "capture" and original.name in {
-                        command + ".stdout"
-                        for command in (
-                            "version",
-                            "schema",
-                            "show_plan",
-                            "show_state",
-                            "output",
-                        )
-                    }:
+                    if (
+                        not operation_failed
+                        and original.parent.parent.name == "capture"
+                        and original.name
+                        in {
+                            command + ".stdout"
+                            for command in (
+                                "version",
+                                "schema",
+                                "show_plan",
+                                "show_state",
+                                "output",
+                            )
+                        }
+                    ):
                         scanner.json(raw)
                     record["expected"] = name in required
-                if original.name in ("errored.tfstate", "crash.log"):
+                if not operation_failed and original.name in (
+                    "errored.tfstate",
+                    "crash.log",
+                ):
                     raise Invalid("unexpected_lifecycle_recovery_artifact")
             record.update(
                 {
@@ -915,13 +1102,24 @@ def copy_checkpoint_outputs(
     return metadata, total
 
 
-def verify_registry(root: Path, raw: JSON, case_id: str) -> Record:
-    """Validate complete v2 input identity against the producer-owned originals."""
-    from contract import CHECKPOINT_IDS, REGISTRY_SCHEMA, choice, digest, relative_path
+def verify_registry(root: Path, raw: JSON, case_id: str, *, c5: bool = False) -> Record:
+    """Validate the explicitly selected registry against producer-owned originals."""
+    from contract import (
+        C5_CASES,
+        C5_CHECKPOINT_IDS,
+        C5_REGISTRY_SCHEMA,
+        CHECKPOINT_IDS,
+        REGISTRY_SCHEMA,
+        choice,
+        digest,
+        relative_path,
+    )
     from isolation import input_role
 
+    require(c5 or case_id not in C5_CASES, "registry_case_profile")
     registry = mapping(raw, ("schema", "entries"))
-    require(registry["schema"] == REGISTRY_SCHEMA, "registry_schema")
+    schema = C5_REGISTRY_SCHEMA if c5 else REGISTRY_SCHEMA
+    require(registry["schema"] == schema, "registry_schema")
     entries = sequence(registry["entries"])
     require(len(entries) <= 4096, "registry_entry_limit")
     declared: Record = {}
@@ -941,9 +1139,14 @@ def verify_registry(root: Path, raw: JSON, case_id: str) -> Record:
         kind = choice(entry["type"], ("file", "directory"))
         size = integer(entry["bytes"])
         checkpoint = entry["checkpoint_id"]
-        if case_id == "LC":
+        if case_id == "LC" or (c5 and case_id in C5_CASES):
+            checkpoints = (
+                tuple(item for item in C5_CHECKPOINT_IDS if item.startswith(case_id))
+                if case_id in C5_CASES
+                else CHECKPOINT_IDS
+            )
             if checkpoint is not None:
-                choice(checkpoint, CHECKPOINT_IDS)
+                choice(checkpoint, checkpoints)
             if name.startswith("checkpoints/"):
                 require(name.split("/")[1] == checkpoint, "registry_checkpoint_path")
         else:
@@ -961,13 +1164,14 @@ def verify_registry(root: Path, raw: JSON, case_id: str) -> Record:
     return registry
 
 
-def registry_extends(previous: Record, current: Record) -> None:
-    from contract import REGISTRY_SCHEMA, relative_path
+def registry_extends(previous: Record, current: Record, *, c5: bool = False) -> None:
+    from contract import C5_REGISTRY_SCHEMA, REGISTRY_SCHEMA, relative_path
 
     generations: list[Record] = []
+    schema = C5_REGISTRY_SCHEMA if c5 else REGISTRY_SCHEMA
     for raw in (previous, current):
         registry = mapping(raw, ("schema", "entries"))
-        require(registry["schema"] == REGISTRY_SCHEMA, "registry_generation_schema")
+        require(registry["schema"] == schema, "registry_generation_schema")
         entries = sequence(registry["entries"])
         require(len(entries) <= 4096, "registry_generation_limit")
         indexed: Record = {}
@@ -1085,13 +1289,26 @@ def state_binding(path: Path, *, allow_empty: bool = False) -> Record:
 
 
 def validate_lifecycle_drift(raw: JSON, stage: str) -> None:
-    """Allow only the separately approved nine-field LC2 null normalization."""
+    """Keep the historical LC2-only normalization boundary."""
+    _validate_collection_drift(raw, stage == "LC2")
+
+
+def validate_c5_drift(raw: JSON, stage: str) -> None:
+    """The selected C5 N comparison permits only the same exact nine-field delta."""
+    from contract import c5_input
+
+    c5_input(stage)
+    _validate_collection_drift(raw, stage == "N")
+
+
+def _validate_collection_drift(raw: JSON, allowed: bool) -> None:
+    """Validate the complete nine-field delta without relaxing other fields."""
     from contract import RESOURCE_ADDRESSES, encode
 
     drift = sequence(raw)
     if not drift:
         return
-    require(stage == "LC2" and len(drift) == 1, "lifecycle_unapproved_drift")
+    require(allowed and len(drift) == 1, "lifecycle_unapproved_drift")
     item = mapping(
         drift[0], ("address", "mode", "type", "name", "provider_name", "change")
     )
@@ -1242,14 +1459,113 @@ def lifecycle_plan_document(raw: bytes, stage: str) -> None:
             )
 
 
+def c5_plan_document(raw: bytes, stage: str) -> None:
+    """Enforce the four fixed C5 plan contracts against complete Terraform JSON."""
+    from contract import RESOURCE_ADDRESSES, c5_input
+
+    _, marker = c5_input(stage)
+    document = mapping(strict_json(raw))
+    require(
+        document.get("terraform_version") == TF_VERSION
+        and document.get("complete") is True
+        and document.get("errored") is False
+        and document.get("deferred_changes", []) == []
+        and document.get("output_changes", {}) == {},
+        "c5_complete_plan",
+    )
+    validate_c5_drift(document.get("resource_drift", []), stage)
+    planned = mapping(document.get("planned_values"))
+    require(planned.get("outputs", {}) == {}, "c5_planned_outputs")
+    root = mapping(planned.get("root_module"))
+    changes = sequence(document.get("resource_changes", []))
+    if stage == "R":
+        require(not changes and root == {}, "c5_refresh_only_changes")
+        c5_state_document(encode(document.get("prior_state")), stage)
+        return
+    actions: Record = {}
+    for raw_change in changes:
+        change = mapping(raw_change)
+        address = string(change.get("address"))
+        require(
+            address in RESOURCE_ADDRESSES
+            and address not in actions
+            and change.get("mode") == "managed"
+            and change.get("provider_name") == "registry.terraform.io/auth0/auth0",
+            "c5_plan_resource",
+        )
+        detail = mapping(change.get("change"))
+        require(
+            "importing" not in detail
+            and "deposed" not in change
+            and detail.get("replace_paths", []) == [],
+            "c5_plan_import_or_replacement",
+        )
+        if stage == "N":
+            require(
+                detail.get("after_unknown", {}) == {}
+                and encode(detail.get("before")) == encode(detail.get("after")),
+                "c5_normal_plan_not_noop",
+            )
+        actions[address] = detail.get("actions")
+        if address == RESOURCE_ADDRESSES[1]:
+            after = mapping(detail.get("after"))
+            require(
+                integer(after.get("client_secret_wo_version"), 1) == marker
+                and after.get("client_id") in (None, "gmi-synthetic-client")
+                and after.get("authentication_method") == "client_secret_basic",
+                "c5_planned_credentials",
+            )
+            if stage == "U":
+                before = mapping(detail.get("before"))
+                require(
+                    integer(before.get("client_secret_wo_version"), 1) == 1,
+                    "c5_update_before_marker",
+                )
+                expected_after = dict(before)
+                expected_after["client_secret_wo_version"] = 2
+                require(
+                    encode(expected_after) == encode(after),
+                    "c5_update_marker_only",
+                )
+    expected: Record = {
+        RESOURCE_ADDRESSES[0]: ["create" if stage == "B" else "no-op"],
+        RESOURCE_ADDRESSES[1]: [
+            "create" if stage == "B" else "update" if stage == "U" else "no-op"
+        ],
+    }
+    require(encode(actions) == encode(expected), "c5_plan_actions")
+    resources = sequence(root.get("resources"))
+    require(len(resources) == 2 and not root.get("child_modules"), "c5_planned_scope")
+    seen: set[str] = set()
+    for raw_resource in resources:
+        resource = mapping(raw_resource)
+        address = string(resource.get("address"))
+        require(
+            address in RESOURCE_ADDRESSES and address not in seen,
+            "c5_planned_address",
+        )
+        seen.add(address)
+        if address == RESOURCE_ADDRESSES[1]:
+            require(
+                integer(
+                    mapping(resource.get("values")).get("client_secret_wo_version"),
+                    1,
+                )
+                == marker,
+                "c5_planned_marker",
+            )
+
+
 def bind_saved_lifecycle_apply(
     path: Path,
     raw: JSON,
     binding: Record,
     state: Record,
     stage: str,
+    *,
+    c5_case: str | None = None,
 ) -> Record:
-    """Consume exactly one unchanged stage plan with its recorded live inputs."""
+    """Consume one unchanged source-owned plan with its recorded live inputs."""
     from contract import (
         LIFECYCLE_COMMANDS,
         digest,
@@ -1269,16 +1585,23 @@ def bind_saved_lifecycle_apply(
             "never_consumable",
         ),
     )
-    validate_input_binding(binding, stage)
-    identity = validate_input_binding(plan["input_binding"], stage)
+    from contract import C5_CASES, C5_COMMANDS, choice
+
+    if c5_case is not None:
+        choice(c5_case, C5_CASES)
+    validate_input_binding(binding, stage, c5=c5_case is not None)
+    identity = validate_input_binding(
+        plan["input_binding"], stage, c5=c5_case is not None
+    )
     validate_state_binding(state)
     validate_state_binding(plan["state"])
+    commands = (
+        tuple(item for item in C5_COMMANDS if item.case_id == c5_case)
+        if c5_case is not None
+        else LIFECYCLE_COMMANDS
+    )
     row = next(
-        (
-            item
-            for item in LIFECYCLE_COMMANDS
-            if item.stage == stage and item.command == "apply"
-        ),
+        (item for item in commands if item.stage == stage and item.command == "apply"),
         None,
     )
     require(row is not None, "lifecycle_stage_has_no_apply")
@@ -1311,10 +1634,29 @@ def bind_saved_lifecycle_apply(
     return plan
 
 
-def lifecycle_state_document(raw: bytes, stage: str) -> None:
-    from contract import RESOURCE_ADDRESSES, lifecycle_input
+def bind_saved_c5_apply(
+    path: Path, raw: JSON, binding: Record, state: Record, stage: str, case: str
+) -> Record:
+    """Bind the C5 source-owned saved apply through the shared single-use owner."""
+    return bind_saved_lifecycle_apply(path, raw, binding, state, stage, c5_case=case)
 
-    _, marker = lifecycle_input(stage)
+
+def lifecycle_state_document(raw: bytes, stage: str) -> None:
+    from contract import lifecycle_input
+
+    marker = lifecycle_input(stage)[1]
+    _credential_state_document(raw, marker)
+
+
+def c5_state_document(raw: bytes, stage: str) -> None:
+    from contract import c5_input
+
+    _credential_state_document(raw, c5_input(stage)[1])
+
+
+def _credential_state_document(raw: bytes, marker: int) -> None:
+    from contract import RESOURCE_ADDRESSES
+
     document = mapping(strict_json(raw))
     require(
         document.get("terraform_version") == TF_VERSION, "lifecycle_show_state_version"

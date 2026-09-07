@@ -11,6 +11,10 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from typing import TYPE_CHECKING, cast
+
+if TYPE_CHECKING:
+    import contract
 
 
 def _load_sources() -> None:
@@ -858,7 +862,11 @@ class LifecycleArtifactTests(unittest.TestCase):
 
     def test_only_approved_nine_field_lc2_drift_is_accepted(self) -> None:
         import contract as c
-        from artifact_scan import lifecycle_plan_document, validate_lifecycle_drift
+        from artifact_scan import (
+            lifecycle_plan_document,
+            validate_c5_drift,
+            validate_lifecycle_drift,
+        )
 
         before: c.Record = {
             "id": "gmi-synthetic-client",
@@ -920,6 +928,15 @@ class LifecycleArtifactTests(unittest.TestCase):
         }
         original = c.encode(drift)
         validate_lifecycle_drift([drift], "LC2")
+        validate_c5_drift([drift], "N")
+        for c5_stage in c.C5_STAGES:
+            validate_c5_drift([], c5_stage)
+            if c5_stage != "N":
+                with self.assertRaises(c.Invalid):
+                    validate_c5_drift([drift], c5_stage)
+        for invalid_stage in ("LC2", "initial", ""):
+            with self.assertRaises(c.Invalid):
+                validate_c5_drift([], invalid_stage)
         self.assertEqual(c.encode(drift), original)
         for stage in c.LIFECYCLE_STAGES:
             validate_lifecycle_drift([], stage)
@@ -930,6 +947,8 @@ class LifecycleArtifactTests(unittest.TestCase):
         for raw in invalid_records:
             with self.assertRaises(c.Invalid):
                 validate_lifecycle_drift(raw, "LC2")
+            with self.assertRaises(c.Invalid):
+                validate_c5_drift(raw, "N")
         for defect in (
             "resource",
             "extra",
@@ -981,6 +1000,9 @@ class LifecycleArtifactTests(unittest.TestCase):
                 values["is_first_party"] = 1
             with self.subTest(defect=defect), self.assertRaises(c.Invalid):
                 validate_lifecycle_drift([broken], "LC2")
+            with self.subTest(c5_defect=defect), self.assertRaises(c.Invalid):
+                validate_c5_drift([broken], "N")
+            self.assertEqual(c.encode(drift), original)
         credentials: c.Record = {"client_secret_wo_version": 1}
         plan: c.Record = {
             "terraform_version": c.TF_VERSION,
@@ -1011,6 +1033,418 @@ class LifecycleArtifactTests(unittest.TestCase):
         c.mapping(c.mapping(changes[0])["change"])["actions"] = ["update"]
         with self.assertRaises(c.Invalid):
             lifecycle_plan_document(c.encode(plan), "LC2")
+
+
+class C5ArtifactTests(unittest.TestCase):
+    """Only fixed synthetic documents and private temporary originals."""
+
+    def test_full_union_encodings_preserve_channels_and_independent_copies(
+        self,
+    ) -> None:
+        from artifact_scan import Scanner
+
+        values = {
+            "channel_" + str(index): "gmi_union_" + format(index, "048x")
+            for index in range(68)
+        }
+        values["same_bytes_other_channel"] = values["channel_0"]
+        with tempfile.TemporaryDirectory() as folder:
+            scanner = Scanner(values)
+            expected_bytes = 0
+            for encoding in ("ascii", "utf-16-le", "utf-16-be"):
+                raw = (" ".join(values.values()) + "\n").encode(encoding)
+                for copy in ("first", "second"):
+                    path = Path(folder) / (encoding + "-" + copy + ".txt")
+                    path.write_bytes(raw)
+                    record = scanner.artifact(path)
+                    expected_bytes += len(raw)
+                    self.assertEqual(record["check"], "match")
+                    self.assertEqual(record["bytes"], len(raw))
+                    self.assertEqual(scanner.matches, set(values))
+            self.assertEqual(scanner.case_bytes, expected_bytes)
+
+    @staticmethod
+    def state_document(marker: int) -> contract.Record:
+        import contract
+
+        return {
+            "terraform_version": contract.TF_VERSION,
+            "values": {
+                "root_module": {
+                    "resources": [
+                        {
+                            "address": address,
+                            "mode": "managed",
+                            "values": {
+                                "id": "gmi-synthetic-client",
+                                **(
+                                    {
+                                        "client_id": "gmi-synthetic-client",
+                                        "authentication_method": "client_secret_basic",
+                                        "client_secret_wo_version": marker,
+                                    }
+                                    if index == 1
+                                    else {}
+                                ),
+                            },
+                        }
+                        for index, address in enumerate(contract.RESOURCE_ADDRESSES)
+                    ]
+                }
+            },
+        }
+
+    def test_c5_plans_states_and_saved_apply_binding(self) -> None:
+        import contract as c
+        from artifact_scan import (
+            bind_saved_lifecycle_apply,
+            c5_plan_document,
+            c5_state_document,
+        )
+        from isolation import write_private
+
+        for stage in c.C5_STAGES:
+            marker = 2 if stage == "U" else 1
+            state = self.state_document(marker)
+            c5_state_document(c.encode(state), stage)
+            resources = c.sequence(
+                c.mapping(c.mapping(state["values"])["root_module"])["resources"]
+            )
+            changes: list[c.JSON] = []
+            for index, raw_resource in enumerate(resources):
+                values = c.mapping(c.mapping(raw_resource)["values"])
+                before = {**values, "client_secret_wo_version": 1} if index else values
+                changes.append(
+                    {
+                        "address": c.RESOURCE_ADDRESSES[index],
+                        "mode": "managed",
+                        "provider_name": "registry.terraform.io/auth0/auth0",
+                        "change": {
+                            "actions": [
+                                "create"
+                                if stage == "B"
+                                else "update"
+                                if stage == "U" and index
+                                else "no-op"
+                            ],
+                            "before": before,
+                            "after": values,
+                        },
+                    }
+                )
+            plan: c.Record = {
+                "terraform_version": c.TF_VERSION,
+                "complete": True,
+                "errored": False,
+                "resource_changes": [] if stage == "R" else changes,
+                "planned_values": {
+                    "root_module": {} if stage == "R" else {"resources": resources}
+                },
+                "prior_state": state,
+            }
+            c5_plan_document(c.encode(plan), stage)
+            if stage == "N":
+                for change_defect in (
+                    {"after_unknown": {"name": True}},
+                    {"importing": {"id": "unexpected"}},
+                    {"replace_paths": [["name"]]},
+                    {"after": {"name": "changed"}},
+                    {"actions": ["update"]},
+                ):
+                    broken = c.mapping(c.strict_json(c.encode(plan)))
+                    first_change = c.mapping(
+                        c.mapping(c.sequence(broken["resource_changes"])[0])["change"]
+                    )
+                    first_change.update(cast(c.Record, change_defect))
+                    with (
+                        self.subTest(change_defect=change_defect),
+                        self.assertRaises(c.Invalid),
+                    ):
+                        c5_plan_document(c.encode(broken), stage)
+            defects: tuple[c.Record, ...] = (
+                {"complete": 1},
+                {"errored": True},
+                {"resource_drift": [{}]},
+                {"output_changes": {"unexpected": {}}},
+                {"deferred_changes": [{}]},
+            )
+            for defect in defects:
+                with (
+                    self.subTest(stage=stage, defect=defect),
+                    self.assertRaises(c.Invalid),
+                ):
+                    c5_plan_document(c.encode({**plan, **defect}), stage)
+            if stage == "R":
+                with self.assertRaises(c.Invalid):
+                    c5_plan_document(c.encode({**plan, "prior_state": None}), stage)
+            elif stage == "U":
+                after = c.mapping(c.mapping(changes[1])["change"])
+                after["after"] = {
+                    **c.mapping(after["after"]),
+                    "authentication_method": "none",
+                }
+                with self.assertRaises(c.Invalid):
+                    c5_plan_document(c.encode(plan), stage)
+
+            with tempfile.TemporaryDirectory() as folder:
+                path = Path(folder) / c.C5_PLAN_FILES[stage]
+                write_private(path, b"synthetic saved-plan identity")
+                binding: c.Record = {
+                    "registry_sha256": "1" * 64,
+                    "token_channel": "T",
+                    "login_channel": "V2" if stage == "U" else "V1",
+                    "marker": marker,
+                    "domain_ref": "synthetic-endpoint",
+                    "hcl_sha256": "2" * 64,
+                    "lock_sha256": "3" * 64,
+                    "plan_sha256": c.sha256(path.read_bytes()),
+                }
+                absent: c.Record = {
+                    key: False
+                    if key == "exists"
+                    else "absent"
+                    if key == "format"
+                    else None
+                    for key in c.STATE_KEYS
+                }
+                saved: c.Record = {
+                    "path": path.name,
+                    "sha256": binding["plan_sha256"],
+                    "bytes": path.stat().st_size,
+                    "state": absent,
+                    "input_binding": {**binding, "plan_sha256": None},
+                    "consumed": False,
+                    "never_consumable": False,
+                }
+                with self.assertRaises(c.Invalid):
+                    bind_saved_lifecycle_apply(path, saved, binding, absent, stage)
+                for case in c.C5_CASES:
+                    candidate = c.mapping(c.strict_json(c.encode(saved)))
+                    bind_saved_lifecycle_apply(
+                        path, candidate, binding, absent, stage, c5_case=case
+                    )
+                    with self.assertRaises(c.Invalid):
+                        bind_saved_lifecycle_apply(
+                            path, candidate, binding, absent, stage, c5_case=case
+                        )
+
+    def test_c5_registry_and_physical_snapshot_custody(self) -> None:
+        import contract as c
+        from artifact_scan import (
+            Scanner,
+            copy_checkpoint_outputs,
+            registry_extends,
+            verify_input_inventory,
+            verify_registry,
+            verify_snapshot_copy,
+        )
+        from isolation import input_role, write_private
+
+        values = {
+            name: "unit-c5-" + name + "-ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+            for name in ("token", "initial_secret", "login_v1", "login_v2")
+        }
+        raw = c.encode(cast(c.Record, values))
+        for case in c.C5_CASES:
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                inputs = root / case / "inputs"
+                inputs.mkdir(parents=True, mode=0o700)
+                write_private(inputs / "synthetic-inputs.json", raw)
+                entry: c.Record = {
+                    "path": "synthetic-inputs.json",
+                    "sha256": c.sha256(raw),
+                    "type": "file",
+                    "bytes": len(raw),
+                    "producer": "worker",
+                    "checkpoint_id": None,
+                    "class": "helper",
+                }
+                registry: c.Record = {
+                    "schema": c.C5_REGISTRY_SCHEMA,
+                    "entries": [entry],
+                }
+                self.assertEqual(
+                    verify_registry(inputs, registry, case, c5=True), registry
+                )
+                self.assertEqual(
+                    len(
+                        verify_input_inventory(
+                            inputs, {"synthetic-inputs.json": c.sha256(raw)}
+                        )
+                    ),
+                    1,
+                )
+                registry_extends(
+                    {"schema": c.C5_REGISTRY_SCHEMA, "entries": []}, registry, c5=True
+                )
+                for defect in (
+                    {"sha256": "0" * 64},
+                    {"bytes": True},
+                    {"class": "unsafe_control"},
+                    {"producer": "server"},
+                    {"checkpoint_id": "LC1_apply"},
+                    {"unexpected": None},
+                ):
+                    with self.subTest(defect=defect), self.assertRaises(c.Invalid):
+                        verify_registry(
+                            inputs,
+                            {
+                                "schema": c.C5_REGISTRY_SCHEMA,
+                                "entries": [{**entry, **defect}],
+                            },
+                            case,
+                            c5=True,
+                        )
+                with self.assertRaises(c.Invalid):
+                    verify_registry(inputs, registry, case)
+                with self.assertRaises(c.Invalid):
+                    registry_extends(
+                        registry,
+                        {"schema": c.C5_REGISTRY_SCHEMA, "entries": []},
+                        c5=True,
+                    )
+                for name in (
+                    "terraform.tfstate",
+                    "engine-created.json",
+                    "checkpoints/LC1_apply/apply-process.json",
+                ):
+                    with self.subTest(path=name), self.assertRaises(c.Invalid):
+                        input_role(name, case)
+                self.assertEqual(
+                    input_role(
+                        "checkpoints/" + case + "_U_apply/apply-process.json", case
+                    ),
+                    ("supervisor", "helper"),
+                )
+                self.assertEqual(
+                    input_role("response-15.http", case),
+                    ("server", "wire_effect_custody"),
+                )
+
+                live = root / case / "outputs"
+                live.mkdir(mode=0o700)
+                for name in ("work", "home", "tfdata", "tmp", "shm"):
+                    (live / name).mkdir(mode=0o700)
+                write_private(live / "tmp/first.json", raw)
+                write_private(live / "shm/second.json", raw)
+                write_private(live / "work/crash.log", b"retained recovery output")
+                destination = root / "checkpoint"
+                destination.mkdir(mode=0o700)
+                scanner = Scanner(values)
+                records, size = copy_checkpoint_outputs(
+                    live,
+                    destination / "outputs",
+                    root,
+                    case + "_N_plan",
+                    scanner,
+                    root / "unused-bundle",
+                    {"tmp/first.json", "shm/second.json"},
+                    c5_case=case,
+                    operation_failed=True,
+                )
+                self.assertEqual(scanner.matches, set(values))
+                self.assertEqual(size, 2 * len(raw) + len(b"retained recovery output"))
+                matches = [
+                    c.mapping(item)
+                    for item in records
+                    if c.mapping(item)["check"] == "match"
+                ]
+                self.assertEqual(len(matches), 2)
+                self.assertEqual(
+                    {item["copy_sha256"] for item in matches}, {c.sha256(raw)}
+                )
+                self.assertEqual(len({item["copy_path"] for item in matches}), 2)
+                copy = destination / "outputs/tmp/first.json"
+                (live / "tmp/first.json").write_bytes(b"changed original")
+                self.assertEqual(copy.read_bytes(), raw)
+                verify_snapshot_copy(copy, c.sha256(raw), len(raw))
+                copy.write_bytes(b"changed snapshot")
+                with self.assertRaises(c.Invalid):
+                    verify_snapshot_copy(copy, c.sha256(raw), len(raw))
+                with self.assertRaises(c.Invalid):
+                    verify_snapshot_copy(
+                        destination / "missing", c.sha256(raw), len(raw)
+                    )
+                (inputs / "synthetic-inputs.json").write_bytes(b"changed input")
+                with self.assertRaises(c.Invalid):
+                    verify_registry(inputs, registry, case, c5=True)
+
+    def test_c5_public_saved_binding_rejects_each_mutated_identity(self) -> None:
+        import contract as c
+        from artifact_scan import bind_saved_c5_apply
+        from isolation import write_private
+
+        for case in c.C5_CASES:
+            for stage in c.C5_STAGES:
+                with (
+                    self.subTest(case=case, stage=stage),
+                    tempfile.TemporaryDirectory() as folder,
+                ):
+                    path = Path(folder) / c.C5_PLAN_FILES[stage]
+                    write_private(path, b"unit saved identity")
+                    state: c.Record = {
+                        key: False
+                        if key == "exists"
+                        else "absent"
+                        if key == "format"
+                        else None
+                        for key in c.STATE_KEYS
+                    }
+                    channel, marker = c.c5_input(stage)
+                    binding: c.Record = {
+                        "registry_sha256": "1" * 64,
+                        "token_channel": "T",
+                        "login_channel": channel,
+                        "marker": marker,
+                        "domain_ref": "synthetic-endpoint",
+                        "hcl_sha256": "2" * 64,
+                        "lock_sha256": "3" * 64,
+                        "plan_sha256": c.sha256(path.read_bytes()),
+                    }
+                    saved: c.Record = {
+                        "path": path.name,
+                        "sha256": binding["plan_sha256"],
+                        "bytes": path.stat().st_size,
+                        "state": state,
+                        "input_binding": {**binding, "plan_sha256": None},
+                        "consumed": False,
+                        "never_consumable": False,
+                    }
+                    for field in (
+                        "hcl_sha256",
+                        "lock_sha256",
+                        "plan_sha256",
+                        "login_channel",
+                        "marker",
+                    ):
+                        changed = dict(binding)
+                        changed[field] = (
+                            3
+                            if field == "marker"
+                            else ("D" if field == "login_channel" else "9" * 64)
+                        )
+                        candidate = c.mapping(c.strict_json(c.encode(saved)))
+                        with self.subTest(field=field), self.assertRaises(c.Invalid):
+                            bind_saved_c5_apply(
+                                path, candidate, changed, state, stage, case
+                            )
+                        self.assertIs(candidate["consumed"], False)
+                    candidate = c.mapping(c.strict_json(c.encode(saved)))
+                    with self.assertRaises(c.Invalid):
+                        bind_saved_c5_apply(
+                            path, candidate, binding, state, "LC1", case
+                        )
+                    self.assertIs(
+                        bind_saved_c5_apply(
+                            path, candidate, binding, state, stage, case
+                        ),
+                        candidate,
+                    )
+                    with self.assertRaises(c.Invalid):
+                        bind_saved_c5_apply(
+                            path, candidate, binding, state, stage, case
+                        )
 
 
 if __name__ == "__main__":

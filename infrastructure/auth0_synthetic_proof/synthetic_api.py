@@ -408,10 +408,12 @@ class SyntheticAPI:
                         f"Content-Length: {len(response_bytes)}\r\n\r\n"
                     ).encode()
                     if self.lifecycle:
-                        write_private(
-                            self.inputs / ("response-" + str(number) + ".http"),
-                            wire + response_bytes,
+                        response_path = self.inputs / (
+                            "response-" + str(number) + ".http"
                         )
+                        write_private(response_path, wire + response_bytes)
+                        if isinstance(self, C5API):
+                            self.retain_observation(response_path, request_ref)
                     secured.settimeout(5)
                     secured.sendall(wire + response_bytes)
                     self._increment("completed", self.http_limit)
@@ -583,8 +585,11 @@ class LifecycleAPI(SyntheticAPI):
     def __init__(
         self, inputs: Path, journal: Journal, canaries: dict[str, str], failure_fd: int
     ) -> None:
+        from contract import C5_CASES
+
         require(
-            journal.case_id == "LC" and journal.suite.lifecycle,
+            (journal.case_id == "LC" and journal.suite.lifecycle)
+            or (journal.case_id in C5_CASES and journal.suite.c5),
             "lifecycle_service_profile",
         )
         self.window: tuple[str, ...] = ()
@@ -608,8 +613,19 @@ class LifecycleAPI(SyntheticAPI):
             )
 
     def open_window(self, checkpoint: str) -> None:
-        from contract import LIFECYCLE_COMMANDS, LIFECYCLE_WINDOWS
+        from contract import (
+            C5_COMMANDS,
+            C5_WINDOWS,
+            LIFECYCLE_COMMANDS,
+            LIFECYCLE_WINDOWS,
+        )
 
+        commands = (
+            tuple(row for row in C5_COMMANDS if row.case_id == self.journal.case_id)
+            if isinstance(self, C5API)
+            else LIFECYCLE_COMMANDS
+        )
+        windows = C5_WINDOWS if isinstance(self, C5API) else LIFECYCLE_WINDOWS
         with self.lock:
             require(
                 not self.window_open
@@ -618,20 +634,21 @@ class LifecycleAPI(SyntheticAPI):
                 "service_previous_window_live",
             )
             require(
-                self.next_command < len(LIFECYCLE_COMMANDS),
+                self.next_command < len(commands),
                 "service_commands_exhausted",
             )
-            row = LIFECYCLE_COMMANDS[self.next_command]
+            row = commands[self.next_command]
             require(row.checkpoint == checkpoint, "service_command_order")
-            self.window = LIFECYCLE_WINDOWS.get(checkpoint, ())
+            self.window = windows.get(checkpoint, ())
             self.window_step = 0
             self.window_before = dict(self.counts)
             self.window_open = True
             self.next_command += 1
             self.journal.ready(row.command, checkpoint)
 
-    def drain_window(self) -> Record:
-        """Close admission after command exit; keep the listener and all totals."""
+    def drain_window(self, *, complete: bool = True) -> Record:
+        """Close admission after command exit; retain an observed C5 prefix."""
+        require(complete or isinstance(self, C5API), "service_prefix_profile")
         with self.lock:
             require(self.window_open, "service_window_not_open")
             self.window_open = False
@@ -656,14 +673,16 @@ class LifecycleAPI(SyntheticAPI):
                 name: total - self.window_before[name]
                 for name, total in self.counts.items()
             }
+            observed_window = self.window[: self.window_step]
             expected_effects = sum(
                 step in ("CREATE", "METHOD", "SECRET1", "SECRET2")
-                for step in self.window
+                for step in observed_window
             )
             require(
-                self.window_step == len(self.window)
+                0 <= self.window_step <= len(self.window)
+                and (not complete or self.window_step == len(self.window))
                 and all(
-                    delta[key] == len(self.window)
+                    delta[key] == self.window_step
                     for key in ("received", "admitted", "completed")
                 ),
                 "lifecycle_window_requests",
@@ -808,7 +827,71 @@ class LifecycleAPI(SyntheticAPI):
             assert self.state is not None
             self.window_step += 1
             self.step += 1
-            return (
-                201 if step == "CREATE" else 200,
-                {"client_id": "gmi-synthetic-client"} if selected else dict(self.state),
+            status_code = 201 if step == "CREATE" else 200
+            response: Record = (
+                {"client_id": "gmi-synthetic-client"} if selected else dict(self.state)
             )
+            return status_code, response
+
+
+class C5API(LifecycleAPI):
+    """Four fixed response policies over the same durable service transitions."""
+
+    http_limit = 23
+    tls_limit = 30
+
+    def __init__(
+        self, inputs: Path, journal: Journal, canaries: dict[str, str], failure_fd: int
+    ) -> None:
+        from contract import C5_CASES
+
+        require(journal.suite.c5 and journal.case_id in C5_CASES, "c5_service_profile")
+        self.response_observations: list[Record] = []
+        super().__init__(inputs, journal, canaries, failure_fd)
+
+    def handle(
+        self, method: str, target: str, body: bytes, connection: str, request: str
+    ) -> tuple[int, Record]:
+        from contract import C5_VARIANTS
+
+        with self.lock:
+            # The inherited owner persists the real effect before returning a copy.
+            status_code, response = super().handle(
+                method, target, body, connection, request
+            )
+            selected = self.window[self.window_step - 1] == "SELECT"
+            require(self.state is not None, "c5_service_absent")
+            assert self.state is not None
+            before = encode(self.state)
+            if not selected:
+                variant = C5_VARIANTS[self.journal.case_id]
+                if variant == "missing":
+                    del response["client_secret"]
+                elif variant == "null":
+                    response["client_secret"] = None
+                elif variant == "empty":
+                    response["client_secret"] = ""
+            require(encode(self.state) == before, "c5_projection_mutated_service")
+            return status_code, response
+
+    def retain_observation(self, response_path: Path, request_ref: str) -> None:
+        from artifact_scan import c5_response_observation
+        from contract import string
+
+        with self.lock:
+            observation = c5_response_observation(
+                string(self.journal.checkpoint),
+                self.window_step,
+                request_ref,
+                response_path.read_bytes(),
+                self.canaries,
+            )
+            require(
+                not any(
+                    item["checkpoint_id"] == observation["checkpoint_id"]
+                    and item["ordinal"] == observation["ordinal"]
+                    for item in self.response_observations
+                ),
+                "c5_response_duplicate",
+            )
+            self.response_observations.append(observation)

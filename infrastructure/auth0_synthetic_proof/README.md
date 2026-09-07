@@ -1,4 +1,398 @@
-# Phase 6G-G17AA — Auth0 Write-Only Credential Lifecycle Proof
+# Phase 6G-G17AC — C5 Secret-Response Variant Proof
+
+G17AC implements the explicitly approved, synthetic-only C5 fixed-path proof
+under [G17AB Sections 3–10](../../docs/phase_6g_g17ab_auth0_c5_secret_response_variant_exact_contract_freeze.md).
+This is the implementation and acceptance owner. The supplied independent G17AB
+closure accepted its bounded documentation contract; it did not execute this
+candidate or establish native/platform/omission acceptance.
+
+The candidate starts at pushed main
+`cc00f834b900760837026b51f9610c517de7e574`, bound to G17AB blob
+`d87b63ac285a90ffa4df0b4751caeff2a846b478`. Its exact thirteen executed source
+SHA256 values, unchanged fixture hashes and qualified bundle manifest define
+the native candidate before a material commit exists. A future material SHA is
+not predicted.
+
+## G17AC acceptance disposition
+
+The explicitly approved repair-2 candidate passed its one complete public native
+admission with exit0, terminal valid_pass, operation/omission pass and external
+ledger verified_complete. This is bounded C5 and compatibility acceptance, not
+independent full-P1/P2/L3/L4 or hosted acceptance. The preceding two failed grants
+remain separately quarantined and unchanged.
+
+All154 Terraform commands and the Q0 probe completed; all139 checkpoints sealed.
+Observed whole counts in received/TLS/TLS-fail/effects/additional/reconciliation/IPC
+order were85/32/4/23/0/0/188. Q6/3 and LC19/4 HTTP/effects plus C5 60/16 reconcile
+once; all29 group caps passed. The four C5 chains each recorded15 HTTP,4 effects,
+5 TLS,0 TLS failures and31 IPC. B/N/R/U counts, markers1/1/1/2 and serials3/4/4/6
+matched the table below. All100 C5 command exits matched their expected outcomes,
+and their100 stderr files contain zero bytes. Each case retained one stable
+lineage and its complete pre-U marker1 backup binding.
+
+Final readback verified139 manifest/registry chains and summary references,
+556 complete producer windows,60 original response shapes/positions and7,133
+snapshot original/copy hash-and-byte bindings. Fourteen owned families were dead
+and reaped, with recorded descendant PIDs absent. All8,916 regular files,
+242,237,807 bytes,2,693 directories including the root and seven exact readonly
+mirror links passed bounded custody checks. Every regular file's actual SHA256
+matched the external final_evidence map; no required original was omitted.
+
+The actual summary has1,810 metadata entries,49,064 JSON nodes and598,824 bytes:
+1,786 clear entries,23 explicit permitted absences and one declared unsafe Q3
+tmp control match. Snapshot bytes remain fully accounted through the complete
+physical-artifact list and final-evidence map, not by summing projected summary
+rows. The unchanged parser and shared120-second canonical/terminal gate passed.
+Custody-record to successful-ledger file timestamps span619.041 seconds; the
+outer command's tool-confirmed interval was622.562 seconds, not a separate
+measurement of exact child-process runtime. The tool display truncated its large
+JSON output; validation used the complete retained records, never that excerpt.
+
+The external ledger has counts_complete=true, zero reservations, no required
+unknown totals and conservative consumption exactly equal to observed counts.
+No pending or failure record remains for repair-2. The final record SHA256 values
+are run=`9b92ec8acd2e0998951aa91a73645ba2a820cf0272bf4f7f14f57c642c65786e`,
+summary=`a664e3396d6f48b85a024d02c740fe6c5309f9472af3bb81ea857d41e0138c25`,
+terminal=`01c6c6fb79b250a2a417c6307ce1d46212bb44edcabd99b9f5f98ea515368afe`.
+Terminal binds actual run/summary bytes; the external ledger binds all three,
+with no self-hash cycle or post-settlement record rewrite.
+
+All thirteen executed source hashes and all1,195 bundle entries were reverified.
+Execution-time README SHA256 was
+`0de2654a428da743dca6ba03a6e2368b9f9522b1262c99caecdc7893057d71fe`.
+Only this README gains post-execution acceptance text; executed Python and
+fixtures stay identical. The immutable execution-source copy remains unchanged.
+Git delivery is recorded in the subsequent operational/history update;
+independent G17AC post-delivery closure remains pending.
+
+The first native candidate failed during finalization with recorded disposition
+**Invalid/2; omission blocked**. At that first failure checkpoint, no successful
+native acceptance, settled grant, material delivery or independent G17AC closure
+had been established. The outer PowerShell command reported exit 1; the retained
+runner failure record reports exit 2.
+Before that admission, 101 tests passed in 13.834 seconds with Ruff format/lint
+and strict mypy. All original 80 test semantics remain.
+
+All 154 Terraform commands plus the Q0 probe were admitted and completed before
+the failure. All four C5 chains reached U_output, with no unstarted suffix.
+Bounded readback verified 139 manifest hashes and predecessor/registry chains,
+556 complete producer windows, 60 original C5 responses and fourteen dead/reaped
+owned families. This partial evidence does not replace final ALL acceptance.
+
+| Observed scope | HTTP | TLS | TLS-fail | Effects | Additional | Reconcile | IPC |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Q compatibility | 6 | 5 | 4 | 3 | 0 | 0 | 21 |
+| LC compatibility | 19 | 7 | 0 | 4 | 0 | 0 | 43 |
+| Each of C5C/M/N/E | 15 | 5 | 0 | 4 | 0 | 0 | 31 |
+| Four C5 chains | 60 | 20 | 0 | 16 | 0 | 0 | 124 |
+| Whole first grant, events counted once | 85 | 32 | 4 | 23 | 0 | 0 | 188 |
+
+Within each C5 chain, B/N/R/U recorded HTTP6/2/2/5 and effects3/0/0/1.
+Ending markers were1/1/1/2 and actual serials3/4/4/6, with one stable,
+engine-generated lineage per independent chain. Thirteen selected responses
+and two unchanged SELECTs per chain were reparsed from their retained originals.
+Q2 accounts for the four predeclared certificate-rejection TLS failures.
+
+The first grant `secret-response-c5-first-native-v1` has one run, is blocked and
+quarantined, retains its full187/254/60/23/52/0/1136 reservation and conservative
+consumption, has counts_complete=false and all seven required totals unknown
+for settlement. Observed event counts above remain separately available;
+final_evidence is null and no balance is reusable.
+
+The retained terminal is an invalid record with null run/summary hashes.
+No run.json or summary.json was published. The terminal file exists, but the
+failure record correctly has terminal_produced=false because its final
+retention/deadline check did not complete. The final retained safe code is
+`c5_failure_terminal_incomplete`; later failure handling overwrote the primary
+exception. The failure record was written 132.084 seconds after the last retained
+outer-reap record. This timing and the measured scanner bottleneck support a
+finalization-deadline diagnosis; the exact first exception was not preserved
+and is not invented here.
+
+Retained originals comprise8,915 regular files,2,693 directories including the
+root,240,989,092 regular-file bytes and seven exact authenticated readonly mirror
+links. Bounded ownership/mode/single-link checks passed. The complete final
+canonical scan and terminal settlement remain failed; an empty known-leak set
+is not omission acceptance. All thirteen original execution hashes stayed
+unchanged, including execution-time README SHA256
+`021f8a5065726134a97fcd9e4410f644df0ba69737a85df04d011c5aa6c55d16`.
+The failed source, ledger, registries, snapshots and records are retained
+unchanged under the stated custody/retention terms.
+
+After this failure the user explicitly approved repair. Read-only profiling
+identified repeated ASCII/UTF-16 needle generation for68 canary channels:
+one current C5C output inventory performed approximately4.566 million string
+encoding calls. The repaired shared Scanner constructs fixed search needles
+once and skips impossible shorter literal matches while preserving recursive
+decoding, every physical-copy scan, all channels and every existing limit.
+This is not an artifact-result cache or content-hash deduplication.
+The failure finalizer no longer restarts a canonical pass or discards its
+partial metadata; failure.json now retains primary_safe_code and actual
+finalization_elapsed_ms separately from the later failure code.
+
+Final grant-bound repair verification passed 102 tests in 13.991 seconds plus
+Ruff format/lint and strict mypy over eight Python owners. Main doubles additionally reject
+canonical-pass restart and verify primary error preservation; a68-channel
+encoding test retains independent-copy accounting and equal-byte channel labels.
+The same profiled92-entry/2,747,534-byte output inventory took2.242 seconds
+after repair versus6.130 seconds before; decoding/structural call counts and
+matches stayed equal. A separate read-only diagnostic inspected591 current-output
+entries,7,133 snapshot files and139 manifest/registry pairs:8,002 metadata entries,
+231,585,497 accounted bytes, no normal-output matches,73.492 seconds under the
+unchanged120-second bound. It did not launch a provider, mutate a grant or
+establish new native/settlement acceptance.
+
+A reporting-only diagnostic initially failed while summing a permitted null byte
+count, a PowerShell read command had a pre-execution parser error, and the new
+test initially lacked its Scanner import. Those were corrected before the
+passing repair checks; they are not hidden or relabeled native passes.
+The user subsequently explicitly approved exactly one additional complete public
+native admission under grant `secret-response-c5-repair-1-native-v1`, directory
+`gmi-auth0-secret-response-c5-repair-1-v1`. The source-owned grant binding now
+selects that repair candidate, with unchanged baseline, contract blob, suite,
+CLI, budgets, isolation and stop-on-failure rules. The first failed grant remains
+quarantined and is never reopened. That one additional admission also ended
+**Invalid/2; omission blocked** during finalization. At that failure checkpoint,
+no third admission or post-second-failure executable repair was authorized or
+started; the later explicit repair-2 approval is recorded below.
+
+Repair-1 preserved primary_safe_code=`json_limit`, followed by
+safe_code=`c5_failure_records_incomplete`. Its finalization_elapsed_ms was
+79,267, below the unchanged120,000-ms shared limit. Bounded readback reproduced
+the primary error with the executed strict_json implementation: summary.json is
+2,047,759 bytes, depth10 and170,325 nodes counting dictionary keys and values.
+Its8,943 eight-key artifact_metadata entries alone contain152,032 nodes, exceeding
+the frozen100,000-node ceiling. This is a flat-summary implementation-scale
+defect, not evidence of a provider rejection or a reason to raise the parser
+limit. The passing orchestration doubles did not cover this full metadata scale.
+
+All155 admissions completed again with no unstarted suffix. Each C5 case had
+25 actual command exits equal to the fixed expected exits. B/N/R/U ending markers
+were1/1/1/2, serials3/4/4/6, with one stable lineage per case. Whole, compatibility,
+case and stage observed counts matched the first-grant table above. Readback
+revalidated139 manifest hashes and predecessor/registry generations,556 complete
+producer windows,60 original C5 response values/positions and7,133 snapshot files.
+All fourteen owned families were recorded dead/reaped; recorded descendant PIDs
+were absent at readback. These checks do not replace complete final ALL acceptance.
+
+The retained repair-1 summary has8,919 clear metadata entries,23 explicit permitted
+absences and one declared_unsafe_tmp_control match. known_leak_channels remains
+empty; this cannot establish omission Pass while required final evidence fails.
+Repair-1 retained8,917 regular files,2,693 directories including the root,
+242,935,070 regular-file bytes and seven exact readonly mirror links. Bounded
+ownership/mode/single-link checks passed, including links classified as file
+entries outside the namespace. No evidence file was changed by the readback.
+
+run.json and summary.json exist, and their actual SHA256 values match the
+invalid terminal and retained failure record:
+run=`6752c0f2a686baacba166ea3ea66010068e7e32bcec0230b05a54edcd68fba9e`;
+summary=`fbe8003b0827c015582e6ae2a7a6e9d85bd611499fa27fdd692709e06cf6ff54`.
+terminal_produced and quarantine_persisted are true, but terminal evidence_complete
+is false, all seven terminal totals are null, and all seven settlement totals
+remain required unknowns. The repair grant remains quarantined with
+counts_complete=false, final_evidence=null, no pending file, and its full unchanged
+reservation/conservative consumption. There is no reusable residual credit.
+
+All thirteen repair execution-source hashes match their pre-admission identity
+and run.json binding, including execution-time README SHA256
+`6ace97c0ce7b4856c45348d2c4233cbe391d57c1066548a06afc7054087d1398`.
+The first failed ledger stayed unchanged at SHA256
+`0637becd48abed5eadce2477a333d29e1a7a157a2aad84550d3a9f7b24149005`.
+The current README was updated only after the second execution ended; both
+execution-source copies remain unchanged. There is no material commit to bind.
+
+Post-failure read-only diagnostics initially misclassified allowed mirror links
+outside the namespace and compared the base eleven-file inventory with the
+thirteen-file C5 inventory. Corrected checks passed without changing evidence or
+source. One diagnostic child had an incorrect temporary HOME argument; it made no
+native admission or persistent environment change, and subsequent checks used the
+qualified home. These diagnostic errors are distinct from the native json_limit.
+
+The user then explicitly approved the bounded metadata-projection repair and one
+further complete native admission after its offline verification. Repair-2 uses
+grant `secret-response-c5-repair-2-native-v1` and directory
+`gmi-auth0-secret-response-c5-repair-2-v1`. Both prior grants remain quarantined;
+this approval does not restore their credit or authorize a fourth admission.
+
+The repaired final projection references each verified checkpoint manifest by its
+existing hash and a source-owned checkpoint_manifest logical class. All snapshot
+rows remain in the complete physical-artifact list; scanning, copy/hash checks,
+byte accounting and every size/deadline limit remain unchanged. Negative and
+incomplete snapshot observations remain individually visible in summary metadata.
+No content-hash deduplication, new schema key, evidence file or alternate scanner
+is introduced. C5 summaries must also pass their actual strict JSON round trip
+before publication.
+
+Final verification passed 105 tests in 34.711 seconds, preserving all original 80
+semantics, plus eight-owner Ruff format/lint and strict mypy. New tests exercise
+8,943 metadata rows and7,133 independent snapshot rows; a flat representation
+must still fail the100,000-node bound. They check manifest/range rejection,
+unchanged complete physical accounting, duplicate negative findings, incomplete
+observations and full main success/canonical-failure/write-failure/hash-failure/
+operation-failure record round trips. Four formatting differences were corrected
+with literal edits. Two replacement-preservation checks stopped before any write;
+the exact fragments were corrected and their full diffs reviewed.
+
+A bounded read-only projection of repair-1's retained summary validated all139
+manifest references and7,133 copy hash/byte bindings. Its projected summary has
+1,810 metadata rows,49,064 nodes and598,824 bytes and passes strict JSON, the closed
+summary validator and Scanner grammar checks. All8,943 original metadata entries
+and240,756,236 accounted bytes remain unchanged, and the original failed summary
+was not rewritten. This is diagnostic evidence, not a new native acceptance.
+
+Repair-2 was pending in the immutable execution-time README. Its completed native
+acceptance and post-execution readback are recorded at the top of this file.
+This source record does not predict Git delivery or independent G17AC closure.
+
+The public interface remains exactly `--suite`, `--bundle-root` and
+`--evidence-root`. The added suite is `secret-response-c5-blackbox`, profile
+`secret_response_c5_blackbox_v1`. The original fresh-basic and C2–C4 suites retain
+their own contracts, validators and grant identities.
+
+| Owner | Bounded implementation |
+| --- | --- |
+| contract.py | Third immutable suite, C5 command/response maps, v4 envelope and closed records, explicit LC adapter, source bindings, lower budgets and durable settlement |
+| run_proof.py | One compatibility prefix followed by C5C/M/N/E; checkpoint sealing, canonical scans, actual-prefix failure records, quarantine and terminal/hash ordering |
+| worker.py | Fixed B/N/R/U commands and environment; four single-use saved plans, exact state/input bindings and complete negative-operation barriers |
+| synthetic_api.py | Durable service effects precede response-copy missing/null/empty/nonempty injection at exactly thirteen positions per chain |
+| isolation.py | Existing namespace, capture, producer and input-registry owners extended to C5 without a second runner or server |
+| artifact_scan.py | Actual response reparsing, four-channel checks, C5 normalization, original/snapshot custody and independent physical-copy scanning |
+| tests/test_contract.py | Closed-schema, bindings, command graph, grants and complete main success/failure/finalization doubles |
+| tests/test_artifact_scan.py | Exact response values/positions, normalization, registry/snapshot tamper controls and all-channel independent-copy detection |
+| README.md | Current implementation, acceptance disposition, provenance and retained limits |
+
+The physical inventory remains thirteen existing files. Both HCL/lock pairs are
+unchanged. No product, authentication composition, database, dependency, config,
+Environment, provider resource or extra repository helper is introduced.
+
+## Fixed graph and evidence obligations
+
+The following are source-derived acceptance expectations, not native measurements.
+Each fresh C5 chain keeps one service/state/lineage and runs B bootstrap, N marked
+normal refresh with saved no-op apply, R refresh-only plan with saved apply, then
+U marker advance. C5C is nonempty, C5M missing, C5N JSON null and C5E empty string.
+SELECT responses remain client-id-only. Actual service secrets remain G at
+revisions 1/2, V1 at revision 3 and V2 at revision 4.
+
+| Scope | Commands | Checkpoints | HTTP / effects | Selected / SELECT responses |
+| --- | --- | --- | --- | --- |
+| Each C5 chain | 25 | 26 | 15 / 4 | 13 / 2 |
+| Four C5 chains | 100 | 104 | 60 / 16 | 52 / 8 |
+| One Q + LC compatibility plus C5 | At most 154 Terraform commands | 139 LC+C5 manifests | 85 / 23 | C5 observations above |
+
+B/U plans expect exit 2; N/R plans and all four saved applies expect exit 0.
+The exact nine-field N-only null-to-empty metadata comparison does not alter raw
+artifacts or widen the legacy LC2 exception. State serials and lineage must come
+from the engine; U backup must equal the entire preapply marker1 binding.
+
+The original first grant and the two explicitly approved single-admission repair
+grants remain separate. In field order
+received/TLS/TLS-fail/effects/additional/reconciliation/IPC,
+each grant has the unchanged ceilings
+187/254/60/23/52/0/1136. Q, LC, C5 group, case, stage and command caps remain
+independently enforced with each actual event charged once. The 120-second
+command, 300-second C5 case, 1200-second C5 group, 3000-second suite and shared
+120-second final canonical/terminal limits are unchanged.
+
+ALL includes retained wire/effect originals, engine outputs and overwritten
+generations, plans and embedded/private material, state/backups, stdout/stderr,
+HOME/work/data/tmp/shm, crash/recovery/unexpected files, registries, checkpoints
+and outer/terminal records. Each retained physical copy counts independently;
+identical content does not suppress copies or matches. Declared synthetic input
+and unsafe control roles cannot exempt engine-created normal output.
+
+Provider-started client attempts/retries/redirects and thirteen client-stage
+fields remain null/not_observed_by_design. Required server/effect/TLS/capture/
+lifetime uncertainty blocks acceptance. Valid Fail requires complete actual
+negative evidence; incomplete evidence is Invalid. Both stop further admission,
+retain explicit unstarted suffixes and quarantine the unreusable grant.
+
+Run/summary are immutable pre-settlement in-flight records. Terminal hashes
+those actual records; external settlement follows complete scans, owned reap and
+physical final-evidence hashing, with no self-hash cycle or rewritten record.
+A native failure permits no second grant, new evidence-root retry, individual
+case rerun or post-failure code repair under this authorization.
+
+## Verification corrections, provenance and custody
+
+Offline regression development exposed and corrected schema/dispatch/binding,
+test-fixture typing/import and formatting defects before native admission.
+An early-failure round-trip test found dictionary-order-dependent required
+uncertainty: C5 checkpoint, result and aggregate validators now use the fixed
+COUNTERS order after canonical JSON serialization. Failure finalization retains
+an independently producible summary when an initial endpoint/run is unavailable,
+and checks the shared finalization deadline without releasing reservation.
+Main doubles cover success, initial and compatibility failure, C5 prefix and
+complete operation failure, incomplete observation, record/hash failure,
+quarantine persistence failure and expired finalization.
+
+An earlier Ruff invocation accidentally created a repository cache. The attempted
+cleanup did not launch: `CreateProcess ... rejected: blocked by policy`.
+That rejected cleanup was not retried through another tool; the user's subsequent
+continuation followed manual removal, and a fresh inventory confirmed absence.
+Later Ruff calls use `--no-cache`. An OS command-length launch failure, literal
+edit-anchor stops, test assertion/type failures and one accidental short overlap
+of discovery with mypy were retained as development incidents; none is native
+acceptance. Subsequent required validators run serially. The historical G17AB
+policy-blocked read-only batch remains BLOCKED — NOT PASSED and was not replayed.
+No prior failure or omission is relabeled as a passed gate.
+
+Only the existing qualified Linux toolchain is permitted. Bubblewrap 0.11.0
+remains in the affected range of
+[GHSA-pxhw-h44j-8pfx](https://github.com/containers/bubblewrap/security/advisories/GHSA-pxhw-h44j-8pfx).
+Fresh fixed mount/ancestor qualification, non-admin identity, immutable source/
+bundle and the exact authenticated readonly mirror exception are required before
+the sole native admission; this slice neither upgrades the toolchain nor proves
+arbitrary mount topologies safe.
+
+Josh-Gamer is the private custodian. New evidence directories/files use 0700/0600;
+originals, registries, snapshots and failed records are retained until seven days
+after independent review, with any investigation extension requiring the
+custodian's explicit decision. No automatic deletion is scheduled. Old private
+evidence, credentials, tenant data and keyrings are outside this task.
+
+## Preserved product and remaining authority
+
+[G17AB Sections 11–13](../../docs/phase_6g_g17ab_auth0_c5_secret_response_variant_exact_contract_freeze.md#11-preserved-product-authentication-and-data-invariants)
+remain the complete, unchanged authority for all invariants, the full 34-row
+remaining register, other owners, tiers, dependencies, gates and estimates.
+This C5 disposition does not rewrite that planning-time record.
+
+The application remains filesystem-backed at 30 operations/30 capabilities.
+Accepted AuthDB, SessionSvc, OIDC, G17U/W/Y, P0-BB/F1/F2 and G17Z/AA foundations
+remain uncomposed. Database head remains g16v0011: 11 revisions, 6 tables,
+69 columns, 31 indexes, 25 RLS policies, 13 functions, 27 ACL groups, 11 auth
+EXECUTE signatures, 8 capability roles, 5 login classes, 4 Session families,
+28 ordered auth exports and 5 equality owners.
+
+Remaining proof includes A2/B2/C6, D1–D5, E1–E3, remaining F/G/H coverage,
+P2 G2/G3, L4 G5 and independent full-L3 disposition. Fixed C5 acceptance cannot
+close mixed-position combinations, client internals, ordinary-secret/import/
+legacy/datasource safety, real rotation, full Proof-P1/P2, L3/L4 or hosted safety.
+W3/business/tenant/Resend/custody/S1, Action ordering, W4–W8, BFF/React/6b,
+AuthDB-4/operator lifecycle, PG report/project persistence, filesystem migration,
+OpenCritic/ITAD/Gamalytic and hosted recovery remain separately owned.
+W8 precedes BFF freeze; 6a needs no BFF; 6b follows BFF/React; L4 is not a
+circular prerequisite for synthetic L3.
+
+Bounded Hosted Research Workspace v1.0 / Model H remains the selected target.
+Minimum requires one accepted new source dimension, Preferred all three; zero
+requires explicit rebaseline. Gate1 Mixed/Narrow remains. Gate2 is mandatory,
+unapproved and unstarted (at least 3 non-developer participants and 4 games).
+Gates3–6 retain technical acceptance, independent visibility, exact candidate
+evidence and separately executable Release approval. Gross 34–61 / 41–72,
+critical 14–24 / 16–27, parallel 20–37 / 25–45, authentication 9–14 / 11–17,
+AuthDB-4 4–7 and data 11–18 before / 13–22 with hosted recovery remain distinct
+overlapping views; they are not summed or mechanically reduced by C5.
+
+Product backend/CLI/frontend/WebExtension/build, real PostgreSQL, Windows G17Y,
+browser/200%/download, live providers, hosted and Gate2 are
+**OMITTED — NOT PASSED** for G17AC. Product protection is checked through unchanged
+Git blobs/modes. No successor work or prompt is started.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+# Historical record: Phase 6G-G17AA — Auth0 Write-Only Credential Lifecycle Proof
 
 G17AA implements the explicitly approved Proof-P1 first credential-lifecycle
 slice, C2–C4, under

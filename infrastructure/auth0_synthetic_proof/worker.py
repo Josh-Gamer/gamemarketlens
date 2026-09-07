@@ -75,6 +75,8 @@ def _bootstrap() -> dict[str, object]:
     }
     if "suite" in packet:
         expected_keys.update(("suite", "evidence_profile", "checkpoint_id"))
+    if packet.get("suite") == "secret-response-c5-blackbox":
+        expected_keys.update(("stage_id", "variant"))
     if set(packet) != expected_keys:
         raise RuntimeError("internal_packet_keys")
     hashes = packet["source_hashes"]
@@ -211,8 +213,8 @@ def inspect_engine_document(command: str, data: bytes) -> None:
 
 
 def run_engine(configuration: Record) -> int:
-    """Private fixed command and exact LC environment, then the tracing barrier."""
-    from contract import lifecycle_command, packet_suite
+    """Private fixed command and exact selected environment, then tracing."""
+    from contract import C5_CASES, c5_command, lifecycle_command, packet_suite
 
     suite = packet_suite(configuration)
     case = choice(configuration["case_id"], suite.cases)
@@ -236,8 +238,12 @@ def run_engine(configuration: Record) -> int:
         "TF_VAR_provisioning_token",
         "TF_VAR_login_secret",
     }
-    if case == "LC":
-        row = lifecycle_command(configuration["checkpoint_id"])
+    if case == "LC" or case in C5_CASES:
+        row = (
+            c5_command(configuration["checkpoint_id"])
+            if case in C5_CASES
+            else lifecycle_command(configuration["checkpoint_id"])
+        )
         values = mapping(
             strict_json(Path("/evidence/inputs/synthetic-inputs.json").read_bytes())
         )
@@ -245,9 +251,10 @@ def run_engine(configuration: Record) -> int:
         endpoint = mapping(
             strict_json(Path("/evidence/inputs/endpoint.json").read_bytes())
         )
+        environment = c5_environment if case in C5_CASES else lifecycle_environment
         require(
             dict(os.environ)
-            == lifecycle_environment(row.stage, integer(endpoint["port"], 1), canaries),
+            == environment(row.stage, integer(endpoint["port"], 1), canaries),
             "lifecycle_engine_environment",
         )
         require(
@@ -289,7 +296,9 @@ def run_engine(configuration: Record) -> int:
         os.write(1, encode(result))
         return 0
     arguments = (
-        lifecycle_command(configuration["checkpoint_id"]).arguments
+        c5_command(configuration["checkpoint_id"]).arguments
+        if case in C5_CASES
+        else lifecycle_command(configuration["checkpoint_id"]).arguments
         if case == "LC"
         else COMMANDS[COMMAND_IDS.index(command)]
     )
@@ -315,6 +324,33 @@ def lifecycle_environment(
         "lifecycle_canary_channels",
     )
     key = {"V1": "login_v1", "D": "same_marker_changed", "V2": "login_v2"}[channel]
+    return _credential_environment(port, canaries["token"], canaries[key], marker)
+
+
+def c5_environment(stage: str, port: int, canaries: dict[str, str]) -> dict[str, str]:
+    import re
+
+    from contract import c5_input
+
+    channel, marker = c5_input(stage)
+    require(type(port) is int and 0 < port < 65536, "c5_port")
+    require(
+        set(canaries) == {"token", "initial_secret", "login_v1", "login_v2"}
+        and len(set(canaries.values())) == 4
+        and all(
+            re.fullmatch("gmi_" + name + "_[0-9a-f]{48}", value) is not None
+            for name, value in canaries.items()
+        ),
+        "c5_canary_channels",
+    )
+    key = "login_v2" if channel == "V2" else "login_v1"
+    return _credential_environment(port, canaries["token"], canaries[key], marker)
+
+
+def _credential_environment(
+    port: int, token: str, login: str, marker: int
+) -> dict[str, str]:
+    """The exact fifteen inherited keys; callers select only source-owned inputs."""
     return {
         "PATH": "/toolchain/bin",
         "HOME": "/evidence/outputs/home",
@@ -328,8 +364,8 @@ def lifecycle_environment(
         "SSL_CERT_FILE": "/evidence/inputs/ca.pem",
         "SSL_CERT_DIR": "/evidence/inputs/empty-cert-dir",
         "TF_VAR_domain": f"127.0.0.1:{port}",
-        "TF_VAR_provisioning_token": canaries["token"],
-        "TF_VAR_login_secret": canaries[key],
+        "TF_VAR_provisioning_token": token,
+        "TF_VAR_login_secret": login,
         "TF_VAR_credential_version": str(marker),
     }
 
@@ -347,17 +383,25 @@ def run_lifecycle_commands(
     progress: Record,
 ) -> None:
     from artifact_scan import (
+        bind_saved_c5_apply,
         bind_saved_lifecycle_apply,
+        c5_plan_document,
+        c5_state_document,
         lifecycle_plan_document,
         lifecycle_state_document,
         state_binding,
         verify_registry,
     )
     from contract import (
+        C5_CHECKPOINT_IDS,
+        C5_COMMANDS,
         CHECKPOINT_IDS,
         LIFECYCLE_COMMANDS,
         LIFECYCLE_FIXTURES,
         PRODUCERS,
+        C5Command,
+        LifecycleCommand,
+        c5_input,
         digest,
         lifecycle_input,
         packet_suite,
@@ -365,11 +409,33 @@ def run_lifecycle_commands(
         validate_input_binding,
     )
     from isolation import declared_registry, input_checkpoint, remember_input
-    from synthetic_api import LifecycleAPI
+    from synthetic_api import C5API, LifecycleAPI
 
     require(isinstance(api, LifecycleAPI), "lifecycle_service_owner")
     assert isinstance(api, LifecycleAPI)
     suite = packet_suite(configuration)
+    case = string(configuration["case_id"])
+    is_c5 = isinstance(api, C5API)
+    require(not is_c5 or suite.c5, "c5_command_profile")
+    commands: tuple[C5Command | LifecycleCommand, ...] = (
+        tuple(row for row in C5_COMMANDS if row.case_id == case)
+        if is_c5
+        else LIFECYCLE_COMMANDS
+    )
+    checkpoints = (
+        tuple(item for item in C5_CHECKPOINT_IDS if item.startswith(case))
+        if is_c5
+        else CHECKPOINT_IDS
+    )
+    initial = case + "0" if is_c5 else "LC0"
+    first_stage = "B" if is_c5 else "LC1"
+    first_apply = case + "_B_apply" if is_c5 else "LC1_apply"
+    update_apply = case + "_U_apply" if is_c5 else "LC5_apply"
+    checkpoint_folder = "c5" if is_c5 else "lifecycle"
+    input_for_stage = c5_input if is_c5 else lifecycle_input
+    environment_for_stage = c5_environment if is_c5 else lifecycle_environment
+    plan_document = c5_plan_document if is_c5 else lifecycle_plan_document
+    state_document = c5_state_document if is_c5 else lifecycle_state_document
     work = outputs / "work"
     state_path = work / "terraform.tfstate"
     for name in ("main.tf", ".terraform.lock.hcl"):
@@ -389,11 +455,11 @@ def run_lifecycle_commands(
     for name in ("empty-cert-dir", "checkpoints"):
         (inputs / name).mkdir(mode=0o700)
         remember_input(inputs / name)
-    (outputs / "lifecycle").mkdir(mode=0o700)
+    (outputs / checkpoint_folder).mkdir(mode=0o700)
     previous_registry = declared_registry()
     plans: Record = {}
     stage_started = time.monotonic()
-    previous_stage = "LC1"
+    previous_stage = first_stage
     backup_hash: str | None = None
 
     def bind(checkpoint: str, stage: str, plan_hash: str | None) -> Record:
@@ -401,7 +467,7 @@ def run_lifecycle_commands(
         folder = inputs / "checkpoints" / checkpoint
         folder.mkdir(mode=0o700)
         remember_input(folder)
-        channel, marker = lifecycle_input(stage)
+        channel, marker = input_for_stage(stage)
         hashes = mapping(configuration["source_hashes"])
         value = validate_input_binding(
             {
@@ -415,6 +481,7 @@ def run_lifecycle_commands(
                 "plan_sha256": plan_hash,
             },
             stage,
+            c5=is_c5,
         )
         require(
             sha256((work / "main.tf").read_bytes()) == value["hcl_sha256"]
@@ -429,19 +496,22 @@ def run_lifecycle_commands(
         checkpoint: str,
         binding: Record,
         before: Record,
-        after: Record,
+        after: Record | None,
         service_before: Record,
         command_records: list[JSON],
+        *,
+        operation_failed: bool = False,
     ) -> None:
         nonlocal previous_registry
-        registry = verify_registry(inputs, declared_registry(), "LC")
+        require(not operation_failed or is_c5, "checkpoint_failure_profile")
+        registry = verify_registry(inputs, declared_registry(), case, c5=suite.c5)
         require(
             not api.faults
             and not api.connections
             and not any(thread.is_alive() for thread in api.threads),
             "lifecycle_barrier_live_service",
         )
-        required.add("lifecycle/" + checkpoint + ".json")
+        required.add(checkpoint_folder + "/" + checkpoint + ".json")
         body: Record = {
             "checkpoint_id": checkpoint,
             "input_binding": binding,
@@ -456,8 +526,21 @@ def run_lifecycle_commands(
             "required_artifacts": [cast(JSON, name) for name in sorted(required)],
             "provider_ran": progress["provider_ran"],
         }
+        if is_c5:
+            assert isinstance(api, C5API)
+            body.update(
+                {
+                    "response_observations": [
+                        item
+                        for item in api.response_observations
+                        if item["checkpoint_id"] == checkpoint
+                    ],
+                    "operation_result": "fail" if operation_failed else "pass",
+                    "completion_state": "stopped" if operation_failed else "complete",
+                }
+            )
         encoded = encode(body)
-        write_private(outputs / "lifecycle" / (checkpoint + ".json"), encoded)
+        write_private(outputs / checkpoint_folder / (checkpoint + ".json"), encoded)
         for owner in PRODUCERS:
             journals[owner].frozen_prefix()
         journals["scanner"].event("artifact_checked", byte_count=len(encoded))
@@ -471,7 +554,7 @@ def run_lifecycle_commands(
         )
         digest(reply["manifest_sha256"])
         require(
-            verify_registry(inputs, declared_registry(), "LC") == registry,
+            verify_registry(inputs, declared_registry(), case, c5=suite.c5) == registry,
             "lifecycle_input_changed_during_seal",
         )
         previous_registry = registry
@@ -480,7 +563,15 @@ def run_lifecycle_commands(
             "lifecycle_stage_deadline",
         )
         if disposition == "blocked":
-            raise Failure("lifecycle_checkpoint_forbidden_persistence")
+            if is_c5 and after is None:
+                raise Invalid("c5_evidence_incomplete")
+            raise Failure(
+                "c5_operation_mismatch"
+                if is_c5 and operation_failed
+                else "c5_normal_output_match"
+                if is_c5
+                else "lifecycle_checkpoint_forbidden_persistence"
+            )
 
     absent = state_binding(state_path)
     service_absent = api.binding()
@@ -491,17 +582,18 @@ def run_lifecycle_commands(
         and not (work / "terraform.tfstate.backup").exists(),
         "lc0_preconditions",
     )
-    barrier("LC0", bind("LC0", "LC1", None), absent, absent, service_absent, [])
-    for index, row in enumerate(LIFECYCLE_COMMANDS):
+    barrier(
+        initial, bind(initial, first_stage, None), absent, absent, service_absent, []
+    )
+    for index, row in enumerate(commands):
         require(not STOP and not api.faults, "lifecycle_admission_stopped")
+        require(time.monotonic() - stage_started <= 300, "lifecycle_stage_deadline")
         if row.stage != previous_stage:
-            require(time.monotonic() - stage_started <= 300, "lifecycle_stage_deadline")
             previous_stage = row.stage
-            stage_started = time.monotonic()
+            if not is_c5:
+                stage_started = time.monotonic()
         checkpoint = row.checkpoint
-        allow_empty = CHECKPOINT_IDS.index(checkpoint) <= CHECKPOINT_IDS.index(
-            "LC1_apply"
-        )
+        allow_empty = checkpoints.index(checkpoint) <= checkpoints.index(first_apply)
         before = state_binding(state_path, allow_empty=allow_empty)
         service_before = api.binding()
         stage_plan = mapping(plans[row.stage]) if row.stage in plans else None
@@ -517,7 +609,10 @@ def run_lifecycle_commands(
             )
             assert stage_plan is not None
             path = work / string(stage_plan["path"])
-            bind_saved_lifecycle_apply(path, stage_plan, binding, before, row.stage)
+            if is_c5:
+                bind_saved_c5_apply(path, stage_plan, binding, before, row.stage, case)
+            else:
+                bind_saved_lifecycle_apply(path, stage_plan, binding, before, row.stage)
         folder = outputs / "capture" / row.stage
         if not folder.exists():
             folder.mkdir(mode=0o700)
@@ -549,7 +644,7 @@ def run_lifecycle_commands(
         pid = start_fixed_engine(
             config,
             row.command,
-            lifecycle_environment(row.stage, api.port, canaries),
+            environment_for_stage(row.stage, api.port, canaries),
             captures[0].write_fd,
             captures[1].write_fd,
         )
@@ -590,9 +685,9 @@ def run_lifecycle_commands(
         for capture in captures:
             capture.join()
         journals["capture"].event("capture_end")
-        api.drain_window()
+        api.drain_window(complete=not is_c5)
         require(
-            outcome == want
+            (is_c5 or outcome == want)
             and trace["all_tracees_reaped"] is True
             and integer(trace["plugin_connections"]) <= 8
             and integer(trace["peak_plugin_sockets"]) <= 4,
@@ -600,68 +695,126 @@ def run_lifecycle_commands(
         )
         for suffix in (".stdout", ".stderr"):
             required.add("capture/" + row.stage + "/" + row.command + suffix)
-        data = (folder / (row.command + ".stdout")).read_bytes()
-        if row.command in ("version", "schema", "output"):
-            inspect_engine_document(row.command, data)
-        if row.command == "show_plan":
-            lifecycle_plan_document(data, row.stage)
-        elif row.command == "show_state":
-            lifecycle_state_document(data, row.stage)
-        after = state_binding(
-            state_path, allow_empty=allow_empty and row.command != "apply"
-        )
-        if CHECKPOINT_IDS.index(checkpoint) >= CHECKPOINT_IDS.index("LC1_apply"):
-            require(
-                after["format"] == "tfstate_v4", "lifecycle_required_resource_state"
+        if is_c5 and (outcome != want or api.window_step != len(api.window)):
+            # Retain partial state originals even when they cannot satisfy the
+            # complete two-resource binding grammar; never invent an empty state.
+            failed_state: Record | None
+            try:
+                failed_state = state_binding(state_path, allow_empty=True)
+            except (Invalid, OSError, ValueError):
+                failed_state = None
+            barrier(
+                checkpoint,
+                binding,
+                before,
+                failed_state,
+                service_before,
+                [{"expected": want, "actual": outcome}],
+                operation_failed=True,
             )
-        if row.command == "plan":
-            require(row.stage not in plans, "lifecycle_repeated_plan")
-            path = work / row.arguments[-1].removeprefix("-out=")
-            require(path.is_file(), "lifecycle_missing_saved_plan")
-            required.add("work/" + path.name)
-            plans[row.stage] = {
-                "path": path.name,
-                "sha256": sha256(path.read_bytes()),
-                "bytes": path.stat().st_size,
-                "state": after,
-                "input_binding": binding,
-                "consumed": False,
-                "never_consumable": row.stage == "LC3",
-            }
-        if after["format"] == "tfstate_v4":
-            wanted_marker = (
-                2
-                if CHECKPOINT_IDS.index(checkpoint) >= CHECKPOINT_IDS.index("LC5_apply")
-                else 1
+            raise Failure("c5_operation_mismatch")
+        try:
+            data = (folder / (row.command + ".stdout")).read_bytes()
+            if row.command in ("version", "schema", "output"):
+                inspect_engine_document(row.command, data)
+            if row.command == "show_plan":
+                plan_document(data, row.stage)
+            elif row.command == "show_state":
+                state_document(data, row.stage)
+            after = state_binding(
+                state_path, allow_empty=allow_empty and row.command != "apply"
             )
-            require(after["marker"] == wanted_marker, "lifecycle_state_marker")
-            required.add("work/terraform.tfstate")
-            if before["format"] == "tfstate_v4":
+            if checkpoints.index(checkpoint) >= checkpoints.index(first_apply):
                 require(
-                    before["lineage"] == after["lineage"]
-                    and integer(after["serial"]) >= integer(before["serial"]),
-                    "lifecycle_state_lineage",
+                    after["format"] == "tfstate_v4", "lifecycle_required_resource_state"
                 )
-                if before["sha256"] != after["sha256"]:
+            if row.command == "plan":
+                require(row.stage not in plans, "lifecycle_repeated_plan")
+                path = work / row.arguments[-1].removeprefix("-out=")
+                require(path.is_file(), "lifecycle_missing_saved_plan")
+                required.add("work/" + path.name)
+                plans[row.stage] = {
+                    "path": path.name,
+                    "sha256": sha256(path.read_bytes()),
+                    "bytes": path.stat().st_size,
+                    "state": after,
+                    "input_binding": binding,
+                    "consumed": False,
+                    "never_consumable": row.stage == "LC3",
+                }
+            if after["format"] == "tfstate_v4":
+                wanted_marker = (
+                    2
+                    if checkpoints.index(checkpoint) >= checkpoints.index(update_apply)
+                    else 1
+                )
+                require(after["marker"] == wanted_marker, "lifecycle_state_marker")
+                required.add("work/terraform.tfstate")
+                if before["format"] == "tfstate_v4":
                     require(
-                        integer(after["serial"]) > integer(before["serial"]),
-                        "lifecycle_state_serial",
+                        before["lineage"] == after["lineage"]
+                        and integer(after["serial"]) >= integer(before["serial"]),
+                        "lifecycle_state_lineage",
                     )
-        if row.command != "apply" and before["format"] == "tfstate_v4":
-            require(before == after, "lifecycle_read_persisted_state")
-        if checkpoint == "LC5_apply":
-            backup = state_binding(work / "terraform.tfstate.backup")
-            require(
-                backup == before and backup["marker"] == 1, "lifecycle_preapply_backup"
+                    if before["sha256"] != after["sha256"]:
+                        require(
+                            integer(after["serial"]) > integer(before["serial"]),
+                            "lifecycle_state_serial",
+                        )
+            if row.command != "apply" and before["format"] == "tfstate_v4":
+                require(before == after, "lifecycle_read_persisted_state")
+            if checkpoint == update_apply:
+                backup = state_binding(work / "terraform.tfstate.backup")
+                require(
+                    backup == before and backup["marker"] == 1,
+                    "lifecycle_preapply_backup",
+                )
+                backup_hash = digest(backup["sha256"])
+                required.add("work/terraform.tfstate.backup")
+            if row.stage == "LC6":
+                require(
+                    state_binding(work / "terraform.tfstate.backup")["sha256"]
+                    == backup_hash,
+                    "lifecycle_retained_old_backup",
+                )
+        except Invalid as semantic_failure:
+            # Only complete, parseable semantic mismatches may become negative
+            # operation evidence. Parser/shape/identity/observation faults keep
+            # their Invalid meaning and never acquire a clear omission result.
+            semantic_codes = {
+                "c5_plan_actions",
+                "c5_normal_plan_not_noop",
+                "c5_refresh_only_changes",
+                "c5_update_before_marker",
+                "c5_update_marker_only",
+                "c5_planned_credentials",
+                "c5_planned_marker",
+                "lifecycle_state_marker",
+                "lifecycle_state_lineage",
+                "lifecycle_state_serial",
+                "lifecycle_read_persisted_state",
+                "lifecycle_preapply_backup",
+                "lifecycle_show_state_credentials",
+                "lifecycle_drift_exact_delta",
+                "lifecycle_unapproved_drift",
+            }
+            if not is_c5 or str(semantic_failure) not in semantic_codes:
+                raise
+            negative_state: Record | None
+            try:
+                negative_state = state_binding(state_path, allow_empty=True)
+            except (Invalid, OSError, ValueError):
+                negative_state = None
+            barrier(
+                checkpoint,
+                binding,
+                before,
+                negative_state,
+                service_before,
+                [{"expected": want, "actual": outcome}],
+                operation_failed=True,
             )
-            backup_hash = digest(backup["sha256"])
-            required.add("work/terraform.tfstate.backup")
-        if row.stage == "LC6":
-            require(
-                state_binding(work / "terraform.tfstate.backup")["sha256"]
-                == backup_hash,
-                "lifecycle_retained_old_backup",
-            )
+            raise Failure("c5_operation_mismatch") from semantic_failure
         barrier(
             checkpoint,
             binding,
@@ -671,15 +824,55 @@ def run_lifecycle_commands(
             [{"expected": want, "actual": outcome}],
         )
     require(
-        api.counts["received"] == 19
+        api.counts["received"] == (15 if is_c5 else 19)
         and api.counts["effects"] == 4
-        and mapping(plans["LC3"])["consumed"] is False,
+        and (
+            all(mapping(value)["consumed"] is True for value in plans.values())
+            if is_c5
+            else mapping(plans["LC3"])["consumed"] is False
+        ),
         "lifecycle_final_semantics",
     )
 
 
+def run_c5(
+    configuration: Record,
+    inputs: Path,
+    outputs: Path,
+    journals: dict[str, Journal],
+    api: SyntheticAPI,
+    canaries: dict[str, str],
+    outcomes: list[JSON],
+    expected: list[JSON],
+    required: set[str],
+    progress: Record,
+) -> None:
+    """C5 admission uses the same fixed engine, trace and snapshot owners."""
+    from contract import C5_CASES, packet_suite
+    from synthetic_api import C5API
+
+    require(
+        packet_suite(configuration).c5
+        and configuration["case_id"] in C5_CASES
+        and isinstance(api, C5API),
+        "c5_worker_dispatch",
+    )
+    run_lifecycle_commands(
+        configuration,
+        inputs,
+        outputs,
+        journals,
+        api,
+        canaries,
+        outcomes,
+        expected,
+        required,
+        progress,
+    )
+
+
 def run_case(configuration: Record) -> int:
-    from contract import packet_suite
+    from contract import C5_CASES, C5_COMMANDS, packet_suite
     from isolation import configure_inputs
 
     suite = packet_suite(configuration)
@@ -751,6 +944,11 @@ def run_case(configuration: Record) -> int:
                 for name in ("same_marker_changed", "login_v2")
             }
         )
+    if case in C5_CASES:
+        canaries = {
+            name: "gmi_" + name + "_" + os.urandom(24).hex()
+            for name in ("token", "initial_secret", "login_v1", "login_v2")
+        }
     require(len(set(canaries.values())) == len(canaries), "distinct_canary_channels")
     write_private(inputs / "synthetic-inputs.json", encode(cast(Record, canaries)))
     api: SyntheticAPI | None = None
@@ -764,13 +962,18 @@ def run_case(configuration: Record) -> int:
     expected: list[JSON] = []
     required = {"journals/" + owner + ".jsonl" for owner in journals}
     try:
-        if case == "LC":
-            from synthetic_api import LifecycleAPI
+        if case == "LC" or case in C5_CASES:
+            from synthetic_api import C5API, LifecycleAPI
 
             require(mode == "case" and suite.lifecycle, "lifecycle_case_dispatch")
-            api = LifecycleAPI(inputs, journals["server"], canaries, 5)
+            api = (
+                C5API(inputs, journals["server"], canaries, 5)
+                if case in C5_CASES
+                else LifecycleAPI(inputs, journals["server"], canaries, 5)
+            )
             api.start()
-            run_lifecycle_commands(
+            run_commands = run_c5 if case in C5_CASES else run_lifecycle_commands
+            run_commands(
                 configuration,
                 inputs,
                 outputs,
@@ -1211,17 +1414,55 @@ def run_case(configuration: Record) -> int:
             "isolation": identity,
             "required_artifacts": [cast(JSON, name) for name in sorted(required)],
         }
-        if case == "LC":
+        if case == "LC" or case in C5_CASES:
             provider_ran = progress["provider_ran"] is True
             result["provider_ran"] = provider_ran
             if provider_ran:
                 counts.update({"attempted": None, "retries": None, "redirects": None})
+        if case in C5_CASES:
+            from synthetic_api import C5API
+
+            scheduled = tuple(row for row in C5_COMMANDS if row.case_id == case)
+            expected[:] = [
+                {
+                    "command_id": row.checkpoint,
+                    "exit": row.expected_exit,
+                    "signal": None,
+                    "not_started": False,
+                }
+                for row in scheduled
+            ]
+            require(
+                [mapping(item)["command_id"] for item in outcomes]
+                == [row.checkpoint for row in scheduled[: len(outcomes)]],
+                "c5_actual_exit_prefix",
+            )
+            outcomes.extend(
+                {
+                    "command_id": row.checkpoint,
+                    "exit": None,
+                    "signal": None,
+                    "not_started": True,
+                }
+                for row in scheduled[len(outcomes) :]
+            )
+            result["response_observations"] = (
+                list(api.response_observations) if isinstance(api, C5API) else []
+            )
+            result["operation_result"] = (
+                "pass"
+                if result_exit == 0
+                else "fail"
+                if result_exit == 1
+                else "blocked"
+            )
+            result["completion_state"] = "complete" if result_exit == 0 else "stopped"
         if suite.lifecycle:
             from artifact_scan import verify_registry
             from isolation import declared_registry
 
             registry = declared_registry()
-            verify_registry(inputs, registry, case)
+            verify_registry(inputs, registry, case, c5=suite.c5)
             result["input_registry"] = registry
         result_bytes = encode(result)
         write_private(root / "result.json", result_bytes)

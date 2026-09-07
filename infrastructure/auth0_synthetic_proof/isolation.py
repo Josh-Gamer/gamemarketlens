@@ -122,15 +122,22 @@ def configure_inputs(suite: SuiteContract, case_id: str) -> None:
 
 
 def input_checkpoint(checkpoint: str) -> None:
-    from contract import CHECKPOINT_IDS, choice
+    from contract import C5_CASES, C5_CHECKPOINT_IDS, CHECKPOINT_IDS, choice
 
     global _INPUT_CHECKPOINT
-    require(_INPUT_SUITE.lifecycle and _INPUT_CASE == "LC", "input_checkpoint_scope")
-    selected = choice(checkpoint, CHECKPOINT_IDS)
-    previous = (
-        -1 if _INPUT_CHECKPOINT is None else CHECKPOINT_IDS.index(_INPUT_CHECKPOINT)
+    c5 = _INPUT_SUITE.c5 and _INPUT_CASE in C5_CASES
+    require(
+        c5 or (_INPUT_SUITE.lifecycle and _INPUT_CASE == "LC"),
+        "input_checkpoint_scope",
     )
-    require(CHECKPOINT_IDS.index(selected) == previous + 1, "input_checkpoint_order")
+    checkpoints = (
+        tuple(item for item in C5_CHECKPOINT_IDS if item.startswith(_INPUT_CASE))
+        if c5
+        else CHECKPOINT_IDS
+    )
+    selected = choice(checkpoint, checkpoints)
+    previous = -1 if _INPUT_CHECKPOINT is None else checkpoints.index(_INPUT_CHECKPOINT)
+    require(checkpoints.index(selected) == previous + 1, "input_checkpoint_order")
     _INPUT_CHECKPOINT = selected
 
 
@@ -139,12 +146,16 @@ def input_role(name: str, case_id: str) -> tuple[str, str]:
     import re
 
     from contract import (
+        C5_CASES,
+        C5_CHECKPOINT_IDS,
         CHECKPOINT_IDS,
         COMMAND_IDS,
         LIFECYCLE_CONTROL_IDS,
+        c5_command,
         lifecycle_command,
     )
 
+    c5 = case_id in C5_CASES
     if name in (
         "hosts",
         "resolv.conf",
@@ -167,35 +178,42 @@ def input_role(name: str, case_id: str) -> tuple[str, str]:
     wire = re.fullmatch(r"(request|response)-([1-9][0-9]?)\.http", name)
     if wire is not None:
         require(
-            case_id in ("LC", "Q1", "Q2")
-            and int(wire[2]) <= (31 if case_id == "LC" else 16),
+            (c5 or case_id in ("LC", "Q1", "Q2"))
+            and int(wire[2]) <= (23 if c5 else 31 if case_id == "LC" else 16),
             "input_wire_scope",
         )
-        require(case_id == "LC" or wire[1] == "request", "legacy_response_scope")
+        require(c5 or case_id == "LC" or wire[1] == "request", "legacy_response_scope")
         return "server", "wire_effect_custody"
     effect = re.fullmatch(r"effect-([1-4])\.json", name)
     if effect is not None:
         require(
-            case_id in ("LC", "Q1") and int(effect[1]) <= (4 if case_id == "LC" else 3),
+            (c5 or case_id in ("LC", "Q1"))
+            and int(effect[1]) <= (4 if c5 or case_id == "LC" else 3),
             "input_effect_scope",
         )
         return "server", "wire_effect_custody"
-    if case_id == "LC":
+    if c5 or case_id == "LC":
         if name == "checkpoints":
             return "worker", "helper"
         parts = name.split("/")
+        checkpoints = (
+            tuple(item for item in C5_CHECKPOINT_IDS if item.startswith(case_id))
+            if c5
+            else CHECKPOINT_IDS
+        )
         require(
             len(parts) in (2, 3)
             and parts[0] == "checkpoints"
-            and parts[1] in CHECKPOINT_IDS,
+            and parts[1] in checkpoints,
             "input_lifecycle_path",
         )
         if len(parts) == 2 or parts[2] == "input-binding.json":
             return "worker", "helper"
-        row = lifecycle_command(parts[1])
+        command = (
+            c5_command(parts[1]).command if c5 else lifecycle_command(parts[1]).command
+        )
         require(
-            parts[2]
-            in (row.command + "-process.json", row.command + "-ipc-lifetime.json"),
+            parts[2] in (command + "-process.json", command + "-ipc-lifetime.json"),
             "input_lifecycle_command_path",
         )
         return "supervisor", "helper"
@@ -278,12 +296,12 @@ def declared_inputs() -> Record:
 
 
 def declared_registry() -> Record:
-    from contract import REGISTRY_SCHEMA
+    from contract import C5_REGISTRY_SCHEMA, REGISTRY_SCHEMA
 
     require(_INPUT_SUITE.lifecycle, "registry_profile")
     with _INPUT_LOCK:
         return {
-            "schema": REGISTRY_SCHEMA,
+            "schema": C5_REGISTRY_SCHEMA if _INPUT_SUITE.c5 else REGISTRY_SCHEMA,
             "entries": [dict(_INPUT_RECORDS[name]) for name in sorted(_INPUT_RECORDS)],
         }
 
@@ -389,6 +407,24 @@ class Journal:
             }
             if self.suite.lifecycle:
                 value["checkpoint_id"] = self.checkpoint
+            if self.suite.c5:
+                from contract import (
+                    C5_CASES,
+                    C5_VARIANTS,
+                    c5_command,
+                    lifecycle_command,
+                )
+
+                value["stage_id"] = (
+                    None
+                    if self.checkpoint is None
+                    else c5_command(self.checkpoint).stage
+                    if self.case_id in C5_CASES
+                    else lifecycle_command(self.checkpoint).stage
+                    if self.case_id == "LC"
+                    else None
+                )
+                value["variant"] = C5_VARIANTS.get(self.case_id, "not_applicable")
             validate_event(value, self.suite)
             raw = encode(value)
             require(len(raw) <= 4096, "event_pipe_atomic_limit")
@@ -408,12 +444,21 @@ class Journal:
             return value
 
     def ready(self, command: str | None = None, checkpoint: str | None = None) -> None:
-        from contract import lifecycle_command
+        from contract import C5_CASES, c5_command, lifecycle_command
 
         self.command = command
         self.checkpoint = None
         if self.suite.lifecycle and command not in (None, "peer", "fault"):
-            if self.case_id == "LC":
+            if self.case_id in C5_CASES:
+                row = c5_command(checkpoint)
+                require(
+                    self.suite.c5
+                    and row.case_id == self.case_id
+                    and row.command == command,
+                    "journal_c5_stage",
+                )
+                self.checkpoint = checkpoint
+            elif self.case_id == "LC":
                 require(
                     lifecycle_command(checkpoint).command == command, "journal_stage"
                 )
@@ -1687,15 +1732,30 @@ def start_fixed_engine(
     """Spawn the same fixed worker entry; no caller-selected executable or argv."""
     packet = dict(configuration)
     packet.update({"mode": "engine", "command_id": command})
-    from contract import packet_suite
+    from contract import (
+        C5_CASES,
+        c5_command,
+        lifecycle_command,
+        packet_suite,
+        selected_suite,
+    )
 
-    if "suite" in packet and packet["case_id"] != "LC":
+    case = string(packet["case_id"])
+    if "suite" in packet and case not in ("LC", *C5_CASES):
         packet["checkpoint_id"] = (
             "Q0_probe"
             if command == "ipc_probe"
             else None
             if command == "stubborn"
-            else string(packet["case_id"]) + "_" + command
+            else case + "_" + command
+        )
+    if "suite" in packet and selected_suite(packet["suite"]).c5:
+        packet["stage_id"] = (
+            c5_command(packet["checkpoint_id"]).stage
+            if case in C5_CASES
+            else lifecycle_command(packet["checkpoint_id"]).stage
+            if case == "LC"
+            else None
         )
     packet_suite(packet)
     read_fd, write_fd = os.pipe()
