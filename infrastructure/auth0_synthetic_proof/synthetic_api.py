@@ -1,0 +1,518 @@
+"""Task-owned HTTPS fixture with a fixed six-receipt state machine."""
+
+from __future__ import annotations
+
+import datetime
+import ipaddress
+import os
+import socket
+import ssl
+import threading
+import time
+import urllib.parse
+from pathlib import Path
+from typing import BinaryIO
+
+from contract import (
+    Failure,
+    Invalid,
+    Record,
+    encode,
+    mapping,
+    require,
+    strict_json,
+)
+from cryptography import x509
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import rsa
+from cryptography.x509.oid import NameOID
+from isolation import Journal, write_private
+
+CLIENT_PATH = "/api/v2/clients/gmi-synthetic-client"
+CREATE: Record = {
+    "name": "gmi-synthetic-client",
+    "app_type": "regular_web",
+    "is_first_party": True,
+    "oidc_conformant": True,
+    "grant_types": ["authorization_code"],
+    "jwt_configuration": {"alg": "RS256"},
+    "token_endpoint_auth_method": "client_secret_post",
+}
+ROUTES = (
+    ("POST", "/api/v2/clients", False),
+    ("GET", CLIENT_PATH, False),
+    ("GET", CLIENT_PATH, True),
+    ("PATCH", CLIENT_PATH, False),
+    ("PATCH", CLIENT_PATH, False),
+    ("GET", CLIENT_PATH, False),
+)
+
+
+def certificates(root: Path) -> str:
+    now = datetime.datetime.now(datetime.UTC)
+    ca_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    leaf_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    other_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    ca_name = x509.Name(
+        [x509.NameAttribute(NameOID.COMMON_NAME, "GMI synthetic task CA")]
+    )
+
+    def authority(key: rsa.RSAPrivateKey) -> x509.Certificate:
+        return (
+            x509.CertificateBuilder()
+            .subject_name(ca_name)
+            .issuer_name(ca_name)
+            .public_key(key.public_key())
+            .serial_number(x509.random_serial_number())
+            .not_valid_before(now - datetime.timedelta(minutes=5))
+            .not_valid_after(now + datetime.timedelta(days=1))
+            .add_extension(x509.BasicConstraints(ca=True, path_length=0), critical=True)
+            .sign(key, hashes.SHA256())
+        )
+
+    ca = authority(ca_key)
+    other = authority(other_key)
+    leaf = (
+        x509.CertificateBuilder()
+        .subject_name(
+            x509.Name(
+                [x509.NameAttribute(NameOID.COMMON_NAME, "GMI synthetic loopback")]
+            )
+        )
+        .issuer_name(ca_name)
+        .public_key(leaf_key.public_key())
+        .serial_number(x509.random_serial_number())
+        .not_valid_before(now - datetime.timedelta(minutes=5))
+        .not_valid_after(now + datetime.timedelta(days=1))
+        .add_extension(x509.BasicConstraints(ca=False, path_length=None), critical=True)
+        .add_extension(
+            x509.SubjectAlternativeName(
+                [
+                    x509.IPAddress(ipaddress.IPv4Address("127.0.0.1")),
+                ]
+            ),
+            critical=False,
+        )
+        .add_extension(
+            x509.ExtendedKeyUsage([x509.oid.ExtendedKeyUsageOID.SERVER_AUTH]),
+            critical=False,
+        )
+        .sign(ca_key, hashes.SHA256())
+    )
+    for name, certificate in (
+        ("ca.pem", ca),
+        ("untrusted-ca.pem", other),
+        ("server.pem", leaf),
+    ):
+        write_private(root / name, certificate.public_bytes(serialization.Encoding.PEM))
+    for name, key in (
+        ("ca-key.pem", ca_key),
+        ("server-key.pem", leaf_key),
+        ("untrusted-ca-key.pem", other_key),
+    ):
+        write_private(
+            root / name,
+            key.private_bytes(
+                serialization.Encoding.PEM,
+                serialization.PrivateFormat.PKCS8,
+                serialization.NoEncryption(),
+            ),
+        )
+    return leaf.fingerprint(hashes.SHA256()).hex()
+
+
+class SyntheticAPI:
+    def __init__(
+        self,
+        inputs: Path,
+        journal: Journal,
+        canaries: dict[str, str],
+        allow_effects: bool,
+        failure_fd: int,
+    ) -> None:
+        self.inputs = inputs
+        self.journal = journal
+        self.canaries = canaries
+        self.allow_effects = allow_effects
+        self.failure_fd = failure_fd
+        self.stopped = threading.Event()
+        self.ready = threading.Event()
+        self.lock = threading.RLock()
+        self.threads: list[threading.Thread] = []
+        self.connections: set[socket.socket] = set()
+        self.faults: list[str] = []
+        self.counts = {
+            name: 0
+            for name in (
+                "received",
+                "admitted",
+                "completed",
+                "effects",
+                "reconciliations",
+                "tls_connections",
+                "tls_failures",
+                "additional_received",
+                "token_posts_received",
+                "redirects_emitted",
+            )
+        }
+        self.step = 0
+        self.state: Record | None = None
+        self.fingerprint = certificates(inputs)
+        self.context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        self.context.set_alpn_protocols(["http/1.1"])
+        self.context.load_cert_chain(
+            str(inputs / "server.pem"), str(inputs / "server-key.pem")
+        )
+        self.listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        self.listener.bind(("127.0.0.1", 0))
+        self.port = self.listener.getsockname()[1]
+        self.listener.listen(16)
+        self.listener.settimeout(0.2)
+        self.journal.endpoint = "synthetic-endpoint"
+        self.thread = threading.Thread(
+            target=self._accept, name="proof-server", daemon=False
+        )
+        write_private(
+            inputs / "endpoint.json",
+            encode(
+                {
+                    "ip": "127.0.0.1",
+                    "port": self.port,
+                    "socket_inode": os.fstat(self.listener.fileno()).st_ino,
+                    "owner_pid": os.getpid(),
+                    "certificate_sha256": self.fingerprint,
+                }
+            ),
+        )
+
+    def fail(self, code: str) -> None:
+        with self.lock:
+            self.faults.append(code)
+            self.stopped.set()
+            try:
+                os.write(self.failure_fd, encode({"fault": code}))
+            except OSError:
+                pass
+
+    def start(self) -> None:
+        self.thread.start()
+        require(self.ready.wait(3), "server_not_ready")
+        self.journal.ready()
+
+    def command_ready(self, command: str) -> None:
+        require(self.thread.is_alive() and not self.faults, "server_readiness_lost")
+        self.journal.ready(command)
+
+    def _increment(self, name: str, maximum: int) -> int:
+        with self.lock:
+            self.counts[name] += 1
+            require(self.counts[name] <= maximum, "server_budget_" + name)
+            return self.counts[name]
+
+    def _accept(self) -> None:
+        self.ready.set()
+        try:
+            while not self.stopped.is_set():
+                try:
+                    connection, address = self.listener.accept()
+                except TimeoutError:
+                    continue
+                except OSError:
+                    if self.stopped.is_set():
+                        break
+                    raise
+                require(address[0] == "127.0.0.1", "peer_not_loopback")
+                with self.lock:
+                    self.counts["tls_connections"] += 1
+                    number = self.counts["tls_connections"]
+                connection_ref = "connection-" + str(number)
+                self.journal.event("connection_accepted", connection=connection_ref)
+                require(number <= 24, "tls_connection_budget")
+                with self.lock:
+                    self.connections.add(connection)
+                    require(len(self.connections) <= 16, "service_connection_limit")
+                    require(
+                        sum(thread.is_alive() for thread in self.threads) < 16,
+                        "service_thread_limit",
+                    )
+                thread = threading.Thread(
+                    target=self._connection,
+                    args=(connection, connection_ref),
+                    name="proof-tls",
+                    daemon=False,
+                )
+                self.threads.append(thread)
+                thread.start()
+        except (OSError, Invalid):
+            self.fail("server_accept_failure")
+
+    def _connection(self, raw: socket.socket, ref: str) -> None:
+        connection: socket.socket = raw
+        try:
+            raw.settimeout(3)
+            self.journal.event("tls_start", "start", connection=ref)
+            try:
+                secured = self.context.wrap_socket(raw, server_side=True)
+            except ssl.SSLError as exc:
+                self.counts["tls_failures"] += 1
+                known_rejection = exc.reason in (
+                    "TLSV1_ALERT_UNKNOWN_CA",
+                    "SSLV3_ALERT_BAD_CERTIFICATE",
+                )
+                self.journal.event(
+                    "tls_end",
+                    "failure",
+                    connection=ref,
+                    code="certificate_rejection"
+                    if known_rejection
+                    else "unknown_failure",
+                )
+                require(self.counts["tls_failures"] <= 8, "tls_failure_budget")
+                require(known_rejection, "unexpected_tls_failure")
+                return
+            connection = secured
+            with self.lock:
+                self.connections.discard(raw)
+                self.connections.add(connection)
+            self.journal.event("tls_end", connection=ref)
+            with secured.makefile("rb") as reader:
+                while not self.stopped.is_set():
+                    secured.settimeout(3)
+                    try:
+                        first = reader.read(1)
+                    except TimeoutError:
+                        break
+                    if not first:
+                        break
+                    with self.lock:
+                        self.counts["received"] += 1
+                        number = self.counts["received"]
+                    request_ref = "request-" + str(number)
+                    self.journal.event(
+                        "ingress_start",
+                        "start",
+                        connection=ref,
+                        request=request_ref,
+                        byte_count=1,
+                    )
+                    require(number <= 16, "http_received_budget")
+                    header_deadline = time.monotonic() + 3
+                    line = first + self.read_line(reader, secured, header_deadline)
+                    headers = bytearray(line)
+                    require(line.endswith(b"\r\n"), "http_request_line")
+                    parsed = line.decode("ascii").strip().split(" ")
+                    require(
+                        len(parsed) == 3 and parsed[2] == "HTTP/1.1", "http_version"
+                    )
+                    fields: dict[str, str] = {}
+                    while True:
+                        part = self.read_line(reader, secured, header_deadline)
+                        headers.extend(part)
+                        require(
+                            len(headers) <= 16384 and part.endswith(b"\r\n"),
+                            "http_headers_limit",
+                        )
+                        if part == b"\r\n":
+                            break
+                        key, separator, value = part.decode("ascii").partition(":")
+                        key = key.lower()
+                        require(
+                            bool(separator) and key not in fields,
+                            "http_header_duplicate",
+                        )
+                        fields[key] = value.strip()
+                    require(
+                        set(fields).issubset(
+                            {
+                                "host",
+                                "authorization",
+                                "content-type",
+                                "content-length",
+                                "user-agent",
+                                "auth0-client",
+                                "accept-encoding",
+                                "accept",
+                                "connection",
+                            }
+                        ),
+                        "http_header_authority",
+                    )
+                    require(
+                        fields.get("host") == f"127.0.0.1:{self.port}"
+                        and fields.get("authorization")
+                        == "Bearer " + self.canaries["token"],
+                        "http_authority",
+                    )
+                    size_string = fields.get("content-length", "0")
+                    require(
+                        size_string.isdecimal() and int(size_string) <= 65536,
+                        "http_body_limit",
+                    )
+                    size = int(size_string)
+                    if size:
+                        require(
+                            fields.get("content-type") == "application/json",
+                            "http_media",
+                        )
+                    body = self.read_body(reader, secured, size)
+                    require(len(body) == size, "http_body_partial")
+                    write_private(
+                        self.inputs / ("request-" + str(number) + ".http"),
+                        bytes(headers) + body,
+                    )
+                    status_code, response = self.handle(
+                        parsed[0], parsed[1], body, ref, request_ref
+                    )
+                    response_bytes = encode(response)
+                    wire = (
+                        f"HTTP/1.1 {status_code} OK\r\nContent-Type: application/json\r\n"
+                        f"Content-Length: {len(response_bytes)}\r\n\r\n"
+                    ).encode()
+                    secured.settimeout(5)
+                    secured.sendall(wire + response_bytes)
+                    self._increment("completed", 16)
+                    self.journal.event(
+                        "request_completed",
+                        connection=ref,
+                        request=request_ref,
+                        byte_count=len(response_bytes),
+                    )
+        except (OSError, UnicodeError, ValueError, Invalid, Failure):
+            self.fail("server_request_failure")
+        finally:
+            connection.close()
+            with self.lock:
+                self.connections.discard(raw)
+                self.connections.discard(connection)
+            try:
+                self.journal.event("connection_closed", connection=ref)
+            except (OSError, Invalid):
+                self.fail("server_journal_failure")
+
+    @staticmethod
+    def read_line(
+        reader: BinaryIO, connection: socket.socket, deadline: float
+    ) -> bytes:
+        data = bytearray()
+        while not data.endswith(b"\n"):
+            remaining = deadline - time.monotonic()
+            require(remaining > 0 and len(data) < 16384, "header_deadline_or_limit")
+            connection.settimeout(remaining)
+            part = reader.read(1)
+            require(bool(part), "header_truncated")
+            data.extend(part)
+        return bytes(data)
+
+    @staticmethod
+    def read_body(reader: BinaryIO, connection: socket.socket, size: int) -> bytes:
+        deadline = time.monotonic() + 5
+        data = bytearray()
+        while len(data) < size:
+            remaining = deadline - time.monotonic()
+            require(remaining > 0, "body_deadline")
+            connection.settimeout(remaining)
+            part = reader.read(1)
+            require(bool(part), "body_truncated")
+            data.extend(part)
+        return bytes(data)
+
+    def handle(
+        self, method: str, target: str, body: bytes, connection: str, request: str
+    ) -> tuple[int, Record]:
+        with self.lock:
+            if self.step >= 6:
+                self._increment("additional_received", 3)
+                raise Failure("extra_provider_receipt")
+            url = urllib.parse.urlsplit(target)
+            query = urllib.parse.parse_qsl(
+                url.query, keep_blank_values=True, strict_parsing=True
+            )
+            selected = query == [
+                ("fields", "client_id"),
+                ("include_fields", "true"),
+            ] or (query == [("include_fields", "true"), ("fields", "client_id")])
+            require(
+                not url.scheme
+                and not url.netloc
+                and not url.fragment
+                and (not query or selected),
+                "http_route_query",
+            )
+            require(
+                (method, url.path, selected) == ROUTES[self.step], "provider_sequence"
+            )
+            value = mapping(strict_json(body)) if body else {}
+            expected: Record = (
+                CREATE
+                if self.step == 0
+                else (
+                    {"token_endpoint_auth_method": "client_secret_basic"}
+                    if self.step == 3
+                    else (
+                        {"client_secret": self.canaries["login_v1"]}
+                        if self.step == 4
+                        else {}
+                    )
+                )
+            )
+            require(value == expected, "provider_request_shape")
+            self._increment("admitted", 16)
+            self.journal.event(
+                "request_admitted",
+                connection=connection,
+                request=request,
+                byte_count=len(body),
+            )
+            if self.step in (0, 3, 4):
+                require(
+                    self.allow_effects and self.counts["effects"] < 3, "effect_scope"
+                )
+                if self.step == 0:
+                    self.state = dict(CREATE)
+                    self.state.update(
+                        {
+                            "client_id": "gmi-synthetic-client",
+                            "client_secret": self.canaries["initial_secret"],
+                            "signing_keys": [],
+                        }
+                    )
+                else:
+                    require(self.state is not None, "missing_client")
+                    assert self.state is not None
+                    self.state.update(expected)
+                number = self._increment("effects", 3)
+                write_private(self.inputs / f"effect-{number}.json", encode(self.state))
+                self.journal.event(
+                    "effect_committed",
+                    connection=connection,
+                    request=request,
+                    effect="effect-" + str(number),
+                    byte_count=len(body),
+                )
+            self.step += 1
+            require(self.state is not None, "client_not_created")
+            assert self.state is not None
+            return (
+                201 if self.step == 1 else 200,
+                {"client_id": "gmi-synthetic-client"} if selected else dict(self.state),
+            )
+
+    def stop(self) -> None:
+        self.stopped.set()
+        self.listener.close()
+        with self.lock:
+            for connection in list(self.connections):
+                try:
+                    connection.shutdown(socket.SHUT_RDWR)
+                except OSError:
+                    pass
+        self.thread.join(5)
+        require(not self.thread.is_alive(), "server_accept_join")
+        self.journal.event("thread_joined")
+        for thread in self.threads:
+            thread.join(5)
+            require(not thread.is_alive(), "server_connection_join")
+            self.journal.event("thread_joined")
+        require(not self.connections, "server_unclosed_connections")
+        self.journal.seal()
