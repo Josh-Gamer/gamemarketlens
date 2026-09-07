@@ -10,6 +10,92 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## P0-BB — Isolated Release-Binary Black-Box Omission Evidence
+
+2026-09-07. Approved implementation and bounded native acceptance, using the
+descriptive P0-BB name without a successor phase number.
+[Governing contract](docs/auth0_synthetic_provider_secret_state_omission_proof_contract.md).
+[Implementation, acceptance and remaining responsibilities](infrastructure/auth0_synthetic_proof/README.md).
+The supplied predecessor closure accepted the contract scope only; actual
+platform/package/native execution was independently completed in this slice.
+
+Material M: **ebab75e9d59e841ae1b6941aa5fa08fb22054d24**.
+Title: `feat: add isolated Auth0 black-box omission proof`.
+Tree: 869490f83a59667dcc88808e99f44400276c97e7.
+Sole parent / approved B: 47df90bb51e63c1438c162ccfa81247a1f730467.
+Exactly 11 added paths, +6652/-0: eight Python files, one HCL, one lock and one
+README. All 802 existing file blobs/modes, including contract, AGENTS and the
+infrastructure/auth0 tree, were preserved. The tool imports no GMI application.
+
+The final-source public CLI returned 0 in 45.872 seconds. Eight-file formatting,
+lint and strict type checks passed; full two-owner unittest discovery passed
+41 tests with explicit doubles. Q0 qualified source/bundle/platform, isolation,
+file/egress/IPC/readiness/guards and lifetime. Q3's detector corpus ran before
+provider admission: 44 outer controls passed, with 28 child exits 0, 16 expected
+Invalid exits 2 and 22 declared unsafe controls. Q1 then completed the ten fixed
+commands, plan 2/apply 0, exact six provider receipts/two resources/three effects.
+Q2 completed plan 2/apply 1 for actual certificate rejection in 2.924 seconds,
+four TLS failures and zero HTTP/effects; its existing empty state required both
+conditional show-state/output commands. Q4's four injected children remain
+Invalid/2; all outer controls passed with actual namespace kill/reap and joins.
+All nine owned namespaces were dead/reaped. ALL metadata contains 150 entries,
+eight optional absences, 2682754 scanned bytes and zero canary matches.
+
+The profile is p0_isolated_blackbox_v1, suite fresh-basic-blackbox; the three-flag
+CLI and closed v2 run/summary/observation schemas are fixed. Provider-run client
+attempted/retries/redirects/internal stages remain null/not_observed_by_design,
+client_gate not_claimed. Six receipts do not establish six client dispatches.
+The executed eight Python/HCL/lock bytes match M; only this tool's non-executable
+README was updated after acceptance to record actual results.
+
+Fourteen native public executions are retained: twelve Invalid/2 and two exit 0.
+The earlier Pass preceded a validator repair; final bytes passed after strict
+integer and descriptor-identity regressions. Failed evidence remains Invalid.
+Task cumulative receipts/TLS/TLS failures/effects are 18/15/12/9; additional
+receipts and reconciliation are zero. Explicit user grants extended effects
+3 -> 6 -> 9, keeping three per suite and all other caps/deadlines unchanged.
+No more provider execution follows in this slice; the effects grant is exhausted.
+
+Separately approved task-local preparation used existing Ubuntu WSL2 x86-64,
+UID/GID 1000, Python 3.13.15, cryptography 50.0.1 and non-setuid bubblewrap 0.11.0.
+No administrator/sudo or host security change was needed. The approved narrow
+Terraform mirror symlink exception verifies its exact read-only authenticated
+target; writable copies retain ordinary artifact limits. Official Terraform
+1.15.9/Auth0 1.56.0 signatures, source revisions, archive/executable hashes,
+actual Go compiler builds, lock and closed bundle were qualified. Acquisition
+used 13/24 package HTTP requests, separately from 30 toolchain-preparation HTTP
+requests, with zero automatic retries or proof-time installation. The pinned
+bubblewrap advisory and bounded setup policy are disclosed in the README.
+
+M was direct-fast-forwarded in primary main and pushed with one main refspec
+and explicit no-follow-tags. Fresh native main/origin/main/FETCH_HEAD, direct
+remote and GitHub matched M's full SHA/title/tree/sole parent and all 11 blobs/
+modes. Primary/task were clean, main/origin 0/0; 25 actual registered worktrees
+were enumerated, with 24 unrelated trees clean and no operations/locks.
+Local-only codex/auth0-p0-blackbox-omission-proof remains at M. This status records
+completed first-push facts, without predicting its own SHA or second push.
+
+Custodian Josh-Gamer retains private originals and unsafe controls for seven
+days after independent review; any failure extension needs a recorded decision.
+All originals are hash-sealed with owned termination confirmed. No raw state,
+plan, canary, log, certificate or private key was uploaded; no automatic deletion
+or Terraform destroy is promised. Original strict P0/G-OBS-CLIENT remains blocked;
+this does not close full L3/L4, real provisioning or hosted authentication.
+
+Existing backend full pytest/CLI, frontend/WebExtension suites/builds, Windows
+G17Y verifier and real DB/browser/live gates: **OMITTED — NOT PASSED**.
+Filesystem 30/30, eleven g16b0001 -> g16v0011 revisions, 28 exports/five equality
+owners and all accepted foundations remain uncomposed. Full P1/P2/L4/W3/Resend,
+W4 -> W5 -> W6 -> W7 provider-only 6a -> W8 -> BFF freeze/runtime -> React -> 6b,
+AuthDB-4, data/source/hosted/recovery/lifecycle and Gates 1-6 responsibilities,
+Minimum/Preferred/Post-v1.0, language/support decisions and inherited estimates
+remain as linked in the README and current contract. Fixed v0.9 tag object/target
+and published/non-prerelease/latest Release 370723421 with zero custom assets
+remain unchanged. Await independent post-delivery closure/readiness review.
+Earlier entries below retain their historical scope.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
 ## Synthetic Auth0 P0 Black-Box Evidence-Scope Rebaseline and Exact Candidate Contract
 
 2026-09-07. [Current contract](docs/auth0_synthetic_provider_secret_state_omission_proof_contract.md).

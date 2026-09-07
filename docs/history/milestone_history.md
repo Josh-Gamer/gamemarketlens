@@ -29,6 +29,68 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## P0-BB — Isolated Release-Binary Black-Box Omission Evidence
+
+2026-09-07. Approved implementation and bounded native acceptance, using the
+descriptive P0-BB name without a successor phase number.
+[Contract](../auth0_synthetic_provider_secret_state_omission_proof_contract.md).
+[Implementation and complete acceptance record](../../infrastructure/auth0_synthetic_proof/README.md).
+Supplied predecessor contract Pass did not establish runtime acceptance.
+
+M: **ebab75e9d59e841ae1b6941aa5fa08fb22054d24**.
+Title: `feat: add isolated Auth0 black-box omission proof`.
+Tree: 869490f83a59667dcc88808e99f44400276c97e7.
+Sole parent / B: 47df90bb51e63c1438c162ccfa81247a1f730467.
+Material added exactly 11 files, +6652/-0, preserving all 802 existing blobs/modes.
+The six runtime owners, two unittest owners, HCL/lock and README are independent
+of the application. Executed runtime/test/fixture bytes match M; the README alone
+was updated after execution with actual results.
+
+Final-source public execution returned 0 in 45.872 seconds. Eight-file format/
+lint/strict type checks and complete 41-test unittest discovery passed. Native
+Q0 source/bundle/isolation/IPC/readiness/guards/lifetime, Q1 exact six receipts/
+three effects with plan 2/apply 0, Q2 actual certificate rejection with plan 2/
+apply 1 in 2.924 seconds, Q3 corpus plus real artifacts, and four Q4 outer fault
+controls all passed. Q4 children remain Invalid/2 and required actual kill/reap/
+joins. Nine namespaces were dead/reaped. ALL scanned 2682754 bytes across 150
+metadata entries, including eight optional absences, with zero canary matches.
+Forty-four detector controls passed: 28 child exits 0, 16 expected Invalid exits
+2, 22 declared unsafe. Client fields remain null/not_observed_by_design after
+provider execution and client_gate not_claimed; strict P0 remains blocked.
+
+Fourteen public runs were retained, twelve Invalid/2 and two exit 0; the final
+Pass covers repairs after the earlier Pass. All failures remain preserved.
+Cumulative server receipts/TLS/TLS failures/effects were 18/15/12/9, additional
+receipts/reconciliation zero. Explicit effect extensions 3 -> 6 -> 9 did not
+raise the three-per-suite ceiling or other budgets. No further provider run.
+Approved task-local toolchain preparation selected existing Ubuntu WSL2;
+no administrator/sudo, new executor or host security modification was used.
+The narrowly approved exact read-only mirror symlink exception, pinned bwrap
+advisory, fresh package signatures/hash/source/compiler/lock/bundle chain,
+13/24 package HTTP requests and separate 30 preparation requests are disclosed
+in the README. Zero automatic retries and zero proof-time package acquisition.
+
+M was direct-fast-forwarded and pushed main-only/no-follow-tags. Fresh native
+main/origin/main/FETCH_HEAD, direct remote and GitHub matched its full identity
+and 11 material blobs/modes; primary/task were clean and main/origin 0/0.
+Actual worktrees numbered 25; 24 unrelated trees were clean, no operations/locks.
+Local-only codex/auth0-p0-blackbox-omission-proof remains at M. This entry records
+completed M/first-push facts, no predicted status SHA, second push or independent
+closure. Fixed v0.9 annotated object/target and latest published Release metadata
+remain unchanged.
+
+Josh-Gamer owns private evidence custody: originals/unsafe controls are sealed
+and retained seven days after independent review, without promised background
+deletion. No raw secrets/state/plan/log/key upload or Terraform destroy occurred.
+Existing product backend/frontend/WebExtension/Windows G17Y/real DB/browser/live
+gates are **OMITTED — NOT PASSED**. Full L3/L4, real provisioning, P1/P2/W3,
+Resend, W4 -> W8 -> separate BFF -> React -> 6b, AuthDB-4, data/source/hosted/
+recovery/formative/Release obligations and estimates remain open as documented.
+Filesystem 30/30, eleven revisions, 28 exports/five equality owners and accepted
+uncomposed foundations are preserved. Await independent closure/readiness review.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
 ## Synthetic Auth0 P0 Black-Box Evidence-Scope Rebaseline and Exact Candidate Contract
 
 2026-09-07, approved docs-only/planning-only evidence-scope change.
