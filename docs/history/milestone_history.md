@@ -29,7 +29,51 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
-## Phase 6G-G17Z — Auth0 Credential Lifecycle Proof Contract Freeze
+## Phase 6G-G17AA — Auth0 Credential Lifecycle Proof Implementation
+
+2026-09-07. Approved Proof-P1 first C2–C4 implementation and bounded native
+acceptance; supplied independent G17Z closure accepted.
+[Complete implementation/acceptance and retained failures](../../infrastructure/auth0_synthetic_proof/README.md).
+
+M: **a3d26a2ac5ec595edd9055f28648cdce6a27f732**.
+Title: `feat: add Phase 6G-G17AA credential lifecycle proof`.
+Tree: cc312daa15e3a53eafccb47857ff4e0d31b621a8.
+Sole parent / B: 256d2f8412b36ec63257557af877f7005bd98d71.
+Eleven material paths, nine modified/two added, +6579/-145; thirteen-file proof
+inventory, unchanged fresh_basic HCL/lock and all non-material blobs/modes.
+
+Final 80 tests and eight-file format/lint/strict mypy passed. Repair-v5's sole
+native suite exited 0 in 215.032 seconds, with zero stderr. Compatibility Q0–Q4
+plus LC1–LC6 passed all 34 command exits and 35 checkpoints. Actual HTTP/effects:
+compatibility 6/3, LC 19/4, aggregate 25/7; TLS 12/fail 4, additional 0,
+reconciliation 0 and IPC 64. The external ledger settled verified_complete with
+zero reservations/no unknowns; 83 final hashes agree. All ten owned namespaces
+reaped; four Q4 targets retain Invalid/2 and SIGKILL. Normal-output matches: zero;
+separately declared Q3 tmp match: one. Canonical metadata: 2,899 entries,
+75,703,268 bytes and eleven optional absences; 55 controls passed.
+LC2's exact nine-field metadata normalization was explicitly approved.
+Five prior failed G17AA runs/grants remain Invalid/quarantined, without reused
+old P0-BB/F1/F2 evidence or a cap increase.
+
+First main-only push and fresh native/direct/GitHub readback completed at M:
+SHA/title/tree/parent and all eleven material blobs/modes agree, primary/material
+clean, main 0/0. Actual worktrees: 30; no unrelated dirty/operation conflict.
+Local-only codex/phase-6g-g17aa-auth0-credential-lifecycle-proof stays M.
+Fixed v0.9 tag/Release unchanged. No remote feature/PR/tag/Release was created.
+This record contains actual M/first-push facts only, no self-SHA, second-push
+forecast or independent G17AA closure claim.
+
+Private Josh-Gamer custody/0700/0600 and seven-days-after-review retention remain.
+Product filesystem 30/30, eleven revisions/28 exports/five equality owners and
+uncomposed foundations are unchanged. Product backend/CLI/frontend/extension,
+Windows G17Y, real DB/browser/live/hosted/Gate2 are **OMITTED — NOT PASSED**.
+Remaining proof/W3/custody/W4–W8/BFF, parallel lifecycle/data/source/hosting,
+full G17Z Section10 roadmap/gates/support/estimates stay intact. Independent
+G17AA closure/readiness review is still required; no successor work starts.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## Historical Phase 6G-G17Z — Auth0 Credential Lifecycle Proof Contract Freeze
 
 2026-09-07. Approved docs-only freeze of Proof-P1's first credential-lifecycle
 slice, C2–C4. [Contract, source basis and full remaining route](../phase_6g_g17z_auth0_write_only_credential_lifecycle_proof_contract_freeze.md).

@@ -10,7 +10,66 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
-## Phase 6G-G17Z — Auth0 Credential Lifecycle Proof Contract Freeze
+## Phase 6G-G17AA — Auth0 Credential Lifecycle Proof Implementation
+
+2026-09-07. Approved implementation and bounded native acceptance of Proof-P1's
+first C2–C4 slice. The supplied independent G17Z documentation closure is accepted.
+[Implementation, failures, final acceptance and remaining gates](infrastructure/auth0_synthetic_proof/README.md).
+
+Material M: **a3d26a2ac5ec595edd9055f28648cdce6a27f732**.
+Title: `feat: add Phase 6G-G17AA credential lifecycle proof`.
+Tree: cc312daa15e3a53eafccb47857ff4e0d31b621a8.
+Sole parent / approved B: 256d2f8412b36ec63257557af877f7005bd98d71.
+Exactly eleven material paths, nine modified/two added, +6579/-145.
+Thirteen proof files; fresh_basic HCL/lock and all other repository paths remain
+unchanged. Eight Python owners, fixtures and executed source bytes match M;
+the README alone adds post-execution results with both identities retained.
+
+Final discovery: 80 tests passed; exact eight-file format/lint/strict mypy passed.
+The final fixed repair-v5 grant's sole suite exited 0 in 215.032 seconds, stderr0.
+Q0–Q4 compatibility and LC1–LC6 passed: 34 matching command exits, 35 sealed
+checkpoints, one lineage, marker1/V1 -> marker2/V2, unchanged marker1 backup
+through LC6 and no normal-output canary matches. LC3 was plan-only with D input
+and remote V1; LC2 accepted only the user's exact nine-field metadata amendment.
+Compatibility observed HTTP6/effects3; LC19/4; aggregate25/7, TLS12/fail4,
+additional0/reconcile0/IPC64. The external ledger is verified_complete with zero
+reservations, exact consumption, no unknown totals and 83 verified evidence hashes.
+All ten owned namespaces/descendants were dead/reaped; all four Q4 targets
+retained expected Invalid/2/SIGKILL. Canonical metadata: 2,899 entries,
+75,703,268 bytes, eleven optional absences, one declared unsafe Q3 tmp match.
+All 55 controls passed. No required native gate or cap was waived.
+
+Five preceding G17AA Invalid/2 attempts remain separately quarantined and retained.
+User-authorized repairs corrected fault dispatch, checkpoint start/reap counting,
+refresh-only prior_state parsing, the explicitly approved LC2 normalization and
+bounded duplicate-encoding inspection. Earlier failures are not relabeled passes;
+old P0-BB/F1/F2 grants and evidence were not read, reset or reused.
+
+First main-only push and fresh native/direct/GitHub readback completed at M.
+main/origin/main/FETCH_HEAD/direct/GitHub SHA/title/tree/sole-parent agree;
+all eleven material blobs/modes agree, mode100644. Primary/material clean,
+main0/0; actual registered worktrees30, no unrelated dirty changes or operation
+conflicts. The local-only codex/phase-6g-g17aa-auth0-credential-lifecycle-proof
+remains M. Fixed v0.9 annotated/peeled objects and latest Release370723421
+remain unchanged, published/non-prerelease/zero assets. No remote feature, PR,
+tag or Release was created. This status records actual M and first-push facts
+only; it predicts no status SHA, second push or independent G17AA closure.
+
+Evidence stays private under Josh-Gamer custody, 0700/0600, through seven days
+after independent review; failure extensions need an explicit custodian decision.
+No upload/destroy/background deletion, real Auth0/credential/cloud access or
+package acquisition/install/rebuild/upgrade occurred. Product remains filesystem
+30/30, eleven revisions through g16v0011, 28 authentication exports/five equality
+owners and uncomposed foundations. Backend full pytest/CLI, frontend/extension,
+Windows G17Y, real DB/browser/live/hosted/Gate2: **OMITTED — NOT PASSED**.
+Remaining Proof-P1/P2/L3/L4, W3/Resend/backend/custody, W4–W8 before separate
+BFF/React/6b, parallel lifecycle/data/migration/sources/hosting and all G17Z
+Section10 product gates/support/estimates remain unchanged and not_started where
+unexecuted. Stop for independent G17AA closure/readiness review.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## Historical Phase 6G-G17Z — Auth0 Credential Lifecycle Proof Contract Freeze
 
 2026-09-07. Approved docs-only exact-contract freeze for Proof-P1's first
 credential-lifecycle responsibility, C2–C4. No lifecycle runtime, grant or native
