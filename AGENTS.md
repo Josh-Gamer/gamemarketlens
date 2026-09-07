@@ -3432,3 +3432,30 @@ estimates remain in the new subordinate authority. Product stays filesystem30/30
 no authentication/data/hosted composition, credential/resource action, grant or
 successor phase starts. Every preceding byte, contributor/tool/proportional rule,
 historical waiver and cleanup disposition is preserved.
+
+## Later Phase 6G-G17AD B2 key-material contract relationship
+
+[Phase 6G-G17AD](docs/phase_6g_g17ad_auth0_b2_client_key_material_persistence_exact_contract_freeze.md)
+records the supplied independent bounded G17AC fixed-four-strategy C5 Pass.
+Its historical first finalization failure has unknown primary code, repair-1
+has json_limit, and repair-2 was the separately approved third single admission;
+failed grants remain quarantined. Historical private/native/test evidence is
+not rerun, rehashed or revived. The accepted thirteen-file proof tree is unchanged.
+
+G17AD is docs-only/planning-only. It freezes five B2 client-field chains with
+public-certificate controls, signing-map and configured-encryption hazards,
+exact commands/state/response provenance, ALL/manifest evidence, separate result
+semantics, finite compatibility/budgets/grant/settlement and future exact owners.
+Expected hazard detection completes a forbidden-path control, never operation
+omission Pass or production admission. Old Q/LC/C5 normal failure rules remain.
+The candidate is ready for separate implementation approval, subject to
+unexecuted platform/native/observation/hazard acceptance and independent G17AD
+documentation closure/readiness review. B2 runtime/full B2/L3/L4 are not closed.
+
+The complete34-row register, remaining owners, Model H tiers, W3–W8 before
+BFF/React/6b, parallel data/lifecycle/migration/source/hosting, Gates1–6 and inherited
+estimates remain explicit. Product stays filesystem30/30 with accepted uncomposed
+auth/data foundations. No runtime, fixture, credential/resource, private grant,
+native admission or successor implementation phase starts. Every preceding byte,
+contributor/tool/proportional rule, historical waiver and cleanup disposition is
+preserved; this relationship grants no future execution authority.

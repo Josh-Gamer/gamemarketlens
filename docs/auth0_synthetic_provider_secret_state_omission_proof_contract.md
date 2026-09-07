@@ -1774,3 +1774,40 @@ real credentials/custody, W3–W8 before BFF/React, data/lifecycle/migration/sou
 hosting, complete product tiers/Gates1–6 and unchanged inherited estimates remain
 explicitly owned in G17AB. No old grant, private evidence or real resource is
 accessed, and no execution permission is created by this later relationship.
+
+## 14. Later Phase 6G-G17AD B2 key-material relationship
+
+[Phase 6G-G17AD](phase_6g_g17ad_auth0_b2_client_key_material_persistence_exact_contract_freeze.md)
+records the supplied independent bounded G17AC fixed-four-strategy C5 Pass.
+Earlier pending-review statements are historical. The first finalization failure's
+primary code remains unknown, repair-1's json_limit remains explicit, and repair-2
+was the separately approved third single native admission; two failed grants
+remain quarantined and no fourth run is authorized. Historical105 tests/native/
+private hashes/custody are preserved as recorded provenance, not rerun evidence.
+
+G17AD freezes only one finite B2 candidate: five one-client chains distinguish
+public signing certificates, generic secret-bearing signing maps, missing/null/
+empty/nonempty encryption responses and null/empty/public/hazardous configuration.
+Computed-sensitive signing_keys and optional non-Computed encryption_key follow
+different source-derived expand/flatten paths. Full GET owns target coverage;
+nonempty encryption response does not automatically write state, and skipped
+assignment does not purge configured content or history. Synthetic adversarial
+representability is not evidence of real Auth0 private-key emission.
+
+Exact future commands/checkpoints/raw responses/configuration/state/plan/backup/
+findings, complete ALL/producer/manifest originals, one Scanner, closed B2-only
+hazard disposition, bounded same-source Q/LC/C5C compatibility, independent future
+grant and conservative settlement are fixed. A correctly detected expected hazard
+may complete its predeclared diagnostic proof while the operation remains
+forbidden and omission fail. No general leak exception, inventory filtering or
+relaxed old Q/LC/C5 validator is permitted. All prior bytes, ALL/L1–L4 definitions
+and the original34-row matrix remain intact.
+
+B2 is contract-ready for separate implementation approval subject to unexecuted
+native/platform/observation/hazard acceptance; it is not B2 runtime/native Pass
+or full B2/L3/L4 closure. Independent G17AD documentation closure/readiness review
+remains pending. Remaining Proof-P1/P2, strict P0/G-OBS-CLIENT, independent L4/
+real custody, W3/Resend/backend/W4–W8/BFF/React, complete product register/tiers/
+roadmap/Gates1–6 and unchanged estimates retain their owners. The thirteen proof
+files including README remain unchanged; no fixture, grant, private evidence,
+resource action, successor phase or execution authority is created.
