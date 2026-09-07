@@ -10,6 +10,71 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G17AB — C5 Secret-Response Variant Exact Contract Freeze
+
+2026-09-07. Approved docs-only/planning-only material delivered by direct
+fast-forward. [Exact C5 contract and complete remaining register](docs/phase_6g_g17ab_auth0_c5_secret_response_variant_exact_contract_freeze.md).
+The supplied independent G17AA bounded C2–C4 source/contract closure is Pass;
+G17AA remains implemented/accepted within its original provenance. Earlier
+pending-review statements below and in the unchanged proof README are historical.
+
+Material M: **d5c0d3dfa41b00e2ff5cdde42b0be49fb4f1aba9**.
+Title: `docs: freeze Phase 6G-G17AB C5 secret-response contract`.
+Tree: `47f8a69b5c5fb1ca51e388d4037d8549dfe741bd`.
+Sole parent / approved B: `45d43f9cd791fc0902f456eea1c77b52ad2e20b9`.
+Exactly three Markdown paths, one added/two append-only, +1297/-0: new authority
+1250 lines, AGENTS relationship18, master relationship29. All non-material blobs
+and modes remain unchanged, including thirteen proof files, product/configuration/
+dependencies/migrations and accepted G17AA README. Original AGENTS/master byte
+prefixes were checked at append; all three material files are mode100644.
+
+First main-only push completed, followed by fresh native/direct/GitHub readback:
+main/origin/main/FETCH_HEAD/direct/connector SHA/title/tree/sole-parent agree at M,
+ahead/behind0/0, and all three connector/native material blob identities agree.
+Primary main and local material worktrees are clean at that checkpoint; the
+local-only codex/phase-6g-g17ab-auth0-c5-secret-response-contract remains at M.
+Preflight found31 registrations and28 clean Windows worktrees; three historical
+WSL working-directory statuses remain unverified under the user's explicit narrow
+exception after dubious-ownership refusal. Shared registration/branch/operation
+checks were completed; no WSL/safe.directory/ACL/environment change was made.
+
+C5 selects secret-response-c5-blackbox / secret_response_c5_blackbox_v1. Four
+independent cases C5C/C5M/C5N/C5E use nonempty/missing/null/empty response policies;
+each must traverse B bootstrap -> N marked normal refresh -> R refresh-only
+-> U marker advance. Thirteen selected response occurrences and two unchanged
+ID-only SELECTs per case; source-derived C5 totals100 commands/104 checkpoints/
+60 HTTP/16 effects, with same-future-source Q+LC compatibility yielding expected
+whole85 HTTP/23 effects. These are contract expectations, not observed execution.
+Exact commands/env/state/backup/artifacts/observation, closed schemas, independent
+future grant and seven-field whole cap187/254/60/23/52/0/1136 are frozen. Nine
+existing future proof owners, no new fixture, no second runner/scanner. Unexpected
+normal-path failures stop/quarantine; no historical control permits C5 Invalid Pass.
+
+Public pinned provider/SDK/Go/Terraform source and applicable test code were read
+on2026-09-07. Literal readback, original prefixes, complete incremental diffs and
+manual Markdown/link/owner/contract cross-review were completed. One composite
+read-only text/Git checker was rejected before execution with blocked by policy;
+it was not split/replayed and remains **BLOCKED — NOT PASSED**. This does not
+replace the completed independent native Git object/delivery checks. No automated
+composite Markdown-validator pass is claimed. All runtime/tests/package/WSL/
+Terraform/provider/TLS/DB/browser/live/Gate2 gates: **OMITTED — NOT PASSED**.
+No private evidence/grant/credential/log access or new native execution occurred.
+
+The full34-row Proof-P1/P2/L3/L4 register, W3/business/tenant/Resend/backend/custody,
+W4–W8 before separate BFF/React/6b, parallel AuthDB-4/data/migration/source/hosting,
+Minimum/Preferred/Post-v1.0, Gates1–6 and inherited estimates remain explicit.
+Product remains filesystem30/30 with uncomposed auth/data foundations; no hosted
+capability is added. C5 runtime/native remains unapproved/unimplemented/not_started.
+Stop for independent G17AB documentation closure/readiness review; no successor
+phase, grant, implementation prompt or execution is started.
+
+Fixed v0.9 annotated object/peeled target and latest published non-prerelease
+Release370723421/zero custom assets were read-only verified. No remote feature,
+PR, tag or Release was created. This S record states actual M/first-push facts;
+it predicts no own SHA, second push or independent G17AB closure.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
 ## Phase 6G-G17AA — Auth0 Credential Lifecycle Proof Implementation
 
 2026-09-07. Approved implementation and bounded native acceptance of Proof-P1's

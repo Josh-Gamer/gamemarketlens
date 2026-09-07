@@ -29,6 +29,63 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G17AB — C5 Secret-Response Variant Exact Contract Freeze
+
+2026-09-07. Approved docs-only/planning-only exact-contract material delivered.
+[Contract, full remaining register, product tiers, parallel roadmap and gates](../phase_6g_g17ab_auth0_c5_secret_response_variant_exact_contract_freeze.md).
+The supplied independent G17AA bounded C2–C4 source/contract closure is Pass,
+including repaired LC2/cache/checkpoint/registry/settlement consistency with
+repository-recorded final repair-v5 acceptance. Historical execution provenance
+and five Invalid/quarantined grants remain separate; no private evidence or
+runtime/test/platform gate was rerun. Old pending-review language is historical.
+
+M: **d5c0d3dfa41b00e2ff5cdde42b0be49fb4f1aba9**.
+Title: `docs: freeze Phase 6G-G17AB C5 secret-response contract`.
+Tree: `47f8a69b5c5fb1ca51e388d4037d8549dfe741bd`.
+Sole parent / B: `45d43f9cd791fc0902f456eea1c77b52ad2e20b9`.
+Exactly three material Markdown paths, one new/two append-only, +1297/-0.
+The new authority has 1250 lines; AGENTS adds18 and master adds29. All non-material
+blobs/modes remain unchanged, including the thirteen accepted proof owners and
+all product/configuration/dependency/migration files. Original AGENTS/master byte
+prefixes were preserved and checked at append; material modes are100644.
+
+First main-only push and fresh native/direct/GitHub readback completed at M:
+SHA/title/tree/sole-parent and all three material blobs agree, main0/0, primary
+and material worktrees clean at that checkpoint. The local-only feature remains M.
+Preflight found31 registered worktrees,28 Windows statuses clean; three historical
+WSL working-directory statuses were unverified after dubious-ownership refusal,
+with the user's explicit narrow exception. Shared registration/occupancy/operation
+checks completed; no WSL, safe.directory, ACL or persistent configuration change.
+
+The C5 candidate freezes four independently fresh nonempty/missing/null/empty
+chains, each with B/N/R/U operations and thirteen selected response positions plus
+two unchanged ID-only SELECTs. Future expected totals are100 commands/104
+checkpoints/60 HTTP/16 effects; one same-source Q+LC compatibility program makes
+whole expected85 HTTP/23 effects, bounded by187/254/60/23/52/0/1136. Exact
+argv/env/state/backup/artifacts/observation/schemas, nine existing future owners,
+independent future grant and fail-closed/quarantined settlement are specified.
+These are source-derived contracts, not new native results or user capabilities.
+
+Actual acceptance used literal readback, original-prefix comparison, complete
+incremental diff and manual Markdown/links/owner/contract review plus native Git
+and connector object/delivery checks. A composite read-only checker was rejected
+before execution with blocked by policy, was not split/replayed, and remains
+**BLOCKED — NOT PASSED**. All runtime/tests/package/WSL/Terraform/provider/TLS/
+DB/browser/live/Gate2: **OMITTED — NOT PASSED**. No private credential/evidence/
+grant/log/root access, new fixture, execution credit or provider mutation.
+
+C5 runtime/native remains unapproved/unimplemented/not_started. Full Proof-P1/P2/
+L3/L4 and the complete v1.0 register, Minimum/Preferred/Post-v1.0, hard dependencies,
+parallel lines, Gates1–6 and inherited estimates remain open as specified. Product
+stays filesystem30/30 and auth/data foundations remain uncomposed. Stop for
+independent G17AB documentation closure/readiness review; no successor prompt or
+phase starts. Fixed v0.9 tag objects/latest published non-prerelease Release370723421
+with zero custom assets were read-only verified. No remote feature/PR/tag/Release.
+This status records actual M/first-push facts only, not its own SHA, second push
+or an independent G17AB closure result.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
 ## Phase 6G-G17AA — Auth0 Credential Lifecycle Proof Implementation
 
 2026-09-07. Approved Proof-P1 first C2–C4 implementation and bounded native
