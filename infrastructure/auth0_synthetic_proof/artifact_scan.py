@@ -147,6 +147,8 @@ class Scanner:
     started: float = field(default_factory=time.monotonic)
     case_started: float = field(default_factory=time.monotonic)
     case_bytes: int = 0
+    inspected: set[tuple[bytes, int]] = field(default_factory=set, repr=False)
+    inspected_bytes: int = 0
 
     def tick(self, depth: int = 0) -> None:
         self.nodes += 1
@@ -158,6 +160,22 @@ class Scanner:
         )
 
     def inspect(self, data: bytes, layer: int = 0) -> None:
+        # Repeated journal keys/values need one encoding inspection per artifact.
+        # Structural JSON/MessagePack/protobuf nodes still consume every tick.
+        require(
+            time.monotonic() - self.started <= 30
+            and time.monotonic() - self.case_started <= 120,
+            "scanner_deadline",
+        )
+        identity = (data, layer)
+        if identity in self.inspected:
+            return
+        self.inspect_uncached(data, layer)
+        if self.inspected_bytes + len(data) <= 4194304:
+            self.inspected.add(identity)
+            self.inspected_bytes += len(data)
+
+    def inspect_uncached(self, data: bytes, layer: int) -> None:
         self.tick()
         for label, canary in self.canaries.items():
             raw = canary.encode("ascii")
@@ -495,6 +513,8 @@ class Scanner:
     def artifact(self, path: Path) -> Record:
         self.started = time.monotonic()
         self.nodes = 0
+        self.inspected.clear()
+        self.inspected_bytes = 0
         info = path.lstat()
         require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1, "artifact_type")
         is_state = ".tfstate" in path.name or path.name in ("tfstate", "tfstate-prev")
@@ -647,8 +667,692 @@ class Scanner:
         return metadata
 
 
+def verify_snapshot_copy(path: Path, expected_hash: JSON, expected_size: JSON) -> None:
+    from contract import digest
+
+    try:
+        info = path.lstat()
+    except FileNotFoundError as exc:
+        raise Invalid("snapshot_copy_missing") from exc
+    require(
+        stat.S_ISREG(info.st_mode)
+        and info.st_nlink == 1
+        and not path.is_symlink()
+        and info.st_uid == os.getuid()
+        and info.st_mode & 0o777 == 0o600,
+        "snapshot_copy_type",
+    )
+    size = integer(expected_size)
+    require(
+        size <= 33554432
+        and info.st_size == size
+        and sha256(path.read_bytes()) == digest(expected_hash),
+        "snapshot_copy_changed",
+    )
+
+
+def copy_checkpoint_outputs(
+    live: Path,
+    destination: Path,
+    run_root: Path,
+    checkpoint: str,
+    scanner: Scanner,
+    bundle: Path,
+    required: set[str],
+) -> tuple[list[JSON], int]:
+    """Exclusively retain all frozen originals outside the writable case mount."""
+    from contract import (
+        CHECKPOINT_IDS,
+        EXECUTABLE_HASHES,
+        relative_path,
+        sync_directory,
+    )
+    from isolation import write_private
+
+    require(
+        checkpoint in CHECKPOINT_IDS
+        and not destination.exists()
+        and not destination.is_relative_to(live),
+        "snapshot_destination",
+    )
+    destination.mkdir(mode=0o700)
+    device = live.stat().st_dev
+    seen: dict[str, tuple[int, int, int, int, int]] = {}
+    metadata: list[JSON] = []
+    total = 0
+    stack = [live]
+    while stack:
+        directory = stack.pop()
+        for original in sorted(directory.iterdir()):
+            info = original.lstat()
+            name = relative_path(str(original.relative_to(live)))
+            seen[name] = (
+                info.st_ino,
+                info.st_mode,
+                info.st_size,
+                info.st_mtime_ns,
+                info.st_ctime_ns,
+            )
+            require(
+                info.st_dev == device and info.st_uid == os.getuid(),
+                "snapshot_mount_owner",
+            )
+            scanner.inspect(name.encode())
+            copy = destination / name
+            original_path = str(original.relative_to(run_root))
+            copy_path: JSON = str(copy.relative_to(run_root))
+            mirror_target: JSON = None
+            mirror_hash: JSON = None
+            copy_hash: JSON = None
+            if stat.S_ISLNK(info.st_mode):
+                target = bundle / MIRROR
+                require(
+                    name.endswith("providers/" + MIRROR.removeprefix("mirror/"))
+                    and original.name == "linux_amd64"
+                    and os.readlink(original) == "/toolchain/" + MIRROR
+                    and target.resolve(strict=True) == target
+                    and not target.is_symlink(),
+                    "snapshot_external_link",
+                )
+                for item in target.rglob("*"):
+                    item_info = item.lstat()
+                    require(
+                        not item.is_symlink()
+                        and not item_info.st_mode & 0o222
+                        and (item.is_dir() or item_info.st_nlink == 1),
+                        "snapshot_mutable_mirror",
+                    )
+                binary = target / "terraform-provider-auth0_v1.56.0"
+                mirror_hash = sha256(binary.read_bytes())
+                require(
+                    mirror_hash == EXECUTABLE_HASHES[MIRROR + "/" + binary.name],
+                    "snapshot_mirror_hash",
+                )
+                mirror_target = os.readlink(original)
+                copy_path = None
+                record: Record = {
+                    "logical_class": "approved_mirror_symlink",
+                    "expected": True,
+                    "exists": True,
+                    "bytes": 0,
+                    "sha256": sha256(str(mirror_target).encode()),
+                    "format": "exact_readonly_mirror_link",
+                    "check": "clear",
+                    "completeness": "complete",
+                }
+            elif stat.S_ISDIR(info.st_mode):
+                require(info.st_mode & 0o777 == 0o700, "snapshot_directory_mode")
+                copy.mkdir(mode=0o700)
+                stack.append(original)
+                record = {
+                    "logical_class": "directory",
+                    "expected": True,
+                    "exists": True,
+                    "bytes": 0,
+                    "sha256": None,
+                    "format": "directory",
+                    "check": "clear",
+                    "completeness": "complete",
+                }
+            else:
+                require(
+                    stat.S_ISREG(info.st_mode)
+                    and info.st_nlink == 1
+                    and info.st_mode & 0o777 == 0o600,
+                    "snapshot_file_type_mode",
+                )
+                limit = (
+                    33554432
+                    if ".tfstate" in name or name.endswith(".tfplan")
+                    else 16777216
+                )
+                require(info.st_size <= limit, "snapshot_file_limit")
+                descriptor = os.open(original, os.O_RDONLY | os.O_NOFOLLOW)
+                with os.fdopen(descriptor, "rb") as source:
+                    raw = source.read(limit + 1)
+                    require(
+                        len(raw) == info.st_size
+                        and os.fstat(source.fileno()).st_ino == info.st_ino,
+                        "snapshot_source_race",
+                    )
+                write_private(copy, raw)
+                copy_hash = sha256(raw)
+                verify_snapshot_copy(copy, copy_hash, len(raw))
+                require(
+                    sha256(original.read_bytes()) == copy_hash,
+                    "snapshot_original_changed",
+                )
+                total += len(raw)
+                require(total <= 134217728, "snapshot_size_limit")
+                if name == "work/terraform.tfstate" and not raw:
+                    require(
+                        CHECKPOINT_IDS.index(checkpoint)
+                        < CHECKPOINT_IDS.index("LC1_apply"),
+                        "snapshot_empty_state_context",
+                    )
+                    record = {
+                        "logical_class": "empty_state_shell",
+                        "expected": False,
+                        "exists": True,
+                        "bytes": 0,
+                        "sha256": copy_hash,
+                        "format": "empty_shell",
+                        "check": "clear",
+                        "completeness": "complete",
+                    }
+                else:
+                    record = scanner.artifact(copy)
+                    if original.parent.parent.name == "capture" and original.name in {
+                        command + ".stdout"
+                        for command in (
+                            "version",
+                            "schema",
+                            "show_plan",
+                            "show_state",
+                            "output",
+                        )
+                    }:
+                        scanner.json(raw)
+                    record["expected"] = name in required
+                if original.name in ("errored.tfstate", "crash.log"):
+                    raise Invalid("unexpected_lifecycle_recovery_artifact")
+            record.update(
+                {
+                    "original_path": original_path,
+                    "copy_path": copy_path,
+                    "copy_sha256": copy_hash,
+                    "mirror_target": mirror_target,
+                    "mirror_target_sha256": mirror_hash,
+                }
+            )
+            metadata.append(record)
+    for name in required:
+        require(
+            name in seen and (live / name).is_file(),
+            "snapshot_missing_required_artifact",
+        )
+    for name in (
+        "work/terraform.tfstate",
+        "work/terraform.tfstate.backup",
+        "work/errored.tfstate",
+        "work/crash.log",
+        "work/.terraform.tfstate.lock.info",
+    ):
+        if name not in seen:
+            metadata.append(
+                {
+                    "logical_class": "optional_absence",
+                    "expected": False,
+                    "exists": False,
+                    "bytes": None,
+                    "sha256": None,
+                    "format": "optional_output",
+                    "check": "absent",
+                    "completeness": "complete",
+                    "original_path": str((live / name).relative_to(run_root)),
+                    "copy_path": None,
+                    "copy_sha256": None,
+                    "mirror_target": None,
+                    "mirror_target_sha256": None,
+                }
+            )
+    after: dict[str, tuple[int, int, int, int, int]] = {}
+    for walked_directory, subdirs, files in os.walk(live, followlinks=False):
+        for name in (*subdirs, *files):
+            path = Path(walked_directory) / name
+            info = path.lstat()
+            after[str(path.relative_to(live))] = (
+                info.st_ino,
+                info.st_mode,
+                info.st_size,
+                info.st_mtime_ns,
+                info.st_ctime_ns,
+            )
+    require(after == seen, "snapshot_inventory_race")
+    for copied_directory, _, _ in os.walk(destination, topdown=False):
+        sync_directory(Path(copied_directory))
+    sync_directory(destination.parent)
+    return metadata, total
+
+
+def verify_registry(root: Path, raw: JSON, case_id: str) -> Record:
+    """Validate complete v2 input identity against the producer-owned originals."""
+    from contract import CHECKPOINT_IDS, REGISTRY_SCHEMA, choice, digest, relative_path
+    from isolation import input_role
+
+    registry = mapping(raw, ("schema", "entries"))
+    require(registry["schema"] == REGISTRY_SCHEMA, "registry_schema")
+    entries = sequence(registry["entries"])
+    require(len(entries) <= 4096, "registry_entry_limit")
+    declared: Record = {}
+    names: list[str] = []
+    for raw_entry in entries:
+        entry = mapping(
+            raw_entry,
+            ("path", "sha256", "type", "bytes", "producer", "checkpoint_id", "class"),
+        )
+        name = relative_path(entry["path"])
+        require(name not in declared, "registry_duplicate_path")
+        producer, classification = input_role(name, case_id)
+        require(
+            entry["producer"] == producer and entry["class"] == classification,
+            "registry_producer_class",
+        )
+        kind = choice(entry["type"], ("file", "directory"))
+        size = integer(entry["bytes"])
+        checkpoint = entry["checkpoint_id"]
+        if case_id == "LC":
+            if checkpoint is not None:
+                choice(checkpoint, CHECKPOINT_IDS)
+            if name.startswith("checkpoints/"):
+                require(name.split("/")[1] == checkpoint, "registry_checkpoint_path")
+        else:
+            require(checkpoint is None, "registry_control_checkpoint")
+        if kind == "directory":
+            require(size == 0 and entry["sha256"] is None, "registry_directory")
+        else:
+            require(size <= 16777216, "registry_file_limit")
+            digest(entry["sha256"])
+            require((root / name).lstat().st_size == size, "registry_file_size")
+        declared[name] = entry["sha256"]
+        names.append(name)
+    require(names == sorted(names), "registry_canonical_order")
+    verify_input_inventory(root, declared)
+    return registry
+
+
+def registry_extends(previous: Record, current: Record) -> None:
+    from contract import REGISTRY_SCHEMA, relative_path
+
+    generations: list[Record] = []
+    for raw in (previous, current):
+        registry = mapping(raw, ("schema", "entries"))
+        require(registry["schema"] == REGISTRY_SCHEMA, "registry_generation_schema")
+        entries = sequence(registry["entries"])
+        require(len(entries) <= 4096, "registry_generation_limit")
+        indexed: Record = {}
+        for item in entries:
+            entry = mapping(
+                item,
+                (
+                    "path",
+                    "sha256",
+                    "type",
+                    "bytes",
+                    "producer",
+                    "checkpoint_id",
+                    "class",
+                ),
+            )
+            name = relative_path(entry["path"])
+            require(name not in indexed, "registry_generation_duplicate")
+            indexed[name] = entry
+        require(list(indexed) == sorted(indexed), "registry_generation_order")
+        generations.append(indexed)
+    before, after = generations
+    require(
+        all(after.get(path) == item for path, item in before.items()),
+        "registry_not_append_only",
+    )
+
+
+def state_binding(path: Path, *, allow_empty: bool = False) -> Record:
+    from contract import RESOURCE_ADDRESSES, STATE_KEYS, validate_state_binding
+
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        value: Record = {key: None for key in STATE_KEYS}
+        value.update({"exists": False, "format": "absent"})
+        return validate_state_binding(value)
+    require(
+        stat.S_ISREG(info.st_mode)
+        and info.st_nlink == 1
+        and not path.is_symlink()
+        and info.st_uid == os.getuid()
+        and info.st_mode & 0o777 == 0o600
+        and info.st_size <= 33554432,
+        "state_original_type",
+    )
+    raw = path.read_bytes()
+    require(len(raw) == info.st_size, "state_original_changed")
+    if not raw:
+        require(allow_empty, "unexpected_empty_resource_state")
+        value = {key: None for key in STATE_KEYS}
+        value.update(
+            {"exists": True, "format": "empty_shell", "bytes": 0, "sha256": sha256(raw)}
+        )
+        return validate_state_binding(value)
+    document = mapping(strict_json(raw))
+    require(
+        integer(document.get("version")) == 4
+        and document.get("terraform_version") == TF_VERSION
+        and document.get("outputs") == {},
+        "resource_state_format",
+    )
+    resources = sequence(document.get("resources"))
+    require(len(resources) == 2, "resource_state_count")
+    ids: Record = {}
+    marker: JSON = None
+    for raw_resource in resources:
+        resource = mapping(raw_resource)
+        require(
+            resource.get("mode") == "managed"
+            and resource.get("name") == "synthetic"
+            and resource.get("module") is None,
+            "resource_state_scope",
+        )
+        address = string(resource.get("type")) + ".synthetic"
+        require(
+            address in RESOURCE_ADDRESSES and address not in ids,
+            "resource_state_address",
+        )
+        instances = sequence(resource.get("instances"))
+        require(len(instances) == 1, "resource_state_instances")
+        instance = mapping(instances[0])
+        require(
+            instance.get("deposed") is None
+            and instance.get("status") is None
+            and instance.get("index_key") is None,
+            "resource_state_recovery",
+        )
+        attributes = mapping(instance.get("attributes"))
+        ids[address] = string(attributes.get("id"))
+        if address == RESOURCE_ADDRESSES[1]:
+            marker = integer(attributes.get("client_secret_wo_version"), 1)
+            require(
+                attributes.get("authentication_method") == "client_secret_basic"
+                and attributes.get("client_id") == "gmi-synthetic-client",
+                "resource_credentials_identity",
+            )
+            require(
+                attributes.get("client_secret") is None
+                and attributes.get("client_secret_wo") is None,
+                "resource_secret_field",
+            )
+    return validate_state_binding(
+        {
+            "exists": True,
+            "format": "tfstate_v4",
+            "sha256": sha256(raw),
+            "bytes": len(raw),
+            "lineage": document.get("lineage"),
+            "serial": document.get("serial"),
+            "marker": marker,
+            "resource_ids": ids,
+        }
+    )
+
+
+def validate_lifecycle_drift(raw: JSON, stage: str) -> None:
+    """Allow only the separately approved nine-field LC2 null normalization."""
+    from contract import RESOURCE_ADDRESSES, encode
+
+    drift = sequence(raw)
+    if not drift:
+        return
+    require(stage == "LC2" and len(drift) == 1, "lifecycle_unapproved_drift")
+    item = mapping(
+        drift[0], ("address", "mode", "type", "name", "provider_name", "change")
+    )
+    require(
+        item["address"] == RESOURCE_ADDRESSES[0]
+        and item["mode"] == "managed"
+        and item["type"] == "auth0_client"
+        and item["name"] == "synthetic"
+        and item["provider_name"] == "registry.terraform.io/auth0/auth0",
+        "lifecycle_drift_resource",
+    )
+    change = mapping(
+        item["change"],
+        (
+            "actions",
+            "before",
+            "after",
+            "after_unknown",
+            "before_sensitive",
+            "after_sensitive",
+        ),
+    )
+    require(
+        change["actions"] == ["update"] and change["after_unknown"] == {},
+        "lifecycle_drift_action",
+    )
+
+    def normalized(value: JSON, *, sensitive: bool) -> Record:
+        result = mapping(strict_json(encode(value)))
+        lists = (
+            "allowed_clients",
+            "allowed_logout_urls",
+            "allowed_origins",
+            "async_approval_notification_channels",
+            "client_aliases",
+            "organization_discovery_methods",
+            "web_origins",
+        )
+        for key in (*lists, "client_metadata"):
+            require(
+                key not in result
+                if sensitive
+                else key in result and result[key] is None,
+                "lifecycle_drift_before_collection",
+            )
+            result[key] = [] if key in lists else {}
+        jwt = sequence(result.get("jwt_configuration"))
+        require(len(jwt) == 1, "lifecycle_drift_jwt_scope")
+        settings = mapping(jwt[0])
+        require(
+            "scopes" not in settings
+            if sensitive
+            else "scopes" in settings and settings["scopes"] is None,
+            "lifecycle_drift_before_scopes",
+        )
+        settings["scopes"] = {}
+        return result
+
+    before = mapping(change["before"])
+    require(
+        before.get("id") == "gmi-synthetic-client"
+        and before.get("client_id") == "gmi-synthetic-client",
+        "lifecycle_drift_identity",
+    )
+    require(
+        encode(normalized(before, sensitive=False)) == encode(change["after"])
+        and encode(normalized(change["before_sensitive"], sensitive=True))
+        == encode(change["after_sensitive"]),
+        "lifecycle_drift_exact_delta",
+    )
+
+
+def lifecycle_plan_document(raw: bytes, stage: str) -> None:
+    """Plan actions and persisted marker are semantic gates separate from omission."""
+    from contract import RESOURCE_ADDRESSES, encode, lifecycle_input
+
+    _, marker = lifecycle_input(stage)
+    document = mapping(strict_json(raw))
+    require(document.get("terraform_version") == TF_VERSION, "lifecycle_plan_version")
+    require(
+        document.get("complete") is True
+        and document.get("errored") is False
+        and document.get("deferred_changes", []) == []
+        and document.get("output_changes", {}) == {},
+        "lifecycle_complete_plan",
+    )
+    validate_lifecycle_drift(document.get("resource_drift", []), stage)
+    changes = sequence(document.get("resource_changes", []))
+    actual: dict[str, JSON] = {}
+    for raw_change in changes:
+        change = mapping(raw_change)
+        address = string(change.get("address"))
+        require(
+            address in RESOURCE_ADDRESSES and address not in actual,
+            "lifecycle_plan_scope",
+        )
+        detail = mapping(change.get("change"))
+        actual[address] = detail.get("actions")
+        if address == RESOURCE_ADDRESSES[1]:
+            after = mapping(detail.get("after"))
+            require(
+                integer(after.get("client_secret_wo_version"), 1) == marker,
+                "lifecycle_planned_marker",
+            )
+    if stage == "LC1":
+        expected: dict[str, JSON] = {
+            address: ["create"] for address in RESOURCE_ADDRESSES
+        }
+        require(actual == expected, "lifecycle_bootstrap_actions")
+    elif stage == "LC5":
+        require(
+            actual
+            == {RESOURCE_ADDRESSES[0]: ["no-op"], RESOURCE_ADDRESSES[1]: ["update"]},
+            "lifecycle_update_actions",
+        )
+    else:
+        require(
+            all(actions == ["no-op"] for actions in actual.values()),
+            "lifecycle_noop_actions",
+        )
+        if stage in ("LC2", "LC3"):
+            require(set(actual) == set(RESOURCE_ADDRESSES), "lifecycle_noop_resources")
+    planned = mapping(document.get("planned_values"))
+    require(planned.get("outputs", {}) == {}, "lifecycle_planned_outputs")
+    root = mapping(planned.get("root_module"))
+    if stage in ("LC4", "LC6"):
+        require(not changes and root == {}, "lifecycle_refresh_only_changes")
+        lifecycle_state_document(encode(document.get("prior_state")), stage)
+        return
+    resources = sequence(root.get("resources"))
+    require(
+        len(resources) == 2 and not root.get("child_modules"), "lifecycle_planned_scope"
+    )
+    addresses = set()
+    for item in resources:
+        resource = mapping(item)
+        address = string(resource.get("address"))
+        require(
+            address in RESOURCE_ADDRESSES and address not in addresses,
+            "lifecycle_planned_address",
+        )
+        addresses.add(address)
+        if address == RESOURCE_ADDRESSES[1]:
+            values = mapping(resource.get("values"))
+            require(
+                integer(values.get("client_secret_wo_version"), 1) == marker,
+                "lifecycle_planned_version",
+            )
+
+
+def bind_saved_lifecycle_apply(
+    path: Path,
+    raw: JSON,
+    binding: Record,
+    state: Record,
+    stage: str,
+) -> Record:
+    """Consume exactly one unchanged stage plan with its recorded live inputs."""
+    from contract import (
+        LIFECYCLE_COMMANDS,
+        digest,
+        validate_input_binding,
+        validate_state_binding,
+    )
+
+    plan = mapping(
+        raw,
+        (
+            "path",
+            "sha256",
+            "bytes",
+            "state",
+            "input_binding",
+            "consumed",
+            "never_consumable",
+        ),
+    )
+    validate_input_binding(binding, stage)
+    identity = validate_input_binding(plan["input_binding"], stage)
+    validate_state_binding(state)
+    validate_state_binding(plan["state"])
+    row = next(
+        (
+            item
+            for item in LIFECYCLE_COMMANDS
+            if item.stage == stage and item.command == "apply"
+        ),
+        None,
+    )
+    require(row is not None, "lifecycle_stage_has_no_apply")
+    assert row is not None
+    require(path.name == plan["path"] == row.arguments[-1], "lifecycle_plan_stage")
+    require(
+        plan["consumed"] is False and plan["never_consumable"] is False,
+        "lifecycle_plan_consumed",
+    )
+    require(plan["state"] == state, "lifecycle_stale_plan_state")
+    verify_snapshot_copy(path, plan["sha256"], plan["bytes"])
+    require(
+        digest(plan["sha256"]) == binding["plan_sha256"], "lifecycle_apply_plan_hash"
+    )
+    require(
+        all(
+            binding[key] == identity[key]
+            for key in (
+                "token_channel",
+                "login_channel",
+                "marker",
+                "domain_ref",
+                "hcl_sha256",
+                "lock_sha256",
+            )
+        ),
+        "lifecycle_apply_input_mismatch",
+    )
+    plan["consumed"] = True
+    return plan
+
+
+def lifecycle_state_document(raw: bytes, stage: str) -> None:
+    from contract import RESOURCE_ADDRESSES, lifecycle_input
+
+    _, marker = lifecycle_input(stage)
+    document = mapping(strict_json(raw))
+    require(
+        document.get("terraform_version") == TF_VERSION, "lifecycle_show_state_version"
+    )
+    values = mapping(document.get("values"))
+    require(values.get("outputs", {}) == {}, "lifecycle_show_state_outputs")
+    root = mapping(values.get("root_module"))
+    resources = sequence(root.get("resources"))
+    require(
+        len(resources) == 2 and not root.get("child_modules"),
+        "lifecycle_show_state_scope",
+    )
+    addresses: set[str] = set()
+    for item in resources:
+        resource = mapping(item)
+        address = string(resource.get("address"))
+        require(
+            address in RESOURCE_ADDRESSES
+            and address not in addresses
+            and resource.get("mode") == "managed",
+            "lifecycle_show_state_address",
+        )
+        addresses.add(address)
+        attributes = mapping(resource.get("values"))
+        require(
+            attributes.get("id") == "gmi-synthetic-client", "lifecycle_show_state_id"
+        )
+        if address == RESOURCE_ADDRESSES[1]:
+            require(
+                integer(attributes.get("client_secret_wo_version"), 1) == marker
+                and attributes.get("authentication_method") == "client_secret_basic"
+                and attributes.get("client_id") == "gmi-synthetic-client",
+                "lifecycle_show_state_credentials",
+            )
+
+
 def verify_input_inventory(root: Path, declared: Record) -> list[JSON]:
-    """Input exemptions bind exact producer-created bytes, never a writable folder."""
+    """Verify all declared original inputs without treating them as omission results."""
     from contract import digest, relative_path
 
     require(root.is_dir() and not root.is_symlink(), "input_root")
@@ -697,8 +1401,243 @@ def verify_input_inventory(root: Path, declared: Record) -> list[JSON]:
     return metadata
 
 
+def lifecycle_controls(root: Path, canaries: dict[str, str]) -> list[JSON]:
+    """Retain exactly the eleven approved LC detector and identity controls."""
+    from contract import (
+        LIFECYCLE_CONTROL_IDS,
+        REGISTRY_SCHEMA,
+        encode,
+        validate_input_binding,
+    )
+    from isolation import input_role
+
+    require(root.is_dir() and not root.is_symlink(), "lifecycle_control_root")
+    channels = {
+        name: canaries[name]
+        for name in (
+            "initial_secret",
+            "token",
+            "login_v1",
+            "same_marker_changed",
+            "login_v2",
+        )
+    }
+    require(len(set(channels.values())) == 5, "lifecycle_control_channels")
+
+    def state(marker: int, attributes: Record, private: Record | None = None) -> bytes:
+        return encode(
+            {
+                "version": 4,
+                "terraform_version": TF_VERSION,
+                "serial": 1,
+                "lineage": "synthetic-control-lineage",
+                "outputs": {},
+                "resources": [
+                    {
+                        "mode": "managed",
+                        "type": "auth0_client",
+                        "name": "synthetic",
+                        "instances": [
+                            {
+                                "schema_version": 0,
+                                "attributes": {"id": "gmi-synthetic-client"},
+                            }
+                        ],
+                    },
+                    {
+                        "mode": "managed",
+                        "type": "auth0_client_credentials",
+                        "name": "synthetic",
+                        "instances": [
+                            {
+                                "schema_version": 0,
+                                "attributes": {
+                                    "id": "gmi-synthetic-client",
+                                    "client_id": "gmi-synthetic-client",
+                                    "authentication_method": "client_secret_basic",
+                                    "client_secret_wo_version": marker,
+                                    **attributes,
+                                },
+                                "private": base64.b64encode(
+                                    encode(private or {})
+                                ).decode("ascii"),
+                            }
+                        ],
+                    },
+                ],
+            }
+        )
+
+    def varint(number: int) -> bytes:
+        result = bytearray()
+        while number >= 128:
+            result.append((number & 127) | 128)
+            number >>= 7
+        result.append(number)
+        return bytes(result)
+
+    clean = state(2, {})
+    old_state = state(1, {}, {"prior": channels["login_v1"]})
+    base_plan = (
+        b"\x08\x03" + varint(14 * 8 + 2) + varint(len(TF_VERSION)) + TF_VERSION.encode()
+    )
+
+    def saved_plan(previous: bytes, configuration: bytes) -> bytes:
+        stream = io.BytesIO()
+        with zipfile.ZipFile(stream, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+            for name, value in (
+                ("tfplan", base_plan),
+                ("tfstate", clean),
+                ("tfstate-prev", previous),
+                (
+                    "tfconfig/modules.json",
+                    b'[{"Key":"","Dir":"/evidence/outputs/work"}]',
+                ),
+                ("tfconfig/m-/main.tf", configuration),
+                (".terraform.lock.hcl", b"# synthetic detector control\n"),
+            ):
+                archive.writestr(name, value)
+        return stream.getvalue()
+
+    wrong_binding: Record = {
+        "registry_sha256": "0" * 64,
+        "token_channel": "T",
+        "login_channel": "V2",
+        "marker": 1,
+        "domain_ref": "synthetic-endpoint",
+        "hcl_sha256": "1" * 64,
+        "lock_sha256": "2" * 64,
+        "plan_sha256": "3" * 64,
+    }
+    unknown_registry: Record = {
+        "schema": REGISTRY_SCHEMA,
+        "entries": [
+            {
+                "path": "engine-created.tfstate",
+                "sha256": "0" * 64,
+                "type": "file",
+                "bytes": 0,
+                "producer": "worker",
+                "checkpoint_id": None,
+                "class": "helper",
+            }
+        ],
+    }
+    cases: list[tuple[str, bytes, str, set[str]]] = [
+        (
+            "lifecycle-current-v1",
+            state(1, {"client_secret_wo": channels["login_v1"]}),
+            "state",
+            {"login_v1"},
+        ),
+        (
+            "lifecycle-current-v2",
+            state(2, {"client_secret_wo": channels["login_v2"]}),
+            "state",
+            {"login_v2"},
+        ),
+        ("lifecycle-backup-old-only", old_state, "state", {"login_v1"}),
+        (
+            "lifecycle-plan-prev-old-only",
+            saved_plan(old_state, b"# clean control\n"),
+            "plan",
+            {"login_v1"},
+        ),
+        (
+            "lifecycle-config-diagnostic",
+            saved_plan(clean, ("# " + channels["same_marker_changed"]).encode()),
+            "plan",
+            {"same_marker_changed"},
+        ),
+        (
+            "lifecycle-all-five",
+            state(
+                2,
+                {"client_secret_wo": channels["login_v2"]},
+                {
+                    "initial": channels["initial_secret"],
+                    "provisioning": channels["token"],
+                    "prior": channels["login_v1"],
+                    "tmp_payload": channels["same_marker_changed"],
+                },
+            ),
+            "state",
+            set(channels),
+        ),
+        ("lifecycle-negative", clean, "state", set()),
+        (
+            "lifecycle-missing-snapshot",
+            encode({"expected_sha256": sha256(b"original"), "expected_bytes": 8}),
+            "missing",
+            set(),
+        ),
+        ("lifecycle-tampered-snapshot", encode({"copy": "changed"}), "tampered", set()),
+        ("lifecycle-wrong-input-version", encode(wrong_binding), "binding", set()),
+        ("lifecycle-unregistered-input", encode(unknown_registry), "registry", set()),
+    ]
+    require(
+        tuple(name for name, _, _, _ in cases) == LIFECYCLE_CONTROL_IDS,
+        "lifecycle_control_inventory",
+    )
+    results: list[JSON] = []
+    for name, data, kind, expected_matches in cases:
+        suffix = ".tfplan" if kind == "plan" else ".json"
+        path = root / (name + suffix)
+        require(
+            input_role("unsafe-controls/" + path.name, "Q3")
+            == ("scanner", "unsafe_control"),
+            "lifecycle_control_producer",
+        )
+        with path.open("xb") as output:
+            os.chmod(path, 0o600)
+            require(output.write(data) == len(data), "lifecycle_control_write")
+            output.flush()
+            os.fsync(output.fileno())
+        scanner = Scanner(canaries)
+        invalid = False
+        try:
+            if kind == "state":
+                scanner.json(path.read_bytes(), state=True)
+            elif kind == "plan":
+                scanner.plan(path.read_bytes())
+            elif kind == "missing":
+                verify_snapshot_copy(
+                    root / "uncreated-snapshot", sha256(b"original"), 8
+                )
+            elif kind == "tampered":
+                original = encode({"copy": "original"})
+                verify_snapshot_copy(path, sha256(original), len(original))
+            elif kind == "binding":
+                validate_input_binding(strict_json(path.read_bytes()), "LC5")
+            else:
+                verify_registry(root, strict_json(path.read_bytes()), "LC")
+        except Invalid:
+            invalid = True
+        expected_invalid = kind in ("missing", "tampered", "binding", "registry")
+        require(
+            invalid is expected_invalid and scanner.matches == expected_matches,
+            "lifecycle_control_result_" + name,
+        )
+        results.append(
+            {
+                "control": name,
+                "format": kind,
+                "bytes": len(data),
+                "sha256": sha256(data),
+                "child_exit": 2 if invalid else 0,
+                "expected_invalid": expected_invalid,
+                "outer_control": "pass",
+                "declared_unsafe": bool(expected_matches),
+                "detected": [
+                    cast(JSON, channel) for channel in sorted(scanner.matches)
+                ],
+            }
+        )
+    return results
+
+
 def detector_controls(root: Path, canaries: dict[str, str]) -> list[JSON]:
-    """Qualify and retain every declared H1-H4 control before engine admission."""
+    """Retain and qualify the unchanged H1-H4 corpus before engine admission."""
     root.mkdir(mode=0o700)
     old = canaries["old"]
     new = canaries["new"]

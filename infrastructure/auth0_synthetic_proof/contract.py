@@ -8,7 +8,9 @@ import math
 import os
 import re
 import stat
+from dataclasses import dataclass
 from pathlib import Path
+from types import MappingProxyType
 from typing import TypeAlias, cast
 
 JSON: TypeAlias = None | bool | int | float | str | list["JSON"] | dict[str, "JSON"]
@@ -238,8 +240,282 @@ RESIDUAL_GATES = (
 )
 
 
+LIFECYCLE_BASELINE = "256d2f8412b36ec63257557af877f7005bd98d71"
+LIFECYCLE_CONTRACT = "eb98d0f4cbc273b9a23b06e6c8b746d749cb7f5d"
+LIFECYCLE_PROFILE = "credential_lifecycle_c2_c4_blackbox_v1"
+LIFECYCLE_SUITE = "credential-lifecycle-c2-c4-blackbox"
+LIFECYCLE_FIXTURES = (
+    "cases/credential_lifecycle/main.tf",
+    "cases/credential_lifecycle/.terraform.lock.hcl",
+)
+LIFECYCLE_SOURCES = SOURCE_FILES + LIFECYCLE_FIXTURES
+CHECKPOINT_SCHEMA = "gmi_auth0_credential_lifecycle_checkpoint_v1"
+REGISTRY_SCHEMA = "gmi_auth0_synthetic_input_registry_v2"
+BUDGET_FIELDS = tuple(TASK_CAPACITY)
+
+
+@dataclass(frozen=True)
+class SuiteContract:
+    """Source-owned selection; no caller-controlled policy or grant location."""
+
+    suite: str
+    profile: str
+    baseline: str
+    grant: str
+    directory: str
+    event_schema: str
+    run_schema: str
+    summary_schema: str
+    budget_schema: str
+    capacity: tuple[int, ...]
+    lifecycle: bool = False
+
+    @property
+    def cases(self) -> tuple[str, ...]:
+        return CASE_IDS + (("LC",) if self.lifecycle else ())
+
+    @property
+    def limits(self) -> dict[str, int]:
+        return dict(zip(BUDGET_FIELDS, self.capacity, strict=True))
+
+
+LEGACY_CONTRACT = SuiteContract(
+    SUITE,
+    PROFILE,
+    BASELINE,
+    CORRECTION_GRANT,
+    CORRECTION_DIRECTORY,
+    EVENT_SCHEMA,
+    RUN_SCHEMA,
+    SUMMARY_SCHEMA,
+    BUDGET_SCHEMA,
+    tuple(TASK_CAPACITY.values()),
+)
+LIFECYCLE_SUITE_CONTRACT = SuiteContract(
+    LIFECYCLE_SUITE,
+    LIFECYCLE_PROFILE,
+    LIFECYCLE_BASELINE,
+    "credential-lifecycle-c2-c4-repair-native-v5",
+    "gmi-auth0-credential-lifecycle-c2-c4-repair-v5",
+    "gmi_auth0_synthetic_observation_v3",
+    "gmi_auth0_credential_lifecycle_run_v1",
+    "gmi_auth0_credential_lifecycle_summary_v1",
+    "gmi_auth0_synthetic_budget_v2",
+    (95, 134, 28, 7, 20, 0, 336),
+    True,
+)
+SUITE_CONTRACTS = MappingProxyType(
+    {
+        SUITE: LEGACY_CONTRACT,
+        LIFECYCLE_SUITE: LIFECYCLE_SUITE_CONTRACT,
+    }
+)
+
+
+@dataclass(frozen=True)
+class LifecycleCommand:
+    stage: str
+    command: str
+    arguments: tuple[str, ...]
+    expected_exit: int
+
+    @property
+    def checkpoint(self) -> str:
+        return self.stage + "_" + self.command
+
+
+# Literal argv from G17Z Section 4. These rows are the only LC engine commands.
+LIFECYCLE_COMMANDS = (
+    LifecycleCommand("LC1", "version", ("version", "-json"), 0),
+    LifecycleCommand("LC1", "fmt", ("fmt", "-check", "-no-color", "main.tf"), 0),
+    LifecycleCommand(
+        "LC1",
+        "init",
+        ("init", "-backend=false", "-input=false", "-lockfile=readonly", "-no-color"),
+        0,
+    ),
+    LifecycleCommand("LC1", "validate", ("validate", "-no-color"), 0),
+    LifecycleCommand("LC1", "schema", ("providers", "schema", "-json"), 0),
+    LifecycleCommand(
+        "LC1",
+        "plan",
+        (
+            "plan",
+            "-input=false",
+            "-no-color",
+            "-parallelism=1",
+            "-refresh=false",
+            "-detailed-exitcode",
+            "-out=lc1-bootstrap.tfplan",
+        ),
+        2,
+    ),
+    LifecycleCommand("LC1", "show_plan", ("show", "-json", "lc1-bootstrap.tfplan"), 0),
+    LifecycleCommand(
+        "LC1",
+        "apply",
+        (
+            "apply",
+            "-input=false",
+            "-no-color",
+            "-parallelism=1",
+            "lc1-bootstrap.tfplan",
+        ),
+        0,
+    ),
+    LifecycleCommand("LC1", "show_state", ("show", "-json", "terraform.tfstate"), 0),
+    LifecycleCommand("LC1", "output", ("output", "-json"), 0),
+    LifecycleCommand(
+        "LC2",
+        "plan",
+        (
+            "plan",
+            "-input=false",
+            "-no-color",
+            "-parallelism=1",
+            "-refresh=true",
+            "-detailed-exitcode",
+            "-out=lc2-same.tfplan",
+        ),
+        0,
+    ),
+    LifecycleCommand("LC2", "show_plan", ("show", "-json", "lc2-same.tfplan"), 0),
+    LifecycleCommand(
+        "LC2",
+        "apply",
+        ("apply", "-input=false", "-no-color", "-parallelism=1", "lc2-same.tfplan"),
+        0,
+    ),
+    LifecycleCommand("LC2", "show_state", ("show", "-json", "terraform.tfstate"), 0),
+    LifecycleCommand("LC2", "output", ("output", "-json"), 0),
+    LifecycleCommand(
+        "LC3",
+        "plan",
+        (
+            "plan",
+            "-input=false",
+            "-no-color",
+            "-parallelism=1",
+            "-refresh=true",
+            "-detailed-exitcode",
+            "-out=lc3-diagnostic.tfplan",
+        ),
+        0,
+    ),
+    LifecycleCommand("LC3", "show_plan", ("show", "-json", "lc3-diagnostic.tfplan"), 0),
+    LifecycleCommand("LC3", "show_state", ("show", "-json", "terraform.tfstate"), 0),
+    LifecycleCommand("LC3", "output", ("output", "-json"), 0),
+    LifecycleCommand(
+        "LC4",
+        "plan",
+        (
+            "plan",
+            "-input=false",
+            "-no-color",
+            "-parallelism=1",
+            "-refresh-only",
+            "-refresh=true",
+            "-detailed-exitcode",
+            "-out=lc4-refresh-v1.tfplan",
+        ),
+        0,
+    ),
+    LifecycleCommand("LC4", "show_plan", ("show", "-json", "lc4-refresh-v1.tfplan"), 0),
+    LifecycleCommand(
+        "LC4",
+        "apply",
+        (
+            "apply",
+            "-input=false",
+            "-no-color",
+            "-parallelism=1",
+            "lc4-refresh-v1.tfplan",
+        ),
+        0,
+    ),
+    LifecycleCommand("LC4", "show_state", ("show", "-json", "terraform.tfstate"), 0),
+    LifecycleCommand("LC4", "output", ("output", "-json"), 0),
+    LifecycleCommand(
+        "LC5",
+        "plan",
+        (
+            "plan",
+            "-input=false",
+            "-no-color",
+            "-parallelism=1",
+            "-refresh=true",
+            "-detailed-exitcode",
+            "-out=lc5-advance.tfplan",
+        ),
+        2,
+    ),
+    LifecycleCommand("LC5", "show_plan", ("show", "-json", "lc5-advance.tfplan"), 0),
+    LifecycleCommand(
+        "LC5",
+        "apply",
+        ("apply", "-input=false", "-no-color", "-parallelism=1", "lc5-advance.tfplan"),
+        0,
+    ),
+    LifecycleCommand("LC5", "show_state", ("show", "-json", "terraform.tfstate"), 0),
+    LifecycleCommand("LC5", "output", ("output", "-json"), 0),
+    LifecycleCommand(
+        "LC6",
+        "plan",
+        (
+            "plan",
+            "-input=false",
+            "-no-color",
+            "-parallelism=1",
+            "-refresh-only",
+            "-refresh=true",
+            "-detailed-exitcode",
+            "-out=lc6-refresh-v2.tfplan",
+        ),
+        0,
+    ),
+    LifecycleCommand("LC6", "show_plan", ("show", "-json", "lc6-refresh-v2.tfplan"), 0),
+    LifecycleCommand(
+        "LC6",
+        "apply",
+        (
+            "apply",
+            "-input=false",
+            "-no-color",
+            "-parallelism=1",
+            "lc6-refresh-v2.tfplan",
+        ),
+        0,
+    ),
+    LifecycleCommand("LC6", "show_state", ("show", "-json", "terraform.tfstate"), 0),
+    LifecycleCommand("LC6", "output", ("output", "-json"), 0),
+)
+LIFECYCLE_STAGES = ("LC1", "LC2", "LC3", "LC4", "LC5", "LC6")
+CHECKPOINT_IDS = ("LC0",) + tuple(row.checkpoint for row in LIFECYCLE_COMMANDS)
+LIFECYCLE_CAPS = MappingProxyType(
+    {
+        "LC1": (8, 12, 2, 3, 2, 0, 80),
+        "LC2": (4, 4, 2, 0, 2, 0, 40),
+        "LC3": (4, 4, 2, 0, 2, 0, 32),
+        "LC4": (4, 4, 2, 0, 2, 0, 40),
+        "LC5": (7, 10, 2, 1, 2, 0, 40),
+        "LC6": (4, 4, 2, 0, 2, 0, 40),
+    }
+)
+LIFECYCLE_WINDOWS = MappingProxyType(
+    {
+        "LC1_apply": ("CREATE", "FULL", "SELECT", "METHOD", "SECRET1", "FULL"),
+        "LC2_plan": ("FULL", "FULL"),
+        "LC3_plan": ("FULL", "FULL"),
+        "LC4_plan": ("FULL", "FULL"),
+        "LC5_plan": ("FULL", "FULL"),
+        "LC5_apply": ("SELECT", "SECRET2", "FULL"),
+        "LC6_plan": ("FULL", "FULL"),
+    }
+)
+
+
 class Invalid(Exception):
-    """Required evidence or a closed contract is invalid; messages are safe codes."""
+    """Closed-contract evidence is invalid; exception messages are safe codes."""
 
 
 class Failure(Exception):
@@ -378,7 +654,101 @@ def private_ancestors(path: Path) -> None:
     require(path.resolve(strict=False) == path, "noncanonical_path")
 
 
-def parse_cli(argv: list[str]) -> tuple[Path, Path]:
+def selected_suite(value: JSON) -> SuiteContract:
+    name = choice(value, (SUITE, LIFECYCLE_SUITE))
+    return SUITE_CONTRACTS[name]
+
+
+def lifecycle_command(checkpoint: JSON) -> LifecycleCommand:
+    name = choice(checkpoint, CHECKPOINT_IDS[1:])
+    return LIFECYCLE_COMMANDS[CHECKPOINT_IDS.index(name) - 1]
+
+
+def lifecycle_input(stage: str) -> tuple[str, int]:
+    choice(stage, LIFECYCLE_STAGES)
+    return (
+        ("D", 1)
+        if stage == "LC3"
+        else (("V2", 2) if stage in ("LC5", "LC6") else ("V1", 1))
+    )
+
+
+def packet_suite(packet: Record) -> SuiteContract:
+    legacy_keys = (
+        "case_id",
+        "run_id",
+        "mode",
+        "source_hashes",
+        "peer_port",
+        "fault",
+        "command_id",
+    )
+    suite = selected_suite(packet["suite"]) if "suite" in packet else LEGACY_CONTRACT
+    mapping(
+        packet,
+        legacy_keys
+        + (("suite", "evidence_profile", "checkpoint_id") if suite.lifecycle else ()),
+    )
+    case = choice(packet["case_id"], suite.cases)
+    mode = choice(packet["mode"], ("case", "peer", "fault", "engine"))
+    reference(packet["run_id"])
+    hashes = mapping(
+        packet["source_hashes"], LIFECYCLE_SOURCES if suite.lifecycle else SOURCE_FILES
+    )
+    for value in hashes.values():
+        digest(value)
+    command = packet["command_id"]
+    fault = packet["fault"]
+    if case == "Q4":
+        choice(
+            fault, ("server_sequence", "capture_loss", "lifetime_overflow", "stubborn")
+        )
+        require(
+            mode == "fault" or (mode == "engine" and command == "stubborn"),
+            "packet_fault_mode",
+        )
+    else:
+        require(fault is None, "packet_unexpected_fault")
+    if mode == "peer":
+        require(case == "Q0" and packet["peer_port"] is None, "packet_peer_scope")
+    elif case == "Q0":
+        require(integer(packet["peer_port"], 1) < 65536, "packet_peer_port")
+    else:
+        require(packet["peer_port"] is None, "packet_unexpected_peer")
+    if mode == "engine":
+        if case == "LC":
+            require(
+                command == lifecycle_command(packet.get("checkpoint_id")).command,
+                "lifecycle_packet_command",
+            )
+        elif case in ("Q1", "Q2"):
+            choice(command, COMMAND_IDS)
+        else:
+            require(
+                (case, command) in (("Q0", "ipc_probe"), ("Q4", "stubborn")),
+                "packet_engine_scope",
+            )
+    else:
+        require(command is None, "packet_initial_command")
+        require(mode != "case" or case != "Q4", "packet_case_scope")
+        require(mode != "fault" or case == "Q4", "packet_fault_scope")
+    if suite.lifecycle:
+        require(packet["evidence_profile"] == suite.profile, "packet_profile")
+        checkpoint = packet["checkpoint_id"]
+        if case == "LC":
+            require(mode in ("case", "engine"), "lifecycle_packet_mode")
+            require(mode == "engine" or checkpoint is None, "lifecycle_initial_packet")
+        elif mode == "engine" and case != "Q4":
+            expected = (
+                "Q0_probe" if command == "ipc_probe" else case + "_" + string(command)
+            )
+            require(checkpoint == expected, "compatibility_checkpoint")
+        else:
+            require(checkpoint is None, "packet_initial_checkpoint")
+    return suite
+
+
+def parse_cli(argv: list[str]) -> tuple[SuiteContract, Path, Path]:
     require(len(argv) == 6, "three_flags_required")
     fields: dict[str, str] = {}
     for offset in (0, 2, 4):
@@ -390,7 +760,7 @@ def parse_cli(argv: list[str]) -> tuple[Path, Path]:
             "cli_flags",
         )
         fields[key] = value
-    require(fields["--suite"] == SUITE, "suite_mismatch")
+    suite = selected_suite(fields["--suite"])
     bundle, evidence = Path(fields["--bundle-root"]), Path(fields["--evidence-root"])
     private_ancestors(bundle)
     private_ancestors(evidence)
@@ -405,10 +775,378 @@ def parse_cli(argv: list[str]) -> tuple[Path, Path]:
         not evidence.is_relative_to(bundle) and not bundle.is_relative_to(evidence),
         "root_overlap",
     )
-    return bundle, evidence
+    return suite, bundle, evidence
+
+
+STATE_KEYS = (
+    "exists",
+    "format",
+    "sha256",
+    "bytes",
+    "lineage",
+    "serial",
+    "marker",
+    "resource_ids",
+)
+SERVICE_KEYS = (
+    "exists",
+    "revision",
+    "method",
+    "secret_channel",
+    "state_sha256",
+    "effect_refs",
+)
+INPUT_KEYS = (
+    "registry_sha256",
+    "token_channel",
+    "login_channel",
+    "marker",
+    "domain_ref",
+    "hcl_sha256",
+    "lock_sha256",
+    "plan_sha256",
+)
+RESOURCE_ADDRESSES = ("auth0_client.synthetic", "auth0_client_credentials.synthetic")
+CHECKPOINT_KEYS = (
+    "schema",
+    "run_id",
+    "evidence_profile",
+    "case_id",
+    "checkpoint_id",
+    "predecessor_manifest_sha256",
+    "source_hashes",
+    "bundle_manifest_sha256",
+    "fixture_hashes",
+    "input_binding",
+    "starting_state",
+    "ending_state",
+    "service_before",
+    "service_after",
+    "commands",
+    "artifacts",
+    "producer_windows",
+    "counts",
+    "uncertainty",
+    "validity",
+    "omission",
+    "sealed",
+)
+WINDOW_KEYS = (
+    "producer_id",
+    "producer_epoch",
+    "first_seq",
+    "final_seq",
+    "produced",
+    "delivered",
+    "lost",
+    "original_sha256",
+    "original_bytes",
+)
+LIFECYCLE_CONTROL_IDS = (
+    "lifecycle-current-v1",
+    "lifecycle-current-v2",
+    "lifecycle-backup-old-only",
+    "lifecycle-plan-prev-old-only",
+    "lifecycle-config-diagnostic",
+    "lifecycle-all-five",
+    "lifecycle-negative",
+    "lifecycle-missing-snapshot",
+    "lifecycle-tampered-snapshot",
+    "lifecycle-wrong-input-version",
+    "lifecycle-unregistered-input",
+)
+
+
+def validate_state_binding(raw: JSON) -> Record:
+    value = mapping(raw, STATE_KEYS)
+    require(type(value["exists"]) is bool, "state_exists_type")
+    kind = choice(value["format"], ("absent", "empty_shell", "tfstate_v4"))
+    if kind == "absent":
+        require(
+            value["exists"] is False
+            and all(value[key] is None for key in STATE_KEYS[2:]),
+            "absent_state_binding",
+        )
+    else:
+        require(value["exists"] is True, "present_state_binding")
+        digest(value["sha256"])
+        integer(value["bytes"])
+        if kind == "empty_shell":
+            require(
+                value["bytes"] == 0
+                and value["sha256"] == sha256(b"")
+                and all(value[key] is None for key in STATE_KEYS[4:]),
+                "empty_shell_binding",
+            )
+        else:
+            require(integer(value["bytes"], 1) <= 33554432, "state_binding_size")
+            require(bool(string(value["lineage"])), "state_lineage_required")
+            integer(value["serial"])
+            require(integer(value["marker"], 1) in (1, 2), "state_marker")
+            ids = mapping(value["resource_ids"], RESOURCE_ADDRESSES)
+            require(
+                all(item == "gmi-synthetic-client" for item in ids.values()),
+                "state_resource_ids",
+            )
+    return value
+
+
+def validate_service_binding(raw: JSON) -> Record:
+    value = mapping(raw, SERVICE_KEYS)
+    require(type(value["exists"]) is bool, "service_exists_type")
+    revision = integer(value["revision"])
+    require(revision <= 4, "service_revision_bound")
+    refs = sequence(value["effect_refs"])
+    require(
+        refs == ["effect-" + str(i) for i in range(1, revision + 1)],
+        "service_effect_refs",
+    )
+    if value["exists"] is False:
+        require(
+            revision == 0
+            and value["method"] is None
+            and value["secret_channel"] == "absent"
+            and value["state_sha256"] is None,
+            "absent_service",
+        )
+    else:
+        require(revision in (1, 2, 3, 4), "service_revision")
+        require(
+            value["method"]
+            == ("client_secret_post" if revision == 1 else "client_secret_basic"),
+            "service_method",
+        )
+        require(
+            value["secret_channel"]
+            == ("G" if revision < 3 else "V1" if revision == 3 else "V2"),
+            "service_secret_channel",
+        )
+        digest(value["state_sha256"])
+    return value
+
+
+def validate_input_binding(raw: JSON, stage: str) -> Record:
+    value = mapping(raw, INPUT_KEYS)
+    channel, marker = lifecycle_input(stage)
+    require(
+        value["token_channel"] == "T"
+        and value["login_channel"] == channel
+        and integer(value["marker"]) == marker
+        and value["domain_ref"] == "synthetic-endpoint",
+        "input_stage_binding",
+    )
+    for key in ("registry_sha256", "hcl_sha256", "lock_sha256"):
+        digest(value[key])
+    if value["plan_sha256"] is not None:
+        digest(value["plan_sha256"])
+    return value
+
+
+def validate_checkpoint(raw: JSON) -> Record:
+    value = mapping(raw, CHECKPOINT_KEYS)
+    require(
+        value["schema"] == CHECKPOINT_SCHEMA
+        and value["evidence_profile"] == LIFECYCLE_PROFILE
+        and value["case_id"] == "LC",
+        "checkpoint_profile",
+    )
+    checkpoint = choice(value["checkpoint_id"], CHECKPOINT_IDS)
+    reference(value["run_id"])
+    if checkpoint == "LC0":
+        require(
+            value["predecessor_manifest_sha256"] is None,
+            "initial_checkpoint_predecessor",
+        )
+    else:
+        digest(value["predecessor_manifest_sha256"])
+    for item in mapping(value["source_hashes"], LIFECYCLE_SOURCES).values():
+        digest(item)
+    require(
+        value["bundle_manifest_sha256"] == QUALIFIED_BUNDLE_HASH, "checkpoint_bundle"
+    )
+    fixtures = mapping(value["fixture_hashes"], LIFECYCLE_FIXTURES)
+    require(
+        all(
+            fixtures[key] == mapping(value["source_hashes"])[key]
+            for key in LIFECYCLE_FIXTURES
+        ),
+        "checkpoint_fixture_binding",
+    )
+    stage = "LC1" if checkpoint == "LC0" else lifecycle_command(checkpoint).stage
+    validate_input_binding(value["input_binding"], stage)
+    for key in ("starting_state", "ending_state"):
+        validate_state_binding(value[key])
+    for key in ("service_before", "service_after"):
+        validate_service_binding(value[key])
+    if checkpoint == "LC0":
+        require(
+            mapping(value["starting_state"])["exists"] is False
+            and value["starting_state"] == value["ending_state"]
+            and mapping(value["service_before"])["exists"] is False
+            and value["service_before"] == value["service_after"]
+            and value["commands"] == [],
+            "lc0_precondition",
+        )
+    else:
+        command = lifecycle_command(checkpoint)
+        commands = sequence(value["commands"])
+        require(len(commands) == 1, "checkpoint_one_command")
+        record = mapping(commands[0], ("expected", "actual"))
+        validate_exit(record["expected"])
+        validate_exit(record["actual"])
+        require(
+            record["expected"]
+            == {
+                "command_id": checkpoint,
+                "exit": command.expected_exit,
+                "signal": None,
+                "not_started": False,
+            }
+            and record["actual"] == record["expected"],
+            "checkpoint_command_exit",
+        )
+    windows = sequence(value["producer_windows"])
+    require(
+        [mapping(row).get("producer_id") for row in windows] == list(PRODUCERS),
+        "checkpoint_producers",
+    )
+    for raw_window in windows:
+        window = mapping(raw_window, WINDOW_KEYS)
+        reference(window["producer_epoch"])
+        require(
+            integer(window["first_seq"], 1) == 1
+            and integer(window["final_seq"], 1)
+            == integer(window["produced"], 1)
+            == integer(window["delivered"], 1)
+            and integer(window["lost"]) == 0,
+            "checkpoint_window_counts",
+        )
+        digest(window["original_sha256"])
+        integer(window["original_bytes"], 1)
+    provider_ran = CHECKPOINT_IDS.index(checkpoint) >= CHECKPOINT_IDS.index(
+        "LC1_validate"
+    )
+    validate_counts(value["counts"], provider_ran)
+    require(
+        value["uncertainty"] == uncertainties(provider_ran), "checkpoint_uncertainty"
+    )
+    require(
+        value["validity"] == "valid"
+        and value["omission"] in ("pass", "fail")
+        and value["sealed"] is True,
+        "checkpoint_not_complete",
+    )
+    seen: set[str] = set()
+    for raw_artifact in sequence(value["artifacts"]):
+        artifact = mapping(
+            raw_artifact,
+            (
+                "logical_class",
+                "expected",
+                "exists",
+                "bytes",
+                "sha256",
+                "format",
+                "check",
+                "completeness",
+                "original_path",
+                "copy_path",
+                "copy_sha256",
+                "mirror_target",
+                "mirror_target_sha256",
+            ),
+        )
+        original = relative_path(artifact["original_path"])
+        require(
+            original.startswith("LC/outputs/") and original not in seen,
+            "checkpoint_artifact_identity",
+        )
+        seen.add(original)
+        require(
+            type(artifact["expected"]) is bool and type(artifact["exists"]) is bool,
+            "checkpoint_artifact_boolean",
+        )
+        reference(artifact["logical_class"])
+        string(artifact["format"])
+        allowed_checks = (
+            ("clear", "absent", "match")
+            if value["omission"] == "fail"
+            else ("clear", "absent")
+        )
+        require(
+            artifact["completeness"] == "complete"
+            and artifact["check"] in allowed_checks,
+            "checkpoint_artifact_incomplete",
+        )
+        if artifact["exists"] is False:
+            require(
+                artifact["expected"] is False
+                and artifact["check"] == "absent"
+                and all(
+                    artifact[key] is None
+                    for key in (
+                        "bytes",
+                        "sha256",
+                        "copy_path",
+                        "copy_sha256",
+                        "mirror_target",
+                        "mirror_target_sha256",
+                    )
+                ),
+                "checkpoint_absence",
+            )
+            continue
+        size = integer(artifact["bytes"])
+        require(artifact["check"] in ("clear", "match"), "checkpoint_existing_check")
+        if artifact["format"] == "exact_readonly_mirror_link":
+            require(
+                original
+                == "LC/outputs/tfdata/providers/" + MIRROR.removeprefix("mirror/")
+                and artifact["copy_path"] is None
+                and artifact["copy_sha256"] is None
+                and size == 0
+                and artifact["mirror_target"] == "/toolchain/" + MIRROR,
+                "checkpoint_mirror_identity",
+            )
+            require(
+                artifact["sha256"] == sha256(string(artifact["mirror_target"]).encode())
+                and artifact["mirror_target_sha256"]
+                == EXECUTABLE_HASHES[MIRROR + "/terraform-provider-auth0_v1.56.0"],
+                "checkpoint_mirror_hash",
+            )
+            continue
+        require(
+            artifact["mirror_target"] is None
+            and artifact["mirror_target_sha256"] is None,
+            "checkpoint_nonmirror_target",
+        )
+        require(
+            relative_path(artifact["copy_path"])
+            == "checkpoints/"
+            + checkpoint
+            + "/outputs/"
+            + original.removeprefix("LC/outputs/"),
+            "checkpoint_copy_path",
+        )
+        if artifact["format"] == "directory":
+            require(
+                size == 0
+                and artifact["sha256"] is None
+                and artifact["copy_sha256"] is None,
+                "checkpoint_directory_metadata",
+            )
+        else:
+            require(
+                digest(artifact["sha256"]) == digest(artifact["copy_sha256"])
+                and size <= 33554432,
+                "checkpoint_copy_hash_size",
+            )
+    require(bool(seen), "checkpoint_missing_inventory")
+    return value
 
 
 def check_environment(environment: dict[str, str]) -> None:
+    """Reject ambient authority by name without exposing any value."""
     forbidden_prefixes = (
         "AUTH0_",
         "AWS_",
@@ -472,24 +1210,52 @@ def correction_ledger_path() -> Path:
 
 
 def empty_correction_budget() -> Record:
-    """Explicit grant initialization; neither startup nor a new root creates credit."""
-    return {
-        "schema": BUDGET_SCHEMA,
-        "grant": CORRECTION_GRANT,
-        "baseline": BASELINE,
-        "capacity": dict(TASK_CAPACITY),
+    """Preserve the legacy unit-fixture initializer; startup never creates credit."""
+    return empty_budget(LEGACY_CONTRACT)
+
+
+def ledger_path(suite: SuiteContract) -> Path:
+    import pwd
+
+    require(suite is SUITE_CONTRACTS[suite.suite], "source_owned_suite")
+    return (
+        Path(pwd.getpwuid(os.getuid()).pw_dir) / suite.directory / "native-budget.json"
+    )
+
+
+def empty_budget(suite: SuiteContract) -> Record:
+    """Called explicitly by the authorized custodian, never by public startup."""
+    require(suite is SUITE_CONTRACTS[suite.suite], "source_owned_suite")
+    result: Record = {
+        "schema": suite.budget_schema,
+        "grant": suite.grant,
+        "baseline": suite.baseline,
+        "capacity": cast(Record, suite.limits),
         "blocked": False,
         "runs": [],
-        "counts": {name: 0 for name in TASK_CAPACITY},
+        "counts": {name: 0 for name in BUDGET_FIELDS},
     }
+    if suite.lifecycle:
+        result.update(
+            {
+                "suite": suite.suite,
+                "evidence_profile": suite.profile,
+                "contract_blob": LIFECYCLE_CONTRACT,
+            }
+        )
+    return result
 
 
 class BudgetLedger:
     """One stable lock inode; atomic snapshots; incomplete runs forbid admission."""
 
-    def __init__(self, path: Path) -> None:
+    def __init__(self, path: Path, suite: SuiteContract = LEGACY_CONTRACT) -> None:
         import fcntl
 
+        require(suite is SUITE_CONTRACTS[suite.suite], "source_owned_suite")
+        self.suite = suite
+        BASELINE, CORRECTION_GRANT = suite.baseline, suite.grant
+        BUDGET_SCHEMA, TASK_CAPACITY = suite.budget_schema, suite.limits
         private_ancestors(path.parent)
         require(path.parent.stat().st_mode & 0o077 == 0, "budget_directory_mode")
         self.path = path
@@ -523,14 +1289,11 @@ class BudgetLedger:
             )
             self.value = mapping(
                 strict_json(path.read_bytes()),
-                (
-                    "schema",
-                    "grant",
-                    "baseline",
-                    "capacity",
-                    "blocked",
-                    "runs",
-                    "counts",
+                ("schema", "grant", "baseline", "capacity", "blocked", "runs", "counts")
+                + (
+                    ("suite", "evidence_profile", "contract_blob")
+                    if suite.lifecycle
+                    else ()
                 ),
             )
             require(
@@ -540,6 +1303,21 @@ class BudgetLedger:
                 and self.value["capacity"] == TASK_CAPACITY,
                 "budget_grant_identity",
             )
+            capacities = mapping(self.value["capacity"], BUDGET_FIELDS)
+            require(
+                all(
+                    integer(capacities[key]) == TASK_CAPACITY[key]
+                    for key in BUDGET_FIELDS
+                ),
+                "budget_capacity_types",
+            )
+            if suite.lifecycle:
+                require(
+                    self.value["suite"] == suite.suite
+                    and self.value["evidence_profile"] == suite.profile
+                    and self.value["contract_blob"] == LIFECYCLE_CONTRACT,
+                    "lifecycle_grant_identity",
+                )
             self.counts = mapping(self.value["counts"], tuple(TASK_CAPACITY))
             for count in self.counts.values():
                 integer(count)
@@ -565,9 +1343,132 @@ class BudgetLedger:
                         integer(reserved[name]) == 0, "budget_unsettled_reservation"
                     )
                     totals[name] = integer(totals[name]) + integer(observed[name])
-                for value in mapping(
-                    row.get("final_evidence"), ("run.json", "summary.json")
-                ).values():
+                final_files: tuple[str, ...] = ("run.json", "summary.json")
+                if suite.lifecycle:
+                    mapping(
+                        row,
+                        (
+                            "grant",
+                            "baseline",
+                            "run",
+                            "evidence_root",
+                            "source_hashes",
+                            "status",
+                            "counts_complete",
+                            "reserved",
+                            "observed",
+                            "conservative_consumption",
+                            "unknown_totals",
+                            "final_evidence",
+                            "suite",
+                            "evidence_profile",
+                            "contract_blob",
+                            "bundle_root",
+                            "bundle_manifest_hash",
+                            "checkpoint_admissions",
+                            "checkpoint_manifests",
+                            "group_observed",
+                        ),
+                    )
+                    require(
+                        row["suite"] == suite.suite
+                        and row["evidence_profile"] == suite.profile
+                        and row["contract_blob"] == LIFECYCLE_CONTRACT
+                        and row["bundle_manifest_hash"] == QUALIFIED_BUNDLE_HASH,
+                        "budget_history_binding",
+                    )
+                    for source_hash in mapping(
+                        row["source_hashes"], LIFECYCLE_SOURCES
+                    ).values():
+                        digest(source_hash)
+                    for manifest_hash in mapping(
+                        row["checkpoint_manifests"], CHECKPOINT_IDS
+                    ).values():
+                        digest(manifest_hash)
+                    admissions = [
+                        mapping(
+                            item,
+                            (
+                                "case_id",
+                                "checkpoint_id",
+                                "command_id",
+                                "status",
+                                "observed",
+                                "actual_exit",
+                                "manifest_sha256",
+                                "registry_sha256",
+                            ),
+                        )
+                        for item in sequence(row["checkpoint_admissions"])
+                    ]
+                    require(
+                        [
+                            item["checkpoint_id"]
+                            for item in admissions
+                            if item["case_id"] == "LC"
+                        ]
+                        == list(CHECKPOINT_IDS[1:]),
+                        "budget_history_commands",
+                    )
+                    for item in admissions:
+                        require(
+                            item["status"] == "complete", "budget_history_admission"
+                        )
+                        validate_exit(item["actual_exit"])
+                        for count in mapping(item["observed"], BUDGET_FIELDS).values():
+                            integer(count)
+                    groups = mapping(
+                        row["group_observed"],
+                        ("compatibility", "LC", *LIFECYCLE_STAGES),
+                    )
+                    for name in BUDGET_FIELDS:
+                        require(
+                            integer(mapping(groups["compatibility"])[name])
+                            + integer(mapping(groups["LC"])[name])
+                            == integer(observed[name]),
+                            "budget_history_group_total",
+                        )
+                        require(
+                            sum(
+                                integer(mapping(groups[stage])[name])
+                                for stage in LIFECYCLE_STAGES
+                            )
+                            == integer(mapping(groups["LC"])[name]),
+                            "budget_history_stage_total",
+                        )
+                        require(
+                            integer(
+                                mapping(row["conservative_consumption"], BUDGET_FIELDS)[
+                                    name
+                                ]
+                            )
+                            == integer(observed[name]),
+                            "budget_history_settled_consumption",
+                        )
+                    final_files += (
+                        tuple(
+                            "checkpoints/" + checkpoint + "/" + name
+                            for checkpoint in CHECKPOINT_IDS
+                            for name in ("manifest.json", "input-registry.json")
+                        )
+                        + ("checkpoints/initial-registry.json",)
+                        + tuple(
+                            name + "/result.json"
+                            for name in (
+                                "Q0-peer",
+                                "Q0",
+                                "Q1",
+                                "Q2",
+                                "Q3",
+                                "Q4-server_sequence",
+                                "Q4-capture_loss",
+                                "Q4-lifetime_overflow",
+                                "Q4-stubborn",
+                                "LC",
+                            )
+                        )
+                    )
+                for value in mapping(row.get("final_evidence"), final_files).values():
                     digest(value)
             require(totals == self.counts, "budget_history_counts")
         except BaseException:
@@ -586,18 +1487,19 @@ class BudgetLedger:
         os.replace(self.pending, self.path)
         sync_directory(self.path.parent)
 
-    def reserve(self, run_id: str, evidence: Path, hashes: Record) -> None:
+    def reserve(
+        self, run_id: str, evidence: Path, hashes: Record, bundle: Path | None = None
+    ) -> None:
+        TASK_CAPACITY = self.suite.limits
         require(self.current is None, "budget_run_already_reserved")
-        # This correction authorizes one admitted suite, never automatic retries.
         require(not sequence(self.value["runs"]), "task_grant_already_used")
         require(not evidence.exists(), "budget_evidence_must_be_new")
         for name, capacity in TASK_CAPACITY.items():
-            # IPC is a suite ceiling; all other ceilings belong to this grant.
             used = 0 if name == "plugin_connections" else integer(self.counts[name])
             require(used + capacity <= capacity, "task_budget_exhausted")
         row: Record = {
-            "grant": CORRECTION_GRANT,
-            "baseline": BASELINE,
+            "grant": self.suite.grant,
+            "baseline": self.suite.baseline,
             "run": run_id,
             "evidence_root": str(evidence),
             "source_hashes": hashes,
@@ -612,14 +1514,40 @@ class BudgetLedger:
             "unknown_totals": list(TASK_CAPACITY),
             "final_evidence": None,
         }
+        if self.suite.lifecycle:
+            require(bundle is not None, "grant_bundle_required")
+            assert bundle is not None
+            private_ancestors(bundle)
+            for digest_value in mapping(hashes, LIFECYCLE_SOURCES).values():
+                digest(digest_value)
+            require(
+                sha256((bundle / "bundle.json").read_bytes()) == QUALIFIED_BUNDLE_HASH,
+                "grant_bundle_identity",
+            )
+            row.update(
+                {
+                    "suite": self.suite.suite,
+                    "evidence_profile": self.suite.profile,
+                    "contract_blob": LIFECYCLE_CONTRACT,
+                    "bundle_root": str(bundle),
+                    "bundle_manifest_hash": QUALIFIED_BUNDLE_HASH,
+                    "checkpoint_admissions": [],
+                    "checkpoint_manifests": {},
+                    "group_observed": {
+                        key: {field: 0 for field in BUDGET_FIELDS}
+                        for key in ("compatibility", "LC", *LIFECYCLE_STAGES)
+                    },
+                }
+            )
         sequence(self.value["runs"]).append(row)
         self.current = row
         self.save()  # No child may start until this durable reservation succeeds.
 
     def observe(self, raw: JSON) -> bool:
+        TASK_CAPACITY = self.suite.limits
         require(self.current is not None, "budget_without_reservation")
         assert self.current is not None
-        event = validate_event(raw)
+        event = validate_event(raw, self.suite)
         require(event["run_id"] == self.current["run"], "budget_event_run")
         key = (
             string(event["case_id"]),
@@ -657,24 +1585,378 @@ class BudgetLedger:
                 integer(consumption[name]), integer(self.counts[name])
             )
             self.save()
+            if self.suite.lifecycle:
+                self.charge_group(event, name)
             require(
                 integer(observed[name]) <= TASK_CAPACITY[name],
                 "aggregate_budget_exceeded",
             )
         return True
 
+    def admit_command(self, case: str, checkpoint: str) -> None:
+        """Durable, single-use command admission before the outer release byte."""
+        if not self.suite.lifecycle:
+            return
+        require(self.current is not None, "command_without_grant")
+        assert self.current is not None
+        rows = sequence(self.current["checkpoint_admissions"])
+        require(
+            not any(mapping(row)["checkpoint_id"] == checkpoint for row in rows),
+            "duplicate_command_admission",
+        )
+        selected = [mapping(row) for row in rows if mapping(row)["case_id"] == case]
+        require(
+            not selected or selected[-1]["status"] == "complete",
+            "previous_command_incomplete",
+        )
+        if case == "LC":
+            require(
+                len(selected) < len(LIFECYCLE_COMMANDS), "lifecycle_command_exhausted"
+            )
+            command = LIFECYCLE_COMMANDS[len(selected)]
+            require(command.checkpoint == checkpoint, "lifecycle_stage_admission_order")
+            manifests = mapping(self.current["checkpoint_manifests"])
+            require(
+                list(manifests) == list(CHECKPOINT_IDS[: len(selected) + 1]),
+                "command_before_previous_snapshot",
+            )
+            command_id = command.command
+        elif case == "Q0":
+            require(not selected and checkpoint == "Q0_probe", "probe_admission")
+            command_id = "probe"
+        else:
+            require(
+                case in ("Q1", "Q2") and len(selected) < len(COMMAND_IDS),
+                "compatibility_command_scope",
+            )
+            command_id = COMMAND_IDS[len(selected)]
+            require(
+                checkpoint == case + "_" + command_id, "compatibility_command_order"
+            )
+        rows.append(
+            {
+                "case_id": case,
+                "checkpoint_id": checkpoint,
+                "command_id": command_id,
+                "status": "admitted",
+                "observed": {name: 0 for name in BUDGET_FIELDS},
+                "actual_exit": None,
+                "manifest_sha256": None,
+                "registry_sha256": None,
+            }
+        )
+        self.save()
+
+    def charge_group(self, event: Record, field: str) -> None:
+        """Charge all observed arrivals, including the one that closes admission."""
+        require(self.current is not None, "group_without_grant")
+        assert self.current is not None
+        case = string(event["case_id"])
+        checkpoint = event["checkpoint_id"]
+        groups = mapping(self.current["group_observed"])
+        selected_groups: tuple[str, ...] = (
+            ("LC",) if case == "LC" else ("compatibility",)
+        )
+        if case == "LC" and checkpoint is not None:
+            selected_groups += (lifecycle_command(checkpoint).stage,)
+        for group in selected_groups:
+            values = mapping(groups[group])
+            values[field] = integer(values[field]) + 1
+        matches = [
+            mapping(row)
+            for row in sequence(self.current["checkpoint_admissions"])
+            if mapping(row)["checkpoint_id"] == checkpoint
+        ]
+        if matches:
+            values = mapping(matches[0]["observed"])
+            values[field] = integer(values[field]) + 1
+        self.save()
+        for group in selected_groups:
+            capacity = (
+                (31, 38, 12, 4, 12, 0, 272)
+                if group == "LC"
+                else (64, 96, 16, 3, 8, 0, 64)
+                if group == "compatibility"
+                else LIFECYCLE_CAPS[group]
+            )
+            require(
+                integer(mapping(groups[group])[field])
+                <= capacity[BUDGET_FIELDS.index(field)],
+                "group_budget_exceeded",
+            )
+        require(
+            len(matches) == 1 and matches[0]["status"] == "admitted",
+            "unadmitted_budget_event",
+        )
+        observed = mapping(matches[0]["observed"])
+        if field == "plugin_connections":
+            require(integer(observed[field]) <= 8, "command_plugin_budget")
+        if case == "LC":
+            expected = LIFECYCLE_WINDOWS.get(string(checkpoint), ())
+            if field == "received":
+                require(
+                    integer(observed[field]) <= (len(expected) + 2 if expected else 0),
+                    "command_receipt_budget",
+                )
+            require(
+                field not in ("tls_failures", "additional_received", "reconciliations"),
+                "forbidden_lifecycle_budget_event",
+            )
+        elif case in ("Q0", "Q3", "Q4"):
+            require(
+                field == "plugin_connections" and case == "Q0", "control_api_budget"
+            )
+        else:
+            for key, limit in (
+                ("received", 16),
+                ("tls_connections", 24),
+                ("tls_failures", 8),
+                ("additional_received", 3),
+            ):
+                total = sum(
+                    integer(mapping(mapping(row)["observed"])[key])
+                    for row in sequence(self.current["checkpoint_admissions"])
+                    if mapping(row)["case_id"] == case
+                )
+                require(total <= limit, "compatibility_case_budget")
+
+    def complete_command(self, checkpoint: str, outcome: Record) -> None:
+        if not self.suite.lifecycle:
+            return
+        require(self.current is not None, "completion_without_grant")
+        assert self.current is not None
+        matches = [
+            mapping(row)
+            for row in sequence(self.current["checkpoint_admissions"])
+            if mapping(row)["checkpoint_id"] == checkpoint
+        ]
+        require(
+            len(matches) == 1 and matches[0]["status"] == "admitted",
+            "unadmitted_command_completion",
+        )
+        row = matches[0]
+        validate_exit(outcome)
+        require(
+            outcome["not_started"] is False and outcome["signal"] is None,
+            "incomplete_command_exit",
+        )
+        row["actual_exit"] = outcome
+        row["status"] = "complete"
+        self.save()
+
+    def seal_checkpoint(
+        self, checkpoint: str, manifest_hash: str, counts: Record, registry_hash: str
+    ) -> None:
+        require(
+            self.suite.lifecycle and self.current is not None,
+            "checkpoint_without_grant",
+        )
+        assert self.current is not None
+        manifests = mapping(self.current["checkpoint_manifests"])
+        require(
+            len(manifests) < len(CHECKPOINT_IDS)
+            and CHECKPOINT_IDS[len(manifests)] == checkpoint,
+            "checkpoint_ledger_order",
+        )
+        digest(manifest_hash)
+        digest(registry_hash)
+        if checkpoint != "LC0":
+            rows = [
+                mapping(row)
+                for row in sequence(self.current["checkpoint_admissions"])
+                if mapping(row)["checkpoint_id"] == checkpoint
+            ]
+            require(
+                len(rows) == 1 and rows[0]["status"] == "admitted",
+                "checkpoint_admission_missing",
+            )
+            row = rows[0]
+            for key in BUDGET_FIELDS:
+                if key != "plugin_connections":
+                    require(
+                        mapping(row["observed"])[key] == counts[key],
+                        "checkpoint_ledger_counts",
+                    )
+            command = lifecycle_command(checkpoint)
+            row.update(
+                {
+                    "status": "complete",
+                    "manifest_sha256": manifest_hash,
+                    "registry_sha256": registry_hash,
+                    "actual_exit": {
+                        "command_id": checkpoint,
+                        "exit": command.expected_exit,
+                        "signal": None,
+                        "not_started": False,
+                    },
+                }
+            )
+        else:
+            require(
+                not any(
+                    mapping(row)["case_id"] == "LC"
+                    for row in sequence(self.current["checkpoint_admissions"])
+                ),
+                "lc0_after_command",
+            )
+        manifests[checkpoint] = manifest_hash
+        self.save()
+
+    def status_projection(self) -> Record:
+        require(self.current is not None, "grant_status_without_run")
+        assert self.current is not None
+        # This is the actual pre-settlement snapshot. Final ledger publication is
+        # later and hashes the completed run/summary without a self-hash cycle.
+        return mapping(
+            strict_json(
+                encode(
+                    {
+                        key: self.current[key]
+                        for key in (
+                            "status",
+                            "reserved",
+                            "observed",
+                            "conservative_consumption",
+                            "unknown_totals",
+                            "final_evidence",
+                        )
+                    }
+                )
+            )
+        )
+
     def quarantine(self) -> None:
+        """Keep all reservations and unknowns after any incomplete execution."""
         self.value["blocked"] = True
         if self.current is not None:
             self.current["status"] = "quarantined"
         self.save()
 
     def complete(self, observed: Record) -> None:
+        TASK_CAPACITY = self.suite.limits
         require(self.current is not None, "budget_without_reservation")
         assert self.current is not None
         require(self.current["observed"] == observed, "budget_final_reconciliation")
         evidence = Path(string(self.current["evidence_root"]))
-        final: Record = {}
+        final = cast(Record, {})
+        if self.suite.lifecycle:
+            run = validate_run(
+                strict_json((evidence / "run.json").read_bytes()), self.suite
+            )
+            summary = validate_summary(
+                strict_json((evidence / "summary.json").read_bytes()), self.suite
+            )
+            binding = mapping(run["grant_binding"])
+            require(
+                binding["source_hashes"] == self.current["source_hashes"]
+                and binding["baseline"] == self.suite.baseline,
+                "settlement_source_binding",
+            )
+            require(
+                mapping(summary["grant_status"])["observed"] == observed,
+                "settlement_summary_counts",
+            )
+            require(
+                observed["received"] == 25
+                and observed["effects"] == 7
+                and observed["reconciliations"] == 0,
+                "settlement_observed_semantics",
+            )
+            manifests = mapping(self.current["checkpoint_manifests"], CHECKPOINT_IDS)
+            require(
+                run["checkpoint_manifests"] == manifests, "settlement_checkpoint_map"
+            )
+            admissions = [
+                mapping(row) for row in sequence(self.current["checkpoint_admissions"])
+            ]
+            require(
+                all(
+                    row["status"] == "complete" and row["actual_exit"] is not None
+                    for row in admissions
+                ),
+                "settlement_incomplete_command",
+            )
+            require(
+                [row["checkpoint_id"] for row in admissions if row["case_id"] == "LC"]
+                == list(CHECKPOINT_IDS[1:]),
+                "settlement_missing_lifecycle_command",
+            )
+            require(
+                [row["checkpoint_id"] for row in admissions if row["case_id"] == "Q0"]
+                == ["Q0_probe"],
+                "settlement_probe_command",
+            )
+            require(
+                [row["command_id"] for row in admissions if row["case_id"] == "Q1"]
+                == list(COMMAND_IDS),
+                "settlement_compatibility_commands",
+            )
+            q2_commands = [
+                row["command_id"] for row in admissions if row["case_id"] == "Q2"
+            ]
+            require(
+                q2_commands in (list(COMMAND_IDS[:8]), list(COMMAND_IDS)),
+                "settlement_certificate_commands",
+            )
+            require(
+                all(row["case_id"] in ("Q0", "Q1", "Q2", "LC") for row in admissions),
+                "settlement_admission_scope",
+            )
+            groups = mapping(
+                self.current["group_observed"],
+                ("compatibility", "LC", *LIFECYCLE_STAGES),
+            )
+            for name in BUDGET_FIELDS:
+                require(
+                    sum(integer(mapping(row["observed"])[name]) for row in admissions)
+                    == integer(observed[name]),
+                    "settlement_command_totals",
+                )
+                require(
+                    integer(mapping(groups["compatibility"])[name])
+                    + integer(mapping(groups["LC"])[name])
+                    == integer(observed[name]),
+                    "settlement_group_totals",
+                )
+                require(
+                    sum(
+                        integer(mapping(groups[stage])[name])
+                        for stage in LIFECYCLE_STAGES
+                    )
+                    == integer(mapping(groups["LC"])[name]),
+                    "settlement_stage_totals",
+                )
+            for checkpoint in CHECKPOINT_IDS:
+                name = "checkpoints/" + checkpoint + "/manifest.json"
+                raw = (evidence / name).read_bytes()
+                record = validate_checkpoint(strict_json(raw))
+                require(
+                    record["run_id"] == self.current["run"]
+                    and record["source_hashes"] == self.current["source_hashes"]
+                    and sha256(raw) == manifests[checkpoint]
+                    and record["omission"] == "pass",
+                    "settlement_checkpoint_identity",
+                )
+                final[name] = sha256(raw)
+                registry_name = "checkpoints/" + checkpoint + "/input-registry.json"
+                final[registry_name] = sha256((evidence / registry_name).read_bytes())
+            final["checkpoints/initial-registry.json"] = sha256(
+                (evidence / "checkpoints/initial-registry.json").read_bytes()
+            )
+            for case_name in (
+                "Q0-peer",
+                "Q0",
+                "Q1",
+                "Q2",
+                "Q3",
+                "Q4-server_sequence",
+                "Q4-capture_loss",
+                "Q4-lifetime_overflow",
+                "Q4-stubborn",
+                "LC",
+            ):
+                name = case_name + "/result.json"
+                final[name] = sha256((evidence / name).read_bytes())
         # The full run is already quiescent, reconciled and scanned by its owner.
         # Sync originals and containing directories before publishing completion.
         for directory, subdirs, files in os.walk(evidence, followlinks=False):
@@ -803,16 +2085,22 @@ def validate_bundle(root: Path) -> tuple[Record, str]:
     return bundle, sha256(raw)
 
 
-def source_inventory(root: Path) -> Record:
+def source_inventory(root: Path, suite: SuiteContract = LEGACY_CONTRACT) -> Record:
+    """Bind thirteen LC sources while preserving the legacy eleven-key v2 map."""
     private_ancestors(root)
     require(
         root.name == "auth0_synthetic_proof" and root.parent.name == "infrastructure",
         "fixed_source_owner",
     )
-    actual = {str(p.relative_to(root)) for p in root.rglob("*") if p.is_file()}
-    require(actual == set(SOURCE_FILES), "source_scope")
+    actual = {str(path.relative_to(root)) for path in root.rglob("*") if path.is_file()}
+    selected = LIFECYCLE_SOURCES if suite.lifecycle else SOURCE_FILES
+    require(
+        actual == set(LIFECYCLE_SOURCES)
+        or (not suite.lifecycle and actual == set(SOURCE_FILES)),
+        "source_scope",
+    )
     result: Record = {}
-    for name in SOURCE_FILES:
+    for name in sorted(actual):
         path = root / name
         info = path.lstat()
         require(
@@ -823,17 +2111,43 @@ def source_inventory(root: Path) -> Record:
             and not info.st_mode & 0o022,
             "source_ownership",
         )
-        result[name] = sha256(path.read_bytes())
+        value = sha256(path.read_bytes())
+        if name in selected:
+            result[name] = value
     return result
 
 
-def validate_event(value: JSON) -> Record:
-    event = mapping(value, EVENT_KEYS)
+def validate_event(value: JSON, suite: SuiteContract = LEGACY_CONTRACT) -> Record:
+    event = mapping(value, EVENT_KEYS + (("checkpoint_id",) if suite.lifecycle else ()))
     require(
-        event["schema"] == EVENT_SCHEMA and event["evidence_profile"] == PROFILE,
+        event["schema"] == suite.event_schema
+        and event["evidence_profile"] == suite.profile,
         "event_profile",
     )
-    choice(event["case_id"], CASE_IDS)
+    case = choice(event["case_id"], suite.cases)
+    if suite.lifecycle:
+        checkpoint = event["checkpoint_id"]
+        command = event["command_id"]
+        if checkpoint is None:
+            require(command in (None, "peer", "fault"), "event_checkpoint_missing")
+        elif case == "LC":
+            require(
+                lifecycle_command(checkpoint).command == command, "event_stage_command"
+            )
+        else:
+            expected = (
+                "Q0_probe"
+                if case == "Q0" and command == "probe"
+                else case + "_" + string(command)
+            )
+            require(
+                checkpoint == expected
+                and (
+                    (case in ("Q1", "Q2") and command in COMMAND_IDS)
+                    or (case == "Q0" and command == "probe")
+                ),
+                "event_compatibility_checkpoint",
+            )
     choice(event["producer_id"], PRODUCERS)
     for key in ("run_id", "producer_epoch", "process_ref"):
         reference(event[key])
@@ -986,7 +2300,9 @@ def validate_exit(value: JSON) -> None:
     )
 
 
-def validate_summary(value: JSON) -> Record:
+def validate_summary(value: JSON, suite: SuiteContract = LEGACY_CONTRACT) -> Record:
+    SUMMARY_SCHEMA, PROFILE = suite.summary_schema, suite.profile
+    SUITE, BASELINE, CASE_IDS = suite.suite, suite.baseline, suite.cases
     summary = mapping(
         value,
         (
@@ -1000,7 +2316,8 @@ def validate_summary(value: JSON) -> Record:
             "totals",
             "artifact_metadata",
             "residual_gates",
-        ),
+        )
+        + (("lifecycle_checkpoints", "grant_status") if suite.lifecycle else ()),
     )
     require(
         summary["schema"] == SUMMARY_SCHEMA
@@ -1030,8 +2347,41 @@ def validate_summary(value: JSON) -> Record:
         [mapping(case).get("id") for case in cases] == list(CASE_IDS),
         "summary_case_order",
     )
+    stages: list[JSON] = []
+    if suite.lifecycle:
+        stages = sequence(summary["lifecycle_checkpoints"])
+        require(
+            [mapping(item).get("id") for item in stages] == list(LIFECYCLE_STAGES),
+            "summary_stage_order",
+        )
+        grant_status = mapping(
+            summary["grant_status"],
+            (
+                "status",
+                "reserved",
+                "observed",
+                "conservative_consumption",
+                "unknown_totals",
+                "final_evidence",
+            ),
+        )
+        require(
+            grant_status["status"] == "in_flight"
+            and grant_status["final_evidence"] is None
+            and grant_status["unknown_totals"] == list(BUDGET_FIELDS),
+            "summary_presettlement_status",
+        )
+        for name in ("reserved", "observed", "conservative_consumption"):
+            values = mapping(grant_status[name], BUDGET_FIELDS)
+            for key in BUDGET_FIELDS:
+                amount = integer(values[key])
+                require(amount <= suite.limits[key], "summary_grant_budget")
+                if name in ("reserved", "conservative_consumption"):
+                    require(
+                        amount == suite.limits[key], "summary_unsettled_reservation"
+                    )
     any_provider = False
-    for raw_case in cases:
+    for raw_case in cases + stages:
         case = mapping(
             raw_case,
             (
@@ -1177,7 +2527,69 @@ def validate_summary(value: JSON) -> Record:
         totals["uncertainty"] == uncertainties(any_provider, "aggregate"),
         "aggregate_uncertainty",
     )
-    for artifact in sequence(summary["artifact_metadata"]):
+    if suite.lifecycle:
+        lifecycle = mapping(cases[-1])
+        for key in COUNTERS:
+            if key not in CLIENT_COUNTERS:
+                require(
+                    mapping(totals["request_counts"])[key]
+                    == sum(
+                        integer(mapping(mapping(case)["request_counts"])[key])
+                        for case in cases
+                    ),
+                    "summary_parent_total",
+                )
+                require(
+                    mapping(lifecycle["request_counts"])[key]
+                    == sum(
+                        integer(mapping(mapping(stage)["request_counts"])[key])
+                        for stage in stages
+                    ),
+                    "summary_lifecycle_counted_once",
+                )
+        grant_observed = mapping(mapping(summary["grant_status"])["observed"])
+        for key in BUDGET_FIELDS:
+            if key != "plugin_connections":
+                require(
+                    integer(grant_observed[key])
+                    == integer(mapping(totals["request_counts"])[key]),
+                    "summary_grant_observed_reconciliation",
+                )
+        require(
+            mapping(lifecycle["request_counts"])["received"] == 19
+            and mapping(lifecycle["request_counts"])["effects"] == 4
+            and mapping(totals["request_counts"])["received"] == 25
+            and mapping(totals["request_counts"])["effects"] == 7,
+            "summary_measured_semantics",
+        )
+        for raw_result in [lifecycle, *stages]:
+            result = mapping(raw_result)
+            require(
+                result["validity"] == "valid"
+                and result["omission"] == "pass"
+                and result["artifact_completeness"] == "complete",
+                "summary_lifecycle_acceptance",
+            )
+            selected_commands = [
+                row
+                for row in LIFECYCLE_COMMANDS
+                if result["id"] == "LC" or row.stage == result["id"]
+            ]
+            expected_exits = [
+                {
+                    "command_id": row.checkpoint,
+                    "exit": row.expected_exit,
+                    "signal": None,
+                    "not_started": False,
+                }
+                for row in selected_commands
+            ]
+            require(
+                result["expected_exit"] == expected_exits
+                and result["actual_exit"] == expected_exits,
+                "summary_lifecycle_commands",
+            )
+    for artifact in sequence(summary.get("artifact_metadata")):
         item = mapping(
             artifact,
             (
@@ -1213,7 +2625,71 @@ def validate_summary(value: JSON) -> Record:
     return summary
 
 
-def validate_run(value: JSON) -> Record:
+def suite_budgets(suite: SuiteContract) -> Record:
+    if not suite.lifecycle:
+        return dict(BUDGETS)
+    limits = {
+        key: value
+        for key, value in BUDGETS.items()
+        if key
+        in (
+            "command_seconds",
+            "case_seconds",
+            "q2_cutoff_seconds",
+            "term_seconds",
+            "reap_seconds",
+            "probe_seconds",
+            "probes_total_seconds",
+            "body_bytes",
+            "header_bytes",
+            "service_connections",
+            "service_threads",
+            "ipc_concurrent",
+            "ipc_command",
+            "stream_bytes",
+            "artifact_bytes",
+            "state_bytes",
+            "plan_bytes",
+            "plan_expanded_bytes",
+            "zip_entries",
+            "decode_depth",
+            "decode_nodes",
+            "scalar_bytes",
+            "case_bytes",
+            "scan_artifact_seconds",
+            "scan_case_seconds",
+        )
+    }
+    limits.update(
+        {
+            "compatibility_seconds": 900,
+            "suite_seconds": 3000,
+            "compatibility_bytes": 536870912,
+            "suite_bytes": 1610612736,
+            "inputs_bytes": 134217728,
+            "inputs_entries": 4096,
+            "input_file_bytes": 16777216,
+            "final_lifecycle_scan_seconds": 120,
+        }
+    )
+    return {
+        "compatibility": dict(
+            zip(BUDGET_FIELDS, (64, 96, 16, 3, 8, 0, 64), strict=True)
+        ),
+        "LC": dict(zip(BUDGET_FIELDS, (31, 38, 12, 4, 12, 0, 272), strict=True)),
+        "stages": {
+            stage: dict(zip(BUDGET_FIELDS, LIFECYCLE_CAPS[stage], strict=True))
+            for stage in LIFECYCLE_STAGES
+        },
+        "aggregate": cast(Record, suite.limits),
+        "limits": limits,
+    }
+
+
+def validate_run(value: JSON, suite: SuiteContract = LEGACY_CONTRACT) -> Record:
+    RUN_SCHEMA, PROFILE, SUITE = suite.run_schema, suite.profile, suite.suite
+    BASELINE, CASE_IDS, BUDGETS = suite.baseline, suite.cases, suite_budgets(suite)
+    SOURCE_FILES = LIFECYCLE_SOURCES if suite.lifecycle else LIFECYCLE_SOURCES[:-2]
     run = mapping(
         value,
         (
@@ -1228,8 +2704,37 @@ def validate_run(value: JSON) -> Record:
             "endpoint",
             "artifact_expectations",
             "budgets",
+        )
+        + (
+            ("grant_binding", "checkpoint_ids", "checkpoint_manifests")
+            if suite.lifecycle
+            else ()
         ),
     )
+    if suite.lifecycle:
+        require(run["checkpoint_ids"] == list(CHECKPOINT_IDS), "run_checkpoint_order")
+        for manifest_hash in mapping(
+            run["checkpoint_manifests"], CHECKPOINT_IDS
+        ).values():
+            digest(manifest_hash)
+        binding = mapping(
+            run["grant_binding"],
+            (
+                "grant",
+                "baseline",
+                "contract_blob",
+                "source_hashes",
+                "bundle_manifest_hash",
+            ),
+        )
+        require(
+            binding["grant"] == suite.grant
+            and binding["baseline"] == suite.baseline
+            and binding["contract_blob"] == LIFECYCLE_CONTRACT
+            and binding["source_hashes"] == run["source_file_hashes"]
+            and binding["bundle_manifest_hash"] == QUALIFIED_BUNDLE_HASH,
+            "run_grant_binding",
+        )
     require(
         run["schema"] == RUN_SCHEMA
         and run["evidence_profile"] == PROFILE
@@ -1259,7 +2764,7 @@ def validate_run(value: JSON) -> Record:
         for path in sequence(paths):
             relative_path(path)
     identities = sequence(run["isolation_check_results"])
-    require(len(identities) == 5, "isolation_case_count")
+    require(len(identities) == len(suite.cases), "isolation_case_count")
     for raw_identity in identities:
         identity = mapping(
             raw_identity,

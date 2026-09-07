@@ -18,11 +18,11 @@ from pathlib import Path
 from typing import BinaryIO, cast
 
 from contract import (
-    EVENT_SCHEMA,
     JSON,
-    PROFILE,
+    LEGACY_CONTRACT,
     Invalid,
     Record,
+    SuiteContract,
     encode,
     integer,
     mapping,
@@ -57,29 +57,249 @@ PRODUCER_COVERAGE: dict[str, tuple[str, ...]] = {
 
 
 _DECLARED_INPUTS: Record = {}
+_INPUT_RECORDS: dict[str, Record] = {}
+_INPUT_LOCK = threading.RLock()
+_INPUT_SUITE = LEGACY_CONTRACT
+_INPUT_CASE = "Q0"
+_INPUT_CHECKPOINT: str | None = None
+LEGACY_CONTROL_IDS = (
+    "utf8",
+    "utf16le",
+    "utf16be",
+    "json-escapes",
+    "url",
+    "base64",
+    "base64url",
+    "hex",
+    "double-base64",
+    "negative",
+    "old-only",
+    "new-only",
+    "json-nested",
+    "state-private",
+    "state-attributes",
+    "protobuf-dynamic",
+    "protobuf-private",
+    "msgpack-string",
+    "msgpack-binary",
+    "msgpack-map-array",
+    "msgpack-unknown",
+    "protobuf-clean",
+    "state-clean",
+    "state-private-null",
+    "state-private-scalars",
+    "state-private-whitespace",
+    "json-duplicate",
+    "json-nan",
+    "state-version",
+    "state-private-invalid",
+    "state-private-null-trailing",
+    "state-private-nonfinite",
+    "protobuf-unknown",
+    "protobuf-truncated",
+    "protobuf-wire",
+    "msgpack-extension",
+    "msgpack-truncated",
+    "msgpack-trailing",
+    "msgpack-refinement-limit",
+    "msgpack-depth",
+    "zip-truncated",
+    "unknown-binary",
+    "msgpack-refinement",
+    "saved-plan",
+)
 
 
-def remember_input(path: Path) -> None:
-    """Register an exact file produced by an owned helper, never by the engine."""
+def configure_inputs(suite: SuiteContract, case_id: str) -> None:
+    """One source-owned profile per fresh worker; no runtime reset interface."""
+    from contract import choice, selected_suite
+
+    global _INPUT_SUITE, _INPUT_CASE
+    require(not _DECLARED_INPUTS and not _INPUT_RECORDS, "input_context_already_used")
+    require(selected_suite(suite.suite) is suite, "input_suite_identity")
+    _INPUT_SUITE = suite
+    _INPUT_CASE = choice(case_id, suite.cases)
+
+
+def input_checkpoint(checkpoint: str) -> None:
+    from contract import CHECKPOINT_IDS, choice
+
+    global _INPUT_CHECKPOINT
+    require(_INPUT_SUITE.lifecycle and _INPUT_CASE == "LC", "input_checkpoint_scope")
+    selected = choice(checkpoint, CHECKPOINT_IDS)
+    previous = (
+        -1 if _INPUT_CHECKPOINT is None else CHECKPOINT_IDS.index(_INPUT_CHECKPOINT)
+    )
+    require(CHECKPOINT_IDS.index(selected) == previous + 1, "input_checkpoint_order")
+    _INPUT_CHECKPOINT = selected
+
+
+def input_role(name: str, case_id: str) -> tuple[str, str]:
+    """Closed producer vocabulary, evaluated before any helper output is opened."""
+    import re
+
+    from contract import (
+        CHECKPOINT_IDS,
+        COMMAND_IDS,
+        LIFECYCLE_CONTROL_IDS,
+        lifecycle_command,
+    )
+
+    if name in (
+        "hosts",
+        "resolv.conf",
+        "isolation.json",
+        "synthetic-inputs.json",
+        "terraform.rc",
+        "empty-cert-dir",
+    ):
+        return "worker", "helper"
+    if name in (
+        "ca.pem",
+        "server.pem",
+        "untrusted-ca.pem",
+        "ca-key.pem",
+        "server-key.pem",
+        "untrusted-ca-key.pem",
+        "endpoint.json",
+    ):
+        return "server", "helper"
+    wire = re.fullmatch(r"(request|response)-([1-9][0-9]?)\.http", name)
+    if wire is not None:
+        require(
+            case_id in ("LC", "Q1", "Q2")
+            and int(wire[2]) <= (31 if case_id == "LC" else 16),
+            "input_wire_scope",
+        )
+        require(case_id == "LC" or wire[1] == "request", "legacy_response_scope")
+        return "server", "wire_effect_custody"
+    effect = re.fullmatch(r"effect-([1-4])\.json", name)
+    if effect is not None:
+        require(
+            case_id in ("LC", "Q1") and int(effect[1]) <= (4 if case_id == "LC" else 3),
+            "input_effect_scope",
+        )
+        return "server", "wire_effect_custody"
+    if case_id == "LC":
+        if name == "checkpoints":
+            return "worker", "helper"
+        parts = name.split("/")
+        require(
+            len(parts) in (2, 3)
+            and parts[0] == "checkpoints"
+            and parts[1] in CHECKPOINT_IDS,
+            "input_lifecycle_path",
+        )
+        if len(parts) == 2 or parts[2] == "input-binding.json":
+            return "worker", "helper"
+        row = lifecycle_command(parts[1])
+        require(
+            parts[2]
+            in (row.command + "-process.json", row.command + "-ipc-lifetime.json"),
+            "input_lifecycle_command_path",
+        )
+        return "supervisor", "helper"
+    if case_id == "Q3":
+        if name == "unsafe-controls":
+            return "scanner", "unsafe_control"
+        controls = {
+            "unsafe-controls/" + item + ".control" for item in LEGACY_CONTROL_IDS
+        }
+        controls.update(
+            "unsafe-controls/"
+            + item
+            + (
+                ".tfplan"
+                if item
+                in ("lifecycle-plan-prev-old-only", "lifecycle-config-diagnostic")
+                else ".json"
+            )
+            for item in LIFECYCLE_CONTROL_IDS
+        )
+        require(name in controls, "input_control_path")
+        return "scanner", "unsafe_control"
+    if case_id == "Q0" and name in (
+        "peer.json",
+        "ipc-probe.json",
+        "probe-process.json",
+        "probe-ipc-lifetime.json",
+    ):
+        return (
+            "supervisor" if "-process" in name or "-ipc-lifetime" in name else "worker"
+        ), "helper"
+    if case_id == "Q4" and name in (
+        "stubborn-ready.json",
+        "stubborn.json",
+        "injected-fault.json",
+    ):
+        return "worker", "helper"
+    if case_id in ("Q1", "Q2") and name in {
+        command + suffix
+        for command in COMMAND_IDS
+        for suffix in ("-process.json", "-ipc-lifetime.json")
+    }:
+        return "supervisor", "helper"
+    raise Invalid("unregistered_input_path")
+
+
+def remember_input(path: Path, *, producer: str = "worker") -> None:
+    """Register exclusively produced bytes and their source-owned producer role."""
     from contract import sha256
 
     name = str(path.relative_to("/evidence/inputs"))
-    require(name not in _DECLARED_INPUTS and not path.is_symlink(), "duplicate_input")
-    _DECLARED_INPUTS[name] = None if path.is_dir() else sha256(path.read_bytes())
+    with _INPUT_LOCK:
+        require(
+            name not in _DECLARED_INPUTS and not path.is_symlink(), "duplicate_input"
+        )
+        expected = None if path.is_dir() else sha256(path.read_bytes())
+        if _INPUT_SUITE.lifecycle:
+            role, classification = input_role(name, _INPUT_CASE)
+            require(role == producer, "input_wrong_producer")
+            info = path.lstat()
+            require(
+                info.st_uid == os.getuid() and not info.st_mode & 0o077,
+                "input_owned_private",
+            )
+            _INPUT_RECORDS[name] = {
+                "path": name,
+                "sha256": expected,
+                "type": "directory" if path.is_dir() else "file",
+                "bytes": 0 if path.is_dir() else info.st_size,
+                "producer": producer,
+                "checkpoint_id": _INPUT_CHECKPOINT,
+                "class": classification,
+            }
+        _DECLARED_INPUTS[name] = expected
 
 
 def declared_inputs() -> Record:
-    return dict(_DECLARED_INPUTS)
+    with _INPUT_LOCK:
+        return dict(_DECLARED_INPUTS)
 
 
-def write_private(path: Path, value: bytes) -> None:
+def declared_registry() -> Record:
+    from contract import REGISTRY_SCHEMA
+
+    require(_INPUT_SUITE.lifecycle, "registry_profile")
+    with _INPUT_LOCK:
+        return {
+            "schema": REGISTRY_SCHEMA,
+            "entries": [dict(_INPUT_RECORDS[name]) for name in sorted(_INPUT_RECORDS)],
+        }
+
+
+def write_private(path: Path, value: bytes, *, producer: str = "worker") -> None:
+    is_input = path.is_relative_to("/evidence/inputs")
+    if is_input and _INPUT_SUITE.lifecycle:
+        role, _ = input_role(str(path.relative_to("/evidence/inputs")), _INPUT_CASE)
+        require(producer == role, "input_wrong_producer")
     with path.open("xb") as output:
         os.chmod(path, 0o600)
-        output.write(value)
+        require(output.write(value) == len(value), "private_short_write")
         output.flush()
         os.fsync(output.fileno())
-    if path.is_relative_to("/evidence/inputs"):
-        remember_input(path)
+    if is_input:
+        remember_input(path, producer=producer)
 
 
 @dataclass
@@ -91,6 +311,8 @@ class Journal:
     process_ref: str
     delivery_fd: int | None
     failure_fd: int | None
+    suite: SuiteContract = LEGACY_CONTRACT
+    checkpoint: str | None = None
     command: str | None = None
     endpoint: str | None = None
     epoch: str = ""
@@ -145,8 +367,8 @@ class Journal:
                 "lost": self.lost if control else None,
             }
             value: Record = {
-                "schema": EVENT_SCHEMA,
-                "evidence_profile": PROFILE,
+                "schema": self.suite.event_schema,
+                "evidence_profile": self.suite.profile,
                 "run_id": self.run_id,
                 "case_id": self.case_id,
                 "command_id": self.command,
@@ -165,7 +387,9 @@ class Journal:
                 "byte_count": byte_count,
                 "safe_detail": detail,
             }
-            validate_event(value)
+            if self.suite.lifecycle:
+                value["checkpoint_id"] = self.checkpoint
+            validate_event(value, self.suite)
             raw = encode(value)
             require(len(raw) <= 4096, "event_pipe_atomic_limit")
             try:
@@ -183,25 +407,68 @@ class Journal:
                 raise
             return value
 
-    def ready(self, command: str | None = None) -> None:
+    def ready(self, command: str | None = None, checkpoint: str | None = None) -> None:
+        from contract import lifecycle_command
+
         self.command = command
+        self.checkpoint = None
+        if self.suite.lifecycle and command not in (None, "peer", "fault"):
+            if self.case_id == "LC":
+                require(
+                    lifecycle_command(checkpoint).command == command, "journal_stage"
+                )
+                self.checkpoint = checkpoint
+            else:
+                self.checkpoint = (
+                    "Q0_probe"
+                    if self.case_id == "Q0" and command == "probe"
+                    else self.case_id + "_" + string(command)
+                )
         self.event("producer_ready", code="ready")
+
+    def frozen_prefix(self) -> Record:
+        """Called only after engine, capture and request-thread quiescence."""
+        from contract import sha256
+
+        with self.lock:
+            require(
+                not self.closed and self.produced == self.delivered and self.lost == 0,
+                "journal_prefix_loss",
+            )
+            self.output.flush()
+            os.fsync(self.output.fileno())
+            raw = self.path.read_bytes()
+            require(len(raw.splitlines()) == self.produced, "journal_prefix_count")
+            return {
+                "producer_id": self.producer,
+                "producer_epoch": self.epoch,
+                "first_seq": 1,
+                "final_seq": self.produced,
+                "produced": self.produced,
+                "delivered": self.delivered,
+                "lost": self.lost,
+                "original_sha256": sha256(raw),
+                "original_bytes": len(raw),
+            }
 
     def seal(self) -> None:
         self.command = None
+        self.checkpoint = None
         self.event("producer_end")
         self.event("journal_sealed")
         self.output.close()
         self.closed = True
 
 
-def reconcile_journal(raw: bytes) -> list[Record]:
+def reconcile_journal(
+    raw: bytes, suite: SuiteContract = LEGACY_CONTRACT, *, prefix: bool = False
+) -> list[Record]:
     require(bool(raw) and raw.endswith(b"\n"), "journal_partial")
     events: list[Record] = []
     seen: dict[int, bytes] = {}
     epoch: JSON = None
     for line in raw.splitlines():
-        event = validate_event(strict_json(line))
+        event = validate_event(strict_json(line), suite)
         number = integer(event["seq"], 1)
         if number in seen:
             require(seen[number] == line, "journal_conflicting_duplicate")
@@ -214,8 +481,21 @@ def reconcile_journal(raw: bytes) -> list[Record]:
         events.append(event)
     require(
         events[0]["kind"] == "producer_ready"
-        and events[-1]["kind"] == "journal_sealed"
-        and events[-2]["kind"] == "producer_end",
+        and (
+            (
+                prefix
+                and not any(
+                    event["kind"] in ("producer_end", "journal_sealed")
+                    for event in events
+                )
+            )
+            or (
+                not prefix
+                and len(events) >= 3
+                and events[-1]["kind"] == "journal_sealed"
+                and events[-2]["kind"] == "producer_end"
+            )
+        ),
         "journal_missing_terminal",
     )
     require(
@@ -387,6 +667,35 @@ def fixed_ipc_probe(root: Path) -> Record:
         client.close()
         listener.close()
         path.unlink(missing_ok=True)
+
+
+def verify_checkpoint_completion(events: list[Record], lifetime: Record) -> None:
+    """Reconcile root/clone/exec events and both completed capture threads."""
+    exits = [mapping(item) for item in sequence(lifetime["exits"])]
+    execs = sequence(lifetime["execs"])
+    require(
+        lifetime["all_tracees_reaped"] is True
+        and bool(exits)
+        and len({string(item["process_ref"]) for item in exits}) == len(exits),
+        "checkpoint_unique_reaped_processes",
+    )
+    expected = {
+        ("supervisor", "process_start"): len(exits) + len(execs),
+        ("supervisor", "process_reaped"): len(exits),
+        ("supervisor", "process_end"): 1,
+        ("capture", "capture_ready"): 1,
+        ("capture", "capture_end"): 1,
+        ("capture", "thread_joined"): 2,
+    }
+    for (owner, kind), count in expected.items():
+        require(
+            sum(
+                event["producer_id"] == owner and event["kind"] == kind
+                for event in events
+            )
+            == count,
+            "checkpoint_capture_completion",
+        )
 
 
 @dataclass
@@ -1363,7 +1672,7 @@ class PluginTracer:
             "kernel_exit_transitions": self.exit_transitions,
             "ipc_calls": [cast(JSON, item) for item in self.ipc_calls],
         }
-        write_private(self.record_path, encode(record))
+        write_private(self.record_path, encode(record), producer="supervisor")
         assert root_exit is not None
         return root_exit, record
 
@@ -1376,10 +1685,26 @@ def start_fixed_engine(
     stderr_fd: int,
 ) -> int:
     """Spawn the same fixed worker entry; no caller-selected executable or argv."""
-    read_fd, write_fd = os.pipe()
-    copy_fd = fcntl.fcntl(read_fd, fcntl.F_DUPFD_CLOEXEC, 40)
     packet = dict(configuration)
     packet.update({"mode": "engine", "command_id": command})
+    from contract import packet_suite
+
+    if "suite" in packet and packet["case_id"] != "LC":
+        packet["checkpoint_id"] = (
+            "Q0_probe"
+            if command == "ipc_probe"
+            else None
+            if command == "stubborn"
+            else string(packet["case_id"]) + "_" + command
+        )
+    packet_suite(packet)
+    read_fd, write_fd = os.pipe()
+    try:
+        copy_fd = fcntl.fcntl(read_fd, fcntl.F_DUPFD_CLOEXEC, 40)
+    except BaseException:
+        os.close(read_fd)
+        os.close(write_fd)
+        raise
     try:
         actions = [
             (os.POSIX_SPAWN_DUP2, copy_fd, 3),

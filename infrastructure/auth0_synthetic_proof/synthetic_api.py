@@ -26,7 +26,13 @@ from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.x509.oid import NameOID
-from isolation import Journal, write_private
+from isolation import Journal
+from isolation import write_private as owned_write
+
+
+def write_private(path: Path, value: bytes) -> None:
+    owned_write(path, value, producer="server")
+
 
 CLIENT_PATH = "/api/v2/clients/gmi-synthetic-client"
 CREATE: Record = {
@@ -122,6 +128,16 @@ def certificates(root: Path) -> str:
 
 
 class SyntheticAPI:
+    lifecycle = False
+    http_limit = 16
+    tls_limit = 24
+
+    def expected_receipts(self) -> int:
+        return 6
+
+    def accepted_connection(self) -> None:
+        """Legacy connections are bounded by the fixed acceptance counter."""
+
     def __init__(
         self,
         inputs: Path,
@@ -228,7 +244,8 @@ class SyntheticAPI:
                     number = self.counts["tls_connections"]
                 connection_ref = "connection-" + str(number)
                 self.journal.event("connection_accepted", connection=connection_ref)
-                require(number <= 24, "tls_connection_budget")
+                require(number <= self.tls_limit, "tls_connection_budget")
+                self.accepted_connection()
                 with self.lock:
                     self.connections.add(connection)
                     require(len(self.connections) <= 16, "service_connection_limit")
@@ -268,8 +285,13 @@ class SyntheticAPI:
                     if known_rejection
                     else "unknown_failure",
                 )
-                require(self.counts["tls_failures"] <= 8, "tls_failure_budget")
-                require(known_rejection, "unexpected_tls_failure")
+                require(
+                    self.counts["tls_failures"] <= (12 if self.lifecycle else 8),
+                    "tls_failure_budget",
+                )
+                require(
+                    known_rejection and not self.lifecycle, "unexpected_tls_failure"
+                )
                 return
             connection = secured
             with self.lock:
@@ -296,7 +318,7 @@ class SyntheticAPI:
                         request=request_ref,
                         byte_count=1,
                     )
-                    if number > 6:
+                    if number > self.expected_receipts():
                         self.counts["additional_received"] += 1
                         self.journal.event(
                             "ingress_rejected",
@@ -306,11 +328,12 @@ class SyntheticAPI:
                             request=request_ref,
                         )
                         require(
-                            self.counts["additional_received"] <= 3,
+                            self.counts["additional_received"]
+                            <= (12 if self.lifecycle else 3),
                             "additional_received_budget",
                         )
                         raise Failure("extra_provider_receipt")
-                    require(number <= 16, "http_received_budget")
+                    require(number <= self.http_limit, "http_received_budget")
                     # Excess partial arrivals have already been recorded above.
                     header_deadline = time.monotonic() + 3
                     line = first + self.read_line(reader, secured, header_deadline)
@@ -384,9 +407,14 @@ class SyntheticAPI:
                         f"HTTP/1.1 {status_code} OK\r\nContent-Type: application/json\r\n"
                         f"Content-Length: {len(response_bytes)}\r\n\r\n"
                     ).encode()
+                    if self.lifecycle:
+                        write_private(
+                            self.inputs / ("response-" + str(number) + ".http"),
+                            wire + response_bytes,
+                        )
                     secured.settimeout(5)
                     secured.sendall(wire + response_bytes)
-                    self._increment("completed", 16)
+                    self._increment("completed", self.http_limit)
                     self.journal.event(
                         "request_completed",
                         connection=ref,
@@ -525,6 +553,7 @@ class SyntheticAPI:
             )
 
     def stop(self) -> None:
+        """Terminate the listener and join every owned service thread."""
         self.stopped.set()
         self.listener.close()
         with self.lock:
@@ -542,3 +571,244 @@ class SyntheticAPI:
             self.journal.event("thread_joined")
         require(not self.connections, "server_unclosed_connections")
         self.journal.seal()
+
+
+class LifecycleAPI(SyntheticAPI):
+    """One held endpoint and one client across all fixed LC command windows."""
+
+    lifecycle = True
+    http_limit = 31
+    tls_limit = 38
+
+    def __init__(
+        self, inputs: Path, journal: Journal, canaries: dict[str, str], failure_fd: int
+    ) -> None:
+        require(
+            journal.case_id == "LC" and journal.suite.lifecycle,
+            "lifecycle_service_profile",
+        )
+        self.window: tuple[str, ...] = ()
+        self.window_step = 0
+        self.window_open = False
+        self.next_command = 0
+        self.window_before: dict[str, int] = {}
+        super().__init__(inputs, journal, canaries, True, failure_fd)
+        self.window_before = dict(self.counts)
+
+    def expected_receipts(self) -> int:
+        with self.lock:
+            return self.window_before["received"] + (
+                len(self.window) if self.window_open else 0
+            )
+
+    def accepted_connection(self) -> None:
+        with self.lock:
+            require(
+                self.window_open and bool(self.window), "tls_outside_command_window"
+            )
+
+    def open_window(self, checkpoint: str) -> None:
+        from contract import LIFECYCLE_COMMANDS, LIFECYCLE_WINDOWS
+
+        with self.lock:
+            require(
+                not self.window_open
+                and not self.connections
+                and not any(thread.is_alive() for thread in self.threads),
+                "service_previous_window_live",
+            )
+            require(
+                self.next_command < len(LIFECYCLE_COMMANDS),
+                "service_commands_exhausted",
+            )
+            row = LIFECYCLE_COMMANDS[self.next_command]
+            require(row.checkpoint == checkpoint, "service_command_order")
+            self.window = LIFECYCLE_WINDOWS.get(checkpoint, ())
+            self.window_step = 0
+            self.window_before = dict(self.counts)
+            self.window_open = True
+            self.next_command += 1
+            self.journal.ready(row.command, checkpoint)
+
+    def drain_window(self) -> Record:
+        """Close admission after command exit; keep the listener and all totals."""
+        with self.lock:
+            require(self.window_open, "service_window_not_open")
+            self.window_open = False
+            threads = list(self.threads)
+            for connection in list(self.connections):
+                try:
+                    connection.shutdown(socket.SHUT_RDWR)
+                except OSError:
+                    pass
+        deadline = time.monotonic() + 5
+        for thread in threads:
+            thread.join(max(0, deadline - time.monotonic()))
+            require(not thread.is_alive(), "checkpoint_request_thread_join")
+            self.journal.event("thread_joined")
+        with self.lock:
+            require(
+                not self.connections and not self.faults and self.thread.is_alive(),
+                "checkpoint_service_not_quiescent",
+            )
+            self.threads = []
+            delta: Record = {
+                name: total - self.window_before[name]
+                for name, total in self.counts.items()
+            }
+            expected_effects = sum(
+                step in ("CREATE", "METHOD", "SECRET1", "SECRET2")
+                for step in self.window
+            )
+            require(
+                self.window_step == len(self.window)
+                and all(
+                    delta[key] == len(self.window)
+                    for key in ("received", "admitted", "completed")
+                ),
+                "lifecycle_window_requests",
+            )
+            require(
+                delta["effects"] == expected_effects
+                and all(
+                    delta[key] == 0
+                    for key in (
+                        "tls_failures",
+                        "additional_received",
+                        "reconciliations",
+                        "token_posts_received",
+                        "redirects_emitted",
+                    )
+                ),
+                "lifecycle_window_effects",
+            )
+            return delta
+
+    def binding(self) -> Record:
+        from contract import sha256, validate_service_binding
+
+        with self.lock:
+            revision = self.counts["effects"]
+            return validate_service_binding(
+                {
+                    "exists": self.state is not None,
+                    "revision": revision,
+                    "method": None
+                    if self.state is None
+                    else self.state["token_endpoint_auth_method"],
+                    "secret_channel": "absent"
+                    if revision == 0
+                    else "G"
+                    if revision < 3
+                    else "V1"
+                    if revision == 3
+                    else "V2",
+                    "state_sha256": None
+                    if self.state is None
+                    else sha256(encode(self.state)),
+                    "effect_refs": [
+                        "effect-" + str(number) for number in range(1, revision + 1)
+                    ],
+                }
+            )
+
+    def handle(
+        self, method: str, target: str, body: bytes, connection: str, request: str
+    ) -> tuple[int, Record]:
+        with self.lock:
+            require(
+                self.window_open and self.window_step < len(self.window),
+                "lifecycle_closed_http_window",
+            )
+            step = self.window[self.window_step]
+            url = urllib.parse.urlsplit(target)
+            require(
+                not url.scheme
+                and not url.netloc
+                and not url.fragment
+                and url.query
+                in (
+                    "",
+                    "fields=client_id&include_fields=true",
+                    "include_fields=true&fields=client_id",
+                ),
+                "lifecycle_route_query",
+            )
+            selected = bool(url.query)
+            expected_method = (
+                "POST"
+                if step == "CREATE"
+                else "GET"
+                if step in ("FULL", "SELECT")
+                else "PATCH"
+            )
+            require(
+                method == expected_method
+                and url.path == ("/api/v2/clients" if step == "CREATE" else CLIENT_PATH)
+                and selected == (step == "SELECT"),
+                "lifecycle_route_order",
+            )
+            expected: Record = (
+                dict(CREATE)
+                if step == "CREATE"
+                else (
+                    {"token_endpoint_auth_method": "client_secret_basic"}
+                    if step == "METHOD"
+                    else {"client_secret": self.canaries["login_v1"]}
+                    if step == "SECRET1"
+                    else {"client_secret": self.canaries["login_v2"]}
+                    if step == "SECRET2"
+                    else {}
+                )
+            )
+            value = mapping(strict_json(body)) if body else {}
+            require(
+                encode(value) == encode(expected) and (method != "GET" or not body),
+                "lifecycle_typed_request_shape",
+            )
+            self._increment("admitted", self.http_limit)
+            self.journal.event(
+                "request_admitted",
+                connection=connection,
+                request=request,
+                byte_count=len(body),
+            )
+            if step in ("CREATE", "METHOD", "SECRET1", "SECRET2"):
+                required_revision = {
+                    "CREATE": 0,
+                    "METHOD": 1,
+                    "SECRET1": 2,
+                    "SECRET2": 3,
+                }[step]
+                require(
+                    self.allow_effects and self.counts["effects"] == required_revision,
+                    "lifecycle_effect_transition",
+                )
+                if step == "CREATE":
+                    require(self.state is None, "lifecycle_second_client")
+                    self.state = {
+                        **CREATE,
+                        "client_id": "gmi-synthetic-client",
+                        "client_secret": self.canaries["initial_secret"],
+                    }
+                else:
+                    require(self.state is not None, "lifecycle_missing_client")
+                    assert self.state is not None
+                    self.state.update(expected)
+                number = self._increment("effects", 4)
+                write_private(self.inputs / f"effect-{number}.json", encode(self.state))
+                self.journal.event(
+                    "effect_committed",
+                    connection=connection,
+                    request=request,
+                    effect="effect-" + str(number),
+                    byte_count=len(body),
+                )
+            require(self.state is not None, "lifecycle_read_absent_client")
+            assert self.state is not None
+            self.window_step += 1
+            self.step += 1
+            return (
+                201 if step == "CREATE" else 200,
+                {"client_id": "gmi-synthetic-client"} if selected else dict(self.state),
+            )

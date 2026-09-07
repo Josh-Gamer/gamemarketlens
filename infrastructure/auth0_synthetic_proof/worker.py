@@ -36,8 +36,35 @@ def _bootstrap() -> dict[str, object]:
         if not part or len(raw) >= 65536:
             raise RuntimeError("internal_packet_size")
         raw.extend(part)
-    packet = cast(dict[str, object], json.loads(raw))
-    if set(packet) != {
+
+    def unique_pairs(pairs: list[tuple[str, object]]) -> dict[str, object]:
+        value: dict[str, object] = {}
+        for key, item in pairs:
+            if key in value:
+                raise ValueError("internal_duplicate_key")
+            value[key] = item
+        return value
+
+    def finite_number(value: str) -> float:
+        import math
+
+        number = float(value)
+        if not math.isfinite(number):
+            raise ValueError("internal_nonfinite_number")
+        return number
+
+    packet = cast(
+        dict[str, object],
+        json.loads(
+            raw,
+            object_pairs_hook=unique_pairs,
+            parse_float=finite_number,
+            parse_constant=finite_number,
+        ),
+    )
+    if not isinstance(packet, dict):
+        raise TypeError("internal_packet_object")
+    expected_keys = {
         "case_id",
         "run_id",
         "mode",
@@ -45,7 +72,10 @@ def _bootstrap() -> dict[str, object]:
         "peer_port",
         "fault",
         "command_id",
-    }:
+    }
+    if "suite" in packet:
+        expected_keys.update(("suite", "evidence_profile", "checkpoint_id"))
+    if set(packet) != expected_keys:
         raise RuntimeError("internal_packet_keys")
     hashes = packet["source_hashes"]
     if not isinstance(hashes, dict):
@@ -73,17 +103,14 @@ def _bootstrap() -> dict[str, object]:
 if __name__ == "__main__":
     try:
         _BOOT_PACKET = _bootstrap()
-    except (OSError, ValueError, RuntimeError):
+    except (OSError, ValueError, RuntimeError, TypeError):
         sys.exit(2)
 
 from artifact_scan import Scanner, detector_controls
 from contract import (
-    BASELINE,
-    CASE_IDS,
     COMMAND_IDS,
     COMMANDS,
     JSON,
-    PROFILE,
     PROVIDER,
     Failure,
     Invalid,
@@ -184,8 +211,11 @@ def inspect_engine_document(command: str, data: bytes) -> None:
 
 
 def run_engine(configuration: Record) -> int:
-    """Private, closed command admission followed by an owned tracing barrier."""
-    case = choice(configuration["case_id"], CASE_IDS)
+    """Private fixed command and exact LC environment, then the tracing barrier."""
+    from contract import lifecycle_command, packet_suite
+
+    suite = packet_suite(configuration)
+    case = choice(configuration["case_id"], suite.cases)
     command = choice(
         configuration["command_id"], (*COMMAND_IDS, "ipc_probe", "stubborn")
     )
@@ -206,7 +236,29 @@ def run_engine(configuration: Record) -> int:
         "TF_VAR_provisioning_token",
         "TF_VAR_login_secret",
     }
-    if command in ("ipc_probe", "stubborn"):
+    if case == "LC":
+        row = lifecycle_command(configuration["checkpoint_id"])
+        values = mapping(
+            strict_json(Path("/evidence/inputs/synthetic-inputs.json").read_bytes())
+        )
+        canaries = {key: string(value) for key, value in values.items()}
+        endpoint = mapping(
+            strict_json(Path("/evidence/inputs/endpoint.json").read_bytes())
+        )
+        require(
+            dict(os.environ)
+            == lifecycle_environment(row.stage, integer(endpoint["port"], 1), canaries),
+            "lifecycle_engine_environment",
+        )
+        require(
+            (
+                Path("/evidence/inputs/checkpoints")
+                / row.checkpoint
+                / "input-binding.json"
+            ).is_file(),
+            "lifecycle_unbound_engine",
+        )
+    elif command in ("ipc_probe", "stubborn"):
         require(
             case == ("Q0" if command == "ipc_probe" else "Q4")
             and set(os.environ) == {"PATH", "LANG"},
@@ -236,7 +288,11 @@ def run_engine(configuration: Record) -> int:
         result = fixed_ipc_probe(Path("/evidence/outputs/tmp"))
         os.write(1, encode(result))
         return 0
-    arguments = COMMANDS[COMMAND_IDS.index(command)]
+    arguments = (
+        lifecycle_command(configuration["checkpoint_id"]).arguments
+        if case == "LC"
+        else COMMANDS[COMMAND_IDS.index(command)]
+    )
     os.execve(
         "/toolchain/bin/terraform",
         ["/toolchain/bin/terraform", *arguments],
@@ -245,8 +301,392 @@ def run_engine(configuration: Record) -> int:
     raise Invalid("engine_exec_returned")
 
 
+def lifecycle_environment(
+    stage: str, port: int, canaries: dict[str, str]
+) -> dict[str, str]:
+    from contract import lifecycle_input
+
+    channel, marker = lifecycle_input(stage)
+    require(type(port) is int and 0 < port < 65536, "lifecycle_port")
+    require(
+        set(canaries)
+        == {"token", "initial_secret", "login_v1", "same_marker_changed", "login_v2"}
+        and len(set(canaries.values())) == 5,
+        "lifecycle_canary_channels",
+    )
+    key = {"V1": "login_v1", "D": "same_marker_changed", "V2": "login_v2"}[channel]
+    return {
+        "PATH": "/toolchain/bin",
+        "HOME": "/evidence/outputs/home",
+        "TMPDIR": "/evidence/outputs/tmp",
+        "LANG": "C.UTF-8",
+        "TF_IN_AUTOMATION": "1",
+        "TF_INPUT": "0",
+        "CHECKPOINT_DISABLE": "1",
+        "TF_CLI_CONFIG_FILE": "/evidence/inputs/terraform.rc",
+        "TF_DATA_DIR": "/evidence/outputs/tfdata",
+        "SSL_CERT_FILE": "/evidence/inputs/ca.pem",
+        "SSL_CERT_DIR": "/evidence/inputs/empty-cert-dir",
+        "TF_VAR_domain": f"127.0.0.1:{port}",
+        "TF_VAR_provisioning_token": canaries["token"],
+        "TF_VAR_login_secret": canaries[key],
+        "TF_VAR_credential_version": str(marker),
+    }
+
+
+def run_lifecycle_commands(
+    configuration: Record,
+    inputs: Path,
+    outputs: Path,
+    journals: dict[str, Journal],
+    api: SyntheticAPI,
+    canaries: dict[str, str],
+    outcomes: list[JSON],
+    expected: list[JSON],
+    required: set[str],
+    progress: Record,
+) -> None:
+    from artifact_scan import (
+        bind_saved_lifecycle_apply,
+        lifecycle_plan_document,
+        lifecycle_state_document,
+        state_binding,
+        verify_registry,
+    )
+    from contract import (
+        CHECKPOINT_IDS,
+        LIFECYCLE_COMMANDS,
+        LIFECYCLE_FIXTURES,
+        PRODUCERS,
+        digest,
+        lifecycle_input,
+        packet_suite,
+        sha256,
+        validate_input_binding,
+    )
+    from isolation import declared_registry, input_checkpoint, remember_input
+    from synthetic_api import LifecycleAPI
+
+    require(isinstance(api, LifecycleAPI), "lifecycle_service_owner")
+    assert isinstance(api, LifecycleAPI)
+    suite = packet_suite(configuration)
+    work = outputs / "work"
+    state_path = work / "terraform.tfstate"
+    for name in ("main.tf", ".terraform.lock.hcl"):
+        write_private(
+            work / name, (Path("/proof/cases/credential_lifecycle") / name).read_bytes()
+        )
+        required.add("work/" + name)
+    write_private(
+        inputs / "terraform.rc",
+        (
+            b"provider_installation {\n  filesystem_mirror {\n"
+            b'    path = "/toolchain/mirror"\n'
+            b'    include = ["registry.terraform.io/auth0/auth0"]\n'
+            b"  }\n}\ndisable_checkpoint = true\n"
+        ),
+    )
+    for name in ("empty-cert-dir", "checkpoints"):
+        (inputs / name).mkdir(mode=0o700)
+        remember_input(inputs / name)
+    (outputs / "lifecycle").mkdir(mode=0o700)
+    previous_registry = declared_registry()
+    plans: Record = {}
+    stage_started = time.monotonic()
+    previous_stage = "LC1"
+    backup_hash: str | None = None
+
+    def bind(checkpoint: str, stage: str, plan_hash: str | None) -> Record:
+        input_checkpoint(checkpoint)
+        folder = inputs / "checkpoints" / checkpoint
+        folder.mkdir(mode=0o700)
+        remember_input(folder)
+        channel, marker = lifecycle_input(stage)
+        hashes = mapping(configuration["source_hashes"])
+        value = validate_input_binding(
+            {
+                "registry_sha256": sha256(encode(previous_registry)),
+                "token_channel": "T",
+                "login_channel": channel,
+                "marker": marker,
+                "domain_ref": "synthetic-endpoint",
+                "hcl_sha256": hashes[LIFECYCLE_FIXTURES[0]],
+                "lock_sha256": hashes[LIFECYCLE_FIXTURES[1]],
+                "plan_sha256": plan_hash,
+            },
+            stage,
+        )
+        require(
+            sha256((work / "main.tf").read_bytes()) == value["hcl_sha256"]
+            and sha256((work / ".terraform.lock.hcl").read_bytes())
+            == value["lock_sha256"],
+            "lifecycle_fixture_changed",
+        )
+        write_private(folder / "input-binding.json", encode(value))
+        return value
+
+    def barrier(
+        checkpoint: str,
+        binding: Record,
+        before: Record,
+        after: Record,
+        service_before: Record,
+        command_records: list[JSON],
+    ) -> None:
+        nonlocal previous_registry
+        registry = verify_registry(inputs, declared_registry(), "LC")
+        require(
+            not api.faults
+            and not api.connections
+            and not any(thread.is_alive() for thread in api.threads),
+            "lifecycle_barrier_live_service",
+        )
+        required.add("lifecycle/" + checkpoint + ".json")
+        body: Record = {
+            "checkpoint_id": checkpoint,
+            "input_binding": binding,
+            "starting_state": before,
+            "ending_state": after,
+            "service_before": service_before,
+            "service_after": api.binding(),
+            "commands": command_records,
+            "previous_registry": previous_registry,
+            "registry": registry,
+            "plans": dict(plans),
+            "required_artifacts": [cast(JSON, name) for name in sorted(required)],
+            "provider_ran": progress["provider_ran"],
+        }
+        encoded = encode(body)
+        write_private(outputs / "lifecycle" / (checkpoint + ".json"), encoded)
+        for owner in PRODUCERS:
+            journals[owner].frozen_prefix()
+        journals["scanner"].event("artifact_checked", byte_count=len(encoded))
+        reply = packet()
+        disposition = "blocked" if "blocked" in reply else "sealed"
+        mapping(reply, (disposition, "manifest_sha256", "registry_sha256"))
+        require(
+            reply[disposition] == checkpoint
+            and reply["registry_sha256"] == sha256(encode(registry)),
+            "lifecycle_outer_seal",
+        )
+        digest(reply["manifest_sha256"])
+        require(
+            verify_registry(inputs, declared_registry(), "LC") == registry,
+            "lifecycle_input_changed_during_seal",
+        )
+        previous_registry = registry
+        require(
+            not STOP and not api.faults and time.monotonic() - stage_started <= 300,
+            "lifecycle_stage_deadline",
+        )
+        if disposition == "blocked":
+            raise Failure("lifecycle_checkpoint_forbidden_persistence")
+
+    absent = state_binding(state_path)
+    service_absent = api.binding()
+    require(
+        absent["exists"] is False
+        and service_absent["exists"] is False
+        and not list(work.glob("*.tfplan"))
+        and not (work / "terraform.tfstate.backup").exists(),
+        "lc0_preconditions",
+    )
+    barrier("LC0", bind("LC0", "LC1", None), absent, absent, service_absent, [])
+    for index, row in enumerate(LIFECYCLE_COMMANDS):
+        require(not STOP and not api.faults, "lifecycle_admission_stopped")
+        if row.stage != previous_stage:
+            require(time.monotonic() - stage_started <= 300, "lifecycle_stage_deadline")
+            previous_stage = row.stage
+            stage_started = time.monotonic()
+        checkpoint = row.checkpoint
+        allow_empty = CHECKPOINT_IDS.index(checkpoint) <= CHECKPOINT_IDS.index(
+            "LC1_apply"
+        )
+        before = state_binding(state_path, allow_empty=allow_empty)
+        service_before = api.binding()
+        stage_plan = mapping(plans[row.stage]) if row.stage in plans else None
+        binding = bind(
+            checkpoint,
+            row.stage,
+            None if stage_plan is None else digest(stage_plan["sha256"]),
+        )
+        if row.command == "apply":
+            require(
+                stage_plan is not None and row.stage != "LC3",
+                "lifecycle_apply_without_plan",
+            )
+            assert stage_plan is not None
+            path = work / string(stage_plan["path"])
+            bind_saved_lifecycle_apply(path, stage_plan, binding, before, row.stage)
+        folder = outputs / "capture" / row.stage
+        if not folder.exists():
+            folder.mkdir(mode=0o700)
+        for owner in ("supervisor", "capture", "scanner"):
+            journals[owner].ready(row.command, checkpoint)
+        captures = [
+            Capture(
+                folder / (row.command + suffix),
+                journals["capture"],
+                journals["capture"].fault,
+            )
+            for suffix in (".stdout", ".stderr")
+        ]
+        for capture in captures:
+            capture.start()
+        api.open_window(checkpoint)
+        journals["capture"].event("capture_ready", code="ready")
+        want: Record = {
+            "command_id": checkpoint,
+            "exit": row.expected_exit,
+            "signal": None,
+            "not_started": False,
+        }
+        expected.append(want)
+        await_release(checkpoint)
+        begun = time.monotonic()
+        config = dict(configuration)
+        config["checkpoint_id"] = checkpoint
+        pid = start_fixed_engine(
+            config,
+            row.command,
+            lifecycle_environment(row.stage, api.port, canaries),
+            captures[0].write_fd,
+            captures[1].write_fd,
+        )
+        if index >= 3:
+            progress["provider_ran"] = True
+        write_private(
+            inputs / "checkpoints" / checkpoint / (row.command + "-process.json"),
+            encode(
+                {
+                    "pid": pid,
+                    "command_id": row.command,
+                    "checkpoint_id": checkpoint,
+                    "started_ns": time.monotonic_ns(),
+                    "source_commit": suite.baseline,
+                    "profile": suite.profile,
+                }
+            ),
+            producer="supervisor",
+        )
+        journals["supervisor"].event("process_start", "start")
+        for capture in captures:
+            capture.close_writer()
+        code, trace = PluginTracer(
+            pid,
+            journals["supervisor"],
+            api.port,
+            begun + 120,
+            inputs / "checkpoints" / checkpoint / (row.command + "-ipc-lifetime.json"),
+        ).run()
+        outcome: Record = {
+            "command_id": checkpoint,
+            "exit": code if code >= 0 else None,
+            "signal": -code if code < 0 else None,
+            "not_started": False,
+        }
+        outcomes.append(outcome)
+        journals["supervisor"].event("process_end")
+        for capture in captures:
+            capture.join()
+        journals["capture"].event("capture_end")
+        api.drain_window()
+        require(
+            outcome == want
+            and trace["all_tracees_reaped"] is True
+            and integer(trace["plugin_connections"]) <= 8
+            and integer(trace["peak_plugin_sockets"]) <= 4,
+            "lifecycle_engine_completion",
+        )
+        for suffix in (".stdout", ".stderr"):
+            required.add("capture/" + row.stage + "/" + row.command + suffix)
+        data = (folder / (row.command + ".stdout")).read_bytes()
+        if row.command in ("version", "schema", "output"):
+            inspect_engine_document(row.command, data)
+        if row.command == "show_plan":
+            lifecycle_plan_document(data, row.stage)
+        elif row.command == "show_state":
+            lifecycle_state_document(data, row.stage)
+        after = state_binding(
+            state_path, allow_empty=allow_empty and row.command != "apply"
+        )
+        if CHECKPOINT_IDS.index(checkpoint) >= CHECKPOINT_IDS.index("LC1_apply"):
+            require(
+                after["format"] == "tfstate_v4", "lifecycle_required_resource_state"
+            )
+        if row.command == "plan":
+            require(row.stage not in plans, "lifecycle_repeated_plan")
+            path = work / row.arguments[-1].removeprefix("-out=")
+            require(path.is_file(), "lifecycle_missing_saved_plan")
+            required.add("work/" + path.name)
+            plans[row.stage] = {
+                "path": path.name,
+                "sha256": sha256(path.read_bytes()),
+                "bytes": path.stat().st_size,
+                "state": after,
+                "input_binding": binding,
+                "consumed": False,
+                "never_consumable": row.stage == "LC3",
+            }
+        if after["format"] == "tfstate_v4":
+            wanted_marker = (
+                2
+                if CHECKPOINT_IDS.index(checkpoint) >= CHECKPOINT_IDS.index("LC5_apply")
+                else 1
+            )
+            require(after["marker"] == wanted_marker, "lifecycle_state_marker")
+            required.add("work/terraform.tfstate")
+            if before["format"] == "tfstate_v4":
+                require(
+                    before["lineage"] == after["lineage"]
+                    and integer(after["serial"]) >= integer(before["serial"]),
+                    "lifecycle_state_lineage",
+                )
+                if before["sha256"] != after["sha256"]:
+                    require(
+                        integer(after["serial"]) > integer(before["serial"]),
+                        "lifecycle_state_serial",
+                    )
+        if row.command != "apply" and before["format"] == "tfstate_v4":
+            require(before == after, "lifecycle_read_persisted_state")
+        if checkpoint == "LC5_apply":
+            backup = state_binding(work / "terraform.tfstate.backup")
+            require(
+                backup == before and backup["marker"] == 1, "lifecycle_preapply_backup"
+            )
+            backup_hash = digest(backup["sha256"])
+            required.add("work/terraform.tfstate.backup")
+        if row.stage == "LC6":
+            require(
+                state_binding(work / "terraform.tfstate.backup")["sha256"]
+                == backup_hash,
+                "lifecycle_retained_old_backup",
+            )
+        barrier(
+            checkpoint,
+            binding,
+            before,
+            after,
+            service_before,
+            [{"expected": want, "actual": outcome}],
+        )
+    require(
+        api.counts["received"] == 19
+        and api.counts["effects"] == 4
+        and mapping(plans["LC3"])["consumed"] is False,
+        "lifecycle_final_semantics",
+    )
+
+
 def run_case(configuration: Record) -> int:
-    case = choice(configuration["case_id"], CASE_IDS)
+    from contract import packet_suite
+    from isolation import configure_inputs
+
+    suite = packet_suite(configuration)
+    case = choice(configuration["case_id"], suite.cases)
+    configure_inputs(suite, case)
+    BASELINE, PROFILE = suite.baseline, suite.profile
+    progress: Record = {"provider_ran": False}
     mode = choice(configuration["mode"], ("case", "peer", "fault"))
     run_id = string(configuration["run_id"])
     root = Path("/evidence")
@@ -284,12 +724,34 @@ def run_case(configuration: Record) -> int:
             "owned-family",
             4,
             5,
+            suite=suite,
         )
         for owner in ("server", "supervisor", "capture", "scanner")
     }
     for owner in ("supervisor", "capture", "scanner"):
         journals[owner].ready()
-    canaries = generated_canaries()
+    canaries = (
+        {
+            name: "gmi_" + name + "_" + os.urandom(24).hex()
+            for name in (
+                "token",
+                "initial_secret",
+                "login_v1",
+                "same_marker_changed",
+                "login_v2",
+            )
+        }
+        if case == "LC"
+        else generated_canaries()
+    )
+    if suite.lifecycle and case == "Q3":
+        canaries.update(
+            {
+                name: "gmi_" + name + "_" + os.urandom(24).hex()
+                for name in ("same_marker_changed", "login_v2")
+            }
+        )
+    require(len(set(canaries.values())) == len(canaries), "distinct_canary_channels")
     write_private(inputs / "synthetic-inputs.json", encode(cast(Record, canaries)))
     api: SyntheticAPI | None = None
     outcomes: list[JSON] = []
@@ -302,7 +764,25 @@ def run_case(configuration: Record) -> int:
     expected: list[JSON] = []
     required = {"journals/" + owner + ".jsonl" for owner in journals}
     try:
-        if mode == "peer":
+        if case == "LC":
+            from synthetic_api import LifecycleAPI
+
+            require(mode == "case" and suite.lifecycle, "lifecycle_case_dispatch")
+            api = LifecycleAPI(inputs, journals["server"], canaries, 5)
+            api.start()
+            run_lifecycle_commands(
+                configuration,
+                inputs,
+                outputs,
+                journals,
+                api,
+                canaries,
+                outcomes,
+                expected,
+                required,
+                progress,
+            )
+        elif mode == "peer":
             require(case == "Q0", "peer_scope")
             peer = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
             peer.bind(("127.0.0.1", 0))
@@ -338,9 +818,15 @@ def run_case(configuration: Record) -> int:
                 ),
                 "absolute_tmp_backing",
             )
-            remember_input(inputs / "unsafe-controls")
+            if suite.lifecycle:
+                from artifact_scan import lifecycle_controls
+
+                controls.extend(
+                    lifecycle_controls(inputs / "unsafe-controls", canaries)
+                )
+            remember_input(inputs / "unsafe-controls", producer="scanner")
             for artifact in (inputs / "unsafe-controls").iterdir():
-                remember_input(artifact)
+                remember_input(artifact, producer="scanner")
             journals["scanner"].event(
                 "artifact_checked",
                 byte_count=sum(
@@ -550,7 +1036,10 @@ def run_case(configuration: Record) -> int:
                         }
                     )
                     for owner in ("supervisor", "capture", "scanner"):
-                        journals[owner].command = command
+                        if suite.lifecycle:
+                            journals[owner].ready(command)
+                        else:
+                            journals[owner].command = command
                     capture_pair = [
                         Capture(
                             outputs / "capture" / (command + suffix),
@@ -592,6 +1081,7 @@ def run_case(configuration: Record) -> int:
                                 "profile": PROFILE,
                             }
                         ),
+                        producer="supervisor",
                     )
                     journals["supervisor"].event("process_start", "start")
                     for capture in capture_pair:
@@ -721,7 +1211,20 @@ def run_case(configuration: Record) -> int:
             "isolation": identity,
             "required_artifacts": [cast(JSON, name) for name in sorted(required)],
         }
-        write_private(root / "result.json", encode(result))
+        if case == "LC":
+            provider_ran = progress["provider_ran"] is True
+            result["provider_ran"] = provider_ran
+            if provider_ran:
+                counts.update({"attempted": None, "retries": None, "redirects": None})
+        if suite.lifecycle:
+            from artifact_scan import verify_registry
+            from isolation import declared_registry
+
+            registry = declared_registry()
+            verify_registry(inputs, registry, case)
+            result["input_registry"] = registry
+        result_bytes = encode(result)
+        write_private(root / "result.json", result_bytes)
     return result_exit
 
 

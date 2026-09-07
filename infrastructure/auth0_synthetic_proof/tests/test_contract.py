@@ -80,7 +80,9 @@ class ContractTests(unittest.TestCase):
                 "--evidence-root",
                 str(root / "new"),
             ]
-            self.assertEqual(c.parse_cli(normal), (bundle, root / "new"))
+            self.assertEqual(
+                c.parse_cli(normal), (c.LEGACY_CONTRACT, bundle, root / "new")
+            )
             candidates = [
                 normal + ["--resume"],
                 ["--suite", "fresh-basic", *normal[2:]],
@@ -248,7 +250,8 @@ class BudgetRegressionTests(unittest.TestCase):
         helper = (
             "import importlib.util, pathlib, sys, os, signal; "
             "s=importlib.util.spec_from_file_location('contract',sys.argv[1]); "
-            "m=importlib.util.module_from_spec(s); s.loader.exec_module(m); "
+            "m=importlib.util.module_from_spec(s); sys.modules['contract']=m; "
+            "s.loader.exec_module(m); "
             "b=m.BudgetLedger(pathlib.Path(sys.argv[2])); "
             "b.reserve('unit-run',pathlib.Path(sys.argv[2]).parent/'run',{}); "
             "os.kill(os.getpid(),signal.SIGKILL) if sys.argv[3]=='kill' else os._exit(7)"
@@ -452,17 +455,21 @@ class BudgetRegressionTests(unittest.TestCase):
             with (
                 patch.object(c, "check_environment"),
                 patch.object(c, "validate_bundle", return_value=({}, "0" * 64)),
-                patch.object(c, "source_inventory", return_value={}),
+                patch.object(
+                    c,
+                    "source_inventory",
+                    return_value={name: "0" * 64 for name in c.SOURCE_FILES},
+                ),
                 patch.object(
                     c,
                     "parse_cli",
                     side_effect=[
-                        (root / "bundle", root / "run"),
+                        (c.LEGACY_CONTRACT, root / "bundle", root / "run"),
                         c.Invalid("guard"),
                         c.Invalid("guard"),
                     ],
                 ),
-                patch.object(c, "correction_ledger_path", return_value=ledger_path),
+                patch.object(c, "ledger_path", return_value=ledger_path),
                 patch("isolation.OwnedNamespace", return_value=namespace),
             ):
                 self.assertEqual(runner.main(), 2)
@@ -1085,6 +1092,969 @@ class SummaryLedgerTypeTests(unittest.TestCase):
             ledger[field] = invalid
             with self.subTest(field=field, value=invalid), self.assertRaises(c.Invalid):
                 c.validate_summary(value)
+
+
+class LifecycleContractTests(unittest.TestCase):
+    def packet(self, case: str = "LC") -> dict[str, object]:
+        import contract as c
+
+        return {
+            "suite": c.LIFECYCLE_SUITE,
+            "evidence_profile": c.LIFECYCLE_PROFILE,
+            "case_id": case,
+            "run_id": "unit-lifecycle",
+            "mode": "case",
+            "source_hashes": {name: "0" * 64 for name in c.LIFECYCLE_SOURCES},
+            "peer_port": None,
+            "fault": None,
+            "command_id": None,
+            "checkpoint_id": None,
+        }
+
+    def test_two_closed_profiles_and_three_flag_dispatch(self) -> None:
+        import contract as c
+
+        self.assertEqual(set(c.SUITE_CONTRACTS), {c.SUITE, c.LIFECYCLE_SUITE})
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "bundle").mkdir()
+            for suite in c.SUITE_CONTRACTS.values():
+                parsed = c.parse_cli(
+                    [
+                        "--suite",
+                        suite.suite,
+                        "--bundle-root",
+                        str(root / "bundle"),
+                        "--evidence-root",
+                        str(root / "unused"),
+                    ]
+                )
+                self.assertIs(parsed[0], suite)
+                self.assertEqual(parsed[1:], (root / "bundle", root / "unused"))
+            for invalid in ("LC1", "credential-lifecycle", "", True):
+                with self.subTest(invalid=invalid), self.assertRaises(c.Invalid):
+                    c.selected_suite(invalid)
+        with self.assertRaises(TypeError):
+            cast(dict[str, object], c.SUITE_CONTRACTS)["injected"] = object()
+
+    def test_private_packet_scope_profile_identity_and_types(self) -> None:
+        import contract as c
+
+        packet = self.packet()
+        self.assertIs(
+            c.packet_suite(cast(c.Record, packet)), c.LIFECYCLE_SUITE_CONTRACT
+        )
+        for row in c.LIFECYCLE_COMMANDS:
+            value = {
+                **packet,
+                "mode": "engine",
+                "command_id": row.command,
+                "checkpoint_id": row.checkpoint,
+            }
+            self.assertIs(
+                c.packet_suite(cast(c.Record, value)), c.LIFECYCLE_SUITE_CONTRACT
+            )
+        defects: list[dict[str, object]] = [
+            {"evidence_profile": c.PROFILE},
+            {"extra": None},
+            {"checkpoint_id": "LC5_apply"},
+            {"mode": "peer"},
+            {"fault": "stubborn"},
+            {"source_hashes": {name: "0" * 64 for name in c.SOURCE_FILES}},
+            {"source_hashes": {name: True for name in c.LIFECYCLE_SOURCES}},
+            {"mode": "engine", "command_id": "apply", "checkpoint_id": "LC3_apply"},
+            {"mode": "engine", "command_id": "apply", "checkpoint_id": "LC5_plan"},
+        ]
+        for defect in defects:
+            with self.subTest(defect=defect), self.assertRaises(c.Invalid):
+                c.packet_suite(cast(c.Record, {**packet, **defect}))
+        q0 = {**self.packet("Q0"), "peer_port": True}
+        with self.assertRaises(c.Invalid):
+            c.packet_suite(cast(c.Record, q0))
+        legacy = {
+            key: value
+            for key, value in self.packet("Q1").items()
+            if key not in ("suite", "evidence_profile", "checkpoint_id")
+        }
+        legacy["source_hashes"] = {name: "0" * 64 for name in c.SOURCE_FILES}
+        self.assertIs(c.packet_suite(cast(c.Record, legacy)), c.LEGACY_CONTRACT)
+
+    def test_all_q4_controls_preserve_fault_identity_for_fixed_helper(self) -> None:
+        import contract as c
+
+        for suite in (c.LEGACY_CONTRACT, c.LIFECYCLE_SUITE_CONTRACT):
+            for fault in (
+                "server_sequence",
+                "capture_loss",
+                "lifetime_overflow",
+                "stubborn",
+            ):
+                packet = self.packet("Q4")
+                packet.update(
+                    {"mode": "engine", "command_id": "stubborn", "fault": fault}
+                )
+                if not suite.lifecycle:
+                    for key in ("suite", "evidence_profile", "checkpoint_id"):
+                        packet.pop(key)
+                    packet["source_hashes"] = {
+                        name: "0" * 64 for name in c.SOURCE_FILES
+                    }
+                with self.subTest(suite=suite.suite, fault=fault):
+                    self.assertIs(c.packet_suite(cast(c.Record, packet)), suite)
+                    for defect in (
+                        {"command_id": "apply"},
+                        {"command_id": "ipc_probe"},
+                        {"fault": None},
+                        {"fault": "unknown"},
+                        {"mode": "case"},
+                    ):
+                        with self.assertRaises(c.Invalid):
+                            c.packet_suite(cast(c.Record, {**packet, **defect}))
+
+    def test_exact_34_commands_windows_and_nonduplicated_totals(self) -> None:
+        import contract as c
+
+        rows = c.LIFECYCLE_COMMANDS
+        self.assertEqual(len(rows), 34)
+        self.assertEqual(len(c.CHECKPOINT_IDS), 35)
+        self.assertEqual(
+            [sum(row.stage == stage for row in rows) for stage in c.LIFECYCLE_STAGES],
+            [10, 5, 4, 5, 5, 5],
+        )
+        self.assertEqual(
+            [row.checkpoint for row in rows if row.expected_exit == 2],
+            ["LC1_plan", "LC5_plan"],
+        )
+        self.assertNotIn("LC3_apply", c.CHECKPOINT_IDS)
+        self.assertEqual(
+            c.LIFECYCLE_WINDOWS["LC1_apply"],
+            ("CREATE", "FULL", "SELECT", "METHOD", "SECRET1", "FULL"),
+        )
+        self.assertEqual(
+            c.LIFECYCLE_WINDOWS["LC5_apply"], ("SELECT", "SECRET2", "FULL")
+        )
+        received = sum(len(window) for window in c.LIFECYCLE_WINDOWS.values())
+        effects = sum(
+            step in ("CREATE", "METHOD", "SECRET1", "SECRET2")
+            for window in c.LIFECYCLE_WINDOWS.values()
+            for step in window
+        )
+        self.assertEqual((received, effects, received + 6, effects + 3), (19, 4, 25, 7))
+        for row in rows:
+            self.assertEqual(
+                row.arguments[0],
+                {
+                    "fmt": "fmt",
+                    "schema": "providers",
+                    "show_plan": "show",
+                    "show_state": "show",
+                }.get(row.command, row.command),
+            )
+            self.assertFalse(
+                {"destroy", "import", "refresh", "-auto-approve"} & set(row.arguments)
+            )
+            if row.command == "apply":
+                self.assertTrue(row.arguments[-1].endswith(".tfplan"))
+
+    def test_v3_journal_prefix_and_legacy_frames_remain_distinct(self) -> None:
+        import contract as c
+        from isolation import Journal, reconcile_journal
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            for suite in c.SUITE_CONTRACTS.values():
+                path = root / (suite.profile + ".jsonl")
+                journal = Journal(
+                    path,
+                    "unit-lifecycle",
+                    "Q1",
+                    "server",
+                    "family",
+                    None,
+                    None,
+                    suite=suite,
+                )
+                journal.ready("plan")
+                prefix = journal.frozen_prefix()
+                events = reconcile_journal(path.read_bytes(), suite, prefix=True)
+                self.assertEqual(prefix["produced"], len(events))
+                self.assertEqual(events[0]["schema"], suite.event_schema)
+                wrong = (
+                    c.LEGACY_CONTRACT if suite.lifecycle else c.LIFECYCLE_SUITE_CONTRACT
+                )
+                with self.assertRaises(c.Invalid):
+                    c.validate_event(events[0], wrong)
+                for changed in (
+                    {**events[0], "seq": True},
+                    {**events[0], "unknown": 1},
+                ):
+                    with self.assertRaises(c.Invalid):
+                        c.validate_event(changed, suite)
+                with self.assertRaises(c.Invalid):
+                    reconcile_journal(path.read_bytes(), suite)
+                journal.seal()
+                self.assertEqual(
+                    reconcile_journal(path.read_bytes(), suite)[-1]["kind"],
+                    "journal_sealed",
+                )
+                with self.assertRaises(c.Invalid):
+                    reconcile_journal(path.read_bytes(), suite, prefix=True)
+
+    def test_exact_environment_channels_markers_and_no_ambient_inheritance(
+        self,
+    ) -> None:
+        import contract as c
+        from worker import lifecycle_environment
+
+        canaries = {
+            name: "synthetic-" + name
+            for name in (
+                "token",
+                "initial_secret",
+                "login_v1",
+                "same_marker_changed",
+                "login_v2",
+            )
+        }
+        for stage, login, marker in (
+            ("LC1", "login_v1", "1"),
+            ("LC2", "login_v1", "1"),
+            ("LC3", "same_marker_changed", "1"),
+            ("LC4", "login_v1", "1"),
+            ("LC5", "login_v2", "2"),
+            ("LC6", "login_v2", "2"),
+        ):
+            environment = lifecycle_environment(stage, 12345, canaries)
+            self.assertEqual(len(environment), 15)
+            self.assertEqual(environment["TF_VAR_login_secret"], canaries[login])
+            self.assertEqual(environment["TF_VAR_credential_version"], marker)
+            self.assertEqual(
+                environment["TF_VAR_provisioning_token"], canaries["token"]
+            )
+            self.assertEqual(environment["TF_VAR_domain"], "127.0.0.1:12345")
+            self.assertNotIn("HTTPS_PROXY", environment)
+        for port in (True, 0, 65536):
+            with self.assertRaises(c.Invalid):
+                lifecycle_environment("LC1", port, canaries)
+
+    def ledger_fixture(self, root: Path) -> tuple[Path, Path]:
+        import contract as c
+        from isolation import write_private
+
+        path = root / "native-budget.json"
+        write_private(path, c.encode(c.empty_budget(c.LIFECYCLE_SUITE_CONTRACT)))
+        write_private(root / "native-budget.lock", b"")
+        bundle = root / "unit-bundle"
+        bundle.mkdir(mode=0o700)
+        write_private(bundle / "bundle.json", b'{"synthetic_unit_bundle":true}')
+        return path, bundle
+
+    def test_new_grant_durable_reservation_lock_and_no_second_admission(self) -> None:
+        from unittest.mock import patch
+
+        import contract as c
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            path, bundle = self.ledger_fixture(root)
+            suite = c.LIFECYCLE_SUITE_CONTRACT
+            with patch.object(
+                c,
+                "QUALIFIED_BUNDLE_HASH",
+                c.sha256((bundle / "bundle.json").read_bytes()),
+            ):
+                ledger = c.BudgetLedger(path, suite)
+                ledger.reserve(
+                    "unit-lifecycle",
+                    root / "run",
+                    {name: "0" * 64 for name in c.LIFECYCLE_SOURCES},
+                    bundle,
+                )
+                with self.assertRaises(BlockingIOError):
+                    c.BudgetLedger(path, suite)
+                actual = c.mapping(
+                    c.sequence(c.mapping(c.strict_json(path.read_bytes()))["runs"])[0]
+                )
+                self.assertEqual(actual["reserved"], suite.limits)
+                self.assertEqual(actual["unknown_totals"], list(c.BUDGET_FIELDS))
+                self.assertEqual(
+                    actual["observed"], {name: 0 for name in c.BUDGET_FIELDS}
+                )
+                self.assertEqual(actual["conservative_consumption"], suite.limits)
+                with self.assertRaises(c.Invalid):
+                    ledger.reserve("second", root / "second", {}, bundle)
+                ledger.close()
+                with self.assertRaisesRegex(c.Invalid, "budget_incomplete_run"):
+                    c.BudgetLedger(path, suite)
+            with self.assertRaises(c.Invalid):
+                c.BudgetLedger(path, c.LEGACY_CONTRACT)
+
+    def test_new_grant_wrong_identity_capacity_and_unknown_keys(self) -> None:
+        import contract as c
+
+        for defect in (
+            "schema",
+            "grant",
+            "baseline",
+            "evidence_profile",
+            "contract_blob",
+            "unknown",
+            "boolean",
+        ):
+            with self.subTest(defect=defect), tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                path, _ = self.ledger_fixture(root)
+                value = c.mapping(c.strict_json(path.read_bytes()))
+                if defect == "boolean":
+                    c.mapping(value["capacity"])["reconciliations"] = False
+                else:
+                    value[defect] = "wrong"
+                path.write_bytes(c.encode(value))
+                with self.assertRaises(c.Invalid):
+                    c.BudgetLedger(path, c.LIFECYCLE_SUITE_CONTRACT)
+
+    def test_command_snapshot_order_duplicate_event_loss_and_quarantine(self) -> None:
+        from unittest.mock import patch
+
+        import contract as c
+        from isolation import Journal
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            path, bundle = self.ledger_fixture(root)
+            suite = c.LIFECYCLE_SUITE_CONTRACT
+            with patch.object(
+                c,
+                "QUALIFIED_BUNDLE_HASH",
+                c.sha256((bundle / "bundle.json").read_bytes()),
+            ):
+                ledger = c.BudgetLedger(path, suite)
+                ledger.reserve(
+                    "unit-lifecycle",
+                    root / "run",
+                    {name: "0" * 64 for name in c.LIFECYCLE_SOURCES},
+                    bundle,
+                )
+                with self.assertRaises(c.Invalid):
+                    ledger.admit_command("LC", "LC1_version")
+                ledger.seal_checkpoint("LC0", "1" * 64, c.counters(False), "2" * 64)
+                with self.assertRaises(c.Invalid):
+                    ledger.admit_command("LC", "LC5_apply")
+                ledger.admit_command("LC", "LC1_version")
+                with self.assertRaises(c.Invalid):
+                    ledger.admit_command("LC", "LC1_version")
+                journal = Journal(
+                    root / "events.jsonl",
+                    "unit-lifecycle",
+                    "LC",
+                    "supervisor",
+                    "family",
+                    None,
+                    None,
+                    suite=suite,
+                )
+                journal.ready("version", "LC1_version")
+                event = journal.event("ipc_open", connection="unit-connection")
+                self.assertTrue(ledger.observe(event))
+                self.assertFalse(ledger.observe(event))
+                self.assertEqual(ledger.counts["plugin_connections"], 1)
+                with self.assertRaisesRegex(c.Invalid, "budget_conflicting_delivery"):
+                    ledger.observe({**event, "connection_ref": "different"})
+                with self.assertRaises(c.Invalid):
+                    ledger.observe(c.strict_json(b'{"lost":'))
+                ledger.quarantine()
+                journal.seal()
+                retained = ledger.status_projection()
+                self.assertEqual(retained["status"], "quarantined")
+                self.assertEqual(retained["reserved"], suite.limits)
+                self.assertEqual(retained["unknown_totals"], list(c.BUDGET_FIELDS))
+                ledger.close()
+                with self.assertRaises(c.Invalid):
+                    c.BudgetLedger(path, suite)
+
+    def test_new_grant_persistence_failure_blocks_launch_and_settlement(self) -> None:
+        from unittest.mock import patch
+
+        import contract as c
+
+        for target in ("fsync", "replace"):
+            with self.subTest(target=target), tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                path, bundle = self.ledger_fixture(root)
+                with patch.object(
+                    c,
+                    "QUALIFIED_BUNDLE_HASH",
+                    c.sha256((bundle / "bundle.json").read_bytes()),
+                ):
+                    ledger = c.BudgetLedger(path, c.LIFECYCLE_SUITE_CONTRACT)
+                    with (
+                        patch.object(
+                            os,
+                            target,
+                            side_effect=OSError("synthetic persistence fault"),
+                        ),
+                        self.assertRaises(OSError),
+                    ):
+                        ledger.reserve(
+                            "unit-lifecycle",
+                            root / "run",
+                            {name: "0" * 64 for name in c.LIFECYCLE_SOURCES},
+                            bundle,
+                        )
+                    self.assertIsNotNone(ledger.current)
+                    assert ledger.current is not None
+                    self.assertEqual(ledger.current["status"], "in_flight")
+                    self.assertFalse(ledger.current["counts_complete"])
+                    ledger.close()
+                    with self.assertRaises(c.Invalid):
+                        c.BudgetLedger(path, c.LIFECYCLE_SUITE_CONTRACT)
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            path, bundle = self.ledger_fixture(root)
+            with patch.object(
+                c,
+                "QUALIFIED_BUNDLE_HASH",
+                c.sha256((bundle / "bundle.json").read_bytes()),
+            ):
+                ledger = c.BudgetLedger(path, c.LIFECYCLE_SUITE_CONTRACT)
+                ledger.reserve(
+                    "unit-lifecycle",
+                    root / "run",
+                    {name: "0" * 64 for name in c.LIFECYCLE_SOURCES},
+                    bundle,
+                )
+                with self.assertRaises(OSError):
+                    ledger.complete({name: 0 for name in c.BUDGET_FIELDS})
+                ledger.quarantine()
+                self.assertEqual(
+                    ledger.status_projection()["reserved"],
+                    c.LIFECYCLE_SUITE_CONTRACT.limits,
+                )
+                ledger.close()
+
+    def test_new_grant_process_exit_and_kill_keep_full_reservation(self) -> None:
+        import subprocess
+        from unittest.mock import patch
+
+        import contract as c
+
+        helper = (
+            "import importlib.util, pathlib, sys, os, signal; "
+            "s=importlib.util.spec_from_file_location('contract',sys.argv[1]); "
+            "m=importlib.util.module_from_spec(s); sys.modules['contract']=m; "
+            "s.loader.exec_module(m); p=pathlib.Path(sys.argv[2]); "
+            "bundle=p.parent/'unit-bundle'; "
+            "m.QUALIFIED_BUNDLE_HASH=m.sha256((bundle/'bundle.json').read_bytes()); "
+            "b=m.BudgetLedger(p,m.LIFECYCLE_SUITE_CONTRACT); "
+            "b.reserve('unit-crash',p.parent/'run',"
+            "{name:'0'*64 for name in m.LIFECYCLE_SOURCES},bundle); "
+            "b.admit_command('Q0','Q0_probe'); "
+            "os.kill(os.getpid(),signal.SIGKILL) if sys.argv[3]=='kill' else os._exit(7)"
+        )
+        for ending in ("exit", "kill"):
+            with self.subTest(ending=ending), tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                path, bundle = self.ledger_fixture(root)
+                result = subprocess.run(
+                    [
+                        sys.executable,
+                        "-I",
+                        "-B",
+                        "-c",
+                        helper,
+                        str(Path(__file__).resolve().parents[1] / "contract.py"),
+                        str(path),
+                        ending,
+                    ],
+                    env={},
+                    capture_output=True,
+                    timeout=5,
+                    check=False,
+                )
+                self.assertEqual(result.returncode, -9 if ending == "kill" else 7)
+                with (
+                    patch.object(
+                        c,
+                        "QUALIFIED_BUNDLE_HASH",
+                        c.sha256((bundle / "bundle.json").read_bytes()),
+                    ),
+                    self.assertRaisesRegex(c.Invalid, "budget_incomplete_run"),
+                ):
+                    c.BudgetLedger(path, c.LIFECYCLE_SUITE_CONTRACT)
+                row = c.mapping(
+                    c.sequence(c.mapping(c.strict_json(path.read_bytes()))["runs"])[0]
+                )
+                self.assertEqual(row["reserved"], c.LIFECYCLE_SUITE_CONTRACT.limits)
+                self.assertEqual(row["conservative_consumption"], row["reserved"])
+                self.assertEqual(row["unknown_totals"], list(c.BUDGET_FIELDS))
+                self.assertFalse(row["counts_complete"])
+                admissions = c.sequence(row["checkpoint_admissions"])
+                self.assertEqual(len(admissions), 1)
+                self.assertEqual(c.mapping(admissions[0])["status"], "admitted")
+
+
+class LifecycleAPITests(unittest.TestCase):
+    def fixture(self, root: Path) -> object:
+        import contract as c
+        from isolation import Journal
+        from synthetic_api import LifecycleAPI
+
+        # No socket, certificate, provider or native grant is created by this double.
+        api = LifecycleAPI.__new__(LifecycleAPI)
+        api.inputs = root
+        api.journal = cast(Journal, MagicMock(spec=Journal))
+        api.canaries = {
+            name: "unit-" + name
+            for name in (
+                "token",
+                "initial_secret",
+                "login_v1",
+                "same_marker_changed",
+                "login_v2",
+            )
+        }
+        api.allow_effects = True
+        api.lock = threading.RLock()
+        api.counts = {name: 0 for name in c.COUNTERS}
+        api.state = None
+        api.step = 0
+        api.window = ()
+        api.window_step = 0
+        api.window_open = False
+        api.next_command = 0
+        api.window_before = dict(api.counts)
+        api.connections = set()
+        api.threads = []
+        api.faults = []
+        thread = MagicMock(spec=threading.Thread)
+        thread.is_alive.return_value = True
+        api.thread = cast(threading.Thread, thread)
+        return api
+
+    def test_one_client_34_windows_exact_19_receipts_and_four_original_effects(
+        self,
+    ) -> None:
+        import contract as c
+        from synthetic_api import CLIENT_PATH, CREATE, LifecycleAPI
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            api = cast(LifecycleAPI, self.fixture(root))
+            self.assertEqual(api.binding()["secret_channel"], "absent")
+            deltas = []
+            for row in c.LIFECYCLE_COMMANDS:
+                api.open_window(row.checkpoint)
+                for step in c.LIFECYCLE_WINDOWS.get(row.checkpoint, ()):
+                    method = (
+                        "POST"
+                        if step == "CREATE"
+                        else "GET"
+                        if step in ("FULL", "SELECT")
+                        else "PATCH"
+                    )
+                    target = "/api/v2/clients" if step == "CREATE" else CLIENT_PATH
+                    if step == "SELECT":
+                        target += "?include_fields=true&fields=client_id"
+                    body: c.Record = (
+                        dict(CREATE)
+                        if step == "CREATE"
+                        else (
+                            {"token_endpoint_auth_method": "client_secret_basic"}
+                            if step == "METHOD"
+                            else {"client_secret": api.canaries["login_v1"]}
+                            if step == "SECRET1"
+                            else {"client_secret": api.canaries["login_v2"]}
+                            if step == "SECRET2"
+                            else {}
+                        )
+                    )
+                    api.counts["received"] += 1  # The HTTP reader is a unit double.
+                    status, response = api.handle(
+                        method,
+                        target,
+                        c.encode(body) if body else b"",
+                        "unit-connection",
+                        "unit-request",
+                    )
+                    api.counts["completed"] += 1  # Unit acknowledgement, not telemetry.
+                    self.assertEqual(status, 201 if step == "CREATE" else 200)
+                    self.assertEqual(
+                        set(response),
+                        {"client_id"}
+                        if step == "SELECT"
+                        else {*CREATE, "client_id", "client_secret"},
+                    )
+                delta = api.drain_window()
+                deltas.append(delta)
+                self.assertEqual(
+                    delta["received"], len(c.LIFECYCLE_WINDOWS.get(row.checkpoint, ()))
+                )
+                if row.command != "apply":
+                    self.assertEqual(delta["effects"], 0)
+            self.assertEqual((api.counts["received"], api.counts["effects"]), (19, 4))
+            self.assertEqual(sum(c.integer(value["effects"]) for value in deltas), 4)
+            self.assertEqual(api.binding()["secret_channel"], "V2")
+            self.assertEqual(api.binding()["revision"], 4)
+            self.assertEqual(len(list(root.glob("effect-*.json"))), 4)
+            for revision, channel in (
+                (1, "initial_secret"),
+                (2, "initial_secret"),
+                (3, "login_v1"),
+                (4, "login_v2"),
+            ):
+                state = c.mapping(
+                    c.strict_json(
+                        (root / ("effect-" + str(revision) + ".json")).read_bytes()
+                    )
+                )
+                self.assertEqual(state["client_secret"], api.canaries[channel])
+                self.assertEqual(
+                    state["token_endpoint_auth_method"],
+                    "client_secret_post" if revision == 1 else "client_secret_basic",
+                )
+            with self.assertRaises(c.Invalid):
+                api.open_window("LC1_version")
+            with self.assertRaises(c.Invalid):
+                api.handle("GET", CLIENT_PATH, b"", "unit-connection", "extra")
+
+    def test_stage_jump_zero_window_typed_body_and_no_unapproved_method(self) -> None:
+        import contract as c
+        from synthetic_api import CLIENT_PATH, CREATE, LifecycleAPI
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            api = cast(LifecycleAPI, self.fixture(root))
+            with self.assertRaises(c.Invalid):
+                api.open_window("LC5_apply")
+            api.open_window("LC1_version")
+            with self.assertRaises(c.Invalid):
+                api.accepted_connection()
+            with self.assertRaises(c.Invalid):
+                api.handle("GET", CLIENT_PATH, b"", "connection", "request")
+            self.assertEqual(api.counts["effects"], 0)
+            for defect in (
+                {**CREATE, "is_first_party": 1},
+                {**CREATE, "unknown": None},
+            ):
+                candidate = cast(LifecycleAPI, self.fixture(root))
+                candidate.window_open = True
+                candidate.window = ("CREATE",)
+                with self.assertRaises(c.Invalid):
+                    candidate.handle(
+                        "POST",
+                        "/api/v2/clients",
+                        c.encode(defect),
+                        "connection",
+                        "request",
+                    )
+                self.assertEqual(candidate.counts["effects"], 0)
+            candidate = cast(LifecycleAPI, self.fixture(root))
+            candidate.window_open = True
+            candidate.window = ("SECRET2",)
+            with self.assertRaises(c.Invalid):
+                candidate.handle(
+                    "PATCH",
+                    CLIENT_PATH,
+                    c.encode({"token_endpoint_auth_method": "client_secret_basic"}),
+                    "connection",
+                    "request",
+                )
+            self.assertEqual(candidate.counts["effects"], 0)
+
+
+class LifecycleSchemaTests(unittest.TestCase):
+    def summary(self) -> object:
+        import contract as c
+
+        value = c.mapping(cast(c.JSON, SummaryLedgerTypeTests().fixture()))
+        suite = c.LIFECYCLE_SUITE_CONTRACT
+        value.update(
+            {
+                "schema": suite.summary_schema,
+                "evidence_profile": suite.profile,
+                "suite": suite.suite,
+                "source_commit": suite.baseline,
+            }
+        )
+        cases = c.sequence(value["cases"])
+        parent = c.mapping(c.strict_json(c.encode(cases[1])))
+        stages: list[c.JSON] = []
+        for stage, received, effects in (
+            ("LC1", 6, 3),
+            ("LC2", 2, 0),
+            ("LC3", 2, 0),
+            ("LC4", 2, 0),
+            ("LC5", 5, 1),
+            ("LC6", 2, 0),
+        ):
+            child = c.mapping(c.strict_json(c.encode(parent)))
+            child["id"] = stage
+            counts = c.counters(True)
+            counts.update(
+                {
+                    "received": received,
+                    "admitted": received,
+                    "completed": received,
+                    "effects": effects,
+                    "tls_connections": received,
+                }
+            )
+            child["request_counts"] = counts
+            exits: list[c.JSON] = [
+                {
+                    "command_id": row.checkpoint,
+                    "exit": row.expected_exit,
+                    "signal": None,
+                    "not_started": False,
+                }
+                for row in c.LIFECYCLE_COMMANDS
+                if row.stage == stage
+            ]
+            child["expected_exit"] = exits
+            child["actual_exit"] = c.strict_json(c.encode(exits))
+            stages.append(child)
+        parent["id"] = "LC"
+        parent_counts = c.counters(True)
+        for key in c.COUNTERS:
+            if key not in c.CLIENT_COUNTERS:
+                parent_counts[key] = sum(
+                    c.integer(c.mapping(c.mapping(stage)["request_counts"])[key])
+                    for stage in stages
+                )
+        parent["request_counts"] = parent_counts
+        for name in ("expected_exit", "actual_exit"):
+            parent[name] = [
+                item for stage in stages for item in c.sequence(c.mapping(stage)[name])
+            ]
+        cases.append(parent)
+        value["lifecycle_checkpoints"] = stages
+        totals = c.mapping(value["totals"])
+        counts = c.mapping(totals["request_counts"])
+        for key in c.COUNTERS:
+            if key not in c.CLIENT_COUNTERS:
+                counts[key] = sum(
+                    c.integer(c.mapping(c.mapping(case)["request_counts"])[key])
+                    for case in cases
+                )
+        value["grant_status"] = {
+            "status": "in_flight",
+            "reserved": cast(c.Record, suite.limits),
+            "observed": {
+                key: 1 if key == "plugin_connections" else counts[key]
+                for key in c.BUDGET_FIELDS
+            },
+            "conservative_consumption": cast(c.Record, suite.limits),
+            "unknown_totals": list(c.BUDGET_FIELDS),
+            "final_evidence": None,
+        }
+        return value
+
+    def test_lifecycle_summary_exact_stages_no_double_count_and_ledger_binding(
+        self,
+    ) -> None:
+        import contract as c
+
+        value = c.mapping(cast(c.JSON, self.summary()))
+        suite = c.LIFECYCLE_SUITE_CONTRACT
+        self.assertIs(c.validate_summary(value, suite), value)
+        self.assertEqual(
+            c.mapping(c.mapping(value["totals"])["request_counts"])["received"], 25
+        )
+        with self.assertRaises(c.Invalid):
+            c.validate_summary(value, c.LEGACY_CONTRACT)
+        for defect in (
+            "extra",
+            "profile",
+            "duplicate_stage",
+            "parent_count",
+            "grant_count",
+            "missing_command",
+            "bool_count",
+            "client_claim",
+        ):
+            broken = c.mapping(c.strict_json(c.encode(value)))
+            stages = c.sequence(broken["lifecycle_checkpoints"])
+            if defect == "extra":
+                broken["unknown"] = None
+            elif defect == "profile":
+                broken["evidence_profile"] = c.PROFILE
+            elif defect == "duplicate_stage":
+                stages[1] = stages[0]
+            elif defect == "parent_count":
+                c.mapping(c.mapping(c.sequence(broken["cases"])[-1])["request_counts"])[
+                    "received"
+                ] = 38
+            elif defect == "grant_count":
+                c.mapping(c.mapping(broken["grant_status"])["observed"])["received"] = (
+                    24
+                )
+            elif defect == "missing_command":
+                c.sequence(c.mapping(stages[2])["actual_exit"]).pop()
+            elif defect == "bool_count":
+                c.mapping(c.mapping(stages[0])["request_counts"])["effects"] = True
+            else:
+                c.mapping(c.mapping(stages[0])["observation"])["client_gate"] = "pass"
+            with self.subTest(defect=defect), self.assertRaises(c.Invalid):
+                c.validate_summary(broken, suite)
+
+    def checkpoint(self) -> object:
+        import contract as c
+
+        absent: c.Record = {key: None for key in c.STATE_KEYS}
+        absent.update({"exists": False, "format": "absent"})
+        service: c.Record = {
+            "exists": False,
+            "revision": 0,
+            "method": None,
+            "secret_channel": "absent",
+            "state_sha256": None,
+            "effect_refs": [],
+        }
+        value: c.Record = {
+            "schema": c.CHECKPOINT_SCHEMA,
+            "run_id": "unit-checkpoint",
+            "evidence_profile": c.LIFECYCLE_PROFILE,
+            "case_id": "LC",
+            "checkpoint_id": "LC0",
+            "predecessor_manifest_sha256": None,
+            "source_hashes": {name: "0" * 64 for name in c.LIFECYCLE_SOURCES},
+            "bundle_manifest_sha256": c.QUALIFIED_BUNDLE_HASH,
+            "fixture_hashes": {name: "0" * 64 for name in c.LIFECYCLE_FIXTURES},
+            "input_binding": {
+                "registry_sha256": "0" * 64,
+                "token_channel": "T",
+                "login_channel": "V1",
+                "marker": 1,
+                "domain_ref": "synthetic-endpoint",
+                "hcl_sha256": "0" * 64,
+                "lock_sha256": "0" * 64,
+                "plan_sha256": None,
+            },
+            "starting_state": absent,
+            "ending_state": dict(absent),
+            "service_before": service,
+            "service_after": dict(service),
+            "commands": [],
+            "artifacts": [
+                {
+                    "logical_class": "fixture",
+                    "expected": True,
+                    "exists": True,
+                    "bytes": 8,
+                    "sha256": "0" * 64,
+                    "format": "text",
+                    "check": "clear",
+                    "completeness": "complete",
+                    "original_path": "LC/outputs/work/main.tf",
+                    "copy_path": "checkpoints/LC0/outputs/work/main.tf",
+                    "copy_sha256": "0" * 64,
+                    "mirror_target": None,
+                    "mirror_target_sha256": None,
+                }
+            ],
+            "producer_windows": [
+                {
+                    "producer_id": owner,
+                    "producer_epoch": "unit-" + owner,
+                    "first_seq": 1,
+                    "final_seq": 1,
+                    "produced": 1,
+                    "delivered": 1,
+                    "lost": 0,
+                    "original_sha256": "0" * 64,
+                    "original_bytes": 100,
+                }
+                for owner in c.PRODUCERS
+            ],
+            "counts": c.counters(False),
+            "uncertainty": c.uncertainties(False),
+            "validity": "valid",
+            "omission": "pass",
+            "sealed": True,
+        }
+        return value
+
+    def test_checkpoint_exact_keys_predecessor_identity_copy_and_required_loss(
+        self,
+    ) -> None:
+        import contract as c
+
+        value = c.mapping(cast(c.JSON, self.checkpoint()))
+        self.assertIs(c.validate_checkpoint(value), value)
+        self.assertEqual(set(value), set(c.CHECKPOINT_KEYS))
+        for defect in (
+            "extra",
+            "predecessor",
+            "mixed_profile",
+            "source_scope",
+            "copy_hash",
+            "copy_path",
+            "window_loss",
+            "window_bool",
+            "empty_resources",
+            "unsealed",
+        ):
+            broken = c.mapping(c.strict_json(c.encode(value)))
+            artifact = c.mapping(c.sequence(broken["artifacts"])[0])
+            window = c.mapping(c.sequence(broken["producer_windows"])[0])
+            if defect == "extra":
+                broken["unknown"] = None
+            elif defect == "predecessor":
+                broken["predecessor_manifest_sha256"] = "1" * 64
+            elif defect == "mixed_profile":
+                broken["evidence_profile"] = c.PROFILE
+            elif defect == "source_scope":
+                c.mapping(broken["source_hashes"]).pop(c.LIFECYCLE_FIXTURES[0])
+            elif defect == "copy_hash":
+                artifact["copy_sha256"] = "1" * 64
+            elif defect == "copy_path":
+                artifact["copy_path"] = "LC/outputs/work/main.tf"
+            elif defect == "window_loss":
+                window["lost"] = 1
+            elif defect == "window_bool":
+                window["produced"] = True
+            elif defect == "empty_resources":
+                c.mapping(broken["ending_state"])["format"] = "tfstate_v4"
+            else:
+                broken["sealed"] = False
+            with self.subTest(defect=defect), self.assertRaises(c.Invalid):
+                c.validate_checkpoint(broken)
+
+    def test_checkpoint_clone_exec_reap_and_two_stream_completion(self) -> None:
+        import contract as c
+        from isolation import verify_checkpoint_completion
+
+        lifetime: c.Record = {
+            "all_tracees_reaped": True,
+            "exits": [{"process_ref": "process-" + str(i)} for i in range(10)],
+            "execs": [{"process_ref": "process-0"}],
+        }
+        events: list[c.Record] = []
+        for owner, kind, count in (
+            ("supervisor", "process_start", 11),
+            ("supervisor", "process_reaped", 10),
+            ("supervisor", "process_end", 1),
+            ("capture", "capture_ready", 1),
+            ("capture", "capture_end", 1),
+            ("capture", "thread_joined", 2),
+        ):
+            events.extend({"producer_id": owner, "kind": kind} for _ in range(count))
+        verify_checkpoint_completion(events, lifetime)
+        for index in range(len(events)):
+            with self.subTest(missing=index), self.assertRaises(c.Invalid):
+                verify_checkpoint_completion(
+                    events[:index] + events[index + 1 :], lifetime
+                )
+            with self.subTest(duplicate=index), self.assertRaises(c.Invalid):
+                verify_checkpoint_completion([*events, events[index]], lifetime)
+        defects: list[c.Record] = [
+            {"all_tracees_reaped": False},
+            {"exits": [{"process_ref": "same"} for _ in range(10)]},
+            {"execs": []},
+        ]
+        for defect in defects:
+            with self.assertRaises(c.Invalid):
+                verify_checkpoint_completion(events, {**lifetime, **defect})
 
 
 if __name__ == "__main__":

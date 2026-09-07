@@ -144,6 +144,49 @@ class ArtifactTests(unittest.TestCase):
             "new": "gmi_new_fedcba9876543210fedcba9876543210",
         }
 
+    def test_artifact_encoding_cache_preserves_bounds_and_matches(self) -> None:
+        from unittest.mock import patch
+
+        import contract as c
+        from artifact_scan import Scanner
+        from isolation import write_private
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            journal = root / "supervisor.jsonl"
+            row: c.Record = {f"field_{index}": "repeated_value" for index in range(32)}
+            write_private(journal, c.encode(row) * 2000)
+            scanner = Scanner(self.canaries())
+            self.assertEqual(scanner.artifact(journal)["check"], "clear")
+            self.assertGreater(scanner.nodes, 66000)
+            self.assertLess(scanner.nodes, 100000)
+            self.assertLessEqual(scanner.inspected_bytes, 4194304)
+            for name in ("first.txt", "second.txt"):
+                path = root / name
+                write_private(path, self.canaries()["old"].encode())
+                self.assertEqual(scanner.artifact(path)["check"], "match")
+                self.assertEqual(scanner.matches, {"old"})
+            with (
+                patch(
+                    "artifact_scan.time.monotonic", return_value=scanner.started + 31
+                ),
+                self.assertRaisesRegex(c.Invalid, "scanner_deadline"),
+            ):
+                scanner.inspect(self.canaries()["old"].encode())
+
+        scanner = Scanner(self.canaries())
+        with self.assertRaisesRegex(c.Invalid, "decode_limit"):
+            scanner.json_value([None] * 100000)
+        scanner = Scanner(self.canaries())
+        scanner.inspect(b"." * 4194304)
+        self.assertEqual(scanner.inspected_bytes, 4194304)
+        scanner.inspect(b"different")
+        self.assertNotIn((b"different", 0), scanner.inspected)
+        self.assertEqual(scanner.inspected_bytes, 4194304)
+        for _ in range(2):
+            with self.assertRaisesRegex(c.Invalid, "encoding_candidate_limit"):
+                Scanner(self.canaries()).inspect(b"A" * 4194305)
+
     def test_complete_retained_detector_corpus(self) -> None:
         import contract as c
         from artifact_scan import detector_controls
@@ -390,6 +433,584 @@ class ArtifactTests(unittest.TestCase):
                 path.write_text(self.canaries()["old"])
                 self.assertEqual(scanner.artifact(path)["check"], "match")
             self.assertEqual(scanner.matches, {"old"})
+
+
+class LifecycleArtifactTests(unittest.TestCase):
+    def canaries(self) -> dict[str, str]:
+        return {
+            name: "unit_" + name + "_" + str(index) * 48
+            for index, name in enumerate(
+                (
+                    "token",
+                    "initial_secret",
+                    "login_v1",
+                    "same_marker_changed",
+                    "login_v2",
+                    "old",
+                    "new",
+                ),
+                1,
+            )
+        }
+
+    def test_exact_old_44_and_new_11_controls_use_existing_scanner(self) -> None:
+        import contract as c
+        from artifact_scan import detector_controls, lifecycle_controls
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder) / "controls"
+            legacy = detector_controls(root, self.canaries())
+            current = lifecycle_controls(root, self.canaries())
+            self.assertEqual(len(legacy), 44)
+            self.assertEqual(
+                [c.mapping(item)["control"] for item in current],
+                list(c.LIFECYCLE_CONTROL_IDS),
+            )
+            self.assertEqual(len(list(root.iterdir())), 55)
+            records = {
+                c.string(c.mapping(item)["control"]): c.mapping(item)
+                for item in current
+            }
+            expected = {
+                "lifecycle-current-v1": ["login_v1"],
+                "lifecycle-current-v2": ["login_v2"],
+                "lifecycle-backup-old-only": ["login_v1"],
+                "lifecycle-plan-prev-old-only": ["login_v1"],
+                "lifecycle-config-diagnostic": ["same_marker_changed"],
+                "lifecycle-all-five": sorted(
+                    (
+                        "token",
+                        "initial_secret",
+                        "login_v1",
+                        "same_marker_changed",
+                        "login_v2",
+                    )
+                ),
+                "lifecycle-negative": [],
+            }
+            for name, channels in expected.items():
+                self.assertEqual(records[name]["detected"], channels)
+                self.assertEqual(records[name]["child_exit"], 0)
+                self.assertFalse(records[name]["expected_invalid"])
+            for name in c.LIFECYCLE_CONTROL_IDS[-4:]:
+                self.assertEqual(records[name]["child_exit"], 2)
+                self.assertTrue(records[name]["expected_invalid"])
+                self.assertEqual(records[name]["outer_control"], "pass")
+
+    def test_all_five_in_normal_tmp_and_shm_remain_leaks(self) -> None:
+        import contract as c
+        from artifact_scan import Scanner
+        from isolation import write_private
+
+        values = {
+            name: value
+            for name, value in self.canaries().items()
+            if name not in ("old", "new")
+        }
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            for name in ("tmp", "shm"):
+                (root / name).mkdir(mode=0o700)
+                write_private(
+                    root / name / "engine-output.txt",
+                    " ".join(values.values()).encode(),
+                )
+            scanner = Scanner(self.canaries())
+            records = scanner.inventory(root, set(), root)
+            self.assertEqual(scanner.matches, set(values))
+            self.assertEqual(len(records), 2)
+            self.assertTrue(
+                all(c.mapping(record)["check"] == "match" for record in records)
+            )
+
+    def test_snapshot_retains_original_before_overwrite_and_detects_missing_copy(
+        self,
+    ) -> None:
+        import contract as c
+        from artifact_scan import Scanner, copy_checkpoint_outputs, verify_snapshot_copy
+        from isolation import write_private
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            live = root / "LC/outputs"
+            live.mkdir(parents=True, mode=0o700)
+            for name in ("work", "home", "tfdata", "tmp", "shm"):
+                (live / name).mkdir(mode=0o700)
+            write_private(live / "work/main.tf", b"# synthetic fixture\n")
+            write_private(live / "tmp/retained.txt", b"original")
+            checkpoint = root / "checkpoints/LC1_version"
+            checkpoint.mkdir(parents=True, mode=0o700)
+            scanner = Scanner(self.canaries())
+            records, size = copy_checkpoint_outputs(
+                live,
+                checkpoint / "outputs",
+                root,
+                "LC1_version",
+                scanner,
+                root / "unused-bundle",
+                {"work/main.tf"},
+            )
+            self.assertGreater(size, 0)
+            self.assertFalse(scanner.matches)
+            self.assertEqual(
+                len([item for item in records if c.mapping(item)["check"] == "absent"]),
+                5,
+            )
+            copy = checkpoint / "outputs/tmp/retained.txt"
+            raw = copy.read_bytes()
+            (live / "tmp/retained.txt").write_bytes(b"new bytes")
+            self.assertEqual(copy.read_bytes(), raw)
+            verify_snapshot_copy(copy, c.sha256(raw), len(raw))
+            copy.write_bytes(b"tampered")
+            with self.assertRaises(c.Invalid):
+                verify_snapshot_copy(copy, c.sha256(raw), len(raw))
+            with self.assertRaisesRegex(c.Invalid, "snapshot_copy_missing"):
+                verify_snapshot_copy(checkpoint / "missing", c.sha256(raw), len(raw))
+            with self.assertRaises(c.Invalid):
+                copy_checkpoint_outputs(
+                    live,
+                    checkpoint / "outputs",
+                    root,
+                    "LC1_version",
+                    Scanner(self.canaries()),
+                    root,
+                    set(),
+                )
+
+    def test_snapshot_empty_state_partial_required_and_link_rejection(self) -> None:
+        import contract as c
+        from artifact_scan import Scanner, copy_checkpoint_outputs, state_binding
+        from isolation import write_private
+
+        for defect in ("empty", "missing", "symlink", "hardlink", "unqualified-mirror"):
+            with self.subTest(defect=defect), tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                live = root / "LC/outputs"
+                live.mkdir(parents=True, mode=0o700)
+                (live / "work").mkdir(mode=0o700)
+                write_private(live / "work/main.tf", b"# fixture\n")
+                write_private(live / "work/terraform.tfstate", b"")
+                parent = root / "checkpoint"
+                parent.mkdir(mode=0o700)
+                if defect == "empty":
+                    self.assertEqual(
+                        state_binding(
+                            live / "work/terraform.tfstate", allow_empty=True
+                        )["format"],
+                        "empty_shell",
+                    )
+                    with self.assertRaises(c.Invalid):
+                        state_binding(live / "work/terraform.tfstate")
+                    records, _ = copy_checkpoint_outputs(
+                        live,
+                        parent / "outputs",
+                        root,
+                        "LC1_version",
+                        Scanner(self.canaries()),
+                        root,
+                        {"work/main.tf"},
+                    )
+                    self.assertIn(
+                        "empty_shell", [c.mapping(item)["format"] for item in records]
+                    )
+                    continue
+                if defect == "symlink":
+                    (live / "work/link").symlink_to(root / "missing")
+                    with self.assertRaises(c.Invalid):
+                        state_binding(live / "work/link")
+                elif defect == "hardlink":
+                    os.link(live / "work/main.tf", live / "work/link")
+                elif defect == "unqualified-mirror":
+                    (live / "work/linux_amd64").symlink_to("/toolchain/" + c.MIRROR)
+                required = (
+                    {"work/nonexistent"} if defect == "missing" else {"work/main.tf"}
+                )
+                with self.assertRaises(c.Invalid):
+                    copy_checkpoint_outputs(
+                        live,
+                        parent / "outputs",
+                        root,
+                        "LC1_version",
+                        Scanner(self.canaries()),
+                        root,
+                        required,
+                    )
+
+    def test_registry_closed_producer_path_hash_and_append_only_generations(
+        self,
+    ) -> None:
+        import contract as c
+        from artifact_scan import registry_extends, verify_registry
+        from isolation import input_role, write_private
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            write_private(root / "hosts", b"127.0.0.1 localhost\n")
+            entry: c.Record = {
+                "path": "hosts",
+                "sha256": c.sha256((root / "hosts").read_bytes()),
+                "type": "file",
+                "bytes": (root / "hosts").stat().st_size,
+                "producer": "worker",
+                "checkpoint_id": None,
+                "class": "helper",
+            }
+            registry: c.Record = {"schema": c.REGISTRY_SCHEMA, "entries": [entry]}
+            self.assertEqual(verify_registry(root, registry, "LC"), registry)
+            registry_extends({"schema": c.REGISTRY_SCHEMA, "entries": []}, registry)
+            for defect in (
+                {"producer": "server"},
+                {"sha256": "0" * 64},
+                {"bytes": True},
+                {"class": "unsafe_control"},
+                {"extra": None},
+            ):
+                with self.subTest(defect=defect), self.assertRaises(c.Invalid):
+                    verify_registry(
+                        root,
+                        {"schema": c.REGISTRY_SCHEMA, "entries": [{**entry, **defect}]},
+                        "LC",
+                    )
+            invalid_generations: list[c.Record] = [
+                {"schema": c.REGISTRY_SCHEMA, "entries": []},
+                {"schema": c.REGISTRY_SCHEMA, "entries": [entry, entry]},
+            ]
+            for changed in invalid_generations:
+                with self.assertRaises(c.Invalid):
+                    registry_extends(registry, changed)
+            for name in (
+                "terraform.tfstate",
+                "unknown-engine-output.json",
+                "../hosts",
+                "checkpoints/LC3_apply/apply-process.json",
+            ):
+                with self.assertRaises(c.Invalid):
+                    input_role(name, "LC")
+            self.assertEqual(
+                input_role("checkpoints/LC5_apply/apply-process.json", "LC"),
+                ("supervisor", "helper"),
+            )
+            self.assertEqual(
+                input_role("response-19.http", "LC"), ("server", "wire_effect_custody")
+            )
+            with self.assertRaises(c.Invalid):
+                input_role("response-19.http", "Q1")
+
+    def test_saved_apply_rejects_stale_input_marker_plan_and_repeat(self) -> None:
+        import contract as c
+        from artifact_scan import bind_saved_lifecycle_apply
+        from isolation import write_private
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            path = root / "lc5-advance.tfplan"
+            write_private(path, b"unit plan identity")
+            state: c.Record = {
+                "exists": True,
+                "format": "tfstate_v4",
+                "sha256": "1" * 64,
+                "bytes": 100,
+                "lineage": "unit-lineage",
+                "serial": 4,
+                "marker": 1,
+                "resource_ids": {
+                    name: "gmi-synthetic-client" for name in c.RESOURCE_ADDRESSES
+                },
+            }
+            binding: c.Record = {
+                "registry_sha256": "2" * 64,
+                "token_channel": "T",
+                "login_channel": "V2",
+                "marker": 2,
+                "domain_ref": "synthetic-endpoint",
+                "hcl_sha256": "3" * 64,
+                "lock_sha256": "4" * 64,
+                "plan_sha256": c.sha256(path.read_bytes()),
+            }
+            plan: c.Record = {
+                "path": path.name,
+                "sha256": c.sha256(path.read_bytes()),
+                "bytes": path.stat().st_size,
+                "state": state,
+                "input_binding": {**binding, "plan_sha256": None},
+                "consumed": False,
+                "never_consumable": False,
+            }
+            for defect in (
+                "state",
+                "hcl",
+                "lock",
+                "marker",
+                "login",
+                "size",
+                "hash",
+                "repeat",
+                "diagnostic",
+                "stage",
+                "extra",
+            ):
+                candidate = c.mapping(c.strict_json(c.encode(plan)))
+                inputs = dict(binding)
+                before = dict(state)
+                stage = "LC5"
+                if defect == "state":
+                    before["serial"] = 5
+                elif defect in ("hcl", "lock"):
+                    inputs[defect + "_sha256"] = "9" * 64
+                elif defect == "marker":
+                    inputs["marker"] = 1
+                elif defect == "login":
+                    inputs["login_channel"] = "V1"
+                elif defect == "size":
+                    candidate["bytes"] = 1
+                elif defect == "hash":
+                    candidate["sha256"] = "8" * 64
+                elif defect == "repeat":
+                    candidate["consumed"] = True
+                elif defect == "diagnostic":
+                    candidate["never_consumable"] = True
+                elif defect == "stage":
+                    stage = "LC3"
+                else:
+                    candidate["unregistered"] = None
+                with self.subTest(defect=defect), self.assertRaises(c.Invalid):
+                    bind_saved_lifecycle_apply(path, candidate, inputs, before, stage)
+            self.assertIs(
+                bind_saved_lifecycle_apply(path, plan, binding, state, "LC5"), plan
+            )
+            self.assertTrue(plan["consumed"])
+            with self.assertRaises(c.Invalid):
+                bind_saved_lifecycle_apply(path, plan, binding, state, "LC5")
+
+    def test_refresh_only_plan_uses_complete_refreshed_prior_state(self) -> None:
+        import contract as c
+        from artifact_scan import lifecycle_plan_document
+
+        for stage, marker in (("LC4", 1), ("LC6", 2)):
+            prior: c.Record = {
+                "terraform_version": c.TF_VERSION,
+                "values": {
+                    "root_module": {
+                        "resources": [
+                            {
+                                "address": c.RESOURCE_ADDRESSES[0],
+                                "mode": "managed",
+                                "values": {"id": "gmi-synthetic-client"},
+                            },
+                            {
+                                "address": c.RESOURCE_ADDRESSES[1],
+                                "mode": "managed",
+                                "values": {
+                                    "id": "gmi-synthetic-client",
+                                    "client_id": "gmi-synthetic-client",
+                                    "authentication_method": "client_secret_basic",
+                                    "client_secret_wo_version": marker,
+                                },
+                            },
+                        ]
+                    }
+                },
+            }
+            plan: c.Record = {
+                "terraform_version": c.TF_VERSION,
+                "complete": True,
+                "errored": False,
+                "planned_values": {"root_module": {}},
+                "prior_state": prior,
+            }
+            lifecycle_plan_document(c.encode(plan), stage)
+            lifecycle_plan_document(c.encode({**plan, "resource_changes": []}), stage)
+            defects: list[c.Record] = [
+                {"prior_state": None},
+                {"complete": False},
+                {"complete": 1},
+                {"errored": True},
+                {"resource_drift": [{}]},
+                {"deferred_changes": [{}]},
+                {"output_changes": {"extra": {}}},
+                {"planned_values": {"root_module": {"resources": []}}},
+                {
+                    "resource_changes": [
+                        {
+                            "address": c.RESOURCE_ADDRESSES[0],
+                            "change": {"actions": ["no-op"]},
+                        }
+                    ]
+                },
+            ]
+            for defect in defects:
+                with (
+                    self.subTest(stage=stage, defect=defect),
+                    self.assertRaises(c.Invalid),
+                ):
+                    lifecycle_plan_document(c.encode({**plan, **defect}), stage)
+            wrong = c.mapping(c.strict_json(c.encode(plan)))
+            values = c.mapping(c.mapping(wrong["prior_state"])["values"])
+            resources = c.sequence(c.mapping(values["root_module"])["resources"])
+            c.mapping(c.mapping(resources[1])["values"])["client_secret_wo_version"] = (
+                3 - marker
+            )
+            with self.assertRaises(c.Invalid):
+                lifecycle_plan_document(c.encode(wrong), stage)
+            resources.pop()
+            with self.assertRaises(c.Invalid):
+                lifecycle_plan_document(c.encode(wrong), stage)
+
+    def test_only_approved_nine_field_lc2_drift_is_accepted(self) -> None:
+        import contract as c
+        from artifact_scan import lifecycle_plan_document, validate_lifecycle_drift
+
+        before: c.Record = {
+            "id": "gmi-synthetic-client",
+            "client_id": "gmi-synthetic-client",
+            "name": "fixed",
+            "is_first_party": True,
+            "allowed_clients": None,
+            "allowed_logout_urls": None,
+            "allowed_origins": None,
+            "async_approval_notification_channels": None,
+            "client_aliases": None,
+            "client_metadata": None,
+            "organization_discovery_methods": None,
+            "web_origins": None,
+            "jwt_configuration": [{"alg": "RS256", "scopes": None}],
+        }
+        after: c.Record = {
+            "id": "gmi-synthetic-client",
+            "client_id": "gmi-synthetic-client",
+            "name": "fixed",
+            "is_first_party": True,
+            "allowed_clients": [],
+            "allowed_logout_urls": [],
+            "allowed_origins": [],
+            "async_approval_notification_channels": [],
+            "client_aliases": [],
+            "client_metadata": {},
+            "organization_discovery_methods": [],
+            "web_origins": [],
+            "jwt_configuration": [{"alg": "RS256", "scopes": {}}],
+        }
+        mask_before: c.Record = {"jwt_configuration": [{}], "signing_keys": True}
+        mask_after: c.Record = {
+            "allowed_clients": [],
+            "allowed_logout_urls": [],
+            "allowed_origins": [],
+            "async_approval_notification_channels": [],
+            "client_aliases": [],
+            "client_metadata": {},
+            "organization_discovery_methods": [],
+            "web_origins": [],
+            "jwt_configuration": [{"scopes": {}}],
+            "signing_keys": True,
+        }
+        drift: c.Record = {
+            "address": c.RESOURCE_ADDRESSES[0],
+            "mode": "managed",
+            "type": "auth0_client",
+            "name": "synthetic",
+            "provider_name": "registry.terraform.io/auth0/auth0",
+            "change": {
+                "actions": ["update"],
+                "before": before,
+                "after": after,
+                "after_unknown": {},
+                "before_sensitive": mask_before,
+                "after_sensitive": mask_after,
+            },
+        }
+        original = c.encode(drift)
+        validate_lifecycle_drift([drift], "LC2")
+        self.assertEqual(c.encode(drift), original)
+        for stage in c.LIFECYCLE_STAGES:
+            validate_lifecycle_drift([], stage)
+            if stage != "LC2":
+                with self.assertRaises(c.Invalid):
+                    validate_lifecycle_drift([drift], stage)
+        invalid_records: list[c.JSON] = [None, {}, [drift, drift]]
+        for raw in invalid_records:
+            with self.assertRaises(c.Invalid):
+                validate_lifecycle_drift(raw, "LC2")
+        for defect in (
+            "resource",
+            "extra",
+            "unknown",
+            "action",
+            "import",
+            "new_field",
+            "changed_field",
+            "wrong_type",
+            "missing_normalization",
+            "already_empty",
+            "scopes",
+            "sensitive_change",
+            "sensitive_missing",
+            "boolean_number",
+        ):
+            broken = c.mapping(c.strict_json(original))
+            change = c.mapping(broken["change"])
+            values = c.mapping(change["after"])
+            if defect == "resource":
+                broken["address"] = c.RESOURCE_ADDRESSES[1]
+            elif defect == "extra":
+                broken["unexpected"] = None
+            elif defect == "unknown":
+                change["after_unknown"] = {"name": True}
+            elif defect == "action":
+                change["actions"] = ["delete", "create"]
+            elif defect == "import":
+                change["importing"] = {"id": "extra"}
+            elif defect == "new_field":
+                values["extra"] = []
+            elif defect == "changed_field":
+                values["name"] = "changed"
+            elif defect == "wrong_type":
+                values["allowed_clients"] = {}
+            elif defect == "missing_normalization":
+                values["client_aliases"] = None
+            elif defect == "already_empty":
+                c.mapping(change["before"])["allowed_clients"] = []
+            elif defect == "scopes":
+                c.mapping(c.sequence(values["jwt_configuration"])[0])["scopes"] = {
+                    "new": "scope"
+                }
+            elif defect == "sensitive_change":
+                c.mapping(change["after_sensitive"])["signing_keys"] = False
+            elif defect == "sensitive_missing":
+                c.mapping(change["after_sensitive"]).pop("client_metadata")
+            else:
+                values["is_first_party"] = 1
+            with self.subTest(defect=defect), self.assertRaises(c.Invalid):
+                validate_lifecycle_drift([broken], "LC2")
+        credentials: c.Record = {"client_secret_wo_version": 1}
+        plan: c.Record = {
+            "terraform_version": c.TF_VERSION,
+            "complete": True,
+            "errored": False,
+            "resource_drift": [drift],
+            "resource_changes": [
+                {
+                    "address": c.RESOURCE_ADDRESSES[0],
+                    "change": {"actions": ["no-op"], "after": after},
+                },
+                {
+                    "address": c.RESOURCE_ADDRESSES[1],
+                    "change": {"actions": ["no-op"], "after": credentials},
+                },
+            ],
+            "planned_values": {
+                "root_module": {
+                    "resources": [
+                        {"address": c.RESOURCE_ADDRESSES[0], "values": after},
+                        {"address": c.RESOURCE_ADDRESSES[1], "values": credentials},
+                    ]
+                }
+            },
+        }
+        lifecycle_plan_document(c.encode(plan), "LC2")
+        changes = c.sequence(plan["resource_changes"])
+        c.mapping(c.mapping(changes[0])["change"])["actions"] = ["update"]
+        with self.assertRaises(c.Invalid):
+            lifecycle_plan_document(c.encode(plan), "LC2")
 
 
 if __name__ == "__main__":
