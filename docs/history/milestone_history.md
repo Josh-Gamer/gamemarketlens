@@ -29,6 +29,68 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G17AC — C5 Secret-Response Proof Implementation and Acceptance
+
+2026-09-08. Approved bounded synthetic C5 implementation and native acceptance
+under the supplied independent G17AB documentation/contract closure.
+[Implementation, acceptance, retained failures and limits](../../infrastructure/auth0_synthetic_proof/README.md).
+
+M: **bdc8846dacd5663400e4396675e06541827699e0**.
+Title: `feat: add Phase 6G-G17AC C5 secret-response proof`.
+Tree: `84636d2b9691ace3741003cdeb43bf0fd72e896c`.
+Sole parent / B: `cc00f834b900760837026b51f9610c517de7e574`.
+Exactly nine existing material paths modified, +6850/-480, all mode100644.
+No added/deleted/renamed path; thirteen-file proof inventory, four unchanged
+HCL/lock files and all non-material blobs/modes preserved.
+
+The separately approved repair-2 grant's sole full public admission exited0.
+Its terminal is valid_pass with operation/omission pass; external settlement is
+verified_complete, counts_complete=true, zero reservation, no required unknown
+totals and observed=conservative=85/32/4/23/0/0/188 in HTTP/TLS/TLS-fail/effects/
+additional/reconciliation/IPC order. Q6/3 + LC19/4 + C5 60/16 HTTP/effects reconcile
+once;29 group caps passed. All154 Terraform commands and Q0 probe completed.
+The four nonempty/missing/null/empty chains each completed25 commands,13 selected
+responses and two SELECTs, B/N/R/U markers1/1/1/2 and serials3/4/4/6, one stable
+lineage and the exact pre-U backup binding. All100 C5 stderr files are empty.
+
+Readback verified139 checkpoint/registry chains and manifest references,
+556 complete producer windows,60 original response values/positions,7,133
+snapshot bindings and8,916 complete final-evidence hashes over242,237,807 bytes.
+Fourteen owned families were dead/reaped; thirteen source hashes and1,195 bundle
+entries reverified. Execution-time README SHA256:
+`0de2654a428da743dca6ba03a6e2368b9f9522b1262c99caecdc7893057d71fe`.
+M adds only post-execution README reporting to the exact executed source bytes.
+Final105 tests/34.711 seconds and eight-file format/lint/strict mypy passed.
+
+Two earlier Invalid grants remain quarantined. Explicitly approved repairs
+removed repeated needle encoding, preserved the primary failure and projected
+snapshot metadata through existing hash-bound manifests. Actual summary:
+1,810 entries,49,064 nodes,598,824 bytes. Every physical copy remains scanned,
+retained and counted;100000-node/120-second limits and closed schemas remain.
+Full-scale success/failure round trips cover the diagnosed scale gap. Historical
+policy-blocked checks remain BLOCKED — NOT PASSED; failures are not relabeled.
+
+First main-only push and native/direct/GitHub readback completed at M, with
+SHA/title/tree/sole-parent and all nine material blobs/modes agreeing, main0/0,
+task/primary clean and local-only feature at M at that checkpoint. Preflight:
+32 registrations,29 Windows statuses checked, only authorized task edits before
+commit; three historical WSL statuses remain unverified under the existing
+exception. Fixed v0.9 annotated/peeled objects and latest published non-prerelease
+Release370723421/zero assets remain unchanged. No remote feature/PR/tag/Release.
+This record states M and first-push facts; it predicts no own SHA, second push
+or independent G17AC post-delivery closure.
+
+Private Josh-Gamer custody and seven-days-after-independent-review retention
+continue; no upload, deletion schedule or old-root cleanup. Product stays
+filesystem30/30 with g16v0011 and uncomposed auth/data foundations. Product,
+real DB, Windows G17Y, browser/200%/download, live, hosted and Gate2 checks are
+OMITTED — NOT PASSED. G17AB Sections11–13 retain the complete34-row proof register,
+other owners, tiers, dependencies, Gates1–6 and inherited estimates.
+Independent G17AC closure/readiness review remains pending; no successor phase
+or prompt is started.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
 ## Phase 6G-G17AB — C5 Secret-Response Variant Exact Contract Freeze
 
 2026-09-07. Approved docs-only/planning-only exact-contract material delivered.

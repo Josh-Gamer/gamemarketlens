@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-09-07
+Last updated: 2026-09-08
 
 ## Authority and repository baseline
 
@@ -9,6 +9,75 @@ Repository: [Josh-Gamer/game-market-intelligence-agent](https://github.com/Josh-
 Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
+
+## Phase 6G-G17AC — C5 Secret-Response Proof Implementation and Acceptance
+
+2026-09-08. Approved bounded synthetic proof implementation and native acceptance
+under the supplied independent G17AB documentation/contract closure.
+[Implementation, actual acceptance, retained failures and limits](infrastructure/auth0_synthetic_proof/README.md).
+
+Material M: **bdc8846dacd5663400e4396675e06541827699e0**.
+Title: `feat: add Phase 6G-G17AC C5 secret-response proof`.
+Tree: `84636d2b9691ace3741003cdeb43bf0fd72e896c`.
+Sole parent / approved B: `cc00f834b900760837026b51f9610c517de7e574`.
+Exactly nine existing material files modified, +6850/-480, mode100644.
+No added/deleted/renamed path; all non-material blobs/modes and four HCL/lock
+files remain unchanged. The physical proof inventory remains thirteen files.
+
+The separately approved repair-2 grant's one complete public suite exited0.
+Terminal valid_pass, operation/omission pass, external ledger verified_complete:
+counts_complete=true, zero reservation, no required unknown totals and exact
+observed/conservative counts85/32/4/23/0/0/188 in HTTP/TLS/TLS-fail/effects/
+additional/reconciliation/IPC order. Q6/3 + LC19/4 + C5 60/16 HTTP/effects
+reconcile once. All154 Terraform commands and Q0 probe completed,139 checkpoints
+sealed,29 group caps passed and all100 C5 command exits matched. B/N/R/U retain
+markers1/1/1/2, serials3/4/4/6, one lineage per case and exact pre-U backup binding.
+The four variants are nonempty/missing/null/empty; all60 original C5 responses
+were revalidated. All100 C5 stderr files are empty.
+
+Readback verified139 manifest/registry chains and summary references,556 complete
+producer windows,7,133 snapshot bindings and all8,916 physical-file final-evidence
+hashes over242,237,807 bytes. Fourteen owned families were dead/reaped; custody
+modes and seven exact readonly mirror links passed. The summary has49,064 nodes
+and598,824 bytes, with1,810 metadata entries. Complete physical copies remain
+scanned/counted independently behind existing manifest references. The frozen
+100000-node and shared120-second canonical/terminal limits were not relaxed.
+
+Final discovery105 tests/34.711 seconds, eight-file Ruff format/lint and strict
+mypy passed. Full-scale metadata success/failure round trips supplement existing
+regressions. Two earlier Invalid grants remain quarantined and retained; scanner
+needle preparation/primary-error preservation and flat-summary projection were
+repaired only after explicit approval. Failed or omitted checks were not renamed
+passes. Historical policy-blocked work remains BLOCKED — NOT PASSED.
+
+First main-only push and fresh native/direct/GitHub readback completed at M:
+SHA/title/tree/sole-parent and all nine material blobs/modes agree; main0/0,
+task/primary clean at that checkpoint, local-only feature remains M. Preflight
+found32 registrations:29 Windows worktrees checked, with only the nine authorized
+task edits before commit; three historical WSL statuses remain unverified under
+the existing narrow exception. No proxy, ACL, safe.directory or Environment change.
+Thirteen execution-source hashes and1,195 bundle entries were reverified.
+Execution-time README SHA256:
+`0de2654a428da743dca6ba03a6e2368b9f9522b1262c99caecdc7893057d71fe`.
+M differs from that executed source only in post-execution README reporting.
+
+Fixed v0.9 annotated/peeled objects and latest published non-prerelease
+Release370723421/zero assets remain unchanged. No remote feature, PR, tag or
+Release was created. This status records actual M/first-push facts only, without
+predicting its own SHA, second push or independent G17AC closure.
+
+Product stays filesystem30/30; g16v0011 and all accepted auth/data foundations
+remain uncomposed. Product backend/CLI/frontend/extension/build, real PostgreSQL,
+Windows G17Y, browser/200%/download, live providers, hosted and Gate2 are
+OMITTED — NOT PASSED. G17AB Sections11–13 retain the complete34-row proof register,
+W3/Resend/custody, W4–W8 before BFF/React/6b, parallel lifecycle/data/migration/
+source/hosting work, product tiers, Gates1–6 and inherited estimates.
+Evidence remains private under Josh-Gamer custody through seven days after
+independent review; no upload, deletion schedule or old-root cleanup.
+Independent G17AC post-delivery closure/readiness review remains pending.
+No successor phase or prompt is started.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
 
 ## Phase 6G-G17AB — C5 Secret-Response Variant Exact Contract Freeze
 
