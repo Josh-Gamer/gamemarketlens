@@ -1720,3 +1720,28 @@ prompt are requested. P0-BB contract-ready is conditional; strict P0 remains
 blocked, and P1/P2/L4/W4/BFF or other runtime does not start here.
 
 Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## 12. Later Phase 6G-G17Z credential-lifecycle relationship
+
+[Phase 6G-G17Z](phase_6g_g17z_auth0_write_only_credential_lifecycle_proof_contract_freeze.md)
+records the user-supplied independent **Pass — P0-BB bounded closure accepted
+after the F1/F2 correction, within p0_isolated_blackbox_v1**. Crash-safe budget
+admission and retained writable-artifact findings are closed within that scope.
+The review accepted source/contract consistency and repository-recorded native
+acceptance; it did not rerun local preflight, tests, provider/native proof or
+private evidence inspection. Historical runs/counts and consumed grants remain
+separate; 351 correction metadata entries are not 351 zero-leak output checks.
+
+G17Z is the formal docs-only phase for Proof-P1's first C2–C4 lifecycle contract.
+It selects credential_lifecycle_c2_c4_blackbox_v1 and a separately approvable fixed
+bootstrap/same-marker/diagnostic/refresh-v1/version2/refresh-v2 candidate, with
+explicit compatibility costs, new grant binding, immutable checkpoint evidence
+and bounded client-unknown semantics. It implements and executes nothing.
+Exact candidate readiness is subject to unexecuted native acceptance and
+independent review; no successor implementation approval follows.
+
+This later refinement changes neither the original 34-row matrix, earlier
+execution records nor P0-BB's original profile/commands. Strict P0/G-OBS-CLIENT
+remains blocked; remaining Proof-P1, P2, full L3/L4 and real custody/provisioning
+retain their evidence gates. All prior bytes and complete product roadmap,
+parallel owners, release gates and estimates are preserved.

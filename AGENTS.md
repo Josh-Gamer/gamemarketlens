@@ -3399,3 +3399,18 @@ files, P1/P2/L4 ownership and complete roadmap/gates/estimates remain. No runtim
 package, Linux executor, proof root, evidence retention or successor phase starts.
 This compact later relationship preserves every original byte, contributor/tool
 boundary, proportional rule, historical check/waiver and cleanup disposition.
+
+## Later Phase 6G-G17Z credential-lifecycle contract relationship
+
+[Phase 6G-G17Z](docs/phase_6g_g17z_auth0_write_only_credential_lifecycle_proof_contract_freeze.md)
+records the supplied independent P0-BB bounded closure after F1/F2 correction and
+freezes only Proof-P1's first C2–C4 credential-lifecycle candidate. G17Z is the
+formal docs-only phase; Proof-P1 is its technical responsibility cluster, not
+G17T's P1 profile choice. The new limited black-box profile, fixed state graph,
+commands, checkpoint artifacts, finite future grant and minimal shared-owner
+extension require separate implementation approval and native acceptance.
+No runtime, provider, fixture, budget consumption or successor phase starts.
+Original strict P0 remains blocked; remaining Proof-P1/P2/L3/L4, real custody,
+full roadmap/gates/estimates and filesystem30/30 remain unchanged. Every prior
+byte, contributor/proportional/tool rule, historical waiver and command is
+preserved; this relationship creates no execution permission.
