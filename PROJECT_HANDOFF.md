@@ -10,7 +10,67 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
-## P0-BB Bounded Closure Correction — Budget and Artifact Recovery
+## Phase 6G-G17Z — Auth0 Credential Lifecycle Proof Contract Freeze
+
+2026-09-07. Approved docs-only exact-contract freeze for Proof-P1's first
+credential-lifecycle responsibility, C2–C4. No lifecycle runtime, grant or native
+acceptance was created. [Contract and remaining-work register](docs/phase_6g_g17z_auth0_write_only_credential_lifecycle_proof_contract_freeze.md).
+
+Material M: **df5bfbf8bd0e18a68a837bfa9b36f692c98c47b8**.
+Title: `docs: freeze Phase 6G-G17Z credential lifecycle proof contract`.
+Tree: 2d49df249e74a4f91c2291d16a531901692240ad.
+Sole parent / approved B: c2027c154650cb9ae7214cdf1be12aceb98cdacc.
+Exactly three Markdown material paths, one new/two existing, +782/-0.
+AGENTS and master preserve their exact 212878/162782-byte B prefixes;
+all material changes outside those three paths are absent.
+
+Selected sequence: fresh LC1 bootstrap -> LC2 same marker/input no-op -> LC3
+same marker/changed input plan-only -> LC4 restored-v1 refresh-only -> LC5
+marker2/v2 update -> LC6 v2 refresh-only. Terraform1.15.9/Auth0 1.56.0 pinned
+source supports 34 fixed commands, expected LC19 HTTP/four effects, and
+compatibility-inclusive25/seven; these are expectations, not observations.
+The contract freezes state/plan/backup/input-version custody, immutable command
+checkpoints, closed API/effect windows, finite ceilings, one independent future
+grant and durable failure/quarantine/finalization. Existing P0-BB/F1/F2 behavior
+and consumed grants stay preserved. Future material scope: nine modified/two
+new harness paths, with unchanged fresh_basic fixture/lock and full compatibility.
+
+The supplied independent P0-BB conclusion is accepted only within
+p0_isolated_blackbox_v1: source/contract consistency plus repository-recorded
+native evidence; no reviewer rerun or private-evidence inspection is inferred.
+This task checked B identity/ancestry, predecessor scope, G17Z non-occupation,
+28 actual worktree statuses/ownership/operation guards, pinned source, exact
+commands/API/artifacts/budget/schema consistency, links, UTF-8/no-BOM/LF,
+byte-identical append prefixes and complete material diffs. Fixed v0.9 was
+read back unchanged. No private grant/evidence was reread or execution resumed.
+
+First main-only push and fresh native/direct/GitHub readback completed at M:
+main/origin/main/FETCH_HEAD/direct/GitHub SHA/title/tree/sole parent agree;
+primary and material trees clean, main 0/0. All three material blobs/modes agree
+between native and GitHub; modes100644:
+AGENTS f7adf45865ce68d0e4645e9712fd4f02685b20ed;
+master f77bd10ed3674340138c7253a955cc02e992f12a;
+G17Z eb98d0f4cbc273b9a23b06e6c8b746d749cb7f5d.
+The local-only codex/phase-6g-g17z-auth0-credential-lifecycle-contract remains M.
+No remote feature, PR, tag or Release was made. This status records only actual
+M/first-push facts, not its own SHA, second push or independent G17Z closure.
+
+Exact C2–C4 candidate ready for separate implementation approval, subject to
+unexecuted native acceptance gates. Independent G17Z closure/readiness review
+is pending. Strict P0, remaining Proof-P1/P2, complete L3/independent L4 and
+real provisioning remain open. Product stays filesystem30/30, eleven revisions
+g16b0001->g16v0011, 28 authentication exports/five equality owners, uncomposed.
+W3/Resend/backend/custody -> W4->W5->W6->W7 provider-only6a->W8 -> separate
+BFF freeze/runtime->React->6b; parallel data/lifecycle/source/hosting owners,
+Minimum/Preferred/Post-v1.0, language/support, Gates1–6 and inherited estimates
+remain in contract Section10 without a new completion/count decrement.
+All runtime/test/package/WSL/native/provider/TLS/DB/browser/live/Gate2 acceptance:
+**OMITTED — NOT PASSED**. No lifecycle execution or entire Proof-P1 completion
+is claimed. Stop for independent review and separate implementation approval.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## Historical P0-BB Bounded Closure Correction — Budget and Artifact Recovery
 
 2026-09-07. Approved bounded implementation correction, regression/native
 acceptance and direct fast-forward delivery. This is neither P1 nor a successor

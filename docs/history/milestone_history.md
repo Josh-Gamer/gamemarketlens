@@ -29,7 +29,55 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
-## P0-BB Bounded Closure Correction — Budget and Artifact Recovery
+## Phase 6G-G17Z — Auth0 Credential Lifecycle Proof Contract Freeze
+
+2026-09-07. Approved docs-only freeze of Proof-P1's first credential-lifecycle
+slice, C2–C4. [Contract, source basis and full remaining route](../phase_6g_g17z_auth0_write_only_credential_lifecycle_proof_contract_freeze.md).
+G17Z is the formal phase; Proof-P1 remains a responsibility cluster. No prior
+commit is renumbered, and no lifecycle implementation/native pass is recorded.
+
+M: **df5bfbf8bd0e18a68a837bfa9b36f692c98c47b8**.
+Title: `docs: freeze Phase 6G-G17Z credential lifecycle proof contract`.
+Tree: 2d49df249e74a4f91c2291d16a531901692240ad.
+Sole parent / B: c2027c154650cb9ae7214cdf1be12aceb98cdacc.
+Exactly three Markdown paths, one new/two existing, +782/-0. AGENTS/master
+original 212878/162782-byte prefixes are byte-identical; all other paths stay
+unchanged in M. Runtime/tests/fixtures/lock/README receive no material edit.
+
+One LC chain freezes bootstrap, same-input no-op, same-marker changed-input
+plan-only, restored-v1 refresh-only, marker2/v2 update and v2 refresh-only.
+Pinned source supports 34 commands and expected19 HTTP/four effects; existing
+Q0–Q4 compatibility makes25/seven. Exact artifacts/input versions/checkpoints,
+API/effect windows, finite ceilings, closed schemas, independent future grant,
+durable admission/quarantine/finalization and eleven future material owners
+are selected. No native observation or future execution authority follows.
+
+Supplied independent P0-BB closure is accepted within p0_isolated_blackbox_v1,
+with F1/F2 closed; historical native evidence and source review remain distinct.
+Actual G17Z checks covered B/predecessor/G17Z occupation, 28 worktree statuses,
+pinned source, command/API/artifact/budget/schema consistency, local links,
+UTF-8/no-BOM/LF, exact prefix/diff/scope and unchanged fixed v0.9 readback.
+All runtime/test/package/WSL/native/provider/TLS/DB/browser/live/Gate2 acceptance
+is **OMITTED — NOT PASSED**. No private grant/evidence was read or reset.
+
+First main-only push/readback completed at M. Fresh native main/origin/main/
+FETCH_HEAD/direct/GitHub SHA/title/tree/sole parent and all three material
+blobs/modes agree; primary/material clean, main0/0. Local-only
+codex/phase-6g-g17z-auth0-credential-lifecycle-contract stays M. No remote
+feature, PR, tag or Release was created. This status records actual M and
+first-push facts only, without its own SHA/second-push/independent-closure claim.
+
+Exact C2–C4 candidate is ready for separate implementation approval, subject to
+unexecuted native gates and pending independent G17Z review. Remaining Proof-P1/
+P2/L4, W3/Resend/backend/custody, W4–W8 before separate BFF/React/6b, parallel
+AuthDB-4/lifecycle/data/migration/sources/hosting, Gates1–6, product filesystem30/30,
+11 revisions/28 exports/five equality owners, language/support and inherited
+estimates are preserved in Section10. No new runtime milestone or count decrement.
+Stop for independent closure/readiness review and separate implementation approval.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## Historical P0-BB Bounded Closure Correction — Budget and Artifact Recovery
 
 2026-09-07. Approved F1/F2 implementation correction, regression/native
 acceptance and direct fast-forward delivery; no P1, successor phase or
