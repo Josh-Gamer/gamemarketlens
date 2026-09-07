@@ -33,7 +33,112 @@ _load_sources()
 
 
 class ArtifactTests(unittest.TestCase):
+    def test_absolute_tmp_has_retained_output_backing(self) -> None:
+        import contract as c
+        from isolation import namespace_policy
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            bundle = root / "bundle"
+            (bundle / "provenance").mkdir(parents=True)
+            (bundle / "provenance/runtime-libraries.json").write_bytes(b"[]")
+            evidence = root / "evidence"
+            (evidence / "outputs/tmp").mkdir(parents=True, mode=0o700)
+            policy = namespace_policy(bundle, root / "source", evidence, 9)
+            self.assertNotIn("--tmpfs", policy)
+            index = policy.index(str(evidence / "outputs/tmp"))
+            self.assertEqual(
+                policy[index - 1 : index + 2],
+                ["--bind", str(evidence / "outputs/tmp"), "/tmp"],
+            )
+            self.assertEqual(c.BUDGETS["effects_aggregate"], 3)
+
+    def test_tmp_controls_do_not_exempt_distinct_normal_files(self) -> None:
+        import contract as c
+        from artifact_scan import Scanner
+        from isolation import write_private
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "tmp").mkdir(mode=0o700)
+            literal = (self.canaries()["old"] + " " + self.canaries()["new"]).encode()
+            write_private(root / "tmp/absolute-canary.txt", literal)
+            scanner = Scanner(self.canaries())
+            metadata = scanner.inventory(root, set(), root, unsafe_tmp=True)
+            self.assertFalse(scanner.matches)
+            self.assertEqual(c.mapping(metadata[0])["check"], "match")
+            normal = Scanner(self.canaries())
+            normal.inventory(root, set(), root)
+            self.assertTrue(normal.matches)
+            write_private(root / "tmp/distinct-same-bytes.txt", literal)
+            scanner = Scanner(self.canaries())
+            scanner.inventory(root, set(), root, unsafe_tmp=True)
+            self.assertTrue(scanner.matches)
+
+    def test_tmp_empty_clean_unknown_size_format_and_links(self) -> None:
+        import contract as c
+        from artifact_scan import Scanner
+        from isolation import write_private
+
+        for defect in ("clean", "symlink", "hardlink", "size", "format", "permission"):
+            with self.subTest(defect=defect), tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                (root / "tmp").mkdir(mode=0o700)
+                self.assertEqual(
+                    Scanner(self.canaries()).inventory(root, set(), root), []
+                )
+                path = root / "tmp/unexpected"
+                write_private(path, b"clean")
+                if defect == "symlink":
+                    (root / "tmp/link").symlink_to(path)
+                elif defect == "hardlink":
+                    os.link(path, root / "tmp/link")
+                elif defect == "size":
+                    with path.open("r+b") as stream:
+                        stream.truncate(16777217)
+                elif defect == "format":
+                    path.write_bytes(bytes((255,)))
+                elif defect == "permission":
+                    path.chmod(0o644)
+                scanner = Scanner(self.canaries())
+                if defect == "clean":
+                    metadata = scanner.inventory(root, set(), root)
+                    self.assertFalse(c.mapping(metadata[0])["expected"])
+                    self.assertFalse(scanner.matches)
+                else:
+                    with self.assertRaises(c.Invalid):
+                        scanner.inventory(root, set(), root)
+
+    def test_declared_inputs_reject_unknown_changed_and_linked_bytes(self) -> None:
+        import contract as c
+        from artifact_scan import verify_input_inventory
+        from isolation import write_private
+
+        for defect in ("clean", "unknown", "changed", "symlink", "hardlink"):
+            with self.subTest(defect=defect), tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                literal = self.canaries()["old"].encode()
+                path = root / "synthetic-input.json"
+                write_private(path, literal)
+                declared: c.Record = {"synthetic-input.json": c.sha256(literal)}
+                if defect == "unknown":
+                    write_private(root / "engine-added", b"clean")
+                elif defect == "changed":
+                    path.write_bytes(b"changed")
+                elif defect == "symlink":
+                    path.unlink()
+                    path.symlink_to(root / "absent")
+                elif defect == "hardlink":
+                    os.link(path, root / "second")
+                    declared["second"] = c.sha256(literal)
+                if defect == "clean":
+                    self.assertEqual(len(verify_input_inventory(root, declared)), 1)
+                else:
+                    with self.assertRaises(c.Invalid):
+                        verify_input_inventory(root, declared)
+
     def canaries(self) -> dict[str, str]:
+        """Fixed synthetic values; no native grant or real provider authority."""
         return {
             "old": "gmi_old_0123456789abcdef0123456789abcdef",
             "new": "gmi_new_fedcba9876543210fedcba9876543210",

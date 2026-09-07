@@ -186,7 +186,357 @@ class ContractTests(unittest.TestCase):
                 c.validate_exit(cast(c.JSON, value))
 
 
+class BudgetRegressionTests(unittest.TestCase):
+    def fixture(self, root: Path) -> Path:
+        import contract as c
+        from isolation import write_private
+
+        path = root / "native-budget.json"
+        write_private(path, c.encode(c.empty_correction_budget()))
+        write_private(path.with_name("native-budget.lock"), b"")
+        return path
+
+    def test_effect_original_survives_failed_outer_delivery(self) -> None:
+        from unittest.mock import patch
+
+        import contract as c
+        from isolation import Journal
+        from synthetic_api import CREATE, SyntheticAPI
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            path = self.fixture(root)
+            ledger = c.BudgetLedger(path)
+            ledger.reserve("unit-run", root / "run", {})
+            api = cast(SyntheticAPI, APITests().fixture(root))
+            journal = Journal(
+                root / "events.jsonl", "unit-run", "Q1", "server", "family", None, None
+            )
+            journal.endpoint = "endpoint"
+            journal.ready("apply")
+            journal.delivery_fd = 991
+            api.journal = journal
+
+            def deliver(_fd: int, raw: bytes) -> int:
+                event = c.mapping(c.strict_json(raw))
+                if event["kind"] == "effect_committed":
+                    raise OSError("synthetic delivery failure")
+                ledger.observe(event)
+                return len(raw)
+
+            with (
+                patch("isolation.os.write", side_effect=deliver),
+                self.assertRaises(OSError),
+            ):
+                api.handle(
+                    "POST", "/api/v2/clients", c.encode(CREATE), "conn", "request"
+                )
+            self.assertTrue((root / "effect-1.json").is_file())
+            self.assertEqual(api.counts["effects"], 1)
+            self.assertEqual(ledger.counts["effects"], 0)
+            self.assertIn(b"effect_committed", (root / "events.jsonl").read_bytes())
+            journal.output.close()
+            ledger.close()
+            with self.assertRaisesRegex(c.Invalid, "budget_incomplete_run"):
+                c.BudgetLedger(path)
+
+    def test_parent_exit_or_kill_keeps_reservation_for_new_process(self) -> None:
+        import subprocess
+
+        import contract as c
+
+        helper = (
+            "import importlib.util, pathlib, sys, os, signal; "
+            "s=importlib.util.spec_from_file_location('contract',sys.argv[1]); "
+            "m=importlib.util.module_from_spec(s); s.loader.exec_module(m); "
+            "b=m.BudgetLedger(pathlib.Path(sys.argv[2])); "
+            "b.reserve('unit-run',pathlib.Path(sys.argv[2]).parent/'run',{}); "
+            "os.kill(os.getpid(),signal.SIGKILL) if sys.argv[3]=='kill' else os._exit(7)"
+        )
+        for ending in ("exit", "kill"):
+            with self.subTest(ending=ending), tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                path = self.fixture(root)
+                result = subprocess.run(
+                    [
+                        sys.executable,
+                        "-I",
+                        "-B",
+                        "-c",
+                        helper,
+                        str(Path(__file__).resolve().parents[1] / "contract.py"),
+                        str(path),
+                        ending,
+                    ],
+                    env={},
+                    capture_output=True,
+                    timeout=5,
+                    check=False,
+                )
+                self.assertEqual(result.returncode, -9 if ending == "kill" else 7)
+                with self.assertRaisesRegex(c.Invalid, "budget_incomplete_run"):
+                    c.BudgetLedger(path)
+                row = c.mapping(
+                    c.sequence(c.mapping(c.strict_json(path.read_bytes()))["runs"])[0]
+                )
+                self.assertEqual(c.mapping(row["reserved"])["effects"], 3)
+                self.assertFalse(row["counts_complete"])
+
+    def test_partial_parse_loss_duplicates_and_distinct_events(self) -> None:
+        import contract as c
+        from isolation import Journal
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            ledger = c.BudgetLedger(self.fixture(root))
+            ledger.reserve("unit-run", root / "run", {})
+            journal = Journal(
+                root / "events.jsonl", "unit-run", "Q1", "server", "family", None, None
+            )
+            journal.endpoint = "endpoint"
+            journal.ready("apply")
+            event = journal.event("ingress_start", connection="conn", request="one")
+            self.assertTrue(ledger.observe(event))
+            self.assertFalse(ledger.observe(event))
+            second = journal.event("ingress_start", connection="conn", request="two")
+            self.assertTrue(ledger.observe(second))
+            self.assertEqual(ledger.counts["received"], 2)
+            changed = dict(second)
+            changed["request_ref"] = "different"
+            with self.assertRaisesRegex(c.Invalid, "budget_conflicting_delivery"):
+                ledger.observe(changed)
+            with self.assertRaises(c.Invalid):
+                ledger.observe(c.strict_json(b'{"partial":'))
+            ledger.quarantine()
+            journal.output.close()
+            ledger.close()
+            with self.assertRaises(c.Invalid):
+                c.BudgetLedger(root / "native-budget.json")
+
+    def test_additional_receipt_failure_has_real_budget_event(self) -> None:
+        import contract as c
+        from isolation import Journal
+        from synthetic_api import SyntheticAPI
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            ledger = c.BudgetLedger(self.fixture(root))
+            ledger.reserve("unit-run", root / "run", {})
+            api = cast(SyntheticAPI, APITests().fixture(root))
+            journal = Journal(
+                root / "events.jsonl", "unit-run", "Q1", "server", "family", None, None
+            )
+            journal.endpoint = "endpoint"
+            journal.ready("apply")
+            api.journal = journal
+            api.step = 6
+            with self.assertRaises(c.Failure):
+                api.handle("GET", "/unexpected", b"", "conn", "extra")
+            for line in (root / "events.jsonl").read_bytes().splitlines():
+                ledger.observe(c.strict_json(line))
+            self.assertEqual(api.counts["additional_received"], 1)
+            self.assertEqual(ledger.counts["additional_received"], 1)
+            journal.output.close()
+            ledger.close()
+
+    def test_atomic_snapshot_keeps_concurrency_on_stable_lock(self) -> None:
+        import contract as c
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            path = self.fixture(root)
+            owner = c.BudgetLedger(path)
+            before = path.stat().st_ino
+            owner.reserve("unit-run", root / "run", {})
+            self.assertNotEqual(before, path.stat().st_ino)
+            with self.assertRaises(BlockingIOError):
+                c.BudgetLedger(path)
+            owner.close()
+
+    def test_persistence_failures_and_torn_write_refuse_admission(self) -> None:
+        from unittest.mock import patch
+
+        import contract as c
+
+        original_fdopen = os.fdopen
+        for operation in ("write", "flush", "fsync", "replace"):
+            # This loop injects one persistence failure into each fresh fixture.
+            with (
+                self.subTest(operation=operation),
+                tempfile.TemporaryDirectory() as folder,
+            ):
+                root = Path(folder)
+                path = self.fixture(root)
+                ledger = c.BudgetLedger(path)
+
+                def bad_stream(fd: int, mode: str, failure: str = operation) -> object:
+                    stream = original_fdopen(fd, mode)
+                    proxy = MagicMock(wraps=stream)
+                    proxy.__enter__.return_value = proxy
+                    proxy.__exit__.side_effect = lambda *args: stream.close()
+                    getattr(proxy, failure).side_effect = OSError(
+                        "synthetic persistence failure"
+                    )
+                    return proxy
+
+                target = "fdopen" if operation in ("write", "flush") else operation
+                effect = (
+                    bad_stream
+                    if target == "fdopen"
+                    else OSError("synthetic persistence failure")
+                )
+                with (
+                    patch.object(os, target, side_effect=effect),
+                    self.assertRaises(OSError),
+                ):
+                    ledger.reserve("unit-run", root / "run", {})
+                ledger.close()
+                with self.assertRaises(c.Invalid):
+                    c.BudgetLedger(path)
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            path = self.fixture(root)
+            path.write_bytes(b'{"torn":')
+            with self.assertRaises(c.Invalid):
+                c.BudgetLedger(path)
+
+    def test_completion_requires_final_evidence_and_exact_counts(self) -> None:
+        import contract as c
+        from isolation import write_private
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            path = self.fixture(root)
+            ledger = c.BudgetLedger(path)
+            ledger.reserve("unit-run", root / "run", {})
+            observed = {name: 0 for name in c.TASK_CAPACITY}
+            with self.assertRaises(OSError):
+                ledger.complete(cast(c.Record, observed))
+            (root / "run").mkdir(mode=0o700)
+            write_private(root / "run/run.json", b"{}")
+            write_private(root / "run/summary.json", b"{}")
+            wrong = dict(observed)
+            wrong["effects"] = 1
+            with self.assertRaisesRegex(c.Invalid, "budget_final_reconciliation"):
+                ledger.complete(cast(c.Record, wrong))
+            ledger.complete(cast(c.Record, observed))
+            ledger.close()
+            reopened = c.BudgetLedger(path)
+            row = c.mapping(c.sequence(reopened.value["runs"])[0])
+            self.assertEqual(row["status"], "verified_complete")
+            self.assertTrue(row["counts_complete"])
+            self.assertEqual(row["unknown_totals"], [])
+            self.assertEqual(c.mapping(row["reserved"])["effects"], 0)
+            with self.assertRaisesRegex(c.Invalid, "task_grant_already_used"):
+                reopened.reserve("second-run", root / "another-root", {})
+            reopened.close()
+
+    def test_successful_termination_cannot_reopen_uncertain_budget(self) -> None:
+        from unittest.mock import patch
+
+        import contract as c
+
+        source = Path(__file__).resolve().parents[1]
+        specification = importlib.util.spec_from_file_location(
+            "run_proof", source / "run_proof.py"
+        )
+        assert specification is not None and specification.loader is not None
+        runner = importlib.util.module_from_spec(specification)
+        specification.loader.exec_module(runner)
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            ledger_path = self.fixture(root)
+            namespace = MagicMock()
+            namespace.start.side_effect = OSError("synthetic capture loss")
+            namespace.terminate.return_value = {"reaped": True}
+            with (
+                patch.object(c, "check_environment"),
+                patch.object(c, "validate_bundle", return_value=({}, "0" * 64)),
+                patch.object(c, "source_inventory", return_value={}),
+                patch.object(
+                    c,
+                    "parse_cli",
+                    side_effect=[
+                        (root / "bundle", root / "run"),
+                        c.Invalid("guard"),
+                        c.Invalid("guard"),
+                    ],
+                ),
+                patch.object(c, "correction_ledger_path", return_value=ledger_path),
+                patch("isolation.OwnedNamespace", return_value=namespace),
+            ):
+                self.assertEqual(runner.main(), 2)
+            namespace.terminate.assert_called_once()
+            retained = c.mapping(c.strict_json(ledger_path.read_bytes()))
+            self.assertTrue(retained["blocked"])
+
+    def test_directory_sync_failure_during_admission_and_completion(self) -> None:
+        from collections.abc import Callable
+        from unittest.mock import patch
+
+        import contract as c
+        from isolation import write_private
+
+        for phase in ("admission", "completion"):
+            with self.subTest(phase=phase), tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                path = self.fixture(root)
+                ledger = c.BudgetLedger(path)
+                if phase == "completion":
+                    ledger.reserve("unit-run", root / "run", {})
+                    (root / "run").mkdir(mode=0o700)
+                    write_private(root / "run/run.json", b"{}")
+                    write_private(root / "run/summary.json", b"{}")
+                original_sync = c.sync_directory
+
+                def fail_budget_directory(
+                    directory: Path,
+                    budget_directory: Path = root,
+                    sync: Callable[[Path], None] = original_sync,
+                ) -> None:
+                    if directory == budget_directory:
+                        raise OSError("synthetic directory sync failure")
+                    sync(directory)
+
+                with (
+                    patch.object(
+                        c, "sync_directory", side_effect=fail_budget_directory
+                    ),
+                    self.assertRaises(OSError),
+                ):
+                    if phase == "admission":
+                        ledger.reserve("unit-run", root / "run", {})
+                    else:
+                        ledger.complete({name: 0 for name in c.TASK_CAPACITY})
+                assert ledger.current is not None
+                self.assertFalse(ledger.current["counts_complete"])
+                self.assertEqual(ledger.current["reserved"], c.TASK_CAPACITY)
+                self.assertEqual(
+                    ledger.current["conservative_consumption"], c.TASK_CAPACITY
+                )
+                ledger.close()
+                with self.assertRaises(c.Invalid):
+                    c.BudgetLedger(path)
+
+    def test_prelaunch_validation_failure_has_honest_lifetime(self) -> None:
+        import contract as c
+        from isolation import OwnedNamespace
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            namespace = OwnedNamespace(root, root, root, {})
+            with self.assertRaises(c.Invalid):
+                namespace.start()
+            lifetime = namespace.terminate()
+            namespace.close_pipes()
+            self.assertTrue(lifetime["not_started"])
+            self.assertTrue(lifetime["reap_complete"])
+            self.assertIsNone(lifetime["bwrap_exit"])
+
+
 class JournalTests(unittest.TestCase):
+    """Producer records and delivery integrity remain independently checked."""
+
     def journal_bytes(self) -> bytes:
         from isolation import Journal
 

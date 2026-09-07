@@ -32,7 +32,6 @@ def _load_fixed_sources() -> None:
 
 
 def main() -> int:
-    import fcntl
     import selectors
     import time
     from typing import cast
@@ -95,71 +94,20 @@ def main() -> int:
         "qualified_interpreter",
     )
     os.umask(0o077)
-    # This is the current task's retained aggregate ledger, not a per-run allowance.
-    ledger_path = (
-        bundle.parent / "gmi-auth0-p0-blackbox-qualification/native-budget.json"
-    )
-    require(
-        ledger_path.is_file()
-        and not ledger_path.is_symlink()
-        and ledger_path.stat().st_uid == os.getuid(),
-        "task_budget_ledger_required",
-    )
-    ledger_file = ledger_path.open("r+b")
-    fcntl.flock(ledger_file.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-    ledger = mapping(
-        strict_json(ledger_file.read()), ("baseline", "counts", "blocked", "runs")
-    )
-    require(
-        ledger["baseline"] == BASELINE and ledger["blocked"] is False,
-        "task_budget_closed",
-    )
-    aggregate = mapping(
-        ledger["counts"],
-        (
-            "received",
-            "tls_connections",
-            "tls_failures",
-            "effects",
-            "additional_received",
-            "reconciliations",
-            "plugin_connections",
-        ),
-    )
-    for value in aggregate.values():
-        integer(value)
-    extension_path = ledger_path.with_name("approved-final-effect-extension.json")
-    require(
-        extension_path.is_file()
-        and not extension_path.is_symlink()
-        and extension_path.stat().st_uid == os.getuid()
-        and extension_path.stat().st_mode & 0o077 == 0,
-        "task_effect_extension_owner",
-    )
-    require(
-        sha256(extension_path.read_bytes())
-        == "77bd04d757c7a1ef3b37c19134842090ee38802210b9bf8035ab4c1823d7e7ea",
-        "task_effect_extension_identity",
-    )
-    task_effect_ceiling = 9  # Explicit task-only extension; each suite remains <=3.
-    require(
-        integer(aggregate["effects"]) + 3 <= task_effect_ceiling,
-        "task_effect_budget_exhausted",
-    )
-    # Retain historical calls; the contract's IPC ceiling applies per suite.
-    initial_plugin_connections = integer(aggregate["plugin_connections"])
+    # The OS account owns one fixed grant, independent of bundle/evidence roots.
+    from contract import BudgetLedger, correction_ledger_path
 
-    def save_budget() -> None:
-        ledger_file.seek(0)
-        ledger_file.write(encode(ledger))
-        ledger_file.truncate()
-        ledger_file.flush()
-        os.fsync(ledger_file.fileno())
-
-    evidence.mkdir(mode=0o700)
+    budget = BudgetLedger(correction_ledger_path())
+    aggregate = budget.counts
+    task_effect_ceiling = 3
+    reconciled_counts: Record = {name: 0 for name in aggregate}
     run_id = "run-" + os.urandom(12).hex()
-    sequence(ledger["runs"]).append(run_id)
-    save_budget()
+    try:
+        budget.reserve(run_id, evidence, hashes)
+        evidence.mkdir(mode=0o700)
+    except BaseException:
+        budget.close()
+        raise
     write_private(
         evidence / "custody.json",
         encode(
@@ -189,6 +137,8 @@ def main() -> int:
         case_root.mkdir(mode=0o700)
         (case_root / "inputs").mkdir(mode=0o700)
         (case_root / "outputs").mkdir(mode=0o700)
+        (case_root / "outputs/tmp").mkdir(mode=0o700)
+        (case_root / "outputs/shm").mkdir(mode=0o700)
         write_private(case_root / "inputs/hosts", b"127.0.0.1 localhost\n")
         write_private(
             case_root / "inputs/resolv.conf", b"# No DNS service in this namespace.\n"
@@ -258,35 +208,13 @@ def main() -> int:
                         fault_seen = True
                         continue
                     event = validate_event(strict_json(line))
-                    delivered.append(event)
                     output.write(line + b"\n")
                     output.flush()
                     os.fsync(output.fileno())
+                    if not budget.observe(event):
+                        continue
+                    delivered.append(event)
                     kind = string(event["kind"])
-                    field = {
-                        "ingress_start": "received",
-                        "connection_accepted": "tls_connections",
-                        "effect_committed": "effects",
-                        "reservation_used": "reconciliations",
-                        "ipc_open": "plugin_connections",
-                    }.get(kind)
-                    if kind == "tls_end" and event["result"] == "failure":
-                        field = "tls_failures"
-                    if field is not None:
-                        aggregate[field] = integer(aggregate[field]) + 1
-                        save_budget()
-                        ceiling = {
-                            "received": 64,
-                            "tls_connections": 96,
-                            "tls_failures": 16,
-                            "effects": task_effect_ceiling,
-                            "reconciliations": 8,
-                            "plugin_connections": 64,
-                        }[field]
-                        used = integer(aggregate[field])
-                        if field == "plugin_connections":
-                            used -= initial_plugin_connections
-                        require(used <= ceiling, "aggregate_budget_exceeded")
                     command_value = event["command_id"]
                     if command_value is not None and admit:
                         command = string(command_value)
@@ -493,6 +421,60 @@ def main() -> int:
                 ),
                 "tls_counter_reconciliation",
             )
+            require(
+                values["additional_received"]
+                == sum(
+                    mapping(event)["kind"] == "ingress_rejected"
+                    for event in journal_events
+                ),
+                "additional_counter_reconciliation",
+            )
+        if expected_fault:
+            expected_code = "injected_" + string(instance.configuration["fault"])
+            fault_records = [
+                mapping(strict_json(line))
+                for line in (instance.evidence / "outer-faults.jsonl")
+                .read_bytes()
+                .splitlines()
+            ]
+            require(
+                fault_records == [{"fault": expected_code}]
+                and instance.configuration["case_id"] == "Q4"
+                and instance.configuration["mode"] == "fault"
+                and result["provider_ran"] is False
+                and all(value == 0 for value in mapping(result["counts"]).values())
+                and not any(
+                    mapping(event)["kind"]
+                    in (
+                        "ingress_start",
+                        "effect_committed",
+                        "connection_accepted",
+                        "ipc_open",
+                    )
+                    for event in delivered
+                ),
+                "expected_fault_scope_not_proven",
+            )
+        else:
+            fields = {
+                "received": "ingress_start",
+                "tls_connections": "connection_accepted",
+                "effects": "effect_committed",
+                "reconciliations": "reservation_used",
+                "additional_received": "ingress_rejected",
+                "plugin_connections": "ipc_open",
+            }
+            for field, event_kind in fields.items():
+                reconciled_counts[field] = integer(reconciled_counts[field]) + sum(
+                    mapping(event)["kind"] == event_kind for event in journal_events
+                )
+            reconciled_counts["tls_failures"] = integer(
+                reconciled_counts["tls_failures"]
+            ) + sum(
+                mapping(event)["kind"] == "tls_end"
+                and mapping(event)["result"] == "failure"
+                for event in journal_events
+            )
         canaries = {
             key: string(value)
             for key, value in mapping(
@@ -506,7 +488,21 @@ def main() -> int:
             instance.evidence / "outputs",
             {string(value) for value in sequence(result["required_artifacts"])},
             bundle,
+            unsafe_tmp=instance.configuration["case_id"] == "Q3",
         )
+        from artifact_scan import verify_input_inventory
+
+        final_artifacts.extend(
+            verify_input_inventory(
+                instance.evidence / "inputs", mapping(result["declared_inputs"])
+            )
+        )
+        if expected_fault:
+            require(
+                (instance.evidence / "outputs/tmp/abnormal-exit.txt").read_bytes()
+                == b"retained after injected exit\n",
+                "tmp_after_namespace_exit",
+            )
         for artifact in sorted(instance.evidence.iterdir()):
             if artifact.name not in ("inputs", "outputs"):
                 require(
@@ -685,25 +681,44 @@ def main() -> int:
         validate_run(run)
         write_private(evidence / "run.json", encode(run))
         write_private(evidence / "summary.json", encode(summary))
+        require(not owned, "budget_before_complete_reap")
+        budget.complete(reconciled_counts)
         print(encode(summary).decode("ascii"), end="")
         return 0
-    except (Failure, Invalid, OSError, ValueError, KeyError) as exc:
+    except (
+        Failure,
+        Invalid,
+        OSError,
+        ValueError,
+        KeyError,
+        RuntimeError,
+        TypeError,
+    ) as exc:
+        failure = exc
+        # Termination proves quiescence, never the absence of an undelivered effect.
+        try:
+            budget.quarantine()
+        except (OSError, Invalid):
+            failure = Invalid("budget_quarantine_incomplete")
         for instance in list(owned):
             try:
                 lifetime_records.append(instance.terminate())
                 instance.close_pipes()
             except (Invalid, OSError):
-                ledger["blocked"] = True
+                lifetime_records.append(
+                    {"all_owned_dead": None, "reap_complete": False}
+                )
+                failure = Invalid("termination_evidence_incomplete")
             owned.remove(instance)
         write_private(
             evidence / "failure.json",
             encode(
                 {
-                    "validity": "valid" if isinstance(exc, Failure) else "invalid",
-                    "omission": "fail" if isinstance(exc, Failure) else "blocked",
-                    "exit": 1 if isinstance(exc, Failure) else 2,
-                    "safe_code": str(exc)
-                    if isinstance(exc, (Invalid, Failure))
+                    "validity": "valid" if isinstance(failure, Failure) else "invalid",
+                    "omission": "fail" if isinstance(failure, Failure) else "blocked",
+                    "exit": 1 if isinstance(failure, Failure) else 2,
+                    "safe_code": str(failure)
+                    if isinstance(failure, (Invalid, Failure))
                     else "required_evidence_invalid",
                     "completed_cases": [cast(JSON, name) for name in sorted(results)],
                     "owned_lifetimes": lifetime_records,
@@ -712,15 +727,14 @@ def main() -> int:
                 }
             ),
         )
-        save_budget()
         print(
             "P0-BB Failed: valid omission/semantic failure."
-            if isinstance(exc, Failure)
+            if isinstance(failure, Failure)
             else "P0-BB Invalid: required native gate did not pass."
         )
-        return 1 if isinstance(exc, Failure) else 2
+        return 1 if isinstance(failure, Failure) else 2
     finally:
-        ledger_file.close()
+        budget.close()
 
 
 if __name__ == "__main__":

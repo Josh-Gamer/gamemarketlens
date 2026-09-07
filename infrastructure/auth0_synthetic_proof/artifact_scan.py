@@ -536,8 +536,12 @@ class Scanner:
             "completeness": "complete",
         }
 
-    def inventory(self, root: Path, required: set[str], bundle: Path) -> list[JSON]:
-        require(root.is_dir(), "missing_output_root")
+    def inventory(
+        self, root: Path, required: set[str], bundle: Path, *, unsafe_tmp: bool = False
+    ) -> list[JSON]:
+        require(root.is_dir() and not root.is_symlink(), "missing_output_root")
+        if unsafe_tmp:
+            require((root / "tmp/absolute-canary.txt").is_file(), "missing_tmp_control")
         for name in required:
             require((root / name).is_file(), "missing_required_artifact")
         metadata: list[JSON] = []
@@ -603,10 +607,21 @@ class Scanner:
                     stack.append(path)
                 else:
                     require(not info.st_mode & 0o077, "artifact_file_mode")
+                    normal_matches = set(self.matches)
                     artifact_record = self.artifact(path)
-                    artifact_record["expected"] = (
-                        str(path.relative_to(root)) in required
-                    )
+                    relative = str(path.relative_to(root))
+                    artifact_record["expected"] = relative in required
+                    if unsafe_tmp and relative == "tmp/absolute-canary.txt":
+                        expected_bytes = (
+                            self.canaries["old"] + " " + self.canaries["new"]
+                        ).encode("ascii")
+                        require(
+                            artifact_record["sha256"] == sha256(expected_bytes)
+                            and artifact_record["check"] == "match",
+                            "absolute_tmp_control",
+                        )
+                        artifact_record["logical_class"] = "declared_unsafe_tmp_control"
+                        self.matches = normal_matches
                     metadata.append(artifact_record)
         if "work/main.tf" in required:
             for name, logical_class in (
@@ -632,8 +647,58 @@ class Scanner:
         return metadata
 
 
+def verify_input_inventory(root: Path, declared: Record) -> list[JSON]:
+    """Input exemptions bind exact producer-created bytes, never a writable folder."""
+    from contract import digest, relative_path
+
+    require(root.is_dir() and not root.is_symlink(), "input_root")
+    actual: dict[str, Path] = {}
+    stack = [root]
+    while stack:
+        directory = stack.pop()
+        for path in directory.iterdir():
+            require(not path.is_symlink(), "input_link")
+            name = str(path.relative_to(root))
+            actual[name] = path
+            require(len(actual) <= 4096, "input_inventory_limit")
+            if path.is_dir():
+                stack.append(path)
+    require(set(actual) == set(declared), "unexpected_input_artifact")
+    metadata: list[JSON] = []
+    total = 0
+    for name, expected in declared.items():
+        relative_path(name)
+        path = actual[name]
+        info = path.lstat()
+        require(
+            info.st_uid == os.getuid() and info.st_mode & 0o077 == 0,
+            "input_mode_ownership",
+        )
+        if expected is None:
+            require(stat.S_ISDIR(info.st_mode), "input_directory_type")
+            continue
+        require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1, "input_file_type")
+        require(info.st_size <= 16777216, "input_file_limit")
+        total += info.st_size
+        require(total <= 134217728, "input_case_limit")
+        require(sha256(path.read_bytes()) == digest(expected), "declared_input_changed")
+        metadata.append(
+            {
+                "logical_class": "declared_input_identity",
+                "expected": True,
+                "exists": True,
+                "bytes": info.st_size,
+                "sha256": expected,
+                "format": "producer_owned_input",
+                "check": "clear",
+                "completeness": "complete",
+            }
+        )
+    return metadata
+
+
 def detector_controls(root: Path, canaries: dict[str, str]) -> list[JSON]:
-    """Retain H1-H4 originals and evaluate each format/encoding before engine use."""
+    """Qualify and retain every declared H1-H4 control before engine admission."""
     root.mkdir(mode=0o700)
     old = canaries["old"]
     new = canaries["new"]

@@ -42,6 +42,8 @@ PRODUCER_COVERAGE: dict[str, tuple[str, ...]] = {
         "tls_start",
         "tls_end",
         "ingress_start",
+        "ingress_rejected",
+        "reservation_used",
         "request_admitted",
         "request_completed",
         "effect_committed",
@@ -54,12 +56,30 @@ PRODUCER_COVERAGE: dict[str, tuple[str, ...]] = {
 }
 
 
+_DECLARED_INPUTS: Record = {}
+
+
+def remember_input(path: Path) -> None:
+    """Register an exact file produced by an owned helper, never by the engine."""
+    from contract import sha256
+
+    name = str(path.relative_to("/evidence/inputs"))
+    require(name not in _DECLARED_INPUTS and not path.is_symlink(), "duplicate_input")
+    _DECLARED_INPUTS[name] = None if path.is_dir() else sha256(path.read_bytes())
+
+
+def declared_inputs() -> Record:
+    return dict(_DECLARED_INPUTS)
+
+
 def write_private(path: Path, value: bytes) -> None:
     with path.open("xb") as output:
         os.chmod(path, 0o600)
         output.write(value)
         output.flush()
         os.fsync(output.fileno())
+    if path.is_relative_to("/evidence/inputs"):
+        remember_input(path)
 
 
 @dataclass
@@ -268,8 +288,12 @@ def namespace_policy(
         "/proc",
         "--dev",
         "/dev",
-        "--tmpfs",
+        "--bind",
+        str(evidence / "outputs/tmp"),
         "/tmp",
+        "--bind",
+        str(evidence / "outputs/shm"),
+        "/dev/shm",
     ]
     inventory = sequence(
         strict_json((bundle / "provenance/runtime-libraries.json").read_bytes())
@@ -289,6 +313,10 @@ def namespace_policy(
         "--ro-bind",
         str(evidence / "inputs/resolv.conf"),
         "/etc/resolv.conf",
+        "--remount-ro",
+        "/dev",
+        "--remount-ro",
+        "/",
         "--chdir",
         "/evidence",
         "/toolchain/python/bin/python3.13",
@@ -482,6 +510,25 @@ class OwnedNamespace:
     handles: list[BinaryIO] = field(default_factory=list)
 
     def start(self) -> None:
+        from contract import private_ancestors
+
+        private_ancestors(self.evidence)
+        for name in ("", "inputs", "outputs", "outputs/tmp", "outputs/shm"):
+            path = self.evidence / name
+            require(
+                path.is_dir()
+                and not path.is_symlink()
+                and path.stat().st_uid == os.getuid()
+                and path.stat().st_mode & 0o777 == 0o700,
+                "namespace_backing_identity",
+            )
+        require(
+            {path.name for path in (self.evidence / "outputs").iterdir()}
+            == {"tmp", "shm"}
+            and not any((self.evidence / "outputs/tmp").iterdir())
+            and not any((self.evidence / "outputs/shm").iterdir()),
+            "namespace_backing_not_fresh",
+        )
         enable_subreaper()
         control_r, self.control_fd = os.pipe()
         self.event_fd, event_w = os.pipe()
@@ -545,6 +592,16 @@ class OwnedNamespace:
                     continue
 
     def terminate(self) -> Record:
+        if not hasattr(self, "process"):
+            for output in self.handles:
+                output.close()
+            self.handles.clear()
+            return {
+                "bwrap_exit": None,
+                "not_started": True,
+                "all_owned_dead": True,
+                "reap_complete": True,
+            }
         self.census()
         for fd in self.known.values():
             try:
@@ -625,8 +682,10 @@ class OwnedNamespace:
         }
 
     def close_pipes(self) -> None:
-        for fd in (self.control_fd, self.event_fd, self.fault_fd, self.status_fd):
-            os.close(fd)
+        for name in ("control_fd", "event_fd", "fault_fd", "status_fd"):
+            fd = getattr(self, name, None)
+            if fd is not None:
+                os.close(fd)
 
 
 @dataclass

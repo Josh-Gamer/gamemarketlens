@@ -13,7 +13,19 @@ from typing import TypeAlias, cast
 
 JSON: TypeAlias = None | bool | int | float | str | list["JSON"] | dict[str, "JSON"]
 Record: TypeAlias = dict[str, JSON]
-BASELINE = "47df90bb51e63c1438c162ccfa81247a1f730467"
+BASELINE = "707699b9d8b96a20781926b1c558c34499f0558d"
+CORRECTION_GRANT = "p0bb-budget-artifact-closure-correction-20260907"
+CORRECTION_DIRECTORY = "gmi-auth0-p0bb-closure-correction"
+BUDGET_SCHEMA = "gmi_auth0_correction_budget_v1"
+TASK_CAPACITY = {
+    "received": 64,
+    "tls_connections": 96,
+    "tls_failures": 16,
+    "effects": 3,
+    "additional_received": 8,
+    "reconciliations": 8,
+    "plugin_connections": 64,
+}
 PROFILE = "p0_isolated_blackbox_v1"
 SUITE = "fresh-basic-blackbox"
 BUNDLE_SCHEMA = "gmi_auth0_synthetic_bundle_v1"
@@ -441,7 +453,285 @@ def check_environment(environment: dict[str, str]) -> None:
         )
 
 
+def sync_directory(path: Path) -> None:
+    descriptor = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        os.fsync(descriptor)
+    finally:
+        os.close(descriptor)
+
+
+def correction_ledger_path() -> Path:
+    import pwd
+
+    return (
+        Path(pwd.getpwuid(os.getuid()).pw_dir)
+        / CORRECTION_DIRECTORY
+        / "native-budget.json"
+    )
+
+
+def empty_correction_budget() -> Record:
+    """Explicit grant initialization; neither startup nor a new root creates credit."""
+    return {
+        "schema": BUDGET_SCHEMA,
+        "grant": CORRECTION_GRANT,
+        "baseline": BASELINE,
+        "capacity": dict(TASK_CAPACITY),
+        "blocked": False,
+        "runs": [],
+        "counts": {name: 0 for name in TASK_CAPACITY},
+    }
+
+
+class BudgetLedger:
+    """One stable lock inode; atomic snapshots; incomplete runs forbid admission."""
+
+    def __init__(self, path: Path) -> None:
+        import fcntl
+
+        private_ancestors(path.parent)
+        require(path.parent.stat().st_mode & 0o077 == 0, "budget_directory_mode")
+        self.path = path
+        self.pending = path.with_name("native-budget.pending")
+        lock_path = path.with_name("native-budget.lock")
+        self.lock_fd = os.open(lock_path, os.O_RDWR | os.O_NOFOLLOW)
+        self.current: Record | None = None
+        self.seen: dict[tuple[str, str, str, int], str] = {}
+        try:
+            info = os.fstat(self.lock_fd)
+            require(
+                stat.S_ISREG(info.st_mode)
+                and info.st_nlink == 1
+                and info.st_uid == os.getuid()
+                and info.st_mode & 0o077 == 0
+                and os.path.samestat(info, lock_path.lstat()),
+                "budget_lock_identity",
+            )
+            fcntl.flock(self.lock_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            require(
+                not self.pending.exists() and not self.pending.is_symlink(),
+                "budget_interrupted_write",
+            )
+            info = path.lstat()
+            require(
+                stat.S_ISREG(info.st_mode)
+                and info.st_nlink == 1
+                and info.st_uid == os.getuid()
+                and info.st_mode & 0o077 == 0,
+                "budget_file_identity",
+            )
+            self.value = mapping(
+                strict_json(path.read_bytes()),
+                (
+                    "schema",
+                    "grant",
+                    "baseline",
+                    "capacity",
+                    "blocked",
+                    "runs",
+                    "counts",
+                ),
+            )
+            require(
+                self.value["schema"] == BUDGET_SCHEMA
+                and self.value["grant"] == CORRECTION_GRANT
+                and self.value["baseline"] == BASELINE
+                and self.value["capacity"] == TASK_CAPACITY,
+                "budget_grant_identity",
+            )
+            self.counts = mapping(self.value["counts"], tuple(TASK_CAPACITY))
+            for count in self.counts.values():
+                integer(count)
+            require(self.value["blocked"] is False, "task_budget_closed")
+            totals: Record = {name: 0 for name in TASK_CAPACITY}
+            for raw in sequence(self.value["runs"]):
+                row = mapping(raw)
+                require(
+                    row.get("status") == "verified_complete"
+                    and row.get("counts_complete") is True
+                    and row.get("unknown_totals") == [],
+                    "budget_incomplete_run",
+                )
+                require(
+                    row.get("grant") == CORRECTION_GRANT
+                    and row.get("baseline") == BASELINE,
+                    "budget_run_identity",
+                )
+                observed = mapping(row.get("observed"), tuple(TASK_CAPACITY))
+                reserved = mapping(row.get("reserved"), tuple(TASK_CAPACITY))
+                for name in TASK_CAPACITY:
+                    require(
+                        integer(reserved[name]) == 0, "budget_unsettled_reservation"
+                    )
+                    totals[name] = integer(totals[name]) + integer(observed[name])
+                for value in mapping(
+                    row.get("final_evidence"), ("run.json", "summary.json")
+                ).values():
+                    digest(value)
+            require(totals == self.counts, "budget_history_counts")
+        except BaseException:
+            os.close(self.lock_fd)
+            raise
+
+    def save(self) -> None:
+        descriptor = os.open(
+            self.pending, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600
+        )
+        with os.fdopen(descriptor, "wb") as stream:
+            raw = encode(self.value)
+            require(stream.write(raw) == len(raw), "budget_short_write")
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(self.pending, self.path)
+        sync_directory(self.path.parent)
+
+    def reserve(self, run_id: str, evidence: Path, hashes: Record) -> None:
+        require(self.current is None, "budget_run_already_reserved")
+        # This correction authorizes one admitted suite, never automatic retries.
+        require(not sequence(self.value["runs"]), "task_grant_already_used")
+        require(not evidence.exists(), "budget_evidence_must_be_new")
+        for name, capacity in TASK_CAPACITY.items():
+            # IPC is a suite ceiling; all other ceilings belong to this grant.
+            used = 0 if name == "plugin_connections" else integer(self.counts[name])
+            require(used + capacity <= capacity, "task_budget_exhausted")
+        row: Record = {
+            "grant": CORRECTION_GRANT,
+            "baseline": BASELINE,
+            "run": run_id,
+            "evidence_root": str(evidence),
+            "source_hashes": hashes,
+            "status": "in_flight",
+            "counts_complete": False,
+            "reserved": dict(TASK_CAPACITY),
+            "observed": {name: 0 for name in TASK_CAPACITY},
+            "conservative_consumption": {
+                name: integer(self.counts[name]) + capacity
+                for name, capacity in TASK_CAPACITY.items()
+            },
+            "unknown_totals": list(TASK_CAPACITY),
+            "final_evidence": None,
+        }
+        sequence(self.value["runs"]).append(row)
+        self.current = row
+        self.save()  # No child may start until this durable reservation succeeds.
+
+    def observe(self, raw: JSON) -> bool:
+        require(self.current is not None, "budget_without_reservation")
+        assert self.current is not None
+        event = validate_event(raw)
+        require(event["run_id"] == self.current["run"], "budget_event_run")
+        key = (
+            string(event["case_id"]),
+            string(event["producer_id"]),
+            string(event["producer_epoch"]),
+            integer(event["seq"], 1),
+        )
+        fingerprint = sha256(encode(event))
+        if key in self.seen:
+            require(self.seen[key] == fingerprint, "budget_conflicting_delivery")
+            return False
+        self.seen[key] = fingerprint
+        kind = string(event["kind"])
+        name = {
+            "ingress_start": "received",
+            "connection_accepted": "tls_connections",
+            "effect_committed": "effects",
+            "reservation_used": "reconciliations",
+            "ingress_rejected": "additional_received",
+            "ipc_open": "plugin_connections",
+        }.get(kind)
+        if kind == "tls_end" and event["result"] == "failure":
+            name = "tls_failures"
+        if name is not None:
+            require(
+                event["producer_id"]
+                == ("supervisor" if name == "plugin_connections" else "server"),
+                "budget_event_owner",
+            )
+            observed = mapping(self.current["observed"])
+            observed[name] = integer(observed[name]) + 1
+            self.counts[name] = integer(self.counts[name]) + 1
+            consumption = mapping(self.current["conservative_consumption"])
+            consumption[name] = max(
+                integer(consumption[name]), integer(self.counts[name])
+            )
+            self.save()
+            require(
+                integer(observed[name]) <= TASK_CAPACITY[name],
+                "aggregate_budget_exceeded",
+            )
+        return True
+
+    def quarantine(self) -> None:
+        self.value["blocked"] = True
+        if self.current is not None:
+            self.current["status"] = "quarantined"
+        self.save()
+
+    def complete(self, observed: Record) -> None:
+        require(self.current is not None, "budget_without_reservation")
+        assert self.current is not None
+        require(self.current["observed"] == observed, "budget_final_reconciliation")
+        evidence = Path(string(self.current["evidence_root"]))
+        final: Record = {}
+        # The full run is already quiescent, reconciled and scanned by its owner.
+        # Sync originals and containing directories before publishing completion.
+        for directory, subdirs, files in os.walk(evidence, followlinks=False):
+            parent = Path(directory)
+            for name in files:
+                path = parent / name
+                if path.is_symlink():
+                    continue  # Only the scanner's exact read-only mirror exception.
+                descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+                try:
+                    os.fsync(descriptor)
+                finally:
+                    os.close(descriptor)
+            for name in subdirs:
+                if not (parent / name).is_symlink():
+                    sync_directory(parent / name)
+            sync_directory(parent)
+        for name in ("run.json", "summary.json"):
+            final[name] = sha256((evidence / name).read_bytes())
+        retained_consumption = dict(mapping(self.current["conservative_consumption"]))
+        self.current.update(
+            {
+                # All required originals exist before the completion snapshot.
+                "status": "verified_complete",
+                "counts_complete": True,
+                "unknown_totals": [],
+                "final_evidence": final,
+                "reserved": {name: 0 for name in TASK_CAPACITY},
+                "conservative_consumption": dict(self.counts),
+            }
+        )
+        try:
+            self.save()
+        except BaseException:
+            self.current.update(
+                {
+                    "status": "quarantined",
+                    "counts_complete": False,
+                    "reserved": dict(TASK_CAPACITY),
+                    "unknown_totals": list(TASK_CAPACITY),
+                    "conservative_consumption": retained_consumption,
+                    "final_evidence": None,
+                }
+            )
+            self.value["blocked"] = True
+            try:
+                self.save()
+            except (OSError, Invalid):
+                pass  # Pending or historical admission still forbids another suite.
+            raise
+
+    def close(self) -> None:
+        os.close(self.lock_fd)
+
+
 def validate_bundle(root: Path) -> tuple[Record, str]:
+    """Check the exact previously qualified, immutable bundle."""
     private_ancestors(root)
     raw = (root / "bundle.json").read_bytes()
     require(sha256(raw) == QUALIFIED_BUNDLE_HASH, "unqualified_bundle_identity")

@@ -5,9 +5,157 @@ This independently tested implementation targets the
 Sections 1, 2, 3.0, 4, applicable Section 5, 6, and 7/7.1. The descriptive
 P0-BB name has no successor phase number. The tool imports no GMI application.
 
-## Authority and acceptance status
+## Bounded closure correction — 2026-09-07
 
-Approved baseline B is
+The approved correction starts at pushed main
+`707699b9d8b96a20781926b1c558c34499f0558d` (tree
+`15eee42ded12fad18463d1f81d1c1994a34f01b2`, sole parent
+`ebab75e9d59e841ae1b6941aa5fa08fb22054d24`). Independent source review
+verified the predecessor delivery and identified two implementation gaps before
+closure; it established neither an actual secret leak nor a historical budget
+overrun. The user confirmed all reported prior approvals: existing WSL2 and
+task-local preparation, investigations/additional trials, narrow owned tracing,
+the exact mirror-link exception and effects 3 -> 6 -> 9. That confirmation does
+not claim a web reviewer reran historical commands. No prior private evidence,
+authorization records or logs are reread to reconstruct that confirmation.
+
+F1 was reproduced: an unexpected start/capture failure followed by successful
+termination left the former ledger unblocked. A separate synthetic regression
+persists an effect original and its journal record, then fails outer delivery;
+outer observed effects remain zero while the durable effect exists. Termination
+alone cannot settle that uncertainty. The correction reserves capacity durably
+before any namespace starts. The internal
+`gmi_auth0_correction_budget_v1` snapshot binds grant, B, exact source hashes,
+run, evidence root, reserved capacity, observed counts, conservative consumption,
+unknown totals and completion state. A stable separate lock inode provides
+flock exclusion across atomic JSON replacements. Exclusive pending files,
+complete writes, flush/fsync, rename and directory fsync are mandatory;
+pending/torn/in-flight/quarantined records refuse further admission.
+
+The independent grant is
+`p0bb-budget-artifact-closure-correction-20260907`. Its fixed location is the
+OS account's home (resolved through pwd, not an environment override), under
+`gmi-auth0-p0bb-closure-correction/native-budget.json`, with sibling
+`native-budget.lock` and temporary `native-budget.pending`. The private
+directory and initial zero ledger/lock are explicitly provisioned once for this
+approved task; the CLI never initializes a missing grant or reads arbitrary
+authorization files. Hashes bind identity, not approval. One admitted suite is
+allowed; changing evidence root, bundle root or process cannot create a retry.
+The old 9/9 effects remain consumed and its ledger is neither read nor modified.
+No old effect-extension file supplies this grant.
+
+| Correction owner | Reservation / ceiling |
+| --- | --- |
+| Server ingress, including rejected partial arrivals | 64 received |
+| Server accepted connections / TLS terminal failures | 96 / 16 |
+| Durable server effects | 3 |
+| Server additional arrivals / reservation-linked reconciliation | 8 / 8 |
+| Supervisor plugin connections | 64 per suite |
+
+Extra receipts are recorded at the first decrypted byte beyond the fixed six,
+before framing can fail. Reconciliation remains unused by the closed native
+sequence; offline journal comparison is not a request. Identical event delivery
+is charged once; distinct sequence identities are distinct observations.
+Incomplete evidence retains the full reservation and unknown totals, separately
+from delivered exact counts. Unexpected exceptions quarantine even after
+successful reap. A pre-spawn rejection is recorded as not started; uncertain
+termination is Invalid. Finalization requires complete event/original/count
+agreement, all owned processes dead/reaped, finished scanning and durable
+run/summary evidence before verified_complete. Only then are reservations zero
+and consumption equal to exact observed counts. No automated recovery/replay,
+credit renewal or provider retry is implemented.
+
+F2 was reproduced in the old namespace policy's independent tmpfs. The parent
+now creates fresh private outputs/tmp and outputs/shm before launch. Namespace
+/tmp binds to /evidence/outputs/tmp; /dev/shm binds to outputs/shm. Absolute
+writes and TMPDIR writes share the retained canonical backing. Q0 checks inode
+identity, permissions and absolute-path writes; Q3 owns one predeclared unsafe
+absolute-/tmp canary control; Q4 retains an ordinary /tmp original through
+abnormal termination. Scanning after namespace death visits canonical backing
+once, without hash-based deduplication of distinct files.
+
+| Ordinary writable surface | Owner and final treatment |
+| --- | --- |
+| outputs/work, home, tfdata, tmp, shm, capture and journals | Worker/engine/producer originals; complete canonical output inventory |
+| /tmp and /dev/shm aliases | Same owned tmp/shm backing, not additional inventories |
+| inputs (synthetic values, trust material, corpus and fixed helper inputs) | Exact producer-declared path/hash registry, verified in worker and outer owner; unknown additions/changes/links Invalid |
+| Evidence-root outer capture/result files | Outer scanner; no filename-only input exemption |
+| /, /etc, /usr and ordinary /dev entries | Read-only mounts; Q0 rejects ordinary file creation; proc/dev kernel endpoints retain their existing narrow roles |
+
+Declared input metadata proves producer identity, not secret omission. Legal
+synthetic input canaries are not reported as leaks. Only the exact Q3 temporary
+positive control receives its predeclared unsafe classification; a same-content
+normal Q1/Q2 file still fails. Unknown format, size, links, permissions and
+inventory gaps remain Invalid. This scope covers retained ordinary artifacts,
+not deleted historical files or arbitrary process memory.
+
+The existing bubblewrap advisory disclosure below remains applicable. The
+changed setup uses validated fresh empty task-owned backing, fixed destinations
+and the closed read-only bundle; no attacker-controlled setup symlink is added.
+The sole provider-mirror link remains the separately approved exact exception.
+
+Both red regressions were followed by synthetic failure/duplicate/persistence/
+crash/reopen/finalization and artifact controls in the two existing test owners.
+A standalone real Q3 namespace, before any provider execution, passed 44 corpus
+controls and detected the retained absolute-/tmp positive after complete reap,
+with zero API/TLS/effects. Unit helper exits/SIGKILL exercise real process
+boundaries without Terraform or a network server. Test-fixture counts are not
+native grant consumption.
+
+### Correction acceptance on the final execution bytes
+
+All eight Python files passed format/lint/strict mypy; complete discovery passed
+55 tests in 1.221 seconds. Initial F1/F2 red regressions, a corrected invalid-
+encoding test fixture and intermediate lint findings are separate development
+observations, not failed provider runs or omitted gates. No tests were skipped
+or assertions/deadlines weakened. Existing qualified Python 3.13.15,
+cryptography 50.0.1, bubblewrap 0.11.0, Terraform 1.15.9, provider 1.56.0,
+Ruff 0.16.6 and mypy 1.19.1 were reused. The existing manifest's 1,195 entries
+and exact executable/runtime hashes were revalidated; package acquisition was
+zero. No new executor, host-policy change or dependency upgrade occurred.
+
+The correction's first and only public execution returned **0 in 47.168 seconds**
+with zero stderr bytes. Nine suite namespaces were identified, dead and reaped;
+the earlier standalone Q3 adds one no-provider namespace, for ten actual owned
+native namespaces in this correction. No unexpected apply failure or automatic
+retry occurred; Q2 retains its required certificate-rejection exit.
+
+| Case | Actual correction acceptance |
+| --- | --- |
+| Q0 | Control Pass: source/bundle/isolation/egress/IPC/readiness/guards; persistent tmp/shm identities, private modes and denied unscanned ordinary writes; complete reap |
+| Q1 | Valid/omission Pass: ten fixed commands; plan 2, apply 0; six server receipts and three durable effects; complete normal originals clear |
+| Q2 | Valid/control/omission Pass: plan 2, apply 1 specifically for untrusted certificate rejection before the unchanged 15-second cutoff; four TLS failures, zero HTTP/effects; conditional show-state/output both ran |
+| Q3 | Control Pass: 44 corpus controls before Q2/Q1, plus the declared absolute-/tmp positive; final acceptance includes real Q1/Q2 engine originals |
+| Q4 | Four outer controls Pass: each expected target remains Invalid/2, zero provider; exact injected fault, stubborn descendant SIGKILL, full reap and retained abnormal-exit /tmp original |
+
+The final native grant has exact received 6/64, TLS connections 5/96, TLS
+failures 4/16, effects 3/3, additional received 0/8, reconciliation 0/8 and
+plugin connections 21/64. The ledger is verified_complete with counts_complete
+true, every reservation zero, conservative consumption equal to those exact
+counts and no unknown required budget totals. Client attempts/retries/redirects/
+internal stages still remain null/not_observed_by_design; client_gate remains
+not_claimed. These client unknowns are not budget unknowns or zero retries.
+
+Final metadata has 351 entries and eight explicit optional absences, totaling
+2,881,773 bytes: 195 entries / 183,118 bytes are declared-input identity checks;
+the remaining 156 entries / 2,698,655 bytes cover outputs and outer artifacts.
+There is one explicitly declared Q3 /tmp positive match and zero normal-output
+matches. All nine namespace tmp/shm backing pairs remain; all four Q4 abnormal-
+exit files remain after namespace termination. File/dir private modes pass.
+The exact eight Python files, HCL and lock match the accepted run and material
+candidate; run/summary hashes match final ledger evidence. This non-executable
+README was updated after acceptance; both README hashes are retained privately.
+
+The old fourteen public executions remain twelve Invalid/2 and two exit0,
+including the fourteenth's 45.872-second / 41-test record and historical
+18/15/12/9 received/TLS/TLS-failure/effect totals. They are not rerun or relabelled
+as correction acceptance, and their 9/9 effects cannot be reused.
+No independent post-delivery closure, strict-P0 Pass, P1 readiness or successor
+phase is claimed. Stop for independent closure/readiness review after delivery.
+
+## Historical implementation authority and acceptance
+
+The predecessor's approved baseline B was
 `47df90bb51e63c1438c162ccfa81247a1f730467`, tree
 `83b7a9aac0d02f08d526d6c93b1b5f4dd5e3db1d`, sole parent
 `95d2ff0559e087a6aeb26869edfbac061966ed72`.
@@ -41,7 +189,7 @@ The fourteenth execution accepted the final runtime bytes after both repairs.
 
 The user explicitly extended task effects from three to six, then six to nine.
 Both authorization records and the cumulative ledger are retained; the final
-grant is hash-checked before startup. Nine effects have now been consumed.
+grant was hash-checked before historical startup. Nine effects were consumed.
 Each suite retains its three-effect ceiling and all other budgets are unchanged.
 Material/status delivery facts belong to PROJECT_HANDOFF.md and
 [the milestone history](../../docs/history/milestone_history.md), after verified
@@ -173,7 +321,8 @@ filesystem mirror has no direct installation, plugin cache or network fallback.
 
 Isolation uses nonzero unprivileged user/mount/PID/network/IPC/UTS namespaces,
 zero capabilities, NoNewPrivs and bubblewrap's PID-1 reaper. Only fixed read-only
-toolchain/source, the task evidence root and private proc/dev/tmp are mounted.
+toolchain/source, the task evidence root and private proc/dev are mounted;
+/tmp and /dev/shm now use the correction's persistent outputs backing.
 The synthetic HTTPS listener owns a kernel-assigned 127.0.0.1 port inside the
 namespace. Task CA/IP-SAN trust is process-scoped; certificate verification stays
 enabled. The outer owner supervises deadlines and complete namespace termination.

@@ -1,6 +1,18 @@
 # Auth0 Synthetic Real-Provider Secret/State Omission Proof — Exact Contract Freeze
 
-Decision date: 2026-09-06. Classification: approved docs-only implementation /
+Current implementation relationship (2026-09-07): the historical planning
+decisions below remain their original records. P0-BB subsequently shipped in
+`ebab75e9d59e841ae1b6941aa5fa08fb22054d24`, followed by status
+`707699b9d8b96a20781926b1c558c34499f0558d`. The separately approved
+**P0-BB Bounded Closure Correction — Crash-Safe Budget Admission and Persistent
+/tmp Artifact Coverage** starts at that latter B and changes only the internal
+budget lifecycle and retained ordinary-artifact coverage described below.
+The [implementation README](../infrastructure/auth0_synthetic_proof/README.md)
+owns historical and correction execution results. The user confirms the
+predecessor's reported additional approvals; this is not a web rerun, a new
+evidence-scope rebaseline, strict-P0 closure, P1 approval or successor phase.
+
+Original decision date: 2026-09-06. Classification: approved docs-only implementation /
 planning-only contract freeze; zero product runtime implementation, proof
 execution or real provider-resource mutation. Not Release-qualified. This is a
 descriptive work package, with no successor phase number and no G17Y correction.
@@ -243,7 +255,12 @@ and its termination; killing a shell/process group alone is insufficient.
 
 The mount policy creates a fresh root, read-only qualified executable/library
 bundle at /toolchain, read-only exact proof source at /proof, and one new writable
-evidence root at /evidence, with private /proc, minimal /dev and tmpfs /tmp.
+evidence root at /evidence, with private /proc and minimal /dev. The approved
+closure correction replaces independent tmpfs /tmp with fresh persistent
+/evidence/outputs/tmp backing; /dev/shm likewise binds outputs/shm. Ordinary
+root/dev mount directories are read-only. The parent validates fresh empty
+task-owned 0700 backing before launch; Q0 qualifies aliases and denied ordinary
+writes outside the retained surfaces. No host/shared /tmp is mounted.
 Do not bind host /, home, runtime sockets, credentials, Docker, SSH agent, DBus,
 user CLI config, caches or repository runtime data. Use task-only hosts/resolver
 files with no DNS service; literal-IP endpoints require no lookup. Do not alter
@@ -385,6 +402,46 @@ and no host-home/runtime-socket/credential mounts remain mandatory. Actual
 containment supports no successful real-service communication, not observation
 of all blocked internal attempts. Unverifiable isolation/journal/capture/reap
 cannot pass P0-BB.
+
+### 3.0.1 Approved closure correction: durable grant admission
+
+The internal correction grant is
+`p0bb-budget-artifact-closure-correction-20260907`, bound to B
+`707699b9d8b96a20781926b1c558c34499f0558d`. Its fixed private ledger is
+`gmi-auth0-p0bb-closure-correction/native-budget.json` under the OS-account
+home resolved by pwd, outside the repository and immutable bundle. A separate
+stable lock inode owns flock; exclusive pending snapshots use full writes,
+flush/fsync, atomic replacement and containing-directory fsync. Missing,
+malformed, torn/pending, quarantined or incomplete history rejects admission.
+The authorized custodian/task explicitly initializes this new grant once;
+the unchanged public CLI cannot initialize or select an authorization file.
+A self-declared hash is an identity check, never an approval source.
+
+Before any namespace launch, persist run/grant/B/source hashes/evidence root,
+in-flight state, observed counts, reserved capacity, conservative consumption,
+unknown totals and completion flag. Reserve received 64, TLS 96, TLS failures
+16, additional received 8, reconciliation 8 and effects 3; IPC remains 64 per
+suite. Existing per-case and time limits are unchanged. Only one suite may be
+admitted under this correction; process/root changes never replenish it, even
+after verified completion. Old 9/9 effects, runs and ledger remain untouched.
+
+Outer delivered events and complete sealed producer originals must reconcile
+after quiescence. Exact duplicate delivery is charged once; distinct real events
+remain distinct. Server ingress owns received and additional arrivals (including
+the first byte of an extra malformed request); server connection/TLS/effect/
+reservation events own their counters; the supervisor owns IPC. Offline journal
+inspection is not network reconciliation. No missing event implies zero.
+Unexpected failure retains reservation/unknown state and blocks future
+provider execution even after successful termination. No automatic repair,
+replay, new CLI, backend or daemon is authorized.
+
+Only all applicable artifact, event, count, exit and owned-lifetime gates plus
+durable final run/summary originals permit verified_complete and release of
+reservations into exact consumption. Failed persistence is Invalid; the earlier
+reservation/pending/history prevents readmission. Q3/Q4 predefined no-provider
+controls retain their target Invalid semantics; only the exact expected fault,
+zero-provider scope, retained originals and full reap permit outer control Pass.
+Unexpected failures cannot be reclassified as controls.
 
 ### 3.1 Effective request and retry owners — retained strict-P0 contract
 
@@ -777,6 +834,30 @@ artifact size/hash/completeness, outcomes and limits only. No raw canary request
 state, plan, log, private path/SID/account or opaque support/session identifier.
 Process lifetime, access and termination can be verified; secure erasure of
 Python/Go/OS memory is not claimed.
+
+### 4.1 Approved closure correction: ordinary writable backing
+
+The worker's /tmp alias and TMPDIR share persistent outputs/tmp; /dev/shm shares
+outputs/shm. Scan their canonical backing after namespace termination, once per
+actual file, without skipping distinct same-hash files. Retain absolute-/tmp
+Q0 clean writes, the separate Q3 declared positive and Q4 abnormal-exit originals.
+The remaining work/home/tfdata/capture/journal and outer evidence files retain
+their existing output owners and bounds. Root/etc/usr and ordinary dev entries
+are read-only; proc/dev kernel interfaces retain their existing narrow roles.
+
+Synthetic inputs, trust material, fixed helper inputs and unsafe corpus use an
+exact producer-declared path/hash registry checked inside and outside the
+namespace. Input identity is separate from omission; legal input canaries do not
+fail the engine-output gate. Unknown additions, changed bytes, symlinks/hardlinks,
+bad permissions, size/format failures and incomplete inventories reject.
+Only the exact predeclared Q3 no-provider /tmp positive may be classified unsafe;
+the same bytes in normal Q1/Q2 outputs fail. No unknown engine file becomes an
+input or unsafe control after discovery. The exact separately approved
+read-only provider-mirror link remains the sole link exception.
+
+This implements the existing ALL scope for retained ordinary writable
+artifacts. It does not recover already deleted files, scan all memory, change
+the 34-row responsibility matrix or accept a new evidence-scope reduction.
 
 ## 5. Complete proof matrix and ownership
 

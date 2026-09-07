@@ -252,8 +252,26 @@ def run_case(configuration: Record) -> int:
     root = Path("/evidence")
     inputs = root / "inputs"
     outputs = root / "outputs"
-    for name in ("work", "home", "tmp", "tfdata", "capture", "journals"):
+    from artifact_scan import verify_input_inventory
+    from isolation import declared_inputs, remember_input
+
+    for name in ("work", "home", "tfdata", "capture", "journals"):
         (outputs / name).mkdir(mode=0o700)
+    for alias, name in (("/tmp", "tmp"), ("/dev/shm", "shm")):
+        backing = outputs / name
+        require(
+            os.path.samestat(Path(alias).stat(), backing.stat())
+            and backing.stat().st_uid == os.getuid()
+            and backing.stat().st_mode & 0o777 == 0o700
+            and not backing.is_symlink(),
+            "persistent_tmp_identity",
+        )
+    for name, content in (
+        ("hosts", b"127.0.0.1 localhost\n"),
+        ("resolv.conf", b"# No DNS service in this namespace.\n"),
+    ):
+        require((inputs / name).read_bytes() == content, "initial_input_identity")
+        remember_input(inputs / name)
     signal.signal(signal.SIGTERM, _stop)
     identity = native_identity()
     write_private(inputs / "isolation.json", encode(identity))
@@ -309,6 +327,20 @@ def run_case(configuration: Record) -> int:
                 inputs / "unsafe-controls",
                 {"old": canaries["old"], "new": canaries["new"]},
             )
+            # This fixed no-provider Q3 file is declared unsafe before creation.
+            write_private(
+                Path("/tmp/absolute-canary.txt"),
+                (canaries["old"] + " " + canaries["new"]).encode("ascii"),
+            )
+            require(
+                os.path.samefile(
+                    "/tmp/absolute-canary.txt", outputs / "tmp/absolute-canary.txt"
+                ),
+                "absolute_tmp_backing",
+            )
+            remember_input(inputs / "unsafe-controls")
+            for artifact in (inputs / "unsafe-controls").iterdir():
+                remember_input(artifact)
             journals["scanner"].event(
                 "artifact_checked",
                 byte_count=sum(
@@ -323,11 +355,25 @@ def run_case(configuration: Record) -> int:
                     error = connection.connect_ex(("127.0.0.1", peer_port))
                     require(error != 0, "cross_namespace_peer_reachable")
                 require(not Path("/home").exists(), "outside_sentinel_visible")
-                probe = outputs / "tmp/write-probe.txt"
+                probe = Path("/tmp/write-probe.txt")
                 write_private(probe, b"task-owned write probe\n")
-                require(
-                    probe.read_bytes() == b"task-owned write probe\n", "write_probe"
+                write_private(
+                    Path("/dev/shm/write-probe.txt"), b"task-owned shared-memory file\n"
                 )
+                require(
+                    probe.read_bytes() == b"task-owned write probe\n"
+                    and os.path.samefile(probe, outputs / "tmp/write-probe.txt"),
+                    "write_probe",
+                )
+                for directory in ("/", "/etc", "/usr", "/dev"):
+                    try:
+                        write_private(
+                            Path(directory) / "unexpected-write-probe", b"probe"
+                        )
+                    except OSError:
+                        pass
+                    else:
+                        raise Invalid("unscanned_writable_directory")
                 try:
                     with Path("/toolchain/bin/terraform").open("ab"):
                         pass
@@ -369,8 +415,12 @@ def run_case(configuration: Record) -> int:
                     ready_record == {"pid": pid, "term_ignored": True},
                     "stubborn_identity",
                 )
+                remember_input(inputs / "stubborn-ready.json")
                 write_private(
                     inputs / "stubborn.json", encode({"pid": pid, "term_ignored": True})
+                )
+                write_private(
+                    Path("/tmp/abnormal-exit.txt"), b"retained after injected exit\n"
                 )
                 journals["supervisor"].ready("fault")
                 await_release("fault")
@@ -448,6 +498,7 @@ def run_case(configuration: Record) -> int:
                 )
                 write_private(inputs / "terraform.rc", cli.encode())
                 (inputs / "empty-cert-dir").mkdir(mode=0o700)
+                remember_input(inputs / "empty-cert-dir")
                 environment = {
                     "PATH": "/toolchain/bin",
                     "HOME": str(outputs / "home"),
@@ -636,8 +687,11 @@ def run_case(configuration: Record) -> int:
             except (Invalid, OSError):
                 result_exit = 2
         try:
+            verify_input_inventory(inputs, declared_inputs())
             scanner = Scanner(canaries)
-            artifacts = scanner.inventory(outputs, required, Path("/toolchain"))
+            artifacts = scanner.inventory(
+                outputs, required, Path("/toolchain"), unsafe_tmp=case == "Q3"
+            )
             if scanner.matches:
                 result_exit = 1 if result_exit == 0 else result_exit
                 findings.append("forbidden_canary_persistence")
@@ -663,6 +717,7 @@ def run_case(configuration: Record) -> int:
             "findings": findings,
             "artifacts": artifacts,
             "controls": controls,
+            "declared_inputs": declared_inputs(),
             "isolation": identity,
             "required_artifacts": [cast(JSON, name) for name in sorted(required)],
         }

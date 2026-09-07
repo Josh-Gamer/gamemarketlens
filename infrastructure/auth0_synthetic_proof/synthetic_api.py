@@ -296,7 +296,22 @@ class SyntheticAPI:
                         request=request_ref,
                         byte_count=1,
                     )
+                    if number > 6:
+                        self.counts["additional_received"] += 1
+                        self.journal.event(
+                            "ingress_rejected",
+                            "failure",
+                            code="rejected",
+                            connection=ref,
+                            request=request_ref,
+                        )
+                        require(
+                            self.counts["additional_received"] <= 3,
+                            "additional_received_budget",
+                        )
+                        raise Failure("extra_provider_receipt")
                     require(number <= 16, "http_received_budget")
+                    # Excess partial arrivals have already been recorded above.
                     header_deadline = time.monotonic() + 3
                     line = first + self.read_line(reader, secured, header_deadline)
                     headers = bytearray(line)
@@ -422,7 +437,18 @@ class SyntheticAPI:
     ) -> tuple[int, Record]:
         with self.lock:
             if self.step >= 6:
-                self._increment("additional_received", 3)
+                self.counts["additional_received"] += 1
+                self.journal.event(
+                    "ingress_rejected",
+                    "failure",
+                    code="rejected",
+                    connection=connection,
+                    request=request,
+                )
+                require(
+                    self.counts["additional_received"] <= 3,
+                    "additional_received_budget",
+                )
                 raise Failure("extra_provider_receipt")
             url = urllib.parse.urlsplit(target)
             query = urllib.parse.parse_qsl(
