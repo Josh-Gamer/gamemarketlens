@@ -10,6 +10,80 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G17AD — B2 Client Signing/Encryption Field Persistence Hazard Exact Contract Freeze
+
+[Exact B2 contract, full remaining register and roadmap](docs/phase_6g_g17ad_auth0_b2_client_key_material_persistence_exact_contract_freeze.md).
+
+2026-09-08. Approved docs-only/planning-only contract delivered by direct
+fast-forward. The supplied independent bounded G17AC fixed-four-strategy C5 Pass
+is accepted; earlier pending-review statements are historical. B2 runtime/native
+remains unapproved, unimplemented and not started. Independent G17AD documentation
+closure/readiness review remains pending.
+
+Material M: **e5d248a9069eb52bf6757d602d5b0e2793f0fe88**.
+Title: `docs: freeze Phase 6G-G17AD B2 key-material proof contract`.
+Tree: `4501cfbe5e6d9da9e2fe7e5821d33afa16df8ef8`.
+Sole parent / B: `ecaa7d549343423299b985e8971fcca3adb67741`.
+Exactly three Markdown material paths, +1285/-0: new authority1221 lines,
+AGENTS27 appended lines and Master37 appended lines. Both complete original byte
+prefixes remain intact. All three material files are mode100644; all other
+blobs/modes, including thirteen proof files and README, product/configuration/
+dependencies/migrations, remain unchanged.
+
+First main-only push and fresh native/direct/GitHub readback completed at M:
+SHA/title/tree/sole-parent and all three material blobs/modes agree,
+main/origin/main/FETCH_HEAD match, ahead/behind0/0. Task and actual primary
+worktrees are clean at that checkpoint; the local-only feature remains at M.
+Preflight/recheck found33 registered worktrees,30 Windows statuses checked with
+only the authorized task changes before commit; three historical WSL statuses
+remain user-waived/unverified. No WSL/safe.directory/ACL/proxy/Environment change.
+
+The candidate selects client-key-material-b2-blackbox /
+client_key_material_b2_blackbox_v1: five fixed one-client chains distinguish
+public certificates, signing-map hazards and configured-encryption persistence.
+Source-derived B2 graph110 commands/115 checkpoints/22 HTTP/5 effects; finite
+same-future-source Q+LC+single C5C yields expected whole62 HTTP/16 effects,
+187 or189 Terraform commands plus Q0 probe and176 checkpoint manifests.
+Whole ceiling174/208/70/16/62/0/1176 is in HTTP/TLS/TLS-fail/effects/additional/
+reconciliation/IPC order, with each B2 chain at most128 IPC.
+These are frozen expectations, not native measurements. Exact response/config
+provenance, ALL originals, one Scanner, closed hazard outcomes and an independent
+future grant/settlement are specified. Expected hazardous persistence may complete
+a forbidden control; it never becomes operation omission Pass or production
+approval. Future scope is nine modified proof owners plus two exact new fixtures;
+no such runtime files or private grants were created in this docs-only slice.
+
+Actual acceptance includes exact whole-document/addition readback, original-byte
+prefixes, complete incremental diff/privacy review, UTF-8/no-BOM/LF/final newline,
+headings/tables/fences/inline code, resolved local/reference locators,34-row register
+and command/response/state/finding/schema/budget cross-checks, plus native/GitHub
+objects/scope/non-material preservation. A missing reference was corrected;
+one old/new-literal overlap caused a text-check postcondition failure and was
+corrected with successful exact readback. A broad row-count query also included
+the historical C5 counter row; section-scoped review confirms the34-row register.
+These were documentation/checker corrections, not runtime or policy failures.
+
+All runtime/tests/package/WSL/Terraform/provider/TLS/DB/browser/live/Gate2:
+**OMITTED — NOT PASSED**. G17AC's historical105 tests/native/private hashes and
+three separate admissions retain their original provenance: first primary code
+unknown, repair-1 json_limit, separately approved repair-2 final success.
+Two failed grants remain quarantined; no fourth C5 run, private evidence/key/
+credential/grant access, custody revalidation, upload or cleanup occurred.
+
+Product stays filesystem30/30 with accepted uncomposed auth/data foundations.
+The full34-row register, independent L3/L4, W3/Resend/backend/custody, W4–W8 before
+BFF/React/6b, parallel data/lifecycle/migration/source/hosting, Model H tiers,
+Gates1–6 and inherited estimates remain. Candidate readiness is subject to
+separate implementation approval and unexecuted platform/native/observation/hazard
+acceptance; full B2 is not closed. No successor phase number, prompt or run starts.
+
+Fixed v0.9 annotated/peeled objects and latest published non-prerelease
+Release370723421/zero assets were read-only verified unchanged. No remote feature,
+PR, tag or Release was created. This record states actual M/first-push facts;
+it predicts no own SHA, second push or independent G17AD closure.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
 ## Phase 6G-G17AC — C5 Secret-Response Proof Implementation and Acceptance
 
 2026-09-08. Approved bounded synthetic proof implementation and native acceptance

@@ -29,6 +29,65 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G17AD — B2 Client Signing/Encryption Field Persistence Hazard Exact Contract Freeze
+
+[Exact B2 contract and current remaining responsibilities](../phase_6g_g17ad_auth0_b2_client_key_material_persistence_exact_contract_freeze.md).
+
+2026-09-08. Approved docs-only/planning-only material delivered. Supplied
+independent G17AC bounded fixed-four-strategy C5 Pass accepted; historical
+pending-review wording remains unchanged below and in proof README.
+Independent G17AD documentation closure/readiness review remains pending.
+
+M: **e5d248a9069eb52bf6757d602d5b0e2793f0fe88**.
+Title: `docs: freeze Phase 6G-G17AD B2 key-material proof contract`.
+Tree: `4501cfbe5e6d9da9e2fe7e5821d33afa16df8ef8`.
+Sole parent / B: `ecaa7d549343423299b985e8971fcca3adb67741`.
+Three material Markdown paths, +1285/-0: new1221-line authority, AGENTS27 and
+Master37 appended lines, all mode100644. Original byte prefixes and every
+non-material blob/mode are preserved, including thirteen proof files/README.
+
+First main-only push and native/direct/GitHub readback completed at M, with
+SHA/title/tree/parent/material blobs agreeing, main/origin/main/FETCH_HEAD at M,
+0/0, task/primary clean and local-only feature remaining M at that checkpoint.
+Thirty-three worktrees registered;30 Windows statuses checked, only approved
+task changes before commit; three historical WSL statuses user-waived/unverified.
+No configuration/security/ownership adjustment or remote feature/PR/tag/Release.
+
+Five B2 one-client chains freeze public signing material, adversarial signing-map
+persistence, response-only encryption exclusion and null/empty/public/hazardous
+configured-encryption history. Exact110 commands/115 checkpoints/22 HTTP/5 effects
+plus finite same-source Q/LC/C5C compatibility derive whole62 HTTP/16 effects,
+187 or189 Terraform commands plus Q0 probe,176 manifests, and ceiling
+174/208/70/16/62/0/1176. Expected-hazard proof completion preserves operation
+forbidden/omission-fail; it is not normal Pass or production admission.
+Complete ALL originals, one Scanner, source-bound manifest projection, full-scale
+positive/hazard/negative acceptance, independent grant and conservative settlement
+are specified. Nine existing future owners plus two future fixture paths are
+frozen only; no runtime/fixture/grant/native implementation occurs.
+
+Actual documentation checks cover exact readback/prefixes, complete incremental
+diff/privacy, encoding/newlines, Markdown/references/local paths, scoped34-row
+register and case/command/state/response/finding/schema/budget coherence, native
+Git and connector identities/scope/preservation. One missing reference, an
+old/new-literal-overlap postcondition and an overbroad row-count query were
+corrected and rechecked; none was a runtime/test or policy failure.
+All runtime/tests/package/WSL/Terraform/provider/TLS/DB/browser/live/Gate2 are
+**OMITTED — NOT PASSED**. Historical105 G17AC tests/native/hash/custody retain
+provenance; first finalization primary unknown, repair-1 json_limit, repair-2
+separately approved third single success. Failed grants remain quarantined;
+no fourth run/private access/upload/cleanup/retention action.
+
+Product remains filesystem30/30; accepted uncomposed auth/data foundations,
+all34 proof dispositions, independent L4, other product owners, Model H tiers,
+W3–W8 before BFF/React/6b, parallel tracks, Gates1–6 and unchanged estimates remain.
+B2 candidate is ready for separate implementation approval subject to unexecuted
+platform/native/observation/hazard acceptance. B2 runtime/full B2/L3/L4 and
+independent G17AD closure are not claimed; no successor phase/prompt begins.
+Fixed v0.9 and Release370723421/latest/published/non-prerelease/zero assets remain.
+This S record states actual M/first-push facts and predicts no own SHA/second push.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
 ## Phase 6G-G17AC — C5 Secret-Response Proof Implementation and Acceptance
 
 2026-09-08. Approved bounded synthetic C5 implementation and native acceptance
