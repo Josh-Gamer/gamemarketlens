@@ -10,7 +10,101 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G17AH — v1.0 Release-Critical Scope Rebaseline and Restricted Auth0 Provisioning Profile
+
+[Current rebaseline, restricted profile, 34 dispositions, deployment gates and next runtime packet](docs/phase_6g_g17ah_v1_release_critical_scope_and_restricted_auth0_provisioning_profile.md).
+
+2026-09-10. The explicitly approved docs-only rebaseline is delivered by M and
+its first main-only push/readback. Independent G17AH review remains pending.
+Generic Auth0 proof expansion is paused by default: zero scheduled slices.
+Full L3/Proof-P1/P2 and strict-P0 internal observation remain incomplete.
+The original Master rows and bound proof README retain research completeness
+and historical meaning, superseded as universal v1.0 release prerequisites.
+
+The current gate is **v1.0 Auth0 Deployment Acceptance** for actual adopted
+resources/fields/operations/credentials/runner/recovery. The
+gmi_v1_restricted_auth0_provisioning_v1 profile is declared; it creates no
+production enforcement or actual-service acceptance. All six actual allowlist,
+custody, configuration/Action readback, failure/recovery, application-security
+and operations classes remain required. Existing bounded offline/synthetic
+evidence supports only its named scope. Resend whole-object external ownership
+is selected for planning; real account/key/configuration/send scope is not.
+
+G17AG delivery and bounded records are accepted with final full regression
+**OMITTED BY USER — NOT PASSED**. This is not unconditional full security Pass:
+no full source audit, native/regression rerun or private-original rehash here.
+Four failed grants/quarantine/unknown exits, B2UH forbidden/omission failure,
+null/API versus exact engine {}, serial +2 and original provenance remain.
+No sixth native, new grant or permanent future test waiver follows.
+
+Offline BFF contract/code/tests and React may use accepted interfaces/synthetic
+settings before real tenant convergence or W8, under separate approval.
+W4/W5 need restricted actual-path admission/readback; W6/W7 need actual 6a.
+W8 permanent production issuer/domain/region/plan and zero-user readiness gates
+production activation/account admission. Real 6b follows implemented BFF/React
+and an accepted target. Applicable W4–W8/6a/6b, data/recovery and Release gates
+still converge before production.
+
+Model H Minimum/Preferred/Post-v1.0, seven report families, language boundaries,
+account/data/source/extension support, security invariants and Gates1–6 remain.
+Gate2 is mandatory/unexecuted: >=3 non-developers and >=4 games total.
+Old gross/critical/parallel/auth/data ranges are historical/not recalculated.
+The sole current disposition/work-package tables stay in the linked authority.
+
+Next priority is **Owner-Isolated PostgreSQL Automatic Report History
+Foundation**: schema/RLS/mapping and canonical BYTEA round trips on existing
+g16v0011 metadata/roles/owner context/canonical verifier, then bounded repository/
+atomic publication/latest-five/lineage and later service composition.
+This is a foundation, not user-save completion; no API/FS cutover/real user,
+AuthDB-4/Project Records/hosting bundle or successor phase number is approved.
+
+Material M: **cb0e97ba0b1b1de2ad605b77637d894e1443160e**.
+Title: `docs: rebaseline v1.0 release-critical Auth0 scope`.
+Tree: `b773b9b11c352594c5a1fe0952ef079334d490e1`.
+Sole parent / B: `672e256a10ab14f360d32b4f417f904ff1b32c1f`.
+Exactly eight Markdown paths, one added/seven modified, +702/-146, all100644:
+new authority plus AGENTS, Master, G15, G17T, G17V, G17X and architecture.
+Every nonmaterial blob/mode remains identical, including all15 proof files,
+six fixtures/locks, infrastructure/auth0, runtime/config/tests and migrations.
+
+Final document checks passed: exact authority/scope/ancestry; complete incremental
+diff and file readback; UTF-8/no-BOM/LF/final newline; 253 local links; Markdown
+table/fence structure; all34 current IDs and unchanged original Master rows.
+Current blockers were classified and normative dependencies actually replaced.
+Runtime/tooling/scaffold/config text inspection found no implemented product/CI
+Full-L3/W8-before-BFF gate; documentation still cannot create enforcement.
+Public README/positioning/demo/sample guides need no capability correction.
+
+Text-work development corrected an unlaunched overlength command, an exact-match
+helper postcondition after verified intended-byte readback, a missing final LF,
+and read-only link-check false-positive/parser errors. Final checks above passed;
+no access-denial, unknown/partial-write or policy-rejection recovery was used.
+No Setup/project/unit/static/native/DB/browser/live/Gate2 execution occurred:
+**OMITTED — NOT PASSED**. Historical failures/waivers are not reclassified.
+
+First push used only `git push --no-follow-tags origin refs/heads/main:refs/heads/main`.
+Fresh native main/origin/main/FETCH_HEAD/direct remote and GitHub agreed on M
+full SHA/title/tree/sole parent, ahead/behind0/0, clean task/actual primary.
+Preflight found37 registered worktrees and34 clean Windows statuses; three
+historical WSL statuses remain explicitly unverified. No transport recovery
+or persistent configuration change. The local-only feature remains M.
+This S changes only handoff/history after first readback; its own SHA and
+second-push outcome belong to final readback, not a recursive status commit.
+Fixed v0.9 annotated/peeled tag and Release370723421 remain unchanged.
+No remote feature, PR, new tag or Release is authorized by this delivery path.
+
+Current runtime remains filesystem-backed30/30; g16v0011 and accepted
+authentication/session/database foundations remain uncomposed.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+Stop after delivery, awaiting independent G17AH review and specific next-runtime
+approval. Do not automatically run PG, Auth0, BFF, hosting or more proof work.
+
 ## Phase 6G-G17AG — B2 Configured Encryption-Key Removal Proof
+
+Historical G17AG checkpoint; the current bounded-review disposition and release
+dependencies are recorded by G17AH above. Original execution facts below remain.
 
 [Implementation, all five native results, exact identities and complete remaining roadmap](infrastructure/auth0_synthetic_proof/README.md).
 

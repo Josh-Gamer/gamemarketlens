@@ -29,7 +29,69 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G17AH — v1.0 Release-Critical Scope Rebaseline and Restricted Auth0 Provisioning Profile
+
+[Current release rebaseline, single 34-row disposition table and next PG packet](../phase_6g_g17ah_v1_release_critical_scope_and_restricted_auth0_provisioning_profile.md).
+
+2026-09-10. Explicitly approved docs-only material delivery, direct fast-forward.
+M: **cb0e97ba0b1b1de2ad605b77637d894e1443160e**.
+Title: `docs: rebaseline v1.0 release-critical Auth0 scope`.
+Tree: `b773b9b11c352594c5a1fe0952ef079334d490e1`.
+Sole parent / B: `672e256a10ab14f360d32b4f417f904ff1b32c1f`.
+Exactly eight Markdown paths, one added/seven modified, +702/-146, all100644.
+New authority plus AGENTS/Master/G15/G17T/G17V/G17X/architecture; every other
+blob/mode unchanged, including all15 proof files and six fixtures/locks.
+
+The decision pauses generic proof expansion (zero scheduled slices), preserves
+incomplete Full L3/strict-P0/ALL/original34 research semantics, and replaces
+universal complete-matrix release dependencies with actual v1.0 Auth0 Deployment
+Acceptance. Its restricted profile is declared, not enforced or actually
+verified. Six deployment classes retain actual secrets/custody/readback/
+failure/recovery/application/operations obligations. External whole-object
+Resend ownership is selected without account/key/configuration/send authority.
+Historical proof README/SourceMap bytes and failed/quarantined evidence remain.
+
+G17AG delivery/bounded records are accepted with final full regression
+**OMITTED BY USER — NOT PASSED**, no unconditional full security Pass.
+No native/regression/private-evidence revalidation occurred. The four failed
+grants, forbidden B2UH, null/API versus engine {}, serial +2 and original
+provenance remain; neither sixth native nor permanent future waiver is granted.
+
+Current G17T/G17V/G17X/Master rules now allow separately approved offline
+BFF/React from accepted interfaces/synthetic settings before W8. W8 gates
+production; 6b follows implementation and an accepted target. Actual W4–W8/
+6a/6b, isolation/recovery and release gates remain. Model H tiers, seven
+families, language/source/extension boundaries and Gates1–6 are preserved.
+Old estimates are historical/not recalculated, not a revised countdown.
+
+Selected next capability: owner-isolated PostgreSQL Report History schema/RLS/
+mapping and canonical-byte foundation on existing g16v0011/owner UoW/verifier;
+immediate follow-on repository/atomic publication/latest-five/lineage, then
+application composition. No user-save completion, FS cutover, runtime approval
+or successor phase number is implied.
+
+Material text acceptance passed exact scope/ancestry, readback/full incremental
+diff, UTF-8/no-BOM/LF, 253 local links, Markdown structure, all34 dispositions
+and unchanged Master originals, normative supersession and protected blobs/modes.
+Corrected text/checker development issues are recorded in current handoff.
+Project/unit/static/native/DB/browser/live/Gate2: **OMITTED — NOT PASSED**.
+
+First main-only push/readback passed native/direct/GitHub full M identity and
+ahead/behind0/0, with clean task/actual primary. Preflight37 worktrees/34 clean
+Windows statuses; three historical WSL statuses remain unverified. No network
+recovery/configuration mutation; fixed v0.9 tag/Release unchanged.
+This S changes only handoff/history after first readback; its own identity and
+second-push outcome are not predicted. Local-only feature remains M; no remote
+feature/PR/new tag/Release. Runtime stays filesystem30/30 and uncomposed
+g16v0011 foundations. Independent G17AH review and next implementation approval
+remain pending; no PG/Auth0/BFF/hosting/proof work follows automatically.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
 ## Phase 6G-G17AG — B2 Configured Encryption-Key Removal Proof
+
+Historical G17AG checkpoint; G17AH above records the later bounded acceptance
+and release-dependency rebaseline without changing these execution facts.
 
 [Complete implementation, five-grant provenance and remaining register](../../infrastructure/auth0_synthetic_proof/README.md).
 
