@@ -29,6 +29,61 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G17AF — B2 Configured Encryption-Key Removal and Update Exact Contract Freeze
+
+[Exact contract, supplied closure and complete remaining roadmap](../phase_6g_g17af_auth0_b2_configured_encryption_key_removal_update_exact_contract_freeze.md).
+
+2026-09-09. Approved docs-only material delivery, direct fast-forward.
+M: **d3361c774a5cf84ac9ced47ed2abea55c3df0360**.
+Title: `docs: freeze Phase 6G-G17AF B2 configured-key removal contract`.
+Tree: `4966e9bf936ed0b9cbebf5f16b7aebd034f3d349`.
+Sole parent / B: `c4ba974dea5b9e1820647bc9e865b9b2c64c0f24`.
+Contract blob: `e224967003d898e2b364d0f1e853ce9455680d45`.
+Exactly3 Markdown paths, one new/two append-only, +1185/-0, all100644.
+AGENTS/Master original byte prefixes and all818 non-material existing blobs/modes
+were verified unchanged, including all15 proof files and infrastructure tree
+`ad12352e1b2f833cf5c9f31431eeff7e3194db48`. Handoff/history were excluded from M.
+
+First main-only push succeeded; native main/origin/main/FETCH_HEAD/direct remote
+and GitHub agreed on M SHA/title/tree/sole parent,0/0, clean task/actual primary.
+Local-only feature stays at M. This status correction is confined to two status
+files after first readback; final second-push identity is recorded externally.
+No feature push, PR, tag/Release or recursive third status correction is selected.
+
+Supplied independent bounded G17AE source/contract closure Pass is formalized,
+with its approved corrections and nine separate source/grant identities retained.
+Eight failed grants stay quarantined; seventh complete negative, eighth command-
+complete with failed finalization/publication, ninth bounded Pass. Historical
+247 tests/native/private originals/platform/retention are not re-executed.
+The five accepted response-only read/refresh chains are not full B2/L3/L4.
+
+G17AF freezes B2UP/B2UH public/forbidden controls, each fresh B/N/U/V with25
+commands, two immutable epochs, nonempty -> null, eight requests/three durable
+CREATE+nullable+typed commits and final fresh full Read. Exact current removal
+retains detectable old configuration/plan/prior/backup/history. Null versus {}
+typed-wire distinction, hazard exclusions, closed records, one Scanner/origins,
+saved-plan admission, nine existing future owners and finite Q+LC+one C5C
+compatibility/budgets/whole-record acceptance are fixed. Old247 semantics and
+mandatory scales remain, no caps rise. All new runtime/native acceptance is
+unexecuted and separately approvable; independent G17AF closure review is pending.
+
+Actual docs gates passed: exact readback, UTF-8/noBOM/LF/newline, byte-prefix
+hashes, Markdown/references/paths, pinned-source/graph/state/history/schema/budget/
+scale cross-check, complete incremental diff/privacy/roadmap and tree preservation.
+Runtime/tests/static/package/WSL/Terraform/provider/TLS/DB/browser/200%/live/Gate2:
+**OMITTED — NOT PASSED**. Historical policy-blocked work remains
+**BLOCKED — NOT PASSED**. Official advisory reread does not requalify affected
+bubblewrap0.11.0 or old custody. Product stays filesystem30/30, head g16v0011,
+accepted foundations uncomposed. All34 rows, full Model H tiers, W3–W8/6a before
+separate BFF/React/6b, parallel data/lifecycle/migration/source/hosting, Gates1–6
+and inherited estimates remain. No DB/backlog decrement or successor work.
+Fixed v0.9 annotated/peeled identities and latest Release370723421 stay unchanged.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+Earlier pending-review statements are historical; supplied closure supersedes
+only the bounded G17AE source/contract review status. Stop after G17AF delivery.
+
 ## Phase 6G-G17AE — B2 Client Key-Material Persistence Hazard Proof
 
 [Implementation, source identities and complete acceptance record](../../infrastructure/auth0_synthetic_proof/README.md).

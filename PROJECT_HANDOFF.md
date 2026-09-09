@@ -10,6 +10,79 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G17AF — B2 Configured Encryption-Key Removal and Update Exact Contract Freeze
+
+[Exact contract, supplied closure, complete34-row register and roadmap](docs/phase_6g_g17af_auth0_b2_configured_encryption_key_removal_update_exact_contract_freeze.md).
+
+2026-09-09. Approved docs-only contract delivered through material M and first
+main-only push/readback. Supplied independent bounded G17AE source/contract
+closure Pass is recorded; its nine distinct grants, approved corrections and
+historical results remain in the unchanged proof README. No247-test/static/native,
+private-original hash, binary/platform or retention acceptance was rerun.
+Independent G17AF closure/readiness review remains pending.
+
+Material M: **d3361c774a5cf84ac9ced47ed2abea55c3df0360**.
+Title: `docs: freeze Phase 6G-G17AF B2 configured-key removal contract`.
+Tree: `4966e9bf936ed0b9cbebf5f16b7aebd034f3d349`.
+Sole parent / B: `c4ba974dea5b9e1820647bc9e865b9b2c64c0f24`.
+Contract blob: `e224967003d898e2b364d0f1e853ce9455680d45`.
+Exactly3 material Markdown paths, one new/two append-only, +1185/-0, all100644.
+AGENTS and Master retain their complete original byte prefixes. All818 other
+existing blobs/modes are preserved; all15 proof files and infrastructure tree
+`ad12352e1b2f833cf5c9f31431eeff7e3194db48` are unchanged. Old contracts/product/
+fixtures/config/dependencies/Environment/CI/migrations remain unchanged.
+
+First push used only `git push --no-follow-tags origin refs/heads/main:refs/heads/main`.
+Native main/origin/main/FETCH_HEAD/direct remote and GitHub agreed on M's full
+SHA/title/tree/sole parent, ahead/behind0/0, with clean task/actual primary
+worktrees. The local-only feature remains at M. Preflight found35 registered
+worktrees/32 clean Windows statuses; three historical WSL statuses stayed
+unverified under the narrow exception. No transport recovery/config mutation.
+This status correction changes only handoff/history after successful first
+readback; its own identity and second-push outcome belong to final Git readback.
+
+Selected future candidate: B2UP public and B2UH forbidden configured-hazard,
+fresh B/N/U/V, nonempty -> null. Each25-command chain uses two immutable epochs,
+eight requests and three durable commits (CREATE/nullable PATCH/typed PATCH).
+The update ends in fresh full Read. Removal preserves old config/plan/prior/
+backup/history. Empty-map update/shape/replacement/PKCS7/combinations remain B2
+responsibilities; five accepted G17AE chains are not full B2 closure.
+
+Closed schemas, one Scanner, exact origins/saved-plan admission, nine existing
+future modified owners, unchanged six fixtures, finite Q+LC+one C5C compatibility,
+whole56 HTTP/17 effect expectations and154/192/56/17/48/0/792 capacities are frozen
+for a separately approved new grant. Old247 semantics/scales and new130-admission/
+113-manifest/452-window complete-record acceptance remain mandatory, unexecuted.
+No fixture/grant/native/provider resource or successor runtime phase starts.
+
+Actual documentation gates passed: exact readback, UTF-8/noBOM/LF/final newline,
+byte-prefix hashes, Markdown tables/fences/references/local paths, pinned-source
+and case/command/config/request/effect/state/history/schema/budget/scale cross-check,
+complete incremental diff/privacy/current status/roadmap and non-material tree
+preservation. An initial text-check selector also counted repeated budget labels;
+the corrected argv-table-only check verified all25 distinct commands and order.
+This was a documentation-check issue, not runtime evidence or another admission.
+Runtime/tests/static/package/WSL/Terraform/provider/TLS/DB/browser/200%/live/Gate2
+are **OMITTED — NOT PASSED**. Historical policy-blocked work remains
+**BLOCKED — NOT PASSED**, not replayed. Public advisory reread confirms affected
+bubblewrap0.11.0; no binary/topology requalification or patched claim.
+
+Product stays filesystem30/30, DB head g16v0011 and accepted foundations
+uncomposed. The linked current register preserves all34 rows, independent L3/L4,
+W3–W8/6a before separate BFF/React/6b, AuthDB-4/operator/lifecycle, PG report/project
+persistence/migration/rollback/export/delete, separately gated sources and hosted
+security/recovery. Model H tiers, Gates1–6 and inherited estimates are unchanged;
+Gate2 still requires at least3 non-developer participants/4 games. No mechanical
+DB/backlog decrement. Fixed v0.9 tag/Release370723421 stays unchanged. No feature
+push, PR, tag, Release, successor phase or prompt.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+Stop at G17AF documentation delivery, awaiting independent closure/readiness
+review. B2 configured-removal runtime/native needs separate explicit approval.
+Earlier G17AE pending-review statements below are historical and superseded only
+by the supplied bounded source/contract review recorded here.
+
 ## Phase 6G-G17AE — B2 Client Key-Material Persistence Hazard Proof
 
 [Implementation, exact acceptance and all nine native attempts](infrastructure/auth0_synthetic_proof/README.md).
