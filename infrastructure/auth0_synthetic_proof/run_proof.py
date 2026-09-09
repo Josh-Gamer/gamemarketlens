@@ -21,6 +21,7 @@ def c5_case_result(
     *,
     namespace_started: bool,
     verified: bool,
+    b2: bool = False,
 ) -> contract.Record:
     """Project source-owned stage evidence, preserving incomplete and unstarted work."""
     from contract import (
@@ -35,6 +36,7 @@ def c5_case_result(
         COUNTERS,
         JSON,
         Record,
+        b2_admitted_exit,
         c5_count_evidence,
         c5_expected_exit,
         choice,
@@ -45,8 +47,8 @@ def c5_case_result(
         mapping,
         require,
         sequence,
+        validate_b2_actual_exit,
         validate_c5_result,
-        validate_exit,
     )
 
     choice(case, C5_CASES)
@@ -69,10 +71,18 @@ def c5_case_result(
         if row.checkpoint in reported:
             outcome = reported[row.checkpoint]
         elif row.checkpoint in admitted:
-            outcome = mapping(admitted[row.checkpoint]["actual_exit"])
+            outcome = (
+                b2_admitted_exit(
+                    row.checkpoint, admitted[row.checkpoint]["actual_exit"]
+                )
+                if b2
+                else mapping(admitted[row.checkpoint]["actual_exit"])
+            )
         else:
             outcome = c5_expected_exit(row, not_started=True)
-        validate_exit(outcome)
+        validate_b2_actual_exit(
+            outcome, incomplete=b2 and case == "C5C" and not verified
+        )
         require(
             outcome["command_id"] == row.checkpoint
             and (row.checkpoint in admitted) == (outcome["not_started"] is False),
@@ -238,7 +248,7 @@ def c5_case_result(
             "observation": observed,
             "checkpoint_ids": [name for name in available],
         }
-        validate_c5_result(value, case, stage)
+        validate_c5_result(value, case, stage, b2=b2)
         stages.append(value)
         for record in records:
             responses.extend(sequence(record["response_observations"]))
@@ -319,7 +329,7 @@ def c5_case_result(
         not complete_case or (result is not None and result["exit"] == 0),
         "c5_result_outer_success",
     )
-    return validate_c5_result(value, case)
+    return validate_c5_result(value, case, b2=b2)
 
 
 def _load_fixed_sources() -> None:
@@ -349,14 +359,22 @@ def c5_artifact_metadata(
     artifacts: list[contract.JSON],
     snapshot_ranges: dict[str, tuple[int, int]],
     checkpoint_hashes: contract.Record,
+    *,
+    b2: bool = False,
+    retained_failure: bool = False,
 ) -> list[contract.JSON]:
-    """Reference scanned snapshot details through their existing sealed manifests."""
-    from contract import C5_SUITE_CONTRACT, JSON, mapping, require
+    """Project bound copies; stopped B2 summaries keep unscanned manifests invalid."""
+    from contract import B2_SUITE_CONTRACT, C5_SUITE_CONTRACT, JSON, mapping, require
 
+    require(type(b2) is bool, "artifact_projection_profile")
     require(
-        list(snapshot_ranges)
-        == list(C5_SUITE_CONTRACT.checkpoint_ids[: len(snapshot_ranges)]),
-        "c5_summary_checkpoint_prefix",
+        type(retained_failure) is bool and (not retained_failure or b2),
+        "artifact_projection_failure_profile",
+    )
+    selected = B2_SUITE_CONTRACT if b2 else C5_SUITE_CONTRACT
+    require(
+        list(snapshot_ranges) == list(selected.checkpoint_ids[: len(snapshot_ranges)]),
+        "b2_summary_checkpoint_prefix" if b2 else "c5_summary_checkpoint_prefix",
     )
     projected: list[JSON] = []
     cursor = 0
@@ -368,29 +386,899 @@ def c5_artifact_metadata(
             "c5_summary_snapshot_range",
         )
         manifest = mapping(artifacts[stop])
+        unscanned_manifest = (
+            retained_failure
+            and manifest.get("logical_class") == "unverified_retained_original"
+            and manifest.get("format") == "unparsed_original"
+            and manifest.get("check") == "invalid"
+            and manifest.get("completeness") == "incomplete"
+        )
         require(
             manifest.get("exists") is True
-            and manifest.get("format") == "JSON"
+            and (manifest.get("format") == "JSON" or unscanned_manifest)
             and manifest.get("sha256") == checkpoint_hashes.get(checkpoint)
-            and checkpoint in checkpoint_hashes,
+            and checkpoint in checkpoint_hashes
+            and (
+                not b2
+                or unscanned_manifest
+                or (
+                    manifest.get("check") == "clear"
+                    and manifest.get("completeness") == "complete"
+                )
+            ),
             "c5_summary_manifest_binding",
         )
         projected.extend(artifacts[cursor:start])
         # Every physical copy remains in artifacts for scanning and byte limits.
-        # Keep final negative/incomplete observations visible as individual rows.
+        # Keep all observed matches and decode failures individually visible.
+        # Only physical copies bound by b2_retained_final_projection that never
+        # reached canonical inspection use the explicitly incomplete manifest.
         projected.extend(
             item
             for item in artifacts[start:stop]
-            if mapping(item)["check"] != "clear"
-            or mapping(item)["completeness"] != "complete"
+            if (
+                mapping(item)["check"] != "clear"
+                or mapping(item)["completeness"] != "complete"
+            )
+            and not (
+                retained_failure
+                and mapping(item)["logical_class"] == "unverified_retained_original"
+                and mapping(item)["format"] == "unparsed_original"
+                and mapping(item)["check"] == "invalid"
+                and mapping(item)["completeness"] == "incomplete"
+            )
         )
-        projected.append({**manifest, "logical_class": checkpoint + "_manifest"})
+        incomplete_copies = retained_failure and any(
+            mapping(item)["completeness"] == "incomplete"
+            for item in artifacts[start:stop]
+        )
+        projected.append(
+            {
+                **manifest,
+                "logical_class": checkpoint + "_manifest",
+                **(
+                    {"check": "invalid", "completeness": "incomplete"}
+                    if incomplete_copies and manifest["check"] != "match"
+                    else {}
+                ),
+            }
+        )
         cursor = stop + 1
     projected.extend(artifacts[cursor:])
     return projected
 
 
+def b2_retained_final_projection(
+    evidence: Path,
+    bundle: Path,
+    retained: dict[str, contract.Record],
+    checkpoints: dict[str, contract.Record],
+    checkpoint_hashes: contract.Record,
+    verified_ranges: dict[str, tuple[int, int]],
+) -> tuple[
+    list[contract.JSON],
+    dict[str, tuple[int, int]],
+    dict[str, contract.Record],
+    contract.Record,
+]:
+    """Keep the first scan prefix and represent every remaining physical original."""
+    from contract import (
+        B2_CHECKPOINT_IDS,
+        B2_SUITE_CONTRACT,
+        JSON,
+        Record,
+        b2_final_inventory,
+        integer,
+        mapping,
+        relative_path,
+        require,
+        sequence,
+        validate_b2_manifest_ref,
+    )
+
+    require(
+        list(checkpoints) == list(B2_SUITE_CONTRACT.checkpoint_ids[: len(checkpoints)]),
+        "b2_retained_checkpoint_prefix",
+    )
+    physical = b2_final_inventory(evidence, bundle)
+    artifacts: list[JSON] = []
+    ranges: dict[str, tuple[int, int]] = {}
+    references: dict[str, Record] = {}
+    consumed: set[str] = set()
+
+    def append(name: str, expected: bool = True) -> Record:
+        require(name not in consumed, "b2_retained_duplicate_owner")
+        consumed.add(name)
+        observed = mapping(physical[name]) if name in physical else None
+        prior = retained.get((evidence / name).absolute().as_posix())
+        if (
+            prior is not None
+            and observed is not None
+            and (
+                prior["exists"] is True
+                and prior["bytes"] == observed["bytes"]
+                and prior["sha256"] == observed["sha256"]
+            )
+        ):
+            metadata = dict(prior)
+        else:
+            metadata = {
+                "logical_class": "unverified_retained_original",
+                "expected": expected,
+                "exists": observed is not None,
+                "bytes": None if observed is None else observed["bytes"],
+                "sha256": None if observed is None else observed["sha256"],
+                "format": "unparsed_original",
+                "check": "invalid",
+                "completeness": "incomplete",
+            }
+            if prior is not None and (
+                prior["check"] == "match" or prior["completeness"] == "incomplete"
+            ):
+                artifacts.append(dict(prior))
+        artifacts.append(metadata)
+        return metadata
+
+    snapshot_names = {
+        relative_path(mapping(item)["copy_path"])
+        for record in checkpoints.values()
+        for item in sequence(record["artifacts"])
+        if mapping(item)["copy_path"] is not None
+        and mapping(item)["format"] != "directory"
+    }
+    manifest_names = {"checkpoints/" + name + "/manifest.json" for name in checkpoints}
+    for name in sorted(set(physical) - snapshot_names - manifest_names):
+        append(name)
+    prefix_open = True
+    for checkpoint, record in checkpoints.items():
+        start = len(artifacts)
+        copies = [
+            mapping(item)
+            for item in sequence(record["artifacts"])
+            if mapping(item)["copy_path"] is not None
+            and mapping(item)["format"] != "directory"
+        ]
+        for item in copies:
+            append(relative_path(item["copy_path"]))
+        stop = len(artifacts)
+        manifest = append("checkpoints/" + checkpoint + "/manifest.json")
+        physical_bound = (
+            manifest["exists"] is True
+            and manifest["sha256"] == checkpoint_hashes[checkpoint]
+            and record["sealed"] is True
+            and record["validity"] == "valid"
+            and (
+                (
+                    manifest["check"] == "clear"
+                    and manifest["completeness"] == "complete"
+                )
+                or (
+                    manifest["logical_class"] == "unverified_retained_original"
+                    and manifest["format"] == "unparsed_original"
+                    and manifest["check"] == "invalid"
+                    and manifest["completeness"] == "incomplete"
+                )
+            )
+            and all(
+                relative_path(item["copy_path"]) in physical
+                and mapping(physical[relative_path(item["copy_path"])])["sha256"]
+                == item["copy_sha256"]
+                and mapping(physical[relative_path(item["copy_path"])])["bytes"]
+                == item["bytes"]
+                for item in copies
+            )
+        )
+        bound = (
+            physical_bound
+            and checkpoint in verified_ranges
+            and manifest["check"] == "clear"
+            and manifest["completeness"] == "complete"
+        )
+        prefix_open = prefix_open and physical_bound
+        if prefix_open:
+            ranges[checkpoint] = (start, stop)
+        if checkpoint in B2_CHECKPOINT_IDS:
+            present = [
+                mapping(physical[relative_path(item["copy_path"])])
+                for item in copies
+                if relative_path(item["copy_path"]) in physical
+            ]
+            references[checkpoint] = validate_b2_manifest_ref(
+                {
+                    "checkpoint_id": checkpoint,
+                    "path": "checkpoints/" + checkpoint + "/manifest.json",
+                    "sha256": checkpoint_hashes[checkpoint],
+                    "physical_count": len(present),
+                    "physical_bytes": sum(integer(item["bytes"]) for item in present),
+                    "sequence_start": start,
+                    "sequence_end": stop,
+                    "complete": bound
+                    and record["sealed"] is True
+                    and record["validity"] == "valid"
+                    and all(
+                        mapping(item)["completeness"] == "complete"
+                        for item in artifacts[start:stop]
+                    ),
+                }
+            )
+    require(set(physical) <= consumed, "b2_retained_inventory_coverage")
+    return artifacts, ranges, references, physical
+
+
+def b2_case_result(
+    case: str,
+    checkpoints: dict[str, contract.Record],
+    admissions: list[contract.JSON],
+    manifest_refs: dict[str, contract.Record],
+    *,
+    namespace_started: bool,
+    verified: bool,
+    primary_safe_code: str | None = None,
+    finalization_safe_code: str | None = None,
+    final_scan_negative: bool = False,
+) -> contract.Record:
+    """Build the final case from sealed command evidence and actual admissions."""
+    from contract import (
+        B2_CASES,
+        B2_COMMANDS,
+        B2_HAZARD_CASES,
+        B2_STAGES,
+        CLIENT_COUNTERS,
+        COMMAND_IDS,
+        COUNTERS,
+        JSON,
+        Record,
+        b2_admitted_exit,
+        b2_count_evidence,
+        b2_expected_counts,
+        b2_expected_exit,
+        b2_selector,
+        choice,
+        counters,
+        encode,
+        integer,
+        mapping,
+        require,
+        sequence,
+        string,
+        validate_b2_actual_exit,
+        validate_b2_case_result,
+        validate_b2_manifest_ref,
+        validate_b2_stage_result,
+    )
+
+    choice(case, B2_CASES)
+    rows = tuple(row for row in B2_COMMANDS if row.case_id == case)
+    admitted: dict[str, Record] = {}
+    for raw in admissions:
+        entry = mapping(raw)
+        if entry["case_id"] != case:
+            continue
+        checkpoint = string(entry["checkpoint_id"])
+        require(checkpoint not in admitted, "b2_result_duplicate_admission")
+        admitted[checkpoint] = entry
+    outcomes: dict[str, Record] = {}
+    for row in rows:
+        outcome = (
+            b2_admitted_exit(row.checkpoint, admitted[row.checkpoint]["actual_exit"])
+            if row.checkpoint in admitted
+            else b2_expected_exit(row, not_started=True)
+        )
+        validate_b2_actual_exit(
+            outcome, incomplete=not verified and primary_safe_code is not None
+        )
+        require(
+            outcome["command_id"] == row.checkpoint
+            and (outcome["not_started"] is False) == (row.checkpoint in admitted),
+            "b2_result_admission_outcome",
+        )
+        if row.checkpoint in checkpoints:
+            commands = sequence(checkpoints[row.checkpoint]["commands"])
+            require(
+                len(commands) == 1 and mapping(commands[0])["actual"] == outcome,
+                "b2_result_sealed_exit",
+            )
+        outcomes[row.checkpoint] = outcome
+    require(set(admitted) <= set(outcomes), "b2_result_admission_scope")
+    stages: list[JSON] = []
+    hazard = case in B2_HAZARD_CASES
+    active_stages = [
+        stage
+        for stage in B2_STAGES[case]
+        if any(row.stage == stage and row.checkpoint in admitted for row in rows)
+        or stage == "B"
+        and namespace_started
+    ]
+    for stage in B2_STAGES[case]:
+        identity = case + "_" + stage
+        selected = tuple(row for row in rows if row.stage == stage)
+        expected_ids = ([case + "0"] if stage == "B" else []) + [
+            row.checkpoint for row in selected
+        ]
+        available = [name for name in expected_ids if name in checkpoints]
+        require(
+            available == expected_ids[: len(available)], "b2_result_checkpoint_prefix"
+        )
+        records = [checkpoints[name] for name in available]
+        actual: list[JSON] = [outcomes[row.checkpoint] for row in selected]
+        started = stage in active_stages or bool(records)
+        provider_ran = any(
+            outcomes[row.checkpoint]["not_started"] is False
+            and (stage != "B" or row.command not in COMMAND_IDS[:3])
+            for row in selected
+        )
+        settled_commands = all(
+            outcomes[row.checkpoint]["not_started"] is True
+            or row.checkpoint in checkpoints
+            and checkpoints[row.checkpoint]["validity"] == "valid"
+            and checkpoints[row.checkpoint]["sealed"] is True
+            for row in selected
+        )
+        evidence_complete = (
+            started
+            and settled_commands
+            and bool(records)
+            and all(
+                record["validity"] == "valid" and record["sealed"] is True
+                for record in records
+            )
+            and all(
+                name in manifest_refs and manifest_refs[name]["complete"] is True
+                for name in available
+            )
+        )
+        external_failure = (
+            started
+            and bool(active_stages)
+            and stage == active_stages[-1]
+            and (not verified or final_scan_negative)
+        )
+        stage_primary: JSON = next(
+            (
+                record["primary_safe_code"]
+                for record in records
+                if record["primary_safe_code"] is not None
+            ),
+            primary_safe_code if external_failure else None,
+        )
+        stage_finalization: JSON = next(
+            (
+                record["finalization_safe_code"]
+                for record in records
+                if record["finalization_safe_code"] is not None
+            ),
+            finalization_safe_code if external_failure else None,
+        )
+        operation_complete = (
+            evidence_complete
+            and available == expected_ids
+            and all(record["operation_result"] == "expected" for record in records)
+            and encode(actual) == encode([b2_expected_exit(row) for row in selected])
+            and not external_failure
+        )
+        if external_failure and stage_primary is None and stage_finalization is None:
+            stage_finalization = "b2_case_final_evidence_unverified"
+        # Final scanning can fail after every command was already admitted,
+        # completed and sealed. Preserve those exits without claiming that the
+        # unverified snapshots are complete or inventing an unstarted suffix.
+        completed_before_scan_failure = (
+            not evidence_complete
+            and finalization_safe_code is not None
+            and available == expected_ids
+            and settled_commands
+            and all(record["operation_result"] == "expected" for record in records)
+            and encode(actual) == encode([b2_expected_exit(row) for row in selected])
+            and any(
+                name in manifest_refs and manifest_refs[name]["complete"] is False
+                for name in available
+            )
+            and stage_primary is None
+        )
+        if completed_before_scan_failure and stage_finalization is None:
+            stage_finalization = finalization_safe_code
+        if stage_finalization is not None:
+            evidence_complete = False
+        validity = (
+            "not_started"
+            if not started
+            else "valid"
+            if evidence_complete
+            else "invalid"
+        )
+        counts: Record | None = None
+        if evidence_complete:
+            counts = counters(provider_ran)
+            for field in COUNTERS:
+                if field not in CLIENT_COUNTERS:
+                    counts[field] = sum(
+                        integer(mapping(record["counts"])[field]) for record in records
+                    )
+        counts_value, uncertainty = b2_count_evidence(
+            counts, provider_ran, validity, identity
+        )
+        input_binding = records[0]["input_binding"] if records else None
+        before = records[0]["starting_state"] if records else None
+        after = records[-1]["ending_state"] if records else None
+        if validity == "invalid":
+            for field, value in (
+                ("input_binding", input_binding),
+                ("before_state", before),
+                ("after_state", after),
+            ):
+                if value is None:
+                    uncertainty.append(
+                        {
+                            "field": field,
+                            "scope": identity,
+                            "reason": "required_evidence_unavailable",
+                        }
+                    )
+        references: list[JSON] = []
+        for name in available:
+            require(name in manifest_refs, "b2_result_manifest_ref_missing")
+            references.append(validate_b2_manifest_ref(manifest_refs[name]))
+        response_refs: list[JSON] = [
+            mapping(response)["response_ref"]
+            for record in records
+            for response in sequence(record["response_observations"])
+        ]
+        finding_refs: list[JSON] = [
+            reference
+            for record in records
+            for reference in sequence(record["finding_manifest_refs"])
+        ]
+        pending_control = case == "B2S" and stage == "B"
+        value = {
+            "case_id": case,
+            "stage_id": stage,
+            "classification": b2_selector(case)["classification"],
+            "validity": validity,
+            "operation_result": "expected"
+            if operation_complete
+            else "unexpected"
+            if evidence_complete
+            else "blocked",
+            "omission": "fail"
+            if evidence_complete and (hazard or not operation_complete)
+            else "pass"
+            if operation_complete
+            else "blocked",
+            "admissibility": "forbidden"
+            if evidence_complete and (hazard or not operation_complete)
+            else "candidate_admissible"
+            if operation_complete
+            else "blocked",
+            "control_result": (
+                "blocked"
+                if not evidence_complete
+                else "not_applicable"
+                if not hazard
+                else "fail"
+                if not operation_complete
+                else "blocked"
+                if pending_control
+                else "pass"
+            ),
+            "proof_result": (
+                "not_started"
+                if not started
+                else "invalid"
+                if not evidence_complete
+                else "valid_fail"
+                if not operation_complete
+                else "normal_complete"
+                if not hazard
+                else "not_started"
+                if pending_control
+                else "hazard_control_complete"
+            ),
+            "expected_exits": [b2_expected_exit(row) for row in selected],
+            "actual_exits": actual,
+            "expected_counts": b2_expected_counts(
+                2 if stage == "B" else 1, int(stage == "B")
+            ),
+            "observed_counts": counts_value,
+            "uncertainties": uncertainty,
+            "input_binding": input_binding,
+            "before_state": before,
+            "after_state": after,
+            "response_refs": response_refs,
+            "checkpoint_refs": references,
+            "finding_refs": finding_refs,
+            "artifact_completeness": "complete"
+            if evidence_complete
+            else "incomplete"
+            if started
+            else "not_started",
+            "primary_safe_code": stage_primary,
+            "finalization_safe_code": stage_finalization,
+        }
+        stages.append(validate_b2_stage_result(value, case, stage))
+    begun = [
+        mapping(stage)
+        for stage in stages
+        if mapping(stage)["validity"] != "not_started"
+    ]
+    terminal = begun[-1] if begun else mapping(stages[0])
+    provider_ran = any(
+        outcomes[row.checkpoint]["not_started"] is False
+        and (row.stage != "B" or row.command not in COMMAND_IDS[:3])
+        for row in rows
+    )
+    aggregate: Record | None = None
+    if begun and all(stage["observed_counts"] is not None for stage in begun):
+        aggregate = counters(provider_ran)
+        for field in COUNTERS:
+            if field not in CLIENT_COUNTERS:
+                aggregate[field] = sum(
+                    integer(mapping(stage["observed_counts"])[field]) for stage in begun
+                )
+    aggregate_value, uncertainty = b2_count_evidence(
+        aggregate, provider_ran, string(terminal["validity"]), case
+    )
+    result: Record = {
+        "case_id": case,
+        "classification": b2_selector(case)["classification"],
+        "stages": stages,
+        **{
+            field: terminal[field]
+            for field in (
+                "validity",
+                "omission",
+                "admissibility",
+                "control_result",
+                "proof_result",
+                "artifact_completeness",
+                "primary_safe_code",
+                "finalization_safe_code",
+            )
+        },
+        "expected_counts": b2_expected_counts(len(B2_STAGES[case]) + 1, 1),
+        "observed_counts": aggregate_value,
+        "uncertainties": uncertainty,
+    }
+    return validate_b2_case_result(result, case)
+
+
+def b2_verify_plan_admission(
+    evidence: Path,
+    source: Path,
+    checkpoint: str,
+    records: dict[str, contract.Record],
+    manifest_hashes: contract.Record,
+    previous_registry: contract.Record,
+    source_hashes: contract.Record,
+    scan_canaries: dict[str, str],
+) -> contract.Record:
+    """Reopen sealed originals and independently bind one saved-plan admission."""
+    from artifact_scan import (
+        Scanner,
+        b2_artifact_findings,
+        b2_binary_plan_document,
+        b2_bootstrap_plan_document,
+        b2_live_state_binding,
+        b2_read_plan_document,
+        b2_schema_document,
+        b2_state_document,
+        b2_state_original,
+        bind_saved_b2_apply,
+        registry_extends,
+        verify_registry,
+        verify_snapshot_copy,
+    )
+    from contract import (
+        B2_COMMANDS,
+        B2_FIXTURES,
+        B2_STAGES,
+        B2_SUITE_CONTRACT,
+        Record,
+        b2_command,
+        digest,
+        encode,
+        integer,
+        mapping,
+        relative_path,
+        require,
+        sequence,
+        sha256,
+        source_inventory,
+        strict_json,
+        string,
+        validate_b2_input_binding,
+        validate_b2_service,
+        validate_checkpoint,
+    )
+    from isolation import input_role
+    from synthetic_api import b2_configuration, b2_create_request
+
+    row = b2_command(checkpoint)
+    require(row.command == "apply", "b2_parent_saved_apply_only")
+    case, stage = row.case_id, row.stage
+    require(
+        source_inventory(source, B2_SUITE_CONTRACT) == source_hashes,
+        "b2_parent_source_changed",
+    )
+    inputs = evidence / case / "inputs"
+    outputs = evidence / case / "outputs"
+    input_name = "checkpoints/" + checkpoint + "/input-binding.json"
+    binding_path = inputs / input_name
+    size = binding_path.lstat().st_size
+    require(0 < size <= 16777216, "b2_parent_input_size")
+    binding_bytes = binding_path.read_bytes()
+    verify_snapshot_copy(binding_path, sha256(binding_bytes), size)
+    binding = validate_b2_input_binding(strict_json(binding_bytes), case)
+    require(
+        binding_bytes == encode(binding)
+        and binding["source_hashes"] == source_hashes
+        and binding["regular_inputs_manifest_sha256"]
+        == sha256(encode(previous_registry)),
+        "b2_parent_input_generation",
+    )
+    entries = list(sequence(previous_registry["entries"]))
+    for name, kind, data in (
+        ("checkpoints/" + checkpoint, "directory", None),
+        (input_name, "file", binding_bytes),
+    ):
+        producer, classification = input_role(name, case)
+        entries.append(
+            {
+                "path": name,
+                "sha256": None if data is None else sha256(data),
+                "type": kind,
+                "bytes": 0 if data is None else len(data),
+                "producer": producer,
+                "checkpoint_id": checkpoint,
+                "class": classification,
+            }
+        )
+    current_registry: Record = {
+        "schema": "b2_input_registry_v1",
+        "entries": sorted(entries, key=lambda item: string(mapping(item)["path"])),
+    }
+    registry_extends(previous_registry, current_registry, b2=True)
+    verify_registry(inputs, current_registry, case, b2=True)
+
+    loaded: dict[str, Record] = {}
+
+    def sealed(identity: str) -> Record:
+        if identity in loaded:
+            return loaded[identity]
+        require(
+            identity in records and identity in manifest_hashes,
+            "b2_parent_unsealed_checkpoint",
+        )
+        record = records[identity]
+        raw = encode(record)
+        path = evidence / "checkpoints" / identity / "manifest.json"
+        verify_snapshot_copy(path, digest(manifest_hashes[identity]), len(raw))
+        original = validate_checkpoint(
+            strict_json(path.read_bytes()), suite=B2_SUITE_CONTRACT
+        )
+        require(
+            original == record
+            and original["case_id"] == case
+            and original["source_hashes"] == source_hashes
+            and original["sealed"] is True
+            and original["validity"] == "valid"
+            and original["operation_result"] == "expected"
+            and original["completion_state"] == "complete",
+            "b2_parent_checkpoint_not_usable",
+        )
+        loaded[identity] = original
+        return original
+
+    def saved(identity: str, name: str, *, live: bool = False) -> bytes:
+        original_ref = case + "/outputs/" + relative_path(name)
+        matches = [
+            mapping(item)
+            for item in sequence(sealed(identity)["artifacts"])
+            if mapping(item)["original_path"] == original_ref
+        ]
+        require(len(matches) == 1, "b2_parent_artifact_binding")
+        artifact = matches[0]
+        copy_ref = "checkpoints/" + identity + "/outputs/" + name
+        require(
+            artifact["exists"] is True
+            and artifact["completeness"] == "complete"
+            and artifact["check"] in ("clear", "match")
+            and artifact["copy_path"] == copy_ref
+            and artifact["copy_sha256"] == artifact["sha256"]
+            and artifact["mirror_target"] is None
+            and artifact["mirror_target_sha256"] is None,
+            "b2_parent_artifact_unusable",
+        )
+        path = evidence / copy_ref
+        verify_snapshot_copy(path, artifact["sha256"], artifact["bytes"])
+        if live:
+            verify_snapshot_copy(
+                evidence / original_ref, artifact["sha256"], artifact["bytes"]
+            )
+        return path.read_bytes()
+
+    def command_id(selected_stage: str, command: str) -> str:
+        return next(
+            item.checkpoint
+            for item in B2_COMMANDS
+            if item.case_id == case
+            and item.stage == selected_stage
+            and item.command == command
+        )
+
+    plan_checkpoint = command_id(stage, "plan")
+    show_checkpoint = command_id(stage, "show_plan")
+    show_manifest = sealed(show_checkpoint)
+    body = mapping(
+        strict_json(
+            saved(show_checkpoint, "b2/" + show_checkpoint + ".json", live=True)
+        )
+    )
+    require(
+        body["checkpoint_id"] == show_checkpoint
+        and body["registry"] == previous_registry
+        and body["input_binding"] == show_manifest["input_binding"]
+        and body["ending_state"] == show_manifest["ending_state"]
+        and body["service_after"] == show_manifest["service_after"],
+        "b2_parent_show_boundary",
+    )
+    plan = mapping(strict_json(encode(mapping(body["plans"])[stage])))
+    for source_name, binding_key in zip(B2_FIXTURES, ("fixture_sha256", "lock_sha256")):
+        fixture_bytes = saved(
+            show_checkpoint, "work/" + Path(source_name).name, live=True
+        )
+        require(
+            sha256(fixture_bytes) == binding[binding_key] == source_hashes[source_name],
+            "b2_parent_fixture_original",
+        )
+    saved(plan_checkpoint, "work/" + row.arguments[-1], live=True)
+    saved(show_checkpoint, "work/" + row.arguments[-1], live=True)
+    canaries = {
+        name: string(value)
+        for name, value in mapping(
+            strict_json((inputs / "synthetic-inputs.json").read_bytes())
+        ).items()
+    }
+    require(
+        all(scan_canaries.get(name) == value for name, value in canaries.items()),
+        "b2_parent_scan_channel_binding",
+    )
+    certificate = (inputs / "server.pem").read_text("ascii")
+    ca_certificate = (inputs / "ca.pem").read_text("ascii")
+    configuration = b2_configuration(case, ca_certificate, canaries)
+    configuration_bytes = (inputs / "b2-configuration.json").read_bytes()
+    require(
+        configuration_bytes == encode(configuration)
+        and sha256(configuration_bytes) == binding["configuration_sha256"],
+        "b2_parent_configuration_original",
+    )
+    endpoint = mapping(strict_json((inputs / "endpoint.json").read_bytes()))
+    require(
+        endpoint["ip"] == "127.0.0.1" and 0 < integer(endpoint["port"]) <= 65535,
+        "b2_parent_endpoint",
+    )
+    domain = "127.0.0.1:" + str(endpoint["port"])
+    service = validate_b2_service(show_manifest["service_after"])
+    if service["exists"]:
+        effect = b2_create_request(configuration)
+        effect.update(
+            {"client_id": "gmi-synthetic-client", "client_secret": canaries["G"]}
+        )
+        actual = (inputs / "effect-1.json").read_bytes()
+        require(
+            encode(strict_json(actual)) == encode(effect)
+            and sha256(encode(effect)) == service["state_sha256"],
+            "b2_parent_service_original",
+        )
+    previous_stage = (
+        None if stage == "B" else B2_STAGES[case][B2_STAGES[case].index(stage) - 1]
+    )
+    state = b2_live_state_binding(
+        outputs, case, show_checkpoint, previous_stage, service
+    )
+    require(state == show_manifest["ending_state"], "b2_parent_current_state")
+    schema = b2_schema_document(
+        strict_json(
+            saved(command_id("B", "schema"), "capture/B/schema.stdout", live=True)
+        )
+    )
+    show_bytes = saved(
+        show_checkpoint, "capture/" + stage + "/show_plan.stdout", live=True
+    )
+    show = mapping(strict_json(show_bytes))
+    previous: bytes | None = None
+    if previous_stage is None:
+        b2_bootstrap_plan_document(show, case, ca_certificate, canaries, domain, schema)
+    else:
+        baseline = b2_state_original(
+            saved(command_id("B", "apply"), "work/terraform.tfstate"),
+            case,
+            "B",
+            certificate,
+            ca_certificate,
+            canaries,
+            None,
+        )
+        baseline_instance = mapping(
+            sequence(mapping(sequence(baseline["resources"])[0])["instances"])[0]
+        )
+        attributes = mapping(baseline_instance["attributes"])
+        previous = saved(show_checkpoint, "work/terraform.tfstate", live=True)
+        b2_state_original(
+            previous,
+            case,
+            previous_stage,
+            certificate,
+            ca_certificate,
+            canaries,
+            baseline,
+        )
+        previous_resource = b2_state_document(
+            strict_json(
+                saved(
+                    command_id(previous_stage, "show_state"),
+                    "capture/" + previous_stage + "/show_state.stdout",
+                    live=True,
+                )
+            ),
+            case,
+            previous_stage,
+            certificate,
+            ca_certificate,
+            canaries,
+            attributes,
+        )
+        b2_read_plan_document(
+            show,
+            case,
+            stage,
+            certificate,
+            ca_certificate,
+            canaries,
+            previous_resource,
+            attributes,
+            domain,
+        )
+    scanner = Scanner(scan_canaries, collect_locations=True)
+    plan_path = outputs / "work" / row.arguments[-1]
+    metadata = scanner.artifact(plan_path)
+    b2_binary_plan_document(
+        scanner,
+        case,
+        stage,
+        show,
+        schema,
+        (source / B2_FIXTURES[0]).read_bytes(),
+        (source / B2_FIXTURES[1]).read_bytes(),
+        previous,
+    )
+    findings = b2_artifact_findings(
+        evidence,
+        scanner,
+        show_checkpoint,
+        str(plan_path.relative_to(evidence)),
+        metadata,
+        certificate,
+    )
+    require(
+        all(mapping(finding)["expected"] is True for finding in findings),
+        "b2_parent_unexpected_plan_finding",
+    )
+    seals = {
+        "checkpoints/" + identity + "/manifest.json": digest(manifest_hashes[identity])
+        for identity in (plan_checkpoint, show_checkpoint)
+    }
+    return bind_saved_b2_apply(
+        plan_path,
+        plan,
+        binding,
+        state,
+        service,
+        checkpoint,
+        seals,
+    )
+
+
 def main() -> int:
+    # Keep all engine admissions in this sole public runner.
     import selectors
     import time
     from typing import cast
@@ -412,6 +1300,7 @@ def main() -> int:
         integer,
         mapping,
         parse_cli,
+        reference,
         require,
         sequence,
         sha256,
@@ -466,18 +1355,23 @@ def main() -> int:
     except BaseException:
         budget.close()
         raise
-    write_private(
-        evidence / "custody.json",
-        encode(
-            {
-                "custodian": "Josh-Gamer",
-                "retention": "seven days after independent review; extension requires explicit custodian decision",
-                "automatic_deletion_scheduled": False,
-                "originals_retained": True,
-                "mirror_link_exception": "explicitly approved; exact authenticated read-only target only",
-            }
-        ),
-    )
+
+    def write_custody() -> None:
+        write_private(
+            evidence / "custody.json",
+            encode(
+                {
+                    "custodian": "Josh-Gamer",
+                    "retention": "seven days after independent review; extension requires explicit custodian decision",
+                    "automatic_deletion_scheduled": False,
+                    "originals_retained": True,
+                    "mirror_link_exception": "explicitly approved; exact authenticated read-only target only",
+                }
+            ),
+        )
+
+    if not suite.b2:
+        write_custody()
     suite_started = time.monotonic()
     results: dict[str, Record] = {}
     created_names: list[str] = []
@@ -486,6 +1380,9 @@ def main() -> int:
     record_hashes: Record = {"run_sha256": None, "summary_sha256": None}
     lifetime_records: list[JSON] = []
     all_artifacts: list[JSON] = []
+    final_artifact_records: dict[str, Record] = {}
+    failed_scan_occurrences: dict[str, list[Record]] = {}
+    late_scan_findings: list[JSON] = []
     snapshot_ranges: dict[str, tuple[int, int]] = {}
     owned = cast(list[OwnedNamespace], [])
     checkpoint_records: dict[str, Record] = {}
@@ -495,6 +1392,14 @@ def main() -> int:
     stage_scan_seconds: dict[str, float] = {}
     known_leaks: set[str] = set()
     c5_started: float | None = None
+    b2_started: float | None = None
+    b2_manifest_refs: dict[str, Record] = {}
+    b2_final_negative_cases: set[str] = set()
+    b2_primary_safe_code: str | None = None
+    b2_finalization_safe_code: str | None = None
+    b2_settlement_started = False
+    b2_custody_complete = False
+    b2_admitted_plans: dict[str, Record] = {}
 
     def seal_lifecycle(instance: OwnedNamespace, delivered: list[JSON]) -> None:
         from artifact_scan import (
@@ -504,6 +1409,9 @@ def main() -> int:
             verify_registry,
         )
         from contract import (
+            B2_CASES,
+            B2_FIXTURES,
+            B2_WINDOWS,
             C5_CASES,
             C5_CHECKPOINT_SCHEMA,
             C5_VARIANTS,
@@ -513,6 +1421,7 @@ def main() -> int:
             LIFECYCLE_FIXTURES,
             LIFECYCLE_WINDOWS,
             PRODUCERS,
+            b2_command,
             c5_command,
             digest,
             lifecycle_command,
@@ -524,27 +1433,35 @@ def main() -> int:
 
         nonlocal sealed_registry
         case = string(instance.configuration["case_id"])
-        is_c5 = suite.c5 and case in C5_CASES
-        require(suite.lifecycle and (case == "LC" or is_c5), "checkpoint_owner")
+        is_c5 = (suite.c5 and case in C5_CASES) or (suite.b2 and case == "C5C")
+        is_b2 = suite.b2 and case in B2_CASES
+        require(
+            suite.lifecycle and (case == "LC" or is_c5 or is_b2),
+            "checkpoint_owner",
+        )
         ordered = suite.checkpoint_ids
         require(len(checkpoint_records) < len(ordered), "checkpoint_exhausted")
         checkpoint = ordered[len(checkpoint_records)]
-        if is_c5:
+        if is_c5 or is_b2:
             CHECKPOINT_IDS = tuple(item for item in ordered if item.startswith(case))
         require(checkpoint in CHECKPOINT_IDS, "checkpoint_case_order")
-        initial = checkpoint == (case + "0" if is_c5 else "LC0")
+        initial = checkpoint == (case + "0" if is_c5 or is_b2 else "LC0")
         row = (
             None
             if initial
-            else (c5_command(checkpoint) if is_c5 else lifecycle_command(checkpoint))
+            else b2_command(checkpoint)
+            if is_b2
+            else c5_command(checkpoint)
+            if is_c5
+            else lifecycle_command(checkpoint)
         )
-        stage_id = ("B" if is_c5 else "LC1") if row is None else row.stage
-        stage = case + "_" + stage_id if is_c5 else stage_id
+        stage_id = ("B" if is_c5 or is_b2 else "LC1") if row is None else row.stage
+        stage = case + "_" + stage_id if is_c5 or is_b2 else stage_id
         if initial:
             sealed_registry = None
         outputs = instance.evidence / "outputs"
         inputs = instance.evidence / "inputs"
-        folder = "c5" if is_c5 else "lifecycle"
+        folder = "b2" if is_b2 else "c5" if is_c5 else "lifecycle"
         body = mapping(
             strict_json((outputs / folder / (checkpoint + ".json")).read_bytes()),
             (
@@ -562,28 +1479,82 @@ def main() -> int:
                 "provider_ran",
             )
             + (
-                ("response_observations", "operation_result", "completion_state")
+                (
+                    "response_observations",
+                    "operation_result",
+                    "completion_state",
+                    "evidence_validity",
+                    "primary_safe_code",
+                )
+                if is_b2
+                else ("response_observations", "operation_result", "completion_state")
                 if is_c5
                 else ()
             ),
         )
         require(body["checkpoint_id"] == checkpoint, "checkpoint_boundary_order")
+        if is_b2 and row is not None:
+            for admitted_checkpoint, admitted_plan in b2_admitted_plans.items():
+                admitted_row = b2_command(admitted_checkpoint)
+                if admitted_row.case_id == case:
+                    require(
+                        mapping(body["plans"]).get(admitted_row.stage) == admitted_plan,
+                        "b2_parent_consumed_plan_changed",
+                    )
+            if row.command == "apply":
+                require(checkpoint in b2_admitted_plans, "b2_parent_apply_not_admitted")
         provider_ran = CHECKPOINT_IDS.index(checkpoint) >= CHECKPOINT_IDS.index(
-            case + "_B_validate" if is_c5 else "LC1_validate"
+            case + "_B_04"
+            if is_b2
+            else case + "_B_validate"
+            if is_c5
+            else "LC1_validate"
         )
         require(body["provider_ran"] is provider_ran, "checkpoint_provider_scope")
         previous_registry = mapping(body["previous_registry"])
-        current_registry = verify_registry(inputs, body["registry"], case, c5=suite.c5)
-        registry_extends(previous_registry, current_registry, c5=suite.c5)
+        current_registry = verify_registry(
+            inputs, body["registry"], case, c5=suite.c5, b2=suite.b2
+        )
+        registry_extends(previous_registry, current_registry, c5=suite.c5, b2=suite.b2)
         require(
             sealed_registry is None or previous_registry == sealed_registry,
             "checkpoint_registry_chain",
         )
         binding = mapping(body["input_binding"])
         require(
-            binding["registry_sha256"] == sha256(encode(previous_registry)),
+            binding["regular_inputs_manifest_sha256" if is_b2 else "registry_sha256"]
+            == sha256(encode(previous_registry)),
             "checkpoint_input_generation",
         )
+        if is_b2:
+            from contract import validate_b2_input_binding
+            from synthetic_api import b2_configuration
+
+            validate_b2_input_binding(binding, case)
+            local_canaries = {
+                key: string(value)
+                for key, value in mapping(
+                    strict_json((inputs / "synthetic-inputs.json").read_bytes())
+                ).items()
+            }
+            configuration_original = (inputs / "b2-configuration.json").read_bytes()
+            require(
+                configuration_original
+                == encode(
+                    b2_configuration(
+                        case,
+                        (inputs / "ca.pem").read_text("ascii"),
+                        local_canaries,
+                    )
+                )
+                and binding["configuration_sha256"] == sha256(configuration_original)
+                and binding["source_hashes"] == hashes
+                and binding["fixture_sha256"]
+                == sha256((outputs / "work/main.tf").read_bytes())
+                and binding["lock_sha256"]
+                == sha256((outputs / "work/.terraform.lock.hcl").read_bytes()),
+                "b2_checkpoint_input_originals",
+            )
         require(
             strict_json(
                 (
@@ -596,17 +1567,42 @@ def main() -> int:
         allow_empty = (
             is_c5 and body["operation_result"] != "pass"
         ) or CHECKPOINT_IDS.index(checkpoint) < CHECKPOINT_IDS.index(
-            case + "_B_apply" if is_c5 else "LC1_apply"
+            case + "_B_08" if is_b2 else case + "_B_apply" if is_c5 else "LC1_apply"
         )
         ending_state: Record | None
-        try:
-            ending_state = state_binding(
-                outputs / "work/terraform.tfstate", allow_empty=allow_empty
-            )
-        except (Invalid, OSError, ValueError):
-            if not is_c5 or body["operation_result"] == "pass":
-                raise
-            ending_state = None
+        if is_b2:
+            from artifact_scan import b2_live_state_binding
+            from contract import B2_COMMANDS, validate_b2_service
+
+            applied = [
+                item
+                for item in B2_COMMANDS
+                if item.case_id == case
+                and item.command == "apply"
+                and CHECKPOINT_IDS.index(item.checkpoint)
+                <= CHECKPOINT_IDS.index(checkpoint)
+            ]
+            try:
+                ending_state = b2_live_state_binding(
+                    outputs,
+                    case,
+                    checkpoint,
+                    applied[-1].stage if applied else None,
+                    validate_b2_service(body["service_after"]),
+                )
+            except (Invalid, OSError, ValueError):
+                if body["evidence_validity"] != "invalid":
+                    raise
+                ending_state = None
+        else:
+            try:
+                ending_state = state_binding(
+                    outputs / "work/terraform.tfstate", allow_empty=allow_empty
+                )
+            except (Invalid, OSError, ValueError):
+                if not is_c5 or body["operation_result"] == "pass":
+                    raise
+                ending_state = None
         require(ending_state == body["ending_state"], "checkpoint_state_original")
         incomplete_binding = ending_state is None
         predecessor = (
@@ -628,7 +1624,11 @@ def main() -> int:
                 == checkpoint_hashes[predecessor],
                 "checkpoint_predecessor_changed",
             )
-        service = validate_service_binding(body["service_after"])
+        service = (
+            validate_b2_service(body["service_after"])
+            if is_b2
+            else validate_service_binding(body["service_after"])
+        )
         for revision in range(1, integer(service["revision"]) + 1):
             canonical = mapping(
                 strict_json((inputs / f"effect-{revision}.json").read_bytes())
@@ -636,22 +1636,38 @@ def main() -> int:
             canaries = mapping(
                 strict_json((inputs / "synthetic-inputs.json").read_bytes())
             )
-            expected_state = dict(CREATE)
-            expected_state.update(
-                {
-                    "client_id": "gmi-synthetic-client",
-                    "client_secret": canaries[
-                        "initial_secret"
-                        if revision < 3
-                        else "login_v1"
-                        if revision == 3
-                        else "login_v2"
-                    ],
-                    "token_endpoint_auth_method": "client_secret_post"
-                    if revision == 1
-                    else "client_secret_basic",
-                }
-            )
+            if is_b2:
+                from synthetic_api import b2_create_request
+
+                selected_configuration = strict_json(configuration_original)
+                expected_state = b2_create_request(
+                    None
+                    if selected_configuration is None
+                    else mapping(selected_configuration)
+                )
+                expected_state.update(
+                    {
+                        "client_id": "gmi-synthetic-client",
+                        "client_secret": canaries["G"],
+                    }
+                )
+            else:
+                expected_state = dict(CREATE)
+                expected_state.update(
+                    {
+                        "client_id": "gmi-synthetic-client",
+                        "client_secret": canaries[
+                            "initial_secret"
+                            if revision < 3
+                            else "login_v1"
+                            if revision == 3
+                            else "login_v2"
+                        ],
+                        "token_endpoint_auth_method": "client_secret_post"
+                        if revision == 1
+                        else "client_secret_basic",
+                    }
+                )
             require(
                 encode(canonical) == encode(expected_state),
                 "checkpoint_canonical_effect",
@@ -717,15 +1733,20 @@ def main() -> int:
             event["kind"] == "tls_end" and event["result"] == "failure"
             for event in command_events
         )
-        expected_window = (C5_WINDOWS if is_c5 else LIFECYCLE_WINDOWS).get(
-            checkpoint, ()
-        )
+        expected_window = (
+            B2_WINDOWS if is_b2 else C5_WINDOWS if is_c5 else LIFECYCLE_WINDOWS
+        ).get(checkpoint, ())
         responses: list[JSON] = []
-        operation_failed = is_c5 and body["operation_result"] != "pass"
-        if is_c5 and row is not None:
-            from artifact_scan import verify_c5_responses
+        operation_failed = (
+            body["operation_result"] != "expected"
+            if is_b2
+            else is_c5 and body["operation_result"] != "pass"
+        )
+        if (is_c5 or is_b2) and row is not None:
+            from artifact_scan import verify_b2_responses, verify_c5_responses
 
-            responses = verify_c5_responses(
+            response_verifier = verify_b2_responses if is_b2 else verify_c5_responses
+            responses = response_verifier(
                 inputs,
                 checkpoint,
                 sequence(body["response_observations"]),
@@ -811,11 +1832,11 @@ def main() -> int:
                 "signal": root_exits[0]["signal"],
                 "not_started": False,
             }
-            if is_c5:
+            if is_c5 or is_b2:
                 require(
                     encode(mapping(sequence(body["commands"])[0])["actual"])
                     == encode(actual_exit),
-                    "c5_actual_exit_original",
+                    "b2_actual_exit_original" if is_b2 else "c5_actual_exit_original",
                 )
             require(
                 operation_failed
@@ -833,7 +1854,9 @@ def main() -> int:
         destination.mkdir(mode=0o700)
         if initial:
             registry_name = (
-                case + "-initial-registry.json" if is_c5 else "initial-registry.json"
+                case + "-initial-registry.json"
+                if is_c5 or is_b2
+                else "initial-registry.json"
             )
             write_private(root / registry_name, encode(previous_registry))
         write_private(destination / "input-registry.json", encode(current_registry))
@@ -844,7 +1867,23 @@ def main() -> int:
                 strict_json((inputs / "synthetic-inputs.json").read_bytes())
             ).items()
         }
-        scanner = Scanner(canary_values)
+        scan_canaries = dict(canary_values)
+        if is_b2:
+            for previous_case in sorted(
+                name for name in verified_names if name in created_names
+            ):
+                previous_channels = mapping(
+                    strict_json(
+                        (
+                            evidence / previous_case / "inputs/synthetic-inputs.json"
+                        ).read_bytes()
+                    )
+                )
+                for channel, marker in previous_channels.items():
+                    scan_canaries[previous_case + "_" + channel] = string(marker)
+        scanner = Scanner(scan_canaries, collect_locations=is_b2)
+        checkpoint_findings: list[JSON] = []
+        checkpoint_copy_failures: list[str] = []
         scan_started = time.monotonic()
         artifacts, copied_bytes = copy_checkpoint_outputs(
             outputs,
@@ -856,12 +1895,27 @@ def main() -> int:
             {string(item) for item in sequence(body["required_artifacts"])},
             c5_case=case if is_c5 else None,
             operation_failed=operation_failed,
+            b2_case=case if is_b2 else None,
+            b2_certificate=(inputs / "server.pem").read_text("ascii")
+            if is_b2
+            else None,
+            b2_findings=checkpoint_findings if is_b2 else None,
+            b2_failures=checkpoint_copy_failures if is_b2 else None,
         )
         stage_scan_seconds[stage] = (
             stage_scan_seconds.get(stage, 0.0) + time.monotonic() - scan_started
         )
         stage_copy_bytes[stage] = stage_copy_bytes.get(stage, 0) + copied_bytes
-        require(stage_scan_seconds[stage] <= 120, "checkpoint_cumulative_scan_deadline")
+        elapsed_scan = (
+            sum(
+                seconds
+                for name, seconds in stage_scan_seconds.items()
+                if name.startswith(case + "_")
+            )
+            if is_b2
+            else stage_scan_seconds[stage]
+        )
+        require(elapsed_scan <= 120, "checkpoint_cumulative_scan_deadline")
         live_bytes = sum(
             path.stat().st_size
             for path in outputs.rglob("*")
@@ -871,9 +1925,66 @@ def main() -> int:
             stage_copy_bytes[stage] + live_bytes <= 134217728,
             "checkpoint_stage_retention_limit",
         )
-        known_leaks.update(scanner.matches)
+        b2_primary: JSON = None
+        b2_finalization: JSON = None
+        b2_invalid = False
+        if is_b2:
+            from artifact_scan import b2_require_hazard_evidence
+            from contract import choice, reference
+
+            choice(body["evidence_validity"], ("valid", "invalid"))
+            b2_primary = body["primary_safe_code"]
+            if b2_primary is not None:
+                reference(b2_primary)
+            b2_invalid = body["evidence_validity"] == "invalid" or incomplete_binding
+            for failure_code in checkpoint_copy_failures:
+                if failure_code in (
+                    "b2_snapshot_path_match",
+                    "b2_unexpected_recovery_artifact",
+                ):
+                    operation_failed = True
+                    if b2_primary is None:
+                        b2_primary = failure_code
+                else:
+                    b2_invalid = True
+                    if b2_finalization is None:
+                        b2_finalization = failure_code
+            known_leaks.update(
+                string(mapping(finding)["channel"])
+                for finding in checkpoint_findings
+                if mapping(finding)["expected"] is False
+            )
+            if not initial and not b2_invalid:
+                try:
+                    b2_require_hazard_evidence(
+                        checkpoint,
+                        checkpoint_findings,
+                        {
+                            string(mapping(artifact)["original_path"])
+                            for artifact in artifacts
+                            if mapping(artifact)["exists"] is True
+                            and mapping(artifact)["completeness"] == "complete"
+                            and mapping(artifact)["format"] != "directory"
+                        },
+                    )
+                except Failure as hazard_failure:
+                    operation_failed = True
+                    if b2_primary is None:
+                        b2_primary = str(hazard_failure)
+                except Invalid as hazard_invalid:
+                    b2_invalid = True
+                    if b2_finalization is None:
+                        b2_finalization = str(hazard_invalid)
+            if b2_invalid and b2_primary is None and b2_finalization is None:
+                b2_finalization = "b2_checkpoint_evidence_unavailable"
+        else:
+            known_leaks.update(scanner.matches)
         manifest_value: Record = {
-            "schema": C5_CHECKPOINT_SCHEMA if is_c5 else CHECKPOINT_SCHEMA,
+            "schema": "b2_checkpoint_v1"
+            if is_b2
+            else C5_CHECKPOINT_SCHEMA
+            if is_c5
+            else CHECKPOINT_SCHEMA,
             "run_id": run_id,
             "evidence_profile": PROFILE,
             "case_id": case,
@@ -929,14 +2040,133 @@ def main() -> int:
                     ),
                 }
             )
+        if is_b2:
+            from contract import B2_HAZARD_CASES, b2_count_evidence, b2_selector
+
+            validity = "invalid" if b2_invalid else "valid"
+            checkpoint_counts, checkpoint_uncertainties = b2_count_evidence(
+                values,
+                provider_ran,
+                validity,
+                checkpoint,
+            )
+            if ending_state is None:
+                checkpoint_uncertainties.append(
+                    {
+                        "field": "ending_state",
+                        "scope": checkpoint,
+                        "reason": "required_evidence_unavailable",
+                    }
+                )
+            if not artifacts or any(
+                mapping(artifact)["completeness"] == "incomplete"
+                for artifact in artifacts
+            ):
+                checkpoint_uncertainties.append(
+                    {
+                        "field": "artifacts",
+                        "scope": checkpoint,
+                        "reason": "required_evidence_unavailable",
+                    }
+                )
+            hazard = case in B2_HAZARD_CASES
+            injected = hazard and CHECKPOINT_IDS.index(
+                checkpoint
+            ) >= CHECKPOINT_IDS.index("B2S_N_01" if case == "B2S" else "B2H_B_06")
+            manifest_value.update(
+                {
+                    "fixture_hashes": {name: hashes[name] for name in B2_FIXTURES},
+                    "stage_id": "initial" if initial else stage_id,
+                    "b2_selector": b2_selector(case),
+                    "response_observations": responses,
+                    "validity": validity,
+                    "operation_result": (
+                        "blocked"
+                        if b2_invalid
+                        else "unexpected"
+                        if operation_failed
+                        else "expected"
+                    ),
+                    "omission": "blocked"
+                    if b2_invalid
+                    else "fail"
+                    if hazard or operation_failed
+                    else "pass",
+                    "admissibility": (
+                        "blocked"
+                        if b2_invalid
+                        else "forbidden"
+                        if hazard or operation_failed
+                        else "candidate_admissible"
+                    ),
+                    "control_result": (
+                        "blocked"
+                        if b2_invalid
+                        else "not_applicable"
+                        if not hazard
+                        else "fail"
+                        if operation_failed
+                        else "pass"
+                        if injected
+                        else "blocked"
+                    ),
+                    "proof_result": (
+                        "invalid"
+                        if b2_invalid
+                        else "valid_fail"
+                        if operation_failed
+                        else "normal_complete"
+                        if not hazard
+                        else "hazard_control_complete"
+                        if injected
+                        else "not_started"
+                    ),
+                    "completion_state": "stopped"
+                    if b2_invalid or operation_failed
+                    else "complete",
+                    "sealed": not b2_invalid,
+                    "counts": checkpoint_counts,
+                    "uncertainty": checkpoint_uncertainties,
+                    "finding_manifest_refs": []
+                    if initial
+                    else ["checkpoints/" + checkpoint + "/findings.json"],
+                    "primary_safe_code": b2_primary,
+                    "finalization_safe_code": b2_finalization,
+                }
+            )
         manifest = validate_checkpoint(manifest_value, suite=suite)
         raw_manifest = encode(manifest)
         write_private(destination / "manifest.json", raw_manifest)
+        if is_b2 and not initial:
+            from contract import validate_b2_finding_manifest
+
+            finding_manifest = validate_b2_finding_manifest(
+                {
+                    "schema": "b2_findings_v1",
+                    "case_id": case,
+                    "checkpoint_id": checkpoint,
+                    "source_hashes": hashes,
+                    "originals_manifest_ref": "checkpoints/"
+                    + checkpoint
+                    + "/manifest.json",
+                    "originals_manifest_sha256": sha256(raw_manifest),
+                    "findings": checkpoint_findings,
+                    "complete": not b2_invalid,
+                }
+            )
+            finding_bytes = encode(finding_manifest)
+            write_private(destination / "findings.json", finding_bytes)
+            require(
+                (destination / "findings.json").read_bytes() == finding_bytes,
+                "b2_finding_manifest_readback",
+            )
         sync_directory(destination)
         sync_directory(root)
         require(
             (destination / "manifest.json").read_bytes() == raw_manifest
-            and verify_registry(inputs, current_registry, case, c5=suite.c5)
+            and verify_registry(
+                inputs, current_registry, case, c5=suite.c5, b2=suite.b2
+            )
             == current_registry,
             "checkpoint_seal_readback",
         )
@@ -971,25 +2201,70 @@ def main() -> int:
                 <= 1610612736,
                 "c5_suite_retention_limit",
             )
+        if is_b2:
+            retained_b2 = 0
+            for selected_case in B2_CASES:
+                selected_roots = [
+                    evidence / selected_case,
+                    *(
+                        child
+                        for child in root.iterdir()
+                        if child.is_dir() and child.name.startswith(selected_case)
+                    ),
+                ]
+                selected_size = sum(
+                    path.stat().st_size
+                    for retained in selected_roots
+                    if retained.exists()
+                    for path in retained.rglob("*")
+                    if path.is_file() and not path.is_symlink()
+                )
+                registry_path = root / (selected_case + "-initial-registry.json")
+                if registry_path.exists():
+                    selected_size += registry_path.stat().st_size
+                require(selected_size <= 134217728, "b2_case_retention_limit")
+                retained_b2 += selected_size
+            require(retained_b2 <= 671088640, "b2_group_retention_limit")
+            require(
+                sum(
+                    path.stat().st_size
+                    for path in evidence.rglob("*")
+                    if path.is_file() and not path.is_symlink()
+                )
+                <= 1610612736,
+                "b2_suite_retention_limit",
+            )
         manifest_hash = digest(sha256(raw_manifest))
         budget.seal_checkpoint(
             checkpoint,
             manifest_hash,
             values,
             sha256(encode(current_registry)),
-            actual_exit=actual_exit if is_c5 and row is not None else None,
+            actual_exit=actual_exit if (is_c5 or is_b2) and row is not None else None,
         )
         checkpoint_records[checkpoint] = manifest
         checkpoint_hashes[checkpoint] = manifest_hash
         sealed_registry = current_registry
-        disposition = "blocked" if scanner.matches or operation_failed else "sealed"
-        instance.send(
-            {
-                disposition: checkpoint,
-                "manifest_sha256": manifest_hash,
-                "registry_sha256": sha256(encode(current_registry)),
-            }
+        disposition = (
+            ("blocked" if b2_invalid or operation_failed else "sealed")
+            if is_b2
+            else "blocked"
+            if scanner.matches or operation_failed
+            else "sealed"
         )
+        response: Record = {
+            disposition: checkpoint,
+            "manifest_sha256": manifest_hash,
+            "registry_sha256": sha256(encode(current_registry)),
+        }
+        if is_b2:
+            response.update(
+                {
+                    "validity": "invalid" if b2_invalid else "valid",
+                    "primary_safe_code": b2_primary,
+                }
+            )
+        instance.send(response)
 
     suite_canaries: dict[str, str] = {}
     final_scan_started: float | None = None
@@ -1003,16 +2278,55 @@ def main() -> int:
             verify_snapshot_copy,
         )
         from contract import (
+            B2_CASES,
+            B2_CHECKPOINT_IDS,
             C5_CASES,
+            b2_command,
             c5_command,
             lifecycle_command,
             relative_path,
+            validate_b2_finding_manifest,
+            validate_b2_manifest_ref,
             validate_checkpoint,
         )
 
         nonlocal final_scan_started, canonical_complete
+        stopped_json_captures: set[Path] = set()
+        stopped_json_failures: dict[str, str] = {}
+        if stopped and suite.b2:
+            require(budget.current is not None, "b2_stopped_scan_admission")
+            assert budget.current is not None
+            pending = sequence(budget.current["checkpoint_admissions"])
+            for index, raw_admission in enumerate(pending):
+                admission = mapping(raw_admission)
+                if (
+                    admission["case_id"] not in B2_CASES
+                    or admission["actual_exit"] is not None
+                ):
+                    continue
+                row = b2_command(string(admission["checkpoint_id"]))
+                require(
+                    index == len(pending) - 1 and row.case_id == admission["case_id"],
+                    "b2_stopped_scan_pending_prefix",
+                )
+                if row.command in (
+                    "version",
+                    "schema",
+                    "show_plan",
+                    "show_state",
+                    "output",
+                ):
+                    stopped_json_captures.add(
+                        (
+                            evidence
+                            / row.case_id
+                            / "outputs/capture"
+                            / row.stage
+                            / (row.command + ".stdout")
+                        ).absolute()
+                    )
         require(suite.lifecycle and not owned, "canonical_scan_before_reap")
-        require(not stopped or suite.c5, "canonical_failure_profile")
+        require(not stopped or suite.c5 or suite.b2, "canonical_failure_profile")
         if final_scan_started is None:
             final_scan_started = time.monotonic()
         checkpoints = (
@@ -1038,7 +2352,7 @@ def main() -> int:
                 "Q4-stubborn",
                 "LC",
             )
-            + (C5_CASES if suite.c5 else ())
+            + (C5_CASES if suite.c5 else ("C5C", *B2_CASES) if suite.b2 else ())
         )
         case_canaries: dict[str, dict[str, str]] = {}
         for name in case_names:
@@ -1059,7 +2373,7 @@ def main() -> int:
         lifecycle_original_seconds = 0.0
         for name in case_names:
             case_scan_started = time.monotonic()
-            if suite.c5:
+            if suite.c5 or suite.b2:
                 require(
                     case_scan_started - final_scan_started <= 120,
                     "c5_canonical_deadline",
@@ -1068,7 +2382,11 @@ def main() -> int:
             result = mapping(strict_json((root / "result.json").read_bytes()))
             case = string(result["case_id"])
             registry = verify_registry(
-                root / "inputs", result["input_registry"], case, c5=suite.c5
+                root / "inputs",
+                result["input_registry"],
+                case,
+                c5=suite.c5,
+                b2=suite.b2,
             )
             final_registries[name] = registry
             scan_canaries = dict(suite_canaries)
@@ -1076,12 +2394,29 @@ def main() -> int:
                 scan_canaries.update(
                     {key: case_canaries[name][key] for key in ("old", "new")}
                 )
-            scanner = Scanner(scan_canaries)
+            is_b2_case = suite.b2 and case in B2_CASES
+            scanner = Scanner(
+                scan_canaries,
+                collect_locations=is_b2_case,
+                retained_artifacts=final_artifact_records if suite.b2 else None,
+                retained_failed_occurrences=failed_scan_occurrences
+                if is_b2_case
+                else None,
+                retained_b2_findings=late_scan_findings if is_b2_case else None,
+                stopped_json_captures=stopped_json_captures,
+                stopped_json_failures=stopped_json_failures,
+            )
+            case_checkpoints = [item for item in checkpoints if item.startswith(case)]
+            final_checkpoint = case_checkpoints[-1] if case_checkpoints else case + "0"
             records = scanner.inventory(
                 root / "outputs",
                 {string(item) for item in sequence(result["required_artifacts"])},
                 bundle,
                 unsafe_tmp=case == "Q3",
+                b2_checkpoint=final_checkpoint if is_b2_case else None,
+                b2_certificate=(root / "inputs/server.pem").read_text("ascii")
+                if is_b2_case
+                else None,
             )
             from artifact_scan import verify_input_inventory
 
@@ -1092,6 +2427,7 @@ def main() -> int:
                         string(mapping(item)["path"]): mapping(item)["sha256"]
                         for item in sequence(registry["entries"])
                     },
+                    retained_artifacts=final_artifact_records if suite.b2 else None,
                 )
             )
             for outer_artifact in sorted(root.iterdir()):
@@ -1100,8 +2436,34 @@ def main() -> int:
                         outer_artifact.is_file() and not outer_artifact.is_symlink(),
                         "canonical_outer_artifact_type",
                     )
-                    records.append(scanner.artifact(outer_artifact))
-            known_leaks.update(scanner.matches)
+                    outer_record = scanner.artifact(outer_artifact)
+                    records.append(outer_record)
+                    if is_b2_case and outer_record["check"] == "match":
+                        from artifact_scan import b2_artifact_findings
+
+                        scanner.b2_unexpected_inventory_channels.update(
+                            string(item["channel"]) for item in scanner.occurrences
+                        )
+                        late_scan_findings.extend(
+                            b2_artifact_findings(
+                                evidence,
+                                scanner,
+                                final_checkpoint,
+                                outer_artifact.relative_to(evidence).as_posix(),
+                                outer_record,
+                                "",
+                                outer_artifact=True,
+                            )
+                        )
+            if is_b2_case and scanner.b2_unexpected_inventory_channels:
+                # Preserve the case owner of complete negative ALL evidence
+                # without discarding its already verified execution counts.
+                b2_final_negative_cases.add(case)
+            known_leaks.update(
+                scanner.b2_unexpected_inventory_channels
+                if is_b2_case
+                else scanner.matches
+            )
             retained = sum(
                 integer(mapping(record)["bytes"])
                 for record in records
@@ -1110,7 +2472,7 @@ def main() -> int:
             physical_bytes += retained
             if case in C5_CASES:
                 c5_bytes[case] += retained
-            elif case != "LC":
+            elif case != "LC" and not is_b2_case:
                 compatibility_bytes += retained
             else:
                 lifecycle_original_seconds = time.monotonic() - case_scan_started
@@ -1124,10 +2486,10 @@ def main() -> int:
         ) + (
             tuple(
                 case + "-initial-registry.json"
-                for case in C5_CASES
+                for case in (C5_CASES if suite.c5 else ("C5C", *B2_CASES))
                 if case + "0" in checkpoints
             )
-            if suite.c5
+            if suite.c5 or suite.b2
             else ()
         )
         actual_checkpoints = (
@@ -1141,32 +2503,45 @@ def main() -> int:
         previous_registry: Record | None = None
         for checkpoint in checkpoints:
             require(time.monotonic() - started <= 120, "canonical_lifecycle_deadline")
-            if suite.c5:
+            if suite.c5 or suite.b2:
                 require(
                     time.monotonic() - final_scan_started <= 120,
                     "c5_canonical_deadline",
                 )
             is_c5 = checkpoint.startswith("C5")
-            case = checkpoint[:3] if is_c5 else "LC"
+            is_b2 = suite.b2 and checkpoint in B2_CHECKPOINT_IDS
+            case = checkpoint[:3] if is_c5 or is_b2 else "LC"
             initial = checkpoint == case + "0"
             if initial:
                 previous_hash = None
                 registry_name = (
                     case + "-initial-registry.json"
-                    if is_c5
+                    if is_c5 or is_b2
                     else "initial-registry.json"
                 )
                 previous_registry = mapping(
                     strict_json((root / registry_name).read_bytes())
                 )
             stage = (
-                case + "_" + ("B" if initial else c5_command(checkpoint).stage)
+                case + "_" + ("B" if initial else b2_command(checkpoint).stage)
+                if is_b2
+                else case + "_" + ("B" if initial else c5_command(checkpoint).stage)
                 if is_c5
                 else "LC1"
                 if initial
                 else lifecycle_command(checkpoint).stage
             )
-            scanner = stage_scanners.setdefault(stage, Scanner(suite_canaries))
+            scanner = stage_scanners.setdefault(
+                stage,
+                Scanner(
+                    suite_canaries,
+                    collect_locations=is_b2,
+                    retained_artifacts=final_artifact_records if suite.b2 else None,
+                    retained_failed_occurrences=failed_scan_occurrences
+                    if is_b2
+                    else None,
+                ),
+            )
             folder = root / checkpoint
             raw = (folder / "manifest.json").read_bytes()
             record = validate_checkpoint(strict_json(raw), suite=suite)
@@ -1182,10 +2557,14 @@ def main() -> int:
             )
             require(previous_registry is not None, "canonical_registry_initial")
             assert previous_registry is not None
-            registry_extends(previous_registry, generation, c5=suite.c5)
-            registry_extends(generation, final_registries[case], c5=suite.c5)
+            registry_extends(previous_registry, generation, c5=suite.c5, b2=suite.b2)
+            registry_extends(
+                generation, final_registries[case], c5=suite.c5, b2=suite.b2
+            )
             require(
-                mapping(record["input_binding"])["registry_sha256"]
+                mapping(record["input_binding"])[
+                    "regular_inputs_manifest_sha256" if is_b2 else "registry_sha256"
+                ]
                 == sha256(encode(previous_registry)),
                 "canonical_registry_binding",
             )
@@ -1198,7 +2577,18 @@ def main() -> int:
                     case_canaries[case],
                     complete=record["completion_state"] == "complete",
                 )
+            if is_b2 and not initial:
+                from artifact_scan import verify_b2_responses
+
+                verify_b2_responses(
+                    evidence / case / "inputs",
+                    checkpoint,
+                    sequence(record["response_observations"]),
+                    case_canaries[case],
+                    complete=record["completion_state"] == "complete",
+                )
             checkpoint_bytes = 0
+            rescanned_findings: list[JSON] = []
             snapshot_start = len(all_artifacts)
             expected_files = {"manifest.json", "input-registry.json", "outputs"}
             for item in sequence(record["artifacts"]):
@@ -1232,9 +2622,87 @@ def main() -> int:
                         )
                     }
                 else:
-                    copied_record = scanner.artifact(path)
+                    json_capture = (
+                        is_b2
+                        and path.name
+                        in (
+                            "version.stdout",
+                            "schema.stdout",
+                            "show_plan.stdout",
+                            "show_state.stdout",
+                            "output.stdout",
+                        )
+                        and path.parent.name in ("B", "N", "R", "E")
+                        and path.parent.parent.name == "capture"
+                    )
+                    copied_record = scanner.artifact(path, json_output=json_capture)
+                if suite.b2 and artifact["format"] == "empty_shell":
+                    final_artifact_records[path.absolute().as_posix()] = copied_record
+                if is_b2:
+                    from artifact_scan import b2_artifact_findings
+
+                    copied_record.update(
+                        {key: artifact[key] for key in ("logical_class", "expected")}
+                    )
+                    require(
+                        all(
+                            copied_record[key] == artifact[key] for key in copied_record
+                        ),
+                        "b2_final_snapshot_metadata_changed",
+                    )
+                    if not initial and artifact["format"] != "empty_shell":
+                        findings = b2_artifact_findings(
+                            evidence,
+                            scanner,
+                            checkpoint,
+                            relative_path(artifact["copy_path"]),
+                            copied_record,
+                            (evidence / case / "inputs/server.pem").read_text("ascii"),
+                            snapshot=artifact,
+                        )
+                        rescanned_findings.extend(findings)
+                        known_leaks.update(
+                            string(mapping(item)["channel"])
+                            for item in findings
+                            if mapping(item)["expected"] is False
+                        )
+                    elif copied_record["check"] == "match":
+                        known_leaks.update(scanner.matches)
                 all_artifacts.append(copied_record)
                 checkpoint_bytes += integer(copied_record["bytes"])
+            if is_b2 and not initial:
+                expected_files.add("findings.json")
+                finding_manifest = validate_b2_finding_manifest(
+                    strict_json((folder / "findings.json").read_bytes())
+                )
+                require(
+                    finding_manifest["source_hashes"] == hashes
+                    and finding_manifest["originals_manifest_sha256"]
+                    == checkpoint_hashes[checkpoint]
+                    and finding_manifest["checkpoint_id"] == checkpoint
+                    and finding_manifest["complete"]
+                    is (record["sealed"] is True and record["validity"] == "valid")
+                    and (
+                        finding_manifest["complete"] is True
+                        or (
+                            stopped
+                            and record["validity"] == "invalid"
+                            and record["sealed"] is False
+                            and record["proof_result"] == "invalid"
+                            and record["completion_state"] == "stopped"
+                        )
+                    ),
+                    "b2_final_finding_manifest_binding",
+                )
+                recorded_copies = [
+                    item
+                    for item in sequence(finding_manifest["findings"])
+                    if string(mapping(item)["artifact_ref"]).startswith("checkpoints/")
+                ]
+                require(
+                    encode(recorded_copies) == encode(rescanned_findings),
+                    "b2_final_finding_copy_inventory",
+                )
             require(
                 {str(path.relative_to(folder)) for path in folder.rglob("*")}
                 == expected_files,
@@ -1245,17 +2713,44 @@ def main() -> int:
                 metadata = scanner.artifact(folder / name)
                 all_artifacts.append(metadata)
                 checkpoint_bytes += integer(metadata["bytes"])
-                if suite.c5 and name == "manifest.json":
+                if (suite.c5 or suite.b2) and name == "manifest.json":
                     require(
                         metadata["sha256"] == checkpoint_hashes[checkpoint],
                         "c5_canonical_manifest_projection_binding",
                     )
                     snapshot_ranges[checkpoint] = (snapshot_start, snapshot_stop)
+            if is_b2:
+                b2_manifest_refs[checkpoint] = validate_b2_manifest_ref(
+                    {
+                        "checkpoint_id": checkpoint,
+                        "path": "checkpoints/" + checkpoint + "/manifest.json",
+                        "sha256": checkpoint_hashes[checkpoint],
+                        "physical_count": snapshot_stop - snapshot_start,
+                        "physical_bytes": sum(
+                            integer(mapping(item)["bytes"])
+                            for item in all_artifacts[snapshot_start:snapshot_stop]
+                        ),
+                        "sequence_start": snapshot_start,
+                        "sequence_end": snapshot_stop,
+                        "complete": record["sealed"] is True
+                        and record["validity"] == "valid",
+                    }
+                )
+                if not initial:
+                    metadata = scanner.artifact(folder / "findings.json")
+                    all_artifacts.append(metadata)
+                    checkpoint_bytes += integer(metadata["bytes"])
+                    if metadata["check"] == "match":
+                        known_leaks.update(scanner.matches)
             physical_bytes += checkpoint_bytes
             if is_c5:
                 c5_bytes[case] += checkpoint_bytes
-            known_leaks.update(scanner.matches)
-        scanner = Scanner(suite_canaries)
+            if not is_b2:
+                known_leaks.update(scanner.matches)
+        scanner = Scanner(
+            suite_canaries,
+            retained_artifacts=final_artifact_records if suite.b2 else None,
+        )
         for path in (
             *(root / name for name in initial_registries),
             evidence / "custody.json",
@@ -1267,7 +2762,7 @@ def main() -> int:
             if path.name.startswith("C5"):
                 c5_bytes[path.name[:3]] += retained_bytes
         known_leaks.update(scanner.matches)
-        if suite.c5:
+        if suite.c5 or suite.b2:
             require(
                 list(snapshot_ranges) == list(checkpoints),
                 "c5_summary_snapshot_inventory",
@@ -1296,8 +2791,50 @@ def main() -> int:
             physical_bytes <= 1610612736 and time.monotonic() - suite_started <= 3000,
             "canonical_suite_limits",
         )
+        if suite.b2:
+            require(
+                list(b2_manifest_refs)
+                == [name for name in checkpoints if name in B2_CHECKPOINT_IDS],
+                "b2_final_manifest_ref_inventory",
+            )
+            allocations: dict[str, int] = {
+                "compatibility": 0,
+                "outer": 0,
+                **{case: 0 for case in B2_CASES},
+            }
+            physical_files = 0
+            for path in evidence.rglob("*"):
+                if not path.is_file() or path.is_symlink():
+                    continue
+                physical_files += 1
+                relative = path.relative_to(evidence).parts
+                owner = (
+                    relative[1][:3]
+                    if relative[0] == "checkpoints" and len(relative) > 1
+                    else relative[0]
+                )
+                allocation = (
+                    owner
+                    if owner in B2_CASES
+                    else "outer"
+                    if len(relative) == 1
+                    else "compatibility"
+                )
+                allocations[allocation] += path.stat().st_size
+            require(
+                physical_files <= 12000
+                and allocations["compatibility"] <= 805306368
+                and allocations["outer"] <= 134217728
+                and all(allocations[case] <= 134217728 for case in B2_CASES)
+                and sum(allocations[case] for case in B2_CASES) <= 671088640,
+                "b2_final_physical_allocation",
+            )
+        if stopped_json_failures:
+            # The whole bounded inventory walk finished, but these original
+            # captures still have incomplete decoding and cannot certify proof.
+            raise Invalid(next(iter(stopped_json_failures.values())))
         canonical_complete = True
-        if known_leaks and not stopped:
+        if not stopped and known_leaks:
             raise Failure("canonical_lifecycle_forbidden_persistence")
 
     def create_case(
@@ -1334,9 +2871,13 @@ def main() -> int:
             configuration.update(
                 {"suite": SUITE, "evidence_profile": PROFILE, "checkpoint_id": None}
             )
-        from contract import C5_VARIANTS, packet_suite
+        from contract import B2_CASES, C5_VARIANTS, b2_selector, packet_suite
 
-        if suite.c5:
+        if suite.b2 and case_id in B2_CASES:
+            configuration.update(
+                {"stage_id": None, "b2_selector": b2_selector(case_id)}
+            )
+        elif suite.c5 or suite.b2:
             configuration.update(
                 {
                     "stage_id": None,
@@ -1358,6 +2899,7 @@ def main() -> int:
         pause_peer: bool = False,
         expected_fault: bool = False,
     ) -> Record:
+        nonlocal b2_primary_safe_code
         started = time.monotonic()
         stage_starts: dict[str, float] = {}
         active_command = cast(str | None, None)
@@ -1373,6 +2915,7 @@ def main() -> int:
             else []
         )
         fault_seen = False
+        first_fault_code: str | None = None
         timed_out = False
         paused = False
         lifetime: Record | None = None
@@ -1384,6 +2927,7 @@ def main() -> int:
 
             def consume(fd: int, data: bytes, admit: bool) -> None:
                 nonlocal active_command, command_started, fault_seen, paused, stopped_at
+                nonlocal first_fault_code
                 buffers[fd] += data
                 require(len(buffers[fd]) <= 1048576, "outer_pipe_limit")
                 if fd == instance.status_fd:
@@ -1398,6 +2942,8 @@ def main() -> int:
                     if fd == instance.fault_fd:
                         fault = mapping(strict_json(line), ("fault",))
                         require(bool(string(fault["fault"])), "fault_code")
+                        if suite.b2 and first_fault_code is None:
+                            first_fault_code = reference(fault["fault"])
                         failures.write(line + b"\n")
                         failures.flush()
                         os.fsync(failures.fileno())
@@ -1412,9 +2958,15 @@ def main() -> int:
                     delivered.append(event)
                     kind = string(event["kind"])
                     case = string(instance.configuration["case_id"])
-                    from contract import C5_CASES
+                    from contract import B2_CASES, C5_CASES
 
-                    credential_case = case == "LC" or (suite.c5 and case in C5_CASES)
+                    credential_case = (
+                        case == "LC"
+                        or suite.c5
+                        and case in C5_CASES
+                        or suite.b2
+                        and case in ("C5C", *B2_CASES)
+                    )
                     if (
                         suite.lifecycle
                         and credential_case
@@ -1466,6 +3018,78 @@ def main() -> int:
                                 paused = True
                                 return
                             if command not in ("peer", "fault"):
+                                if suite.b2 and case in B2_CASES and command == "apply":
+                                    from contract import b2_command
+
+                                    require(
+                                        sealed_registry is not None
+                                        and checkpoint not in b2_admitted_plans,
+                                        "b2_parent_repeated_or_unsealed_apply",
+                                    )
+                                    assert sealed_registry is not None
+                                    admission_canaries = {
+                                        name: string(marker)
+                                        for name, marker in mapping(
+                                            strict_json(
+                                                (
+                                                    instance.evidence
+                                                    / "inputs/synthetic-inputs.json"
+                                                ).read_bytes()
+                                            )
+                                        ).items()
+                                    }
+                                    for previous_case in sorted(
+                                        name
+                                        for name in verified_names
+                                        if name in created_names
+                                    ):
+                                        previous_channels = mapping(
+                                            strict_json(
+                                                (
+                                                    evidence
+                                                    / previous_case
+                                                    / "inputs/synthetic-inputs.json"
+                                                ).read_bytes()
+                                            )
+                                        )
+                                        for (
+                                            channel,
+                                            marker,
+                                        ) in previous_channels.items():
+                                            admission_canaries[
+                                                previous_case + "_" + channel
+                                            ] = string(marker)
+                                    admission_stage = (
+                                        case + "_" + b2_command(checkpoint).stage
+                                    )
+                                    verification_started = time.monotonic()
+                                    try:
+                                        admitted_plan = b2_verify_plan_admission(
+                                            evidence,
+                                            source,
+                                            checkpoint,
+                                            checkpoint_records,
+                                            checkpoint_hashes,
+                                            sealed_registry,
+                                            hashes,
+                                            admission_canaries,
+                                        )
+                                    finally:
+                                        stage_scan_seconds[admission_stage] = (
+                                            stage_scan_seconds.get(admission_stage, 0.0)
+                                            + time.monotonic()
+                                            - verification_started
+                                        )
+                                    require(
+                                        sum(
+                                            seconds
+                                            for name, seconds in stage_scan_seconds.items()
+                                            if name.startswith(case + "_")
+                                        )
+                                        <= 120,
+                                        "b2_parent_case_scan_deadline",
+                                    )
+                                    b2_admitted_plans[checkpoint] = admitted_plan
                                 budget.admit_command(case, checkpoint)
                                 stopped_at = checkpoint if credential_case else case
                             instance.send(
@@ -1539,10 +3163,15 @@ def main() -> int:
                 )
                 case_deadline = now - started > 300
                 suite_deadline = now - suite_started > (
-                    3000 if suite.lifecycle and c5_started is not None else 900
+                    3000
+                    if suite.lifecycle
+                    and (c5_started is not None or b2_started is not None)
+                    else 900
                 )
-                if c5_started is not None:
+                if c5_started is not None and b2_started is None:
                     suite_deadline |= now - c5_started > 1200
+                if b2_started is not None:
+                    suite_deadline |= now - b2_started > 1200
                 if suite.lifecycle and instance.configuration["case_id"] == "LC":
                     from contract import CHECKPOINT_IDS, lifecycle_command
 
@@ -1609,7 +3238,20 @@ def main() -> int:
         owned.remove(instance)
         lifetime_records.append(lifetime)
         write_private(instance.evidence / "outer-lifetime.json", encode(lifetime))
+        if suite.b2 and instance.configuration["mode"] == "case":
+            result_path = instance.evidence / "result.json"
+            if result_path.is_file():
+                results[string(instance.configuration["case_id"])] = mapping(
+                    strict_json(result_path.read_bytes())
+                )
         require(not timed_out, "native_deadline")
+        if (
+            suite.b2
+            and fault_seen
+            and not expected_fault
+            and b2_primary_safe_code is None
+        ):
+            b2_primary_safe_code = first_fault_code
         require(fault_seen == expected_fault, "unexpected_fault_disposition")
         result = mapping(strict_json((instance.evidence / "result.json").read_bytes()))
         if suite.c5 and instance.configuration["mode"] == "case":
@@ -1780,12 +3422,30 @@ def main() -> int:
                 )
             ).items()
         }
-        scanner = Scanner(canaries)
+        from contract import B2_CASES
+
+        selected_case = string(instance.configuration["case_id"])
+        is_b2_case = suite.b2 and selected_case in B2_CASES
+        scanner = Scanner(canaries, collect_locations=is_b2_case)
+        scanned_checkpoints = [
+            name for name in checkpoint_records if name.startswith(selected_case)
+        ]
+        inventory_checkpoint = (
+            (scanned_checkpoints[-1] if scanned_checkpoints else selected_case + "0")
+            if is_b2_case
+            else None
+        )
         final_artifacts = scanner.inventory(
             instance.evidence / "outputs",
             {string(value) for value in sequence(result["required_artifacts"])},
             bundle,
-            unsafe_tmp=instance.configuration["case_id"] == "Q3",
+            unsafe_tmp=selected_case == "Q3",
+            b2_checkpoint=inventory_checkpoint,
+            b2_certificate=(
+                (instance.evidence / "inputs/server.pem").read_text("ascii")
+                if is_b2_case
+                else None
+            ),
         )
         from artifact_scan import verify_input_inventory
 
@@ -1806,20 +3466,29 @@ def main() -> int:
                     artifact.is_file() and not artifact.is_symlink(),
                     "outer_artifact_type",
                 )
-                final_artifacts.append(scanner.artifact(artifact))
+                outer_metadata = scanner.artifact(artifact)
+                final_artifacts.append(outer_metadata)
+                if is_b2_case and outer_metadata["check"] == "match":
+                    scanner.b2_unexpected_inventory_match = True
+                    scanner.b2_unexpected_inventory_channels.update(
+                        string(item["channel"]) for item in scanner.occurrences
+                    )
         require(
             sum(
                 integer(mapping(item)["bytes"]) if mapping(item)["exists"] else 0
                 for item in all_artifacts + final_artifacts
             )
-            <= (1610612736 if suite.c5 else 536870912),
+            <= (1610612736 if suite.c5 or suite.b2 else 536870912),
             "suite_artifact_limit",
         )
         all_artifacts.extend(final_artifacts)
         result["artifacts"] = final_artifacts
-        known_leaks.update(scanner.matches)
+        unexpected_channels = (
+            scanner.b2_unexpected_inventory_channels if is_b2_case else scanner.matches
+        )
+        known_leaks.update(unexpected_channels)
         verified_names.add(instance.evidence.name)
-        if scanner.matches or (result.get("exit") == 1 and not expected_fault):
+        if unexpected_channels or (result.get("exit") == 1 and not expected_fault):
             from contract import C5_CASES
 
             if suite.c5 and instance.configuration["case_id"] in C5_CASES:
@@ -1836,8 +3505,9 @@ def main() -> int:
             CLIENT_COUNTERS,
             COMMAND_IDS,
             LIFECYCLE_COMMANDS,
+            b2_admitted_exit,
             c5_count_evidence,
-            validate_exit,
+            validate_b2_actual_exit,
         )
 
         current = budget.current
@@ -1883,9 +3553,16 @@ def main() -> int:
         for scheduled in expected:
             command = string(mapping(scheduled)["command_id"])
             if command in indexed:
-                item = mapping(indexed[command]["actual_exit"])
+                admission = indexed[command]
+                item = (
+                    b2_admitted_exit(
+                        string(admission["checkpoint_id"]), admission["actual_exit"]
+                    )
+                    if suite.b2
+                    else mapping(admission["actual_exit"])
+                )
                 outcome = {**item, "command_id": command}
-                validate_exit(outcome)
+                validate_b2_actual_exit(outcome, incomplete=suite.b2)
                 actual.append(outcome)
             else:
                 actual.append(
@@ -1943,6 +3620,36 @@ def main() -> int:
         }
 
     def terminal_record(status: str, reason: str, complete_evidence: bool) -> Record:
+        if suite.b2:
+            from contract import validate_b2_terminal
+
+            return validate_b2_terminal(
+                {
+                    "schema": "b2_terminal_v1",
+                    "suite": SUITE,
+                    "profile": PROFILE,
+                    "result": "proof_complete_hazards_excluded"
+                    if status == "valid_pass"
+                    else status,
+                    "proof_completion": "complete"
+                    if status == "valid_pass"
+                    else "incomplete",
+                    "operation_admissibility": "exclusions_required"
+                    if status == "valid_pass"
+                    else "blocked",
+                    "source_hashes": hashes,
+                    "run_ref": "run.json",
+                    "summary_ref": "summary.json",
+                    "run_sha256": record_hashes["run_sha256"],
+                    "summary_sha256": record_hashes["summary_sha256"],
+                    "primary_safe_code": b2_primary_safe_code,
+                    "finalization_safe_code": b2_finalization_safe_code,
+                    "settlement": "pending"
+                    if status == "valid_pass"
+                    else "quarantined",
+                }
+            )
+        # The compatibility terminal retains its independently frozen schema.
         from contract import (
             BUDGET_FIELDS,
             C5_ALL_COMMAND_IDS,
@@ -2026,9 +3733,11 @@ def main() -> int:
         admissions = sequence(current.get("checkpoint_admissions", []))
         cases: list[JSON] = []
         totals = counters(True)
-        compatibility_names = LIFECYCLE_SUITE_CONTRACT.cases if suite.c5 else CASE_IDS
+        compatibility_names = (
+            LIFECYCLE_SUITE_CONTRACT.cases if suite.c5 or suite.b2 else CASE_IDS
+        )
         for name in compatibility_names:
-            if suite.c5 and name not in verified_names:
+            if (suite.c5 or suite.b2) and name not in verified_names:
                 require(not complete, "c5_complete_missing_compatibility")
                 cases.append(compatibility_failure_result(name))
                 continue
@@ -2099,9 +3808,13 @@ def main() -> int:
                 "uncertainty": uncertainties(True, "aggregate"),
             },
             "artifact_metadata": c5_artifact_metadata(
-                all_artifacts, snapshot_ranges, checkpoint_hashes
+                all_artifacts,
+                snapshot_ranges,
+                checkpoint_hashes,
+                b2=suite.b2,
+                retained_failure=suite.b2 and not complete,
             )
-            if suite.c5
+            if suite.c5 or suite.b2
             else all_artifacts,
             "residual_gates": list(RESIDUAL_GATES),
         }
@@ -2110,7 +3823,7 @@ def main() -> int:
 
             stages: list[JSON] = []
             for stage in LIFECYCLE_STAGES:
-                if suite.c5 and "LC" not in verified_names:
+                if (suite.c5 or suite.b2) and "LC" not in verified_names:
                     stages.append(compatibility_failure_result("LC", stage))
                     continue
                 stage_case = mapping(strict_json(encode(cases[-1])))
@@ -2193,8 +3906,103 @@ def main() -> int:
                 "client_stage_counts": client_stages(provider_ran),
                 "uncertainty": uncertainty,
             }
-        validate_summary(strict_json(encode(summary)) if suite.c5 else summary, suite)
-        if suite.c5 and not complete:
+        if suite.b2:
+            from contract import (
+                B2_CASES,
+                B2_COMMANDS,
+                B2_COMPATIBILITY_CHECKPOINTS,
+                COMMAND_IDS,
+            )
+
+            compatibility = c5_case_result(
+                "C5C",
+                results.get("C5C"),
+                checkpoint_records,
+                admissions,
+                namespace_started="C5C" in created_names,
+                verified="C5C" in verified_names,
+                b2=True,
+            )
+            b2_results: list[JSON] = [
+                b2_case_result(
+                    case,
+                    checkpoint_records,
+                    admissions,
+                    b2_manifest_refs,
+                    namespace_started=case in created_names,
+                    verified=case in verified_names,
+                    primary_safe_code=b2_primary_safe_code,
+                    finalization_safe_code=b2_finalization_safe_code,
+                    final_scan_negative=case in b2_final_negative_cases,
+                )
+                for case in B2_CASES
+            ]
+            summary.update(
+                {
+                    "compatibility_c5": compatibility,
+                    "b2_results": b2_results,
+                    "completion_state": "complete" if complete else "stopped",
+                    "terminal_ref": "terminal.json",
+                    "proof_completion": "complete" if complete else "incomplete",
+                    "operation_admissibility": "exclusions_required"
+                    if complete
+                    else "blocked",
+                    "primary_safe_code": b2_primary_safe_code,
+                    "finalization_safe_code": b2_finalization_safe_code,
+                    "finding_manifest_refs": [
+                        reference
+                        for case_result in b2_results
+                        for stage_result in sequence(mapping(case_result)["stages"])
+                        for reference in sequence(mapping(stage_result)["finding_refs"])
+                    ],
+                }
+            )
+            parent_counts = [
+                mapping(mapping(item)["request_counts"])
+                for item in [*cases, compatibility]
+            ]
+            provider_ran = any(
+                item["attempted"] is None for item in parent_counts
+            ) or any(
+                mapping(item)["checkpoint_id"] == row.checkpoint
+                and (row.stage != "B" or row.command not in COMMAND_IDS[:3])
+                for row in B2_COMMANDS
+                for item in admissions
+            )
+            totals = counters(provider_ran)
+            for field in COUNTERS:
+                if field not in CLIENT_COUNTERS:
+                    observations = [item[field] for item in parent_counts] + [
+                        0
+                        if mapping(item)["validity"] == "not_started"
+                        else None
+                        if mapping(item)["observed_counts"] is None
+                        else mapping(mapping(item)["observed_counts"])[field]
+                        for item in b2_results
+                    ]
+                    totals[field] = (
+                        None
+                        if any(item is None for item in observations)
+                        else sum(integer(item) for item in observations)
+                    )
+            summary["totals"] = {
+                "request_counts": totals,
+                "client_stage_counts": client_stages(provider_ran),
+                "uncertainty": uncertainties(provider_ran, "aggregate")
+                + [
+                    {
+                        "field": field,
+                        "scope": "aggregate",
+                        "reason": "required_evidence_unavailable",
+                    }
+                    for field in COUNTERS
+                    if field not in CLIENT_COUNTERS and totals[field] is None
+                ],
+            }
+        validate_summary(
+            strict_json(encode(summary)) if suite.c5 or suite.b2 else summary, suite
+        )
+        if (suite.c5 or suite.b2) and not complete:
             # A missing early endpoint can prevent a run record while the closed
             # summary remains independently producible. Publish it once before
             # attempting the endpoint-dependent record; retain its actual hash.
@@ -2214,7 +4022,7 @@ def main() -> int:
                 scanner.artifact(path)
                 known_leaks.update(scanner.matches)
         endpoint_case = "LC" if suite.lifecycle else "Q1"
-        if suite.c5 and endpoint_case not in created_names:
+        if (suite.c5 or suite.b2) and endpoint_case not in created_names:
             endpoint_case = next(
                 name
                 for name in ("Q1", "Q2", "Q0", "Q3", "Q4-server_sequence")
@@ -2234,7 +4042,7 @@ def main() -> int:
             "isolation_check_results": [
                 results[name]["isolation"]
                 for name in CASE_IDS
-                if not suite.c5 or name in results
+                if not (suite.c5 or suite.b2) or name in results
             ],
             "endpoint": endpoint,
             "artifact_expectations": {
@@ -2284,8 +4092,493 @@ def main() -> int:
                     "terminal_ref": "terminal.json",
                 }
             )
-        validate_run(run, suite)
-        return run, summary
+        if suite.b2:
+            from contract import B2_CHECKPOINT_IDS, validate_b2_record_sizes
+
+            run.update(
+                {
+                    "compatibility_c5_checkpoint_ids": list(
+                        B2_COMPATIBILITY_CHECKPOINTS
+                    ),
+                    "compatibility_c5_checkpoint_manifests": {
+                        name: checkpoint_hashes[name]
+                        for name in B2_COMPATIBILITY_CHECKPOINTS
+                        if name in checkpoint_hashes
+                    },
+                    "b2_checkpoint_ids": list(B2_CHECKPOINT_IDS),
+                    "b2_checkpoint_manifests": {
+                        name: checkpoint_hashes[name]
+                        for name in B2_CHECKPOINT_IDS
+                        if name in checkpoint_hashes
+                    },
+                    "case_endpoints": {
+                        case: strict_json(
+                            (evidence / case / "inputs/endpoint.json").read_bytes()
+                        )
+                        for case in ("C5C", *B2_CASES)
+                        if case in created_names
+                    },
+                    **{
+                        field: summary[field]
+                        for field in (
+                            "completion_state",
+                            "terminal_ref",
+                            "proof_completion",
+                            "operation_admissibility",
+                            "primary_safe_code",
+                            "finalization_safe_code",
+                        )
+                    },
+                }
+            )
+            validate_b2_record_sizes(run, summary)
+        else:
+            validate_run(run, suite)
+        return (run, summary)
+
+    def finalize_b2_failure(exc: BaseException) -> int:
+        from contract import b2_final_inventory, reference, sync_directory
+
+        nonlocal b2_primary_safe_code, b2_finalization_safe_code
+        nonlocal canonical_complete
+        errors = (
+            Failure,
+            Invalid,
+            OSError,
+            ValueError,
+            KeyError,
+            TypeError,
+            RuntimeError,
+            StopIteration,
+        )
+        retained_scan_findings: list[JSON] = []
+        finalization_failures: list[JSON] = []
+
+        def code(error: BaseException, fallback: str) -> str:
+            if isinstance(error, (Failure, Invalid)):
+                try:
+                    return reference(str(error))
+                except Invalid:
+                    pass
+            return fallback
+
+        def finalization_error(error: BaseException, fallback: str) -> None:
+            nonlocal b2_finalization_safe_code
+            safe_code = code(error, fallback)
+            failure: Record = {"phase": fallback, "safe_code": safe_code}
+            if failure not in finalization_failures:
+                finalization_failures.append(failure)
+            if b2_finalization_safe_code is None:
+                b2_finalization_safe_code = safe_code
+
+        if b2_primary_safe_code is None:
+            b2_primary_safe_code = next(
+                (
+                    string(record["primary_safe_code"])
+                    for record in checkpoint_records.values()
+                    if record.get("primary_safe_code") is not None
+                ),
+                code(exc, "required_evidence_invalid"),
+            )
+        if not b2_custody_complete:
+            finalization_error(exc, "b2_custody_evidence_incomplete")
+        if b2_settlement_started:
+            finalization_error(exc, "b2_success_settlement_incomplete")
+        for instance in list(owned):
+            try:
+                lifetime = instance.terminate()
+                instance.close_pipes()
+                lifetime_records.append(lifetime)
+                path = instance.evidence / "outer-lifetime.json"
+                if not path.exists():
+                    write_private(path, encode(lifetime))
+            except errors as error:
+                lifetime_records.append(
+                    {"all_owned_dead": None, "reap_complete": False}
+                )
+                finalization_error(error, "b2_termination_evidence_incomplete")
+            owned.remove(instance)
+        if not canonical_complete and final_scan_started is None:
+            try:
+                final_lifecycle_scans(stopped=True)
+            except errors as error:
+                finalization_error(error, "b2_failure_canonical_incomplete")
+        elif not canonical_complete:
+            finalization_error(exc, "b2_failure_canonical_incomplete")
+        # Preserve complete late negatives and the first failed decoder's
+        # observed prefix in the existing failure envelope. Closed finding
+        # manifests retain fixed checkpoint partitions and actual completeness;
+        # sealed originals and control dispositions remain unchanged.
+        known_leaks.update(
+            string(item["channel"])
+            for occurrences in failed_scan_occurrences.values()
+            for item in occurrences
+        )
+        try:
+            from artifact_scan import b2_artifact_findings
+            from contract import B2_COMMANDS, b2_command, validate_b2_finding_manifest
+
+            partitions: dict[str, Record] = {}
+
+            def partition(checkpoint: str, *, complete: bool) -> Record:
+                command = b2_command(checkpoint)
+                require(
+                    checkpoint in checkpoint_hashes,
+                    "b2_failure_findings_unbound_checkpoint",
+                )
+                if checkpoint not in partitions:
+                    partitions[checkpoint] = {
+                        "schema": "b2_findings_v1",
+                        "case_id": command.case_id,
+                        "checkpoint_id": checkpoint,
+                        "source_hashes": hashes,
+                        "originals_manifest_ref": "checkpoints/"
+                        + checkpoint
+                        + "/manifest.json",
+                        "originals_manifest_sha256": checkpoint_hashes[checkpoint],
+                        "findings": [],
+                        "complete": complete,
+                    }
+                elif not complete:
+                    partitions[checkpoint]["complete"] = False
+                return partitions[checkpoint]
+
+            for raw_finding in late_scan_findings:
+                finding = mapping(raw_finding)
+                checkpoint = string(finding["command_id"])
+                sequence(partition(checkpoint, complete=True)["findings"]).append(
+                    finding
+                )
+                if finding["expected"] is False:
+                    channel = string(finding["channel"])
+                    known_leaks.add(
+                        string(finding["case_id"]) + "_" + channel
+                        if channel in ("T", "G", "HS", "HE", "ER")
+                        else channel
+                    )
+            for name, occurrences in sorted(failed_scan_occurrences.items()):
+                if not occurrences:
+                    continue
+                artifact_ref = Path(name).relative_to(evidence).as_posix()
+                parts = Path(artifact_ref).parts
+                checkpoint = (
+                    parts[1]
+                    if parts[0] == "checkpoints"
+                    else next(
+                        identity
+                        for identity in reversed(checkpoint_records)
+                        if identity.startswith(parts[0] + "_")
+                    )
+                )
+                findings = b2_artifact_findings(
+                    evidence,
+                    Scanner({}, collect_locations=True),
+                    checkpoint,
+                    artifact_ref,
+                    final_artifact_records[name],
+                    "",
+                    incomplete_occurrences=occurrences,
+                )
+                sequence(partition(checkpoint, complete=False)["findings"]).extend(
+                    findings
+                )
+            retained_scan_findings.extend(
+                validate_b2_finding_manifest(partitions[row.checkpoint])
+                for row in B2_COMMANDS
+                if row.checkpoint in partitions
+            )
+        except errors as error:
+            finalization_error(error, "b2_failure_scan_findings_incomplete")
+        if not canonical_complete:
+            try:
+                retained, ranges, references, _ = b2_retained_final_projection(
+                    evidence,
+                    bundle,
+                    final_artifact_records,
+                    checkpoint_records,
+                    checkpoint_hashes,
+                    snapshot_ranges,
+                )
+                all_artifacts[:] = retained
+                snapshot_ranges.clear()
+                snapshot_ranges.update(ranges)
+                b2_manifest_refs.clear()
+                b2_manifest_refs.update(references)
+            except errors as error:
+                finalization_error(error, "b2_failure_inventory_incomplete")
+                # The already scanned prefix survives even if physical hashing fails.
+                all_artifacts[:] = list(final_artifact_records.values())
+                snapshot_ranges.clear()
+                for checkpoint in checkpoint_records:
+                    if (
+                        checkpoint.startswith("B2")
+                        and checkpoint not in b2_manifest_refs
+                    ):
+                        b2_manifest_refs[checkpoint] = {
+                            "checkpoint_id": checkpoint,
+                            "path": "checkpoints/" + checkpoint + "/manifest.json",
+                            "sha256": checkpoint_hashes[checkpoint],
+                            "physical_count": 0,
+                            "physical_bytes": 0,
+                            "sequence_start": 0,
+                            "sequence_end": 0,
+                            "complete": False,
+                        }
+        counts_complete = (
+            canonical_complete
+            and all(name in verified_names for name in created_names)
+            and reconciled_counts == aggregate
+        )
+
+        def quarantine(manifest_hash: str | None = None) -> None:
+            budget.quarantine(
+                counts_complete=counts_complete,
+                completion={
+                    "schema": "b2_completion_v1",
+                    "grant": suite.grant,
+                    "source_hashes": hashes,
+                    "status": "quarantined",
+                    "completion_kind": "none",
+                    "observed": dict(budget.counts) if counts_complete else None,
+                    "reserved": dict(suite.limits),
+                    "final_manifest_ref": None
+                    if manifest_hash is None
+                    else "final-evidence.json",
+                    "final_manifest_sha256": manifest_hash,
+                    "primary_safe_code": b2_primary_safe_code,
+                    "finalization_safe_code": b2_finalization_safe_code,
+                },
+            )
+
+        quarantine_persisted = False
+        try:
+            if not all(
+                (evidence / name).is_file() for name in ("run.json", "summary.json")
+            ):
+                run, summary = build_records(False)
+                for name, value in (("run", run), ("summary", summary)):
+                    path = evidence / (name + ".json")
+                    if not path.exists():
+                        raw = encode(value)
+                        write_private(path, raw)
+                        require(path.read_bytes() == raw, "b2_failure_record_readback")
+            scanner = Scanner(suite_canaries, retained_artifacts=final_artifact_records)
+            for name, validator in (
+                ("run", validate_run),
+                ("summary", validate_summary),
+            ):
+                path = evidence / (name + ".json")
+                if path.is_file():
+                    raw = path.read_bytes()
+                    record_hashes[name + "_sha256"] = sha256(raw)
+                    validator(strict_json(raw), suite)
+                    scanner.artifact(path)
+            known_leaks.update(scanner.matches)
+        except errors as error:
+            finalization_error(error, "b2_failure_records_incomplete")
+        try:
+            quarantine()
+            quarantine_persisted = True
+        except errors as error:
+            finalization_error(error, "b2_quarantine_incomplete")
+        if (
+            final_scan_started is None
+            or time.monotonic() - final_scan_started > 120
+            or time.monotonic() - suite_started > 3000
+        ):
+            finalization_error(
+                Invalid("b2_failure_finalization_deadline"),
+                "b2_failure_finalization_deadline",
+            )
+        complete_evidence = (
+            isinstance(exc, Failure)
+            and counts_complete
+            and quarantine_persisted
+            and b2_finalization_safe_code is None
+            and all(value is not None for value in record_hashes.values())
+            and all(
+                mapping(value).get("all_owned_dead") is True
+                and mapping(value).get("reap_complete") is True
+                for value in lifetime_records
+            )
+        )
+        terminal_written = False
+        try:
+            status = "valid_fail" if complete_evidence else "invalid"
+            raw = encode(
+                terminal_record(status, b2_primary_safe_code, complete_evidence)
+            )
+            path = evidence / "terminal.json"
+            if path.exists():
+                previous = evidence / "terminal-before-failure.json"
+                write_private(previous, path.read_bytes())
+                pending = evidence / "terminal-failure.pending"
+                write_private(pending, raw)
+                os.replace(pending, path)
+            else:
+                write_private(path, raw)
+            sync_directory(evidence)
+            require(path.read_bytes() == raw, "b2_failure_terminal_readback")
+            scanner = Scanner(suite_canaries, retained_artifacts=final_artifact_records)
+            scanner.artifact(path)
+            known_leaks.update(scanner.matches)
+            terminal_written = True
+        except errors as error:
+            finalization_error(error, "b2_failure_terminal_incomplete")
+            complete_evidence = False
+            # A write or fsync can fail after leaving a complete valid-fail
+            # payload. Retain that uncertain version and attempt one Invalid
+            # replacement; never bind quarantine to the stale disposition.
+            try:
+                terminal_path = evidence / "terminal.json"
+                if terminal_path.exists():
+                    write_private(
+                        evidence / "terminal-before-write-failure.json",
+                        terminal_path.read_bytes(),
+                    )
+                pending = evidence / "terminal-invalid.pending"
+                raw_invalid = encode(
+                    terminal_record("invalid", b2_primary_safe_code, False)
+                )
+                write_private(pending, raw_invalid)
+                os.replace(pending, terminal_path)
+                sync_directory(evidence)
+                require(
+                    terminal_path.read_bytes() == raw_invalid,
+                    "b2_invalid_terminal_readback",
+                )
+                scanner = Scanner(
+                    suite_canaries, retained_artifacts=final_artifact_records
+                )
+                scanner.artifact(terminal_path)
+                known_leaks.update(scanner.matches)
+                terminal_written = True
+            except errors as invalid_terminal_error:
+                finalization_error(
+                    invalid_terminal_error, "b2_invalid_terminal_incomplete"
+                )
+        try:
+            failure_record: Record = {
+                "profile": PROFILE,
+                "source_hashes": hashes,
+                "validity": "valid" if complete_evidence else "invalid",
+                "exit": 1 if complete_evidence else 2,
+                "primary_safe_code": b2_primary_safe_code,
+                "finalization_safe_code": b2_finalization_safe_code,
+                "stopped_at": stopped_at,
+                "checkpoint_manifests": checkpoint_hashes,
+                "finalization_failures": finalization_failures,
+                "retained_scan_findings": retained_scan_findings,
+                "command_admissions": []
+                if budget.current is None
+                else budget.current["checkpoint_admissions"],
+                "owned_lifetimes": lifetime_records,
+                "known_leak_channels": [
+                    cast(JSON, channel) for channel in sorted(known_leaks)
+                ],
+                "quarantine_persisted": quarantine_persisted,
+                "terminal_produced": terminal_written,
+                "record_hashes": record_hashes,
+                "finalization_elapsed_ms": None
+                if final_scan_started is None
+                else int((time.monotonic() - final_scan_started) * 1000),
+            }
+            write_private(evidence / "failure.json", encode(failure_record))
+            Scanner(suite_canaries).artifact(evidence / "failure.json")
+            require(terminal_written, "b2_failure_terminal_unavailable")
+            physical = b2_final_inventory(evidence, bundle, synchronize=True)
+            path = evidence / "final-evidence.json"
+            if path.exists():
+                write_private(
+                    evidence / "final-evidence-before-failure.json", path.read_bytes()
+                )
+                physical = b2_final_inventory(evidence, bundle, synchronize=True)
+            manifest: Record = {
+                "schema": "b2_final_evidence_v1",
+                "source_hashes": hashes,
+                "files": physical,
+                "physical_count": len(physical),
+                "physical_bytes": sum(
+                    integer(mapping(item)["bytes"]) for item in physical.values()
+                ),
+            }
+            raw = encode(manifest)
+            strict_json(raw)
+            require(len(physical) < 12000, "b2_failure_manifest_file_ceiling")
+            if path.exists():
+                pending = evidence / "final-evidence-failure.pending"
+                write_private(pending, raw)
+                os.replace(pending, path)
+            else:
+                write_private(path, raw)
+            sync_directory(evidence)
+            require(path.read_bytes() == raw, "b2_failure_manifest_readback")
+            Scanner(suite_canaries).artifact(path)
+            # Count and sync the manifest itself before binding a quarantine
+            # completion to this physical tree, just as successful settlement does.
+            require(
+                b2_final_inventory(evidence, bundle, synchronize=True) == physical,
+                "b2_failure_final_inventory_changed",
+            )
+            require(
+                final_scan_started is not None
+                and time.monotonic() - final_scan_started <= 120
+                and time.monotonic() - suite_started <= 3000,
+                "b2_failure_finalization_deadline",
+            )
+            quarantine(sha256(raw))
+            quarantine_persisted = True
+        except errors as error:
+            finalization_error(error, "b2_failure_final_evidence_incomplete")
+            complete_evidence = False
+            try:
+                quarantine()
+                quarantine_persisted = True
+            except errors as quarantine_error:
+                finalization_error(quarantine_error, "b2_quarantine_incomplete")
+                quarantine_persisted = False
+            try:
+                if terminal_written:
+                    terminal_path = evidence / "terminal.json"
+                    previous = evidence / "terminal-before-finalization-failure.json"
+                    write_private(previous, terminal_path.read_bytes())
+                    pending = evidence / "terminal-finalization-failure.pending"
+                    raw_invalid = encode(
+                        terminal_record("invalid", b2_primary_safe_code, False)
+                    )
+                    write_private(pending, raw_invalid)
+                    os.replace(pending, terminal_path)
+                    sync_directory(evidence)
+                    require(
+                        terminal_path.read_bytes() == raw_invalid,
+                        "b2_invalid_terminal_readback",
+                    )
+                late_failure: Record = {
+                    "profile": PROFILE,
+                    "source_hashes": hashes,
+                    "result": "invalid",
+                    "exit": 2,
+                    "primary_safe_code": b2_primary_safe_code,
+                    "finalization_safe_code": b2_finalization_safe_code,
+                    "finalization_failures": finalization_failures,
+                    "record_hashes": record_hashes,
+                    "quarantine_persisted": quarantine_persisted,
+                    "previous_failure_ref": "failure.json",
+                    "final_inventory_complete": False,
+                }
+                write_private(
+                    evidence / "failure-finalization.json", encode(late_failure)
+                )
+                sync_directory(evidence)
+            except errors:
+                # An unavailable final write cannot authorize a retry or new credit.
+                complete_evidence = False
+        print(
+            "B2 Failed: complete negative evidence retained; grant quarantined."
+            if complete_evidence and quarantine_persisted
+            else "B2 Invalid: required evidence or quarantine persistence incomplete."
+        )
+        return 1 if complete_evidence and quarantine_persisted else 2
 
     def finalize_c5_failure(exc: BaseException) -> int:
         from contract import C5_FINDINGS, sync_directory
@@ -2484,6 +4777,9 @@ def main() -> int:
         return 1 if complete_evidence else 2
 
     try:
+        if suite.b2:
+            write_custody()
+            b2_custody_complete = True
         # Guard rejection happens before any namespace/provider launch.
         for arguments in (
             [
@@ -2580,8 +4876,26 @@ def main() -> int:
                     list(checkpoint_records) == list(suite.checkpoint_ids),
                     "missing_c5_checkpoint",
                 )
+            if suite.b2:
+                from contract import B2_CASES, B2_COMPATIBILITY_CHECKPOINTS
+
+                c5_started = time.monotonic()
+                results["C5C"] = drive(create_case("C5C", "C5C"))
+                require(
+                    list(checkpoint_records)
+                    == [*CHECKPOINT_IDS, *B2_COMPATIBILITY_CHECKPOINTS],
+                    "b2_missing_compatibility_checkpoint",
+                )
+                b2_started = time.monotonic()
+                for case in B2_CASES:
+                    require(time.monotonic() - b2_started <= 1200, "b2_group_deadline")
+                    results[case] = drive(create_case(case, case))
+                require(
+                    list(checkpoint_records) == list(suite.checkpoint_ids),
+                    "b2_missing_checkpoint",
+                )
             stopped_at = "finalization"
-            final_lifecycle_scans()
+            final_lifecycle_scans(stopped=False)
         require(source_inventory(source, suite) == hashes, "executed_source_changed")
         run, summary = build_records(True)
         for name, value in (("run", run), ("summary", summary)):
@@ -2597,7 +4911,7 @@ def main() -> int:
                 terminal_bytes += integer(scanner.artifact(evidence / name)["bytes"])
             if scanner.matches:
                 raise Failure("terminal_record_canary_persistence")
-            if suite.c5:
+            if suite.c5 or suite.b2:
                 require(
                     reconciled_counts == aggregate,
                     "c5_terminal_measured_reconciliation",
@@ -2626,7 +4940,46 @@ def main() -> int:
                 "terminal_record_limits",
             )
         require(not owned, "budget_before_complete_reap")
-        budget.complete(reconciled_counts)
+        if suite.b2:
+            from contract import b2_final_inventory, sync_directory
+
+            require(
+                canonical_complete and final_scan_started is not None,
+                "b2_settlement_before_final_scan",
+            )
+            assert final_scan_started is not None
+            physical = b2_final_inventory(evidence, bundle, synchronize=True)
+            final_manifest: Record = {
+                "schema": "b2_final_evidence_v1",
+                "source_hashes": hashes,
+                "files": physical,
+                "physical_count": len(physical),
+                "physical_bytes": sum(
+                    integer(mapping(item)["bytes"]) for item in physical.values()
+                ),
+            }
+            raw_final_manifest = encode(final_manifest)
+            strict_json(raw_final_manifest)
+            manifest_path = evidence / "final-evidence.json"
+            write_private(manifest_path, raw_final_manifest)
+            sync_directory(evidence)
+            require(
+                manifest_path.read_bytes() == raw_final_manifest,
+                "b2_final_manifest_readback",
+            )
+            final_scanner = Scanner(suite_canaries)
+            final_scanner.artifact(manifest_path)
+            known_leaks.update(final_scanner.matches)
+            require(not known_leaks, "b2_final_manifest_match")
+            require(
+                time.monotonic() - final_scan_started <= 120
+                and time.monotonic() - suite_started <= 3000,
+                "b2_final_manifest_deadline",
+            )
+            b2_settlement_started = True
+            budget.complete_b2(reconciled_counts, deadline=final_scan_started + 120.0)
+        else:
+            budget.complete(reconciled_counts)
         print(encode(summary).decode("ascii"), end="")
         return 0
     except (
@@ -2639,6 +4992,8 @@ def main() -> int:
         TypeError,
         StopIteration,
     ) as exc:
+        if suite.b2:
+            return finalize_b2_failure(exc)
         if suite.c5:
             return finalize_c5_failure(exc)
         failure = exc

@@ -122,16 +122,28 @@ def configure_inputs(suite: SuiteContract, case_id: str) -> None:
 
 
 def input_checkpoint(checkpoint: str) -> None:
-    from contract import C5_CASES, C5_CHECKPOINT_IDS, CHECKPOINT_IDS, choice
+    from contract import (
+        B2_CASES,
+        B2_CHECKPOINT_IDS,
+        C5_CASES,
+        C5_CHECKPOINT_IDS,
+        CHECKPOINT_IDS,
+        choice,
+    )
 
     global _INPUT_CHECKPOINT
-    c5 = _INPUT_SUITE.c5 and _INPUT_CASE in C5_CASES
+    b2 = _INPUT_SUITE.b2 and _INPUT_CASE in B2_CASES
+    c5 = (_INPUT_SUITE.c5 and _INPUT_CASE in C5_CASES) or (
+        _INPUT_SUITE.b2 and _INPUT_CASE == "C5C"
+    )
     require(
-        c5 or (_INPUT_SUITE.lifecycle and _INPUT_CASE == "LC"),
+        b2 or c5 or (_INPUT_SUITE.lifecycle and _INPUT_CASE == "LC"),
         "input_checkpoint_scope",
     )
     checkpoints = (
-        tuple(item for item in C5_CHECKPOINT_IDS if item.startswith(_INPUT_CASE))
+        tuple(item for item in B2_CHECKPOINT_IDS if item.startswith(_INPUT_CASE))
+        if b2
+        else tuple(item for item in C5_CHECKPOINT_IDS if item.startswith(_INPUT_CASE))
         if c5
         else CHECKPOINT_IDS
     )
@@ -165,6 +177,10 @@ def input_role(name: str, case_id: str) -> tuple[str, str]:
         "empty-cert-dir",
     ):
         return "worker", "helper"
+    from contract import B2_CASES, B2_CHECKPOINT_IDS, b2_command
+
+    if case_id in B2_CASES and name in ("ca.pem", "server.pem"):
+        return "server", "public_material"
     if name in (
         "ca.pem",
         "server.pem",
@@ -175,7 +191,41 @@ def input_role(name: str, case_id: str) -> tuple[str, str]:
         "endpoint.json",
     ):
         return "server", "helper"
-    wire = re.fullmatch(r"(request|response)-([1-9][0-9]?)\.http", name)
+
+    if case_id in B2_CASES:
+        wire_b2 = re.fullmatch(r"(request|response)-([1-5])\.http", name)
+        if wire_b2 is not None:
+            require(
+                int(wire_b2[2]) <= (5 if case_id in ("B2P", "B2H") else 4),
+                "b2_input_wire_scope",
+            )
+            return "server", "wire_effect_custody"
+        if name == "effect-1.json":
+            return "server", "wire_effect_custody"
+        if name == "b2-configuration.json":
+            return "worker", "hazardous_configuration" if case_id == "B2H" else "helper"
+        if name == "checkpoints":
+            return "worker", "helper"
+        parts_b2 = name.split("/")
+        require(
+            len(parts_b2) in (2, 3)
+            and parts_b2[0] == "checkpoints"
+            and parts_b2[1]
+            in tuple(item for item in B2_CHECKPOINT_IDS if item.startswith(case_id)),
+            "b2_input_checkpoint_path",
+        )
+        if len(parts_b2) == 2 or parts_b2[2] == "input-binding.json":
+            return "worker", "helper"
+        command_b2 = b2_command(parts_b2[1]).command
+        require(
+            parts_b2[2]
+            in (command_b2 + "-process.json", command_b2 + "-ipc-lifetime.json"),
+            "b2_input_command_path",
+        )
+        return "supervisor", "helper"
+    wire: re.Match[str] | None = re.fullmatch(
+        r"(request|response)-([1-9][0-9]?)\.http", name
+    )
     if wire is not None:
         require(
             (c5 or case_id in ("LC", "Q1", "Q2"))
@@ -301,7 +351,13 @@ def declared_registry() -> Record:
     require(_INPUT_SUITE.lifecycle, "registry_profile")
     with _INPUT_LOCK:
         return {
-            "schema": C5_REGISTRY_SCHEMA if _INPUT_SUITE.c5 else REGISTRY_SCHEMA,
+            "schema": (
+                "b2_input_registry_v1"
+                if _INPUT_SUITE.b2
+                else C5_REGISTRY_SCHEMA
+                if _INPUT_SUITE.c5
+                else REGISTRY_SCHEMA
+            ),
             "entries": [dict(_INPUT_RECORDS[name]) for name in sorted(_INPUT_RECORDS)],
         }
 
@@ -407,10 +463,13 @@ class Journal:
             }
             if self.suite.lifecycle:
                 value["checkpoint_id"] = self.checkpoint
-            if self.suite.c5:
+            if self.suite.c5 or self.suite.b2:
                 from contract import (
+                    B2_CASES,
                     C5_CASES,
                     C5_VARIANTS,
+                    b2_command,
+                    b2_selector,
                     c5_command,
                     lifecycle_command,
                 )
@@ -418,6 +477,8 @@ class Journal:
                 value["stage_id"] = (
                     None
                     if self.checkpoint is None
+                    else b2_command(self.checkpoint).stage
+                    if self.case_id in B2_CASES
                     else c5_command(self.checkpoint).stage
                     if self.case_id in C5_CASES
                     else lifecycle_command(self.checkpoint).stage
@@ -425,6 +486,12 @@ class Journal:
                     else None
                 )
                 value["variant"] = C5_VARIANTS.get(self.case_id, "not_applicable")
+                if self.suite.b2:
+                    value["b2_classification"] = (
+                        b2_selector(self.case_id)["classification"]
+                        if self.case_id in B2_CASES
+                        else "not_applicable"
+                    )
             validate_event(value, self.suite)
             raw = encode(value)
             require(len(raw) <= 4096, "event_pipe_atomic_limit")
@@ -444,15 +511,30 @@ class Journal:
             return value
 
     def ready(self, command: str | None = None, checkpoint: str | None = None) -> None:
-        from contract import C5_CASES, c5_command, lifecycle_command
+        from contract import (
+            B2_CASES,
+            C5_CASES,
+            b2_command,
+            c5_command,
+            lifecycle_command,
+        )
 
         self.command = command
         self.checkpoint = None
         if self.suite.lifecycle and command not in (None, "peer", "fault"):
-            if self.case_id in C5_CASES:
+            if self.case_id in B2_CASES:
+                b2_row = b2_command(checkpoint)
+                require(
+                    self.suite.b2
+                    and b2_row.case_id == self.case_id
+                    and b2_row.command == command,
+                    "journal_b2_command",
+                )
+                self.checkpoint = checkpoint
+            elif self.case_id in C5_CASES:
                 row = c5_command(checkpoint)
                 require(
-                    self.suite.c5
+                    (self.suite.c5 or (self.suite.b2 and self.case_id == "C5C"))
                     and row.case_id == self.case_id
                     and row.command == command,
                     "journal_c5_stage",
@@ -1547,13 +1629,70 @@ class PluginTracer:
             else:
                 pid, status_value = pending_pid, pending_stops.pop(pending_pid)
             if pid not in self.tasks:
-                require(
+                pending_exit = (
+                    pending_stops.get(pid) == signal.SIGSTOP << 8 | 0x7F
+                    and os.WIFSTOPPED(status_value)
+                    and os.WSTOPSIG(status_value) == signal.SIGTRAP
+                    and status_value >> 16 == 6
+                )
+                if pending_exit:
+                    # do_exit supersedes this auto-attached child's initial stop.
+                    # Queue only; the parent's creation event must still prove
+                    # ownership before any ptrace, metadata read or resumption.
+                    pending_stops[pid] = status_value
+                    ordering.append(
+                        {
+                            "process_ref": "process-" + str(pid),
+                            "state": "exit_awaiting_parent_event",
+                        }
+                    )
+                    continue
+                initial_stop = (
+                    # Every other unknown status retains the strict rejection.
                     os.WIFSTOPPED(status_value)
                     and os.WSTOPSIG(status_value) == signal.SIGSTOP
                     and pid not in pending_stops
-                    and len(pending_stops) < 64,
-                    "unowned_trace_event",
+                    and len(pending_stops) < 64
                 )
+                if not initial_stop:
+                    # Preserve bounded kernel metadata before the unchanged
+                    # ownership rejection in the already declared trace path.
+                    # This incomplete record cannot certify a successful reap.
+                    # Do not inspect or resume the unproven task.
+                    try:
+                        write_private(
+                            self.record_path,
+                            encode(
+                                {
+                                    "process_ref": "process-" + str(pid),
+                                    "wait_status": status_value,
+                                    "all_tracees_reaped": False,
+                                    "root_exit_observed": root_exit,
+                                    "pending_count": len(pending_stops),
+                                    "pending_stops": [
+                                        {
+                                            "process_ref": "process-" + str(key),
+                                            "status": value,
+                                        }
+                                        for key, value in list(pending_stops.items())[
+                                            :64
+                                        ]
+                                    ],
+                                    "task_count": len(self.tasks),
+                                    "task_states": {
+                                        str(key): value.state
+                                        for key, value in list(self.tasks.items())[:64]
+                                    },
+                                    "recent_stops": list(self.recent_stops),
+                                    "observed_exits": self.exit_records[-64:],
+                                    "kernel_child_ordering": ordering[-64:],
+                                }
+                            ),
+                            producer="supervisor",
+                        )
+                    except (OSError, Invalid) as exc:
+                        raise Invalid("unowned_trace_event") from exc
+                require(initial_stop, "unowned_trace_event")
                 # Linux may report the auto-attached child's stop before its parent's
                 # clone event. Keep it stopped until that kernel event proves ownership.
                 pending_stops[pid] = status_value
@@ -1733,7 +1872,9 @@ def start_fixed_engine(
     packet = dict(configuration)
     packet.update({"mode": "engine", "command_id": command})
     from contract import (
+        B2_CASES,
         C5_CASES,
+        b2_command,
         c5_command,
         lifecycle_command,
         packet_suite,
@@ -1741,7 +1882,7 @@ def start_fixed_engine(
     )
 
     case = string(packet["case_id"])
-    if "suite" in packet and case not in ("LC", *C5_CASES):
+    if "suite" in packet and case not in ("LC", *C5_CASES, *B2_CASES):
         packet["checkpoint_id"] = (
             "Q0_probe"
             if command == "ipc_probe"
@@ -1749,14 +1890,18 @@ def start_fixed_engine(
             if command == "stubborn"
             else case + "_" + command
         )
-    if "suite" in packet and selected_suite(packet["suite"]).c5:
-        packet["stage_id"] = (
-            c5_command(packet["checkpoint_id"]).stage
-            if case in C5_CASES
-            else lifecycle_command(packet["checkpoint_id"]).stage
-            if case == "LC"
-            else None
-        )
+    if "suite" in packet:
+        suite = selected_suite(packet["suite"])
+        if suite.c5 or suite.b2:
+            packet["stage_id"] = (
+                b2_command(packet["checkpoint_id"]).stage
+                if case in B2_CASES
+                else c5_command(packet["checkpoint_id"]).stage
+                if case in C5_CASES
+                else lifecycle_command(packet["checkpoint_id"]).stage
+                if case == "LC"
+                else None
+            )
     packet_suite(packet)
     read_fd, write_fd = os.pipe()
     try:

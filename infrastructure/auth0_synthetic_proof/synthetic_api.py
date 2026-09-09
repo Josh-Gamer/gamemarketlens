@@ -379,7 +379,8 @@ class SyntheticAPI:
                     require(
                         fields.get("host") == f"127.0.0.1:{self.port}"
                         and fields.get("authorization")
-                        == "Bearer " + self.canaries["token"],
+                        == "Bearer "
+                        + self.canaries["T" if isinstance(self, B2API) else "token"],
                         "http_authority",
                     )
                     size_string = fields.get("content-length", "0")
@@ -412,7 +413,7 @@ class SyntheticAPI:
                             "response-" + str(number) + ".http"
                         )
                         write_private(response_path, wire + response_bytes)
-                        if isinstance(self, C5API):
+                        if isinstance(self, (C5API, B2API)):
                             self.retain_observation(response_path, request_ref)
                     secured.settimeout(5)
                     secured.sendall(wire + response_bytes)
@@ -585,11 +586,12 @@ class LifecycleAPI(SyntheticAPI):
     def __init__(
         self, inputs: Path, journal: Journal, canaries: dict[str, str], failure_fd: int
     ) -> None:
-        from contract import C5_CASES
+        from contract import B2_CASES, C5_CASES
 
         require(
             (journal.case_id == "LC" and journal.suite.lifecycle)
-            or (journal.case_id in C5_CASES and journal.suite.c5),
+            or (journal.case_id in C5_CASES and journal.suite.c5)
+            or (journal.suite.b2 and journal.case_id in ("C5C", *B2_CASES)),
             "lifecycle_service_profile",
         )
         self.window: tuple[str, ...] = ()
@@ -614,18 +616,33 @@ class LifecycleAPI(SyntheticAPI):
 
     def open_window(self, checkpoint: str) -> None:
         from contract import (
+            B2_COMMANDS,
+            B2_WINDOWS,
             C5_COMMANDS,
             C5_WINDOWS,
             LIFECYCLE_COMMANDS,
             LIFECYCLE_WINDOWS,
+            B2Command,
+            C5Command,
+            LifecycleCommand,
         )
 
-        commands = (
-            tuple(row for row in C5_COMMANDS if row.case_id == self.journal.case_id)
+        commands: tuple[B2Command | C5Command | LifecycleCommand, ...] = (
+            tuple(row for row in B2_COMMANDS if row.case_id == self.journal.case_id)
+            if isinstance(self, B2API)
+            else tuple(
+                row for row in C5_COMMANDS if row.case_id == self.journal.case_id
+            )
             if isinstance(self, C5API)
             else LIFECYCLE_COMMANDS
         )
-        windows = C5_WINDOWS if isinstance(self, C5API) else LIFECYCLE_WINDOWS
+        windows = (
+            B2_WINDOWS
+            if isinstance(self, B2API)
+            else C5_WINDOWS
+            if isinstance(self, C5API)
+            else LIFECYCLE_WINDOWS
+        )
         with self.lock:
             require(
                 not self.window_open
@@ -647,8 +664,8 @@ class LifecycleAPI(SyntheticAPI):
             self.journal.ready(row.command, checkpoint)
 
     def drain_window(self, *, complete: bool = True) -> Record:
-        """Close admission after command exit; retain an observed C5 prefix."""
-        require(complete or isinstance(self, C5API), "service_prefix_profile")
+        """Close admission after command exit; retain a source-owned prefix."""
+        require(complete or isinstance(self, (C5API, B2API)), "service_prefix_profile")
         with self.lock:
             require(self.window_open, "service_window_not_open")
             self.window_open = False
@@ -845,7 +862,11 @@ class C5API(LifecycleAPI):
     ) -> None:
         from contract import C5_CASES
 
-        require(journal.suite.c5 and journal.case_id in C5_CASES, "c5_service_profile")
+        require(
+            (journal.suite.c5 and journal.case_id in C5_CASES)
+            or (journal.suite.b2 and journal.case_id == "C5C"),
+            "c5_service_profile",
+        )
         self.response_observations: list[Record] = []
         super().__init__(inputs, journal, canaries, failure_fd)
 
@@ -893,5 +914,233 @@ class C5API(LifecycleAPI):
                     for item in self.response_observations
                 ),
                 "c5_response_duplicate",
+            )
+            # Keep the original C5 observation shape for the compatibility child.
+            self.response_observations.append(observation)
+
+
+def b2_pem(marker: str) -> str:
+    """A declared ASCII canary envelope, never a generated cryptographic key."""
+    from contract import require
+
+    require(
+        marker.isascii() and "\n" not in marker and "\r" not in marker, "b2_pem_marker"
+    )
+    return "-----BEGIN PRIVATE KEY-----\n" + marker + "\n-----END PRIVATE KEY-----\n"
+
+
+def b2_configuration(
+    case: str, ca_certificate: str, canaries: dict[str, str]
+) -> Record | None:
+    from contract import B2_CASES, choice
+
+    choice(case, B2_CASES)
+    if case in ("B2M", "B2S"):
+        return None
+    if case == "B2P":
+        return {}
+    return {"cert": ca_certificate if case == "B2C" else b2_pem(canaries["HE"])}
+
+
+def b2_create_request(configuration: Record | None) -> Record:
+    """The exact twelve-key raw CREATE expansion, plus its optional map."""
+    from contract import B2_EMPTY_LISTS
+
+    value: Record = {
+        **CREATE,
+        "jwt_configuration": {"alg": "RS256", "scopes": {}},
+        **{name: [] for name in B2_EMPTY_LISTS[:5]},
+    }
+    if configuration is not None:
+        value["encryption_key"] = dict(configuration)
+    return value
+
+
+def b2_response(
+    case: str, stage: str, certificate: str, canaries: dict[str, str]
+) -> Record:
+    """Project the fixed seventeen-key base without mutating stored CREATE."""
+    from contract import B2_CASES, B2_RESPONSE_FORMS, B2_STAGES, choice
+
+    choice(case, B2_CASES)
+    choice(stage, B2_STAGES[case])
+    value: Record = {
+        **b2_create_request(None),
+        "client_id": "gmi-synthetic-client",
+        "client_secret": canaries["G"],
+        "client_metadata": {},
+        "async_approval_notification_channels": [],
+        "organization_discovery_methods": [],
+    }
+    signing, encryption = B2_RESPONSE_FORMS[case][B2_STAGES[case].index(stage)]
+    if signing != "missing":
+        value["signing_keys"] = (
+            None
+            if signing == "null"
+            else []
+            if signing == "empty"
+            else [{"cert": certificate, "private_key": b2_pem(canaries["HS"])}]
+            if signing == "hazard"
+            else [{"cert": certificate}]
+        )
+    if encryption != "missing":
+        value["encryption_key"] = (
+            None
+            if encryption == "null"
+            else {}
+            if encryption == "empty"
+            else {"cert": b2_pem(canaries["ER"])}
+            if encryption == "response_secret"
+            else {"cert": certificate}
+        )
+    return value
+
+
+class B2API(LifecycleAPI):
+    """One durable client and exact source-selected CREATE/full-read windows."""
+
+    http_limit = 13
+    tls_limit = 10
+
+    def __init__(
+        self, inputs: Path, journal: Journal, canaries: dict[str, str], failure_fd: int
+    ) -> None:
+        from contract import B2_CASES, b2_channel_roles, sha256
+
+        require(journal.suite.b2 and journal.case_id in B2_CASES, "b2_service_profile")
+        require(
+            set(canaries) == set(b2_channel_roles(journal.case_id)),
+            "b2_service_channels",
+        )
+        self.response_observations: list[Record] = []
+        self.http_limit = 13 if journal.case_id in ("B2P", "B2H") else 10
+        self.tls_limit = 10 if journal.case_id in ("B2P", "B2H") else 8
+        super().__init__(inputs, journal, canaries, failure_fd)
+        self.certificate = (inputs / "server.pem").read_text("ascii")
+        self.ca_certificate = (inputs / "ca.pem").read_text("ascii")
+        require(
+            sha256(self.certificate.encode()) != sha256(self.ca_certificate.encode()),
+            "b2_public_material_distinct",
+        )
+        for public in (self.certificate, self.ca_certificate):
+            x509.load_pem_x509_certificate(public.encode("ascii"))
+            require(
+                all(marker not in public for marker in canaries.values()),
+                "b2_public_material_canary",
+            )
+        self.configuration = b2_configuration(
+            journal.case_id, self.ca_certificate, canaries
+        )
+
+    def binding(self) -> Record:
+        from contract import sha256, validate_b2_service
+
+        with self.lock:
+            return validate_b2_service(
+                {
+                    "exists": self.state is not None,
+                    "revision": self.counts["effects"],
+                    "method": None if self.state is None else "client_secret_post",
+                    "secret_channel": None if self.state is None else "G",
+                    "state_sha256": None
+                    if self.state is None
+                    else sha256(encode(self.state)),
+                    "effect_refs": [] if self.state is None else ["effect-1"],
+                }
+            )
+
+    def handle(
+        self, method: str, target: str, body: bytes, connection: str, request: str
+    ) -> tuple[int, Record]:
+        from contract import b2_command
+
+        with self.lock:
+            require(
+                self.window_open and self.window_step < len(self.window),
+                "b2_closed_http_window",
+            )
+            row = b2_command(self.journal.checkpoint)
+            step = self.window[self.window_step]
+            create = step == "CREATE"
+            require(
+                step in ("CREATE", "FULL")
+                and method == ("POST" if create else "GET")
+                and target == ("/api/v2/clients" if create else CLIENT_PATH),
+                "b2_exact_route",
+            )
+            expected = b2_create_request(self.configuration) if create else {}
+            value = mapping(strict_json(body)) if body else {}
+            require(
+                encode(value) == encode(expected) and (create or not body),
+                "b2_typed_create_request",
+            )
+            self._increment("admitted", self.http_limit)
+            self.journal.event(
+                "request_admitted",
+                connection=connection,
+                request=request,
+                byte_count=len(body),
+            )
+            if create:
+                require(
+                    self.allow_effects
+                    and self.state is None
+                    and self.counts["effects"] == 0
+                    and row.stage == "B",
+                    "b2_single_create_effect",
+                )
+                self.state = {
+                    **value,
+                    "client_id": "gmi-synthetic-client",
+                    "client_secret": self.canaries["G"],
+                }
+                self._increment("effects", 1)
+                write_private(self.inputs / "effect-1.json", encode(self.state))
+                self.journal.event(
+                    "effect_committed",
+                    connection=connection,
+                    request=request,
+                    effect="effect-1",
+                    byte_count=len(body),
+                )
+            require(
+                self.state is not None and self.counts["effects"] == 1,
+                "b2_read_absent_client",
+            )
+            before = encode(self.state)
+            require(
+                (self.inputs / "effect-1.json").read_bytes() == before,
+                "b2_durable_effect_identity",
+            )
+            response = b2_response(
+                self.journal.case_id, row.stage, self.certificate, self.canaries
+            )
+            require(encode(self.state) == before, "b2_projection_mutated_service")
+            self.window_step += 1
+            self.step += 1
+            return (201 if create else 200), response
+
+    def retain_observation(self, response_path: Path, request_ref: str) -> None:
+        from artifact_scan import b2_response_observation
+        from contract import string
+
+        with self.lock:
+            observation = b2_response_observation(
+                string(self.journal.checkpoint),
+                self.window_step,
+                self.inputs / (request_ref + ".http"),
+                response_path,
+                self.inputs / "effect-1.json",
+                self.certificate,
+                self.configuration,
+                self.canaries,
+            )
+            require(
+                not any(
+                    item["command_id"] == observation["command_id"]
+                    and item["request_ordinal"] == observation["request_ordinal"]
+                    for item in self.response_observations
+                ),
+                "b2_response_duplicate",
             )
             self.response_observations.append(observation)

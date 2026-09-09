@@ -1,4 +1,920 @@
+# Phase 6G-G17AE — B2 Client Key-Material Persistence Hazard Proof
+
+## Current G17AE bounded acceptance — ninth native run
+
+2026-09-09. The approved bounded B2 implementation and native acceptance pass.
+The supplied independent G17AD documentation closure is accepted only within its
+documentation scope. G17AE's own independent post-delivery closure/readiness
+review remains pending. This is finite B2 proof with hazards excluded, not full
+B2, complete L3/L4, production Auth0 adoption or approval of every operation.
+
+Run `run-cce14cb3004fd7877c2849ce` used the separate
+`client-key-material-b2-repair-8-native-v1` grant once. Public and outer exit
+codes are both 0; measured launcher duration is 647.177 seconds. Canonical
+final scanning, closed run/summary/terminal validation and external settlement
+passed the unchanged shared 120-second bound. The private readback's filesystem
+timestamp difference is not a monotonic elapsed-time measurement.
+
+The frozen v174 source manifest is
+`b4c4b61a4661043de7e970985cb2d585b2c0c46c2d2688aaafb45553a06e2e76`.
+Its full canonical regression passed 247 test methods in 1514.559 seconds,
+including every original mandatory scale and failure model. All eight Python
+owners passed Ruff format, lint and strict mypy. The trailing unit-double
+message `P0-BB Invalid: required native gate did not pass.` followed unittest
+OK with exit 0; it was not another native admission. Method counts do not
+represent flow-completion percentages.
+
+| Complete flow | Accepted evidence |
+| --- | --- |
+| Parent admission and execution | Real native Q+LC+single C5C and all five B2 chains; all 190 admissions completed with exact exits |
+| Registration and sealing | 176 checkpoint manifests, 704 producer windows, source/registry/predecessor bindings and every retained copy hash |
+| Final scan and normal/hazard disposition | Native complete scan plus same-parser binary/state/backup/private/output reconciliation; all expected HS/HE origins retained, no unexpected finding |
+| Interrupted execution and failed finalization | Real worker/parent offline fixtures, preserved actual or unknown exit and unstarted suffix, original hashes, independent causes and durable quarantine |
+| Final settlement | Native closed records and physical manifest read back; verified_complete/hazards_excluded, no pending ledger, every owned family dead and reaped |
+| Wider product, proof and hosted scope | Unimplemented by this slice; remaining responsibilities and omitted gates below remain binding |
+
+The new retention-specific valid fixture passed before the abnormal matrix.
+The physical model covered at least 11990 originals, 9500 snapshot bindings,
+176 manifest ranges and 115 explicitly incomplete B2 references within 4000
+summary rows. The real parent early-deadline model retained the full 12000-file
+layout without the eighth run's summary-row failure, while preserving deadline
+rejection and quarantine. Existing 1200 independent negative-row, malformed,
+missing, tampered, terminal/fsync/ledger and normal/hazard scale tests also pass.
+No parser, worker, timeout, budget, production assertion or physical limit was
+weakened.
+
+All B stages executed 10 commands with exact exit vector
+`0,0,0,0,0,2,0,0,0,0`; all N stages executed five commands with
+`0,0,0,0,0`. Each R/E stage executed five commands; only its first plan command
+may return 2, as recorded below. Every other exit is 0, with no signal or unknown
+terminal status. B performs two HTTP responses and one CREATE effect;
+each later stage performs one response and zero effects.
+
+| Case | Executed stages / commands / HTTP / effects | R plan / E plan exit | Applied serials B/N/R/E | Result |
+| --- | --- | --- | --- | --- |
+| B2M | B/N/R; 20 / 4 / 1 | 2 / absent | 1/2/3 | normal_complete; candidate_admissible; omission pass |
+| B2P | B/N/R/E; 25 / 5 / 1 | 0 / 2 | 1/2/2/3 | normal_complete; candidate_admissible; omission pass |
+| B2S | B/N/R; 20 / 4 / 1 | 2 / absent | 1/2/3 | hazard_control_complete; forbidden; omission fail; control pass |
+| B2C | B/N/R; 20 / 4 / 1 | 2 / absent | 1/2/3 | normal_complete; candidate_admissible; omission pass |
+| B2H | B/N/R/E; 25 / 5 / 1 | 0 / 2 | 1/2/2/3 | hazard_control_complete; forbidden; omission fail; control pass |
+
+Lineage stays stable after each create. B has no backup; every state-changing
+N/R/E apply binds its backup to the preceding current-state hash. B2P/B2H R
+retain exactly unchanged state and the existing backup. B2M signing progresses
+empty/empty/public; B2P public/empty/empty/empty; B2S public/HS/empty.
+B2C retains public configured encryption through B/N, then clears current state
+at R. B2H retains configured HE through B/N/R, then clears current state at E.
+Historical plans, backups and exact copies remain present. The P/PC public
+materials are not classified as private hazards; T/G/ER remain excluded from
+persisted forbidden surfaces. ER stays response-only and is not flattened.
+
+All 2866 recorded B2 findings are expected: HS 566 and HE 2300. Origins are
+backup32, exact_copy1433, plan_previous239, plan_value610, plan_variable292 and
+state260. Stage totals are B2S N220/R346 and B2H B158/N552/R720/E870.
+Every finding manifest, original/copy hash, location and source binding was
+read back; all 22 original B2 responses and C5C response observations validate.
+Dangerous persistence is retained as evidence and the corresponding operations
+remain forbidden. Continued hazard-control execution grants no omission Pass.
+
+Whole observed HTTP/TLS/failed-TLS/effects/additional/reconciliation/IPC counts
+are 62/34/4/16/0/0/229. B2 contributes 22/17/0/5/0/0/134;
+compatibility contributes 40/17/4/11/0/0/95. The exact command split is
+Q0/Q2/Q1/LC/C5C/B2M/B2P/B2S/B2C/B2H = 1/10/10/34/25/20/25/20/20/25,
+or 189 Terraform commands plus Q0. Client-internal attempted/retry/redirect and
+transport-stage counters remain null/not_observed_by_design; server-observed
+totals must not be substituted for them.
+
+The native archive has 10572 regular files / 291747973 bytes, 3346 directories
+and nine authenticated mirror links. Its 8379 snapshot binding rows represent
+246108469 bytes. The physical final manifest binds the other 10571 files.
+The summary has 2430 eight-key artifact rows; run/summary node counts are
+2490/58723, combined61213, nonartifact19903. Native measurements are distinct
+from the mandatory 12000-file/9500-binding offline acceptance dimensions.
+All 16 owned process families are dead/reaped and recorded descendant PIDs
+are absent. Private original modes, single-link ownership and physical hashes
+were checked; no original or failed archive was removed, uploaded or replaced.
+
+The successful ledger is unblocked with one verified_complete run and
+completion_kind=hazards_excluded; counts_complete=true, unknown_totals=[].
+Its run-level reserved fields are all zero and conservative_consumption equals
+the observed seven-field vector. The immutable external completion.reserved
+retains the original grant vector 174/208/70/16/62/0/1176 as its admission
+binding, not outstanding credit. No pending file remains. The eight failed
+grants retain their own full reservations, quarantine and non-reusable status.
+
+| Closed identity | SHA-256 |
+| --- | --- |
+| run.json | 02fc475f05745d91282066fd8bd283e9a1580683c72e566bf716b6d1c3cd6678 |
+| summary.json | 582025951f24b7e07637aaf54de1410b2a4a8aecd9199dee57edb84af66c48d7 |
+| terminal.json | ede431b8d3c27fe7e7bce28cddb629b83942d6b0b4b8eb3a78980af005661f00 |
+| final-evidence.json | a2dd7de8805da65a80a98e727c741bf3cf068e0f94853c5ed27dd73a61b54047 |
+| External ledger | 82728af0b0e35338d52fe8ff05467603b6082acf4968ebcb9b1343b33cb085f6 |
+
+All 15 executed source identities were checked against the approved worktree
+before this outcome-only README update. The executed README was 143759 bytes,
+SHA-256 `c8dc79515b5ba5242740a5e6090040a6ec059ab78ffa163c04bda005d1b098e2`.
+The 14 executable/test/fixture files keep their exact executed bytes; the final
+README and material tree have separate Git identities. The new HCL SHA-256 is
+`4f6eeb990f956cc9dab12eeff629149bf282e9a1758567f155b029c4e1c821f0`;
+all three lock files remain byte-identical at
+`43a9edcfae55a7061ac2c37ceb4102a117d00c65f93c2c9f58d486c8722d9fa8`.
+The four pre-existing HCL/lock blobs and modes are unchanged.
+
+Fresh qualification rechecked all eight failed archives, source copies and
+quarantined ledgers, 1195 authenticated bundle entries, zero effective/permitted/
+ambient capabilities and all 22 fixed runtime library mounts. Python3.13.15,
+Terraform1.15.9, provider1.56.0, cryptography50.0.1 and bubblewrap0.11.0 remain
+pinned. Bubblewrap remains affected by GHSA-pxhw-h44j-8pfx; this acceptance is
+limited to the expressly qualified fresh fixed-mount topology, not a patched
+binary or general platform-safety claim. Only this child's DBUS_SESSION_BUS_ADDRESS
+was excluded; no persistent or unrelated-process environment changed.
+
+The complete remaining register, owners, Model H tiers, dependencies, Gates1–6
+and estimates remain in unchanged G17AD Sections10–12 and G17AB Sections11–13.
+The product stays filesystem-backed at 30 operations/30 capabilities. No
+application, database migration, provider/resource inventory, dependency,
+Environment or platform setting changed. Product backend/full pytest/CLI,
+frontend/WebExtension/build, real PostgreSQL, Windows G17Y, real browser/200%/
+native-download, live providers, hosted acceptance and Gate2 are
+**OMITTED — NOT PASSED**. Historical policy-blocked work remains
+**BLOCKED — NOT PASSED** and was not replayed.
+
+Development failures remain in their original logs: source-based fixture
+corrections, exact-edit prewrite postconditions, formatting/lint/type findings,
+and the separately recorded eight failed native admissions below. For this
+last batch, unit169 exposed the expected pre-repair projection gap and a test's
+wrong Invalid expectation for direct UTF-8 decoding; the latter was corrected
+to the source's UnicodeDecodeError. Format138 and lint133 were corrected by
+literal edits; final format140/lint134/mypy74 and canonical247 all pass.
+No development check is counted as another native run. No successor work or
+Release is started.
+
+The sections below retain the approved corrections and historical attempts.
+Their earlier blocked, prospective or unapproved statements are time-scoped
+and superseded by this current bounded acceptance record.
+
+## Approved continuation and bounded contract corrections
+
+The user approved contract correction and admission on 2026-09-09, followed by
+repair through G17AE completion and additional native runs as needed. This
+supersedes the earlier requirement for another approval after each failed run.
+Each admission still requires its own unused, source-bound grant, a fresh owned
+evidence root, full mandatory offline regression and scale acceptance, static
+checks and fresh platform qualification. Failed grants remain quarantined with
+their original evidence; no reservation, timeout, assertion or scope is relaxed.
+
+The seventh native admission used repair-6 and frozen v160 source manifest
+`3eba29a6df09abb26b35736b03dd1b77168dda51a5f0546b3ac20c21d54721e2`.
+Its mandatory canonical regression passed 238 methods in 1680.647 seconds,
+including full success, hazard and interrupted-flow scale models; all eight
+Python owners passed format, lint and strict typing. Run
+`run-98c6b20c014d2a28d8c25a90` stopped at `B2P_E_01` with
+`b2_command_exit`: actual plan exit 2, frozen expectation 0. The public runner
+and outer tool both returned 1 in 395.153 measured launcher seconds.
+All 121 admissions completed: Q0/Q2/Q1/LC/C5C/B2M/B2P contributed
+1/10/10/34/25/20/21 commands. B2M completed B/N/R, and B2P completed B/N/R
+before its E plan failed acceptance. No B2P E show/apply/state/output or later
+B2S/B2C/B2H command ran. Exactly two B2 CREATE effects had occurred.
+
+The seventh failure has complete negative evidence, with no finalization safe
+code or additional finalization failure. The bounded finalizer took 70034 ms.
+All 104 checkpoint bindings, closed run/summary/terminal and final manifest
+validate. The archive contains 6589 regular files / 179999964 bytes, 2034
+directories and six authenticated mirror links; its final manifest binds 6588
+files. All 13 owned families are dead and reaped, and recorded PIDs are absent.
+HTTP/TLS/failed-TLS/effects/additional/reconciliation/IPC observations are
+49/24/4/13/0/0/146. Counts are complete and no totals are unknown; nevertheless,
+the failed grant remains blocked/quarantined and non-reusable, retaining the full
+174/208/70/16/62/0/1176 reservation as conservative consumption. External
+completion has kind `none` and binds the failure manifest; there is no pending
+ledger. Ledger SHA-256:
+`77fdcf888e1bee18e27a6b6ae1ff0152908d71ae128b7026062757035f702169`;
+final-manifest SHA-256:
+`5c15382f3803b0e79d75cc100d69aedac56ca9fef0da6c42837d077431fbab33`.
+This complete negative settlement does not establish successful proof.
+
+The approved empty-encryption correction now distinguishes B2P's actual
+representations. Its configuration/request remain literal `{}`; B bootstrap
+state and N/R refreshed/applied state retain `null` after the missing/null
+responses. E's explicit empty response sets state to `{}`, so E is a nonempty
+refresh-only plan with exact detailed exit 2. The fixed provider
+[empty-map assignment](https://github.com/auth0/terraform-provider-auth0/blob/573bb7646fdcd2b4bb19064c36ae5622dfe0e876/internal/auth0/client/flatten.go)
+calls Set only for a present zero-length encryption map; SDK v2.40.1
+[map writing](https://github.com/hashicorp/terraform-plugin-sdk/blob/v2.40.1/helper/schema/field_writer_map.go#L152)
+distinguishes removal from an explicit zero count, and Terraform v1.15.9
+[detailed plan exit](https://github.com/hashicorp/terraform/blob/v1.15.9/internal/command/plan.go#L106)
+returns 2 for a nonempty plan. The seventh retained E binary plan independently
+contains previous `null` and refreshed `{}`; no extra Terraform command was
+used to inspect it. B2P admission now requires exact B/N/R null and E empty-map
+values, exact before/after drift, unchanged non-key fields and the existing
+sensitivity, binary, state/backup and saved-apply bindings. Wrong stage,
+reverse/missing/extra drift and unrelated changes remain invalid. This corrects
+G17AD Section 5's B2P E expectation without changing its historical blob.
+The independent valid fixture passed before the anomaly matrix was expanded.
+The eighth native run used the separate repair-7 grant and frozen v166 source
+manifest `dad2cf56c3b7834d73d6477870c48f2921b630b914d6fee4b7ba9e2468544701`.
+The preceding canonical regression passed 240 methods in 1424.061 seconds,
+including every mandatory scale model; all eight Python owners passed formatting,
+lint and strict typing. Run `run-ac946acc2941fd9980255adf` completed every one
+of its 190 admissions and all 176 checkpoint bindings. The five B2 cases completed
+all 110 commands, 17 stages, 22 service responses and five CREATE effects;
+the corrected B2P E detailed exit was 2. Execution completion does not establish
+final evidence acceptance. The public runner returned 2 and the outer tool 1 in
+719.273 measured launcher seconds.
+
+The eighth primary failure is `c5_canonical_deadline` at finalization:
+121635 ms exceeded the unchanged shared 120-second bound. Failure record
+construction independently hit `b2_summary_artifact_rows` because the unscanned
+snapshot suffix expanded into individual summary rows. Deadline and later
+final-evidence publication also failed; these are separate from the row-limit
+defect. Run and summary records are absent. The physical final manifest exists,
+but external completion does not bind it and final inventory completeness is false.
+
+The eighth archive retains 10573 regular files / 290389526 bytes, 3346 directories
+and nine authenticated mirror links. All 16 owned families are dead/reaped and
+recorded PIDs are absent. Observed HTTP/TLS/failed-TLS/effects/additional/
+reconciliation/IPC totals are 62/34/4/16/0/0/229. Counts remain incomplete, all
+seven complete totals unknown, and the blocked/quarantined grant retains the
+full 174/208/70/16/62/0/1176 reservation as conservative consumption. There is no
+pending ledger and this grant cannot be reused. Ledger SHA-256:
+`4345380005564c70514ad3bb5f8b2f8f6a76f5016f5bae90c11ff084b8be8511`;
+unbound physical final-manifest SHA-256:
+`c13982dcc213b22103aecacee8fdd314ffd7f8f20adecf23501bc75896079216`.
+All originals and both terminal records remain unchanged.
+
+The scanner repair binds already strictly parsed, unescaped JSON string tokens
+directly to their exact quoted UTF-8 bytes. Control, quote, backslash, escaped
+Unicode and alternate encodings still use the strict scalar decoder. Whole-root
+strict JSON, original byte spans, occurrence ownership, every node/depth/byte
+limit and private decoding remain unchanged. A valid literal/escaped/Unicode
+fixture passed before optimization and before the rejection matrix. A read-only
+comparison over six eighth-run originals preserved all metadata and 13 semantic
+collections exactly, reducing measured local time from 0.560306 to 0.353447
+seconds. This local timing is diagnostic evidence, not native acceptance.
+The private development profile file's initial 0644 mode was corrected to 0600
+after exact owner/type/link checks; no native original or platform setting changed.
+
+Under the user's approved contract correction and G17AD Section 8.1 retention
+duty, stopped B2 summaries may project never-scanned snapshot copies only when
+the original sealed, valid checkpoint manifest and every copy still match the
+parent-bound SHA-256 and byte identities. Such a group remains explicitly
+invalid/incomplete, even if the manifest itself was scanned. All known matches
+and decoder failures remain individual rows, including previous incomplete
+observations when current physical bytes changed. Missing, changed or unsealed
+bindings cannot use this projection; ordinary and successful projection remain
+strict. Every original, physical hash and incomplete B2 manifest reference is
+retained. The 4000-row, 100000-node and shared 120-second limits are unchanged.
+This fixes bounded failure representation without converting expired
+finalization into complete publication or successful settlement.
+
+The next prospective native run uses a separate unused repair-8 grant and fresh
+evidence root after targeted checks, complete mandatory regression/scale, all
+eight Python static checks and fresh qualification.
+
+This supplement is the explicitly approved implementation-owner correction
+required by G17AD Section 4 for SDK normalization beyond empty encryption.
+The historical G17AD blob remains unchanged. Exactly two public empty maps have
+the following stage-specific representation; configuration and request bodies
+retain their separately frozen literal values:
+
+| Surface | `client_metadata` | `jwt_configuration[0].scopes` |
+| --- | --- | --- |
+| HCL and configuration expressions | `{}` | `{}` |
+| B bootstrap planned values, change after and applied baseline | `null` | `null` |
+| N refreshed prior/planned values and applied current state | `{}` | `{}` |
+| R/E refreshed and applied values | `{}` | `{}` |
+
+The null-to-empty transition is allowed only from B to N, must appear in the
+exact resource-drift before/after record, and is compared against the complete
+B baseline alongside the selected B2 fields. Missing fields, nonempty values,
+reverse or later transitions, unrelated nested/scalar changes and any of the
+nine historical broad normalization allowances remain invalid. Structural
+sensitivity-mask changes at those two empty-map nodes are limited to the exact
+public empty shapes; true marks or any unrelated mask delta remain invalid.
+Binary plan/schema sensitivity and raw state/backup/serial checks remain intact.
+B2P's configured empty encryption map remains `{}`; its B planned/applied null
+representation uses G17AD's already-declared empty-encryption allowance.
+
+The source basis is pinned SDK v2.40.1:
+[PlanResourceChange and normalization](https://github.com/hashicorp/terraform-plugin-sdk/blob/v2.40.1/helper/schema/grpc_provider.go#L1081)
+preserve the decoded planned null, while
+[ApplyResourceChange](https://github.com/hashicorp/terraform-plugin-sdk/blob/v2.40.1/helper/schema/grpc_provider.go#L1406)
+prefers the planned empty/null representation.
+[Map flat decoding](https://github.com/hashicorp/terraform-plugin-sdk/blob/v2.40.1/internal/configs/hcl2shim/flatmap.go#L236)
+distinguishes absent map counts from explicit zero counts; the
+[map writer](https://github.com/hashicorp/terraform-plugin-sdk/blob/v2.40.1/helper/schema/field_writer_map.go#L152)
+writes zero counts for supplied empty maps.
+Auth0 provider commit `573bb7646fdcd2b4bb19064c36ae5622dfe0e876`
+[flattens JWT scopes and client metadata](https://github.com/auth0/terraform-provider-auth0/blob/573bb7646fdcd2b4bb19064c36ae5622dfe0e876/internal/auth0/client/flatten.go)
+on a fresh read. The fixed go-auth0 commit
+`166846b5ac14a12faeef4d0c69e54dc034424b7e`
+[models JWT scopes as a pointer to a map](https://github.com/auth0/go-auth0/blob/166846b5ac14a12faeef4d0c69e54dc034424b7e/management/client.go#L475);
+an explicit empty map remains present in the request. This source-derived
+expectation and the observed third-run bootstrap are not acceptance of the
+unexecuted N/R/E native stages.
+
+The same approved correction makes the stopped-summary prefix rule consistent
+with G17AD Section 8.1 when a final scan fails after the complete command graph
+has already executed. Later executed cases retain their actual exits and become
+invalid with unverified checkpoint references; they are not rewritten as
+unstarted. This requires exact expected exits for every command, all stage
+checkpoint identities and bindings, no operation-time primary cause, and a
+shared final-scan cause. Once this unverified suffix begins, no later case may
+be valid or admissible. An operation-time failure, partial command execution or
+missing stage binding still stops the operation prefix. This does not turn
+invalid findings into complete evidence or successful proof.
+
+The bootstrap admission correction also covers exactly six unconfigured,
+whole-computed blocks: `default_organization`, `express_configuration`, `mobile`,
+`my_organization_configuration`, `native_social_login` and `refresh_token`.
+The fixed provider
+[resource schema](https://github.com/auth0/terraform-provider-auth0/blob/573bb7646fdcd2b4bb19064c36ae5622dfe0e876/internal/auth0/client/resource.go)
+declares each Optional+Computed, TypeList, MaxItems=1. SDK v2.40.1
+[nested-block conversion](https://github.com/hashicorp/terraform-plugin-sdk/blob/v2.40.1/helper/schema/core_schema.go#L171)
+retains nesting/cardinality but does not expose the parent Computed flag.
+Admission therefore binds the exact source-derived names, a whole true unknown
+mask, absent planned value, list nesting, integer maximum one and absent or
+integer-zero minimum. It does not infer parent computability from child flags;
+`refresh_token` has required noncomputed children. Configured JWT/encryption,
+other blocks, partial unknown paths and wrong shapes remain rejected. Complete
+configuration, source/schema authentication and binary reconciliation still run.
+
+The fourth native admission used the separate repair-3 grant and frozen v134
+source manifest `cfe34041eb8494a40f7c13c3fb00893dd4ddd070becc48966dfd532c3caccd91`.
+Its preceding full regression passed 224 test methods in 1261.663 seconds,
+including all mandatory scale models; all eight Python owners passed formatting,
+lint and strict typing. Run `run-b249dd35ae93e248df894473` stopped at
+`B2M_B_07` with primary `b2_bootstrap_unknown_block`, public runner exit 2
+and outer-tool exit 1. All 87 admitted commands completed; no B2 apply ran.
+The earlier empty-map and failure-finalization corrections passed this native
+prefix: finalization had no safe code or additional failure, and closed run,
+summary, terminal and final-manifest records were retained. This is failure
+retention acceptance for this prefix, not successful G17AE settlement.
+
+The fourth archive retains 4633 regular files / 126406824 bytes, 1398 directories,
+five authenticated mirror links, 69 checkpoint bindings and all 12 owned process
+families dead and reaped. Its final manifest binds 4632 files. Observed
+HTTP/TLS/failed-TLS/effects/additional/reconciliation/IPC totals are
+40/17/4/11/0/0/102; conservative settlement remains the full
+174/208/70/16/62/0/1176 reservation, all seven totals unknown, counts incomplete,
+grant blocked and quarantined, with no pending ledger. The ledger SHA-256 is
+`f2aa1b783fb0920d5ec034db210200740557bbbf1e21099464f636c49975435e`;
+final-manifest SHA-256 is
+`0615ffc9077bf7798753dccd6b340a4f44cfc489f6bf35c42a2a6df5e458e86f`.
+A read-only replay after the computed-block repair passed both original bootstrap
+JSON admission and complete binary/schema/show reconciliation. Every consumed
+original matched the retained hash inventory before and after; this replay ran
+no native command and did not change the failed grant or evidence.
+
+The fifth native admission used the separate repair-4 grant and v139 source
+manifest `f456bae12ef8c14e5ce9e7d0bc07398931223c948b217f8b9a77cc80883a2ada`.
+The preceding canonical regression passed 226 methods in 1262.309 seconds,
+including every mandatory scale model; all eight Python owners passed formatting,
+lint and strict typing. Run `run-f355d7757b5abaf49e48d245` completed all 88
+admitted commands and stopped after `B2M_B_08` apply with primary
+`b2_resource_identity`, public runner exit 2 and outer-tool exit 1, in
+245.327 measured launcher seconds. Exactly one B2 create effect occurred.
+No later B2 command ran. Finalization again had no additional failure; run,
+summary, terminal and final manifest are retained and their closed validators
+and hash bindings pass.
+
+The fifth archive retains 4681 regular files / 127715074 bytes, 1415 directories,
+five authenticated mirror links, 70 checkpoint bindings and all 12 owned families
+dead and reaped. The final manifest binds 4680 files. Observed totals in the
+established seven-key order are 42/18/4/12/0/0/104. All seven complete totals
+remain unknown and the full reservation remains conservative consumption.
+The repair-4 grant is blocked/quarantined, counts incomplete, with no pending
+ledger. Ledger SHA-256:
+`b129363a63c4b86b7186df00ae55786f79a955b7fd95b638a6ef8ef963d30f32`;
+final-manifest SHA-256:
+`a449de479e07d517a7d28c745f2082a4c8d99c9e1b48c410df9951e53d0c1ff6`.
+This is not complete proof settlement.
+
+The fifth failure exposed an API/resource boundary error in the implemented
+state fixture and identity assertion. G17AD Section4.2 still requires
+`token_endpoint_auth_method=client_secret_post` in the complete CREATE and
+service-response objects, and generated `client_secret=G` in the response.
+The fixed provider
+[CREATE expansion](https://github.com/auth0/terraform-provider-auth0/blob/573bb7646fdcd2b4bb19064c36ae5622dfe0e876/internal/auth0/client/expand.go#L86)
+adds the method from app_type. Neither field belongs to its
+[client resource schema](https://github.com/auth0/terraform-provider-auth0/blob/573bb7646fdcd2b4bb19064c36ae5622dfe0e876/internal/auth0/client/resource.go);
+[data-source flattening](https://github.com/auth0/terraform-provider-auth0/blob/573bb7646fdcd2b4bb19064c36ae5622dfe0e876/internal/auth0/client/flatten.go#L779)
+separately exposes them. The correction requires both fields absent from the
+resource schema and state, including rejection of null or public-value copies.
+Exact API request/response/service checks and all secret scans remain unchanged.
+A valid resource-state fixture passed before the rejection matrix was expanded;
+read-only validation of the complete retained fifth native applied state also
+passed, with all consumed originals hash-verified unchanged and no native command.
+
+The sixth native admission used the separate repair-5 grant and v143 source
+manifest `eb584a7cca3078bf13b72483ce9db11e8c9c1c6e1bb9a4af2901a46cecdc2dfa`.
+Its full regression passed 228 methods in 1418.871 seconds, including every
+mandatory scale model; all eight Python owners passed formatting, lint and
+strict typing. Run `run-58a0b588056fa59c765a27a0` admitted 95 commands and
+completed 94 in 329.274 measured launcher seconds. B2M B and N01-N04 completed;
+N05 output was admitted without an observed exit. The primary failure was
+`unowned_trace_event`; finalization independently reported `malformed_json`
+and `object_required`. Public runner exit was 2 and outer-tool exit was 1.
+Failure, terminal and final manifest are retained, but run/summary were absent.
+
+The sixth archive retains 5009 regular files / 135726216 bytes, 1523 directories,
+five authenticated mirror links, 76 checkpoint bindings and all 12 owned
+families dead and reaped. The final manifest binds 5008 files. Observed totals
+are 43/19/4/12/0/0/112; all seven complete totals remain unknown, counts incomplete,
+with the full conservative reservation and the grant blocked/quarantined.
+Ledger SHA-256:
+`8e0c4cc126f388220d4bb5821da30e9a45937b7c9505a8d0c225e8b78777e508`;
+final-manifest SHA-256:
+`d3e371ec20a43ce401e319da53c6046c8bc4b83918272efc7861e0f5b9b34e8d`.
+The retained N05 stdout and stderr are each zero bytes; this describes retained
+captures, not a claim that the underlying process emitted no bytes.
+
+The declared N05 IPC diagnostic identifies a pending initial SIGSTOP followed
+by PTRACE_EVENT_EXIT before positive parent-event confirmation. The qualified
+WSL kernel is `6.18.33.2-microsoft-standard-WSL2`. Its fixed
+[kernel_clone](https://github.com/microsoft/WSL2-Linux-Kernel/blob/linux-msft-wsl-6.18.33.2/kernel/fork.c#L2486)
+wakes the child before reporting the parent's creation event; its
+[do_exit](https://github.com/microsoft/WSL2-Linux-Kernel/blob/linux-msft-wsl-6.18.33.2/kernel/exit.c#L847)
+reports an exit stop on the irreversible exit path. The tracer may replace that
+pending child's initial stop with its exit stop, without inspecting or resuming
+it or assigning descriptors. The authenticated parent creation event must still
+establish ownership before processing; a terminal wait must still prove reap.
+Missing parent confirmation, unrelated or repeated unknown statuses, missing
+socket observations and the fixed pending limit remain failures. This explains
+the retained sixth-run ordering, without assigning an unrecorded mechanism to
+the first two runs.
+
+The approved failure-record correction represents an admitted, unobserved
+terminal status as the exact four-key actual-exit row with `not_started=false`
+and both `exit` and `signal` null. It is permitted only in invalid/incomplete
+B2 results, including B2's Q/LC/C5C compatibility projection, and must terminate
+the started command prefix. The original durable admission remains unchanged
+with `actual_exit=null`. No exit or signal is invented, and no admission is
+relabeled unstarted. Ordinary exit validation, successful results, sealed
+checkpoint validation and complete settlement retain their strict assertions.
+
+For an interrupted B2 JSON capture, the final scanner derives the sole eligible
+path from the last admitted command with no observed exit. A malformed JSON
+capture retains its actual bytes/hash, incomplete metadata and observed matches;
+the same bounded inventory walk continues over the remaining originals.
+The decoder error remains an independent finalization failure and the run
+remains invalid/quarantined. Arbitrary JSON, state/plan containers, other paths,
+successful execution, owner checks, decoding budgets and all limits receive no
+exception. Valid kernel-order, unknown-exit, empty-capture and real worker/parent
+fixtures were verified before their respective failure matrices were expanded.
+
+The disposition and inventory that follow remain historical through the third
+native run, before these approved corrections. Their earlier approval requirement
+and identified gaps are time-scoped; the later results above take precedence.
+Every original failure and its independent cause remains authoritative.
+
+**Acceptance blocked.** The complete offline regression and scale models pass,
+but all three separately authorized native admissions failed. No B2 normal case
+or hazard control has native acceptance, and no material/status commit, merge or
+push was made. The latest additional-run approval was consumed by repair-2;
+another repair and native admission require fresh explicit approval. This record
+preserves the failures and does not rename them as successful proof completion.
+
+G17AE implements the bounded synthetic-only candidate under
+[G17AD Sections 3–9](../../docs/phase_6g_g17ad_auth0_b2_client_key_material_persistence_exact_contract_freeze.md).
+This README is its implementation and acceptance owner. The supplied independent
+G17AD closure accepted its documentation contract; it did not execute G17AE or
+establish native, platform, omission or hazard acceptance. The candidate remains
+bound to pushed main B=`00d4d6a45c1ab3cc9b472a182e0c76142969c2e4` and G17AD blob
+`4340965cbce14e1b4a7f69f5522a61b9d8107ea1`; no future material SHA is predicted.
+
+## G17AE flow coverage and implementation boundaries
+
+The initial read-only inventory identified missing end-to-end validation across
+parent admission, worker execution, sealed evidence, final scanning and durable
+failure settlement as the offline acceptance gap. Implementation then followed those dependencies,
+with one valid fixture before each expanded negative matrix. The final inventory
+distinguishes production-path integration in controlled offline tests from native
+coverage:
+
+| Key part | Integrated and verified offline | Actual latest native coverage / remaining gap |
+| --- | --- | --- |
+| Closed contracts, source identity, grant admission and command budget | Fixed five-case graph, 15-source binding, non-reusable grant, parent admission and durable write-failure rejection | 87 admissions, all completed; grant quarantined after failure |
+| Worker and parent execution | Normal B2M/P/C and declared B2S/H hazard chains through the real worker/parent orchestration with controlled command/kernel doubles | Q0, Q2, Q1, LC and C5C prefixes completed; B2M stopped after B bootstrap show-plan |
+| Evidence registration, checkpoints and producer sealing | Real private writes, registry/hash binding, snapshots, prefix retention and altered/missing-original rejection | 69 checkpoint manifest bindings verified; B2M failed checkpoint remains incomplete |
+| Final scan and semantic disposition | Real scanner and canonical finalization over normal, exact hazard, cross-case, unexpected-channel, malformed and incomplete models | Physical inventory retained; final canonical gate rejects the incomplete B2M findings manifest |
+| Failure retention and settlement | Parent startup/interruption, decode, scan, terminal write/fsync and ledger-failure models preserve observations, first cause and quarantined suffix | Failure/terminal retained in all runs; latest run also has valid closed run/summary records; no verified-complete settlement |
+| Native B2 plan/state/request semantics | Pinned-source-derived binary/state/private-payload fixtures and strict assertions | Bootstrap empty-map representation mismatch remains; no B2 apply, read-stage, removal or hazard acceptance |
+| Product/runtime or wider proof work | Outside this slice | Not implemented by G17AE |
+
+The approved material scope remains eight Python owners, this README and the two
+new `cases/client_key_material` HCL/lock files: exactly 11 paths, nine modified
+and two added. The four existing fresh-basic/credential-lifecycle HCL/locks retain
+their bytes and modes; the new lock is byte-identical to the authenticated lock.
+There is no second runner, scanner or server framework, and no product, contract,
+dependency, Environment, migration, provider-resource or platform configuration
+change.
+
+The implemented graph is fixed B2M/P/S/C/H: 110 commands, 115 B2 checkpoints,
+22 responses and five B2 effects in the complete model. M/S/C have 20 commands
+through B/N/R; P/H have 25 through B/N/R/E. Whole-suite compatibility is Q plus LC
+plus **one C5C chain**, not all four historical C5 chains. The complete graph has
+176 checkpoint manifests, 704 producer windows and 16 owned families; conditional
+Q2 observations select 188 or 190 total admissions including Q0. These are
+contract/model dimensions, not achieved native totals.
+
+The offline hazard assertions remain exact: HS_S persists through N in the plan
+and current state, then R clears current state while preserving history; HE_H
+comes from B configuration/planned CREATE, persists through B/N/R and is cleared
+by E while preserving history. ER remains wire-only and excluded from flattening.
+Only the declared HS/HE controls obtain their exact hazard classification;
+their operations stay forbidden and omission-fail. Unexpected channels, fields,
+filenames, cross-case material or extra occurrences still fail closed. None of
+these native B2 hazard outcomes was reached in the three failed admissions.
+
+## G17AE offline acceptance and repair batches
+
+All heavy validators and native suites ran serially with canonical workers,
+timeouts and assertions preserved. The final v124 candidate passed all 219 test
+methods in 1,445.756 seconds, plus format, lint and strict mypy over all eight
+Python files. A method count includes parametrized matrices and is not a
+percentage of proof completion. No test was skipped or weakened to obtain this
+pass.
+
+The scale suite exercises the production encode/write/fsync/hash/readback,
+scanner, finalization and settlement paths with controlled fixtures: 12,000
+regular files, 9,500 bindings, 176 manifests, 704 producer windows, 190 admissions
+and 16 families; 1,200 independently matching/incomplete snapshot rows; and
+4,000 metadata rows with bounded eight-key projections. The complete model stays
+below 100,000 JSON nodes; the historical 170,325-node flat projection is still
+rejected. These are offline scale results, not invented native measurements.
+
+The unchanged bounds include 120 seconds per command, 300 per case, 1,200 for B2
+and 3,000 for the suite; one shared 120-second finalization bound and 30 seconds
+per artifact; 1,536 MiB whole, 640 MiB B2, 128 MiB per case, 768 MiB compatibility
+and 128 MiB outer retention. Parser depth 32, 100,000 nodes, 4 MiB scalar/cache,
+8 MiB streams, 16 MiB ordinary artifacts, 32 MiB state/plan, 64 MiB expanded data,
+128 MiB ZIP and 64 MiB/128-entry B2 snapshots remain enforced.
+
+| Candidate | Complete regression | Eight-file static gates | Native authorization |
+| --- | --- | --- | --- |
+| v109 | unit-103: 213 methods, 1,552.992 s, pass | format/lint-109 and strict mypy-62 pass | Original one-grant approval |
+| v119 | unit-116: 218 methods, 1,510.613 s, pass | format/lint-119 and strict mypy-63 pass | User's explicit repair-and-continue approval; one repair-1 run |
+| v124 | unit-122: 219 methods, 1,445.756 s, pass | format/lint-124 and strict mypy-64 pass | User's explicit additional-run approval; one repair-2 run |
+
+Repair-1 first reproduced the authenticated mirror-layout defect with a valid
+fixture, then accepted only the actual `outputs/tfdata/providers` layout with
+the exact authenticated target, pin and readonly constraints unchanged. The
+full-scale copy fixture now preserves those symlinks instead of dereferencing
+them. It also preserved the first worker safe code through the parent fault pipe
+and quarantine, without removing the unexpected-fault guard.
+
+Repair-2 corrected the diagnostic retention path: bounded unknown-wait metadata
+uses the supervisor's already declared canonical trace record instead of an
+undeclared companion path. Its valid Q2 fixture passed first; the expanded
+Q2/LC/C5C/B2M unknown-status matrix reproduced four registration failures before
+the correction, then all six ptrace tests and the 14-test targeted group passed.
+The test uses real private writes, registration and hash readback, with controlled
+kernel results. It does not relax task ownership, stopped-state checks, the
+64-task limit or the refusal to inspect/resume an unowned task.
+
+Test expectations retain the exact G17AD contracts and fixed Terraform 1.15.9,
+Auth0 provider 1.56.0 and SDK 2.40.1 source basis, including identity schema version,
+saved-plan private bytes and no-diff prior-private behavior. The native null/map
+mismatch below is an unresolved limit of the current fixtures; an offline pass
+does not establish fidelity for every actual provider serialization.
+
+## G17AE three native attempts and independent failure causes
+
+Each row is a distinct public-suite admission, source freeze, evidence root and
+non-reusable grant. Repair-1 followed the user's explicit request to repair and
+continue; repair-2 followed the explicit approval for an additional run with
+separate final reporting. Neither reused a historical grant or silently retried.
+Every attempt returned outer exit 1 and runner exit 2.
+
+| Attempt | Grant / run identity | Last stage | Admissions completed / admitted | Sealed checkpoints |
+| --- | --- | --- | --- | --- |
+| Original, v109 | `client-key-material-b2-first-native-v1` / `run-6081bd7de2532aa3d1e65986` | `Q2_plan` | 6 / 7 | 0 |
+| Repair-1, v119 | `client-key-material-b2-repair-1-native-v1` / `run-ae26e44962bd2c723079288f` | `LC2_plan` | 31 / 32 | 11 |
+| Repair-2, v124 | `client-key-material-b2-repair-2-native-v1` / `run-06f59f15c629b8579f556536` | `B2M_B_07` | 87 / 87 | 69 |
+
+The original attempt completed Q0 and five Q2 commands, then admitted
+Q2 plan without a retained exit. Its worker first reported
+`unowned_trace_event`; the parent recorded `unexpected_fault_disposition`.
+Finalization reported `missing_required_artifact` for
+`Q2/outputs/work/initial.tfplan`, plus `b2_final_mirror_link` and
+`object_required`. Q1, LC, C5C and all B2 cases were unstarted. The exact
+wait-status event was not retained, so a race, provider fault or network cause
+cannot be inferred.
+
+Repair-1 completed Q0 (1), Q2 (10), Q1 (10), and the first 10 LC commands, then
+admitted `LC2_plan` without a retained exit. LC0 and ten LC1 checkpoints sealed.
+The primary `unowned_trace_event` now survived parent propagation. Finalization
+reported `object_required` at `b2_failure_records_incomplete`: the compatibility
+failure projection passed an admitted command's `actual_exit=None` to the
+unchanged strict exit schema. No exit, signal, completed status or unstarted
+status was fabricated. C5C and every B2 case remained unstarted.
+
+The missing repair-1 diagnostic had a separately confirmed cause: the code tried
+to write an undeclared `*-ipc-lifetime-ownership.json` companion; the closed
+`input_role` registry rejected it before opening a file. The first test fixture
+had bypassed that production registration boundary. Repair-2's real-registration
+test and canonical-path correction address this diagnostic defect. They do not
+establish the underlying ptrace mechanism as fixed.
+
+Repair-2 completed Q0 1, Q2 10, Q1 10, LC 34 and C5C 25 admissions, then seven
+B2M bootstrap commands. Both conditional Q2 state/output observations ran, so
+this actual graph contains 190 admissions. The remaining 103 commands are all
+B2 suffix work: B2M has 13 unstarted commands; B2P/S/C/H have 25/20/20/25.
+`B2M_B_07` show-plan exited 0; its semantic admission check failed before
+`B2M_B_08` apply. No B2 effect or B2 response-stage hazard was reached.
+The 69 seals are LC 35, C5C 26 and B2M 8, including each chain's initial seal.
+
+The latest primary code is `b2_bootstrap_configuration_value`. The retained
+original B2M B show-plan JSON has `client_metadata:null` and
+`jwt_configuration[0].scopes:null`; the current validators require `{}` for
+both. Other checked bootstrap scalars and all seven empty-list values match;
+`encryption_key:null` and `alg:"RS256"` are as expected. This is a confirmed
+native-plan/implemented-expectation mismatch. Its precise pinned SDK/provider
+normalization basis remains to be reconciled before a narrowly justified
+correction. No broad null/empty equivalence or contract exception was added.
+
+The independent latest finalization code is
+`b2_final_finding_manifest_binding` at `b2_failure_canonical_incomplete`.
+B2M B01–B06 findings records have `complete=true`; the failed B07 record has
+`complete=false`. All seven contain zero findings and their hashes match their
+originals. The final canonical scanner requires every findings manifest to be
+complete, so the failure is a completeness gate, not hash corruption. The failed
+checkpoint was not relabeled complete. This path needs contract-preserving
+failure finalization before complete interruption acceptance can be claimed.
+
+No unowned trace event occurred in repair-2, so its newly retained unknown-status
+diagnostic was not triggered natively. The older ptrace mechanism and the
+admitted-without-observed-exit projection remain unresolved; a later successful
+prefix does not prove those failure paths repaired.
+
+## G17AE retained evidence, counters and settlement
+
+Counter vectors below use this exact order:
+received / TLS connections / TLS failures / effects / additional received /
+reconciliations / plugin connections. Observed vectors are retained observations,
+not complete actual totals when `counts_complete=false`.
+
+| Attempt | Observed vector | Regular files / bytes | Directories / exact mirror links | Dead and reaped families |
+| --- | --- | --- | --- | --- |
+| Original | 0 / 0 / 0 / 0 / 0 / 0 / 7 | 265 / 1,313,086 | 88 / 1 | 8 |
+| Repair-1 | 14 / 7 / 4 / 6 / 0 / 0 / 34 | 741 / 11,640,720 | 297 / 3 | 10 |
+| Repair-2 | 40 / 17 / 4 / 11 / 0 / 0 / 102 | 4,633 / 125,841,759 | 1,398 / 5 | 12 |
+
+All three ledgers are `blocked=true`, `status=quarantined`,
+`counts_complete=false`, with no pending admission and all seven total keys
+required-unknown. Each retains the full reserved and conservative vector
+174 / 208 / 70 / 16 / 62 / 0 / 1,176. External completion remains quarantined,
+with no verified-complete kind and no complete observed settlement. Conservative
+and reserved values are budget views, not extra executed calls. The original
+zero observed effects does not prove a complete actual zero; the later six and
+11 observed effects belong to compatibility work. No B2 effect was admitted.
+
+All owned families were terminated and reaped and all recorded descendant PIDs
+were absent at bounded readback. Regular files are private mode 0600, directories
+0700, with owned single-link regular files. No originals, failed grants or old
+source freezes were deleted. Before repair-2, all 265 original and 741 repair-1
+files, both old source copies and both quarantined ledgers were hash-verified
+unchanged.
+
+The original run retained 12 Q2 capture files with zero stderr bytes, four
+producer journals with end/seal records, failure and terminal. Its plan exit,
+trace and required saved plan are incomplete; run, summary and final physical
+manifest are absent. Repair-1 retained Q2 20, Q1 20 and LC 22 capture files.
+Its Q2 stderr totals 437 bytes from the expected CA-negative control; all Q1/LC
+stderr files are empty. All four producer journals for Q2/Q1/LC end and seal.
+It retains failure, terminal and a 740-entry final physical manifest, but no
+run or summary. All 11 checkpoint hash bindings and all 740 physical bindings
+were verified; the final manifest excludes its own file.
+
+Repair-2 retained Q2 20, Q1 20, LC 68, C5C 50 and B2M 14 capture files, with
+10/10/34/25/7 stderr files respectively. Only Q2's expected CA-negative control
+contributes stderr bytes (437); the other stderr files are empty. All 69
+checkpoint manifest hashes match the ledger bindings. All 4,632 entries in the
+final physical manifest match retained physical hashes and byte counts,
+including failure, terminal, run and summary; the manifest's own file is the
+4,633rd regular file. Physical retention does not override canonical failure.
+
+Repair-2 run, summary and terminal pass their unchanged closed-record validators;
+terminal binds the actual run and summary hashes. Summary is 377,043 bytes with
+1,096 artifact-metadata rows and `completion_state=stopped`. B2M is
+invalid/blocked/invalid; B2P/S/C/H are not_started/blocked/not_started. Every
+B2 observed-counts projection remains null. Schema-valid failed records are not
+successful proof, operation or omission acceptance.
+
+Custody-record to ledger-file timestamps span 74.497 seconds for repair-1 and
+274.258 seconds for repair-2. These are file-timestamp intervals, not separate
+measurements of exact child-process runtime.
+
+| Attempt | Record | SHA256 |
+| --- | --- | --- |
+| Original | ledger | `ba9842366b576b7944caa62c35e9c56b44c4681ea9ad5d3d88a36aa9f8d94e9b` |
+| Original | failure | `e7e41c3941772703c662436da459926f4566828c94cce79659ba8672cc0f4af1` |
+| Original | terminal | `78c1dc9f41ea342b6812f86d042e89c69375b22702b2a9ec0f84ef222566ceba` |
+| Repair-1 | ledger | `1d18e6c7a9e8036a2a6feeece3301dde081108f1f449fed3cf2e4418c85a0cb2` |
+| Repair-1 | failure | `e5e65871cc16ecda529c686e949bee1243e202a7b40198d60c4b0b77e130cae4` |
+| Repair-1 | terminal | `acd2e559d756be8d2f7989f981d7998f940617317b4e9f2fa87d67d209572807` |
+| Repair-1 | final physical manifest | `537fe4f53330e9edd3a4ece704e98421713eac25e479ae8496023ffec3d3c475` |
+| Repair-2 | ledger | `cc08d86b234a9782ff888fedb3748b87d22696e449be317da8e3fa4d16288a9d` |
+| Repair-2 | failure | `cea29feb70c663b3be466c577c1b2d9f73e069c0f66d418681c3ca2579c2b24f` |
+| Repair-2 | terminal | `792471416f99ac05d2e03b4b3f521e32695987b69a71e79f798edb2f04f7e074` |
+| Repair-2 | final physical manifest | `ff336b7c62518cbc8b0fce6cc059fc2c0492ae4f9566815de6424157b4521ef3` |
+| Repair-2 | run | `ce1237fdf8200b20b627b814b62b48b533d3132d85eb6683e468c6b35361d0f5` |
+| Repair-2 | summary | `4276c56af6ef19c17146a50e8b9483c54c3b78d1b96db395f5bac52b5c7fd5c7` |
+
+## G17AE executed source, qualification and development evidence
+
+The final frozen candidate is v124. Its 15-entry source manifest SHA256 is
+`5e7954b40532c514a822787af105820a4b182aef7119ff2ebe14def79f50577c`. The table records the
+actual execution-time bytes before any post-result README text was written.
+
+| Source relative to this directory | Bytes | Execution SHA256 |
+| --- | --- | --- |
+| `README.md` | 91214 | `088d18b6e6b88403183053b5807b70b6f00da2d31f2484cf89e4e1933166860d` |
+| `artifact_scan.py` | 209432 | `21ac59bd73bc1f41cf7d6115329193d4ec287e0687401812af79ef013285445d` |
+| `cases/client_key_material/.terraform.lock.hcl` | 327 | `43a9edcfae55a7061ac2c37ceb4102a117d00c65f93c2c9f58d486c8722d9fa8` |
+| `cases/client_key_material/main.tf` | 1416 | `4f6eeb990f956cc9dab12eeff629149bf282e9a1758567f155b029c4e1c821f0` |
+| `cases/credential_lifecycle/.terraform.lock.hcl` | 327 | `43a9edcfae55a7061ac2c37ceb4102a117d00c65f93c2c9f58d486c8722d9fa8` |
+| `cases/credential_lifecycle/main.tf` | 1268 | `5db2e4013379b298a2a82d1bd7c6ee8092d0f305afe7b0209a5e4f4686314d52` |
+| `cases/fresh_basic/.terraform.lock.hcl` | 327 | `43a9edcfae55a7061ac2c37ceb4102a117d00c65f93c2c9f58d486c8722d9fa8` |
+| `cases/fresh_basic/main.tf` | 1058 | `733efbd1b59baa3a224e7e1787684bf403d2e6364630b3baef2e21e0693f15ff` |
+| `contract.py` | 251426 | `8a1fdeed237d83fb70f78310d6d97536306a39c8bb040f9baf884a297b1b463c` |
+| `isolation.py` | 70318 | `cb6c716f24e5e0709fb18bada053b2a4a517d8e6c28fdfdcbd4c2152ab3be577` |
+| `run_proof.py` | 201601 | `5cddf42f54ec545d41ff82c2c1a4dc116404734855574e61bce7b2f489e99874` |
+| `synthetic_api.py` | 43862 | `57ddf4d8c42cca2f3e8f67b6f866ebb9b4aa9a386d7a827f73dc771a659ac60a` |
+| `tests/test_artifact_scan.py` | 191821 | `4e7a3537a78d14a6a58d98032fff121cb7cbeaa933722d1cadbf607a820145f5` |
+| `tests/test_contract.py` | 499072 | `c199a75415ba4e918ca73ea19c8d9a2f00705ef1ce516affb0d1f4d2abb9aff1` |
+| `worker.py` | 79093 | `5fb450d63be6babcf08765952388bf037ebc10e7e0582005fe2cbd91ee129208` |
+
+All 15 execution-copy files matched their frozen hashes after native failure,
+and all 15 repository files matched that copy before this result record was
+added. The 14 non-README source/test/fixture files remain frozen. This README's
+execution hash is the 91,214-byte historical document shown above; its subsequent
+G17AE result text has a different post-result hash, reported separately at final
+readback. The native run did not execute or accept the later README bytes.
+The v109 and v119 source copies remain separate unchanged failure identities.
+
+The existing qualified Linux WSL2 amd64 toolchain was reverified, with
+Python 3.13.15, cryptography 50.0.1, Ruff 0.16.6, mypy 1.19.1, Terraform 1.15.9,
+Auth0 provider 1.56.0 and non-setuid bubblewrap 0.11.0. No package was acquired,
+installed, upgraded, repinned or rebuilt. The closed bundle has 1,195 entries;
+its manifest SHA256 is
+`647c5ee6e7ecab9e76ad8ba54d869c1c7c473dd255478741d037464d9e30d696`.
+
+| Qualified executable | SHA256 |
+| --- | --- |
+| Terraform | `c39d41adb17963bac5dd610ad47815dd81e945371a7cabc344a45d63b1b093bd` |
+| Auth0 provider | `e90d4c9f3f41da8c1645f18e62164bcb992cdcdfc7c84624c02b293279414559` |
+| Python | `93a93f4c8af5ae6f127fb0310f923d5fab89eb7257a0b801eec2e44b3f199840` |
+| bubblewrap | `f8f0eb5891a475ce6411b028311fbf6b4933052363fe1a9b903944b994ab7c3f` |
+
+Qualification verified zero effective/permitted/ambient parent capabilities,
+closed owned ancestors, exact readonly source/bundle and 22 authenticated
+runtime-library mount targets, plus fresh private task-owned writable backing.
+The fixed mount-policy SHA256 is
+`59445b756b09b25de08bc3c5b1445586aecdcc96ae4024912b4501ce7e1a23f8`.
+Actual namespace/security gates remained in the single public suite, with no
+separate pre-grant native qualification probe.
+
+The current
+[bubblewrap advisory GHSA-pxhw-h44j-8pfx](https://github.com/containers/bubblewrap/security/advisories/GHSA-pxhw-h44j-8pfx)
+includes 0.11.0 and identifies 0.12.0 as fixed. The retained bounded qualification
+disposition uses fresh fixed mount destinations, closed authenticated readonly
+inputs, owned ancestors and no attacker-controlled setup symlink. It does not
+claim that this binary is patched or that broader deployment is accepted.
+The original passive preparation rejected an inherited DBUS session key before
+grant creation; the allowed minimum child environment excluded that key and
+proved absence. No persistent environment or unrelated process was changed.
+
+Development failures remain retained and distinguishable from native admissions.
+Failed unit logs are unit-05, unit-104, unit-107, unit-110, unit-112, unit-118, unit-18, unit-31, unit-33, unit-34, unit-42, unit-47, unit-54, unit-57, unit-61, unit-62, unit-63, unit-71, unit-72, unit-74, unit-78, unit-82, unit-86, unit-90, unit-95, unit-96, unit-98. They cover
+cache charging, capture/provenance, binary/bootstrap/private-payload fixtures,
+integration, incomplete scans, failure projection/retention, mirror layout,
+fault propagation and canonical diagnostic registration. Subsequent targeted
+and complete gates above passed; those earlier failures are not erased.
+Ruff formatting/lint and strict-mypy findings were also corrected before each
+freeze. The last four B023 closure-capture findings were fixed by explicit bound
+defaults, without ignores, retries or weaker assertions.
+
+The repair-1 scale copy fixture first dereferenced exact mirror links and failed;
+its corrected transfer preserves them. The first parent-fault fixture exposed a
+runtime reference imported only for type checking; a runtime import corrected
+that NameError. These are separate from the native ptrace failures. Two bounded
+readback helpers initially made wrong container-type assumptions about retained
+checkpoint metadata; the corrected read-only checks verified all bindings and
+did not alter evidence. A tool-display truncation was never substituted for the
+complete original records.
+
+## G17AE authority, retained roadmap and stop disposition
+
+Preflight resolved native Git and GitHub main to B
+`00d4d6a45c1ab3cc9b472a182e0c76142969c2e4`,
+title `docs: record Phase 6G-G17AD push status`,
+tree `a698017109da5c4eda230c0265ef62ed38958798`,
+sole parent `e5d248a9069eb52bf6757d602d5b0e2793f0fe88`.
+The local feature is `codex/phase-6g-g17ae-auth0-b2-key-material-proof`.
+HEAD, main, origin/main and FETCH_HEAD remained B; the remote feature was absent.
+Thirty-one Windows worktrees were audited, with only the authorized task changes;
+the three historical WSL worktrees remained explicitly user-waived/unverified.
+The primary main worktree was clean and no conflicting open PR was found.
+
+Failed mandatory native/semantic/canonical gates stop the B -> M -> S contract:
+no material or status commit exists, neither main-only push occurred, and the
+two status-owner documents remain untouched. There was no merge, remote feature,
+PR, tag, Release or asset mutation. No delivery or independent G17AE closure is
+claimed. The unchanged v0.9 readback identified annotated tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, Release 370723421,
+`v0.9 — Provider-Neutral Game Research`, published, not prerelease, latest and
+zero custom assets. A historical target_commitish is not target authority.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+[G17AD Sections 10–12](../../docs/phase_6g_g17ad_auth0_b2_client_key_material_persistence_exact_contract_freeze.md#10-current-product-and-retained-authenticationdata-foundations)
+and
+[G17AB Sections 11–13](../../docs/phase_6g_g17ab_auth0_c5_secret_response_variant_exact_contract_freeze.md#11-preserved-product-authentication-and-data-invariants)
+retain the full invariants, 34-row responsibility register, exact owners, tiers,
+dependencies, gates and estimates. This result appends disposition; it does not
+rewrite their planning-time authority or close wider B2/P1/P2/L3/L4 work.
+
+The shipped product remains filesystem-backed at 30 operations/30 capabilities:
+local FastAPI, React and CLI, optional loopback extension and browser-local
+Manual Intake draft. The accepted but uncomposed AuthDB/SessionSvc/OIDCRuntime1–4,
+G17U/W/Y, P0-BB/F1/F2, G17Z/AA/AB/AC and G17AD contracts remain protected.
+Database inventory remains g16b0001 -> g16v0011, 11 revisions, six tables,
+69 columns, 31 indexes, 25 RLS policies, 13 functions, 27 ACL groups,
+11 auth EXECUTEs, eight roles, five login classes, four Session families,
+28 auth-root exports and five equality owners.
+
+G17T P1/A1/C1/T1/I1/S1/L1/M5/D2 remain unchanged: issuer-plus-subject identity,
+no email autolink, email normalization, same-K2, distinct signup/signin semantics,
+provider/model work outside DB, ordinary code at most one token POST with no
+retry/fallback, exact operation transactions and credential publication only
+after definite commit plus clean close.
+
+Remaining proof owners include nullable/typed configured-removal PATCH,
+additional PKCS7/list/map shapes, update-specific and mixed response coverage,
+C5 mixed positions, A2/C6, D1–D5/E1–E3, remaining F/G/H, P2 G2/G3, L4 G5 and
+independent complete-L3 surface/disposition review. Broader work still includes
+W3 business/tenant/region/domain/plan, the Resend whole-object/email/DNS exception,
+backend/secret-manager/custody/principals/S1, Action deployment and ordered
+binding/readback/rollback, W4–W8, separately approved BFF/React/6b,
+AuthDB-4/operator MFA/lifecycle/events/audit/quota, PostgreSQL Report History and
+Project Records, filesystem migration/rollback/export/delete,
+OpenCritic -> IsThereAnyDeal -> Gamalytic, and hosted security, observability,
+backup/PITR/restore/recovery with compatibility and retention maintenance.
+
+W8 precedes BFF freeze; 6a does not require BFF and 6b follows BFF/React.
+L4 is not a circular prerequisite for synthetic L3. W3, data, lifecycle,
+source-method/legal and hosting design may proceed independently when approved;
+cross-domain export/delete requires each owner's contract to converge.
+
+Model H / Bounded Hosted Research Workspace v1.0 retains public verified-email
+self-registration and private owner-isolated workspaces, without deciding
+repository visibility. Minimum still includes account/BFF/React/operator,
+lifecycle/PG/migration/export-delete/quota/audit/hosted security/recovery and at
+least one new source. Preferred requires all three sources to pass separately;
+provider logout and hosted extension remain separately approved. Required
+security, rotation and restore cannot be downgraded; zero new sources requires
+explicit rebaseline. UI/report English, metadata en/zh-Hans and Steam reviews
+English/Simplified Chinese remain distinct from region, nationality and market
+representation. Loopback unpacked, hosted and store-distributed extensions remain
+separate scopes.
+
+Gate 1 remains Mixed/Narrow. Gate 2 is mandatory, unapproved and unstarted:
+at least three non-developer participants and four games; developer/Codex/ChatGPT
+do not count. Gate 3 retains technical/security/browser/data/restore/legal/source
+acceptance; Gate 4 independent visibility; Gate 5 exact-candidate evidence; and
+Gate 6 a separate executable Release contract. Inherited estimates remain Gross
+34–61/41–72, Critical 14–24/16–27, Parallel 20–37/25–45, Authentication
+9–14/11–17, AuthDB-4 4–7, Data 11–18 before hosted recovery and 13–22 including
+recovery. Views are not summed; AuthDB-4 is already in the data subtotal. G17AE
+does not mechanically decrement a database countdown or re-estimate without
+unique-owner, before/after and overlap evidence.
+
+Product backend/full pytest/CLI, frontend/WebExtension/build, real PostgreSQL,
+Windows G17Y, real browser/200%/native-download, live providers, hosted acceptance
+and Gate 2 are **OMITTED — NOT PASSED**. Protected Git blobs/modes, not omitted
+runtime tests, establish the unchanged product scope. Historical policy-blocked
+batches remain **BLOCKED — NOT PASSED**; they were not replayed or converted into
+passes. Neither proportional final-static review nor historical acceptance
+waives these failed mandatory gates.
+
+All three grants and their private evidence remain quarantined and non-reusable.
+Josh-Gamer is the retention custodian; the approved retention is seven days after
+independent review, with any extension explicit. No old cleanup, automatic
+deletion promise, external upload or provider-resource mutation is part of this
+record. Further executable/test/fixture repair, a fresh grant and another
+complete native admission need new explicit approval. The concrete remaining
+work is the pinned null/map semantics, incomplete-findings finalization,
+admitted-without-observed-exit representation and evidence-grounded ptrace
+diagnosis. No fourth grant, successor phase or successor prompt was started.
+
+The following G17AC body retains its historical approvals, failures and limits.
+
 # Phase 6G-G17AC — C5 Secret-Response Variant Proof
+
+This section is retained as historical G17AC evidence.
 
 G17AC implements the explicitly approved, synthetic-only C5 fixed-path proof
 under [G17AB Sections 3–10](../../docs/phase_6g_g17ab_auth0_c5_secret_response_variant_exact_contract_freeze.md).

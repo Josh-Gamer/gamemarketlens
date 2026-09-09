@@ -14,6 +14,7 @@ import time
 import urllib.parse
 import zipfile
 import zlib
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TypeAlias, cast
@@ -251,8 +252,214 @@ def verify_c5_responses(
     return result
 
 
+def b2_response_observation(
+    checkpoint: str,
+    ordinal: int,
+    request_path: Path,
+    response_path: Path,
+    effect_path: Path,
+    certificate: str,
+    configuration: Record | None,
+    canaries: dict[str, str],
+) -> Record:
+    """Bind all original bytes, the exact request, response base and sole effect."""
+    from contract import (
+        B2_RESPONSE_FORMS,
+        B2_STAGES,
+        B2_WINDOWS,
+        b2_channel_roles,
+        b2_command,
+        validate_b2_response_binding,
+    )
+    from synthetic_api import CLIENT_PATH, b2_create_request, b2_response
+
+    row = b2_command(checkpoint)
+    require(
+        set(canaries) == set(b2_channel_roles(row.case_id))
+        and len(set(canaries.values())) == len(canaries)
+        and all(
+            re.fullmatch("gmi_" + name + "_[0-9a-f]{48}", marker) is not None
+            for name, marker in canaries.items()
+        ),
+        "b2_response_canaries",
+    )
+    window = B2_WINDOWS.get(checkpoint, ())
+    require(type(ordinal) is int and 1 <= ordinal <= len(window), "b2_response_ordinal")
+    number = (
+        sum(
+            len(steps)
+            for key, steps in B2_WINDOWS.items()
+            if key.startswith(row.case_id + "_")
+            and list(B2_WINDOWS).index(key) < list(B2_WINDOWS).index(checkpoint)
+        )
+        + ordinal
+    )
+    require(
+        request_path.name == f"request-{number}.http"
+        and response_path.name == f"response-{number}.http"
+        and effect_path.name == "effect-1.json"
+        and request_path.parent == response_path.parent == effect_path.parent,
+        "b2_response_original_paths",
+    )
+    originals: list[bytes] = []
+    for path in (request_path, response_path, effect_path):
+        info = path.lstat()
+        require(
+            stat.S_ISREG(info.st_mode)
+            and not path.is_symlink()
+            and info.st_nlink == 1
+            and info.st_uid == os.getuid()
+            and stat.S_IMODE(info.st_mode) == 0o600
+            and info.st_size <= 65536,
+            "b2_response_original_identity",
+        )
+        raw = path.read_bytes()
+        require(len(raw) == info.st_size, "b2_response_original_changed")
+        originals.append(raw)
+    request_raw, response_raw, effect_raw = originals
+    create = window[ordinal - 1] == "CREATE"
+    request_head, request_separator, request_body = request_raw.partition(b"\r\n\r\n")
+    target = "/api/v2/clients" if create else CLIENT_PATH
+    method = "POST" if create else "GET"
+    require(
+        bool(request_separator)
+        and request_head.split(b"\r\n")[0]
+        == f"{method} {target} HTTP/1.1".encode("ascii"),
+        "b2_request_route",
+    )
+    headers: dict[str, str] = {}
+    for line in request_head.split(b"\r\n")[1:]:
+        key, colon, field_value = line.decode("ascii").partition(":")
+        key = key.lower()
+        require(bool(colon) and key not in headers, "b2_request_header_duplicate")
+        headers[key] = field_value.strip()
+    require(
+        set(headers).issubset(
+            {
+                "host",
+                "authorization",
+                "content-type",
+                "content-length",
+                "user-agent",
+                "auth0-client",
+                "accept-encoding",
+                "accept",
+                "connection",
+            }
+        )
+        and headers.get("authorization") == "Bearer " + canaries["T"]
+        and re.fullmatch(r"127\.0\.0\.1:[0-9]{1,5}", headers.get("host", ""))
+        is not None
+        and 0 < int(headers["host"].rsplit(":", 1)[1]) < 65536,
+        "b2_request_authority",
+    )
+    require(
+        headers.get("content-length", "0") == str(len(request_body))
+        and (not request_body or headers.get("content-type") == "application/json"),
+        "b2_request_body_headers",
+    )
+    expected_create = b2_create_request(configuration)
+    if create:
+        require(
+            encode(mapping(strict_json(request_body))) == encode(expected_create),
+            "b2_create_original_body",
+        )
+    else:
+        require(not request_body, "b2_get_original_body")
+    expected_effect: Record = {
+        **expected_create,
+        "client_id": "gmi-synthetic-client",
+        "client_secret": canaries["G"],
+    }
+    require(effect_raw == encode(expected_effect), "b2_whole_durable_effect")
+    head, separator, body = response_raw.partition(b"\r\n\r\n")
+    status = 201 if create else 200
+    require(
+        bool(separator)
+        and head
+        == (
+            f"HTTP/1.1 {status} OK\r\nContent-Type: application/json\r\n"
+            f"Content-Length: {len(body)}"
+        ).encode("ascii"),
+        "b2_response_headers",
+    )
+    require(
+        encode(mapping(strict_json(body)))
+        == encode(b2_response(row.case_id, row.stage, certificate, canaries)),
+        "b2_response_projection",
+    )
+    signing, encryption = B2_RESPONSE_FORMS[row.case_id][
+        B2_STAGES[row.case_id].index(row.stage)
+    ]
+    prefix = row.case_id + "/inputs/"
+    return validate_b2_response_binding(
+        {
+            "case_id": row.case_id,
+            "stage_id": row.stage,
+            "command_id": checkpoint,
+            "request_ordinal": ordinal,
+            "route": "create" if create else "full_read",
+            "status": status,
+            "request_ref": prefix + request_path.name,
+            "response_ref": prefix + response_path.name,
+            "request_sha256": sha256(request_raw),
+            "response_sha256": sha256(response_raw),
+            "service_revision": 1,
+            "effect_ref": prefix + effect_path.name,
+            "signing_form": signing,
+            "encryption_form": encryption,
+            "flatten_target": not create,
+        }
+    )
+
+
+def verify_b2_responses(
+    inputs: Path,
+    checkpoint: str,
+    observations: list[JSON],
+    canaries: dict[str, str],
+    *,
+    complete: bool = True,
+) -> list[JSON]:
+    from contract import B2_WINDOWS, b2_command, validate_b2_response_binding
+    from synthetic_api import b2_configuration
+
+    row = b2_command(checkpoint)
+    require(
+        len(observations) <= len(B2_WINDOWS.get(checkpoint, ()))
+        and (not complete or len(observations) == len(B2_WINDOWS.get(checkpoint, ()))),
+        "b2_response_window_count",
+    )
+    certificate = (inputs / "server.pem").read_text("ascii")
+    configuration = b2_configuration(
+        row.case_id, (inputs / "ca.pem").read_text("ascii"), canaries
+    )
+    result: list[JSON] = []
+    for ordinal, raw in enumerate(observations, 1):
+        observation = validate_b2_response_binding(raw)
+        require(
+            observation["command_id"] == checkpoint
+            and observation["request_ordinal"] == ordinal,
+            "b2_response_prefix",
+        )
+        expected = b2_response_observation(
+            checkpoint,
+            ordinal,
+            inputs / string(observation["request_ref"]).rsplit("/", 1)[1],
+            inputs / string(observation["response_ref"]).rsplit("/", 1)[1],
+            inputs / "effect-1.json",
+            certificate,
+            configuration,
+            canaries,
+        )
+        require(observation == expected, "b2_response_metadata_mismatch")
+        result.append(expected)
+    return result
+
+
 @dataclass
 class Cursor:
+    # The existing parser cursor is shared by all four profiles.
     data: bytes
     offset: int = 0
 
@@ -297,8 +504,51 @@ class Scanner:
         init=False, repr=False
     )
     minimum_pattern_bytes: int = field(init=False, repr=False)
+    collect_locations: bool = False
+    retained_artifacts: dict[str, Record] | None = field(default=None, repr=False)
+    retained_failed_occurrences: dict[str, list[Record]] | None = field(
+        default=None, repr=False
+    )
+    retained_b2_findings: list[JSON] | None = field(default=None, repr=False)
+    stopped_json_captures: set[Path] = field(default_factory=set, repr=False)
+    stopped_json_failures: dict[str, str] | None = field(default=None, repr=False)
+    occurrences: list[Record] = field(default_factory=list)
+    b2_unexpected_inventory_match: bool = field(default=False, init=False)
+    b2_unexpected_inventory_channels: set[str] = field(default_factory=set, init=False)
+    location_member: str | None = None
+    location_path: str = ""
+    location_kind: str = "byte_offset"
+    encoding_path: str = ""
+    inspection_locations: dict[tuple[bytes, int], tuple[tuple[str, str], ...]] = field(
+        default_factory=dict,
+        repr=False,  # Relative hits are replayed at each owner.
+    )
+    protobuf_fields: dict[str, dict[int, int | bytes]] = field(
+        default_factory=dict, repr=False
+    )
+    protobuf_values: dict[str, dict[int, list[int | bytes]]] = field(
+        default_factory=dict, repr=False
+    )
+    json_documents: dict[tuple[str | None, str], JSON] = field(
+        default_factory=dict, repr=False
+    )
+    decoded_values: dict[str, MP] = field(default_factory=dict, repr=False)
+    unknown_values: set[tuple[str | None, str]] = field(default_factory=set, repr=False)
+    unknown_refinements: dict[tuple[str | None, str], dict[str | int, MP]] = field(
+        default_factory=dict, repr=False
+    )
+    parsed_buffers: dict[tuple[str | None, str], bytes] = field(
+        default_factory=dict, repr=False
+    )
+    byte_owners: dict[
+        tuple[str | None, str],
+        list[tuple[int, int, str | None, str, str, bool]],
+    ] = field(default_factory=dict, repr=False)
+    member_hashes: dict[str, str] = field(default_factory=dict, repr=False)
+    scanned_path: Path | None = field(default=None, init=False, repr=False)
 
     def __post_init__(self) -> None:
+        # Location collection is selected by the B2 owner, never by artifact data.
         # Fixed search needles are not decoded-artifact results. Each artifact
         # still receives independent inspection, accounting and match reporting.
         self.canaries = dict(self.canaries)
@@ -334,18 +584,60 @@ class Scanner:
         )
         identity = (data, layer)
         if identity in self.inspected:
+            if self.collect_locations:
+                for label, position in self.inspection_locations[identity]:
+                    self.record_location(label, self.encoding_path + position)
             return
+        start = len(self.occurrences)
         self.inspect_uncached(data, layer)
-        if self.inspected_bytes + len(data) <= 4194304:
+        relative_hits: tuple[tuple[str, str], ...] = ()
+        if self.collect_locations:
+            prefix = len(self.encoding_path)
+            relative_hits = tuple(
+                (string(item["channel"]), string(item["position"])[prefix:])
+                for item in self.occurrences[start:]
+            )
+        cache_bytes = len(data) + sum(
+            len(label.encode("utf-8")) + len(position.encode("utf-8"))
+            for label, position in relative_hits
+        )
+        if self.inspected_bytes + cache_bytes <= 4194304:
             self.inspected.add(identity)
-            self.inspected_bytes += len(data)
+            self.inspected_bytes += cache_bytes
+            if self.collect_locations:
+                self.inspection_locations[identity] = relative_hits
+
+    def record_location(self, label: str, position: str) -> None:
+        if self.collect_locations:
+            require(len(self.occurrences) < 100000, "b2_occurrence_limit")
+            self.occurrences.append(
+                {
+                    "channel": label,
+                    "container_member": self.location_member,
+                    "location_kind": self.location_kind,
+                    "location": self.location_path,
+                    "position": position,
+                }
+            )
 
     def inspect_uncached(self, data: bytes, layer: int) -> None:
         self.tick()
         if len(data) >= self.minimum_pattern_bytes:
             for label, raw, little_endian, big_endian in self.patterns:
-                if raw in data or little_endian in data or big_endian in data:
-                    self.matches.add(label)
+                for encoding, needle in (
+                    ("ascii", raw),
+                    ("utf16le", little_endian),
+                    ("utf16be", big_endian),
+                ):
+                    offset = data.find(needle)
+                    if offset >= 0:
+                        self.matches.add(label)
+                    if self.collect_locations:
+                        while offset >= 0:
+                            self.record_location(
+                                label, self.encoding_path + encoding + ":" + str(offset)
+                            )
+                            offset = data.find(needle, offset + 1)
         if layer == 2:
             return
         # Candidate extraction is bounded; only the frozen encodings are admitted.
@@ -365,11 +657,19 @@ class Scanner:
                     )
                 except (ValueError, binascii.Error):
                     pass
-            for decoded in candidates:
+            for index, decoded in enumerate(candidates):
                 if decoded != token:
-                    self.inspect(decoded, layer + 1)
+                    previous = self.encoding_path
+                    self.encoding_path += (
+                        "candidate:" + str(match.start()) + ":" + str(index) + "/"
+                    )
+                    try:
+                        self.inspect(decoded, layer + 1)
+                    finally:
+                        self.encoding_path = previous
 
     def text(self, data: bytes) -> None:
+        # Both byte positions and decoded occurrences remain in the same traversal.
         self.inspect(data)
         encodings: tuple[str, ...] = ("utf-8",)
         if data.startswith((b"\xff\xfe", b"\xfe\xff")) or b"\x00" in data:
@@ -388,35 +688,97 @@ class Scanner:
             except UnicodeError:
                 continue
             valid = True
-            self.inspect(decoded.encode("utf-8"))
-            for match in re.finditer(r'"(?:[^"\\]|\\.)*"', decoded):
-                try:
-                    value = strict_json(match.group())
-                except Invalid:
-                    continue
-                if isinstance(value, str):
-                    self.inspect(value.encode("utf-8"))
+            parent_path, parent_kind = self.location_path, self.location_kind
+            try:
+                self.location_kind = "decoded_value"
+                decoded_path = parent_path + "/@decode/" + encoding
+                self.location_path = decoded_path
+                self.inspect(decoded.encode("utf-8"))
+                for match in re.finditer(r'"(?:[^"\\]|\\.)*"', decoded):
+                    try:
+                        value = strict_json(match.group())
+                    except Invalid:
+                        continue
+                    if isinstance(value, str):
+                        self.location_path = (
+                            decoded_path + "/JSON-string/" + str(match.start())
+                        )
+                        self.inspect(value.encode("utf-8"))
+            finally:
+                self.location_path, self.location_kind = parent_path, parent_kind
         require(valid, "unsupported_text_encoding")
 
-    def json_value(self, value: JSON, depth: int = 0) -> None:
+    def json_scalar(
+        self,
+        value: str,
+        tokens: Iterator[re.Match[bytes]] | None,
+        owner: str,
+    ) -> None:
+        encoded = value.encode("utf-8")
+        if tokens is not None:
+            token = next(tokens, None)
+            require(token is not None, "b2_json_token_missing")
+            assert token is not None
+            # The complete JSON tree is already strictly decoded. A literal
+            # token binds directly only when its UTF-8 bytes are exact and no
+            # control, quote or backslash needs JSON escaping. Every other
+            # representation retains the same strict scalar decoder.
+            raw_token = token.group()
+            literal = (
+                raw_token == b'"' + encoded + b'"'
+                and re.search(rb'[\x00-\x1f"\\\\]', encoded) is None
+            )
+            require(literal or strict_json(raw_token) == value, "b2_json_token_binding")
+            self.byte_owners[(self.location_member, owner)].append(
+                (
+                    token.start(),
+                    token.end(),
+                    self.location_member,
+                    self.location_path,
+                    "json_pointer",
+                    True,
+                )
+            )
+        self.inspect(encoded)
+
+    def json_value(
+        self,
+        value: JSON,
+        depth: int = 0,
+        *,
+        tokens: Iterator[re.Match[bytes]] | None = None,
+        owner: str = "",
+    ) -> None:
         self.tick(depth)
-        if isinstance(value, dict):
-            for key, child in value.items():
-                self.inspect(key.encode("utf-8"))
-                self.json_value(child, depth + 1)
-                if key == "private" and child is not None:
-                    raw = string(child)
-                    if raw:
-                        try:
-                            decoded = base64.b64decode(raw, validate=True)
-                        except (ValueError, binascii.Error) as exc:
-                            raise Invalid("state_private_base64") from exc
-                        self.private(decoded, depth + 1)
-        elif isinstance(value, list):
-            for child in value:
-                self.json_value(child, depth + 1)
-        elif isinstance(value, str):
-            self.inspect(value.encode("utf-8"))
+        parent_path = self.location_path
+        parent_kind = self.location_kind
+        try:
+            self.location_kind = "json_pointer"
+            if isinstance(value, dict):
+                for key, child in value.items():
+                    component = key.replace("~", "~0").replace("/", "~1")
+                    self.location_path = parent_path + "/" + component + "/@key"
+                    self.json_scalar(key, tokens, owner)
+                    self.location_path = parent_path + "/" + component
+                    self.json_value(child, depth + 1, tokens=tokens, owner=owner)
+                    if key == "private" and child is not None:
+                        raw = string(child)
+                        if raw:
+                            try:
+                                decoded = base64.b64decode(raw, validate=True)
+                            except (ValueError, binascii.Error) as exc:
+                                raise Invalid("state_private_base64") from exc
+                            self.location_path += "/@private"
+                            self.private(decoded, depth + 1)
+            elif isinstance(value, list):
+                for index, child in enumerate(value):
+                    self.location_path = parent_path + "/" + str(index)
+                    self.json_value(child, depth + 1, tokens=tokens, owner=owner)
+            elif isinstance(value, str):
+                self.json_scalar(value, tokens, owner)
+        finally:
+            self.location_path = parent_path
+            self.location_kind = parent_kind
 
     def json(self, data: bytes, state: bool = False) -> JSON:
         self.inspect(data)
@@ -433,7 +795,17 @@ class Scanner:
             string(state_value.get("lineage"))
             mapping(state_value.get("outputs"))
             sequence(state_value.get("resources"))
-        self.json_value(value)
+        tokens: Iterator[re.Match[bytes]] | None = None
+        owner = self.location_path
+        if self.collect_locations:
+            identity = (self.location_member, owner)
+            require(identity not in self.json_documents, "b2_json_owner")
+            self.json_documents[identity] = value
+            self.parsed_buffers[identity] = data
+            self.byte_owners[identity] = []
+            tokens = re.finditer(rb'"(?:[^"\\]|\\.)*"', data)
+        self.json_value(value, tokens=tokens, owner=owner)
+        require(tokens is None or next(tokens, None) is None, "b2_json_token_surplus")
         return value
 
     def private(self, data: bytes, depth: int) -> None:
@@ -452,8 +824,17 @@ class Scanner:
 
     def msgpack(self, data: bytes, depth: int = 0) -> MP:
         cursor = Cursor(data)
+        parent_path, parent_kind = self.location_path, self.location_kind
+        owner = parent_path + "/MessagePack"
+        identity = (self.location_member, owner)
+        if self.collect_locations:
+            require(identity not in self.parsed_buffers, "b2_messagepack_owner")
+            self.parsed_buffers[identity] = data
+            self.byte_owners[identity] = []
 
-        def read(level: int) -> MP:
+        def read(level: int, path: str) -> MP:
+            self.location_path = path
+            self.location_kind = "decoded_value"
             self.tick(level)
             tag = cursor.byte()
             if tag < 128:
@@ -482,7 +863,19 @@ class Scanner:
                         {217: 1, 218: 2, 219: 4, 196: 1, 197: 2, 198: 4}[tag]
                     )
                 )
+                start = cursor.offset
                 raw = cursor.take(size)
+                if self.collect_locations:
+                    self.byte_owners[identity].append(
+                        (
+                            start,
+                            cursor.offset,
+                            self.location_member,
+                            path,
+                            "decoded_value",
+                            True,
+                        )
+                    )
                 self.inspect(raw)
                 if tag in (196, 197, 198):
                     return raw
@@ -495,19 +888,22 @@ class Scanner:
                     tag - 144 if tag < 192 else cursor.number(2 if tag == 220 else 4)
                 )
                 require(count <= 100000, "msgpack_array_limit")
-                return [read(level + 1) for _ in range(count)]
+                return [
+                    read(level + 1, path + "/" + str(index)) for index in range(count)
+                ]
             if 128 <= tag <= 143 or tag in (222, 223):
                 count = (
                     tag - 128 if tag < 192 else cursor.number(2 if tag == 222 else 4)
                 )
                 require(count <= 100000, "msgpack_map_limit")
                 result: dict[str | int, MP] = {}
-                for _ in range(count):
-                    key = read(level + 1)
+                for index in range(count):
+                    key = read(level + 1, path + "/@key/" + str(index))
                     require(type(key) in (str, int), "msgpack_map_key")
                     assert isinstance(key, (str, int))
                     require(key not in result, "msgpack_duplicate_key")
-                    result[key] = read(level + 1)
+                    component = str(key).replace("~", "~0").replace("/", "~1")
+                    result[key] = read(level + 1, path + "/" + component)
                 return result
             if tag in (199, 200, 201, 212, 213, 214, 215, 216):
                 size = (
@@ -521,6 +917,8 @@ class Scanner:
                 require(extension in (0, 12), "msgpack_unknown_extension")
                 if extension == 0:
                     require(size <= 1, "unknown_extension_size")
+                    if self.collect_locations:
+                        self.unknown_values.add((self.location_member, path))
                     return None
                 require(1 < size <= 1024, "refinement_size")
                 refinements = self.msgpack(payload, level + 1)
@@ -544,52 +942,123 @@ class Scanner:
                             and type(value[0]) in (int, float, str),
                             "refinement_number",
                         )
+                if self.collect_locations:
+                    self.unknown_values.add((self.location_member, path))
+                    self.unknown_refinements[(self.location_member, path)] = refinements
                 return refinements
             raise Invalid("msgpack_tag")
 
-        result = read(depth)
-        require(cursor.offset == len(data), "msgpack_trailing_bytes")
-        return result
+        try:
+            result = read(depth, owner)
+            require(cursor.offset == len(data), "msgpack_trailing_bytes")
+            if self.collect_locations:
+                require(owner not in self.decoded_values, "b2_decoded_value_owner")
+                self.decoded_values[owner] = result
+            return result
+        finally:
+            self.location_path, self.location_kind = parent_path, parent_kind
 
     def protobuf(self, data: bytes, message: str = "Plan", depth: int = 0) -> None:
         self.tick(depth)
-        self.inspect(data)
+        parent_path, parent_kind = self.location_path, self.location_kind
+        message_path = parent_path + "/" + message
+        self.location_path = message_path
+        self.location_kind = "decoded_value"
+        identity = (self.location_member, message_path)
+        if self.collect_locations:
+            require(identity not in self.parsed_buffers, "b2_protobuf_buffer_owner")
+            self.parsed_buffers[identity] = data
+            self.byte_owners[identity] = []
         cursor = Cursor(data)
         fields: dict[int, int | bytes] = {}
-        while cursor.offset < len(data):
-            self.tick(depth)
-            key = cursor.varint()
-            number, wire = key >> 3, key & 7
-            require(number in PROTO[message], "protobuf_unknown_field")
-            target = PROTO[message][number]
-            require(wire == (0 if target == "u" else 2), "protobuf_wire")
-            if target == "u":
-                fields[number] = cursor.varint()
-                continue
-            payload = cursor.take(cursor.varint())
-            fields[number] = payload
-            if target == "s":
-                self.inspect(payload.decode("utf-8").encode("utf-8"))
-            elif target == "msgpack":
-                self.msgpack(payload, depth + 1)
-            elif target == "p":
-                self.private(payload, depth + 1)
-            elif target == "h":
-                require(len(payload) == 32, "function_hash_size")
-                self.inspect(payload)
-            else:
-                self.protobuf(payload, target, depth + 1)
-        if message == "Plan":
-            require(
-                fields.get(1) == 3 and fields.get(14) == TF_VERSION.encode(),
-                "plan_version",
-            )
-        if message == "Dynamic":
-            require(set(fields) == {1}, "dynamic_value_missing")
+        values: dict[int, list[int | bytes]] = {}
+        ordinals: dict[int, int] = {}
+        try:
+            self.inspect(data)
+            while cursor.offset < len(data):
+                self.tick(depth)
+                key = cursor.varint()
+                number, wire = key >> 3, key & 7
+                require(number in PROTO[message], "protobuf_unknown_field")
+                target = PROTO[message][number]
+                ordinal = ordinals.get(number, 0)
+                ordinals[number] = ordinal + 1
+                self.location_path = (
+                    message_path + "/" + str(number) + "/" + str(ordinal)
+                )
+                if self.collect_locations and (
+                    message in ("Variable", "Dynamic")
+                    or message == "Resource"
+                    and number != 11
+                    or message == "Change"
+                    and number not in (2, 3, 4)
+                ):
+                    require(ordinal == 0, "b2_protobuf_duplicate_identity")
+                require(wire == (0 if target == "u" else 2), "protobuf_wire")
+                if target == "u":
+                    fields[number] = cursor.varint()
+                    if self.collect_locations:
+                        values.setdefault(number, []).append(fields[number])
+                    continue
+                length = cursor.varint()
+                start = cursor.offset
+                payload = cursor.take(length)
+                fields[number] = payload
+                if self.collect_locations:
+                    values.setdefault(number, []).append(payload)
+                    suffix = (
+                        "/MessagePack"
+                        if target == "msgpack"
+                        else "/@private"
+                        if target == "p"
+                        else ""
+                        if target in ("s", "h")
+                        else "/" + target
+                    )
+                    self.byte_owners[identity].append(
+                        (
+                            start,
+                            cursor.offset,
+                            self.location_member,
+                            self.location_path + suffix,
+                            "decoded_value",
+                            target in ("s", "h", "p"),
+                        )
+                    )
+                if target == "s":
+                    self.inspect(payload.decode("utf-8").encode("utf-8"))
+                elif target == "msgpack":
+                    self.msgpack(payload, depth + 1)
+                elif target == "p":
+                    self.location_path += "/@private"
+                    self.private(payload, depth + 1)
+                elif target == "h":
+                    require(len(payload) == 32, "function_hash_size")
+                    self.inspect(payload)
+                else:
+                    self.protobuf(payload, target, depth + 1)
+            if message == "Plan":
+                require(
+                    fields.get(1) == 3 and fields.get(14) == TF_VERSION.encode(),
+                    "plan_version",
+                )
+            if message == "Dynamic":
+                require(set(fields) == {1}, "dynamic_value_missing")
+            if self.collect_locations:
+                require(message_path not in self.protobuf_fields, "b2_protobuf_owner")
+                self.protobuf_fields[message_path] = fields
+                self.protobuf_values[message_path] = values
+        finally:
+            self.location_path, self.location_kind = parent_path, parent_kind
 
     def plan(self, data: bytes) -> None:
         self.inspect(data)
         require(len(data) <= 33554432, "plan_compressed_limit")
+        identity = (self.location_member, self.location_path)
+        if self.collect_locations:
+            require(identity not in self.parsed_buffers, "b2_plan_buffer_owner")
+            self.parsed_buffers[identity] = data
+            self.byte_owners[identity] = []
         try:
             with zipfile.ZipFile(io.BytesIO(data)) as archive:
                 entries = archive.infolist()
@@ -657,14 +1126,56 @@ class Scanner:
                     )
                     payload = archive.read(entry)
                     require(len(payload) == entry.file_size, "zip_member_size")
-                    if name == "tfplan":
-                        self.protobuf(payload)
-                    elif name in ("tfstate", "tfstate-prev"):
-                        self.json(payload, state=True)
-                    elif name == "tfconfig/modules.json":
-                        self.json(payload)
-                    else:
-                        self.text(payload)
+                    if self.collect_locations:
+                        self.member_hashes[name] = sha256(payload)
+                        if entry.compress_type == zipfile.ZIP_STORED:
+                            header = data[
+                                entry.header_offset : entry.header_offset + 30
+                            ]
+                            require(
+                                len(header) == 30 and header[:4] == b"PK\x03\x04",
+                                "b2_zip_original_header",
+                            )
+                            name_size, extra_size = struct.unpack_from(
+                                "<HH", header, 26
+                            )
+                            start = entry.header_offset + 30 + name_size + extra_size
+                            end = start + entry.file_size
+                            require(
+                                entry.compress_size == entry.file_size
+                                and data[start:end] == payload,
+                                "b2_zip_stored_original",
+                            )
+                            self.byte_owners[identity].append(
+                                (
+                                    start,
+                                    end,
+                                    name,
+                                    "/Plan" if name == "tfplan" else "",
+                                    "decoded_value"
+                                    if name == "tfplan"
+                                    else "json_pointer",
+                                    False,
+                                )
+                            )
+                    previous_member = self.location_member
+                    previous_path = self.location_path
+                    try:
+                        self.location_path = "/@member_name"
+                        self.inspect(name.encode("utf-8"))
+                        self.location_member = name
+                        self.location_path = ""
+                        if name == "tfplan":
+                            self.protobuf(payload)
+                        elif name in ("tfstate", "tfstate-prev"):
+                            self.json(payload, state=True)
+                        elif name == "tfconfig/modules.json":
+                            self.json(payload)
+                        else:
+                            self.text(payload)
+                    finally:
+                        self.location_member = previous_member
+                        self.location_path = previous_path
         except (
             zipfile.BadZipFile,
             zlib.error,
@@ -674,11 +1185,77 @@ class Scanner:
         ) as exc:
             raise Invalid("plan_zip_structure") from exc
 
-    def artifact(self, path: Path) -> Record:
+    def resolved_origin(self, occurrence: Record) -> tuple[str | None, str, str] | None:
+        """Resolve a hit through parsed byte spans, never through a file exemption."""
+        require(self.collect_locations, "b2_location_collection_required")
+        member_value = occurrence["container_member"]
+        member = None if member_value is None else string(member_value)
+        path = string(occurrence["location"])
+        kind = string(occurrence["location_kind"])
+        identity = (member, path)
+        if identity not in self.parsed_buffers:
+            return (member, path, kind) if path else None
+        position = string(occurrence["position"]).split("/", 1)[0]
+        parts = position.split(":")
+        require(
+            len(parts) in (2, 3) and parts[1].isdigit(),
+            "b2_occurrence_position",
+        )
+        start = int(parts[1])
+        raw = self.parsed_buffers[identity]
+        if parts[0] == "candidate":
+            candidate = re.compile(rb"[A-Za-z0-9_+/=%-]{16,}").match(raw, start)
+            require(candidate is not None, "b2_encoded_occurrence_span")
+            assert candidate is not None
+            end = candidate.end()
+        else:
+            require(
+                parts[0] in ("ascii", "utf16le", "utf16be"), "b2_occurrence_encoding"
+            )
+            width = 1 if parts[0] == "ascii" else 2
+            end = start + width * len(self.canaries[string(occurrence["channel"])])
+        for depth in range(33):
+            self.tick(depth)
+            require(0 <= start < end <= len(raw), "b2_occurrence_byte_range")
+            owners = [
+                item
+                for item in self.byte_owners.get(identity, [])
+                if item[0] <= start and end <= item[1]
+            ]
+            require(len(owners) <= 1, "b2_ambiguous_byte_origin")
+            if not owners:
+                return None
+            first, _, member, path, kind, leaf = owners[0]
+            if leaf:
+                return member, path, kind
+            identity = (member, path)
+            if identity not in self.parsed_buffers:
+                return None
+            start, end = start - first, end - first
+            raw = self.parsed_buffers[identity]
+        raise Invalid("b2_origin_depth")
+
+    def artifact(self, path: Path, *, json_output: bool = False) -> Record:
+        self.scanned_path = None
         self.started = time.monotonic()
         self.nodes = 0
         self.inspected.clear()
+        self.inspection_locations.clear()
+        self.protobuf_fields.clear()
+        self.protobuf_values.clear()
+        self.json_documents.clear()
+        self.decoded_values.clear()
+        self.unknown_values.clear()
+        self.unknown_refinements.clear()
+        self.parsed_buffers.clear()
+        self.byte_owners.clear()
+        self.member_hashes.clear()
         self.inspected_bytes = 0
+        self.occurrences = []
+        self.location_member = None
+        self.location_path = ""
+        self.location_kind = "byte_offset"
+        self.encoding_path = ""
         info = path.lstat()
         require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1, "artifact_type")
         is_state = ".tfstate" in path.name or path.name in ("tfstate", "tfstate-prev")
@@ -691,25 +1268,86 @@ class Scanner:
         require(self.case_bytes <= 134217728, "artifact_case_limit")
         previous_matches = self.matches
         self.matches = set()
-        if is_plan:
-            self.plan(raw)
-            kind = "TF-PLAN-v1.15.9"
-        elif is_state:
-            self.json(raw, state=True)
-            kind = "TF-STATE-v4"
-        elif path.suffix == ".json" and raw:
-            self.json(raw)
-            kind = "JSON"
-        elif path.suffix == ".jsonl":
-            for line in raw.splitlines():
-                self.json(line)
-            kind = "JSON-lines"
-        else:
-            self.text(raw)
-            kind = "text"
-        matched = bool(self.matches)
-        self.matches.update(previous_matches)
-        return {
+        json_capture_started = False
+        try:
+            if self.collect_locations:
+                self.location_path = "/@file_name"
+                self.inspect(path.name.encode("utf-8"))
+                self.location_path = ""
+            if is_plan:
+                self.plan(raw)
+                kind = "TF-PLAN-v1.15.9"
+            elif is_state:
+                self.json(raw, state=True)
+                kind = "TF-STATE-v4"
+            elif (path.suffix == ".json" and raw) or json_output:
+                require(
+                    not json_output
+                    or (
+                        self.collect_locations
+                        and path.name
+                        in (
+                            "version.stdout",
+                            "schema.stdout",
+                            "show_plan.stdout",
+                            "show_state.stdout",
+                            "output.stdout",
+                        )
+                        and path.parent.name in ("B", "N", "R", "E")
+                        and path.parent.parent.name == "capture"
+                    ),
+                    "b2_json_capture_owner",
+                )
+                json_capture_started = json_output
+                self.json(raw)
+                kind = "JSON"
+            elif path.suffix == ".jsonl":
+                for line_number, line in enumerate(raw.splitlines(), 1):
+                    self.location_path = "/@line/" + str(line_number)
+                    self.json(line)
+                self.location_path = ""
+                kind = "JSON-lines"
+            else:
+                self.text(raw)
+                kind = "text"
+            matched = bool(self.matches)
+            self.scanned_path = path.absolute()
+        except (Invalid, OSError, ValueError, KeyError, TypeError, RuntimeError) as exc:
+            if self.retained_failed_occurrences is not None and self.collect_locations:
+                # Preserve only this original's observed prefix, before the
+                # accumulated matches of earlier artifacts are restored below.
+                self.retained_failed_occurrences[path.absolute().as_posix()] = [
+                    dict(item) for item in self.occurrences
+                ]
+            if self.retained_artifacts is not None:
+                self.retained_artifacts[path.absolute().as_posix()] = {
+                    "logical_class": "unparsed_original",
+                    "expected": True,
+                    "exists": True,
+                    "bytes": len(raw),
+                    "sha256": sha256(raw),
+                    "format": "unparsed",
+                    "check": "match" if self.matches else "invalid",
+                    "completeness": "incomplete",
+                }
+                if (
+                    isinstance(exc, Invalid)
+                    and str(exc) == "malformed_json"
+                    and json_capture_started
+                    and self.collect_locations
+                    and path.absolute() in self.stopped_json_captures
+                    and self.stopped_json_failures is not None
+                ):
+                    # Only a parent-bound, interrupted JSON capture may leave an
+                    # incomplete row and continue this same final inventory walk.
+                    # Its decoder failure remains an independent finalization cause.
+                    self.stopped_json_failures[path.absolute().as_posix()] = str(exc)
+                    return self.retained_artifacts[path.absolute().as_posix()]
+            raise
+        finally:
+            # Decoder failure preserves both earlier and current observations.
+            self.matches.update(previous_matches)
+        record: Record = {
             "logical_class": re.sub(r"[^A-Za-z0-9_-]", "_", kind),
             "expected": True,
             "exists": True,
@@ -719,10 +1357,33 @@ class Scanner:
             "check": "match" if matched else "clear",
             "completeness": "complete",
         }
+        if self.retained_artifacts is not None:
+            self.retained_artifacts[path.absolute().as_posix()] = record
+        return record
 
     def inventory(
-        self, root: Path, required: set[str], bundle: Path, *, unsafe_tmp: bool = False
+        self,
+        root: Path,
+        required: set[str],
+        bundle: Path,
+        *,
+        unsafe_tmp: bool = False,
+        b2_checkpoint: str | None = None,
+        b2_certificate: str | None = None,
     ) -> list[JSON]:
+        b2_case: str | None = None
+        if b2_checkpoint is not None:
+            from contract import B2_CHECKPOINT_IDS, choice
+
+            require(
+                self.collect_locations
+                and not unsafe_tmp
+                and b2_certificate is not None,
+                "b2_inventory_profile",
+            )
+            b2_case = choice(b2_checkpoint, B2_CHECKPOINT_IDS)[:3]
+        else:
+            require(b2_certificate is None, "b2_inventory_certificate_scope")
         require(root.is_dir() and not root.is_symlink(), "missing_output_root")
         if unsafe_tmp:
             require((root / "tmp/absolute-canary.txt").is_file(), "missing_tmp_control")
@@ -741,7 +1402,14 @@ class Scanner:
                     time.monotonic() - inventory_started <= 120,
                     "artifact_case_deadline",
                 )
+                name_occurrences = len(self.occurrences)
                 self.inspect(path.name.encode("utf-8"))
+                if b2_case is not None and len(self.occurrences) > name_occurrences:
+                    self.b2_unexpected_inventory_match = True
+                    self.b2_unexpected_inventory_channels.update(
+                        string(item["channel"])
+                        for item in self.occurrences[name_occurrences:]
+                    )
                 require(
                     info.st_dev == device and info.st_uid == os.getuid(),
                     "artifact_mount_ownership",
@@ -792,8 +1460,73 @@ class Scanner:
                 else:
                     require(not info.st_mode & 0o077, "artifact_file_mode")
                     normal_matches = set(self.matches)
-                    artifact_record = self.artifact(path)
-                    relative = str(path.relative_to(root))
+                    relative = path.relative_to(root).as_posix()
+                    json_capture = (
+                        b2_case is not None
+                        and path.name
+                        in (
+                            "version.stdout",
+                            "schema.stdout",
+                            "show_plan.stdout",
+                            "show_state.stdout",
+                            "output.stdout",
+                        )
+                        and path.parent.name in ("B", "N", "R", "E")
+                        and path.parent.parent == root / "capture"
+                    )
+                    artifact_record = self.artifact(path, json_output=json_capture)
+                    if b2_case is not None:
+                        assert b2_checkpoint is not None and b2_certificate is not None
+                        verify_snapshot_copy(
+                            path, artifact_record["sha256"], artifact_record["bytes"]
+                        )
+                        origins = (
+                            {}
+                            if b2_checkpoint == b2_case + "0"
+                            or artifact_record["completeness"] != "complete"
+                            else b2_field_origins(
+                                self,
+                                b2_checkpoint,
+                                b2_case + "/outputs/" + relative,
+                                b2_certificate,
+                            )
+                        )
+                        unexpected_here = False
+                        for occurrence in self.occurrences:
+                            channel = string(occurrence["channel"]).removeprefix(
+                                b2_case + "_"
+                            )
+                            own_hazard = (
+                                b2_case == "B2S"
+                                and channel == "HS"
+                                or b2_case == "B2H"
+                                and channel == "HE"
+                            )
+                            if (
+                                not own_hazard
+                                or self.resolved_origin(occurrence) not in origins
+                            ):
+                                self.b2_unexpected_inventory_match = True
+                                unexpected_here = True
+                                self.b2_unexpected_inventory_channels.add(
+                                    string(occurrence["channel"])
+                                )
+                        if unexpected_here and self.retained_b2_findings is not None:
+                            # Keep every occurrence in this affected original,
+                            # using this scan's locations and parsed field owners.
+                            self.retained_b2_findings.extend(
+                                b2_artifact_findings(
+                                    root.parent.parent,
+                                    self,
+                                    b2_checkpoint,
+                                    b2_case + "/outputs/" + relative,
+                                    artifact_record,
+                                    b2_certificate,
+                                    incomplete_occurrences=self.occurrences
+                                    if artifact_record["completeness"] != "complete"
+                                    else None,
+                                )
+                            )
                     artifact_record["expected"] = relative in required
                     if unsafe_tmp and relative == "tmp/absolute-canary.txt":
                         expected_bytes = (
@@ -866,8 +1599,12 @@ def copy_checkpoint_outputs(
     *,
     c5_case: str | None = None,
     operation_failed: bool = False,
+    b2_case: str | None = None,
+    b2_certificate: str | None = None,
+    b2_findings: list[JSON] | None = None,
+    b2_failures: list[str] | None = None,
 ) -> tuple[list[JSON], int]:
-    """Retain every frozen original; C5 failures retain recovery outputs too."""
+    """Retain frozen originals and independently scan every physical B2 copy."""
     from contract import (
         C5_CASES,
         C5_CHECKPOINT_IDS,
@@ -886,7 +1623,37 @@ def copy_checkpoint_outputs(
             item for item in C5_CHECKPOINT_IDS if item.startswith(c5_case)
         )
         first_apply = c5_case + "_B_apply"
-    require(not operation_failed or c5_case is not None, "snapshot_failure_profile")
+    if b2_case is not None:
+        from contract import B2_CASES, B2_CHECKPOINT_IDS
+
+        choice(b2_case, B2_CASES)
+        require(
+            c5_case is None
+            and scanner.collect_locations
+            and b2_certificate is not None
+            and b2_findings is not None
+            and b2_failures is not None
+            and live == run_root / b2_case / "outputs"
+            and destination == run_root / "checkpoints" / checkpoint / "outputs",
+            "b2_snapshot_profile",
+        )
+        CHECKPOINT_IDS = tuple(
+            item for item in B2_CHECKPOINT_IDS if item.startswith(b2_case)
+        )
+        first_apply = b2_case + "_B_08"
+        if scanner.retained_artifacts is None:
+            scanner.retained_artifacts = {}
+        if scanner.retained_failed_occurrences is None:
+            scanner.retained_failed_occurrences = {}
+    else:
+        require(
+            b2_certificate is None and b2_findings is None and b2_failures is None,
+            "b2_snapshot_arguments_scope",
+        )
+    require(
+        not operation_failed or c5_case is not None or b2_case is not None,
+        "snapshot_failure_profile",
+    )
     require(
         checkpoint in CHECKPOINT_IDS
         and not destination.exists()
@@ -915,7 +1682,14 @@ def copy_checkpoint_outputs(
                 info.st_dev == device and info.st_uid == os.getuid(),
                 "snapshot_mount_owner",
             )
+            name_hits = len(scanner.occurrences)
             scanner.inspect(name.encode())
+            if b2_case is not None:
+                assert b2_failures is not None
+                if len(scanner.occurrences) > name_hits:
+                    b2_failures.append("b2_snapshot_path_match")
+                if len(seen) > 128 and "b2_snapshot_entry_limit" not in b2_failures:
+                    b2_failures.append("b2_snapshot_entry_limit")
             copy = destination / name
             original_path = str(original.relative_to(run_root))
             copy_path: JSON = str(copy.relative_to(run_root))
@@ -972,6 +1746,180 @@ def copy_checkpoint_outputs(
                     "check": "clear",
                     "completeness": "complete",
                 }
+            elif b2_case is not None:
+                assert b2_certificate is not None and b2_findings is not None
+                assert b2_failures is not None
+                record = {
+                    "logical_class": "unparsed_original",
+                    "expected": name in required,
+                    "exists": True,
+                    "bytes": info.st_size,
+                    "sha256": None,
+                    "format": "unparsed",
+                    "check": "invalid",
+                    "completeness": "incomplete",
+                }
+                copy_path = None
+                charged_copy = 0
+                scan_begun = False
+                original_metadata: Record | None = None
+                try:
+                    require(
+                        stat.S_ISREG(info.st_mode)
+                        and info.st_nlink == 1
+                        and info.st_mode & 0o777 == 0o600,
+                        "snapshot_file_type_mode",
+                    )
+                    stream_output = original.suffix in (".stdout", ".stderr")
+                    limit = (
+                        33554432
+                        if ".tfstate" in name or name.endswith(".tfplan")
+                        else 8388608
+                        if stream_output
+                        else 16777216
+                    )
+                    require(info.st_size <= limit, "snapshot_file_limit")
+                    require(len(seen) <= 128, "b2_snapshot_entry_limit")
+                    require(total + info.st_size <= 67108864, "b2_snapshot_size_limit")
+                    descriptor = os.open(original, os.O_RDONLY | os.O_NOFOLLOW)
+                    with os.fdopen(descriptor, "rb") as source:
+                        raw = source.read(limit + 1)
+                        require(
+                            len(raw) == info.st_size
+                            and os.fstat(source.fileno()).st_ino == info.st_ino,
+                            "snapshot_source_race",
+                        )
+                    record["sha256"] = sha256(raw)
+                    write_private(copy, raw)
+                    copy_path = str(copy.relative_to(run_root))
+                    copy_hash = sha256(raw)
+                    verify_snapshot_copy(original, copy_hash, len(raw))
+                    verify_snapshot_copy(copy, copy_hash, len(raw))
+                    charged_copy = len(raw)
+                    total += charged_copy
+                    json_capture = (
+                        original.parent.parent == live / "capture"
+                        and original.parent.name in ("B", "N", "R", "E")
+                        and original.name
+                        in (
+                            "version.stdout",
+                            "schema.stdout",
+                            "show_plan.stdout",
+                            "show_state.stdout",
+                            "output.stdout",
+                        )
+                    )
+                    scan_begun = True
+                    original_metadata = scanner.artifact(
+                        original, json_output=json_capture
+                    )
+                    original_metadata["expected"] = name in required
+                    if checkpoint != b2_case + "0":
+                        b2_findings.extend(
+                            b2_artifact_findings(
+                                run_root,
+                                scanner,
+                                checkpoint,
+                                original_path,
+                                original_metadata,
+                                b2_certificate,
+                            )
+                        )
+                    elif scanner.occurrences:
+                        b2_failures.append("b2_initial_output_match")
+                    copied_metadata = scanner.artifact(copy, json_output=json_capture)
+                    copied_metadata["expected"] = name in required
+                    require(
+                        copied_metadata == original_metadata,
+                        "b2_snapshot_independent_scan_mismatch",
+                    )
+                    record = dict(original_metadata)
+                    snapshot: Record = {
+                        **record,
+                        "original_path": original_path,
+                        "copy_path": copy_path,
+                        "copy_sha256": copy_hash,
+                        "mirror_target": None,
+                        "mirror_target_sha256": None,
+                    }
+                    if checkpoint != b2_case + "0":
+                        b2_findings.extend(
+                            b2_artifact_findings(
+                                run_root,
+                                scanner,
+                                checkpoint,
+                                string(copy_path),
+                                copied_metadata,
+                                b2_certificate,
+                                snapshot=snapshot,
+                            )
+                        )
+                    elif scanner.occurrences:
+                        b2_failures.append("b2_initial_copy_match")
+                    if original.name in ("errored.tfstate", "crash.log"):
+                        b2_failures.append("b2_unexpected_recovery_artifact")
+                except (Invalid, OSError, UnicodeError) as copy_failure:
+                    b2_failures.append(
+                        str(copy_failure)
+                        if isinstance(copy_failure, Invalid)
+                        else "b2_snapshot_io_or_decode"
+                    )
+                    observed_match = (
+                        original_metadata is not None
+                        and original_metadata["check"] == "match"
+                        or scan_begun
+                        and bool(scanner.occurrences)
+                    )
+                    record["completeness"] = "incomplete"
+                    record["check"] = (
+                        "match"
+                        if observed_match and record["sha256"] is not None
+                        else "invalid"
+                    )
+                    if checkpoint != b2_case + "0":
+                        assert scanner.retained_artifacts is not None
+                        assert scanner.retained_failed_occurrences is not None
+                        for failed_original in (original, copy):
+                            failed_name = failed_original.absolute().as_posix()
+                            observed_prefix = scanner.retained_failed_occurrences.get(
+                                failed_name
+                            )
+                            if observed_prefix:
+                                try:
+                                    b2_findings.extend(
+                                        b2_artifact_findings(
+                                            run_root,
+                                            scanner,
+                                            checkpoint,
+                                            failed_original.relative_to(
+                                                run_root
+                                            ).as_posix(),
+                                            scanner.retained_artifacts[failed_name],
+                                            b2_certificate,
+                                            incomplete_occurrences=observed_prefix,
+                                        )
+                                    )
+                                except (Invalid, OSError):
+                                    b2_failures.append("b2_incomplete_finding_binding")
+                    if os.path.lexists(copy):
+                        partial = copy.lstat()
+                        require(
+                            stat.S_ISREG(partial.st_mode)
+                            and partial.st_nlink == 1
+                            and partial.st_uid == os.getuid()
+                            and partial.st_mode & 0o777 == 0o600,
+                            "b2_partial_snapshot_custody",
+                        )
+                        copy_path = str(copy.relative_to(run_root))
+                        copy_hash = None
+                        if partial.st_size <= 33554432:
+                            partial_bytes = copy.read_bytes()
+                            require(
+                                len(partial_bytes) == partial.st_size,
+                                "b2_partial_copy_changed",
+                            )
+                            copy_hash = sha256(partial_bytes)
+                        total += partial.st_size - charged_copy
             else:
                 require(
                     stat.S_ISREG(info.st_mode)
@@ -1053,11 +2001,35 @@ def copy_checkpoint_outputs(
                 }
             )
             metadata.append(record)
+    missing_required: set[str] = set()
     for name in required:
-        require(
-            name in seen and (live / name).is_file(),
-            "snapshot_missing_required_artifact",
-        )
+        if b2_case is not None and (name not in seen or not (live / name).is_file()):
+            assert b2_failures is not None
+            b2_failures.append("snapshot_missing_required_artifact")
+            if name not in seen:
+                missing_required.add(name)
+                metadata.append(
+                    {
+                        "logical_class": "missing_required_original",
+                        "expected": True,
+                        "exists": False,
+                        "bytes": None,
+                        "sha256": None,
+                        "format": "unobserved",
+                        "check": "invalid",
+                        "completeness": "incomplete",
+                        "original_path": str((live / name).relative_to(run_root)),
+                        "copy_path": None,
+                        "copy_sha256": None,
+                        "mirror_target": None,
+                        "mirror_target_sha256": None,
+                    }
+                )
+        else:
+            require(
+                name in seen and (live / name).is_file(),
+                "snapshot_missing_required_artifact",
+            )
     for name in (
         "work/terraform.tfstate",
         "work/terraform.tfstate.backup",
@@ -1065,7 +2037,7 @@ def copy_checkpoint_outputs(
         "work/crash.log",
         "work/.terraform.tfstate.lock.info",
     ):
-        if name not in seen:
+        if name not in seen and name not in missing_required:
             metadata.append(
                 {
                     "logical_class": "optional_absence",
@@ -1102,9 +2074,14 @@ def copy_checkpoint_outputs(
     return metadata, total
 
 
-def verify_registry(root: Path, raw: JSON, case_id: str, *, c5: bool = False) -> Record:
+def verify_registry(
+    root: Path, raw: JSON, case_id: str, *, c5: bool = False, b2: bool = False
+) -> Record:
     """Validate the explicitly selected registry against producer-owned originals."""
     from contract import (
+        B2_CASES,
+        B2_CHECKPOINT_IDS,
+        B2_SUITE_CONTRACT,
         C5_CASES,
         C5_CHECKPOINT_IDS,
         C5_REGISTRY_SCHEMA,
@@ -1116,9 +2093,18 @@ def verify_registry(root: Path, raw: JSON, case_id: str, *, c5: bool = False) ->
     )
     from isolation import input_role
 
-    require(c5 or case_id not in C5_CASES, "registry_case_profile")
+    require(not (c5 and b2), "registry_ambiguous_profile")
+    require(b2 or case_id not in B2_CASES, "registry_b2_case_profile")
+    require(
+        c5 or case_id not in C5_CASES or (b2 and case_id == "C5C"),
+        "registry_case_profile",
+    )
+    if b2:
+        choice(case_id, B2_SUITE_CONTRACT.cases)
     registry = mapping(raw, ("schema", "entries"))
-    schema = C5_REGISTRY_SCHEMA if c5 else REGISTRY_SCHEMA
+    schema = (
+        "b2_input_registry_v1" if b2 else C5_REGISTRY_SCHEMA if c5 else REGISTRY_SCHEMA
+    )
     require(registry["schema"] == schema, "registry_schema")
     entries = sequence(registry["entries"])
     require(len(entries) <= 4096, "registry_entry_limit")
@@ -1139,9 +2125,17 @@ def verify_registry(root: Path, raw: JSON, case_id: str, *, c5: bool = False) ->
         kind = choice(entry["type"], ("file", "directory"))
         size = integer(entry["bytes"])
         checkpoint = entry["checkpoint_id"]
-        if case_id == "LC" or (c5 and case_id in C5_CASES):
+        if (
+            case_id == "LC"
+            or (c5 and case_id in C5_CASES)
+            or (b2 and case_id in ("C5C", *B2_CASES))
+        ):
             checkpoints = (
-                tuple(item for item in C5_CHECKPOINT_IDS if item.startswith(case_id))
+                tuple(item for item in B2_CHECKPOINT_IDS if item.startswith(case_id))
+                if case_id in B2_CASES
+                else tuple(
+                    item for item in C5_CHECKPOINT_IDS if item.startswith(case_id)
+                )
                 if case_id in C5_CASES
                 else CHECKPOINT_IDS
             )
@@ -1164,11 +2158,16 @@ def verify_registry(root: Path, raw: JSON, case_id: str, *, c5: bool = False) ->
     return registry
 
 
-def registry_extends(previous: Record, current: Record, *, c5: bool = False) -> None:
+def registry_extends(
+    previous: Record, current: Record, *, c5: bool = False, b2: bool = False
+) -> None:
     from contract import C5_REGISTRY_SCHEMA, REGISTRY_SCHEMA, relative_path
 
+    require(not (c5 and b2), "registry_ambiguous_profile")
     generations: list[Record] = []
-    schema = C5_REGISTRY_SCHEMA if c5 else REGISTRY_SCHEMA
+    schema = (
+        "b2_input_registry_v1" if b2 else C5_REGISTRY_SCHEMA if c5 else REGISTRY_SCHEMA
+    )
     for raw in (previous, current):
         registry = mapping(raw, ("schema", "entries"))
         require(registry["schema"] == schema, "registry_generation_schema")
@@ -1288,8 +2287,2345 @@ def state_binding(path: Path, *, allow_empty: bool = False) -> Record:
     )
 
 
+def b2_field_origins(
+    scanner: Scanner,
+    checkpoint: str,
+    original_ref: str,
+    certificate: str,
+) -> dict[tuple[str | None, str, str], str]:
+    """Derive diagnostic fields from the fixed chain and parsed original owners."""
+    from contract import (
+        B2_COMMANDS,
+        B2_PLAN_FILES,
+        B2_STAGES,
+        b2_command,
+        relative_path,
+    )
+    from synthetic_api import b2_pem
+
+    row = b2_command(checkpoint)
+    require(scanner.collect_locations, "b2_field_location_collection")
+    prefix = row.case_id + "/outputs/"
+    require(relative_path(original_ref).startswith(prefix), "b2_field_original_owner")
+    name = original_ref.removeprefix(prefix)
+    result: dict[tuple[str | None, str, str], str] = {}
+    channel = "HS" if row.case_id == "B2S" else "HE" if row.case_id == "B2H" else None
+    if channel is None:
+        return result
+    marker = scanner.canaries.get(
+        row.case_id + "_" + channel, scanner.canaries.get(channel)
+    )
+    require(marker is not None, "b2_field_marker_missing")
+    assert marker is not None
+    expected_pem = b2_pem(marker)
+
+    def add(
+        attributes: JSON,
+        path: str,
+        stage: str | None,
+        origin: str,
+        member: str | None = None,
+        kind: str = "json_pointer",
+    ) -> None:
+        values = mapping(attributes)
+        if channel == "HS" and stage == "N":
+            signing = values.get("signing_keys")
+            if signing == [{"cert": certificate, "private_key": expected_pem}]:
+                result[(member, path + "/signing_keys/0/private_key", kind)] = origin
+        if (
+            channel == "HE"
+            and stage in ("B", "N", "R")
+            and values.get("encryption_key") == {"cert": expected_pem}
+        ):
+            result[(member, path + "/encryption_key/cert", kind)] = origin
+
+    def state(raw: JSON, member: str | None, stage: str | None, origin: str) -> None:
+        document = mapping(raw)
+        require(
+            document.get("version") == 4
+            and document.get("terraform_version") == TF_VERSION,
+            "b2_field_state_format",
+        )
+        resources = sequence(document.get("resources"))
+        if not resources:
+            return
+        require(len(resources) == 1, "b2_field_state_resource_count")
+        resource = mapping(resources[0])
+        require(
+            resource.get("mode") == "managed"
+            and resource.get("type") == "auth0_client"
+            and resource.get("name") == "synthetic"
+            and resource.get("provider")
+            == 'provider["registry.terraform.io/auth0/auth0"]'
+            and "module" not in resource,
+            "b2_field_state_resource",
+        )
+        instances = sequence(resource.get("instances"))
+        require(len(instances) == 1, "b2_field_state_instance_count")
+        instance = mapping(instances[0])
+        require(
+            not any(key in instance for key in ("deposed", "status", "index_key")),
+            "b2_field_state_instance",
+        )
+        add(
+            instance.get("attributes"),
+            "/resources/0/instances/0/attributes",
+            stage,
+            origin,
+            member,
+        )
+
+    def projected(raw: JSON, path: str, stage: str, origin: str) -> None:
+        values = mapping(raw)
+        root = mapping(values.get("root_module", {}))
+        resources = sequence(root.get("resources", []))
+        require(not root.get("child_modules"), "b2_field_child_module")
+        if not resources:
+            return
+        require(len(resources) == 1, "b2_field_projected_count")
+        resource = mapping(resources[0])
+        require(
+            resource.get("address") == "auth0_client.synthetic"
+            and resource.get("mode") == "managed"
+            and resource.get("type") == "auth0_client"
+            and resource.get("name") == "synthetic"
+            and resource.get("provider_name") == "registry.terraform.io/auth0/auth0"
+            and "index" not in resource,
+            "b2_field_projected_identity",
+        )
+        add(
+            resource.get("values"),
+            path + "/root_module/resources/0/values",
+            stage,
+            origin,
+        )
+
+    own_rows = tuple(item for item in B2_COMMANDS if item.case_id == row.case_id)
+    applied = [
+        item.stage
+        for item in own_rows[: own_rows.index(row) + 1]
+        if item.command == "apply"
+    ]
+    current_stage = applied[-1] if applied else None
+    plan_stage = next(
+        (
+            stage
+            for stage, filename in B2_PLAN_FILES.items()
+            if name == "work/" + filename
+        ),
+        None,
+    )
+    capture_stage = next(
+        (
+            stage
+            for stage in B2_STAGES[row.case_id]
+            if name
+            in (
+                "capture/" + stage + "/show_plan.stdout",
+                "capture/" + stage + "/show_state.stdout",
+            )
+        ),
+        None,
+    )
+    if plan_stage is not None or capture_stage is not None:
+        stage = plan_stage if plan_stage is not None else capture_stage
+        assert stage is not None
+        require(
+            B2_STAGES[row.case_id].index(stage)
+            <= B2_STAGES[row.case_id].index(row.stage),
+            "b2_future_artifact_stage",
+        )
+        producer_command = (
+            "plan"
+            if plan_stage is not None
+            else "show_state"
+            if name.endswith("/show_state.stdout")
+            else "show_plan"
+        )
+        producer = next(
+            item
+            for item in own_rows
+            if item.stage == stage and item.command == producer_command
+        )
+        require(
+            own_rows.index(producer) <= own_rows.index(row),
+            "b2_future_artifact_command",
+        )
+    if name in ("work/terraform.tfstate", "work/terraform.tfstate.backup"):
+        backup = name.endswith(".backup")
+        hazard_stage = (
+            "N"
+            if backup and row.case_id == "B2S" and current_stage == "R"
+            else "B"
+            if backup and row.case_id == "B2H" and current_stage is not None
+            else None
+            if backup
+            else current_stage
+        )
+        state(
+            scanner.json_documents.get((None, "")),
+            None,
+            hazard_stage,
+            "backup" if backup else "state",
+        )
+    elif capture_stage is not None:
+        document = mapping(scanner.json_documents.get((None, "")))
+        require(
+            document.get("terraform_version") == TF_VERSION, "b2_field_json_version"
+        )
+        if name.endswith("/show_state.stdout"):
+            projected(document.get("values"), "/values", capture_stage, "state")
+        else:
+            previous_stage = (
+                None
+                if capture_stage == "B"
+                else B2_STAGES[row.case_id][
+                    B2_STAGES[row.case_id].index(capture_stage) - 1
+                ]
+            )
+            if channel == "HE":
+                variables = mapping(document.get("variables"))
+                variable = mapping(variables.get("b2_encryption_config"))
+                if variable.get("value") == {"cert": expected_pem}:
+                    result[
+                        (
+                            None,
+                            "/variables/b2_encryption_config/value/cert",
+                            "json_pointer",
+                        )
+                    ] = "plan_variable"
+            projected(
+                document.get("planned_values"),
+                "/planned_values",
+                capture_stage,
+                "plan_value",
+            )
+            if document.get("prior_state") is not None:
+                prior = mapping(document["prior_state"])
+                projected(
+                    prior.get("values"), "/prior_state/values", capture_stage, "state"
+                )
+            for key in ("resource_changes", "resource_drift"):
+                changes = sequence(document.get(key, []))
+                require(len(changes) <= 1, "b2_field_change_count")
+                for change in changes:
+                    resource = mapping(change)
+                    require(
+                        resource.get("address") == "auth0_client.synthetic"
+                        and resource.get("mode") == "managed"
+                        and resource.get("type") == "auth0_client"
+                        and resource.get("name") == "synthetic"
+                        and resource.get("provider_name")
+                        == "registry.terraform.io/auth0/auth0",
+                        "b2_field_change_identity",
+                    )
+                    detail = mapping(resource.get("change"))
+                    for side in ("before", "after"):
+                        if detail.get(side) is None:
+                            continue
+                        prior_value = key == "resource_drift" and side == "before"
+                        add(
+                            detail[side],
+                            "/" + key + "/0/change/" + side,
+                            previous_stage if prior_value else capture_stage,
+                            "plan_previous" if prior_value else "plan_value",
+                        )
+    elif plan_stage is not None:
+        previous_stage = (
+            None
+            if plan_stage == "B"
+            else B2_STAGES[row.case_id][B2_STAGES[row.case_id].index(plan_stage) - 1]
+        )
+        for member, stage, origin in (
+            ("tfstate", plan_stage if plan_stage != "B" else None, "state"),
+            ("tfstate-prev", previous_stage, "plan_previous"),
+        ):
+            state(scanner.json_documents.get((member, "")), member, stage, origin)
+        # Binary dynamic-value fields are admitted only by their typed owners.
+        variable_names = [
+            fields.get(1)
+            for path, fields in scanner.protobuf_fields.items()
+            if re.fullmatch(r"/Plan/2/[0-9]+/Variable", path)
+        ]
+        require(
+            all(isinstance(name, bytes) and bool(name) for name in variable_names)
+            and len(set(variable_names)) == len(variable_names),
+            "b2_binary_variable_identity",
+        )
+        for owner, decoded in scanner.decoded_values.items():
+            if channel == "HE" and re.fullmatch(
+                r"/Plan/2/[0-9]+/Variable/2/0/Dynamic/1/0/MessagePack", owner
+            ):
+                variable_owner = owner.split("/Variable/", 1)[0] + "/Variable"
+                identity = scanner.protobuf_fields[variable_owner]
+                if (
+                    identity.get(1) == b"b2_encryption_config"
+                    and isinstance(decoded, list)
+                    and len(decoded) == 2
+                    and decoded[0] == b'["object",{"cert":"string"}]'
+                    and decoded[1] == {"cert": expected_pem}
+                ):
+                    result[("tfplan", owner + "/1/cert", "decoded_value")] = (
+                        "plan_variable"
+                    )
+            resource_match = re.fullmatch(
+                r"(/Plan/(3|18)/0/Resource)/9/0/Change/2/([01])/Dynamic/1/0/MessagePack",
+                owner,
+            )
+            if resource_match is None or not isinstance(decoded, dict):
+                continue
+            resource_owner, group, ordinal = resource_match.groups()
+            identity = scanner.protobuf_fields[resource_owner]
+            require(
+                identity.get(13) == b"auth0_client.synthetic"
+                and identity.get(8) == b'provider["registry.terraform.io/auth0/auth0"]',
+                "b2_field_binary_resource",
+            )
+            change_owner = resource_owner + "/9/0/Change"
+            action = scanner.protobuf_fields[change_owner].get(1, 0)
+            expected_action = (
+                3
+                if group == "18" and plan_stage != "B"
+                else 1
+                if group == "3" and plan_stage == "B"
+                else 0
+                if group == "3" and plan_stage == "N"
+                else None
+            )
+            value_owners = [
+                path
+                for path in scanner.decoded_values
+                if re.fullmatch(
+                    re.escape(change_owner) + r"/2/[0-9]+/Dynamic/1/0/MessagePack", path
+                )
+            ]
+            require(
+                expected_action is not None
+                and action == expected_action
+                and len(value_owners) == (2 if group == "18" else 1),
+                "b2_binary_field_action",
+            )
+            prior_value = group == "18" and ordinal == "0"
+            add(
+                cast(JSON, decoded),
+                owner,
+                previous_stage if prior_value else plan_stage,
+                "plan_previous" if prior_value else "plan_value",
+                "tfplan",
+                "decoded_value",
+            )
+    return result
+
+
+def b2_artifact_findings(
+    root: Path,
+    scanner: Scanner,
+    checkpoint: str,
+    artifact_ref: str,
+    metadata: Record,
+    certificate: str,
+    *,
+    snapshot: Record | None = None,
+    incomplete_occurrences: list[Record] | None = None,
+    outer_artifact: bool = False,
+) -> list[JSON]:
+    """Bind complete findings or a strictly incomplete, forbidden observed prefix."""
+    from contract import b2_command, digest, relative_path, validate_b2_finding
+
+    row = b2_command(checkpoint)
+    artifact_ref = relative_path(artifact_ref)
+    incomplete = incomplete_occurrences is not None
+    require(
+        not outer_artifact
+        or (
+            not incomplete
+            and snapshot is None
+            and Path(artifact_ref).parent == Path(row.case_id)
+        ),
+        "b2_finding_outer_owner",
+    )
+    require(
+        scanner.collect_locations
+        and metadata.get("exists") is True
+        and metadata.get("completeness") == ("incomplete" if incomplete else "complete")
+        and (
+            snapshot is None
+            and metadata.get("format") == "unparsed"
+            and metadata.get("check") == "match"
+            if incomplete
+            else scanner.scanned_path == (root / artifact_ref).absolute()
+        ),
+        "b2_finding_complete_original",
+    )
+    artifact_hash = digest(metadata.get("sha256"))
+    verify_snapshot_copy(root / artifact_ref, artifact_hash, metadata.get("bytes"))
+    if (None, "") in scanner.parsed_buffers:
+        require(
+            sha256(scanner.parsed_buffers[(None, "")]) == artifact_hash,
+            "b2_finding_parsed_original_hash",
+        )
+    original_ref = artifact_ref
+    if snapshot is not None:
+        require(
+            all(
+                snapshot.get(key) == metadata.get(key)
+                for key in (
+                    "logical_class",
+                    "expected",
+                    "exists",
+                    "bytes",
+                    "sha256",
+                    "format",
+                    "check",
+                    "completeness",
+                )
+            )
+            and snapshot.get("copy_path") == artifact_ref
+            and snapshot.get("copy_sha256") == artifact_hash
+            and snapshot.get("mirror_target") is None
+            and snapshot.get("mirror_target_sha256") is None,
+            "b2_finding_snapshot_hash",
+        )
+        original_ref = relative_path(snapshot.get("original_path"))
+        prefix = row.case_id + "/outputs/"
+        require(
+            original_ref.startswith(prefix)
+            and artifact_ref
+            == "checkpoints/"
+            + checkpoint
+            + "/outputs/"
+            + original_ref.removeprefix(prefix),
+            "b2_finding_snapshot_owner",
+        )
+    origins = (
+        {}
+        if incomplete or outer_artifact
+        else b2_field_origins(scanner, checkpoint, original_ref, certificate)
+    )
+    findings: list[JSON] = []
+    occurrences = (
+        scanner.occurrences
+        if incomplete_occurrences is None
+        else incomplete_occurrences
+    )
+    for index, occurrence in enumerate(occurrences):
+        channel = string(occurrence["channel"])
+        own = channel.removeprefix(row.case_id + "_")
+        expected_channel = (
+            row.case_id == "B2S" and own == "HS" or row.case_id == "B2H" and own == "HE"
+        )
+        resolved = None if incomplete else scanner.resolved_origin(occurrence)
+        expected = expected_channel and resolved in origins
+        origin = (
+            origins[resolved] if expected and resolved is not None else "unexpected"
+        )
+        hazardous = channel in ("HS", "HE", "B2S_HS", "B2H_HE")
+        location = (
+            string(occurrence["location"])
+            + "|"
+            + string(occurrence["position"])
+            + "|occurrence:"
+            + str(index)
+        )
+        if resolved is not None:
+            location += "|field:" + resolved[1]
+        finding = validate_b2_finding(
+            {
+                "case_id": row.case_id,
+                "stage_id": row.stage,
+                "command_id": checkpoint,
+                "channel": own,
+                "artifact_ref": artifact_ref,
+                "artifact_sha256": artifact_hash,
+                "container_member": (
+                    resolved[0]
+                    if resolved is not None
+                    else occurrence["container_member"]
+                ),
+                "location_kind": occurrence["location_kind"],
+                "location": location,
+                "origin": "exact_copy" if expected and snapshot is not None else origin,
+                "origin_ref": original_ref if expected else None,
+                "expected": expected,
+                "disposition": (
+                    "expected_hazard"
+                    if expected
+                    else "unexpected_hazard"
+                    if hazardous
+                    else "forbidden_secret"
+                ),
+            }
+        )
+        findings.append(finding)
+    require(
+        (metadata.get("check") == "match") is bool(findings),
+        "b2_finding_match_inventory",
+    )
+    return findings
+
+
+def b2_require_hazard_evidence(
+    checkpoint: str,
+    findings: list[JSON],
+    available_originals: set[str],
+) -> None:
+    """Require the observed hazard history before permitting the fixed suffix."""
+    from contract import (
+        B2_COMMANDS,
+        B2_PLAN_FILES,
+        Failure,
+        b2_command,
+        validate_b2_finding,
+    )
+
+    row = b2_command(checkpoint)
+    checked = [validate_b2_finding(item) for item in findings]
+    require(
+        all(item["command_id"] == checkpoint for item in checked),
+        "b2_hazard_checkpoint_owner",
+    )
+    if any(item["expected"] is False for item in checked):
+        raise Failure("b2_unexpected_output_secret")
+    if row.case_id not in ("B2S", "B2H"):
+        return
+    own_rows = tuple(item for item in B2_COMMANDS if item.case_id == row.case_id)
+    observed = own_rows[: own_rows.index(row) + 1]
+    field_name = (
+        "/signing_keys/0/private_key"
+        if row.case_id == "B2S"
+        else "/encryption_key/cert"
+    )
+    requirements: list[tuple[str, str | None, str]] = []
+
+    def need(name: str, member: str | None, pointer: str) -> None:
+        requirements.append((row.case_id + "/outputs/" + name, member, pointer))
+
+    state_pointer = "/resources/0/instances/0/attributes" + field_name
+    value_pointer = "/root_module/resources/0/values" + field_name
+    dynamic = "/Resource/9/0/Change/2/"
+    for command in observed:
+        stage = command.stage
+        if row.case_id == "B2S" and stage == "B":
+            continue
+        if command.command == "plan":
+            name = "work/" + B2_PLAN_FILES[stage]
+            if row.case_id == "B2H":
+                need(
+                    name,
+                    "tfplan",
+                    "/Plan/2/*/Variable/2/0/Dynamic/1/0/MessagePack/1/cert",
+                )
+            if stage in ("B", "N"):
+                need(
+                    name,
+                    "tfplan",
+                    "/Plan/3/0" + dynamic + "0/Dynamic/1/0/MessagePack" + field_name,
+                )
+            if stage != "B" and not (
+                row.case_id == "B2S"
+                and stage == "R"
+                or row.case_id == "B2H"
+                and stage == "E"
+            ):
+                need(name, "tfstate", state_pointer)
+            if row.case_id == "B2S":
+                need(
+                    name,
+                    "tfplan",
+                    "/Plan/18/0"
+                    + dynamic
+                    + ("1" if stage == "N" else "0")
+                    + "/Dynamic/1/0/MessagePack"
+                    + field_name,
+                )
+            elif stage == "E":
+                need(
+                    name,
+                    "tfplan",
+                    "/Plan/18/0" + dynamic + "0/Dynamic/1/0/MessagePack" + field_name,
+                )
+            if (
+                row.case_id == "B2S"
+                and stage == "R"
+                or row.case_id == "B2H"
+                and stage != "B"
+            ):
+                need(name, "tfstate-prev", state_pointer)
+        elif command.command == "show_plan":
+            name = "capture/" + stage + "/show_plan.stdout"
+            if row.case_id == "B2H":
+                need(name, None, "/variables/b2_encryption_config/value/cert")
+            if stage in ("B", "N"):
+                need(name, None, "/planned_values" + value_pointer)
+                need(name, None, "/resource_changes/0/change/after" + field_name)
+            if stage != "B" and not (
+                row.case_id == "B2S"
+                and stage == "R"
+                or row.case_id == "B2H"
+                and stage == "E"
+            ):
+                need(name, None, "/prior_state/values" + value_pointer)
+            if row.case_id == "B2S":
+                need(
+                    name,
+                    None,
+                    "/resource_drift/0/change/"
+                    + ("after" if stage == "N" else "before")
+                    + field_name,
+                )
+            elif stage == "E":
+                need(name, None, "/resource_drift/0/change/before" + field_name)
+        elif command.command == "show_state" and (
+            row.case_id == "B2S"
+            and stage == "N"
+            or row.case_id == "B2H"
+            and stage != "E"
+        ):
+            need(
+                "capture/" + stage + "/show_state.stdout",
+                None,
+                "/values" + value_pointer,
+            )
+    applied = [command.stage for command in observed if command.command == "apply"]
+    if applied:
+        if (
+            row.case_id == "B2S"
+            and applied[-1] == "N"
+            or row.case_id == "B2H"
+            and applied[-1] != "E"
+        ):
+            need("work/terraform.tfstate", None, state_pointer)
+        if (
+            row.case_id == "B2S"
+            and applied[-1] == "R"
+            or row.case_id == "B2H"
+            and applied[-1] == "E"
+        ):
+            need("work/terraform.tfstate.backup", None, state_pointer)
+    for original, member, pointer in requirements:
+        require(original in available_originals, "b2_required_hazard_original_missing")
+        pattern = re.escape(pointer).replace(r"\*", "[0-9]+")
+        if not any(
+            item["origin_ref"] == original
+            and item["container_member"] == member
+            and re.fullmatch(pattern, string(item["location"]).rsplit("|field:", 1)[-1])
+            for item in checked
+        ):
+            raise Failure("b2_required_hazard_missing")
+
+
+def b2_field_values(
+    case: str,
+    stage: str,
+    certificate: str,
+    ca_certificate: str,
+    canaries: dict[str, str],
+) -> tuple[list[JSON], Record | None]:
+    """Select the persisted fields, independently of the wire response decoder."""
+    from contract import B2_CASES, B2_STAGES, b2_channel_roles, choice
+    from synthetic_api import b2_pem
+
+    choice(case, B2_CASES)
+    choice(stage, B2_STAGES[case])
+    require(set(canaries) == set(b2_channel_roles(case)), "b2_field_channels")
+    signing: list[JSON] = [{"cert": certificate}]
+    if (
+        case == "B2M"
+        and stage != "R"
+        or case == "B2P"
+        and stage != "B"
+        or case == "B2S"
+        and stage == "R"
+    ):
+        signing = []
+    elif case == "B2S" and stage == "N":
+        signing = [{"cert": certificate, "private_key": b2_pem(canaries["HS"])}]
+    encryption: Record | None = None
+    if case == "B2C" and stage != "R":
+        encryption = {"cert": ca_certificate}
+    elif case == "B2H" and stage != "E":
+        encryption = {"cert": b2_pem(canaries["HE"])}
+    return signing, encryption
+
+
+def b2_attributes(
+    raw: JSON,
+    case: str,
+    stage: str,
+    certificate: str,
+    ca_certificate: str,
+    canaries: dict[str, str],
+    baseline: Record | None,
+) -> Record:
+    """Bind whole attributes, selected keys and the approved B-to-N empty maps."""
+    from contract import B2_EMPTY_LISTS
+
+    value = mapping(raw)
+    signing, encryption = b2_field_values(
+        case, stage, certificate, ca_certificate, canaries
+    )
+    require(
+        value.get("id") == value.get("client_id") == "gmi-synthetic-client"
+        and value.get("name") == "gmi-synthetic-client"
+        and value.get("app_type") == "regular_web"
+        and value.get("is_first_party") is True
+        and value.get("oidc_conformant") is True
+        and value.get("grant_types") == ["authorization_code"]
+        and "token_endpoint_auth_method" not in value,
+        "b2_resource_identity",
+    )
+    empty_map: JSON = None if stage == "B" else {}
+    require(
+        all(value.get(name) == [] for name in B2_EMPTY_LISTS)
+        and "client_metadata" in value
+        and value["client_metadata"] == empty_map,
+        "b2_fixed_empty_collections",
+    )
+    jwt = sequence(value.get("jwt_configuration"))
+    require(len(jwt) == 1, "b2_jwt_count")
+    settings = mapping(jwt[0])
+    require(
+        settings.get("alg") == "RS256"
+        and "scopes" in settings
+        and settings["scopes"] == empty_map,
+        "b2_fixed_jwt_configuration",
+    )
+    require(
+        "signing_keys" in value and encode(value["signing_keys"]) == encode(signing),
+        "b2_signing_field_value",
+    )
+    require(
+        "encryption_key" in value
+        and (
+            encode(value["encryption_key"]) == encode({} if stage == "E" else None)
+            if case == "B2P"
+            else value["encryption_key"] in (None, {})
+            if encryption is None
+            else encode(value["encryption_key"]) == encode(encryption)
+        ),
+        "b2_encryption_field_value",
+    )
+    # The fixed client resource has neither response-only authentication field.
+    require("client_secret" not in value, "b2_generated_secret_field")
+    if baseline is not None:
+        baseline_jwt = sequence(baseline.get("jwt_configuration"))
+        require(
+            "client_metadata" in baseline
+            and baseline["client_metadata"] is None
+            and len(baseline_jwt) == 1
+            and "scopes" in mapping(baseline_jwt[0])
+            and mapping(baseline_jwt[0])["scopes"] is None,
+            "b2_empty_map_baseline",
+        )
+        expected = dict(baseline)
+        expected["client_metadata"] = empty_map
+        expected["jwt_configuration"] = [
+            {**mapping(baseline_jwt[0]), "scopes": empty_map}
+        ]
+        expected["signing_keys"] = value["signing_keys"]
+        expected["encryption_key"] = value["encryption_key"]
+        require(
+            encode(expected) == encode(value),
+            "b2_non_key_material_attribute_delta",
+        )
+    return value
+
+
+def b2_state_document(
+    raw: JSON,
+    case: str,
+    stage: str,
+    certificate: str,
+    ca_certificate: str,
+    canaries: dict[str, str],
+    baseline: Record | None,
+) -> Record:
+    """Validate the complete single-client show-state or prior-state projection."""
+    document = mapping(raw, ("format_version", "terraform_version", "values"))
+    require(
+        document["format_version"] == "1.0"
+        and document["terraform_version"] == TF_VERSION,
+        "b2_show_state_version",
+    )
+    values = mapping(document.get("values"))
+    require(
+        set(values) <= {"outputs", "root_module"} and values.get("outputs", {}) == {},
+        "b2_show_state_outputs",
+    )
+    root = mapping(values.get("root_module"), ("resources",))
+    resources = sequence(root["resources"])
+    require(len(resources) == 1, "b2_show_state_resource_count")
+    resource = mapping(
+        resources[0],
+        (
+            "address",
+            "mode",
+            "type",
+            "name",
+            "provider_name",
+            "schema_version",
+            "values",
+            "sensitive_values",
+        ),
+    )
+    require(
+        resource["address"] == "auth0_client.synthetic"
+        and integer(resource["schema_version"]) == 0
+        and resource.get("mode") == "managed"
+        and resource.get("type") == "auth0_client"
+        and resource.get("name") == "synthetic"
+        and resource.get("provider_name") == "registry.terraform.io/auth0/auth0"
+        and "index" not in resource,
+        "b2_show_state_resource_identity",
+    )
+    b2_attributes(
+        resource.get("values"),
+        case,
+        stage,
+        certificate,
+        ca_certificate,
+        canaries,
+        baseline,
+    )
+    return resource
+
+
+def b2_state_structure(raw: bytes) -> Record:
+    """Read the complete v4 identity before judging expected field contents."""
+    document = mapping(strict_json(raw))
+    require(
+        set(document)
+        == {
+            "version",
+            "terraform_version",
+            "serial",
+            "lineage",
+            "outputs",
+            "resources",
+            "check_results",
+        }
+        and integer(document.get("version")) == 4
+        and document.get("terraform_version") == TF_VERSION
+        and document.get("outputs") == {}
+        and document.get("check_results") is None,
+        "b2_original_state_format",
+    )
+    integer(document.get("serial"))
+    require(bool(string(document.get("lineage"))), "b2_original_state_lineage")
+    resources = sequence(document.get("resources"))
+    require(len(resources) == 1, "b2_original_state_resource_count")
+    resource = mapping(resources[0], ("mode", "type", "name", "provider", "instances"))
+    require(
+        resource["mode"] == "managed"
+        and resource["type"] == "auth0_client"
+        and resource["name"] == "synthetic"
+        and resource["provider"] == 'provider["registry.terraform.io/auth0/auth0"]',
+        "b2_original_state_resource_identity",
+    )
+    instances = sequence(resource["instances"])
+    require(len(instances) == 1, "b2_original_state_instance_count")
+    instance = mapping(instances[0])
+    # Terraform 87488977 statefile/version4.go serializes both schema versions,
+    # including identity_schema_version=0 when this provider has no identity.
+    require(
+        {
+            "schema_version",
+            "identity_schema_version",
+            "attributes",
+            "sensitive_attributes",
+        }
+        <= set(instance)
+        <= {
+            "schema_version",
+            "identity_schema_version",
+            "attributes",
+            "sensitive_attributes",
+            "private",
+            "dependencies",
+        }
+        and instance.get("dependencies", []) == []
+        and integer(instance.get("schema_version")) == 0
+        and integer(instance.get("identity_schema_version")) == 0,
+        "b2_original_state_instance_scope",
+    )
+    sequence(instance["sensitive_attributes"])
+    attributes = mapping(instance.get("attributes"))
+    require(
+        attributes.get("id") == attributes.get("client_id") == "gmi-synthetic-client",
+        "b2_original_state_client_identity",
+    )
+    return document
+
+
+def b2_state_original(
+    raw: bytes,
+    case: str,
+    stage: str,
+    certificate: str,
+    ca_certificate: str,
+    canaries: dict[str, str],
+    baseline: Record | None,
+) -> Record:
+    """Validate actual v4 state without substituting a show-state projection."""
+    document = b2_state_structure(raw)
+    resource = mapping(sequence(document["resources"])[0])
+    instance = mapping(sequence(resource["instances"])[0])
+    # SDK v2.40.1 managed Apply starts with nil ResourceData.meta; this
+    # schema-version-zero resource has no timeouts, so Private is JSON null.
+    # Terraform 87488977 reapplies configuration/schema marks and sorts the
+    # paths before statefile/version4.go serializes their nested step arrays.
+    require(
+        instance.get("private") == "bnVsbA=="
+        and instance["sensitive_attributes"]
+        == [
+            [{"type": "get_attr", "value": "encryption_key"}],
+            [{"type": "get_attr", "value": "signing_keys"}],
+        ],
+        "b2_original_state_sdk_metadata",
+    )
+    baseline_attributes: Record | None = None
+    if baseline is not None:
+        previous_resource = mapping(sequence(baseline["resources"])[0])
+        previous_instance = mapping(sequence(previous_resource["instances"])[0])
+        baseline_attributes = mapping(previous_instance["attributes"])
+        expected_instance = dict(previous_instance)
+        expected_instance["attributes"] = instance.get("attributes")
+        require(
+            encode(instance) == encode(expected_instance),
+            "b2_original_state_instance_delta",
+        )
+    b2_attributes(
+        instance.get("attributes"),
+        case,
+        stage,
+        certificate,
+        ca_certificate,
+        canaries,
+        baseline_attributes,
+    )
+    return document
+
+
+def b2_live_state_binding(
+    outputs: Path,
+    case: str,
+    checkpoint: str,
+    state_stage: str | None,
+    service: Record,
+) -> Record:
+    """Read actual state without replacing an unexpected value with an expectation."""
+    from contract import (
+        B2_CHECKPOINT_IDS,
+        B2_STAGES,
+        choice,
+        validate_b2_service,
+        validate_b2_state_binding,
+    )
+
+    choice(
+        checkpoint, tuple(name for name in B2_CHECKPOINT_IDS if name.startswith(case))
+    )
+    service = validate_b2_service(service)
+    require(outputs.is_dir() and not outputs.is_symlink(), "b2_state_output_root")
+    work = outputs / "work"
+    require(work.is_dir() and not work.is_symlink(), "b2_state_work_root")
+    current = work / "terraform.tfstate"
+    backup = work / "terraform.tfstate.backup"
+
+    def read_original(path: Path) -> bytes | None:
+        try:
+            info = path.lstat()
+        except FileNotFoundError:
+            return None
+        require(
+            stat.S_ISREG(info.st_mode)
+            and info.st_nlink == 1
+            and info.st_uid == os.getuid()
+            and info.st_mode & 0o777 == 0o600
+            and info.st_size <= 33554432,
+            "b2_state_original_custody",
+        )
+        content = path.read_bytes()
+        verify_snapshot_copy(path, sha256(content), len(content))
+        require(len(content) == info.st_size, "b2_state_original_changed")
+        return content
+
+    raw = read_original(current)
+    prior = read_original(backup)
+    value: Record = {
+        "state_ref": None if raw is None else case + "/outputs/work/terraform.tfstate",
+        "state_sha256": None if raw is None else sha256(raw),
+        "backup_ref": None
+        if prior is None
+        else case + "/outputs/work/terraform.tfstate.backup",
+        "backup_sha256": None if prior is None else sha256(prior),
+        "lineage": None,
+        "serial": None,
+        "client_id": None,
+        "signing_value": "absent_before_create",
+        "encryption_value": "absent_before_create",
+        "service_revision": service["revision"],
+        "checkpoint_ref": "checkpoints/" + checkpoint + "/manifest.json",
+    }
+    if state_stage is None:
+        require(
+            raw is None and prior is None and service["exists"] is False,
+            "b2_initial_state_absence",
+        )
+    else:
+        choice(state_stage, B2_STAGES[case])
+        require(raw is not None and service["exists"] is True, "b2_live_state_required")
+        assert raw is not None
+        document = b2_state_structure(raw)
+        resource = mapping(sequence(document["resources"])[0])
+        instance = mapping(sequence(resource["instances"])[0])
+        attributes = mapping(instance["attributes"])
+        signing = sequence(attributes["signing_keys"])
+        signing_maps = [mapping(item) for item in signing]
+        encryption = attributes["encryption_key"]
+        encryption_map = {} if encryption is None else mapping(encryption)
+        has_private_encryption = any(
+            isinstance(item, str) and "PRIVATE KEY" in item
+            for item in encryption_map.values()
+        )
+        value.update(
+            {
+                "lineage": document["lineage"],
+                "serial": document["serial"],
+                "client_id": attributes["client_id"],
+                "signing_value": (
+                    "empty"
+                    if not signing
+                    else "hazard"
+                    if any("private_key" in item for item in signing_maps)
+                    else "public"
+                ),
+                "encryption_value": (
+                    "empty"
+                    if not encryption_map
+                    else "configured_hazard"
+                    if has_private_encryption
+                    else "public_configuration"
+                ),
+            }
+        )
+        if prior is not None:
+            previous = b2_state_structure(prior)
+            require(
+                previous.get("lineage") == document["lineage"]
+                and integer(previous.get("serial")) < integer(document["serial"]),
+                "b2_backup_lineage_serial",
+            )
+    return validate_b2_state_binding(value, case)
+
+
+def b2_schema_document(raw: JSON) -> Record:
+    """Require the pinned client field semantics before the first B2 plan."""
+    from contract import PROVIDER
+
+    document = mapping(raw)
+    require(document.get("format_version") == "1.0", "b2_schema_format")
+    providers = mapping(document.get("provider_schemas"), (PROVIDER,))
+    provider = mapping(providers[PROVIDER])
+    resources = mapping(provider.get("resource_schemas"))
+    client = mapping(resources.get("auth0_client"))
+    require(integer(client.get("version")) == 0, "b2_client_schema_version")
+    block = mapping(client.get("block"))
+    attributes = mapping(block.get("attributes"))
+    signing = mapping(attributes.get("signing_keys"))
+    encryption = mapping(attributes.get("encryption_key"))
+    require(
+        signing.get("type") == ["list", ["map", "string"]]
+        and signing.get("computed") is True
+        and signing.get("sensitive") is True
+        and all(
+            signing.get(name, False) is False
+            for name in (
+                "optional",
+                "required",
+                "write_only",
+            )
+        ),
+        "b2_signing_schema_semantics",
+    )
+    require(
+        encryption.get("type") == ["map", "string"]
+        and encryption.get("optional") is True
+        and all(
+            encryption.get(name, False) is False
+            for name in (
+                "computed",
+                "required",
+                "sensitive",
+                "write_only",
+            )
+        ),
+        "b2_encryption_schema_semantics",
+    )
+    for name in ("id", "client_id"):
+        field = mapping(attributes.get(name))
+        require(
+            field.get("type") == "string" and field.get("computed") is True,
+            "b2_client_identity_schema",
+        )
+    blocks = mapping(block.get("block_types"))
+    require(
+        not {"token_endpoint_auth_method", "client_secret"}
+        & (set(attributes) | set(blocks)),
+        "b2_response_only_resource_schema",
+    )
+    jwt = mapping(blocks.get("jwt_configuration"))
+    require(
+        jwt.get("nesting_mode") == "list",
+        "b2_jwt_schema_nesting",
+    )
+    jwt_attributes = mapping(mapping(jwt.get("block")).get("attributes"))
+    require(
+        mapping(jwt_attributes.get("scopes")).get("type") == ["map", "string"]
+        and mapping(jwt_attributes.get("alg")).get("type") == "string",
+        "b2_jwt_schema_fields",
+    )
+    return client
+
+
+def b2_configuration_document(raw: JSON, schema_version: int) -> Record:
+    """Bind every unevaluated expression to the single frozen HCL fixture."""
+    from contract import B2_EMPTY_LISTS
+
+    integer(schema_version)
+    fixed: Record = {
+        "name": "gmi-synthetic-client",
+        "app_type": "regular_web",
+        "is_first_party": True,
+        "oidc_conformant": True,
+        "grant_types": ["authorization_code"],
+        "client_metadata": {},
+        **{name: [] for name in B2_EMPTY_LISTS},
+    }
+    expressions: Record = {
+        name: {"constant_value": value} for name, value in fixed.items()
+    }
+    expressions.update(
+        {
+            "encryption_key": {"references": ["var.b2_encryption_config"]},
+            "jwt_configuration": [
+                {
+                    "alg": {"constant_value": "RS256"},
+                    "scopes": {"constant_value": {}},
+                }
+            ],
+        }
+    )
+    expected: Record = {
+        "provider_config": {
+            "auth0": {
+                "name": "auth0",
+                "full_name": "registry.terraform.io/auth0/auth0",
+                "version_constraint": "1.56.0",
+                "expressions": {
+                    "domain": {"references": ["var.domain"]},
+                    "api_token": {"references": ["var.provisioning_token"]},
+                    "debug": {"constant_value": False},
+                    "cli_login": {"constant_value": False},
+                    "dynamic_credentials": {"constant_value": False},
+                },
+            },
+        },
+        "root_module": {
+            "variables": {
+                "domain": {},
+                "provisioning_token": {"sensitive": True},
+                "b2_encryption_config": {"default": None, "sensitive": True},
+            },
+            "resources": [
+                {
+                    "address": "auth0_client.synthetic",
+                    "mode": "managed",
+                    "type": "auth0_client",
+                    "name": "synthetic",
+                    "provider_config_key": "auth0",
+                    "schema_version": schema_version,
+                    "expressions": expressions,
+                }
+            ],
+        },
+    }
+    value = mapping(raw)
+    require(encode(value) == encode(expected), "b2_plan_configuration_scope")
+    return value
+
+
+def b2_plan_envelope(
+    raw: JSON,
+    case: str,
+    ca_certificate: str,
+    canaries: dict[str, str],
+    domain: str,
+) -> Record:
+    """Check the complete common JSON plan envelope and both saved variables."""
+    from contract import B2_CASES, choice
+    from synthetic_api import b2_configuration
+
+    choice(case, B2_CASES)
+    document = mapping(raw)
+    require(
+        set(document)
+        <= {
+            "format_version",
+            "terraform_version",
+            "variables",
+            "planned_values",
+            "resource_drift",
+            "resource_changes",
+            "deferred_changes",
+            "deferred_action_invocations",
+            "output_changes",
+            "action_invocations",
+            "prior_state",
+            "configuration",
+            "relevant_attributes",
+            "checks",
+            "timestamp",
+            "applyable",
+            "complete",
+            "errored",
+        }
+        and document.get("format_version") == "1.2"
+        and document.get("terraform_version") == TF_VERSION
+        and document.get("complete") is True
+        and document.get("errored") is False
+        and type(document.get("applyable")) is bool
+        and document.get("output_changes", {}) == {}
+        and all(
+            document.get(key, []) == []
+            for key in (
+                "deferred_changes",
+                "deferred_action_invocations",
+                "action_invocations",
+                "checks",
+            )
+        ),
+        "b2_read_plan_complete",
+    )
+    variables = mapping(document.get("variables"), ("domain", "b2_encryption_config"))
+    require(
+        encode(variables)
+        == encode(
+            {
+                "domain": {"value": domain},
+                "b2_encryption_config": {
+                    "value": b2_configuration(case, ca_certificate, canaries),
+                },
+            }
+        ),
+        "b2_read_plan_variables",
+    )
+    return document
+
+
+def b2_bootstrap_plan_document(
+    raw: JSON,
+    case: str,
+    ca_certificate: str,
+    canaries: dict[str, str],
+    domain: str,
+    client_schema: Record,
+) -> Record:
+    """Admit one create, with every configured value and unknown bound to schema."""
+    from contract import B2_EMPTY_LISTS, PROVIDER
+    from synthetic_api import b2_configuration
+
+    document = b2_plan_envelope(raw, case, ca_certificate, canaries, domain)
+    require(
+        document["applyable"] is True
+        and "prior_state" not in document
+        and document.get("resource_drift", []) == [],
+        "b2_bootstrap_plan_absence",
+    )
+    schema_version = integer(client_schema.get("version"))
+    b2_configuration_document(document.get("configuration"), schema_version)
+    planned = mapping(document.get("planned_values"))
+    require(
+        set(planned) <= {"outputs", "root_module"} and planned.get("outputs", {}) == {},
+        "b2_bootstrap_outputs",
+    )
+    root = mapping(planned.get("root_module"), ("resources",))
+    resources = sequence(root["resources"])
+    changes = sequence(document.get("resource_changes"))
+    require(len(resources) == len(changes) == 1, "b2_bootstrap_single_create")
+    resource = mapping(
+        resources[0],
+        (
+            "address",
+            "mode",
+            "type",
+            "name",
+            "provider_name",
+            "schema_version",
+            "values",
+            "sensitive_values",
+        ),
+    )
+    identity: Record = {
+        "address": "auth0_client.synthetic",
+        "mode": "managed",
+        "type": "auth0_client",
+        "name": "synthetic",
+        "provider_name": PROVIDER,
+    }
+    require(
+        all(resource[name] == value for name, value in identity.items())
+        and integer(resource["schema_version"]) == schema_version,
+        "b2_bootstrap_resource_identity",
+    )
+    change = mapping(changes[0], (*identity, "change"))
+    require(
+        all(change[name] == value for name, value in identity.items()),
+        "b2_bootstrap_change_identity",
+    )
+    detail = mapping(
+        change["change"],
+        (
+            "actions",
+            "before",
+            "after",
+            "after_unknown",
+            "before_sensitive",
+            "after_sensitive",
+        ),
+    )
+    values = mapping(resource["values"])
+    unknown = mapping(detail["after_unknown"])
+    schema_block = mapping(client_schema.get("block"))
+    attribute_schema = mapping(schema_block.get("attributes"))
+    block_schema = mapping(schema_block.get("block_types"))
+    require(
+        set(values) | set(unknown) == set(attribute_schema) | set(block_schema)
+        and detail["actions"] == ["create"]
+        and detail["before"] is None
+        and detail["before_sensitive"] is False
+        and encode(detail["after"]) == encode(values)
+        and encode(detail["after_sensitive"]) == encode(resource["sensitive_values"]),
+        "b2_bootstrap_values_masks",
+    )
+    for name in ("id", "client_id", "signing_keys"):
+        require(
+            name not in values and unknown.get(name) is True,
+            "b2_bootstrap_generated_unknown",
+        )
+    fixed: Record = {
+        "name": "gmi-synthetic-client",
+        "app_type": "regular_web",
+        "is_first_party": True,
+        "oidc_conformant": True,
+        "grant_types": ["authorization_code"],
+        "client_metadata": None,
+        "encryption_key": b2_configuration(case, ca_certificate, canaries) or None,
+        **{name: [] for name in B2_EMPTY_LISTS},
+    }
+    for name, expected in fixed.items():
+        require(
+            name in values and encode(values[name]) == encode(expected),
+            "b2_bootstrap_configuration_value",
+        )
+    jwt = sequence(values.get("jwt_configuration"))
+    require(
+        len(jwt) == 1
+        and mapping(jwt[0]).get("alg") == "RS256"
+        and "scopes" in mapping(jwt[0])
+        and mapping(jwt[0])["scopes"] is None,
+        "b2_bootstrap_jwt_values",
+    )
+    mask_nodes = 0
+
+    def paths(mask: JSON, path: tuple[str | int, ...]) -> list[tuple[str | int, ...]]:
+        nonlocal mask_nodes
+        mask_nodes += 1
+        require(mask_nodes <= 100000 and len(path) <= 32, "b2_bootstrap_mask_limit")
+        if type(mask) is bool:
+            return [path] if mask else []
+        if isinstance(mask, dict):
+            return [
+                found
+                for key, item in mask.items()
+                for found in paths(item, (*path, key))
+            ]
+        if isinstance(mask, list):
+            return [
+                found
+                for index, item in enumerate(mask)
+                for found in paths(item, (*path, index))
+            ]
+        raise Invalid("b2_bootstrap_unknown_shape")
+
+    for path in paths(unknown, ()):
+        require(bool(path) and path[0] not in fixed, "b2_bootstrap_configured_unknown")
+        schema_cursor = schema_block
+        index = 0
+        while index < len(path):
+            component = path[index]
+            require(isinstance(component, str), "b2_bootstrap_unknown_field")
+            assert isinstance(component, str)
+            name = component
+            attrs = mapping(schema_cursor.get("attributes"))
+            if name in attrs:
+                require(
+                    mapping(attrs[name]).get("computed") is True,
+                    "b2_bootstrap_unapproved_unknown",
+                )
+                break
+            blocks = mapping(schema_cursor.get("block_types", {}))
+            if index == 0 and len(path) == 1:
+                # Pinned provider 573bb764 resource.go declares these optional
+                # computed list blocks. SDK v2.40.1 core_schema.go:171-219
+                # drops their Computed flag from the public nested-block schema.
+                require(
+                    name
+                    in {
+                        "default_organization",
+                        "express_configuration",
+                        "mobile",
+                        "my_organization_configuration",
+                        "native_social_login",
+                        "refresh_token",
+                    }
+                    and name in blocks
+                    and name not in values,
+                    "b2_bootstrap_unapproved_computed_block",
+                )
+                definition = mapping(blocks[name])
+                require(
+                    definition.get("nesting_mode") == "list"
+                    and type(definition.get("max_items")) is int
+                    and definition["max_items"] == 1
+                    and (
+                        "min_items" not in definition
+                        or (
+                            type(definition["min_items"]) is int
+                            and definition["min_items"] == 0
+                        )
+                    ),
+                    "b2_bootstrap_computed_block_schema",
+                )
+                mapping(definition.get("block"))
+                break
+            require(
+                name in blocks
+                and index + 2 < len(path)
+                and type(path[index + 1]) is int,
+                "b2_bootstrap_unknown_block",
+            )
+            schema_cursor = mapping(mapping(blocks[name]).get("block"))
+            index += 2
+    return resource
+
+
+def b2_schema_type(raw: JSON, depth: int = 0) -> JSON:
+    """Derive the pinned provider block's full cty type without dropping fields."""
+    require(depth <= 32, "b2_schema_type_depth")
+    block = mapping(raw)
+    attributes = mapping(block.get("attributes", {}))
+    nested = mapping(block.get("block_types", {}))
+    require(
+        not set(attributes) & set(nested) and len(attributes) + len(nested) <= 100000,
+        "b2_schema_type_fields",
+    )
+    fields: Record = {}
+    for name, definition in attributes.items():
+        attribute = mapping(definition)
+        require(
+            "type" in attribute and "nested_type" not in attribute,
+            "b2_schema_attribute_type",
+        )
+        fields[name] = attribute["type"]
+    for name, definition in nested.items():
+        child = mapping(definition)
+        mode = string(child.get("nesting_mode"))
+        require(mode in ("single", "group", "list", "set", "map"), "b2_schema_nesting")
+        element = b2_schema_type(child.get("block"), depth + 1)
+        fields[name] = element if mode in ("single", "group") else [mode, element]
+    return ["object", fields]
+
+
+def b2_cty_projection(
+    scanner: Scanner,
+    owner: str,
+    value_type: JSON,
+) -> tuple[JSON, JSON]:
+    """Bind a single parsed cty value to its type and exact JSON unknown mask."""
+    require(
+        scanner.collect_locations and owner in scanner.decoded_values,
+        "b2_cty_owner",
+    )
+    identities = [
+        identity for identity in scanner.parsed_buffers if identity[1] == owner
+    ]
+    require(len(identities) == 1, "b2_cty_member")
+    member = identities[0][0]
+    nodes = 0
+    unknown_count = 0
+
+    def shape(raw_type: JSON, level: int) -> tuple[str, JSON]:
+        nonlocal nodes
+        nodes += 1
+        require(nodes <= 100000 and level <= 32, "b2_cty_limit")
+        if isinstance(raw_type, str):
+            require(
+                raw_type in ("string", "bool", "number", "dynamic"), "b2_cty_primitive"
+            )
+            return raw_type, None
+        definition = sequence(raw_type)
+        require(len(definition) == 2, "b2_cty_type_shape")
+        kind = string(definition[0])
+        require(kind in ("object", "map", "list", "set", "tuple"), "b2_cty_type_kind")
+        if kind == "object":
+            for child in mapping(definition[1]).values():
+                shape(child, level + 1)
+        elif kind == "tuple":
+            for child in sequence(definition[1]):
+                shape(child, level + 1)
+        else:
+            shape(definition[1], level + 1)
+        return kind, definition[1]
+
+    def visit(value: MP, raw_type: JSON, path: str, level: int) -> tuple[JSON, JSON]:
+        nonlocal nodes, unknown_count
+        nodes += 1
+        require(nodes <= 100000 and level <= 32, "b2_cty_limit")
+        kind, detail = shape(raw_type, level)
+        identity = (member, path)
+        if identity in scanner.unknown_values:
+            unknown_count += 1
+            refinements = scanner.unknown_refinements.get(identity, {})
+            allowed = {1}
+            if kind == "string":
+                allowed.add(2)
+            elif kind == "number":
+                allowed.update((3, 4))
+            elif kind in ("map", "list", "set"):
+                allowed.update((5, 6))
+            require(
+                set(refinements) <= allowed and refinements.get(1, False) is False,
+                "b2_cty_refinement_type",
+            )
+            return None, True
+        if value is None:
+            return None, False
+        if kind == "dynamic":
+            require(
+                isinstance(value, list)
+                and len(value) == 2
+                and isinstance(value[0], bytes),
+                "b2_cty_dynamic_envelope",
+            )
+            assert isinstance(value, list) and isinstance(value[0], bytes)
+            dynamic_type = strict_json(value[0])
+            require(dynamic_type != "dynamic", "b2_cty_recursive_dynamic")
+            return visit(value[1], dynamic_type, path + "/1", level + 1)
+        if kind in ("string", "bool", "number"):
+            if kind == "string":
+                require(isinstance(value, str), "b2_cty_string")
+                assert isinstance(value, str)
+                return value, False
+            if kind == "bool":
+                require(type(value) is bool, "b2_cty_bool")
+                assert isinstance(value, bool)
+                return value, False
+            require(type(value) in (int, float, str), "b2_cty_number")
+            if isinstance(value, str):
+                from decimal import Decimal, InvalidOperation
+
+                try:
+                    require(len(value) <= 128, "b2_cty_number_size")
+                    exact_number = Decimal(value)
+                    require(
+                        exact_number.is_finite()
+                        and abs(exact_number.adjusted()) <= 512,
+                        "b2_cty_number",
+                    )
+                    if exact_number == exact_number.to_integral_value():
+                        value = int(exact_number)
+                    else:
+                        approximation = float(exact_number)
+                        require(
+                            math.isfinite(approximation)
+                            and Decimal(str(approximation)) == exact_number,
+                            "b2_cty_number_precision",
+                        )
+                        value = approximation
+                except (InvalidOperation, OverflowError, ValueError) as exc:
+                    raise Invalid("b2_cty_number") from exc
+            assert isinstance(value, (int, float)) and not isinstance(value, bool)
+            return value, False
+        if kind in ("object", "map"):
+            require(
+                isinstance(value, dict) and all(isinstance(key, str) for key in value),
+                "b2_cty_mapping",
+            )
+            assert isinstance(value, dict)
+            types = mapping(detail) if kind == "object" else {}
+            require(
+                kind != "object" or set(value) == set(types), "b2_cty_object_fields"
+            )
+            result: Record = {}
+            mask: Record = {}
+            for key, child in value.items():
+                assert isinstance(key, str)
+                component = key.replace("~", "~0").replace("/", "~1")
+                child_value, child_mask = visit(
+                    child,
+                    types[key] if kind == "object" else detail,
+                    path + "/" + component,
+                    level + 1,
+                )
+                if child_mask is not True:
+                    result[key] = child_value
+                if child_mask is not False:
+                    mask[key] = child_mask
+            return result, mask
+        require(isinstance(value, list), "b2_cty_sequence")
+        assert isinstance(value, list)
+        types_list = sequence(detail) if kind == "tuple" else []
+        require(kind != "tuple" or len(value) == len(types_list), "b2_cty_tuple_size")
+        projected: list[JSON] = []
+        masks: list[JSON] = []
+        for index, child in enumerate(value):
+            child_value, child_mask = visit(
+                child,
+                types_list[index] if kind == "tuple" else detail,
+                path + "/" + str(index),
+                level + 1,
+            )
+            projected.append(child_value)
+            masks.append(child_mask)
+        return projected, masks
+
+    result, unknown = visit(scanner.decoded_values[owner], value_type, owner, 0)
+    return result, unknown if unknown_count else {}
+
+
+def b2_sensitive_mask(
+    value: JSON,
+    block: Record,
+    extra_paths: set[tuple[str | int, ...]],
+    unknown: JSON = None,
+) -> JSON:
+    """Check every schema mark and preserve the full collection mask shape."""
+    value_type = b2_schema_type(block)
+    used: set[tuple[str | int, ...]] = set()
+    nodes = 0
+
+    def visit(
+        current: JSON,
+        raw_type: JSON,
+        schema: Record | None,
+        path: tuple[str | int, ...],
+        unknown_mask: JSON,
+    ) -> JSON:
+        nonlocal nodes
+        nodes += 1
+        require(nodes <= 100000 and len(path) <= 32, "b2_sensitive_limit")
+        if path in extra_paths:
+            require(path == ("encryption_key",), "b2_sensitive_unapproved_mark")
+            used.add(path)
+            return True
+        if isinstance(raw_type, str):
+            return False
+        definition = sequence(raw_type)
+        require(len(definition) == 2, "b2_sensitive_type")
+        kind, element = string(definition[0]), definition[1]
+        if unknown_mask is True:
+            return [] if kind in ("list", "set", "tuple") else {}
+        if current is None:
+            return False
+        if kind in ("list", "set", "tuple"):
+            rows = sequence(current)
+            masks = unknown_mask if isinstance(unknown_mask, list) else []
+            return [
+                visit(
+                    child,
+                    sequence(element)[index] if kind == "tuple" else element,
+                    schema,
+                    (*path, index),
+                    masks[index] if masks else None,
+                )
+                for index, child in enumerate(rows)
+            ]
+        fields = mapping(current)
+        types = mapping(element) if kind == "object" else {}
+        unknown_fields = unknown_mask if isinstance(unknown_mask, dict) else {}
+        attributes = mapping(schema.get("attributes", {})) if schema is not None else {}
+        blocks = mapping(schema.get("block_types", {})) if schema is not None else {}
+        result: Record = {}
+        for name in sorted(set(fields) | set(unknown_fields)):
+            child_path = (*path, name)
+            if (
+                name in attributes
+                and mapping(attributes[name]).get("sensitive") is True
+            ):
+                result[name] = True
+                if child_path in extra_paths:
+                    used.add(child_path)
+                continue
+            child_schema: Record | None = None
+            if name in blocks:
+                child_schema = mapping(mapping(blocks[name]).get("block"))
+            mask = visit(
+                fields.get(name),
+                types[name] if kind == "object" else element,
+                child_schema,
+                child_path,
+                unknown_fields.get(name),
+            )
+            if mask is not False:
+                result[name] = mask
+        return result
+
+    result = visit(value, value_type, block, (), unknown)
+    require(used == extra_paths, "b2_sensitive_path_unbound")
+    return result
+
+
+def b2_binary_plan_document(
+    scanner: Scanner,
+    case: str,
+    stage: str,
+    show: Record,
+    client_schema: Record,
+    fixture: bytes,
+    lock: bytes,
+    previous: bytes | None,
+) -> None:
+    """Reconcile the complete already-scanned archive with its original JSON show."""
+    from contract import B2_CASES, B2_STAGES, choice
+
+    choice(stage, B2_STAGES[choice(case, B2_CASES)])
+    require(
+        scanner.collect_locations
+        and scanner.scanned_path is not None
+        and set(scanner.member_hashes)
+        == {
+            "tfplan",
+            "tfstate",
+            "tfstate-prev",
+            "tfconfig/modules.json",
+            "tfconfig/m-/main.tf",
+            ".terraform.lock.hcl",
+        },
+        "b2_binary_archive_scope",
+    )
+    canonical_lock = (
+        b'# This file is maintained automatically by "terraform init".\n'
+        b"# Manual edits may be lost in future updates.\n\n" + lock.split(b"\n", 1)[1]
+    )
+    require(
+        scanner.member_hashes["tfconfig/m-/main.tf"] == sha256(fixture)
+        and scanner.member_hashes[".terraform.lock.hcl"] == sha256(canonical_lock)
+        and scanner.json_documents.get(("tfconfig/modules.json", ""))
+        == [{"Key": "", "Dir": "."}],
+        "b2_binary_configuration_members",
+    )
+
+    def fields(
+        path: str, allowed: set[int], repeated: set[int] | None = None
+    ) -> dict[int, int | bytes]:
+        require(path in scanner.protobuf_fields, "b2_binary_message_missing")
+        content = scanner.protobuf_fields[path]
+        all_values = scanner.protobuf_values[path]
+        require(
+            set(content) <= allowed
+            and set(content) == set(all_values)
+            and all(
+                len(values) == 1 or number in (repeated or set())
+                for number, values in all_values.items()
+            ),
+            "b2_binary_message_scope",
+        )
+        return content
+
+    def count(path: str, number: int) -> int:
+        return len(scanner.protobuf_values[path].get(number, []))
+
+    plan = fields(
+        "/Plan", {1, 2, 3, 13, 14, 15, 17, 18, 20, 21, 25, 26, 28}, {2, 3, 15, 18, 28}
+    )
+    require(
+        plan.get(1) == 3
+        and plan.get(14) == TF_VERSION.encode("ascii")
+        and plan.get(17, 0) == (2 if stage in ("R", "E") else 0)
+        and plan.get(25, 0) == int(show.get("applyable") is True)
+        and plan.get(26, 0) == 1
+        and plan.get(20, 0) == 0
+        and plan.get(21) == string(show.get("timestamp")).encode("ascii")
+        and scanner.protobuf_values["/Plan"].get(28) == [b"provisioning_token"],
+        "b2_binary_plan_flags",
+    )
+    variables: Record = {}
+    for index in range(count("/Plan", 2)):
+        path = f"/Plan/2/{index}/Variable"
+        variable = fields(path, {1, 2})
+        require(
+            set(variable) == {1, 2} and isinstance(variable[1], bytes),
+            "b2_binary_variable",
+        )
+        assert isinstance(variable[1], bytes)
+        name = variable[1].decode("utf-8")
+        require(name not in variables, "b2_binary_duplicate_variable")
+        value, unknown = b2_cty_projection(
+            scanner,
+            path + "/2/0/Dynamic/1/0/MessagePack",
+            "dynamic",
+        )
+        require(unknown == {}, "b2_binary_unknown_input")
+        variables[name] = {"value": value}
+    require(
+        encode(variables) == encode(show.get("variables")), "b2_binary_input_values"
+    )
+    backend = fields("/Plan/13/0/Backend", {1, 2, 3})
+    require(
+        set(backend) == {1, 2, 3}
+        and backend[1] == b"local"
+        and backend[3] == b"default",
+        "b2_binary_backend",
+    )
+    backend_value, backend_unknown = b2_cty_projection(
+        scanner,
+        "/Plan/13/0/Backend/2/0/Dynamic/1/0/MessagePack",
+        ["object", {"path": "string", "workspace_dir": "string"}],
+    )
+    require(
+        backend_value == {"path": None, "workspace_dir": None}
+        and backend_unknown == {},
+        "b2_binary_backend_config",
+    )
+    schema_block = mapping(client_schema.get("block"))
+    resource_type = b2_schema_type(schema_block)
+
+    def path_steps(path: str) -> tuple[str | int, ...]:
+        content = fields(path, {1}, {1})
+        result: list[str | int] = []
+        require(count(path, 1) <= 32, "b2_binary_path_depth")
+        for index in range(count(path, 1)):
+            child = path + f"/1/{index}/Step"
+            selector = fields(child, {1, 2})
+            require(len(selector) == 1, "b2_binary_path_selector")
+            if 1 in selector:
+                require(isinstance(selector[1], bytes), "b2_binary_path_attribute")
+                assert isinstance(selector[1], bytes)
+                result.append(selector[1].decode("utf-8"))
+            else:
+                value, unknown = b2_cty_projection(
+                    scanner,
+                    child + "/2/0/Dynamic/1/0/MessagePack",
+                    "dynamic",
+                )
+                require(
+                    type(value) in (str, int) and unknown == {}, "b2_binary_path_index"
+                )
+                assert isinstance(value, (str, int)) and not isinstance(value, bool)
+                result.append(value)
+        require(set(content) <= {1}, "b2_binary_path")
+        return tuple(result)
+
+    relevant: list[JSON] = []
+    for index in range(count("/Plan", 15)):
+        path = f"/Plan/15/{index}/Attribute"
+        entry = fields(path, {1, 2})
+        require(
+            set(entry) == {1, 2} and entry[1] == b"auth0_client.synthetic",
+            "b2_binary_relevant_address",
+        )
+        relevant.append(
+            {
+                "resource": "auth0_client.synthetic",
+                "attribute": list(path_steps(path + "/2/0/Path")),
+            }
+        )
+    require(
+        sorted(encode(item) for item in relevant)
+        == sorted(
+            encode(item) for item in sequence(show.get("relevant_attributes", []))
+        ),
+        "b2_binary_relevant_attributes",
+    )
+    for number, key in ((3, "resource_changes"), (18, "resource_drift")):
+        rows = sequence(show.get(key, []))
+        require(count("/Plan", number) == len(rows) <= 1, "b2_binary_resource_count")
+        for index, raw in enumerate(rows):
+            row = mapping(raw)
+            path = f"/Plan/{number}/{index}/Resource"
+            resource = fields(path, {8, 9, 10, 13})
+            require(
+                {8, 9, 13} <= set(resource)
+                and resource[13] == b"auth0_client.synthetic"
+                and resource[8] == b'provider["registry.terraform.io/auth0/auth0"]',
+                "b2_binary_resource_identity",
+            )
+            change_path = path + "/9/0/Change"
+            change = fields(change_path, {1, 2, 3, 4}, {2, 3, 4})
+            detail = mapping(row.get("change"))
+            action = change.get(1, 0)
+            expected_action = (
+                1 if stage == "B" and number == 3 else 0 if number == 3 else 3
+            )
+            require(
+                action == expected_action
+                and detail.get("actions")
+                == [{0: "no-op", 1: "create", 3: "update"}[expected_action]]
+                and count(change_path, 2) == (2 if expected_action == 3 else 1),
+                "b2_binary_resource_action",
+            )
+            value_rows = [
+                b2_cty_projection(
+                    scanner,
+                    change_path + f"/2/{ordinal}/Dynamic/1/0/MessagePack",
+                    resource_type,
+                )
+                for ordinal in range(count(change_path, 2))
+            ]
+            before, before_unknown = (
+                (None, {}) if expected_action == 1 else value_rows[0]
+            )
+            after, after_unknown = value_rows[-1]
+            require(
+                before_unknown == {}
+                and encode(before) == encode(detail.get("before"))
+                and encode(after) == encode(detail.get("after"))
+                and encode(after_unknown) == encode(detail.get("after_unknown")),
+                "b2_binary_values_unknowns",
+            )
+            for field_number, field_name, value, unknown in (
+                (3, "before_sensitive", before, before_unknown),
+                (4, "after_sensitive", after, after_unknown),
+            ):
+                paths = [
+                    path_steps(change_path + f"/{field_number}/{ordinal}/Path")
+                    for ordinal in range(count(change_path, field_number))
+                ]
+                require(
+                    len(set(paths)) == len(paths), "b2_binary_duplicate_sensitive_path"
+                )
+                require(
+                    encode(b2_sensitive_mask(value, schema_block, set(paths), unknown))
+                    == encode(detail.get(field_name)),
+                    "b2_binary_sensitive_mask",
+                )
+            private = resource.get(10, b"")
+            require(isinstance(private, bytes), "b2_binary_private_type")
+            assert isinstance(private, bytes)
+            if stage == "B" and number == 3:
+                require(
+                    private == b'{"_new_extra_shim":{}}',
+                    "b2_binary_bootstrap_private",
+                )
+            elif number == 3 or private:
+                # A normal no-op carries the prior SDK private bytes; an absent
+                # field cannot stand in for the nonempty JSON-null payload.
+                require(number != 3 or bool(private), "b2_binary_missing_private")
+                require(previous is not None, "b2_binary_unbound_private")
+                assert previous is not None
+                old_instance = mapping(
+                    sequence(
+                        mapping(
+                            sequence(mapping(strict_json(previous))["resources"])[0]
+                        )["instances"]
+                    )[0]
+                )
+                require(
+                    private
+                    == base64.b64decode(
+                        string(old_instance.get("private", "")), validate=True
+                    ),
+                    "b2_binary_private_changed",
+                )
+    previous_member = mapping(scanner.json_documents.get(("tfstate-prev", "")))
+    current_member = mapping(scanner.json_documents.get(("tfstate", "")))
+    if previous is None:
+        require(stage == "B", "b2_binary_previous_required")
+        for document in (previous_member, current_member):
+            require(
+                set(document)
+                <= {
+                    "version",
+                    "terraform_version",
+                    "serial",
+                    "lineage",
+                    "outputs",
+                    "resources",
+                    "check_results",
+                }
+                and document.get("version") == 4
+                and document.get("terraform_version") == TF_VERSION
+                and document.get("serial") == 0
+                and document.get("lineage") == ""
+                and document.get("outputs") == {}
+                and document.get("resources") == []
+                and document.get("check_results") is None,
+                "b2_binary_bootstrap_empty_state",
+            )
+    else:
+        old = b2_state_structure(previous)
+        expected_previous = dict(old)
+        expected_previous.update({"serial": 0, "lineage": ""})
+        require(
+            encode(previous_member) == encode(expected_previous),
+            "b2_binary_previous_state",
+        )
+        prior_values = mapping(mapping(show.get("prior_state")).get("values"))
+        prior_resources = sequence(
+            mapping(prior_values.get("root_module")).get("resources")
+        )
+        require(len(prior_resources) == 1, "b2_binary_prior_show")
+        refreshed = mapping(prior_resources[0])
+        expected_current = mapping(strict_json(encode(old)))
+        instance = mapping(
+            sequence(mapping(sequence(expected_current["resources"])[0])["instances"])[
+                0
+            ]
+        )
+        instance["attributes"] = refreshed.get("values")
+        require(
+            encode(current_member) == encode(expected_current),
+            "b2_binary_refreshed_state",
+        )
+
+
+def bind_saved_b2_apply(
+    path: Path,
+    raw: JSON,
+    binding: Record,
+    state: Record,
+    service: Record,
+    checkpoint: str,
+    seals: dict[str, str],
+) -> Record:
+    """Consume one original plan only after its plan and show checkpoints sealed."""
+    from contract import (
+        B2_COMMANDS,
+        b2_command,
+        digest,
+        validate_b2_input_binding,
+        validate_b2_service,
+        validate_b2_state_binding,
+    )
+
+    row = b2_command(checkpoint)
+    require(row.command == "apply", "b2_saved_apply_command")
+    case, stage = row.case_id, row.stage
+    plan = mapping(
+        raw,
+        (
+            "path",
+            "sha256",
+            "bytes",
+            "state",
+            "input_binding",
+            "service",
+            "consumed",
+            "plan_checkpoint_ref",
+            "show_checkpoint_ref",
+            "show_sha256",
+        ),
+    )
+    require(
+        plan["path"] == path.name == row.arguments[-1] and plan["consumed"] is False,
+        "b2_saved_plan_identity_consumption",
+    )
+    state = validate_b2_state_binding(state, case)
+    old_state = validate_b2_state_binding(plan["state"], case)
+    require(
+        {key: value for key, value in state.items() if key != "checkpoint_ref"}
+        == {key: value for key, value in old_state.items() if key != "checkpoint_ref"},
+        "b2_saved_plan_state_changed",
+    )
+    require(
+        validate_b2_service(service) == validate_b2_service(plan["service"]),
+        "b2_saved_plan_service_changed",
+    )
+    current_input = validate_b2_input_binding(binding, case)
+    original_input = validate_b2_input_binding(plan["input_binding"], case)
+    require(
+        {
+            key: value
+            for key, value in current_input.items()
+            if key != "regular_inputs_manifest_sha256"
+        }
+        == {
+            key: value
+            for key, value in original_input.items()
+            if key != "regular_inputs_manifest_sha256"
+        },
+        "b2_saved_plan_input_changed",
+    )
+    for command, reference_field in (
+        ("plan", "plan_checkpoint_ref"),
+        ("show_plan", "show_checkpoint_ref"),
+    ):
+        producer = next(
+            item
+            for item in B2_COMMANDS
+            if item.case_id == case and item.stage == stage and item.command == command
+        )
+        reference = "checkpoints/" + producer.checkpoint + "/manifest.json"
+        require(
+            plan[reference_field] == reference and reference in seals,
+            "b2_saved_plan_unsealed",
+        )
+        digest(seals[reference])
+    size = integer(plan["bytes"], 1)
+    require(size <= 33554432, "b2_saved_plan_size")
+    verify_snapshot_copy(path, digest(plan["sha256"]), size)
+    show_path = path.parent.parent / "capture" / stage / "show_plan.stdout"
+    info = show_path.lstat()
+    require(
+        stat.S_ISREG(info.st_mode)
+        and info.st_nlink == 1
+        and info.st_uid == os.getuid()
+        and info.st_mode & 0o777 == 0o600
+        and 0 < info.st_size <= 8388608,
+        "b2_saved_show_original",
+    )
+    verify_snapshot_copy(show_path, digest(plan["show_sha256"]), info.st_size)
+    plan["consumed"] = True
+    return plan
+
+
+def b2_read_plan_document(
+    raw: JSON,
+    case: str,
+    stage: str,
+    certificate: str,
+    ca_certificate: str,
+    canaries: dict[str, str],
+    previous_resource: Record,
+    baseline: Record,
+    domain: str,
+) -> Record:
+    """Bind complete N/R/E JSON to before/after state and exact configured inputs."""
+    from contract import B2_CASES, B2_STAGES, choice
+
+    choice(case, B2_CASES)
+    choice(stage, B2_STAGES[case][1:])
+    previous_stage = B2_STAGES[case][B2_STAGES[case].index(stage) - 1]
+    previous_values = b2_attributes(
+        previous_resource.get("values"),
+        case,
+        previous_stage,
+        certificate,
+        ca_certificate,
+        canaries,
+        baseline,
+    )
+    document = b2_plan_envelope(raw, case, ca_certificate, canaries, domain)
+    resource = b2_state_document(
+        document.get("prior_state"),
+        case,
+        stage,
+        certificate,
+        ca_certificate,
+        canaries,
+        baseline,
+    )
+    require(
+        integer(resource.get("schema_version"))
+        == integer(previous_resource.get("schema_version")),
+        "b2_read_plan_schema_version",
+    )
+    b2_configuration_document(
+        document.get("configuration"), integer(resource["schema_version"])
+    )
+    current_values = mapping(resource.get("values"))
+    before_sensitive = mapping(previous_resource.get("sensitive_values"))
+    after_sensitive = mapping(resource.get("sensitive_values"))
+    expected_sensitive = dict(before_sensitive)
+    if stage == "N":
+        before_jwt = sequence(before_sensitive.get("jwt_configuration"))
+        after_jwt = sequence(after_sensitive.get("jwt_configuration"))
+        require(
+            "client_metadata" not in before_sensitive
+            and after_sensitive.get("client_metadata") == {}
+            and len(before_jwt) == len(after_jwt) == 1
+            and "scopes" not in mapping(before_jwt[0])
+            and mapping(after_jwt[0]).get("scopes") == {},
+            "b2_empty_map_sensitivity_transition",
+        )
+        expected_sensitive["client_metadata"] = {}
+        expected_sensitive["jwt_configuration"] = [
+            {**mapping(before_jwt[0]), "scopes": {}}
+        ]
+    for sensitive_field in ("signing_keys", "encryption_key"):
+        if sensitive_field in after_sensitive:
+            expected_sensitive[sensitive_field] = after_sensitive[sensitive_field]
+        else:
+            expected_sensitive.pop(sensitive_field, None)
+    require(
+        encode(expected_sensitive) == encode(after_sensitive),
+        "b2_non_key_material_sensitivity_delta",
+    )
+    drift = sequence(document.get("resource_drift", []))
+    require(len(drift) <= 1, "b2_read_plan_drift_count")
+    unchanged_refresh = stage == "R" and case in ("B2P", "B2H")
+    require(not unchanged_refresh or not drift, "b2_unchanged_refresh_drift")
+    if drift:
+        change = mapping(
+            drift[0], ("address", "mode", "type", "name", "provider_name", "change")
+        )
+        require(
+            all(
+                change[key] == resource[key]
+                for key in (
+                    "address",
+                    "mode",
+                    "type",
+                    "name",
+                    "provider_name",
+                )
+            ),
+            "b2_drift_resource_identity",
+        )
+        detail = mapping(
+            change["change"],
+            (
+                "actions",
+                "before",
+                "after",
+                "after_unknown",
+                "before_sensitive",
+                "after_sensitive",
+            ),
+        )
+        require(
+            detail["actions"] == ["update"]
+            and detail["after_unknown"] == {}
+            and encode(detail["before"]) == encode(previous_values)
+            and encode(detail["after"]) == encode(current_values)
+            and encode(detail["before_sensitive"]) == encode(before_sensitive)
+            and encode(detail["after_sensitive"]) == encode(after_sensitive),
+            "b2_exact_field_drift",
+        )
+    else:
+        require(
+            encode(previous_values) == encode(current_values)
+            and encode(before_sensitive) == encode(after_sensitive),
+            "b2_missing_field_drift",
+        )
+    planned = mapping(document.get("planned_values"))
+    require(
+        set(planned) <= {"outputs", "root_module"} and planned.get("outputs", {}) == {},
+        "b2_read_plan_outputs",
+    )
+    changes = sequence(document.get("resource_changes", []))
+    if stage in ("R", "E"):
+        require(
+            not changes and planned.get("root_module") == {},
+            "b2_refresh_only_planned_actions",
+        )
+    else:
+        root = mapping(planned.get("root_module"), ("resources",))
+        planned_resources = sequence(root["resources"])
+        require(
+            len(planned_resources) == len(changes) == 1,
+            "b2_normal_plan_resource_count",
+        )
+        planned_resource = mapping(planned_resources[0])
+        require(
+            encode(planned_resource) == encode(resource),
+            "b2_normal_plan_refreshed_values",
+        )
+        change = mapping(
+            changes[0], ("address", "mode", "type", "name", "provider_name", "change")
+        )
+        require(
+            all(
+                change[key] == resource[key]
+                for key in (
+                    "address",
+                    "mode",
+                    "type",
+                    "name",
+                    "provider_name",
+                )
+            ),
+            "b2_normal_plan_resource_identity",
+        )
+        detail = mapping(
+            change["change"],
+            (
+                "actions",
+                "before",
+                "after",
+                "after_unknown",
+                "before_sensitive",
+                "after_sensitive",
+            ),
+        )
+        require(
+            detail["actions"] == ["no-op"]
+            and detail["after_unknown"] == {}
+            and encode(detail["before"]) == encode(current_values)
+            and encode(detail["after"]) == encode(current_values)
+            and encode(detail["before_sensitive"]) == encode(after_sensitive)
+            and encode(detail["after_sensitive"]) == encode(after_sensitive),
+            "b2_normal_plan_noop_only",
+        )
+    return resource
+
+
+def b2_state_transition(
+    before: bytes | None,
+    after: bytes | None,
+    before_backup: bytes | None,
+    after_backup: bytes | None,
+    command: str,
+) -> None:
+    """Bind actual current/backup generations without inventing serial values."""
+    from contract import B2_COMMANDS
+
+    require(
+        command in {row.command for row in B2_COMMANDS},
+        "b2_state_transition_command",
+    )
+    if command != "apply":
+        require(
+            after == before and after_backup == before_backup,
+            "b2_read_command_state_write",
+        )
+        return
+    require(after is not None, "b2_apply_state_missing")
+    assert after is not None
+    current = mapping(strict_json(after))
+    current_serial = integer(current.get("serial"))
+    require(bool(string(current.get("lineage"))), "b2_apply_lineage_missing")
+    if before is None:
+        require(
+            before_backup is None and after_backup is None,
+            "b2_bootstrap_backup_identity",
+        )
+        return
+    previous = mapping(strict_json(before))
+    require(
+        current["lineage"] == previous.get("lineage"),
+        "b2_apply_lineage_changed",
+    )
+    previous_serial = integer(previous.get("serial"))
+    expected = dict(previous)
+    expected["serial"] = current_serial
+    if encode(expected) == encode(current):
+        require(
+            current_serial == previous_serial
+            and after == before
+            and after_backup == before_backup,
+            "b2_no_change_state_generation",
+        )
+    else:
+        require(
+            current_serial == previous_serial + 1 and after_backup == before,
+            "b2_changed_state_backup_generation",
+        )
+
+
 def validate_lifecycle_drift(raw: JSON, stage: str) -> None:
-    """Keep the historical LC2-only normalization boundary."""
+    """Preserve the historical LC2-only normalization boundary."""
     _validate_collection_drift(raw, stage == "LC2")
 
 
@@ -1693,8 +5029,13 @@ def _credential_state_document(raw: bytes, marker: int) -> None:
             )
 
 
-def verify_input_inventory(root: Path, declared: Record) -> list[JSON]:
-    """Verify all declared original inputs without treating them as omission results."""
+def verify_input_inventory(
+    root: Path,
+    declared: Record,
+    *,
+    retained_artifacts: dict[str, Record] | None = None,
+) -> list[JSON]:
+    """Verify declared original identities and retain a completed physical prefix."""
     from contract import digest, relative_path
 
     require(root.is_dir() and not root.is_symlink(), "input_root")
@@ -1740,6 +5081,8 @@ def verify_input_inventory(root: Path, declared: Record) -> list[JSON]:
                 "completeness": "complete",
             }
         )
+        if retained_artifacts is not None:
+            retained_artifacts[path.absolute().as_posix()] = mapping(metadata[-1])
     return metadata
 
 
