@@ -29,6 +29,75 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G17AE — B2 Client Key-Material Persistence Hazard Proof
+
+[Implementation, source identities and complete acceptance record](../../infrastructure/auth0_synthetic_proof/README.md).
+[Unchanged34-row register and full roadmap](../phase_6g_g17ad_auth0_b2_client_key_material_persistence_exact_contract_freeze.md).
+
+2026-09-09. Approved bounded implementation/native slice delivered by direct
+fast-forward, including explicitly approved contract/admission corrections and
+distinct additional native runs. Supplied independent G17AD documentation
+closure accepted within its documentation scope; independent G17AE post-delivery
+closure/readiness review remains pending.
+
+M: **82a78b5bbeec530864e7a7b0a9cba035d3617438**.
+Title: `feat: add Phase 6G-G17AE B2 key-material proof`.
+Tree: `ee335f45b4a0262e851edace491073433e88daaf`.
+Sole parent / B: `00d4d6a45c1ab3cc9b472a182e0c76142969c2e4`.
+Exactly11 material paths,9 modified/2 added,+22763/-455, all100644.
+Non-material blobs/modes and four old HCL/locks preserved; new lock identical.
+First main-only push and native/direct/GitHub SHA/title/tree/parent readback
+completed at M, ahead/behind0/0 and clean task/primary worktrees. Local feature
+stays at M. An outer pending-session status mistake was resolved by waiting on
+the same successful push/readback session; no repeat push or transport repair.
+
+The ninth native run `run-cce14cb3004fd7877c2849ce` used repair-8 once,
+exits0/0,647.177 launcher seconds. Full canonical247 tests PASS in1514.559
+seconds, all8 format/lint/strict-mypy PASS, all original mandatory scale and
+failure matrices PASS. New exact-token and incomplete-snapshot fixtures passed
+before expanded negatives; full12000-file early-deadline failure retention
+remains invalid/quarantined without a summary-row overflow.
+
+All190 commands complete, including110 B2 commands/17 stages/22 responses/
+five effects. Q+LC+one C5C provide bounded compatibility. B2M/P/C
+normal_complete; B2S/H hazard_control_complete with forbidden/omission-fail
+and control-pass. Whole counts62/34/4/16/0/0/229;176 manifests/704 windows/
+8379 copy bindings;10572 files/291747973 bytes;2430 summary artifact rows;
+combined61213/nonartifact19903 nodes. All2866 HS/HE findings and exact origins
+validate, no unexpected persistence;16 owned families dead/reaped. Closed
+run/summary/terminal/final manifest and external verified_complete/
+hazards_excluded settlement pass, outstanding reservation zero and no pending
+ledger; external completion.reserved keeps its original admission binding.
+Native dimensions are not the larger offline scale fixture counts.
+
+All eight failed admissions remain retained, quarantined and non-reusable.
+Their separate primary/finalization causes remain in README, including eighth
+canonical deadline and independent summary-row overflow after completed commands.
+No test failure, passive check or wrapper status issue is counted as another
+native run. Executed source manifest
+`b4c4b61a4661043de7e970985cb2d585b2c0c46c2d2688aaafb45553a06e2e76`;
+all14 non-README execution files match M. Executed and final outcome-only README
+hashes differ explicitly and are recorded in handoff/README. Final manifest
+`a2dd7de8805da65a80a98e727c741bf3cf068e0f94853c5ed27dd73a61b54047`.
+
+Product stays filesystem30/30; database/authentication foundations untouched.
+Unchanged G17AD Sections10–12 and G17AB Sections11–13 preserve every remaining
+proof/L3/L4/W3–W8/Resend/backend/custody/BFF/React/data/lifecycle/migration/
+source/hosting owner, Model H tier, dependency, Gate1–6 and inherited estimate.
+Full B2 and complete L3/L4 are not closed. Mandatory future source acceptance,
+security/rotation/restore and Gate2 participants are not downgraded.
+All product/backend/frontend/build/real-PG/Windows/browser/200%/native-download/
+live/hosted/Gate2 work is **OMITTED — NOT PASSED**; historical policy-blocked
+work stays **BLOCKED — NOT PASSED**. Private originals retain the existing
+custodian/permission/retention contract without upload or deletion. Bubblewrap
+remains affected and qualified only for the exact bounded mount topology.
+Fixed v0.9 annotated/peeled identities and latest Release370723421 metadata/
+zero assets are unchanged. No feature push, PR, tag, Release or successor work.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+Earlier unapproved/pending statements below are historical at their checkpoints.
+
 ## Phase 6G-G17AD — B2 Client Signing/Encryption Field Persistence Hazard Exact Contract Freeze
 
 [Exact B2 contract and current remaining responsibilities](../phase_6g_g17ad_auth0_b2_client_key_material_persistence_exact_contract_freeze.md).

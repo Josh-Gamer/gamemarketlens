@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-09-08
+Last updated: 2026-09-09
 
 ## Authority and repository baseline
 
@@ -9,6 +9,109 @@ Repository: [Josh-Gamer/game-market-intelligence-agent](https://github.com/Josh-
 Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
+
+## Phase 6G-G17AE — B2 Client Key-Material Persistence Hazard Proof
+
+[Implementation, exact acceptance and all nine native attempts](infrastructure/auth0_synthetic_proof/README.md).
+[Unchanged complete remaining register and roadmap](docs/phase_6g_g17ad_auth0_b2_client_key_material_persistence_exact_contract_freeze.md).
+
+2026-09-09. Approved bounded implementation and synthetic native acceptance
+delivered by direct fast-forward. The user also approved source-based contract/
+admission corrections and further distinct native runs. Supplied independent
+G17AD documentation closure is accepted within its documentation scope.
+G17AE independent post-delivery closure/readiness review remains pending.
+
+Material M: **82a78b5bbeec530864e7a7b0a9cba035d3617438**.
+Title: `feat: add Phase 6G-G17AE B2 key-material proof`.
+Tree: `ee335f45b4a0262e851edace491073433e88daaf`.
+Sole parent / B: `00d4d6a45c1ab3cc9b472a182e0c76142969c2e4`.
+Exactly11 material paths, nine modified/two added, +22763/-455, all100644.
+All non-material blobs/modes and four old HCL/locks are unchanged; the new lock
+is byte-identical. No product, migration, dependency or Environment change.
+
+First main-only push and native/direct/GitHub readback completed at M.
+SHA/title/tree/sole-parent agree; main/origin/main/FETCH_HEAD match with
+ahead/behind0/0. Task and actual primary worktrees are clean at that checkpoint;
+the local-only feature remains at M. Registered worktrees:34, with31 Windows
+statuses checked and only authorized task changes before commit; three
+historical WSL statuses remain user-waived. No proxy, ACL or platform mutation.
+One outer wrapper misclassified a still-running readback as failure; the same
+session finished with exit0. The successful first push was not repeated.
+
+Frozen v174 canonical regression:247 methods PASS in1514.559 seconds, including
+the original mandatory12000-file/9500-binding/176-manifest/704-window/190-admission/
+16-family and1200-independent-negative-row scale models. All eight Python
+owners pass format/lint/strict typing. Native ninth run
+`run-cce14cb3004fd7877c2849ce`, separate repair-8 grant, exits0/0,
+647.177 measured launcher seconds. All190 commands,110 B2 commands,17 B2 stages,
+22 B2 responses and five B2 effects pass; compatibility is Q+LC+single C5C.
+B2M/P/C are normal_complete and candidate_admissible; B2S/H are expected
+hazard_control_complete, forbidden, omission-fail/control-pass.
+
+Native whole counts HTTP/TLS/failed-TLS/effects/additional/reconciliation/IPC:
+62/34/4/16/0/0/229. All176 checkpoint manifests,704 producer windows,8379 snapshot
+bindings,10572 regular files/291747973 bytes,3346 directories/nine authenticated
+mirror links, and16 dead/reaped owned families validate. All2866 findings are
+expected HS/HE; no unexpected persistence is accepted. Summary2430 rows,
+combined61213/nonartifact19903 nodes. Native sizes are distinct from scale
+fixture dimensions. Closed run/summary/terminal/final-manifest and external
+ledger pass; verified_complete/hazards_excluded, counts complete, no unknown
+budget totals, no pending file, outstanding reservations zero. External
+completion.reserved preserves the initial grant binding. Unobserved client
+attempt/retry/transport internals remain null, not inferred from server counts.
+
+All eight failures remain separately quarantined and non-reusable, with their
+originals and conservative reservations retained. Causes and independent
+finalization defects are recorded in README; native eighth completed commands
+but failed the canonical deadline and separately the failure-summary row cap.
+Exact JSON token binding and explicitly incomplete physical-manifest projection
+resolved that final gap without relaxing limits. No failed run became a pass.
+
+Executed source manifest:
+`b4c4b61a4661043de7e970985cb2d585b2c0c46c2d2688aaafb45553a06e2e76`.
+Executed README:
+`c8dc79515b5ba5242740a5e6090040a6ec059ab78ffa163c04bda005d1b098e2`;
+outcome-only material README:
+`97631da8cb4d8c0c11ef06a8817bd701c62d9147dc5419cd0d56aa428043308d`.
+All14 other executed source/test/fixture files remain byte-identical.
+Final manifest:
+`a2dd7de8805da65a80a98e727c741bf3cf068e0f94853c5ed27dd73a61b54047`.
+Private custody/retention stays with Josh-Gamer,0600 files/0700 directories,
+seven days after independent review subject to explicit extensions; no upload
+or deletion. Bubblewrap0.11.0 remains affected and accepted only within the
+fresh qualified fixed-mount topology; no patched-binary claim.
+
+Product remains filesystem-backed30/30; uncomposed authentication/database
+foundations and the complete G17AD Sections10–12/G17AB Sections11–13 register,
+owners, tiers, gates and estimates remain unchanged. Remaining work includes
+strict P0 client observation, Proof-P1/P2 and full L3; independent L4 custody;
+W3/account/legal/Resend/backend decisions; W4–W8 and6a before BFF freeze,
+then BFF/React/6b; AuthDB-4/operator MFA/lifecycle; owner-bound PG report/project
+persistence, migration/rollback/export/delete; independently accepted new sources;
+and hosting/security/backup/restore. L4 is not a circular prerequisite to synthetic
+L3, and design/data/source/hosting work may follow their separate dependencies.
+
+Model H Minimum still requires account/BFF/React/operator/data/lifecycle/
+migration/export-delete/quota/audit/hosted security and recovery plus at least
+one accepted new source. Preferred retains all three separately accepted sources.
+Gate1 remains Mixed/Narrow; Gate2 remains mandatory/unapproved/unstarted,
+at least3 non-developer participants and4 games; Gates3–6 remain separately
+gated. Inherited estimates remain Gross34–61/41–72, Critical14–24/16–27,
+Parallel20–37/25–45, Authentication9–14/11–17, AuthDB-4 4–7, and Data11–18
+before hosted recovery/13–22 including recovery; do not sum overlapping views
+or reduce the database countdown for this proof slice.
+
+Product backend/fullpytest/CLI, frontend/WebExtension/build, real PostgreSQL,
+Windows G17Y, browser/200%/native-download, live providers, hosted and Gate2:
+**OMITTED — NOT PASSED**. Historical policy-blocked work remains
+**BLOCKED — NOT PASSED**, not replayed. Fixed v0.9 annotated/peeled objects and
+latest published non-prerelease Release370723421 with zero assets remain
+unchanged. No feature push, PR, tag, Release, successor phase or prompt.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+The following G17AD and earlier pending/unapproved statements are historical
+and superseded only by this bounded G17AE acceptance and the supplied closure.
 
 ## Phase 6G-G17AD — B2 Client Signing/Encryption Field Persistence Hazard Exact Contract Freeze
 
