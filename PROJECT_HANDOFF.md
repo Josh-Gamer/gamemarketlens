@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-09-09
+Last updated: 2026-09-10
 
 ## Authority and repository baseline
 
@@ -9,6 +9,100 @@ Repository: [Josh-Gamer/game-market-intelligence-agent](https://github.com/Josh-
 Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
+
+## Phase 6G-G17AG — B2 Configured Encryption-Key Removal Proof
+
+[Implementation, all five native results, exact identities and complete remaining roadmap](infrastructure/auth0_synthetic_proof/README.md).
+
+2026-09-10. Approved bounded synthetic implementation is delivered by material M
+and its first main-only push/readback. The supplied independent G17AF review was
+conditional on four cardinality corrections, not an unconditional clean Pass.
+Those exact corrections are response15/state11/finding13/terminal14. Subsequent
+explicit user amendments authorize only raw/API null versus exact U/V engine {},
+U serial=N+2 with exact N backup, and the AGENTS bounded Windows-contention rule.
+Explicit-empty configuration, arbitrary serial increments and wider B2 remain
+excluded. Independent G17AG post-delivery closure/readiness review is pending.
+
+Material M: **b880e869c5adc2b1676d5e2ce0e6bfa1dde2ce95**.
+Title: `feat: add Phase 6G-G17AG configured-key removal proof`.
+Tree: `c79615a17e0b160af7618938cbbcb4566d6f5c1a`.
+Sole parent / B: `b03637da8f26d8a374f1534c43ef1f2b05b10ccc`.
+Exactly11 existing modified material paths, +12540/-1206, all100644:
+nine proof owners, AF contract and the explicitly added AGENTS rule amendment.
+All810 other existing blobs/modes, six fixtures/locks and physical15-file proof
+inventory are preserved. Product/config/dependencies/Environment/CI/migrations
+are unchanged. No new proof owner or separate governance/correction commit.
+
+Original AF blob `e224967003d898e2b364d0f1e853ce9455680d45` reconstructs
+exactly from four numeric, nine engine and one serial substitutions. Effective
+AF blob `a015552fcd7909d11ee3672b9182265bcfcc2a93`, SHA256
+`2b7e1978e0f62efbf99eee95e46551069cac0ef8271f3460645411eedd32f67f`.
+AGENTS blob `f399f9e5d0f826d4d830b3348e86acbe797c1a5b` (+37/-4) permits only
+verified identical text-write recovery for confirmed contention, never native/
+test/grant retries, access-denial or tool-policy bypass. Both recovered
+mapped-file incidents and all development failures remain in the README.
+
+Fifth fresh grant completed run `run-20cee3333042ec6d3d2d58ca`, public/launcher
+exit0/0,572.312762 seconds: proof_complete_hazards_excluded. All130 admissions
+(129 Terraform plus Q0) completed through Q+LC+single C5C+B2UP+B2UH. Each new
+chain has25 commands/eight responses/three durable effects; epochs0/0/1/1,
+serials1/2/4/4, exact B/N backups and byte-identical U/V current state.
+B2UP normal_complete/candidate_admissible; B2UH hazard_control_complete/forbidden.
+All2270 HE findings are expected historical/configured origins; T/G and
+unexpected persistence remain excluded. Full B2/L3/L4/real Auth0 are not closed.
+
+Whole HTTP/TLS/failed-TLS/effects/additional/reconciliation/IPC=56/27/4/17/0/0/157.
+All113 manifests/452 producer windows,8100 artifact-binding rows,7434 regular
+files/209137215 bytes,2215 directories/six authenticated mirror links and13
+dead/reaped families validate. Summary1700 artifact rows/combined43531 nodes.
+Same-evidence readback revalidated closed records, all physical hashes,16 raw
+responses/six receipts/eight states, source identities and external settlement.
+The ledger is verified_complete/hazards_excluded, unblocked, counts complete,
+no pending file, zero outstanding reservation; conservative consumption equals
+observed. Immutable completion retains154/192/56/17/48/0/792 admission binding.
+Attempted/retry/redirect internals stay unknown. Earlier runs1/2 Invalid and3/4
+Valid Fail remain quarantined with full non-reusable reservations; none is
+relabeled by the fifth Pass. No sixth grant or admission was started.
+
+Current amended-byte gates: unit-79 ten methods/94.597s, unit-80 twelve/0.462s,
+Ruff format/lint and strict mypy static-16, full fifth native and readback PASS.
+Full regression is **OMITTED BY USER — NOT PASSED**; historical305/306-method
+passes and old/new scale evidence retain their original source provenance.
+Product pytest/CLI/frontend/extension/build, DB/Alembic, WindowsG17Y, browser/
+200%/download, live provider/hosted/Gate2 are **OMITTED — NOT PASSED**.
+Historical policy-blocked activities remain **BLOCKED — NOT PASSED**.
+Reporting-helper shape/argument errors were corrected read-only and recorded.
+
+Fifth executed README SHA256:
+`cfcbe041063b8f4456355dd22c0ce3cb894fe8b6b0d844cd48d3212d555ed834` (229540 bytes).
+Post-result README blob `f5863668e2b97675036e9adbbdd5ca38214501f0`,
+SHA256 `a85d2828fcfbaa89219c373d55610b87c407db1dd1f8fedd7982de55a0d69e29`
+(239615 bytes). Other14 proof files and AF retain exact execution bytes.
+All five stages/four failed ledgers remain frozen. Josh-Gamer retains new
+private evidence under the approved seven-days-after-independent-review custody.
+
+First push used only `git push --no-follow-tags origin refs/heads/main:refs/heads/main`.
+Native main/origin/main/FETCH_HEAD/direct remote and GitHub agreed on M full
+SHA/title/tree/sole parent, ahead/behind0/0 and clean task/actual primary.
+Preflight:36 registered worktrees/33 Windows statuses; three historical WSL
+statuses remain explicitly unverified. No network recovery/config mutation.
+The local-only feature stays M. This correction edits only handoff/history
+after first readback; its own SHA and second-push result belong to final readback.
+Fixed v0.9 annotated/peeled tags and Release370723421 remain unchanged.
+
+Product remains filesystem30/30, DBg16v0011 and accepted foundations uncomposed.
+The linked complete34-row register preserves remaining B2/P1/P2, independent
+L3/L4, W3/Resend/backend custody, W4–W8/6a before separate BFF/React/6b,
+AuthDB-4/operator/lifecycle/audit/quota, PG report/project/migration/rollback/
+export-delete, three individually gated sources and hosted security/recovery.
+Model H Minimum/Preferred/Post-v1.0 tiers, Gates1–6 and inherited estimates are
+unchanged. Gate2 is mandatory/unapproved/unstarted, >=3 non-developers/>=4 games.
+No successor phase, successor prompt, remote feature, PR, tag or Release starts.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+Stop at bounded G17AG delivery, awaiting independent post-delivery review.
+Earlier preparation and pending-implementation statements are historical.
 
 ## Phase 6G-G17AF — B2 Configured Encryption-Key Removal and Update Exact Contract Freeze
 

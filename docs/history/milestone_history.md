@@ -29,6 +29,85 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G17AG — B2 Configured Encryption-Key Removal Proof
+
+[Complete implementation, five-grant provenance and remaining register](../../infrastructure/auth0_synthetic_proof/README.md).
+
+2026-09-10. Approved bounded synthetic material delivery, direct fast-forward.
+M: **b880e869c5adc2b1676d5e2ce0e6bfa1dde2ce95**.
+Title: `feat: add Phase 6G-G17AG configured-key removal proof`.
+Tree: `c79615a17e0b160af7618938cbbcb4566d6f5c1a`.
+Sole parent / B: `b03637da8f26d8a374f1534c43ef1f2b05b10ccc`.
+Exactly11 existing modified paths, +12540/-1206, all100644. Nine proof owners
+plus AF and explicitly approved AGENTS; all810 non-material blobs/modes and six
+fixtures/locks unchanged. Fifteen physical proof sources; no product or
+configuration composition, added/deleted/renamed file or separate correction M.
+
+The supplied G17AF review required response15/state11/finding13/terminal14.
+Original AF blob e224967003d898e2b364d0f1e853ce9455680d45 is preserved as provenance.
+Four numeric, nine explicitly approved engine-representation and one approved U
+serial substitution produce blob a015552fcd7909d11ee3672b9182265bcfcc2a93,
+SHA256 2b7e1978e0f62efbf99eee95e46551069cac0ef8271f3460645411eedd32f67f.
+Raw/API configuration remains null; U/V engine is exactly {}; U=N+2, backup=N,
+lineage stable, N+1/V unchanged. No explicit-empty configuration or arbitrary
+increment acceptance. AGENTS contention amendment is +37/-4, blob
+f399f9e5d0f826d4d830b3348e86acbe797c1a5b; two successful identical-write
+recoveries retain OS evidence and do not grant native/test retries.
+
+Five separately approved new-grant admissions retain distinct frozen sources:
+1 Invalid/193.634480s/Q1_output native_deadline; 2 Invalid/139.329339s/
+LC4_apply input_lifecycle_command_path plus state_version finalization;
+3 Valid Fail/388.996680s/U02 engine-null assumption; 4 Valid Fail/383.568016s/
+U03 serial increment assumption; 5 bounded Pass/572.312762s.
+Earlier four full reservations remain quarantined and non-reusable. Fifth run
+run-20cee3333042ec6d3d2d58ca exits0/0, all130 admissions complete and known:
+Q0/Q2/Q1/LC/C5C/B2UP/B2UH=1/10/10/34/25/25/25. Each new chain has25 commands,
+eight responses/three receipts, B/N/U/V serials1/2/4/4 and epochs0/0/1/1.
+B2UP is candidate_admissible; B2UH control passes while operation stays forbidden.
+All2270 findings are expected HE; historical origins remain detectable.
+
+Measured56/27/4/17/0/0/157 HTTP/TLS/failed-TLS/effects/additional/reconciliation/IPC,
+113 manifests/452 windows,8100 binding rows,7434 regular files/209137215 bytes,
+2215 directories/six exact mirror links,1700 summary rows/43531 combined nodes
+and13 dead/reaped families passed same-evidence hash/record/raw-state/response
+readback. Fifth ledger verified_complete/hazards_excluded, complete counts,
+zero outstanding reservation, actual conservative consumption, no pending file.
+Immutable completion retains the original154/192/56/17/48/0/792 reservation.
+Client-internal attempted/retry/redirect counters remain unobserved.
+
+Current acceptance: ten unit-79 methods/94.597s, twelve unit-80/0.462s,
+static-16 format/lint/strict typing, fifth full native and original readback.
+Full regression **OMITTED BY USER — NOT PASSED**; earlier305/306 full passes
+and old/new scale evidence keep historical source identities. Other product/
+DB/browser/live/hosted/Gate2 gates **OMITTED — NOT PASSED**; historical
+policy-blocked gates **BLOCKED — NOT PASSED**. Recovered Windows contention
+and corrected read-only reporting-helper failures are recorded, not erased.
+
+Executed README229540 bytes, SHA256
+cfcbe041063b8f4456355dd22c0ce3cb894fe8b6b0d844cd48d3212d555ed834.
+Post-result README239615 bytes, blob f5863668e2b97675036e9adbbdd5ca38214501f0,
+SHA256 a85d2828fcfbaa89219c373d55610b87c407db1dd1f8fedd7982de55a0d69e29.
+Other14 proof files/effective AF keep native bytes; all five source stages and
+four failed ledgers remain frozen under approved custody, with no upload/deletion.
+
+First main-only push and native/direct/GitHub full M identity readback passed;
+main/origin/main/FETCH_HEAD agree,0/0, clean task/actual primary, local feature M.
+This two-file status correction follows first readback; final second-push
+identity is not predicted here. Fresh preflight36 worktrees/33 Windows statuses,
+three narrow historical WSL exceptions still unverified. Fixed v0.9 tag/Release
+unchanged. No transport recovery, configuration change, remote feature or PR.
+
+Finite configured-to-null proof is complete with hazards excluded; independent
+G17AG closure/readiness review remains pending. Full B2/P2/L3/L4/real Auth0/
+hosted remain unaccepted. Product filesystem30/30 and DBg16v0011 foundations
+stay uncomposed. The linked34-row register retains W3/custody/Resend/backend,
+W4–W8/6a before BFF/React/6b, AuthDB-4/operator/data/migration/export-delete,
+separately gated sources and hosted recovery, Model H tiers, Gates1–6 and
+unchanged non-additive estimates. Gate2 still needs>=3 non-developers/>=4 games.
+No successor phase or successor prompt is started.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
 ## Phase 6G-G17AF — B2 Configured Encryption-Key Removal and Update Exact Contract Freeze
 
 [Exact contract, supplied closure and complete remaining roadmap](../phase_6g_g17af_auth0_b2_configured_encryption_key_removal_update_exact_contract_freeze.md).
