@@ -1811,3 +1811,45 @@ real custody, W3/Resend/backend/W4–W8/BFF/React, complete product register/tie
 roadmap/Gates1–6 and unchanged estimates retain their owners. The thirteen proof
 files including README remain unchanged; no fixture, grant, private evidence,
 resource action, successor phase or execution authority is created.
+
+## 15. Later G17AE bounded closure and G17AF configured-removal relationship
+
+[G17AF](phase_6g_g17af_auth0_b2_configured_encryption_key_removal_update_exact_contract_freeze.md)
+is the sole new configured-removal exact-contract authority. It records the
+supplied independent bounded G17AE source/contract review Pass and direct
+B -> M -> S delivery, not a fresh test/native/private-original/platform review.
+The unchanged [proof README](../infrastructure/auth0_synthetic_proof/README.md)
+retains approved implementation corrections and all nine independent source-bound
+admissions: eight quarantined grants, seventh complete negative, eighth190
+commands with failed canonical finalization and failure publication, ninth Pass.
+The historical247 tests/1514.559s, native647.177s, final62/34/4/16/0/0/229,
+10572files/291747973bytes and2866 expected findings belong only to that final
+source/grant/evidence identity. No old credit, private root or execution is revived.
+
+The five accepted B2 read/refresh chains hold configuration fixed and do not
+prove configured-value update. G17AF selects fresh B2UP public control and B2UH
+forbidden configured-hazard control, each B/N/U/V, nonempty -> null. Each25-command
+chain reaches nullable PATCH then typed PATCH then full Read, eight fixed
+requests/three distinct durable commits, two immutable config epochs, current
+null plus retained old plan/prior/backup/history. The typed no-op receipt still
+counts. HE control completion is forbidden-path evidence, not omission Pass;
+current removal is not historical erasure. Nonempty -> {} shares only the
+nullable predicate and remains a distinct typed-wire/state responsibility.
+
+G17AF freezes closed schemas/owners, one Scanner and occurrence/origin binding,
+ALL physical copies, exact saved-plan generation admission, bounded compatibility,
+whole-record/old247-semantics acceptance, independent future capacities and
+non-reusable settlement. It implements no proof/fixture/grant/native or provider
+resource. It is ready for separate implementation approval subject to independent
+G17AF closure/readiness review and unexecuted platform/native/operation/hazard/
+evidence gates. No same-scope refreeze is required merely for absent native data.
+
+Every original byte and all34 Master rows, ALL, result taxonomy, strict-P0 versus
+selected P0-BB distinction, L1–L4, budgets, other owners and hazards remain.
+B2 empty/replacement/PKCS7/shape/combinations, C6/D/E/A2/F/P2 and stronger observer
+claims are not closed. Full L3 still needs applicable dispositions/admitted paths/
+exclusions/surface review; L4 stays independent. G17AF retains G17AD/G17AB's full
+Model H tiers, W3–W8/6a -> separate BFF/React/6b, data/lifecycle/migration/export/
+delete, selected-source method/legal/runtime/live sequence, hosting/recovery,
+Gates1–6 and unchanged estimates. Product remains filesystem30/30, DB head
+g16v0011 and accepted foundations uncomposed; no successor work is started.

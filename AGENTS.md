@@ -3459,3 +3459,33 @@ auth/data foundations. No runtime, fixture, credential/resource, private grant,
 native admission or successor implementation phase starts. Every preceding byte,
 contributor/tool/proportional rule, historical waiver and cleanup disposition is
 preserved; this relationship grants no future execution authority.
+
+## Later Phase 6G-G17AF configured encryption-key removal relationship
+
+[Phase 6G-G17AF](docs/phase_6g_g17af_auth0_b2_configured_encryption_key_removal_update_exact_contract_freeze.md)
+records the supplied independent bounded G17AE source/contract closure Pass,
+including its explicitly approved exact corrections and B -> M -> S delivery.
+The nine historical native admissions retain distinct source/grant/evidence
+identities; first eight remain quarantined, seventh complete negative, eighth
+command-complete with failed finalization/publication, ninth bounded Pass.
+Historical tests/private originals/platform/retention are not rerun or reverified.
+The unchanged proof README remains G17AE's implementation supplement; the five
+accepted read/refresh chains are not full B2, L3/L4 or real-service acceptance.
+
+G17AF is docs-only. It freezes two fresh public/configured-hazard chains,
+nonempty encryption configuration -> null, through ordinary update, nullable
+PATCH, typed PATCH and fresh full Read, with exact two input epochs, commands,
+service commits/current/prior/backup/history, closed schemas, ALL/origins, finite
+budgets/compatibility/full-scale acceptance and nine existing future owners.
+Empty-map update, replacement/shape/PKCS7/combinations and other Master rows stay
+remaining. Hazard control completion never grants omission Pass or production
+admission; current-field removal never claims historical erasure.
+
+The candidate is ready for separate implementation approval, subject to independent
+G17AF closure/readiness review and unexecuted platform/native/operation/hazard/
+evidence acceptance. No future runtime phase, fixture, grant, native execution
+or real resource starts. The complete34-row register, W3–W8/6a before separate
+BFF/React/6b, parallel data/lifecycle/migration/source/hosting owners, Model H tiers,
+Gates1–6 and inherited estimates remain explicit. Product stays filesystem30/30
+with accepted uncomposed foundations and head g16v0011. Every preceding byte,
+contributor/tool/proportional rule, waiver and cleanup disposition is preserved.
