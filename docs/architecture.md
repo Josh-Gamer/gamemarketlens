@@ -3047,25 +3047,36 @@ composition remains future.
 ## G17T selected Auth0 composition graph
 
 [G17T](phase_6g_g17t_auth0_provider_profile_and_hosted_authentication_composition_contract_freeze.md)
-closes G17S as Pass and freezes only the provider-specific hosted-authentication
-contract. The selected target graph is:
+records G17S closure and the provider-specific contract.
+[G17AH](phase_6g_g17ah_v1_release_critical_scope_and_restricted_auth0_provisioning_profile.md)
+now governs release-critical dependencies and the declared
+gmi_v1_restricted_auth0_provisioning_v1 profile:
 
 ```text
-Runtime 1–4 implemented and accepted, uncomposed
-→ G17T Auth0 composition contract frozen
-→ G17U pure direct-module profile implemented, offline-tested, uncomposed
-→ tenant/Application/Connection/Action/email and live convergence future
-→ separate FastAPI BFF contract and runtime future
+accepted Runtime/SessionSvc/G17U/Action interfaces + synthetic configuration
+→ separately approved offline BFF contract/runtime/tests → React
+actual W3 inputs + restricted profile + deployment safety
+→ W4 configuration → W5 readback → W6/W7 real provider-only 6a
+implemented BFF/React + accepted actual target → real browser/session 6b
+production zero-user W8 + applicable W4–W8/6a/6b/data/recovery/Release gates
+→ separately authorized production activation
 ```
 
-P1 reuses the current discovery, authorization, token, JWKS, callback, and
-handoff foundations; A1 decorates only a validated generic authorization result;
-C1 supplies one strict signed Action claim; T1/I1 isolate three tenants and
-require the production custom-domain issuer before the first account; S1/L1/M5
-freeze rotation, local-first logout, and hybrid IaC/readback; D2 keeps BFF work
-downstream. No current FastAPI or application-graph edge imports, constructs,
-calls, or transports Auth0 or Runtime 1–4. Every tenant/BFF edge remains
-unapproved and absent.
+P1/A1/C1/T1/I1/S1/L1/M5 preserve existing protocol, strict Action claim, three
+tenants, permanent production issuer, quiesced rotation, local logout and hybrid
+IaC/readback. D2 permits offline BFF/React before W8; W8 still gates production
+cutover/accounts. Generic proof expansion is paused; incomplete Full L3 retains
+research meaning, not a universal development/release predecessor. Actual
+v1.0 Auth0 Deployment Acceptance retains allowlist, secret/state custody,
+configuration/Action readback, failure/recovery, application security and
+production operations; documentation does not implement enforcement.
+
+G17AH also selects the next owner-isolated PostgreSQL Report History foundation
+under G16A, reusing current g16v0011 metadata/roles/owner UoW/canonical verifier,
+with later atomic publication/latest-five/lineage and application composition.
+G15 tiers, seven families and Gates1–6 are preserved. This is planned work:
+FastAPI remains filesystem-backed 30/30, PostgreSQL/auth foundations remain
+uncomposed, and no current application edge transports Auth0/Runtime1–4.
 
 [G17U](phase_6g_g17u_auth0_provider_profile_runtime_foundation.md) owns only
 `authentication/auth0_profile.py` and its new unit/MockTransport owners. Its

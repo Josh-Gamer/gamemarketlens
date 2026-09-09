@@ -1,7 +1,25 @@
 # Auth0 Synthetic Real-Provider Secret/State Omission Proof — Exact Contract Freeze
 
-Current implementation relationship (2026-09-07): the historical planning
-decisions below remain their original records. P0-BB subsequently shipped in
+Current release applicability (2026-09-10):
+[G17AH](phase_6g_g17ah_v1_release_critical_scope_and_restricted_auth0_provisioning_profile.md)
+is the sole current release-critical rebaseline authority. Generic proof
+expansion is paused; Full L3/Proof-P1/P2 remain incomplete research assurances.
+The original 34 rows, L1–L4, ALL, strict-P0 unknown internals and historical
+results are preserved. This Master and the unchanged bound proof README retain
+program completeness requirements, not universal v1.0 release prerequisites.
+Actual adopted resources/fields/operations require v1.0 Auth0 Deployment
+Acceptance. The restricted profile is declared, not implemented enforcement.
+
+G17AG delivery/bounded records are accepted with final full regression
+OMITTED BY USER — NOT PASSED, not unconditional security Pass. Actual custody,
+permissions, failure/recovery and application acceptance remain Minimum.
+W8 gates production activation; accepted interfaces/synthetic config allow
+separately approved offline BFF/React before tenant convergence. Current
+dispositions and unique work packages are in G17AH, not a second matrix here.
+Inherited estimates are historical/not recalculated.
+
+Historical implementation relationship (2026-09-07): the planning decisions
+below retain their original time-scoped records. P0-BB subsequently shipped in
 `ebab75e9d59e841ae1b6941aa5fa08fb22054d24`, followed by status
 `707699b9d8b96a20781926b1c558c34499f0558d`. The separately approved
 **P0-BB Bounded Closure Correction — Crash-Safe Budget Admission and Persistent
@@ -952,10 +970,12 @@ operation-fixture and file approval. P2 may design in parallel with P1 after
 the shared capture schema is fixed; execution needs accepted P0-BB, full
 scanner coverage and its own protocol/fault/observation approval. Neither
 inherits an unknown-client exemption. P1/P2 exit requires all their rows,
-excluded hazards and no unresolved Invalid gate. L4 independently requires
-full L3 disposition and actual business/resource/custody/backend/credential
-permissions. This decomposition changes no inherited estimate and authorizes
-no implementation slices.
+excluded hazards and no unresolved Invalid gate. Within this original research
+program, L4 retains full L3 disposition and actual business/resource/custody/
+backend/credential permissions. G17AH's actual deployment acceptance is a
+distinct gate: it retains actual controls without requiring unused-provider
+research completion. This research decomposition is historical, changes no
+inherited estimate and authorizes no implementation slices.
 
 P2 selects Terraform's built-in **HTTP backend** against a second owned HTTPS
 listener inside the same namespace as a synthetic failure model. TF-BACKEND
@@ -1344,14 +1364,14 @@ ID-token TTL remains a candidate. Local logout is mandatory; optional provider
 logout/back-channel work remains separately gated. Ordinary login, provisioning
 and lifecycle Management audiences, credentials and owners remain separate.
 
-The **whole Auth0 email-provider object under an external owner for Resend**
-remains an independently approved-exception proposal, not an approved exception.
-No Terraform object with an ignored secret field, SMTP substitution, custom-email
-Action, second provider, automatic provider upgrade or encrypted retention can
-replace current complete exclusion. No Resend/account/domain/DNS/template is
-configured here. Actual secret-manager choice, separate login/provisioning/
-lifecycle M2M credentials, backend custody, S1 rotation and real readback/live
-acceptance remain unresolved; no private values are requested by this contract.
+G17AH selects **whole-object external ownership of Auth0's Resend email
+provider** for release planning. Actual account/key/configuration/mail actions,
+named custody, scopes and readback still require separate execution approval.
+No partial Terraform secret field plus unrecorded Dashboard owner, SMTP
+substitution, custom-email Action, second provider, upgrade or encrypted
+retention replaces required secret exclusion. Nothing is configured here.
+Actual secret manager, separate login/provisioning/lifecycle credentials,
+backend custody, S1 rotation and real readback/live acceptance remain unresolved.
 
 ## 9. Remaining-work register, dependencies and gates
 
@@ -1364,10 +1384,10 @@ a field; no omission here relaxes that authority.
 
 | Work owner / retained responsibility | Current state | Hard dependency | M / P / X | Next decision | Required acceptance evidence | Parallel eligibility | Blocking gate | Governing authority |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Proof operator/security: mechanism/platform, packages, full canary/artifact matrix, lifecycle/legacy/read/failure and backend/spill; separate real-credential proof | P0-BB exact contract ready conditionally; original strict P0 remains Outcome C blocked; P0-BB/P1/P2/L4 unexecuted | Separate P0-BB implementation approval and G-PLATFORM/G-PACKAGE/native acceptance; P1/P2 need their own observable-boundary/budget freeze | M complete admitted-path exclusion | Independent post-delivery closure/readiness review of p0_isolated_blackbox_v1; qualified Linux/package/evidence-custody prerequisites before execution | Applicable P0-BB Q0–Q4 then separately scoped full L3 dispositions, exact originals and no unresolved required Invalid; L4 independent | P1/P2 design may overlap; execute after shared and own prerequisites | Secret-bearing W4 | Sections 2–7; G17X Section 5 |
-| Business/provider/security/legal: three tenants/account/team/billing owner, residency/region, mainland-China/HK/global-English reachability, plan/entitlements/cost, permanent issuer/domain/origin/callback/namespace, IDs/settings/TTL/SSO/password/attack/OTP/reset, unowned adoption/exit | W3 values unselected; no real objects | Human business/security/legal ownership | M | Decide actual owners, geography/commercial fit and exact settings; IDs only after approved creation/readback | Approved non-secret decisions, actual entitlements/reachability, source-to-setting and identity readback | W3 research/decisions can parallel synthetic proof | W3 before W4; W8 before BFF freeze | G15; G17T T1/I1; G17V W3/W8; G17X |
-| IaC/email/custody operators: Resend full-object exception; account/DNS/SPF/DKIM/DMARC/From/Reply-To/templates; bounce/complaint/suppression/quota/outage; remote state/locking/least-privilege CI; distinct credentials; S1 quiesce/drain/propagation/canary/rollback; normalizer/key/mutation-epoch cross-worker consistency and rotation/retention/emergency removal | Exception proposed, custody/backend not selected; W4–W5 unstarted | W3, approved exception, complete omission and real credentials/backend approval | M; additional maturity P | Approve exception separately and exact service/custodian/backend identities | Sanitized version/source/full-byte/hash/deployed binding/drift readback; DNS/delivery/rotation/outage and backend access/recovery | Design can parallel proof and hosting; actual operations require all gates | W4 real configuration -> W5 -> W6/W7 | G17X Sections 3–6; G17T S1/M5/D2 |
-| BFF/session transport: disabled or auth0, no-I/O disabled startup, lifespan/cache close/four Session families, initiation/callback/transaction Cookie, Runtime3->4 and session publication/terminal clearing, bounded redirects/headers/errors, CSRF/same-origin/logout/rotation/inventory/revocation, abuse/quota/liveness/readiness/Auth0-outage, exact API/capability arithmetic | Separate freeze/runtime unapproved; 39/39 not frozen | W5, approved W6, W7 6a and W8 zero-user readiness before freeze | M; provider logout P | Freeze exact composition/transport/routes after predecessors | Startup/no-I/O, transaction/session Cookie/CSRF, hostile origin/replay/expiry/outage and exact route/capability tests | Contract preparation only before prerequisites; no composition execution | W9/BFF then 6b | G17T; G17V W6–W9; G16H |
+| Proof operator/security: original 34-row research and actual adopted-path security | Bounded E0–E4 evidence exists with G17AH limits; Full L3 and strict-P0 internal observation incomplete; generic expansion paused | Five-part product-risk justification and separate approval to reopen research; actual deployed path/runner/custody evidence for actual use | M actual security; deferred unused research | Execute no default proof expansion; resolve only concrete deployment gaps | G17AH actual deployment acceptance, with original ALL/validity rules for any reused/executed proof; no deferred-as-pass | Does not block unrelated PG/BFF/product work | Missing actual-path security/custody blocks that operation; unused Full L3 does not | G17AH Sections 4–6; original research Sections 2–7 |
+| Business/provider/security/legal: three tenants/account/team/billing owner, residency/region, mainland-China/HK/global-English reachability, plan/entitlements/cost, permanent issuer/domain/origin/callback/namespace, IDs/settings/TTL/SSO/password/attack/OTP/reset, unowned adoption/exit | W3 values unselected; no real objects | Human business/security/legal ownership | M | Decide actual owners, geography/commercial fit and exact settings; IDs only after approved creation/readback | Approved non-secret decisions, actual entitlements/reachability, source-to-setting and identity readback | W3 research/decisions can parallel synthetic proof | Actual W3 inputs before dependent W4 actions; W8 before production activation, not offline BFF | G15; G17T T1/I1; G17V W3/W8; G17X |
+| IaC/email/custody operators: Resend full-object exception; account/DNS/SPF/DKIM/DMARC/From/Reply-To/templates; bounce/complaint/suppression/quota/outage; remote state/locking/least-privilege CI; distinct credentials; S1 quiesce/drain/propagation/canary/rollback; normalizer/key/mutation-epoch cross-worker consistency and rotation/retention/emergency removal | External whole-object Resend ownership selected; actual custody/backend/configuration unaccepted | W3 actual inputs, restricted profile and actual secret/custody/failure acceptance; separate credentials/backend/action approval | M; additional maturity P | Approve exact service/custodian/backend/action scope and readback, not the already selected ownership direction | Sanitized version/source/full-byte/hash/deployed binding/drift readback; DNS/delivery/rotation/outage and backend access/recovery | Design can parallel proof and hosting; actual operations require all gates | W4 real configuration -> W5 -> W6/W7 | G17X Sections 3–6; G17T S1/M5/D2 |
+| BFF/session transport: disabled/auth0, no-I/O disabled startup, lifespan/cache close/four Session families, initiation/callback/transaction Cookie, Runtime3->4 and definite commit+clean-close publication/terminal clearing, bounded redirects/headers/errors, CSRF/same-origin/logout/rotation/inventory/revocation, abuse/quota/liveness/readiness/outage and exact arithmetic | Separate implementation unapproved; 39/39 not frozen | Accepted service/profile/Action interfaces and synthetic config for offline work; actual target/6a for real integration; W8 for activation | M; provider logout P | Separately approve exact offline contract/runtime/React slices | Startup/no-I/O, Cookie/CSRF, hostile-origin/replay/expiry/outage and exact counts; real6b after composition | Offline implementation/tests may parallel W3–W8 | Actual target + implemented BFF/React before6b; W8 and all release gates before production | G17AH Section7; G17T/G17V; G16H |
 | React account/session UX: signup/signin/verification/recovery/bootstrap/expiry/outage; CSRF recovery/no token persistence; logout/SSO/session controls; registration paused/no oracle; export/delete/grace comprehension; accessibility/focus/200%/Chrome/Edge/native download | Unimplemented user-facing authentication | Accepted BFF/session contract/runtime; lifecycle/export contracts | M; beyond-minimum UX P | Exact account/recovery/session flow contract | Browser/Cookie/CSRF/expiry/outage, no persistence/oracle, focus/accessibility/real 200% and native download | Flow design can parallel; 6b after its BFF exists | Post-BFF 6b and Pre-Gate2 | G17T/G17V W9; G16H |
 | AuthDB-4/operator/lifecycle: authentic events/dedupe/replay/out-of-order; separate M2M; operator enrollment/MFA/fresh step-up/recovery, no public operator registration/impersonation/routine private-report browsing; registration breaker; 30-day deletion grace/restricted cancellation/revoke/finalize; tombstone/reregistration/cross-domain idempotent executor; partial failures/audit minimization-retention-purge/usage-quota-cost | Remaining independently bounded work | Existing account/session foundations; operator/lifecycle and data deletion contracts | M | Freeze first exact lifecycle/operator slice and separate principal | Event authenticity/replay, least privilege/step-up, breaker, grace/cancel/revoke/finalization/tombstone, partial failure and audit/quota acceptance | Design and bounded DB work need not await BFF completion | Account/lifecycle convergence before Gate2 | G16H; G16J AuthDB-4; G17T |
 | Report History / Project Records PostgreSQL: owner repositories/UoW/RLS; canonical Markdown/JSON BYTEA exact bytes/hash/count/media/schema; per-user latest five; metadata-v1 read/v2 and lineage-v2 writes; immutable same-scope lineage/independent deletion; atomic publication/retention; metadata-only or bounded opt-in decision continuity; no raw uploads/reviews/provider payload | Still filesystem-backed; PG report/project composition unimplemented | G16A canonical persistence and account ownership foundation | M | Freeze first exact owner-bound report/project persistence slice | Cross-user read/write/download/delete/regenerate/export isolation; byte/hash/lineage/retention atomicity | Can parallel authentication/lifecycle design under stable ports | Owned data convergence before Gate2 | G16A; G12.1–G12.5; G15 |
@@ -1391,29 +1411,27 @@ CVE. [Bounded execution maintenance](maintenance_codex_bounded_execution_and_fai
 retains proportional rules, tracked Setup ownership and canonical verifier
 boundaries; this docs slice changes none of them.
 
-The required ordering is:
+Current ordering is G17AH's parallel development and gated activation:
 
 ```text
-Proof contract / separately approved proof + W3 decisions + approved Resend exception
--> approved W4 real configuration
--> W5 sanitized version/source/hash/binding/drift readback
--> W6 approved non-production harness
--> W7 development/pre-BFF provider-only staging 6a
--> W8 permanent production issuer/domain/plan/region zero-user readiness
--> separate BFF freeze
--> BFF runtime/session transport
--> React account/session UX
--> post-BFF browser 6b
+accepted interfaces/Action + synthetic config
+-> separately approved offline BFF contract/runtime/tests -> React
+actual W3 inputs + restricted profile + approved custody/failure/change scope
+-> W4 real configuration -> W5 complete readback -> W6/W7 provider-only 6a
+accepted actual target + implemented BFF/React -> browser/session 6b
+production W3–W7/operations -> W8 zero-user permanent issuer/domain/plan/region
+applicable W4–W8 + 6a/6b + data isolation/recovery + Release gates -> activation
 ```
 
-W8 is a prerequisite to BFF freeze, not merely the first production user. W6
-design preparation may happen earlier; W7 execution cannot skip real predecessors.
-6b is not a circular prerequisite for implementing that same BFF. W1/G17W,
-W2/G17X and the bounded G17Y scaffold are not redone. No-custom-audience C1 live
-failure requires separate rebaseline, not extra audience/UserInfo/refresh/retry.
-AuthDB-4, PG report/project, source method/legal and hosting/custody/recovery
-design can progress independently in parallel; do not make them all wait for
-completed authentication.
+W8 is not an offline BFF freeze/code gate. W7 still needs actual configured
+resources and approved live scope; missing tenant evidence is not real Pass.
+Unused provider Full L3 does not block W4; missing actual-path security does.
+6b follows implementation and its accepted target. W1/G17W/W2/G17X/G17Y are not
+redone. No-custom-audience C1 mismatch never licenses extra audience/UserInfo/
+refresh/retry. PG report/project, AuthDB-4/operator/lifecycle, source method/legal,
+W3/configuration, BFF/React and hosting/custody/recovery can progress as separate
+approved workstreams. G17AH selects owner-isolated PostgreSQL Report History as
+next priority; no implementation approval follows from this ordering.
 
 Final convergence is account + owned data/migration/lifecycle + accepted source(s)
 + hosted security/recovery -> internal formative -> Gate2 -> Gate3 -> Gate4 ->

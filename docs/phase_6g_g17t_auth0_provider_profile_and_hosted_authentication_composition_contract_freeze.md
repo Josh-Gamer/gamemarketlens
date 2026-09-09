@@ -23,8 +23,15 @@ The next bounded foundation is reserved as:
 > **Phase 6G-G17U — Auth0 Provider Profile, Authorization Decoration, and Signed
 > Attestation Claim-Policy Foundation**
 
-G17U is reserved only; it is not approved, implemented, or started. Tenant
-convergence and the separate FastAPI BFF contract remain later work.
+The G17U reservation above is historical; later implementation relationships
+record its bounded delivery.
+[G17AH](phase_6g_g17ah_v1_release_critical_scope_and_restricted_auth0_provisioning_profile.md)
+now owns release-critical dependencies and restricted provisioning. It pauses
+generic proof expansion, preserves incomplete Full L3 as research, and requires
+actual v1.0 Auth0 Deployment Acceptance. Sections 6/24/26 use its revised
+offline-development versus production-activation order. Other technical choices,
+G15 tiers, original evidence and historical estimates remain; the latter are not
+recalculated by G17AH. No runtime or actual provisioning is authorized here.
 
 ## 2. Starting authority and fixed v0.9
 
@@ -238,29 +245,28 @@ G17T freezes **Outcome A** and exactly these decisions:
 - **L1:** mandatory local logout; provider logout optional and separate.
 - **M5:** hybrid configuration as code, with Terraform or OpenTofu and the
   Auth0 Provider as primary, plus bounded manual/readback exceptions.
-- **D2:** reconciled contract, offline profile, provider-only tenant convergence,
-  production pre-account readiness, separate BFF contract and runtime, React UX,
-  then post-BFF browser acceptance.
+- **D2 (G17AH release rebaseline):** separately approved offline BFF contract,
+  implementation/tests and React can use accepted profile/Runtime/SessionSvc
+  interfaces and synthetic settings before real tenant convergence or W8.
 
-D2 is the linear sequence:
+Current dependencies are:
 
 ```text
-G17T documentation reconciliation closure
-→ separately approved G17U offline implementation and acceptance
-→ separately approved tenant/Application/Connection/Action/email IaC foundation
-→ sanitized readback
-→ pre-BFF provider-only development/staging acceptance
-→ production region/plan/domain/issuer pre-account readiness
-→ separate FastAPI BFF exact-contract freeze
-→ BFF runtime slices
-→ React account/session UX
-→ post-BFF full hosted/browser authentication acceptance
+accepted offline profile/Action/service contracts
+→ separately approved offline BFF contract → BFF runtime/tests → React
+actual W3 inputs + restricted profile + deployment safety approval
+→ W4 configuration → W5 readback → W6/W7 provider-only 6a
+accepted actual target + implemented BFF/React → actual browser/session 6b
+production W3–W7/operations evidence → W8 zero-user permanent-issuer readiness
+applicable W4–W8 + 6a/6b + data/recovery + Release gates → authorized activation
 ```
 
-One broad Auth0-plus-BFF slice, tenant-first, BFF-first, a parallel provider
-network/JWT stack, a new authentication library, automatic client-secret
-fallback, provider logout as the minimum, and Back-Channel Logout as the minimum
-are not selected.
+W8 remains a production cutover/account-admission gate, not a BFF code-writing
+gate. Missing actual tenant evidence permits offline development, never real
+integration Pass. Full L3 for unused provider operations is not a predecessor.
+One broad Auth0-plus-BFF slice, duplicate provider network/JWT stack, new auth
+library, secret fallback, or provider/back-channel logout as Minimum remains
+unselected. Existing no-audience/C1/single-token-POST controls are unchanged.
 
 ## 7. G17U profile surface
 
@@ -913,15 +919,16 @@ evidence. G17T assigns no post-G17U phase number and creates none of these.
 Offline G17U may precede tenant creation; tenant creation is not the immediate
 G17T successor.
 
-A separate docs-only FastAPI BFF contract is mandatory. Before that contract
-freeze, evidence must include accepted offline G17U, accepted Action source,
-sanitized development and staging readback, provider-only claim/signup/sign-in
-proof through the approved harness, exact environment literals, an explicit
-failure taxonomy, and zero-user production region/plan/domain/issuer
-pre-account readiness. Full BFF/browser acceptance follows implementation; it
-is not a circular predecessor. A later controlled production smoke requires
-separate approval and must not create a production account merely to satisfy
-the pre-account gate.
+A separately approved exact FastAPI BFF contract remains required. Offline
+contract/implementation/unit/integration and React work may begin from accepted
+G17U/Action/Runtime/SessionSvc interfaces, synthetic settings and an explicit
+failure taxonomy without W8 or real tenant convergence. Actual development/
+staging configuration readback and provider-only signup/sign-in/C1/mail 6a
+remain required for real integration acceptance. Post-composition 6b requires
+the implemented BFF/React and accepted target, not its own prior completion.
+W8 permanent production region/plan/domain/issuer and zero-user readiness gates
+production cutover/account admission. A controlled production smoke still needs
+separate approval; no production account may shortcut that pre-account gate.
 
 That later contract owns explicit auth configuration, lifespan and adapter/cache
 close, Session families, health/readiness, initiation/callback routes,
@@ -975,7 +982,7 @@ a new blocker, and an accepted limitation is not represented as repaired.
 | A. G17T/G17U | This reconciliation addresses reviewed docs findings; G17U reserved, unapproved, unimplemented, not started | G17T and current source | accepted reconciliation and separate approval | approve or reject exact three-path G17U offline slice; later independent closure review | exact signature/caller/parity/failure/C1 matrices, zero generic mutation, static acceptance | G17U approval and acceptance |
 | B. Tenant topology and literals | unresolved decisions and unverified acceptance | G15, G16H, G17T T1/I1 | business/privacy/legal/security/operations ownership | three tenant names, ownership, regions, residency, plan/entitlement; CN/HK/global reachability; production issuer/domain/callback/namespace; TTL/SSO/password/attack settings | approvals, dated reachability/entitlement evidence, sanitized readback, DNS/TLS and zero-user production readiness | tenant/live convergence |
 | C. Action, email, IaC and secrets | unimplemented requirements and unverified acceptance | G17T C1/M5/S1 plus G17R normalizer and G17S handoff | exact tenant/profile values and separately approved provider work | Action/static/deploy/binding/drift/no-audience proof; Resend DNS/templates/bounce/complaint/suppression/quota/outage; IaC pins/coverage/state/locking/write-only/manual reconciliation; secret manager and key separation | source/hash/static fixtures, sanitized readback, live claim/denial, IaC drift/import/export, approved rotation, normalizer parity, mutation-epoch rotation/retention/emergency removal | provider-only 6a and operations readiness |
-| D. FastAPI BFF | unapproved, unimplemented, not started | G16H and future separate BFF freeze | accepted G17U, Action, sanitized readback, provider-only evidence, exact literals, production pre-account readiness | exact `disabled\|auth0` configuration, no-I/O local preservation, lifespan/cache close, four Session families, pre-session abuse/same-origin, initiation/callback/Cookies/303/headers/CSRF, session transport, limits/readiness/outage | contract matrix, offline/runtime integration, process lifecycle, safe-failure evidence | BFF freeze/runtime and 6b |
+| D. FastAPI BFF | unapproved, unimplemented, not started | G16H and future separate BFF freeze | accepted G17U/Action/service interfaces and synthetic config for offline work; actual target/6a for live acceptance; W8 for production activation | exact `disabled\|auth0` configuration, no-I/O local preservation, lifespan/cache close, four Session families, pre-session abuse/same-origin, initiation/callback/Cookies/303/headers/CSRF, session transport, limits/readiness/outage | contract matrix, offline/runtime integration, process lifecycle, safe-failure evidence | BFF freeze/runtime and 6b |
 | E. React account/session UX | unimplemented requirement | G15 and future BFF/React slices | accepted BFF routes and transport | signup/signin/verification/recovery/session/CSRF/logout/inventory/lifecycle UX | accessibility, 200% zoom, Chrome/Edge, failure recovery and native-download evidence | Gate 3 and 6b |
 | F. AuthDB-4 and account lifecycle | unimplemented requirement | G16H and successor database contracts | provider-event and operator contracts | authenticity/dedupe/replay/out-of-order; lifecycle M2M; block/unblock/export/delete reconciliation; operator enrollment/MFA/fresh step-up/recovery/registration breaker; 30-day deletion grace and restricted cancellation; revocation/finalization/tombstones/re-registration/cross-domain executor; audit retention/minimization/purge; usage/quota/cost | real-PostgreSQL cross-user/replay/concurrency/cleanup, provider event verification, lifecycle reconciliation and retention proof | Gate 3 and cross-domain convergence |
 | G. Report and project PostgreSQL | unimplemented application persistence | G16A and G15 | owner-bound repositories/UoWs/RLS and approved schema slices | Report History and Project Records schemas and composition | canonical Markdown/JSON `BYTEA`; exact bytes/count/hash/media/schema/family/owner/ID/time; per-user latest five; v1 readability/v2 writes; same-scope lineage; independent deletion; atomic publication; provider/model work outside transactions; metadata-only or opt-in decision continuity; no raw retention; cross-user isolation | database/data convergence |

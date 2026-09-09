@@ -9,8 +9,17 @@ principles, conditional source portfolio, and revised Gate 2 through Gate 6
 roadmap. It is zero runtime implementation, zero provider/model/browser execution,
 and zero credential access.
 
-G15 replaces current planning authority only. It does not implement or prove the
-selected hosted architecture.
+G15 governs the selected product and operating model; it does not implement or
+prove hosted capability.
+[G17AH](phase_6g_g17ah_v1_release_critical_scope_and_restricted_auth0_provisioning_profile.md)
+is the current release-critical scope/dependency authority. It pauses generic
+Auth0 proof expansion, retains the original incomplete Full L3 research meaning,
+and selects actual v1.0 Auth0 Deployment Acceptance plus a restricted provisioning
+profile. W8 gates production activation, while separately approved offline
+BFF/React and PostgreSQL development may proceed from accepted interfaces.
+Minimum/Preferred/Post-v1.0, public verified-email registration, at least one
+accepted source and Gates1–6 remain unchanged; no service or implementation is
+approved here. Historical estimates are not recalculated by that rebaseline.
 
 This record distinguishes five status classes:
 
@@ -627,6 +636,11 @@ tag and GitHub Release. G15 does not guess a v1.0 tag name.
 
 ## 15. Dependency graph and roadmap
 
+The graph and checkpoint inventories below preserve G15's historical sequencing.
+The current parallel work packages, non-additive estimates and development versus
+activation dependencies are governed by G17AH Sections 7–9; historical graph
+edges do not block unrelated offline database, HTTP, source or hosting design.
+
 ```mermaid
 flowchart TD
     G15["G15 planning rebaseline"]
@@ -702,10 +716,12 @@ Authentication database mutation, provider-neutral services, Auth0 adapter,
 runtime/BFF composition, source runtimes, and hosted deployment remain not
 approved and not implemented.
 
-G16H now selects Auth0 Customer Identity Cloud without creating a tenant or
-application. Its exact future issuer/audience/client values, redirect URI, hosted
-region, commercial plan, and credentials remain deployment-time configuration
-that must pass the G16H acceptance contract before runtime composition.
+Auth0 Customer Identity Cloud remains selected without a tenant or application
+being created by this record. Actual issuer/audience/client, redirect URI, region,
+plan and credentials must pass the applicable G16H and G17AH acceptance before
+live/hosted composition is accepted. Separately approved offline database/BFF/
+React work may use accepted interfaces and synthetic settings first. This does
+not admit real users, freeze invented literals or weaken authentication controls.
 
 Authentication implementation and provider-method planning remain parallel tracks.
 Provider-method decisions do not depend on authentication implementation. Final

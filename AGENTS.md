@@ -182,6 +182,32 @@ is closed, retained historical planning authority and is superseded only for
 current v1.0 planning. The shipped product remains the unchanged local 30-operation/
 30-capability runtime described above.
 
+## Current v1.0 release-critical authority
+
+[Phase 6G-G17AH](docs/phase_6g_g17ah_v1_release_critical_scope_and_restricted_auth0_provisioning_profile.md)
+owns current release dependencies and the restricted Auth0 provisioning profile.
+Generic proof coverage expansion is paused by default (zero scheduled slices).
+Full L3 and strict-P0 internal observation remain incomplete; the original
+34-row Master and unchanged proof README retain research/program and historical
+meaning, not universal v1.0 release prerequisites.
+
+Actual adopted resources/fields/operations must pass **v1.0 Auth0 Deployment
+Acceptance**; the document allowlist is not implemented enforcement. Preserve
+all actual secret/custody/failure/recovery/application-security gates. W8 is a
+production activation/account-admission gate; separately approved offline BFF
+contracts, implementation/tests and React may proceed from accepted interfaces
+and synthetic settings before real tenant convergence. Earlier W8-before-BFF
+and complete-matrix release wording in phase relationships below is superseded
+only for current release scheduling, not historical evidence or proof semantics.
+
+G15 tiers, Gates1–6, source portfolio and G16A data/recovery authority remain.
+G17AH selects owner-isolated PostgreSQL Report History foundation as next product
+work, pending its specific implementation approval. It creates no runtime,
+deployment, credential/grant/native/DB execution or production readiness.
+G17AG delivery/bounded records are accepted with final full regression
+**OMITTED BY USER — NOT PASSED**, not unconditional security Pass or a future
+test waiver. No proof README/SourceMap byte or general safety rule changes.
+
 ## Authority hierarchy
 
 Repository authority is resolved in this order:

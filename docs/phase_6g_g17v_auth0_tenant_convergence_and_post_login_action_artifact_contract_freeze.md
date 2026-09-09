@@ -5,10 +5,15 @@
 G17V is **Docs-only**, **Planning-only**, a bounded provider-artifact contract
 freeze and tenant-convergence decomposition. It implements no runtime, mutates
 no provider resource and performs no live acceptance. It is not Release-qualified.
-Its selected next candidate is **Offline Post-Login Action Artifact and Contract
-Tests**, separately approved before implementation and without a final
-implementation phase number. This document freezes that candidate's technical
-contract; it does not grant execution authority for it.
+Its original next candidate, **Offline Post-Login Action Artifact and Contract
+Tests**, subsequently shipped as G17W. Original delivery/waiver facts below
+remain historical.
+[G17AH](phase_6g_g17ah_v1_release_critical_scope_and_restricted_auth0_provisioning_profile.md)
+now governs restricted provisioning, actual deployment acceptance and W8/BFF
+dependencies. The original proof README and historical later relationships keep
+their program/evidence meaning; their W8-first chains do not override revised
+Sections 5/12. G15 tiers and safety invariants remain; inherited estimates are
+historical/not recalculated. This grants no future runtime or resource action.
 
 [G15](phase_6g_g15_v1_0_operating_model_authentication_postgresql_and_selected_source_portfolio_rebaseline.md)
 remains the product authority for **Bounded Hosted Research Workspace v1.0** under
@@ -154,13 +159,16 @@ preparation and operations planning can proceed alongside W1 when separately
 scoped. They do not all have to be configured before offline implementation.
 W6 design preparation need not await BFF; actual W7 requires configured resources
 and approved harness/live scope. W8 never uses a real production user as a shortcut.
-The selected D2 dependency is accepted G17U → accepted offline Action → separately
-approved W2–W4 configuration work → W5 → W6/W7 provider acceptance → W8 zero-user
-production region/plan/domain/issuer readiness → separate BFF contract → BFF
-runtime → React account/session UX → full browser/Cookie/CSRF staging 6b.
-W8 is a prerequisite of the BFF freeze, not only of production account enablement.
-A later controlled production smoke still needs separate approval. This is
-dependency decomposition, not blanket approval or a calendar.
+Under G17AH, accepted G17U/Action/Runtime/SessionSvc interfaces and synthetic
+configuration permit separately approved offline BFF contract/implementation/
+tests and React before tenant convergence or W8. W3 supplies actual inputs only
+where needed; W4/W5 use the restricted profile and actual deployment safety
+gates, without unused-provider Full L3. W6/W7 establish actual provider-only 6a
+early; absent real tenant evidence is not integration Pass. W8 permanent
+production region/plan/domain/issuer and zero-user readiness gates activation,
+not writing BFF code. Actual 6b requires implemented BFF/React and accepted
+target. Production admission still requires applicable W4–W8, 6a/6b, data
+isolation/recovery and Release gates. No broad approval or calendar follows.
 
 ## 6. One configuration model
 
@@ -532,9 +540,11 @@ with a historical recommendation or implicit default.
 
 ## 12. BFF prerequisites and evidence separation
 
-G17V freezes no BFF route, request/response schema, Cookie name, application
-environment variable or composition factory. The later BFF contract names exact
-seams only after D2 prerequisites and accepted provider evidence. It preserves
+G17V defines no BFF route, request/response schema, Cookie name, application
+environment variable or composition factory. A separately approved BFF contract
+may name exact offline seams from accepted interfaces and synthetic settings
+before W8. Actual provider evidence is mandatory for real integration acceptance
+and activation under G17AH, not for that offline contract. It preserves
 server-side state/nonce/PKCE, issuer-plus-subject identity, opaque application
 sessions, exact Cookie/CSRF/origin/Host boundaries, SessionSvc ownership/revocation
 and public verified-email self-registration. Ordinary sign-in never supplies
@@ -560,8 +570,8 @@ post-implementation 6b, not a circular predecessor to the same implementation.
 
 ## 13. Complete retained v1.0 roadmap and gates
 
-G17T Section 26 remains byte-identical and authoritative; this compact ledger
-retains the whole product path so the Action candidate cannot consume its scope.
+G17T Section 26 retains the product scope; G17AH governs current dependencies.
+This compact ledger preserves that scope so the Action work cannot consume it.
 Completed G12.1–G12.5 continuity stays closed; hosted persistence/lifecycle remain
 separate implementation/acceptance work, not consequences of G17V.
 

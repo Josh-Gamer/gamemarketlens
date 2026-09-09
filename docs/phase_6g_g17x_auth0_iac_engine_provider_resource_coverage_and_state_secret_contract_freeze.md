@@ -2,8 +2,17 @@
 
 Status: **Closed planning decision; no IaC or runtime implementation.**
 Decision/read date: **2026-09-06**. This is G17V **W2** only.
-The next offline candidate is ready for separate bounded approval, subject to
-its executable toolchain and isolation gates. Actual provisioning is blocked.
+The original offline candidate subsequently shipped as G17Y; historical
+execution/waiver records below retain their dated scope. Actual provisioning
+remains unaccepted.
+[G17AH](phase_6g_g17ah_v1_release_critical_scope_and_restricted_auth0_provisioning_profile.md)
+is current release-critical authority: its restricted profile selects actual
+v1.0 operations and six deployment acceptance classes. Generic proof expansion
+is paused; incomplete Full L3 remains research completeness, not a universal
+release gate. The resource matrix below is a capability inventory, not blanket
+admission. Historical W8-first dependencies and estimates are superseded for
+current scheduling only; actual security/readback/custody and product tiers stay.
+The profile is declared, not implemented or verified by this documentation.
 
 ## 1. Authority, predecessor closure and scope
 
@@ -161,7 +170,7 @@ remain separately reviewed operations.
 | Tenant defaults/security flags | `enabled_locales=["en"]`; `flags.enable_client_connections=false`, `enable_dynamic_client_registration=false`, `enable_public_signup_user_exists_error=false`, `enable_legacy_profile=false`, `enable_idtoken_api2=false`, `allow_legacy_delegation_grant_types=false`, `allow_legacy_ro_grant_types=false`, `allow_legacy_tokeninfo_endpoint=false`, `no_disclose_enterprise_connections=true` | Security + I | Explicit booleans; public-signup flag is inverse of suppressing account-existence disclosure | Check versioned schema and effective service readback for all required flags; omission/unsupported setting requires decision, never ignore_changes | V/P/L; W4/W5 |
 | Action code/version | `auth0_action.name/code/runtime/supported_triggers/deploy`; computed `version_id` | A approves, I writes | Code string in state is non-secret; runtime node22, trigger post-login/v3; draft/deploy separate | Import only approved Action with no unmanaged secrets; rendered artifact and deployed-version verification in Section 6 | V/P/L; W4/W5 |
 | Ordered binding | Only `auth0_trigger_actions.trigger="post-login"`, ordered `actions { id, display_name }` | I owns entire trigger list | Update replaces full binding list; delete sends empty list and unbinds all; ID is Action ID | No singular `auth0_trigger_action` or second state. Existing unknown Action/order blocks adoption. Section 6 governs rollback | V/P/L; W4/W5 |
-| Auth0 email/Resend transport | Native Management API email-provider `name="resend"`, `enabled`, `default_from_address`, `credentials.api_key`; pinned `auth0_email_provider` lacks resend and write-only credentials | E bounded external-owner proposal | Full email-provider object excluded from Terraform; SMTP alternate would still persist smtp_pass | Exception needs separate approval and sanitized readback. No custom-email Action, second provider or SMTP workaround by default | D/V/U; W4 blocked |
+| Auth0 email/Resend transport | Native Management API email-provider `name="resend"`, `enabled`, `default_from_address`, `credentials.api_key`; pinned `auth0_email_provider` lacks resend and write-only credentials | E external whole-object ownership selected by G17AH | Full object excluded from Terraform; no SMTP workaround or partial Dashboard co-owner | Actual account/key/configuration/send scope, custody and sanitized readback require separate approval; ownership selection alone grants no execution | D/V/U; actual W4 acceptance pending |
 | English verification/reset templates | `auth0_email_template.template/body/from/subject/syntax/enabled/include_email_in_redirect/url_lifetime_in_seconds`; names include verify_email_by_code, reset_email, reset_email_by_code; syntax liquid | E content review, I template objects only | Non-secret template source persists; include_email_in_redirect=false; exact active reset variant/URLs/lifetime require approval | Verify actual OTP/reset template selected by service. From is explicit; Reply-To is absent from this schema and unresolved, not invented | V/P/U/L; W4/W7 |
 | Sending domain and service operations | External Resend/domain owner: SPF/DKIM/DMARC, From/Reply-To disposition, quota/suppression/bounce/complaint/outage | E + business owner | DNS and Resend account/secret outside this provider/state | No automatic DNS/provider dependency or purchase. Exact DNS/ownership/delivery evidence and recovery required | D/P/U/L; W3/W4/W7 |
 | I1 custom domain/TLS | `auth0_custom_domain.domain/type/tls_policy`; `auth0_custom_domain_verification.custom_domain_id`; status/verification and origin_domain_name readback | I + DNS owner, B approves identity | Select auth0_managed_certs and recommended TLS policy technically; no real domain. self_managed_certs excluded: verification may return sensitive cname_api_key | Create domain -> external DNS -> verify -> issuer/endpoints/readback. Do not change production issuer after accounts as routine drift repair | V/D/P/L; W4/W8 |
@@ -225,18 +234,17 @@ disposition; a provider warning about unavailable configuration cannot close
 W5. Security defaults also require readback when Optional+Computed fields are
 omitted from examples. No ignore_changes on a required security field.
 
-The proposed Resend exception owns the entire email-provider object externally,
-with secret-manager-to-approved-Auth0 custody, never Terraform tfvars/state.
-It must record non-secret provider name, enabled state, From, template owners,
-secret version identifier (not value), least-privilege API-key scope and
-sanitized readback. Rotation/outage/suppression/DNS acceptance belongs to E.
-Auth0 and Resend docs support native integration; the pinned provider enum does
-not. A later provider with proven write-only email support could replace this
-exception only through upgrade and omission acceptance. Neither ciphertext
-state nor SMTP credentials is an implicit waiver. Without separate exception
-approval or a proven alternative, actual email convergence stays blocked.
-Reply-To must be explicitly approved absent or mapped to a supported mechanism;
-this schema provides no Reply-To field. No arbitrary header injection.
+G17AH selects external ownership of the entire Resend email-provider object
+for release planning. Actual account/key/configure/rotate/send actions still
+require named ownership, exact approval, custody and readback; none is granted
+here. Secret-manager-to-approved-Auth0 injection stays outside Terraform
+tfvars/state. Record provider/enabled/From/template owners, secret version
+identifier (not value), least-privilege scope and sanitized readback.
+E owns rotation/outage/suppression/DNS acceptance. The dated source finding is
+native Resend support versus the pinned provider enum gap. No upgrade, SMTP
+substitution, custom-email Action or mixed Terraform/Dashboard field ownership
+is selected. Ciphertext state does not waive omission. Reply-To must be approved
+absent or supported explicitly; this schema supplies no field for it.
 
 Import is adoption, not proof of a clean state. Before every future import:
 confirm tenant/object/owner and absence of competing state, inventory secret
@@ -262,8 +270,8 @@ cannot be marked ephemeral.
 
 | Sensitive path | Custody/injection and allowed future consumer | Complete persistence risk and required boundary |
 | --- | --- | --- |
-| Provisioning M2M secret or short-lived Management API token | B/O secret manager to isolated child process; provider client_id/client_secret or api_token, exactly one auth mode | Provider config may acquire a token and perform network I/O. Never variables in tracked files, argv, logs, backend config, state resource or root output. Use sensitive+ephemeral inputs where configuration is needed; disable debug/CLI login. |
-| Ordinary login-client secret | O generates/custodies high-entropy value and exposes the same approved version only to S1 and `auth0_client_credentials.client_secret_wo` | Ordinary `client_secret`, import/readback, data sources, failure state and historic artifacts are separate risks. Positive explicit version counter and the synthetic matrix below are mandatory before real use. |
+| Provisioning M2M secret or short-lived Management API token | B/O external token acquisition and secret custody; I receives explicit api_token only under G17AH, with provider client-credentials/CLI/dynamic acquisition disabled | The provider's general token-acquisition capability is excluded by this profile; actual token injection and network I/O still require acceptance. Never variables in tracked files, argv, logs, backend config, state resource or root output. Use sensitive+ephemeral inputs where configuration is needed; disable debug/CLI login. |
+| Ordinary login-client secret | O generates/custodies high-entropy value and exposes the same approved version only to S1 and `auth0_client_credentials.client_secret_wo` | Ordinary `client_secret`, import/readback, data sources, failure state and historic artifacts are separate risks. Positive explicit version counter and actual adopted-path acceptance under Section 5.2/G17AH are mandatory before real use. |
 | Provider-generated initial client secret | Auth0 may return it on client creation before replacement | Do not retrieve/export it as the delivery mechanism. Prove response handling, error/log redaction and computed-field omission with synthetic canaries; establish externally custodied final secret before enabling login. Failure/retry may leave a partial remote client. |
 | Resend API key | E/O secret manager to separately approved native email configuration exception | v1.56 email api_key/smtp_pass are ordinary sensitive strings and are flattened from configuration into state. Entire email-provider resource/data source is excluded from Terraform. |
 | Future lifecycle M2M secret | AuthDB-4/O separate secret identity, grant, audience and runtime | Not reused from provisioning/login; no initial-scaffold input, resource, output or lifecycle call. Its own full omission/rotation/event contract remains future. |
@@ -317,26 +325,27 @@ handles managed authentication credentials. Routine destroy is therefore
 forbidden. Removing that block or an import/refresh failure cannot be treated
 as safe secret retirement.
 
-A separately approved synthetic real-provider proof must cover: fresh client
-creation response; basic-method write-only version 1 and 2; unchanged version;
-refresh/read; empty/missing/null secret responses; forbidden ordinary secret
-configuration; single/multiple-client and connection data-source hiding;
-computed signing_keys/encryption_key; import with/without marker; migration
-from seeded ordinary-secret state; partial update/timeout/error, provider
-diagnostics and retries; remote-backend failure/local spill; full state,
-saved-plan bytes, JSON outputs, logs and historical copies. Use distinct
-synthetic canaries per channel and inspect encoded/nested representations,
-counts and exact fields. Mocked Terraform state cannot prove this behavior.
-The network target, TLS/API simulation, call budgets and artifact retention
-for that proof need separate exact approval; no real secret is needed for the
-synthetic stage. Real-credential omission acceptance has its own later budget
-and authorization and is **not performed**.
+The original broad synthetic program retains fresh creation, write-only
+lifecycle, response variants, ordinary-secret controls, data sources, computed
+keys, import/legacy-state, partial failures/retries and backend/spill/history
+responsibilities in the Master 34-row matrix. Full L3 remains incomplete.
+G17AH pauses generic expansion and replaces this complete-program prerequisite
+for v1.0 with acceptance of the actual restricted resources/fields/operations.
 
-A missing proof blocks real secret-bearing IaC. It does not silently weaken
-exclusion to encrypted retention. If complete exclusion cannot be achieved,
-either use a separately approved bounded external owner for the entire
-affected object or stop/rebaseline. No provider field or test is invented to
-make the decision all-green.
+For actual adopted paths, inspect full Read/computed values, current/prior/
+backup/saved-plan/log/error/recovery surfaces and retained history with suitable
+positive/negative controls. Reuse only bounded E0–E4 evidence within its named
+versions/paths and limitations; G17AG's final full regression remains
+OMITTED BY USER — NOT PASSED. Mocked state is not provider persistence proof.
+Unused imports/data sources/destroy/dangerous shapes are rejected, not declared
+passed. A required actual-path proof or custody/failure gap still blocks that
+operation. Real credentials and exact live budgets remain separately approved
+and unverified.
+
+Exclusion of required secret fields cannot be weakened to encrypted retention.
+A reachable persistence hazard requires stop/remediation, separately approved
+whole-object external ownership or rebaseline; never invent a provider field,
+rename failure, or treat docs as implemented admission enforcement.
 
 ### 5.3 Injection, rotation, failure and recovery
 
@@ -665,12 +674,12 @@ approval, conditional on these concrete gates; actual provisioning is not ready.
 | --- | --- | --- |
 | Engine/provider and source address | Terraform 1.15.9 / auth0/auth0 1.56.0; exact equality; one primary path | I; frozen planning, executable pair still offline gate |
 | Three real tenant/account/team/region/residency/plan identities | Unresolved; no names, billing owner, entitlement or costs invented | B/privacy/legal/O; W3 before W4 |
-| Production permanent domain/issuer and application origins | Unresolved; I1 remains pre-first-production-account requirement | B/domain owner; W8 before BFF freeze |
+| Production permanent domain/issuer and application origins | Unresolved; I1 remains pre-first-production-account requirement | B/domain owner; W8 before production activation; offline BFF may proceed earlier |
 | IDs/profile/namespace ownership | Unknown until approved resource identity creation/readback | I/A; W4 stage one before real render |
 | TTL/SSO/password/attack values and service bounds | Exact mappings frozen, values still unselected | Security/B; W4 decision, W5/W7 evidence |
-| Native Resend vs pinned-provider gap | Bounded external full-object exception proposed, not executed/approved | E/security; W4 blocked pending exception/alternative |
+| Native Resend vs pinned-provider gap | G17AH selects external whole-object ownership; real execution unapproved/unverified | E/security; exact account/key/configuration/send scope, custody/readback before W4 acceptance |
 | From/Reply-To/domain/DNS/quotas | Unresolved, including explicit absence of Reply-To | E/B; W3/W4/W7 |
-| Provider complete secret exclusion | Capability and known hazards identified; no executable proof | I/security; synthetic then separately authorized real-credential gate before secret-bearing IaC |
+| Actual adopted-path secret exclusion | Bounded synthetic evidence exists; Full L3 incomplete and expansion paused; actual deployment unverified | I/security; G17AH restricted profile and actual secret/custody/failure gates before real use |
 | Backend/vendor/physical names/KMS/retention/recovery | S3 SSE-KMS/native-lock candidate only; no service selected or created | O/B; blocks remote init/apply, not offline scaffold |
 | Secret-manager vendor/account/paths and CI identity | Unresolved; external separate custody required | O/security; blocks real credential injection |
 | Offline execution platform | Must establish pinned binaries, mirror and denied egress before executable work | Future scaffold operator; fail closed if unavailable |
@@ -693,8 +702,15 @@ W1/G17W is not redone. G17X closes W2 planning only. W3–W9 remain unstarted.
 | W5 | Sanitized deployed-version/runtime/source/full bytes/hash/binding readback and drift acceptance |
 | W6 | Independent non-production acceptance-harness exact contract and implementation |
 | W7 | Development/pre-BFF staging 6a provider-only live acceptance, including no-custom-audience C1 and email/reset/outage |
-| W8 | Production permanent issuer/domain/plan/region zero-user pre-account readiness, before BFF freeze; no early production user |
-| W9 | Separate BFF freeze -> runtime/session Cookie/CSRF -> React account/recovery -> full post-BFF browser 6b |
+| W8 | Production permanent issuer/domain/plan/region zero-user readiness before activation/accounts; offline BFF may precede it |
+| W9 | Separately approved offline BFF contract/runtime/tests and React from accepted interfaces/synthetic config; actual accepted target plus implementation before browser/session 6b |
+
+G17AH allows unrelated W3 decisions, offline PG/HTTP, source and hosting work
+to progress independently. W4/W5 require the actual restricted profile and
+deployment safety evidence, not unused-provider Full L3. W6/W7 validate real
+protocol/C1/mail assumptions early; no tenant means no real integration Pass.
+Production activation still needs applicable W4–W8, 6a/6b, data/recovery and
+Release gates; an earlier offline implementation supplies none of that approval.
 
 Do not require full BFF/browser acceptance before approving that same BFF
 implementation. No-custom-audience live C1 failure requires a separate
