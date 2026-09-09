@@ -897,6 +897,187 @@ class SocketClassificationTests(unittest.TestCase):
 
 
 class PtraceReadTests(unittest.TestCase):
+    def test_tracer_diagnostic_paths_are_command_bound_and_supervisor_owned(
+        self,
+    ) -> None:
+        import contract as c
+        from isolation import input_role
+
+        commands = [
+            ("LC", "checkpoints/" + item.checkpoint + "/", item.command)
+            for item in c.LIFECYCLE_COMMANDS
+        ]
+        commands.extend(
+            ("C5C", "checkpoints/" + item.checkpoint + "/", item.command)
+            for item in c.C5_COMMANDS
+            if item.case_id == "C5C"
+        )
+        commands.extend(
+            (item.case_id, "checkpoints/" + item.checkpoint + "/", item.command)
+            for item in c.B2U_COMMANDS
+        )
+        commands.extend(
+            (item.case_id, "checkpoints/" + item.checkpoint + "/", item.command)
+            for item in c.B2_COMMANDS
+        )
+        commands.extend(
+            (case, "", command) for case in ("Q1", "Q2") for command in c.COMMAND_IDS
+        )
+        commands.append(("Q0", "", "probe"))
+        for case, prefix, command in commands:
+            for suffix in ("-fault.json", "-descriptor-fault.json", "-abi.json"):
+                name = prefix + command + "-ipc-lifetime" + suffix
+                with self.subTest(case=case, name=name):
+                    self.assertEqual(input_role(name, case), ("supervisor", "helper"))
+            for wrong in (
+                command + "-process-fault.json",
+                command + "-ipc-lifetime-secret.json",
+                "other-ipc-lifetime-fault.json",
+                command + "-ipc-lifetime-fault.json/extra",
+            ):
+                with self.subTest(case=case, wrong=wrong), self.assertRaises(c.Invalid):
+                    input_role(prefix + wrong, case)
+
+    def test_tracer_fault_preserves_primary_code_and_supervisor_custody(self) -> None:
+        import ctypes
+        import time
+        from unittest.mock import patch
+
+        import contract as c
+        import isolation as iso
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            tracer = iso.PluginTracer(
+                10,
+                cast(iso.Journal, MagicMock()),
+                1234,
+                time.monotonic() + 30,
+                root / "apply-ipc-lifetime.json",
+            )
+
+            def failure(*args: object) -> int:
+                ctypes.set_errno(5)
+                return -1
+
+            with (
+                patch.object(tracer.libc, "ptrace", side_effect=failure),
+                patch("isolation.write_private", wraps=iso.write_private) as writer,
+                self.assertRaisesRegex(
+                    c.Invalid, "^owned_ptrace_failure_request_24_errno_5$"
+                ),
+            ):
+                tracer.ptrace(24, 10)
+            self.assertEqual(writer.call_args.kwargs, {"producer": "supervisor"})
+            fault = c.mapping(
+                c.strict_json((root / "apply-ipc-lifetime-fault.json").read_bytes())
+            )
+            self.assertEqual((fault["request"], fault["errno"]), (24, 5))
+            with (
+                patch("isolation.write_private", wraps=iso.write_private) as writer,
+                self.assertRaisesRegex(c.Invalid, "^unobserved_socket_descriptor$"),
+            ):
+                tracer.syscall_entry(10, 42, (7, 1, 16))
+            self.assertEqual(writer.call_args.kwargs, {"producer": "supervisor"})
+            self.assertTrue(
+                (root / "apply-ipc-lifetime-descriptor-fault.json").is_file()
+            )
+
+    def test_superseded_syscall_exit_stop_requires_resume_and_terminal_wait(
+        self,
+    ) -> None:
+        import ctypes
+        import signal
+        import time
+        from unittest.mock import patch
+
+        import contract as c
+        from isolation import Journal, PluginTracer, TraceExitPending
+
+        # PTRACE_EVENT_EXIT remains a ptrace stop, not a terminal wait status.
+        # Kernel doubles require its resumption before exposing the real exit.
+        def run_mode(mode: str) -> None:
+            with tempfile.TemporaryDirectory() as folder:
+                path = Path(folder) / "trace.json"
+                tracer = PluginTracer(
+                    10, cast(Journal, MagicMock()), 1234, time.monotonic() + 30, path
+                )
+                if mode != "missing_cause":
+                    tracer.group_exits[10] = 0
+                if mode == "socket_pending":
+                    tracer.tasks[10].pending = (41, (2, 1, 0))
+                syscall_observed = False
+                resumed = False
+                wait_count = 0
+
+                def ptrace(
+                    request: int, pid: int, address: int = 0, data: int = 0
+                ) -> int:
+                    nonlocal syscall_observed, resumed
+                    self.assertEqual(pid, 10)
+                    if request == 0x420E:
+                        payload = bytearray(24)
+                        payload[4:8] = (0xC000003E).to_bytes(4, "little")
+                        ctypes.memmove(data, bytes(payload), len(payload))
+                        syscall_observed = True
+                        return 24
+                    if request == 24 and syscall_observed:
+                        self.assertEqual(tracer.tasks[10].state, "stopped")
+                        resumed = True
+                        if mode == "resume_race":
+                            self.assertTrue(tracer.await_group_exit(pid, request))
+                            raise TraceExitPending
+                    return 0
+
+                def waitpid(_pid: int, _options: int) -> tuple[int, int]:
+                    nonlocal wait_count
+                    wait_count += 1
+                    if wait_count == 1:
+                        return 10, signal.SIGSTOP << 8 | 0x7F
+                    if wait_count == 2:
+                        return 10, (signal.SIGTRAP | 0x80) << 8 | 0x7F
+                    self.assertTrue(resumed, "exit stop was never resumed")
+                    self.assertEqual(wait_count, 3)
+                    return 10, 3 << 8
+
+                with (
+                    patch.object(os, "waitpid", side_effect=waitpid),
+                    patch.object(tracer, "ptrace", side_effect=ptrace),
+                    patch.object(
+                        tracer, "safe_process_status", return_value={"Tgid": "10"}
+                    ),
+                    patch.object(
+                        tracer,
+                        "stopped_kernel_metadata",
+                        return_value={
+                            "signal": {
+                                "returned": 0,
+                                "signal_code": signal.SIGTRAP | (6 << 8),
+                            }
+                        },
+                    ),
+                ):
+                    if mode in ("missing_cause", "socket_pending"):
+                        with self.assertRaises(c.Invalid):
+                            tracer.run()
+                        self.assertFalse(resumed)
+                        self.assertFalse(path.exists())
+                    else:
+                        actual, record = tracer.run()
+                        self.assertEqual(actual, 3)
+                        self.assertEqual(wait_count, 3)
+                        self.assertIs(record["all_tracees_reaped"], True)
+                        self.assertEqual(
+                            record["exits"],
+                            [{"process_ref": "process-10", "exit": 3, "signal": None}],
+                        )
+                        self.assertEqual(c.strict_json(path.read_bytes()), record)
+                        self.assertEqual(tracer.tasks, {})
+
+        for mode in ("resume", "resume_race", "missing_cause", "socket_pending"):
+            with self.subTest(mode=mode):
+                run_mode(mode)
+
     def test_valid_wait_status_fixture_preserves_actual_root_exit(self) -> None:
         import signal
         import time
@@ -1488,10 +1669,11 @@ class LifecycleContractTests(unittest.TestCase):
 
         self.assertEqual(
             set(c.SUITE_CONTRACTS),
-            {c.SUITE, c.LIFECYCLE_SUITE, c.C5_SUITE, c.B2_SUITE},
+            {c.SUITE, c.LIFECYCLE_SUITE, c.C5_SUITE, c.B2_SUITE, c.B2U_SUITE},
         )
         self.assertIs(c.SUITE_CONTRACTS[c.SUITE], c.LEGACY_CONTRACT)
         self.assertIs(c.SUITE_CONTRACTS[c.LIFECYCLE_SUITE], c.LIFECYCLE_SUITE_CONTRACT)
+        self.assertIs(c.SUITE_CONTRACTS[c.B2U_SUITE], c.B2U_SUITE_CONTRACT)
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             (root / "bundle").mkdir()
@@ -6232,11 +6414,12 @@ class B2ParentAdmissionTests(unittest.TestCase):
         import io
         import zipfile
 
+        from test_artifact_scan import B2BinarySemanticTests, B2PlanTests, B2StateTests
+
         import contract as c
         from artifact_scan import Scanner, b2_live_state_binding, b2_state_original
         from isolation import input_role, write_private
         from synthetic_api import b2_create_request
-        from test_artifact_scan import B2BinarySemanticTests, B2PlanTests, B2StateTests
 
         source = Path(__file__).resolve().parents[1]
         root = evidence
@@ -6559,9 +6742,10 @@ class B2ParentAdmissionTests(unittest.TestCase):
         import io
         import zipfile
 
+        from test_artifact_scan import B2BinarySemanticTests, B2PlanTests, B2StateTests
+
         import contract as c
         from isolation import input_role, write_private
-        from test_artifact_scan import B2BinarySemanticTests, B2PlanTests, B2StateTests
 
         source = Path(__file__).resolve().parents[1]
         hashes = c.source_inventory(source, c.B2_SUITE_CONTRACT)
@@ -6996,6 +7180,9 @@ class B2WorkerParentFlowTests(unittest.TestCase):
         invalid_bootstrap: bool = False,
         pending_exit: bool = False,
         pending_stage: str = "N",
+        update_fault: str | None = None,
+        output_fault: str | None = None,
+        pre_admission_stop: bool = False,
         model: dict[str, Any] | None = None,
     ) -> None:
         import queue
@@ -7003,34 +7190,85 @@ class B2WorkerParentFlowTests(unittest.TestCase):
         from types import FrameType
         from unittest.mock import MagicMock, patch
 
+        from test_artifact_scan import B2ConfiguredRemovalStateTests, B2StateTests
+
         import contract as c
         import isolation as iso
         import run_proof as runner
         import worker
-        from synthetic_api import B2API, b2_configuration
-        from test_artifact_scan import B2StateTests
+        from synthetic_api import B2API, b2_configuration, b2u_configuration
 
+        is_b2u = case in c.B2U_CASES
+        suite = c.B2U_SUITE_CONTRACT if is_b2u else c.B2_SUITE_CONTRACT
+        key_cases = c.B2U_CASES if is_b2u else c.B2_CASES
+        c.choice(case, key_cases)
+        key_stages = c.B2U_STAGES if is_b2u else c.B2_STAGES[case]
+        key_commands = c.B2U_COMMANDS if is_b2u else c.B2_COMMANDS
+        key_command = c.b2u_command if is_b2u else c.b2_command
+        key_plans = c.B2U_PLAN_FILES if is_b2u else c.B2_PLAN_FILES
+        key_group = "B2U" if is_b2u else "B2"
+        state_fixture = B2ConfiguredRemovalStateTests() if is_b2u else B2StateTests()
         source = Path(__file__).resolve().parents[1]
         with tempfile.TemporaryDirectory() as test_folder:
             root = Path(test_folder)
             evidence = root / "evidence"
-            assert sum((failing, invalid_bootstrap, pending_exit)) <= 1
+            assert update_fault in (None, "after_nullable", "after_typed")
+            assert update_fault is None or is_b2u
+            assert output_fault in (
+                None,
+                "missing_hazard",
+                "unexpected_hazard",
+                "secret",
+            )
+            assert output_fault is None or case == "B2UH"
+            assert not pre_admission_stop or case == "B2UP"
+            assert (
+                sum(
+                    (
+                        failing,
+                        invalid_bootstrap,
+                        pending_exit,
+                        update_fault is not None,
+                        output_fault is not None,
+                        pre_admission_stop,
+                    )
+                )
+                <= 1
+            )
+            failing = failing or update_fault is not None or output_fault is not None
             assert not invalid_bootstrap or case == "B2M"
-            assert pending_stage in c.B2_STAGES[case] and pending_stage != "B"
+            assert pending_stage in key_stages and pending_stage != "B"
             last = (
-                case + "_" + pending_stage + "_05"
+                case + "0"
+                if pre_admission_stop
+                else case + ("_B_08" if output_fault == "missing_hazard" else "_B_05")
+                if output_fault is not None
+                else case + "_" + pending_stage + "_05"
                 if pending_exit
                 else case + "_B_07"
                 if invalid_bootstrap
-                else case + "_R_01"
+                else case
+                + (
+                    "_U_03"
+                    if update_fault is not None
+                    else "_U_01"
+                    if is_b2u
+                    else "_R_01"
+                )
                 if failing
-                else case + "_" + c.B2_STAGES[case][-1] + "_05"
+                else case + "_" + key_stages[-1] + "_05"
             )
             stop_code = (
-                "unowned_trace_event"
+                "unit_pre_admission"
+                if pre_admission_stop
+                else "unowned_trace_event"
                 if pending_exit
                 else "b2_bootstrap_configuration_value"
                 if invalid_bootstrap
+                else "b2_encryption_field_value"
+                if output_fault == "missing_hazard"
+                else "b2u_unexpected_output_secret"
+                if output_fault is not None
                 else "b2_command_exit"
             )
             inputs = evidence / case / "inputs"
@@ -7038,23 +7276,33 @@ class B2WorkerParentFlowTests(unittest.TestCase):
             inputs.mkdir(parents=True, mode=0o700)
             for name in ("work", "capture", "journals", "tmp", "shm"):
                 (outputs / name).mkdir(parents=True, mode=0o700)
-            channels = B2StateTests().channels(case)
+            channels = state_fixture.channels(case)
+            if is_b2u:
+                for channel in ("T", "G"):
+                    channels[channel] = (
+                        "gmi_"
+                        + channel
+                        + "_"
+                        + c.sha256((case + channel).encode())[:48]
+                    )
             cache: dict[str, dict[str, bytes]] = {}
-            fixture = B2ParentAdmissionTests()
-            for stage in c.B2_STAGES[case]:
-                folder = root / ("fixture-" + stage)
-                if stage == "B":
-                    fixture.originals(folder, case)
-                else:
-                    fixture.read_originals(folder, case, stage)
-                cache[stage] = {
-                    path.relative_to(
-                        folder / case / "outputs"
-                    ).as_posix(): path.read_bytes()
-                    for path in (folder / case / "outputs").rglob("*")
-                    if path.is_file()
-                }
-            suite = c.B2_SUITE_CONTRACT
+            if is_b2u:
+                cache = B2ConfiguredRemovalParentTests().flow_cache(root, case)
+            else:
+                fixture = B2ParentAdmissionTests()
+                for stage in key_stages:
+                    folder = root / ("fixture-" + stage)
+                    if stage == "B":
+                        fixture.originals(folder, case)
+                    else:
+                        fixture.read_originals(folder, case, stage)
+                    cache[stage] = {
+                        path.relative_to(
+                            folder / case / "outputs"
+                        ).as_posix(): path.read_bytes()
+                        for path in (folder / case / "outputs").rglob("*")
+                        if path.is_file()
+                    }
             hashes = c.source_inventory(source, suite)
             event_read, event_write = os.pipe()
             fault_read, fault_write = os.pipe()
@@ -7111,7 +7359,12 @@ class B2WorkerParentFlowTests(unittest.TestCase):
                     assert done.is_set()
 
                 def send(self, value: c.Record) -> None:
-                    reply.put(value)
+                    # Stop at the sealed initial boundary before releasing B01.
+                    reply.put(
+                        {"abort": True}
+                        if pre_admission_stop and value.get("sealed") == last
+                        else value
+                    )
                     if value.get("sealed") == last or value.get("blocked") == last:
                         raise PrefixComplete()
 
@@ -7161,18 +7414,34 @@ class B2WorkerParentFlowTests(unittest.TestCase):
                 stdout: int,
                 stderr: int,
             ) -> int:
-                from synthetic_api import CLIENT_PATH, b2_create_request
+                from synthetic_api import (
+                    CLIENT_PATH,
+                    b2_create_request,
+                    b2u_typed_request,
+                )
 
-                row = c.b2_command(config["checkpoint_id"])
+                row = key_command(config["checkpoint_id"])
                 if pending_exit and row.checkpoint == last:
                     return 321
-                for step in c.B2_WINDOWS.get(row.checkpoint, ()):
+                for step in (c.B2U_WINDOWS if is_b2u else c.B2_WINDOWS).get(
+                    row.checkpoint, ()
+                ):
                     creating = step == "CREATE"
-                    method = "POST" if creating else "GET"
+                    method = (
+                        "POST"
+                        if creating
+                        else "PATCH"
+                        if step in ("NULLABLE", "TYPED")
+                        else "GET"
+                    )
                     target = "/api/v2/clients" if creating else CLIENT_PATH
                     body = (
                         c.encode(b2_create_request(api.configuration))
                         if creating
+                        else c.encode({"encryption_key": None})
+                        if step == "NULLABLE"
+                        else c.encode(b2u_typed_request())
+                        if step == "TYPED"
                         else b""
                     )
                     number = api.counts["received"] + 1
@@ -7207,6 +7476,13 @@ class B2WorkerParentFlowTests(unittest.TestCase):
                         "request_completed", connection=connection, request=request_ref
                     )
                     api.journal.event("connection_closed", connection=connection)
+                    if row.checkpoint == last and (
+                        update_fault == "after_nullable"
+                        and step == "NULLABLE"
+                        or update_fault == "after_typed"
+                        and step == "TYPED"
+                    ):
+                        break
                 data = b""
                 if command == "version":
                     data = c.encode(
@@ -7216,8 +7492,8 @@ class B2WorkerParentFlowTests(unittest.TestCase):
                     data = cache["B"]["capture/B/schema.stdout"]
                 elif command == "plan":
                     original_write(
-                        outputs / "work" / c.B2_PLAN_FILES[row.stage],
-                        cache[row.stage]["work/" + c.B2_PLAN_FILES[row.stage]],
+                        outputs / "work" / key_plans[row.stage],
+                        cache[row.stage]["work/" + key_plans[row.stage]],
                     )
                 elif command == "show_plan":
                     data = cache[row.stage][
@@ -7232,8 +7508,16 @@ class B2WorkerParentFlowTests(unittest.TestCase):
                             "name"
                         ] = "wrong-client"
                         data = c.encode(invalid_show)
-                elif command == "apply":
-                    candidate: Any = B2StateTests().state(case, row.stage, 1)
+                elif command == "apply" and not (
+                    update_fault is not None and row.checkpoint == last
+                ):
+                    candidate: Any = state_fixture.state(case, row.stage, 1)
+                    if output_fault == "missing_hazard" and row.checkpoint == last:
+                        # A complete, premature null omits the required B-stage HE.
+                        # A public-map value belongs to a different closed enum.
+                        B2ConfiguredRemovalStateTests().attributes(candidate)[
+                            "encryption_key"
+                        ] = None
                     current = outputs / "work/terraform.tfstate"
                     if current.exists():
                         before: Any = c.strict_json(current.read_bytes())
@@ -7242,7 +7526,9 @@ class B2WorkerParentFlowTests(unittest.TestCase):
                             (outputs / "work/terraform.tfstate.backup").write_bytes(
                                 current.read_bytes()
                             )
-                            candidate["serial"] += 1
+                            candidate["serial"] += (
+                                2 if is_b2u and row.stage == "U" else 1
+                            )
                             current.write_bytes(c.encode(candidate))
                     else:
                         original_write(current, c.encode(candidate))
@@ -7259,11 +7545,19 @@ class B2WorkerParentFlowTests(unittest.TestCase):
                             {
                                 "format_version": "1.0",
                                 "terraform_version": c.TF_VERSION,
-                                "values": plan["prior_state"]["values"],
+                                "values": plan["planned_values"]
+                                if is_b2u and row.stage == "U"
+                                else plan["prior_state"]["values"],
                             }
                         )
                 elif command == "output":
                     data = b"{}\n"
+                if (
+                    output_fault in ("unexpected_hazard", "secret")
+                    and row.checkpoint == last
+                ):
+                    channel = "HE" if output_fault == "unexpected_hazard" else "G"
+                    os.write(stderr, channels[channel].encode())
                 os.write(stdout, data)
                 return 321
 
@@ -7290,8 +7584,10 @@ class B2WorkerParentFlowTests(unittest.TestCase):
                         raise c.Invalid(stop_code)
                     exit_code = (
                         7
-                        if failing and self.journal.checkpoint == last
-                        else c.b2_command(self.journal.checkpoint).expected_exit
+                        if failing
+                        and output_fault is None
+                        and self.journal.checkpoint == last
+                        else key_command(self.journal.checkpoint).expected_exit
                     )
                     lifetime: c.Record = {
                         "all_tracees_reaped": True,
@@ -7394,7 +7690,9 @@ class B2WorkerParentFlowTests(unittest.TestCase):
                     "evidence_profile": suite.profile,
                     "checkpoint_id": None,
                     "stage_id": None,
-                    "b2_selector": c.b2_selector(case),
+                    "b2u_selector" if is_b2u else "b2_selector": (
+                        c.b2u_selector if is_b2u else c.b2_selector
+                    )(case),
                 }
                 for owner in c.PRODUCERS:
                     journal = iso.Journal(
@@ -7430,8 +7728,14 @@ class B2WorkerParentFlowTests(unittest.TestCase):
             api.certificate = "public-server"
             api.ca_certificate = "public-ca"
             api.port = 12345
-            api.configuration = b2_configuration(case, api.ca_certificate, channels)
+            api.configuration = (b2u_configuration if is_b2u else b2_configuration)(
+                case,
+                api.ca_certificate,
+                channels,
+            )
             api.response_observations = []
+            if is_b2u:
+                api._b2u_publication_failed = False
             worker_thread = threading.Thread(
                 target=worker_body, name="offline-worker", daemon=False
             )
@@ -7535,15 +7839,23 @@ class B2WorkerParentFlowTests(unittest.TestCase):
             elif errors:
                 raise errors[0]
             assert done.is_set()
-            expected = [row for row in c.B2_COMMANDS if row.case_id == case]
-            expected = expected[
-                : next(
-                    index
-                    for index, row in enumerate(expected)
-                    if row.checkpoint == last
-                )
-                + 1
-            ]
+            expected = [row for row in key_commands if row.case_id == case]
+            expected = (
+                []
+                if pre_admission_stop
+                else expected[
+                    : next(
+                        index
+                        for index, row in enumerate(expected)
+                        if row.checkpoint == last
+                    )
+                    + 1
+                ]
+            )
+            if pre_admission_stop:
+                assert not captures and not errors
+                budget.admit_command.assert_not_called()
+                assert api.step == 0 and api.counts["effects"] == 0
             assert [call.args for call in budget.admit_command.call_args_list] == [
                 (case, row.checkpoint) for row in expected
             ]
@@ -7590,7 +7902,7 @@ class B2WorkerParentFlowTests(unittest.TestCase):
                 assert document["operation_result"] == (
                     "unexpected" if failing and identity == last else "expected"
                 )
-                if case in ("B2S", "B2H"):
+                if case in ("B2S", "B2H", "B2UH"):
                     assert (
                         document["omission"] == "fail"
                         and document["admissibility"] == "forbidden"
@@ -7598,11 +7910,43 @@ class B2WorkerParentFlowTests(unittest.TestCase):
                 if failing and identity == last:
                     assert (
                         document["proof_result"] == "valid_fail"
-                        and document["primary_safe_code"] == "b2_command_exit"
+                        and document["primary_safe_code"] == stop_code
                     )
                     assert document["completion_state"] == "stopped"
                 else:
                     assert document["completion_state"] == "complete"
+            if update_fault is not None:
+                partial = state["checkpoint_records"][last]
+                revision = 2 if update_fault == "after_nullable" else 3
+                assert (api.counts["received"], api.counts["effects"]) == (
+                    revision + 3,
+                    revision,
+                )
+                assert c.mapping(partial["counts"])["received"] == revision - 1
+                assert c.mapping(partial["counts"])["effects"] == revision - 1
+                assert len(c.sequence(partial["response_observations"])) == revision - 1
+                assert c.mapping(partial["service_before"])["revision"] == 1
+                assert c.mapping(partial["service_after"])["revision"] == revision
+                assert (
+                    c.mapping(partial["starting_state"])["state_sha256"]
+                    == c.mapping(partial["ending_state"])["state_sha256"]
+                )
+                assert (
+                    c.mapping(partial["starting_state"])["backup_sha256"]
+                    == c.mapping(partial["ending_state"])["backup_sha256"]
+                )
+                assert not (inputs / "response-7.http").exists()
+                receipts = [
+                    c.validate_b2u_effect(
+                        c.strict_json((inputs / f"effect-{number}.json").read_bytes())
+                    )
+                    for number in range(1, revision + 1)
+                ]
+                assert [receipt["revision"] for receipt in receipts] == list(
+                    range(1, revision + 1)
+                )
+                assert c.mapping(receipts[-1]["after"])["encryption_key"] is None
+                assert receipts[-1]["semantic_change"] is (revision == 2)
             findings = [
                 c.mapping(finding)
                 for path in (evidence / "checkpoints").glob(case + "*/findings.json")
@@ -7611,9 +7955,62 @@ class B2WorkerParentFlowTests(unittest.TestCase):
                 )
             ]
             assert {finding["channel"] for finding in findings} == (
-                {"HS"} if case == "B2S" else {"HE"} if case == "B2H" else set()
+                {"HE", "G"}
+                if output_fault == "secret"
+                else {"HS"}
+                if case == "B2S"
+                else {"HE"}
+                if case in ("B2H", "B2UH")
+                else set()
             )
-            assert all(finding["expected"] is True for finding in findings)
+            if output_fault in ("unexpected_hazard", "secret"):
+                unexpected_findings = [
+                    finding for finding in findings if finding["expected"] is False
+                ]
+                assert len(unexpected_findings) == 4
+                assert {finding["artifact_ref"] for finding in unexpected_findings} == {
+                    case + "/outputs/capture/B/schema.stderr",
+                    "checkpoints/" + last + "/outputs/capture/B/schema.stderr",
+                }
+                assert all(
+                    finding["channel"]
+                    == ("HE" if output_fault == "unexpected_hazard" else "G")
+                    and finding["disposition"]
+                    == (
+                        "unexpected_hazard"
+                        if output_fault == "unexpected_hazard"
+                        else "forbidden_secret"
+                    )
+                    and finding["origin"] == "unexpected"
+                    and finding["origin_ref"] is None
+                    for finding in unexpected_findings
+                )
+                assert any(
+                    finding["expected"] is True and finding["channel"] == "HE"
+                    for finding in findings
+                )
+            elif update_fault is not None and case == "B2UH":
+                unexpected_findings = [
+                    finding for finding in findings if finding["expected"] is False
+                ]
+                assert len(unexpected_findings) == 4
+                assert {finding["artifact_ref"] for finding in unexpected_findings} == {
+                    case + "/outputs/work/terraform.tfstate",
+                    "checkpoints/" + last + "/outputs/work/terraform.tfstate",
+                }
+                assert all(
+                    finding["channel"] == "HE"
+                    and finding["disposition"] == "unexpected_hazard"
+                    and finding["origin"] == "unexpected"
+                    and finding["origin_ref"] is None
+                    and finding["container_member"] is None
+                    and str(finding["location"]).endswith(
+                        "|field:/resources/0/instances/0/attributes/encryption_key/cert"
+                    )
+                    for finding in unexpected_findings
+                )
+            else:
+                assert all(finding["expected"] is True for finding in findings)
             if model is not None:
                 import shutil
 
@@ -7729,7 +8126,7 @@ class B2WorkerParentFlowTests(unittest.TestCase):
                             amount = admission["observed"][field]
                             admission["observed"][field] = 0
                             model["observed"][field] -= amount
-                            for owner in ("B2", case, case + "_" + pending_stage):
+                            for owner in (key_group, case, case + "_" + pending_stage):
                                 model["current"]["group_observed"][owner][field] -= (
                                     amount
                                 )
@@ -7741,7 +8138,11 @@ class B2WorkerParentFlowTests(unittest.TestCase):
                         c.sequence(record["commands"])[0]
                     )["actual"]
                     admission["manifest_sha256"] = model["manifests"][checkpoint]
-                    owners = ("B2", case, case + "_" + c.b2_command(checkpoint).stage)
+                    owners = (
+                        key_group,
+                        case,
+                        case + "_" + key_command(checkpoint).stage,
+                    )
                     for field in c.BUDGET_FIELDS:
                         observed = (
                             sum(
@@ -7759,14 +8160,19 @@ class B2WorkerParentFlowTests(unittest.TestCase):
                         for owner in owners:
                             model["current"]["group_observed"][owner][field] += delta
                 model.setdefault("upstream_original_hashes", {}).update(copied_files)
-                if failing or invalid_bootstrap or pending_exit:
+                if is_b2u:
+                    model["channels_by_case"][case] = channels
+                if failing or invalid_bootstrap or pending_exit or pre_admission_stop:
                     model["stop_code"] = stop_code
-                    model["invalid_checkpoint"] = invalid_bootstrap
+                    model["invalid_checkpoint"] = (
+                        invalid_bootstrap or pre_admission_stop
+                    )
+                    model["pre_admission_stop"] = pre_admission_stop
                     model["pending_exit"] = pending_exit
                     prefix = suite.checkpoint_ids[
                         : suite.checkpoint_ids.index(last) + (0 if pending_exit else 1)
                     ]
-                    future_cases = c.B2_CASES[c.B2_CASES.index(case) + 1 :]
+                    future_cases = key_cases[key_cases.index(case) + 1 :]
                     removed_paths = [
                         destination / "checkpoints" / identity
                         for identity in list(model["records"])
@@ -7781,6 +8187,15 @@ class B2WorkerParentFlowTests(unittest.TestCase):
                             / "checkpoints"
                             / (name + "-initial-registry.json")
                         )
+                        if is_b2u and not path.exists():
+                            # This unstarted model has no born initial registry.
+                            # An executed case or broken link must still fail.
+                            assert name not in model["channels_by_case"]
+                            assert not path.is_symlink()
+                            assert path.parent.resolve(strict=True).is_relative_to(
+                                model_root
+                            )
+                            continue
                         assert path.resolve(strict=True).is_relative_to(model_root)
                         path.unlink()
                     for identity in list(model["records"]):
@@ -7789,18 +8204,18 @@ class B2WorkerParentFlowTests(unittest.TestCase):
                             del model["manifests"][identity]
                     for admission in list(model["admissions"]):
                         if (
-                            admission["case_id"] not in c.B2_CASES
+                            admission["case_id"] not in key_cases
                             or admission["checkpoint_id"] in prefix
                             or pending_exit
                             and admission["checkpoint_id"] == last
                         ):
                             continue
-                        row = c.b2_command(admission["checkpoint_id"])
+                        row = key_command(admission["checkpoint_id"])
                         for field in c.BUDGET_FIELDS:
                             amount = admission["observed"][field]
                             model["observed"][field] -= amount
                             for owner in (
-                                "B2",
+                                key_group,
                                 row.case_id,
                                 row.case_id + "_" + row.stage,
                             ):
@@ -8208,7 +8623,9 @@ class B2FailureRetentionTests(unittest.TestCase):
 
 class B2RunnerAssemblyTests(unittest.TestCase):
     # The first full graph assembly fixture precedes failure-matrix expansion.
-    def test_real_parent_record_builder_accepts_one_complete_fixed_graph(self) -> None:
+    def test_real_parent_record_builder_accepts_one_complete_fixed_graph(
+        self, *, b2u: bool = False
+    ) -> None:
         from contextlib import redirect_stdout
         from io import StringIO
         from types import FrameType
@@ -8221,9 +8638,13 @@ class B2RunnerAssemblyTests(unittest.TestCase):
         class RecordsBuilt(BaseException):
             pass
 
-        suite = c.B2_SUITE_CONTRACT
-        basis = B2RunTests().run_record()
-        expected = B2SummaryTests().summary()
+        assert type(b2u) is bool
+        suite = c.B2U_SUITE_CONTRACT if b2u else c.B2_SUITE_CONTRACT
+        key_cases = c.B2U_CASES if b2u else c.B2_CASES
+        basis = (B2ConfiguredRemovalRecordTests() if b2u else B2RunTests()).run_record()
+        expected = (
+            B2ConfiguredRemovalRecordTests() if b2u else B2SummaryTests()
+        ).summary()
         hashes = c.mapping(basis["source_file_hashes"])
         budget = MagicMock()
         budget.counts = dict(c.mapping(c.mapping(expected["grant_status"])["observed"]))
@@ -8292,8 +8713,12 @@ class B2RunnerAssemblyTests(unittest.TestCase):
                 results["C5C"] = compatibility
                 checkpoints.update(cast(dict[str, c.Record], raw_checkpoints))
                 admissions.extend(cast(list[c.JSON], raw_admissions))
-                for case in c.B2_CASES:
-                    records, rows_b2, refs = B2CaseProjectionTests().evidence(case)
+                for case in key_cases:
+                    records, rows_b2, refs = (
+                        B2ConfiguredRemovalParentTests()
+                        if b2u
+                        else B2CaseProjectionTests()
+                    ).evidence(case)
                     checkpoints.update(records)
                     admissions.extend(rows_b2)
                     references.update(refs)
@@ -8306,7 +8731,7 @@ class B2RunnerAssemblyTests(unittest.TestCase):
                 )
                 cast(list[str], state["created_names"]).extend(suite.cases)
                 cast(set[str], state["verified_names"]).update(suite.cases)
-                for case in ("LC", "C5C", *c.B2_CASES):
+                for case in ("LC", "C5C", *key_cases):
                     inputs = evidence / case / "inputs"
                     inputs.mkdir(mode=0o700, parents=True)
                     isolation.write_private(
@@ -8345,14 +8770,18 @@ class B2RunnerAssemblyTests(unittest.TestCase):
                 native.assert_not_called()
             self.assertEqual(len(built), 1)
             run, summary = built[0]
-            c.validate_b2_record_sizes(run, summary)
+            (c.validate_b2u_record_sizes if b2u else c.validate_b2_record_sizes)(
+                run, summary
+            )
             self.assertEqual(
                 c.mapping(summary["totals"])["request_counts"],
                 c.mapping(expected["totals"])["request_counts"],
             )
             self.assertEqual(summary["proof_completion"], "complete")
             self.assertEqual(summary["operation_admissibility"], "exclusions_required")
-            self.assertEqual(len(c.sequence(summary["finding_manifest_refs"])), 110)
+            self.assertEqual(
+                len(c.sequence(summary["finding_manifest_refs"])), 50 if b2u else 110
+            )
             for name, validator in (
                 ("run", c.validate_run),
                 ("summary", c.validate_summary),
@@ -8435,6 +8864,7 @@ class B2PhysicalSettlementTests(unittest.TestCase):
         self,
         *,
         source_hashes: dict[str, Any] | None = None,
+        b2u: bool = False,
     ) -> Iterator[dict[str, Any]]:
         """Yield a contract-valid model with an optional real source inventory."""
         from unittest.mock import patch
@@ -8443,9 +8873,19 @@ class B2PhysicalSettlementTests(unittest.TestCase):
         from isolation import write_private
 
         # This models the sealed upstream records; it does not run the parent loop.
+        assert type(b2u) is bool
+        suite = c.B2U_SUITE_CONTRACT if b2u else c.B2_SUITE_CONTRACT
+        key_cases = c.B2U_CASES if b2u else c.B2_CASES
+        key_commands = c.B2U_COMMANDS if b2u else c.B2_COMMANDS
+        key_checkpoints = c.B2U_CHECKPOINT_IDS if b2u else c.B2_CHECKPOINT_IDS
+        key_command = c.b2u_command if b2u else c.b2_command
+        key_prefix = "b2u" if b2u else "b2"
+        key_group = "B2U" if b2u else "B2"
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            path, bundle = B2BudgetTests().fixture(root)
+            path, bundle = (
+                B2ConfiguredRemovalLedgerTests() if b2u else B2BudgetTests()
+            ).fixture(root)
             evidence = root / "evidence"
             sources: c.Record = (
                 {name: "0" * 64 for name in c.B2_SOURCES}
@@ -8465,26 +8905,38 @@ class B2PhysicalSettlementTests(unittest.TestCase):
                     {c.MIRROR + "/" + provider.name: c.sha256(provider.read_bytes())},
                 ),
             ):
-                ledger = c.BudgetLedger(path, c.B2_SUITE_CONTRACT)
+                ledger = c.BudgetLedger(path, suite)
                 ledger.reserve("unit-b2-run", evidence, sources, bundle)
                 evidence.mkdir(mode=0o700)
                 current = ledger.current
                 assert current is not None
-                run = B2RunTests().run_record()
+                run = (
+                    B2ConfiguredRemovalRecordTests() if b2u else B2RunTests()
+                ).run_record()
                 run["source_file_hashes"] = sources
                 c.mapping(run["grant_binding"])["source_hashes"] = sources
-                summary = B2SummaryTests().summary()
+                summary = (
+                    B2ConfiguredRemovalRecordTests() if b2u else B2SummaryTests()
+                ).summary()
                 manifests: c.Record = {}
                 records: dict[str, c.Record] = {}
                 compatibility = cast(
                     dict[str, c.Record], C5RunnerTests().case_evidence("C5C")[1]
                 )
                 previous: c.Record = {}
-                for checkpoint in c.B2_SUITE_CONTRACT.checkpoint_ids:
+                for checkpoint in suite.checkpoint_ids:
                     row: Any
-                    if checkpoint.startswith("B2"):
-                        record = B2CheckpointTests().checkpoint(checkpoint)
-                        case = checkpoint[:3]
+                    if checkpoint in key_checkpoints:
+                        record = (
+                            B2ConfiguredRemovalCheckpointTests()
+                            if b2u
+                            else B2CheckpointTests()
+                        ).checkpoint(checkpoint)
+                        case = (
+                            c.B2U_CHECKPOINT_CASES[checkpoint]
+                            if b2u
+                            else checkpoint[:3]
+                        )
                     else:
                         record = cast(c.Record, LifecycleSchemaTests().checkpoint())
                         case = "C5C" if checkpoint.startswith("C5C") else "LC"
@@ -8558,7 +9010,7 @@ class B2PhysicalSettlementTests(unittest.TestCase):
                         {
                             "run_id": "unit-b2-run",
                             "source_hashes": sources,
-                            "evidence_profile": c.B2_PROFILE,
+                            "evidence_profile": suite.profile,
                             "predecessor_manifest_sha256": previous.get(case),
                             "bundle_manifest_sha256": qualified,
                         }
@@ -8567,7 +9019,7 @@ class B2PhysicalSettlementTests(unittest.TestCase):
                         name: sources[name]
                         for name in c.mapping(record["fixture_hashes"])
                     }
-                    if case in c.B2_CASES:
+                    if case in key_cases:
                         c.mapping(record["input_binding"]).update(
                             {
                                 "source_hashes": sources,
@@ -8593,9 +9045,7 @@ class B2PhysicalSettlementTests(unittest.TestCase):
                         output.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
                         if not output.exists():
                             write_private(output, b"x\n")
-                    c.validate_checkpoint(
-                        c.strict_json(c.encode(record)), suite=c.B2_SUITE_CONTRACT
-                    )
+                    c.validate_checkpoint(c.strict_json(c.encode(record)), suite=suite)
                     raw = c.encode(record)
                     write_private(
                         evidence / "checkpoints" / checkpoint / "manifest.json", raw
@@ -8603,9 +9053,9 @@ class B2PhysicalSettlementTests(unittest.TestCase):
                     manifests[checkpoint] = c.sha256(raw)
                     previous[case] = c.sha256(raw)
                     records[checkpoint] = record
-                    if checkpoint.startswith("B2") and checkpoint != case + "0":
+                    if checkpoint in key_checkpoints and checkpoint != case + "0":
                         finding: c.Record = {
-                            "schema": "b2_findings_v1",
+                            "schema": key_prefix + "_findings_v1",
                             "case_id": case,
                             "checkpoint_id": checkpoint,
                             "source_hashes": sources,
@@ -8616,7 +9066,11 @@ class B2PhysicalSettlementTests(unittest.TestCase):
                             "findings": [],
                             "complete": True,
                         }
-                        c.validate_b2_finding_manifest(finding)
+                        (
+                            c.validate_b2u_finding_manifest
+                            if b2u
+                            else c.validate_b2_finding_manifest
+                        )(finding)
                         write_private(
                             evidence / "checkpoints" / checkpoint / "findings.json",
                             c.encode(finding),
@@ -8634,16 +9088,18 @@ class B2PhysicalSettlementTests(unittest.TestCase):
                     ),
                     *(row.checkpoint for row in c.LIFECYCLE_COMMANDS),
                     *(row.checkpoint for row in c.C5_COMMANDS if row.case_id == "C5C"),
-                    *(row.checkpoint for row in c.B2_COMMANDS),
+                    *(row.checkpoint for row in key_commands),
                 )
                 for checkpoint in graph:
                     measured = {field: 0 for field in c.BUDGET_FIELDS}
                     measured["plugin_connections"] = 1
-                    if checkpoint.startswith("B2"):
-                        row = c.b2_command(checkpoint)
+                    if checkpoint in key_checkpoints:
+                        row = key_command(checkpoint)
                         case, stage, command = row.case_id, row.stage, row.command
-                        steps = c.B2_WINDOWS.get(checkpoint, ())
-                        owners = ("B2", case, case + "_" + stage)
+                        steps = (c.B2U_WINDOWS if b2u else c.B2_WINDOWS).get(
+                            checkpoint, ()
+                        )
+                        owners = (key_group, case, case + "_" + stage)
                         actual = c.b2_expected_exit(row)
                     elif checkpoint.startswith("C5"):
                         row = c.c5_command(checkpoint)
@@ -8682,7 +9138,12 @@ class B2PhysicalSettlementTests(unittest.TestCase):
                         }
                     measured["received"] = len(steps)
                     measured["effects"] = sum(
-                        step in ("CREATE", "METHOD", "SECRET1", "SECRET2")
+                        step
+                        in (
+                            ("CREATE", "NULLABLE", "TYPED")
+                            if b2u and case in key_cases
+                            else ("CREATE", "METHOD", "SECRET1", "SECRET2")
+                        )
                         for step in steps
                     )
                     measured["tls_connections"] = (
@@ -8726,12 +9187,12 @@ class B2PhysicalSettlementTests(unittest.TestCase):
                         "compatibility_c5_checkpoint_manifests",
                         c.B2_COMPATIBILITY_CHECKPOINTS,
                     ),
-                    ("b2_checkpoint_manifests", c.B2_CHECKPOINT_IDS),
+                    (key_prefix + "_checkpoint_manifests", key_checkpoints),
                 ):
                     run[field] = {name: manifests[name] for name in names}
                 # Include the actual TF_DATA_DIR mirror layout in every full-scale
                 # success, negative and failure settlement model.
-                for mirror_case in ("Q1", "Q2", "LC", "C5C", *c.B2_CASES):
+                for mirror_case in ("Q1", "Q2", "LC", "C5C", *key_cases):
                     mirror_relative = (
                         mirror_case
                         + "/outputs/tfdata/providers/"
@@ -8762,6 +9223,7 @@ class B2PhysicalSettlementTests(unittest.TestCase):
                         "manifests": manifests,
                         "admissions": admissions,
                         "observed": observed,
+                        "suite": suite,
                     }
                 finally:
                     ledger.close()
@@ -8863,6 +9325,7 @@ class B2FinalizationFlowTests(unittest.TestCase):
         unexpected: bool = False,
         terminal_failure: bool = False,
         scale: bool = True,
+        modeled_cases: bool = False,
         final_file_reservation: int | None = None,
     ) -> None:
         import hashlib
@@ -8887,7 +9350,16 @@ class B2FinalizationFlowTests(unittest.TestCase):
         records = cast(dict[str, Any], model["records"])
         manifests, sources = model["manifests"], model["sources"]
         run = model["run"]
-        names = (*c.C5_TERMINATION_CASES[:10], "C5C", *c.B2_CASES)
+        suite = model.get("suite", c.B2_SUITE_CONTRACT)
+        # Worker fixtures receive actual originals. Independent bounded and
+        # full-scale fixtures share one model; scale retains the 84/85 shape.
+        assert not modeled_cases or suite.b2u and not scale
+        assert not suite.b2u or not unexpected
+        names = (
+            *c.C5_TERMINATION_CASES[:10],
+            "C5C",
+            *(() if suite.b2u else c.B2_CASES),
+        )
         channels_by_case: dict[str, dict[str, str]] = {}
         registries: dict[str, c.Record] = {}
         row: Any
@@ -9033,7 +9505,12 @@ class B2FinalizationFlowTests(unittest.TestCase):
                         "class": classification,
                     }
                 )
-            registry: c.Record = {"schema": "b2_input_registry_v1", "entries": entries}
+            registry: c.Record = {
+                "schema": "b2u_input_registry_v1"
+                if suite.b2u
+                else "b2_input_registry_v1",
+                "entries": entries,
+            }
             registries[name] = registry
             result_model: c.Record = {
                 "case_id": case,
@@ -9055,11 +9532,12 @@ class B2FinalizationFlowTests(unittest.TestCase):
                     }
                 ),
             )
-        from artifact_scan import b2_artifact_findings
-        from synthetic_api import b2_pem
         from test_artifact_scan import B2StateTests
 
-        for case in ("B2S", "B2H") if hazards else ():
+        from artifact_scan import b2_artifact_findings
+        from synthetic_api import b2_pem
+
+        for case in ("B2S", "B2H") if hazards and not suite.b2u else ():
             selected = [row for row in c.B2_COMMANDS if row.case_id == case]
             channels = channels_by_case[case]
 
@@ -9111,9 +9589,21 @@ class B2FinalizationFlowTests(unittest.TestCase):
                     "mirror_target_sha256": None,
                 }
                 records[row.checkpoint]["artifacts"].append(artifact)
+        if suite.b2u and (scale or modeled_cases):
+            B2ConfiguredRemovalParentTests().prepare_scale_cases(model)
+            channels_by_case.update(model["scale_channels"])
         snapshot_total = 0
         for ordinal, (checkpoint, record) in enumerate(records.items()):
-            count = (54 if ordinal < 172 else 53) if scale else len(record["artifacts"])
+            count = (
+                (
+                    (85 if ordinal < 8 else 84)
+                    if suite.b2u
+                    else (54 if ordinal < 172 else 53)
+                )
+                if scale
+                else len(record["artifacts"])
+            )
+            assert len(record["artifacts"]) <= count
             case = record["case_id"]
             for index in range(count - len(record["artifacts"])):
                 name = "work/scale-" + str(index).zfill(4) + ".txt"
@@ -9148,9 +9638,14 @@ class B2FinalizationFlowTests(unittest.TestCase):
         previous: dict[str, str] = {}
         for checkpoint, record in records.items():
             case = record["case_id"]
-            registry = registries[case]
+            new_case = suite.b2u and case in c.B2U_CASES
+            if new_case and not (scale or modeled_cases):
+                continue
+            registry = (
+                model["scale_registries"][checkpoint] if new_case else registries[case]
+            )
             folder = evidence / "checkpoints" / checkpoint
-            if checkpoint == case + "0":
+            if checkpoint == case + "0" and not new_case:
                 write_private(
                     evidence
                     / "checkpoints"
@@ -9162,11 +9657,12 @@ class B2FinalizationFlowTests(unittest.TestCase):
                     c.encode(registry),
                 )
             record["predecessor_manifest_sha256"] = previous.get(case)
-            record["input_binding"][
-                "regular_inputs_manifest_sha256"
-                if case in c.B2_CASES
-                else "registry_sha256"
-            ] = c.sha256(c.encode(registry))
+            if not new_case:
+                record["input_binding"][
+                    "regular_inputs_manifest_sha256"
+                    if case in c.B2_CASES
+                    else "registry_sha256"
+                ] = c.sha256(c.encode(registry))
             directory = {
                 "logical_class": "directory",
                 "expected": True,
@@ -9183,12 +9679,35 @@ class B2FinalizationFlowTests(unittest.TestCase):
                 "mirror_target_sha256": None,
             }
             record["artifacts"].insert(0, directory)
+            if new_case:
+                for path in sorted((folder / "outputs").rglob("*")):
+                    if path.is_dir() and path != folder / "outputs/work":
+                        name = path.relative_to(folder / "outputs").as_posix()
+                        record["artifacts"].insert(
+                            0,
+                            {
+                                **directory,
+                                "original_path": case + "/outputs/" + name,
+                                "copy_path": "checkpoints/"
+                                + checkpoint
+                                + "/outputs/"
+                                + name,
+                            },
+                        )
             for artifact in record["artifacts"]:
                 if artifact["format"] != "directory":
                     artifact.update(
                         Scanner(
-                            channels_by_case[case], collect_locations=True
-                        ).artifact(evidence / artifact["copy_path"])
+                            channels_by_case[case],
+                            collect_locations=True,
+                            collect_spans=new_case,
+                        ).artifact(
+                            evidence / artifact["copy_path"],
+                            json_output=new_case
+                            and artifact["copy_path"].endswith(
+                                ("show_plan.stdout", "show_state.stdout")
+                            ),
+                        )
                     )
             if unexpected and checkpoint == "B2H_E_05":
                 # G17AD forbids G in every engine artifact, including each
@@ -9204,15 +9723,15 @@ class B2FinalizationFlowTests(unittest.TestCase):
                         "primary_safe_code": "fixture_forbidden_persistence",
                     }
                 )
-            c.validate_checkpoint(record, suite=c.B2_SUITE_CONTRACT)
+            c.validate_checkpoint(record, suite=suite)
             raw = c.encode(record)
             (folder / "manifest.json").write_bytes(raw)
             manifests[checkpoint] = c.sha256(raw)
             previous[case] = c.sha256(raw)
             write_private(folder / "input-registry.json", c.encode(registry))
-            if case in c.B2_CASES and checkpoint != case + "0":
+            if (case in c.B2_CASES or new_case) and checkpoint != case + "0":
                 finding = {
-                    "schema": "b2_findings_v1",
+                    "schema": "b2u_findings_v1" if new_case else "b2_findings_v1",
                     "case_id": case,
                     "checkpoint_id": checkpoint,
                     "source_hashes": sources,
@@ -9223,24 +9742,63 @@ class B2FinalizationFlowTests(unittest.TestCase):
                     "findings": [],
                     "complete": True,
                 }
+                from artifact_scan import (
+                    b2u_artifact_findings,
+                    b2u_original_findings_from_copy,
+                    b2u_scan_input_originals,
+                )
+
                 findings: list[c.JSON] = []
+                original_findings: list[c.JSON] = []
                 for artifact in record["artifacts"]:
                     if artifact["format"] == "directory":
                         continue
                     copied = evidence / artifact["copy_path"]
-                    scan = Scanner(channels_by_case[case], collect_locations=True)
-                    metadata = scan.artifact(copied)
-                    findings.extend(
-                        b2_artifact_findings(
-                            evidence,
-                            scan,
-                            checkpoint,
-                            artifact["copy_path"],
-                            metadata,
-                            "public-server",
-                            snapshot=artifact,
-                        )
+                    scan = Scanner(
+                        channels_by_case[case],
+                        collect_locations=True,
+                        collect_spans=new_case,
                     )
+                    metadata = scan.artifact(
+                        copied,
+                        json_output=new_case
+                        and copied.name in ("show_plan.stdout", "show_state.stdout"),
+                    )
+                    copied_findings = (
+                        b2u_artifact_findings if new_case else b2_artifact_findings
+                    )(
+                        evidence,
+                        scan,
+                        checkpoint,
+                        artifact["copy_path"],
+                        metadata,
+                        "public-server",
+                        snapshot=artifact,
+                    )
+                    findings.extend(copied_findings)
+                    if new_case:
+                        original_findings.extend(
+                            b2u_original_findings_from_copy(
+                                scan,
+                                checkpoint,
+                                artifact,
+                                copied_findings,
+                                "public-server",
+                            )
+                        )
+                if new_case:
+                    failures: list[str] = []
+                    b2u_scan_input_originals(
+                        evidence,
+                        checkpoint,
+                        registry,
+                        channels_by_case[case],
+                        "public-server",
+                        original_findings,
+                        failures,
+                    )
+                    assert not failures
+                    findings = original_findings + findings
                 if unexpected and checkpoint == "B2H_E_05":
                     forbidden = [
                         c.mapping(item)
@@ -9265,7 +9823,11 @@ class B2FinalizationFlowTests(unittest.TestCase):
                 else:
                     assert all(c.mapping(item)["expected"] is True for item in findings)
                 finding["findings"] = findings
-                c.validate_b2_finding_manifest(finding)
+                (
+                    c.validate_b2u_finding_manifest
+                    if new_case
+                    else c.validate_b2_finding_manifest
+                )(finding)
                 (folder / "findings.json").write_bytes(c.encode(finding))
         count = sum(1 for item in evidence.rglob("*") if item.is_file())
         padding = evidence / "Q0" / "outputs"
@@ -9290,8 +9852,8 @@ class B2FinalizationFlowTests(unittest.TestCase):
         assert (
             sum(1 for item in evidence.rglob("*") if item.is_file()) == retained_target
         )
-        assert (
-            sum(len(record["producer_windows"]) for record in records.values()) == 704
+        assert sum(len(record["producer_windows"]) for record in records.values()) == (
+            452 if suite.b2u else 704
         )
         model["channels_by_case"] = channels_by_case
 
@@ -9303,6 +9865,7 @@ class B2FinalizationFlowTests(unittest.TestCase):
         unexpected: bool = False,
         terminal_failure: str | None = None,
         decode_failure: bool = False,
+        decode_variant: str = "malformed",
         finding_complete_flip: bool = False,
         invalid_mode: str | None = None,
         expected_physical: int = 12000,
@@ -9320,6 +9883,9 @@ class B2FinalizationFlowTests(unittest.TestCase):
         from isolation import write_private
 
         root, evidence, bundle = model["root"], model["evidence"], model["bundle"]
+        suite = model.get("suite", c.B2_SUITE_CONTRACT)
+        key_cases = c.B2U_CASES if suite.b2u else c.B2_CASES
+        key_checkpoints = c.B2U_CHECKPOINT_IDS if suite.b2u else c.B2_CHECKPOINT_IDS
         sources, qualified, current = (
             model["sources"],
             model["qualified"],
@@ -9331,9 +9897,9 @@ class B2FinalizationFlowTests(unittest.TestCase):
         external_root = root / "external"
         external_root.mkdir(mode=0o700)
         external_path = external_root / "native-budget.json"
-        write_private(external_path, c.encode(c.empty_budget(c.B2_SUITE_CONTRACT)))
+        write_private(external_path, c.encode(c.empty_budget(suite)))
         write_private(external_root / "native-budget.lock", b"")
-        external = c.BudgetLedger(external_path, c.B2_SUITE_CONTRACT)
+        external = c.BudgetLedger(external_path, suite)
         external.reserve("unit-b2-run", target, sources, bundle)
         assert external.current is not None
         for key in (
@@ -9349,6 +9915,7 @@ class B2FinalizationFlowTests(unittest.TestCase):
         budget.current = external.current
         budget.status_projection.side_effect = external.status_projection
         budget.complete_b2.side_effect = external.complete_b2
+        budget.complete_b2u.side_effect = external.complete_b2u
         budget.close.side_effect = external.close
         budget.quarantine.side_effect = external.quarantine
         from artifact_scan import Scanner
@@ -9358,10 +9925,30 @@ class B2FinalizationFlowTests(unittest.TestCase):
         snapshot_reads = 0
         terminal_fault_observed = False
         decode_fault_observed = False
-        decode_path = target / "checkpoints/B2H_E_05/outputs/work/terraform.tfstate"
-        decode_raw = (
-            b'{"value":"' + model["channels_by_case"]["B2H"]["G"].encode() + b'"'
+        final_case = "B2UH" if suite.b2u else "B2H"
+        final_checkpoint = "B2UH_V_05" if suite.b2u else "B2H_E_05"
+        decode_path = (
+            target / "checkpoints" / final_checkpoint / "outputs/work/terraform.tfstate"
         )
+        decode_raw = (
+            b'{"value":"' + model["channels_by_case"][final_case]["G"].encode() + b'"'
+            if decode_failure
+            else b""
+        )
+        assert decode_variant in ("malformed", "trailing", "escaped", "foreign")
+        assert decode_variant == "malformed" or suite.b2u and decode_failure
+        if decode_failure and decode_variant != "malformed":
+            marker = (
+                model["channels_by_case"]["B2UP"]["T"]
+                if decode_variant == "foreign"
+                else model["channels_by_case"][final_case]["G"]
+            )
+            escaped = "".join(chr(92) + f"u{ord(char):04x}" for char in marker)
+            decode_raw = (
+                b'{"value":"' + escaped.encode() + b'"}\nnull\n'
+                if decode_variant == "escaped"
+                else c.encode({"value": marker}) + b"null\n"
+            )
         assert terminal_failure in (None, "write_after", "fsync")
         assert not decode_failure or (
             scan_failure_after is None and terminal_failure is None
@@ -9393,7 +9980,11 @@ class B2FinalizationFlowTests(unittest.TestCase):
             original_fsync(descriptor)
 
         def scan_original(
-            scanner: Scanner, path: Path, *, json_output: bool = False
+            scanner: Scanner,
+            path: Path,
+            *,
+            json_output: bool = False,
+            wire_json: bool = False,
         ) -> c.Record:
             nonlocal snapshot_reads, decode_fault_observed
             if decode_failure and path == decode_path and not decode_fault_observed:
@@ -9409,7 +10000,9 @@ class B2FinalizationFlowTests(unittest.TestCase):
                 snapshot_reads += 1
                 if snapshot_reads == scan_failure_after:
                     raise c.Invalid("unit_final_scan")
-            return original_artifact(scanner, path, json_output=json_output)
+            return original_artifact(
+                scanner, path, json_output=json_output, wire_json=wire_json
+            )
 
         captured: list[dict[str, Any]] = []
 
@@ -9454,7 +10047,7 @@ class B2FinalizationFlowTests(unittest.TestCase):
             compatibility = cast(c.Record, C5RunnerTests().case_evidence("C5C")[0])
             compatibility.update({"isolation": identity, "required_artifacts": []})
             state["results"]["C5C"] = compatibility
-            for case in c.B2_CASES:
+            for case in key_cases:
                 state["results"][case] = {
                     "isolation": identity,
                     "required_artifacts": [],
@@ -9514,10 +10107,16 @@ class B2FinalizationFlowTests(unittest.TestCase):
                             is None
                         )
                         raise c.Invalid(stop_code)
-                    assert (
-                        records[next(reversed(records))]["primary_safe_code"]
-                        == stop_code
-                    )
+                    if model.get("pre_admission_stop"):
+                        assert (
+                            records[next(reversed(records))]["primary_safe_code"]
+                            is None
+                        )
+                    else:
+                        assert (
+                            records[next(reversed(records))]["primary_safe_code"]
+                            == stop_code
+                        )
                     if model["invalid_checkpoint"]:
                         raise c.Invalid(stop_code)
                     raise c.Failure(stop_code)
@@ -9537,7 +10136,7 @@ class B2FinalizationFlowTests(unittest.TestCase):
                 c,
                 "parse_cli",
                 side_effect=[
-                    (c.B2_SUITE_CONTRACT, bundle, target),
+                    (suite, bundle, target),
                     c.Invalid("unit_guard"),
                     c.Invalid("unit_guard"),
                 ],
@@ -9557,6 +10156,122 @@ class B2FinalizationFlowTests(unittest.TestCase):
                 sys.settrace(None)
             native.assert_not_called()
         assert len(captured) == 1
+        if suite.b2u and model.get("stopped_case") is not None:
+            assert not unexpected and not decode_failure
+            assert (
+                not finding_complete_flip
+                and invalid_mode is None
+                and scan_failure_after is None
+            )
+            pending = model.get("pending_exit", False)
+            assert not pending or terminal_failure is None
+            assert terminal_fault_observed is (terminal_failure is not None)
+            invalid_stop = (
+                pending
+                or model.get("invalid_checkpoint", False)
+                or terminal_failure is not None
+            )
+            assert status == (2 if invalid_stop else 1), (
+                status,
+                captured[0]["b2_primary_safe_code"],
+                captured[0]["b2_finalization_safe_code"],
+            )
+            assert captured[0]["canonical_complete"] is (not pending)
+            budget.complete_b2u.assert_not_called()
+            terminal = c.validate_b2u_terminal(
+                c.strict_json((target / "terminal.json").read_bytes())
+            )
+            failure = c.mapping(c.strict_json((target / "failure.json").read_bytes()))
+            assert terminal["result"] == ("invalid" if invalid_stop else "valid_fail")
+            assert terminal["settlement"] == "quarantined"
+            assert (
+                terminal["primary_safe_code"]
+                == failure["primary_safe_code"]
+                == model["stop_code"]
+            )
+            assert (
+                terminal["finalization_safe_code"]
+                == failure["finalization_safe_code"]
+                == (
+                    "b2_failure_terminal_incomplete"
+                    if terminal_failure
+                    else "malformed_json"
+                    if pending
+                    else None
+                )
+            )
+            if terminal_failure:
+                previous = c.validate_b2u_terminal(
+                    c.strict_json(
+                        (target / "terminal-before-write-failure.json").read_bytes()
+                    )
+                )
+                assert previous["result"] == "valid_fail"
+                assert previous["primary_safe_code"] == terminal["primary_safe_code"]
+                assert previous["finalization_safe_code"] is None
+                assert failure["finalization_failures"] == [
+                    {
+                        "phase": "b2_failure_terminal_incomplete",
+                        "safe_code": "b2_failure_terminal_incomplete",
+                    }
+                ]
+            final_summary = c.validate_summary(
+                c.strict_json((target / "summary.json").read_bytes()), suite
+            )
+            final_run = c.validate_run(
+                c.strict_json((target / "run.json").read_bytes()), suite
+            )
+            sizes = c.validate_b2u_record_sizes(final_run, final_summary)
+            physical = c.b2u_final_inventory(
+                target,
+                bundle,
+                synchronize=True,
+                deadline=cast(float, captured[0]["final_scan_started"]) + 120.0,
+            )
+            manifest = c.mapping(
+                c.strict_json((target / "final-evidence.json").read_bytes())
+            )
+            assert manifest["files"] == physical
+            assert len(physical) == expected_physical - 1
+            assert (
+                sum(path.is_file() for path in target.rglob("*")) == expected_physical
+            )
+            external_value = c.mapping(c.strict_json(external_path.read_bytes()))
+            final = c.mapping(c.sequence(external_value["runs"])[0])
+            completion = c.mapping(final["completion"])
+            assert (
+                external_value["blocked"] is True and final["status"] == "quarantined"
+            )
+            assert final["reserved"] == suite.limits
+            assert completion["completion_kind"] == "none"
+            assert final["counts_complete"] is (not pending)
+            assert completion["observed"] == (None if pending else final["observed"])
+            assert completion["final_manifest_sha256"] == c.sha256(
+                (target / "final-evidence.json").read_bytes()
+            )
+            assert (
+                final_run["proof_completion"]
+                == final_summary["proof_completion"]
+                == "incomplete"
+            )
+            assert (
+                final_run["operation_admissibility"]
+                == final_summary["operation_admissibility"]
+                == "blocked"
+            )
+            for field in c.BUDGET_FIELDS:
+                assert c.integer(
+                    c.mapping(final["conservative_consumption"])[field]
+                ) >= c.integer(c.mapping(final["observed"])[field])
+            return {
+                "root": target,
+                "summary": final_summary,
+                "run": final_run,
+                "sizes": sizes,
+                "failure": failure,
+                "terminal": terminal,
+                "external": final,
+            }
         if finding_complete_flip:
             assert status == 2 and captured[0]["canonical_complete"] is False
             budget.complete_b2.assert_not_called()
@@ -9609,6 +10324,163 @@ class B2FinalizationFlowTests(unittest.TestCase):
             )
             c.validate_b2_record_sizes(final_run, final_summary)
             return {"root": target, "summary": final_summary, "run": final_run}
+        if suite.b2u and (invalid_mode is not None or decode_failure):
+            assert invalid_mode is None or not decode_failure
+            invalid_mode = "decode" if decode_failure else invalid_mode
+            assert invalid_mode in (
+                "hash",
+                "missing",
+                "duplicate",
+                "overlap",
+                "deadline",
+                "settlement",
+                "decode",
+            )
+            assert decode_fault_observed is decode_failure
+            assert not unexpected and model.get("stopped_case") is None
+            assert scan_failure_after is None and terminal_failure is None
+            assert status == 2, (
+                status,
+                captured[0]["b2_primary_safe_code"],
+                captured[0]["b2_finalization_safe_code"],
+            )
+            if invalid_mode == "settlement":
+                budget.complete_b2u.assert_called_once()
+            else:
+                budget.complete_b2u.assert_not_called()
+            budget.complete_b2.assert_not_called()
+            terminal = c.validate_b2u_terminal(
+                c.strict_json((target / "terminal.json").read_bytes())
+            )
+            failure = c.mapping(c.strict_json((target / "failure.json").read_bytes()))
+            assert (
+                terminal["result"] == "invalid"
+                and terminal["settlement"] == "quarantined"
+            )
+            assert terminal["primary_safe_code"] == failure["primary_safe_code"] is None
+            assert (
+                terminal["finalization_safe_code"]
+                == failure["finalization_safe_code"]
+                is not None
+            )
+            external_value = c.mapping(c.strict_json(external_path.read_bytes()))
+            final = c.mapping(c.sequence(external_value["runs"])[0])
+            completion = c.mapping(final["completion"])
+            assert (
+                external_value["blocked"] is True and final["status"] == "quarantined"
+            )
+            assert (
+                completion["completion_kind"] == "none"
+                and final["reserved"] == suite.limits
+            )
+            assert final["counts_complete"] is (
+                invalid_mode in ("overlap", "settlement")
+            )
+            for field in c.BUDGET_FIELDS:
+                assert c.integer(
+                    c.mapping(final["conservative_consumption"])[field]
+                ) >= c.integer(c.mapping(final["observed"])[field])
+            assert 0 < expected_physical <= 12000
+            assert (
+                sum(path.is_file() for path in target.rglob("*")) == expected_physical
+            )
+            physical = {}
+            if invalid_mode == "deadline":
+                assert (
+                    completion["final_manifest_ref"]
+                    is completion["final_manifest_sha256"]
+                    is None
+                )
+                late_failure = c.mapping(
+                    c.strict_json((target / "failure-finalization.json").read_bytes())
+                )
+                assert (
+                    late_failure["result"] == "invalid"
+                    and late_failure["final_inventory_complete"] is False
+                )
+                previous = c.validate_b2u_terminal(
+                    c.strict_json(
+                        (
+                            target / "terminal-before-finalization-failure.json"
+                        ).read_bytes()
+                    )
+                )
+                assert previous["result"] == "invalid"
+                assert previous["primary_safe_code"] is None
+                assert (
+                    previous["finalization_safe_code"]
+                    == terminal["finalization_safe_code"]
+                )
+                assert not (target / "final-evidence.json").exists()
+            else:
+                manifest = c.mapping(
+                    c.strict_json((target / "final-evidence.json").read_bytes())
+                )
+                physical = c.b2u_final_inventory(
+                    target,
+                    bundle,
+                    synchronize=True,
+                    deadline=cast(float, captured[0]["final_scan_started"]) + 120.0,
+                )
+                assert (
+                    manifest["files"] == physical
+                    and len(physical) == expected_physical - 1
+                )
+                assert completion["final_manifest_sha256"] == c.sha256(
+                    (target / "final-evidence.json").read_bytes()
+                )
+            records_available = invalid_mode not in ("overlap", "deadline")
+            assert (target / "summary.json").is_file() is records_available
+            assert (target / "run.json").is_file() is records_available
+            if records_available:
+                final_summary = c.validate_summary(
+                    c.strict_json((target / "summary.json").read_bytes()), suite
+                )
+                final_run = c.validate_run(
+                    c.strict_json((target / "run.json").read_bytes()), suite
+                )
+                sizes = c.validate_b2u_record_sizes(final_run, final_summary)
+                assert terminal["summary_sha256"] == c.sha256(
+                    (target / "summary.json").read_bytes()
+                )
+                assert terminal["run_sha256"] == c.sha256(
+                    (target / "run.json").read_bytes()
+                )
+                for result in c.sequence(final_summary["b2u_results"]):
+                    commands = [
+                        c.mapping(command)
+                        for stage in c.sequence(c.mapping(result)["stages"])
+                        for command in c.sequence(c.mapping(stage)["actual_exits"])
+                    ]
+                    assert len(commands) == 25
+                    assert all(
+                        command["not_started"] is False
+                        and command["exit"] is not None
+                        and command["signal"] is None
+                        for command in commands
+                    )
+            else:
+                assert terminal["run_sha256"] is terminal["summary_sha256"] is None
+            if decode_failure:
+                assert decode_path.read_bytes() == decode_raw
+                assert records_available
+                return {
+                    "root": target,
+                    "failure": failure,
+                    "terminal": terminal,
+                    "summary": final_summary,
+                    "run": final_run,
+                    "sizes": sizes,
+                    "decode_raw": decode_raw,
+                    "external": final,
+                }
+            return {
+                "root": target,
+                "failure": failure,
+                "terminal": terminal,
+                "external": final,
+                "physical": physical,
+            }
         if invalid_mode is not None:
             assert invalid_mode in (
                 "hash",
@@ -9779,37 +10651,55 @@ class B2FinalizationFlowTests(unittest.TestCase):
                 "decode_raw": decode_raw,
             }
         if scan_failure_after is not None:
-            assert status == 2 and not captured[0]["canonical_complete"]
-            assert snapshot_reads == scan_failure_after
-            budget.complete_b2.assert_not_called()
-            assert budget.quarantine.call_count == 2
-            terminal = c.validate_b2_terminal(
-                c.strict_json((target / "terminal.json").read_bytes())
+            assert status == 2 and not captured[0]["canonical_complete"], (
+                status,
+                captured[0]["b2_primary_safe_code"],
+                captured[0]["b2_finalization_safe_code"],
             )
+            assert snapshot_reads == scan_failure_after
+            (
+                budget.complete_b2u if suite.b2u else budget.complete_b2
+            ).assert_not_called()
+            assert budget.quarantine.call_count == 2
+            terminal = (
+                c.validate_b2u_terminal if suite.b2u else c.validate_b2_terminal
+            )(c.strict_json((target / "terminal.json").read_bytes()))
             assert (
                 terminal["result"] == "invalid"
                 and terminal["settlement"] == "quarantined"
             )
             failure = c.mapping(c.strict_json((target / "failure.json").read_bytes()))
-            assert (
-                failure["primary_safe_code"]
-                == failure["finalization_safe_code"]
-                == "unit_final_scan"
+            assert failure["primary_safe_code"] == (
+                None if suite.b2u else "unit_final_scan"
             )
+            assert failure["finalization_safe_code"] == "unit_final_scan"
             assert failure["finalization_failures"] == [
+                *(
+                    [
+                        {
+                            "phase": "b2u_final_evidence_incomplete",
+                            "safe_code": "unit_final_scan",
+                        }
+                    ]
+                    if suite.b2u
+                    else []
+                ),
                 {
                     "phase": "b2_failure_canonical_incomplete",
                     "safe_code": "unit_final_scan",
                 },
-            ]
+            ], failure["finalization_failures"]
             final_summary = c.validate_summary(
                 c.strict_json((target / "summary.json").read_bytes()),
-                c.B2_SUITE_CONTRACT,
+                suite,
             )
             final_run = c.validate_run(
-                c.strict_json((target / "run.json").read_bytes()), c.B2_SUITE_CONTRACT
+                c.strict_json((target / "run.json").read_bytes()),
+                suite,
             )
-            sizes = c.validate_b2_record_sizes(final_run, final_summary)
+            sizes = (
+                c.validate_b2u_record_sizes if suite.b2u else c.validate_b2_record_sizes
+            )(final_run, final_summary)
             retained_snapshots = [
                 c.mapping(item)
                 for reference in captured[0]["b2_manifest_refs"].values()
@@ -9819,7 +10709,16 @@ class B2FinalizationFlowTests(unittest.TestCase):
                 if c.mapping(item)["completeness"] != "complete"
                 or c.mapping(item)["check"] == "match"
             ]
-            physical = c.b2_final_inventory(target, bundle, synchronize=True)
+            physical = (
+                c.b2u_final_inventory(
+                    target,
+                    bundle,
+                    synchronize=True,
+                    deadline=cast(float, captured[0]["final_scan_started"]) + 120.0,
+                )
+                if suite.b2u
+                else c.b2_final_inventory(target, bundle, synchronize=True)
+            )
             manifest = c.mapping(
                 c.strict_json((target / "final-evidence.json").read_bytes())
             )
@@ -9980,12 +10879,12 @@ class B2FinalizationFlowTests(unittest.TestCase):
             captured[0]["b2_primary_safe_code"],
             captured[0]["b2_finalization_safe_code"],
         )
-        assert len(captured[0]["snapshot_ranges"]) == 176
-        assert len(captured[0]["b2_manifest_refs"]) == 115
-        assert len(captured[0]["lifetime_records"]) == 16
+        assert len(captured[0]["snapshot_ranges"]) == len(suite.checkpoint_ids)
+        assert len(captured[0]["b2_manifest_refs"]) == len(key_checkpoints)
+        assert len(captured[0]["lifetime_records"]) == 11 + len(key_cases)
         assert 0 < expected_physical <= 12000
         assert sum(path.is_file() for path in target.rglob("*")) == expected_physical
-        budget.complete_b2.assert_called_once()
+        (budget.complete_b2u if suite.b2u else budget.complete_b2).assert_called_once()
         final = c.mapping(
             c.sequence(c.mapping(c.strict_json(external_path.read_bytes()))["runs"])[0]
         )
@@ -10004,7 +10903,9 @@ class B2FinalizationFlowTests(unittest.TestCase):
         )
         final_summary = c.mapping(c.strict_json((target / "summary.json").read_bytes()))
         final_run = c.mapping(c.strict_json((target / "run.json").read_bytes()))
-        sizes = c.validate_b2_record_sizes(final_run, final_summary)
+        sizes = (
+            c.validate_b2u_record_sizes if suite.b2u else c.validate_b2_record_sizes
+        )(final_run, final_summary)
         assert sizes["nonartifact_nodes"] <= 20000 and sizes["combined_nodes"] <= 88000
         return {
             "summary": final_summary,
@@ -10754,7 +11655,13 @@ class B2FinalizationFlowTests(unittest.TestCase):
         self.exercise_envelope_failure("deadline", scale=True, early=True)
 
     def exercise_envelope_failure(
-        self, mode: str, *, scale: bool, early: bool = False
+        self,
+        mode: str,
+        *,
+        scale: bool,
+        early: bool = False,
+        configured_removal: bool = False,
+        tamper: str = "state",
     ) -> None:
         import time
         from unittest.mock import patch
@@ -10806,26 +11713,47 @@ class B2FinalizationFlowTests(unittest.TestCase):
                 "b2_success_settlement_incomplete",
             ),
         }
-        for model in B2PhysicalSettlementTests().physical_model():
+        suite = c.B2U_SUITE_CONTRACT if configured_removal else c.B2_SUITE_CONTRACT
+        if configured_removal:
+            # The shared deadline forbids a new physical inventory after expiry.
+            new_files["deadline"] = 5
+        assert tamper in ("state", "source", "plan", "epoch")
+        assert tamper == "state" or configured_removal and mode == "hash" and not early
+        if tamper == "epoch":
+            expected_codes["hash"] = (
+                "declared_input_changed",
+                "declared_input_changed",
+                "b2_failure_canonical_incomplete",
+            )
+        last = "B2UH_V_05" if configured_removal else "B2H_E_05"
+        previous_checkpoint = "B2UH_V_04" if configured_removal else "B2H_E_04"
+        for model in B2PhysicalSettlementTests().physical_model(b2u=configured_removal):
             self.prepare_originals(
                 model,
                 hazards=True,
                 finalization_failure=True,
                 scale=scale,
+                modeled_cases=configured_removal and not scale,
                 final_file_reservation=new_files[mode] - int(mode == "missing"),
             )
             target = model["root"] / "canonical"
             relative = (
                 "checkpoints/LC0/outputs/work/main.tf"
                 if early
-                else "checkpoints/B2H_E_05/outputs/work/terraform.tfstate"
+                else "checkpoints/" + last + "/outputs/work/terraform.tfstate"
             )
+            if tamper != "state":
+                relative = {
+                    "source": "checkpoints/B2UH_V_05/outputs/work/main.tf",
+                    "plan": "checkpoints/B2UH_V_05/outputs/work/b2u-u-remove.tfplan",
+                    "epoch": "B2UH/inputs/b2u-configuration-1.json",
+                }[tamper]
             selected = target / relative
-            source_manifest = model["evidence"] / "checkpoints/B2H_E_05/manifest.json"
+            source_manifest = model["evidence"] / "checkpoints" / last / "manifest.json"
             injected = mode in ("hash", "missing", "duplicate")
             if mode == "hash":
                 (model["evidence"] / relative).write_bytes(
-                    b"changed private unit bytes"
+                    b"true\n" if tamper == "epoch" else b"changed private unit bytes"
                 )
             elif mode == "missing":
                 source_manifest.unlink()
@@ -10852,6 +11780,7 @@ class B2FinalizationFlowTests(unittest.TestCase):
                 path: Path,
                 *,
                 json_output: bool = False,
+                wire_json: bool = False,
                 selected_path: Path = selected,
                 artifact_reader: Callable[..., c.Record] = original_artifact,
             ) -> c.Record:
@@ -10866,7 +11795,12 @@ class B2FinalizationFlowTests(unittest.TestCase):
                     # Python 3.13 frame locals update the real shared start cell.
                     # A global clock mock would miss dataclass-bound factories.
                     frame.f_locals["final_scan_started"] = time.monotonic() - 121.0
-                return artifact_reader(scanner, path, json_output=json_output)
+                return artifact_reader(
+                    scanner,
+                    path,
+                    json_output=json_output,
+                    wire_json=wire_json,
+                )
 
             def save(
                 ledger: c.BudgetLedger,
@@ -10889,15 +11823,25 @@ class B2FinalizationFlowTests(unittest.TestCase):
                 hashes: c.Record,
                 *,
                 b2: bool = False,
+                b2u: bool = False,
                 retained_failure: bool = False,
                 project_metadata: Callable[..., list[c.JSON]] = original_projection,
             ) -> list[c.JSON]:
                 nonlocal injected
-                if mode == "overlap" and b2 and "B2H_E_05" in ranges:
+                if (
+                    mode == "overlap"
+                    and (b2u if configured_removal else b2)
+                    and last in ranges
+                ):
                     injected = True
-                    ranges["B2H_E_05"] = (ranges["B2H_E_04"][0], ranges["B2H_E_05"][1])
+                    ranges[last] = (ranges[previous_checkpoint][0], ranges[last][1])
                 return project_metadata(
-                    artifacts, ranges, hashes, b2=b2, retained_failure=retained_failure
+                    artifacts,
+                    ranges,
+                    hashes,
+                    b2=b2,
+                    b2u=b2u,
+                    retained_failure=retained_failure,
                 )
 
             with (
@@ -10913,12 +11857,40 @@ class B2FinalizationFlowTests(unittest.TestCase):
             self.assertTrue(injected)
             failure = actual["failure"]
             primary, finalization, phase = expected_codes[mode]
-            self.assertEqual(failure["primary_safe_code"], primary)
+            expected_primary: str | None = primary
+            if configured_removal:
+                expected_primary = None
+                finalization = (
+                    "b2u_final_evidence_incomplete"
+                    if mode in ("missing", "settlement")
+                    else finalization
+                )
+            self.assertEqual(failure["primary_safe_code"], expected_primary)
             self.assertEqual(failure["finalization_safe_code"], finalization)
             expected_failures: list[c.JSON] = [
-                {"phase": phase, "safe_code": finalization}
+                {
+                    "phase": phase,
+                    "safe_code": expected_codes[mode][1]
+                    if configured_removal and mode in ("missing", "settlement")
+                    else finalization,
+                },
             ]
+            if configured_removal:
+                expected_failures.insert(
+                    0,
+                    {
+                        "phase": "b2u_final_evidence_incomplete",
+                        "safe_code": finalization,
+                    },
+                )
             if mode == "deadline":
+                if configured_removal:
+                    expected_failures.append(
+                        {
+                            "phase": "b2_failure_inventory_incomplete",
+                            "safe_code": "b2_final_inventory_deadline",
+                        }
+                    )
                 expected_failures.extend(
                     [
                         {
@@ -10940,12 +11912,14 @@ class B2FinalizationFlowTests(unittest.TestCase):
                     + [
                         {
                             "phase": "b2_failure_final_evidence_incomplete",
-                            "safe_code": "b2_failure_finalization_deadline",
+                            "safe_code": "b2_final_inventory_deadline"
+                            if configured_removal
+                            else "b2_failure_finalization_deadline",
                         },
                     ],
                 )
             self.assertEqual(failure["finalization_failures"], expected_failures)
-            self.assertEqual(actual["terminal"]["primary_safe_code"], primary)
+            self.assertEqual(actual["terminal"]["primary_safe_code"], expected_primary)
             self.assertEqual(actual["terminal"]["finalization_safe_code"], finalization)
             self.assertEqual(
                 {path: c.sha256((target / path).read_bytes()) for path in originals},
@@ -10953,14 +11927,12 @@ class B2FinalizationFlowTests(unittest.TestCase):
             )
             if mode == "missing":
                 self.assertFalse(
-                    (target / "checkpoints/B2H_E_05/manifest.json").exists()
+                    (target / "checkpoints" / last / "manifest.json").exists()
                 )
             if mode == "settlement":
-                previous_terminal = c.validate_b2_terminal(
-                    c.strict_json(
-                        (target / "terminal-before-failure.json").read_bytes()
-                    )
-                )
+                previous_terminal = (
+                    c.validate_b2u_terminal if suite.b2u else c.validate_b2_terminal
+                )(c.strict_json((target / "terminal-before-failure.json").read_bytes()))
                 self.assertEqual(
                     previous_terminal["result"], "proof_complete_hazards_excluded"
                 )
@@ -12392,6 +13364,3080 @@ class B2SummaryTests(unittest.TestCase):
             c.validate_summary(value, c.B2_SUITE_CONTRACT)
 
 
+class B2ConfiguredRemovalContractTests(unittest.TestCase):
+    def test_effective_contract_is_exact_approved_substitutions(self) -> None:
+        import contract as c
+
+        root = Path(__file__).resolve().parents[3]
+        path = (
+            root
+            / "docs"
+            / (
+                "phase_6g_g17af_auth0_b2_configured_encryption_key_removal_"
+                "update_exact_contract_freeze.md"
+            )
+        )
+        corrected = path.read_bytes()
+        c.validate_b2u_contract_correction(corrected)
+        self.assertEqual(c.sha256(corrected), c.B2U_CONTRACT_SHA256)
+        self.assertEqual(len(c.B2U_CONTRACT_CORRECTIONS), 4)
+        self.assertEqual(len(c.B2U_ENGINE_REPRESENTATION_CORRECTIONS), 9)
+        self.assertEqual(len(c.B2U_SERIAL_CORRECTIONS), 1)
+        for old, new in (
+            *c.B2U_CONTRACT_CORRECTIONS,
+            *c.B2U_ENGINE_REPRESENTATION_CORRECTIONS,
+            *c.B2U_SERIAL_CORRECTIONS,
+        ):
+            with self.subTest(original=old):
+                self.assertEqual(corrected.count(new.encode()), 1)
+                self.assertEqual(corrected.count(old.encode()), 0)
+                with self.assertRaises(c.Invalid):
+                    c.validate_b2u_contract_correction(
+                        corrected.replace(new.encode(), old.encode())
+                    )
+        for broken in (
+            corrected + b"\n",
+            b"\xef\xbb\xbf" + corrected,
+            corrected.replace(b"\n", b"\r\n"),
+            corrected.replace(b"## 3.", b"## 03.", 1),
+        ):
+            with self.subTest(size=len(broken)), self.assertRaises(c.Invalid):
+                c.validate_b2u_contract_correction(broken)
+
+    def test_b2u_closed_key_inventories_are_source_exact(self) -> None:
+        import ast
+        import inspect
+
+        import contract as c
+
+        def keys(function: Callable[..., Any]) -> tuple[str, ...]:
+            tree = ast.parse(inspect.getsource(function))
+            calls = [
+                node
+                for node in ast.walk(tree)
+                if isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Name)
+                and node.func.id == "mapping"
+                and len(node.args) == 2
+                and isinstance(node.args[1], ast.Tuple)
+            ]
+            self.assertTrue(calls)
+            selected = calls[0].args[1]
+            assert isinstance(selected, ast.Tuple)
+            return tuple(
+                str(node.value)
+                for node in selected.elts
+                if isinstance(node, ast.Constant)
+            )
+
+        inventories = (
+            (
+                c.validate_b2_response_binding,
+                c.validate_b2u_response_binding,
+                (
+                    "case_id",
+                    "stage_id",
+                    "command_id",
+                    "request_ordinal",
+                    "route",
+                    "status",
+                    "request_ref",
+                    "response_ref",
+                    "request_sha256",
+                    "response_sha256",
+                    "service_revision",
+                    "effect_ref",
+                    "signing_form",
+                    "encryption_form",
+                    "flatten_target",
+                ),
+                ("request_index", "service_after_sha256"),
+                15,
+                17,
+            ),
+            (
+                c.validate_b2_state_binding,
+                c.validate_b2u_state_binding,
+                (
+                    "state_ref",
+                    "state_sha256",
+                    "backup_ref",
+                    "backup_sha256",
+                    "lineage",
+                    "serial",
+                    "client_id",
+                    "signing_value",
+                    "encryption_value",
+                    "service_revision",
+                    "checkpoint_ref",
+                ),
+                (),
+                11,
+                11,
+            ),
+            (
+                c.validate_b2_finding,
+                c.validate_b2u_finding,
+                (
+                    "case_id",
+                    "stage_id",
+                    "command_id",
+                    "channel",
+                    "artifact_ref",
+                    "artifact_sha256",
+                    "container_member",
+                    "location_kind",
+                    "location",
+                    "origin",
+                    "origin_ref",
+                    "expected",
+                    "disposition",
+                ),
+                ("occurrence_start", "occurrence_end"),
+                13,
+                15,
+            ),
+        )
+        for old, new, expected, extension, old_count, new_count in inventories:
+            with self.subTest(old=old.__name__, new=new.__name__):
+                self.assertEqual(keys(old), expected)
+                self.assertEqual(keys(new), expected + extension)
+                self.assertEqual(len(set(keys(old))), old_count)
+                self.assertEqual(len(set(keys(new))), new_count)
+        self.assertEqual(
+            keys(c.validate_b2_terminal),
+            (
+                "schema",
+                "suite",
+                "profile",
+                "result",
+                "proof_completion",
+                "operation_admissibility",
+                "source_hashes",
+                "run_ref",
+                "summary_ref",
+                "run_sha256",
+                "summary_sha256",
+                "primary_safe_code",
+                "finalization_safe_code",
+                "settlement",
+            ),
+        )
+        self.assertEqual(len(keys(c.validate_b2_terminal)), 14)
+        self.assertEqual(len(keys(c.validate_b2u_input_binding)), 11)
+        self.assertEqual(len(keys(c.validate_b2u_selector)), 3)
+        self.assertEqual(len(keys(c.validate_b2u_effect)), 13)
+        self.assertEqual(len(keys(c.validate_b2u_finding_manifest)), 8)
+        self.assertEqual(len(keys(c.validate_b2u_manifest_ref)), 8)
+        for original, current, count in (
+            (c.validate_b2_stage_result, c.validate_b2u_stage_result, 23),
+            (c.validate_b2_case_result, c.validate_b2u_case_result, 14),
+            (c.validate_b2_terminal, c.validate_b2u_terminal, 14),
+            (c.validate_b2_external_completion, c.validate_b2u_external_completion, 11),
+        ):
+            self.assertEqual(keys(original), keys(current))
+            self.assertEqual(len(keys(current)), count)
+
+    def test_b2u_fixed_complete_map_epochs_and_capacity(self) -> None:
+        import contract as c
+
+        selected = c.B2U_SUITE_CONTRACT
+        self.assertTrue(selected.b2u)
+        self.assertTrue(selected.lifecycle)
+        self.assertFalse(selected.b2)
+        self.assertFalse(selected.c5)
+        self.assertEqual(selected.sources, c.B2_SOURCES)
+        self.assertEqual(len(selected.sources), 15)
+        self.assertEqual(selected.contract_blob, c.B2U_CONTRACT_BLOB)
+        self.assertEqual(selected.baseline, "b03637da8f26d8a374f1534c43ef1f2b05b10ccc")
+        self.assertEqual(c.selected_suite(c.B2U_SUITE), selected)
+        self.assertEqual(len(c.B2U_COMMANDS), 50)
+        self.assertEqual(len(c.B2U_CHECKPOINT_IDS), 52)
+        self.assertEqual(len(selected.checkpoint_ids), 113)
+        self.assertEqual(len(c.B2U_REQUEST_ROWS), 16)
+        self.assertEqual(selected.capacity, (154, 192, 56, 17, 48, 0, 792))
+        for index in range(7):
+            self.assertEqual(
+                c.B2U_CAPS["compatibility"][index] + c.B2U_CAPS["B2U"][index],
+                selected.capacity[index],
+            )
+        for case in ("B2UP", "B2UH"):
+            rows = [row for row in c.B2U_COMMANDS if row.case_id == case]
+            self.assertEqual(len(rows), 25)
+            self.assertEqual(
+                [row.expected_exit for row in rows],
+                [0, 0, 0, 0, 0, 2, 0, 0, 0, 0] + [0] * 5 + [2, 0, 0, 0, 0] + [0] * 5,
+            )
+            for row in rows:
+                self.assertEqual(c.b2u_command(row.checkpoint), row)
+                self.assertEqual(
+                    c.b2u_epoch(row.checkpoint), 0 if row.stage in ("B", "N") else 1
+                )
+                self.assertEqual(c.B2U_CHECKPOINT_CASES[row.checkpoint], case)
+                with self.assertRaises(c.Invalid):
+                    c.b2_command(row.checkpoint)
+            self.assertEqual(
+                sum(len(c.B2U_WINDOWS.get(row.checkpoint, ())) for row in rows), 8
+            )
+            self.assertEqual(c.b2u_epoch(case + "0"), 0)
+            self.assertEqual(
+                tuple(c.b2u_command_cap(case + "_U_03").values()),
+                (5, 4, 2, 2, 2, 0, 8),
+            )
+        for invalid in ("B2U", "B2UP_U_00", "B2UP_R_01", "B2UH_E_01", "B2H_U_03"):
+            with self.subTest(checkpoint=invalid), self.assertRaises(c.Invalid):
+                c.b2u_command(invalid)
+
+    def test_b2u_response_closed_shape_and_all_eight_positions(self) -> None:
+        import contract as c
+
+        for (
+            case,
+            index,
+            checkpoint,
+            ordinal,
+            route,
+            revision,
+            flatten,
+        ) in c.B2U_REQUEST_ROWS:
+            row = c.b2u_command(checkpoint)
+            value: c.Record = {
+                "case_id": case,
+                "stage_id": row.stage,
+                "command_id": checkpoint,
+                "request_ordinal": ordinal,
+                "route": route,
+                "status": 201 if index == 1 else 200,
+                "request_ref": case + "/inputs/request-" + str(index) + ".http",
+                "response_ref": case + "/inputs/response-" + str(index) + ".http",
+                "request_sha256": "1" * 64,
+                "response_sha256": "2" * 64,
+                "service_revision": revision,
+                "effect_ref": case + "/inputs/effect-" + str(revision) + ".json",
+                "signing_form": "public",
+                "encryption_form": "public" if index <= 4 else "null",
+                "flatten_target": flatten,
+                "request_index": index,
+                "service_after_sha256": "3" * 64,
+            }
+            with self.subTest(case=case, request=index):
+                self.assertEqual(c.validate_b2u_response_binding(value), value)
+                for key in value:
+                    missing = dict(value)
+                    del missing[key]
+                    with self.subTest(missing=key), self.assertRaises(c.Invalid):
+                        c.validate_b2u_response_binding(missing)
+                with self.assertRaises(c.Invalid):
+                    c.validate_b2u_response_binding({**value, "reserved": None})
+                with self.assertRaises(c.Invalid):
+                    c.validate_b2_response_binding(value)
+                for key in (
+                    "request_ordinal",
+                    "request_index",
+                    "service_revision",
+                    "status",
+                ):
+                    with self.subTest(boolean=key), self.assertRaises(c.Invalid):
+                        c.validate_b2u_response_binding({**value, key: True})
+                with self.assertRaises(c.Invalid):
+                    c.validate_b2u_response_binding(
+                        {**value, "flatten_target": not flatten}
+                    )
+
+
+class B2ConfiguredRemovalResultTests(unittest.TestCase):
+    def stages(self, case: str) -> list[contract.JSON]:
+        import contract as c
+
+        stages: list[c.JSON] = []
+        previous: c.Record = {
+            "state_ref": None,
+            "state_sha256": None,
+            "backup_ref": None,
+            "backup_sha256": None,
+            "lineage": None,
+            "serial": None,
+            "client_id": None,
+            "signing_value": "absent_before_create",
+            "encryption_value": "absent_before_create",
+            "service_revision": 0,
+            "checkpoint_ref": "checkpoints/" + case + "0/manifest.json",
+        }
+        for index, stage in enumerate(c.B2U_STAGES):
+            rows = [
+                row
+                for row in c.B2U_COMMANDS
+                if row.case_id == case and row.stage == stage
+            ]
+            checkpoints = ([case + "0"] if stage == "B" else []) + [
+                row.checkpoint for row in rows
+            ]
+            http, effects = (
+                (2, 1) if stage == "B" else (4, 2) if stage == "U" else (1, 0)
+            )
+            counts = c.b2_expected_counts(http, effects)
+            counts.update({"tls_connections": http, "tls_failures": 0})
+            configuration = (
+                "configured_hazard" if case == "B2UH" else "public_configuration"
+            )
+            epoch = int(index >= 2)
+            before = {
+                **previous,
+                "checkpoint_ref": "checkpoints/" + checkpoints[0] + "/manifest.json",
+            }
+            after: c.Record = {
+                "state_ref": case + "/outputs/work/terraform.tfstate",
+                "state_sha256": str(min(index + 1, 3)) * 64,
+                "backup_ref": case + "/outputs/work/terraform.tfstate.backup"
+                if index
+                else None,
+                "backup_sha256": str(min(index, 2)) * 64 if index else None,
+                "lineage": "unit-lineage",
+                "serial": (0, 1, 3, 3)[index] + 10,
+                "client_id": "gmi-synthetic-client",
+                "signing_value": "public",
+                "encryption_value": "removed_empty_map" if epoch else configuration,
+                "service_revision": 3 if epoch else 1,
+                "checkpoint_ref": "checkpoints/" + checkpoints[-1] + "/manifest.json",
+            }
+            binding: c.Record = {
+                "source_hashes": {name: "0" * 64 for name in c.B2_SOURCES},
+                "fixture_sha256": "0" * 64,
+                "lock_sha256": "0" * 64,
+                "regular_inputs_manifest_sha256": "4" * 64,
+                "configuration_sha256": c.sha256(b"null\n") if epoch else "5" * 64,
+                "configuration_origin": "removed_configuration"
+                if epoch
+                else configuration,
+                "public_material_refs": {
+                    "server_certificate": case + "/inputs/server.pem",
+                    "ca_certificate": case + "/inputs/ca.pem",
+                },
+                "channel_roles": c.b2u_channel_roles(case),
+                "input_epoch": epoch,
+                "generation_ref": f"inputs/b2u-configuration-{epoch}.json",
+                "previous_generation_sha256": "5" * 64 if epoch else None,
+            }
+            offset = (0, 2, 3, 7)[index]
+            hazard = case == "B2UH"
+            value: c.Record = {
+                "case_id": case,
+                "stage_id": stage,
+                "classification": c.b2u_selector(case)["classification"],
+                "validity": "valid",
+                "operation_result": "expected",
+                "omission": "fail" if hazard else "pass",
+                "admissibility": "forbidden" if hazard else "candidate_admissible",
+                "control_result": "pass" if hazard else "not_applicable",
+                "proof_result": "hazard_control_complete"
+                if hazard
+                else "normal_complete",
+                "expected_exits": [c.b2_expected_exit(row) for row in rows],
+                "actual_exits": [c.b2_expected_exit(row) for row in rows],
+                "expected_counts": c.b2_expected_counts(http, effects),
+                "observed_counts": counts,
+                "uncertainties": c.b2_count_evidence(
+                    counts, True, "valid", case + "_" + stage
+                )[1],
+                "input_binding": binding,
+                "before_state": before,
+                "after_state": after,
+                "response_refs": [
+                    case + f"/inputs/response-{number}.http"
+                    for number in range(offset + 1, offset + http + 1)
+                ],
+                "checkpoint_refs": [
+                    {
+                        "checkpoint_id": checkpoint,
+                        "path": "checkpoints/" + checkpoint + "/manifest.json",
+                        "sha256": "6" * 64,
+                        "physical_count": 1,
+                        "physical_bytes": 1,
+                        "sequence_start": number,
+                        "sequence_end": number + 1,
+                        "complete": True,
+                    }
+                    for number, checkpoint in enumerate(checkpoints)
+                ],
+                "finding_refs": [
+                    "checkpoints/" + row.checkpoint + "/findings.json" for row in rows
+                ],
+                "artifact_completeness": "complete",
+                "primary_safe_code": None,
+                "finalization_safe_code": None,
+            }
+            c.validate_b2u_stage_result(value, case, stage)
+            stages.append(value)
+            previous = after
+        return stages
+
+    def case_result(self, case: str) -> contract.Record:
+        import contract as c
+
+        counts = c.b2_expected_counts(8, 3)
+        counts.update({"tls_connections": 8, "tls_failures": 0})
+        hazard = case == "B2UH"
+        return {
+            "case_id": case,
+            "classification": c.b2u_selector(case)["classification"],
+            "stages": self.stages(case),
+            "validity": "valid",
+            "omission": "fail" if hazard else "pass",
+            "admissibility": "forbidden" if hazard else "candidate_admissible",
+            "control_result": "pass" if hazard else "not_applicable",
+            "proof_result": "hazard_control_complete" if hazard else "normal_complete",
+            "artifact_completeness": "complete",
+            "expected_counts": c.b2_expected_counts(8, 3),
+            "observed_counts": counts,
+            "uncertainties": c.b2_count_evidence(counts, True, "valid", case)[1],
+            "primary_safe_code": None,
+            "finalization_safe_code": None,
+        }
+
+    def test_complete_eight_stage_records_closed_fields_and_actual_counts(self) -> None:
+        import copy
+
+        import contract as c
+
+        for case in c.B2U_CASES:
+            result = self.case_result(case)
+            self.assertEqual(c.validate_b2u_case_result(result, case), result)
+            for key in result:
+                missing = dict(result)
+                del missing[key]
+                with self.subTest(case=case, missing=key), self.assertRaises(c.Invalid):
+                    c.validate_b2u_case_result(missing, case)
+            for stage in c.sequence(result["stages"]):
+                current = c.mapping(stage)
+                for key in current:
+                    missing = dict(current)
+                    del missing[key]
+                    with (
+                        self.subTest(stage=current["stage_id"], missing=key),
+                        self.assertRaises(c.Invalid),
+                    ):
+                        c.validate_b2u_stage_result(
+                            missing, case, c.string(current["stage_id"])
+                        )
+                with self.assertRaises(c.Invalid):
+                    c.validate_b2_stage_result(
+                        current, case, c.string(current["stage_id"])
+                    )
+            changed = copy.deepcopy(result)
+            stage_u = c.mapping(c.sequence(changed["stages"])[2])
+            c.mapping(stage_u["observed_counts"])["effects"] = 1
+            with self.assertRaises(c.Invalid):
+                c.validate_b2u_case_result(changed, case)
+            changed = copy.deepcopy(result)
+            stage_v = c.mapping(c.sequence(changed["stages"])[3])
+            c.mapping(stage_v["input_binding"])["previous_generation_sha256"] = "7" * 64
+            with self.assertRaises(c.Invalid):
+                c.validate_b2u_case_result(changed, case)
+            if case == "B2UH":
+                for stage in c.sequence(result["stages"]):
+                    current = c.mapping(stage)
+                    for field, wrong in (
+                        ("omission", "pass"),
+                        ("control_result", "blocked"),
+                        ("admissibility", "candidate_admissible"),
+                    ):
+                        with self.subTest(field=field), self.assertRaises(c.Invalid):
+                            c.validate_b2u_stage_result(
+                                {**current, field: wrong},
+                                case,
+                                c.string(current["stage_id"]),
+                            )
+
+
+class B2ConfiguredRemovalLedgerTests(unittest.TestCase):
+    def fixture(self, root: Path) -> tuple[Path, Path]:
+        import contract as c
+
+        path, bundle = LifecycleContractTests().ledger_fixture(root)
+        path.write_bytes(c.encode(c.empty_budget(c.B2U_SUITE_CONTRACT)))
+        return path, bundle
+
+    def test_113_seals_and_both_admission_prefixes_remain_unsettled_without_evidence(
+        self,
+    ) -> None:
+        import time
+        from unittest.mock import patch
+
+        import contract as c
+        from isolation import Journal
+
+        suite = c.B2U_SUITE_CONTRACT
+        for q2_length in (8, 10):
+            with (
+                self.subTest(q2_length=q2_length),
+                tempfile.TemporaryDirectory() as folder,
+            ):
+                root = Path(folder)
+                path, bundle = self.fixture(root)
+                with patch.object(
+                    c,
+                    "QUALIFIED_BUNDLE_HASH",
+                    c.sha256((bundle / "bundle.json").read_bytes()),
+                ):
+                    ledger = c.BudgetLedger(path, suite)
+                    try:
+                        ledger.reserve(
+                            "unit-b2u",
+                            root / "run",
+                            {name: "0" * 64 for name in c.B2_SOURCES},
+                            bundle,
+                        )
+                        assert ledger.current is not None
+                        zeros: c.Record = {key: 0 for key in c.BUDGET_FIELDS}
+                        for case, names in (
+                            ("Q0", ("probe",)),
+                            ("Q1", c.COMMAND_IDS),
+                            ("Q2", c.COMMAND_IDS[:q2_length]),
+                        ):
+                            for name in names:
+                                checkpoint = case + "_" + name
+                                ledger.admit_command(case, checkpoint)
+                                ledger.complete_command(
+                                    checkpoint,
+                                    {
+                                        "command_id": name,
+                                        "exit": 0,
+                                        "signal": None,
+                                        "not_started": False,
+                                    },
+                                )
+                        journals: dict[str, Journal] = {}
+                        for checkpoint in suite.checkpoint_ids:
+                            if checkpoint in ("LC0", "C5C0", "B2UP0", "B2UH0"):
+                                ledger.seal_checkpoint(
+                                    checkpoint, "1" * 64, zeros, "2" * 64
+                                )
+                                continue
+                            command: c.B2Command | c.LifecycleCommand | c.C5Command
+                            if checkpoint in c.B2U_CHECKPOINT_CASES:
+                                command = c.b2u_command(checkpoint)
+                                case = command.case_id
+                            elif checkpoint in c.CHECKPOINT_IDS:
+                                case, command = "LC", c.lifecycle_command(checkpoint)
+                            else:
+                                case, command = "C5C", c.c5_command(checkpoint)
+                            if case not in journals:
+                                journals[case] = Journal(
+                                    root / (case + ".jsonl"),
+                                    "unit-b2u",
+                                    case,
+                                    "supervisor",
+                                    "family",
+                                    None,
+                                    None,
+                                    suite=suite,
+                                )
+                            journal = journals[case]
+                            ledger.admit_command(case, checkpoint)
+                            with self.assertRaises(c.Invalid):
+                                ledger.admit_command(case, checkpoint)
+                            journal.ready(command.command, checkpoint)
+                            event = journal.event("ipc_open", connection=checkpoint)
+                            self.assertTrue(ledger.observe(event))
+                            self.assertFalse(ledger.observe(event))
+                            outcome: c.Record = {
+                                "command_id": checkpoint,
+                                "exit": command.expected_exit,
+                                "signal": None,
+                                "not_started": False,
+                            }
+                            ledger.seal_checkpoint(
+                                checkpoint,
+                                "1" * 64,
+                                zeros,
+                                "2" * 64,
+                                actual_exit=None if case == "LC" else outcome,
+                            )
+                        for journal in journals.values():
+                            journal.seal()
+                        self.assertEqual(
+                            len(c.sequence(ledger.current["checkpoint_admissions"])),
+                            120 + q2_length,
+                        )
+                        self.assertEqual(
+                            list(c.mapping(ledger.current["checkpoint_manifests"])),
+                            list(suite.checkpoint_ids),
+                        )
+                        self.assertEqual(ledger.current["reserved"], suite.limits)
+                        self.assertEqual(
+                            c.mapping(
+                                c.mapping(ledger.current["group_observed"])["B2U"]
+                            )["plugin_connections"],
+                            50,
+                        )
+                        with self.assertRaisesRegex(
+                            c.Invalid, "b2u_requires_complete_b2u"
+                        ):
+                            ledger.complete(dict(ledger.counts))
+                        with self.assertRaises(c.Invalid):
+                            ledger.complete_b2(
+                                dict(ledger.counts), deadline=time.monotonic() + 5
+                            )
+                        ledger.quarantine()
+                        completion = c.validate_b2u_external_completion(
+                            ledger.current["completion"]
+                        )
+                        self.assertEqual(completion["reserved"], suite.limits)
+                        self.assertIsNone(completion["observed"])
+                        self.assertEqual(completion["status"], "quarantined")
+                    finally:
+                        ledger.close()
+                    with self.assertRaises(c.Invalid):
+                        c.BudgetLedger(path, suite)
+
+    def test_fifth_zero_command_ipc_is_charged_then_quarantined(self) -> None:
+        from unittest.mock import patch
+
+        import contract as c
+        from isolation import Journal
+
+        suite = c.B2U_SUITE_CONTRACT
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            path, bundle = self.fixture(root)
+            with patch.object(
+                c,
+                "QUALIFIED_BUNDLE_HASH",
+                c.sha256((bundle / "bundle.json").read_bytes()),
+            ):
+                ledger = c.BudgetLedger(path, suite)
+                try:
+                    ledger.reserve(
+                        "unit-b2u",
+                        root / "run",
+                        {name: "0" * 64 for name in c.B2_SOURCES},
+                        bundle,
+                    )
+                    assert ledger.current is not None
+                    checkpoint = "B2UP_B_01"
+                    position = suite.checkpoint_ids.index(checkpoint)
+                    ledger.current["checkpoint_manifests"] = {
+                        name: "1" * 64 for name in suite.checkpoint_ids[:position]
+                    }
+                    ledger.admit_command("B2UP", checkpoint)
+                    journal = Journal(
+                        root / "supervisor.jsonl",
+                        "unit-b2u",
+                        "B2UP",
+                        "supervisor",
+                        "family",
+                        None,
+                        None,
+                        suite=suite,
+                    )
+                    journal.ready("version", checkpoint)
+                    for index in range(4):
+                        ledger.observe(
+                            journal.event("ipc_open", connection="unit-" + str(index))
+                        )
+                    with self.assertRaisesRegex(
+                        c.Invalid, "b2u_command_budget_exceeded"
+                    ):
+                        ledger.observe(journal.event("ipc_open", connection="unit-4"))
+                    self.assertEqual(ledger.counts["plugin_connections"], 5)
+                    self.assertEqual(
+                        c.mapping(c.mapping(ledger.current["group_observed"])["B2U"])[
+                            "plugin_connections"
+                        ],
+                        5,
+                    )
+                    ledger.quarantine()
+                    self.assertEqual(ledger.current["reserved"], suite.limits)
+                    self.assertEqual(
+                        ledger.current["conservative_consumption"], suite.limits
+                    )
+                    self.assertEqual(
+                        c.mapping(
+                            c.sequence(ledger.current["checkpoint_admissions"])[0]
+                        )["status"],
+                        "admitted",
+                    )
+                    journal.seal()
+                finally:
+                    ledger.close()
+
+
+class B2ConfiguredRemovalRecordTests(unittest.TestCase):
+    """Record-shape models; the full worker and physical scale gates are separate."""
+
+    def test_final_inventory_binds_only_four_initial_registry_owners(self) -> None:
+        import time
+
+        import contract as c
+        from isolation import write_private
+
+        valid = (
+            "checkpoints/initial-registry.json",
+            "checkpoints/C5C-initial-registry.json",
+            "checkpoints/B2UP-initial-registry.json",
+            "checkpoints/B2UH-initial-registry.json",
+            "checkpoints/B2UP_N_05/manifest.json",
+            "checkpoints/B2UH_V_05/findings.json",
+        )
+        invalid = (
+            "checkpoints",
+            "checkpoints/B2U-initial-registry.json",
+            "checkpoints/B2M-initial-registry.json",
+            "checkpoints/unknown.json",
+            "checkpoints/B2U_N_05/manifest.json",
+            "checkpoints/B2UH_V_06/manifest.json",
+        )
+        for name in (*valid, *invalid):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+                write_private(path, b"{}\n")
+                if name in valid:
+                    self.assertEqual(
+                        c.b2u_final_inventory(
+                            root,
+                            root / "unused-bundle",
+                            deadline=time.monotonic() + 120.0,
+                        ),
+                        {name: {"bytes": 3, "sha256": c.sha256(b"{}\n")}},
+                    )
+                else:
+                    with self.assertRaisesRegex(
+                        c.Invalid, "b2u_final_checkpoint_owner"
+                    ):
+                        c.b2u_final_inventory(
+                            root,
+                            root / "unused-bundle",
+                            deadline=time.monotonic() + 120.0,
+                        )
+
+    def run_record(self) -> contract.Record:
+        import contract as c
+
+        value = B2RunTests().run_record()
+        suite = c.B2U_SUITE_CONTRACT
+        for field in ("checkpoint_ids", "checkpoint_manifests"):
+            del value["b2_" + field]
+        value.update(
+            {
+                "schema": suite.run_schema,
+                "evidence_profile": suite.profile,
+                "suite": suite.suite,
+                "source_commit": suite.baseline,
+                "case_ids": list(suite.cases),
+                "budgets": c.suite_budgets(suite),
+                "b2u_checkpoint_ids": list(c.B2U_CHECKPOINT_IDS),
+                "b2u_checkpoint_manifests": {
+                    name: "2" * 64 for name in c.B2U_CHECKPOINT_IDS
+                },
+                "case_endpoints": {
+                    case: value["endpoint"] for case in ("C5C", *c.B2U_CASES)
+                },
+                "artifact_expectations": {case: [] for case in suite.cases},
+                "isolation_check_results": c.sequence(value["isolation_check_results"])[
+                    : len(suite.cases)
+                ],
+            }
+        )
+        c.mapping(value["grant_binding"]).update(
+            {
+                "grant": suite.grant,
+                "baseline": suite.baseline,
+                "contract_blob": suite.contract_blob,
+            }
+        )
+        return value
+
+    def summary(self) -> contract.Record:
+        import contract as c
+
+        value = B2SummaryTests().summary()
+        suite = c.B2U_SUITE_CONTRACT
+        old_results = c.sequence(value.pop("b2_results"))
+        new_results: list[c.JSON] = [
+            B2ConfiguredRemovalResultTests().case_result(case) for case in c.B2U_CASES
+        ]
+        value.update(
+            {
+                "schema": suite.summary_schema,
+                "evidence_profile": suite.profile,
+                "suite": suite.suite,
+                "source_commit": suite.baseline,
+                "b2u_results": new_results,
+                "finding_manifest_refs": [
+                    "checkpoints/" + row.checkpoint + "/findings.json"
+                    for row in c.B2U_COMMANDS
+                ],
+            }
+        )
+        counts = c.mapping(c.mapping(value["totals"])["request_counts"])
+        for field in c.COUNTERS:
+            if field not in c.CLIENT_COUNTERS:
+                counts[field] = (
+                    c.integer(counts[field])
+                    - sum(
+                        c.integer(c.mapping(c.mapping(row)["observed_counts"])[field])
+                        for row in old_results
+                    )
+                    + sum(
+                        c.integer(c.mapping(c.mapping(row)["observed_counts"])[field])
+                        for row in new_results
+                    )
+                )
+        c.mapping(value["grant_status"]).update(
+            {
+                "reserved": dict(suite.limits),
+                "conservative_consumption": dict(suite.limits),
+                "observed": {
+                    field: 130 if field == "plugin_connections" else counts[field]
+                    for field in c.BUDGET_FIELDS
+                },
+            }
+        )
+        return value
+
+    def test_exact_record_shapes_and_all_114_manifest_prefixes(self) -> None:
+        import contract as c
+
+        suite = c.B2U_SUITE_CONTRACT
+        complete = self.run_record()
+        self.assertEqual(len(complete), 25)
+        self.assertEqual(
+            c.validate_run(c.strict_json(c.encode(complete)), suite), complete
+        )
+        for length in range(114):
+            with self.subTest(length=length):
+                value = self.run_record()
+                selected = set(suite.checkpoint_ids[:length])
+                owners = {
+                    c.B2U_CHECKPOINT_CASES.get(name, "C5C")
+                    for name in selected
+                    if name not in c.CHECKPOINT_IDS
+                }
+                for field in (
+                    "checkpoint_manifests",
+                    "compatibility_c5_checkpoint_manifests",
+                    "b2u_checkpoint_manifests",
+                ):
+                    value[field] = {
+                        name: digest
+                        for name, digest in c.mapping(value[field]).items()
+                        if name in selected
+                    }
+                value.update(
+                    {
+                        "completion_state": "stopped",
+                        "proof_completion": "incomplete",
+                        "operation_admissibility": "blocked",
+                        "primary_safe_code": "unit_prefix",
+                        "case_endpoints": {case: value["endpoint"] for case in owners},
+                        "isolation_check_results": c.sequence(
+                            value["isolation_check_results"]
+                        )[: 10 + len(owners)],
+                    }
+                )
+                self.assertEqual(
+                    c.validate_run(c.strict_json(c.encode(value)), suite), value
+                )
+        summary = self.summary()
+        self.assertEqual(len(summary), 21)
+        self.assertEqual(
+            c.validate_summary(c.strict_json(c.encode(summary)), suite), summary
+        )
+        self.assertEqual(len(c.sequence(summary["finding_manifest_refs"])), 50)
+        counts = c.mapping(c.mapping(summary["totals"])["request_counts"])
+        self.assertEqual((counts["received"], counts["effects"]), (56, 17))
+        for old in (
+            c.LEGACY_CONTRACT,
+            c.LIFECYCLE_SUITE_CONTRACT,
+            c.C5_SUITE_CONTRACT,
+            c.B2_SUITE_CONTRACT,
+        ):
+            with self.subTest(old=old.profile), self.assertRaises(c.Invalid):
+                c.validate_run(complete, old)
+            with self.subTest(old_summary=old.profile), self.assertRaises(c.Invalid):
+                c.validate_summary(summary, old)
+
+    def test_mixed_graph_keys_owners_counts_and_budgets_fail_closed(self) -> None:
+        import contract as c
+
+        suite = c.B2U_SUITE_CONTRACT
+        changes: tuple[tuple[str, c.JSON], ...] = (
+            ("b2_checkpoint_ids", list(c.B2_CHECKPOINT_IDS)),
+            ("b2u_checkpoint_ids", list(c.B2_CHECKPOINT_IDS)),
+            ("b2u_checkpoint_manifests", {"B2U": "1" * 64}),
+            ("budgets", c.suite_budgets(c.B2_SUITE_CONTRACT)),
+            (
+                "case_endpoints",
+                {
+                    "C5C": self.run_record()["endpoint"],
+                    "B2U": self.run_record()["endpoint"],
+                },
+            ),
+        )
+        for key, replacement in changes:
+            with self.subTest(key=key), self.assertRaises(c.Invalid):
+                c.validate_run({**self.run_record(), key: replacement}, suite)
+        for defect in (
+            "old_key",
+            "old_result",
+            "wrong_effects",
+            "hazard_admitted",
+            "foreign_epoch",
+            "unknown_field",
+        ):
+            value = self.summary()
+            results = c.sequence(value["b2u_results"])
+            if defect == "old_key":
+                value["b2_results"] = value.pop("b2u_results")
+            elif defect == "old_result":
+                results[0] = B2ResultTests().case("B2C")
+            elif defect == "wrong_effects":
+                c.mapping(c.mapping(value["totals"])["request_counts"])["effects"] = 16
+            elif defect == "hazard_admitted":
+                c.mapping(results[1])["admissibility"] = "candidate_admissible"
+            elif defect == "foreign_epoch":
+                stages = c.sequence(c.mapping(results[0])["stages"])
+                c.mapping(c.mapping(stages[2])["input_binding"])["input_epoch"] = 0
+            else:
+                value["input_epoch"] = 1
+            with self.subTest(defect=defect), self.assertRaises(c.Invalid):
+                c.validate_summary(value, suite)
+
+    def test_actual_encoded_4000_rows_keep_node_margin_without_projection(self) -> None:
+        import contract as c
+
+        value = self.summary()
+        value["artifact_metadata"] = [B2SummaryTests().artifact() for _ in range(4000)]
+        run = self.run_record()
+        sizes = c.validate_b2u_record_sizes(run, value)
+        self.assertLessEqual(sizes["nonartifact_nodes"], 20000)
+        self.assertLessEqual(sizes["combined_nodes"], 88000)
+        with self.assertRaises(c.Invalid):
+            c.validate_b2_record_sizes(run, value)
+        c.sequence(value["artifact_metadata"]).append(B2SummaryTests().artifact())
+        with self.assertRaisesRegex(c.Invalid, "b2_summary_artifact_rows"):
+            c.validate_b2u_record_sizes(run, value)
+        value["artifact_metadata"] = []
+        c.mapping(c.sequence(value["cases"])[0])["safe_findings"] = [
+            "unit_extra"
+        ] * 20000
+        with self.assertRaisesRegex(c.Invalid, "b2_nonartifact_node_budget"):
+            c.validate_b2u_record_sizes(run, value)
+
+
+class B2ConfiguredRemovalBudgetShapeTests(unittest.TestCase):
+    """Preserve the frozen budget keys and select only the finite new limits."""
+
+    def test_exact_finite_budget_keys_and_new_lower_caps(self) -> None:
+        import contract as c
+
+        old = c.suite_budgets(c.B2_SUITE_CONTRACT)
+        current = c.suite_budgets(c.B2U_SUITE_CONTRACT)
+
+        def renamed(key: str) -> str:
+            return "b2u_" + key[3:] if key.startswith("b2_") else key
+
+        self.assertEqual(set(current), {renamed(key) for key in old})
+        prior_limits, limits = c.mapping(old["limits"]), c.mapping(current["limits"])
+        self.assertEqual(set(limits), {renamed(key) for key in prior_limits})
+        changed = {
+            "suite_seconds": 2400,
+            "suite_bytes": 1152 * 1048576,
+            "b2u_group_seconds": 600,
+            "b2u_group_bytes": 256 * 1048576,
+        }
+        self.assertEqual(
+            limits,
+            {
+                renamed(key): changed.get(renamed(key), value)
+                for key, value in prior_limits.items()
+            },
+        )
+        self.assertEqual(
+            c.mapping(current["aggregate"]),
+            dict(zip(c.BUDGET_FIELDS, (154, 192, 56, 17, 48, 0, 792), strict=True)),
+        )
+        self.assertEqual(
+            c.mapping(current["B2"]),
+            dict(zip(c.BUDGET_FIELDS, (36, 28, 20, 6, 20, 0, 256), strict=True)),
+        )
+        self.assertEqual(set(c.mapping(current["b2u_cases"])), {"B2UP", "B2UH"})
+        self.assertEqual(
+            set(c.mapping(current["b2u_stages"])),
+            {case + "_" + stage for case in c.B2U_CASES for stage in c.B2U_STAGES},
+        )
+        for key in ("Q", "LC", "C5C", "c5c_stages", "compatibility", "stages"):
+            self.assertEqual(current[key], old[key])
+        for case in c.B2U_CASES:
+            self.assertEqual(
+                c.mapping(c.mapping(current["b2u_stages"])[case + "_U"]),
+                dict(zip(c.BUDGET_FIELDS, (8, 6, 4, 2, 4, 0, 40), strict=True)),
+            )
+
+
+class B2ConfiguredRemovalCheckpointTests(unittest.TestCase):
+    """Every checkpoint binds the new epoch and exact service revision graph."""
+
+    def checkpoint(self, checkpoint: str) -> contract.Record:
+        import contract as c
+
+        case = c.B2U_CHECKPOINT_CASES[checkpoint]
+        order = [
+            name
+            for name in c.B2U_CHECKPOINT_IDS
+            if c.B2U_CHECKPOINT_CASES[name] == case
+        ]
+        row = None if checkpoint == case + "0" else c.b2u_command(checkpoint)
+        stage = "B" if row is None else row.stage
+        stages = [
+            c.mapping(item) for item in B2ConfiguredRemovalResultTests().stages(case)
+        ]
+        template = stages[c.B2U_STAGES.index(stage)]
+        old_checkpoint = (
+            "B2P0"
+            if row is None
+            else "B2P_"
+            + ("R" if stage in ("U", "V") else stage)
+            + "_"
+            + checkpoint[-2:]
+        )
+        value = B2CheckpointTests().checkpoint(old_checkpoint)
+        position = order.index(checkpoint)
+        boundaries = [
+            order.index(case + suffix) for suffix in ("_B_08", "_N_03", "_U_03")
+        ]
+
+        def state(inclusive: bool) -> c.Record:
+            passed = sum(
+                position > boundary or (inclusive and position == boundary)
+                for boundary in boundaries
+            )
+            original = (
+                stages[0]["before_state"]
+                if passed == 0
+                else stages[passed - 1]["after_state"]
+            )
+            return {
+                **c.mapping(original),
+                "checkpoint_ref": "checkpoints/" + checkpoint + "/manifest.json",
+            }
+
+        def service(bound: c.Record) -> c.Record:
+            revision = c.integer(bound["service_revision"])
+            return {
+                "exists": revision > 0,
+                "revision": revision,
+                "method": "client_secret_post" if revision else None,
+                "secret_channel": "G" if revision else None,
+                "state_sha256": "5" * 64 if revision else None,
+                "effect_refs": [
+                    "effect-" + str(index) for index in range(1, revision + 1)
+                ],
+            }
+
+        before, after = state(False), state(True)
+        responses: list[c.JSON] = [
+            {
+                "case_id": case,
+                "stage_id": stage,
+                "command_id": checkpoint,
+                "request_ordinal": ordinal,
+                "route": route,
+                "status": 201 if index == 1 else 200,
+                "request_ref": case + f"/inputs/request-{index}.http",
+                "response_ref": case + f"/inputs/response-{index}.http",
+                "request_sha256": "6" * 64,
+                "response_sha256": "7" * 64,
+                "service_revision": revision,
+                "effect_ref": case + f"/inputs/effect-{revision}.json",
+                "signing_form": "public",
+                "encryption_form": "public" if index <= 4 else "null",
+                "flatten_target": flatten,
+                "request_index": index,
+                "service_after_sha256": "5" * 64,
+            }
+            for owner, index, command, ordinal, route, revision, flatten in c.B2U_REQUEST_ROWS
+            if owner == case and command == checkpoint
+        ]
+        provider_ran = position >= order.index(case + "_B_04")
+        counts = c.counters(provider_ran)
+        for field in ("received", "admitted", "completed", "tls_connections"):
+            counts[field] = len(responses)
+        counts["effects"] = c.integer(after["service_revision"]) - c.integer(
+            before["service_revision"]
+        )
+        hazard = case == "B2UH"
+        injected = hazard and position >= order.index(case + "_B_06")
+        value.update(
+            {
+                "schema": "b2u_checkpoint_v1",
+                "evidence_profile": c.B2U_PROFILE,
+                "case_id": case,
+                "checkpoint_id": checkpoint,
+                "stage_id": "initial" if row is None else stage,
+                "b2_selector": c.b2u_selector(case),
+                "input_binding": template["input_binding"],
+                "starting_state": before,
+                "ending_state": after,
+                "service_before": service(before),
+                "service_after": service(after),
+                "commands": []
+                if row is None
+                else [
+                    {
+                        "expected": c.b2_expected_exit(row),
+                        "actual": c.b2_expected_exit(row),
+                    }
+                ],
+                "response_observations": responses,
+                "counts": counts,
+                "uncertainty": c.b2_count_evidence(
+                    counts, provider_ran, "valid", checkpoint
+                )[1],
+                "omission": "fail" if hazard else "pass",
+                "admissibility": "forbidden" if hazard else "candidate_admissible",
+                "control_result": "pass"
+                if injected
+                else "blocked"
+                if hazard
+                else "not_applicable",
+                "proof_result": "hazard_control_complete"
+                if injected
+                else "not_started"
+                if hazard
+                else "normal_complete",
+                "finding_manifest_refs": []
+                if row is None
+                else ["checkpoints/" + checkpoint + "/findings.json"],
+            }
+        )
+        artifact = c.mapping(c.sequence(value["artifacts"])[0])
+        artifact["original_path"] = case + "/outputs/work/main.tf"
+        artifact["copy_path"] = "checkpoints/" + checkpoint + "/outputs/work/main.tf"
+        return value
+
+    def test_all_boundaries_reject_wrong_epoch_graph_and_old_profile(self) -> None:
+        import copy
+
+        import contract as c
+
+        for checkpoint in c.B2U_CHECKPOINT_IDS:
+            with self.subTest(checkpoint=checkpoint):
+                value = self.checkpoint(checkpoint)
+                self.assertEqual(
+                    c.validate_b2u_checkpoint(c.strict_json(c.encode(value))), value
+                )
+                self.assertEqual(
+                    c.validate_checkpoint(value, suite=c.B2U_SUITE_CONTRACT), value
+                )
+                with self.assertRaises(c.Invalid):
+                    c.validate_b2_checkpoint(value)
+                for field in value:
+                    bad = copy.deepcopy(value)
+                    del bad[field]
+                    with self.subTest(missing=field), self.assertRaises(c.Invalid):
+                        c.validate_b2u_checkpoint(bad)
+        for case in c.B2U_CASES:
+            value = self.checkpoint(case + "_U_03")
+            self.assertEqual(c.mapping(value["counts"])["effects"], 2)
+            self.assertEqual(c.mapping(value["service_before"])["revision"], 1)
+            self.assertEqual(c.mapping(value["service_after"])["revision"], 3)
+            for field, replacement in (
+                ("schema", "b2_checkpoint_v1"),
+                ("evidence_profile", c.B2_PROFILE),
+                ("stage_id", "R"),
+                ("b2_selector", c.b2_selector("B2H")),
+                (
+                    "input_binding",
+                    c.mapping(B2ConfiguredRemovalResultTests().stages(case)[1])[
+                        "input_binding"
+                    ],
+                ),
+                ("service_after", value["service_before"]),
+                (
+                    "response_observations",
+                    c.sequence(value["response_observations"])[:2],
+                ),
+            ):
+                with self.subTest(case=case, field=field), self.assertRaises(c.Invalid):
+                    c.validate_b2u_checkpoint({**value, field: replacement})
+
+    def test_unobserved_exit_keeps_cause_and_known_failure(self) -> None:
+        import copy
+
+        import contract as c
+
+        value = self.checkpoint("B2UH_U_03")
+        value.update(
+            {
+                "validity": "invalid",
+                "operation_result": "blocked",
+                "omission": "fail",
+                "control_result": "blocked",
+                "proof_result": "invalid",
+                "completion_state": "stopped",
+                "sealed": False,
+                "primary_safe_code": "unit_exit_unavailable",
+                "finalization_safe_code": "unit_final_scan_unavailable",
+            }
+        )
+        c.mapping(c.mapping(c.sequence(value["commands"])[0])["actual"])["exit"] = None
+        value["uncertainty"] = c.sequence(value["uncertainty"]) + [
+            {
+                "field": "actual_exit",
+                "scope": "B2UH_U_03",
+                "reason": "required_evidence_unavailable",
+            }
+        ]
+        self.assertEqual(c.validate_b2u_checkpoint(value), value)
+        for field, replacement in (
+            ("primary_safe_code", None),
+            ("operation_result", "expected"),
+            ("sealed", True),
+        ):
+            with self.subTest(field=field), self.assertRaises(c.Invalid):
+                c.validate_b2u_checkpoint({**value, field: replacement})
+        observed = copy.deepcopy(value)
+        c.mapping(c.mapping(c.sequence(observed["commands"])[0])["actual"])["exit"] = 1
+        observed["operation_result"] = "unexpected"
+        observed["uncertainty"] = c.sequence(observed["uncertainty"])[:-1]
+        self.assertEqual(c.validate_b2u_checkpoint(observed), observed)
+        self.assertEqual(observed["omission"], "fail")
+
+
+class B2ConfiguredRemovalParentTests(unittest.TestCase):
+    """Exercise parent projections, original bindings and seal authority."""
+
+    def flow_cache(self, root: Path, case: str) -> dict[str, dict[str, bytes]]:
+        """Supply independent engine bytes to the existing worker/parent fixture."""
+        import copy
+        import io
+        import zipfile
+
+        from test_artifact_scan import (
+            B2BinarySemanticTests,
+            B2ConfiguredRemovalPlanTests,
+            B2ConfiguredRemovalStateTests,
+        )
+
+        import contract as c
+
+        c.choice(case, c.B2U_CASES)
+        old_case = "B2C" if case == "B2UP" else "B2H"
+        fixture = B2ParentAdmissionTests()
+        cache: dict[str, dict[str, bytes]] = {}
+        for stage in ("B", "N"):
+            folder = root / ("fixture-" + stage)
+            if stage == "B":
+                fixture.originals(folder, old_case)
+            else:
+                fixture.read_originals(folder, old_case, stage)
+            outputs = folder / old_case / "outputs"
+            cache[stage] = {
+                path.relative_to(outputs).as_posix(): path.read_bytes()
+                for path in outputs.rglob("*")
+                if path.is_file()
+            }
+            cache[stage]["work/" + c.B2U_PLAN_FILES[stage]] = cache[stage].pop(
+                "work/" + c.B2_PLAN_FILES[stage]
+            )
+        template: Any = c.strict_json(cache["N"]["capture/N/show_plan.stdout"])
+        mask = template["prior_state"]["values"]["root_module"]["resources"][0][
+            "sensitive_values"
+        ]
+        schema = cache["B"]["capture/B/schema.stdout"]
+        binary_fixture = B2BinarySemanticTests()
+        field, packed = binary_fixture.protobuf_field, binary_fixture.packed
+        with zipfile.ZipFile(
+            io.BytesIO(cache["B"]["work/" + c.B2U_PLAN_FILES["B"]])
+        ) as archive:
+            inherited = {name: archive.read(name) for name in archive.namelist()}
+        state_fixture = B2ConfiguredRemovalStateTests()
+        for stage in ("U", "V"):
+            show: Any = B2ConfiguredRemovalPlanTests().plan(case, stage)[0]
+            show["timestamp"] = template["timestamp"]
+            for holder in (show["planned_values"], show["prior_state"]["values"]):
+                for resource in holder.get("root_module", {}).get("resources", []):
+                    resource["sensitive_values"] = copy.deepcopy(mask)
+            for resource in show["resource_changes"]:
+                for name in ("before_sensitive", "after_sensitive"):
+                    resource["change"][name] = copy.deepcopy(mask)
+            previous = state_fixture.state(
+                case, "N" if stage == "U" else "U", 2 if stage == "U" else 4
+            )
+            binary = field(1, 3) + field(14, c.TF_VERSION.encode()) + field(26, 1)
+            binary += field(21, show["timestamp"].encode()) + field(
+                28, b"provisioning_token"
+            )
+            binary += field(25, 1) if stage == "U" else field(17, 2)
+            for name, value in show["variables"].items():
+                raw_value = value["value"]
+                kind = b'"string"' if isinstance(raw_value, str) else b'"dynamic"'
+                payload = packed(None if raw_value is None else [kind, raw_value])
+                binary += field(
+                    2, field(1, name.encode()) + field(2, field(1, payload))
+                )
+            binary += field(
+                13,
+                field(1, b"local")
+                + field(3, b"default")
+                + field(2, field(1, packed({"path": None, "workspace_dir": None}))),
+            )
+            for resource in show["resource_changes"]:
+                detail = resource["change"]
+                change = field(1, 3)
+                change += b"".join(
+                    field(2, field(1, packed(detail[name])))
+                    for name in ("before", "after")
+                )
+                for number in (3, 4):
+                    for name in ("encryption_key", "signing_keys"):
+                        change += field(number, field(1, field(1, name.encode())))
+                binary += field(
+                    3,
+                    field(8, b'provider["registry.terraform.io/auth0/auth0"]')
+                    + field(9, change)
+                    + field(10, b'{"_new_extra_shim":{}}')
+                    + field(13, b"auth0_client.synthetic"),
+                )
+            members = {
+                **inherited,
+                "tfplan": binary,
+                "tfstate": c.encode(previous),
+                "tfstate-prev": c.encode({**previous, "serial": 0, "lineage": ""}),
+            }
+            archive_bytes = io.BytesIO()
+            with zipfile.ZipFile(
+                archive_bytes, "w", compression=zipfile.ZIP_STORED
+            ) as archive:
+                for name, raw in members.items():
+                    archive.writestr(name, raw)
+            cache[stage] = {
+                "work/" + c.B2U_PLAN_FILES[stage]: archive_bytes.getvalue(),
+                "capture/" + stage + "/show_plan.stdout": c.encode(show),
+                "capture/B/schema.stdout": schema,
+            }
+        return cache
+
+    def prepare_scale_cases(self, model: dict[str, Any]) -> None:
+        """Build bounded upstream scale models; native and worker evidence stay separate."""
+        from test_artifact_scan import B2ConfiguredRemovalStateTests
+
+        import contract as c
+        from artifact_scan import Scanner, b2u_response_observation
+        from isolation import input_role, write_private
+        from synthetic_api import (
+            B2API,
+            CLIENT_PATH,
+            b2_create_request,
+            b2u_typed_request,
+        )
+
+        evidence = cast(Path, model["evidence"])
+        registries: dict[str, c.Record] = {}
+        channels_by_case: dict[str, dict[str, str]] = {}
+        for case in c.B2U_CASES:
+            inputs, outputs = evidence / case / "inputs", evidence / case / "outputs"
+            inputs.mkdir(mode=0o700)
+            channels = B2ConfiguredRemovalStateTests().channels(case)
+            for channel in ("T", "G"):
+                channels[channel] = (
+                    "gmi_" + channel + "_" + c.sha256((case + channel).encode())[:48]
+                )
+            channels_by_case[case] = channels
+            api = cast(
+                B2API,
+                B2ConfiguredRemovalAPITests().fixture(
+                    inputs,
+                    case,
+                    channels=channels,
+                    certificate="public-server",
+                    ca_certificate="public-ca",
+                ),
+            )
+            assert api.configuration is not None
+            for filename, data in (
+                (
+                    "synthetic-inputs.json",
+                    c.encode({name: value for name, value in channels.items()}),
+                ),
+                ("endpoint.json", c.encode(model["run"]["endpoint"])),
+                ("server.pem", b"public-server"),
+                ("ca.pem", b"public-ca"),
+            ):
+                write_private(inputs / filename, data)
+            fixture_root = cast(Path, model["root"]) / ("scale-fixtures-" + case)
+            fixture_root.mkdir(mode=0o700)
+            cache = self.flow_cache(fixture_root, case)
+            births: dict[str, str] = {}
+            previous_registry: c.Record | None = None
+            progressive: dict[str, bytes] = {
+                "work/main.tf": (outputs / "work/main.tf").read_bytes()
+            }
+            for checkpoint in (
+                name
+                for name in c.B2U_CHECKPOINT_IDS
+                if c.B2U_CHECKPOINT_CASES[name] == case
+            ):
+                record = model["records"][checkpoint]
+                row = None if checkpoint == case + "0" else c.b2u_command(checkpoint)
+                responses: list[c.JSON] = []
+                if row is not None:
+                    if checkpoint == case + "_U_01":
+                        write_private(inputs / "b2u-configuration-1.json", b"null\n")
+                        births["b2u-configuration-1.json"] = checkpoint
+                    api.open_window(checkpoint)
+                    api.journal.checkpoint = checkpoint
+                    for step in c.B2U_WINDOWS.get(checkpoint, ()):
+                        method = (
+                            "POST"
+                            if step == "CREATE"
+                            else "GET"
+                            if step == "FULL"
+                            else "PATCH"
+                        )
+                        target = "/api/v2/clients" if step == "CREATE" else CLIENT_PATH
+                        body = (
+                            c.encode(b2_create_request(api.configuration))
+                            if step == "CREATE"
+                            else c.encode({"encryption_key": None})
+                            if step == "NULLABLE"
+                            else c.encode(b2u_typed_request())
+                            if step == "TYPED"
+                            else b""
+                        )
+                        index = api.step + 1
+                        request = inputs / f"request-{index}.http"
+                        response = inputs / f"response-{index}.http"
+                        write_private(
+                            request,
+                            (
+                                f"{method} {target} HTTP/1.1\r\nHost: 127.0.0.1:12345\r\nAuthorization: Bearer {channels['T']}\r\nContent-Type: application/json\r\nContent-Length: {len(body)}\r\n\r\n"
+                            ).encode()
+                            + body,
+                        )
+                        api.counts["received"] += 1
+                        api.counts["tls_connections"] += 1
+                        status, value = api.handle(
+                            method, target, body, "connection", request.stem
+                        )
+                        api.counts["completed"] += 1
+                        raw = c.encode(value)
+                        write_private(
+                            response,
+                            (
+                                f"HTTP/1.1 {status} OK\r\nContent-Type: application/json\r\nContent-Length: {len(raw)}\r\n\r\n"
+                            ).encode()
+                            + raw,
+                        )
+                        births[request.name] = births[response.name] = checkpoint
+                        for effect in inputs.glob("effect-*.json"):
+                            births.setdefault(effect.name, checkpoint)
+                        responses.append(
+                            b2u_response_observation(
+                                checkpoint,
+                                len(responses) + 1,
+                                request,
+                                response,
+                                inputs
+                                / ("effect-" + str(api.counts["effects"]) + ".json"),
+                                api.certificate,
+                                api.configuration,
+                                channels,
+                            )
+                        )
+                    api.drain_window()
+                    record["response_observations"] = responses
+                    if row.command == "plan":
+                        name = "work/" + c.B2U_PLAN_FILES[row.stage]
+                        progressive[name] = cache[row.stage][name]
+                    elif row.command == "show_plan":
+                        name = "capture/" + row.stage + "/show_plan.stdout"
+                        progressive[name] = cache[row.stage][name]
+                    elif row.command == "apply":
+                        if row.stage in ("N", "U"):
+                            progressive["work/terraform.tfstate.backup"] = progressive[
+                                "work/terraform.tfstate"
+                            ]
+                        if row.stage != "V":
+                            progressive["work/terraform.tfstate"] = c.encode(
+                                B2ConfiguredRemovalStateTests().state(
+                                    case,
+                                    row.stage,
+                                    (1, 2, 4, 4)[c.B2U_STAGES.index(row.stage)],
+                                )
+                            )
+                    elif row.command == "show_state":
+                        if row.stage == "B":
+                            raw = cache["N"]["capture/B/show_state.stdout"]
+                        else:
+                            plan: Any = c.strict_json(
+                                cache[row.stage][
+                                    "capture/" + row.stage + "/show_plan.stdout"
+                                ]
+                            )
+                            raw = c.encode(
+                                {
+                                    "format_version": "1.0",
+                                    "terraform_version": c.TF_VERSION,
+                                    "values": plan["planned_values"]
+                                    if row.stage == "U"
+                                    else plan["prior_state"]["values"],
+                                }
+                            )
+                        progressive["capture/" + row.stage + "/show_state.stdout"] = raw
+                entries: list[c.JSON] = []
+                for path in sorted(inputs.iterdir()):
+                    producer, classification = input_role(path.name, case)
+                    entries.append(
+                        {
+                            "path": path.name,
+                            "sha256": c.sha256(path.read_bytes()),
+                            "type": "file",
+                            "bytes": path.stat().st_size,
+                            "producer": producer,
+                            "checkpoint_id": births.get(path.name),
+                            "class": classification,
+                        }
+                    )
+                registry: c.Record = {
+                    "schema": "b2u_input_registry_v1",
+                    "entries": entries,
+                }
+                registries[checkpoint] = registry
+                if previous_registry is None:
+                    previous_registry = registry
+                    write_private(
+                        evidence / "checkpoints" / (case + "-initial-registry.json"),
+                        c.encode(registry),
+                    )
+                bound = c.mapping(record["input_binding"])
+                zero = (inputs / "b2u-configuration-0.json").read_bytes()
+                epoch = c.b2u_epoch(checkpoint)
+                bound.update(
+                    {
+                        "regular_inputs_manifest_sha256": c.sha256(
+                            c.encode(previous_registry)
+                        ),
+                        "configuration_sha256": c.sha256(b"null\n" if epoch else zero),
+                        "previous_generation_sha256": c.sha256(zero) if epoch else None,
+                    }
+                )
+                previous_registry = registry
+                for name, data in progressive.items():
+                    original = outputs / name
+                    original.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+                    if original.exists():
+                        original.write_bytes(data)
+                    else:
+                        write_private(original, data)
+                    if name == "work/main.tf":
+                        continue
+                    copied = evidence / "checkpoints" / checkpoint / "outputs" / name
+                    copied.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+                    write_private(copied, data)
+                    metadata = Scanner(
+                        channels, collect_locations=True, collect_spans=True
+                    ).artifact(
+                        copied,
+                        json_output=copied.name
+                        in ("show_plan.stdout", "show_state.stdout"),
+                    )
+                    c.sequence(record["artifacts"]).append(
+                        {
+                            **metadata,
+                            "original_path": case + "/outputs/" + name,
+                            "copy_path": copied.relative_to(evidence).as_posix(),
+                            "copy_sha256": c.sha256(data),
+                            "mirror_target": None,
+                            "mirror_target_sha256": None,
+                        }
+                    )
+            write_private(
+                evidence / case / "result.json",
+                c.encode(
+                    {
+                        "case_id": case,
+                        "input_registry": previous_registry,
+                        "required_artifacts": [name for name in progressive],
+                    }
+                ),
+            )
+            write_private(
+                evidence / case / "outer-lifetime.json",
+                c.encode(
+                    {
+                        "all_owned_dead": True,
+                        "reap_complete": True,
+                        "namespace_identified": True,
+                    }
+                ),
+            )
+        model["scale_registries"] = registries
+        model["scale_channels"] = channels_by_case
+
+    def test_admitted_unknown_exits_preserve_both_epochs_through_quarantine(
+        self,
+    ) -> None:
+        import contract as c
+
+        sources = c.source_inventory(
+            Path(__file__).resolve().parents[1], c.B2U_SUITE_CONTRACT
+        )
+        flow = B2FinalizationFlowTests()
+        for case in c.B2U_CASES:
+            for stage in ("N", "V"):
+                with self.subTest(case=case, stage=stage):
+                    for model in B2PhysicalSettlementTests().physical_model(
+                        source_hashes=sources, b2u=True
+                    ):
+                        flow.prepare_originals(model, hazards=True, scale=False)
+                        if case == "B2UH":
+                            B2WorkerParentFlowTests().exercise("B2UP", model=model)
+                        B2WorkerParentFlowTests().exercise(
+                            case, pending_exit=True, pending_stage=stage, model=model
+                        )
+                        physical = (
+                            sum(path.is_file() for path in model["evidence"].rglob("*"))
+                            + 6
+                        )
+                        actual = flow.exercise_finalization(
+                            model, expected_physical=physical
+                        )
+                        for name, digest in model["upstream_original_hashes"].items():
+                            self.assertEqual(
+                                c.sha256((actual["root"] / name).read_bytes()), digest
+                            )
+                        result = next(
+                            c.mapping(item)
+                            for item in c.sequence(actual["summary"]["b2u_results"])
+                            if c.mapping(item)["case_id"] == case
+                        )
+                        stages = [
+                            c.mapping(item) for item in c.sequence(result["stages"])
+                        ]
+                        position = c.B2U_STAGES.index(stage)
+                        self.assertEqual(
+                            [item["validity"] for item in stages],
+                            ["valid"] * position
+                            + ["invalid"]
+                            + ["not_started"] * (3 - position),
+                        )
+                        unknown = c.mapping(
+                            c.sequence(stages[position]["actual_exits"])[-1]
+                        )
+                        self.assertEqual(
+                            unknown,
+                            {
+                                "command_id": case + "_" + stage + "_05",
+                                "exit": None,
+                                "signal": None,
+                                "not_started": False,
+                            },
+                        )
+                        self.assertEqual(
+                            actual["terminal"]["primary_safe_code"],
+                            "unowned_trace_event",
+                        )
+                        self.assertEqual(
+                            actual["terminal"]["finalization_safe_code"],
+                            "malformed_json",
+                        )
+                        self.assertEqual(
+                            actual["external"]["unknown_totals"], list(c.BUDGET_FIELDS)
+                        )
+                        self.assertEqual(
+                            (
+                                actual["root"]
+                                / case
+                                / "outputs/capture"
+                                / stage
+                                / "output.stdout"
+                            ).read_bytes(),
+                            b"",
+                        )
+                        self.assertEqual(
+                            (
+                                actual["root"]
+                                / case
+                                / "inputs/b2u-configuration-1.json"
+                            ).exists(),
+                            stage == "V",
+                        )
+                        if case == "B2UH":
+                            self.assertEqual(result["omission"], "fail")
+                            self.assertNotEqual(
+                                result["admissibility"], "candidate_admissible"
+                            )
+
+    def test_pre_admission_stop_preserves_zero_new_commands_and_quarantine(
+        self,
+    ) -> None:
+        import contract as c
+
+        sources = c.source_inventory(
+            Path(__file__).resolve().parents[1], c.B2U_SUITE_CONTRACT
+        )
+        flow = B2FinalizationFlowTests()
+        for model in B2PhysicalSettlementTests().physical_model(
+            source_hashes=sources, b2u=True
+        ):
+            flow.prepare_originals(model, hazards=True, scale=False)
+            B2WorkerParentFlowTests().exercise(
+                "B2UP", pre_admission_stop=True, model=model
+            )
+            physical = sum(path.is_file() for path in model["evidence"].rglob("*")) + 6
+            actual = flow.exercise_finalization(model, expected_physical=physical)
+            self.assertEqual(actual["terminal"]["result"], "invalid")
+            self.assertEqual(
+                actual["terminal"]["primary_safe_code"], "unit_pre_admission"
+            )
+            self.assertIsNone(actual["terminal"]["finalization_safe_code"])
+            self.assertFalse(
+                any(item["case_id"] in c.B2U_CASES for item in model["admissions"])
+            )
+            self.assertEqual(
+                [key for key in model["records"] if key.startswith("B2")], ["B2UP0"]
+            )
+            for result in c.sequence(actual["summary"]["b2u_results"]):
+                for stage in c.sequence(c.mapping(result)["stages"]):
+                    for command in c.sequence(c.mapping(stage)["actual_exits"]):
+                        self.assertIs(c.mapping(command)["not_started"], True)
+                        self.assertIsNone(c.mapping(command)["exit"])
+                        self.assertIsNone(c.mapping(command)["signal"])
+            for name, digest in model["upstream_original_hashes"].items():
+                self.assertEqual(c.sha256((actual["root"] / name).read_bytes()), digest)
+
+    def test_terminal_write_and_fsync_faults_preserve_the_primary_negative(
+        self,
+    ) -> None:
+        """Retain a known negative even when terminal durability is uncertain."""
+        import contract as c
+
+        sources = c.source_inventory(
+            Path(__file__).resolve().parents[1], c.B2U_SUITE_CONTRACT
+        )
+        flow = B2FinalizationFlowTests()
+        for fault in ("write_after", "fsync"):
+            with self.subTest(fault=fault):
+                for model in B2PhysicalSettlementTests().physical_model(
+                    source_hashes=sources, b2u=True
+                ):
+                    flow.prepare_originals(
+                        model, hazards=True, scale=False, modeled_cases=True
+                    )
+                    B2WorkerParentFlowTests().exercise(
+                        "B2UH", output_fault="secret", model=model
+                    )
+                    physical = (
+                        sum(path.is_file() for path in model["evidence"].rglob("*")) + 7
+                    )
+                    actual = flow.exercise_finalization(
+                        model, terminal_failure=fault, expected_physical=physical
+                    )
+                    self.assertEqual(actual["terminal"]["result"], "invalid")
+                    self.assertEqual(
+                        actual["terminal"]["primary_safe_code"],
+                        "b2u_unexpected_output_secret",
+                    )
+                    self.assertEqual(
+                        actual["terminal"]["finalization_safe_code"],
+                        "b2_failure_terminal_incomplete",
+                    )
+                    self.assertEqual(actual["external"]["status"], "quarantined")
+                    self.assertEqual(
+                        c.mapping(actual["external"]["completion"])["completion_kind"],
+                        "none",
+                    )
+                    for name, digest in model["upstream_original_hashes"].items():
+                        self.assertEqual(
+                            c.sha256((actual["root"] / name).read_bytes()), digest
+                        )
+
+    def test_complete_output_faults_reach_failure_records_and_quarantine(self) -> None:
+        """Preserve complete wrong-output observations through real finalization."""
+        import contract as c
+
+        sources = c.source_inventory(
+            Path(__file__).resolve().parents[1], c.B2U_SUITE_CONTRACT
+        )
+        flow = B2FinalizationFlowTests()
+        for fault in ("missing_hazard", "unexpected_hazard", "secret"):
+            with self.subTest(fault=fault):
+                for model in B2PhysicalSettlementTests().physical_model(
+                    source_hashes=sources, b2u=True
+                ):
+                    flow.prepare_originals(
+                        model, hazards=True, scale=False, modeled_cases=True
+                    )
+                    B2WorkerParentFlowTests().exercise(
+                        "B2UH", output_fault=fault, model=model
+                    )
+                    physical = (
+                        sum(path.is_file() for path in model["evidence"].rglob("*")) + 6
+                    )
+                    actual = flow.exercise_finalization(
+                        model, expected_physical=physical
+                    )
+                    for name, digest in model["upstream_original_hashes"].items():
+                        self.assertEqual(
+                            c.sha256((actual["root"] / name).read_bytes()), digest
+                        )
+                    result = c.mapping(c.sequence(actual["summary"]["b2u_results"])[1])
+                    self.assertEqual(result["proof_result"], "valid_fail")
+                    self.assertEqual(result["control_result"], "fail")
+                    self.assertEqual(result["omission"], "fail")
+                    self.assertEqual(result["admissibility"], "forbidden")
+                    stage = c.mapping(c.sequence(result["stages"])[0])
+                    commands = [
+                        c.mapping(item) for item in c.sequence(stage["actual_exits"])
+                    ]
+                    executed = 8 if fault == "missing_hazard" else 5
+                    self.assertEqual(
+                        [item["not_started"] for item in commands],
+                        [False] * executed + [True] * (10 - executed),
+                    )
+                    self.assertTrue(
+                        all(
+                            item["exit"] is not None and item["signal"] is None
+                            for item in commands[:executed]
+                        )
+                    )
+                    self.assertEqual(actual["terminal"]["result"], "valid_fail")
+                    self.assertIsNone(actual["terminal"]["finalization_safe_code"])
+
+    def test_partial_update_originals_reach_final_scan_and_quarantine(self) -> None:
+        """Carry each durable partial commit through the production failure publisher."""
+        import contract as c
+
+        sources = c.source_inventory(
+            Path(__file__).resolve().parents[1], c.B2U_SUITE_CONTRACT
+        )
+        flow = B2FinalizationFlowTests()
+        for case in c.B2U_CASES:
+            for fault in ("after_nullable", "after_typed"):
+                with self.subTest(case=case, fault=fault):
+                    for model in B2PhysicalSettlementTests().physical_model(
+                        source_hashes=sources, b2u=True
+                    ):
+                        flow.prepare_originals(model, hazards=True, scale=False)
+                        if case == "B2UH":
+                            B2WorkerParentFlowTests().exercise("B2UP", model=model)
+                        B2WorkerParentFlowTests().exercise(
+                            case, update_fault=fault, model=model
+                        )
+                        physical = (
+                            sum(path.is_file() for path in model["evidence"].rglob("*"))
+                            + 6
+                        )
+                        actual = flow.exercise_finalization(
+                            model, expected_physical=physical
+                        )
+                        for name, digest in model["upstream_original_hashes"].items():
+                            self.assertEqual(
+                                c.sha256((actual["root"] / name).read_bytes()), digest
+                            )
+                        result = next(
+                            c.mapping(item)
+                            for item in c.sequence(actual["summary"]["b2u_results"])
+                            if c.mapping(item)["case_id"] == case
+                        )
+                        stages = [
+                            c.mapping(item) for item in c.sequence(result["stages"])
+                        ]
+                        update = stages[2]
+                        revision = 2 if fault == "after_nullable" else 3
+                        self.assertEqual(
+                            c.mapping(update["observed_counts"])["effects"],
+                            revision - 1,
+                        )
+                        self.assertEqual(
+                            c.mapping(update["observed_counts"])["received"], revision
+                        )
+                        exits = [
+                            c.mapping(item)
+                            for item in c.sequence(update["actual_exits"])
+                        ]
+                        self.assertEqual(
+                            [item["exit"] for item in exits], [2, 0, 7, None, None]
+                        )
+                        self.assertEqual(
+                            [item["not_started"] for item in exits],
+                            [False, False, False, True, True],
+                        )
+                        self.assertTrue(
+                            all(
+                                c.mapping(item)["not_started"]
+                                for item in c.sequence(stages[3]["actual_exits"])
+                            )
+                        )
+                        self.assertEqual(
+                            actual["terminal"]["primary_safe_code"], "b2_command_exit"
+                        )
+                        self.assertIsNone(actual["terminal"]["finalization_safe_code"])
+
+    def test_partial_update_worker_parent_seals_preserve_each_committed_prefix(
+        self,
+    ) -> None:
+        """Require exact interrupted wire, effect, state and finding originals."""
+        import contract as c
+
+        for case in c.B2U_CASES:
+            for fault in ("after_nullable", "after_typed"):
+                with self.subTest(case=case, fault=fault):
+                    B2WorkerParentFlowTests().exercise(case, update_fault=fault)
+
+    def test_both_configured_removal_worker_parent_chains(self) -> None:
+        """Retain the two complete worker chains alongside interrupted controls."""
+        import contract as c
+
+        for case in c.B2U_CASES:
+            with self.subTest(case=case):
+                B2WorkerParentFlowTests().exercise(case)
+
+    def test_shared_physical_model_keeps_new_graph_and_measured_totals(self) -> None:
+        import contract as c
+
+        for model in B2PhysicalSettlementTests().physical_model(b2u=True):
+            self.assertIs(model["suite"], c.B2U_SUITE_CONTRACT)
+            self.assertEqual(len(model["admissions"]), 130)
+            self.assertEqual(
+                list(model["records"]), list(c.B2U_SUITE_CONTRACT.checkpoint_ids)
+            )
+            self.assertEqual(
+                sum(len(row["producer_windows"]) for row in model["records"].values()),
+                452,
+            )
+            self.assertEqual(
+                (model["observed"]["received"], model["observed"]["effects"]), (56, 17)
+            )
+            c.validate_b2u_record_sizes(model["run"], model["summary"])
+            self.assertEqual(model["current"]["status"], "in_flight")
+
+    def test_actual_new_parent_record_builder(self) -> None:
+        B2RunnerAssemblyTests().test_real_parent_record_builder_accepts_one_complete_fixed_graph(
+            b2u=True
+        )
+
+    def test_full_scale_configured_removal_retains_1200_negative_rows_and_all_exits(
+        self,
+    ) -> None:
+        import contract as c
+
+        flow = B2FinalizationFlowTests()
+        for model in B2PhysicalSettlementTests().physical_model(b2u=True):
+            flow.prepare_originals(model, hazards=True, finalization_failure=True)
+            artifacts = [
+                c.mapping(item)
+                for record in model["records"].values()
+                for item in c.sequence(record["artifacts"])
+                if c.mapping(item)["format"] != "directory"
+            ]
+            self.assertEqual(len(artifacts), 9500)
+            matched = 0
+            cutoffs: list[int] = []
+            for index, artifact in enumerate(artifacts):
+                if 9500 - index + matched == 1200:
+                    cutoffs.append(index + 1)
+                matched += artifact["check"] == "match"
+            self.assertTrue(cutoffs)
+            actual = flow.exercise_finalization(model, scan_failure_after=cutoffs[0])
+            retained = actual["retained_snapshots"]
+            self.assertEqual(len(retained), 1200)
+            self.assertLess(len({row["sha256"] for row in retained}), 1200)
+            self.assertTrue(
+                all(
+                    row["check"] == "match" or row["completeness"] == "incomplete"
+                    for row in retained
+                )
+            )
+            self.assertEqual(actual["run"]["primary_safe_code"], None)
+            self.assertEqual(actual["run"]["finalization_safe_code"], "unit_final_scan")
+            for result in c.sequence(actual["summary"]["b2u_results"]):
+                stages = [
+                    c.mapping(stage)
+                    for stage in c.sequence(c.mapping(result)["stages"])
+                ]
+                commands = [
+                    c.mapping(command)
+                    for stage in stages
+                    for command in c.sequence(stage["actual_exits"])
+                ]
+                self.assertEqual(len(commands), 25)
+                for stage in stages:
+                    self.assertEqual(stage["actual_exits"], stage["expected_exits"])
+                self.assertTrue(
+                    all(
+                        command["not_started"] is False
+                        and command["exit"] is not None
+                        and command["signal"] is None
+                        for command in commands
+                    )
+                )
+            self.assertLessEqual(
+                len(c.sequence(actual["summary"]["artifact_metadata"])), 4000
+            )
+            self.assertLessEqual(actual["sizes"]["nonartifact_nodes"], 20000)
+            self.assertLessEqual(actual["sizes"]["combined_nodes"], 88000)
+
+    def test_configured_removal_decode_failures_retain_observed_matches(self) -> None:
+        import contract as c
+
+        flow = B2FinalizationFlowTests()
+        for variant in ("malformed", "trailing", "escaped", "foreign"):
+            with self.subTest(variant=variant):
+                for model in B2PhysicalSettlementTests().physical_model(b2u=True):
+                    flow.prepare_originals(
+                        model, hazards=True, scale=False, modeled_cases=True
+                    )
+                    physical = (
+                        sum(path.is_file() for path in model["evidence"].rglob("*")) + 6
+                    )
+                    actual = flow.exercise_finalization(
+                        model,
+                        decode_failure=True,
+                        decode_variant=variant,
+                        expected_physical=physical,
+                    )
+                    failure = actual["failure"]
+                    self.assertIsNone(failure["primary_safe_code"])
+                    self.assertEqual(
+                        failure["finalization_safe_code"], "malformed_json"
+                    )
+                    channel = "B2UP_T" if variant == "foreign" else "G"
+                    known_channel = channel if variant == "foreign" else "B2UH_G"
+                    self.assertEqual(failure["known_leak_channels"], [known_channel])
+                    manifests = c.sequence(failure["retained_scan_findings"])
+                    self.assertEqual(len(manifests), 1)
+                    retained = c.validate_b2u_finding_manifest(manifests[0])
+                    self.assertEqual(retained["checkpoint_id"], "B2UH_V_05")
+                    self.assertEqual(retained["source_hashes"], model["sources"])
+                    self.assertEqual(
+                        retained["originals_manifest_sha256"],
+                        model["manifests"]["B2UH_V_05"],
+                    )
+                    self.assertIs(retained["complete"], False)
+                    findings = [
+                        c.validate_b2u_finding(item)
+                        for item in c.sequence(retained["findings"])
+                    ]
+                    self.assertTrue(findings)
+                    for finding in findings:
+                        self.assertEqual(finding["channel"], channel)
+                        self.assertEqual(
+                            finding["artifact_ref"],
+                            "checkpoints/B2UH_V_05/outputs/work/terraform.tfstate",
+                        )
+                        self.assertEqual(
+                            finding["artifact_sha256"], c.sha256(actual["decode_raw"])
+                        )
+                        self.assertIs(finding["expected"], False)
+                        self.assertEqual(finding["disposition"], "forbidden_secret")
+                        self.assertEqual(finding["origin"], "unexpected")
+                        self.assertIsNone(finding["origin_ref"])
+                        self.assertGreater(
+                            c.integer(finding["occurrence_end"]),
+                            c.integer(finding["occurrence_start"]),
+                        )
+
+    def test_configured_removal_source_plan_epoch_tampering_reaches_quarantine(
+        self,
+    ) -> None:
+        for tamper in ("source", "plan", "epoch"):
+            with self.subTest(tamper=tamper):
+                B2FinalizationFlowTests().exercise_envelope_failure(
+                    "hash",
+                    scale=False,
+                    configured_removal=True,
+                    tamper=tamper,
+                )
+
+    def test_configured_removal_whole_envelope_failures_quarantine(self) -> None:
+        modes = ("hash", "missing", "duplicate", "overlap", "deadline", "settlement")
+        for mode in modes:
+            with self.subTest(mode=mode):
+                B2FinalizationFlowTests().exercise_envelope_failure(
+                    mode,
+                    scale=False,
+                    configured_removal=True,
+                )
+
+    def test_bounded_configured_removal_model_reaches_durable_settlement(self) -> None:
+        flow = B2FinalizationFlowTests()
+        for model in B2PhysicalSettlementTests().physical_model(b2u=True):
+            flow.prepare_originals(model, hazards=True, scale=False, modeled_cases=True)
+            physical = sum(path.is_file() for path in model["evidence"].rglob("*")) + 5
+            actual = flow.exercise_finalization(model, expected_physical=physical)
+            self.assertEqual(actual["run"]["proof_completion"], "complete")
+            self.assertEqual(len(model["records"]), 113)
+            self.assertEqual(
+                sum(
+                    len(record["producer_windows"])
+                    for record in model["records"].values()
+                ),
+                452,
+            )
+            self.assertEqual(len(model["admissions"]), 130)
+
+    def test_full_scale_configured_removal_uses_real_final_scan_and_settlement(
+        self,
+    ) -> None:
+        """Validate all 12,000 files through production finalization."""
+        import contract as c
+
+        flow = B2FinalizationFlowTests()
+        for model in B2PhysicalSettlementTests().physical_model(b2u=True):
+            flow.prepare_originals(model, hazards=True)
+            counts = [
+                sum(
+                    c.mapping(item)["format"] != "directory"
+                    for item in c.sequence(record["artifacts"])
+                )
+                for record in model["records"].values()
+            ]
+            self.assertEqual(counts, [85] * 8 + [84] * 105)
+            self.assertEqual(sum(counts), 9500)
+            actual = flow.exercise_finalization(model)
+            self.assertEqual(
+                sum(path.is_file() for path in actual["root"].rglob("*")), 12000
+            )
+            self.assertEqual(len(c.sequence(actual["summary"]["b2u_results"])), 2)
+            self.assertEqual(actual["run"]["proof_completion"], "complete")
+            self.assertEqual(
+                actual["run"]["operation_admissibility"], "exclusions_required"
+            )
+            self.assertLessEqual(
+                len(c.sequence(actual["summary"]["artifact_metadata"])), 4000
+            )
+            self.assertLessEqual(actual["sizes"]["nonartifact_nodes"], 20000)
+            self.assertLessEqual(actual["sizes"]["combined_nodes"], 88000)
+
+    def test_both_new_worker_originals_reach_final_scan_and_durable_settlement(
+        self,
+    ) -> None:
+        import contract as c
+
+        source = Path(__file__).resolve().parents[1]
+        sources = c.source_inventory(source, c.B2U_SUITE_CONTRACT)
+        flow = B2FinalizationFlowTests()
+        for model in B2PhysicalSettlementTests().physical_model(
+            source_hashes=sources, b2u=True
+        ):
+            flow.prepare_originals(model, hazards=True, scale=False)
+            for case in c.B2U_CASES:
+                B2WorkerParentFlowTests().exercise(case, model=model)
+            physical = sum(path.is_file() for path in model["evidence"].rglob("*")) + 5
+            self.assertLessEqual(physical, 12000)
+            result = flow.exercise_finalization(model, expected_physical=physical)
+            for name, digest in model["upstream_original_hashes"].items():
+                self.assertEqual(c.sha256((result["root"] / name).read_bytes()), digest)
+            self.assertEqual(result["run"]["proof_completion"], "complete")
+            self.assertEqual(
+                result["run"]["operation_admissibility"], "exclusions_required"
+            )
+            self.assertEqual(len(c.sequence(result["summary"]["b2u_results"])), 2)
+
+    def evidence(
+        self,
+        case: str,
+        last: str | None = None,
+    ) -> tuple[
+        dict[str, contract.Record], list[contract.JSON], dict[str, contract.Record]
+    ]:
+        import contract as c
+
+        names = [
+            name
+            for name in c.B2U_CHECKPOINT_IDS
+            if c.B2U_CHECKPOINT_CASES[name] == case
+        ]
+        if last is not None:
+            names = names[: names.index(last) + 1]
+        records = {
+            name: B2ConfiguredRemovalCheckpointTests().checkpoint(name)
+            for name in names
+        }
+        admissions: list[c.JSON] = [
+            {
+                "case_id": case,
+                "checkpoint_id": row.checkpoint,
+                "actual_exit": c.b2_expected_exit(row),
+            }
+            for row in c.B2U_COMMANDS
+            if row.case_id == case and row.checkpoint in records
+        ]
+        references = {
+            c.string(c.mapping(item)["checkpoint_id"]): c.mapping(item)
+            for stage in B2ConfiguredRemovalResultTests().stages(case)
+            for item in c.sequence(c.mapping(stage)["checkpoint_refs"])
+            if c.mapping(item)["checkpoint_id"] in records
+        }
+        return records, admissions, references
+
+    def test_case_builder_preserves_complete_graph_and_all_unknown_exit_boundaries(
+        self,
+    ) -> None:
+        import contract as c
+        from run_proof import b2_case_result
+
+        for case in c.B2U_CASES:
+            records, admissions, references = self.evidence(case)
+            complete = b2_case_result(
+                case,
+                records,
+                admissions,
+                references,
+                namespace_started=True,
+                verified=True,
+                b2u=True,
+            )
+            self.assertEqual(c.mapping(complete["observed_counts"])["received"], 8)
+            self.assertEqual(c.mapping(complete["observed_counts"])["effects"], 3)
+            self.assertEqual(
+                complete["control_result"],
+                "pass" if case == "B2UH" else "not_applicable",
+            )
+            with self.assertRaises(c.Invalid):
+                b2_case_result(
+                    case,
+                    records,
+                    admissions,
+                    references,
+                    namespace_started=True,
+                    verified=True,
+                )
+            names = [
+                name
+                for name in c.B2U_CHECKPOINT_IDS
+                if c.B2U_CHECKPOINT_CASES[name] == case
+            ]
+            for row in (row for row in c.B2U_COMMANDS if row.case_id == case):
+                with self.subTest(checkpoint=row.checkpoint):
+                    prefix, admitted, refs = self.evidence(
+                        case, names[names.index(row.checkpoint) - 1]
+                    )
+                    admitted.append(
+                        {
+                            "case_id": case,
+                            "checkpoint_id": row.checkpoint,
+                            "actual_exit": None,
+                        }
+                    )
+                    stopped = b2_case_result(
+                        case,
+                        prefix,
+                        admitted,
+                        refs,
+                        namespace_started=True,
+                        verified=False,
+                        primary_safe_code="unit_unobserved_exit",
+                        b2u=True,
+                    )
+                    self.assertEqual(stopped["proof_result"], "invalid")
+                    stage = c.mapping(
+                        c.sequence(stopped["stages"])[c.B2U_STAGES.index(row.stage)]
+                    )
+                    observed = next(
+                        c.mapping(item)
+                        for item in c.sequence(stage["actual_exits"])
+                        if c.mapping(item)["command_id"] == row.checkpoint
+                    )
+                    self.assertEqual(
+                        observed,
+                        {
+                            "command_id": row.checkpoint,
+                            "exit": None,
+                            "signal": None,
+                            "not_started": False,
+                        },
+                    )
+                    self.assertEqual(stage["primary_safe_code"], "unit_unobserved_exit")
+                    self.assertEqual(
+                        stage["admissibility"],
+                        "forbidden" if case == "B2UH" else "blocked",
+                    )
+
+    def test_case_builder_late_scan_failure_keeps_all_25_exits_and_seals(self) -> None:
+        import contract as c
+        from run_proof import b2_case_result
+
+        for case in c.B2U_CASES:
+            records, admissions, references = self.evidence(case)
+            for reference in references.values():
+                reference["complete"] = False
+            result = b2_case_result(
+                case,
+                records,
+                admissions,
+                references,
+                namespace_started=True,
+                verified=False,
+                finalization_safe_code="unit_final_scan_failure",
+                b2u=True,
+            )
+            self.assertEqual(result["proof_result"], "invalid")
+            self.assertIsNone(result["primary_safe_code"])
+            self.assertEqual(
+                result["finalization_safe_code"], "unit_final_scan_failure"
+            )
+            stages = [c.mapping(item) for item in c.sequence(result["stages"])]
+            self.assertTrue(all(stage["validity"] == "invalid" for stage in stages))
+            actual = [
+                item for stage in stages for item in c.sequence(stage["actual_exits"])
+            ]
+            self.assertEqual(len(actual), 25)
+            self.assertTrue(
+                all(c.mapping(item)["not_started"] is False for item in actual)
+            )
+            self.assertEqual(
+                actual,
+                [
+                    c.b2_expected_exit(row)
+                    for row in c.B2U_COMMANDS
+                    if row.case_id == case
+                ],
+            )
+
+    def test_parent_generation_requires_exact_retained_n05_and_predecessor_hash(
+        self,
+    ) -> None:
+        import copy
+
+        import contract as c
+        from run_proof import b2u_bound_generation
+        from synthetic_api import b2u_configuration
+
+        for case in c.B2U_CASES:
+            channels = {
+                name: "gmi_" + name + "_" + str(index + 1) * 48
+                for index, name in enumerate(c.b2u_channel_roles(case))
+            }
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                inputs = root / case / "inputs"
+                inputs.mkdir(parents=True, mode=0o700)
+                original = c.encode(b2u_configuration(case, "public-ca", channels))
+                path0 = inputs / "b2u-configuration-0.json"
+                path0.write_bytes(original)
+                path0.chmod(0o600)
+                predecessor = case + "_N_05"
+                manifest = B2ConfiguredRemovalCheckpointTests().checkpoint(predecessor)
+                binding0 = c.mapping(manifest["input_binding"])
+                binding0["configuration_sha256"] = c.sha256(original)
+                self.assertEqual(
+                    b2u_bound_generation(
+                        inputs, case + "_B_01", binding0, "public-ca", channels, {}, {}
+                    ),
+                    original,
+                )
+                path1 = inputs / "b2u-configuration-1.json"
+                path1.write_bytes(b"null\n")
+                path1.chmod(0o600)
+                binding1 = copy.deepcopy(
+                    c.mapping(
+                        B2ConfiguredRemovalCheckpointTests().checkpoint(case + "_U_01")[
+                            "input_binding"
+                        ]
+                    )
+                )
+                binding1["previous_generation_sha256"] = c.sha256(original)
+                binding1["configuration_sha256"] = c.sha256(b"null\n")
+                with self.assertRaises(c.Invalid):
+                    b2u_bound_generation(
+                        inputs, case + "_U_01", binding1, "public-ca", channels, {}, {}
+                    )
+                destination = root / "checkpoints" / predecessor / "manifest.json"
+                destination.parent.mkdir(parents=True, mode=0o700)
+                encoded = c.encode(c.validate_b2u_checkpoint(manifest))
+                destination.write_bytes(encoded)
+                destination.chmod(0o600)
+                records = {predecessor: manifest}
+                hashes: c.Record = {predecessor: c.sha256(encoded)}
+                for checkpoint, owner in c.B2U_CHECKPOINT_CASES.items():
+                    if owner == case and c.b2u_epoch(checkpoint) == 1:
+                        self.assertEqual(
+                            b2u_bound_generation(
+                                inputs,
+                                checkpoint,
+                                binding1,
+                                "public-ca",
+                                channels,
+                                records,
+                                hashes,
+                            ),
+                            b"null\n",
+                        )
+                with self.assertRaises(c.Invalid):
+                    b2u_bound_generation(
+                        inputs,
+                        case + "_N_05",
+                        binding0,
+                        "public-ca",
+                        channels,
+                        records,
+                        hashes,
+                    )
+                for field, wrong in (
+                    ("previous_generation_sha256", "8" * 64),
+                    ("configuration_sha256", c.sha256(original)),
+                    ("input_epoch", 0),
+                ):
+                    with self.subTest(field=field), self.assertRaises(c.Invalid):
+                        b2u_bound_generation(
+                            inputs,
+                            case + "_U_01",
+                            {**binding1, field: wrong},
+                            "public-ca",
+                            channels,
+                            records,
+                            hashes,
+                        )
+                destination.write_bytes(encoded + b" ")
+                with self.assertRaises(c.Invalid):
+                    b2u_bound_generation(
+                        inputs,
+                        case + "_U_01",
+                        binding1,
+                        "public-ca",
+                        channels,
+                        records,
+                        hashes,
+                    )
+                destination.write_bytes(encoded)
+                mismatched = copy.deepcopy(manifest)
+                mismatched["sealed"] = False
+                with self.assertRaises(c.Invalid):
+                    b2u_bound_generation(
+                        inputs,
+                        case + "_U_01",
+                        binding1,
+                        "public-ca",
+                        channels,
+                        {predecessor: mismatched},
+                        hashes,
+                    )
+
+
+class B2ConfiguredRemovalIsolationTests(unittest.TestCase):
+    """Bind selectors, immutable generations and compatibility environments."""
+
+    def test_generation_reader_rejects_early_stale_or_unowned_originals(self) -> None:
+        import contract as c
+        from synthetic_api import b2u_configuration
+        from worker import b2u_generation
+
+        for case in c.B2U_CASES:
+            channels = {
+                name: "gmi_" + name + "_" + str(index + 1) * 48
+                for index, name in enumerate(c.b2u_channel_roles(case))
+            }
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                first = root / "b2u-configuration-0.json"
+                second = root / "b2u-configuration-1.json"
+                original = c.encode(b2u_configuration(case, "public-ca", channels))
+                first.write_bytes(original)
+                first.chmod(0o600)
+                for checkpoint, owner in c.B2U_CHECKPOINT_CASES.items():
+                    if owner == case and c.b2u_epoch(checkpoint) == 0:
+                        self.assertEqual(
+                            b2u_generation(root, checkpoint, "public-ca", channels),
+                            (original, None),
+                        )
+                with self.assertRaises(OSError):
+                    b2u_generation(root, case + "_U_01", "public-ca", channels)
+                second.write_bytes(b"null\n")
+                second.chmod(0o600)
+                for checkpoint, owner in c.B2U_CHECKPOINT_CASES.items():
+                    if owner != case:
+                        continue
+                    if c.b2u_epoch(checkpoint) == 0:
+                        with self.assertRaises(c.Invalid):
+                            b2u_generation(root, checkpoint, "public-ca", channels)
+                    else:
+                        self.assertEqual(
+                            b2u_generation(root, checkpoint, "public-ca", channels),
+                            (b"null\n", c.sha256(original)),
+                        )
+                for wrong in (b"null", b"{}\n", original):
+                    second.write_bytes(wrong)
+                    with self.assertRaises(c.Invalid):
+                        b2u_generation(root, case + "_U_01", "public-ca", channels)
+                second.write_bytes(b"null\n")
+                first.write_bytes(c.encode({"cert": "changed"}))
+                with self.assertRaises(c.Invalid):
+                    b2u_generation(root, case + "_V_05", "public-ca", channels)
+                first.write_bytes(original)
+                first.chmod(0o640)
+                with self.assertRaises(c.Invalid):
+                    b2u_generation(root, case + "_U_01", "public-ca", channels)
+                first.chmod(0o600)
+                alias = root / "first-alias"
+                os.link(first, alias)
+                with self.assertRaises(c.Invalid):
+                    b2u_generation(root, case + "_U_01", "public-ca", channels)
+                alias.unlink()
+                second.unlink()
+                second.symlink_to(first.name)
+                with self.assertRaises(OSError):
+                    b2u_generation(root, case + "_U_01", "public-ca", channels)
+
+    def test_all_50_environments_bind_only_the_source_selected_epoch(self) -> None:
+        import contract as c
+        from synthetic_api import b2u_configuration
+        from worker import b2_environment, b2u_environment
+
+        channels = {
+            name: "gmi_" + name + "_" + str(index + 1) * 48
+            for index, name in enumerate(("T", "G", "HE"))
+        }
+        old = b2_environment(
+            "B2C", 12345, "public-ca", {name: channels[name] for name in ("T", "G")}
+        )
+        for row in c.B2U_COMMANDS:
+            own = {name: channels[name] for name in c.b2u_channel_roles(row.case_id)}
+            with self.subTest(checkpoint=row.checkpoint):
+                value = b2u_environment(row.checkpoint, 12345, "public-ca", own)
+                self.assertEqual(len(value), 14)
+                self.assertEqual(set(value), set(old))
+                for key in old:
+                    if key != "TF_VAR_b2_encryption_config":
+                        self.assertEqual(value[key], old[key])
+                expected = (
+                    b2u_configuration(row.case_id, "public-ca", own)
+                    if c.b2u_epoch(row.checkpoint) == 0
+                    else None
+                )
+                self.assertEqual(
+                    value["TF_VAR_b2_encryption_config"],
+                    c.encode(expected).decode("ascii").removesuffix("\n"),
+                )
+                with self.assertRaises(c.Invalid):
+                    b2u_environment(
+                        row.checkpoint,
+                        12345,
+                        "public-ca",
+                        {**own, "undeclared": "unit"},
+                    )
+                with self.assertRaises(c.Invalid):
+                    b2_environment(row.case_id, 12345, "public-ca", own)
+        for checkpoint in ("B2U_U_01", "B2UP_R_01", "B2C_N_01", "B2UP0"):
+            with self.subTest(checkpoint=checkpoint), self.assertRaises(c.Invalid):
+                b2u_environment(checkpoint, 12345, "public-ca", channels)
+
+    def test_exact_new_private_packets_and_old_profile_rejection(self) -> None:
+        import contract as c
+
+        hashes: c.Record = {name: "0" * 64 for name in c.B2_SOURCES}
+        for case in c.B2U_CASES:
+            packet: c.Record = {
+                "case_id": case,
+                "run_id": "unit-b2u",
+                "mode": "case",
+                "source_hashes": hashes,
+                "peer_port": None,
+                "fault": None,
+                "command_id": None,
+                "suite": c.B2U_SUITE,
+                "evidence_profile": c.B2U_PROFILE,
+                "checkpoint_id": None,
+                "stage_id": None,
+                "b2u_selector": c.b2u_selector(case),
+            }
+            self.assertIs(c.packet_suite(packet), c.B2U_SUITE_CONTRACT)
+            for row in c.B2U_COMMANDS:
+                if row.case_id != case:
+                    continue
+                current = {
+                    **packet,
+                    "mode": "engine",
+                    "command_id": row.command,
+                    "checkpoint_id": row.checkpoint,
+                    "stage_id": row.stage,
+                }
+                self.assertIs(c.packet_suite(current), c.B2U_SUITE_CONTRACT)
+                for field, wrong in (
+                    ("stage_id", "R"),
+                    ("checkpoint_id", "B2U_" + row.stage + "_01"),
+                    ("case_id", "B2UH" if case == "B2UP" else "B2UP"),
+                    ("input_epoch", c.b2u_epoch(row.checkpoint)),
+                    ("b2_selector", c.b2_selector("B2H")),
+                ):
+                    with self.subTest(field=field), self.assertRaises(c.Invalid):
+                        c.packet_suite({**current, field: wrong})
+            for old in (
+                c.LEGACY_CONTRACT,
+                c.LIFECYCLE_SUITE_CONTRACT,
+                c.C5_SUITE_CONTRACT,
+                c.B2_SUITE_CONTRACT,
+            ):
+                with self.subTest(old=old.suite), self.assertRaises(c.Invalid):
+                    c.packet_suite(
+                        {**packet, "suite": old.suite, "evidence_profile": old.profile}
+                    )
+            for field in packet:
+                missing = dict(packet)
+                del missing[field]
+                with self.subTest(missing=field), self.assertRaises(c.Invalid):
+                    c.packet_suite(missing)
+        for case in ("Q1", "LC", "C5C"):
+            compatibility: c.Record = {
+                "case_id": case,
+                "run_id": "unit-b2u",
+                "mode": "case",
+                "source_hashes": hashes,
+                "peer_port": None,
+                "fault": None,
+                "command_id": None,
+                "suite": c.B2U_SUITE,
+                "evidence_profile": c.B2U_PROFILE,
+                "checkpoint_id": None,
+                "stage_id": None,
+                "variant": "nonempty" if case == "C5C" else "not_applicable",
+            }
+            self.assertIs(c.packet_suite(compatibility), c.B2U_SUITE_CONTRACT)
+        with self.assertRaises(c.Invalid):
+            c.packet_suite({**compatibility, "case_id": "C5M", "variant": "missing"})
+
+    def test_full_checkpoint_journals_and_closed_input_roles(self) -> None:
+        from unittest.mock import patch
+
+        import contract as c
+        import isolation as iso
+
+        with tempfile.TemporaryDirectory() as folder:
+            for case in c.B2U_CASES:
+                journal = iso.Journal(
+                    Path(folder) / (case + ".jsonl"),
+                    "unit-b2u",
+                    case,
+                    "server",
+                    "family",
+                    None,
+                    None,
+                    suite=c.B2U_SUITE_CONTRACT,
+                )
+                journal.ready()
+                for row in c.B2U_COMMANDS:
+                    if row.case_id == case:
+                        journal.ready(row.command, row.checkpoint)
+                prefix = journal.frozen_prefix()
+                values = iso.reconcile_journal(
+                    journal.path.read_bytes(), c.B2U_SUITE_CONTRACT, prefix=True
+                )
+                self.assertEqual(prefix["produced"], len(values))
+                self.assertEqual(len(values), 26)
+                for value in values:
+                    self.assertEqual(
+                        value["b2_classification"],
+                        c.b2u_selector(case)["classification"],
+                    )
+                    with self.assertRaises(c.Invalid):
+                        c.validate_event(value, c.B2_SUITE_CONTRACT)
+                journal.seal()
+                for name in ("ca.pem", "server.pem"):
+                    self.assertEqual(
+                        iso.input_role(name, case), ("server", "public_material")
+                    )
+                for index in range(1, 9):
+                    for kind in ("request", "response"):
+                        self.assertEqual(
+                            iso.input_role(f"{kind}-{index}.http", case),
+                            ("server", "wire_effect_custody"),
+                        )
+                for index in (1, 2, 3):
+                    self.assertEqual(
+                        iso.input_role(f"effect-{index}.json", case),
+                        ("server", "wire_effect_custody"),
+                    )
+                self.assertEqual(
+                    iso.input_role("b2u-configuration-0.json", case),
+                    (
+                        "worker",
+                        "hazardous_configuration"
+                        if case == "B2UH"
+                        else "public_material",
+                    ),
+                )
+                self.assertEqual(
+                    iso.input_role("b2u-configuration-1.json", case),
+                    ("worker", "helper"),
+                )
+                checkpoints = [
+                    name
+                    for name, owner in c.B2U_CHECKPOINT_CASES.items()
+                    if owner == case
+                ]
+                with (
+                    patch.object(iso, "_INPUT_SUITE", c.B2U_SUITE_CONTRACT),
+                    patch.object(iso, "_INPUT_CASE", case),
+                    patch.object(iso, "_INPUT_CHECKPOINT", None),
+                    patch.object(iso, "_INPUT_RECORDS", {}),
+                    patch.object(iso, "_DECLARED_INPUTS", {}),
+                ):
+                    self.assertEqual(
+                        iso.declared_registry(),
+                        {"schema": "b2u_input_registry_v1", "entries": []},
+                    )
+                    for checkpoint in checkpoints:
+                        iso.input_checkpoint(checkpoint)
+                        self.assertEqual(
+                            iso.input_role(
+                                "checkpoints/" + checkpoint + "/input-binding.json",
+                                case,
+                            ),
+                            ("worker", "helper"),
+                        )
+                    with self.assertRaises(c.Invalid):
+                        iso.input_checkpoint(checkpoints[-1])
+                for wrong in (
+                    "effect-4.json",
+                    "response-9.http",
+                    "request-01.http",
+                    "b2-configuration.json",
+                    "b2u-configuration-2.json",
+                    "checkpoints/B2U0/input-binding.json",
+                    "unknown.pem",
+                ):
+                    with self.subTest(path=wrong), self.assertRaises(c.Invalid):
+                        iso.input_role(wrong, case)
+
+
+class B2ConfiguredRemovalAPITests(unittest.TestCase):
+    # These doubles exercise private originals without sockets or native admission.
+    def fixture(
+        self,
+        root: Path,
+        case: str,
+        *,
+        channels: dict[str, str] | None = None,
+        certificate: str = "unit-public-server",
+        ca_certificate: str = "unit-public-ca",
+    ) -> object:
+        import contract as c
+        from isolation import write_private
+        from synthetic_api import B2API, b2u_configuration
+
+        api = B2API.__new__(B2API)
+        api.__dict__.update(LifecycleAPITests().fixture(root).__dict__)
+        api.journal.case_id = case
+        api.journal.suite = c.B2U_SUITE_CONTRACT
+        api.canaries = (
+            channels
+            if channels is not None
+            else {
+                label: "gmi_" + label + "_" + str(index) * 48
+                for index, label in enumerate(c.b2u_channel_roles(case), 1)
+            }
+        )
+        api.certificate = certificate
+        api.ca_certificate = ca_certificate
+        api.configuration = b2u_configuration(case, api.ca_certificate, api.canaries)
+        api.response_observations = []
+        api._b2u_publication_failed = False
+        api.http_limit = 18
+        api.tls_limit = 14
+        write_private(root / "b2u-configuration-0.json", c.encode(api.configuration))
+        return api
+
+    def requests(self, value: object) -> Iterator[tuple[str, str, bytes, str]]:
+        import contract as c
+        from isolation import write_private
+        from synthetic_api import (
+            B2API,
+            CLIENT_PATH,
+            b2_create_request,
+            b2u_typed_request,
+        )
+
+        api = cast(B2API, value)
+        for row in c.B2U_COMMANDS:
+            if row.case_id != api.journal.case_id:
+                continue
+            api.open_window(row.checkpoint)
+            api.journal.checkpoint = row.checkpoint
+            for step in c.B2U_WINDOWS.get(row.checkpoint, ()):
+                method = (
+                    "POST" if step == "CREATE" else "GET" if step == "FULL" else "PATCH"
+                )
+                target = "/api/v2/clients" if step == "CREATE" else CLIENT_PATH
+                body = (
+                    c.encode(b2_create_request(api.configuration))
+                    if step == "CREATE"
+                    else c.encode({"encryption_key": None})
+                    if step == "NULLABLE"
+                    else c.encode(b2u_typed_request())
+                    if step == "TYPED"
+                    else b""
+                )
+                yield method, target, body, "request-" + str(api.step + 1)
+            api.drain_window()
+            if row.stage == "N" and row.index == 5:
+                write_private(api.inputs / "b2u-configuration-1.json", b"null\n")
+
+    def test_fifty_windows_six_durable_receipts_and_unchanged_typed_domain(
+        self,
+    ) -> None:
+        import stat
+        from unittest.mock import patch
+
+        import contract as c
+        from synthetic_api import B2API, b2u_response
+
+        totals = [0, 0]
+        for case in c.B2U_CASES:
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                api = cast(B2API, self.fixture(root, case))
+                original_configuration = (
+                    root / "b2u-configuration-0.json"
+                ).read_bytes()
+                syncs: list[str] = []
+                real_sync = os.fsync
+
+                def sync(
+                    fd: int,
+                    real_sync: Callable[[int], None] = real_sync,
+                    syncs: list[str] = syncs,
+                ) -> None:
+                    real_sync(fd)
+                    syncs.append(
+                        "directory" if stat.S_ISDIR(os.fstat(fd).st_mode) else "file"
+                    )
+
+                def event(
+                    kind: str,
+                    syncs: list[str] = syncs,
+                    api: B2API = api,
+                    root: Path = root,
+                    **_details: object,
+                ) -> None:
+                    if kind == "effect_committed":
+                        self.assertEqual(syncs[-2:], ["file", "directory"])
+                        revision = api.counts["effects"]
+                        receipt = c.validate_b2u_effect(
+                            c.strict_json(
+                                (
+                                    root / ("effect-" + str(revision) + ".json")
+                                ).read_bytes()
+                            )
+                        )
+                        self.assertEqual(
+                            api.binding()["state_sha256"], receipt["after_sha256"]
+                        )
+
+                cast(MagicMock, api.journal.event).side_effect = event
+                with patch.object(os, "fsync", sync):
+                    for method, target, body, request in self.requests(api):
+                        before = api.binding()
+                        with self.assertRaises(c.Invalid):
+                            api.handle(
+                                method,
+                                target + "?fields=client_id",
+                                body,
+                                "connection",
+                                request,
+                            )
+                        self.assertEqual(api.binding(), before)
+                        api.counts["received"] += 1
+                        status, response = api.handle(
+                            method, target, body, "connection", request
+                        )
+                        self.assertEqual(status, 201 if api.step == 1 else 200)
+                        self.assertEqual(
+                            response,
+                            b2u_response(
+                                api.counts["effects"], api.certificate, api.canaries
+                            ),
+                        )
+                        self.assertEqual(len(response), 19)
+                        api.counts["completed"] += 1
+                        self.assertEqual(
+                            (root / "b2u-configuration-0.json").read_bytes(),
+                            original_configuration,
+                        )
+                self.assertEqual(api.next_command, 25)
+                self.assertEqual((api.step, api.counts["effects"]), (8, 3))
+                receipts = [
+                    c.validate_b2u_effect(
+                        c.strict_json((root / f"effect-{index}.json").read_bytes())
+                    )
+                    for index in (1, 2, 3)
+                ]
+                self.assertEqual(receipts[1]["after"], receipts[2]["after"])
+                self.assertEqual(
+                    receipts[2]["before_sha256"], receipts[2]["after_sha256"]
+                )
+                self.assertEqual(
+                    [item["semantic_change"] for item in receipts], [True, True, False]
+                )
+                self.assertEqual(
+                    c.mapping(c.mapping(receipts[2]["after"])["jwt_configuration"]),
+                    {"alg": "RS256", "scopes": {}},
+                )
+                self.assertEqual(
+                    api.binding()["effect_refs"], ["effect-1", "effect-2", "effect-3"]
+                )
+                self.assertIsNone(c.mapping(receipts[2]["after"])["encryption_key"])
+                if case == "B2UH":
+                    marker = api.canaries["HE"].encode()
+                    self.assertIn(marker, (root / "effect-1.json").read_bytes())
+                    self.assertNotIn(marker, (root / "effect-2.json").read_bytes())
+                    self.assertNotIn(marker, (root / "effect-3.json").read_bytes())
+                totals[0] += api.step
+                totals[1] += api.counts["effects"]
+        self.assertEqual(totals, [16, 6])
+
+    def test_original_response_bindings_reject_wire_receipt_and_epoch_tampering(
+        self,
+    ) -> None:
+        import contract as c
+        from artifact_scan import verify_b2u_responses
+        from isolation import write_private
+        from synthetic_api import B2API
+
+        for case in c.B2U_CASES:
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                api = cast(B2API, self.fixture(root, case))
+                write_private(root / "server.pem", api.certificate.encode())
+                write_private(root / "ca.pem", api.ca_certificate.encode())
+                for method, target, body, request in self.requests(api):
+                    request_raw = (
+                        f"{method} {target} HTTP/1.1\r\n"
+                        f"Host: 127.0.0.1:12345\r\nAuthorization: Bearer {api.canaries['T']}\r\n"
+                        f"Content-Type: application/json\r\nContent-Length: {len(body)}\r\n\r\n"
+                    ).encode() + body
+                    write_private(root / (request + ".http"), request_raw)
+                    api.counts["received"] += 1
+                    status, response = api.handle(
+                        method, target, body, "connection", request
+                    )
+                    response_body = c.encode(response)
+                    response_raw = (
+                        f"HTTP/1.1 {status} OK\r\nContent-Type: application/json\r\n"
+                        f"Content-Length: {len(response_body)}\r\n\r\n"
+                    ).encode() + response_body
+                    path = root / ("response-" + str(api.step) + ".http")
+                    write_private(path, response_raw)
+                    api.retain_observation(path, request)
+                    api.counts["completed"] += 1
+                    with self.assertRaises(c.Invalid):
+                        api.retain_observation(path, request)
+                self.assertEqual(len(api.response_observations), 8)
+                for checkpoint in (
+                    case + suffix
+                    for suffix in ("_B_08", "_N_01", "_U_01", "_U_03", "_V_01")
+                ):
+                    rows: list[c.JSON] = [
+                        item
+                        for item in api.response_observations
+                        if item["command_id"] == checkpoint
+                    ]
+                    self.assertEqual(
+                        verify_b2u_responses(root, checkpoint, rows, api.canaries), rows
+                    )
+                    self.assertEqual(
+                        verify_b2u_responses(
+                            root, checkpoint, rows[:1], api.canaries, complete=False
+                        ),
+                        rows[:1],
+                    )
+                    with self.assertRaises(c.Invalid):
+                        verify_b2u_responses(root, checkpoint, rows[:-1], api.canaries)
+                final_rows: list[c.JSON] = [api.response_observations[-1]]
+                for name in (
+                    "request-8.http",
+                    "response-8.http",
+                    "effect-1.json",
+                    "effect-2.json",
+                    "effect-3.json",
+                ):
+                    path = root / name
+                    original = path.read_bytes()
+                    path.write_bytes(original + b" ")
+                    with self.assertRaises(c.Invalid):
+                        verify_b2u_responses(
+                            root, case + "_V_01", final_rows, api.canaries
+                        )
+                    path.write_bytes(original)
+                binding = api.response_observations[-1]
+                for key, changed in (
+                    ("service_after_sha256", "0" * 64),
+                    ("service_revision", 2),
+                    ("effect_ref", case + "/inputs/effect-2.json"),
+                    ("request_index", 7),
+                ):
+                    with self.subTest(field=key), self.assertRaises(c.Invalid):
+                        verify_b2u_responses(
+                            root,
+                            case + "_V_01",
+                            [{**binding, key: changed}],
+                            api.canaries,
+                        )
+
+    def test_each_file_or_directory_sync_failure_blocks_later_admission(self) -> None:
+        # Failure before publication never proves that the next effect was absent.
+        import stat
+        from unittest.mock import patch
+
+        import contract as c
+        from synthetic_api import B2API
+
+        for target_revision in (1, 2, 3):
+            for target_kind in ("file", "directory"):
+                with (
+                    self.subTest(revision=target_revision, kind=target_kind),
+                    tempfile.TemporaryDirectory() as folder,
+                ):
+                    root = Path(folder)
+                    api = cast(B2API, self.fixture(root, "B2UH"))
+                    for method, target, body, request in self.requests(api):
+                        next_revision = {1: 1, 5: 2, 6: 3}.get(api.step + 1)
+                        api.counts["received"] += 1
+                        if next_revision != target_revision:
+                            api.handle(method, target, body, "connection", request)
+                            api.counts["completed"] += 1
+                            continue
+                        before = api.binding()
+                        real_sync = os.fsync
+
+                        def fail_sync(
+                            fd: int,
+                            target_kind: str = target_kind,
+                            real_sync: Callable[[int], None] = real_sync,
+                        ) -> None:
+                            kind = (
+                                "directory"
+                                if stat.S_ISDIR(os.fstat(fd).st_mode)
+                                else "file"
+                            )
+                            if kind == target_kind:
+                                raise OSError("unit_publication_sync")
+                            real_sync(fd)
+
+                        with (
+                            patch.object(os, "fsync", fail_sync),
+                            self.assertRaises(OSError),
+                        ):
+                            api.handle(method, target, body, "connection", request)
+                        self.assertEqual(api.binding(), before)
+                        self.assertTrue(api._b2u_publication_failed)
+                        self.assertTrue(
+                            (root / f"effect-{target_revision}.json").exists()
+                        )
+                        admitted = api.counts["admitted"]
+                        with self.assertRaises(c.Invalid):
+                            api.handle(method, target, body, "connection", request)
+                        self.assertEqual(api.counts["admitted"], admitted)
+                        self.assertEqual(api.counts["effects"], target_revision - 1)
+                        break
+                    else:
+                        self.fail("fixed mutation was not reached")
+
+
 if __name__ == "__main__":
-    # Discovery includes the B2 summary and original proof profiles.
+    # Discovery retains all old profiles and includes configured-removal regressions.
     unittest.main()

@@ -125,6 +125,8 @@ def input_checkpoint(checkpoint: str) -> None:
     from contract import (
         B2_CASES,
         B2_CHECKPOINT_IDS,
+        B2U_CASES,
+        B2U_CHECKPOINT_CASES,
         C5_CASES,
         C5_CHECKPOINT_IDS,
         CHECKPOINT_IDS,
@@ -132,16 +134,21 @@ def input_checkpoint(checkpoint: str) -> None:
     )
 
     global _INPUT_CHECKPOINT
+    b2u = _INPUT_SUITE.b2u and _INPUT_CASE in B2U_CASES
     b2 = _INPUT_SUITE.b2 and _INPUT_CASE in B2_CASES
     c5 = (_INPUT_SUITE.c5 and _INPUT_CASE in C5_CASES) or (
-        _INPUT_SUITE.b2 and _INPUT_CASE == "C5C"
+        _INPUT_SUITE.key_material and _INPUT_CASE == "C5C"
     )
     require(
-        b2 or c5 or (_INPUT_SUITE.lifecycle and _INPUT_CASE == "LC"),
+        b2u or b2 or c5 or (_INPUT_SUITE.lifecycle and _INPUT_CASE == "LC"),
         "input_checkpoint_scope",
     )
     checkpoints = (
-        tuple(item for item in B2_CHECKPOINT_IDS if item.startswith(_INPUT_CASE))
+        tuple(
+            item for item, case in B2U_CHECKPOINT_CASES.items() if case == _INPUT_CASE
+        )
+        if b2u
+        else tuple(item for item in B2_CHECKPOINT_IDS if item.startswith(_INPUT_CASE))
         if b2
         else tuple(item for item in C5_CHECKPOINT_IDS if item.startswith(_INPUT_CASE))
         if c5
@@ -168,6 +175,13 @@ def input_role(name: str, case_id: str) -> tuple[str, str]:
     )
 
     c5 = case_id in C5_CASES
+    supervisor_suffixes = (
+        "-process.json",
+        "-ipc-lifetime.json",
+        "-ipc-lifetime-fault.json",
+        "-ipc-lifetime-descriptor-fault.json",
+        "-ipc-lifetime-abi.json",
+    )
     if name in (
         "hosts",
         "resolv.conf",
@@ -177,8 +191,58 @@ def input_role(name: str, case_id: str) -> tuple[str, str]:
         "empty-cert-dir",
     ):
         return "worker", "helper"
-    from contract import B2_CASES, B2_CHECKPOINT_IDS, b2_command
+    from contract import (
+        B2_CASES,
+        B2_CHECKPOINT_IDS,
+        B2U_CASES,
+        B2U_CHECKPOINT_CASES,
+        b2_command,
+        b2u_command,
+    )
 
+    if case_id in B2U_CASES:
+        if name in ("ca.pem", "server.pem"):
+            return "server", "public_material"
+        if re.fullmatch(r"(request|response)-[1-8]\.http", name) is not None:
+            return "server", "wire_effect_custody"
+        if name in ("effect-1.json", "effect-2.json", "effect-3.json"):
+            return "server", "wire_effect_custody"
+        if name == "b2u-configuration-0.json":
+            return (
+                "worker",
+                "hazardous_configuration" if case_id == "B2UH" else "public_material",
+            )
+        if name == "b2u-configuration-1.json":
+            return "worker", "helper"
+        if name == "checkpoints":
+            return "worker", "helper"
+        parts_b2u = name.split("/")
+        if parts_b2u[0] == "checkpoints":
+            require(
+                len(parts_b2u) in (2, 3)
+                and B2U_CHECKPOINT_CASES.get(parts_b2u[1]) == case_id,
+                "b2u_input_checkpoint_path",
+            )
+            if len(parts_b2u) == 2 or parts_b2u[2] == "input-binding.json":
+                return "worker", "helper"
+            command_b2u = b2u_command(parts_b2u[1]).command
+            require(
+                parts_b2u[2]
+                in tuple(command_b2u + suffix for suffix in supervisor_suffixes),
+                "b2u_input_command_path",
+            )
+            return "supervisor", "helper"
+        require(
+            name
+            in (
+                "untrusted-ca.pem",
+                "ca-key.pem",
+                "server-key.pem",
+                "untrusted-ca-key.pem",
+                "endpoint.json",
+            ),
+            "b2u_input_closed_vocabulary",
+        )
     if case_id in B2_CASES and name in ("ca.pem", "server.pem"):
         return "server", "public_material"
     if name in (
@@ -218,8 +282,7 @@ def input_role(name: str, case_id: str) -> tuple[str, str]:
             return "worker", "helper"
         command_b2 = b2_command(parts_b2[1]).command
         require(
-            parts_b2[2]
-            in (command_b2 + "-process.json", command_b2 + "-ipc-lifetime.json"),
+            parts_b2[2] in tuple(command_b2 + suffix for suffix in supervisor_suffixes),
             "b2_input_command_path",
         )
         return "supervisor", "helper"
@@ -263,7 +326,7 @@ def input_role(name: str, case_id: str) -> tuple[str, str]:
             c5_command(parts[1]).command if c5 else lifecycle_command(parts[1]).command
         )
         require(
-            parts[2] in (command + "-process.json", command + "-ipc-lifetime.json"),
+            parts[2] in tuple(command + suffix for suffix in supervisor_suffixes),
             "input_lifecycle_command_path",
         )
         return "supervisor", "helper"
@@ -291,6 +354,9 @@ def input_role(name: str, case_id: str) -> tuple[str, str]:
         "ipc-probe.json",
         "probe-process.json",
         "probe-ipc-lifetime.json",
+        "probe-ipc-lifetime-fault.json",
+        "probe-ipc-lifetime-descriptor-fault.json",
+        "probe-ipc-lifetime-abi.json",
     ):
         return (
             "supervisor" if "-process" in name or "-ipc-lifetime" in name else "worker"
@@ -302,9 +368,7 @@ def input_role(name: str, case_id: str) -> tuple[str, str]:
     ):
         return "worker", "helper"
     if case_id in ("Q1", "Q2") and name in {
-        command + suffix
-        for command in COMMAND_IDS
-        for suffix in ("-process.json", "-ipc-lifetime.json")
+        command + suffix for command in COMMAND_IDS for suffix in supervisor_suffixes
     }:
         return "supervisor", "helper"
     raise Invalid("unregistered_input_path")
@@ -352,7 +416,9 @@ def declared_registry() -> Record:
     with _INPUT_LOCK:
         return {
             "schema": (
-                "b2_input_registry_v1"
+                "b2u_input_registry_v1"
+                if _INPUT_SUITE.b2u
+                else "b2_input_registry_v1"
                 if _INPUT_SUITE.b2
                 else C5_REGISTRY_SCHEMA
                 if _INPUT_SUITE.c5
@@ -463,13 +529,16 @@ class Journal:
             }
             if self.suite.lifecycle:
                 value["checkpoint_id"] = self.checkpoint
-            if self.suite.c5 or self.suite.b2:
+            if self.suite.c5 or self.suite.key_material:
                 from contract import (
                     B2_CASES,
+                    B2U_CASES,
                     C5_CASES,
                     C5_VARIANTS,
                     b2_command,
                     b2_selector,
+                    b2u_command,
+                    b2u_selector,
                     c5_command,
                     lifecycle_command,
                 )
@@ -477,6 +546,8 @@ class Journal:
                 value["stage_id"] = (
                     None
                     if self.checkpoint is None
+                    else b2u_command(self.checkpoint).stage
+                    if self.suite.b2u and self.case_id in B2U_CASES
                     else b2_command(self.checkpoint).stage
                     if self.case_id in B2_CASES
                     else c5_command(self.checkpoint).stage
@@ -486,9 +557,11 @@ class Journal:
                     else None
                 )
                 value["variant"] = C5_VARIANTS.get(self.case_id, "not_applicable")
-                if self.suite.b2:
+                if self.suite.key_material:
                     value["b2_classification"] = (
-                        b2_selector(self.case_id)["classification"]
+                        b2u_selector(self.case_id)["classification"]
+                        if self.suite.b2u and self.case_id in B2U_CASES
+                        else b2_selector(self.case_id)["classification"]
                         if self.case_id in B2_CASES
                         else "not_applicable"
                     )
@@ -513,8 +586,10 @@ class Journal:
     def ready(self, command: str | None = None, checkpoint: str | None = None) -> None:
         from contract import (
             B2_CASES,
+            B2U_CASES,
             C5_CASES,
             b2_command,
+            b2u_command,
             c5_command,
             lifecycle_command,
         )
@@ -522,7 +597,16 @@ class Journal:
         self.command = command
         self.checkpoint = None
         if self.suite.lifecycle and command not in (None, "peer", "fault"):
-            if self.case_id in B2_CASES:
+            if self.case_id in B2U_CASES:
+                b2u_row = b2u_command(checkpoint)
+                require(
+                    self.suite.b2u
+                    and b2u_row.case_id == self.case_id
+                    and b2u_row.command == command,
+                    "journal_b2u_command",
+                )
+                self.checkpoint = checkpoint
+            elif self.case_id in B2_CASES:
                 b2_row = b2_command(checkpoint)
                 require(
                     self.suite.b2
@@ -534,7 +618,10 @@ class Journal:
             elif self.case_id in C5_CASES:
                 row = c5_command(checkpoint)
                 require(
-                    (self.suite.c5 or (self.suite.b2 and self.case_id == "C5C"))
+                    (
+                        self.suite.c5
+                        or (self.suite.key_material and self.case_id == "C5C")
+                    )
                     and row.case_id == self.case_id
                     and row.command == command,
                     "journal_c5_stage",
@@ -1233,6 +1320,7 @@ class PluginTracer:
                         },
                     }
                 ),
+                producer="supervisor",
             )
             raise Invalid(
                 "owned_ptrace_failure_request_" + str(request) + "_errno_" + str(error)
@@ -1433,6 +1521,7 @@ class PluginTracer:
                             "recent_events": list(self.descriptor_events),
                         }
                     ),
+                    producer="supervisor",
                 )
             require(descriptor is not None, "unobserved_socket_descriptor")
             assert descriptor is not None
@@ -1799,7 +1888,14 @@ class PluginTracer:
                             == (signal.SIGTRAP | (6 << 8))
                             and self.await_group_exit(pid, 0x420E)
                         ):
-                            raise TraceExitPending
+                            # The kernel reports an EXIT stop, not a terminal
+                            # wait. Resume it before awaiting the actual exit.
+                            # A raced ESRCH still uses the observed group-exit
+                            # path; neither outcome manufactures a reap.
+                            self.tasks[pid].state = "stopped"
+                            self.ptrace(24, pid)
+                            self.tasks[pid].state = "running"
+                            continue
                     if size < 33 or int.from_bytes(raw[4:8], "little") != 0xC000003E:
                         write_private(
                             self.record_path.with_name(
@@ -1818,6 +1914,7 @@ class PluginTracer:
                                     "exit_transitions": self.exit_transitions,
                                 }
                             ),
+                            producer="supervisor",
                         )
                         raise Invalid("syscall_abi")
                     if raw[0] == 1:
@@ -1873,8 +1970,10 @@ def start_fixed_engine(
     packet.update({"mode": "engine", "command_id": command})
     from contract import (
         B2_CASES,
+        B2U_CASES,
         C5_CASES,
         b2_command,
+        b2u_command,
         c5_command,
         lifecycle_command,
         packet_suite,
@@ -1882,7 +1981,7 @@ def start_fixed_engine(
     )
 
     case = string(packet["case_id"])
-    if "suite" in packet and case not in ("LC", *C5_CASES, *B2_CASES):
+    if "suite" in packet and case not in ("LC", *C5_CASES, *B2_CASES, *B2U_CASES):
         packet["checkpoint_id"] = (
             "Q0_probe"
             if command == "ipc_probe"
@@ -1892,9 +1991,11 @@ def start_fixed_engine(
         )
     if "suite" in packet:
         suite = selected_suite(packet["suite"])
-        if suite.c5 or suite.b2:
+        if suite.c5 or suite.key_material:
             packet["stage_id"] = (
-                b2_command(packet["checkpoint_id"]).stage
+                b2u_command(packet["checkpoint_id"]).stage
+                if suite.b2u and case in B2U_CASES
+                else b2_command(packet["checkpoint_id"]).stage
                 if case in B2_CASES
                 else c5_command(packet["checkpoint_id"]).stage
                 if case in C5_CASES

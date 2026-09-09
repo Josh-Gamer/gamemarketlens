@@ -1726,10 +1726,43 @@ An actual test failure, access/permission problem or concrete unresolved safety,
 correctness, scope or authority failure remains a stop condition. These are
 general defaults for all slices, not a G17W-only exception.
 
-If the approved worktree or target file is not writable, or Windows
-permission/writable-root handling fails, stop. Do not change ACLs or
-permissions, edit another copy and copy it back, or move the repository into a
-temporary patch root. Report the environment blocker.
+### Transient Windows file contention and write failures
+
+A confirmed sharing violation, lock violation or open mapped-file error during
+an already authorized repository text edit is not by itself an access-denial or
+writable-root failure. Classify it from the actual OS error code or unambiguous
+system message; do not infer the owning process or cause from timing alone.
+Unknown write failures, actual access denials and tool-policy rejections remain
+stop conditions and are not eligible for this recovery.
+
+For confirmed file contention, retain the pre-write bytes and the exact expected
+post-write bytes, then read the same target back and inspect its complete native
+Git diff before any further write:
+
+- If the bytes exactly match the expected result, complete all remaining
+  exact-edit postconditions and diff review; do not repeat the write.
+- If the bytes exactly match the pre-write file, allow at most three additional
+  attempts at the identical replacement, after delays of 2, 5 and 10 seconds,
+  without requesting another user approval. Immediately before each attempt,
+  verify the unchanged approved worktree and target path, byte-for-byte equality
+  with the pre-write file, and all exact-edit preconditions. After each attempt,
+  perform immediate read-back and complete diff review before proceeding.
+- If read-back fails, the file matches neither byte sequence, the path or
+  authority changes, or any verification fails, stop without another write or
+  automatic restoration. Preserve the available evidence and report the blocker.
+
+The retry limit applies to the same replacement across tool calls and task
+continuations; do not reset it to keep retrying. If it is exhausted, stop and
+report the error, attempt count and verified file state. Record recovered errors
+and verification outcomes accurately; a failed attempt is not a passed check.
+This exception covers repository editing only. It grants no retries for tests,
+verifiers, native admissions, grants, provider requests or other side effects,
+and does not weaken any slice-specific acceptance or execution limits.
+
+If the approved worktree or target file has a confirmed permission or writable-
+root failure, stop and report it. Do not change ACLs or permissions, terminate
+unrelated processes, force-release handles, edit another copy and copy it back,
+or move the repository into a temporary patch root to bypass a write failure.
 
 ## Mandatory Windows verification execution policy
 

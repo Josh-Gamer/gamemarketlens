@@ -6,6 +6,13 @@ It formalizes the supplied independent bounded G17AE closure and preserves the
 remaining product and Release roadmap. It implements no proof, fixture, grant,
 native execution, provider resource, authentication or application capability.
 
+G17AG's later explicit user amendment distinguishes raw configuration/API null
+from the pinned SDK's removed engine map {}. The third native plan established
+that exact engine representation; U/V state remains subject to native acceptance.
+Only the corresponding paragraphs and state label below supersede the original
+literal-null engine assumption. Configuration {}, wire {}, arbitrary null/map
+equivalence and unrelated shape changes remain outside this selected candidate.
+
 ## 1. Decision and authority
 
 Select **two fresh chains**, `B2UP` (public configured control) and `B2UH`
@@ -17,7 +24,7 @@ Read, and checks the removed state through a saved refresh-only no-drift plan.
 There are 50 new Terraform commands, 52 new checkpoints, 16 responses and six
 durable synthetic commits. No G17AE read-chain rerun is selected.
 
-`nonempty -> {}` is **not selected for this native candidate**. Source establishes
+`configuration: nonempty -> {}` is **not selected for this native candidate**. Source establishes
 equivalence only for the nullable predicate, not the typed wire request. Section 3
 makes the comparison and retains the empty-map path as B2 remaining work. Null
 alone reaches the target nullable/typed/update/full-Read path. A public/hazard
@@ -394,19 +401,32 @@ exact corresponding refresh drift but ordinary resource action no-op/exit0.
 Its masks use G17AE's two exact empty-public-map shape transitions. Saved N apply
 persists S_N, serial s+1, backup exactly S_B. No prior backup existed at B.
 
-A_U equals A_N with **only** encryption_key changed from EC/EH to literal null.
+A_U equals A_N with **only** encryption_key changed from EC/EH to exactly {}.
+The raw generation1 configuration and U plan variable remain literal null.
+The pinned SDK's PlanResourceChange/normalizeNullValues preserves its empty map
+during planning; ApplyResourceChange normalizes null/empty to the planned value.
+G17AG's third native U plan confirms the empty map, not later apply/state results.
 U01's refreshed prior_state and tfstate retain A_N; tfstate-prev represents S_N
 under the pinned embedded-state normalization. There is no refresh drift in U.
 The sole managed change is [update], before A_N, after A_U, after_unknown={}.
-Identity/signing/all unrelated attributes and masks remain stable. U plan variable
-is null while before/prior/previous state contains the old configured map.
+Identity/signing/all unrelated attributes and masks remain stable.
+Before/prior/previous state contains the old configured map.
 The null removes an attribute value, not the resource. No replace/delete/create,
 unknown encryption, additional nullable field or unrelated drift is admissible.
 
-U03 persists S_U with A_U, serial s+2, stable lineage and backup exactly S_N;
-retain the overwritten prior backup S_B first. The U saved plan and show keep
-old before/prior/previous values although current encryption is now null. V has
-null configuration, fresh-null Read, no drift, no resource_changes, empty planned
+U03 persists S_U with A_U, serial s+3 (exactly S_N serial+2), stable lineage
+and backup exactly S_N; retain the overwritten prior backup S_B first.
+G17AG's fourth native B2UP observed serials B=1, N=2, U=4 with exact S_N backup
+and {} encryption state. Its subsequent explicit user amendment corrects only
+this U increment. The pinned Terraform managed-update hook writes state, then
+local apply writes the final state; the filesystem manager increments relative
+to its read snapshot on each changed write while retaining one original backup.
+N still advances by exactly one, V changes no state/backup bytes, and no arbitrary
+positive increment or unrelated state change is accepted. B2UH and V still need
+native acceptance under this corrected contract. The U saved plan and show keep
+old before/prior/previous values although current engine encryption is now {}.
+V has null configuration, fresh-null service Read, unchanged {} engine value,
+no drift, no resource_changes, empty planned
 root (refresh-only) and exit0. V saved apply leaves S_U and its S_N backup exactly
 unchanged, including serial. Plan/show/output commands never mutate live state
 or backup. Snapshots bind every preceding generation by actual bytes/hash/size.
@@ -414,7 +434,7 @@ or backup. Snapshots bind every preceding generation by actual bytes/hash/size.
 Sensitivity is validated by the single existing b2_sensitive_mask traversal:
 full schema marks plus the plan's bound sensitive paths, whose only allowed extra
 resource path is encryption_key. JSON before/after/planned masks must equal the
-corresponding complete binary path projection, including null values; raw state
+corresponding complete binary path projection, including null and empty-map values; raw state
 sensitive_attributes must reconcile with actual show-state. This is a fixed
 algorithm, not permission to accept arbitrary masks or equate {} and null. No
 secret is admissible because a mask is true. For U/V, public empty-map masks remain
@@ -438,8 +458,8 @@ in provider-private bytes. The new U validator must not weaken old B2's no-op ru
 | --- | --- | --- | --- |
 | B2UP B, normal | absent0/absent; epoch0 EC; B01–10 | Create plan EC; service1; current EC/PS; no backup; T/G absent from engine ALL | Complete clear baseline -> N |
 | B2UP N, normal | service1/S_B; epoch0 unchanged; N01–05 | Exact two public-map drift, no-op action; S_N and S_B backup, all public values traced | Complete control -> epoch1/U |
-| B2UP U, normal | service1/S_N; epoch0 EC -> epoch1 null; U01–05 | Update before EC/after null; both PATCH receipts and final full Read; S_U null, S_N backup; old EC in history | All exclusions/bindings -> V |
-| B2UP V, normal | service3/S_U; epoch1 null; V01–05 | No drift/action, current/backup unchanged; old public config/history retained | normal_complete, candidate_admissible for this synthetic scope |
+| B2UP U, normal | service1/S_N; epoch0 EC -> epoch1 null; U01–05 | Engine update before EC/after {}; both PATCH receipts and final full Read; S_U {}, S_N backup; old EC in history | All exclusions/bindings -> V |
+| B2UP V, normal | service3/S_U; epoch1 null; V01–05 | Engine encryption {}; no drift/action, current/backup unchanged; old public config/history retained | normal_complete, candidate_admissible for this synthetic scope |
 | B2UH B, hazard_control | absent0/absent; epoch0 EH; B01–10 | HE required in generation0, saved variable/planned cert, CREATE/effect1 and S_B cert; no HE response origin | Exact forbidden diagnostic findings -> N |
 | B2UH N, hazard_control | service1/S_B; epoch0 EH; N01–05 | HE in plan variable, before/after/prior/previous and S_N/S_B backup; exact public normalization | Only fixed diagnostic continuation -> epoch1/U |
 | B2UH U, hazard_control | service1/S_N; epoch1 null; U01–05 | No HE in new variable/planned-after/null requests or responses/effects2/3; required HE in plan before/prior/previous, S_N backup and all old copies | Complete targeted removal plus retained hazard history -> V |
@@ -625,7 +645,7 @@ after_sha256 at3 equals its before_sha256, but the receipt hash and revision are
 new. Whole wire/effect files remain private scanned originals; public records
 carry references/hashes, never G/HE/PEM/body bytes.
 
-`B2UResponseBinding` has exactly the existing16 B2ResponseBinding keys plus
+`B2UResponseBinding` has exactly the existing15 B2ResponseBinding keys plus
 request_index and service_after_sha256. case/stage/command/ordinal/index resolve
 the fixed eight-row map. route is create/full_read/nullable_update/typed_update;
 status201 only for1, otherwise200. revision is1 for1–4,2 for5,3 for6–8.
@@ -635,17 +655,17 @@ after hash. signing_form=public always; encryption_form=public for1–4 and null
 for5–8. flatten_target=true exactly2/3/4/7/8; typed/generic responses are false.
 The supplied SDK object is never accepted as evidence of a full Read.
 
-`B2UStateBinding` retains exactly B2StateBinding's12 keys. State/backup hashes,
+`B2UStateBinding` retains exactly B2StateBinding's11 keys. State/backup hashes,
 lineage, serial, client_id and checkpoint constraints remain. Its closed state
 labels are absent_before_create, public_configuration, configured_hazard,
-removed_null; signing is absent_before_create or public. service_revision is0–3,
+removed_empty_map; signing is absent_before_create or public. service_revision is0–3,
 not B2's0/1. Complete bindings follow Section6; incomplete observed bindings may
 retain service2/3 with old engine values, but only in an invalid/valid_fail result
 with actual prefix evidence, never a complete-stage exception. Before B is
 absent0; N and U start at1; V starts at3. Missing unobserved fields remain null
 under failure completeness rules, not inferred from expected labels.
 
-`B2UFinding` keeps B2Finding's14 keys and adds occurrence_start and occurrence_end
+`B2UFinding` keeps B2Finding's13 keys and adds occurrence_start and occurrence_end
 (nonnegative integer offsets into the bound raw or decoded member selected by
 location_kind; end>start). Origin enum is exactly configuration, wire_request,
 wire_response, service_effect, state, plan_variable, plan_value, plan_previous,
@@ -722,7 +742,7 @@ new profiles/epochs/update actions and no shared cap is raised.
 
 ### 8.2 Terminal, final evidence and external settlement
 
-b2u_terminal_v1 retains exactly the15 keys of B2 terminal: schema, suite, profile,
+b2u_terminal_v1 retains exactly the14 keys of B2 terminal: schema, suite, profile,
 result, proof_completion, operation_admissibility, source_hashes, run_ref,
 summary_ref, run_sha256, summary_sha256, primary_safe_code, finalization_safe_code,
 settlement. Result enum is proof_complete_hazards_excluded/valid_fail/invalid.
@@ -768,8 +788,10 @@ Preserve G17AE's exact approved corrections, not general equivalences: B->N only
 the two named public empty maps and their masks; six fixed computed bootstrap
 blocks; generated secret/API auth method are not resource-state attributes;
 old B2P B/N/R null versus E{} and E exit2. Those old chain rules remain unchanged.
-The new changed-private U payload and removed-null/V no-drift rules are separately
-source-derived in Section6, not native-discovered exceptions.
+The changed-private U payload and removed-empty-map/V no-drift rules are
+specified in Section6. G17AG's explicit engine-representation amendment uses
+the pinned SDK and observed U plan; it does not grant a general normalization
+exception or claim unexecuted U/V state acceptance.
 
 Preserve ownership pending-stop/exit ordering, admitted-unobserved exit, sole
 interrupted-JSON capture path with original bytes and separate decode failure,

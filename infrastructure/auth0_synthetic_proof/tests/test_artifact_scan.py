@@ -37,6 +37,44 @@ _load_sources()
 
 
 class ArtifactTests(unittest.TestCase):
+    def test_state_lock_metadata_is_scanned_json_not_state(self) -> None:
+        import contract as c
+        from artifact_scan import Scanner
+        from isolation import write_private
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            lock = root / ".terraform.tfstate.lock.info"
+            value: c.Record = {
+                "ID": "synthetic-lock",
+                "Operation": "OperationTypeApply",
+                "Info": self.canaries()["old"],
+                "Who": "synthetic-owner",
+                "Version": c.TF_VERSION,
+                "Created": "2026-09-09T00:00:00Z",
+                "Path": "terraform.tfstate",
+            }
+            literal = c.encode(value)
+            write_private(lock, literal)
+            scanner = Scanner(self.canaries())
+            metadata = scanner.artifact(lock)
+            self.assertEqual(metadata["format"], "JSON")
+            self.assertEqual(metadata["check"], "match")
+            self.assertTrue(scanner.matches)
+            self.assertEqual(lock.read_bytes(), literal)
+            for name in ("terraform.tfstate", "terraform.tfstate.backup", "tfstate"):
+                path = root / name
+                write_private(path, literal)
+                with (
+                    self.subTest(name=name),
+                    self.assertRaisesRegex(c.Invalid, "^state_version$"),
+                ):
+                    Scanner(self.canaries()).artifact(path)
+            for raw in (b"", b"{", b'{"Info":1,"Info":2}'):
+                lock.write_bytes(raw)
+                with self.subTest(raw=raw), self.assertRaises(c.Invalid):
+                    Scanner(self.canaries()).artifact(lock)
+
     def test_absolute_tmp_has_retained_output_backing(self) -> None:
         import contract as c
         from isolation import namespace_policy
@@ -3003,10 +3041,13 @@ class B2StateTests(unittest.TestCase):
                         path: Path,
                         *,
                         json_output: bool = False,
+                        wire_json: bool = False,
                         observed_paths: list[Path] = inspected,
                     ) -> c.Record:
                         observed_paths.append(path)
-                        return super().artifact(path, json_output=json_output)
+                        return super().artifact(
+                            path, json_output=json_output, wire_json=wire_json
+                        )
 
                 def write_copy(
                     path: Path,
@@ -4037,10 +4078,11 @@ class B2PlanTests(unittest.TestCase):
     def test_saved_apply_requires_originals_two_seals_and_single_consumption(
         self,
     ) -> None:
+        from test_contract import B2CheckpointTests
+
         import contract as c
         from artifact_scan import bind_saved_b2_apply
         from isolation import write_private
-        from test_contract import B2CheckpointTests
 
         with tempfile.TemporaryDirectory() as folder:
             outputs = Path(folder) / "outputs"
@@ -5200,6 +5242,1563 @@ class B2BinarySemanticTests(unittest.TestCase):
             self.assertEqual(scanner.protobuf_values, {})
 
 
+class B2ConfiguredRemovalFindingTests(unittest.TestCase):
+    def test_invalid_effect_origin_retains_every_observed_hazard_and_foreign_match(
+        self,
+    ) -> None:
+        import contract as c
+        from artifact_scan import b2u_scan_input_originals
+        from isolation import input_role, write_private
+        from synthetic_api import b2_pem
+
+        channels = B2ConfiguredRemovalStateTests().channels("B2UH")
+        foreign = "gmi_T_" + "f" * 48
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            path = root / "B2UH/inputs/effect-1.json"
+            path.parent.mkdir(parents=True, mode=0o700)
+            raw = c.encode(
+                {
+                    "after": {"encryption_key": {"cert": b2_pem(channels["HE"])}},
+                    "unbound": foreign,
+                }
+            )
+            write_private(path, raw)
+            producer, role = input_role(path.name, "B2UH")
+            registry: c.Record = {
+                "schema": "b2u_input_registry_v1",
+                "entries": [
+                    {
+                        "path": path.name,
+                        "sha256": c.sha256(raw),
+                        "type": "file",
+                        "bytes": len(raw),
+                        "producer": producer,
+                        "class": role,
+                        "checkpoint_id": "B2UH_B_08",
+                    }
+                ],
+            }
+            findings: list[c.JSON] = []
+            failures: list[str] = []
+            available = b2u_scan_input_originals(
+                root,
+                "B2UH_B_08",
+                registry,
+                {**channels, "B2UP_T": foreign},
+                "public-server",
+                findings,
+                failures,
+            )
+            self.assertFalse(available)
+            self.assertTrue(failures)
+            self.assertEqual(
+                {c.mapping(item)["channel"] for item in findings}, {"HE", "B2UP_T"}
+            )
+            self.assertEqual(len(findings), 4)
+            self.assertTrue(
+                all(c.mapping(item)["expected"] is False for item in findings)
+            )
+            self.assertTrue(
+                all(
+                    c.mapping(item)["artifact_sha256"] == c.sha256(raw)
+                    for item in findings
+                )
+            )
+            self.assertEqual(path.read_bytes(), raw)
+
+    def findings(
+        self,
+        root: Path,
+        ref: str,
+        checkpoint: str,
+        raw: bytes,
+        channels: dict[str, str],
+        *,
+        wire: bool = False,
+    ) -> list[contract.Record]:
+        import contract as c
+        from artifact_scan import Scanner, b2u_artifact_findings
+        from isolation import write_private
+
+        path = root / ref
+        path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        write_private(path, raw)
+        scanner = Scanner(channels, collect_locations=True, collect_spans=True)
+        metadata = scanner.artifact(
+            path, json_output=ref.endswith("/show_plan.stdout"), wire_json=wire
+        )
+        result = [
+            c.mapping(item)
+            for item in b2u_artifact_findings(
+                root,
+                scanner,
+                checkpoint,
+                ref,
+                metadata,
+                "public-server",
+            )
+        ]
+        self.assertEqual(len(result), len(scanner.occurrences))
+        self.assertEqual(len({c.encode(item) for item in result}), len(result))
+        for finding in result:
+            self.assertEqual(len(finding), 15)
+            self.assertGreater(
+                c.integer(finding["occurrence_end"]),
+                c.integer(finding["occurrence_start"]),
+            )
+            self.assertEqual(finding["artifact_sha256"], c.sha256(raw))
+        return result
+
+    def test_state_backup_and_update_plan_origins_follow_new_chronology(self) -> None:
+        import contract as c
+
+        fixture = B2ConfiguredRemovalStateTests()
+        for case in c.B2U_CASES:
+            for stage in c.B2U_STAGES:
+                with (
+                    self.subTest(case=case, stage=stage),
+                    tempfile.TemporaryDirectory() as folder,
+                ):
+                    checkpoint = case + "_" + stage + ("_08" if stage == "B" else "_03")
+                    findings = self.findings(
+                        Path(folder),
+                        case + "/outputs/work/terraform.tfstate",
+                        checkpoint,
+                        c.encode(fixture.state(case, stage, 41)),
+                        fixture.channels(case),
+                    )
+                    self.assertEqual(
+                        bool(findings), case == "B2UH" and stage in ("B", "N")
+                    )
+                    self.assertTrue(
+                        all(
+                            item["expected"] is True and item["origin"] == "state"
+                            for item in findings
+                        )
+                    )
+            for stage in ("N", "U", "V"):
+                with (
+                    self.subTest(plan_case=case, stage=stage),
+                    tempfile.TemporaryDirectory() as folder,
+                ):
+                    plan, _ = B2ConfiguredRemovalPlanTests().plan(case, stage)
+                    findings = self.findings(
+                        Path(folder),
+                        case + "/outputs/capture/" + stage + "/show_plan.stdout",
+                        case + "_" + stage + "_02",
+                        c.encode(plan),
+                        fixture.channels(case),
+                    )
+                    self.assertEqual(bool(findings), case == "B2UH" and stage != "V")
+                    self.assertTrue(all(item["expected"] for item in findings))
+                    if case == "B2UH" and stage == "U":
+                        self.assertEqual(
+                            {item["origin"] for item in findings}, {"plan_previous"}
+                        )
+            with (
+                self.subTest(backup_case=case),
+                tempfile.TemporaryDirectory() as folder,
+            ):
+                findings = self.findings(
+                    Path(folder),
+                    case + "/outputs/work/terraform.tfstate.backup",
+                    case + "_V_05",
+                    c.encode(fixture.state(case, "N", 42)),
+                    fixture.channels(case),
+                )
+                self.assertEqual(bool(findings), case == "B2UH")
+                self.assertTrue(
+                    all(
+                        item["expected"] and item["origin"] == "backup"
+                        for item in findings
+                    )
+                )
+
+    def test_expected_duplicate_foreign_and_removed_value_hits_are_all_retained(
+        self,
+    ) -> None:
+        import contract as c
+        from synthetic_api import b2_pem
+
+        fixture = B2ConfiguredRemovalStateTests()
+        own = fixture.channels("B2UH")
+        channels = {"B2UH_" + key: value for key, value in own.items()}
+        channels["B2UP_T"] = "gmi_T_" + "e" * 48
+        document = fixture.state("B2UH", "N", 42)
+        fixture.attributes(document)["unrelated"] = {
+            "duplicates": [b2_pem(own["HE"]), b2_pem(own["HE"])],
+            "foreign": channels["B2UP_T"],
+            "token": own["T"],
+        }
+        with tempfile.TemporaryDirectory() as folder:
+            findings = self.findings(
+                Path(folder),
+                "B2UH/outputs/work/terraform.tfstate",
+                "B2UH_N_03",
+                c.encode(document),
+                channels,
+            )
+            expected = [item for item in findings if item["expected"]]
+            unexpected = [item for item in findings if not item["expected"]]
+            self.assertTrue(expected)
+            self.assertTrue(all(item["channel"] == "HE" for item in expected))
+            self.assertEqual(
+                {item["channel"] for item in unexpected}, {"HE", "T", "B2UP_T"}
+            )
+            for index in (0, 1):
+                self.assertTrue(
+                    any(
+                        "/unrelated/duplicates/" + str(index)
+                        in c.string(item["location"])
+                        for item in unexpected
+                    )
+                )
+        for stage in ("U", "V"):
+            with (
+                self.subTest(removed_stage=stage),
+                tempfile.TemporaryDirectory() as folder,
+            ):
+                document = fixture.state("B2UH", stage, 43)
+                fixture.attributes(document)["encryption_key"] = {
+                    "cert": b2_pem(own["HE"])
+                }
+                findings = self.findings(
+                    Path(folder),
+                    "B2UH/outputs/work/terraform.tfstate",
+                    "B2UH_" + stage + "_03",
+                    c.encode(document),
+                    own,
+                )
+                self.assertTrue(findings)
+                self.assertTrue(
+                    all(
+                        not item["expected"]
+                        and item["disposition"] == "unexpected_hazard"
+                        for item in findings
+                    )
+                )
+        with tempfile.TemporaryDirectory() as folder:
+            document = fixture.state("B2UP", "N", 42)
+            fixture.attributes(document)["encryption_key"] = {"cert": b2_pem(own["HE"])}
+            findings = self.findings(
+                Path(folder),
+                "B2UP/outputs/work/terraform.tfstate",
+                "B2UP_N_03",
+                c.encode(document),
+                {"B2UH_HE": own["HE"]},
+            )
+            self.assertTrue(findings)
+            self.assertTrue(
+                all(item["disposition"] == "unexpected_hazard" for item in findings)
+            )
+
+    def test_raw_configuration_create_effect_and_wire_body_use_same_parser_spans(
+        self,
+    ) -> None:
+        import contract as c
+        from artifact_scan import b2u_require_hazard_evidence
+        from synthetic_api import b2_create_request, b2_pem
+
+        channels = B2ConfiguredRemovalStateTests().channels("B2UH")
+        configuration: c.Record = {"cert": b2_pem(channels["HE"])}
+        create = b2_create_request(configuration)
+        after = {
+            **create,
+            "client_id": "gmi-synthetic-client",
+            "client_secret": channels["G"],
+        }
+        effect: c.Record = {
+            "schema": "b2u_effect_v1",
+            "case_id": "B2UH",
+            "stage_id": "B",
+            "command_id": "B2UH_B_08",
+            "request_index": 1,
+            "request_ordinal": 1,
+            "revision": 1,
+            "operation": "create",
+            "before_sha256": None,
+            "after_sha256": c.sha256(c.encode(after)),
+            "after": after,
+            "previous_effect_sha256": None,
+            "semantic_change": True,
+        }
+        c.validate_b2u_effect(effect)
+        body = c.encode(create)
+        wire = (
+            b"POST /api/v2/clients HTTP/1.1\r\nAuthorization: Bearer "
+            + channels["T"].encode()
+            + b"\r\nContent-Type: application/json\r\nContent-Length: "
+            + str(len(body)).encode()
+            + b"\r\n\r\n"
+            + body
+        )
+        for name, raw, origin in (
+            ("b2u-configuration-0.json", c.encode(configuration), "configuration"),
+            ("request-1.http", wire, "wire_request"),
+            ("effect-1.json", c.encode(effect), "service_effect"),
+        ):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as folder:
+                # Raw T/G custody is validated by the closed wire/effect contracts.
+                # This independent HE scan cannot be mistaken for an output exclusion.
+                findings = self.findings(
+                    Path(folder),
+                    "B2UH/inputs/" + name,
+                    "B2UH_B_08",
+                    raw,
+                    {"HE": channels["HE"]},
+                    wire=name.endswith(".http"),
+                )
+                self.assertTrue(findings)
+                self.assertTrue(
+                    all(
+                        item["expected"] and item["origin"] == origin
+                        for item in findings
+                    )
+                )
+                if origin == "configuration":
+                    for item in findings:
+                        item["command_id"] = "B2UH_B_01"
+                    b2u_require_hazard_evidence(
+                        "B2UH_B_01",
+                        [item for item in findings],
+                        {"B2UH/inputs/" + name},
+                    )
+                    with self.assertRaises(c.Failure):
+                        b2u_require_hazard_evidence(
+                            "B2UH_B_01", [], {"B2UH/inputs/" + name}
+                        )
+                    with self.assertRaises(c.Invalid):
+                        b2u_require_hazard_evidence(
+                            "B2UH_B_01", [item for item in findings], set()
+                        )
+        for name, checkpoint, raw in (
+            ("b2u-configuration-1.json", "B2UH_U_01", c.encode(configuration)),
+            ("request-6.http", "B2UH_U_03", wire),
+            (
+                "response-1.http",
+                "B2UH_B_08",
+                b"HTTP/1.1 201 OK\r\n\r\n" + c.encode(configuration),
+            ),
+        ):
+            with (
+                self.subTest(forbidden_input=name),
+                tempfile.TemporaryDirectory() as folder,
+            ):
+                findings = self.findings(
+                    Path(folder),
+                    "B2UH/inputs/" + name,
+                    checkpoint,
+                    raw,
+                    {"HE": channels["HE"]},
+                    wire=name.endswith(".http"),
+                )
+                self.assertTrue(findings)
+                self.assertTrue(all(not item["expected"] for item in findings))
+
+    def test_sealed_copy_reconstructs_original_occurrences_without_current_state(
+        self,
+    ) -> None:
+        import contract as c
+        from artifact_scan import (
+            Scanner,
+            b2u_artifact_findings,
+            b2u_original_findings_from_copy,
+        )
+        from isolation import write_private
+
+        fixture = B2ConfiguredRemovalStateTests()
+        channels = fixture.channels("B2UH")
+        checkpoint = "B2UH_N_03"
+        original = "B2UH/outputs/work/terraform.tfstate"
+        copied = "checkpoints/" + checkpoint + "/outputs/work/terraform.tfstate"
+        value = fixture.state("B2UH", "N", 42)
+        fixture.attributes(value)["unrelated"] = channels["T"]
+        raw = c.encode(value)
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            for name in (original, copied):
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+                write_private(path, raw)
+            scanner = Scanner(channels, collect_locations=True, collect_spans=True)
+            metadata = scanner.artifact(root / original)
+            first = b2u_artifact_findings(
+                root, scanner, checkpoint, original, metadata, "public-server"
+            )
+            snapshot: c.Record = {
+                **metadata,
+                "original_path": original,
+                "copy_path": copied,
+                "copy_sha256": c.sha256(raw),
+                "mirror_target": None,
+                "mirror_target_sha256": None,
+            }
+            copied_metadata = scanner.artifact(root / copied)
+            copied_findings = b2u_artifact_findings(
+                root,
+                scanner,
+                checkpoint,
+                copied,
+                copied_metadata,
+                "public-server",
+                snapshot=snapshot,
+            )
+            # The current state has advanced; the sealed predecessor remains authority.
+            (root / original).write_bytes(c.encode(fixture.state("B2UH", "U", 43)))
+            reconstructed = b2u_original_findings_from_copy(
+                scanner,
+                checkpoint,
+                snapshot,
+                copied_findings,
+                "public-server",
+            )
+            self.assertEqual(c.encode(reconstructed), c.encode(first))
+            self.assertTrue(
+                any(c.mapping(item)["expected"] is False for item in reconstructed)
+            )
+            for change in (
+                {"copy_sha256": "f" * 64},
+                {"original_path": "B2UH/outputs/capture/N/output.stdout"},
+                {"copy_path": "checkpoints/B2UH_U_03/outputs/work/terraform.tfstate"},
+            ):
+                with self.subTest(change=change), self.assertRaises(c.Invalid):
+                    b2u_original_findings_from_copy(
+                        scanner,
+                        checkpoint,
+                        {**snapshot, **change},
+                        copied_findings,
+                        "public-server",
+                    )
+            with self.assertRaises(c.Invalid):
+                b2u_original_findings_from_copy(
+                    scanner,
+                    checkpoint,
+                    snapshot,
+                    copied_findings[:-1],
+                    "public-server",
+                )
+
+    def test_registered_input_scan_preserves_hazard_and_foreign_occurrences(
+        self,
+    ) -> None:
+        import contract as c
+        from artifact_scan import b2u_require_hazard_evidence, b2u_scan_input_originals
+        from isolation import input_role, write_private
+        from synthetic_api import b2u_configuration
+
+        channels = B2ConfiguredRemovalStateTests().channels("B2UH")
+        foreign = "gmi_T_" + "9" * 48
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            inputs = root / "B2UH/inputs"
+            inputs.mkdir(parents=True, mode=0o700)
+            path = inputs / "b2u-configuration-0.json"
+            content = c.encode(b2u_configuration("B2UH", "public-ca", channels))
+            write_private(path, content)
+            producer, role = input_role(path.name, "B2UH")
+
+            def registry(raw: bytes) -> c.Record:
+                return {
+                    "schema": "b2u_input_registry_v1",
+                    "entries": [
+                        {
+                            "path": path.name,
+                            "sha256": c.sha256(raw),
+                            "type": "file",
+                            "bytes": len(raw),
+                            "producer": producer,
+                            "class": role,
+                            "checkpoint_id": None,
+                        }
+                    ],
+                }
+
+            findings: list[c.JSON] = []
+            failures: list[str] = []
+            available = b2u_scan_input_originals(
+                root,
+                "B2UH_B_01",
+                registry(content),
+                {**channels, "B2UP_T": foreign},
+                "public-server",
+                findings,
+                failures,
+            )
+            self.assertFalse(failures)
+            self.assertTrue(findings)
+            self.assertTrue(all(c.mapping(item)["expected"] for item in findings))
+            self.assertEqual(available, {"B2UH/inputs/" + path.name})
+            b2u_require_hazard_evidence("B2UH_B_01", findings, available)
+            changed = c.encode({**c.mapping(c.strict_json(content)), "other": foreign})
+            path.write_bytes(changed)
+            findings.clear()
+            available = b2u_scan_input_originals(
+                root,
+                "B2UH_B_01",
+                registry(changed),
+                {**channels, "B2UP_T": foreign},
+                "public-server",
+                findings,
+                failures,
+            )
+            self.assertFalse(failures)
+            self.assertTrue(
+                any(c.mapping(item)["channel"] == "B2UP_T" for item in findings)
+            )
+            self.assertTrue(all(not c.mapping(item)["expected"] for item in findings))
+            with self.assertRaises(c.Failure):
+                b2u_require_hazard_evidence("B2UH_B_01", findings, available)
+            findings.clear()
+            available = b2u_scan_input_originals(
+                root,
+                "B2UH_B_01",
+                registry(content),
+                channels,
+                "public-server",
+                findings,
+                failures,
+            )
+            self.assertFalse(available)
+            self.assertTrue(failures)
+            with self.assertRaises(c.Invalid):
+                b2u_require_hazard_evidence("B2UH_B_01", findings, available)
+
+
+class B2ConfiguredRemovalScannerTests(unittest.TestCase):
+    """The same scanner owns every repeated new-family span."""
+
+    def test_malformed_escaped_json_retains_matches_without_field_ownership(
+        self,
+    ) -> None:
+        import contract as c
+        from artifact_scan import Scanner
+        from isolation import write_private
+
+        marker = "gmi_G_" + "a" * 48
+        escaped = "".join(chr(92) + f"u{ord(char):04x}" for char in marker)
+        for suffix in (b"", b"} null", b","):
+            with self.subTest(suffix=suffix), tempfile.TemporaryDirectory() as folder:
+                path = Path(folder) / "broken.json"
+                raw = b'{"value":"' + escaped.encode() + b'"' + suffix
+                write_private(path, raw)
+                retained: dict[str, c.Record] = {}
+                occurrences: dict[str, list[c.Record]] = {}
+                scanner = Scanner(
+                    {"G": marker},
+                    collect_locations=True,
+                    collect_spans=True,
+                    retained_artifacts=retained,
+                    retained_failed_occurrences=occurrences,
+                )
+                with self.assertRaisesRegex(c.Invalid, "^malformed_json$"):
+                    scanner.artifact(path)
+                self.assertEqual(scanner.matches, {"G"})
+                self.assertFalse(scanner.json_documents)
+                self.assertFalse(scanner.byte_owners)
+                record = retained[path.absolute().as_posix()]
+                self.assertEqual(record["sha256"], c.sha256(raw))
+                self.assertEqual(
+                    (record["check"], record["completeness"]), ("match", "incomplete")
+                )
+                findings = occurrences[path.absolute().as_posix()]
+                self.assertTrue(findings)
+                self.assertTrue(
+                    all(
+                        item["channel"] == "G"
+                        and item["location_kind"] == "decoded_value"
+                        for item in findings
+                    )
+                )
+                self.assertTrue(
+                    all(
+                        c.integer(item["occurrence_end"])
+                        - c.integer(item["occurrence_start"])
+                        == len(marker)
+                        for item in findings
+                    )
+                )
+                old = Scanner({"G": marker}, collect_locations=True)
+                with self.assertRaisesRegex(c.Invalid, "^malformed_json$"):
+                    old.artifact(path)
+                self.assertFalse(old.matches)
+
+    def test_repeated_spans_are_replayed_at_each_owner_without_new_inspection(
+        self,
+    ) -> None:
+        import contract as c
+        from artifact_scan import Scanner
+
+        marker = "gmi_HE_" + "a" * 48
+        raw = (marker + "!" + marker).encode()
+        scanner = Scanner({"HE": marker}, collect_locations=True, collect_spans=True)
+        scanner.location_kind = "json_pointer"
+        scanner.location_path = "/expected/cert"
+        scanner.inspect(raw)
+        direct = [
+            item
+            for item in scanner.occurrences
+            if c.string(item["position"]).startswith("ascii:")
+        ]
+        spans = [(item["occurrence_start"], item["occurrence_end"]) for item in direct]
+        self.assertEqual(
+            spans, [(0, len(marker)), (len(marker) + 1, 2 * len(marker) + 1)]
+        )
+        nodes, charged, count = (
+            scanner.nodes,
+            scanner.inspected_bytes,
+            len(scanner.occurrences),
+        )
+        scanner.location_path = "/unexpected/cert"
+        scanner.inspect(raw)
+        self.assertEqual((scanner.nodes, scanner.inspected_bytes), (nodes, charged))
+        self.assertEqual(len(scanner.occurrences), 2 * count)
+        self.assertTrue(
+            all(
+                item["location"] == "/unexpected/cert"
+                for item in scanner.occurrences[count:]
+            )
+        )
+        self.assertEqual(
+            [
+                (item["occurrence_start"], item["occurrence_end"])
+                for item in scanner.occurrences[count:]
+            ],
+            [
+                (item["occurrence_start"], item["occurrence_end"])
+                for item in scanner.occurrences[:count]
+            ],
+        )
+        self.assertLessEqual(scanner.inspected_bytes, 4194304)
+        old = Scanner({"HE": marker}, collect_locations=True)
+        old.inspect(raw)
+        self.assertTrue(all(len(item) == 5 for item in old.occurrences))
+        with self.assertRaises(c.Invalid):
+            Scanner({"HE": marker}, collect_spans=True)
+
+    def test_encoded_member_offsets_and_complete_cache_charge(self) -> None:
+        import contract as c
+        from artifact_scan import Scanner
+
+        marker = "gmi_HE_" + "b" * 48
+        raw = (marker + "!" + marker).encode()
+        encoded = base64.b64encode(raw)
+        scanner = Scanner({"HE": marker}, collect_locations=True, collect_spans=True)
+        scanner.inspect(encoded)
+        matches = [
+            item
+            for item in scanner.occurrences
+            if "candidate:" in c.string(item["position"])
+            and "/ascii:" in c.string(item["position"])
+        ]
+        self.assertEqual(
+            [(item["occurrence_start"], item["occurrence_end"]) for item in matches],
+            [(0, len(marker)), (len(marker) + 1, 2 * len(marker) + 1)],
+        )
+        old = Scanner({"HE": marker}, collect_locations=True)
+        old.inspect(encoded)
+        retained_hits = sum(len(hits) for hits in scanner.inspection_locations.values())
+        self.assertEqual(
+            scanner.inspected_bytes - old.inspected_bytes, 16 * retained_hits
+        )
+        uncached = Scanner({"HE": marker}, collect_locations=True, collect_spans=True)
+        uncached.inspected_bytes = 4194304
+        uncached.inspect(raw)
+        self.assertFalse(uncached.inspected)
+        self.assertFalse(uncached.inspection_locations)
+        count = len(uncached.occurrences)
+        uncached.location_path = "/second"
+        uncached.inspect(raw)
+        self.assertEqual(len(uncached.occurrences), count * 2)
+        self.assertEqual(uncached.inspected_bytes, 4194304)
+
+    def test_new_capture_stages_use_the_same_parser_with_closed_selection(self) -> None:
+        import contract as c
+        from artifact_scan import Scanner
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            for stage in ("B", "N", "U", "V", "R", "E"):
+                parent = root / "capture" / stage
+                parent.mkdir(parents=True, mode=0o700)
+                path = parent / "show_plan.stdout"
+                path.write_bytes(b"{}\n")
+                os.chmod(path, 0o600)
+                scanner = Scanner({}, collect_locations=True, collect_spans=True)
+                if stage in ("B", "N", "U", "V"):
+                    self.assertEqual(
+                        scanner.artifact(path, json_output=True)["format"], "JSON"
+                    )
+                else:
+                    with self.assertRaises(c.Invalid):
+                        scanner.artifact(path, json_output=True)
+                old = Scanner({}, collect_locations=True)
+                if stage in ("B", "N", "R", "E"):
+                    self.assertEqual(
+                        old.artifact(path, json_output=True)["format"], "JSON"
+                    )
+                else:
+                    with self.assertRaises(c.Invalid):
+                        old.artifact(path, json_output=True)
+
+
+class B2ConfiguredRemovalBinaryTests(unittest.TestCase):
+    def model(
+        self, stage: str, mutation: str = "none"
+    ) -> tuple[dict[str, bytes], contract.Record, contract.Record, bytes]:
+        import copy
+
+        import contract as c
+
+        fixture = B2BinarySemanticTests()
+        field, packed = fixture.protobuf_field, fixture.packed
+        members, show, schema, original = fixture.binary_model("B2C", "R")
+        assert original is not None
+        previous = c.mapping(c.strict_json(original))
+        instance = c.mapping(
+            c.sequence(c.mapping(c.sequence(previous["resources"])[0])["instances"])[0]
+        )
+        before: c.Record = {
+            "id": "gmi-synthetic-client",
+            "client_id": "gmi-synthetic-client",
+            "name": "gmi-synthetic-client",
+            "signing_keys": [{"cert": "public-server"}],
+            "encryption_key": {"cert": "configured-public"} if stage == "U" else {},
+        }
+        after: c.Record = {**before, "encryption_key": {}}
+        instance["attributes"] = before
+        instance["private"] = "bnVsbA=="
+        instance["sensitive_attributes"] = [
+            [{"type": "get_attr", "value": "encryption_key"}],
+            [{"type": "get_attr", "value": "signing_keys"}],
+        ]
+        identity: c.Record = {
+            "address": "auth0_client.synthetic",
+            "mode": "managed",
+            "type": "auth0_client",
+            "name": "synthetic",
+            "provider_name": c.PROVIDER,
+        }
+        mask: c.Record = {"encryption_key": True, "signing_keys": True}
+        change_record: c.Record = {
+            "actions": ["update"],
+            "before": before,
+            "after": after,
+            "after_unknown": {},
+            "before_sensitive": mask,
+            "after_sensitive": mask,
+        }
+        show.update(
+            {
+                "applyable": stage == "U",
+                "resource_drift": [],
+                "variables": {
+                    "domain": {"value": "127.0.0.1:12345"},
+                    "b2_encryption_config": {"value": None},
+                },
+                "prior_state": {
+                    "values": {
+                        "root_module": {
+                            "resources": [
+                                {
+                                    **identity,
+                                    "schema_version": 0,
+                                    "values": before,
+                                    "sensitive_values": mask,
+                                }
+                            ]
+                        }
+                    }
+                },
+                "resource_changes": [{**identity, "change": change_record}]
+                if stage == "U"
+                else [],
+            }
+        )
+        binary = field(1, 3) + field(14, c.TF_VERSION.encode()) + field(26, 1)
+        binary += field(21, c.string(show["timestamp"]).encode()) + field(
+            28, b"provisioning_token"
+        )
+        if stage == "U":
+            binary += field(25, 1)
+        if stage == "V" or mutation == "mode":
+            binary += field(17, 2)
+        for name, value, kind in (
+            ("domain", "127.0.0.1:12345", b'"string"'),
+            (
+                "b2_encryption_config",
+                {"cert": "stale"} if mutation == "variable" else None,
+                b'["map","string"]',
+            ),
+        ):
+            binary += field(
+                2, field(1, name.encode()) + field(2, field(1, packed([kind, value])))
+            )
+        binary += field(
+            13,
+            field(1, b"local")
+            + field(2, field(1, packed({"path": None, "workspace_dir": None})))
+            + field(3, b"default"),
+        )
+        if stage == "U" or mutation == "managed":
+            values = [before, after] if mutation != "one_value" else [after]
+            change = field(1, 0 if mutation == "action" else 3)
+            change += b"".join(field(2, field(1, packed(value))) for value in values)
+            mark = field(1, field(1, b"encryption_key"))
+            change += field(3, mark) + field(4, mark)
+            private = b"null" if mutation == "private" else b'{"_new_extra_shim":{}}'
+            resource = (
+                field(8, b'provider["registry.terraform.io/auth0/auth0"]')
+                + field(9, change)
+                + field(10, private)
+                + field(13, b"auth0_client.synthetic")
+            )
+            binary += field(3, resource)
+            if mutation == "duplicate":
+                binary += field(3, resource)
+        current = copy.deepcopy(previous)
+        if mutation == "current_state":
+            current_instance = c.mapping(
+                c.sequence(c.mapping(c.sequence(current["resources"])[0])["instances"])[
+                    0
+                ]
+            )
+            c.mapping(current_instance["attributes"])["name"] = "unbound"
+        normalized = {**previous, "serial": 0, "lineage": ""}
+        if mutation == "previous_state":
+            normalized["lineage"] = "unbound"
+        members.update(
+            {
+                "tfplan": binary,
+                "tfstate": c.encode(current),
+                "tfstate-prev": c.encode(normalized),
+            }
+        )
+        if mutation == "extra_member":
+            members["unbound.txt"] = b"public"
+        return members, show, schema, c.encode(previous)
+
+    def test_update_and_verify_binary_rules_use_original_six_member_archive(
+        self,
+    ) -> None:
+        import contract as c
+        from artifact_scan import (
+            Scanner,
+            b2_binary_plan_document,
+            b2u_binary_plan_document,
+        )
+        from isolation import write_private
+
+        source = Path(__file__).resolve().parents[1] / "cases/client_key_material"
+        for case in c.B2U_CASES:
+            for stage in ("U", "V"):
+                mutations: tuple[str, ...] = (
+                    "none",
+                    "variable",
+                    "current_state",
+                    "previous_state",
+                    "extra_member",
+                )
+                mutations += (
+                    ("mode", "action", "one_value", "private", "duplicate")
+                    if stage == "U"
+                    else ("managed",)
+                )
+                for mutation in mutations:
+                    with (
+                        self.subTest(case=case, stage=stage, mutation=mutation),
+                        tempfile.TemporaryDirectory() as folder,
+                    ):
+                        members, show, schema, previous = self.model(stage, mutation)
+                        archive = io.BytesIO()
+                        with zipfile.ZipFile(
+                            archive, "w", compression=zipfile.ZIP_DEFLATED
+                        ) as stream:
+                            for name, raw in members.items():
+                                stream.writestr(name, raw)
+                        path = Path(folder) / c.B2U_PLAN_FILES[stage]
+                        write_private(path, archive.getvalue())
+                        scanner = Scanner(
+                            {}, collect_locations=True, collect_spans=True
+                        )
+                        args = (
+                            scanner,
+                            case,
+                            stage,
+                            show,
+                            schema,
+                            (source / "main.tf").read_bytes(),
+                            (source / ".terraform.lock.hcl").read_bytes(),
+                            previous,
+                        )
+                        if mutation == "none":
+                            scanner.artifact(path)
+                            b2u_binary_plan_document(*args)
+                            self.assertEqual(len(scanner.member_hashes), 6)
+                            with self.assertRaises(c.Invalid):
+                                b2_binary_plan_document(*args)
+                        else:
+                            # Unknown members are rejected by the original archive parser.
+                            with self.assertRaises(c.Invalid):
+                                scanner.artifact(path)
+                                b2u_binary_plan_document(*args)
+
+
+class B2ConfiguredRemovalPlanTests(unittest.TestCase):
+    """Independent JSON plans distinguish refreshed prior and planned update values."""
+
+    def plan(self, case: str, stage: str) -> tuple[contract.Record, contract.Record]:
+        import copy
+
+        import contract as c
+
+        old_case = "B2C" if case == "B2UP" else "B2H"
+        value, before_b = B2PlanTests().plan(old_case, "N")
+        prior = c.mapping(
+            c.sequence(
+                c.mapping(
+                    c.mapping(c.mapping(value["prior_state"])["values"])["root_module"]
+                )["resources"]
+            )[0]
+        )
+        c.mapping(before_b["sensitive_values"])["encryption_key"] = True
+        c.mapping(prior["sensitive_values"])["encryption_key"] = True
+        if stage == "N":
+            return value, before_b
+        before = copy.deepcopy(prior)
+        after = copy.deepcopy(prior)
+        c.mapping(after["values"])["encryption_key"] = {}
+        if stage == "V":
+            before = copy.deepcopy(after)
+        value["prior_state"] = {
+            "format_version": "1.0",
+            "terraform_version": c.TF_VERSION,
+            "values": {"root_module": {"resources": [copy.deepcopy(before)]}},
+        }
+        c.mapping(value["variables"])["b2_encryption_config"] = {"value": None}
+        value["resource_drift"] = []
+        value["applyable"] = stage == "U"
+        value["planned_values"] = {
+            "root_module": {"resources": [after]} if stage == "U" else {}
+        }
+        identity = {
+            key: before[key]
+            for key in ("address", "mode", "type", "name", "provider_name")
+        }
+        value["resource_changes"] = (
+            [
+                {
+                    **identity,
+                    "change": {
+                        "actions": ["update"],
+                        "before": before["values"],
+                        "after": after["values"],
+                        "after_unknown": {},
+                        "before_sensitive": before["sensitive_values"],
+                        "after_sensitive": after["sensitive_values"],
+                    },
+                }
+            ]
+            if stage == "U"
+            else []
+        )
+        c.choice(case, c.B2U_CASES)
+        c.choice(stage, ("N", "U", "V"))
+        return value, before
+
+    def test_all_new_plan_stages_preserve_prior_state_and_remove_only_planned_value(
+        self,
+    ) -> None:
+        import contract as c
+        from artifact_scan import (
+            b2_read_plan_document,
+            b2_schema_document,
+            b2u_bootstrap_plan_document,
+            b2u_read_plan_document,
+        )
+
+        fixture = B2ConfiguredRemovalStateTests()
+        for case in c.B2U_CASES:
+            old_case = "B2C" if case == "B2UP" else "B2H"
+            baseline = fixture.attributes(fixture.state(case, "B", 41))
+            created = b2u_bootstrap_plan_document(
+                B2PlanTests().bootstrap(old_case),
+                case,
+                "public-ca",
+                fixture.channels(case),
+                "127.0.0.1:12345",
+                b2_schema_document(B2PlanTests().schema()),
+            )
+            self.assertEqual(
+                c.mapping(created["values"])["encryption_key"],
+                baseline["encryption_key"],
+            )
+            for stage in ("N", "U", "V"):
+                with self.subTest(case=case, stage=stage):
+                    value, before = self.plan(case, stage)
+                    result = b2u_read_plan_document(
+                        c.strict_json(c.encode(value)),
+                        case,
+                        stage,
+                        "public-server",
+                        "public-ca",
+                        fixture.channels(case),
+                        before,
+                        baseline,
+                        "127.0.0.1:12345",
+                    )
+                    expected = baseline["encryption_key"] if stage == "N" else {}
+                    self.assertEqual(
+                        c.mapping(result["values"])["encryption_key"], expected
+                    )
+                    if stage == "U":
+                        self.assertEqual(
+                            c.mapping(before["values"])["encryption_key"],
+                            baseline["encryption_key"],
+                        )
+                    with self.assertRaises(c.Invalid):
+                        b2_read_plan_document(
+                            value,
+                            case,
+                            stage,
+                            "public-server",
+                            "public-ca",
+                            fixture.channels(case),
+                            before,
+                            baseline,
+                            "127.0.0.1:12345",
+                        )
+
+    def test_update_rejects_stale_variables_drift_unknowns_masks_and_extra_mutations(
+        self,
+    ) -> None:
+        import contract as c
+        from artifact_scan import b2u_read_plan_document
+
+        fixture = B2ConfiguredRemovalStateTests()
+        for case in c.B2U_CASES:
+            for mutation in (
+                "variable",
+                "empty_variable",
+                "null",
+                "null_member",
+                "empty_string",
+                "replacement_value",
+                "replace",
+                "delete",
+                "create",
+                "noop",
+                "unknown",
+                "before",
+                "after",
+                "mask",
+                "drift",
+                "extra_resource",
+                "not_applyable",
+            ):
+                value, before = self.plan(case, "U")
+                detail = c.mapping(
+                    c.mapping(c.sequence(value["resource_changes"])[0])["change"]
+                )
+                if mutation == "variable":
+                    c.mapping(value["variables"])["b2_encryption_config"] = {
+                        "value": c.mapping(before["values"])["encryption_key"]
+                    }
+                elif mutation == "empty_variable":
+                    c.mapping(value["variables"])["b2_encryption_config"] = {
+                        "value": {}
+                    }
+                elif mutation in (
+                    "null",
+                    "null_member",
+                    "empty_string",
+                    "replacement_value",
+                ):
+                    alternatives: dict[str, c.JSON] = {
+                        "null": None,
+                        "null_member": {"cert": None},
+                        "empty_string": {"cert": ""},
+                        "replacement_value": {"cert": "unapproved-replacement"},
+                    }
+                    c.mapping(detail["after"])["encryption_key"] = alternatives[
+                        mutation
+                    ]
+                elif mutation in ("replace", "delete", "create", "noop"):
+                    detail["actions"] = (
+                        ["delete", "create"]
+                        if mutation == "replace"
+                        else ["no-op" if mutation == "noop" else mutation]
+                    )
+                elif mutation == "unknown":
+                    detail["after_unknown"] = {"encryption_key": True}
+                elif mutation in ("before", "after"):
+                    c.mapping(detail[mutation])["app_type"] = "native"
+                elif mutation == "mask":
+                    c.mapping(detail["after_sensitive"])["client_metadata"] = True
+                elif mutation == "drift":
+                    value["resource_drift"] = value["resource_changes"]
+                elif mutation == "extra_resource":
+                    c.sequence(value["resource_changes"]).append(
+                        c.sequence(value["resource_changes"])[0]
+                    )
+                else:
+                    value["applyable"] = False
+                with (
+                    self.subTest(case=case, mutation=mutation),
+                    self.assertRaises(c.Invalid),
+                ):
+                    b2u_read_plan_document(
+                        value,
+                        case,
+                        "U",
+                        "public-server",
+                        "public-ca",
+                        fixture.channels(case),
+                        before,
+                        fixture.attributes(fixture.state(case, "B", 41)),
+                        "127.0.0.1:12345",
+                    )
+
+    def test_saved_plan_epoch_is_checked_before_original_consumption(self) -> None:
+        import copy
+        from unittest.mock import patch
+
+        from test_contract import B2ConfiguredRemovalCheckpointTests
+
+        import contract as c
+        from artifact_scan import bind_saved_b2_apply, bind_saved_b2u_apply
+        from isolation import write_private
+
+        for case in c.B2U_CASES:
+            for stage in c.B2U_STAGES:
+                checkpoint = case + ("_B_08" if stage == "B" else "_" + stage + "_03")
+                boundary = B2ConfiguredRemovalCheckpointTests().checkpoint(checkpoint)
+                with (
+                    self.subTest(case=case, stage=stage),
+                    tempfile.TemporaryDirectory() as folder,
+                ):
+                    root = Path(folder)
+                    work = root / "work"
+                    work.mkdir(mode=0o700)
+                    capture = root / "capture"
+                    capture.mkdir(mode=0o700)
+                    stage_capture = capture / stage
+                    stage_capture.mkdir(mode=0o700)
+                    path = work / c.B2U_PLAN_FILES[stage]
+                    write_private(path, b"unit-original-plan")
+                    show = (
+                        B2PlanTests().bootstrap("B2C" if case == "B2UP" else "B2H")
+                        if stage == "B"
+                        else self.plan(case, stage)[0]
+                    )
+                    show_bytes = c.encode(show)
+                    write_private(stage_capture / "show_plan.stdout", show_bytes)
+                    rows = [
+                        row
+                        for row in c.B2U_COMMANDS
+                        if row.case_id == case and row.stage == stage
+                    ]
+                    refs = {
+                        row.command: "checkpoints/" + row.checkpoint + "/manifest.json"
+                        for row in rows
+                    }
+                    seals = {refs[name]: "6" * 64 for name in ("plan", "show_plan")}
+                    raw: c.Record = {
+                        "path": path.name,
+                        "sha256": c.sha256(path.read_bytes()),
+                        "bytes": path.stat().st_size,
+                        "state": boundary["starting_state"],
+                        "input_binding": boundary["input_binding"],
+                        "service": boundary["service_before"],
+                        "consumed": False,
+                        "plan_checkpoint_ref": refs["plan"],
+                        "show_checkpoint_ref": refs["show_plan"],
+                        "show_sha256": c.sha256(show_bytes),
+                    }
+                    args = (
+                        path,
+                        raw,
+                        c.mapping(boundary["input_binding"]),
+                        c.mapping(boundary["starting_state"]),
+                        c.mapping(boundary["service_before"]),
+                        checkpoint,
+                        seals,
+                    )
+                    self.assertEqual(bind_saved_b2u_apply(*args), raw)
+                    self.assertIs(raw["consumed"], True)
+                    with self.assertRaisesRegex(
+                        c.Invalid, "b2_saved_plan_identity_consumption"
+                    ):
+                        bind_saved_b2u_apply(*args)
+                    with self.assertRaises(c.Invalid):
+                        bind_saved_b2_apply(*args)
+                    altered = copy.deepcopy(raw)
+                    altered["consumed"] = False
+                    other_stage = "U" if stage in ("B", "N") else "N"
+                    other_checkpoint = case + "_" + other_stage + "_03"
+                    changed_binding = c.mapping(
+                        B2ConfiguredRemovalCheckpointTests().checkpoint(
+                            other_checkpoint
+                        )["input_binding"]
+                    )
+                    altered["input_binding"] = changed_binding
+                    with (
+                        patch("artifact_scan.verify_snapshot_copy") as observed,
+                        self.assertRaisesRegex(c.Invalid, "b2u_saved_plan_epoch"),
+                    ):
+                        bind_saved_b2u_apply(
+                            path,
+                            altered,
+                            changed_binding,
+                            c.mapping(raw["state"]),
+                            c.mapping(raw["service"]),
+                            checkpoint,
+                            seals,
+                        )
+                    observed.assert_not_called()
+
+
+class B2ConfiguredRemovalStateTests(unittest.TestCase):
+    """Whole-state fixtures preserve public normalization and applied private bytes."""
+
+    def state(self, case: str, stage: str, serial: int) -> contract.Record:
+        import contract as c
+
+        old_case = "B2C" if case == "B2UP" else "B2H"
+        value = B2StateTests().state(old_case, "B" if stage == "B" else "N", serial)
+        if stage in ("U", "V"):
+            self.attributes(value)["encryption_key"] = {}
+        c.choice(case, c.B2U_CASES)
+        c.choice(stage, c.B2U_STAGES)
+        return value
+
+    def attributes(self, value: contract.Record) -> contract.Record:
+        import contract as c
+
+        resource = c.mapping(c.sequence(value["resources"])[0])
+        return c.mapping(c.mapping(c.sequence(resource["instances"])[0])["attributes"])
+
+    def channels(self, case: str) -> dict[str, str]:
+        return B2StateTests().channels("B2C" if case == "B2UP" else "B2H")
+
+    def test_eight_states_require_exact_engine_map_and_pinned_private_metadata(
+        self,
+    ) -> None:
+        import copy
+
+        import contract as c
+        from artifact_scan import b2_state_original, b2u_attributes, b2u_state_original
+
+        for case in c.B2U_CASES:
+            baseline = self.state(case, "B", 41)
+            for stage in c.B2U_STAGES:
+                value = self.state(
+                    case, stage, 41 + (0, 1, 3, 3)[c.B2U_STAGES.index(stage)]
+                )
+                with self.subTest(case=case, stage=stage):
+                    self.assertEqual(
+                        b2u_state_original(
+                            c.encode(value),
+                            case,
+                            stage,
+                            "public-server",
+                            "public-ca",
+                            self.channels(case),
+                            baseline,
+                        ),
+                        value,
+                    )
+                    with self.assertRaises(c.Invalid):
+                        b2_state_original(
+                            c.encode(value),
+                            case,
+                            stage,
+                            "public-server",
+                            "public-ca",
+                            self.channels(case),
+                            None,
+                        )
+                    mutations: tuple[tuple[str, c.JSON], ...] = (
+                        ("encryption_key", None),
+                        ("encryption_key", {"cert": None}),
+                        ("encryption_key", {"cert": ""}),
+                        ("signing_keys", []),
+                        ("client_secret", "unit-forbidden"),
+                        ("unrelated_nested", {"inner": []}),
+                    )
+                    for field, wrong in mutations:
+                        changed = copy.deepcopy(value)
+                        self.attributes(changed)[field] = wrong
+                        with self.subTest(field=field), self.assertRaises(c.Invalid):
+                            b2u_attributes(
+                                self.attributes(changed),
+                                case,
+                                stage,
+                                "public-server",
+                                "public-ca",
+                                self.channels(case),
+                                self.attributes(baseline),
+                            )
+                    changed = copy.deepcopy(value)
+                    instance = c.mapping(
+                        c.sequence(
+                            c.mapping(c.sequence(changed["resources"])[0])["instances"]
+                        )[0]
+                    )
+                    instance["private"] = base64.b64encode(
+                        b'{"_new_extra_shim":{}}'
+                    ).decode()
+                    with self.assertRaises(c.Invalid):
+                        b2u_state_original(
+                            c.encode(changed),
+                            case,
+                            stage,
+                            "public-server",
+                            "public-ca",
+                            self.channels(case),
+                            baseline,
+                        )
+
+    def test_exact_serial_backup_and_verify_identity_across_all_commands(self) -> None:
+        import contract as c
+        from artifact_scan import b2_state_transition, b2u_state_transition
+
+        for case in c.B2U_CASES:
+            before: bytes | None = None
+            backup: bytes | None = None
+            for row in c.B2U_COMMANDS:
+                if row.case_id != case:
+                    continue
+                after, next_backup = before, backup
+                if row.command == "apply" and row.stage in ("B", "N", "U"):
+                    after = c.encode(
+                        self.state(
+                            case,
+                            row.stage,
+                            41 + (0, 1, 3, 3)[c.B2U_STAGES.index(row.stage)],
+                        )
+                    )
+                    next_backup = before
+                b2u_state_transition(before, after, backup, next_backup, row.checkpoint)
+                if row.command == "apply" and row.stage in ("N", "U"):
+                    assert before is not None and after is not None
+                    prior_serial = c.integer(c.mapping(c.strict_json(before))["serial"])
+                    rejected_increments = (0, 1, 3) if row.stage == "U" else (0, 2, 3)
+                    for increment in rejected_increments:
+                        changed = c.mapping(c.strict_json(after))
+                        changed["serial"] = prior_serial + increment
+                        with (
+                            self.subTest(stage=row.stage, increment=increment),
+                            self.assertRaises(c.Invalid),
+                        ):
+                            b2u_state_transition(
+                                before,
+                                c.encode(changed),
+                                backup,
+                                next_backup,
+                                row.checkpoint,
+                            )
+                    changed = c.mapping(c.strict_json(after))
+                    changed["lineage"] = "different-lineage"
+                    with self.assertRaises(c.Invalid):
+                        b2u_state_transition(
+                            before,
+                            c.encode(changed),
+                            backup,
+                            next_backup,
+                            row.checkpoint,
+                        )
+                    with self.assertRaises(c.Invalid):
+                        b2u_state_transition(
+                            before, after, backup, before + b" ", row.checkpoint
+                        )
+                    if row.stage == "U":
+                        unchanged = c.mapping(c.strict_json(before))
+                        unchanged["serial"] = prior_serial + 2
+                        with self.assertRaisesRegex(
+                            c.Invalid, "b2_no_change_state_generation"
+                        ):
+                            b2u_state_transition(
+                                before,
+                                c.encode(unchanged),
+                                backup,
+                                before,
+                                row.checkpoint,
+                            )
+                        with self.assertRaisesRegex(
+                            c.Invalid, "b2_changed_state_backup_generation"
+                        ):
+                            b2_state_transition(
+                                before, after, backup, next_backup, "apply"
+                            )
+                    with (
+                        self.subTest(checkpoint=row.checkpoint),
+                        self.assertRaises(c.Invalid),
+                    ):
+                        b2u_state_transition(
+                            before, before, backup, backup, row.checkpoint
+                        )
+                    with self.assertRaises(c.Invalid):
+                        b2u_state_transition(
+                            before, after, backup, backup, row.checkpoint
+                        )
+                if row.stage == "V":
+                    assert after is not None
+                    with self.assertRaises(c.Invalid):
+                        b2u_state_transition(
+                            before, after + b" ", backup, next_backup, row.checkpoint
+                        )
+                before, backup = after, next_backup
+
+    def test_live_binding_retains_actual_partial_service_without_null_inference(
+        self,
+    ) -> None:
+        import contract as c
+        from artifact_scan import b2u_live_state_binding
+        from isolation import write_private
+
+        for case in c.B2U_CASES:
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as folder:
+                outputs = Path(folder)
+                work = outputs / "work"
+                work.mkdir(mode=0o700)
+                service: c.Record = {
+                    "exists": True,
+                    "revision": 2,
+                    "method": "client_secret_post",
+                    "secret_channel": "G",
+                    "state_sha256": "5" * 64,
+                    "effect_refs": ["effect-1", "effect-2"],
+                }
+                value = self.state(case, "N", 42)
+                write_private(work / "terraform.tfstate", c.encode(value))
+                write_private(
+                    work / "terraform.tfstate.backup",
+                    c.encode(self.state(case, "B", 41)),
+                )
+                bound = b2u_live_state_binding(
+                    outputs, case, case + "_U_03", "N", service, incomplete=True
+                )
+                self.assertEqual(bound["service_revision"], 2)
+                self.assertEqual(
+                    bound["encryption_value"],
+                    "public_configuration" if case == "B2UP" else "configured_hazard",
+                )
+                with self.assertRaises(c.Invalid):
+                    b2u_live_state_binding(outputs, case, case + "_U_03", "N", service)
+                self.attributes(value)["encryption_key"] = None
+                (work / "terraform.tfstate").write_bytes(c.encode(value))
+                with self.assertRaises(c.Invalid):
+                    b2u_live_state_binding(
+                        outputs, case, case + "_U_03", "N", service, incomplete=True
+                    )
+                self.attributes(value)["encryption_key"] = {}
+                (work / "terraform.tfstate").write_bytes(c.encode(value))
+                bound = b2u_live_state_binding(
+                    outputs, case, case + "_U_03", "U", service, incomplete=True
+                )
+                self.assertEqual(bound["encryption_value"], "removed_empty_map")
+
+
+class B2ConfiguredRemovalRegistryTests(unittest.TestCase):
+    """Immutable generations use the existing private registry verifier."""
+
+    def test_private_generations_remain_immutable_and_old_profiles_reject(self) -> None:
+        import copy
+
+        import contract as c
+        from artifact_scan import registry_extends, verify_registry
+        from isolation import input_role, write_private
+
+        for case in c.B2U_CASES:
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                content = c.encode(
+                    {
+                        "cert": "unit-public"
+                        if case == "B2UP"
+                        else "unit-configured-hazard"
+                    }
+                )
+                name0, name1 = "b2u-configuration-0.json", "b2u-configuration-1.json"
+                write_private(root / name0, content)
+
+                def entry(
+                    name: str, raw: bytes, checkpoint: str | None, case: str = case
+                ) -> c.Record:
+                    producer, role = input_role(name, case)
+                    return {
+                        "path": name,
+                        "sha256": c.sha256(raw),
+                        "type": "file",
+                        "bytes": len(raw),
+                        "producer": producer,
+                        "checkpoint_id": checkpoint,
+                        "class": role,
+                    }
+
+                previous: c.Record = {
+                    "schema": "b2u_input_registry_v1",
+                    "entries": [entry(name0, content, None)],
+                }
+                self.assertEqual(
+                    verify_registry(root, previous, case, b2u=True), previous
+                )
+                write_private(root / name1, b"null\n")
+                current: c.Record = {
+                    "schema": "b2u_input_registry_v1",
+                    "entries": [
+                        entry(name0, content, None),
+                        entry(name1, b"null\n", case + "_U_01"),
+                    ],
+                }
+                registry_extends(previous, current, b2u=True)
+                self.assertEqual(
+                    verify_registry(root, current, case, b2u=True), current
+                )
+                self.assertEqual((root / name0).read_bytes(), content)
+                for flags in (
+                    {},
+                    {"b2": True},
+                    {"c5": True},
+                    {"b2": True, "b2u": True},
+                ):
+                    with self.subTest(flags=flags), self.assertRaises(c.Invalid):
+                        verify_registry(root, current, case, **flags)
+                    with self.assertRaises(c.Invalid):
+                        registry_extends(previous, current, **flags)
+                for field, replacement in (
+                    ("sha256", "f" * 64),
+                    ("bytes", 1),
+                    ("type", "directory"),
+                    ("producer", "server"),
+                    ("checkpoint_id", case + "_B_01"),
+                    ("class", "helper"),
+                ):
+                    changed = copy.deepcopy(current)
+                    c.mapping(c.sequence(changed["entries"])[0])[field] = replacement
+                    with self.subTest(field=field), self.assertRaises(c.Invalid):
+                        registry_extends(previous, changed, b2u=True)
+                changed = copy.deepcopy(current)
+                c.mapping(c.sequence(changed["entries"])[1])["sha256"] = c.sha256(
+                    b"null "
+                )
+                with self.assertRaises(c.Invalid):
+                    verify_registry(root, changed, case, b2u=True)
+                for broken in (
+                    {
+                        **current,
+                        "entries": list(reversed(c.sequence(current["entries"]))),
+                    },
+                    {**current, "entries": c.sequence(current["entries"])[1:]},
+                ):
+                    with self.assertRaises(c.Invalid):
+                        verify_registry(root, broken, case, b2u=True)
+                (root / name0).write_bytes(content + b" ")
+                with self.assertRaises(c.Invalid):
+                    verify_registry(root, current, case, b2u=True)
+
+
 if __name__ == "__main__":
-    # B2 binary, plan and state bindings join the original parser regressions.
+    # The single Scanner and registry retain both new and old profile regressions.
     unittest.main()

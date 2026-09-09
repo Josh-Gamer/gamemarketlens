@@ -1,4 +1,1118 @@
+# Phase 6G-G17AG — B2 Configured Encryption-Key Removal Proof
+
+## G17AG scope, authority and conditional predecessor review
+
+This approved slice implements exactly B2UP (public configured material) and
+B2UH (forbidden configured-hazard control), each fresh B/N/U/V and nonempty
+configured encryption -> null. Native acceptance and delivery are recorded only
+from this slice's actual results. Independent G17AG post-delivery closure and
+readiness review remain pending. Wider B2, full L3/L4, real Auth0 and hosted
+capabilities are not accepted by this implementation.
+
+Authority baseline B is
+`b03637da8f26d8a374f1534c43ef1f2b05b10ccc`,
+`docs: record Phase 6G-G17AF push status`,
+tree `eb1841dcd779e16a91c6fb7d507f079f201705b0`,
+sole parent `d3361c774a5cf84ac9ced47ed2abea55c3df0360`.
+Native Git and the GitHub connector agree on this baseline. The local-only
+feature is `codex/phase-6g-g17ag-auth0-b2-configured-key-removal-proof`.
+Preflight retained 36 registered worktrees: 33 Windows status checks and the
+three explicitly excepted historical WSL statuses, unverified. The working
+task's changes are confined to the approved slice; the actual primary is clean.
+
+The supplied independent G17AF review accepted repository delivery and found
+the selected two-chain candidate supportable **subject to four corrections**.
+The original document was not an unconditional clean contract Pass. That review
+read pinned source and public advisory evidence; it did not run the old 247
+tests, static tools, native suite, private evidence or a fresh platform check,
+and it cannot accept future G17AG bytes.
+
+[G17AF exact contract](../../docs/phase_6g_g17af_auth0_b2_configured_encryption_key_removal_update_exact_contract_freeze.md)
+was corrected before implementation and frozen independently of the 15-file
+proof SourceMap:
+
+| Existing record label | Original count | Corrected count | Evidence |
+| --- | --- | --- | --- |
+| B2ResponseBinding | 16 | 15 | Existing closed response key set |
+| B2StateBinding | 12 | 11 | Existing closed state key set |
+| B2Finding | 14 | 13 | Existing closed finding key set |
+| B2Terminal | 15 | 14 | Existing closed terminal key set |
+
+Original contract Git blob:
+`e224967003d898e2b364d0f1e853ce9455680d45`.
+Initial effective contract Git blob, used by admissions one through three:
+`1d1f8016828732facbe0cee6e796dd5cd260cbf1`.
+Initial effective SHA256:
+`fdccc42ca4e2a54db1592e3c054b955150d9357f1672ee40cd56a77b76996999`.
+Exact byte comparison proves those four numeric replacements (+4/-4).
+The later explicitly approved engine-representation amendment below adds exactly
+nine literal substitutions, preserving the initial four corrections and all
+record cardinalities, fields, graph and budgets. That engine-amended identity,
+used by admission four, is Git blob `593ddfb2db4600b8d5dffbe3446c98990c40dbe3`,
+SHA256 `bd9dbe502e62f50e97c319d104fa914dadea155d4a6f9744f2a2aed9331b108c`.
+The subsequent explicitly approved U serial correction adds one exact paragraph
+substitution. Current effective Git blob is
+`a015552fcd7909d11ee3672b9182265bcfcc2a93`, SHA256
+`2b7e1978e0f62efbf99eee95e46551069cac0ef8271f3460645411eedd32f67f`.
+Reverse reconstruction binds all fourteen approved substitutions to the original
+AF blob; no unrelated edit is accepted. The contract is not a sixteenth source.
+
+The user subsequently explicitly approved assessing and amending the
+[AGENTS.md file-contention rule](../../AGENTS.md#transient-windows-file-contention-and-write-failures).
+It now distinguishes confirmed sharing/lock/mapped-file contention from access
+denial. An authorized identical text replacement may recover after verified
+unchanged bytes, with at most three additional attempts after 2/5/10 seconds;
+expected final bytes are verified without repeating an already completed write.
+Unknown/partial bytes, failed verification, real access denial and tool-policy
+rejection still stop. The bound persists across task continuations and grants no
+test, native, grant or provider retries. The observed Windows mapped-file
+failures do not identify their owning process. The recovery branch was initially
+unexercised; the third-admission repair record below reports its first use.
+
+This explicit user amendment adds only AGENTS.md to material scope: **M11/S2,
+13 existing modified paths in aggregate**, superseding the original M10/S2
+count only for that one file. The nine proof owners, 15-file execution inventory
+and native limits stay unchanged; the later approved AF amendment is described
+above. The AGENTS diff
+is +37/-4; all other AGENTS bytes are preserved. No separate governance commit,
+new proof owner, helper framework, configuration change or extra admission is
+authorized by this adjustment.
+
+## G17AG implementation and bounded evidence contract
+
+The public selector is `client-configured-removal-b2-blackbox`, profile
+`client_configured_removal_b2_blackbox_v1`. CLI remains exactly
+`--suite`, `--bundle-root`, `--evidence-root`. The existing parent, worker,
+API, Scanner, parser, process owner and ledger implement this profile. Six HCL
+and lock files remain unchanged; no alternate runner or executable owner exists.
+
+Each chain has 25 commands, 26 checkpoints, eight full response observations and
+three durable effects. B creates public-signing/configured-encryption state;
+N seals no-op control; U removes configured encryption via nullable PATCH,
+typed PATCH and fresh full Read; V proves stable current removal. B/N use
+immutable generation 0; U/V use immutable generation 1 containing exact
+`null\n`. Generation 1 is created only after N05's original/seal check and
+binds the actual generation-0 hash. No historical input is overwritten.
+
+CREATE has 13 exact fields. Its first durable effect publishes revision 1.
+The nullable PATCH is exactly `{"encryption_key":null}`, effect/revision 2;
+the following exact eleven-field typed PATCH omits encryption and credentials,
+effect/revision 3, semantically neutral. The effect receipt's full before/after
+hashes and predecessor hash are fsynced with the directory before publication
+or response. Local receipt failure latches further mutation. The eight response
+bindings retain exact request indices, revisions and service-after hashes.
+
+B/N preserve configured encryption. N changes null scope maps to empty maps with
+the specified no-op drift; U has exactly one engine encryption-map-to-{} update
+under raw null configuration; V has no drift and preserves U state and N backup
+byte-for-byte. Plans, prior state,
+configuration variables, binary private values and immutable old backups remain
+retained. Public P/PC material is distinct from the configured HE hazard;
+removing current encryption never purges historical HE evidence.
+
+One Scanner handles every original and exact copy, including complete binary,
+protobuf/msgpack/private and JSON state/plan values, schema masks and decoded
+occurrence spans. HE is allowed only at the declared generation-0 and historical
+origins. HE in signing/unrelated/human/private/new-generation/current-V surfaces,
+any response or later effect is forbidden. T/G and every foreign credential are
+forbidden from engine output. Raw custody is independently authenticated.
+Missing expected HE with complete evidence is a valid failed control; incomplete
+or malformed evidence is Invalid. Partial U failures preserve actual effects,
+old state, occurrences and conservative failure disposition.
+
+The complete selected flow is Q0 peer/Q0 -> Q3 -> four Q4 controls -> Q2 -> Q1 ->
+LC1–6 -> one C5C B/N/R/U -> B2UP -> B2UH -> settlement. It expects 56 HTTP
+observations and 17 effects, 113 checkpoint manifests, 452 producer windows,
+13 owned execution families, and 127/129 Terraform commands plus the Q0 probe
+(128/130 admissions according to the bounded Q2 path). Historical five-chain
+B2 is not a second native compatibility run.
+
+The whole reservation is 154/192/56/17/48/0/792 in received/TLS/failed-TLS/
+effects/additional/reconciliation/IPC order. New chains receive
+36/28/20/6/20/0/256; compatibility receives 118/164/36/11/28/0/536.
+Actual observed counters and client-internal unknowns remain separate.
+Command/case/group/whole bounds stay 120/300/600/2400 seconds; final scan,
+publication, physical inventory and settlement share one 120-second deadline.
+No deadline is restarted for a late failure.
+
+Whole-record acceptance retains the actual 12,000-file layout including the
+final manifest, 9,500 snapshot bindings (113 x 84 plus eight), 1,200 independent
+negative rows, complete closed run/summary/terminal records, 4,000 artifact-row,
+20,000 nonartifact-node, 88,000 combined-node and decoder depth/node bounds.
+The original 247 test semantics and old 176/704/190/16 scale remain intact.
+Normal completion requires every original/copy hash, closed publication DAG,
+terminal/final inventory/external ledger readback and dead/reaped ownership.
+Incomplete admission, unknown exit, negative evidence and late finalization
+retain exact causes, all observed exits/effects and durable quarantine.
+
+## G17AG execution and verification record
+
+This preparation snapshot follows the first full discovery and its dispatcher
+expectation repair; final full discovery and the single native admission are
+still required. The first full run executed 305 methods in 2563.876 seconds and
+failed one dispatcher-set assertion. Targeted unit-63 passed one method in
+0.003 seconds after the authorized fifth suite and its identity assertion were
+added. The original four identities, exact-set equality, every-suite three-flag
+dispatch, invalid-input rejection and immutable-map checks remain.
+
+All eight Python owners passed static-07: Ruff 0.16.6 format comparison with
+eight already formatted files, zero lint diagnostics under the unchanged
+F/I/UP/B023/SIM401/RUF015 selection, and strict mypy 1.19.1 with zero issues.
+The other fourteen stage/repository files remained byte-identical across the
+one-file dispatcher-test repair. The final complete discovery is mandatory;
+targeted success and static checks do not turn the failed full run into a Pass.
+
+The qualified public entry point will receive only the three approved flags.
+Exactly one new grant, `client-configured-removal-b2-first-native-v1`, is
+authorized; no grant or native admission has been used at this preparation
+snapshot. Existing Linux bundle identities, fresh fixed readonly topology,
+closed input/ancestor checks and the current
+[bubblewrap advisory](https://github.com/containers/bubblewrap/security/advisories/GHSA-pxhw-h44j-8pfx)
+must be verified before admission. Version 0.11.0 remains affected; fixed 0.12.0
+does not authorize an upgrade in this slice. Actual Q0/Q2/Q3/Q4 controls execute
+only within the single selected suite, never as additional qualification probes.
+
+Josh-Gamer remains the custodian. New private directories are 0700 and files
+0600. Original inputs, registry, captures, plans/state, snapshots, findings and
+failure records are retained for seven days after independent review, with an
+explicit extension decision when needed. Old private evidence/ledgers/keyrings
+remain unread and untouched; no automatic deletion, external upload or real
+provider request is authorized.
+
+Earlier development failures remain retained, not passed: unit-b2u-plans-10,
+unit-b2u-binary-budget-12, and unit-14/17/20/25/28/32/34/35/37/38/40/42/44/
+46/47/51/52/54/56/57. They exposed fixture shape/staging, closed ledger and case
+projection, parser occurrence/origin retention, registry inventory, full-scale
+record assembly, unchanged old fault-wrapper forwarding, partial-update
+classification and deadline/output failure publication. Corrections were
+followed by targeted acceptance; the complete canonical result controls final
+offline acceptance. Earlier format/lint/mypy diagnostics and literal-edit
+cardinality/file-contention errors are also retained as development failures.
+No assertion, physical scale, worker contract, timeout or production limit was
+weakened; native grant/admission limits did not change.
+
+The new decoded-retention regression uses the existing Scanner's text fallback
+after JSON decoding fails, retaining escaped and foreign occurrences without
+inventing parsed document ownership. The worker validates complete B2U state
+inside its existing guarded checkpoint path so a missing HE control produces
+the bounded public failure, with actual effects and originals retained. Old
+profile defaults and all original failure-model assertions remain intact.
+
+The first full discovery, offline-62, ran all 305 methods in 2563.876 seconds
+and failed one exact dispatcher-set assertion: its old four-member expected
+set omitted the newly approved B2U suite. The correction adds only that fifth
+member and its exact object-identity assertion, preserving equality, old profile
+identities, the three-flag loop for every suite, invalid-input rejection and
+mapping immutability. Targeted unit-63 passed in 0.003 seconds. This is a test
+expectation correction for the approved new profile, not a production change or
+a relaxed allowlist; the failed full run remains a failure.
+
+## G17AG first complete offline and native results
+
+The complete unfiltered offline-64 discovery passed **305 tests in 2523.532
+seconds, exit 0** against stage-47. All fifteen repository/stage source hashes
+were unchanged. This includes the old 247-method regression and its original
+scale/fault requirements, the new full-record 12,000-file / 9,500-binding /
+1,200-negative scale, and the new partial, unknown-exit, late-failure and
+publication-failure matrices. Static-07 passed format, lint and strict typing
+for the same eight Python files; stage-47 changed only README after stage-46.
+The failed offline-62 run and all earlier development failures remain failures.
+
+The source candidate was frozen before the one initially approved admission.
+Its fifteen-file canonical SourceMap SHA256 is
+`2335a8dce1f4c474e031451584e138c5b6ee2af5dd34b54f4c89f292b46ad37b`.
+The raw stage-47 source-manifest SHA256 is
+`821b639806ca233e4a04d353668f89313b1116666663e9d14853a57863e1e2c3`;
+these are different encodings. The execution README was 190,510 bytes, SHA256
+`5677d4157641c0d9b6a9a8937ae5a5b4261ed9a9b0e0c7fee5862660c1cafebe`.
+All fifteen files and the corrected contract still matched at same-evidence
+readback. That execution stage remains frozen; this post-result README has a
+different identity and is not retroactively part of that execution.
+
+Pre-admission qualification verified the existing non-admin Linux bundle,
+all 1,195 manifest entries, Python 3.13.15, cryptography 50.0.1, Terraform 1.15.9,
+Auth0 provider 1.56.0 and bubblewrap 0.11.0. Bundle-manifest SHA256:
+`647c5ee6e7ecab9e76ad8ba54d869c1c7c473dd255478741d037464d9e30d696`.
+Fixed mount construction, owned ancestors, readonly executables/runtime
+libraries, absent file capabilities, zero parent capabilities and minimal child
+environment passed. The affected bubblewrap release was accepted only under
+the checked fresh, closed setup preconditions, not claimed patched or globally
+safe. No download, upgrade or standalone native qualification was performed.
+Actual suite isolation records checked zero capabilities, NoNewPrivs, separate
+namespaces, loopback only, no default route and the PID1 reaper.
+
+The first native grant was initialized once from the closed empty ledger.
+Initial ledger SHA256:
+`631ad086d2de1261d7f6b8af09097c155b19687e4d9c0148083e6034b2cf5c8f`.
+The public runner was called once with the three approved flags. It returned
+**Invalid / exit 2** after 193.634480 launcher-monotonic seconds. The stop was
+Q1, primary `native_deadline`; finalization independently recorded
+`b2_failure_canonical_incomplete`, with 1,180 ms recorded before failure
+publication. This is not B2UP/B2UH native acceptance.
+
+| First-run measured scope | Actual retained result |
+| --- | --- |
+| Grant command admissions | 21: Q0 probe, ten Q2 commands, ten Q1 commands |
+| Complete command records | 20; Q2 plan=2 and expected rejected apply=1, Q1 plan=2, other completed commands=0 |
+| Admitted exit unknown | Q1_output: exit=null, signal=null, not_started=false |
+| Unstarted suffix | All 34 LC, 25 C5C and 50 B2UP/B2UH commands; all retain not_started=true |
+| Compatibility controls | Q0, Q2, Q3 and four Q4 controls recorded valid/pass; Q1 invalid/incomplete |
+| Observed ledger prefix | received=6, TLS connections=5, TLS failures=4, effects=3, additional=0, reconciliation=0, plugin connections=21 |
+| Whole totals | Incomplete; all seven budget dimensions remain unknown, not zero |
+| Lifecycle/new checkpoints | Zero sealed checkpoint manifests, zero B2U findings partitions; no new-family admission |
+| Owned process families | Nine recorded dead/reaped; all nine recorded descendant PIDs absent on readback |
+| Capture limitation | Q1 output stdout/stderr both zero bytes; no output lifetime or Q1 result.json; no inferred successful exit |
+| Final custody inventory | 355 manifest rows / 3,426,642 bytes excluding the manifest; 356 physical regular files / 3,473,185 bytes including it; 104 directories, two provider-mirror links |
+| Artifact projection | 351 metadata rows; this is retained incomplete evidence, not the offline full-scale dimension |
+| Settlement | blocked=true, quarantined, completion_kind=none; full reservation remains unavailable |
+
+The reservation and conservative consumption remain received=154, TLS=192,
+TLS failures=56, effects=17, additional=48, reconciliations=0 and plugin
+connections=792. Successful process reap does not establish unknown effects as
+zero. The external completion has observed=null and binds the final manifest;
+its full reservation is immutable. The earlier summary retains its in-flight
+grant snapshot and null aggregate totals; the later terminal and durable
+external ledger establish quarantine. Those distinct publication points were
+not rewritten to look like a successful settlement.
+
+Same-evidence readback checked private modes, owners, single-link regular
+files, complete physical membership/bytes/hashes, terminal-to-run/summary
+bindings, completion-to-final-manifest binding, source identity and process
+absence. Closed run, summary, terminal and external-completion validators pass
+for the **Invalid** disposition. These read-only checks neither restart the
+native finalization deadline nor repair incomplete canonical scanning.
+The low-level reason Q1 output stalled was not captured by the first run.
+No raw canary, private key, wire/state/plan, full log or private path is published.
+
+| First-run retained record | SHA256 |
+| --- | --- |
+| run.json | `1a61ee758cc175a6c30bc02aa0ceed458d7030f8bed8e68c645a1e34557cd3e0` |
+| summary.json | `b04a587e51e774762d288351a32c9acbe1905f16e6f1649395db7734d9a955d5` |
+| terminal.json | `00da301b18ea052ba755082cb90201e405a7399d1e7bc8858c75b902e2dbcff9` |
+| failure.json | `a30b1b05743fb3704eb11f6e8aed8b5ee60a849254f1b5c671b063e619d909f4` |
+| final-evidence.json | `1fc0270ddf08a26fa5875cebcee2dd849a94a5c24bcc505246d4779824e91492` |
+| quarantined ledger | `5d25b2ec8d82f54a3fe52bb1daee042b82a47662e91cba3520c9083bed40cfe9` |
+| public stdout, 68 bytes | `4d48701723e4f71349700bc973b89e8ddffa5a3fd559ee26e7606a9df6100ad3` |
+| public stderr, zero bytes | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+
+After this failure the user explicitly approved repair and retry, requiring
+complete final disclosure. That later authorization replaces the initial
+single-admission stop for this bounded repair; it does not reuse or reset the
+first quarantined grant or accept the failed proof. No M/S commit, merge or push
+occurred before that approval. A fresh candidate and fresh grant must retain
+their own identities and actual results. All product/provider, budget,
+toolchain, evidence, independent-review and delivery gates otherwise remain.
+
+## G17AG authorized retry preparation
+
+Read-only diagnosis found that Q1 output had 11 process-start and nine reap
+events, but no completed output lifetime, capture completion or case result.
+It cannot identify the exact kernel stop that stalled. Canonical finalization
+requires each created case's result; Q1's missing result correctly prevents a
+complete canonical claim. Physical retention and quarantine remain valid
+failure evidence. Two read-only projection mistakes (wrong ledger-key and
+record-hash-key assumptions) were corrected against the actual closed schemas;
+neither changed evidence nor executed another native command.
+
+A deterministic offline regression exposed a separate concrete tracer defect
+consistent with the stall. The existing group-exit handling recognized a
+superseding PTRACE_EVENT_EXIT from kernel metadata but went directly to terminal
+wait without resuming that stop. The [Linux ptrace interface](https://man7.org/linux/man-pages/man2/ptrace.2.html)
+requires resumption of an exit stop; only the subsequent terminal wait proves
+exit. The fix resumes only the already-owned, kernel-confirmed exit stop with
+an observed group-exit cause. A raced ESRCH retains the existing terminal-wait
+path. Missing cause and unresolved socket operations still fail, and no exit or
+reap is invented. This is a proved code defect and a candidate explanation for
+the first native stall, not a retrospective kernel diagnosis.
+
+Targeted unit-65 reproduced two failing positive subcases on the original code.
+After the small existing-tracer repair, unit-66 passed all nine PtraceReadTests
+in 0.127 seconds. The new regression checks normal resume, a resume/exit race,
+missing group-exit cause and unresolved socket observation. All old assertions,
+the 120-second command deadline, worker/process bounds and native graph remain.
+No second tracer, helper executable or alternate command path was introduced.
+
+The later user approval separately authorizes the retry grant
+`client-configured-removal-b2-second-native-v1`, directory label
+`gmi-auth0-client-configured-removal-b2-v1-second-native`. The existing closed
+suite changes only those two custody identities for retry; baseline, corrected
+G17AF blob, graph, profile and per-admission capacities remain. This is an
+explicit later authorization override of G17AF's initial first-grant identity,
+not a further edit of the four-correction contract. The first grant, evidence,
+stage-47 source bytes and manifest remain preserved and unusable for another
+admission. The retry uses a fresh fifteen-file Linux stage and will be frozen
+after complete offline/static acceptance; no retry grant has been initialized
+at this preparation snapshot.
+
+Static-08 format and strict typing passed, but lint failed: nine import-order
+diagnostics came from invoking Ruff one directory above the proof module root,
+and four B023 diagnostics identified the new test's loop closures. Repeating
+the same lint rules from the proof root removed only the nine classification
+diagnostics; lint-09 retained all four closure findings. The regression now
+creates each scenario's closures in its own function, preserving every
+assertion. Unit-67 passed all nine tracer tests in 0.227 seconds. Static-10
+then passed format, unchanged F/I/UP/B023/SIM401/RUF015 lint and strict mypy for
+all eight owners, with all fifteen stage/repository hashes unchanged.
+The failed static invocations remain recorded, not passed.
+
+The complete offline-68 discovery passed **306 tests in 2527.461 seconds,
+exit 0** on stage-52 before the second admission. All fifteen stage/repository
+source hashes were unchanged. This retains the prior full regression and scale
+coverage for that candidate; it is not a result for later repair bytes.
+
+The second public native admission ran once and returned **Invalid / exit 2**
+after 139.329339 launcher-monotonic seconds. Q1 completed. LC4_apply was admitted
+but its actual command exit remains unknown, not_started=false; it failed with
+primary input_lifecycle_command_path. Finalization independently recorded
+state_version / b2_failure_canonical_incomplete in 2,025 ms. There were 43
+command admissions and 22 sealed checkpoints. Observed received/TLS/TLS-failure/
+effects/additional/reconciliation/plugin counts were 18/9/4/6/0/0/49; all whole
+totals remain incomplete/unknown. C5C and B2UP/B2UH were unstarted.
+
+The second grant remains blocked/quarantined, with full reservation and
+conservative capacity unavailable. Ten owned families were dead/reaped and
+their ten recorded descendant PIDs absent. Same-evidence readback verified
+1,497 manifest rows / 33,776,856 bytes excluding the manifest; 1,498 physical
+regular files / 33,990,089 bytes including it; 505 directories and three exact
+provider-mirror links. Run, summary, terminal and external-completion validators
+accepted the Invalid shapes only. No evidence file or execution source changed.
+An initial readback call supplied a suite name where the validator needs the
+SuiteContract; correcting that read-only caller did not change evidence.
+
+| Second-run identity | SHA256 |
+| --- | --- |
+| Canonical fifteen-file SourceMap | `452dc0ee19bbe8c16c23cfec4a37e1c96bd26157d07a88987fa7e287d8431eab` |
+| Raw stage-52 manifest | `794b9ede04f3c1a8171a74135ffe3ccf5979d843ff492cca607aa66948019f04` |
+| Execution README, 200,684 bytes | `ef2e3d4edd40c66eec2922d0f999891bd54a199005489b8ce3be31123a7ead3f` |
+| Initial ledger | `2d08fc8204d7843bd7bc79f0c2be038db8829cbaf76523395ffaf87cea71624e` |
+| run.json | `d1f553f9ddca1c562872ba1160c418c948883fb24681cf228cfd1db66f5b4e38` |
+| summary.json | `f1c5bf22cbf3bcfc425ee1f3a56a7c37231ee6ce31c2e39d52ae23c32f74d23b` |
+| terminal.json | `6fee3880baa742b8746cf099cd54a14bed2521c9ec7d6af8840eae3d665b6ddc` |
+| failure.json | `9ff9d116c634667075708430f90098d7abf1f2f5274030e8965af6afd0989521` |
+| final-evidence.json | `e412f7be6533850369e3d609903695bb9b3cddf33a19085568da5407be23cc00` |
+| Quarantined ledger | `7afb8769f9d0cfcccdb32222e6510cf083be5acc916d899cbbdd1242fa2b3948` |
+
+## G17AG third-admission repair and verification amendment
+
+The user explicitly requested repair followed by a complete native retry and
+waived repeating the full offline regression because of its duration.
+For this repair, full discovery is **OMITTED BY USER — NOT PASSED**. The latest
+306-test full pass remains tied to stage-52. Focused repair tests, necessary
+static checks, authority/custody qualification and one fresh full native
+admission remain required. The waiver neither accepts a failed native gate nor
+changes any per-admission graph, timeout, count, isolation or secret boundary.
+
+Source inspection proves that the existing tracer's three fault writers use
+names excluded by the input registry and omit their supervisor producer.
+The repair binds only those existing fault, descriptor-fault and ABI diagnostic
+suffixes to the exact declared command/checkpoint, with supervisor/helper
+custody. Wrong commands, arbitrary suffixes and wrong producers remain invalid.
+The diagnostic records still undergo private retention and scanning; no raw
+arguments, credentials or new process command-line collection is introduced.
+Underlying ptrace, descriptor and ABI failures remain Invalid and cannot be
+converted into successful exits. The second run did not retain which of those
+original failures was masked; its low-level root cause remains unknown.
+
+The second finalization error is separately reproduced by the retained
+.terraform.tfstate.lock.info metadata: it has Terraform's capitalized Version
+field and no state-v4 version. The scanner now treats only that exact lock-info
+basename as strict JSON, retaining every byte/string/secret check. Actual state,
+backup and embedded state still require v4; malformed, empty and duplicate-key
+lock JSON reject. This is format dispatch repair, not an exclusion or state
+rewrite.
+
+Unit-69 reproduced the defects: three methods, one failure and 721 error
+subcases. Unit-70 passed 13 focused methods in 0.267 seconds, covering all
+declared command-bound diagnostic names, rejection boundaries, primary error
+preservation, supervisor producer, existing tracer terminal-wait cases and lock
+metadata scanning. Static-11 lint/strict mypy/integrity passed; format reported
+four layout corrections in isolation.py and test_contract.py. Those exact
+formatting changes were applied without changing assertions or lint rules.
+
+During the third diagnostic-writer edit, Windows reported ERROR_USER_MAPPED_FILE.
+Immediate readback and the complete native diff matched the exact prior blob
+316bf440397c37c176a3ab9ad3708dfc38b3d68b. Under the amended AGENTS.md rule,
+after a two-second backoff and path/scope/authority/precondition checks, the
+first additional identical attempt succeeded; expected-byte readback and full
+native diff passed. The lock owner is unknown. No ACL, process, handle,
+configuration, alternate write path or copy-back workaround was used. This is
+one exercised recovery, not evidence that every possible contention case works.
+
+This retry uses fresh stage offline-retry-3 and a new closed grant
+`client-configured-removal-b2-third-native-v1`, directory label
+`gmi-auth0-client-configured-removal-b2-v1-third-native`. The two former grants,
+evidence directories and frozen execution stages remain unchanged. Only the two
+custody strings change in SuiteContract; the effective AF document still has
+exactly its four numeric corrections. This preparation record precedes third
+grant initialization and native admission.
+
+Unit-71 passed all **14 focused methods in 0.329 seconds, exit 0**, including
+the unchanged closed-profile/three-flag dispatcher. Static-12 passed format,
+unchanged F/I/UP/B023/SIM401/RUF015 lint and strict mypy for all eight Python
+owners; fifteen stage/repository hashes matched. These checks ran against
+stage-56. The subsequent preparation update changes only this README.
+
+The third grant was initialized once with initial-ledger SHA256
+`cb69084b289e7f5c45c3e156d9c18589621f93d1d24de158d8bd8a03924f60af`.
+The existing 1,195-entry qualified bundle and fixed namespace construction
+passed passive requalification. An initial passive caller inherited environment
+variables and failed forbidden_environment_present before any native work;
+the caller was corrected to the already approved env -i HOME/PATH/LANG form.
+The repeat passive check passed without reading values or changing persistent
+environment/configuration. The public runner already uses that minimal form.
+
+Pre-admission native Git and GitHub resolved unchanged B with full identity,
+0/0, 36 registered worktrees, 33 Windows statuses and the same three explicitly
+unverified historical WSL statuses. Only the eleven authorized paths were
+modified; primary was clean, no operation/ref locks, remote feature or PR.
+Fixed v0.9/Release370723421 remained published/latest, not prerelease, no assets.
+The [official bubblewrap advisory](https://github.com/containers/bubblewrap/security/advisories/GHSA-pxhw-h44j-8pfx)
+was reread: 0.11.0 remains affected, with only the previously approved fresh,
+closed setup preconditions accepted. It was not described as patched.
+
+The third full public admission returned **Valid Fail / exit 1** after
+**388.996680 launcher-monotonic seconds**, stopping at B2UP_U_02 with primary
+`b2_normal_plan_refreshed_values`. Finalization completed in 57,305 ms with
+finalization_safe_code=null and no finalization failures. No new native
+diagnostic fault occurred, so this run does not establish the second failure's
+underlying ptrace cause. The earlier source defects remain independently tested.
+
+| Third-run measured scope | Actual retained result |
+| --- | --- |
+| Admitted commands | 97: Q0 probe1, Q2 ten, Q1 ten, LC34, C5C25, B2UP17 |
+| Command completion | All97 complete, actual exits known; B2UP U01 plan=2 and U02 show=0 |
+| Unstarted suffix | B2UP remaining eight commands and all25 B2UH commands; no U03 removal PATCH |
+| Checkpoints | 79 sealed manifests; complete prefix, not the required113 full-suite manifests |
+| Compatibility | Q0/Q2/Q3/four Q4/Q1, LC1–6 and C5C B/N/R/U completed |
+| Observed counts | received44 / TLS20 / TLS failures4 / effects12 / additional0 / reconciliation0 / IPC116 |
+| Count completeness | Stopped-run totals known, unknown_totals empty; this is not completion of the56-request/17-effect graph |
+| Process lifetime | Twelve owned families dead/reaped; all twelve recorded descendant PIDs absent |
+| Physical inventory | 5,215 rows / 142,160,233 bytes excluding manifest; 5,216 regular files / 142,917,347 bytes including it; 1,579 directories, five exact provider-mirror links |
+| Settlement | blocked/quarantined, completion_kind=none; full reservation and conservative capacity retained, no reusable credit |
+| Public output | stdout67 bytes; stderr zero bytes; raw output not published |
+
+Same-evidence readback verified every physical original/copy hash, mode,
+owner, single-link status, source identity, terminal record bindings and
+external completion binding. Run/summary/terminal/external-completion validators
+accepted the **Valid Fail** shape only. All fifteen execution sources remain in
+frozen stage-57. The immutable terminal remains incomplete/blocked/quarantined.
+No M/S commit, merge, push, feature publication, tag or Release occurred.
+
+| Third-run identity | SHA256 |
+| --- | --- |
+| Canonical fifteen-file SourceMap | `7f5bea1e10a2403c28e0435aa4b4e46cd18fdffe743b4bc928571bf230829a82` |
+| Raw stage-57 manifest | `0265676343d63a01308b88bf90f36ea4153a9d7e7c3688979e5bc300e1774f71` |
+| Execution README, 207,167 bytes | `642e620432ba26cb9f742c980e0d257146a4c8d317589bf591af701e042bd6f5` |
+| run.json | `904592d3ab20bdb51db61c59e69b7a73c9d73719d610fd70c05f068181720c20` |
+| summary.json | `0d38df7b2d3d157326f9286e9907862f04c88e697b1b154524de6be56f49943f` |
+| terminal.json | `4d0a7f39ac259428a9988537075e7d2d8ff7e5a2f59902fe642737c65ba2e2bd` |
+| failure.json | `e80baadea82429d258fe40bb51c40d80c61266975dd2ed67e46fab8caffc41a8` |
+| final-evidence.json | `85caa82a6ba6e7e80dfd8ce2acfcda73bdb7587a52b5834da1dc5044e330dbca` |
+| Quarantined ledger | `671956e0287d8d44c264319d1680d4615d77535e2a644c1ff6518d8e8d1d1aa4` |
+
+## G17AG source-supported engine-representation diagnosis and approved amendment
+
+After the third result the user again requested repair and waived full
+regression. Diagnosis found a new exact-contract conflict: generation1/raw
+b2_encryption_config is literal null, but the pinned provider's U plan has
+encryption_key={} in both planned_values and resource_changes.after. The only
+planned-versus-expected resource difference is /values/encryption_key; masks
+remain true, action is update, after_unknown={}, and prior retains the old
+cert-only map. The show-plan original is 18,196 bytes, SHA256
+`43ec126f50606f3921a193d8c0206f0f52acbca4dd88c8f9ea8e2bd6f31255b2`.
+
+Before the amendment, G17AF Section4 required A_U to contain literal null and
+explicitly refused arbitrary null/empty-map equivalence. The third-admission
+validator therefore correctly rejected this plan under that contract. The original G17AG prompt separately
+requires stopping on a new contract conflict beyond its four numeric changes.
+The existing negative empty-map test must not simply be deleted or weakened.
+
+Pinned [SDK v2.40.1 normalizeNullValues](https://github.com/hashicorp/terraform-plugin-sdk/blob/v2.40.1/helper/schema/grpc_provider.go)
+preserves a planned empty collection when the proposed source is null during
+planning; ApplyResourceChange normalizes null/empty collections to the planned
+representation. This supports expecting {} in U's applied state and V's retained
+state, but those later states have **not** been observed because U03 was never
+admitted. The pinned [provider expander](https://github.com/auth0/terraform-provider-auth0/blob/573bb7646fdcd2b4bb19064c36ae5622dfe0e876/internal/auth0/client/expand.go)
+uses GetRawConfig for EncryptionKey and the null-field predicate, so the plan's
+empty map does not change the selected raw-null configuration or authorize an
+explicit-empty configuration case.
+
+The user explicitly approved this exact contract correction and continuation:
+
+- Keep generation1 configuration/plan variable literal null; retain the exact
+  nullable PATCH, typed11-key request without encryption_key, and service/full
+  response null. No explicit-empty, empty-string, null-member or replacement
+  configuration is selected.
+- Require exactly {} for the removed encryption_key in U planned/after and U/V
+  current state; keep U before/prior/previous configured, all prior backups,
+  no V drift/action, exact masks and every unrelated attribute unchanged.
+  This is one fixed engine representation, not acceptance of either null or {}.
+- Rename the closed state label removed_null to removed_empty_map and align only
+  the existing plan/state/origin/record validators, source-based tests and exact
+  corresponding contract paragraphs/identity checks. Response labels remain null.
+- Retain the same nine proof owners, six unchanged fixtures, bounded graph,
+  deadlines, capacities, one scanner, private originals and mandatory hazard
+  exclusions. Targeted tests/static checks and a new distinct full native grant
+  would verify the amended candidate; complete regression remains user-waived.
+
+At that decision checkpoint no amendment, new grant or fourth admission had
+been made. The subsequent explicit approval authorizes only the configuration/
+API versus engine-representation correction described here.
+
+The implementation now requires exactly {} in removed U/V engine values and
+uses the closed removed_empty_map state label. Null engine values, explicit-empty
+configuration, null-member/empty-string/replacement maps, unknowns, extra mutations
+and altered masks reject. Historical configured originals and all hazard origins
+remain required. The nine exact AF substitutions and four original numeric fixes
+are separately enumerated and reverse-validated against the original contract.
+
+Unit-72 reproduced eight failing plan/state subcases across three selected
+methods before the parser repair; the amended contract check passed. Unit-73
+passed eight plan/binary/state/contract methods in 0.351 seconds. Unit-74 passed
+four response/record/complete-worker-chain/interrupted-update methods in 88.777
+seconds. Both complete modeled chains and both partial effect prefixes preserve
+their exact wire, state and custody expectations under the approved correction.
+The unchanged third-run show-plan original also passes the amended JSON validator
+without byte changes or a native command. A first read-only caller used the
+wrong domain-variable key; correcting that caller changed no evidence.
+
+The fourth candidate uses a fresh fifteen-file stage and closed grant
+`client-configured-removal-b2-fourth-native-v1`, directory label
+`gmi-auth0-client-configured-removal-b2-v1-fourth-native`. The earlier three
+grants and execution stages remain immutable and unusable for another admission.
+Full discovery remains **OMITTED BY USER — NOT PASSED** for these repair bytes;
+the earlier 306-test result is not relabeled. This preparation snapshot precedes
+the final focused/static gates, grant initialization and native admission.
+
+Static-13 reported only two formatting layouts; lint, strict typing and source
+integrity passed. After exact literal formatting corrections, static-14 passed
+format, lint, strict mypy and all fifteen source hashes on stage-61. Unit-75
+passed eight plan/binary/state/contract methods in 0.380 seconds; unit-76 passed
+two exact suite-dispatch/source-binding methods in 0.054 seconds. These are
+focused checks, not full discovery. This final preparation record changes only
+README after those checks; grant initialization and fourth native acceptance
+remain pending at this frozen execution snapshot.
+
+## G17AG fourth native result and newly located serial-contract conflict
+
+2026-09-10. The fourth fresh admission completed **Valid Fail / exit 1** in
+**383.568016 launcher-monotonic seconds**. Run
+`run-39c59ab2794368414c622a97` stopped at `B2UP_U_03`, primary
+`b2_changed_state_backup_generation`. Finalization recorded no secondary
+safe code or additional failure and completed in 57,929 ms. This is retained
+complete negative evidence for the stopped prefix, not native proof acceptance.
+
+Before admission, native Git and connector again agreed on B's full identity,
+0/0, 36 registered worktrees/33 Windows statuses, three excepted historical WSL
+statuses unverified, clean actual primary and exactly eleven task modifications.
+The fixed tag and latest Release370723421 remained unchanged; no remote feature
+or open PR existed. Passive qualification rechecked all 1,195 existing bundle
+entries, the four executables, zero parent capabilities, no file capabilities,
+owned non-writable ancestors, twenty-two readonly library targets and the exact
+minimal child environment. The official bubblewrap advisory remained unchanged:
+0.11.0 is affected, accepted only under the checked fresh closed setup conditions.
+No upgrade, standalone native probe, real provider or persistent config change.
+
+Stage-62 was frozen before this admission. Canonical fifteen-source map SHA256:
+`aa3eef6a41f68bfbc4c722939bc6f42e35118fa3a982cc83f5d9ccca2b94ba75`.
+Raw source-manifest SHA256:
+`cbcd7a83eacae5d2006dffc7264dffcff97275a62023e7d3214198aed4ba876f`,
+1,434 bytes. Execution README: 217,568 bytes, SHA256
+`1f9f8b05128a8bcb2688f6b56ba82acfd7e958de611b257d3456c7687681afe4`.
+Same-evidence readback confirmed all fifteen source bytes and the approved
+593ddfb2 effective AF identity before this result-only README addition.
+The other fourteen proof files and effective AF remain execution-identical.
+Earlier three stages and quarantined grants remain frozen, not reused.
+
+The fourth grant was initialized once, empty/unblocked, with initial ledger
+SHA256 `4033fcf2dd4f292892187e105a4dc4b70831e70178d7a2d51a3916582ba79f20`.
+It was admitted once through the same public three-flag entry point.
+
+| Fourth-run measured scope | Actual retained result |
+| --- | --- |
+| Command admissions/completions | 98/98; every actual exit known, no admitted unknown exit |
+| Compatibility | Q0 probe + ten Q2 + ten Q1 + 34 LC + 25 C5C commands; full compatibility prefix completed |
+| New public chain | B10, N5, U3 commands; B plan=2, U plan=2, other admitted new commands=0 |
+| Unstarted suffix | Seven B2UP commands (U04/U05 and all V), all 25 B2UH commands; not_started=true |
+| Public-chain HTTP/effects | Seven responses, three effects: CREATE, nullable PATCH, typed PATCH; final U full Read completed |
+| Whole observed counters | received=47, TLS=21, TLS failures=4, effects=14, additional=0, reconciliation=0, plugin connections=118 |
+| Count disposition | Complete known stopped-run totals; unknown_totals=[]; client-internal attempted/retry/redirect counts still unknown |
+| Checkpoints/summary | 80 sealed manifests, 1,210 artifact metadata rows; not full113/452 acceptance |
+| Owned families | Twelve dead/reaped; all twelve recorded descendant PIDs absent at readback |
+| Physical custody | 5,298 manifest rows / 144,469,468 bytes excluding its 768,835-byte self; 5,299 regular files / 145,238,303 bytes including it; 1,598 directories and five exact mirror links |
+| Settlement | blocked/quarantined, completion_kind=none; no fifth grant/admission or M/S delivery |
+
+Complete physical membership, hashes/bytes, private modes/owners, regular-file
+single links, exact mirror targets, run/summary/terminal/final-manifest/ledger
+bindings and closed failure shapes were verified read-only. All observed totals
+are retained, but the full 154/192/56/17/48/0/792 reservation and conservative
+consumption remain unavailable in quarantine. Reap does not release a failed
+grant. The terminal remains valid_fail/incomplete/blocked/quarantined.
+
+| Fourth-run retained record | SHA256 |
+| --- | --- |
+| run.json | `8522d3ce1d0b4d34598d292a68f3acc9d3a4aeeb9c86b01d3d86bf525dcbaa4a` |
+| summary.json | `38c7c861546cd810eda61d17668a54cf3c9ab5a20d977e2345fc8f2542c4d49e` |
+| terminal.json | `855e23d049a10a23c0bb3790bdfcb753aa419fcd297f68f8588fdec1a901f195` |
+| failure.json | `1686ce07865d58259b6c92a10bd484c62ce27261c85349f27367f53b941bf13c` |
+| final-evidence.json | `43057ea5168a49728f2de655761442616602dd91ae6f1f2c08147ad6dc706d44` |
+| quarantined ledger | `5c35c22d6f98da2d28a4e552791861c3a93b27df3c57f269564742974c59bc9b` |
+| public stdout, 67 bytes | `3904feb3895595f51a93339db301c95ddc4e857e99e6094155eefb2c102a5ff8` |
+| public stderr, zero bytes | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+
+The approved null-versus-empty-map correction passed U's actual plan and current
+state representation: generation1 and the saved variable stayed null, U03
+completed with actual exit0, service revision3/full Read null, and current engine
+encryption exactly {}. V and B2UH were never started; this prefix does not accept
+their future state or hazard results.
+
+The newly isolated conflict is the **serial increment**, not backup corruption.
+B's actual serial was1; N's was2; U's was4. U backup equals S_N byte-for-byte and
+its serial is2. The older S_B backup remains in the original checkpoint history.
+A complete structural before/after comparison differs only at serial and the
+removed encryption_key.cert member; lineage and every other field are unchanged.
+
+| Actual retained state | Bytes / SHA256 |
+| --- | --- |
+| S_B, serial1 | 5,810 / `e2a8482ae24a9d73a2fbc76200e41a4d5e36aaa09f78022833a4766b6918d442` |
+| S_N and U backup, serial2 | 5,806 / `623e428ac594d01ab5f560e542ef52a3caa54d40f7c0f750f64d1180b9f49b10` |
+| S_U, serial4, encryption {} | 4,688 / `f40217c699bb8db6f23e7565c91b3a11940f67f99ed980a7f93ee6e87b593900` |
+
+Pinned Terraform1.15.9 source explains why one managed update can cause two
+serial increments. [Managed resource execution](https://github.com/hashicorp/terraform/blob/v1.15.9/internal/terraform/node_resource_apply_instance.go)
+calls updateStateHook after apply; [StateHook](https://github.com/hashicorp/terraform/blob/v1.15.9/internal/backend/local/hook_state.go)
+calls WriteState, and [local apply](https://github.com/hashicorp/terraform/blob/v1.15.9/internal/backend/local/backend_apply.go)
+later calls WriteAndPersist for final state. The
+[filesystem manager](https://github.com/hashicorp/terraform/blob/v1.15.9/internal/states/statemgr/filesystem.go)
+increments on each write differing from its read snapshot and keeps one original
+backup for that manager. The two-write explanation is a source-grounded inference
+consistent with the actual 2->4 result; no intermediate serial3 bytes or private
+TRACE content were claimed observed.
+
+Current AF Section6 requires U serial s+2 relative to B, and both the shared
+transition call and new N/U assertion require previous+1. Those assumptions
+correctly reject this observed U under the still-frozen contract. The prior
+approval amended engine representation only; it did not authorize a new serial
+contract or another native admission.
+
+The concrete proposed correction is confined to B2U U: require exactly N+2
+(equivalently B+3), preserving exact S_N backup, stable lineage, sole encryption
+attribute change, N+1, V byte identity, every old B2 rule and all hazard checks.
+Align only the corresponding AF paragraph/provenance and exact amendment
+identity, the existing B2U transition branch and its tests/modeled state serials.
+Do not accept arbitrary positive increments or weaken the shared old transition
+rule. Targeted/static verification and one new distinct complete native admission
+would be required; full discovery remains user-waived, **NOT PASSED**.
+At that failed-run checkpoint, the serial correction and fifth admission were
+proposed and unapproved; only README had changed after execution.
+
+## G17AG approved serial amendment and fifth-admission preparation
+
+The user then explicitly approved the precise U serial correction, targeted
+verification and one fifth fresh full native admission, continuing to waive
+complete regression. This later approval supersedes only the pending direction
+above; it does not accept the fourth failed run or any unexecuted suffix.
+
+The AF amendment is one literal paragraph substitution: U serial is exactly
+S_N+2 (S_B+3), with exact S_N backup, stable lineage and no unrelated attributes.
+It retains N+1, unchanged V state/backup and every old B2 transition rule. The
+single new correction is separately enumerated from four numeric and nine
+engine substitutions; forward/reverse reconstruction binds original and final
+Git blobs/SHA256. No source owner, fixture, request/effect, grant capacity,
+timeout, scanner origin or hazard exclusion changes.
+
+The existing B2U transition function handles only U's two-write increment.
+It still rejects unchanged state with a changed serial, malformed state,
+changed lineage, inexact backup and any increment other than exactly two.
+N/other commands continue through the unchanged shared B2 transition. Tests
+retain all old assertions and now explicitly reject U+0/+1/+3, N+0/+2/+3,
+altered lineage and even whitespace-different backups. The old shared function
+still rejects U+2. Modeled B/N/U/V serials are aligned with the native 1/2/4/4
+sequence; that last V value remains a modeled expectation before native V.
+
+Unit-77 first reproduced the old b2_changed_state_backup_generation rejection;
+the exact amended-contract test passed. Unit-78 passed four state/contract
+methods in 0.038 seconds. Unit-79 passed ten methods in 94.597 seconds, including
+both complete worker/parent chains, interrupted nullable/typed prefixes, closed
+records/responses and exact dispatch/source binding. Unit-80 passed twelve
+plan/binary/state/contract/record/response/dispatch methods in 0.462 seconds.
+The fourth-run original U state and backup also passed the amended transition
+read-only without evidence changes, native commands or relabeling that grant.
+
+Static-15 reported only test formatting differences; lint, strict mypy and
+source integrity passed. After literal formatting corrections, static-16 passed
+format, lint, strict typing and all fifteen source hashes on stage-66. The
+execution preparation README is the only subsequent source change.
+
+One formatting write to tests/test_contract.py hit confirmed Windows
+ERROR_USER_MAPPED_FILE. Immediate readback proved exact pre-write bytes
+(SHA256 ec9df9e9af73b0943c5a2f9a22dfc9ce52235cfb52de91efd3029f900f91a5c3;
+Git blob bcd4fbb05971018c7c296b50d3316c9fc647d19f). A first diff comparison used
+default versus patience algorithms and differed only in hunk alignment; full
+patience diff and blob/byte comparison confirmed the unchanged file. Under the
+approved AGENTS recovery rule, one identical extra attempt after two seconds
+succeeded with expected-byte readback/full diff. No third write attempt, ACL,
+process termination, alternate target or configuration workaround was used;
+the mapped-file owner remains unknown.
+
+The fifth candidate uses a fresh fifteen-file stage, closed grant
+`client-configured-removal-b2-fifth-native-v1` and directory label
+`gmi-auth0-client-configured-removal-b2-v1-fifth-native`. All four earlier
+execution stages and quarantined grants remain frozen and unusable for another
+admission. Final authority/platform qualification, grant creation and fifth
+native acceptance remain pending at this execution-preparation snapshot.
+Full discovery is **OMITTED BY USER — NOT PASSED** for this amendment; historical
+305/306-method full passes are not current-byte acceptance.
+
+## G17AG fifth native acceptance and same-evidence readback
+
+2026-09-10. The fifth expressly approved fresh grant completed
+**proof_complete_hazards_excluded / public exit 0 / launcher exit 0** in
+**572.312762 monotonic launcher seconds**. Run
+`run-20cee3333042ec6d3d2d58ca` used
+`client-configured-removal-b2-fifth-native-v1` exactly once. Complete canonical
+scanning, closed publication and external settlement passed within the original
+shared 120-second finalization bound. No new native, standalone compatibility
+run, timeout restart, source edit or evidence mutation was used in readback.
+This supersedes the fifth preparation's pending status only. The earlier four
+results remain failed and their grants remain quarantined.
+
+Fresh qualification confirmed the existing 1195-entry Linux bundle, fixed
+readonly setup, source/ancestor ownership, zero effective/permitted/ambient
+capabilities, 22 runtime mounts and unchanged binaries. Terraform1.15.9,
+provider1.56.0, Python3.13.15, cryptography50.0.1 and bubblewrap0.11.0 were used.
+The advisory was reread: 0.11.0 remains affected and is not represented as
+patched or generally safe. No installation, upgrade, live provider, credential
+access, extra qualification probe or persistent host configuration change ran.
+Native Git and connector still resolved B; 36 worktrees/33 Windows statuses
+were checked, with only three explicitly excepted historical WSL statuses
+unverified. The initialized empty/unblocked ledger SHA256 was
+`e6e4acacee36848c499c4f8150852d0c07cd6a453b3bcaf83ae5e1efa5cfe9e6`.
+
+| Fifth-run measured scope | Actual accepted result |
+| --- | --- |
+| Complete selected flow | Q0 peer/Q0, Q3, four Q4 controls, Q2, Q1, LC1–6, one C5C, B2UP, B2UH |
+| Command admissions | 130: Q0 probe1 + Terraform Q2 10/Q1 10/LC34/C5C25/B2UP25/B2UH25 |
+| Exits | All130 completed, known, exact expected exits; zero admitted unknown or unstarted suffix |
+| Each B/N/U/V chain | 25 commands,26 checkpoints,8 responses,3 effects; two immutable epochs0/0/1/1 |
+| B/N/U/V exit vectors | B=0,0,0,0,0,2,0,0,0,0; N=0,0,0,0,0; U=2,0,0,0,0; V=0,0,0,0,0 |
+| B2UP | normal_complete, candidate_admissible, omission pass |
+| B2UH | hazard_control_complete, forbidden, omission fail, control pass |
+| Whole counters: received/TLS/failed-TLS/effects/additional/reconciliation/IPC | 56/27/4/17/0/0/157 |
+| New pair HTTP/TLS/effects | 16/10/6; compatibility HTTP/TLS/failed-TLS/effects=40/17/4/11 |
+| Sealed evidence | 113 manifests,452 producer windows,8100 artifact binding rows,7576 non-null copy references |
+| Copy metadata | 177164656 aggregate declared bytes; every regular-copy byte count/hash checked |
+| Physical evidence including final manifest | 7434 regular files,209137215 bytes,2215 directories,6 exact authenticated mirror links |
+| Final manifest excludes itself | 7433 rows,208063418 bytes; manifest itself1073797 bytes |
+| Summary and node budgets | 1700 artifact rows; run1761/summary41770/combined43531/nonartifact14631 nodes |
+| Termination | All13 owned families dead/reaped; all13 recorded descendant PIDs absent |
+| Final settlement | verified_complete, hazards_excluded, unblocked; no pending ledger or failure/failure-finalization record |
+
+Both chains actually persisted B/N/U/V serials **1/2/4/4**, service revisions
+1/1/3/3 and the exact N backup at U/V. B has no backup. N's backup is exact B.
+U's backup is exact N; the overwritten B backup remains in authenticated old
+checkpoints. V preserves U state and N backup byte-for-byte. Raw U/V generation
+is exactly null+LF, with predecessor generation SHA256 and registry/seal chain;
+engine U/V encryption is exactly {}, labeled removed_empty_map. This proves
+the narrowly amended contract, not explicit-empty configuration acceptance.
+Eight original applied states were reparsed with the frozen state/private/mask
+and exact-transition validators. Sixteen original request/response observations
+were reconciled against all six durable effect receipts: CREATE, exact nullable
+PATCH and exact eleven-field typed PATCH followed by fresh Read. Their
+semantic-change vector is true/true/false. Signing stays public and responses
+remain the exact19-field public/null projection.
+
+| Case | B state SHA256 | N state SHA256 / U,V backup | U,V state SHA256 |
+| --- | --- | --- | --- |
+| B2UP | `7278ba399059c0f49427d54044eac081aefaa86087d9af93d503898d4bf263a2` | `a9f8e8daf11fcc21c678d325ccbac4245c4bd6db5f333567550f7579b8f46159` | `3de5aec5ed2af2c142261f576c09182c0211dcb3685eb8a6ae05757a343ac54d` |
+| B2UH | `e6760a04b5440bc3cfa7c68bbc9bb9ac5867e4fdb1878a360f77c02d111bf5be` | `e5ae5df8b2a31eae105188cf9b663b151c3e3f45b651ec6ec2c71ba5c3f2a652` | `7d0b8ca065ec2dc71276f94b68b79abc125588d2a6a3824a7e23caca4d37b98b` |
+
+All **2270** findings are expected HE, confined to B2UH: B193/N587/U745/V745.
+Origins are configuration50, plan_variable206, plan_value438, exact_copy1065,
+state156, service_effect36, wire_request54, plan_previous239 and backup26.
+Original/copy hashes, occurrence spans and origin bindings validate. Current
+removal retains detectable historical HE; V's historical findings do not mean
+HE remains in new V state. No T/G, foreign secret or unexpected HE finding is
+accepted. Dangerous configured-material operations remain excluded.
+
+Observed total counters are complete and unknown_totals is empty. Client-
+internal attempted/retry/redirect fields remain null/not_observed_by_design;
+server counts cannot prove those unobserved quantities. Outstanding reserved
+fields are all zero and conservative_consumption equals 56/27/4/17/0/0/157.
+Immutable completion.reserved still records the original
+154/192/56/17/48/0/792 admission vector. The immutable terminal's settlement
+remains pending by its publication-DAG contract; the later external ledger is
+verified_complete. It was not rewritten to forge a circular final binding.
+
+| Fifth-run retained identity | SHA256 |
+| --- | --- |
+| run.json | `45506e10897d04689fa9230931a7022aa3fea73eda1c3eb6f2f71722115363b7` |
+| summary.json / public stdout | `1ab088ad053f513a4e3ee875ecf029452d05181967e6550827c9b4a467d2e227` |
+| terminal.json | `b17fabbb80e444a0c652eb4fe38467055af994d0a33c94b80886424a2b62c5fc` |
+| final-evidence.json | `338650d4a2a47a62c13b1a8c3adce8a3f663d8f45a146401ba546e819fe6403b` |
+| Settled external ledger | `82882d208c2cec91ca9f15234fcf7612c1753ead13d25ecd257711d23e64d055` |
+| Canonical fifteen-file SourceMap | `312640b21809de2a24881cd3227a52729c5c6fd5326e0f24fd5dcda12599589b` |
+| Raw stage-67 source manifest | `38d581a4561b832c2cd07b3df282709eb15e76773c8b787ce9c25fd5dd8112af` |
+
+The execution-time README is229540 bytes,
+SHA256 `cfcbe041063b8f4456355dd22c0ce3cb894fe8b6b0d844cd48d3212d555ed834`.
+This result-only README has a separate post-result identity reported by Git
+delivery; all other14 proof files and the effective AF contract retain exactly
+the accepted execution bytes. All five execution stages remain frozen.
+The first four ledger hashes remain unchanged, blocked/quarantined with full
+non-reusable reservations. Retention stays with Josh-Gamer under the approved
+seven-days-after-independent-review custody; no deletion or upload occurred.
+
+| Fifth executed source | Bytes | SHA256 |
+| --- | --- | --- |
+| README.md | 229540 | `cfcbe041063b8f4456355dd22c0ce3cb894fe8b6b0d844cd48d3212d555ed834` |
+| artifact_scan.py | 262343 | `5c0d9206b2b6ac0ace3fa4b5dbfbe8867b26725efc07f655df339df3cc771770` |
+| cases/client_key_material/.terraform.lock.hcl | 327 | `43a9edcfae55a7061ac2c37ceb4102a117d00c65f93c2c9f58d486c8722d9fa8` |
+| cases/client_key_material/main.tf | 1416 | `4f6eeb990f956cc9dab12eeff629149bf282e9a1758567f155b029c4e1c821f0` |
+| cases/credential_lifecycle/.terraform.lock.hcl | 327 | `43a9edcfae55a7061ac2c37ceb4102a117d00c65f93c2c9f58d486c8722d9fa8` |
+| cases/credential_lifecycle/main.tf | 1268 | `5db2e4013379b298a2a82d1bd7c6ee8092d0f305afe7b0209a5e4f4686314d52` |
+| cases/fresh_basic/.terraform.lock.hcl | 327 | `43a9edcfae55a7061ac2c37ceb4102a117d00c65f93c2c9f58d486c8722d9fa8` |
+| cases/fresh_basic/main.tf | 1058 | `733efbd1b59baa3a224e7e1787684bf403d2e6364630b3baef2e21e0693f15ff` |
+| contract.py | 321746 | `5b5b21a98233900b8b949eaf7e6916c01efb7cf37f0fcee287aaa30d55de97bf` |
+| isolation.py | 75372 | `bc2524c2e4d5113f5dc88408aef22b439150995d4c0b435f7799699ba4eedd89` |
+| run_proof.py | 234326 | `447a23ca7fa9f72df1b1881917bae018df26cc5e7217c2ff20f2231b0db48aca` |
+| synthetic_api.py | 56861 | `1e365d74e48ea0ca2cbe121848f83ed21a409ff0819463d3a5bb8b0ba6670a5e` |
+| tests/test_artifact_scan.py | 288415 | `7875b285cdadde39ea6e799216c4c82ea3050d04d2f16266f70c5e071e5087cf` |
+| tests/test_contract.py | 719739 | `811cd2ca5ddd80bd62d8f72ea0a28e184380c92bb284320660cf920a462cc0f0` |
+| worker.py | 89671 | `db8f9248300e37270ab4a341d58270bc45ea2b19354ffb842d31b7c7b8688d90` |
+
+Current amendment acceptance is unit-79's ten methods (including both complete
+worker/parent chains and interrupted-update matrix), unit-80's twelve focused
+methods, static-16 and this full native plus same-evidence readback. Full
+discovery/regression is **OMITTED BY USER — NOT PASSED** for the amended bytes.
+Historical full64/full68 passes remain historical; mandatory old/new physical
+scale models and earlier development failures retain their recorded provenance.
+No extra full regression was run after the user's waiver.
+
+The additional read-only statistics helper initially failed on list-versus-map,
+directory-versus-regular-file, transition-argument order and baseline-document
+shape assumptions. Corrected read-only calls passed against the same originals;
+these were reporting-helper failures, not new native failures or changes to
+accepted code/evidence. Final native source hashes, every physical regular-file
+hash, record DAG and external-ledger hash were rechecked without mutation.
+
+Bounded configured-to-null proof is complete with B2UH hazards excluded.
+Independent G17AG post-delivery closure/readiness review remains pending.
+Full B2, P2, full L3/L4, real Auth0 and hosted product gates remain open as
+specified by the complete register and roadmap below.
+
+## G17AG delivery and omitted gates
+
+The selected path is direct fast-forward B -> M -> S, conditional on every
+mandatory gate passing. M includes the eleven material paths authorized above;
+S changes only PROJECT_HANDOFF.md and docs/history/milestone_history.md after
+M's first main-only push/readback. M's sole parent must be B; S's sole parent
+must be actual M. Both pushes use only
+`git push --no-follow-tags origin refs/heads/main:refs/heads/main`.
+Actual M/S identities belong to the status records and final Git readback;
+no success is inferred from implementation, test progress or a candidate freeze.
+
+Product backend/full pytest/CLI, frontend/WebExtension/build, real PostgreSQL/
+Alembic, Windows G17Y, real browser/200%/native-download, live provider/hosted
+acceptance and Gate2 are **OMITTED — NOT PASSED**. Unchanged Git blobs/modes
+protect product scope. Historical policy-blocked activities remain
+**BLOCKED — NOT PASSED** and are not replayed or counted as acceptance.
+No omitted product gate substitutes for mandatory proof/security checks.
+
+The fixed v0.9 annotated tag remains
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled to
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`.
+Release370723421 remains `v0.9 — Provider-Neutral Game Research`,
+published, not prerelease, latest, with zero custom assets. Tag object identity,
+not target_commitish, determines its target. No feature push, PR, tag, Release,
+asset, successor phase or successor prompt is part of this slice.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## G17AG preserved product and foundations
+
+The shipped application remains filesystem-backed **30 FastAPI operations and
+30 health capabilities**, local FastAPI/React/CLI, optional unpacked loopback
+Chrome/Edge extension, browser-local Manual Intake draft, Automatic Report
+History and separate Project Records. G17AG adds no authentication, BFF/Cookie,
+PG report/project composition, source runtime or hosted deployment.
+
+Accepted but uncomposed AuthDB-1/2A/2B/3A/3B/3C, SessionSvc-1/2A/2B/3A/3B/3C,
+OIDC Runtime1/2A/2B (including G17N.1)/3/4A/4B, G17U profile, G17W Action,
+G17Y offline scaffold, P0-BB/F1/F2 and G17Z/AA/AB/AC/AD/AE foundations remain
+accepted within their own scopes; none is reset. Only the proof compatibility
+and offline acceptance explicitly listed in the G17AG results are rerun.
+Inherited DB head is `g16v0011`, eleven linear revisions from g16b0001, six business tables,69 columns,
+31 indexes,25 policies,13 functions,27 ACL groups,11 auth EXECUTE signatures,
+eight capability roles,five login classes,four Session families,28 authentication
+root exports/five equality owners. This is preserved authority, not a DB check.
+
+[G17T](../../docs/phase_6g_g17t_auth0_provider_profile_and_hosted_authentication_composition_contract_freeze.md) P1/A1/C1/T1/I1/S1/L1/M5/D2 remain: thin Auth0 profile, fixed
+authorization decoration, signed Action attestation, three isolated tenants,
+permanent production custom-domain issuer, quiesced single-secret rotation,
+mandatory local/optional provider logout, hybrid IaC/explicit exceptions and
+non-circular sequencing. No actual tenant/domain/region/plan is invented.
+
+Issuer+subject binds identity; email remains contact/collision snapshot, never
+autolink/merge. Preserve gmi_verified_email_v1, IDNA17.0.0/idna>=3.19,<3.20,
+casefold(NFC(local)) without second NFC; signup never silently signs in and
+sign-in never creates an account. Same-K2 nonce/exact replay stays bounded,
+without persistent secret replay capsule or zero-factory-call claim. Provider/
+model work remains outside DB transactions. Ordinary code exchange permits at
+most one token POST, no automatic retry or second-secret fallback.
+
+Pre-auth UoW rolls back/closes. AuthDB-2 exact success/unavailable commits/closes,
+but unavailable publishes no credential; malformed results roll back. Runtime3
+keeps each operation's own transaction contract. Credential publication requires
+definite successful commit **and** clean close. Preparation cannot weaken this.
+
+A1 keeps fixed connection, signup-only screen_hint=signup/prompt=login, eight
+standard fixed authorization pairs, openid email and code/S256. C1 is exactly
+v=int1, configured connection_id, strategy=auth0, password_method_present=exact
+true; preserve missing/malformed/policy/non-bool taxonomy. Action checks predicates
+before its sole claim effect; pwd proves neither fresh password nor MFA. No
+custom/default audience, UserInfo/refresh flow, JWT in SPA, arbitrary caller query,
+Action network/npm/secret/metadata/linking/logging/redirect effects. Local logout
+is mandatory; provider logout, raw ID-token/sid and back-channel logout stay gated.
+
+## G17AG complete remaining-responsibility register
+
+[G17AD Sections10–12](../../docs/phase_6g_g17ad_auth0_b2_client_key_material_persistence_exact_contract_freeze.md) and [G17AB Sections11–13](../../docs/phase_6g_g17ab_auth0_c5_secret_response_variant_exact_contract_freeze.md) retain the complete
+wider authority. This current register updates only the supplied conditional
+G17AF review, its four cardinality corrections, and the G17AG two-chain candidate.
+Implementation is not native or independent acceptance; actual results above
+control the current disposition. M=Minimum,
+P=Preferred, X=Post-v1.0/separately gated. M proof means accepted admitted paths
+or explicit forbidden-path disposition, never admission of a synthetic hazard.
+All34 rows additionally require complete ALL originals, observation/detector
+controls and independent surface review for full L3.
+
+| ID | Current issue / authority / hard dependency | Required next evidence or disposition; parallel / blocking gate |
+| --- | --- | --- |
+| A1 | Static-token bounded portion accepted; Master/P0-BB, fixed api_token; M | Preserve exclusion per new operation/source, no other-auth inference; shared proof design / L3 |
+| A2 | Credential acquisition remains; Master SDK/OAuth2, principal/token graph; M disposition | Freeze acquisition/refresh/retry/Basic probe/artifacts then engine evidence; source design / L3,L4 |
+| B1 | Fresh client bounded portion accepted; Master/P0-BB, CREATE/full Read; M | Preserve current exclusion, operation-specific expansion evidence; compatibility / L3 |
+| B2 | G17AE five chains accepted by supplied bounded review; G17AG implements the approved configured-to-null pair; actual native disposition above, independent G17AG review pending; M disposition | Retain nonempty -> {}, empty-string/null-member combinations, replacement, PKCS7/shape and necessary map/list combinations and hazards. Configured-to-null or five historical chains never full B2; source design / native,L3 |
+| C1 | Fresh write-only bounded portion accepted; Master/P0-BB, positive marker; M | Preserve initial omission/current+history scope; compatibility / L3 |
+| C2 | Marker advance accepted only G17AA LC5; Master/G17Z/AA; M | One SECRET2/no METHOD, read/update/current/backup; real S1 separate; compatibility / L3 |
+| C3 | Same-marker behavior accepted G17AA LC2/3; M | No LC3 apply, immutable state/input/narrow drift; value D not remote equality; compatibility / L3 |
+| C4 | Marked refresh accepted G17AA LC4/6; M | GET-only saved-plan/prior/current/backup, no real refresh permission; compatibility / L3 |
+| C5 | G17AC fixed four strategies accepted; G17AB/AC; M | Preserve source-bound strategy/position evidence, mixed-position combinations still excluded; shared-owner maintenance / L3 |
+| C6 | Ordinary-secret guard retained, diagnostic hazard remains; Master schema; M disposition | Complete bounded unsafe-path artifacts/exclusion, never normal secret success; source design / L3 |
+| D1 | Import with marker remains; Master import graph; M disposition | Actual intermediate import/marker/read state, not configuration intent alone; separate P1 / L3 |
+| D2 | No-marker import remains; Master ordinary flatten; M disposition | Intermediate/terminal hazard detection and forbidden disposition; separate P1 / L3 |
+| D3 | Legacy ordinary-secret transition remains; Master, genuine seeded history; M disposition | Real engine transition/history, no purge; B2 encryption removal does not close D3; D design / L3 |
+| D4 | Broader old-only history remains; Master/G17AA/AE, originals; M | Old/new/simultaneous state/backup/plan and lifetimes per operation; scanner design / L3 |
+| D5 | Credentials Delete remains; Master/provider method reset; M disposition | Exact requests/effects/state/errors, distinguish revoke-only; no destroy cleanup; separate P1 / L3,L4 |
+| E1 | Single-client data source remains; Master schema/hide default; M disposition | Every returned field/current/plan and true/false/omitted flag, admit or exclude; source design / L3 |
+| E2 | Multiple-client/pagination remains; Master exact pages; M disposition | Nested records/pages/token graph/finite counts and ALL; source design / L3 |
+| E3 | Connection data source remains; Master nested secrets/enabled clients; M disposition | Hide/skip defaults, actual option fields and pagination; source design / L3 |
+| F1 | Broader pre-wire failures remain; Master accepted bounded F1; M disposition | Finite owned faults/no-effect/capture, no invented observer prerequisite; design / L3 |
+| F2 | Broader commit+response loss/stall remains; Master durable effects; M disposition | Actual effects/partial state/logs/lifetime/quarantine; not selected here; capture design / L3 |
+| F3 | Partial/malformed/truncated/error update remains; Master fixed error graph; M disposition | Retain known effects and complete negative versus Invalid; source design / L3 |
+| F4 | Retry/429/reset/timeouts remain; Master pinned layered SDK; M disposition | Exact retries/unknowns/ceilings/originals, no portable B2/C5 exception; source design / L3 |
+| F5 | Nonretryable/404 remains; Master read/error branches; M disposition | Actual state removal versus retention/error, route-specific disposition; design / L3 |
+| F6 | Redirect/header/egress remains; Master owned targets only; M disposition | Bounded hops/header evidence, no uncontrolled endpoint; design / L3,L4 |
+| F7 | Sleep/capture/lifetime failure remains; Master owned-family contract; M disposition | Timed capture/stop/drain/reap/conservative unknown evidence; design / L3 |
+| G1 | Format coverage accepted only tested operations; Master/Scanner/AA/AC/AE; M | Each new binary/protobuf/msgpack/private/current/history format with controls; scanner work / L3 |
+| G2 | HTTP-backend persistence failure remains; Master P2/TF-STATE; M disposition | Actual engine/task-owned HTTPS backend and errored.tfstate, not handwritten spill; after capture / P2,L3 |
+| G3 | Unwritable spill/EmergencyDumpState remains; Master P2; M disposition | Actual terminal dump/failure originals and conservative settlement; P2 design / L3 |
+| G4 | Temp/cache/ordinary/unexpected retention remains operation-bound; Master ALL; M | Every original/copy/optional absence/limit, unknown binary Invalid; scanner design / L3 |
+| G5 | Real resource/backend/credential custody remains; Master L4/G17X; M | Separate credential/live approval, physical custody/permissions/resource evidence; custody design / L4,W4 |
+| H1 | Positives bounded to accepted corpus; Master Scanner; M | Every new format/detector/origin and physical duplicate gets a positive control; detector design / L3 |
+| H2 | Negatives bounded to accepted corpus; Master Scanner; M | Public cert negatives/complete grammar, no redaction/unknown shortcut; detector design / L3 |
+| H3 | Old/new/simultaneous operation-bound; Master AA/AC/AE; M | Every channel/copy/history and expected+unexpected identical bytes; detector design / L3 |
+| H4 | Missing/malformed/limits/lifetime bounded; Master ALL; M | Tamper/truncate/deadline/sequence/termination and closed failure records; shared controls / L3 |
+
+Strict-P0 client observation is not a hidden prerequisite of the explicitly
+selected black-box profile; stronger attempted/retry/client-stage claims remain
+blocked. Full L3 still needs all applicable34 dispositions, accepted admissible
+paths, hazard exclusions and surface review. L4 is independent, neither closed
+nor a circular prerequisite to synthetic L3. P2's HTTP model proves no actual
+S3/SSE-KMS/IAM/STS/use_lockfile custody, and authorizes no state-push/recovery replay.
+
+| Broader owner/current issue | Authority / dependency / tier | Next evidence / parallel path / blocking gate |
+| --- | --- | --- |
+| Proof maintenance and historical failures | Master/G17Z/AB/AD/README; same-source bounds; M | Retain LC/C5/B2 accepted corrections, three C5/nine B2 source/grant identities, negative/unknown causes, all247 semantics and complete scale. New native needs new custody/platform/grant; shared design / L3 |
+| Platform, custody and retention | README/Master/current advisory; exact bundle/topology; M | Affected0.11.0 not patched; fresh qualification or separately approved repin, actual private custody and authorized retention decision. Old evidence unread/untouched, no automatic cleanup / native,L4,W4 |
+| W3 business/account/team/legal/billing | G15/G16H/G17T/V; authorized owners; M | Three environment owners, adoption/exit, CN-HK-global-English reachability, region/residency/plan/entitlements/cost/readback; independent design / W4,W8 |
+| Tenant/domain/security settings | G17T T1/I1/V; W3/DNS/plan; M | Permanent production issuer/custom domain, origins/callback/claim namespace, actual app/connection/enabled-client IDs, RS256/Basic/PKCE/no audience, lifetimes/SSO/password/attack/Flexible Identifiers/OTP/reset, rollover/unknown-kid/outage / W4–W8 |
+| Resend whole-object exception/email/DNS | G17X/V; explicit exception/account/domain/custody; M | Whole object one external owner, SPF/DKIM/DMARC, From/Reply-To, English OTP/reset, quotas/bounce/complaint/suppression/outage/readback; no silent provider/SMTP/Action fallback; with W3 / W4–W8 |
+| Backend/secret manager/custody/principals | G17X/G16A; account/vendor/region/key/access; M | S3+SSE-KMS+native use_lockfile leading candidate only; TLS/encryption/locking/restore, one object/owner, per-environment least privilege, no cross-environment remote-state; design / L4,W4,recovery |
+| S1 login/provisioning/lifecycle separation | G17T S1/X/H; distinct scope/audience/keys; M | Eight-minute attempt quiesce/drain, propagation/canary/rollback, normalizer/mutation epoch/emergency removal/cross-worker key consistency; no second-secret fallback; design / L4,W7,W8,BFF |
+| Action artifact/deploy/ordered binding | G17W/V/X; reviewed bytes/runtime/version/resources; M | Body/renderer accepted, deploy unstarted. Whole ordered binding one owner, exact hash/readback/drift/rollback. Action ID not version pin; bound redeploy changes flow, rollback reviewed bytes/readback; offline review / W4–W7 |
+| W4/W5/W6/W7/6a/W8 | G17V/T/X; W3/real custody/config; M | Configure -> readback -> harness -> provider-only dev/pre-BFF staging6a -> production zero-user permanent issuer/domain/region/plan readiness. 6a needs no BFF / W8 before BFF freeze |
+| Separate BFF freeze/runtime | G17T/V/H; W8 first; M | Unapproved/unstarted; disabled/auth0, no-I/O disabled, immutable lifespan/four Session families, origin/initiation/callback/abuse/transaction Cookie; then runtime3->4, terminal clear, commit+close publication, CSRF/same-origin/cache/redirect/error/session/logout/rotation/revoke/rate/health/outage. No selected39/39 count / 6b,Pre-Gate2 |
+| React/browser6b | G15/H/future BFF; stable browser contract; M | Verification/bootstrap/expiry/network/CSRF/recovery, no persistent token/account oracle, local vs provider SSO/session controls, export/delete grace comprehension; Chrome/Edge/keyboard/focus/screen-reader/real200%/native download / 6b,Gates2–3 |
+| AuthDB-4/events/audit/quota | G16J/H/A; authentic events/separate lifecycle M2M; M | Receipt/dedupe/replay/out-of-order/block/unblock/delete/export, cross-domain idempotency/partial-effect recovery, minimized audit/usage cost; provider/model outside DB; with data / Pre-Gate2,Gate3 |
+| Operator MFA/step-up/recovery/breaker | G16H/G15; enrollment/security owner; M | Fresh step-up/recovery, no public admin signup/impersonation/routine private browsing; registration breaker/access/audit/retention/purge/quota / hosted security,Gate3 |
+| Account lifecycle/deletion | G16H/A/AuthDB-4; provider/account/data owners; M | Request/30-day grace/cancel/revoke/finalize/tombstone/reregistration, partial/out-of-order recovery; with data / Gates2–3 |
+| PG History/Project Records | G16A/G15/G12.1–12.5; owner schema/repos/UoW/RLS; M | Canonical Markdown+JSON BYTEA bytes/hash/count/media/schema; JSONB projection only, per-user latestfive, immutable lineage/v1 read/v2 save/exact-scope regeneration, atomic publication/retention; with lifecycle / migration,Pre-Gate2 |
+| Decision continuity and cross-user data | G16A/current metadata-only records; canonical owner; M | Bounded decisions/concurrency/read/download/delete/regenerate/export, no raw uploads/reviews/provider/model payload retention, immutable download parity / Gate3 |
+| Filesystem migration/cutover | G16A; owner mapping/canonical publication; M | Inventory/plan/stage/verify/activate/cutover, backup-before-import/copy-first/stable IDs/bytes/hash/lineage/idempotency/quarantine, no invented fields/in-place v1 rewrite, read-only legacy/no indefinite dual-write, rehearsed rollback/retain first accepted source / cutover,Gate3 |
+| Cross-domain export/delete | G16A/H; each AuthDB/data/artifact/Auth0 owner; M | Scope/completeness/status/expiry/partial recovery and backup-retention disclosure, no secure erase; browser draft never silently syncs; converge owners / Gates2–3 |
+| OpenCritic first conditional source | G15; method/legal-commercial/identity/platform/edition/entitlement; M candidate | Bounded attributed model-visible fields/versioned evidence, retention/export/delete/cost/quota/exit/partial/offline and approved live; no default full text/substitution; independent method/legal / source,Pre-Gate2 |
+| IsThereAnyDeal second conditional source | G15; own method/legal/identity/sequence; P (M only explicitly accepted scope) | Country-scoped prices/history not sales, own attribution/retention/cost/quota/export/delete/partial/offline/live evidence; no fallback / source,Preferred |
+| Gamalytic third conditional source | G15; own method/legal/identity/sequence; P | Attributed estimates not official sales/revenue, platform/edition/method caveats and bounded fields/retention/cost/quota/export/delete/partial/offline/live / source,Preferred |
+| Hosting/security/observability | G15/G16A/H; host/region/managed PG/budget; M | Pools/roles/secrets/domain/TLS/Host-CORS/proxy/egress, redacted telemetry/alerts/abuse/quota/audit, queue only if selected; independent design / Pre-Gate2,Gate3 |
+| Backup/PITR/restore/recovery | G16A/G15; host/store/canonical artifacts; M | Portable export/isolated restore/exact-byte hash parity, RPO/RTO/drills/incident/runbook/exit; security/rotation/restore never downgraded / Gate3 |
+| Extension and existing compatibility | G15/G12/current runtime; each affected owner; M current/P hosted/X store | Loopback unpacked/hosted/store are distinct; preserve browser-assisted families, pairing/session/permissions/update/support/native download. Preserve seven report families/explicit selection/no source-truth winner, history/reopen/download/delete/regeneration/lineage and Custom Preview-before-Run/Structured Review / Gates2–3 |
+| Maintenance and verification limits | AGENTS/bounded execution/jsdom; approved scope; M | Preserve Vite advisory without invented CVE, jsdom/Browserslist/warning/CSS/performance limits, serial heavy top-level suites with internal configs unchanged; distinguish policy/OS206/stdin/environment/test failures and absent/empty. Old roots untouched / applicable gates |
+
+No other line starts here. A database-slice question is not implementation
+approval. Independent data/lifecycle, source-method/legal, W3 and hosted design
+can proceed only in separately approved scopes; export/delete waits for owners.
+
+## G17AG v1.0 tiers, dependencies, gates and inherited estimates
+
+Target: **Bounded Hosted Research Workspace v1.0**, **Model H — Privately Hosted
+Individual-Account v1.0**, with public verified-email self-registration. Private
+means workspace ownership, not repository visibility.
+
+| Tier | Preserved promise |
+| --- | --- |
+| Minimum | Account/profile/tenant/Action/BFF/React; operator MFA/AuthDB-4/lifecycle; owner-isolated PG/migration/rollback/export/delete; quota/abuse/audit; hosted security/observability/secrets/recovery; at least one fully accepted new source; internal formative and Gates2–6 |
+| Preferred | All three selected sources independently accepted; separately approved optional provider logout; maturity beyond Minimum; hosted extension only after supported-scope acceptance |
+| Post-v1.0 / separately gated | Teams/orgs/sharing/billing/federation/linked identities; ordinary-user MFA not separately selected; back-channel logout; local-cloud sync/offline accounts; general crawling/arbitrary URLs/more sources; bilingual UI/report; browser store; unselected object storage/large artifacts |
+
+Email autolink stays forbidden; Minimum security/rotation/restore stay Minimum.
+Zero accepted new sources needs explicit rebaseline. UI/reports English, metadata
+en/zh-Hans, Steam reviews English/Simplified Chinese; language is not nationality,
+region or market representativeness. Three extension scopes remain independent.
+
+Hard chain: W3/config/readback/harness -> W7 provider-only6a -> W8 -> separate
+BFF freeze -> BFF/React -> browser6b. W8 precedes BFF freeze; 6a needs no BFF.
+Proof remaining-P1/P2 -> full-L3 dispositions, with independent L4/custody/W3/
+Resend/backend convergence; no synthetic-L3/L4 circular prerequisite. Data/lifecycle
+and PG ownership -> migration/cutover/rollback -> cross-domain export/delete.
+OpenCritic -> IsThereAnyDeal -> Gamalytic each has its own method/legal/runtime/
+offline/live gates. Host design -> security/observability -> backup/PITR/restore/
+recovery. Accepted account/data/source/hosted lines converge for formative/Gates.
+
+| Gate | Preserved state and evidence |
+| --- | --- |
+| Gate1 | Closed Overall Mixed/Narrow, bounded limitations retained |
+| Pre-Gate2 | Included architecture/threat/account/browser/data/migration/source/legal/live/hosted/recovery and formative scope converge |
+| Gate2 | Mandatory, unapproved, unstarted: at least3 non-developer participants, aggregate4 games; developer/Codex/ChatGPT proxies do not count. Account/recovery/research/evidence/save/reopen/download/delete/regeneration/lineage/session/source failure/export-delete comprehension |
+| Gate3 | Technical/security/dependencies/licenses/vulnerabilities/auth/CSRF/RLS/operator/cross-user; Windows/Chrome/Edge/a11y/real200%/native download; data/migration/rollback/restore/byte parity/export/delete/legal/source/live/cost/quota/recovery |
+| Gate4 | Separate independent repository visibility decision |
+| Gate5 | Exact candidate main/tree/scope/support/API/schema/source/IdP/PG/migration; user/security/legal/live/restore evidence, IDs/hashes/artifacts/upgrade/rollback/limits |
+| Gate6 | Separate executable Release-qualified tag/Release/assets/readback contract |
+
+Inherited estimates are unchanged: Gross34–61/41–72; Critical14–24/16–27;
+Parallel20–37/25–45; Authentication9–14/11–17; AuthDB-4 4–7; Data11–18 before
+hosted recovery,13–22 including managed PG/recovery. AuthDB-4 is already inside
+data; overlapping views are not additive. Informal chat11–16/14–20 estimates lack
+unique-owner/before-after/overlap validation and do not replace this checkpoint.
+Docs-only can be a material delivered slice; read-only web review is zero
+repository material delivery. Material does not mean runtime only. Do not
+mechanically subtract this bounded proof delivery from implementation backlog or
+DB ranges.
+
 # Phase 6G-G17AE — B2 Client Key-Material Persistence Hazard Proof
+
+The following G17AE record retains its historical approvals, failures, source
+identities and native results. The G17AG record above controls only this slice.
 
 ## Current G17AE bounded acceptance — ninth native run
 

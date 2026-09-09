@@ -13,6 +13,11 @@ import urllib.parse
 from pathlib import Path
 from typing import BinaryIO
 
+from cryptography import x509
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import rsa
+from cryptography.x509.oid import NameOID
+
 from contract import (
     Failure,
     Invalid,
@@ -22,10 +27,6 @@ from contract import (
     require,
     strict_json,
 )
-from cryptography import x509
-from cryptography.hazmat.primitives import hashes, serialization
-from cryptography.hazmat.primitives.asymmetric import rsa
-from cryptography.x509.oid import NameOID
 from isolation import Journal
 from isolation import write_private as owned_write
 
@@ -586,12 +587,13 @@ class LifecycleAPI(SyntheticAPI):
     def __init__(
         self, inputs: Path, journal: Journal, canaries: dict[str, str], failure_fd: int
     ) -> None:
-        from contract import B2_CASES, C5_CASES
+        from contract import B2_CASES, B2U_CASES, C5_CASES
 
         require(
             (journal.case_id == "LC" and journal.suite.lifecycle)
             or (journal.case_id in C5_CASES and journal.suite.c5)
-            or (journal.suite.b2 and journal.case_id in ("C5C", *B2_CASES)),
+            or (journal.suite.b2 and journal.case_id in ("C5C", *B2_CASES))
+            or (journal.suite.b2u and journal.case_id in ("C5C", *B2U_CASES)),
             "lifecycle_service_profile",
         )
         self.window: tuple[str, ...] = ()
@@ -618,6 +620,8 @@ class LifecycleAPI(SyntheticAPI):
         from contract import (
             B2_COMMANDS,
             B2_WINDOWS,
+            B2U_COMMANDS,
+            B2U_WINDOWS,
             C5_COMMANDS,
             C5_WINDOWS,
             LIFECYCLE_COMMANDS,
@@ -628,7 +632,11 @@ class LifecycleAPI(SyntheticAPI):
         )
 
         commands: tuple[B2Command | C5Command | LifecycleCommand, ...] = (
-            tuple(row for row in B2_COMMANDS if row.case_id == self.journal.case_id)
+            tuple(row for row in B2U_COMMANDS if row.case_id == self.journal.case_id)
+            if isinstance(self, B2API) and self.journal.suite.b2u
+            else tuple(
+                row for row in B2_COMMANDS if row.case_id == self.journal.case_id
+            )
             if isinstance(self, B2API)
             else tuple(
                 row for row in C5_COMMANDS if row.case_id == self.journal.case_id
@@ -637,7 +645,9 @@ class LifecycleAPI(SyntheticAPI):
             else LIFECYCLE_COMMANDS
         )
         windows = (
-            B2_WINDOWS
+            B2U_WINDOWS
+            if isinstance(self, B2API) and self.journal.suite.b2u
+            else B2_WINDOWS
             if isinstance(self, B2API)
             else C5_WINDOWS
             if isinstance(self, C5API)
@@ -691,10 +701,12 @@ class LifecycleAPI(SyntheticAPI):
                 for name, total in self.counts.items()
             }
             observed_window = self.window[: self.window_step]
-            expected_effects = sum(
-                step in ("CREATE", "METHOD", "SECRET1", "SECRET2")
-                for step in observed_window
+            mutation_steps = (
+                ("CREATE", "NULLABLE", "TYPED")
+                if isinstance(self, B2API) and self.journal.suite.b2u
+                else ("CREATE", "METHOD", "SECRET1", "SECRET2")
             )
+            expected_effects = sum(step in mutation_steps for step in observed_window)
             require(
                 0 <= self.window_step <= len(self.window)
                 and (not complete or self.window_step == len(self.window))
@@ -864,7 +876,7 @@ class C5API(LifecycleAPI):
 
         require(
             (journal.suite.c5 and journal.case_id in C5_CASES)
-            or (journal.suite.b2 and journal.case_id == "C5C"),
+            or (journal.suite.key_material and journal.case_id == "C5C"),
             "c5_service_profile",
         )
         self.response_observations: list[Record] = []
@@ -996,8 +1008,48 @@ def b2_response(
     return value
 
 
+def b2u_configuration(
+    case: str, ca_certificate: str, canaries: dict[str, str]
+) -> Record:
+    from contract import B2U_CASES, b2u_channel_roles, choice
+
+    choice(case, B2U_CASES)
+    require(set(canaries) == set(b2u_channel_roles(case)), "b2u_configuration_channels")
+    return {"cert": ca_certificate if case == "B2UP" else b2_pem(canaries["HE"])}
+
+
+def b2u_typed_request() -> Record:
+    """The independently frozen eleven-key update expansion."""
+    from contract import B2_EMPTY_LISTS
+
+    return {
+        **{
+            key: value
+            for key, value in CREATE.items()
+            if key != "token_endpoint_auth_method"
+        },
+        **{name: [] for name in B2_EMPTY_LISTS[:5]},
+    }
+
+
+def b2u_response(revision: int, certificate: str, canaries: dict[str, str]) -> Record:
+    from contract import integer
+
+    require(integer(revision, 1) in (1, 2, 3), "b2u_response_committed_revision")
+    return {
+        **b2_create_request(None),
+        "client_id": "gmi-synthetic-client",
+        "client_secret": canaries["G"],
+        "client_metadata": {},
+        "async_approval_notification_channels": [],
+        "organization_discovery_methods": [],
+        "signing_keys": [{"cert": certificate}],
+        "encryption_key": {"cert": certificate} if revision == 1 else None,
+    }
+
+
 class B2API(LifecycleAPI):
-    """One durable client and exact source-selected CREATE/full-read windows."""
+    """One durable client with source-selected key-material command windows."""
 
     http_limit = 13
     tls_limit = 10
@@ -1005,16 +1057,29 @@ class B2API(LifecycleAPI):
     def __init__(
         self, inputs: Path, journal: Journal, canaries: dict[str, str], failure_fd: int
     ) -> None:
-        from contract import B2_CASES, b2_channel_roles, sha256
-
-        require(journal.suite.b2 and journal.case_id in B2_CASES, "b2_service_profile")
-        require(
-            set(canaries) == set(b2_channel_roles(journal.case_id)),
-            "b2_service_channels",
+        from contract import (
+            B2_CASES,
+            B2U_CASES,
+            b2_channel_roles,
+            b2u_channel_roles,
+            sha256,
         )
+
+        require(
+            (journal.suite.b2 and journal.case_id in B2_CASES)
+            or (journal.suite.b2u and journal.case_id in B2U_CASES),
+            "b2_service_profile",
+        )
+        roles = b2u_channel_roles if journal.suite.b2u else b2_channel_roles
+        require(set(canaries) == set(roles(journal.case_id)), "b2_service_channels")
         self.response_observations: list[Record] = []
-        self.http_limit = 13 if journal.case_id in ("B2P", "B2H") else 10
-        self.tls_limit = 10 if journal.case_id in ("B2P", "B2H") else 8
+        self._b2u_publication_failed = False
+        self.http_limit = (
+            18 if journal.suite.b2u else 13 if journal.case_id in ("B2P", "B2H") else 10
+        )
+        self.tls_limit = (
+            14 if journal.suite.b2u else 10 if journal.case_id in ("B2P", "B2H") else 8
+        )
         super().__init__(inputs, journal, canaries, failure_fd)
         self.certificate = (inputs / "server.pem").read_text("ascii")
         self.ca_certificate = (inputs / "ca.pem").read_text("ascii")
@@ -1028,14 +1093,31 @@ class B2API(LifecycleAPI):
                 all(marker not in public for marker in canaries.values()),
                 "b2_public_material_canary",
             )
-        self.configuration = b2_configuration(
+        configuration = b2u_configuration if journal.suite.b2u else b2_configuration
+        self.configuration = configuration(
             journal.case_id, self.ca_certificate, canaries
         )
 
     def binding(self) -> Record:
-        from contract import sha256, validate_b2_service
+        from contract import sha256, validate_b2_service, validate_b2u_service
 
         with self.lock:
+            if self.journal.suite.b2u:
+                return validate_b2u_service(
+                    {
+                        "exists": self.state is not None,
+                        "revision": self.counts["effects"],
+                        "method": None if self.state is None else "client_secret_post",
+                        "secret_channel": None if self.state is None else "G",
+                        "state_sha256": None
+                        if self.state is None
+                        else sha256(encode(self.state)),
+                        "effect_refs": [
+                            "effect-" + str(index)
+                            for index in range(1, self.counts["effects"] + 1)
+                        ],
+                    }
+                )
             return validate_b2_service(
                 {
                     "exists": self.state is not None,
@@ -1049,11 +1131,240 @@ class B2API(LifecycleAPI):
                 }
             )
 
+    def _b2u_original(self, name: str) -> bytes:
+        import stat
+
+        from contract import choice
+
+        choice(
+            name,
+            (
+                "b2u-configuration-0.json",
+                "b2u-configuration-1.json",
+                "effect-1.json",
+                "effect-2.json",
+                "effect-3.json",
+            ),
+        )
+        path = self.inputs / name
+        info = path.lstat()
+        require(
+            stat.S_ISREG(info.st_mode)
+            and not path.is_symlink()
+            and info.st_nlink == 1
+            and info.st_uid == os.getuid()
+            and stat.S_IMODE(info.st_mode) == 0o600
+            and info.st_size <= 65536,
+            "b2u_service_original_identity",
+        )
+        raw = path.read_bytes()
+        require(len(raw) == info.st_size, "b2u_service_original_changed")
+        return raw
+
+    def _b2u_previous_effect(self) -> tuple[str | None, str | None]:
+        """Read every predecessor from its immutable original before a new call."""
+        from contract import sha256, validate_b2u_effect
+
+        previous_effect: str | None = None
+        previous_state: str | None = None
+        for revision in range(1, self.counts["effects"] + 1):
+            raw = self._b2u_original("effect-" + str(revision) + ".json")
+            receipt = validate_b2u_effect(strict_json(raw))
+            require(
+                raw == encode(receipt)
+                and receipt["case_id"] == self.journal.case_id
+                and receipt["revision"] == revision
+                and receipt["previous_effect_sha256"] == previous_effect
+                and receipt["before_sha256"] == previous_state,
+                "b2u_effect_original_chain",
+            )
+            previous_effect = sha256(raw)
+            previous_state = sha256(encode(receipt["after"]))
+        require(
+            (self.state is None and self.counts["effects"] == 0)
+            or (
+                self.state is not None and previous_state == sha256(encode(self.state))
+            ),
+            "b2u_effect_live_binding",
+        )
+        return previous_effect, previous_state
+
+    def _handle_configured_removal(
+        self, method: str, target: str, body: bytes, connection: str, request: str
+    ) -> tuple[int, Record]:
+        from contract import (
+            B2U_REQUEST_ROWS,
+            B2U_SUITE_CONTRACT,
+            B2U_WINDOWS,
+            b2u_command,
+            b2u_epoch,
+            sha256,
+            validate_b2u_effect,
+        )
+
+        with self.lock:
+            require(
+                self.journal.suite is B2U_SUITE_CONTRACT
+                and not self._b2u_publication_failed
+                and self.window_open
+                and self.window_step < len(self.window),
+                "b2u_closed_http_window",
+            )
+            row = b2u_command(self.journal.checkpoint)
+            require(
+                row.case_id == self.journal.case_id
+                and self.window == B2U_WINDOWS.get(row.checkpoint)
+                and self.step < 8,
+                "b2u_source_window",
+            )
+            selected = next(
+                item
+                for item in B2U_REQUEST_ROWS
+                if item[0] == row.case_id and item[1] == self.step + 1
+            )
+            _, number, checkpoint, ordinal, operation, revision, _ = selected
+            step = self.window[self.window_step]
+            require(
+                checkpoint == row.checkpoint
+                and ordinal == self.window_step + 1
+                and request == "request-" + str(number)
+                and self.counts["effects"]
+                == (revision - 1 if step != "FULL" else revision),
+                "b2u_request_revision_order",
+            )
+            expected_method = (
+                "POST" if step == "CREATE" else "GET" if step == "FULL" else "PATCH"
+            )
+            require(
+                method == expected_method
+                and target == ("/api/v2/clients" if step == "CREATE" else CLIENT_PATH),
+                "b2u_exact_route",
+            )
+            expected = (
+                b2_create_request(self.configuration)
+                if step == "CREATE"
+                else {"encryption_key": None}
+                if step == "NULLABLE"
+                else b2u_typed_request()
+                if step == "TYPED"
+                else {}
+            )
+            value = mapping(strict_json(body)) if body else {}
+            require(
+                encode(value) == encode(expected)
+                and (not body if step == "FULL" else body.endswith(b"\n")),
+                "b2u_exact_request_body",
+            )
+            require(
+                self._b2u_original("b2u-configuration-0.json")
+                == encode(self.configuration),
+                "b2u_original_configuration",
+            )
+            if b2u_epoch(row.checkpoint) == 0:
+                require(
+                    not (self.inputs / "b2u-configuration-1.json").exists(),
+                    "b2u_premature_generation",
+                )
+            else:
+                require(
+                    self._b2u_original("b2u-configuration-1.json") == b"null\n",
+                    "b2u_removal_generation",
+                )
+            previous_effect, previous_state = self._b2u_previous_effect()
+            receipt: Record | None = None
+            if step != "FULL":
+                require(
+                    self.allow_effects and self.counts["effects"] < 3,
+                    "b2u_effect_capacity",
+                )
+                if step == "CREATE":
+                    require(self.state is None, "b2u_create_present_client")
+                    after: Record = {
+                        **value,
+                        "client_id": "gmi-synthetic-client",
+                        "client_secret": self.canaries["G"],
+                    }
+                else:
+                    require(self.state is not None, "b2u_update_absent_client")
+                    after = mapping(strict_json(encode(self.state)))
+                    for key, field in value.items():
+                        after[key] = (
+                            {**mapping(after[key]), **mapping(field)}
+                            if key == "jwt_configuration"
+                            else field
+                        )
+                receipt = validate_b2u_effect(
+                    {
+                        "schema": "b2u_effect_v1",
+                        "case_id": row.case_id,
+                        "stage_id": row.stage,
+                        "command_id": row.checkpoint,
+                        "request_index": number,
+                        "request_ordinal": ordinal,
+                        "revision": revision,
+                        "operation": operation,
+                        "before_sha256": previous_state,
+                        "after_sha256": sha256(encode(after)),
+                        "after": after,
+                        "previous_effect_sha256": previous_effect,
+                        "semantic_change": revision != 3,
+                    }
+                )
+            self._increment("admitted", self.http_limit)
+            self.journal.event(
+                "request_admitted",
+                connection=connection,
+                request=request,
+                byte_count=len(body),
+            )
+            if receipt is not None:
+                # Keep this latch set on any publication or event failure.
+                self._b2u_publication_failed = True
+                effect_name = "effect-" + str(revision)
+                raw = encode(receipt)
+                write_private(self.inputs / (effect_name + ".json"), raw)
+                directory = os.open(
+                    self.inputs,
+                    os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+                )
+                try:
+                    os.fsync(directory)
+                finally:
+                    os.close(directory)
+                require(
+                    self._b2u_original(effect_name + ".json") == raw,
+                    "b2u_effect_publication_readback",
+                )
+                self.state = mapping(receipt["after"])
+                self._increment("effects", 3)
+                self.journal.event(
+                    "effect_committed",
+                    connection=connection,
+                    request=request,
+                    effect=effect_name,
+                    byte_count=len(body),
+                )
+                self._b2u_publication_failed = False
+            require(
+                self.state is not None and self.counts["effects"] == revision,
+                "b2u_response_service_revision",
+            )
+            self._b2u_previous_effect()
+            response = b2u_response(revision, self.certificate, self.canaries)
+            self.window_step += 1
+            self.step += 1
+            return (201 if step == "CREATE" else 200), response
+
     def handle(
         self, method: str, target: str, body: bytes, connection: str, request: str
     ) -> tuple[int, Record]:
         from contract import b2_command
 
+        # The new profile owns its three-receipt transition; old B2 stays closed.
+        if self.journal.suite.b2u:
+            return self._handle_configured_removal(
+                method, target, body, connection, request
+            )
         with self.lock:
             require(
                 self.window_open and self.window_step < len(self.window),
@@ -1121,20 +1432,32 @@ class B2API(LifecycleAPI):
             return (201 if create else 200), response
 
     def retain_observation(self, response_path: Path, request_ref: str) -> None:
-        from artifact_scan import b2_response_observation
+        from artifact_scan import b2_response_observation, b2u_response_observation
         from contract import string
 
         with self.lock:
-            observation = b2_response_observation(
-                string(self.journal.checkpoint),
-                self.window_step,
-                self.inputs / (request_ref + ".http"),
-                response_path,
-                self.inputs / "effect-1.json",
-                self.certificate,
-                self.configuration,
-                self.canaries,
-            )
+            if self.journal.suite.b2u:
+                observation = b2u_response_observation(
+                    string(self.journal.checkpoint),
+                    self.window_step,
+                    self.inputs / (request_ref + ".http"),
+                    response_path,
+                    self.inputs / ("effect-" + str(self.counts["effects"]) + ".json"),
+                    self.certificate,
+                    mapping(self.configuration),
+                    self.canaries,
+                )
+            else:
+                observation = b2_response_observation(
+                    string(self.journal.checkpoint),
+                    self.window_step,
+                    self.inputs / (request_ref + ".http"),
+                    response_path,
+                    self.inputs / "effect-1.json",
+                    self.certificate,
+                    self.configuration,
+                    self.canaries,
+                )
             require(
                 not any(
                     item["command_id"] == observation["command_id"]
