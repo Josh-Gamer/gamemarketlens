@@ -29,7 +29,62 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G17AI — Owner-Isolated PostgreSQL Automatic Report History Foundation
+
+[Exact schema, acceptance/failure record and complete remaining-work owners](../phase_6g_g17ai_pg_report_history_foundation.md).
+
+2026-09-10. Explicitly approved bounded backend/database material delivery,
+direct fast-forward, with completed first main-only push/readback.
+M: **15b85bc891b214dea479df6d45e0cfe4e47286dc**.
+Title: `feat: add owner-isolated PostgreSQL report history foundation`.
+Tree: `b20c032ca3228b12b98a7e4989afc55bf92c97df`.
+Sole parent / B: `28227df5955d1f9659b489a0c0c62240fe498513`.
+23 paths, four added/nineteen modified, +3695/-100, all100644. The twelve
+compatibility owners change only current head/count/list/result labels.
+
+The two shared adapter-private mappings and g17ai0012 add exact 30+8-column
+report/artifact storage, owner-composite keys, canonical BYTEA, bounded
+projections/tombstones and SELECT/INSERT/DELETE with six ENABLE/FORCE-RLS
+policies. Actual catalog: 12 revisions/8 tables/107 columns/36 indexes/
+31 policies/13 functions; previous eleven migrations are byte-identical.
+No report repository, publication/latest-five/lineage execution, API/FS cutover,
+real account or production database activation is implemented.
+
+Final focused 113 passed; Ruff format/check and strict mypy306 passed; full clean
+and synthetic-hostile backend each 5123 passed. Canonical offline CLI passed
+7 paths/8 outputs/zero provider calls. Full offline SQL and graph passed.
+Canonical PG18.6/180006 passed 225 report rejection cases and all applicable
+owner/canonical/atomicity/pool/downgrade/historical lifecycle matrices. Four
+explicit integration entries passed; mandatory skips0 and final cleanup passed.
+Failures, repairs, warnings, original unknown errno22 and retained external
+artifacts remain in the authority. Additional user approval covers the new
+UTF-8 pipe rule and tightly bounded unchanged-file errno22 edit retries only.
+A post-push read-only command-length launch failure had no repository effects;
+bounded native readback subsequently completed. A status-check assertion
+initially used primary's separate stale FETCH_HEAD; fresh task FETCH_HEAD and
+all shared main refs were independently confirmed at M.
+
+First push used only the exact main refspec. Fresh native/direct/GitHub M
+SHA/title/tree/parent and material blobs/modes agree, ahead/behind0/0, clean
+task/primary. The local feature remains M. Actual pre-merge worktrees37:
+34 Windows clean and three historical WSL unverified. Fixed v0.9 tag/Release
+unchanged. This S touches only handoff/history after first readback, and does
+not predict its own SHA or second push. No remote feature/PR/tag/Release.
+
+The current product remains filesystem30/30. Supplied G17AH review is accepted
+within its limits; G17AH retains release-critical/34-row authority. All remaining
+product/lifecycle/Auth0/BFF/Project/migration/source/hosting/Gate responsibilities
+and historical estimates are preserved. Generic proof scheduled slices0;
+forbidden/deferred/omitted is not passed. Independent G17AI closure/readiness
+review remains pending; the next candidate is typed owner-bound repository and
+atomic publication, without automatic authorization to begin it.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
 ## Phase 6G-G17AH — v1.0 Release-Critical Scope Rebaseline and Restricted Auth0 Provisioning Profile
+
+Historical G17AH checkpoint; the later G17AI record above supersedes only its
+pending review/next-implementation status, preserving original execution facts.
 
 [Current release rebaseline, single 34-row disposition table and next PG packet](../phase_6g_g17ah_v1_release_critical_scope_and_restricted_auth0_provisioning_profile.md).
 
