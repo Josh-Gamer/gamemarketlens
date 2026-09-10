@@ -29,6 +29,59 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G18A — BFF Session HTTP Transport and Lifecycle Composition
+
+[Exact HTTP/resource boundaries, acceptance/failures, final binding and nine-owner roadmap](../phase_6g_g18a_bff_session_http.md).
+
+2026-09-11. Explicitly approved backend slice, direct fast-forward, with
+completed first main-only push and native/connector readback.
+M: **941e5ce4d414fb107db6cbadd5668cc1b2c7b97b**.
+Title: `feat: compose BFF session HTTP transport and lifecycle`.
+Tree: `30c7a70da5e332daad42b9f36b1e921edf6cc27c`.
+Sole parent / B: `6363fa988853191b777d8c2b183317e463033eaf`.
+16 material paths, nine added/seven modified, +3608/-6, all 100644;
+no status file. Migrations, dependencies, infrastructure/proof and frontend
+owners remain unchanged.
+
+Six explicit session HTTP operations compose the existing session services;
+disabled composition has none. Raw bounded metadata/body validation, safe
+Cookie/CSRF/outcome projection, one synchronous service invocation per worker,
+cancellation and lifespan cleanup are covered. Mutations are never silently
+retried. Default filesystem FastAPI remains 16/16; explicit local legacy 30/30.
+Ordinary OIDC login/callback, React accounts, protected report ownership/PG
+composition and deployment remain unimplemented.
+
+Final Ruff format/check 350 and mypy 326 passed; focused 438 passed.
+Full clean and synthetic-hostile each 5,547 passed (clean 25 warnings/222.57 seconds; hostile 26 warnings/340.89 seconds).
+Offline CLI passed seven paths/eight outputs/zero provider calls with outbound
+guard. Real canonical PostgreSQL18.6 passed in 57.08 seconds on final production/
+verifier bytes, including 15 HTTP fault cases and retained original matrices,
+225 report-history and 112 publication negative cases, zero mandatory skips.
+Unchanged g17aj0013 catalog: 13 revisions, 8 tables, 107 columns, 36 indexes,
+32 policies and 14 functions. Task-owned cleanup completed. The phase authority
+records final twelve-file binding, development failures/fixes and the failed
+CLI output-root precondition before its bounded launcher correction.
+
+The unchanged original command succeeded after the user's approval-mode change.
+A separately approved bounded governance correction grants no tool-policy
+bypass. Four unchanged explicit PG entrypoints are OMITTED — NOT RERUN;
+recorded G17AJ evidence is reused. Frontend/WebExtension/native browser/200%/
+downloads, live providers, 6a/6b/W8, production restore, Gate2 and Release are
+OMITTED — NOT PASSED; HTTP TestClient/raw-scope tests have their stated limits.
+
+First readback matched full M identity/tree, all 16 changed paths and resulting
+blobs/modes, at 0/0; task/primary clean. Worktrees: 40 total, 37 Windows checked,
+same three WSL exceptions unverified, zero locks/no other dirty Windows checkout.
+HTTPS needed no recovery; fixed v0.9 tag/Release protected. This two-file S
+records completed first-push facts only, without predicting its own identity
+or second push. Local feature stays M; no feature push/PR/new tag/Release.
+
+Independent G18A closure/readiness review remains pending. The complete nine
+owners, tiers, Gates1–6, G17AH proof/custody dispositions and historical estimates
+remain. Project PG/Advanced are not reinstated; generic proof scheduled slices
+remain zero. G17AG's historical final full regression remains
+OMITTED BY USER — NOT PASSED. No successor starts.
+
 ## Phase 6G-G17AK — Automatic-Report-Only v1.0 Scope Rebaseline and Product Surface Cutover
 
 [Scope, all acceptance/failure records, final byte bindings and nine-owner roadmap](../phase_6g_g17ak_v1_report_only_cutover.md).

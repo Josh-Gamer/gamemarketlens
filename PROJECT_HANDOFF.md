@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-09-10
+Last updated: 2026-09-11
 
 ## Authority and repository baseline
 
@@ -9,6 +9,83 @@ Repository: [Josh-Gamer/game-market-intelligence-agent](https://github.com/Josh-
 Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
+
+## Phase 6G-G18A — BFF Session HTTP Transport and Lifecycle Composition
+
+[Implemented HTTP/resource contract, final acceptance and failures, byte binding and complete nine-owner register](docs/phase_6g_g18a_bff_session_http.md).
+
+2026-09-11. The explicitly approved bounded backend slice is delivered by
+material M and its completed first main-only push/readback. Independent G18A
+closure/readiness review remains pending; no successor slice begins.
+
+M: **941e5ce4d414fb107db6cbadd5668cc1b2c7b97b**.
+Title: `feat: compose BFF session HTTP transport and lifecycle`.
+Tree: `30c7a70da5e332daad42b9f36b1e921edf6cc27c`.
+Sole parent / B: `6363fa988853191b777d8c2b183317e463033eaf`.
+Exactly 16 material paths: nine added/seven modified, +3608/-6, all 100644.
+Neither status file is in M. Database migrations/head/catalog, dependencies,
+frontend, infrastructure and proof README/SourceMap bytes remain unchanged.
+
+The explicit session-only app has six enabled operations and zero when disabled:
+combined session/CSRF bootstrap, inventory, rotate, logout, revoke-other and
+revoke-all. It composes existing real session services through bounded raw HTTP
+metadata/body validation, safe response/Cookie projection, one threaded service
+invocation and request/resource lifecycle coordination. Required Origin, CSRF,
+token, target and input boundaries precede mutation. Publication follows
+durable completion plus clean close; failures do not cause automatic mutation
+replay. Cancellation waits for the running service before resource disposal.
+
+Default FastAPI remains filesystem-backed 16 operations/16 capabilities;
+explicit local legacy retains 30/30. This is not ordinary OIDC signup/signin,
+callback, React account UI, protected report/PG composition or hosted activation.
+No report router is mounted into this component. Authentication's 28 root exports
+and unchanged g17aj0013 remain.
+
+Final Ruff format/check passed (350 files); strict mypy passed (326 files);
+focused acceptance passed 438 tests. Full clean and synthetic-hostile runs each
+passed 5,547 tests (clean 25 warnings/222.57 seconds; hostile 26 warnings/340.89 seconds). Canonical offline CLI passed seven paths/eight
+outputs/zero provider calls with outbound guard. Canonical PostgreSQL 18.6
+passed in 57.08 seconds on final production/verifier bytes: 15 real HTTP
+durability/close fault cases, retained 225 report-history/112 publication
+negative cases and all original mandatory matrices, zero mandatory skips.
+Inventory remains 13 revisions/8 tables/107 columns/36 indexes/32 policies/
+14 functions. Task-owned schema/role/container cleanup completed.
+
+Final twelve-Python-file binding:
+`146cfc01e0daf26a1bd3cd5a442558ffcc096a181a4f3cfb765094f388933f86`.
+Prior failed checks and their bounded fixes remain recorded in the phase
+authority. The initial final CLI attempt stopped at the output-root GUID
+precondition; only its task launcher basename was corrected. Five extra ASGI
+lifecycle/failure cases preceded the final full regressions. The original
+opaque pre-execution rejection succeeded unchanged after the user's approval
+mode change. Separately user-approved bounded retry governance changes neither
+tool policy nor the prohibition on bypassing a rejection.
+
+Four unchanged explicit PG entrypoints are OMITTED — NOT RERUN; their recorded
+G17AJ evidence is reused within the approved boundary. Frontend/WebExtension,
+native browser/200%/downloads, real Auth0/Resend/sources, 6a/6b/W8, production
+restore, Gate2 and Release are OMITTED — NOT PASSED. In-process HTTPS and raw
+HTTP/2 tests do not establish deployed browser/server acceptance.
+
+First push used only the exact main refspec. Fresh task FETCH_HEAD, shared
+main/origin/main, direct remote and GitHub agreed on full M identity/tree,
+all 16 changed paths and every resulting blob/mode; ahead/behind 0/0.
+Task/primary were clean. Pre-delivery worktree enumeration: 40 total,
+37 Windows checked; same three historical WSL exceptions unverified, zero locks
+and no other dirty Windows checkout. HTTPS needed no recovery.
+Fixed v0.9 annotated object/peeled target and Release370723421 are protected.
+
+This two-file S records only completed M/first-push facts, without predicting
+its own identity or second-push outcome. Local-only feature remains M;
+no feature push, PR, tag/Release, asset or visibility change is selected.
+
+The complete nine-owner register, Minimum/Preferred/Post-v1.0 tiers, Gates1–6,
+G17AH 34-row/DA1–DA6 authority and historical not-recalculated estimates remain.
+Report ownership/data migration/lifecycle, OIDC BFF/React, W3–W8/custody,
+selected sources, hosting/recovery and product/support still need their actual
+gates. Project PG and Advanced stay retired. Generic proof scheduled slices
+remain zero. G17AG's historical final full regression remains
+OMITTED BY USER — NOT PASSED. Stop for independent G18A review.
 
 ## Phase 6G-G17AK — Automatic-Report-Only v1.0 Scope Rebaseline and Product Surface Cutover
 
