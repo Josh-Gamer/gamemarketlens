@@ -29,6 +29,64 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G18B - OIDC Authentication HTTP Flow and Session Composition
+
+[HTTP/resource contract, final acceptance and failures, byte binding and nine-owner roadmap](../phase_6g_g18b_oidc_http.md).
+
+2026-09-11. Explicitly approved backend/security integration, direct fast-forward,
+completed first main-only push and full native/connector readback.
+M: **6d47cd11217eaf165d12532e01c72469a304182e**.
+Title: `feat: compose OIDC authentication HTTP and session flows`.
+Tree: `786c5f0b5a56c0b4d2bede24d86316926a943590`.
+Sole parent / B: `60d13b0f958a5344972ea932c99da5e3de38cf6b`.
+23 material paths, 14 added/nine modified, +4718/-187, all 100644;
+no status file. Protected migrations, infrastructure/proof, dependencies,
+frontend, 28 authentication exports and g17aj0013 remain unchanged.
+
+Three new OIDC HTTP routes compose real Runtime1-4/G17U and reuse the six G18A
+session routes: explicit enabled nine/disabled zero, separate from ordinary
+filesystem 16/16, local legacy 30/30 and session-only 0/6. Strict initiation
+returns one bounded authorization URL and tx Cookie. Bounded navigation callback
+retains protocol validation, one worker handoff, independent tx-clear/s1 cookies
+and fixed 303 /. Sync steps keep whole UoWs on workers, async provider calls on
+the owning loop; cancellation and shutdown drain owned work. Local admission is
+10/60 per rolling minute plus four in flight, independent of session routes.
+No default login, protected report PG composition, React or deployment ships.
+
+Final Ruff format/check 363 and mypy 339 passed; focused 1,389 passed. Full clean
+5,711 passed/26 warnings/248.51 seconds; synthetic-hostile 5,711 passed/
+25 warnings/207.14 seconds. Canonical CLI passed seven paths/eight outputs/
+zero provider calls with outbound guards. Canonical real PostgreSQL 18.6
+(server_version_num180006) passed 20 added authentication cases, retained 15
+session faults and 225/112 report matrices, zero mandatory skips. All four
+unchanged explicit PG entries passed. Actual catalog: 13 revisions, 8 tables,
+107 columns, 36 indexes, 32 policies, 14 functions. All eight owned task
+containers, including failed and diagnostic runs, were removed.
+
+The final 19-file binding is
+`c71f0d16e0664d4259d80af39027302be2bf713b5218357c101c7a988c4d2200`.
+The authority retains failed static/type/preflight checks and two corrected PG
+verifier defects: invalid fixture key-ID width and missing observation of actual
+internal read-only rollback. No weakened assertion, retry or timeout follows.
+An asynchronous readback wrapper was resumed after prematurely inspecting its
+running state; native Git and all subsequent connector checks passed normally.
+
+First push readback matched M SHA/title/tree/parent and all 23 paths/blobs/modes
+across fresh task fetch, main/origin/main, direct remote and GitHub, with clean
+task/primary and 0/0. Worktrees: 41 total, 38 Windows checked, three historical
+WSL locations unverified, zero unrelated dirty Windows worktrees/locks. Feature
+is local-only at M. No PR, tag/Release/assets/visibility change occurred.
+
+Supplied G18A review is accepted within its bounded non-rerun scope. Independent
+G18B closure/readiness review is pending. Real Auth0/React/browser/6a/6b/W8,
+report ownership/migration/lifecycle, selected-source acceptance, hosting and
+production restore remain uncompleted; Advanced/Project PG remain retired.
+The complete nine owners, tiers/Gates1-6, G17AH 34-row/DA1-DA6, zero generic-proof
+schedule and historical non-countdown estimates are retained. G17AG's original
+OMITTED BY USER - NOT PASSED and old quarantine/custody remain unchanged.
+This S records completed M/first-push facts only, not its own or second-push
+identity. Stop for independent review, without an automatic successor slice.
+
 ## Phase 6G-G18A — BFF Session HTTP Transport and Lifecycle Composition
 
 [Exact HTTP/resource boundaries, acceptance/failures, final binding and nine-owner roadmap](../phase_6g_g18a_bff_session_http.md).

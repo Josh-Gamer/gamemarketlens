@@ -10,6 +10,92 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G18B - OIDC Authentication HTTP Flow and Session Composition
+
+[Implemented contract, final acceptance/failures, byte binding and complete nine-owner register](docs/phase_6g_g18b_oidc_http.md).
+
+2026-09-11. The explicitly approved bounded backend/security slice is delivered
+by M and its completed first main-only push/readback. Supplied independent G18A
+review is accepted only as bounded source/contract and delivery review with
+repository-recorded evidence, not rerun DB/browser/tests or a full security audit.
+Independent G18B closure/readiness review remains pending; no successor begins.
+
+M: **6d47cd11217eaf165d12532e01c72469a304182e**.
+Title: `feat: compose OIDC authentication HTTP and session flows`.
+Tree: `786c5f0b5a56c0b4d2bede24d86316926a943590`.
+Sole parent / B: `60d13b0f958a5344972ea932c99da5e3de38cf6b`.
+Exactly 23 material paths: 14 added/nine modified, +4718/-187, all 100644.
+Neither status file is in M. All 845 other tracked file bytes remain B-identical;
+no migration, dependency/configuration, frontend, infrastructure/proof or original
+OIDC/profile/handoff owner changed beyond the approved callback executor seam.
+
+The explicit authentication-only factory adds POST sign-up, POST sign-in and
+GET callback under /api/v1/auth, reusing all six G18A session handlers in one
+resource lifecycle. Enabled operations are exactly nine, disabled zero. It
+composes actual Runtime1-4/G17U/SessionSvc with strict same-origin initiation,
+validated authorization URL and eight-minute transaction Cookie, bounded
+navigation callback query, independent tx-clear/s1 Set-Cookie fields and fixed
+empty 303 /. Definite success and clean close precede credential publication;
+failures preserve existing sessions and never retry exchange or mutation.
+Whole sync UoWs stay in owned workers; provider async remains on its original
+loop. Shutdown drains work before adapter/client and external Engine disposal.
+Local budgets are ten initiations, sixty callbacks per rolling minute and four
+shared in-flight flows, with no identity/IP tracking or distributed-abuse claim.
+
+Final backend-wide Ruff format/check passed (363 files); strict mypy passed
+339 files. Focused OIDC/BFF/verifier preservation passed 1,389 tests. Full clean
+passed 5,711 tests, 26 warnings, 248.51 seconds; full synthetic-hostile passed
+5,711 tests, 25 warnings, 207.14 seconds. Both ran on unchanged final bytes.
+Canonical offline CLI passed seven paths/eight outputs/zero provider calls with
+outbound guards. Canonical PostgreSQL 18.6/server_version_num180006 passed:
+20 added real HTTP authentication cases, retained G18A 15 fault cases and
+225 history/112 publication negatives, zero mandatory skips and full cleanup.
+All four existing explicit PG entrypoints also passed unchanged: current-session,
+initiation, callback and handoff. The catalog stays g17aj0013 with
+13 revisions/8 tables/107 columns/36 indexes/32 policies/14 functions.
+Eight fresh loopback task containers, including failed/diagnostic runs, were
+removed; synthetic test/type-check/CLI temporary outputs are retained under the
+proportional cleanup rule. No old credentials/.env, live provider or shared DB.
+
+Final 19-Python-file binding:
+`c71f0d16e0664d4259d80af39027302be2bf713b5218357c101c7a988c4d2200`.
+The authority preserves initial static/type/probe/permission/edit-guard failures,
+the verifier's corrected eight-character transaction-key fixture and its missing
+observation of internal read-only rollback. No assertion, worker, timeout or
+retry contract was weakened. A first-readback orchestration wrapper treated a
+still-running native command as completed; the existing session was resumed,
+its successful result verified, and full native/connector readback completed.
+This was not a Git push, authority or file-identity failure.
+
+The completed first push used exactly the main refspec with --no-follow-tags.
+Fresh task FETCH_HEAD, shared main/origin/main, direct remote and GitHub matched
+full M SHA/title/tree/sole parent and all 23 paths/blobs/modes. Task and primary
+were clean at M, ahead/behind 0/0. Final worktree inventory: 41 total, 38 Windows
+checked, the same three historical WSL paths unverified, no unrelated dirty
+Windows worktree and zero locks. Local feature remains M with no remote feature.
+Fixed v0.9 annotated object/peeled target and Release370723421 remain protected;
+no tag/Release/asset/visibility action occurred.
+
+Default filesystem product remains 16/16, explicit legacy 30/30, session-only
+0/6 and authentication-only 0/9; 28 root authentication exports remain. Reports
+are not owner/session-protected or PG-composed by this slice. Real Auth0/Resend,
+React accounts, native browser/200%/downloads, 6a/6b/W8, selected new sources,
+hosting/production restore, Gate2 and Release are OMITTED - NOT PASSED. Advanced
+and Project PG stay retired. HTTPS ASGI/Cookie-jar/MockTransport evidence is not
+native browser or deployment acceptance; upstream sensitive-URL logs need their
+own actual deployment controls.
+
+All nine remaining owners, full tiers/Gates1-6 and historical pre-contraction,
+not-recalculated/not-countdown estimates remain in the linked authority.
+G17AH keeps sole 34-row/DA1-DA6 authority and zero scheduled generic proof slices;
+Full L3/strict-P0 are incomplete without being blanket offline blockers.
+G17AG remains OMITTED BY USER - NOT PASSED; old quarantine/custody is unchanged.
+
+This two-file S records only completed M/first-readback facts, without predicting
+its own identity or second-push result. Stop for independent G18B review; no
+React, report composition, AuthDB-4, migration, real Auth0, source, hosting or
+production activation follows automatically.
+
 ## Phase 6G-G18A — BFF Session HTTP Transport and Lifecycle Composition
 
 [Implemented HTTP/resource contract, final acceptance and failures, byte binding and complete nine-owner register](docs/phase_6g_g18a_bff_session_http.md).
