@@ -85,6 +85,10 @@ from game_market_intel.storage.postgresql.owner_context import (
 from game_market_intel.storage.postgresql.pre_auth_resolver import (
     PostgresqlPreAuthResolver,
 )
+from game_market_intel.storage.postgresql.report_history_models import (
+    AutomaticReportArtifactRow,
+    AutomaticReportRow,
+)
 from game_market_intel.storage.postgresql.security_roles import (
     CAPABILITY_ROLE_MEMBERSHIPS,
     CAPABILITY_ROLE_SPECIFICATIONS,
@@ -137,6 +141,8 @@ __all__ = [
     "AuthPostgresqlSessionFactory",
     "AuthenticatedPostgresqlSessionFactory",
     "AuthenticatedApplicationSessionSummary",
+    "AutomaticReportArtifactRow",
+    "AutomaticReportRow",
     "CAPABILITY_ROLE_MEMBERSHIPS",
     "CAPABILITY_ROLE_SPECIFICATIONS",
     "CapabilityRoleMembership",

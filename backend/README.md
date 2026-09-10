@@ -554,4 +554,34 @@ artifacts stay outside Git and are never promoted to deployment. Existing strict
 `mypy tools/auth0_post_login_action.py` with child-only `MYPYPATH=src` to resolve
 the same local source without adding a package export or typing marker.
 Tenant/deployment/binding, harness/live 6a, BFF/Cookie/CSRF/React/6b and hosted
-authentication remain separately approved work. Current product remains 30/30.
+authentication remain separately approved work; the filesystem product is 30/30.
+
+## G17AI PostgreSQL automatic-report history foundation
+
+[Phase 6G-G17AI](../docs/phase_6g_g17ai_pg_report_history_foundation.md) adds
+adapter-private `AutomaticReportRow` and `AutomaticReportArtifactRow` mappings to
+the shared metadata and the linear `g17ai0012` child of `g16v0011`. Current head
+has twelve revisions, eight business tables, 107 columns, 36 indexes, 31 RLS
+policies and thirteen unchanged production functions. Earlier checkpoints and
+their acceptance counts remain historical; G17AH retains release-critical and
+34-row disposition authority under G15/G16A.
+
+The new 30-column report and eight-column artifact tables use owner-composite
+keys, explicit caller-supplied values, bounded JSONB projections, canonical
+BYTEA artifacts and minimal-tombstone shapes. The authenticated runtime has only
+SELECT/INSERT/DELETE on these tables, with exactly six command-specific owner
+policies and ENABLE/FORCE RLS. Downgrade is empty-only under the controlled
+migration owner. The canonical `tools.verification.postgresql_foundation`
+verifier owns task-only PostgreSQL 18.6 acceptance, including canonical bytes,
+owner isolation, transaction/pool behavior and nonempty downgrade preservation.
+Its report checks use the typed authenticated Session factory, not a report
+repository. Strict typing includes `src`, `tests` and
+`tools/verification/postgresql_foundation.py`; actual commands, results, failures
+and cleanup are recorded in the G17AI authority.
+
+This foundation does not connect the current service or API to PostgreSQL.
+The product still starts without a database and retains the filesystem-backed
+30-operation/30-capability contract. Typed owner-bound repositories, validation
+before transactions, exactly-two-artifact atomic publication, retention locking,
+latest-five, lineage, replay/delete races and service/BFF composition remain the
+next packet. No retention policy or production migration/cutover ran here.

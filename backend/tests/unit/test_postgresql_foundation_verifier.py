@@ -1,9 +1,17 @@
 from __future__ import annotations
 
+import hashlib
+from dataclasses import replace
+from uuid import UUID
+
 import pytest
 from pytest import CaptureFixture, MonkeyPatch
 
 import tools.verification.postgresql_foundation as verifier_module
+from game_market_intel.research_reports.published_results import (
+    OPERATION_REPORT_FAMILY,
+    EligibleAutomaticReportOperation,
+)
 from tools.verification.postgresql_foundation import (
     EXPECTED_ALEMBIC_HEAD,
     EXPECTED_ALEMBIC_ROOT,
@@ -89,6 +97,8 @@ def test_safe_summary_contains_only_bounded_fields() -> None:
         alembic_head=EXPECTED_ALEMBIC_HEAD,
         revision_count=EXPECTED_REVISION_COUNT,
         domain_table_count=EXPECTED_DOMAIN_TABLE_COUNT,
+        history_foundation="passed",
+        history_negative_cases=180,
     )
 
     payload = summary.to_safe_dict()
@@ -97,12 +107,14 @@ def test_safe_summary_contains_only_bounded_fields() -> None:
         "postgresql_version": "18.6",
         "server_version_num": MINIMUM_SERVER_VERSION_NUM,
         "alembic_root": "g16b0001",
-        "alembic_head": "g16v0011",
-        "revision_count": 11,
-        "domain_table_count": 6,
-        "column_count": 69,
-        "index_count": 31,
-        "policy_count": 25,
+        "alembic_head": "g17ai0012",
+        "revision_count": 12,
+        "domain_table_count": 8,
+        "history_foundation": "passed",
+        "history_negative_cases": 180,
+        "column_count": 107,
+        "index_count": 36,
+        "policy_count": 31,
         "function_count": 13,
         "auth_function_owner_acl_group_count": 27,
         "auth_runtime_execute_signature_count": 11,
@@ -181,10 +193,10 @@ def test_safe_summary_contains_only_bounded_fields() -> None:
         "historical_invitation_downgrade_recreation": "passed",
         "historical_invitation_function_round_trip": "passed",
         "invitation_reupgrade_removal": "passed",
-        "six_table_mapping_parity": "passed",
-        "twenty_five_policy_matrix": "passed",
+        "eight_table_mapping_parity": "passed",
+        "thirty_one_policy_matrix": "passed",
         "thirteen_function_matrix": "passed",
-        "full_eleven_revision_lifecycle": "passed",
+        "full_twelve_revision_lifecycle": "passed",
         "invitation_cleanup": "passed",
         "unexpected_owner_rejection": "passed",
         "security_cleanup": "passed",
@@ -297,12 +309,14 @@ def test_safe_failure_categories_are_closed_and_non_secret() -> None:
 
 def test_expected_revision_and_table_authority_is_exact() -> None:
     assert EXPECTED_ALEMBIC_ROOT == "g16b0001"
-    assert EXPECTED_ALEMBIC_HEAD == "g16v0011"
-    assert EXPECTED_REVISION_COUNT == 11
-    assert EXPECTED_DOMAIN_TABLE_COUNT == 6
+    assert EXPECTED_ALEMBIC_HEAD == "g17ai0012"
+    assert EXPECTED_REVISION_COUNT == 12
+    assert EXPECTED_DOMAIN_TABLE_COUNT == 8
     assert EXPECTED_DOMAIN_TABLE_NAMES == (
         "application_sessions",
         "authentication_control_state",
+        "automatic_report_artifacts",
+        "automatic_reports",
         "external_identities",
         "oidc_authorization_attempts",
         "security_audit_events",
@@ -350,7 +364,91 @@ def test_unexpected_owner_diagnostic_is_mandatory_and_bounded() -> None:
     assert verifier_module._verify_unexpected_owner_rejection is not None
 
 
+@pytest.mark.parametrize("operation", tuple(OPERATION_REPORT_FAMILY))
+@pytest.mark.parametrize("legacy", (False, True))
+def test_report_fixture_validates_all_families_and_metadata_versions(
+    operation: EligibleAutomaticReportOperation,
+    legacy: bool,
+) -> None:
+    fixture = verifier_module._report_fixture(
+        UUID(int=17001),
+        "report-000000017001",
+        operation,
+        legacy=legacy,
+    )
+    assert fixture.row["metadata_version"] == (1 if legacy else 2)
+    assert (
+        fixture.row["regeneration_descriptor"] is None
+        if legacy
+        else (fixture.row["regeneration_descriptor"] is not None)
+    )
+    assert len(fixture.artifacts) == 2
+    assert any(byte > 127 for byte in fixture.artifacts[0]["content"])
+    assert fixture.row["retention_metadata"]["policy"] == "per_user_latest_five"
+    assert fixture.candidate.provider.provider_call_count == 0
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    (
+        "hash",
+        "utf8",
+        "public_json",
+        "markdown_json",
+        "projection",
+        "descriptor",
+        "candidate",
+        "missing_artifact",
+    ),
+)
+def test_verifier_rejects_noncanonical_bundle_before_transaction(mutation: str) -> None:
+    fixture = verifier_module._report_fixture(
+        UUID(int=17002),
+        "report-000000017002",
+        "research_report_igdb_game_profile_run",
+    )
+    artifacts = [dict(a) for a in fixture.artifacts]
+    row = dict(fixture.row)
+    if mutation == "hash":
+        artifacts[0]["sha256"] = "f" * 64
+    elif mutation in {"utf8", "public_json", "markdown_json"}:
+        index = 1 if mutation == "public_json" else 0
+        content = {
+            "utf8": bytes([255]),
+            "public_json": b"{}\n",
+            "markdown_json": b"Different Markdown.\n",
+        }[mutation]
+        artifacts[index].update(
+            content=content,
+            byte_count=len(content),
+            sha256=hashlib.sha256(content).hexdigest(),
+        )
+    elif mutation == "projection":
+        row["research_object_metadata"] = {
+            **row["research_object_metadata"],
+            "title": "Wrong",
+        }
+    elif mutation == "descriptor":
+        row["regeneration_descriptor"] = {
+            **row["regeneration_descriptor"],
+            "igdb_id": 999,
+        }
+    elif mutation == "candidate":
+        fixture = replace(
+            fixture,
+            candidate=replace(fixture.candidate, scope_sha256="f" * 64),
+        )
+    else:
+        artifacts.pop()
+    corrupted = replace(fixture, row=row, artifacts=tuple(artifacts))
+    with pytest.raises(verifier_module.FoundationVerificationError) as caught:
+        verifier_module._validate_report_fixture(corrupted)
+    assert caught.value.category == "row_round_trip_failed"
+    assert str(caught.value) == "row_round_trip_failed"
+
+
 def test_security_cleanup_is_part_of_success_and_failure_contracts() -> None:
+    """Success remains contingent on database and role cleanup."""
     payload = SafeVerificationSummary(
         postgresql_version="18.6",
         server_version_num=MINIMUM_SERVER_VERSION_NUM,
@@ -358,6 +456,8 @@ def test_security_cleanup_is_part_of_success_and_failure_contracts() -> None:
         alembic_head=EXPECTED_ALEMBIC_HEAD,
         revision_count=EXPECTED_REVISION_COUNT,
         domain_table_count=EXPECTED_DOMAIN_TABLE_COUNT,
+        history_foundation="passed",
+        history_negative_cases=180,
     ).to_safe_dict()
 
     assert payload["security_cleanup"] == "passed"

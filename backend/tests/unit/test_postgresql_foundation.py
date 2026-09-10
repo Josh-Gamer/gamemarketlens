@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import ast
 import inspect
 import re
 from pathlib import Path
@@ -25,6 +26,8 @@ from game_market_intel.storage.postgresql import (
     POSTGRESQL_SCHEMA,
     ApplicationSessionRow,
     AuthenticationControlStateRow,
+    AutomaticReportArtifactRow,
+    AutomaticReportRow,
     ExternalIdentityRow,
     OidcAuthorizationAttemptRow,
     PostgresqlBase,
@@ -45,9 +48,9 @@ def _secret_url(value: str) -> SecretStr:
     return SecretStr(value)
 
 
-def test_current_foundation_revision_inventory_is_g16w() -> None:
-    assert EXPECTED_ALEMBIC_HEAD == "g16v0011"
-    assert EXPECTED_REVISION_COUNT == 11
+def test_current_foundation_revision_inventory_is_g17ai() -> None:
+    assert EXPECTED_ALEMBIC_HEAD == "g17ai0012"
+    assert EXPECTED_REVISION_COUNT == 12
 
 
 def test_metadata_foundation_has_exact_account_tables_and_is_deterministic() -> None:
@@ -56,6 +59,8 @@ def test_metadata_foundation_has_exact_account_tables_and_is_deterministic() -> 
     assert set(POSTGRESQL_METADATA.tables) == {
         "gmi.application_sessions",
         "gmi.authentication_control_state",
+        "gmi.automatic_report_artifacts",
+        "gmi.automatic_reports",
         "gmi.external_identities",
         "gmi.oidc_authorization_attempts",
         "gmi.security_audit_events",
@@ -64,6 +69,8 @@ def test_metadata_foundation_has_exact_account_tables_and_is_deterministic() -> 
     assert {mapper.class_ for mapper in PostgresqlBase.registry.mappers} == {
         ApplicationSessionRow,
         AuthenticationControlStateRow,
+        AutomaticReportArtifactRow,
+        AutomaticReportRow,
         ExternalIdentityRow,
         OidcAuthorizationAttemptRow,
         SecurityAuditEventRow,
@@ -78,7 +85,7 @@ def test_metadata_foundation_has_exact_account_tables_and_is_deterministic() -> 
         "pk": "pk_%(table_name)s",
     }
     assert (
-        sum(len(table.columns) for table in POSTGRESQL_METADATA.tables.values()) == 69
+        sum(len(table.columns) for table in POSTGRESQL_METADATA.tables.values()) == 107
     )
     session_indexes = POSTGRESQL_METADATA.tables["gmi.application_sessions"].indexes
     assert {index.name for index in session_indexes} >= {
@@ -92,9 +99,30 @@ def test_postgresql_package_does_not_import_current_runtime_models() -> None:
         path.read_text(encoding="utf-8") for path in sorted(package_root.glob("*.py"))
     )
 
-    assert "report_history" not in source
-    assert "storage.models" not in source
-    assert "continuity_models" not in source
+    forbidden = (
+        "game_market_intel.storage.report_history_local_json",
+        "game_market_intel.storage.report_history_models",
+        "game_market_intel.storage.models",
+        "game_market_intel.storage.continuity_models",
+        "game_market_intel.services",
+        "game_market_intel.api",
+    )
+    imports: set[str] = set()
+    for path in sorted(package_root.glob("*.py")):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if isinstance(node, ast.Import):
+                imports.update(alias.name for alias in node.names)
+            elif isinstance(node, ast.ImportFrom):
+                assert node.level == 0
+                module = node.module or ""
+                imports.add(module)
+                imports.update(f"{module}.{alias.name}" for alias in node.names)
+    assert "game_market_intel.storage.postgresql.report_history_models" in imports
+    assert not any(
+        name == prefix or name.startswith(prefix + ".")
+        for name in imports
+        for prefix in forbidden
+    )
     assert "FastAPI" not in source
     assert not hasattr(postgresql, "InvitationRow")
     assert not hasattr(postgresql, "PostgresqlInvitationRepository")

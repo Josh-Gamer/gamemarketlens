@@ -3071,10 +3071,26 @@ v1.0 Auth0 Deployment Acceptance retains allowlist, secret/state custody,
 configuration/Action readback, failure/recovery, application security and
 production operations; documentation does not implement enforcement.
 
-G17AH also selects the next owner-isolated PostgreSQL Report History foundation
-under G16A, reusing current g16v0011 metadata/roles/owner UoW/canonical verifier,
-with later atomic publication/latest-five/lineage and application composition.
-G15 tiers, seven families and Gates1–6 are preserved. This is planned work:
+At its decision point, G17AH selected owner-isolated PostgreSQL Report History
+foundation under G16A from the historical `g16v0011` checkpoint.
+[G17AI](phase_6g_g17ai_pg_report_history_foundation.md) implements that separately
+approved foundation as linear child `g17ai0012`: two adapter-private mappings on
+the existing shared metadata, 30 report columns and eight artifact columns,
+owner-composite keys, bounded projections, canonical BYTEA storage, six new
+command-specific policies and ENABLE/FORCE RLS. The authenticated runtime has
+SELECT/INSERT/DELETE only; controlled downgrade refuses any nonempty new table.
+Current head totals twelve revisions, eight business tables, 107 columns,
+36 indexes, 31 policies and thirteen unchanged production functions.
+
+The extended canonical real-PostgreSQL verifier checks schema/catalog parity,
+owner isolation, exact bytes and safe projections, transaction/pool behavior and
+empty-only downgrade preservation. It does not implement a report repository,
+database-wide exactly-two artifacts, publication/retention/lineage execution or
+application composition. The next packet remains typed owner-bound repository
+and atomic publication, followed by retention/lineage and composition. SQL shape
+checks, pure canonical validation and future cross-row publication responsibilities
+are distinguished in G17AI's actual acceptance record. G15 tiers, seven families
+and Gates1–6 remain; G17AH retains current release-critical/34-row authority.
 FastAPI remains filesystem-backed 30/30, PostgreSQL/auth foundations remain
 uncomposed, and no current application edge transports Auth0/Runtime1–4.
 

@@ -208,6 +208,17 @@ G17AG delivery/bounded records are accepted with final full regression
 **OMITTED BY USER — NOT PASSED**, not unconditional security Pass or a future
 test waiver. No proof README/SourceMap byte or general safety rule changes.
 
+[Phase 6G-G17AI](docs/phase_6g_g17ai_pg_report_history_foundation.md)
+implements the specifically approved owner-isolated PostgreSQL automatic-report
+storage foundation under G16A and G17AH: adapter-private shared mappings, two
+business tables and linear child `g17ai0012`. Its current inventory is twelve
+revisions, eight tables, 107 columns, 36 indexes, 31 policies and thirteen
+unchanged production functions. G17AH retains release-critical/34-row authority.
+The filesystem product remains 30/30; report repository, atomic publication,
+latest-five, lineage execution and application composition remain subsequent
+work. The G17AI authority records actual acceptance and additional user-approved
+Windows edit/UTF-8 transport rules; no broader retry or proof authority follows.
+
 ## Authority hierarchy
 
 Repository authority is resolved in this order:
@@ -1671,6 +1682,12 @@ git diff --check
 - `*.bat` and `*.cmd` use LF in the Git index and CRLF in the working tree.
 - Paths marked `-text` are binary and must not be newline-normalized.
 - Text remains UTF-8 without BOM unless a path-specific rule or an explicitly approved migration states otherwise.
+- For child tools whose stdin/stdout contract is UTF-8, explicitly encode and
+  decode that transport as UTF-8. In Python, use `encoding="utf-8"` with text-mode
+  subprocess pipes, or pass explicitly encoded bytes. Reading the source file
+  as UTF-8 does not configure subprocess pipe encoding; never rely on the
+  Windows locale default. Confirm the tool's transport contract before applying
+  this rule. It does not authorize reformulating a policy-denied action.
 
 In Windows Codex worktrees, repository edits MUST use small, file-scoped,
 literal exact replacements.
@@ -1758,12 +1775,25 @@ A confirmed sharing violation, lock violation or open mapped-file error during
 an already authorized repository text edit is not by itself an access-denial or
 writable-root failure. Classify it from the actual OS error code or unambiguous
 system message; do not infer the owning process or cause from timing alone.
-Unknown write failures, actual access denials and tool-policy rejections remain
-stop conditions and are not eligible for this recovery.
 
-For confirmed file contention, retain the pre-write bytes and the exact expected
-post-write bytes, then read the same target back and inspect its complete native
-Git diff before any further write:
+A Windows text-write `OSError` with `errno == 22` (`Invalid argument`) may also
+use the bounded retry procedure below for an existing, explicitly authorized
+file, even when its root cause is unknown. This narrow exception requires an
+immediate successful read proving the file is byte-for-byte unchanged from the
+retained pre-write bytes, plus unchanged target/worktree authority and no
+evidence of access denial or tool-policy rejection. Retain the actual errno and
+available winerror; never relabel an unexplained error as confirmed contention.
+An unknown cause remains unknown after a successful retry.
+
+All other unknown write failures, actual access denials and tool-policy
+rejections remain stop conditions. Unreadable or partially changed files are
+ineligible; this exception grants no restoration, alternate target, permission
+change, or tool-policy bypass.
+
+For confirmed file contention or an eligible unchanged-file `errno 22` failure,
+retain the pre-write bytes and exact expected post-write bytes, then read the
+same target back and inspect its complete native Git diff before any further
+write:
 
 - If the bytes exactly match the expected result, complete all remaining
   exact-edit postconditions and diff review; do not repeat the write.

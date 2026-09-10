@@ -87,9 +87,9 @@ _ALEMBIC_INI = os.path.join(_BACKEND_ROOT, "alembic.ini")
 _DATABASE_PATTERN = re.compile(r"^gmi_g16w_(?P<suffix>[0-9a-f]{12,32})$")
 _ADMIN_PATTERN = re.compile(r"^gmi_g16w_admin_(?P<suffix>[0-9a-f]{12,32})$")
 _ROLE_PATTERN = re.compile(r"^[a-z][a-z0-9_]{0,62}$")
-_EXPECTED_HEAD = "g16v0011"
+_EXPECTED_HEAD = "g17ai0012"
 _EXPECTED_ROOT = "g16b0001"
-_EXPECTED_REVISIONS = 11
+_EXPECTED_REVISIONS = 12
 _NOW = datetime.now(UTC).replace(microsecond=0)
 _KEY = b"k" * 32
 
@@ -4286,7 +4286,7 @@ def verify_current_session_service_postgresql(raw_url: str) -> None:
 def _success_lines() -> tuple[str, ...]:
     return (
         "PostgreSQL version: 18.6",
-        "current database head: g16v0011",
+        "current database head: g17ai0012",
         "session token/digest boundary: passed",
         "current-session resolve/touch: passed",
         "session-bound CSRF bootstrap: passed",

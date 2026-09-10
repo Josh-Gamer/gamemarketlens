@@ -1,8 +1,10 @@
-"""Verify the G16B-to-G16W security foundation on task-owned PostgreSQL 18.6."""
+"""Verify the G16B-to-G17AI foundation on task-owned PostgreSQL 18.6."""
 
 from __future__ import annotations
 
+import hashlib
 import io
+import json
 import os
 import re
 import secrets
@@ -23,10 +25,11 @@ from alembic.autogenerate import compare_metadata
 from alembic.config import Config
 from alembic.migration import MigrationContext
 from alembic.script import ScriptDirectory
-from pydantic import SecretStr
+from pydantic import SecretStr, TypeAdapter, ValidationError
 from sqlalchemy import (
     BigInteger,
     Boolean,
+    CheckConstraint,
     DateTime,
     Integer,
     SmallInteger,
@@ -34,17 +37,41 @@ from sqlalchemy import (
     Table,
     delete,
     func,
+    insert,
     inspect,
     select,
     text,
 )
 from sqlalchemy.dialects.postgresql import BYTEA, JSONB
 from sqlalchemy.dialects.postgresql import UUID as POSTGRESQL_UUID
-from sqlalchemy.engine import URL, Connection, Engine
+from sqlalchemy.engine import URL, Connection, CursorResult, Engine
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session, sessionmaker
 
 from alembic import command
+from game_market_intel.config import AppSettings
+from game_market_intel.research_reports.published_results import (
+    OPERATION_REPORT_FAMILY,
+    AutomaticReportHistorySaveRequest,
+    AutomaticReportRunMetadata,
+    AutomaticReportSafeOperationMetadata,
+    EligibleAutomaticReportOperation,
+    PersistedAutomaticReportCandidate,
+    PublishedAutomaticReportJson,
+    canonical_public_json_bytes,
+    normalize_legacy_published_automatic_report,
+    normalize_published_automatic_report,
+)
+from game_market_intel.research_reports.regeneration_descriptors import (
+    AUTOMATIC_REPORT_REGENERATION_DESCRIPTOR_ADAPTER,
+)
+from game_market_intel.research_reports.selected_igdb_wikidata_export import (
+    G11cSelectionBinding,
+    G11cSourceCoverage,
+    SelectedIgdbWikidataResearchReportJsonExport,
+    render_selected_igdb_wikidata_outer_markdown,
+)
+from game_market_intel.services.research_reports import run_research_report_example
 from game_market_intel.storage.account_records import (
     ApplicationSessionRecord,
     AuthenticatedApplicationSessionSummary,
@@ -76,6 +103,8 @@ from game_market_intel.storage.postgresql import (
     ApplicationSessionRow,
     AuthenticatedPostgresqlSessionFactory,
     AuthPostgresqlSessionFactory,
+    AutomaticReportArtifactRow,
+    AutomaticReportRow,
     ExternalIdentityRow,
     OidcAuthorizationAttemptRow,
     OperatorPostgresqlSessionFactory,
@@ -96,6 +125,12 @@ from game_market_intel.storage.postgresql import (
     parse_postgresql_url,
     set_transaction_local_owner_context,
 )
+from game_market_intel.storage.postgresql.error_translation import (
+    translate_postgresql_error,
+)
+from game_market_intel.storage.postgresql.report_history_models import (
+    REPORT_JSON_PROJECTIONS,
+)
 from game_market_intel.storage.postgresql.security_roles import (
     CapabilityRoleName,
     EnvironmentLoginClass,
@@ -106,13 +141,19 @@ from game_market_intel.storage.pre_auth import (
     PreAuthPersistenceUnitOfWork,
     PreAuthResolver,
 )
+from game_market_intel.storage.report_history_models import (
+    AutomaticReportHistoryLineageV1,
+    AutomaticReportHistoryLineageV2,
+)
 
 EXPECTED_ALEMBIC_ROOT: Final = "g16b0001"
-EXPECTED_ALEMBIC_HEAD: Final = "g16v0011"
-EXPECTED_REVISION_COUNT: Final = 11
+EXPECTED_ALEMBIC_HEAD: Final = "g17ai0012"
+EXPECTED_REVISION_COUNT: Final = 12
 EXPECTED_DOMAIN_TABLE_NAMES: Final = (
     "application_sessions",
     "authentication_control_state",
+    "automatic_report_artifacts",
+    "automatic_reports",
     "external_identities",
     "oidc_authorization_attempts",
     "security_audit_events",
@@ -318,9 +359,11 @@ class SafeVerificationSummary:
     alembic_head: str
     revision_count: int
     domain_table_count: int
-    column_count: Literal[69] = 69
-    index_count: Literal[31] = 31
-    policy_count: Literal[25] = 25
+    history_foundation: Literal["passed"]
+    history_negative_cases: int
+    column_count: Literal[107] = 107
+    index_count: Literal[36] = 36
+    policy_count: Literal[31] = 31
     function_count: Literal[13] = 13
     auth_function_owner_acl_group_count: Literal[27] = 27
     auth_runtime_execute_signature_count: Literal[11] = 11
@@ -399,10 +442,10 @@ class SafeVerificationSummary:
     historical_invitation_downgrade_recreation: Literal["passed"] = "passed"
     historical_invitation_function_round_trip: Literal["passed"] = "passed"
     invitation_reupgrade_removal: Literal["passed"] = "passed"
-    six_table_mapping_parity: Literal["passed"] = "passed"
-    twenty_five_policy_matrix: Literal["passed"] = "passed"
+    eight_table_mapping_parity: Literal["passed"] = "passed"
+    thirty_one_policy_matrix: Literal["passed"] = "passed"
     thirteen_function_matrix: Literal["passed"] = "passed"
-    full_eleven_revision_lifecycle: Literal["passed"] = "passed"
+    full_twelve_revision_lifecycle: Literal["passed"] = "passed"
     invitation_cleanup: Literal["passed"] = "passed"
     unexpected_owner_rejection: Literal["passed"] = "passed"
     security_cleanup: Literal["passed"] = "passed"
@@ -421,6 +464,8 @@ class SafeVerificationSummary:
             "alembic_head": self.alembic_head,
             "revision_count": self.revision_count,
             "domain_table_count": self.domain_table_count,
+            "history_foundation": self.history_foundation,
+            "history_negative_cases": self.history_negative_cases,
             "column_count": self.column_count,
             "index_count": self.index_count,
             "policy_count": self.policy_count,
@@ -522,10 +567,10 @@ class SafeVerificationSummary:
                 self.historical_invitation_function_round_trip
             ),
             "invitation_reupgrade_removal": self.invitation_reupgrade_removal,
-            "six_table_mapping_parity": self.six_table_mapping_parity,
-            "twenty_five_policy_matrix": self.twenty_five_policy_matrix,
+            "eight_table_mapping_parity": self.eight_table_mapping_parity,
+            "thirty_one_policy_matrix": self.thirty_one_policy_matrix,
             "thirteen_function_matrix": self.thirteen_function_matrix,
-            "full_eleven_revision_lifecycle": self.full_eleven_revision_lifecycle,
+            "full_twelve_revision_lifecycle": self.full_twelve_revision_lifecycle,
             "invitation_cleanup": self.invitation_cleanup,
             "unexpected_owner_rejection": self.unexpected_owner_rejection,
             "security_cleanup": self.security_cleanup,
@@ -2203,6 +2248,7 @@ def _assert_revision_graph() -> None:
             "g16p0008",
             "g16r0009",
             "g16t0010",
+            "g16v0011",
             EXPECTED_ALEMBIC_HEAD,
         }
     ):
@@ -2217,6 +2263,7 @@ def _assert_revision_graph() -> None:
     eviction_foundation = by_revision["g16p0008"]
     current_session_foundation = by_revision["g16r0009"]
     rotation_foundation = by_revision["g16t0010"]
+    own_session_foundation = by_revision["g16v0011"]
     head = by_revision[EXPECTED_ALEMBIC_HEAD]
     if (
         root.down_revision is not None
@@ -2229,7 +2276,8 @@ def _assert_revision_graph() -> None:
         or eviction_foundation.down_revision != "g16n0007"
         or current_session_foundation.down_revision != "g16p0008"
         or rotation_foundation.down_revision != "g16r0009"
-        or head.down_revision != "g16t0010"
+        or own_session_foundation.down_revision != "g16t0010"
+        or head.down_revision != "g16v0011"
         or any(revision.is_branch_point for revision in revisions)
         or any(revision.is_merge_point for revision in revisions)
     ):
@@ -2698,6 +2746,11 @@ def _assert_security_ownership_and_grants(
             expected_tables = tuple(
                 sorted(
                     (
+                        *(
+                            (table, "gmi_authenticated_runtime", privilege, False)
+                            for table in _REPORT_TABLES
+                            for privilege in ("SELECT", "INSERT", "DELETE")
+                        ),
                         ("users", "gmi_authenticated_runtime", "SELECT", False),
                         (
                             "external_identities",
@@ -3157,7 +3210,7 @@ def _assert_rls_and_function_catalog(engine: Engine) -> None:
                     {"table_names": list(EXPECTED_DOMAIN_TABLE_NAMES)},
                 )
             )
-            if len(flags) != 6 or any(tuple(row[1:]) != (True, True) for row in flags):
+            if len(flags) != 8 or any(tuple(row[1:]) != (True, True) for row in flags):
                 raise FoundationVerificationError("rls_enable_force_failed")
 
             policies = tuple(
@@ -3169,9 +3222,13 @@ def _assert_rls_and_function_catalog(engine: Engine) -> None:
                     )
                 )
             )
-            if len(policies) != 25:
+            if len(policies) != 31:
                 raise FoundationVerificationError("rls_policy_matrix_failed")
+            _assert_report_security(connection)
             for table, name, permissive, roles, command_name, using, check in policies:
+                if table in _REPORT_TABLES:
+                    # Independently checked above, including INSERT-only WITH CHECK.
+                    continue
                 expected = _EXPECTED_POLICIES.get(str(name))
                 if (
                     expected is None
@@ -3507,7 +3564,7 @@ def _expect_auth_downgrade_rejected(
                 or tuple(sorted(inspect(connection).get_table_names(schema="gmi")))
                 != EXPECTED_DOMAIN_TABLE_NAMES
                 or _schema_function_count(connection) != 13
-                or _schema_policy_count(connection) != 25
+                or _schema_policy_count(connection) != 31
             ):
                 raise FoundationVerificationError("migration_failed") from None
         return
@@ -10171,14 +10228,18 @@ def _assert_head_state(connection: Connection) -> int:
         raise FoundationVerificationError("schema_state_rejected")
     if (
         any(_forbidden_schema_object_counts(connection))
-        or _schema_column_count(connection) != 69
-        or _schema_index_count(connection) != 31
+        or _schema_column_count(connection) != 107
+        or _schema_index_count(connection) != 36
         or _schema_function_count(connection) != 13
-        or _schema_policy_count(connection) != 25
+        or _schema_policy_count(connection) != 31
     ):
         raise FoundationVerificationError("schema_state_rejected")
     for table_name in EXPECTED_DOMAIN_TABLE_NAMES:
-        _assert_exact_table_shape(connection, table_name)
+        if table_name in _REPORT_TABLES:
+            _assert_report_table_shape(connection, table_name)
+        else:
+            _assert_exact_table_shape(connection, table_name)
+    _assert_report_security(connection)
     return len(table_names)
 
 
@@ -11393,6 +11454,8 @@ def _verify_column_command_and_owner_restrictions(
                 raise FoundationVerificationError("column_command_restrictions_failed")
 
         for table_name in EXPECTED_DOMAIN_TABLE_NAMES:
+            if table_name in _REPORT_TABLES:
+                continue
             for statement in (
                 f"INSERT INTO gmi.{table_name} DEFAULT VALUES",
                 f"DELETE FROM gmi.{table_name}",
@@ -12342,9 +12405,10 @@ def _assert_clean_state(connection: Connection) -> None:
         raise FoundationVerificationError("cleanup_failed")
 
 
-def _cleanup_database(engine: Engine) -> None:
+def _cleanup_database(engine: Engine, migration_engine: Engine | None = None) -> None:
     try:
-        with engine.connect() as connection:
+        executor = migration_engine if migration_engine is not None else engine
+        with executor.connect() as connection:
             _run_alembic(connection, "downgrade", "base")
         with engine.begin() as connection:
             if _schema_exists(connection, "gmi"):
@@ -12356,7 +12420,1592 @@ def _cleanup_database(engine: Engine) -> None:
         raise FoundationVerificationError("cleanup_failed") from None
 
 
+@dataclass(frozen=True)
+class _ReportFixture:
+    candidate: PersistedAutomaticReportCandidate
+    row: dict[str, Any]
+    artifacts: tuple[dict[str, Any], ...]
+
+
+def _report_request(
+    operation: EligibleAutomaticReportOperation, report_id: str
+) -> AutomaticReportHistorySaveRequest:
+    """Build only synthetic/mock inputs, before opening a report transaction."""
+    result = run_research_report_example(
+        "synthetic-foundation",
+        settings=AppSettings.model_construct(
+            provider="mock",
+            research_report_provider="mock",
+            openai_api_key=None,
+            openai_model=None,
+            research_report_openai_model=None,
+            igdb_client_id=None,
+            igdb_client_secret=None,
+            project_storage_root=None,
+            report_history_root=None,
+            database_url=None,
+        ),
+        clock=lambda: datetime(2026, 8, 1, tzinfo=UTC),
+        report_id_factory=lambda: report_id,
+    )
+    report = result.report.model_copy(
+        update={
+            "source_records": tuple(
+                source.model_copy(
+                    update={"provider_source_id": ("123", "Q456", "570")[i]}
+                )
+                if i < 3
+                else source
+                for i, source in enumerate(result.report.source_records)
+            ),
+            "markdown": result.report.markdown + "\nSynthetic UTF-8: 游戏 café.\n",
+        }
+    )
+    family = OPERATION_REPORT_FAMILY[operation]
+    metadata: dict[str, Any] = {"report_family": family}
+    descriptor: dict[str, Any] = {
+        "operation": operation,
+        "report_family": family,
+        "selected_title": "Example",
+    }
+    provider = report.provider_metadata
+    run = AutomaticReportRunMetadata(
+        schema_version=report.schema_version,
+        report_contract_version=report.report_contract_version,
+        report_id=report.report_id,
+        generated_at=report.generated_at,
+        provider=provider.provider,
+        provider_mode=provider.mode,
+        extractor_model=provider.extractor_model,
+        extractor_prompt_version=provider.extractor_prompt_version,
+        synthesizer_model=provider.synthesizer_model,
+        synthesizer_prompt_version=provider.synthesizer_prompt_version,
+        provider_call_count=provider.provider_call_count,
+    )
+    exported: PublishedAutomaticReportJson = report
+    if family == "igdb_game_profile":
+        metadata["igdb_source_id"] = "123"
+        descriptor.update(igdb_id=123, research_object_revision=1)
+    elif family == "wikidata_game_profile":
+        common = dict(
+            wikidata_qid="Q456",
+            selected_match_id="gim-111111111111",
+            aggregation_revision="agr-222222222222",
+            selection_revision=1,
+        )
+        metadata.update(common)
+        descriptor.update(common, requested_language="en")
+    elif family == "igdb_wikidata_game_profile":
+        binding = G11cSelectionBinding.model_validate(
+            {
+                "selected_match_id": "gim-111111111111",
+                "selected_title": "Example",
+                "match_classification": "strong_match",
+                "aggregation_revision": "agr-222222222222",
+                "selection_revision": 1,
+                "source_revalidation_status": (
+                    {"provider": "wikidata", "status": "revalidated"},
+                    {"provider": "igdb", "status": "revalidated"},
+                ),
+                "fresh_cross_source_relation": "revalidated",
+            }
+        )
+        coverage = G11cSourceCoverage.model_validate(
+            {
+                "collected_source_count": 2,
+                "publication_mode": "combined",
+                "sources": tuple(
+                    {
+                        "provider": name,
+                        "status": "collected",
+                        "source_id": report.source_records[index].source_id,
+                        "source_error_code": None,
+                        "explanation": "Synthetic collected source.",
+                    }
+                    for name, index in (("wikidata", 1), ("igdb", 0))
+                ),
+            }
+        )
+        exported = SelectedIgdbWikidataResearchReportJsonExport(
+            selection_binding=binding,
+            source_coverage=coverage,
+            conflict_groups=(),
+            report=report,
+            markdown=render_selected_igdb_wikidata_outer_markdown(
+                binding, coverage, (), report.markdown
+            ),
+        )
+        common = dict(
+            selected_match_id=binding.selected_match_id,
+            aggregation_revision=binding.aggregation_revision,
+            selection_revision=1,
+        )
+        metadata.update(
+            common,
+            igdb_source_id="123",
+            wikidata_qid="Q456",
+            collected_source_count=2,
+            publication_mode="combined",
+            conflict_group_count=0,
+        )
+        descriptor.update(
+            common,
+            match_classification="strong_match",
+            requested_language="en",
+            member_source_references=(
+                {
+                    "provider": "wikidata",
+                    "record_id": "pir-111111111111",
+                    "provider_record_id": "Q456",
+                    "selected_record_title": "Example",
+                },
+                {
+                    "provider": "igdb",
+                    "record_id": "pir-222222222222",
+                    "provider_record_id": 123,
+                    "selected_record_title": "Example",
+                },
+            ),
+        )
+    else:
+        metadata.update(
+            igdb_source_id="123", steam_app_id=570, steam_expected_title="Example"
+        )
+        descriptor.update(
+            igdb_id=123,
+            steam_app_id=570,
+            steam_expected_title="Example",
+            research_object_revision=1,
+        )
+        if "player_feedback" in family:
+            metadata.update(
+                collected_language_pair_count=0,
+                collected_source_count=2,
+                english_status="source_unavailable",
+                simplified_chinese_status="source_unavailable",
+            )
+    return AutomaticReportHistorySaveRequest(
+        operation=operation,
+        rendered_markdown=exported.markdown,
+        json_export=exported,
+        run_metadata=run,
+        operation_metadata=TypeAdapter(
+            AutomaticReportSafeOperationMetadata
+        ).validate_python(metadata),
+        regeneration_descriptor=AUTOMATIC_REPORT_REGENERATION_DESCRIPTOR_ADAPTER.validate_python(
+            descriptor
+        ),
+    )
+
+
+def _report_projection(
+    candidate: PersistedAutomaticReportCandidate, owner: UUID, saved_at: datetime
+) -> dict[str, Any]:
+    version = 1 if candidate.regeneration_descriptor is None else 2
+    return {
+        "owner_user_id": owner,
+        "report_id": candidate.report_id,
+        "operation": candidate.operation,
+        "report_family": candidate.report_family,
+        "saved_at": saved_at,
+        "generated_at": candidate.report.generated_at,
+        "public_schema_version": candidate.report.schema_version,
+        "report_contract_version": candidate.report.report_contract_version,
+        "outer_schema_version": None
+        if candidate.outer_report is None
+        else candidate.outer_report.schema_version,
+        "research_object_id": candidate.research_object.research_object_id,
+        "research_object_title": candidate.research_object.title,
+        "research_object_metadata": candidate.research_object.model_dump(mode="json"),
+        "metadata_version": version,
+        "lineage_version": version,
+        "root_report_id": candidate.report_id,
+        "parent_report_id": None,
+        "generation_number": 0,
+        "refinement_kind": "initial",
+        "refinement_note": candidate.lineage_request.refinement_note,
+        "scope_sha256": candidate.scope_sha256,
+        "parent_snapshot": None,
+        "regeneration_descriptor": None
+        if candidate.regeneration_descriptor is None
+        else candidate.regeneration_descriptor.model_dump(mode="json"),
+        "source_summary": [s.model_dump(mode="json") for s in candidate.sources],
+        "section_status_summary": candidate.section_statuses.model_dump(mode="json"),
+        "provider_summary": candidate.provider.model_dump(mode="json"),
+        "safe_operation_metadata": candidate.operation_metadata.model_dump(mode="json"),
+        # PG target-contract fixture only. No retention policy executes here.
+        "retention_metadata": {
+            "policy": "per_user_latest_five",
+            "retention_limit": 5,
+            "secure_erase_guaranteed": False,
+        },
+        "lifecycle_state": "active",
+        "retired_at": None,
+        "retirement_reason": None,
+    }
+
+
+def _report_fixture(
+    owner: UUID,
+    report_id: str,
+    operation: EligibleAutomaticReportOperation,
+    *,
+    legacy: bool = False,
+) -> _ReportFixture:
+    request = _report_request(operation, report_id)
+    candidate = (
+        normalize_legacy_published_automatic_report(
+            operation=request.operation,
+            rendered_markdown=request.rendered_markdown,
+            json_export=request.json_export,
+            run_metadata=request.run_metadata,
+            operation_metadata=request.operation_metadata,
+            lineage=request.lineage,
+        )
+        if legacy
+        else normalize_published_automatic_report(request)
+    )
+    row = _report_projection(candidate, owner, datetime(2026, 8, 2, tzinfo=UTC))
+    artifacts = tuple(
+        {
+            "owner_user_id": owner,
+            "report_id": report_id,
+            "artifact_kind": kind,
+            "media_type": media,
+            "content": content,
+            "byte_count": len(content),
+            "sha256": hashlib.sha256(content).hexdigest(),
+            "created_at": row["saved_at"],
+        }
+        for kind, media, content in (
+            (
+                "markdown",
+                "text/markdown; charset=utf-8",
+                candidate.report_markdown_bytes,
+            ),
+            ("json", "application/json", candidate.report_json_bytes),
+        )
+    )
+    fixture = _ReportFixture(candidate, row, artifacts)
+    _validate_report_fixture(fixture)
+    return fixture
+
+
+def _validate_report_fixture(fixture: _ReportFixture) -> None:
+    """Verifier-only canonical/projection validation, never a publication service."""
+    try:
+        artifacts = {a["artifact_kind"]: a for a in fixture.artifacts}
+        if len(fixture.artifacts) != 2 or set(artifacts) != {"markdown", "json"}:
+            raise ValueError()
+        for kind, artifact in artifacts.items():
+            content = artifact["content"]
+            content.decode("utf-8", "strict")
+            if (
+                not 1 <= len(content) <= 1048576
+                or artifact["byte_count"] != len(content)
+                or artifact["sha256"] != hashlib.sha256(content).hexdigest()
+                or artifact["report_id"] != fixture.row["report_id"]
+                or artifact["owner_user_id"] != fixture.row["owner_user_id"]
+                or artifact["media_type"]
+                != (
+                    "application/json"
+                    if kind == "json"
+                    else "text/markdown; charset=utf-8"
+                )
+                or artifact["created_at"].utcoffset() != timedelta(0)
+            ):
+                raise ValueError()
+        exported: PublishedAutomaticReportJson = TypeAdapter(
+            PublishedAutomaticReportJson
+        ).validate_json(artifacts["json"]["content"])
+        if canonical_public_json_bytes(exported) != artifacts["json"]["content"]:
+            raise ValueError()
+        metadata: AutomaticReportSafeOperationMetadata = TypeAdapter(
+            AutomaticReportSafeOperationMetadata
+        ).validate_json(json.dumps(fixture.row["safe_operation_metadata"]))
+        values: dict[str, Any] = dict(
+            operation=fixture.candidate.operation,
+            rendered_markdown=artifacts["markdown"]["content"].decode("utf-8"),
+            json_export=exported,
+            run_metadata=fixture.candidate.run_metadata,
+            operation_metadata=metadata,
+            lineage=fixture.candidate.lineage_request,
+        )
+        if fixture.row["metadata_version"] == 1:
+            candidate = normalize_legacy_published_automatic_report(**values)
+        else:
+            descriptor = AUTOMATIC_REPORT_REGENERATION_DESCRIPTOR_ADAPTER.validate_json(
+                json.dumps(fixture.row["regeneration_descriptor"])
+            )
+            candidate = normalize_published_automatic_report(
+                AutomaticReportHistorySaveRequest(
+                    **values, regeneration_descriptor=descriptor
+                )
+            )
+        if candidate != fixture.candidate:
+            raise ValueError()
+        expected = _report_projection(
+            candidate, fixture.row["owner_user_id"], fixture.row["saved_at"]
+        )
+        if expected != fixture.row:
+            raise ValueError()
+        for key in ("saved_at", "generated_at"):
+            if fixture.row[key].utcoffset() != timedelta(0):
+                raise ValueError()
+        lineage_values = {
+            key: fixture.row[key]
+            for key in (
+                "parent_report_id",
+                "root_report_id",
+                "generation_number",
+                "refinement_kind",
+                "refinement_note",
+                "parent_snapshot",
+                "scope_sha256",
+            )
+        }
+        lineage_type = (
+            AutomaticReportHistoryLineageV1
+            if fixture.row["lineage_version"] == 1
+            else AutomaticReportHistoryLineageV2
+        )
+        lineage_type.model_validate(lineage_values)
+    except (ValueError, TypeError, KeyError, AttributeError, ValidationError):
+        raise FoundationVerificationError("row_round_trip_failed") from None
+
+
+_REPORT_TABLE: Final = POSTGRESQL_METADATA.tables["gmi.automatic_reports"]
+_ARTIFACT_TABLE: Final = POSTGRESQL_METADATA.tables["gmi.automatic_report_artifacts"]
+_REPORT_TABLES: Final[tuple[str, str]] = (
+    "automatic_report_artifacts",
+    "automatic_reports",
+)
+_REPORT_OWNER_EXPRESSION: Final = (
+    "owner_user_id = "
+    "NULLIF(pg_catalog.current_setting('app.current_user_id', true), '')::uuid"
+)
+
+
+def _report_require(condition: bool, category: FailureCategory) -> None:
+    if not condition:
+        raise FoundationVerificationError(category)
+
+
+def _report_expression(expression: str | None) -> str:
+    return "".join(
+        (expression or "")
+        .lower()
+        .replace("pg_catalog.", "")
+        .replace("::text", "")
+        .translate(str.maketrans("", "", "()"))
+        .split()
+    )
+
+
+def _assert_report_table_shape(connection: Connection, table_name: str) -> None:
+    table = POSTGRESQL_METADATA.tables[f"gmi.{table_name}"]
+    inspector = inspect(connection)
+    rows = tuple(
+        connection.execute(
+            text(
+                "SELECT a.attname, pg_catalog.format_type(a.atttypid,a.atttypmod), "
+                "a.attnotnull, a.atthasdef, a.attidentity, a.attgenerated, co.collname "
+                "FROM pg_catalog.pg_attribute a "
+                "JOIN pg_catalog.pg_class c ON c.oid=a.attrelid "
+                "JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace "
+                "LEFT JOIN pg_catalog.pg_collation co ON co.oid=a.attcollation "
+                "WHERE n.nspname='gmi' AND c.relname=:table AND a.attnum>0 "
+                "AND NOT a.attisdropped ORDER BY a.attnum"
+            ),
+            {"table": table_name},
+        )
+    )
+    expected = tuple(
+        (
+            c.name,
+            str(c.type.compile(dialect=connection.dialect))
+            .split(" COLLATE ")[0]
+            .lower(),
+            not c.nullable,
+            False,
+            "",
+            "",
+            "C"
+            if c.name in {"report_id", "root_report_id", "parent_report_id"}
+            else "default"
+            if isinstance(c.type, String)
+            else None,
+        )
+        for c in table.columns
+    )
+    _report_require(tuple(tuple(r) for r in rows) == expected, "schema_state_rejected")
+    pk = inspector.get_pk_constraint(table_name, schema="gmi")
+    _report_require(
+        (pk["name"], tuple(pk["constrained_columns"]))
+        == (table.primary_key.name, tuple(table.primary_key.columns.keys())),
+        "schema_state_rejected",
+    )
+    actual_fks = set()
+    for fk in inspector.get_foreign_keys(table_name, schema="gmi"):
+        options = fk.get("options") or {}
+        _report_require(
+            all(
+                options.get(key) in (None, "NO ACTION")
+                for key in ("ondelete", "onupdate")
+            )
+            and options.get("deferrable") in (None, False)
+            and options.get("initially") in (None, "IMMEDIATE")
+            and options.get("match") in (None, "SIMPLE"),
+            "schema_state_rejected",
+        )
+        actual_fks.add(
+            (
+                fk["name"],
+                tuple(fk["constrained_columns"]),
+                fk["referred_schema"],
+                fk["referred_table"],
+                tuple(fk["referred_columns"]),
+            )
+        )
+    expected_fks = {
+        (
+            fk.name,
+            tuple(fk.columns.keys()),
+            "gmi",
+            fk.referred_table.name,
+            tuple(e.column.name for e in fk.elements),
+        )
+        for fk in table.foreign_key_constraints
+    }
+    _report_require(actual_fks == expected_fks, "schema_state_rejected")
+    _report_require(
+        not inspector.get_unique_constraints(table_name, schema="gmi"),
+        "schema_state_rejected",
+    )
+    constraints = tuple(
+        connection.execute(
+            text(
+                "SELECT conname, contype, convalidated, condeferrable, condeferred, "
+                "confmatchtype, confupdtype, confdeltype FROM pg_catalog.pg_constraint "
+                "WHERE conrelid=CAST(:table AS regclass) AND contype<>'n' "
+                "ORDER BY conname"
+            ),
+            {"table": f"gmi.{table_name}"},
+        )
+    )
+    _report_require(
+        {r[0] for r in constraints} == {c.name for c in table.constraints}
+        and all(r[2] and not r[3] and not r[4] for r in constraints)
+        and all(tuple(r[5:]) == ("s", "a", "a") for r in constraints if r[1] == "f"),
+        "schema_state_rejected",
+    )
+    # PostgreSQL parses both definitions before exact comparison. This temporary
+    # verifier-only object has no business keys, rows, privileges or persistence.
+    probe = "g17ai_expected_checks"
+    connection.exec_driver_sql(
+        f"CREATE TEMP TABLE {probe} (LIKE gmi.{table_name} EXCLUDING CONSTRAINTS) "
+        "ON COMMIT DROP"
+    )
+    try:
+        for constraint in sorted(table.constraints, key=lambda item: str(item.name)):
+            if isinstance(constraint, CheckConstraint):
+                connection.exec_driver_sql(
+                    f"ALTER TABLE pg_temp.{probe} ADD CONSTRAINT "
+                    f"{constraint.name} CHECK ({constraint.sqltext})"
+                )
+        definitions = text(
+            "SELECT conname, pg_catalog.pg_get_constraintdef(oid, false) "
+            "FROM pg_catalog.pg_constraint WHERE conrelid=CAST(:table AS regclass) "
+            "AND contype='c' ORDER BY conname"
+        )
+        actual_checks = tuple(
+            connection.execute(definitions, {"table": f"gmi.{table_name}"})
+        )
+        expected_checks = tuple(
+            connection.execute(definitions, {"table": f"pg_temp.{probe}"})
+        )
+        _report_require(actual_checks == expected_checks, "schema_state_rejected")
+    finally:
+        connection.exec_driver_sql(f"DROP TABLE pg_temp.{probe}")
+    index_catalog = tuple(
+        connection.execute(
+            text(
+                "SELECT ci.relname, i.indisunique, i.indisprimary, i.indisvalid, "
+                "i.indkey::text, i.indoption::text, "
+                "pg_catalog.pg_get_expr(i.indpred,i.indrelid) "
+                "FROM pg_catalog.pg_index i "
+                "JOIN pg_catalog.pg_class ci ON ci.oid=i.indexrelid "
+                "WHERE i.indrelid=CAST(:table AS regclass) ORDER BY ci.relname"
+            ),
+            {"table": f"gmi.{table_name}"},
+        )
+    )
+    expected_indexes = (
+        (("pk_automatic_report_artifacts", True, True, True, "1 2 3", "0 0 0", ""),)
+        if table_name == "automatic_report_artifacts"
+        else (
+            (
+                "ix_automatic_reports_owner_active_order",
+                False,
+                False,
+                True,
+                "1 5 2",
+                "0 3 0",
+                _report_expression("lifecycle_state = 'active'"),
+            ),
+            (
+                "ix_automatic_reports_owner_parent",
+                False,
+                False,
+                True,
+                "1 16",
+                "0 0",
+                _report_expression("parent_report_id IS NOT NULL"),
+            ),
+            ("ix_automatic_reports_owner_root", False, False, True, "1 15", "0 0", ""),
+            ("pk_automatic_reports", True, True, True, "1 2", "0 0", ""),
+        )
+    )
+    actual_indexes = tuple(
+        (*tuple(r[:6]), _report_expression(r[6])) for r in index_catalog
+    )
+    _report_require(actual_indexes == expected_indexes, "schema_state_rejected")
+
+
+def _assert_report_security(connection: Connection) -> None:
+    relations = tuple(
+        connection.execute(
+            text(
+                "SELECT c.relname, c.relkind, c.relpersistence, c.relrowsecurity, "
+                "c.relforcerowsecurity, pg_catalog.pg_get_userbyid(c.relowner) "
+                "FROM pg_catalog.pg_class c "
+                "JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace "
+                "WHERE n.nspname='gmi' AND c.relname=ANY(:tables) ORDER BY c.relname"
+            ),
+            {"tables": list(_REPORT_TABLES)},
+        )
+    )
+    _report_require(
+        tuple(tuple(r) for r in relations)
+        == tuple(
+            (name, "r", "p", True, True, "gmi_schema_owner") for name in _REPORT_TABLES
+        ),
+        "rls_enable_force_failed",
+    )
+    acl = tuple(
+        connection.execute(
+            text(
+                "SELECT c.relname, "
+                "COALESCE(pg_catalog.pg_get_userbyid(a.grantee),'PUBLIC'), "
+                "a.privilege_type,a.is_grantable FROM pg_catalog.pg_class c "
+                "JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace "
+                "CROSS JOIN LATERAL pg_catalog.aclexplode(c.relacl) a "
+                "WHERE n.nspname='gmi' AND c.relname=ANY(:tables) "
+                "AND a.grantee<>c.relowner ORDER BY 1,2,3"
+            ),
+            {"tables": list(_REPORT_TABLES)},
+        )
+    )
+    _report_require(
+        tuple(tuple(r) for r in acl)
+        == tuple(
+            (name, "gmi_authenticated_runtime", privilege, False)
+            for name in _REPORT_TABLES
+            for privilege in ("DELETE", "INSERT", "SELECT")
+        ),
+        "table_column_grant_matrix_failed",
+    )
+    column_acls = connection.execute(
+        text(
+            "SELECT count(*) FROM pg_catalog.pg_attribute a "
+            "WHERE a.attrelid=ANY(CAST(:tables AS regclass[])) AND a.attacl IS NOT NULL"
+        ),
+        {"tables": [f"gmi.{name}" for name in _REPORT_TABLES]},
+    ).scalar_one()
+    _report_require(column_acls == 0, "table_column_grant_matrix_failed")
+    policies = tuple(
+        connection.execute(
+            text(
+                "SELECT tablename,policyname,permissive,roles,cmd,qual,with_check "
+                "FROM pg_catalog.pg_policies WHERE schemaname='gmi' "
+                "AND tablename=ANY(:tables) ORDER BY tablename,cmd"
+            ),
+            {"tables": list(_REPORT_TABLES)},
+        )
+    )
+    _report_require(len(policies) == 6, "rls_policy_matrix_failed")
+    for table, name, permissive, roles, cmd, using, check in policies:
+        _report_require(
+            cmd in ("SELECT", "INSERT", "DELETE")
+            and name == f"{table}_authenticated_{cmd.lower()}"
+            and permissive == "PERMISSIVE"
+            and list(roles) == ["gmi_authenticated_runtime"],
+            "rls_policy_matrix_failed",
+        )
+        expression, absent = (check, using) if cmd == "INSERT" else (using, check)
+        _report_require(
+            absent is None
+            and _report_expression(expression)
+            == _report_expression(_REPORT_OWNER_EXPRESSION),
+            "rls_policy_matrix_failed",
+        )
+
+
+def _report_read(
+    factory: AuthenticatedPostgresqlSessionFactory,
+    owner: UUID,
+    report_id: str,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    with factory() as session:
+        with session.begin():
+            set_transaction_local_owner_context(session, owner)
+            session.execute(text("SET LOCAL TIME ZONE 'UTC'"))
+            result = []
+            for row in (AutomaticReportRow, AutomaticReportArtifactRow):
+                table = row.__table__
+                result.append(
+                    [
+                        dict(r)
+                        for r in session.execute(
+                            select(table).where(
+                                table.c.owner_user_id == owner,
+                                table.c.report_id == report_id,
+                            )
+                        ).mappings()
+                    ]
+                )
+            return result[0], result[1]
+
+
+def _report_insert(session: Session, fixture: _ReportFixture) -> None:
+    session.execute(insert(_REPORT_TABLE).values(fixture.row))
+    for artifact in fixture.artifacts:
+        session.execute(insert(_ARTIFACT_TABLE).values(artifact))
+
+
+def _report_clear(factory: AuthenticatedPostgresqlSessionFactory, owner: UUID) -> None:
+    with factory() as session:
+        with session.begin():
+            set_transaction_local_owner_context(session, owner)
+            for row in (AutomaticReportArtifactRow, AutomaticReportRow):
+                session.execute(delete(row).where(row.owner_user_id == owner))
+
+
+def _report_reject(
+    factory: AuthenticatedPostgresqlSessionFactory,
+    owner: UUID,
+    statement: Any,
+    *,
+    sqlstates: tuple[str, ...] = ("23514", "23502"),
+    context: str | None = "owner",
+) -> tuple[str, str]:
+    with factory() as session:
+        session.begin()
+        try:
+            if context == "owner":
+                set_transaction_local_owner_context(session, owner)
+            elif context is not None:
+                session.execute(
+                    text(
+                        "SELECT pg_catalog.set_config("
+                        "'app.current_user_id', :value, true)"
+                    ),
+                    {"value": context},
+                )
+            session.execute(statement)
+        except SQLAlchemyError as error:
+            _report_require(
+                getattr(
+                    error.orig if hasattr(error, "orig") else None, "sqlstate", None
+                )
+                in sqlstates,
+                "constraint_matrix_failed",
+            )
+            translated = translate_postgresql_error(error)
+            return type(translated).__name__, str(translated)
+        else:
+            raise FoundationVerificationError("constraint_matrix_failed")
+        finally:
+            session.rollback()
+
+
+def _report_tombstone(
+    row: dict[str, Any], reason: str = "user_deleted"
+) -> dict[str, Any]:
+    result = dict(row)
+    result.update(
+        {
+            key: None
+            for key in (
+                *REPORT_JSON_PROJECTIONS,
+                "research_object_title",
+                "refinement_note",
+            )
+        }
+    )
+    result.update(
+        lifecycle_state=reason,
+        retirement_reason=reason,
+        retired_at=row["saved_at"] + timedelta(seconds=1),
+    )
+    return result
+
+
+def _report_child(parent: _ReportFixture, report_id: str) -> dict[str, Any]:
+    snapshot = {
+        key: parent.row[key]
+        for key in (
+            "report_id",
+            "root_report_id",
+            "generation_number",
+            "operation",
+            "report_family",
+            "saved_at",
+            "generated_at",
+            "research_object_id",
+            "research_object_title",
+            "scope_sha256",
+        )
+    }
+    lineage = AutomaticReportHistoryLineageV2.model_validate(
+        {
+            "root_report_id": parent.row["root_report_id"],
+            "parent_report_id": parent.row["report_id"],
+            "generation_number": 1,
+            "refinement_kind": "rerun_same_scope",
+            "refinement_note": "Synthetic rerun.",
+            "parent_snapshot": snapshot,
+            "scope_sha256": parent.row["scope_sha256"],
+        }
+    )
+    return {**parent.row, **lineage.model_dump(mode="json"), "report_id": report_id}
+
+
+def _verify_report_invalid_values(
+    factory: AuthenticatedPostgresqlSessionFactory,
+    owner: UUID,
+    parent: _ReportFixture,
+) -> int:
+    """SQL shape negatives only; every attempt has its own rolled-back transaction."""
+    table = _REPORT_TABLE
+    artifact_table = _ARTIFACT_TABLE
+    base = _report_fixture(owner, "report-001122334455", parent.candidate.operation)
+    cases: list[dict[str, Any]] = []
+    for name in ("report_id", "root_report_id", "parent_report_id"):
+        for value in ("report-ABCDEF123456", "report-001122334455\n", "", "report-123"):
+            cases.append({name: value})
+    cases.extend(
+        [
+            {"operation": "unknown"},
+            {"report_family": "wikidata_game_profile"},
+            {"public_schema_version": "schema3c.3"},
+            {"report_contract_version": "unknown"},
+            {"outer_schema_version": "selected_igdb_wikidata_research_report_v1"},
+            {
+                "operation": "research_report_igdb_wikidata_game_profile_run",
+                "report_family": "igdb_wikidata_game_profile",
+                "outer_schema_version": None,
+            },
+            {
+                "operation": "research_report_igdb_wikidata_game_profile_run",
+                "report_family": "igdb_wikidata_game_profile",
+                "outer_schema_version": "wrong",
+            },
+            {"metadata_version": 1},
+            {"lineage_version": 1},
+            {"metadata_version": 3, "lineage_version": 3},
+            {"metadata_version": 1, "lineage_version": 1},
+            {"research_object_id": "game-ABCDEF123456"},
+            {"research_object_id": "game-001122334455\n"},
+            {"research_object_title": ""},
+            {"research_object_title": "x" * 201},
+            {"generation_number": -1},
+            {"generation_number": 1000001},
+            {"generation_number": 1},
+            {"refinement_kind": "unknown"},
+            {"refinement_kind": "rerun_same_scope"},
+            {"refinement_note": ""},
+            {"refinement_note": "x" * 501},
+            {"scope_sha256": "A" * 64},
+            {"scope_sha256": "0" * 63},
+            {"scope_sha256": "0" * 64 + "\n"},
+            {"parent_snapshot": {}},
+            {"source_summary": []},
+            {"source_summary": [{}] * 13},
+            {"retired_at": base.row["saved_at"]},
+            {"retirement_reason": "user_deleted"},
+            {"lifecycle_state": "unknown"},
+            {"regeneration_descriptor": None},
+            {
+                "provider_summary": {"padding": "x" * 140000},
+                "retention_metadata": {"padding": "x" * 140000},
+            },
+        ]
+    )
+    for column in table.columns:
+        if not column.nullable:
+            cases.append({column.name: None})
+    for name in (
+        "research_object_title",
+        "research_object_metadata",
+        "source_summary",
+        "section_status_summary",
+        "provider_summary",
+        "safe_operation_metadata",
+        "retention_metadata",
+    ):
+        cases.append({name: None})
+    for name in REPORT_JSON_PROJECTIONS:
+        projection_value: object
+        for projection_value in (
+            JSONB.NULL,
+            "scalar",
+            7,
+            {} if name == "source_summary" else [],
+        ):
+            cases.append({name: projection_value})
+        cases.append(
+            {
+                name: [{"padding": "x" * 262144}]
+                if name == "source_summary"
+                else {"padding": "x" * 262144}
+            }
+        )
+    for name in ("saved_at", "generated_at"):
+        for value in ("infinity", "-infinity"):
+            cases.append({name: text(f"'{value}'::timestamptz")})
+    count = 0
+    for changes in cases:
+        # RLS rejects a NULL owner before table NOT NULL validation.
+        _report_reject(
+            factory,
+            owner,
+            insert(table).values({**base.row, **changes}),
+            sqlstates=("42501",)
+            if changes == {"owner_user_id": None}
+            else ("23514", "23502"),
+        )
+        count += 1
+    child = _report_child(parent, base.row["report_id"])
+    for changes in (
+        {"parent_report_id": None},
+        {"parent_report_id": child["report_id"]},
+        {"root_report_id": child["report_id"]},
+        {"generation_number": 0},
+        {"parent_snapshot": None},
+        {"parent_snapshot": JSONB.NULL},
+    ):
+        _report_reject(factory, owner, insert(table).values({**child, **changes}))
+        count += 1
+    for reason in ("user_deleted", "retention_evicted"):
+        tombstone = _report_tombstone(base.row, reason)
+        retired_cases: tuple[dict[str, Any], ...] = (
+            {"retired_at": None},
+            {"retirement_reason": None},
+            {"retirement_reason": "active"},
+            {"retired_at": base.row["saved_at"] - timedelta(seconds=1)},
+            {"retired_at": text("'infinity'::timestamptz")},
+            *(
+                {
+                    name: "retained"
+                    if name in ("research_object_title", "refinement_note")
+                    else [{}]
+                    if name == "source_summary"
+                    else {}
+                }
+                for name in (
+                    *REPORT_JSON_PROJECTIONS,
+                    "research_object_title",
+                    "refinement_note",
+                )
+            ),
+        )
+        for changes in retired_cases:
+            _report_reject(
+                factory, owner, insert(table).values({**tombstone, **changes})
+            )
+            count += 1
+    # The parent has no artifacts here, so kind uniqueness cannot mask CHECK failures.
+    artifact = {**parent.artifacts[0]}
+    artifact_cases: list[dict[str, Any]] = [
+        {"report_id": "report-001122334455\n"},
+        {"artifact_kind": "pdf"},
+        {"media_type": "application/json"},
+        {"artifact_kind": "json"},
+        {"content": b"", "byte_count": 0},
+        {"content": b"x" * 1048577, "byte_count": 1048577},
+        {"byte_count": 1},
+        {"byte_count": -1},
+        {"sha256": "A" * 64},
+        {"sha256": "0" * 63},
+        {"sha256": "0" * 64 + "\n"},
+        {"created_at": text("'infinity'::timestamptz")},
+        {"created_at": text("'-infinity'::timestamptz")},
+        *({column.name: None} for column in artifact_table.columns),
+    ]
+    for changes in artifact_cases:
+        _report_reject(
+            factory,
+            owner,
+            insert(artifact_table).values({**artifact, **changes}),
+            sqlstates=("42501",)
+            if changes == {"owner_user_id": None}
+            else ("23514", "23502"),
+        )
+        count += 1
+    boundary = b"x" * 1048576
+    with factory() as session, session.begin():
+        set_transaction_local_owner_context(session, owner)
+        session.execute(
+            insert(artifact_table).values(
+                {
+                    **artifact,
+                    "content": boundary,
+                    "byte_count": len(boundary),
+                    "sha256": hashlib.sha256(boundary).hexdigest(),
+                }
+            )
+        )
+    _, readback = _report_read(factory, owner, parent.row["report_id"])
+    _report_require(
+        len(readback) == 1
+        and readback[0]["content"] == boundary
+        and readback[0]["sha256"] == hashlib.sha256(boundary).hexdigest(),
+        "row_round_trip_failed",
+    )
+    with factory() as session, session.begin():
+        set_transaction_local_owner_context(session, owner)
+        session.execute(
+            delete(artifact_table).where(artifact_table.c.owner_user_id == owner)
+        )
+    return count
+
+
+def _verify_report_atomicity(
+    factory: AuthenticatedPostgresqlSessionFactory,
+    owner: UUID,
+    fixture: _ReportFixture,
+) -> None:
+    class ControlledAbort(Exception):
+        pass
+
+    for after_artifact in (False, True):
+        for exception_exit in (False, True):
+            try:
+                with factory() as session:
+                    with session.begin():
+                        set_transaction_local_owner_context(session, owner)
+                        session.execute(insert(_REPORT_TABLE).values(fixture.row))
+                        if after_artifact:
+                            session.execute(
+                                insert(_ARTIFACT_TABLE).values(fixture.artifacts[0])
+                            )
+                        _report_require(
+                            _report_read(factory, owner, fixture.row["report_id"])
+                            == ([], []),
+                            "transaction_rollback_failed",
+                        )
+                        if exception_exit:
+                            raise ControlledAbort()
+                        try:
+                            raise ControlledAbort()
+                        except ControlledAbort:
+                            session.rollback()
+            except ControlledAbort:
+                pass
+            _report_require(
+                _report_read(factory, owner, fixture.row["report_id"]) == ([], []),
+                "transaction_rollback_failed",
+            )
+    with factory() as session, session.begin():
+        set_transaction_local_owner_context(session, owner)
+        _report_insert(session, fixture)
+        _report_require(
+            _report_read(factory, owner, fixture.row["report_id"]) == ([], []),
+            "transaction_rollback_failed",
+        )
+    reports, artifacts = _report_read(factory, owner, fixture.row["report_id"])
+    _report_require(
+        reports == [fixture.row]
+        and sorted(artifacts, key=lambda r: r["artifact_kind"])
+        == sorted(fixture.artifacts, key=lambda r: r["artifact_kind"]),
+        "row_round_trip_failed",
+    )
+
+
+def _verify_report_owner_matrix(
+    runtime: _RoleSpecificRuntime,
+    migration_engine: Engine,
+    owner_a: UUID,
+    owner_b: UUID,
+    a: _ReportFixture,
+    b: _ReportFixture,
+) -> int:
+    factory = runtime.factories.authenticated
+    report = _REPORT_TABLE
+    artifact = _ARTIFACT_TABLE
+    count = 0
+    for owner, fixture in ((owner_a, a), (owner_b, b)):
+        with factory() as session, session.begin():
+            set_transaction_local_owner_context(session, owner)
+            _report_insert(session, fixture)
+        _report_reject(
+            factory, owner, insert(report).values(fixture.row), sqlstates=("23505",)
+        )
+        _report_reject(
+            factory,
+            owner,
+            insert(artifact).values(fixture.artifacts[0]),
+            sqlstates=("23505",),
+        )
+        count += 2
+    # Each owner has the same public ID; each artifact attaches locally.
+    for owner, fixture, other in ((owner_a, a, owner_b), (owner_b, b, owner_a)):
+        _report_require(
+            _report_read(factory, owner, fixture.row["report_id"])[0] == [fixture.row],
+            "cross_user_isolation_failed",
+        )
+        with factory() as session, session.begin():
+            set_transaction_local_owner_context(session, owner)
+            for table in (report, artifact):
+                _report_require(
+                    not session.execute(
+                        select(table).where(table.c.owner_user_id == other)
+                    ).all(),
+                    "cross_user_isolation_failed",
+                )
+                result = session.execute(
+                    delete(table).where(table.c.owner_user_id == other)
+                )
+                _report_require(
+                    cast(CursorResult[Any], result).rowcount == 0,
+                    "cross_user_isolation_failed",
+                )
+        for table, values in ((report, fixture.row), (artifact, fixture.artifacts[0])):
+            _report_reject(
+                factory,
+                owner,
+                insert(table).values({**values, "owner_user_id": other}),
+                sqlstates=("42501",),
+            )
+            count += 1
+    for context in (None, "", str(uuid4()), "malformed-owner"):
+        for table in (report, artifact):
+            for statement in (select(table), delete(table)):
+                if context == "malformed-owner":
+                    _report_reject(
+                        factory,
+                        owner_a,
+                        statement,
+                        context=context,
+                        sqlstates=("22P02",),
+                    )
+                    count += 1
+                else:
+                    with factory() as session, session.begin():
+                        if context is not None:
+                            session.execute(
+                                text(
+                                    "SELECT pg_catalog.set_config("
+                                    "'app.current_user_id', :value, true)"
+                                ),
+                                {"value": context},
+                            )
+                        result = cast(CursorResult[Any], session.execute(statement))
+                        if result.returns_rows:
+                            _report_require(
+                                not result.all(), "missing_context_default_deny_failed"
+                            )
+                        else:
+                            _report_require(
+                                result.rowcount == 0,
+                                "missing_context_default_deny_failed",
+                            )
+            values = a.row if table is report else a.artifacts[0]
+            _report_reject(
+                factory,
+                owner_a,
+                insert(table).values(values),
+                context=context,
+                sqlstates=("22P02",) if context == "malformed-owner" else ("42501",),
+            )
+            count += 1
+    for owner in (owner_a, owner_b):
+        for table in (report, artifact):
+            for command_sql in (
+                f"UPDATE gmi.{table.name} SET report_id=report_id",
+                f"TRUNCATE gmi.{table.name}",
+                f"ALTER TABLE gmi.{table.name} DISABLE ROW LEVEL SECURITY",
+                f"DROP TABLE gmi.{table.name}",
+            ):
+                _report_reject(factory, owner, text(command_sql), sqlstates=("42501",))
+                count += 1
+            # GRANT can return a warning/no-op for a non-owner. Require no grant option
+            # and verify the ACL stays exact independently after executing it.
+            with factory() as session, session.begin():
+                set_transaction_local_owner_context(session, owner)
+                session.execute(text(f"GRANT SELECT ON gmi.{table.name} TO PUBLIC"))
+        for command_sql in (
+            "SET ROLE gmi_schema_owner",
+            "SET ROLE gmi_auth_function_owner",
+            "CREATE TABLE gmi.report_request_object (id integer)",
+        ):
+            _report_reject(factory, owner, text(command_sql), sqlstates=("42501",))
+            count += 1
+    for other_factory in (
+        runtime.factories.pre_auth,
+        runtime.factories.auth,
+        runtime.factories.operator,
+    ):
+        for table_name in _REPORT_TABLES:
+            with other_factory() as session:
+                try:
+                    session.execute(text(f"SELECT * FROM gmi.{table_name}"))
+                except SQLAlchemyError as error:
+                    _report_require(
+                        getattr(getattr(error, "orig", None), "sqlstate", None)
+                        == "42501",
+                        "table_column_grant_matrix_failed",
+                    )
+                    session.rollback()
+                else:
+                    session.rollback()
+                    raise FoundationVerificationError(
+                        "table_column_grant_matrix_failed"
+                    )
+    with migration_engine.connect() as connection, connection.begin():
+        connection.exec_driver_sql("SET LOCAL ROLE gmi_schema_owner")
+        connection.execute(
+            text("SELECT pg_catalog.set_config('app.current_user_id', :owner, true)"),
+            {"owner": str(owner_a)},
+        )
+        for table_name in _REPORT_TABLES:
+            _report_require(
+                connection.exec_driver_sql(
+                    f"SELECT count(*) FROM gmi.{table_name}"
+                ).scalar_one()
+                == 0,
+                "table_owner_force_rls_failed",
+            )
+    # Foreign keys deliberately test a B-only public ID, not the shared ID above.
+    b_only = _report_fixture(owner_b, "report-bbbbbbbbbbbb", a.candidate.operation)
+    with factory() as session, session.begin():
+        set_transaction_local_owner_context(session, owner_b)
+        session.execute(insert(report).values(b_only.row))
+    for target in ("report-bbbbbbbbbbbb", "report-cccccccccccc"):
+        errors = []
+        for field in ("root_report_id", "parent_report_id"):
+            child = _report_child(a, "report-aaaabbbbcccc")
+            child[field] = target
+            errors.append(
+                _report_reject(
+                    factory, owner_a, insert(report).values(child), sqlstates=("23503",)
+                )
+            )
+            count += 1
+        errors.append(
+            _report_reject(
+                factory,
+                owner_a,
+                insert(artifact).values({**a.artifacts[0], "report_id": target}),
+                sqlstates=("23503",),
+            )
+        )
+        count += 1
+        _report_require(
+            len(set(errors)) == 1 and errors[0][0] == "PersistenceValidationError",
+            "error_translation_failed",
+        )
+        if target == "report-bbbbbbbbbbbb":
+            hidden_error = errors[0]
+        else:
+            _report_require(errors[0] == hidden_error, "error_translation_failed")
+    return count
+
+
+def _verify_report_pool(
+    factory: AuthenticatedPostgresqlSessionFactory,
+    owner_a: UUID,
+    owner_b: UUID,
+) -> None:
+    # Sequential reuse must prove the same physical backend, not a fresh connection.
+    previous_pid: int | None = None
+    for owner, outcome in (
+        (owner_a, "commit"),
+        (owner_b, "rollback"),
+        (owner_a, "exception"),
+        (owner_b, "commit"),
+    ):
+        with factory() as session:
+            session.begin()
+            pid = int(session.scalar(text("SELECT pg_catalog.pg_backend_pid()")) or 0)
+            _report_require(
+                previous_pid is None or pid == previous_pid, "pool_reuse_failed"
+            )
+            _report_require(
+                _session_context_value(session) is None, "context_clearing_failed"
+            )
+            set_transaction_local_owner_context(session, owner)
+            rows = (
+                session.execute(select(AutomaticReportRow.owner_user_id))
+                .scalars()
+                .all()
+            )
+            _report_require(
+                bool(rows) and set(rows) == {owner}, "cross_user_isolation_failed"
+            )
+            previous_pid = pid
+            if outcome == "commit":
+                session.commit()
+            elif outcome == "rollback":
+                session.rollback()
+            else:
+                try:
+                    raise RuntimeError("controlled synthetic rollback")
+                except RuntimeError:
+                    session.rollback()
+
+
+def _report_database_snapshot(engine: Engine) -> tuple[Any, ...]:
+    """Task-admin evidence read; never used to prove ordinary owner access."""
+    with engine.connect() as connection:
+        return (
+            _current_revision(connection),
+            *(
+                tuple(
+                    tuple(r)
+                    for r in connection.execute(
+                        select(POSTGRESQL_METADATA.tables[f"gmi.{name}"]).order_by(
+                            *POSTGRESQL_METADATA.tables[
+                                f"gmi.{name}"
+                            ].primary_key.columns
+                        )
+                    )
+                )
+                for name in _REPORT_TABLES
+            ),
+            tuple(
+                connection.exec_driver_sql(
+                    "SELECT c.relname,c.relowner,c.relacl::text,c.relrowsecurity,"
+                    "c.relforcerowsecurity FROM pg_catalog.pg_class c "
+                    "WHERE c.oid IN ('gmi.automatic_reports'::regclass,"
+                    "'gmi.automatic_report_artifacts'::regclass) ORDER BY c.relname"
+                )
+            ),
+            tuple(
+                connection.exec_driver_sql(
+                    "SELECT conname,pg_catalog.pg_get_constraintdef(oid) "
+                    "FROM pg_catalog.pg_constraint WHERE conrelid IN "
+                    "('gmi.automatic_reports'::regclass,'gmi.automatic_report_artifacts'::regclass)"
+                    " ORDER BY conname"
+                )
+            ),
+            tuple(
+                connection.exec_driver_sql(
+                    "SELECT tablename,policyname,permissive,roles,cmd,qual,with_check "
+                    "FROM pg_catalog.pg_policies WHERE schemaname='gmi' "
+                    "AND tablename IN "
+                    "('automatic_reports','automatic_report_artifacts') "
+                    "ORDER BY policyname"
+                )
+            ),
+            tuple(
+                connection.exec_driver_sql(
+                    "SELECT tablename,indexname,indexdef FROM pg_catalog.pg_indexes "
+                    "WHERE schemaname='gmi' AND tablename IN "
+                    "('automatic_reports','automatic_report_artifacts') "
+                    "ORDER BY indexname"
+                )
+            ),
+        )
+
+
+def _report_expect_downgrade_denied(
+    engine: Engine,
+    migration_engine: Engine,
+    *,
+    context: str,
+    sqlstate: str,
+    message: str | None = None,
+) -> None:
+    before = _report_database_snapshot(engine)
+    rejected = False
+    with migration_engine.connect() as connection:
+        try:
+            connection.execute(
+                text(
+                    "SELECT pg_catalog.set_config('app.current_user_id', :value, false)"
+                ),
+                {"value": context},
+            )
+            connection.commit()
+            with redirect_stderr(io.StringIO()):
+                command.downgrade(_alembic_config(connection), "g16v0011")
+        except SQLAlchemyError as error:
+            original = getattr(error, "orig", None)
+            _report_require(
+                getattr(original, "sqlstate", None) == sqlstate, "migration_failed"
+            )
+            if message is not None:
+                _report_require(
+                    getattr(getattr(original, "diag", None), "message_primary", None)
+                    == message,
+                    "migration_failed",
+                )
+            rejected = True
+            connection.rollback()
+        finally:
+            # Reset test-only context before returning the pooled connection.
+            connection.execute(text("RESET app.current_user_id"))
+            connection.commit()
+    _report_require(
+        rejected and _report_database_snapshot(engine) == before, "migration_failed"
+    )
+
+
+def _verify_report_downgrade(
+    engine: Engine,
+    migration_engine: Engine,
+    factory: AuthenticatedPostgresqlSessionFactory,
+    owner_a: UUID,
+    owner_b: UUID,
+    operation: EligibleAutomaticReportOperation,
+) -> None:
+    for shape, owner in (
+        ("complete", owner_a),
+        ("report_only", owner_a),
+        ("tombstone", owner_a),
+        ("other_owner", owner_b),
+    ):
+        fixture = _report_fixture(owner, "report-d0d0d0d0d0d0", operation)
+        with factory() as session, session.begin():
+            set_transaction_local_owner_context(session, owner)
+            if shape == "tombstone":
+                session.execute(
+                    insert(_REPORT_TABLE).values(_report_tombstone(fixture.row))
+                )
+            elif shape == "report_only":
+                session.execute(insert(_REPORT_TABLE).values(fixture.row))
+            else:
+                _report_insert(session, fixture)
+        for context in ("", str(owner_b if owner == owner_a else owner_a)):
+            _report_expect_downgrade_denied(
+                engine,
+                migration_engine,
+                context=context,
+                sqlstate="P0001",
+                message="g17ai nonempty downgrade rejected",
+            )
+            with engine.connect() as connection:
+                _assert_head_state(connection)
+                _assert_no_metadata_drift(connection)
+        _report_clear(factory, owner)
+    # Unknown ownership is a refusal, not an automatic broad repair.
+    with engine.begin() as connection:
+        connection.exec_driver_sql(
+            "ALTER TABLE gmi.automatic_reports OWNER TO CURRENT_USER"
+        )
+    try:
+        _report_expect_downgrade_denied(
+            engine,
+            migration_engine,
+            context="",
+            sqlstate="P0001",
+            message="g17ai downgrade authority rejected",
+        )
+    finally:
+        with engine.begin() as connection:
+            connection.exec_driver_sql(
+                "ALTER TABLE gmi.automatic_reports OWNER TO gmi_schema_owner"
+            )
+    with engine.begin() as connection:
+        connection.exec_driver_sql(
+            "CREATE VIEW gmi.g17ai_dependency_probe AS "
+            "SELECT report_id FROM gmi.automatic_reports"
+        )
+    try:
+        _report_expect_downgrade_denied(
+            engine, migration_engine, context="", sqlstate="2BP01"
+        )
+    finally:
+        with engine.begin() as connection:
+            connection.exec_driver_sql("DROP VIEW gmi.g17ai_dependency_probe RESTRICT")
+    with migration_engine.connect() as connection:
+        _run_alembic(connection, "downgrade", "g16v0011")
+    with engine.connect() as connection:
+        _report_require(
+            _current_revision(connection) == ("g16v0011",)
+            and tuple(sorted(inspect(connection).get_table_names(schema="gmi")))
+            == (
+                "application_sessions",
+                "authentication_control_state",
+                "external_identities",
+                "oidc_authorization_attempts",
+                "security_audit_events",
+                "users",
+            )
+            and _schema_column_count(connection) == 69
+            and _schema_index_count(connection) == 31
+            and _schema_policy_count(connection) == 25
+            and _schema_function_count(connection) == 13,
+            "migration_failed",
+        )
+    with migration_engine.connect() as connection:
+        _run_alembic(connection, "upgrade", EXPECTED_ALEMBIC_HEAD)
+    with engine.connect() as connection:
+        _assert_head_state(connection)
+        _assert_no_metadata_drift(connection)
+
+
+def _verify_report_validation_boundaries(fixture: _ReportFixture) -> int:
+    artifacts = fixture.artifacts
+    bad_hash = {**artifacts[0], "sha256": "0" * 64}
+    invalid_utf8 = {
+        **artifacts[0],
+        "content": b"\xff",
+        "byte_count": 1,
+        "sha256": hashlib.sha256(b"\xff").hexdigest(),
+    }
+    bad_json = {
+        **artifacts[1],
+        "content": b"{}",
+        "byte_count": 2,
+        "sha256": hashlib.sha256(b"{}").hexdigest(),
+    }
+    mismatched_markdown = {
+        **artifacts[0],
+        "content": b"other",
+        "byte_count": 5,
+        "sha256": hashlib.sha256(b"other").hexdigest(),
+    }
+    cases = (
+        replace(fixture, artifacts=(bad_hash, artifacts[1])),
+        replace(fixture, artifacts=(invalid_utf8, artifacts[1])),
+        replace(fixture, artifacts=(artifacts[0], bad_json)),
+        replace(fixture, artifacts=(mismatched_markdown, artifacts[1])),
+        replace(fixture, row={**fixture.row, "research_object_title": "Different"}),
+        replace(fixture, row={**fixture.row, "regeneration_descriptor": {}}),
+        replace(fixture, candidate=replace(fixture.candidate, scope_sha256="0" * 64)),
+        replace(fixture, artifacts=(artifacts[0],)),
+    )
+    for invalid in cases:
+        try:
+            _validate_report_fixture(invalid)
+        except FoundationVerificationError as error:
+            _report_require(
+                error.category == "row_round_trip_failed", "row_round_trip_failed"
+            )
+        else:
+            raise FoundationVerificationError("row_round_trip_failed")
+    return len(cases)
+
+
+def _verify_history_foundation(
+    engine: Engine,
+    migration_engine: Engine,
+    runtime: _RoleSpecificRuntime,
+) -> int:
+    factory = runtime.factories.authenticated
+    owner_a, owner_b = uuid4(), uuid4()
+    operation: EligibleAutomaticReportOperation = (
+        "research_report_igdb_game_profile_run"
+    )
+    a = _report_fixture(owner_a, "report-abcdef012345", operation)
+    b = _report_fixture(owner_b, "report-abcdef012345", operation)
+    negative_count = _verify_report_validation_boundaries(a)
+    now = datetime.now(UTC)
+    with engine.begin() as connection:
+        connection.execute(
+            insert(POSTGRESQL_METADATA.tables["gmi.users"]),
+            [
+                {
+                    "user_id": owner,
+                    "role": "user",
+                    "status": "active",
+                    "created_at": now,
+                    "updated_at": now,
+                    "deleted_at": None,
+                }
+                for owner in (owner_a, owner_b)
+            ],
+        )
+    try:
+        negative_count += _verify_report_owner_matrix(
+            runtime, migration_engine, owner_a, owner_b, a, b
+        )
+        _verify_report_pool(factory, owner_a, owner_b)
+        for index, family_operation in enumerate(OPERATION_REPORT_FAMILY):
+            for legacy in (False, True):
+                fixture = _report_fixture(
+                    owner_a,
+                    f"report-{index * 2 + int(legacy):012x}",
+                    family_operation,
+                    legacy=legacy,
+                )
+                with factory() as session, session.begin():
+                    set_transaction_local_owner_context(session, owner_a)
+                    _report_insert(session, fixture)
+                reports, artifacts = _report_read(
+                    factory, owner_a, fixture.row["report_id"]
+                )
+                _report_require(
+                    reports == [fixture.row]
+                    and sorted(artifacts, key=lambda r: r["artifact_kind"])
+                    == sorted(fixture.artifacts, key=lambda r: r["artifact_kind"]),
+                    "row_round_trip_failed",
+                )
+                _validate_report_fixture(
+                    replace(fixture, row=reports[0], artifacts=tuple(artifacts))
+                )
+        atomic = _report_fixture(owner_a, "report-123456789abc", operation)
+        _verify_report_atomicity(factory, owner_a, atomic)
+        # Legal initial notes, child snapshots and retired children.
+        child = _report_child(a, "report-001100110011")
+        initial = _report_fixture(owner_a, "report-002200220022", operation)
+        with factory() as session, session.begin():
+            set_transaction_local_owner_context(session, owner_a)
+            for values in (
+                child,
+                _report_tombstone(
+                    _report_child(a, "report-003300330033"), "retention_evicted"
+                ),
+                {**initial.row, "refinement_note": "Permitted bounded initial note."},
+            ):
+                session.execute(insert(_REPORT_TABLE).values(values))
+        parent = _report_fixture(owner_a, "report-004400440044", operation)
+        with factory() as session, session.begin():
+            set_transaction_local_owner_context(session, owner_a)
+            session.execute(insert(_REPORT_TABLE).values(parent.row))
+        negative_count += _verify_report_invalid_values(factory, owner_a, parent)
+        for owner in (owner_a, owner_b):
+            _report_clear(factory, owner)
+        _verify_report_downgrade(
+            engine, migration_engine, factory, owner_a, owner_b, operation
+        )
+        return negative_count
+    finally:
+        with engine.connect() as connection:
+            present = set(inspect(connection).get_table_names(schema="gmi")) & set(
+                _REPORT_TABLES
+            )
+        if present == set(_REPORT_TABLES):
+            for owner in (owner_a, owner_b):
+                _report_clear(factory, owner)
+        elif present:
+            raise FoundationVerificationError("cleanup_failed")
+        # Both absent is the verified empty downgrade checkpoint; preserve any
+        # original failure without issuing DML against intentionally absent tables.
+        with engine.begin() as connection:
+            connection.execute(
+                delete(UserRow).where(UserRow.user_id.in_((owner_a, owner_b)))
+            )
+        # End this matrix's pool, including the second checkout used for visibility.
+        # Subsequent historical matrices start with their unchanged pool prerequisites.
+        runtime.authenticated_engine.dispose()
+
+
 def _validated_url() -> URL:
+    """Read only the explicit synthetic task connection setting."""
     raw_database_url = os.environ.get("GMI_TEST_DATABASE_URL")
     if raw_database_url is None or not raw_database_url.strip():
         raise FoundationVerificationError("configuration_missing")
@@ -12439,6 +14088,9 @@ def run_foundation_verification() -> SafeVerificationSummary:
 
         role_runtime = _build_role_specific_runtime(url, role_state)
         _assert_role_session_separation(url, role_state, role_runtime)
+        report_negative_count = _verify_history_foundation(
+            engine, migration_engine, role_runtime
+        )
         _verify_authdb1_persistence(
             engine,
             migration_engine,
@@ -12561,6 +14213,8 @@ def run_foundation_verification() -> SafeVerificationSummary:
             alembic_head=EXPECTED_ALEMBIC_HEAD,
             revision_count=EXPECTED_REVISION_COUNT,
             domain_table_count=domain_table_count,
+            history_foundation="passed",
+            history_negative_cases=report_negative_count,
         )
     except FoundationVerificationError as original_error:
         cleanup_failed = False
@@ -12577,6 +14231,16 @@ def run_foundation_verification() -> SafeVerificationSummary:
                 )
             except FoundationVerificationError:
                 cleanup_failed = True
+        if database_verified_owned:
+            try:
+                _cleanup_auth_verification_rows(engine)
+            except FoundationVerificationError:
+                cleanup_failed = True
+            try:
+                _cleanup_database(engine, migration_engine)
+            except FoundationVerificationError:
+                cleanup_failed = True
+            database_verified_owned = False
         if migration_engine is not None:
             try:
                 migration_engine.dispose()
@@ -12589,16 +14253,6 @@ def run_foundation_verification() -> SafeVerificationSummary:
             except Exception:
                 cleanup_failed = True
             role_runtime = None
-        if database_verified_owned:
-            try:
-                _cleanup_auth_verification_rows(engine)
-            except FoundationVerificationError:
-                cleanup_failed = True
-            try:
-                _cleanup_database(engine)
-            except FoundationVerificationError:
-                cleanup_failed = True
-            database_verified_owned = False
         if cluster_verified_owned and role_state is not None:
             try:
                 _cleanup_task_roles(engine, role_state)
@@ -12624,6 +14278,16 @@ def run_foundation_verification() -> SafeVerificationSummary:
                 )
             except FoundationVerificationError:
                 cleanup_failed = True
+        if database_verified_owned:
+            try:
+                _cleanup_auth_verification_rows(engine)
+            except FoundationVerificationError:
+                cleanup_failed = True
+            try:
+                _cleanup_database(engine, migration_engine)
+            except FoundationVerificationError:
+                cleanup_failed = True
+            database_verified_owned = False
         if migration_engine is not None:
             try:
                 migration_engine.dispose()
@@ -12636,16 +14300,6 @@ def run_foundation_verification() -> SafeVerificationSummary:
             except Exception:
                 cleanup_failed = True
             role_runtime = None
-        if database_verified_owned:
-            try:
-                _cleanup_auth_verification_rows(engine)
-            except FoundationVerificationError:
-                cleanup_failed = True
-            try:
-                _cleanup_database(engine)
-            except FoundationVerificationError:
-                cleanup_failed = True
-            database_verified_owned = False
         if cluster_verified_owned and role_state is not None:
             try:
                 _cleanup_task_roles(engine, role_state)
@@ -12670,6 +14324,8 @@ def _summary_lines(summary: SafeVerificationSummary) -> tuple[str, ...]:
         f"Alembic head: {summary.alembic_head}",
         f"revision count: {summary.revision_count}",
         f"domain table count: {summary.domain_table_count}",
+        f"report history foundation: {summary.history_foundation}",
+        f"report history negative cases: {summary.history_negative_cases}",
         f"column count: {summary.column_count}",
         f"index count: {summary.index_count}",
         f"policy count: {summary.policy_count}",
@@ -12763,10 +14419,10 @@ def _summary_lines(summary: SafeVerificationSummary) -> tuple[str, ...]:
         "historical invitation function round trip: "
         f"{summary.historical_invitation_function_round_trip}",
         f"invitation re-upgrade removal: {summary.invitation_reupgrade_removal}",
-        f"six-table mapping parity: {summary.six_table_mapping_parity}",
-        f"twenty-five-policy matrix: {summary.twenty_five_policy_matrix}",
+        f"eight-table mapping parity: {summary.eight_table_mapping_parity}",
+        f"thirty-one-policy matrix: {summary.thirty_one_policy_matrix}",
         f"thirteen-function matrix: {summary.thirteen_function_matrix}",
-        f"full eleven-revision lifecycle: {summary.full_eleven_revision_lifecycle}",
+        f"full twelve-revision lifecycle: {summary.full_twelve_revision_lifecycle}",
         f"invitation cleanup: {summary.invitation_cleanup}",
         f"unexpected-owner rejection: {summary.unexpected_owner_rejection}",
         f"security cleanup: {summary.security_cleanup}",

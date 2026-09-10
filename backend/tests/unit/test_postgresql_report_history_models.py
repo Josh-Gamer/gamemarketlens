@@ -1,0 +1,370 @@
+"""Independent G17AI mapping, graph and frozen migration contract."""
+
+from __future__ import annotations
+
+import ast
+import hashlib
+import io
+from collections.abc import Callable
+from pathlib import Path
+from typing import cast
+
+import pytest
+from alembic.config import Config
+from alembic.script import ScriptDirectory
+from sqlalchemy import CheckConstraint, ForeignKeyConstraint, Table
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql.base import PGDialect
+from sqlalchemy.orm import RelationshipProperty
+from sqlalchemy.schema import CreateIndex, CreateTable
+
+from alembic import command
+from game_market_intel.research_reports.published_results import OPERATION_REPORT_FAMILY
+from game_market_intel.storage.postgresql import (
+    POSTGRESQL_METADATA,
+    AutomaticReportArtifactRow,
+    AutomaticReportRow,
+    PostgresqlBase,
+)
+from game_market_intel.storage.postgresql.report_history_models import (
+    REPORT_ARTIFACT_MAX_BYTES,
+    REPORT_JSON_PROJECTIONS,
+    REPORT_OPERATION_FAMILIES,
+    REPORT_PROJECTION_MAX_BYTES,
+)
+
+BACKEND = Path(__file__).resolve().parents[2]
+VERSIONS = BACKEND / "alembic/versions"
+MIGRATION = VERSIONS / "g17ai0012_add_automatic_report_history_foundation.py"
+REPORT_COLUMNS = (
+    "owner_user_id report_id operation report_family saved_at generated_at "
+    "public_schema_version report_contract_version outer_schema_version "
+    "research_object_id research_object_title research_object_metadata "
+    "metadata_version lineage_version root_report_id parent_report_id "
+    "generation_number refinement_kind refinement_note scope_sha256 "
+    "parent_snapshot regeneration_descriptor source_summary section_status_summary "
+    "provider_summary safe_operation_metadata retention_metadata lifecycle_state "
+    "retired_at retirement_reason"
+).split()
+ARTIFACT_COLUMNS = (
+    "owner_user_id report_id artifact_kind media_type content byte_count sha256 "
+    "created_at"
+).split()
+JSON_COLUMNS = {
+    "research_object_metadata",
+    "parent_snapshot",
+    "regeneration_descriptor",
+    "source_summary",
+    "section_status_summary",
+    "provider_summary",
+    "safe_operation_metadata",
+    "retention_metadata",
+}
+REPORT_NULLABLE = JSON_COLUMNS | {
+    "outer_schema_version",
+    "research_object_title",
+    "parent_report_id",
+    "refinement_note",
+    "retired_at",
+    "retirement_reason",
+}
+REPORT_CHECKS = {
+    "report_id",
+    "operation_family",
+    "public_contract",
+    "metadata_lineage_versions",
+    "research_object_id",
+    "research_object_title",
+    "root_report_id",
+    "parent_report_id",
+    "generation_number",
+    "refinement_kind",
+    "refinement_note",
+    "scope_sha256",
+    "timestamps",
+    "lineage_shape",
+    "lifecycle_shape",
+    "active_projection",
+    "retired_projection",
+    "projection_bytes",
+} | {f"{column}_shape" for column in JSON_COLUMNS}
+ARTIFACT_CHECKS = {
+    "report_id",
+    "kind",
+    "media_type",
+    "content_bounds",
+    "byte_count",
+    "sha256",
+    "created_at",
+}
+PREDECESSOR_HASHES = {
+    "g16b0001_create_gmi_schema.py": (
+        "980e7dff6a79e0387393003ea2e29bc014fc13d8c00e808ac28a8a86d563c26a"
+    ),
+    "g16c0002_create_account_identity_invitation_session_foundation.py": (
+        "c6bf5a620df0dce866a6d39321ec2fcf8cb070f3448a9e122ed3c78ae21ad804"
+    ),
+    "g16g0003_add_account_rls_and_preauth_resolvers.py": (
+        "27fc90541ac6e1335348b0e83c215ba57fbc0e95d04984d9bceb92941096c1b8"
+    ),
+    "g16i0004_remove_dormant_invitation_surface.py": (
+        "f3c970d66ef81886ba44c6f8a4e512ea531b3db110a4c46bf0d0eec1c755fff7"
+    ),
+    "g16j0005_add_oidc_attempt_and_security_audit_foundation.py": (
+        "f68774fe70ae0c3035af90806a6c3570ff84eb67607475b01cbb7c7b1f2e4c8f"
+    ),
+    "g16l0006_add_verified_activation_and_first_session.py": (
+        "d98c6f206dbede7cfdb122842cf7f5f60b481e53e812c3f5af8ba63c2ebc7564"
+    ),
+    "g16n0007_add_existing_binding_sign_in_and_repeat_session.py": (
+        "92740dd7386e2662ac7f7e17b27a9766bb7d92d350b6d0e17a9da214bd9f00f8"
+    ),
+    "g16p0008_add_stable_session_eviction.py": (
+        "b24f9719d32fd3a79fbc453cbc225256d8baa9b7f2964fc599997562990d896c"
+    ),
+    "g16r0009_add_current_session_touch_and_revocation.py": (
+        "784694d9a59a721ea0d6d708b47d8ec2afc3942b39a17aa44a922dca73aa272d"
+    ),
+    "g16t0010_add_application_session_rotation.py": (
+        "6379f6ee0872766089be3cfa3a871827a2b03deb9bdeec5ff2949063405591f1"
+    ),
+    "g16v0011_add_own_session_inventory_and_revocation.py": (
+        "50827c3fc7781a9e199b011a88f53271d8aba9dc812ccec3bdab38a69187c24e"
+    ),
+}
+
+
+def _migration_literals() -> dict[str, object]:
+    return {
+        node.targets[0].id: ast.literal_eval(node.value)
+        for node in ast.parse(MIGRATION.read_text(encoding="utf-8")).body
+        if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name)
+    }
+
+
+def test_shared_mapping_exact_columns_types_nullability_and_no_defaults() -> None:
+    for row, names, nullable in (
+        (AutomaticReportRow, REPORT_COLUMNS, REPORT_NULLABLE),
+        (AutomaticReportArtifactRow, ARTIFACT_COLUMNS, set()),
+    ):
+        table = cast(Table, row.__table__)
+        assert row.metadata is POSTGRESQL_METADATA is PostgresqlBase.metadata
+        assert table.schema == "gmi"
+        assert list(table.columns.keys()) == names
+        assert {c.name for c in table.columns if c.nullable} == nullable
+        assert not any(
+            isinstance(a, RelationshipProperty) for a in row.__mapper__.attrs
+        )
+        for column in table.columns:
+            assert column.default is None and column.server_default is None
+            assert column.onupdate is None and column.server_onupdate is None
+            assert column.computed is None and column.identity is None
+            expected = "TEXT"
+            if column.name == "owner_user_id":
+                expected = "UUID"
+            elif column.name.endswith("_at"):
+                expected = "TIMESTAMP WITH TIME ZONE"
+            elif column.name in JSON_COLUMNS:
+                expected = "JSONB"
+                assert isinstance(column.type, JSONB)
+                assert column.type.none_as_null is True
+            elif column.name in {"metadata_version", "lineage_version"}:
+                expected = "SMALLINT"
+            elif column.name in {"generation_number", "byte_count"}:
+                expected = "INTEGER"
+            elif column.name == "content":
+                expected = "BYTEA"
+            elif column.name in {"report_id", "root_report_id", "parent_report_id"}:
+                expected = 'TEXT COLLATE "C"'
+            assert (
+                str(
+                    column.type.compile(
+                        dialect=cast(Callable[[], PGDialect], PGDialect)()
+                    )
+                )
+                == expected
+            )
+    assert len(REPORT_COLUMNS) == 30
+    assert len(ARTIFACT_COLUMNS) == 8
+
+
+def test_exact_keys_checks_indexes_and_owner_safe_relations() -> None:
+    for row, suffixes, keys in (
+        (AutomaticReportRow, REPORT_CHECKS, ("owner_user_id", "report_id")),
+        (
+            AutomaticReportArtifactRow,
+            ARTIFACT_CHECKS,
+            ("owner_user_id", "report_id", "artifact_kind"),
+        ),
+    ):
+        table = cast(Table, row.__table__)
+        assert tuple(table.primary_key.columns.keys()) == keys
+        assert table.primary_key.name == f"pk_{table.name}"
+        assert {
+            c.name for c in table.constraints if isinstance(c, CheckConstraint)
+        } == {f"ck_{table.name}_{suffix}" for suffix in suffixes}
+        assert all(
+            isinstance(c.name, str) and len(c.name) <= 63 for c in table.constraints
+        )
+        assert all(type(c).__name__ != "UniqueConstraint" for c in table.constraints)
+        for fk in table.foreign_key_constraints:
+            assert isinstance(fk, ForeignKeyConstraint)
+            assert tuple(fk.columns.keys())[0] == "owner_user_id"
+            assert fk.ondelete is None and fk.onupdate is None
+            assert fk.deferrable is None and fk.initially is None
+            assert fk.match is None
+    assert {
+        fk.name: (
+            tuple(fk.columns.keys()),
+            tuple(e.target_fullname for e in fk.elements),
+        )
+        for fk in POSTGRESQL_METADATA.tables[
+            "gmi.automatic_reports"
+        ].foreign_key_constraints
+    } == {
+        "fk_automatic_reports_owner_user_id_users": (
+            ("owner_user_id",),
+            ("gmi.users.user_id",),
+        ),
+        "fk_automatic_reports_owner_root_report": (
+            ("owner_user_id", "root_report_id"),
+            ("gmi.automatic_reports.owner_user_id", "gmi.automatic_reports.report_id"),
+        ),
+        "fk_automatic_reports_owner_parent_report": (
+            ("owner_user_id", "parent_report_id"),
+            ("gmi.automatic_reports.owner_user_id", "gmi.automatic_reports.report_id"),
+        ),
+    }
+    assert {
+        i.name for i in POSTGRESQL_METADATA.tables["gmi.automatic_reports"].indexes
+    } == {
+        "ix_automatic_reports_owner_active_order",
+        "ix_automatic_reports_owner_root",
+        "ix_automatic_reports_owner_parent",
+    }
+    assert not POSTGRESQL_METADATA.tables["gmi.automatic_report_artifacts"].indexes
+    assert all(
+        not i.unique
+        for i in POSTGRESQL_METADATA.tables["gmi.automatic_reports"].indexes
+    )
+
+
+def test_constants_match_existing_public_contract_without_importing_it() -> None:
+    assert dict(REPORT_OPERATION_FAMILIES) == OPERATION_REPORT_FAMILY
+    assert REPORT_PROJECTION_MAX_BYTES == 262144
+    assert REPORT_ARTIFACT_MAX_BYTES == 1048576
+    assert set(REPORT_JSON_PROJECTIONS) == JSON_COLUMNS
+    tree = ast.parse(
+        (
+            BACKEND / "src/game_market_intel/storage/postgresql/"
+            "report_history_models.py"
+        ).read_text(encoding="utf-8")
+    )
+    modules = {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}
+    assert modules == {
+        "__future__",
+        "datetime",
+        "typing",
+        "uuid",
+        "sqlalchemy",
+        "sqlalchemy.dialects.postgresql",
+        "sqlalchemy.orm",
+        "game_market_intel.storage.postgresql.base",
+    }
+
+
+def test_all_eleven_predecessors_and_linear_child_are_independently_fixed() -> None:
+    actual = {
+        p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+        for p in VERSIONS.glob("g16*.py")
+    }
+    assert actual == PREDECESSOR_HASHES == _migration_literals()["_PREDECESSOR_HASHES"]
+    script = ScriptDirectory.from_config(Config(str(BACKEND / "alembic.ini")))
+    revisions = tuple(script.walk_revisions())
+    assert script.get_heads() == ["g17ai0012"]
+    assert script.get_bases() == ["g16b0001"]
+    assert len(revisions) == 12
+    assert revisions[0].down_revision == "g16v0011"
+    assert all(not r.is_branch_point and not r.is_merge_point for r in revisions)
+
+
+@pytest.mark.parametrize(
+    "row,literal",
+    (
+        (AutomaticReportRow, "_REPORT_DDL"),
+        (AutomaticReportArtifactRow, "_ARTIFACT_DDL"),
+    ),
+)
+def test_frozen_ddl_matches_mapping(row: type[PostgresqlBase], literal: str) -> None:
+    compiled = (
+        str(
+            CreateTable(cast(Table, row.__table__)).compile(
+                dialect=cast(Callable[[], PGDialect], PGDialect)()
+            )
+        ).strip()
+        + ";"
+    )
+    assert str(_migration_literals()[literal]).split() == compiled.split()
+    frozen_indexes = {
+        tuple(statement.split())
+        for statement in str(_migration_literals()["_INDEX_DDL"]).split(";")
+        if statement.strip()
+    }
+    expected_indexes = {
+        tuple(
+            str(
+                CreateIndex(index).compile(
+                    dialect=cast(Callable[[], PGDialect], PGDialect)()
+                )
+            ).split()
+        )
+        for mapped_row in (AutomaticReportRow, AutomaticReportArtifactRow)
+        for index in POSTGRESQL_METADATA.tables[
+            f"gmi.{mapped_row.__tablename__}"
+        ].indexes
+    }
+    assert frozen_indexes == expected_indexes
+
+
+def test_offline_upgrade_downgrade_sql_and_empty_only_security_contract() -> None:
+    config = Config(str(BACKEND / "alembic.ini"))
+    config.output_buffer = io.StringIO()
+    command.upgrade(config, "g16v0011:g17ai0012", sql=True)
+    upgrade = config.output_buffer.getvalue()
+    config.output_buffer = io.StringIO()
+    command.downgrade(config, "g17ai0012:g16v0011", sql=True)
+    downgrade = config.output_buffer.getvalue()
+    assert upgrade.count("CREATE TABLE gmi.") == 2
+    assert upgrade.count("CREATE POLICY ") == 6
+    assert upgrade.count("ENABLE ROW LEVEL SECURITY") == 2
+    assert upgrade.count("FORCE ROW LEVEL SECURITY") == 2
+    assert (
+        upgrade.index("DO $g17ai_role_guard$")
+        < upgrade.index("SET LOCAL ROLE gmi_schema_owner")
+        < upgrade.index("DO $g17ai_upgrade_guard$")
+    )
+    assert "app.current_user_id" in upgrade
+    assert "WITH CHECK (owner_user_id" in upgrade
+    for forbidden in (
+        "CREATE FUNCTION",
+        "CREATE ROLE",
+        "CREATE TRIGGER",
+        "CASCADE",
+        "IF NOT EXISTS",
+        "GRANT UPDATE",
+        "CREATE SCHEMA",
+        "UNLOGGED",
+    ):
+        assert forbidden not in upgrade
+    assert downgrade.index("LOCK TABLE gmi.automatic_reports ") < downgrade.index(
+        "LOCK TABLE gmi.automatic_report_artifacts "
+    )
+    assert "NO FORCE ROW LEVEL SECURITY" in downgrade
+    assert "SELECT 1 FROM gmi.automatic_reports" in downgrade
+    assert "SELECT 1 FROM gmi.automatic_report_artifacts" in downgrade
+    assert "g17ai nonempty downgrade rejected" in downgrade
+    assert downgrade.index(
+        "DROP TABLE gmi.automatic_report_artifacts"
+    ) < downgrade.index("DROP TABLE gmi.automatic_reports")
+    assert "CASCADE" not in downgrade
+    assert "DISABLE ROW LEVEL SECURITY" not in downgrade
