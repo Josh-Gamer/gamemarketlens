@@ -29,7 +29,69 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
-## Phase 6G-G18B - OIDC Authentication HTTP Flow and Session Composition
+## Phase 6G-G18C - Authenticated PostgreSQL Report History HTTP Composition
+
+[HTTP/owner/bytes contract, measured tests and failures, cleanup, byte binding and full remaining register](../phase_6g_g18c_authenticated_report_history_http.md).
+
+2026-09-11. The explicitly approved bounded backend/security/data integration
+is delivered by M and its completed first main-only push/readback. Supplied
+independent G18B review is accepted only as bounded source/contract and delivery
+review with repository-recorded execution evidence. It did not rerun DB/browser/
+tests or establish a repository-wide security audit. Independent G18C
+closure/readiness review remains pending.
+
+M: **7fd220b44c3a30548f9ad0ab72d00a46202ddbbb**.
+Title: `feat: compose authenticated PostgreSQL report history HTTP`.
+Tree: `0b56843ff3a5c47be4a261fd949f7e798cb4f73d`.
+Sole parent / B: `8598b83ae8e414c3c8505aae44556c7dc553d0f1`.
+Exactly 14 material paths: nine added/five modified, +3703/-0, all 100644.
+M contains neither status file. All 863 other B tracked blobs remain byte-
+identical. Existing production owners, all thirteen migrations, database
+objects, frontend/WebExtension, dependencies/config/Environment/CI,
+authentication exports/equality owners and infrastructure/proof are unchanged.
+
+Four authenticated list/read/artifact/delete operations compose with nine
+reused authentication/session operations in one explicit 0/13 report BFF.
+Every request obtains owner only from its real session/guard, then calls the
+existing G17AJ service in the same owned worker with sequential closed UoWs.
+Safe public projections, exact stored-byte attachments, local response budgets,
+same-origin/CSRF boundaries and distinct delete uncertainty are accepted.
+No new database object or underlying report rule is introduced.
+
+Focused tests: 200 passed, one existing warning, 9.25 seconds. Ruff:371 files;
+mypy:347 files. Full clean:5878 passed/25 warnings/216.59 seconds. Full
+synthetic-hostile:5878 passed/25 warnings/204.58 seconds. Both final bindings:
+cbcb9a9e985478cf46eddd5d234eedca74ac6e7d68c83b681f47fca9ec536ef0.
+Canonical CLI:7 paths/8 outputs/zero provider calls/outbound guard.
+Canonical PG: measured18.6/180006, 39.39 seconds, 29 new report HTTP cases
+plus actual retained20/15/225/112 and complete original catalog/security/
+migration matrices, mandatory skips0. One disposable loopback task instance
+and volume cleaned; original four explicit PG entrypoints NOT RERUN with
+unchanged dependencies and G18B evidence retained. Catalog:
+g17aj0013, 13/8/107/36/32/14. The authority retains all initial failures and
+distinguishes final added tests from unchanged PG-accepted runtime/verifier bytes.
+
+First main-only push and complete native/GitHub identity/path/blob/mode readback
+passed; fresh task FETCH_HEAD/shared main/origin/main/direct/GitHub all M,
+0/0, task/primary clean. Actual inventory41/38 Windows checked/same3 WSL
+unverified, zero locks; local-only feature stays M. Infrastructure and fixed
+v0.9 annotated/peeled tag identity and Release370723421 unchanged.
+No PR/feature push/tag/Release/asset/visibility action occurred.
+
+Default filesystem16/16, legacy30/30, session-only0/6, auth-only0/9 and this
+report BFF0/13 are independent; no default product cutover or final hosted
+total follows. Generation/regeneration/pairing, React accounts/report UI,
+migration/lifecycle, real Auth0/Resend/6a/6b/W8, native browser/200%/Save As,
+sources/hosting/production restore/Gate2/activation remain unimplemented or
+OMITTED - NOT PASSED. Advanced/Projects remain excluded and custody retained.
+All A-I owners, tiers, Gates1-6 and historical estimates remain in the authority;
+G17AK/G17AH and G17AG's OMITTED BY USER - NOT PASSED remain unchanged.
+
+This S records only completed M/first-readback facts, without self-identity or
+second-push prediction. Independent G18C closure/readiness review is pending.
+Stop; no successor is authorized by this delivery.
+
+## Historical Phase 6G-G18B - OIDC Authentication HTTP Flow and Session Composition
 
 [HTTP/resource contract, final acceptance and failures, byte binding and nine-owner roadmap](../phase_6g_g18b_oidc_http.md).
 
