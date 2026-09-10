@@ -29,6 +29,63 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G17AJ — Owner-Bound Report History Repository and Atomic Publication
+
+[Exact internal contract, acceptance/failures, hashes and remaining-work owners](../phase_6g_g17aj_pg_report_publication.md).
+
+2026-09-10. Explicitly approved bounded backend/database implementation,
+direct fast-forward, with completed first main-only push/readback.
+M: **bd55d52e9f5e115c7ad697012de9b07d38e7a4ae**.
+Title: `feat: add owner-bound report history atomic publication`.
+Tree: `620aea1568c8a6df3e18ea7fb6d9a1b2fdde2e10`.
+Sole parent / B: `a731bf639f132b3171ed6fa5bef57a5acc64266f`.
+31 material paths, ten added/twenty-one modified, +4451/-96, all100644.
+No status file is in M; the twelve historical migration bytes, G17AI mappings
+and all nonmaterial blobs/modes remain unchanged.
+
+G17AJ adds immutable prepared/results records, a narrow owner-bound repository,
+the existing authenticated UoW extension and internal transaction service.
+Publication and latest-five retirement are atomic with exactly two canonical
+artifacts; immutable lineage, exact replay, deletion, consistent LEFT JOIN reads,
+v1 compatibility and v2 context are implemented. Commit/close ambiguity has
+explicit bounded errors and read-only reconciliation, with no automatic retry.
+g17aj0013 adds only the owner-lock function, thirteen UPDATE column grants and
+one retirement policy. Measured inventory: 13 revisions/8 tables/107 columns/
+36 indexes/32 policies/14 functions, retaining 27 auth ACL groups/11 auth EXECUTEs.
+The application remains uncomposed, filesystem-backed 30/30.
+
+Final focused194, Ruff338 and mypy314 passed; full clean and synthetic-hostile
+backend each5204 passed with25 existing deprecation warnings. Offline CLI7paths/
+8outputs/zero provider calls and full offline SQL/graph/old12bytes passed.
+Canonical PG18.6/180006 passed SQL225 and independent publication112 negative
+cases, actual lock waits, consistent snapshots, failure rollback, ambiguous
+commit/readback and populated downgrade/re-upgrade. Four explicit PG integration
+entries passed. Mandatory skips0; final schema/role and task-container cleanup
+passed. Development/static/fixture/SQL-precondition failures and the first full
+clean5203-pass/one-failure result remain recorded with their repairs; tests were
+not weakened. Final accepted Python/migration/verifier hashes are bound.
+
+Fresh task FETCH_HEAD/shared main/origin/main/direct/GitHub first-push readback
+matched full M identity/tree and31paths/blobs/modes at0/0; task/primary clean.
+Pre-merge worktrees38, Windows35 checked, historical WSL3 unverified; no new
+exception or conflict. HTTPS needed no recovery. Fixed v0.9 tag/Release retained.
+This S records only completed first-push facts, not its own identity or second
+push. Local feature stays M; no remote feature, PR, tag/Release or visibility action.
+
+Supplied independent G17AI review retains its bounded source/contract evidence
+meaning. Independent G17AJ closure/readiness review remains pending.
+G17AH keeps release-critical/34-row authority; all nine remaining-work owners,
+parallel offline-BFF/React eligibility, Minimum/Preferred/Post-v1.0 tiers,
+Gates1-6 and historical not-recalculated estimates remain in the linked register.
+Generic proof scheduled0, Full L3/strict-P0 and actual DA1-DA6/6a/6b/W8 incomplete;
+W8 gates production accounts. Current-slice frontend/browser/200%/native-download,
+live-provider/Auth0 proof and production restore are OMITTED — NOT PASSED.
+G17AG final full regression remains OMITTED BY USER — NOT PASSED.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice. No adjacent implementation or production activation follows
+automatically.
+
 ## Phase 6G-G17AI — Owner-Isolated PostgreSQL Automatic Report History Foundation
 
 [Exact schema, acceptance/failure record and complete remaining-work owners](../phase_6g_g17ai_pg_report_history_foundation.md).

@@ -10,6 +10,80 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G17AJ — Owner-Bound Report History Repository and Atomic Publication
+
+[Implemented contract, actual acceptance/failures, byte binding and complete remaining-work register](docs/phase_6g_g17aj_pg_report_publication.md).
+
+2026-09-10. The explicitly approved backend/database slice is delivered by
+material M and its completed first main-only push/readback. The supplied
+independent G17AI source/contract review is accepted within its stated limits;
+it was not a rerun of tests/DB or a whole-repository security audit.
+Independent G17AJ closure/readiness review remains pending.
+
+M: **bd55d52e9f5e115c7ad697012de9b07d38e7a4ae**.
+Title: `feat: add owner-bound report history atomic publication`.
+Tree: `620aea1568c8a6df3e18ea7fb6d9a1b2fdde2e10`.
+Sole parent / B: `a731bf639f132b3171ed6fa5bef57a5acc64266f`.
+Exactly 31 material paths: ten added/twenty-one modified, +4451/-96, all100644.
+Neither status file is part of M. All twelve historical migrations, G17AI
+mappings and other nonmaterial blobs/modes remain unchanged.
+
+The internal owner-bound repository, immutable preparation/results and existing
+authenticated UoW extension provide one-transaction metadata plus two canonical
+artifacts, latest-five retirement, immutable same-scope lineage, exact replay,
+deletion, consistent reads and v1/v2 compatibility. The service validates before
+factory creation and returns durable success only after commit plus clean close.
+Commit uncertainty and post-commit close failure are separate bounded errors;
+explicit read-only reconciliation proves current exact/conflicting presence,
+while absent/retired remains indeterminate. It never automatically retries.
+
+Linear g17aj0013 adds only lock_automatic_report_owner(uuid), thirteen column
+UPDATE grants and one retirement policy. Actual catalog: thirteen revisions,
+eight tables, 107 columns, 36 indexes, 32 policies and fourteen functions;
+27 old auth-function ACL groups and 11 auth-runtime EXECUTE signatures remain.
+The user product remains filesystem-backed at exactly 30 operations/30 health
+capabilities with no startup Engine/connection or API/React PostgreSQL composition.
+
+Final focused/compatibility acceptance: 194 passed. Ruff format/check passed
+(338 files); strict mypy passed 314 files. Full clean and synthetic-hostile
+backend suites each passed 5204 tests with 25 existing deprecation warnings.
+Canonical offline CLI passed seven paths/eight outputs/zero provider calls
+with outbound guard. Full offline SQL/graph and all twelve B predecessor bytes
+passed. Final canonical PostgreSQL18.6/180006 passed the original SQL225 and
+independent publication112 negative-case matrices, actual owner-row waits,
+read snapshots, rollback/commit ambiguity and populated downgrade/re-upgrade.
+All four explicit real-PG integration entries passed. Mandatory skips0; final
+object/role cleanup and every task-instance disposal passed. Required failures
+were repaired in scope; the authority retains every failed development gate,
+including the first full clean 5203-pass/one-failure attempt. No assertion,
+worker, timeout, pool, skip or retry was weakened. Final hashes bind acceptance.
+
+First push used only the exact main refspec. Fresh task FETCH_HEAD, shared
+main/origin/main, direct remote and GitHub matched full M identity/tree,
+31 material paths/blobs/modes and 0/0. Task/primary were clean. Pre-merge
+worktrees38: 35 Windows verified, with only this task's approved changes,
+and the same three historical WSL statuses unverified. HTTPS needed no recovery;
+fixed v0.9 annotated/peeled identities and Release370723421 remain protected.
+
+This two-file S records only completed M/first-push facts; its own identity and
+second-push outcome are not predicted. The local-only feature remains M;
+no feature push, PR, tag, Release, asset or visibility action is selected.
+
+G17AH remains the unique release-critical/34-row authority. The complete register
+retains Report History application/owner/session integration, Project PG,
+AuthDB-4/lifecycle, filesystem migration/export-delete, BFF/React, W3-W8/custody,
+sources, hosting/recovery and product/support. All tiers, Gates1-6 and historical
+not-recalculated estimates remain. Generic proof scheduled slices0; Full L3,
+strict-P0 and actual DA1-DA6/6a/6b/W8 remain incomplete. W8 gates production
+activation/accounts; approved offline BFF/React may proceed before W8.
+Frontend/browser/200%/native download, live-provider/Auth0 proof and production
+restore are OMITTED — NOT PASSED here. G17AG's historical final full regression
+remains OMITTED BY USER — NOT PASSED, not a security Pass or future waiver.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice. Stop for independent G17AJ closure/readiness review; no adjacent
+implementation or hosted production activation is authorized by this delivery.
+
 ## Phase 6G-G17AI — Owner-Isolated PostgreSQL Automatic Report History Foundation
 
 [Implemented contract, actual acceptance, failures and complete remaining-work register](docs/phase_6g_g17ai_pg_report_history_foundation.md).
