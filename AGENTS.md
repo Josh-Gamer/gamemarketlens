@@ -3667,3 +3667,16 @@ Default filesystem 16/16, local legacy 30/30, session-only 0/6, 28 authenticatio
 exports and g17aj0013 remain. Supplied bounded G18A review is accepted; independent
 G18B closure/readiness review is pending. G17AH/G17AK, all nine remaining owners,
 tiers/gates/estimates and the prohibition on automatic successor work remain.
+
+## Phase 6G-G18C authenticated report-history HTTP relationship
+
+[Phase 6G-G18C](docs/phase_6g_g18c_authenticated_report_history_http.md) composes
+four protected report-history operations with the nine G18B authentication/session
+handlers in one explicit 0/13 report BFF. It reuses the same authenticated UoW
+factory and G17AJ service, per-request trusted owner, exact-byte downloads,
+bounded projections and existing delete uncertainty; no database object changes.
+Default filesystem 16/16, legacy 30/30, session-only 0/6, auth-only 0/9,
+28 authentication exports and g17aj0013 remain. Supplied bounded G18B review is
+accepted; independent G18C closure is pending. Generation/regeneration, pairing,
+React accounts, real Auth0/6a/6b/W8 and deployment remain separate. G17AK/G17AH,
+all nine remaining owners, tiers/gates/estimates and no automatic successor remain.

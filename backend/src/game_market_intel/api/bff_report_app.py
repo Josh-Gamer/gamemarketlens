@@ -1,0 +1,133 @@
+"""Opt-in report BFF: nine authentication/session plus four report operations."""
+
+from __future__ import annotations
+
+from collections.abc import AsyncIterator, Callable
+from contextlib import AbstractAsyncContextManager, asynccontextmanager
+from dataclasses import replace
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from starlette.exceptions import HTTPException
+from starlette.responses import Response
+
+from game_market_intel.api.bff_auth_http import build_bff_authentication_router
+from game_market_intel.api.bff_auth_runtime import (
+    BffAuthenticationHttpConfig,
+    BffAuthenticationRuntime,
+)
+from game_market_intel.api.bff_http_common import await_owned
+from game_market_intel.api.bff_http_resources import BffHttpResources
+from game_market_intel.api.bff_report_history_http import (
+    build_report_history_router,
+    safe_report_error,
+)
+from game_market_intel.api.bff_report_history_runtime import BffReportHistoryRuntime
+from game_market_intel.api.bff_session_http import build_bff_session_router
+from game_market_intel.api.bff_session_runtime import BffSessionRuntime
+
+type BffReportResourceFactory = Callable[
+    [], AbstractAsyncContextManager[BffReportHistoryRuntime]
+]
+
+
+def create_report_bff_app(
+    config: BffAuthenticationHttpConfig | None = None,
+    *,
+    runtime_factory: BffReportResourceFactory | None = None,
+) -> FastAPI:
+    selected = BffAuthenticationHttpConfig() if config is None else config
+    if type(selected) is not BffAuthenticationHttpConfig:
+        raise ValueError("BFF report configuration is invalid.")
+    selected = replace(selected)
+    resources = (
+        BffHttpResources[BffReportHistoryRuntime]()
+        if selected.mode == "auth0"
+        else None
+    )
+
+    @asynccontextmanager
+    async def borrow_authentication() -> AsyncIterator[BffAuthenticationRuntime]:
+        if resources is None:
+            raise RuntimeError("BFF report resources are unavailable.")
+        async with resources.borrow() as runtime:
+            runtime.require_available()
+            yield runtime.authentication
+
+    @asynccontextmanager
+    async def borrow_session() -> AsyncIterator[BffSessionRuntime]:
+        async with borrow_authentication() as authentication:
+            yield authentication.session
+
+    @asynccontextmanager
+    async def lifespan(application: FastAPI) -> AsyncIterator[None]:
+        del application
+        if selected.mode == "disabled":
+            yield
+            return
+        try:
+            selected.require_enabled()
+            assert resources is not None
+            if not callable(runtime_factory):
+                raise ValueError("Missing BFF report resource factory.")
+            async with runtime_factory() as runtime:
+                if type(runtime) is not BffReportHistoryRuntime:
+                    raise RuntimeError("BFF report runtime is unavailable.")
+                try:
+                    runtime.require_available()
+                    if runtime.config != selected or resources.runtime is not None:
+                        raise RuntimeError("BFF report ownership is invalid.")
+                    resources.runtime = runtime
+                    yield
+                finally:
+                    try:
+                        await resources.quiesce()
+                    finally:
+                        await await_owned(runtime.aclose, check_cancelled=False)
+        except Exception:
+            raise RuntimeError("BFF report resource lifecycle failed.") from None
+
+    app = FastAPI(
+        lifespan=lifespan,
+        docs_url=None,
+        redoc_url=None,
+        openapi_url=None,
+        redirect_slashes=False,
+    )
+
+    @app.exception_handler(HTTPException)
+    async def http_error(request: Request, error: HTTPException) -> Response:
+        del request
+        if error.status_code == 404:
+            return safe_report_error(404, "not_found")
+        if error.status_code == 405:
+            return safe_report_error(405, "method_not_allowed")
+        return safe_report_error(400, "invalid_request")
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_error(
+        request: Request, error: RequestValidationError
+    ) -> Response:
+        del request, error
+        return safe_report_error(400, "invalid_request")
+
+    if resources is not None and selected.expected_origin is not None:
+        app.include_router(
+            build_bff_authentication_router(
+                expected_origin=selected.expected_origin,
+                borrow_runtime=borrow_authentication,
+            )
+        )
+        app.include_router(
+            build_bff_session_router(
+                expected_origin=selected.expected_origin,
+                borrow_runtime=borrow_session,
+            )
+        )
+        app.include_router(
+            build_report_history_router(
+                expected_origin=selected.expected_origin,
+                borrow_runtime=resources.borrow,
+            )
+        )
+    return app

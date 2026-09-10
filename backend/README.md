@@ -699,3 +699,45 @@ exclude sensitive callback/authorization URLs from upstream access logs. Default
 product remains filesystem-backed 16/16 and reports remain unprotected by this
 explicit component. See the phase authority for full acceptance/failures, byte
 binding, limitations and all nine remaining owners.
+
+## G18C explicit authenticated PostgreSQL report-history BFF
+
+[Phase 6G-G18C](../docs/phase_6g_g18c_authenticated_report_history_http.md) adds
+`api.bff_report_app.create_report_bff_app`. Its async resource factory must use
+`api.bff_report_history_runtime.build_report_history_bff_runtime` with the
+existing BffAuthenticationHttpConfig and all explicit auth dependencies. The
+same AutomaticReportUnitOfWorkFactory feeds auth/session inventory and one
+OwnedAutomaticReportHistoryService. Disabled is zero routes/no resource IO;
+missing or mismatched enabled dependencies fail startup. No default enabled
+app, secret/config loader or production launcher is provided.
+
+Enabled has exactly thirteen operations: nine reused authentication/session
+handlers plus GET /api/v1/reports, GET /api/v1/reports/{report_id}, GET
+/api/v1/reports/{report_id}/artifacts/{artifact_kind}, and DELETE
+/api/v1/reports/{report_id}. Artifact kind is markdown or json in one operation.
+Every request resolves/authorizes its opaque session anew; owner comes only
+from that trusted context. GET requires same-origin metadata and no query/body;
+DELETE requires the existing CSRF preflight/authorization and strict empty JSON.
+Authentication and report UoWs run sequentially within one owned worker and
+close before response publication. Shared borrowing drains before auth/client
+and external Engine disposal.
+
+List uses safe summaries and per_user_latest_five retention. Detail projects
+the existing public schema and safe lineage, preserving the combined wrapper;
+it does not publish private descriptors or regeneration capability. Downloads
+return stored bytes with exact length/hash, attachment filename derived only
+from the validated report ID, no-store and nosniff. Response budgets are list
+64 KiB, detail 16 MiB, small/error 16 KiB and each raw artifact 1 MiB. Existing
+session and database limits stay unchanged. Missing/retired/other-owner reports
+share 404; idempotent deletes share completed. Commit uncertainty and committed
+response unavailability are separate 503 outcomes and never trigger retry.
+
+The canonical verifier includes HTTP registration/session-to-PG access and
+cross-owner/exact-byte/deletion-fault evidence; the authority records actual
+execution, cleanup, final hashes and omissions. Synthetic HTTPS/ASGI and
+MockTransport are not browser Save As, real Auth0/6a/6b/W8 or production recovery.
+The default filesystem app remains 16/16, legacy 30/30, session-only 0/6,
+authentication-only 0/9; counts are independent. No health capability list or
+schema/migration is added. Search/generation/capture, regeneration/pairing,
+React accounts/report UI, FS migration and deployment remain uncomposed.
+Advanced/Projects remain excluded; the full nine-owner register and gates remain.

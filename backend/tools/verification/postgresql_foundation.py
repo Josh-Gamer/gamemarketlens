@@ -199,6 +199,7 @@ BACKEND_ROOT: Final = Path(__file__).resolve().parents[2]
 ALEMBIC_INI: Final = BACKEND_ROOT / "alembic.ini"
 
 FailureCategory = Literal[
+    "bff_report_history_http_failed",
     "bff_authentication_http_failed",
     "bff_session_http_failed",
     "arguments_rejected",
@@ -282,6 +283,7 @@ FailureCategory = Literal[
 ]
 
 SAFE_FAILURE_CATEGORIES: Final[tuple[FailureCategory, ...]] = (
+    "bff_report_history_http_failed",
     "bff_authentication_http_failed",
     "bff_session_http_failed",
     "arguments_rejected",
@@ -391,6 +393,8 @@ class SafeVerificationSummary:
     bff_http_fault_cases: int
     bff_authentication_http: Literal["passed"]
     bff_authentication_cases: int
+    bff_owned_history_http: Literal["passed"]
+    bff_owned_history_cases: int
     column_count: Literal[107] = 107
     index_count: Literal[36] = 36
     policy_count: Literal[32] = 32
@@ -502,6 +506,8 @@ class SafeVerificationSummary:
             "bff_http_fault_cases": self.bff_http_fault_cases,
             "bff_authentication_http": self.bff_authentication_http,
             "bff_authentication_cases": self.bff_authentication_cases,
+            "bff_owned_history_http": self.bff_owned_history_http,
+            "bff_owned_history_cases": self.bff_owned_history_cases,
             "column_count": self.column_count,
             "index_count": self.index_count,
             "policy_count": self.policy_count,
@@ -16471,6 +16477,656 @@ def _verify_bff_authentication_http(
         _cleanup_activation_state(engine)
 
 
+def _verify_bff_report_history_http(
+    engine: Engine, runtime: _RoleSpecificRuntime
+) -> int:
+    """Register through HTTP, then exercise real owner-bound report persistence."""
+    import asyncio
+    import base64
+    from collections.abc import AsyncIterator
+    from contextlib import asynccontextmanager
+    from threading import get_ident
+    from types import TracebackType
+    from urllib.parse import parse_qsl, urlencode, urlsplit
+
+    import httpx
+    import jwt
+    from cryptography.hazmat.primitives.asymmetric import rsa
+    from sqlalchemy import update
+
+    from game_market_intel.api.bff_auth_runtime import BffAuthenticationHttpConfig
+    from game_market_intel.api.bff_report_app import create_report_bff_app
+    from game_market_intel.api.bff_report_history_runtime import (
+        BffReportHistoryRuntime,
+        build_report_history_bff_runtime,
+    )
+    from game_market_intel.authentication.auth0_profile import (
+        Auth0ProviderProfileConfiguration,
+    )
+    from game_market_intel.authentication.auth_mutation_security import (
+        AuthMutationHmacKeyring,
+    )
+    from game_market_intel.authentication.csrf import CsrfHmacKeyring
+    from game_market_intel.authentication.oidc_discovery import OidcEndpointOriginPolicy
+    from game_market_intel.authentication.oidc_initiation import (
+        OidcInitiationProviderConfiguration,
+    )
+    from game_market_intel.authentication.oidc_provider import OidcTokenClientCredential
+    from game_market_intel.authentication.oidc_transaction import (
+        OidcPkceSealingKeyring,
+        OidcTransactionHmacKeyring,
+    )
+    from game_market_intel.authentication.session_security import (
+        ApplicationSessionTokenCodec,
+        SessionHmacKeyring,
+    )
+    from game_market_intel.storage.auth import AuthPersistenceUnitOfWork
+    from game_market_intel.storage.report_history_ports import (
+        AutomaticReportPersistenceUnitOfWork,
+    )
+
+    origin, issuer = (
+        "https://reports.example.invalid",
+        "https://report-provider.example.invalid",
+    )
+    client_id, secret = "report-http-client", secrets.token_urlsafe(32)
+    claim_name = "https://claims.example.invalid/claims/auth0-session-attestation"
+    cookie = "__Host-gmi_session"
+    headers = {"Origin": origin, "Sec-Fetch-Site": "same-origin"}
+    navigation = {
+        "Sec-Fetch-Site": "cross-site",
+        "Sec-Fetch-Mode": "navigate",
+        "Sec-Fetch-Dest": "document",
+    }
+    now = datetime.now(UTC).replace(microsecond=0)
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    codes: dict[str, dict[str, str]] = {}
+    calls: list[str] = []
+    owners: list[UUID] = []
+    events: list[tuple[int, str, int]] = []
+    report_actions: list[tuple[str, UUID]] = []
+    serial = 0
+    active = 0
+    fault: str | None = None
+    closed = False
+    cases = 0
+
+    def require(condition: bool) -> None:
+        if not condition:
+            raise FoundationVerificationError("bff_report_history_http_failed")
+
+    class Unit:
+        def __init__(self, wrapped: Any, owner: UUID | None = None) -> None:
+            nonlocal serial
+            serial += 1
+            self.identifier, self.wrapped, self.owner = serial, wrapped, owner
+            self.action = "authentication"
+
+        def mark(self, event: str) -> None:
+            events.append((self.identifier, event, get_ident()))
+
+        def __enter__(self) -> Unit:
+            nonlocal active
+            self.mark("enter")
+            self.wrapped.__enter__()
+            active += 1
+            return self
+
+        def __exit__(
+            self,
+            kind: type[BaseException] | None,
+            value: BaseException | None,
+            trace: TracebackType | None,
+        ) -> Literal[False]:
+            nonlocal active
+            try:
+                self.wrapped.__exit__(kind, value, trace)
+            finally:
+                active -= 1
+                self.mark("close")
+            if self.action == "stage_user_delete" and fault == "close":
+                raise RuntimeError("Synthetic report close failure.")
+            return False
+
+        def __getattr__(self, name: str) -> Any:
+            target = getattr(self.wrapped, name)
+            if name != "automatic_reports":
+                return target
+            unit = self
+
+            class Reports:
+                def __getattr__(self, operation: str) -> Any:
+                    def invoke(*args: Any, **kwargs: Any) -> Any:
+                        unit.action = operation
+                        require(type(unit.owner) is UUID)
+                        report_actions.append((operation, cast(UUID, unit.owner)))
+                        unit.mark(operation)
+                        return getattr(target, operation)(*args, **kwargs)
+
+                    return invoke
+
+            return Reports()
+
+        def commit(self) -> None:
+            self.mark("commit")
+            if self.action == "stage_user_delete" and fault == "commit_before":
+                raise RuntimeError("Synthetic report commit failure.")
+            self.wrapped.commit()
+            if self.action == "stage_user_delete" and fault == "commit_after":
+                raise RuntimeError("Synthetic report post-commit failure.")
+
+        def rollback(self) -> None:
+            self.mark("rollback")
+            self.wrapped.rollback()
+
+    def authenticated(owner_user_id: UUID) -> AutomaticReportPersistenceUnitOfWork:
+        return cast(
+            AutomaticReportPersistenceUnitOfWork,
+            Unit(
+                PostgresqlAuthenticatedPersistenceUnitOfWork(
+                    runtime.factories.authenticated, owner_user_id=owner_user_id
+                ),
+                owner_user_id,
+            ),
+        )
+
+    def b64(value: bytes) -> str:
+        return base64.urlsafe_b64encode(value).rstrip(b"=").decode("ascii")
+
+    class Provider(httpx.MockTransport):
+        def __init__(self) -> None:
+            super().__init__(self.handle)
+
+        async def handle(self, request: httpx.Request) -> httpx.Response:
+            require(active == 0)
+            calls.append(request.url.path)
+            payload: dict[str, Any]
+            if request.url.path == "/.well-known/openid-configuration":
+                payload = {
+                    "issuer": issuer,
+                    "authorization_endpoint": issuer + "/authorize",
+                    "token_endpoint": issuer + "/oauth/token",
+                    "jwks_uri": issuer + "/jwks",
+                    "response_types_supported": ["code"],
+                    "subject_types_supported": ["public"],
+                    "id_token_signing_alg_values_supported": ["RS256"],
+                    "token_endpoint_auth_methods_supported": ["client_secret_basic"],
+                    "code_challenge_methods_supported": ["S256"],
+                }
+            elif request.url.path == "/jwks":
+                numbers = key.public_key().public_numbers()
+                payload = {
+                    "keys": [
+                        {
+                            "kty": "RSA",
+                            "kid": "report-key",
+                            "alg": "RS256",
+                            "use": "sig",
+                            "n": b64(
+                                numbers.n.to_bytes(
+                                    (numbers.n.bit_length() + 7) // 8, "big"
+                                )
+                            ),
+                            "e": b64(numbers.e.to_bytes(3, "big")),
+                        }
+                    ]
+                }
+            elif request.url.path == "/oauth/token":
+                require(
+                    request.headers.get("authorization")
+                    == "Basic "
+                    + base64.b64encode((client_id + ":" + secret).encode()).decode()
+                )
+                form = dict(parse_qsl(request.content.decode("ascii")))
+                values = codes[form["code"]]
+                require(
+                    b64(hashlib.sha256(form["code_verifier"].encode()).digest())
+                    == values["code_challenge"]
+                )
+                require(form["redirect_uri"] == origin + "/api/v1/auth/callback")
+                claims = {
+                    "iss": issuer,
+                    "sub": values["subject"],
+                    "aud": client_id,
+                    "iat": int(now.timestamp()),
+                    "exp": int(now.timestamp()) + 300,
+                    "nonce": values["nonce"],
+                    "email": values["subject"] + "@example.invalid",
+                    "email_verified": True,
+                    claim_name: {
+                        "v": 1,
+                        "connection_id": "report-connection",
+                        "connection_strategy": "auth0",
+                        "password_method_present": True,
+                    },
+                }
+                payload = {
+                    "access_token": "synthetic",
+                    "token_type": "Bearer",
+                    "id_token": jwt.encode(
+                        claims, key, algorithm="RS256", headers={"kid": "report-key"}
+                    ),
+                }
+            else:
+                raise FoundationVerificationError("bff_report_history_http_failed")
+            return httpx.Response(
+                200,
+                headers={
+                    "content-type": "application/json",
+                    "cache-control": "max-age=300",
+                },
+                stream=httpx.ByteStream(json.dumps(payload).encode("utf-8")),
+            )
+
+        async def aclose(self) -> None:
+            nonlocal closed
+            require(active == 0 and not closed)
+            closed = True
+            await super().aclose()
+
+    configuration = BffAuthenticationHttpConfig(
+        "auth0",
+        origin,
+        OidcInitiationProviderConfiguration(
+            issuer, client_id, origin + "/api/v1/auth/callback", ("openid", "email")
+        ),
+        Auth0ProviderProfileConfiguration(
+            client_id, "report-connection", "Synthetic-Database", claim_name
+        ),
+    )
+
+    @asynccontextmanager
+    async def resources() -> AsyncIterator[BffReportHistoryRuntime]:
+        try:
+            yield await build_report_history_bff_runtime(
+                configuration,
+                token_codec=ApplicationSessionTokenCodec(
+                    SessionHmacKeyring(
+                        active_key_id="g18c", active_key_bytes=secrets.token_bytes(32)
+                    )
+                ),
+                csrf_keyring=CsrfHmacKeyring(
+                    active_key_id="g18c", active_key_bytes=secrets.token_bytes(32)
+                ),
+                transaction_hmac_keyring=OidcTransactionHmacKeyring(
+                    active_bundle_key_id="g18c0001",
+                    active_handle_key_bytes=secrets.token_bytes(32),
+                    active_state_key_bytes=secrets.token_bytes(32),
+                    active_nonce_key_bytes=secrets.token_bytes(32),
+                ),
+                pkce_sealing_keyring=OidcPkceSealingKeyring(
+                    active_key_id="g18c", active_key_bytes=secrets.token_bytes(32)
+                ),
+                auth_mutation_hmac_keyring=AuthMutationHmacKeyring(
+                    current_key_id="g18c",
+                    current_key_bytes=secrets.token_bytes(32),
+                    current_effective_from=now - timedelta(days=1),
+                ),
+                pre_auth_uow_factory=lambda: cast(
+                    PreAuthPersistenceUnitOfWork,
+                    Unit(
+                        PostgresqlPreAuthPersistenceUnitOfWork(
+                            runtime.factories.pre_auth
+                        )
+                    ),
+                ),
+                auth_uow_factory=lambda: cast(
+                    AuthPersistenceUnitOfWork,
+                    Unit(PostgresqlAuthPersistenceUnitOfWork(runtime.factories.auth)),
+                ),
+                authenticated_uow_factory=authenticated,
+                clock=lambda: now,
+                monotonic_clock=monotonic,
+                uuid_factory=uuid4,
+                entropy_source=secrets.token_bytes,
+                endpoint_origin_policy=OidcEndpointOriginPolicy(frozenset({issuer})),
+                token_client_credential=OidcTokenClientCredential(client_id, secret),
+                transport=Provider(),
+            )
+        finally:
+            require(active == 0 and closed)
+
+    def state(owner: UUID, report_id: str) -> tuple[str | None, int]:
+        with engine.connect() as connection:
+            lifecycle = connection.scalar(
+                select(AutomaticReportRow.lifecycle_state).where(
+                    AutomaticReportRow.owner_user_id == owner,
+                    AutomaticReportRow.report_id == report_id,
+                )
+            )
+            count = int(
+                connection.scalar(
+                    select(func.count())
+                    .select_from(AutomaticReportArtifactRow)
+                    .where(
+                        AutomaticReportArtifactRow.owner_user_id == owner,
+                        AutomaticReportArtifactRow.report_id == report_id,
+                    )
+                )
+                or 0
+            )
+        return lifecycle, count
+
+    async def run() -> None:
+        nonlocal cases, fault
+        app = create_report_bff_app(configuration, runtime_factory=resources)
+        async with app.router.lifespan_context(app):
+            async with httpx.AsyncClient(
+                transport=httpx.ASGITransport(app),
+                base_url=origin,
+                follow_redirects=False,
+            ) as client:
+                credentials: list[tuple[UUID, str, str]] = []
+                for subject in ("g18c-owner-a", "g18c-owner-b"):
+                    client.cookies.clear()
+                    started = await client.post(
+                        "/api/v1/auth/sign-up", headers=headers, json={}
+                    )
+                    require(started.status_code == 200)
+                    values = dict(
+                        parse_qsl(
+                            urlsplit(started.json()["data"]["authorization_url"]).query
+                        )
+                    )
+                    code = secrets.token_urlsafe(24)
+                    codes[code] = {**values, "subject": subject}
+                    response = await client.get(
+                        "/api/v1/auth/callback?"
+                        + urlencode({"state": values["state"], "code": code}),
+                        headers=navigation,
+                    )
+                    require(
+                        response.status_code == 303
+                        and len(response.headers.get_list("set-cookie")) == 2
+                    )
+                    bootstrap = await client.get("/api/v1/session", headers=headers)
+                    data = bootstrap.json()["data"]
+                    with engine.connect() as connection:
+                        owner = connection.scalar(
+                            select(ApplicationSessionRow.user_id).where(
+                                ApplicationSessionRow.session_id
+                                == UUID(data["session"]["session_id"])
+                            )
+                        )
+                    require(type(owner) is UUID)
+                    owners.append(cast(UUID, owner))
+                    credentials.append(
+                        (
+                            cast(UUID, owner),
+                            str(client.cookies[cookie]),
+                            data["csrf_token"],
+                        )
+                    )
+                    cases += 1
+                client.cookies.clear()
+                publication = _publication_service(runtime.factories.authenticated, now)
+                common_id = "report-000000018c01"
+                for index, (owner, wire, csrf) in enumerate(credentials):
+                    request = _report_request(
+                        tuple(OPERATION_REPORT_FAMILY)[index], common_id
+                    )
+                    require(publication.publish(owner, request).committed)
+                    stored = publication.read(owner, common_id)
+                    selected = {**headers, "Cookie": cookie + "=" + wire}
+                    before = len(calls)
+                    for path in ("/api/v1/reports", "/api/v1/reports/" + common_id):
+                        response = await client.get(path, headers=selected)
+                        require(
+                            response.status_code == 200
+                            and "owner_user_id" not in response.text
+                        )
+                        cases += 1
+                    for kind, content in (
+                        ("markdown", stored.report_markdown_bytes),
+                        ("json", stored.report_json_bytes),
+                    ):
+                        response = await client.get(
+                            f"/api/v1/reports/{common_id}/artifacts/{kind}",
+                            headers=selected,
+                        )
+                        require(
+                            response.status_code == 200
+                            and response.content == content
+                            and response.headers["content-length"] == str(len(content))
+                        )
+                        require(
+                            response.headers["content-disposition"]
+                            == 'attachment; filename="'
+                            + common_id
+                            + ('.md"' if kind == "markdown" else '.json"')
+                        )
+                        require(
+                            response.headers["cache-control"] == "no-store"
+                            and response.headers["x-content-type-options"] == "nosniff"
+                        )
+                        cases += 1
+                    require(
+                        len(calls) == before
+                        and all(actual == owner for _, actual in report_actions[-4:])
+                    )
+                owner_a, wire_a, csrf_a = credentials[0]
+                owner_b, wire_b, csrf_b = credentials[1]
+                with engine.begin() as connection:
+                    connection.execute(
+                        update(UserRow)
+                        .where(UserRow.user_id == owner_a)
+                        .values(role="operator_admin")
+                    )
+                a = {**headers, "Cookie": cookie + "=" + wire_a}
+                b = {**headers, "Cookie": cookie + "=" + wire_b}
+                only_b = "report-000000018c02"
+                require(
+                    publication.publish(
+                        owner_b, _report_request(_PUBLICATION_OPERATION, only_b)
+                    ).committed
+                )
+                for suffix in ("", "/artifacts/markdown", "/artifacts/json"):
+                    response = await client.get(
+                        "/api/v1/reports/" + only_b + suffix, headers=a
+                    )
+                    require(
+                        response.status_code == 404
+                        and response.json()["errors"] == [{"code": "report_not_found"}]
+                    )
+                    cases += 1
+                response = await client.request(
+                    "DELETE",
+                    "/api/v1/reports/" + only_b,
+                    headers={**a, "X-GMI-CSRF": csrf_a},
+                    json={},
+                )
+                require(
+                    response.status_code == 200
+                    and state(owner_b, only_b) == ("active", 2)
+                )
+                cases += 1
+                for selected in (
+                    {**a, "X-GMI-CSRF": csrf_b},
+                    {**a, "X-GMI-CSRF": "invalid"},
+                ):
+                    before = len(report_actions)
+                    response = await client.request(
+                        "DELETE",
+                        "/api/v1/reports/" + common_id,
+                        headers=selected,
+                        json={},
+                    )
+                    require(
+                        response.status_code == 403 and len(report_actions) == before
+                    )
+                    cases += 1
+                for method, path, selected, body, status in (
+                    ("GET", "/api/v1/reports", headers, None, 401),
+                    ("GET", "/api/v1/reports?owner_id=" + str(owner_b), a, None, 400),
+                    (
+                        "GET",
+                        "/api/v1/reports/" + common_id + "/artifacts/json",
+                        {**a, "Range": "bytes=0-2"},
+                        None,
+                        400,
+                    ),
+                    (
+                        "DELETE",
+                        "/api/v1/reports/" + common_id,
+                        {**a, "X-GMI-CSRF": csrf_a},
+                        {"owner_id": str(owner_b)},
+                        400,
+                    ),
+                ):
+                    before = len(report_actions)
+                    response = await client.request(
+                        method, path, headers=selected, json=body
+                    )
+                    require(
+                        response.status_code == status and len(report_actions) == before
+                    )
+                    cases += 1
+                child = _publication_request(0x18C03, parent=common_id)
+                require(publication.publish(owner_a, child).committed)
+                for point in ("commit_before", "commit_after", "close"):
+                    report_id = f"report-{0x18C10 + cases:012x}"
+                    require(
+                        publication.publish(
+                            owner_a, _report_request(_PUBLICATION_OPERATION, report_id)
+                        ).committed
+                    )
+                    fault = point
+                    before = len(report_actions)
+                    response = await client.request(
+                        "DELETE",
+                        "/api/v1/reports/" + report_id,
+                        headers={**a, "X-GMI-CSRF": csrf_a},
+                        json={},
+                    )
+                    fault = None
+                    require(
+                        response.status_code == 503
+                        and "set-cookie" not in response.headers
+                    )
+                    expected = (
+                        "report_delete_response_unavailable"
+                        if point == "close"
+                        else "report_delete_uncertain"
+                    )
+                    require(
+                        response.json()["errors"] == [{"code": expected}]
+                        and len(report_actions) == before + 1
+                    )
+                    require(
+                        state(owner_a, report_id)
+                        == (
+                            ("active", 2)
+                            if point == "commit_before"
+                            else ("user_deleted", 0)
+                        )
+                    )
+                    cases += 1
+                for _ in range(2):
+                    response = await client.request(
+                        "DELETE",
+                        "/api/v1/reports/" + common_id,
+                        headers={**a, "X-GMI-CSRF": csrf_a},
+                        json={},
+                    )
+                    require(
+                        response.status_code == 200
+                        and response.json()["data"]
+                        == {
+                            "outcome": "completed",
+                            "operation": "delete",
+                            "report_id": common_id,
+                        }
+                    )
+                    cases += 1
+                require(
+                    state(owner_a, common_id) == ("user_deleted", 0)
+                    and state(owner_b, common_id) == ("active", 2)
+                )
+                require(
+                    (
+                        await client.get("/api/v1/reports/" + common_id, headers=a)
+                    ).status_code
+                    == 404
+                )
+                require(
+                    (
+                        await client.get(
+                            "/api/v1/reports/" + child.run_metadata.report_id, headers=a
+                        )
+                    ).status_code
+                    == 200
+                )
+                cases += 2
+                logged_out = await client.post(
+                    "/api/v1/auth/logout", headers={**a, "X-GMI-CSRF": csrf_a}, json={}
+                )
+                require(logged_out.status_code == 200)
+                before = len(report_actions)
+                require(
+                    (await client.get("/api/v1/reports", headers=a)).status_code == 401
+                    and len(report_actions) == before
+                )
+                require(
+                    (await client.get("/api/v1/reports", headers=b)).status_code == 200
+                )
+                cases += 2
+                require(calls.count("/oauth/token") == 2)
+                current: int | None = None
+                for identifier, event, thread in events:
+                    require(thread != get_ident())
+                    if event == "enter":
+                        require(current is None)
+                        current = identifier
+                    else:
+                        require(current == identifier)
+                    if event == "close":
+                        current = None
+                require(current is None and active == 0)
+                for identifier in range(1, serial + 1):
+                    require(
+                        len(
+                            {thread for item, _, thread in events if item == identifier}
+                        )
+                        == 1
+                    )
+
+    try:
+        with engine.connect() as connection:
+            require(
+                int(
+                    connection.scalar(
+                        select(func.count()).select_from(AutomaticReportRow)
+                    )
+                    or 0
+                )
+                == 0
+            )
+        _reset_registration_control(engine)
+        asyncio.run(run())
+        require(closed and active == 0)
+        return cases
+    except FoundationVerificationError:
+        raise
+    except Exception:
+        raise FoundationVerificationError("bff_report_history_http_failed") from None
+    finally:
+        fault = None
+        # Only the newly admitted task owners' fixtures, before historical guards.
+        if owners:
+            with engine.begin() as connection:
+                connection.execute(
+                    delete(AutomaticReportArtifactRow).where(
+                        AutomaticReportArtifactRow.owner_user_id.in_(owners)
+                    )
+                )
+                connection.execute(
+                    delete(AutomaticReportRow).where(
+                        AutomaticReportRow.owner_user_id.in_(owners)
+                    )
+                )
+        _cleanup_activation_state(engine)
+
+
 def _validated_url() -> URL:
     """Read the explicit task-owned synthetic PostgreSQL connection setting."""
     raw_database_url = os.environ.get("GMI_TEST_DATABASE_URL")
@@ -16600,6 +17256,7 @@ def run_foundation_verification() -> SafeVerificationSummary:
         _verify_transaction_context(role_runtime)
         bff_http_fault_count = _verify_bff_session_http(engine, role_runtime)
         bff_authentication_count = _verify_bff_authentication_http(engine, role_runtime)
+        bff_report_count = _verify_bff_report_history_http(engine, role_runtime)
         _verify_invitation_removal_lifecycle(
             engine,
             migration_engine,
@@ -16693,6 +17350,8 @@ def run_foundation_verification() -> SafeVerificationSummary:
             bff_http_fault_cases=bff_http_fault_count,
             bff_authentication_http="passed",
             bff_authentication_cases=bff_authentication_count,
+            bff_owned_history_http="passed",
+            bff_owned_history_cases=bff_report_count,
         )
     except FoundationVerificationError as original_error:
         cleanup_failed = False
@@ -16810,6 +17469,8 @@ def _summary_lines(summary: SafeVerificationSummary) -> tuple[str, ...]:
         f"BFF HTTP transaction fault cases: {summary.bff_http_fault_cases}",
         f"BFF authentication HTTP: {summary.bff_authentication_http}",
         f"BFF authentication cases: {summary.bff_authentication_cases}",
+        f"BFF report history HTTP: {summary.bff_owned_history_http}",
+        f"BFF report history cases: {summary.bff_owned_history_cases}",
         f"column count: {summary.column_count}",
         f"index count: {summary.index_count}",
         f"policy count: {summary.policy_count}",

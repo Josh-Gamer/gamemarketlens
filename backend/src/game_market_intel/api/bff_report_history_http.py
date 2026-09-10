@@ -1,0 +1,346 @@
+"""Four authenticated report operations, with one owned worker per request."""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Callable
+from contextlib import AbstractAsyncContextManager
+from dataclasses import dataclass, replace
+from functools import partial
+from typing import Literal
+
+from fastapi import APIRouter, Request
+from starlette.requests import ClientDisconnect
+from starlette.responses import Response
+
+from game_market_intel.api import bff_http_common as common
+from game_market_intel.api.bff_report_history_models import (
+    MAX_DETAIL_RESPONSE_BYTES,
+    MAX_LIST_RESPONSE_BYTES,
+    MAX_SMALL_RESPONSE_BYTES,
+    BffReportData,
+    BffReportDeletedData,
+    BffReportEnvelope,
+    BffReportError,
+    BffReportErrorCode,
+    report_detail,
+    report_list,
+)
+from game_market_intel.api.bff_report_history_runtime import BffReportHistoryRuntime
+from game_market_intel.api.bff_session_runtime import canonical_origin
+from game_market_intel.authentication.current_session import (
+    CurrentSessionResolution,
+    SafeAuthenticatedSessionContext,
+)
+from game_market_intel.authentication.mutation_guard import (
+    SessionMutationAuthorizationResult,
+    SessionMutationRequestMetadata,
+    http_origin_matches,
+)
+from game_market_intel.research_reports.report_history_validation import (
+    require_report_id,
+)
+from game_market_intel.storage.persistence_errors import PersistenceNotFoundError
+from game_market_intel.storage.report_history_records import (
+    AutomaticReportCommitUncertainError,
+    AutomaticReportPostCommitCloseError,
+    OwnedAutomaticReportDeletionResult,
+)
+
+REPORT_HISTORY_OPERATIONS = (
+    ("GET", "/api/v1/reports"),
+    ("GET", "/api/v1/reports/{report_id}"),
+    ("GET", "/api/v1/reports/{report_id}/artifacts/{artifact_kind}"),
+    ("DELETE", "/api/v1/reports/{report_id}"),
+)
+_REJECTED_HEADERS = (
+    b"range",
+    b"if-range",
+    b"if-match",
+    b"if-none-match",
+    b"if-modified-since",
+    b"if-unmodified-since",
+)
+type Operation = Literal["list", "read", "artifact", "delete"]
+type BorrowRuntime = Callable[[], AbstractAsyncContextManager[BffReportHistoryRuntime]]
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class _Input:
+    metadata: SessionMutationRequestMetadata
+    content_length: int | None
+    report_id: str | None
+    artifact_kind: Literal["markdown", "json"] | None
+
+
+def _metadata(
+    request: Request, runtime: BffReportHistoryRuntime, operation: Operation
+) -> _Input:
+    scope = request.scope
+    headers, fields = common.raw_headers(request)
+    if (
+        scope.get("query_string", b"")
+        or scope.get("scheme") != "https"
+        or any(name in headers for name in _REJECTED_HEADERS)
+    ):
+        raise common.RejectedRequest()
+    expected_origin = runtime.authentication.session.expected_origin
+    host = headers.get(b"host")
+    if host is None or not http_origin_matches(
+        expected_origin,
+        origin="https://" + host,
+        referer=None,
+        sec_fetch_site="same-origin",
+    ):
+        raise common.RejectedRequest()
+    path = scope["path"]
+    if (
+        not path.isascii()
+        or scope.get("root_path", "")
+        or scope.get("raw_path", path.encode("utf-8")) != path.encode("ascii")
+    ):
+        raise common.RejectedRequest()
+    report_id = None
+    kind: Literal["markdown", "json"] | None = None
+    expected_path = "/api/v1/reports"
+    if operation != "list":
+        report_id = request.path_params.get("report_id")
+        try:
+            if type(report_id) is not str:
+                raise ValueError
+            require_report_id(report_id)
+        except Exception:
+            raise common.RejectedRequest() from None
+        expected_path += "/" + report_id
+    if operation == "artifact":
+        supplied = request.path_params.get("artifact_kind")
+        if type(supplied) is not str or supplied not in ("markdown", "json"):
+            raise common.RejectedRequest()
+        kind = "markdown" if supplied == "markdown" else "json"
+        expected_path += "/artifacts/" + kind
+    if path != expected_path:
+        raise common.RejectedRequest()
+    length = common.content_length(headers)
+    cookies = common.cookie_values(
+        fields,
+        str(scope.get("http_version", "1.1")),
+        names=(common.SESSION_COOKIE_NAME, common.TRANSACTION_COOKIE_NAME),
+    )
+    origin, referer, site = (
+        headers.get(b"origin"),
+        headers.get(b"referer"),
+        headers.get(b"sec-fetch-site"),
+    )
+    if not http_origin_matches(
+        expected_origin, origin=origin, referer=referer, sec_fetch_site=site
+    ):
+        raise common.RejectedRequest(403)
+    if operation != "delete" and (
+        b"content-type" in headers or length not in (None, 0)
+    ):
+        raise common.RejectedRequest()
+    session = runtime.authentication.session
+    metadata = SessionMutationRequestMetadata(
+        method=request.method,
+        origin=origin,
+        referer=referer,
+        sec_fetch_site=site,
+        content_type=headers.get(b"content-type"),
+        csrf_token=headers.get(b"x-gmi-csrf"),
+        session_cookie=cookies.get(common.SESSION_COOKIE_NAME),
+        correlation_id=session.correlation_id(),
+    )
+    if operation == "delete" and not session.mutation_guard.preflight_metadata(
+        metadata
+    ):
+        raise common.RejectedRequest(403)
+    return _Input(metadata, length, report_id, kind)
+
+
+def _response(
+    data: BffReportData, *, limit: int = MAX_SMALL_RESPONSE_BYTES
+) -> Response:
+    envelope = BffReportEnvelope(data=data)
+    body = json.dumps(
+        envelope.model_dump(mode="json"),
+        ensure_ascii=True,
+        allow_nan=False,
+        separators=(",", ":"),
+    ).encode("utf-8")
+    if len(body) > limit:
+        raise ValueError("Report response is unavailable.")
+    return Response(
+        body, media_type="application/json", headers=dict(common.SECURITY_HEADERS)
+    )
+
+
+def safe_report_error(
+    status: int, code: BffReportErrorCode, *, clear: bool = False
+) -> Response:
+    body = (
+        BffReportEnvelope(data=None, errors=(BffReportError(code=code),))
+        .model_dump_json()
+        .encode("utf-8")
+    )
+    if len(body) > MAX_SMALL_RESPONSE_BYTES:
+        raise ValueError("Report error response is unavailable.")
+    headers = dict(common.SECURITY_HEADERS)
+    if clear:
+        headers["Set-Cookie"] = common.clear_cookie(common.SESSION_COOKIE_NAME)
+    return Response(
+        body, status_code=status, media_type="application/json", headers=headers
+    )
+
+
+def _failure(outcome: str, disposition: str) -> Response:
+    if outcome in (
+        "anonymous",
+        "invalid_session",
+        "account_unavailable",
+        "deletion_pending",
+    ):
+        return safe_report_error(
+            401, "authentication_required", clear=disposition == "clear_cookie"
+        )
+    if outcome == "rejected":
+        return safe_report_error(403, "forbidden", clear=disposition == "clear_cookie")
+    return safe_report_error(503, "service_unavailable")
+
+
+def _operation(
+    runtime: BffReportHistoryRuntime, value: _Input, operation: Operation
+) -> Response:
+    # No running-loop methods here: every authentication and report UoW stays on
+    # this worker, ends before the next starts, and closes before serialization.
+    session = runtime.authentication.session
+    metadata = value.metadata
+    committed = False
+    try:
+        if operation == "delete":
+            authorization = session.mutation_guard.authorize(metadata)
+            if type(authorization) is not SessionMutationAuthorizationResult:
+                raise ValueError("Report authorization is unavailable.")
+            authorization = replace(authorization)
+            if authorization.outcome != "authorized":
+                return _failure(authorization.outcome, authorization.cookie_disposition)
+            context = authorization.context
+        else:
+            resolution = session.current_session.resolve(
+                metadata.session_cookie, correlation_id=metadata.correlation_id
+            )
+            if type(resolution) is not CurrentSessionResolution:
+                raise ValueError("Report authentication is unavailable.")
+            resolution = replace(resolution)
+            if resolution.outcome != "authenticated":
+                return _failure(resolution.outcome, resolution.cookie_disposition)
+            context = resolution.context
+        if type(context) is not SafeAuthenticatedSessionContext:
+            raise ValueError("Report authentication is unavailable.")
+        owner = replace(context).user_id
+        if operation == "list":
+            return _response(
+                report_list(runtime.reports.list(owner), owner),
+                limit=MAX_LIST_RESPONSE_BYTES,
+            )
+        assert value.report_id is not None
+        if operation == "delete":
+            deleted = runtime.reports.delete(owner, value.report_id)
+            committed = (
+                type(deleted) is OwnedAutomaticReportDeletionResult
+                and deleted.committed is True
+            )
+            if (
+                not committed
+                or deleted.report_id != value.report_id
+                or type(deleted.outcome) is not str
+                or deleted.outcome not in ("deleted", "no_op")
+            ):
+                raise ValueError("Report deletion result is unavailable.")
+            return _response(BffReportDeletedData(report_id=value.report_id))
+        detail = runtime.reports.read(owner, value.report_id)
+        projected = report_detail(detail, owner, value.report_id)
+        if operation == "read":
+            return _response(projected, limit=MAX_DETAIL_RESPONSE_BYTES)
+        assert value.artifact_kind is not None
+        markdown = value.artifact_kind == "markdown"
+        content = detail.report_markdown_bytes if markdown else detail.report_json_bytes
+        headers = dict(common.SECURITY_HEADERS)
+        headers["Content-Type"] = (
+            "text/markdown; charset=utf-8" if markdown else "application/json"
+        )
+        headers["Content-Disposition"] = (
+            f'attachment; filename="{value.report_id}.{"md" if markdown else "json"}"'
+        )
+        headers["Content-Length"] = str(len(content))
+        return Response(content, headers=headers)
+    except AutomaticReportCommitUncertainError:
+        return safe_report_error(
+            503,
+            "report_delete_uncertain"
+            if operation == "delete"
+            else "service_unavailable",
+        )
+    except AutomaticReportPostCommitCloseError:
+        return safe_report_error(
+            503,
+            "report_delete_response_unavailable"
+            if operation == "delete"
+            else "service_unavailable",
+        )
+    except PersistenceNotFoundError:
+        return safe_report_error(404, "report_not_found")
+    except Exception:
+        return safe_report_error(
+            503,
+            "report_delete_response_unavailable"
+            if committed
+            else "service_unavailable",
+        )
+
+
+def build_report_history_router(
+    *, expected_origin: str, borrow_runtime: BorrowRuntime
+) -> APIRouter:
+    if not canonical_origin(expected_origin) or not callable(borrow_runtime):
+        raise ValueError("BFF report router configuration is invalid.")
+    router = APIRouter(redirect_slashes=False)
+
+    def endpoint(operation: Operation) -> Callable[[Request], object]:
+        async def handle(request: Request) -> Response:
+            try:
+                async with borrow_runtime() as runtime:
+                    if (
+                        type(runtime) is not BffReportHistoryRuntime
+                        or runtime.config.expected_origin != expected_origin
+                    ):
+                        return safe_report_error(503, "service_unavailable")
+                    runtime.require_available()
+                    value = _metadata(request, runtime, operation)
+                    await common.bounded_body(
+                        request, value.content_length, mutation=operation == "delete"
+                    )
+                    return await common.await_worker(
+                        partial(_operation, runtime, value, operation)
+                    )
+            except common.RejectedRequest as error:
+                return safe_report_error(
+                    error.status,
+                    "forbidden" if error.status == 403 else "invalid_request",
+                )
+            except ClientDisconnect:
+                return safe_report_error(400, "invalid_request")
+            except Exception:
+                return safe_report_error(503, "service_unavailable")
+
+        return handle
+
+    names: tuple[Operation, ...] = ("list", "read", "artifact", "delete")
+    for (method, path), operation in zip(REPORT_HISTORY_OPERATIONS, names, strict=True):
+        router.add_api_route(
+            path,
+            endpoint(operation),
+            methods=[method],
+            name="report_" + operation,
+            response_model=None,
+        )
+    return router

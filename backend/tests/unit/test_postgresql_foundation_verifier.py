@@ -105,6 +105,8 @@ def test_safe_summary_contains_only_bounded_fields() -> None:
         bff_authentication_http="passed",
         bff_authentication_cases=20,
         bff_http_fault_cases=15,
+        bff_owned_history_http="passed",
+        bff_owned_history_cases=29,
     )
 
     payload = summary.to_safe_dict()
@@ -124,6 +126,8 @@ def test_safe_summary_contains_only_bounded_fields() -> None:
         "bff_http_fault_cases": 15,
         "bff_authentication_http": "passed",
         "bff_authentication_cases": 20,
+        "bff_owned_history_http": "passed",
+        "bff_owned_history_cases": 29,
         "column_count": 107,
         "index_count": 36,
         "policy_count": 32,
@@ -233,6 +237,7 @@ def test_safe_summary_contains_only_bounded_fields() -> None:
 
 def test_safe_failure_categories_are_closed_and_non_secret() -> None:
     assert SAFE_FAILURE_CATEGORIES == (
+        "bff_report_history_http_failed",
         "bff_authentication_http_failed",
         "bff_session_http_failed",
         "arguments_rejected",
@@ -478,6 +483,8 @@ def test_security_cleanup_is_part_of_success_and_failure_contracts() -> None:
         bff_authentication_http="passed",
         bff_authentication_cases=20,
         bff_http_fault_cases=15,
+        bff_owned_history_http="passed",
+        bff_owned_history_cases=29,
     ).to_safe_dict()
 
     assert payload["security_cleanup"] == "passed"

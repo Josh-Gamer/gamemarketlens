@@ -3232,3 +3232,49 @@ Auth0/email, 6a/6b/W8 and hosting/recovery remain unimplemented here. The curren
 catalog remains g17aj0013 with 13 revisions/8 tables/107 columns/36 indexes/
 32 policies/14 functions. The phase authority retains every owner, gate, tier and
 historical pre-contraction estimate; independent G18B review is pending.
+
+## G18C authenticated PostgreSQL report-history composition
+
+[G18C](phase_6g_g18c_authenticated_report_history_http.md) introduces one future-
+extensible report BFF composition owner. It includes the original authentication
+router, original session router and four-operation report-history router,
+sharing BffHttpResources and one actual authentication runtime. Enabled is
+exactly thirteen operations, disabled zero; default 16/16, legacy 30/30,
+session-only 0/6 and authentication-only 0/9 are separate entry points.
+
+The async builder supplies the same explicit UTC clock and owner-bound
+AutomaticReportUnitOfWorkFactory to G18B and G17AJ. Every report GET validates
+raw HTTP and body then resolves once; DELETE pure-preflights metadata, validates
+{}, and authorizes once. The trusted context user_id alone selects owner.
+The complete auth/guard -> report service chain runs in an owned worker;
+each service closes its own UoW before the next opens. No request-provided
+context, cross-service Session, outer transaction, ORM shortcut, extra pool,
+admin report exception or filesystem fallback is introduced.
+
+List rejects invalid/oversized/duplicate/unsorted/wrong-owner results. Detail
+reads one consistent verified bundle, exposes only the safe summary/lineage
+and existing public JSON schema, and derives fixed relative artifact paths.
+Authenticated attachments return unchanged stored BYTEA, exact length and
+validated ASCII filenames. Local 64 KiB list/16 MiB detail/16 KiB small-response
+budgets leave the 1 MiB artifact and original session budgets intact.
+Private projections/descriptors/owner fields are not serialized; legal report
+content is not truncated to meet a privacy string check.
+
+Idempotent delete retains G17AJ's active-owner lock, artifact removal and
+minimal tombstone transaction. Commit-uncertain and committed-but-response-
+unavailable are distinct safe 503 outcomes, with no retry or compensation.
+Business errors do not clear a valid session. Cancellation drains dispatched
+work; shutdown drains all routers before auth adapter/client and Engine close.
+Already authorized in-flight work may finish during later revocation; new
+requests must revalidate. This is not retrospective distributed cancellation.
+
+The app mounts no anonymous FS routes or generation/publish/import/debug path.
+It adds no health capabilities, migration, table, grant, RLS or database rule;
+g17aj0013 and 13/8/107/36/32/14 remain. Synthetic-provider/task-PG history access
+is the accepted scope, not a complete logged-in report lifecycle. Protected
+search/seven-family generation/capture, owner/session-bound regeneration and
+browser pairing, React accounts/report UI and data migration/lifecycle remain.
+Successors must keep providers outside transactions, verify owner on publication,
+handle publication failure and prevent stale UI/in-flight cross-account results.
+Real Auth0/6a/6b/W8, sources, hosting/recovery and production activation retain
+their separate gates. Independent G18C closure/readiness review is pending.
