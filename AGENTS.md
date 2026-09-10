@@ -1890,11 +1890,40 @@ Classify the observed failure before choosing handling: opaque pre-execution
 policy rejection, OS launch error (including 206), closed input channel,
 environment/locator preparation error, outer-wait interruption, child timeout,
 or assertion/test failure. Record process-start status and exact safe error
-text; keep unsupported root causes unknown. For an opaque policy denial, stop
-the rejected action without automatic retry or security-setting changes.
-Continuation must be materially safer and independently allowed; do not execute
-the same denied action through another interpreter, encoding, wrapper or split.
-OS length-error handling is no authority for that bypass.
+text; keep unsupported root causes unknown. An opaque pre-execution rejection
+may use the bounded resubmission exception below; all other policy denials stop
+the rejected action. Continuation outside that exception must be materially safer
+and independently allowed. Never execute the same denied action through another
+interpreter, encoding, wrapper or split. OS length-error handling is no authority
+for that bypass.
+
+For an already approved local repository read, file creation, exact edit, or
+offline verification command, allow at most two additional submissions of the
+identical tool arguments after 2 and 5 seconds when all of these conditions hold:
+
+- The tool reports only an opaque `blocked by policy` rejection, without an
+  actionable reason, explicit no-retry instruction, or higher-priority prohibition.
+- The tool explicitly confirms rejection before process start. Unknown process
+  state, timeout, cancellation, partial execution, and unknown effects do not qualify.
+- A read-only check proves the same target/worktree authority and unchanged
+  pre-action bytes, or continued absence of a new file. No unrelated change exists.
+- The command contains no credential access, provider/live request, database or
+  infrastructure execution, installation, deletion, Git delivery, or external write.
+- The current tool interface permits resubmission; repository rules never override
+  platform safeguards, permissions, approval requirements, or a stated safety reason.
+
+Keep the original rejection, safe error text, unchanged-state evidence, attempt
+count and each result. Count attempts across tool calls, turns and continuations;
+do not reset the limit. After each rejection, repeat the unchanged-state check
+before the next permitted submission. Do not change the command, interpreter,
+encoding, wrapper, target, security settings or permissions to obtain execution.
+If the limit is exhausted or any condition fails, stop and report the blocker.
+This exception supersedes the general immediate-stop wording for qualifying
+pre-execution rejections only. It is not a retry of a started test, failed assertion,
+verification gate, runtime operation, or unknown side effect. It changes no test
+coverage, worker/pool/retry configuration, production timeout or acceptance gate.
+The existing proportional final-static/cleanup skip rule retains its precedence
+for those two activity classes; this exception does not turn their skip into retry.
 
 Retain file-scoped exact-edit/read-back/diff, substantive schema/security/
 semantic/integrity acceptance, privacy, scope and native-Git delivery evidence.
@@ -3606,3 +3635,22 @@ BFF/React/6b, parallel data/lifecycle/migration/source/hosting owners, Model H t
 Gates1–6 and inherited estimates remain explicit. Product stays filesystem30/30
 with accepted uncomposed foundations and head g16v0011. Every preceding byte,
 contributor/tool/proportional rule, waiver and cleanup disposition is preserved.
+
+## Phase 6G-G18A session HTTP composition relationship
+
+[Phase 6G-G18A](docs/phase_6g_g18a_bff_session_http.md) implements the bounded,
+explicit session-only HTTP component over accepted CurrentSession/CSRF/session
+services. Enabled composition has exactly six operations; disabled has none.
+Default FastAPI remains filesystem-backed 16/16 and explicit local legacy 30/30.
+No ordinary login, Auth0 call, React account UI, report ownership/PG composition,
+migration or deployment follows. Authentication root exports and database head
+g17aj0013 remain unchanged. Independent G18A closure/readiness review is separate.
+
+G17AK is the report-only turning point of the prior release-critical series.
+G18 names subsequent hosted application composition; this first approved slice
+is G18A. Future slices still require explicit approval. Historical documents,
+commits, tags and migrations are not renamed; G17AK corrections may retain
+G17AK.1. G17AK product scope, G17AH's sole 34-row/DA1–DA6 authority, G15 tiers,
+G16A data/recovery and real 6a/6b/W8/activation gates remain. No Project PG or
+Advanced reinstatement is scheduled. The full remaining-owner register and
+historical estimates are retained in G18A; no next slice is automatically started.

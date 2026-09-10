@@ -632,3 +632,39 @@ These are internal backend capabilities. Current FastAPI/React still uses
 filesystem storage at 30/30; no startup Engine, connection or migration is added.
 Application/BFF composition, real owner/session integration, filesystem
 migration/cutover and actual regeneration require subsequent approval.
+
+## G18A explicit session-only HTTP component
+
+[Phase 6G-G18A](../docs/phase_6g_g18a_bff_session_http.md) composes accepted
+session services through `api.bff_session_runtime.build_bff_session_runtime`,
+`api.bff_session_http.build_bff_session_router` and
+`api.bff_session_app.create_session_bff_app`. The default factory configuration
+is disabled: zero routes and no runtime/resource IO. Enabled `auth0` mode needs
+an explicit canonical HTTPS origin and an async resource context yielding the
+runtime. Missing enabled configuration fails startup. The mode names the
+selected direction; this component makes no Auth0 request or login flow.
+
+The explicit app has exactly six operations: GET /api/v1/session (combined
+session/CSRF bootstrap), GET /api/v1/sessions, POST /api/v1/session/rotate,
+POST /api/v1/auth/logout, DELETE /api/v1/sessions/{session_id}, and
+POST /api/v1/sessions/revoke-all. It has no docs, health, report, legacy, login,
+callback or synthetic-session endpoint. Every mutation requires exact
+application/json, an empty object, same-origin metadata and the existing CSRF
+authorization. GET uses the same origin admission. Duplicate security headers
+and duplicate session Cookie keys are rejected before service IO.
+
+The runtime receives explicit codec/keyring/UoW/clock/UUID dependencies.
+Its resource owner closes its Engines after started service work drains;
+one complete synchronous service operation remains in one framework worker.
+Safe JSON excludes owner IDs and opaque session tokens. Replacement tokens
+travel only through secure __Host-gmi_session Set-Cookie; commit/close uncertainty
+retains each original service's distinct Cookie/error disposition. The authority
+records exact budgets, status mappings, cancellation and real-PG acceptance.
+
+The current api.app:app stays at 16 operations/16 capabilities without BFF
+imports or startup DB connections; explicit local legacy stays 30/30.
+Database head/inventory remain g17aj0013 and 13/8/107/36/32/14. This component
+does not protect the existing report API. OIDC HTTP, account UI, full report
+owner binding, resource configuration, abuse/readiness, migration, real browser
+6b and hosted activation remain separately approved work. Never present a
+session-router mount beside anonymous report/history routes as secure hosting.

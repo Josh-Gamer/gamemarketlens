@@ -328,6 +328,38 @@ def _preflight_passes(
     return content_type.lower() == "application/json"
 
 
+def http_origin_matches(
+    expected_origin: str,
+    *,
+    origin: str | None,
+    referer: str | None,
+    sec_fetch_site: str | None,
+) -> bool:
+    """Check HTTP origin metadata only; this never authorizes a session."""
+    try:
+        if (
+            type(expected_origin) is not str
+            or (origin is not None and type(origin) is not str)
+            or (referer is not None and type(referer) is not str)
+            or type(sec_fetch_site) is not str
+            or sec_fetch_site != "same-origin"
+            or (origin is not None and not _bounded_ascii(origin, 1, 2048))
+            or (referer is not None and not _bounded_ascii(referer, 1, 4096))
+        ):
+            return False
+        trusted = _trusted_origin(expected_origin)
+        observed = (
+            _observed_origin(origin)
+            if origin is not None
+            else None
+            if referer is None
+            else _referer_origin(referer)
+        )
+        return trusted is not None and observed == trusted
+    except Exception:
+        return False
+
+
 def _service_unavailable() -> SessionMutationAuthorizationResult:
     return SessionMutationAuthorizationResult(
         "service_unavailable",
@@ -404,6 +436,18 @@ class SessionMutationGuard:
 
     def __repr__(self) -> str:
         return "SessionMutationGuard()"
+
+    def preflight_metadata(self, request: SessionMutationRequestMetadata) -> bool:
+        """Reject unsafe metadata without resolving or authorizing any session."""
+        try:
+            return (
+                type(request) is SessionMutationRequestMetadata
+                and _request_field_types_are_exact(request)
+                and request.method in _PROTECTED_METHODS
+                and _preflight_passes(request, self._trusted_origin)
+            )
+        except Exception:
+            return False
 
     def authorize(
         self,

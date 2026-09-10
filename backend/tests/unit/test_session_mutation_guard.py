@@ -1556,4 +1556,71 @@ def test_authorization_performs_one_session_one_clock_one_verify_and_no_issue(
 
     assert result.outcome == "authorized"
     assert len(session_calls) == 1
-    assert calls == ["guard_clock", "verify"]
+    assert calls == ["guard_clock", "verify"]  # Accepted authorization order.
+
+
+@pytest.mark.parametrize(
+    "changes, expected",
+    [
+        ({}, True),
+        ({"method": "GET"}, False),
+        ({"method": "POST", "origin": "https://evil.example.test"}, False),
+        ({"origin": None, "referer": EXPECTED_ORIGIN + "/account"}, True),
+        ({"origin": "null", "referer": EXPECTED_ORIGIN}, False),
+        ({"csrf_token": None}, False),
+        ({"content_type": "application/json; charset=utf-8"}, False),
+        ({"sec_fetch_site": "same-site"}, False),
+    ],
+)
+def test_http_metadata_preflight_is_pure_and_preserves_guard_decision(
+    changes: dict[str, object],
+    expected: bool,
+) -> None:
+    calls: list[str] = []
+    guard = _guard(calls=calls)
+    request = _request(**changes)
+    assert guard.preflight_metadata(request) is expected
+    assert calls == []
+    assert (
+        guard.preflight_metadata(cast(SessionMutationRequestMetadata, object()))
+        is False
+    )
+    assert calls == []
+    assert guard.preflight_metadata(request) == (
+        request.method in mutation_guard._PROTECTED_METHODS
+        and mutation_guard._preflight_passes(request, guard._trusted_origin)
+    )
+
+
+@pytest.mark.parametrize(
+    "origin, referer, site, expected",
+    [
+        (EXPECTED_ORIGIN, None, "same-origin", True),
+        ("HTTPS://APP.EXAMPLE.TEST:443", None, "same-origin", True),
+        (None, EXPECTED_ORIGIN + "/account?tab=sessions", "same-origin", True),
+        ("null", EXPECTED_ORIGIN, "same-origin", False),
+        (EXPECTED_ORIGIN, None, "none", False),
+        (None, None, "same-origin", False),
+        (EXPECTED_ORIGIN, "x" * 4097, "same-origin", False),
+    ],
+)
+def test_http_origin_public_boolean_matches_existing_preflight(
+    origin: str | None,
+    referer: str | None,
+    site: str,
+    expected: bool,
+) -> None:
+    request = _request(origin=origin, referer=referer, sec_fetch_site=site)
+    trusted = mutation_guard._trusted_origin(EXPECTED_ORIGIN)
+    assert trusted is not None
+    assert (
+        mutation_guard.http_origin_matches(
+            EXPECTED_ORIGIN,
+            origin=origin,
+            referer=referer,
+            sec_fetch_site=site,
+        )
+        is expected
+    )
+    assert mutation_guard._preflight_passes(request, trusted) is expected
+    assert not hasattr(authentication, "http_origin_matches")

@@ -199,6 +199,7 @@ BACKEND_ROOT: Final = Path(__file__).resolve().parents[2]
 ALEMBIC_INI: Final = BACKEND_ROOT / "alembic.ini"
 
 FailureCategory = Literal[
+    "bff_session_http_failed",
     "arguments_rejected",
     "configuration_missing",
     "configuration_rejected",
@@ -280,6 +281,7 @@ FailureCategory = Literal[
 ]
 
 SAFE_FAILURE_CATEGORIES: Final[tuple[FailureCategory, ...]] = (
+    "bff_session_http_failed",
     "arguments_rejected",
     "configuration_missing",
     "configuration_rejected",
@@ -383,6 +385,8 @@ class SafeVerificationSummary:
     history_negative_cases: int
     owned_publication: Literal["passed"]
     publication_negative_cases: int
+    bff_session_http: Literal["passed"]
+    bff_http_fault_cases: int
     column_count: Literal[107] = 107
     index_count: Literal[36] = 36
     policy_count: Literal[32] = 32
@@ -490,6 +494,8 @@ class SafeVerificationSummary:
             "history_negative_cases": self.history_negative_cases,
             "owned_publication": self.owned_publication,
             "publication_negative_cases": self.publication_negative_cases,
+            "bff_session_http": self.bff_session_http,
+            "bff_http_fault_cases": self.bff_http_fault_cases,
             "column_count": self.column_count,
             "index_count": self.index_count,
             "policy_count": self.policy_count,
@@ -15368,6 +15374,458 @@ def _verify_owned_report_publication(
         runtime.authenticated_engine.dispose()
 
 
+def _verify_bff_session_http(engine: Engine, runtime: _RoleSpecificRuntime) -> int:
+    """Exercise real session services and role UoWs through in-process HTTPS ASGI."""
+    from collections.abc import AsyncIterator
+    from contextlib import asynccontextmanager
+    from threading import get_ident
+    from types import TracebackType
+
+    from fastapi.testclient import TestClient
+    from httpx2 import Response
+
+    from game_market_intel.api.bff_session_app import create_session_bff_app
+    from game_market_intel.api.bff_session_runtime import (
+        BffSessionHttpConfig,
+        BffSessionRuntime,
+        build_bff_session_runtime,
+    )
+    from game_market_intel.authentication.csrf import CsrfHmacKeyring
+    from game_market_intel.authentication.session_security import (
+        ApplicationSessionTokenCodec,
+        SessionHmacKeyring,
+    )
+    from game_market_intel.storage.auth import (
+        AuthPersistenceGateway,
+        AuthPersistenceUnitOfWork,
+    )
+    from game_market_intel.storage.unit_of_work import (
+        AuthenticatedPersistenceUnitOfWork,
+    )
+
+    origin = "https://session.example.invalid"
+    cookie_name = "__Host-gmi_session"
+    now = datetime.now(UTC).replace(microsecond=0)
+    codec = ApplicationSessionTokenCodec(
+        SessionHmacKeyring(active_key_id="http", active_key_bytes=b"s" * 32)
+    )
+    csrf_keys = CsrfHmacKeyring(active_key_id="http", active_key_bytes=b"c" * 32)
+    tokens: list[str] = []
+    owners: list[UUID] = []
+    events: list[tuple[int, str, int]] = []
+    units: list[ObservedUnit] = []
+    fault: tuple[str, str] | None = None
+    negative_count = 0
+
+    def require(condition: bool) -> None:
+        if not condition:
+            raise FoundationVerificationError("bff_session_http_failed")
+
+    class ObservedGateway:
+        def __init__(self, unit: ObservedUnit) -> None:
+            self.unit = unit
+
+        def __getattr__(self, name: str) -> Any:
+            operation = getattr(self.unit.wrapped.gateway, name)
+
+            def invoke(*args: Any, **kwargs: Any) -> Any:
+                self.unit.action = name
+                self.unit.mark("operation")
+                return operation(*args, **kwargs)
+
+            return invoke
+
+    class ObservedUnit:
+        def __init__(self, wrapped: Any, family: str) -> None:
+            self.wrapped = wrapped
+            self.family = family
+            self.action = family
+            self.identifier = len(units)
+            units.append(self)
+
+        def mark(self, event: str) -> None:
+            events.append((self.identifier, event, get_ident()))
+
+        def __enter__(self) -> ObservedUnit:
+            self.mark("enter")
+            self.wrapped.__enter__()
+            return self
+
+        def __exit__(
+            self,
+            exc_type: type[BaseException] | None,
+            value: BaseException | None,
+            traceback: TracebackType | None,
+        ) -> Literal[False]:
+            try:
+                self.wrapped.__exit__(exc_type, value, traceback)
+            finally:
+                self.mark("close")
+            if fault == (self.action, "close"):
+                raise RuntimeError("Synthetic HTTP close failure.")
+            return False
+
+        @property
+        def gateway(self) -> AuthPersistenceGateway:
+            return cast(AuthPersistenceGateway, ObservedGateway(self))
+
+        def __getattr__(self, name: str) -> Any:
+            return getattr(self.wrapped, name)
+
+        def commit(self) -> None:
+            self.mark("commit")
+            if fault == (self.action, "commit_before"):
+                raise RuntimeError("Synthetic HTTP commit failure.")
+            self.wrapped.commit()
+            if fault == (self.action, "commit_after"):
+                raise RuntimeError("Synthetic HTTP post-commit failure.")
+
+        def rollback(self) -> None:
+            self.mark("rollback")
+            self.wrapped.rollback()
+
+    def pre_auth() -> PreAuthPersistenceUnitOfWork:
+        return cast(
+            PreAuthPersistenceUnitOfWork,
+            ObservedUnit(
+                PostgresqlPreAuthPersistenceUnitOfWork(runtime.factories.pre_auth),
+                "pre_auth",
+            ),
+        )
+
+    def auth() -> AuthPersistenceUnitOfWork:
+        return cast(
+            AuthPersistenceUnitOfWork,
+            ObservedUnit(
+                PostgresqlAuthPersistenceUnitOfWork(runtime.factories.auth), "auth"
+            ),
+        )
+
+    def authenticated(owner: UUID) -> AuthenticatedPersistenceUnitOfWork:
+        return cast(
+            AuthenticatedPersistenceUnitOfWork,
+            ObservedUnit(
+                PostgresqlAuthenticatedPersistenceUnitOfWork(
+                    runtime.factories.authenticated, owner_user_id=owner
+                ),
+                "authenticated",
+            ),
+        )
+
+    @asynccontextmanager
+    async def resource() -> AsyncIterator[BffSessionRuntime]:
+        yield build_bff_session_runtime(
+            token_codec=codec,
+            csrf_keyring=csrf_keys,
+            pre_auth_uow_factory=pre_auth,
+            auth_uow_factory=auth,
+            authenticated_uow_factory=authenticated,
+            clock=lambda: now,
+            uuid_factory=uuid4,
+            expected_origin=origin,
+        )
+
+    app = create_session_bff_app(
+        BffSessionHttpConfig("auth0", origin), runtime_factory=resource
+    )
+
+    def seed(owner: UUID, number: int) -> tuple[UUID, str]:
+        session_id, _unused = _seed_sign_in_session(
+            engine,
+            user_id=owner,
+            now=now - timedelta(minutes=10),
+            token_seed=number,
+        )
+        issued = codec.issue()
+        with engine.begin() as connection:
+            connection.execute(
+                cast(Table, ApplicationSessionRow.__table__)
+                .update()
+                .where(ApplicationSessionRow.session_id == session_id)
+                .values(session_token_hash=issued.session_digest)
+            )
+        tokens.append(issued.wire_token)
+        return session_id, issued.wire_token
+
+    def new_owner(number: int) -> UUID:
+        owner, _identity = _seed_sign_in_identity(
+            engine, seed=number, now=now - timedelta(days=1)
+        )
+        owners.append(owner)
+        return owner
+
+    def safe(response: Response) -> None:
+        require(len(response.content) <= 16384)
+        require(set(response.json()) == {"data", "warnings", "errors"})
+        require(response.json()["warnings"] == [])
+        for name, value in (
+            ("cache-control", "no-store"),
+            ("pragma", "no-cache"),
+            ("x-content-type-options", "nosniff"),
+            ("referrer-policy", "no-referrer"),
+            ("vary", "Cookie, Origin"),
+        ):
+            require(response.headers.get(name) == value)
+        require("access-control-allow-origin" not in response.headers)
+        ordinary_headers = str(
+            [(k, v) for k, v in response.headers.multi_items() if k != "set-cookie"]
+        )
+        for secret in (*tokens, *(str(owner) for owner in owners)):
+            require(secret not in response.text and secret not in ordinary_headers)
+        require("postgresql" not in response.text and "SELECT " not in response.text)
+        cookie_headers = response.headers.get_list("set-cookie")
+        require(len(cookie_headers) <= 1)
+        if cookie_headers:
+            cookie = cookie_headers[0]
+            require(cookie.startswith(cookie_name + "=") and "Domain=" not in cookie)
+            for attribute in (
+                "Path=/",
+                "Secure",
+                "HttpOnly",
+                "SameSite=Lax",
+                "Max-Age=",
+                "Expires=",
+            ):
+                require(attribute in cookie)
+        if response.status_code != 200:
+            require(response.json()["data"] is None and "c1." not in response.text)
+
+    with TestClient(app, base_url=origin) as client:
+
+        def request(
+            method: str,
+            path: str,
+            token: str | None = None,
+            csrf: str | None = None,
+        ) -> Response:
+            client.cookies.clear()
+            headers = {"Origin": origin, "Sec-Fetch-Site": "same-origin"}
+            if token is not None:
+                headers["Cookie"] = cookie_name + "=" + token
+            if method != "GET":
+                headers["Content-Type"] = "application/json"
+                if csrf is not None:
+                    headers["X-GMI-CSRF"] = csrf
+            response = client.request(
+                method,
+                path,
+                headers=headers,
+                content=None if method == "GET" else b"{}",
+            )
+            safe(response)
+            return response
+
+        def bootstrap(token: str) -> str:
+            before = len(units)
+            response = request("GET", "/api/v1/session", token)
+            require(response.status_code == 200)
+            require(response.json()["data"]["authenticated"] is True)
+            require("set-cookie" not in response.headers)
+            require(sum(u.family == "pre_auth" for u in units[before:]) == 1)
+            return str(response.json()["data"]["csrf_token"])
+
+        try:
+            before = len(units)
+            anonymous = request("GET", "/api/v1/session")
+            require(anonymous.json()["data"]["authenticated"] is False)
+            require(len(units) == before and "set-cookie" not in anonymous.headers)
+            owner, foreign = new_owner(18001), new_owner(18002)
+            current_id, old_token = seed(owner, 18001)
+            other_id, other_token = seed(owner, 18002)
+            foreign_id, foreign_token = seed(foreign, 18003)
+            csrf = bootstrap(old_token)
+            before = len(units)
+            inventory = request("GET", "/api/v1/sessions", old_token)
+            require(inventory.status_code == 200)
+            summaries = inventory.json()["data"]["sessions"]
+            require(
+                [s["session_id"] for s in summaries] == [str(current_id), str(other_id)]
+            )
+            require([s["is_current"] for s in summaries] == [True, False])
+            require(
+                all(
+                    s["browser_family"] is None and s["operating_system_family"] is None
+                    for s in summaries
+                )
+            )
+            require(sum(u.family == "pre_auth" for u in units[before:]) == 1)
+            foreign_csrf = bootstrap(foreign_token)
+            denied = request("POST", "/api/v1/session/rotate", old_token, foreign_csrf)
+            require(denied.status_code == 403 and "set-cookie" not in denied.headers)
+            rotated = request("POST", "/api/v1/session/rotate", old_token, csrf)
+            require(rotated.status_code == 200)
+            replacement = (
+                rotated.headers["set-cookie"].split(";", 1)[0].split("=", 1)[1]
+            )
+            tokens.append(replacement)
+            safe(rotated)
+            require(replacement != old_token)
+            new_csrf = str(rotated.json()["data"]["csrf_token"])
+            require(new_csrf != csrf)
+            invalid = request("GET", "/api/v1/session", old_token)
+            require(invalid.json()["data"]["authenticated"] is False)
+            require("Max-Age=0" in invalid.headers["set-cookie"])
+            require(bootstrap(replacement) == new_csrf)
+            stale = request("POST", "/api/v1/session/rotate", replacement, csrf)
+            require(stale.status_code == 403)
+            rejected = request(
+                "DELETE", f"/api/v1/sessions/{foreign_id}", replacement, new_csrf
+            )
+            missing = request(
+                "DELETE", f"/api/v1/sessions/{uuid4()}", replacement, new_csrf
+            )
+            require(rejected.status_code == missing.status_code == 503)
+            require(rejected.content == missing.content)
+            require("set-cookie" not in rejected.headers)
+            removed = request(
+                "DELETE", f"/api/v1/sessions/{other_id}", replacement, new_csrf
+            )
+            require(removed.status_code == 200 and "set-cookie" not in removed.headers)
+            require(
+                request("GET", "/api/v1/session", other_token).json()["data"][
+                    "authenticated"
+                ]
+                is False
+            )
+            logout = request("POST", "/api/v1/auth/logout", replacement, new_csrf)
+            require(
+                logout.status_code == 200
+                and "Max-Age=0" in logout.headers["set-cookie"]
+            )
+            require(
+                request("GET", "/api/v1/session", replacement).json()["data"][
+                    "authenticated"
+                ]
+                is False
+            )
+            _, all_token = seed(owner, 18004)
+            _, sibling_token = seed(owner, 18005)
+            all_csrf = bootstrap(all_token)
+            revoked = request(
+                "POST", "/api/v1/sessions/revoke-all", all_token, all_csrf
+            )
+            require(
+                revoked.status_code == 200
+                and "Max-Age=0" in revoked.headers["set-cookie"]
+            )
+            for token in (all_token, sibling_token):
+                require(
+                    request("GET", "/api/v1/session", token).json()["data"][
+                        "authenticated"
+                    ]
+                    is False
+                )
+            require(bootstrap(foreign_token) == foreign_csrf)
+            _cleanup_activation_state(engine)
+
+            # Real DML plus before/after commit and post-close failures; no retries.
+            for operation, method, path in (
+                ("touch_current_application_session", "GET", "/api/v1/session"),
+                ("rotate_application_session", "POST", "/api/v1/session/rotate"),
+                ("revoke_current_application_session", "POST", "/api/v1/auth/logout"),
+                ("revoke_one_other_own_application_session", "DELETE", "other"),
+                (
+                    "revoke_all_application_sessions",
+                    "POST",
+                    "/api/v1/sessions/revoke-all",
+                ),
+            ):
+                for point in ("commit_before", "commit_after", "close"):
+                    owner = new_owner(18100)
+                    current_id, token = seed(owner, 18100)
+                    target_id, _target_token = seed(owner, 18101)
+                    csrf = bootstrap(token)
+                    with engine.begin() as connection:
+                        connection.execute(
+                            cast(Table, ApplicationSessionRow.__table__)
+                            .update()
+                            .where(ApplicationSessionRow.session_id == current_id)
+                            .values(last_seen_at=now - timedelta(minutes=10))
+                        )
+                    before = len(units)
+                    fault = (operation, point)
+                    response = request(
+                        method,
+                        f"/api/v1/sessions/{target_id}" if path == "other" else path,
+                        token,
+                        csrf,
+                    )
+                    fault = None
+                    clear = operation in (
+                        "rotate_application_session",
+                        "revoke_current_application_session",
+                        "revoke_all_application_sessions",
+                    )
+                    require(response.status_code == (401 if clear else 503))
+                    require(("set-cookie" in response.headers) is clear)
+                    if clear:
+                        require("Max-Age=0" in response.headers["set-cookie"])
+                    matching = [u for u in units[before:] if u.action == operation]
+                    require(len(matching) == 1)
+                    selected_events = [
+                        event
+                        for identifier, event, _thread in events
+                        if identifier == matching[0].identifier
+                    ]
+                    require(selected_events.count("operation") == 1)
+                    require(selected_events.count("commit") == 1)
+                    require(selected_events[-1] == "close")
+                    with engine.connect() as connection:
+                        selected_id = target_id if path == "other" else current_id
+                        row = (
+                            connection.execute(
+                                select(ApplicationSessionRow).where(
+                                    ApplicationSessionRow.session_id == selected_id
+                                )
+                            )
+                            .mappings()
+                            .one()
+                        )
+                    committed = point != "commit_before"
+                    if operation == "touch_current_application_session":
+                        require((row["last_seen_at"] == now) is committed)
+                    elif operation == "rotate_application_session":
+                        require((row["rotation_counter"] == 1) is committed)
+                    else:
+                        require((row["revoked_at"] is not None) is committed)
+                    negative_count += 1
+                    _cleanup_activation_state(engine)
+
+            for unit in units:
+                selected = [
+                    (e, t)
+                    for identifier, e, t in events
+                    if identifier == unit.identifier
+                ]
+                require(selected[0][0] == "enter" and selected[-1][0] == "close")
+                require(len({t for _e, t in selected}) == 1)
+                require(selected[0][1] != get_ident())
+            for pool in (
+                runtime.authenticated_engine,
+                runtime.pre_auth_engine,
+                runtime.auth_engine,
+            ):
+                with pool.connect() as connection:
+                    require(
+                        connection.scalar(
+                            text(
+                                "SELECT NULLIF(current_setting("
+                                "'app.current_user_id', true), '')"
+                            )
+                        )
+                        is None
+                    )
+            require(negative_count == 15)
+            return negative_count
+        except FoundationVerificationError:
+            raise
+        except Exception:
+            raise FoundationVerificationError("bff_session_http_failed") from None
+        finally:
+            fault = None
+            _cleanup_activation_state(engine)
+
+
 def _validated_url() -> URL:
     """Read only the explicit synthetic task connection setting."""
     raw_database_url = os.environ.get("GMI_TEST_DATABASE_URL")
@@ -15495,6 +15953,7 @@ def run_foundation_verification() -> SafeVerificationSummary:
             role_state,
         )
         _verify_transaction_context(role_runtime)
+        bff_http_fault_count = _verify_bff_session_http(engine, role_runtime)
         _verify_invitation_removal_lifecycle(
             engine,
             migration_engine,
@@ -15584,6 +16043,8 @@ def run_foundation_verification() -> SafeVerificationSummary:
             history_negative_cases=report_negative_count,
             owned_publication="passed",
             publication_negative_cases=publication_negative_count,
+            bff_session_http="passed",
+            bff_http_fault_cases=bff_http_fault_count,
         )
     except FoundationVerificationError as original_error:
         cleanup_failed = False
@@ -15697,6 +16158,8 @@ def _summary_lines(summary: SafeVerificationSummary) -> tuple[str, ...]:
         f"report history negative cases: {summary.history_negative_cases}",
         f"owned report publication: {summary.owned_publication}",
         f"publication negative cases: {summary.publication_negative_cases}",
+        f"BFF session HTTP: {summary.bff_session_http}",
+        f"BFF HTTP transaction fault cases: {summary.bff_http_fault_cases}",
         f"column count: {summary.column_count}",
         f"index count: {summary.index_count}",
         f"policy count: {summary.policy_count}",

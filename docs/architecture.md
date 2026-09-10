@@ -3158,3 +3158,41 @@ deployment, JWT signer, application configuration or persistence composition.
 The filesystem application remains exactly 30 operations/30 capabilities.
 Existing Runtime 1–4, SessionSvc, G17U, database and export contracts remain
 unchanged. G17V W2–W9 and all G15/G17T roadmap and acceptance gates remain separate.
+
+## G18A bounded session HTTP and lifespan composition
+
+[G18A](phase_6g_g18a_bff_session_http.md) adds an explicit session-only factory
+and reusable router without importing it into the ordinary application.
+The default product remains filesystem-backed 16/16; explicit local legacy
+remains 30/30. Disabled session composition exposes zero operations; enabled
+composition exposes only the six /api/v1 session operations recorded in G18A.
+
+The dependency flow is raw ASGI metadata and pure origin/preflight checks,
+bounded asynchronous empty-object body validation, then one complete
+synchronous accepted service call in the framework threadpool. One shared
+CurrentSessionService feeds CSRF bootstrap, mutation authorization and owner
+inventory; accepted rotation/revocation preserve their UoW contracts. The
+transport projects a closed public response and complete Cookie headers before
+send. The two direct-module pure preflight additions return only bool and
+do not change the ordered 28 authentication-root exports.
+
+An explicit lifespan resource context supplies codec/keyring and the three
+request UoW families through the runtime builder. UoWs remain request-local;
+the router borrows resources and shutdown waits for started workers before
+the external owner disposes resources. No Session crosses workers or requests.
+Cancellation is not proof of rollback or client delivery and never triggers
+automatic mutation retry. No extra outer transaction, pool or provider adapter
+is introduced.
+
+The canonical PostgreSQL verifier adds the actual HTTP/service/role-UoW chain,
+two-owner isolation and 15 real commit/close fault cases while preserving all
+catalog/report/migration acceptance. It adds no migration, table, function,
+grant or RLS; head remains g17aj0013. In-process HTTPS/ASGI evidence does not
+replace native-browser Cookie/CSRF/TLS or real 6b acceptance.
+
+OIDC initiation/callback/transaction Cookie, actual resource/config/adapter/cache
+ownership, pre-session abuse/readiness, React accounts and protection of every
+report operation remain incomplete. Full composition must close anonymous
+report and global filesystem-history bypasses. G17AK remains product authority;
+G17AH remains the sole 34-row disposition and deployment-acceptance authority.
+No production admission, Project PG or Advanced reinstatement follows.
