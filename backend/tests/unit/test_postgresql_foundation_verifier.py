@@ -99,6 +99,8 @@ def test_safe_summary_contains_only_bounded_fields() -> None:
         domain_table_count=EXPECTED_DOMAIN_TABLE_COUNT,
         history_foundation="passed",
         history_negative_cases=180,
+        owned_publication="passed",
+        publication_negative_cases=1,
     )
 
     payload = summary.to_safe_dict()
@@ -107,15 +109,17 @@ def test_safe_summary_contains_only_bounded_fields() -> None:
         "postgresql_version": "18.6",
         "server_version_num": MINIMUM_SERVER_VERSION_NUM,
         "alembic_root": "g16b0001",
-        "alembic_head": "g17ai0012",
-        "revision_count": 12,
+        "alembic_head": "g17aj0013",
+        "revision_count": 13,
         "domain_table_count": 8,
         "history_foundation": "passed",
         "history_negative_cases": 180,
+        "owned_publication": "passed",
+        "publication_negative_cases": 1,
         "column_count": 107,
         "index_count": 36,
-        "policy_count": 31,
-        "function_count": 13,
+        "policy_count": 32,
+        "function_count": 14,
         "auth_function_owner_acl_group_count": 27,
         "auth_runtime_execute_signature_count": 11,
         "capability_role_count": 8,
@@ -194,9 +198,9 @@ def test_safe_summary_contains_only_bounded_fields() -> None:
         "historical_invitation_function_round_trip": "passed",
         "invitation_reupgrade_removal": "passed",
         "eight_table_mapping_parity": "passed",
-        "thirty_one_policy_matrix": "passed",
-        "thirteen_function_matrix": "passed",
-        "full_twelve_revision_lifecycle": "passed",
+        "thirty_two_policy_matrix": "passed",
+        "fourteen_function_matrix": "passed",
+        "full_thirteen_revision_lifecycle": "passed",
         "invitation_cleanup": "passed",
         "unexpected_owner_rejection": "passed",
         "security_cleanup": "passed",
@@ -309,8 +313,8 @@ def test_safe_failure_categories_are_closed_and_non_secret() -> None:
 
 def test_expected_revision_and_table_authority_is_exact() -> None:
     assert EXPECTED_ALEMBIC_ROOT == "g16b0001"
-    assert EXPECTED_ALEMBIC_HEAD == "g17ai0012"
-    assert EXPECTED_REVISION_COUNT == 12
+    assert EXPECTED_ALEMBIC_HEAD == "g17aj0013"
+    assert EXPECTED_REVISION_COUNT == 13
     assert EXPECTED_DOMAIN_TABLE_COUNT == 8
     assert EXPECTED_DOMAIN_TABLE_NAMES == (
         "application_sessions",
@@ -458,6 +462,8 @@ def test_security_cleanup_is_part_of_success_and_failure_contracts() -> None:
         domain_table_count=EXPECTED_DOMAIN_TABLE_COUNT,
         history_foundation="passed",
         history_negative_cases=180,
+        owned_publication="passed",
+        publication_negative_cases=1,
     ).to_safe_dict()
 
     assert payload["security_cleanup"] == "passed"

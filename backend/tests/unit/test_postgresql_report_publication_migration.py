@@ -1,0 +1,100 @@
+"""Exact G17AJ migration graph, predecessor bytes and offline permission SQL."""
+
+from __future__ import annotations
+
+import hashlib
+import io
+import runpy
+from pathlib import Path
+
+from alembic.config import Config
+from alembic.script import ScriptDirectory
+
+from alembic import command
+
+BACKEND = Path(__file__).resolve().parents[2]
+MIGRATION = BACKEND / "alembic/versions/g17aj0013_add_report_publication_permissions.py"
+
+
+def test_linear_graph_and_twelve_file_sha256_predecessors() -> None:
+    module = runpy.run_path(str(MIGRATION))
+    expected = module["_PREDECESSOR_HASHES"]
+    assert len(expected) == 12
+    assert {
+        name: hashlib.sha256((MIGRATION.parent / name).read_bytes()).hexdigest()
+        for name in expected
+    } == expected
+    script = ScriptDirectory.from_config(Config(str(BACKEND / "alembic.ini")))
+    revisions = tuple(script.walk_revisions())
+    assert script.get_heads() == ["g17aj0013"]
+    assert script.get_bases() == ["g16b0001"]
+    assert len(revisions) == 13
+    assert revisions[0].down_revision == "g17ai0012"
+    assert revisions[1].down_revision == "g16v0011"
+    assert all(not row.is_branch_point and not row.is_merge_point for row in revisions)
+
+
+def test_offline_sql_is_only_the_selected_permission_bridge() -> None:
+    config = Config(str(BACKEND / "alembic.ini"))
+    config.output_buffer = io.StringIO()
+    command.upgrade(config, "g17ai0012:g17aj0013", sql=True)
+    upgrade = config.output_buffer.getvalue()
+    config.output_buffer = io.StringIO()
+    command.downgrade(config, "g17aj0013:g17ai0012", sql=True)
+    downgrade = config.output_buffer.getvalue()
+    assert upgrade.count("CREATE FUNCTION ") == 1
+    assert upgrade.count("CREATE POLICY ") == 1
+    assert upgrade.count("GRANT UPDATE (") == 1
+    assert "CREATE OR REPLACE" not in upgrade
+    assert "SECURITY DEFINER" in upgrade
+    assert "CALLED ON NULL INPUT" in upgrade
+    assert "VOLATILE PARALLEL UNSAFE" in upgrade
+    assert "search_path = pg_catalog, gmi, pg_temp" in upgrade
+    assert upgrade.index("SET LOCAL ROLE gmi_auth_function_owner") < upgrade.index(
+        "CREATE FUNCTION gmi.lock_automatic_report_owner"
+    )
+    assert upgrade.index("REVOKE ALL ON FUNCTION") < upgrade.index(
+        "GRANT EXECUTE ON FUNCTION"
+    )
+    assert "EXCEPTION WHEN invalid_text_representation" in upgrade
+    assert "FOR UPDATE;" in upgrade
+    assert "RETURN FOUND;" in upgrade
+    assert "FROM PUBLIC, gmi_preauth_runtime, gmi_auth_runtime" in upgrade
+    for forbidden in (
+        "CREATE TABLE",
+        "CREATE INDEX",
+        "CREATE ROLE",
+        "CREATE TRIGGER",
+        "CREATE EXTENSION",
+        "UPDATE gmi.users",
+        "CASCADE",
+        "IF EXISTS",
+        "IF NOT EXISTS",
+        "ON CONFLICT",
+        "NOWAIT",
+        "SKIP LOCKED",
+    ):
+        assert forbidden not in upgrade
+    assert "DROP FUNCTION gmi.lock_automatic_report_owner(uuid) RESTRICT" in downgrade
+    assert "DROP POLICY automatic_reports_authenticated_retire" in downgrade
+    assert "REVOKE UPDATE (" in downgrade
+    for forbidden in (
+        "DROP TABLE",
+        "DELETE FROM gmi.",
+        "TRUNCATE",
+        "CASCADE",
+        "NO FORCE ROW LEVEL SECURITY",
+        "DISABLE ROW LEVEL SECURITY",
+    ):
+        assert forbidden not in downgrade
+    columns = runpy.run_path(str(MIGRATION))["RETIREMENT_COLUMNS"]
+    assert len(columns) == 13
+    assert not {
+        "owner_user_id",
+        "report_id",
+        "scope_sha256",
+        "root_report_id",
+        "generation_number",
+        "saved_at",
+        "generated_at",
+    }.intersection(columns)

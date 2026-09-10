@@ -104,8 +104,8 @@ _DATABASE_PATTERN = re.compile(r"^gmi_g17s_(?P<suffix>[0-9a-f]{12,32})$")
 _ADMIN_PATTERN = re.compile(r"^gmi_g17s_admin_(?P<suffix>[0-9a-f]{12,32})$")
 _ROLE_PATTERN = re.compile(r"^[a-z][a-z0-9_]{0,62}$")
 _EXPECTED_ROOT = "g16b0001"
-_EXPECTED_HEAD = "g17ai0012"
-_EXPECTED_REVISIONS = 12
+_EXPECTED_HEAD = "g17aj0013"
+_EXPECTED_REVISIONS = 13
 _OBSERVED_AT = datetime(2026, 9, 4, 6, 0, tzinfo=UTC)
 _CREATED_AT = _OBSERVED_AT - timedelta(minutes=2)
 _CALLBACK_AT = _OBSERVED_AT - timedelta(minutes=1)
@@ -1873,7 +1873,7 @@ def verify_oidc_authentication_handoff_postgresql(raw_url: str) -> None:
 def _success_lines() -> tuple[str, ...]:
     return (
         "PostgreSQL version: 18.6",
-        "migration graph: g16b0001 -> g17ai0012 (12 revisions)",
+        "migration graph: g16b0001 -> g17aj0013 (13 revisions)",
         "actual Runtime-3 MockTransport handoff production: passed",
         "sign-up and sign-in lifecycle routing matrix: passed",
         "R1 absent sign-in and S1 existing sign-up: passed",

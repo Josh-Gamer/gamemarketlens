@@ -1,4 +1,4 @@
-"""Verify the G16B-to-G17AI foundation on task-owned PostgreSQL 18.6."""
+"""Verify the G16B-to-G17AJ foundation on task-owned PostgreSQL 18.6."""
 
 from __future__ import annotations
 
@@ -19,6 +19,7 @@ from pathlib import Path
 from threading import Event
 from time import monotonic, sleep
 from typing import Any, Final, Literal, cast
+from unittest.mock import patch
 from uuid import UUID, uuid4
 
 from alembic.autogenerate import compare_metadata
@@ -65,11 +66,18 @@ from game_market_intel.research_reports.published_results import (
 from game_market_intel.research_reports.regeneration_descriptors import (
     AUTOMATIC_REPORT_REGENERATION_DESCRIPTOR_ADAPTER,
 )
+from game_market_intel.research_reports.report_history_validation import (
+    prepare_automatic_report_publication,
+    validate_prepared_publication,
+)
 from game_market_intel.research_reports.selected_igdb_wikidata_export import (
     G11cSelectionBinding,
     G11cSourceCoverage,
     SelectedIgdbWikidataResearchReportJsonExport,
     render_selected_igdb_wikidata_outer_markdown,
+)
+from game_market_intel.services.owned_report_history import (
+    OwnedAutomaticReportHistoryService,
 )
 from game_market_intel.services.research_reports import run_research_report_example
 from game_market_intel.storage.account_records import (
@@ -91,6 +99,9 @@ from game_market_intel.storage.persistence_errors import (
     PersistenceConflictError,
     PersistenceError,
     PersistenceNotFoundError,
+    PersistenceOperationError,
+    PersistenceUnavailableError,
+    PersistenceUnitOfWorkStateError,
     PersistenceValidationError,
 )
 from game_market_intel.storage.postgresql import (
@@ -111,6 +122,7 @@ from game_market_intel.storage.postgresql import (
     PostgresqlAuthenticatedPersistenceUnitOfWork,
     PostgresqlAuthPersistenceGateway,
     PostgresqlAuthPersistenceUnitOfWork,
+    PostgresqlAutomaticReportRepository,
     PostgresqlConfigurationError,
     PostgresqlPersistenceUnitOfWork,
     PostgresqlPreAuthPersistenceUnitOfWork,
@@ -145,10 +157,18 @@ from game_market_intel.storage.report_history_models import (
     AutomaticReportHistoryLineageV1,
     AutomaticReportHistoryLineageV2,
 )
+from game_market_intel.storage.report_history_records import (
+    AutomaticReportCommitUncertainError,
+    AutomaticReportIntegrityError,
+    AutomaticReportOwnerUnavailableError,
+    AutomaticReportPostCommitCloseError,
+    AutomaticReportRegenerationUnavailableError,
+    PreparedAutomaticReportPublication,
+)
 
 EXPECTED_ALEMBIC_ROOT: Final = "g16b0001"
-EXPECTED_ALEMBIC_HEAD: Final = "g17ai0012"
-EXPECTED_REVISION_COUNT: Final = 12
+EXPECTED_ALEMBIC_HEAD: Final = "g17aj0013"
+EXPECTED_REVISION_COUNT: Final = 13
 EXPECTED_DOMAIN_TABLE_NAMES: Final = (
     "application_sessions",
     "authentication_control_state",
@@ -361,10 +381,12 @@ class SafeVerificationSummary:
     domain_table_count: int
     history_foundation: Literal["passed"]
     history_negative_cases: int
+    owned_publication: Literal["passed"]
+    publication_negative_cases: int
     column_count: Literal[107] = 107
     index_count: Literal[36] = 36
-    policy_count: Literal[31] = 31
-    function_count: Literal[13] = 13
+    policy_count: Literal[32] = 32
+    function_count: Literal[14] = 14
     auth_function_owner_acl_group_count: Literal[27] = 27
     auth_runtime_execute_signature_count: Literal[11] = 11
     capability_role_count: Literal[8] = 8
@@ -443,9 +465,9 @@ class SafeVerificationSummary:
     historical_invitation_function_round_trip: Literal["passed"] = "passed"
     invitation_reupgrade_removal: Literal["passed"] = "passed"
     eight_table_mapping_parity: Literal["passed"] = "passed"
-    thirty_one_policy_matrix: Literal["passed"] = "passed"
-    thirteen_function_matrix: Literal["passed"] = "passed"
-    full_twelve_revision_lifecycle: Literal["passed"] = "passed"
+    thirty_two_policy_matrix: Literal["passed"] = "passed"
+    fourteen_function_matrix: Literal["passed"] = "passed"
+    full_thirteen_revision_lifecycle: Literal["passed"] = "passed"
     invitation_cleanup: Literal["passed"] = "passed"
     unexpected_owner_rejection: Literal["passed"] = "passed"
     security_cleanup: Literal["passed"] = "passed"
@@ -466,6 +488,8 @@ class SafeVerificationSummary:
             "domain_table_count": self.domain_table_count,
             "history_foundation": self.history_foundation,
             "history_negative_cases": self.history_negative_cases,
+            "owned_publication": self.owned_publication,
+            "publication_negative_cases": self.publication_negative_cases,
             "column_count": self.column_count,
             "index_count": self.index_count,
             "policy_count": self.policy_count,
@@ -568,9 +592,9 @@ class SafeVerificationSummary:
             ),
             "invitation_reupgrade_removal": self.invitation_reupgrade_removal,
             "eight_table_mapping_parity": self.eight_table_mapping_parity,
-            "thirty_one_policy_matrix": self.thirty_one_policy_matrix,
-            "thirteen_function_matrix": self.thirteen_function_matrix,
-            "full_twelve_revision_lifecycle": self.full_twelve_revision_lifecycle,
+            "thirty_two_policy_matrix": self.thirty_two_policy_matrix,
+            "fourteen_function_matrix": self.fourteen_function_matrix,
+            "full_thirteen_revision_lifecycle": self.full_thirteen_revision_lifecycle,
             "invitation_cleanup": self.invitation_cleanup,
             "unexpected_owner_rejection": self.unexpected_owner_rejection,
             "security_cleanup": self.security_cleanup,
@@ -2249,6 +2273,7 @@ def _assert_revision_graph() -> None:
             "g16r0009",
             "g16t0010",
             "g16v0011",
+            "g17ai0012",
             EXPECTED_ALEMBIC_HEAD,
         }
     ):
@@ -2264,6 +2289,7 @@ def _assert_revision_graph() -> None:
     current_session_foundation = by_revision["g16r0009"]
     rotation_foundation = by_revision["g16t0010"]
     own_session_foundation = by_revision["g16v0011"]
+    history_foundation = by_revision["g17ai0012"]
     head = by_revision[EXPECTED_ALEMBIC_HEAD]
     if (
         root.down_revision is not None
@@ -2277,7 +2303,8 @@ def _assert_revision_graph() -> None:
         or current_session_foundation.down_revision != "g16p0008"
         or rotation_foundation.down_revision != "g16r0009"
         or own_session_foundation.down_revision != "g16t0010"
-        or head.down_revision != "g16v0011"
+        or history_foundation.down_revision != "g16v0011"
+        or head.down_revision != "g17ai0012"
         or any(revision.is_branch_point for revision in revisions)
         or any(revision.is_merge_point for revision in revisions)
     ):
@@ -3039,6 +3066,16 @@ def _assert_security_ownership_and_grants(
                     for privilege, columns in privileges.items()
                     for column in columns
                 )
+            expected_columns.extend(
+                (
+                    "automatic_reports",
+                    column,
+                    "gmi_authenticated_runtime",
+                    "UPDATE",
+                    False,
+                )
+                for column in _PUBLICATION_RETIREMENT_COLUMNS
+            )
             if _direct_column_privileges(connection) != tuple(sorted(expected_columns)):
                 raise FoundationVerificationError("table_column_grant_matrix_failed")
     except FoundationVerificationError:
@@ -3222,7 +3259,7 @@ def _assert_rls_and_function_catalog(engine: Engine) -> None:
                     )
                 )
             )
-            if len(policies) != 31:
+            if len(policies) != 32:
                 raise FoundationVerificationError("rls_policy_matrix_failed")
             _assert_report_security(connection)
             for table, name, permissive, roles, command_name, using, check in policies:
@@ -3288,6 +3325,7 @@ def _assert_rls_and_function_catalog(engine: Engine) -> None:
                 )
             )
             expected_arguments = {
+                "lock_automatic_report_owner": "uuid",
                 "preauth_resolve_external_identity": "text, text",
                 "preauth_resolve_application_session": "bytea",
                 "create_oidc_authorization_attempt": (
@@ -3333,6 +3371,7 @@ def _assert_rls_and_function_catalog(engine: Engine) -> None:
                 ),
             }
             expected_result_fragments = {
+                "lock_automatic_report_owner": ("boolean",),
                 "preauth_resolve_external_identity": (
                     "external_identity_id uuid",
                     "user_deleted_at timestamp with time zone",
@@ -3418,7 +3457,7 @@ def _assert_rls_and_function_catalog(engine: Engine) -> None:
                     "revoked_count integer",
                 ),
             }
-            if len(functions) != 13:
+            if len(functions) != 14:
                 raise FoundationVerificationError("preauth_function_contracts_failed")
             for row in functions:
                 name = str(row[0])
@@ -3430,7 +3469,10 @@ def _assert_rls_and_function_catalog(engine: Engine) -> None:
                 )
                 expected_language = "sql" if is_preauth else "plpgsql"
                 expected_volatility = "s" if is_preauth else "v"
-                expected_strict = name != "create_oidc_authorization_attempt"
+                expected_strict = name not in (
+                    "create_oidc_authorization_attempt",
+                    "lock_automatic_report_owner",
+                )
                 if (
                     expected_arguments.get(name) != str(row[1])
                     or not all(
@@ -3488,9 +3530,13 @@ def _assert_rls_and_function_catalog(engine: Engine) -> None:
                     (
                         name,
                         (
-                            "gmi_preauth_runtime"
-                            if name.startswith("preauth_")
-                            else "gmi_auth_runtime"
+                            "gmi_authenticated_runtime"
+                            if name == "lock_automatic_report_owner"
+                            else (
+                                "gmi_preauth_runtime"
+                                if name.startswith("preauth_")
+                                else "gmi_auth_runtime"
+                            )
                         ),
                         False,
                     )
@@ -3563,8 +3609,8 @@ def _expect_auth_downgrade_rejected(
                 _current_revision(connection) != (EXPECTED_ALEMBIC_HEAD,)
                 or tuple(sorted(inspect(connection).get_table_names(schema="gmi")))
                 != EXPECTED_DOMAIN_TABLE_NAMES
-                or _schema_function_count(connection) != 13
-                or _schema_policy_count(connection) != 31
+                or _schema_function_count(connection) != 14
+                or _schema_policy_count(connection) != 32
             ):
                 raise FoundationVerificationError("migration_failed") from None
         return
@@ -10230,8 +10276,8 @@ def _assert_head_state(connection: Connection) -> int:
         any(_forbidden_schema_object_counts(connection))
         or _schema_column_count(connection) != 107
         or _schema_index_count(connection) != 36
-        or _schema_function_count(connection) != 13
-        or _schema_policy_count(connection) != 31
+        or _schema_function_count(connection) != 14
+        or _schema_policy_count(connection) != 32
     ):
         raise FoundationVerificationError("schema_state_rejected")
     for table_name in EXPECTED_DOMAIN_TABLE_NAMES:
@@ -12780,6 +12826,21 @@ _REPORT_TABLES: Final[tuple[str, str]] = (
     "automatic_report_artifacts",
     "automatic_reports",
 )
+_PUBLICATION_RETIREMENT_COLUMNS: Final = (
+    "research_object_title",
+    "research_object_metadata",
+    "refinement_note",
+    "parent_snapshot",
+    "regeneration_descriptor",
+    "source_summary",
+    "section_status_summary",
+    "provider_summary",
+    "safe_operation_metadata",
+    "retention_metadata",
+    "lifecycle_state",
+    "retired_at",
+    "retirement_reason",
+)
 _REPORT_OWNER_EXPRESSION: Final = (
     "owner_user_id = "
     "NULLIF(pg_catalog.current_setting('app.current_user_id', true), '')::uuid"
@@ -12972,7 +13033,22 @@ def _assert_report_table_shape(connection: Connection, table_name: str) -> None:
     _report_require(actual_indexes == expected_indexes, "schema_state_rejected")
 
 
-def _assert_report_security(connection: Connection) -> None:
+def _assert_report_security(
+    connection: Connection, *, publication: bool = True
+) -> None:
+    if publication:
+        functions = connection.exec_driver_sql(
+            "SELECT p.prosrc,p.proargnames FROM pg_catalog.pg_proc p "
+            "JOIN pg_catalog.pg_namespace n ON n.oid=p.pronamespace "
+            "WHERE n.nspname='gmi' AND p.proname='lock_automatic_report_owner'"
+        ).all()
+        _report_require(
+            len(functions) == 1
+            and list(functions[0][1]) == ["p_owner_user_id"]
+            and hashlib.sha256(functions[0][0].encode("utf-8")).hexdigest()
+            == "522b61d2c7380342b5cb43e51e38de15f2130c3a8e9e42fb000aa97dcd4241c6",
+            "rls_policy_matrix_failed",
+        )
     relations = tuple(
         connection.execute(
             text(
@@ -13022,7 +13098,31 @@ def _assert_report_security(connection: Connection) -> None:
         ),
         {"tables": [f"gmi.{name}" for name in _REPORT_TABLES]},
     ).scalar_one()
-    _report_require(column_acls == 0, "table_column_grant_matrix_failed")
+    _report_require(
+        column_acls == (13 if publication else 0), "table_column_grant_matrix_failed"
+    )
+    actual_columns = tuple(
+        row for row in _direct_column_privileges(connection) if row[0] in _REPORT_TABLES
+    )
+    expected_columns = (
+        tuple(
+            sorted(
+                (
+                    "automatic_reports",
+                    name,
+                    "gmi_authenticated_runtime",
+                    "UPDATE",
+                    False,
+                )
+                for name in _PUBLICATION_RETIREMENT_COLUMNS
+            )
+        )
+        if publication
+        else ()
+    )
+    _report_require(
+        actual_columns == expected_columns, "table_column_grant_matrix_failed"
+    )
     policies = tuple(
         connection.execute(
             text(
@@ -13033,8 +13133,29 @@ def _assert_report_security(connection: Connection) -> None:
             {"tables": list(_REPORT_TABLES)},
         )
     )
-    _report_require(len(policies) == 6, "rls_policy_matrix_failed")
+    _report_require(
+        len(policies) == (7 if publication else 6), "rls_policy_matrix_failed"
+    )
     for table, name, permissive, roles, cmd, using, check in policies:
+        if cmd == "UPDATE":
+            _report_require(
+                publication
+                and table == "automatic_reports"
+                and name == "automatic_reports_authenticated_retire"
+                and permissive == "PERMISSIVE"
+                and list(roles) == ["gmi_authenticated_runtime"]
+                and _report_expression(using)
+                == _report_expression(
+                    _REPORT_OWNER_EXPRESSION + " AND lifecycle_state = 'active'"
+                )
+                and _report_expression(check)
+                == _report_expression(
+                    _REPORT_OWNER_EXPRESSION + " AND lifecycle_state = ANY "
+                    "(ARRAY['user_deleted', 'retention_evicted'])"
+                ),
+                "rls_policy_matrix_failed",
+            )
+            continue
         _report_require(
             cmd in ("SELECT", "INSERT", "DELETE")
             and name == f"{table}_authenticated_{cmd.lower()}"
@@ -13800,7 +13921,9 @@ def _verify_report_downgrade(
                 _assert_head_state(connection)
                 _assert_no_metadata_drift(connection)
         _report_clear(factory, owner)
-    # Unknown ownership is a refusal, not an automatic broad repair.
+    # Original ownership refusal remains tested at its historical head.
+    with migration_engine.connect() as connection:
+        _run_alembic(connection, "downgrade", "g17ai0012")
     with engine.begin() as connection:
         connection.exec_driver_sql(
             "ALTER TABLE gmi.automatic_reports OWNER TO CURRENT_USER"
@@ -13818,6 +13941,8 @@ def _verify_report_downgrade(
             connection.exec_driver_sql(
                 "ALTER TABLE gmi.automatic_reports OWNER TO gmi_schema_owner"
             )
+    with migration_engine.connect() as connection:
+        _run_alembic(connection, "upgrade", EXPECTED_ALEMBIC_HEAD)
     with engine.begin() as connection:
         connection.exec_driver_sql(
             "CREATE VIEW gmi.g17ai_dependency_probe AS "
@@ -14004,6 +14129,1245 @@ def _verify_history_foundation(
         runtime.authenticated_engine.dispose()
 
 
+_PUBLICATION_OPERATION: Final = "research_report_igdb_game_profile_run"
+_PUBLICATION_NOW: Final = datetime(2026, 9, 10, tzinfo=UTC)
+
+
+def _publication_service(
+    factory: AuthenticatedPostgresqlSessionFactory,
+    when: datetime = _PUBLICATION_NOW,
+) -> OwnedAutomaticReportHistoryService:
+    return OwnedAutomaticReportHistoryService(
+        lambda owner: PostgresqlAuthenticatedPersistenceUnitOfWork(
+            factory, owner_user_id=owner
+        ),
+        clock=lambda: when,
+    )
+
+
+def _publication_expect(
+    expected: type[PersistenceError], action: Callable[[], object]
+) -> int:
+    try:
+        action()
+    except expected as error:
+        _report_require(
+            str(error) == expected.message,
+            "error_translation_failed",
+        )
+        return 1
+    raise FoundationVerificationError("repository_transition_failed")
+
+
+def _publication_request(
+    number: int, *, parent: str | None = None, note: str | None = None
+) -> AutomaticReportHistorySaveRequest:
+    request = _report_request(_PUBLICATION_OPERATION, f"report-{number:012x}")
+    return request.model_copy(
+        update={
+            "lineage": request.lineage.model_copy(
+                update={
+                    "refinement_kind": "rerun_same_scope" if parent else "initial",
+                    "parent_report_id": parent,
+                    "refinement_note": note,
+                }
+            )
+        }
+    )
+
+
+def _publication_partial(
+    request: AutomaticReportHistorySaveRequest, retained: Literal["igdb", "wikidata"]
+) -> AutomaticReportHistorySaveRequest:
+    outer = request.json_export
+    assert isinstance(outer, SelectedIgdbWikidataResearchReportJsonExport)
+    coverage = outer.source_coverage.model_copy(
+        update={
+            "collected_source_count": 1,
+            "publication_mode": retained + "_partial",
+            "sources": tuple(
+                item
+                if item.provider == retained
+                else item.model_copy(
+                    update={
+                        "status": "unavailable",
+                        "source_id": None,
+                        "source_error_code": "source_timeout",
+                    }
+                )
+                for item in outer.source_coverage.sources
+            ),
+        }
+    )
+    binding = outer.selection_binding.model_copy(
+        update={
+            "fresh_cross_source_relation": "relation_unverified",
+            "source_revalidation_status": tuple(
+                item
+                if item.provider == retained
+                else item.model_copy(
+                    update={
+                        "status": "unavailable",
+                        "source_error_code": "source_timeout",
+                    }
+                )
+                for item in outer.selection_binding.source_revalidation_status
+            ),
+        }
+    )
+    markdown = render_selected_igdb_wikidata_outer_markdown(
+        binding, coverage, (), outer.report.markdown
+    )
+    return request.model_copy(
+        update={
+            "rendered_markdown": markdown,
+            "json_export": outer.model_copy(
+                update={
+                    "selection_binding": binding,
+                    "source_coverage": coverage,
+                    "markdown": markdown,
+                }
+            ),
+            "operation_metadata": request.operation_metadata.model_copy(
+                update={
+                    "collected_source_count": 1,
+                    "publication_mode": retained + "_partial",
+                    "wikidata_qid" if retained == "igdb" else "igdb_source_id": None,
+                }
+            ),
+        }
+    )
+
+
+def _verify_publication_families(
+    factory: AuthenticatedPostgresqlSessionFactory, owner: UUID, other: UUID
+) -> int:
+    service = _publication_service(factory)
+    count = 0
+    for index, operation in enumerate(OPERATION_REPORT_FAMILY):
+        request = _report_request(operation, f"report-{index:012x}")
+        variants = [request]
+        if "player_feedback" in request.operation_metadata.report_family:
+            for pairs in (1, 2):
+                variants.append(
+                    request.model_copy(
+                        update={
+                            "operation_metadata": request.operation_metadata.model_copy(
+                                update={
+                                    "collected_language_pair_count": pairs,
+                                    "collected_source_count": 2 + 2 * pairs,
+                                    "english_status": "collected",
+                                    "simplified_chinese_status": (
+                                        "collected"
+                                        if pairs == 2
+                                        else "source_unavailable"
+                                    ),
+                                }
+                            )
+                        }
+                    )
+                )
+        if request.operation_metadata.report_family == "igdb_wikidata_game_profile":
+            variants.extend(
+                (
+                    _publication_partial(request, "igdb"),
+                    _publication_partial(request, "wikidata"),
+                )
+            )
+        for variant in variants:
+            prepared = prepare_automatic_report_publication(variant)
+            validate_prepared_publication(prepared)
+            outcome = service.publish(owner, variant)
+            _report_require(
+                outcome.outcome == "created" and outcome.committed,
+                "row_round_trip_failed",
+            )
+            detail = service.read(owner, prepared.report_id)
+            _report_require(
+                detail.report_markdown_bytes == prepared.report_markdown_bytes
+                and detail.report_json_bytes == prepared.report_json_bytes
+                and len(service.list(owner)) == 1
+                and service.read_regeneration_context(
+                    owner, prepared.report_id
+                ).scope_sha256
+                == prepared.scope_sha256,
+                "row_round_trip_failed",
+            )
+            count += _publication_expect(
+                PersistenceNotFoundError,
+                lambda: service.read(other, prepared.report_id),
+            )
+            _report_require(
+                service.delete(owner, prepared.report_id).outcome == "deleted",
+                "repository_transition_failed",
+            )
+            _report_require(
+                service.delete(owner, prepared.report_id).outcome == "no_op",
+                "repository_transition_failed",
+            )
+            count += _publication_expect(
+                PersistenceConflictError, lambda: service.publish(owner, variant)
+            )
+            _report_clear(factory, owner)
+        legacy = _report_fixture(owner, f"report-{index:012x}", operation, legacy=True)
+        with factory() as session, session.begin():
+            set_transaction_local_owner_context(session, owner)
+            _report_insert(session, legacy)
+        _report_require(
+            service.read(owner, legacy.row["report_id"]).metadata_version == 1,
+            "row_round_trip_failed",
+        )
+        count += _publication_expect(
+            AutomaticReportRegenerationUnavailableError,
+            lambda: service.read_regeneration_context(owner, legacy.row["report_id"]),
+        )
+        _report_require(
+            service.delete(owner, legacy.row["report_id"]).committed,
+            "transaction_rollback_failed",
+        )
+        _report_clear(factory, owner)
+    shared = _publication_request(101)
+    for principal in (owner, other):
+        service.publish(principal, shared)
+    _report_require(
+        service.read(owner, shared.run_metadata.report_id).report.owner_user_id == owner
+        and service.read(other, shared.run_metadata.report_id).report.owner_user_id
+        == other,
+        "cross_user_isolation_failed",
+    )
+    for principal in (owner, other):
+        _report_clear(factory, principal)
+    return count
+
+
+def _verify_publication_retention(
+    engine: Engine, factory: AuthenticatedPostgresqlSessionFactory, owner: UUID
+) -> int:
+    service = _publication_service(factory)
+    count = 0
+    for index in range(1, 6):
+        service.publish(owner, _publication_request(index))
+        _report_require(
+            len(service.list(owner)) == index, "repository_transition_failed"
+        )
+    before = service.list(owner)
+    replay = _publication_service(
+        factory, _PUBLICATION_NOW + timedelta(days=1)
+    ).publish(owner, _publication_request(3))
+    _report_require(
+        replay.outcome == "replayed" and service.list(owner) == before,
+        "repository_transition_failed",
+    )
+    # The largest ID loses the C-collation tie and must roll the whole attempt back.
+    count += _publication_expect(
+        PersistenceConflictError,
+        lambda: service.publish(owner, _publication_request(6)),
+    )
+    _report_require(service.list(owner) == before, "transaction_rollback_failed")
+    saved = service.publish(owner, _publication_request(0))
+    _report_require(
+        saved.evicted_report_id == "report-000000000005", "repository_transition_failed"
+    )
+    _report_require(
+        [row.report_id for row in service.list(owner)]
+        == [f"report-{i:012x}" for i in range(5)],
+        "repository_transition_failed",
+    )
+    _report_require(
+        service.reconcile_publication(owner, _publication_request(5)).outcome
+        == "indeterminate",
+        "repository_transition_failed",
+    )
+    count += _publication_expect(
+        PersistenceConflictError,
+        lambda: _publication_service(
+            factory, _PUBLICATION_NOW - timedelta(seconds=1)
+        ).publish(owner, _publication_request(7)),
+    )
+    _report_clear(factory, owner)
+    # Privileged synthetic corruption setup; owner service must detect the sixth.
+    with factory() as session, session.begin():
+        set_transaction_local_owner_context(session, owner)
+        for index in range(6):
+            _report_insert(
+                session,
+                _report_fixture(owner, f"report-{index:012x}", _PUBLICATION_OPERATION),
+            )
+    count += _publication_expect(
+        AutomaticReportIntegrityError, lambda: service.list(owner)
+    )
+    count += _publication_expect(
+        AutomaticReportIntegrityError,
+        lambda: service.publish(owner, _publication_request(8)),
+    )
+    _report_clear(factory, owner)
+    service.publish(owner, _publication_request(1))
+    with engine.begin() as connection:
+        connection.execute(
+            delete(_ARTIFACT_TABLE).where(
+                _ARTIFACT_TABLE.c.owner_user_id == owner,
+                _ARTIFACT_TABLE.c.artifact_kind == "json",
+            )
+        )
+    for action in (
+        lambda: service.read(owner, "report-000000000001"),
+        lambda: service.list(owner),
+        lambda: service.delete(owner, "report-000000000001"),
+        lambda: service.reconcile_publication(owner, _publication_request(1)),
+    ):
+        count += _publication_expect(AutomaticReportIntegrityError, action)
+    _report_clear(factory, owner)
+    return count
+
+
+def _verify_publication_lineage(
+    engine: Engine, factory: AuthenticatedPostgresqlSessionFactory, owner: UUID
+) -> int:
+    service = _publication_service(factory)
+    root = _publication_request(1)
+    child = _publication_request(
+        2, parent=root.run_metadata.report_id, note="Synthetic child."
+    )
+    grandchild = _publication_request(3, parent=child.run_metadata.report_id)
+    for request in (root, child, grandchild):
+        service.publish(owner, request)
+    detail = service.read(owner, grandchild.run_metadata.report_id)
+    _report_require(
+        detail.report.generation_number == 2
+        and detail.report.root_report_id == root.run_metadata.report_id
+        and detail.parent_snapshot_json is not None
+        and json.loads(detail.parent_snapshot_json)["report_id"]
+        == child.run_metadata.report_id,
+        "repository_transition_failed",
+    )
+    count = _publication_expect(
+        PersistenceConflictError,
+        lambda: service.publish(
+            owner, _publication_request(4, parent="report-ffffffffffff")
+        ),
+    )
+    different = _report_request(
+        "research_report_wikidata_game_profile_run", "report-000000000004"
+    )
+    different = different.model_copy(update={"lineage": child.lineage})
+    count += _publication_expect(
+        PersistenceConflictError, lambda: service.publish(owner, different)
+    )
+    changed_scope = _publication_request(4, parent=root.run_metadata.report_id)
+    changed_scope = changed_scope.model_copy(
+        update={
+            "regeneration_descriptor": changed_scope.regeneration_descriptor.model_copy(
+                update={"research_object_revision": 2}
+            )
+        }
+    )
+    count += _publication_expect(
+        PersistenceValidationError, lambda: service.publish(owner, changed_scope)
+    )
+    changed_scope = _publication_request(4, parent=root.run_metadata.report_id)
+    changed_scope = changed_scope.model_copy(
+        update={
+            "regeneration_descriptor": changed_scope.regeneration_descriptor.model_copy(
+                update={"selected_title": "Different selected title"}
+            )
+        }
+    )
+    prepare_automatic_report_publication(changed_scope)
+    count += _publication_expect(
+        PersistenceConflictError, lambda: service.publish(owner, changed_scope)
+    )
+    service.delete(owner, root.run_metadata.report_id)
+    service.delete(owner, child.run_metadata.report_id)
+    _report_require(
+        service.read(owner, grandchild.run_metadata.report_id) == detail,
+        "row_round_trip_failed",
+    )
+    _report_require(
+        service.publish(owner, grandchild).outcome == "replayed",
+        "repository_transition_failed",
+    )
+    service.publish(
+        owner, _publication_request(4, parent=grandchild.run_metadata.report_id)
+    )
+    count += _publication_expect(
+        PersistenceConflictError, lambda: service.publish(owner, root)
+    )
+    count += _publication_expect(
+        PersistenceConflictError,
+        lambda: service.publish(
+            owner, _publication_request(5, parent=child.run_metadata.report_id)
+        ),
+    )
+    # A legal minimal root tombstone cannot supply a new parent.
+    count += _publication_expect(
+        PersistenceConflictError,
+        lambda: service.publish(
+            owner, _publication_request(5, parent=root.run_metadata.report_id)
+        ),
+    )
+    _report_clear(factory, owner)
+    legacy = _report_fixture(
+        owner, root.run_metadata.report_id, _PUBLICATION_OPERATION, legacy=True
+    )
+    with factory() as session, session.begin():
+        set_transaction_local_owner_context(session, owner)
+        _report_insert(session, legacy)
+    count += _publication_expect(
+        PersistenceConflictError, lambda: service.publish(owner, child)
+    )
+    _report_clear(factory, owner)
+    # Full -> partial -> other partial keeps the immutable selected-source scope.
+    full = _report_request(
+        "research_report_igdb_wikidata_game_profile_run", "report-000000000010"
+    )
+    service.publish(owner, full)
+    partial = _publication_partial(
+        _report_request(full.operation, "report-000000000011"), "igdb"
+    )
+    partial = partial.model_copy(
+        update={
+            "lineage": child.lineage.model_copy(
+                update={"parent_report_id": full.run_metadata.report_id}
+            )
+        }
+    )
+    service.publish(owner, partial)
+    third = _publication_partial(
+        _report_request(full.operation, "report-000000000012"), "wikidata"
+    )
+    third = third.model_copy(
+        update={
+            "lineage": child.lineage.model_copy(
+                update={"parent_report_id": partial.run_metadata.report_id}
+            )
+        }
+    )
+    service.publish(owner, third)
+    _report_require(
+        service.read(owner, third.run_metadata.report_id).report.generation_number == 2,
+        "repository_transition_failed",
+    )
+    _report_clear(factory, owner)
+    # Normal forward clock: retention may retire first root and then parent.
+    for index in range(1, 8):
+        _publication_service(
+            factory, _PUBLICATION_NOW + timedelta(seconds=index)
+        ).publish(
+            owner,
+            _publication_request(
+                index, parent=f"report-{index - 1:012x}" if index > 1 else None
+            ),
+        )
+    _report_require(
+        service.read(owner, "report-000000000007").report.generation_number == 6,
+        "row_round_trip_failed",
+    )
+    _report_require(
+        service.reconcile_publication(owner, root).outcome == "indeterminate",
+        "repository_transition_failed",
+    )
+    _report_clear(factory, owner)
+    service.publish(owner, root)
+    service.publish(owner, child)
+    cap = service.read(owner, child.run_metadata.report_id)
+    snapshot = json.loads(cast(bytes, cap.parent_snapshot_json))
+    snapshot["generation_number"] = 999_999
+    with engine.begin() as connection:
+        connection.execute(
+            _REPORT_TABLE.update()
+            .where(
+                _REPORT_TABLE.c.owner_user_id == owner,
+                _REPORT_TABLE.c.report_id == child.run_metadata.report_id,
+            )
+            .values(generation_number=1_000_000, parent_snapshot=snapshot)
+        )
+    count += _publication_expect(
+        PersistenceConflictError, lambda: service.publish(owner, grandchild)
+    )
+    snapshot["report_id"] = "report-eeeeeeeeeeee"
+    with engine.begin() as connection:
+        connection.execute(
+            _REPORT_TABLE.update()
+            .where(
+                _REPORT_TABLE.c.owner_user_id == owner,
+                _REPORT_TABLE.c.report_id == child.run_metadata.report_id,
+            )
+            .values(parent_snapshot=snapshot)
+        )
+    count += _publication_expect(
+        AutomaticReportIntegrityError,
+        lambda: service.read(owner, child.run_metadata.report_id),
+    )
+    _report_clear(factory, owner)
+    return count
+
+
+def _verify_publication_atomic_failures(
+    engine: Engine, factory: AuthenticatedPostgresqlSessionFactory, owner: UUID
+) -> int:
+    service = _publication_service(factory)
+    for index in range(1, 6):
+        service.publish(owner, _publication_request(index))
+    before = _report_database_snapshot(engine)
+    original_execute = Session.execute
+    count = 0
+    # The sixth retained report has metadata, markdown, json, artifact deletion,
+    # then retirement UPDATE; injection happens after real DML on the real Session.
+    for target in range(1, 6):
+        executed: list[str] = []
+
+        def execute(session: Session, statement: Any, *args: Any, **kwargs: Any) -> Any:
+            result = original_execute(session, statement, *args, **kwargs)
+            sql = str(statement)
+            if sql.startswith(
+                (
+                    "INSERT INTO gmi.automatic_report",
+                    "DELETE FROM gmi.automatic_report",
+                    "UPDATE gmi.automatic_report",
+                )
+            ):
+                executed.append(sql.split()[0])
+                if len(executed) == target:
+                    raise RuntimeError("controlled publication abort")
+            return result
+
+        with patch.object(Session, "execute", execute):
+            count += _publication_expect(
+                PersistenceOperationError,
+                lambda: service.publish(owner, _publication_request(0)),
+            )
+        _report_require(
+            len(executed) == target and _report_database_snapshot(engine) == before,
+            "transaction_rollback_failed",
+        )
+    for target in (1, 2):
+        executed = []
+        with patch.object(Session, "execute", execute):
+            count += _publication_expect(
+                PersistenceOperationError,
+                lambda: service.delete(owner, "report-000000000001"),
+            )
+        _report_require(
+            len(executed) == target and _report_database_snapshot(engine) == before,
+            "transaction_rollback_failed",
+        )
+    original_stage = PostgresqlAutomaticReportRepository.stage_publication
+
+    def abort_before_commit(
+        repository: PostgresqlAutomaticReportRepository,
+        prepared: PreparedAutomaticReportPublication,
+        saved_at: datetime,
+    ) -> Any:
+        original_stage(repository, prepared, saved_at)
+        raise RuntimeError("controlled pre-commit abort")
+
+    with patch.object(
+        PostgresqlAutomaticReportRepository, "stage_publication", abort_before_commit
+    ):
+        count += _publication_expect(
+            PersistenceOperationError,
+            lambda: service.publish(owner, _publication_request(0)),
+        )
+    _report_require(
+        _report_database_snapshot(engine) == before, "transaction_rollback_failed"
+    )
+    _report_clear(factory, owner)
+    return count
+
+
+def _verify_publication_commit_outcomes(
+    engine: Engine, factory: AuthenticatedPostgresqlSessionFactory, owner: UUID
+) -> int:
+    service = _publication_service(factory)
+    count = 0
+    for failure in ("before_commit", "after_commit", "after_close"):
+        commits: list[str] = []
+        entries: list[UUID] = []
+
+        class ObservedUnit(PostgresqlAuthenticatedPersistenceUnitOfWork):
+            def commit(self) -> None:
+                commits.append("attempted")
+                if failure == "before_commit":
+                    raise RuntimeError("controlled commit transport failure")
+                super().commit()
+                commits.append("returned")
+                if failure == "after_commit":
+                    raise RuntimeError("controlled lost commit response")
+
+            def __exit__(self, *args: Any) -> Literal[False]:
+                super().__exit__(*args)
+                if failure == "after_close":
+                    raise RuntimeError("controlled post-commit close failure")
+                return False
+
+        def units(owner_user_id: UUID) -> ObservedUnit:
+            entries.append(owner_user_id)
+            return ObservedUnit(factory, owner_user_id=owner_user_id)
+
+        failing = OwnedAutomaticReportHistoryService(
+            units, clock=lambda: _PUBLICATION_NOW
+        )
+        request = _publication_request(1)
+        expected = (
+            AutomaticReportPostCommitCloseError
+            if failure == "after_close"
+            else AutomaticReportCommitUncertainError
+        )
+        count += _publication_expect(expected, lambda: failing.publish(owner, request))
+        _report_require(
+            entries == [owner] and commits.count("attempted") == 1,
+            "transaction_rollback_failed",
+        )
+        before = _report_database_snapshot(engine)
+        outcome = service.reconcile_publication(owner, request).outcome
+        _report_require(
+            outcome
+            == ("indeterminate" if failure == "before_commit" else "present_exact"),
+            "transaction_rollback_failed",
+        )
+        _report_require(
+            _report_database_snapshot(engine) == before, "transaction_rollback_failed"
+        )
+        if failure != "before_commit":
+            divergent = _publication_request(1, note="Different intent.")
+            _report_require(
+                service.reconcile_publication(owner, divergent).outcome
+                == "present_conflict",
+                "repository_transition_failed",
+            )
+            service.delete(owner, request.run_metadata.report_id)
+            _report_require(
+                service.reconcile_publication(owner, request).outcome
+                == "indeterminate",
+                "repository_transition_failed",
+            )
+        _report_clear(factory, owner)
+
+    def unavailable(
+        owner_user_id: UUID,
+    ) -> PostgresqlAuthenticatedPersistenceUnitOfWork:
+        raise PersistenceUnavailableError()
+
+    failing = OwnedAutomaticReportHistoryService(
+        unavailable, clock=lambda: _PUBLICATION_NOW
+    )
+    count += _publication_expect(
+        PersistenceUnavailableError,
+        lambda: failing.reconcile_publication(owner, _publication_request(1)),
+    )
+    return count
+
+
+def _publication_ordered_pair(
+    engine: Engine,
+    factory: AuthenticatedPostgresqlSessionFactory,
+    owner: UUID,
+    first: Callable[[PostgresqlAutomaticReportRepository], object],
+    second: Callable[[OwnedAutomaticReportHistoryService], object],
+    *,
+    same_owner: bool = True,
+) -> tuple[object, object]:
+    started = Event()
+    backend: list[int] = []
+
+    class WaitingUnit(PostgresqlAuthenticatedPersistenceUnitOfWork):
+        def __enter__(self) -> Any:
+            entered = super().__enter__()
+            assert self._session is not None
+            _set_bounded_concurrency_timeouts(self._session)
+            backend.append(int(self._session.scalar(text("SELECT pg_backend_pid()"))))
+            started.set()
+            return entered
+
+    waiting_service = OwnedAutomaticReportHistoryService(
+        lambda principal: WaitingUnit(factory, owner_user_id=principal),
+        clock=lambda: _PUBLICATION_NOW,
+    )
+    # Context exit order releases the transaction even if the lock probe fails.
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        with PostgresqlAuthenticatedPersistenceUnitOfWork(
+            factory, owner_user_id=owner
+        ) as unit:
+            assert unit._session is not None
+            _set_bounded_concurrency_timeouts(unit._session)
+            first_pid = unit._session.scalar(text("SELECT pg_backend_pid()"))
+            provisional = first(
+                cast(PostgresqlAutomaticReportRepository, unit.automatic_reports)
+            )
+            future = executor.submit(second, waiting_service)
+            _report_require(
+                started.wait(timeout=10)
+                and len(backend) == 1
+                and first_pid != backend[0],
+                "concurrent_session_mutation_failed",
+            )
+            if same_owner:
+                _wait_for_backend_lock_wait(engine, backend[0])
+                _report_require(not future.done(), "concurrent_session_mutation_failed")
+                unit.commit()
+                result = future.result(timeout=20)
+            else:
+                result = future.result(timeout=20)
+                _report_require(
+                    unit._terminal_outcome is None, "concurrent_session_mutation_failed"
+                )
+                unit.commit()
+    return provisional, result
+
+
+def _verify_publication_concurrency(
+    engine: Engine,
+    factory: AuthenticatedPostgresqlSessionFactory,
+    owner: UUID,
+    other: UUID,
+) -> int:
+    service = _publication_service(factory)
+    count = 0
+    prepared = prepare_automatic_report_publication(_publication_request(1))
+    for variant in ("different", "exact", "conflict", "other_owner", "save_delete"):
+        request = _publication_request(
+            2 if variant == "different" else 1,
+            note="Divergent." if variant == "conflict" else None,
+        )
+
+        def second(waiting: OwnedAutomaticReportHistoryService) -> object:
+            if variant == "conflict":
+                return _publication_expect(
+                    PersistenceConflictError, lambda: waiting.publish(owner, request)
+                )
+            if variant == "save_delete":
+                return waiting.delete(owner, request.run_metadata.report_id)
+            return waiting.publish(
+                other if variant == "other_owner" else owner, request
+            )
+
+        _, result = _publication_ordered_pair(
+            engine,
+            factory,
+            owner,
+            lambda repository: repository.stage_publication(prepared, _PUBLICATION_NOW),
+            second,
+            same_owner=variant != "other_owner",
+        )
+        if variant == "conflict":
+            _report_require(result == 1, "concurrent_session_mutation_failed")
+            count += 1
+        elif variant == "exact":
+            _report_require(
+                getattr(result, "outcome") == "replayed",
+                "concurrent_session_mutation_failed",
+            )
+        elif variant == "save_delete":
+            _report_require(
+                getattr(result, "outcome") == "deleted" and service.list(owner) == (),
+                "concurrent_session_mutation_failed",
+            )
+        else:
+            _report_require(
+                getattr(result, "outcome") == "created",
+                "concurrent_session_mutation_failed",
+            )
+            _report_require(
+                len(service.list(owner)) == (2 if variant == "different" else 1),
+                "concurrent_session_mutation_failed",
+            )
+        for principal in (owner, other):
+            _report_clear(factory, principal)
+    # Both serialized parent-delete / child-publication orders are observed.
+    parent = _publication_request(1)
+    child = _publication_request(2, parent=parent.run_metadata.report_id)
+    child_prepared = prepare_automatic_report_publication(child)
+    service.publish(owner, parent)
+    _, rejected = _publication_ordered_pair(
+        engine,
+        factory,
+        owner,
+        lambda repository: repository.stage_user_delete(
+            parent.run_metadata.report_id, _PUBLICATION_NOW
+        ),
+        lambda waiting: _publication_expect(
+            PersistenceConflictError, lambda: waiting.publish(owner, child)
+        ),
+    )
+    _report_require(rejected == 1, "concurrent_session_mutation_failed")
+    count += 1
+    _report_clear(factory, owner)
+    service.publish(owner, parent)
+    _publication_ordered_pair(
+        engine,
+        factory,
+        owner,
+        lambda repository: repository.stage_publication(
+            child_prepared, _PUBLICATION_NOW
+        ),
+        lambda waiting: waiting.delete(owner, parent.run_metadata.report_id),
+    )
+    _report_require(
+        service.read(owner, child.run_metadata.report_id).report.generation_number == 1,
+        "concurrent_session_mutation_failed",
+    )
+    _report_clear(factory, owner)
+    # Account mutation holds the same users row; lock-after-wait sees disabled.
+    started = Event()
+    backend: list[int] = []
+
+    class AccountWaitUnit(PostgresqlAuthenticatedPersistenceUnitOfWork):
+        def __enter__(self) -> Any:
+            entered = super().__enter__()
+            assert self._session is not None
+            _set_bounded_concurrency_timeouts(self._session)
+            backend.append(int(self._session.scalar(text("SELECT pg_backend_pid()"))))
+            started.set()
+            return entered
+
+    waiting = OwnedAutomaticReportHistoryService(
+        lambda principal: AccountWaitUnit(factory, owner_user_id=principal),
+        clock=lambda: _PUBLICATION_NOW,
+    )
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        with engine.begin() as connection:
+            connection.execute(
+                POSTGRESQL_METADATA.tables["gmi.users"]
+                .update()
+                .where(UserRow.user_id == owner)
+                .values(status="disabled")
+            )
+            future = executor.submit(
+                _publication_expect,
+                AutomaticReportOwnerUnavailableError,
+                lambda: waiting.publish(owner, parent),
+            )
+            _report_require(
+                started.wait(timeout=10) and len(backend) == 1,
+                "concurrent_session_mutation_failed",
+            )
+            _wait_for_backend_lock_wait(engine, backend[0])
+        count += future.result(timeout=20)
+    with engine.begin() as connection:
+        connection.execute(
+            POSTGRESQL_METADATA.tables["gmi.users"]
+            .update()
+            .where(UserRow.user_id == owner)
+            .values(status="active")
+        )
+    _report_require(service.list(owner) == (), "concurrent_session_mutation_failed")
+    return count
+
+
+def _verify_publication_read_snapshots(
+    factory: AuthenticatedPostgresqlSessionFactory, owner: UUID
+) -> None:
+    service = _publication_service(factory)
+    original_execute = Session.execute
+    for operation in ("read", "list"):
+        service.publish(owner, _publication_request(1))
+        expected = service.read(owner, "report-000000000001")
+        selected, release = Event(), Event()
+        statements: list[str] = []
+
+        class ReaderUnit(PostgresqlAuthenticatedPersistenceUnitOfWork):
+            def __enter__(self) -> Any:
+                entered = super().__enter__()
+                assert self._session is not None
+                self._session.info["publication_read_probe"] = True
+                return entered
+
+        def execute(session: Session, statement: Any, *args: Any, **kwargs: Any) -> Any:
+            result = original_execute(session, statement, *args, **kwargs)
+            sql = str(statement)
+            if session.info.get("publication_read_probe") and "LEFT OUTER JOIN" in sql:
+                statements.append("snapshot")
+                selected.set()
+                if not release.wait(timeout=10):
+                    raise FoundationVerificationError(
+                        "concurrent_session_mutation_failed"
+                    )
+            return result
+
+        reader = OwnedAutomaticReportHistoryService(
+            lambda principal: ReaderUnit(factory, owner_user_id=principal),
+            clock=lambda: _PUBLICATION_NOW,
+        )
+
+        def read_snapshot() -> object:
+            return (
+                reader.read(owner, "report-000000000001")
+                if operation == "read"
+                else reader.list(owner)
+            )
+
+        with (
+            patch.object(Session, "execute", execute),
+            ThreadPoolExecutor(max_workers=2) as executor,
+        ):
+            future = executor.submit(read_snapshot)
+            try:
+                _report_require(
+                    selected.wait(timeout=10), "concurrent_session_mutation_failed"
+                )
+                service.delete(owner, "report-000000000001")
+            finally:
+                release.set()
+            actual = future.result(timeout=20)
+        _report_require(
+            statements == ["snapshot"]
+            and actual == (expected if operation == "read" else (expected.report,)),
+            "concurrent_session_mutation_failed",
+        )
+        _publication_expect(
+            PersistenceNotFoundError, lambda: service.read(owner, "report-000000000001")
+        )
+        _report_clear(factory, owner)
+
+
+def _verify_publication_lock_and_permissions(
+    engine: Engine, runtime: _RoleSpecificRuntime, owner: UUID, other: UUID
+) -> int:
+    factory = runtime.factories.authenticated
+    statement = text("SELECT gmi.lock_automatic_report_owner(:owner)")
+    count = 0
+    missing_owner = uuid4()
+    with engine.connect() as connection:
+        before = tuple(
+            connection.execute(select(UserRow.__table__).order_by(UserRow.user_id))
+        )
+    for context, argument, expected in (
+        (None, owner, False),
+        ("", owner, False),
+        ("malformed-owner", owner, False),
+        (str(other), owner, False),
+        (str(owner), None, False),
+        (str(owner), owner, True),
+        (str(missing_owner), missing_owner, False),
+    ):
+        with factory() as session, session.begin():
+            if context is not None:
+                session.execute(
+                    text("SELECT set_config('app.current_user_id', :value, true)"),
+                    {"value": context},
+                )
+            # A poisoned caller path/temp users object cannot divert qualified access.
+            session.execute(
+                text(
+                    "CREATE TEMP TABLE users (user_id uuid, status text, "
+                    "deleted_at timestamptz) ON COMMIT DROP"
+                )
+            )
+            session.execute(text("SET LOCAL search_path = pg_temp, public"))
+            state = tuple(
+                session.execute(
+                    text(
+                        "SELECT current_user, current_setting('search_path'), "
+                        "current_setting('app.current_user_id', true)"
+                    )
+                ).one()
+            )
+            _report_require(
+                session.execute(statement, {"owner": argument}).scalar_one()
+                is expected,
+                "owner_context_failed",
+            )
+            _report_require(
+                tuple(
+                    session.execute(
+                        text(
+                            "SELECT current_user, current_setting('search_path'), "
+                            "current_setting('app.current_user_id', true)"
+                        )
+                    ).one()
+                )
+                == state,
+                "owner_context_failed",
+            )
+        if not expected:
+            count += 1
+    for status in ("disabled", "deletion_pending", "deleted"):
+        with engine.begin() as connection:
+            connection.execute(
+                POSTGRESQL_METADATA.tables["gmi.users"]
+                .update()
+                .where(UserRow.user_id == owner)
+                .values(
+                    status=status,
+                    deleted_at=_PUBLICATION_NOW if status == "deleted" else None,
+                )
+            )
+        with factory() as session, session.begin():
+            set_transaction_local_owner_context(session, owner)
+            _report_require(
+                session.execute(statement, {"owner": owner}).scalar_one() is False,
+                "owner_context_failed",
+            )
+            count += 1
+    with engine.begin() as connection:
+        connection.execute(
+            POSTGRESQL_METADATA.tables["gmi.users"]
+            .update()
+            .where(UserRow.user_id == owner)
+            .values(status="active", deleted_at=None)
+        )
+        _report_require(
+            tuple(
+                connection.execute(select(UserRow.__table__).order_by(UserRow.user_id))
+            )
+            == before,
+            "owner_context_failed",
+        )
+    for other_factory in (
+        runtime.factories.pre_auth,
+        runtime.factories.auth,
+        runtime.factories.operator,
+    ):
+        with other_factory() as session:
+            try:
+                session.execute(statement, {"owner": owner})
+            except SQLAlchemyError as error:
+                _report_require(
+                    getattr(getattr(error, "orig", None), "sqlstate", None) == "42501",
+                    "preauth_execute_boundary_failed",
+                )
+                count += 1
+            else:
+                raise FoundationVerificationError("preauth_execute_boundary_failed")
+            finally:
+                session.rollback()
+    service = _publication_service(factory)
+    service.publish(owner, _publication_request(1))
+    for table, columns in (
+        (
+            _REPORT_TABLE,
+            (
+                "owner_user_id",
+                "report_id",
+                "scope_sha256",
+                "saved_at",
+                "generated_at",
+                "root_report_id",
+                "generation_number",
+            ),
+        ),
+        (_ARTIFACT_TABLE, ("content", "byte_count", "sha256", "media_type")),
+        (POSTGRESQL_METADATA.tables["gmi.users"], ("updated_at",)),
+    ):
+        for column in columns:
+            _report_reject(
+                factory,
+                owner,
+                table.update()
+                .where(
+                    table.c.owner_user_id == owner
+                    if "owner_user_id" in table.c
+                    else table.c.user_id == owner
+                )
+                .values({column: table.c[column]}),
+                sqlstates=("42501",),
+            )
+            count += 1
+    _report_reject(
+        factory,
+        owner,
+        _REPORT_TABLE.update()
+        .where(_REPORT_TABLE.c.owner_user_id == owner)
+        .values(refinement_note="Forbidden active rewrite."),
+        sqlstates=("42501",),
+    )
+    count += 1
+    for principal in (owner, other):
+        if principal == owner:
+            service.delete(owner, "report-000000000001")
+        with factory() as session, session.begin():
+            set_transaction_local_owner_context(session, principal)
+            for lifecycle in ("active", "user_deleted", "retention_evicted"):
+                rows = session.execute(
+                    _REPORT_TABLE.update()
+                    .where(
+                        _REPORT_TABLE.c.owner_user_id == owner,
+                        _REPORT_TABLE.c.report_id == "report-000000000001",
+                    )
+                    .values(lifecycle_state=lifecycle)
+                    .returning(_REPORT_TABLE.c.report_id)
+                ).all()
+                _report_require(rows == [], "cross_user_isolation_failed")
+                count += 1
+    _report_clear(factory, owner)
+    return count
+
+
+def _verify_publication_uow(
+    factory: AuthenticatedPostgresqlSessionFactory, owner: UUID
+) -> int:
+    count = 0
+    for terminal in ("commit", "rollback", "implicit_rollback"):
+        unit = PostgresqlAuthenticatedPersistenceUnitOfWork(
+            factory, owner_user_id=owner
+        )
+        count += _publication_expect(
+            PersistenceUnitOfWorkStateError, lambda: unit.automatic_reports
+        )
+        with unit:
+            repository = cast(
+                PostgresqlAutomaticReportRepository, unit.automatic_reports
+            )
+            _report_require(repository._session is unit._session, "unit_of_work_failed")
+            _report_require(
+                not any(
+                    hasattr(repository, name)
+                    for name in ("session", "engine", "commit", "rollback", "close")
+                ),
+                "unit_of_work_failed",
+            )
+            if terminal == "commit":
+                unit.commit()
+            elif terminal == "rollback":
+                unit.rollback()
+            if terminal != "implicit_rollback":
+                count += _publication_expect(
+                    PersistenceUnitOfWorkStateError, lambda: unit.automatic_reports
+                )
+                count += _publication_expect(
+                    PersistenceUnitOfWorkStateError, repository.list_active
+                )
+        count += _publication_expect(
+            PersistenceUnitOfWorkStateError, lambda: unit.automatic_reports
+        )
+        count += _publication_expect(
+            PersistenceUnitOfWorkStateError, repository.list_active
+        )
+        _report_require(
+            unit._automatic_reports is None and unit._session is None,
+            "unit_of_work_failed",
+        )
+        with factory() as session:
+            _report_require(
+                _session_context_value(session) is None,
+                "security_pool_context_isolation_failed",
+            )
+            session.rollback()
+
+    class ControlledAbort(Exception):
+        pass
+
+    exceptional = PostgresqlAuthenticatedPersistenceUnitOfWork(
+        factory, owner_user_id=owner
+    )
+    try:
+        with exceptional:
+            saved = exceptional.automatic_reports
+            raise ControlledAbort()
+    except ControlledAbort:
+        pass
+    count += _publication_expect(PersistenceUnitOfWorkStateError, saved.list_active)
+    count += _publication_expect(
+        PersistenceUnitOfWorkStateError, lambda: exceptional.automatic_reports
+    )
+    with factory() as session:
+        _report_require(
+            _session_context_value(session) is None,
+            "security_pool_context_isolation_failed",
+        )
+        session.rollback()
+    return count
+
+
+def _verify_publication_preserving_downgrade(
+    engine: Engine,
+    migration_engine: Engine,
+    factory: AuthenticatedPostgresqlSessionFactory,
+    owner: UUID,
+) -> None:
+    service = _publication_service(factory)
+    root = _publication_request(1)
+    child = _publication_request(2, parent=root.run_metadata.report_id)
+    for request in (root, child, _publication_request(3)):
+        service.publish(owner, request)
+    service.delete(owner, root.run_metadata.report_id)
+    detail = service.read(owner, child.run_metadata.report_id)
+    before = _report_database_snapshot(engine)
+    with migration_engine.connect() as connection:
+        _run_alembic(connection, "downgrade", "g17ai0012")
+    after = _report_database_snapshot(engine)
+    _report_require(
+        before[1:5] == after[1:5] and before[6] == after[6], "migration_failed"
+    )
+    with engine.connect() as connection:
+        _assert_report_security(connection, publication=False)
+        _report_require(
+            _current_revision(connection) == ("g17ai0012",)
+            and _schema_function_count(connection) == 13
+            and _schema_policy_count(connection) == 31
+            and connection.exec_driver_sql(
+                "SELECT to_regprocedure('gmi.lock_automatic_report_owner(uuid)')"
+            ).scalar_one()
+            is None,
+            "migration_failed",
+        )
+    _report_expect_downgrade_denied(
+        engine,
+        migration_engine,
+        context="",
+        sqlstate="P0001",
+        message="g17ai nonempty downgrade rejected",
+    )
+    with migration_engine.connect() as connection:
+        _run_alembic(connection, "upgrade", EXPECTED_ALEMBIC_HEAD)
+    _report_require(_report_database_snapshot(engine) == before, "migration_failed")
+    with engine.connect() as connection:
+        _assert_report_security(connection)
+        _assert_head_state(connection)
+    _report_require(
+        service.read(owner, child.run_metadata.report_id) == detail,
+        "row_round_trip_failed",
+    )
+    _report_clear(factory, owner)
+
+
+def _verify_owned_report_publication(
+    engine: Engine,
+    migration_engine: Engine,
+    runtime: _RoleSpecificRuntime,
+) -> int:
+    """Independent repository/service acceptance; original SQL matrix stays separate."""
+    owner, other = uuid4(), uuid4()
+    factory = runtime.factories.authenticated
+    with engine.begin() as connection:
+        connection.execute(
+            insert(POSTGRESQL_METADATA.tables["gmi.users"]),
+            [
+                dict(
+                    user_id=principal,
+                    role="user",
+                    status="active",
+                    created_at=_PUBLICATION_NOW,
+                    updated_at=_PUBLICATION_NOW,
+                    deleted_at=None,
+                )
+                for principal in (owner, other)
+            ],
+        )
+    try:
+        count = _verify_publication_lock_and_permissions(engine, runtime, owner, other)
+        count += _verify_publication_families(factory, owner, other)
+        count += _verify_publication_retention(engine, factory, owner)
+        count += _verify_publication_lineage(engine, factory, owner)
+        count += _verify_publication_atomic_failures(engine, factory, owner)
+        count += _verify_publication_commit_outcomes(engine, factory, owner)
+        count += _verify_publication_concurrency(engine, factory, owner, other)
+        _verify_publication_read_snapshots(factory, owner)
+        count += _verify_publication_uow(factory, owner)
+        _verify_publication_preserving_downgrade(
+            engine, migration_engine, factory, owner
+        )
+        return count
+    finally:
+        for principal in (owner, other):
+            _report_clear(factory, principal)
+        with engine.begin() as connection:
+            connection.execute(
+                delete(UserRow).where(UserRow.user_id.in_((owner, other)))
+            )
+        runtime.authenticated_engine.dispose()
+
+
 def _validated_url() -> URL:
     """Read only the explicit synthetic task connection setting."""
     raw_database_url = os.environ.get("GMI_TEST_DATABASE_URL")
@@ -14089,6 +15453,9 @@ def run_foundation_verification() -> SafeVerificationSummary:
         role_runtime = _build_role_specific_runtime(url, role_state)
         _assert_role_session_separation(url, role_state, role_runtime)
         report_negative_count = _verify_history_foundation(
+            engine, migration_engine, role_runtime
+        )
+        publication_negative_count = _verify_owned_report_publication(
             engine, migration_engine, role_runtime
         )
         _verify_authdb1_persistence(
@@ -14215,6 +15582,8 @@ def run_foundation_verification() -> SafeVerificationSummary:
             domain_table_count=domain_table_count,
             history_foundation="passed",
             history_negative_cases=report_negative_count,
+            owned_publication="passed",
+            publication_negative_cases=publication_negative_count,
         )
     except FoundationVerificationError as original_error:
         cleanup_failed = False
@@ -14326,6 +15695,8 @@ def _summary_lines(summary: SafeVerificationSummary) -> tuple[str, ...]:
         f"domain table count: {summary.domain_table_count}",
         f"report history foundation: {summary.history_foundation}",
         f"report history negative cases: {summary.history_negative_cases}",
+        f"owned report publication: {summary.owned_publication}",
+        f"publication negative cases: {summary.publication_negative_cases}",
         f"column count: {summary.column_count}",
         f"index count: {summary.index_count}",
         f"policy count: {summary.policy_count}",
@@ -14420,9 +15791,9 @@ def _summary_lines(summary: SafeVerificationSummary) -> tuple[str, ...]:
         f"{summary.historical_invitation_function_round_trip}",
         f"invitation re-upgrade removal: {summary.invitation_reupgrade_removal}",
         f"eight-table mapping parity: {summary.eight_table_mapping_parity}",
-        f"thirty-one-policy matrix: {summary.thirty_one_policy_matrix}",
-        f"thirteen-function matrix: {summary.thirteen_function_matrix}",
-        f"full twelve-revision lifecycle: {summary.full_twelve_revision_lifecycle}",
+        f"thirty-two-policy matrix: {summary.thirty_two_policy_matrix}",
+        f"fourteen-function matrix: {summary.fourteen_function_matrix}",
+        f"full thirteen-revision lifecycle: {summary.full_thirteen_revision_lifecycle}",
         f"invitation cleanup: {summary.invitation_cleanup}",
         f"unexpected-owner rejection: {summary.unexpected_owner_rejection}",
         f"security cleanup: {summary.security_cleanup}",

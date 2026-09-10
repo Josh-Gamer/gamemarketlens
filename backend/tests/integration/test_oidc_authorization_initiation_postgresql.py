@@ -64,9 +64,9 @@ _DATABASE_PATTERN = re.compile(r"^gmi_g17k_(?P<suffix>[0-9a-f]{12,32})$")
 _ADMIN_PATTERN = re.compile(r"^gmi_g17k_admin_(?P<suffix>[0-9a-f]{12,32})$")
 _ROLE_PATTERN = re.compile(r"^[a-z][a-z0-9_]{0,62}$")
 _IDENTIFIER_PATTERN = re.compile(r"^[a-z_][a-z0-9_]*$")
-_EXPECTED_HEAD = "g17ai0012"
+_EXPECTED_HEAD = "g17aj0013"
 _EXPECTED_ROOT = "g16b0001"
-_EXPECTED_REVISIONS = 12
+_EXPECTED_REVISIONS = 13
 _OBSERVED = datetime(2026, 9, 3, 12, tzinfo=UTC)
 _PROVIDER = OidcInitiationProviderConfiguration(
     provider_issuer="https://issuer.example/",
@@ -1076,7 +1076,7 @@ def verify_oidc_authorization_initiation_postgresql(raw_url: str) -> None:
 def _success_lines() -> tuple[str, ...]:
     return (
         "PostgreSQL version: 18.6",
-        "current database head: g17ai0012",
+        "current database head: g17aj0013",
         "OIDC sign-in and sign-up creation: passed",
         "OIDC durable field and audit parity: passed",
         "OIDC exact replay and divergent collision: passed",

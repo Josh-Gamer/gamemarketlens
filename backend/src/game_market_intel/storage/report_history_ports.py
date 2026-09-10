@@ -1,0 +1,54 @@
+"""Narrow owner-bound report repository and authenticated UoW extension."""
+
+from __future__ import annotations
+
+from datetime import datetime
+from typing import Protocol
+from uuid import UUID
+
+from game_market_intel.storage.report_history_records import (
+    OwnedAutomaticReportDeletionResult,
+    OwnedAutomaticReportDetail,
+    OwnedAutomaticReportPublicationResult,
+    OwnedAutomaticReportSummary,
+    PreparedAutomaticReportPublication,
+)
+from game_market_intel.storage.unit_of_work import AuthenticatedPersistenceUnitOfWork
+
+
+class AuthenticatedAutomaticReportRepository(Protocol):
+    def stage_publication(
+        self,
+        prepared: PreparedAutomaticReportPublication,
+        saved_at: datetime,
+    ) -> OwnedAutomaticReportPublicationResult: ...
+
+    def stage_user_delete(
+        self,
+        report_id: str,
+        retired_at: datetime,
+    ) -> OwnedAutomaticReportDeletionResult: ...
+
+    def list_active(self) -> tuple[OwnedAutomaticReportSummary, ...]: ...
+
+    def read_active(self, report_id: str) -> OwnedAutomaticReportDetail: ...
+
+    def read_reconciliation_state(
+        self,
+        report_id: str,
+    ) -> OwnedAutomaticReportDetail | None: ...
+
+
+class AutomaticReportPersistenceUnitOfWork(
+    AuthenticatedPersistenceUnitOfWork,
+    Protocol,
+):
+    @property
+    def automatic_reports(self) -> AuthenticatedAutomaticReportRepository: ...
+
+
+class AutomaticReportUnitOfWorkFactory(Protocol):
+    def __call__(
+        self,
+        owner_user_id: UUID,
+    ) -> AutomaticReportPersistenceUnitOfWork: ...

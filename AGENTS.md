@@ -209,15 +209,21 @@ G17AG delivery/bounded records are accepted with final full regression
 test waiver. No proof README/SourceMap byte or general safety rule changes.
 
 [Phase 6G-G17AI](docs/phase_6g_g17ai_pg_report_history_foundation.md)
-implements the specifically approved owner-isolated PostgreSQL automatic-report
-storage foundation under G16A and G17AH: adapter-private shared mappings, two
-business tables and linear child `g17ai0012`. Its current inventory is twelve
-revisions, eight tables, 107 columns, 36 indexes, 31 policies and thirteen
-unchanged production functions. G17AH retains release-critical/34-row authority.
-The filesystem product remains 30/30; report repository, atomic publication,
-latest-five, lineage execution and application composition remain subsequent
-work. The G17AI authority records actual acceptance and additional user-approved
-Windows edit/UTF-8 transport rules; no broader retry or proof authority follows.
+implements the owner-isolated PostgreSQL automatic-report storage foundation:
+shared private mappings, two tables and historical checkpoint `g17ai0012`.
+Its twelve-revision acceptance and additional user-approved Windows edit/UTF-8
+transport rules retain their recorded boundaries.
+
+[Phase 6G-G17AJ](docs/phase_6g_g17aj_pg_report_publication.md)
+implements the specifically approved owner-bound repository, authenticated UoW
+extension and internal atomic-publication service, including latest-five,
+immutable lineage, replay/delete and explicit read-only reconciliation.
+Linear child `g17aj0013` adds only an owner-lock function, thirteen column UPDATE
+grants and one retirement policy. Current inventory is thirteen revisions,
+eight tables, 107 columns, 36 indexes, 32 policies and fourteen functions.
+The application remains filesystem-backed 30/30 with no PostgreSQL composition.
+G17AH retains release-critical/34-row authority; independent G17AJ closure and
+all later product work remain separate. No broader retry or proof authority follows.
 
 ## Authority hierarchy
 

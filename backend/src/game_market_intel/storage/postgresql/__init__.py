@@ -89,6 +89,9 @@ from game_market_intel.storage.postgresql.report_history_models import (
     AutomaticReportArtifactRow,
     AutomaticReportRow,
 )
+from game_market_intel.storage.postgresql.report_history_repositories import (
+    PostgresqlAutomaticReportRepository,
+)
 from game_market_intel.storage.postgresql.security_roles import (
     CAPABILITY_ROLE_MEMBERSHIPS,
     CAPABILITY_ROLE_SPECIFICATIONS,
@@ -178,6 +181,7 @@ __all__ = [
     "OtherApplicationSessionRevocationOutcome",
     "OtherApplicationSessionRevocationRequest",
     "OtherApplicationSessionRevocationResult",
+    "PostgresqlAutomaticReportRepository",
     "PostgresqlBase",
     "PostgresqlAccountRepository",
     "PostgresqlAuthenticatedAccountRepository",

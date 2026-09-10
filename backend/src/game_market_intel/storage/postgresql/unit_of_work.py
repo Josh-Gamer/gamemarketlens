@@ -48,12 +48,18 @@ from game_market_intel.storage.postgresql.owner_context import (
 from game_market_intel.storage.postgresql.pre_auth_resolver import (
     PostgresqlPreAuthResolver,
 )
+from game_market_intel.storage.postgresql.report_history_repositories import (
+    PostgresqlAutomaticReportRepository,
+)
 from game_market_intel.storage.postgresql.session_families import (
     AuthenticatedPostgresqlSessionFactory,
     AuthPostgresqlSessionFactory,
     PreAuthPostgresqlSessionFactory,
 )
 from game_market_intel.storage.pre_auth import PreAuthResolver
+from game_market_intel.storage.report_history_ports import (
+    AuthenticatedAutomaticReportRepository,
+)
 
 _State = Literal["new", "active", "closed"]
 _TerminalOutcome = Literal["commit", "rollback"]
@@ -198,6 +204,13 @@ class PostgresqlAuthenticatedPersistenceUnitOfWork:
         self._application_sessions: (
             PostgresqlAuthenticatedApplicationSessionRepository | None
         ) = None
+        self._automatic_reports: PostgresqlAutomaticReportRepository | None = None
+
+    @property
+    def automatic_reports(self) -> AuthenticatedAutomaticReportRepository:
+        self._assert_repository_active()
+        assert self._automatic_reports is not None
+        return self._automatic_reports
 
     @property
     def owner_user_id(self) -> UUID:
@@ -266,6 +279,11 @@ class PostgresqlAuthenticatedPersistenceUnitOfWork:
                 self._assert_repository_active,
             )
         )
+        self._automatic_reports = PostgresqlAutomaticReportRepository(
+            session,
+            owner_user_id=self._owner_user_id,
+            assert_active=self._assert_repository_active,
+        )
         self._state = "active"
         return self
 
@@ -324,6 +342,7 @@ class PostgresqlAuthenticatedPersistenceUnitOfWork:
         self._users = None
         self._external_identities = None
         self._application_sessions = None
+        self._automatic_reports = None
 
     def __exit__(
         self,

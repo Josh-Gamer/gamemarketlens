@@ -560,9 +560,9 @@ authentication remain separately approved work; the filesystem product is 30/30.
 
 [Phase 6G-G17AI](../docs/phase_6g_g17ai_pg_report_history_foundation.md) adds
 adapter-private `AutomaticReportRow` and `AutomaticReportArtifactRow` mappings to
-the shared metadata and the linear `g17ai0012` child of `g16v0011`. Current head
-has twelve revisions, eight business tables, 107 columns, 36 indexes, 31 RLS
-policies and thirteen unchanged production functions. Earlier checkpoints and
+the shared metadata and the linear `g17ai0012` child of `g16v0011`. That historical
+checkpoint has twelve revisions, eight business tables, 107 columns, 36 indexes,
+31 RLS policies and thirteen production functions. Earlier checkpoints and
 their acceptance counts remain historical; G17AH retains release-critical and
 34-row disposition authority under G15/G16A.
 
@@ -581,7 +581,36 @@ and cleanup are recorded in the G17AI authority.
 
 This foundation does not connect the current service or API to PostgreSQL.
 The product still starts without a database and retains the filesystem-backed
-30-operation/30-capability contract. Typed owner-bound repositories, validation
-before transactions, exactly-two-artifact atomic publication, retention locking,
-latest-five, lineage, replay/delete races and service/BFF composition remain the
-next packet. No retention policy or production migration/cutover ran here.
+30-operation/30-capability contract. G17AI's acceptance remains its historical
+storage-only checkpoint.
+
+## G17AJ owner-bound report repository and atomic publication
+
+[Phase 6G-G17AJ](../docs/phase_6g_g17aj_pg_report_publication.md) adds the internal
+`OwnedAutomaticReportHistoryService(uow_factory, clock=...)` with publish, list,
+read, delete, read_regeneration_context and explicit reconcile_publication.
+The trusted caller supplies a UUID owner; the existing authenticated UoW binds
+that owner and its one Session to a narrow report repository. No raw Session or
+transaction methods are exposed by the repository.
+
+Publication prepares immutable canonical intent before opening a transaction.
+The owner-row lock serializes publication/deletion, followed by exact replay or
+metadata plus two artifacts and latest-five retirement in the same transaction.
+Read/list use a bounded LEFT JOIN snapshot; v1 remains readable/deletable and v2
+offers validated same-scope intent. Parent/root retirement preserves descendants.
+Writes return durable results only after explicit commit and clean close.
+Commit uncertainty and post-commit close failure are separate safe errors.
+Reconciliation is read-only current evidence; absent/retired is indeterminate.
+
+The sole linear `g17aj0013` child adds one hardened owner-lock function, thirteen
+column UPDATE grants and one retirement policy. Current inventory is
+13 revisions/8 tables/107 columns/36 indexes/32 policies/14 functions.
+The old twelve revisions, mappings, authentication and filesystem behavior remain
+unchanged. The canonical PostgreSQL verifier adds an independent service/repository
+matrix while preserving the old SQL acceptance; strict typing still includes
+`src tests tools/verification/postgresql_foundation.py`.
+
+These are internal backend capabilities. Current FastAPI/React still uses
+filesystem storage at 30/30; no startup Engine, connection or migration is added.
+Application/BFF composition, real owner/session integration, filesystem
+migration/cutover and actual regeneration require subsequent approval.

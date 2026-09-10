@@ -3079,18 +3079,35 @@ the existing shared metadata, 30 report columns and eight artifact columns,
 owner-composite keys, bounded projections, canonical BYTEA storage, six new
 command-specific policies and ENABLE/FORCE RLS. The authenticated runtime has
 SELECT/INSERT/DELETE only; controlled downgrade refuses any nonempty new table.
-Current head totals twelve revisions, eight business tables, 107 columns,
-36 indexes, 31 policies and thirteen unchanged production functions.
+That historical checkpoint has twelve revisions, eight business tables,
+107 columns, 36 indexes, 31 policies and thirteen production functions.
 
-The extended canonical real-PostgreSQL verifier checks schema/catalog parity,
-owner isolation, exact bytes and safe projections, transaction/pool behavior and
-empty-only downgrade preservation. It does not implement a report repository,
-database-wide exactly-two artifacts, publication/retention/lineage execution or
-application composition. The next packet remains typed owner-bound repository
-and atomic publication, followed by retention/lineage and composition. SQL shape
-checks, pure canonical validation and future cross-row publication responsibilities
-are distinguished in G17AI's actual acceptance record. G15 tiers, seven families
-and Gates1–6 remain; G17AH retains current release-critical/34-row authority.
+[G17AJ](phase_6g_g17aj_pg_report_publication.md) adds the internal
+OwnedAutomaticReportHistoryService, immutable prepared/results records, an
+owner-bound Core repository and the existing authenticated UoW's report port.
+Pure copied-input validation precedes factory/Session creation. One transaction
+locks the active owner row, validates replay/lineage, writes metadata plus exactly
+two canonical artifacts, and retains saved_at DESC/report_id ASC latest-five.
+Retirement removes artifacts and leaves the existing minimal tombstone shape.
+A bounded LEFT JOIN returns one consistent read/list snapshot.
+
+The sole g17aj0013 permission migration adds lock_automatic_report_owner(uuid),
+thirteen UPDATE column grants and one active-to-retired owner policy.
+Current head is thirteen revisions, eight tables, 107 columns, 36 indexes,
+32 policies and fourteen functions. The old twelve migrations and G17AI mappings
+remain unchanged. PostgreSQL enforces shape/roles/RLS; the trusted repository
+enforces bundle completeness, canonical projections, replay, retention and lineage.
+RLS does not authenticate an arbitrary caller controlling the owner GUC.
+
+The service explicitly commits writes or rolls back reads and returns durable
+success only after commit and clean close. Commit exceptions are uncertain;
+post-commit close failures are separate. Explicit reconciliation reads a new
+snapshot and never retries publication or proves historical success from absence.
+The canonical PostgreSQL verifier retains G17AI's SQL matrix and adds independent
+repository/service concurrency, rollback, read-snapshot and preservation-downgrade
+acceptance. Application/BFF composition and filesystem migration remain separate.
+G15 tiers, seven families and Gates1–6 remain; G17AH retains current
+release-critical/34-row authority.
 FastAPI remains filesystem-backed 30/30, PostgreSQL/auth foundations remain
 uncomposed, and no current application edge transports Auth0/Runtime1–4.
 
