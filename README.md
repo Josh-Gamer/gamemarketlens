@@ -10,31 +10,36 @@ Game Market Intelligence Agent is a local, portfolio-grade workflow for game
 publishing and market analysis. It is not a generic chatbot, crawler, broad
 connector platform, or statistically representative research product.
 
-The current product has two bounded paths:
+The default product has one bounded selected-game report workflow. Search once
+across IGDB/Wikidata, explicitly select a match, and generate the supported
+IGDB-only, Wikidata-only, or combined profile. Exact-IGDB-member selections may
+separately bind Steam for bounded English/Simplified-Chinese player feedback.
 
-1. **Selected-game automatic reports.** One aggregate game-name Search preserves
-   IGDB/Wikidata provider records, requires explicit game selection, and
-   dispatches the existing IGDB-only, Wikidata-only, or combined profile.
-   Exact-IGDB-member selections may separately bind Steam for the bounded
-   English/Simplified-Chinese player-feedback report.
-2. **Supplied-input Custom Analysis.** The analyst reviews a small competitor
-   and player-feedback dataset, runs one evidence-normalizing analysis path,
-   inspects cited findings, records a bounded shortlist decision, and may save
-   metadata or one explicit read-only decision projection.
+The two ordinary destinations are **Research a game** and **Recent reports**.
+Seven report families retain evidence inspection, current Markdown/JSON downloads,
+optional immutable latest-five history, reopen, exact stored downloads, confirmed
+deletion and metadata-v2 same-scope regeneration with immutable lineage.
 
-Both paths are bounded, traceable, and offline-testable by default. Selected-game
-reports may use the independently configured immutable latest-five history and
-exact-scope regeneration workflow; Custom Analysis remains current-response-led
-with its separate bounded Project Records continuity. Both keep user-supplied
-scope, observed evidence, model-produced fact classification, deterministic
-analysis/inference, and analyst decisions separate.
+Manual research, supplied-input Custom Analysis, Structured Review/decisions and
+Project Records are retained only in an explicit local development workbench.
+They are not selected for hosted v1.0; their PostgreSQL and dedicated cloud
+migration work is not scheduled. Reintroduction requires validated user need and
+separate approval. Existing CLI, fixtures, tests, data formats and custody
+obligations remain; this cutover deletes or migrates no old data.
 
 ## Product scope and operating-model authority
 
-- **Current shipped capability:** the two bounded workflows, seven selected-game
-  report families, latest-five automatic-report history, reopen/download/delete,
-  metadata-v2 exact-scope regeneration, immutable lineage, and the exact 30
-  FastAPI operations / 30 health capabilities described below.
+[G17AK](docs/phase_6g_g17ak_v1_report_only_cutover.md) owns the current report-only
+product scope and default-entry cutover. G17AH retains release-critical security
+and Auth0 acceptance; G15 tiers and G16A report/account data authority remain
+applicable within that contracted scope. Hosted target: sign in to a private
+account, select one game, generate a bounded evidence-backed report, inspect its
+evidence, then reopen, download, delete or regenerate the exact saved scope.
+
+- **Current shipped capability:** the automatic-report workflow and history above,
+  with exactly 16 default FastAPI operations / 16 health capabilities. The explicit
+  local legacy workbench preserves the historical 30/30 surface. Both remain
+  filesystem-backed, unauthenticated local application compositions.
 - **Selected revised-v1.0 target:** **Bounded Hosted Research Workspace v1.0**
   under **Model H — Privately Hosted Individual-Account v1.0**: a privately
   hosted React + FastAPI product with public verified-email self-registration
@@ -230,38 +235,33 @@ Every current automatic-report family uses the same presenter:
   **Browser access completed; report generation failed**. Pairing, capsule, page,
   parser, and browser-source acceptance failures retain **Handoff failed**;
   ambiguous failures make neither claim.
-- Research/Saved work/Advanced navigation preserves lawful mounted state and adds no request,
-  URL/history entry, local storage, session storage, or IndexedDB state.
+- Research/Recent reports navigation preserves lawful mounted state. Explicit
+  history entry/reentry may list/refresh; navigation never generates, saves,
+  deletes or writes URL/history, local storage, session storage or IndexedDB.
 
-The current top-level information architecture is **Research a game**, **Saved
-work**, and **Advanced tools**. Saved work is a frontend umbrella, not a new
-persistence service: **Custom Analysis records** is the available leaf over the
-existing Project Records API/storage contract, while **Recent reports** truthfully
-lists up to the global latest five active eligible automatic reports when the
-backend has an explicit independent report-history root. Reopening is read-only
-and makes no provider, source, model, or generation request; exact stored
-Markdown/JSON downloads stay browser-local, and one-record deletion is confirmed
-and best-effort. Initial mount requests health only; opening the Saved work
-overview sends no history or Project Records request. The history list and
-`/api/projects` are first requested only after their respective explicit leaves.
+The current top-level information architecture is **Research a game** and
+**Recent reports**. Initial mount requests health only. First explicit Recent
+reports entry loads its lazy module and requests the global latest five eligible
+reports; explicit reentry retains the existing refresh contract. Open reads one
+report, downloads preserve its stored Markdown/JSON bytes, deletion is confirmed,
+and eligible metadata-v2 regeneration produces a new immutable child. Back
+restores focus and preserves legal research selection, binding and current result.
+These actions keep their original provider, cancellation and storage boundaries.
 
-**Advanced tools** contains exactly five secondary tools: Game identity
-diagnostics, Exact-ID IGDB compatibility, Manual research, Custom analysis, and
-Examples and technical demos. Catalogues and Manual Intake draft discovery remain
-lazy and isolated from ordinary selection.
+The primary route/presenter remain eager; Recent reports loads only on first
+explicit entry behind the existing lazy failure boundary. Production index has
+no legacy workbench edge or legacy HTML/bundle. Shared CSS/helpers remain shared.
+Build advisories are not suppressed; the G17AK acceptance record owns actual
+module-graph, artifact and measured-size evidence.
 
-The primary `Research a game` route and automatic-report presenter remain eager.
-Saved work and Advanced tools load their same-origin static feature chunks only on
-first explicit entry; Project Records loads only after opening the Custom Analysis
-records leaf, while Recent reports has an independent nested lazy owner loaded only
-after opening that leaf. A first-visit static chunk request is not a backend, API,
-provider, or storage request.
-The production build intentionally retains one measured, unsuppressed Vite
-over-500 kB advisory owned only by the eager primary/vendor entry, with zero
-secondary-workspace leakage and no threshold, `manualChunks`, dependency, or build-
-configuration workaround.
+### Legacy Custom Analysis and analyst decisions — local development only
 
-### Custom Analysis and analyst decisions
+Manual/Custom/Structured Review/decisions/Project Records, standalone diagnostics
+and examples below are retained engineering compatibility, not ordinary product
+navigation or hosted v1.0 launch requirements. Use the explicit local backend
+factory and Vite development-only legacy.html described in
+[backend setup](backend/README.md). No default entry reads their drafts or roots,
+and no Project PG/cloud migration is scheduled.
 
 Custom Analysis accepts a small supplied competitor/feedback dataset and
 optional project context. It requires a current successful preview before Run,
@@ -286,8 +286,8 @@ explicit opt-in can capture one immutable read-only decision projection.
 
 | Surface | Current role |
 | --- | --- |
-| React | Complete current product/reviewer UI: primary selected-game workflow and broader analyst workspace |
-| FastAPI | Local thin delivery wrapper with exactly 30 method/path operations and 30 health capabilities |
+| React | Default Research a game and Recent reports; explicit development-only legacy workbench |
+| FastAPI | Default local 16 operations / 16 capabilities; explicit local legacy factory 30/30 |
 | CLI | Shortest credential-free/headless shared-service proof for examples, Custom preview/run, synthetic automatic reports, and metadata-only project operations |
 | Chrome/Edge WebExtension | Optional explicit active-tab Steam product-page handoff after the exact eligible age-gate outcome |
 
@@ -298,7 +298,7 @@ citation validation, report assembly, or persistence semantics.
 The local FastAPI wrapper is a delivery boundary, not a separate analysis
 platform. The exact route inventory and module ownership live in the
 [current architecture](docs/architecture.md); the README intentionally reports
-only the stable 30-operation / 30-capability summary so public product guidance
+the current default 16/16 and explicit legacy 30/30 summaries so public guidance
 does not duplicate the route contract.
 
 ## Trust and evidence
@@ -376,15 +376,19 @@ story is:
 5. Inspect scope, limitations, section status, and claim → fact → source
    evidence.
 6. Download the current Markdown/JSON response.
-7. Open Saved work → Recent reports to reopen the saved result, inspect the same
+7. Open Recent reports directly to reopen the saved result, inspect the same
    evidence, download its exact stored artifacts, and review confirmed deletion.
 8. For an eligible metadata-v2 detail, confirm **Regenerate same scope** to create
    one fresh current response and a new immutable child; browser families require
    a brand-new WebExtension handoff.
-9. Use the separate Custom Analysis records continuity path or open Advanced tools
-   for diagnostics, Manual research, Custom Analysis, or examples only when needed.
+9. Return to Research a game and verify the selected game and current report
+   remain available; no manual/Custom handoff is part of the ordinary journey.
 
-![Current provider-neutral Research a game route](docs/assets/current/react-provider-neutral-research-route.png)
+The screenshots below are historical pre-G17AK/legacy shell evidence. They are
+not screenshots of the new two-destination default page; shared report leaves
+retain their existing contracts.
+
+![Historical provider-neutral Research a game route](docs/assets/current/react-provider-neutral-research-route.png)
 
 The current primary route shows the wide Search card, always-visible fixed
 language selector, one aggregate result, and explicit unified-game selection.
@@ -616,15 +620,16 @@ The `decision_brief_v1` download contains only the current analyst shortlist,
 decisions, and referenced normalized evidence after an explicit disclosure. It
 makes no request and is not retained by the application.
 
-Custom Analysis records use the existing Project Records API/storage contract,
-which remains metadata-only by default. An explicit opt-in may save one
+Legacy-only Custom Analysis records use the existing Project Records API/storage
+contract, which remains metadata-only by default. An explicit opt-in may save one
 immutable shortlist/decision projection and its referenced normalized evidence
 as plaintext JSON under a backend-configured local root. Raw uploads, full
 local paths, and full generated Markdown/JSON report snapshots are not retained;
 fresh files and a new preview are required for another analysis run.
 
-Saved work does not merge persistence models. Backend automatic-report capture
-and list/read/delete API are consumed by the nested-lazy Recent reports UI.
+The default Recent reports entry uses automatic-report capture and the existing
+list/read/delete API directly through its lazy leaf. Its persistence model remains
+separate from legacy Project Records.
 Browsing preserves backend order, reopening is read-only, exact stored artifact
 bytes download without a new backend route, and confirmed deletion affects one
 active history record with best-effort filesystem cleanup. G12.4A privately saves

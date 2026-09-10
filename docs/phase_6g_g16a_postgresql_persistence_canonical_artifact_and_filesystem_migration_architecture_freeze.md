@@ -11,6 +11,15 @@ Individual-Account v1.0**. G16A is the current authority only for PostgreSQL
 persistence, canonical artifacts, repository and transaction boundaries,
 filesystem migration, database verification, and database recovery.
 
+**2026-09-10 G17AK supersession:** the selected hosted product contains only
+accounts and automatic-report workflows. Project logical schemas, repositories,
+continuity and Project-only migration below are retained legacy/future reference,
+not Minimum, scheduled implementation or predecessors of BFF, report migration
+or release. The original Project G17AK proposal was withdrawn before implementation.
+[G17AK](phase_6g_g17ak_v1_report_only_cutover.md) retains all applicable canonical
+report, ownership, transaction, export/delete and recovery controls. Actual held
+legacy data still needs a custody disposition; no inventory or cutover runs here.
+
 This document freezes selected future architecture. It creates no database,
 connection, package, SQLAlchemy model, Alembic environment or revision,
 repository adapter, importer, authentication behavior, provider integration,
@@ -179,7 +188,7 @@ relationship cannot cross users.
 If persistent OIDC tokens are later required, encrypted-secret storage needs a
 separate decision.
 
-### Project Records
+### Project Records — legacy/future reference, not selected for hosted v1.0
 
 | Table | Required logical fields | Keys and invariants |
 | --- | --- | --- |
@@ -267,17 +276,20 @@ Metadata compatibility remains:
   descriptor and scope hash; and
 - metadata-v1 is never rewritten in place.
 
-Project deletion may transactionally remove its input references, runs,
-run/input relationships, decision contexts, and project row, then append a safe
-audit event. A later account-deletion runtime must revoke sessions first, remove
-user-owned artifacts and project/report data, handle identities and invitations,
-retain or anonymize only policy-approved safe audit records, disclose backup
-retention, and make no secure-erase guarantee. G16A implements neither deletion
+Legacy/future Project deletion may transactionally remove input references,
+runs, run/input relationships, decision contexts and the project row, then append
+a safe audit event; this is not a selected hosted v1.0 adapter. The later
+account-deletion runtime must revoke sessions first, remove user-owned canonical
+artifacts and report/account data, reconcile identities and applicable lifecycle
+records, retain or anonymize only policy-approved safe audit records, disclose
+backup retention and make no secure-erase guarantee. Actual held legacy data
+retains explicit custody/export/delete responsibility after inventory; it does
+not require nonexistent hosted Project tables. G16A implements neither deletion
 runtime.
 
-## 10. Project Records persistence
+## 10. Project Records persistence — unscheduled legacy reference
 
-The PostgreSQL target preserves current `ProjectManifest`, `InputReference`, and
+The historical PostgreSQL target preserves current `ProjectManifest`, `InputReference`, and
 `RunRecord` meanings, safe analysis trace, input-review metadata, ordered input
 relationships, stable IDs, version checks, and safe storage errors. The optional
 continuity record remains the existing bounded snapshot/decision pair only.
@@ -415,10 +427,10 @@ before activation, and restore/PITR governs unsafe post-activation state.
 
 | State | Required behavior |
 | --- | --- |
-| Inventory | Read both current roots strictly read-only; inventory supported report bundles, Project Records bundles, versions, lineage, hashes, byte counts, IDs, and cleanup-pending/corrupt/unsupported state; produce a deterministic canonical manifest and SHA-256; persist only digest, counts, and safe identities |
+| Inventory | Read explicitly approved Report History roots strictly read-only; inventory supported bundles, versions, lineage, hashes, byte counts, IDs and cleanup-pending/corrupt/unsupported state; produce a deterministic canonical manifest and SHA-256; persist only digest, counts and safe identities. A separate custody inventory may identify held legacy data without requiring Project PG. |
 | Plan | Require one explicitly supplied bootstrap `user_id`; never infer ownership from filesystem user, folders, Git identity, email, provider account, or browser profile |
-| Stage | Import under one `migration_batch_id`; keep staged rows invisible; transact per report bundle and per project bundle; exact replay is idempotent; same-ID/different-content conflict stops the batch |
-| Verify | Check counts, stable IDs, versions, normalized Project Records equality, exact Markdown/JSON bytes and hashes, lineage, regeneration eligibility, per-user ordering, owner isolation, and prohibited-payload absence |
+| Stage | Import under one `migration_batch_id`; keep staged rows invisible; transact per report bundle; exact replay is idempotent; same-ID/different-content conflict stops the batch |
+| Verify | Check report counts, stable IDs, versions, exact Markdown/JSON bytes and hashes, lineage, regeneration eligibility, per-user ordering, owner isolation, and prohibited-payload absence |
 | Activate | In one transaction make the verified batch ordinarily visible; staged, failed, and rolled-back rows remain hidden |
 | Cutover | Disable filesystem writes, take a fresh backup, repeat inventory/delta checks, complete final stage/verify/activate, switch hosted composition to PostgreSQL, and retain old roots read-only |
 | Rollback | Before activation remove staged rows and mark the batch rolled back while leaving source roots unchanged; after activation allow automatic rollback only when planned/tested and no post-activation user mutation occurred, otherwise restore/PITR or forward-correct |
@@ -432,8 +444,9 @@ preserves IDs, canonical bytes, timestamps, metadata-v1/v2, lineage-v1/v2,
 root/parent/generation, scope hash, v2 regeneration descriptor, and active order.
 Cleanup-pending, corrupt, and unsupported bundles are reconciled or quarantined.
 
-Project Records imports preserve project/run IDs, versions, context, ordered input
-references, safe trace, input-review metadata, and allowed decision continuity.
+Project import is not selected or scheduled. Its retained historical reference
+preserves project/run IDs, versions, context, ordered input references, safe trace,
+input-review metadata and explicit decision-continuity opt-in if ever approved.
 The Manual Intake `localStorage` draft is excluded: there is no browser-profile
 discovery, automatic account association, or silent server upload.
 
@@ -507,8 +520,8 @@ flowchart TD
     METHODS["Provider-method planning"]
     AUTH["Authentication runtime<br/>not implemented"]
     REPORTS["Automatic Report History PostgreSQL<br/>not implemented"]
-    PROJECTS["Project Records PostgreSQL<br/>not implemented"]
-    MIGRATION["Filesystem migration<br/>not implemented"]
+    PROJECTS["Project PG — not selected / unscheduled<br/>legacy reference only"]
+    MIGRATION["Report History migration<br/>not implemented"]
     RECOVERY["Backup / restore / PITR<br/>not implemented"]
     SOURCES["Provider runtimes<br/>not implemented"]
     HOST["Future hosted deployment<br/>not implemented"]
@@ -537,8 +550,7 @@ flowchart TD
     DB2 --> AUTHDB1
     AUTHDB1 --> AUTH
     AUTH --> REPORTS
-    REPORTS --> PROJECTS
-    PROJECTS --> MIGRATION
+    REPORTS --> MIGRATION
     MIGRATION --> RECOVERY
 
     METHODS --> SOURCES
@@ -576,7 +588,8 @@ The roadmap now distinguishes delivered foundations from unapproved work:
 5. G16F/G16F.1 runtime slice 1 and G16G runtime slice 2 — delivered;
 6. authentication runtime integration;
 7. Automatic Report History PostgreSQL repository and per-user latest-five;
-8. Project Records PostgreSQL repository;
+8. Project Records PostgreSQL repository — not selected for hosted v1.0 and
+   unscheduled under G17AK; no dependency on this item for subsequent work;
 9. filesystem inventory/stage/verify/activate importer and parity rehearsal;
 10. backup/restore/PITR acceptance;
 11. provider runtimes after their separate method decisions; and

@@ -41,10 +41,11 @@ def _timestamp(hour: int) -> datetime:
 def _client(storage_root: Path | None = None) -> TestClient:
     return TestClient(
         create_app(
+            surface="legacy_workbench",
             settings=AppSettings(
                 provider="mock",
                 project_storage_root=storage_root,
-            )
+            ),
         )
     )
 
@@ -489,7 +490,9 @@ def test_app_creation_and_blank_setting_leave_project_root_unconfigured(
     settings = load_settings(env_file=None)
     assert settings.project_storage_root is None
 
-    response = TestClient(create_app(settings=settings)).get("/api/projects")
+    response = TestClient(
+        create_app(settings=settings, surface="legacy_workbench")
+    ).get("/api/projects")
     assert response.status_code == 503
     payload = _payload(response)
     assert payload["data"] is None

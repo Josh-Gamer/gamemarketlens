@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { StrictMode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import App from "./App";
+import App from "./LegacyWorkbenchApp";
 import { CustomAnalysisWorkspace } from "./CustomAnalysisWorkspace";
 import "./styles.css";
 import type {
@@ -412,8 +412,13 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     await renderCustomDraftWithFiles();
 
     fireEvent.click(buttonById("saved-work-button"));
-    const savedWorkHeading = await screen.findByRole("heading", { name: "Saved work" });
-    await waitFor(() => expect(savedWorkHeading).toHaveFocus());
+    await act(async () => { await vi.dynamicImportSettled(); });
+    const savedWorkHeading = await screen.findByText("Saved work", { selector: "h2" });
+    expect(savedWorkHeading).toHaveAccessibleName("Saved work");
+    await waitFor(() => {
+      expect(savedWorkHeading).toBeVisible();
+      expect(savedWorkHeading).toHaveFocus();
+    });
     fireEvent.click(await tabButton("Custom Analysis"));
 
     expect(screen.getByLabelText("Title")).toHaveValue("Custom test");

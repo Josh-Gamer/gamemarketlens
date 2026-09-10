@@ -9,14 +9,32 @@ this directory. The editable development environment lives at `.venv/`, and an
 optional local configuration file would live at `.env` beside the tracked
 `.env.example` sample.
 
-Start the module application without a local environment file to read only the
-current backend process environment:
+The default module/factory registers exactly 16 automatic-report operations and
+16 health capabilities under [G17AK](../docs/phase_6g_g17ak_v1_report_only_cutover.md).
+It reads no Project data, even when the existing Project root setting is present.
+The application remains local and filesystem-backed, without accounts or PG
+composition. Start it without a local environment file to read only the current
+backend process environment:
 
 ```powershell
 python -m uvicorn game_market_intel.api.app:app --reload
 ```
 
-To use this directory's optional `.env`, opt in explicitly:
+For explicit local development, old-data access and regression only, the original
+30-operation/30-capability workbench is available through this factory:
+
+```powershell
+& .\.venv\Scripts\python.exe -m uvicorn `
+  game_market_intel.api.legacy_app:create_legacy_app `
+  --factory --host 127.0.0.1
+```
+
+Use the Vite development server at `/legacy.html` for its React entry. Production
+`index.html` never loads that entry; it is not a second hosted product. Old-data
+access still requires the user to configure the existing root explicitly. No
+default mount, request flag or environment surface switch enables legacy. Never
+expose this developer entry publicly. For ordinary backend configuration, using
+this directory's optional `.env` requires explicit opt-in:
 
 ```powershell
 python -m uvicorn `

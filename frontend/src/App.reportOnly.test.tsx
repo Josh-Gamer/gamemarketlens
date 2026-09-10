@@ -1,0 +1,131 @@
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import App from "./App";
+import { createSelectedIgdbWikidataResearchReportRunData } from "./test/automaticResearchReportFixture";
+import { createHistoryListData, createIgdbHistoryReadData } from "./test/automaticReportHistoryFixture";
+import { createGameIdentityMatchResolveData } from "./test/gameIdentityMatchFixture";
+
+function envelope(data: unknown): Response {
+  return new Response(JSON.stringify({ data, warnings: [], errors: [] }), {
+    headers: { "Content-Type": "application/json" }
+  });
+}
+
+function installFetch() {
+  const saved = createIgdbHistoryReadData();
+  const fetchMock = vi.fn((input: RequestInfo | URL) => {
+    const url = String(input);
+    if (url === "/api/health") return Promise.resolve(envelope({
+      status: "ok", runtime: "local-only", capabilities: ["game_identity_match_resolve"]
+    }));
+    if (url === "/api/game-identities/matches/resolve") {
+      const matches = createGameIdentityMatchResolveData();
+      matches.requested_language = "en";
+      return Promise.resolve(envelope(matches));
+    }
+    if (url === "/api/research-reports/igdb-wikidata-game-profile") {
+      return Promise.resolve(envelope(createSelectedIgdbWikidataResearchReportRunData()));
+    }
+    if (url === "/api/research-reports/history") {
+      return Promise.resolve(envelope(createHistoryListData([saved])));
+    }
+    if (url === `/api/research-reports/history/${saved.history.report_id}`) {
+      return Promise.resolve(envelope(saved));
+    }
+    throw new Error("Unexpected application request: " + url);
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  return { fetchMock, saved };
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+
+describe("automatic-report default App", () => {
+  it("starts with health only and never touches an existing synthetic draft", async () => {
+    const draftKey = "gmi.manual-intake-draft";
+    const draft = '{"synthetic":"retained legacy draft"}';
+    localStorage.setItem(draftKey, draft);
+    const storageSpies = ["getItem", "setItem", "removeItem", "clear"].map((name) =>
+      vi.spyOn(Storage.prototype, name as "getItem"));
+    const { fetchMock } = installFetch();
+    render(<App />);
+    await screen.findByText("Backend available");
+    expect(fetchMock.mock.calls.map(([url]) => String(url))).toEqual(["/api/health"]);
+    const destinations = screen.getByRole("navigation", { name: "Product destinations" });
+    expect(within(destinations).getAllByRole("button").map((button) => button.textContent))
+      .toEqual(["Research a game", "Recent reports"]);
+    expect(screen.queryByRole("button", {
+      name: /Advanced tools|Manual research|Custom Analysis|shortlist|legacy|examples/i
+    })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Recent reports" })).not.toBeInTheDocument();
+    for (const spy of storageSpies) expect(spy).not.toHaveBeenCalled();
+    storageSpies.forEach((spy) => spy.mockRestore());
+    expect(localStorage.getItem(draftKey)).toBe(draft);
+    localStorage.removeItem(draftKey);
+  });
+
+  // Scoped queries still exceeded 5 s in the measured full parallel run.
+  it("keeps selection and the current report mounted through lazy history and Back", { timeout: 15_000 }, async () => {
+    const { fetchMock, saved } = installFetch();
+    render(<App />);
+    await screen.findByText("Backend available");
+    const gameName = screen.getByLabelText("Game name");
+    const destinations = within(screen.getByRole("navigation", { name: "Product destinations" }));
+    const recentReports = destinations.getByRole("button", { name: "Recent reports" });
+    fireEvent.change(gameName, { target: { value: "Synthetic Lantern" } });
+    fireEvent.click(screen.getByRole("button", { name: "Search games" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Select Synthetic Lantern" }));
+    fireEvent.click(screen.getByRole("button", { name: "Generate profile report" }));
+    const reportHeading = await screen.findByText("Combined IGDB + Wikidata conflict-aware report", {
+      selector: "h3"
+    });
+    expect(reportHeading).toBeVisible();
+    expect(fetchMock.mock.calls.some(([url]) => String(url).includes("/history"))).toBe(false);
+    fireEvent.click(recentReports);
+    await act(async () => { await vi.dynamicImportSettled(); });
+    const historyHeading = await screen.findByText("Recent reports", { selector: "h2" });
+    await waitFor(() => expect(historyHeading).toHaveFocus());
+    expect(reportHeading).toBeInTheDocument();
+    expect(reportHeading).not.toBeVisible();
+    const historyList = screen.getByRole("region", { name: "Active latest five" });
+    fireEvent.click(await within(historyList).findByRole("button", {
+      name: `Open saved report: ${saved.history.research_object.title}`
+    }));
+    const savedHeading = await screen.findByText(
+      `${saved.history.research_object.title} — Saved automatic report`, { selector: "h2" }
+    );
+    await waitFor(() => expect(savedHeading).toHaveFocus());
+    fireEvent.click(screen.getByText("Back to research", { selector: "button" }));
+    await waitFor(() => expect(recentReports).toHaveFocus());
+    expect(reportHeading).toBeVisible();
+    expect(gameName).toHaveValue("Synthetic Lantern");
+    expect(screen.getByText("Selected game identity", { selector: "h3" })).toBeInTheDocument();
+    expect(screen.getByText("Research a game is open. Current workspace state was preserved."))
+      .toHaveAttribute("aria-live", "polite");
+    expect(fetchMock.mock.calls.filter(([url]) => String(url) === "/api/research-reports/history"))
+      .toHaveLength(1);
+    fireEvent.click(recentReports);
+    expect(savedHeading).toBeVisible();
+    // The existing history leaf refreshes once on explicit reentry.
+    expect(fetchMock.mock.calls.filter(([url]) => String(url) === "/api/research-reports/history"))
+      .toHaveLength(2);
+    expect(fetchMock.mock.calls.filter(([url]) => String(url).endsWith("igdb-wikidata-game-profile")))
+      .toHaveLength(1);
+  });
+
+  it("offers honest alternate-name hints without manual handoff", async () => {
+    installFetch();
+    render(<App />);
+    await screen.findByText("Backend available");
+    fireEvent.click(screen.getByText("Can't find the right game?"));
+    expect(screen.getByText(/Try another game name or refine the language, platform, or edition hints/))
+      .toBeVisible();
+    expect(screen.queryByRole("button", { name: /Manual research/i })).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Platform")).toBeInTheDocument();
+    expect(screen.getByLabelText("Release or edition")).toBeInTheDocument();
+  });
+});

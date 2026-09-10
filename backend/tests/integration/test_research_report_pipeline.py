@@ -844,7 +844,7 @@ def test_unknown_example_is_safe_input_validation_failure() -> None:
 
 
 def test_backend_has_exactly_thirty_method_path_operations() -> None:
-    backend = create_app(settings=_offline_settings())
+    backend = create_app(settings=_offline_settings(), surface="legacy_workbench")
     operations = {
         (method, route.path)
         for route in backend.routes

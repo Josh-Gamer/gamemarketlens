@@ -48,6 +48,7 @@ def _client(
 ) -> TestClient:
     return TestClient(
         create_app(
+            surface="legacy_workbench",
             settings=_offline_settings(),
             research_report_runner=runner,
         )

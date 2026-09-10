@@ -1,7 +1,7 @@
 import { fireEvent, render as testingLibraryRender, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import App from "./App";
+import App from "./LegacyWorkbenchApp";
 import {
   MANUAL_INTAKE_DRAFT_CONTRACT,
   MANUAL_INTAKE_DRAFT_STORAGE_KEY,

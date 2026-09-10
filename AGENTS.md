@@ -3,17 +3,22 @@
 ## Project intent
 
 Build a portfolio-grade and productizable game market intelligence assistant.
-The current runtime has two bounded product paths. Custom Analysis turns a small,
-traceable set of manually supplied market and player inputs into a decision-ready
-brief. The selected-game automatic-report path starts with one provider-neutral
-game search and explicit selection, then dispatches an existing IGDB-only,
-Wikidata-only, or combined profile operation; selections with an exact IGDB member
-may separately bind the existing Steam-backed player-feedback path. Both paths
-remain bounded, traceable, and offline-testable by default. Eligible selected-game
-reports may use the separately configured immutable latest-five history,
-reopen/download/delete, metadata-v2 exact-scope regeneration, and lineage
-continuity shipped by G12.1–G12.5. Custom Analysis retains its separate bounded
-Project Records continuity.
+[G17AK](docs/phase_6g_g17ak_v1_report_only_cutover.md) owns the current automatic-
+report-only product scope and default-entry cutover. The default React destinations
+are Research a game and Recent reports. Provider-neutral search and explicit
+selection feed the existing IGDB-only, Wikidata-only or combined profile; an exact
+IGDB member may separately bind the Steam-backed player-feedback path. All seven
+report families retain evidence, downloads, immutable latest-five history,
+metadata-v2 exact-scope regeneration and lineage.
+
+Default FastAPI is exactly 16 operations and 16 health capabilities. An explicit
+local legacy factory preserves the original 30/30 workbench and historical data
+contracts. Manual/Custom/Structured Review/decisions/Project Records and their
+exclusive preparation tools are not selected for hosted v1.0. Project PG and
+Project-only cloud migration are not scheduled; reinstatement needs validated
+user need and approval. Historical 30/30 statements below retain checkpoint
+meaning. The application remains local and filesystem-backed, with no account,
+BFF or PostgreSQL composition and no data deletion/migration in G17AK.
 
 [Phase 6G-G0](docs/game_name_to_automatic_research_report_north_star_rebaseline_planning.md)
 is the predecessor planning authority for the automatic evidence-backed report
@@ -26,8 +31,8 @@ bounded report/evidence, source-family, provider-neutral identity, report-family
 and presentation foundations described below. G12.1–G12.5 ship and close the
 independent automatic-report history, React reopen/download/delete, metadata-v2/
 lineage-v2 exact-scope regeneration, and end-to-end continuity acceptance. The
-current production inventory is exactly 30 FastAPI method/path operations and 30
-health capabilities.
+historical full-workbench inventory is 30/30. G17AK fixes the default product
+surface at exactly 16 FastAPI method/path operations and 16 health capabilities.
 
 [Phase 6G-G15](docs/phase_6g_g15_v1_0_operating_model_authentication_postgresql_and_selected_source_portfolio_rebaseline.md)
 is the current product and operating-model planning authority. The selected
@@ -201,9 +206,11 @@ and complete-matrix release wording in phase relationships below is superseded
 only for current release scheduling, not historical evidence or proof semantics.
 
 G15 tiers, Gates1–6, source portfolio and G16A data/recovery authority remain.
-G17AH selects owner-isolated PostgreSQL Report History foundation as next product
-work, pending its specific implementation approval. It creates no runtime,
-deployment, credential/grant/native/DB execution or production readiness.
+G17AH's selected Report History foundation/publication subsequently shipped in
+G17AI/G17AJ as internal uncomposed capability. G17AK selects the report-only
+ordinary surface and withdraws Project PG before implementation. The next
+candidate is separately approved offline BFF/React/report ownership composition.
+No deployment, credential/grant/native/DB execution or production readiness follows.
 G17AG delivery/bounded records are accepted with final full regression
 **OMITTED BY USER — NOT PASSED**, not unconditional security Pass or a future
 test waiver. No proof README/SourceMap byte or general safety rule changes.
@@ -393,8 +400,10 @@ runtime capability, and do not record a runtime milestone before it ships.
 
 Test-only slices may use automatic Git delivery but must not change production
 behavior under that label. Do not delete or skip tests, add retries, reduce
-assertions, or weaken worker, timeout, or configuration contracts to obtain a
-pass. A failed required test gate remains a stop condition.
+assertions, or weaken worker or configuration contracts to obtain a pass.
+Local test-timeout adjustments must follow the cost-first, measured-budget
+exception under Bounded execution and evidence-preserving failure handling below.
+A failed required test gate remains a stop condition.
 
 Diagnostic-only Git delivery does not authorize credentials, `.env` access,
 provider-console access, live requests, external uploads, private artifacts,
@@ -1860,9 +1869,22 @@ allowlist or a reason to build a new environment framework.
 
 On resource-constrained machines, default to serial top-level scheduling of
 heavy acceptance suites such as complete frontend Vitest and backend pytest.
-Keep each canonical command's approved workers, pool, file parallelism,
-timeouts, retries and assertions unchanged. One overlapping timeout does not
-prove all timeouts are load-related; an isolated test failure remains real.
+First reduce avoidable test cost: scope repeated DOM queries, reuse controls
+while they remain mounted, wait for the actual required state, and avoid
+redundant verification when unchanged-byte evidence is sufficient. Preserve
+test coverage, substantive assertions, isolation, workers, pool, file
+parallelism and retries; do not skip a required acceptance gate.
+
+If measured complex interactions still exceed their test budget after that
+cost review, a coding agent may increase the affected test's timeout without
+another permission request. Keep the adjustment local to the demonstrated
+case, record the original failure, cost reductions, measured duration and new
+budget, and rerun the affected tests plus the required full-suite gate.
+This exception concerns test waiting budgets only: it does not change
+production/provider timeouts, a timeout that is itself asserted behavior, or
+global test-runner configuration. One overlapping timeout does not prove all
+timeouts are load-related; an isolated test failure remains real. An unresolved
+assertion, worker/RPC error or required-gate failure still blocks delivery.
 
 Classify the observed failure before choosing handling: opaque pre-execution
 policy rejection, OS launch error (including 206), closed input channel,

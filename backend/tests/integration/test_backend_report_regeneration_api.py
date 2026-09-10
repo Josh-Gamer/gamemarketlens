@@ -418,7 +418,7 @@ def _create_intent(client: TestClient) -> str:
     return cast(str, data["regeneration_intent_id"])
 
 
-def test_history_read_adds_only_derived_regeneration_eligibility_and_health_is_30(
+def test_history_read_adds_only_derived_regeneration_eligibility_and_health_is_16(
     tmp_path: Path,
 ) -> None:
     client, _history, _report_service = _client(tmp_path)
@@ -430,7 +430,7 @@ def test_history_read_adds_only_derived_regeneration_eligibility_and_health_is_3
     }
     assert "regeneration_descriptor" not in json.dumps(detail)
     health = client.get("/api/health").json()["data"]
-    assert len(health["capabilities"]) == 30
+    assert len(health["capabilities"]) == 16
     assert health["capabilities"][-4:] == [
         "research_report_regeneration_intent_create",
         "research_report_regeneration_direct_run",
@@ -444,7 +444,7 @@ def test_history_read_adds_only_derived_regeneration_eligibility_and_health_is_3
         for method in (route.methods or set())
         if method in {"GET", "POST", "DELETE"}
     }
-    assert len(routes) == 30
+    assert len(routes) == 16
 
 
 def test_v1_browser_v2_and_cleanup_pending_eligibility_are_proactive(

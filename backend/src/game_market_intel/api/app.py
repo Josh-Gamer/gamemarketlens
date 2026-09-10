@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Annotated, Any, Literal, cast
 
-from fastapi import FastAPI, File, Form, Request, UploadFile
+from fastapi import APIRouter, FastAPI, File, Form, Request, UploadFile
 from fastapi.exception_handlers import (
     http_exception_handler,
     request_validation_exception_handler,
@@ -54,6 +54,12 @@ from game_market_intel.api.igdb_steam_store_user_page import (
 from game_market_intel.api.igdb_wikidata_game_profile_report import (
     IGDB_WIKIDATA_GAME_PROFILE_REPORT_PATH,
     selected_igdb_wikidata_research_report_run_data,
+)
+from game_market_intel.api.product_surface import (
+    AUTOMATIC_REPORT_CAPABILITIES,
+    LEGACY_WORKBENCH_CAPABILITIES,
+    ProductSurface,
+    validate_product_surface,
 )
 from game_market_intel.api.project_records import (
     ProjectCreateRequest,
@@ -924,6 +930,7 @@ def _game_identity_match_result_response(
 def create_app(
     settings: AppSettings | None = None,
     *,
+    surface: ProductSurface = "automatic_reports",
     steam_news_client: SteamNewsClient | None = None,
     steam_news_clock: Callable[[], datetime] | None = None,
     identity_transport: IdentityTransport | None = None,
@@ -982,8 +989,14 @@ def create_app(
         SelectedIgdbSteamPlayerFeedbackBrowserResearchReportService | None
     ) = None,
 ) -> FastAPI:
-    """Create the local backend wrapper without requiring credentials."""
+    """Create one fixed local application surface without requiring credentials."""
 
+    selected_surface = validate_product_surface(surface)
+    capabilities = (
+        LEGACY_WORKBENCH_CAPABILITIES
+        if selected_surface == "legacy_workbench"
+        else AUTOMATIC_REPORT_CAPABILITIES
+    )
     runtime_settings = settings or load_settings(env_file=None)
     resolved_report_history_service = report_history_service
 
@@ -1263,6 +1276,11 @@ def create_app(
         docs_url=None,
         redoc_url=None,
         openapi_url=None,
+    )
+    # The default detached legacy group is never included or mounted.
+    # Register directly on the legacy app to preserve its existing route structure.
+    legacy_routes = (
+        backend.router if selected_surface == "legacy_workbench" else APIRouter()
     )
 
     def captured_report_response(
@@ -1615,42 +1633,11 @@ def create_app(
             {
                 "status": "ok",
                 "runtime": "local-only",
-                "capabilities": [
-                    "examples_catalogue",
-                    "example_run",
-                    "custom_preview",
-                    "custom_run",
-                    "steam_news_candidate_fetch",
-                    "game_identity_resolve",
-                    "wikidata_identity_resolve",
-                    "game_identity_match_resolve",
-                    "project_create",
-                    "project_list",
-                    "project_show",
-                    "project_decision_context_read",
-                    "project_delete",
-                    "research_report_example_catalogue",
-                    "research_report_example_run",
-                    "research_report_igdb_game_profile_run",
-                    "research_report_wikidata_game_profile_run",
-                    "research_report_igdb_wikidata_game_profile_run",
-                    "research_report_igdb_steam_store_profile_run",
-                    "research_report_igdb_steam_store_browser_page_handoff",
-                    "research_report_igdb_steam_store_player_feedback_run",
-                    "research_report_igdb_steam_store_player_feedback_browser_page_handoff",
-                    "research_report_history_capture",
-                    "research_report_history_list",
-                    "research_report_history_read",
-                    "research_report_history_delete",
-                    "research_report_regeneration_intent_create",
-                    "research_report_regeneration_direct_run",
-                    "research_report_regeneration_steam_store_browser_rehandoff",
-                    "research_report_regeneration_player_feedback_browser_rehandoff",
-                ],
+                "capabilities": list(capabilities),
             }
         )
 
-    @backend.get("/api/examples", response_model=ApiEnvelope)
+    @legacy_routes.get("/api/examples", response_model=ApiEnvelope)
     def list_examples() -> ApiEnvelope:
         return _success(
             {
@@ -1660,7 +1647,7 @@ def create_app(
             }
         )
 
-    @backend.get(RESEARCH_REPORT_EXAMPLES_PATH, response_model=ApiEnvelope)
+    @legacy_routes.get(RESEARCH_REPORT_EXAMPLES_PATH, response_model=ApiEnvelope)
     def list_research_report_examples(
         http_request: Request,
     ) -> JSONResponse | ApiEnvelope:
@@ -1677,7 +1664,7 @@ def create_app(
             )
         return _success(research_report_example_catalogue_data())
 
-    @backend.post(RESEARCH_REPORT_EXAMPLE_RUN_PATH, response_model=ApiEnvelope)
+    @legacy_routes.post(RESEARCH_REPORT_EXAMPLE_RUN_PATH, response_model=ApiEnvelope)
     async def run_checked_in_research_report_example(
         example_id: str,
         http_request: Request,
@@ -2181,7 +2168,7 @@ def create_app(
             ),
         )
 
-    @backend.post(_IDENTITY_LOCAL_PATH, response_model=ApiEnvelope)
+    @legacy_routes.post(_IDENTITY_LOCAL_PATH, response_model=ApiEnvelope)
     async def resolve_game_identity(
         identity_request: IdentityResolveRequest,
         http_request: Request,
@@ -2203,7 +2190,7 @@ def create_app(
             return _identity_error_response(exc)
         return _identity_result_response(result)
 
-    @backend.post(_WIKIDATA_IDENTITY_LOCAL_PATH, response_model=ApiEnvelope)
+    @legacy_routes.post(_WIKIDATA_IDENTITY_LOCAL_PATH, response_model=ApiEnvelope)
     async def resolve_wikidata_game_identity(
         identity_request: WikidataIdentityResolveRequest,
         http_request: Request,
@@ -2247,7 +2234,7 @@ def create_app(
             return _game_identity_match_error_response(exc)
         return _game_identity_match_result_response(result)
 
-    @backend.post(_STEAM_NEWS_LOCAL_PATH, response_model=ApiEnvelope)
+    @legacy_routes.post(_STEAM_NEWS_LOCAL_PATH, response_model=ApiEnvelope)
     async def fetch_steam_news_source_candidates(
         source_request: SteamNewsFetchRequest,
         http_request: Request,
@@ -2793,7 +2780,7 @@ def create_app(
             response_byte_limit=MAX_REPORT_HISTORY_DELETE_RESPONSE_BYTES,
         )
 
-    @backend.post("/api/projects", response_model=ApiEnvelope)
+    @legacy_routes.post("/api/projects", response_model=ApiEnvelope)
     def create_project(
         request: ProjectCreateRequest,
     ) -> JSONResponse | ApiEnvelope:
@@ -2849,7 +2836,7 @@ def create_app(
                 )
             return _project_record_error_response(exc, action="create")
 
-    @backend.get("/api/projects", response_model=ApiEnvelope)
+    @legacy_routes.get("/api/projects", response_model=ApiEnvelope)
     def list_projects() -> JSONResponse | ApiEnvelope:
         try:
             service = _configured_project_service(runtime_settings)
@@ -2864,7 +2851,7 @@ def create_app(
         ) as exc:
             return _project_record_error_response(exc)
 
-    @backend.get("/api/projects/{project_id}", response_model=ApiEnvelope)
+    @legacy_routes.get("/api/projects/{project_id}", response_model=ApiEnvelope)
     def show_project(project_id: str) -> JSONResponse | ApiEnvelope:
         try:
             service = _configured_project_service(runtime_settings)
@@ -2879,7 +2866,7 @@ def create_app(
         ) as exc:
             return _project_record_error_response(exc, field="project_id")
 
-    @backend.get(
+    @legacy_routes.get(
         "/api/projects/{project_id}/runs/{run_id}/decision-context",
         response_model=ApiEnvelope,
     )
@@ -2906,7 +2893,7 @@ def create_app(
             response.headers["Cache-Control"] = "no-store"
             return response
 
-    @backend.delete("/api/projects/{project_id}", response_model=ApiEnvelope)
+    @legacy_routes.delete("/api/projects/{project_id}", response_model=ApiEnvelope)
     def delete_project(project_id: str) -> JSONResponse | ApiEnvelope:
         try:
             service = _configured_project_service(runtime_settings)
@@ -2921,7 +2908,7 @@ def create_app(
         ) as exc:
             return _project_record_error_response(exc, field="project_id")
 
-    @backend.post("/api/examples/{example_id}/run", response_model=ApiEnvelope)
+    @legacy_routes.post("/api/examples/{example_id}/run", response_model=ApiEnvelope)
     def run_example(example_id: str) -> JSONResponse | ApiEnvelope:
         try:
             example_pack = get_example_pack_by_cli_id(example_id)
@@ -2973,7 +2960,7 @@ def create_app(
                 status_code=500,
             )
 
-    @backend.post("/api/custom/preview", response_model=ApiEnvelope)
+    @legacy_routes.post("/api/custom/preview", response_model=ApiEnvelope)
     async def preview_custom(
         title: Annotated[str | None, Form()] = None,
         target_market: Annotated[str | None, Form()] = None,
@@ -3011,7 +2998,7 @@ def create_app(
 
         return _success(_preview_data(preview))
 
-    @backend.post("/api/custom/run", response_model=ApiEnvelope)
+    @legacy_routes.post("/api/custom/run", response_model=ApiEnvelope)
     async def run_custom(
         title: Annotated[str | None, Form()] = None,
         target_market: Annotated[str | None, Form()] = None,

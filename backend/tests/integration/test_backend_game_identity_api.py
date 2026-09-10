@@ -198,7 +198,13 @@ def _configured_client(transport: CountingTransport) -> TestClient:
         IdentityCredentials(client_id=_CLIENT_ID, client_secret=_SECRET),
         utc_clock=lambda: _EVALUATION_INSTANT,
     )
-    return TestClient(create_app(settings=settings, identity_service=identity_service))
+    return TestClient(
+        create_app(
+            settings=settings,
+            identity_service=identity_service,
+            surface="legacy_workbench",
+        )
+    )
 
 
 def _assert_safe_envelope(response: Response) -> dict[str, Any]:
@@ -639,6 +645,7 @@ def test_missing_credentials_affect_only_the_new_operation() -> None:
     transport = CountingTransport()
     with TestClient(
         create_app(
+            surface="legacy_workbench",
             settings=AppSettings(
                 provider="mock",
                 igdb_client_id=None,

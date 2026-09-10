@@ -376,8 +376,8 @@ def test_all_seven_families_capture_parent_and_regenerate_saved_child_end_to_end
             for method in (route.methods or set())
             if method in {"GET", "POST", "DELETE"}
         }
-        assert len(routes) == 30
-        assert len(client.get("/api/health").json()["data"]["capabilities"]) == 30
+        assert len(routes) == 16
+        assert len(client.get("/api/health").json()["data"]["capabilities"]) == 16
 
 
 def test_combined_full_partial_chain_keeps_same_scope_and_survives_ancestor_delete(

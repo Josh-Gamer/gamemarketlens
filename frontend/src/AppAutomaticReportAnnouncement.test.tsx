@@ -35,7 +35,7 @@ vi.mock("./CompletedResultPanel", () => ({
   CompletedResultPanel: () => null
 }));
 
-import App from "./App";
+import App from "./LegacyWorkbenchApp";
 
 describe("App automatic-report navigation announcement lifecycle", () => {
   it("keeps provider-neutral research mounted while Advanced navigation announcements remain exact", async () => {

@@ -72,7 +72,7 @@ interface ProviderNeutralSteamBinding {
 interface GameResearchWorkspaceProps {
   active: boolean;
   onDiagnosticsChange?: (snapshot: GameResearchDiagnosticsSnapshot) => void;
-  onUseManualResearch: (title: string, sourceRevision: string) => void;
+  onUseManualResearch?: (title: string, sourceRevision: string) => void;
 }
 
 const INITIAL_VALUES: GameIdentityMatchInputValues = {
@@ -247,7 +247,7 @@ function SelectedSummary({
   headingRef: React.RefObject<HTMLHeadingElement | null>;
   onChange: () => void;
   onClear: () => void;
-  onUseManualResearch: () => void;
+  onUseManualResearch?: () => void;
   profileDispatchFamily: "igdb" | "wikidata" | "igdb_wikidata" | null;
   steamEligible: boolean;
 }) {
@@ -276,7 +276,7 @@ function SelectedSummary({
     <div className={styles.actions}>
       <Button className={[buttonStyles.button, buttonStyles.secondary].join(" ")} onClick={onChange} type="button">Change game</Button>
       <Button className={[buttonStyles.button, buttonStyles.secondary].join(" ")} onClick={onClear} type="button">Clear game research</Button>
-      <Button className={[buttonStyles.button, buttonStyles.secondary].join(" ")} onClick={onUseManualResearch} type="button">Use selected game for Manual research</Button>
+      {onUseManualResearch ? <Button className={[buttonStyles.button, buttonStyles.secondary].join(" ")} onClick={onUseManualResearch} type="button">Use selected game for Manual research</Button> : null}
     </div>
   </Card>;
 }
@@ -801,7 +801,7 @@ export function GameResearchWorkspace({
   }
 
   function useSelectedForManualResearch(): void {
-    if (!selected) return;
+    if (!selected || !onUseManualResearch) return;
     onUseManualResearch(
       selected.displayTitle,
       `selection:${selected.selectionRevision}`
@@ -810,7 +810,7 @@ export function GameResearchWorkspace({
 
   function useEnteredTitleForManualResearch(): void {
     const title = values.gameName.normalize("NFC").trim();
-    if (!title) return;
+    if (!title || !onUseManualResearch) return;
     manualScopeActionRevision.current += 1;
     onUseManualResearch(title, `entered:${manualScopeActionRevision.current}`);
   }
@@ -973,8 +973,13 @@ export function GameResearchWorkspace({
         </div>
         <details className={styles.hints}>
           <summary>Can't find the right game?</summary>
-          <Typography component="p">Use only the entered title as analyst-supplied Manual research scope. This sends no request and does not create an automatic-report selection.</Typography>
-          <Button disabled={!values.gameName.trim()} onClick={useEnteredTitleForManualResearch} type="button">Use entered title for Manual research</Button>
+          {onUseManualResearch ? <>
+            <Typography component="p">Use only the entered title as analyst-supplied Manual research scope. This sends no request and does not create an automatic-report selection.</Typography>
+            <Button disabled={!values.gameName.trim()} onClick={useEnteredTitleForManualResearch} type="button">Use entered title for Manual research</Button>
+          </> : <Typography component="p">
+            Try another game name or refine the language, platform, or edition hints.
+            An automatic report requires a supported match and your explicit selection.
+          </Typography>}
         </details>
       </form>
     </Card>
@@ -1016,7 +1021,7 @@ export function GameResearchWorkspace({
       headingRef={selectedHeading}
       onChange={changeGame}
       onClear={clearPreview}
-      onUseManualResearch={useSelectedForManualResearch}
+      onUseManualResearch={onUseManualResearch ? useSelectedForManualResearch : undefined}
       profileDispatchFamily={profileDispatchFamily}
       selected={selected}
       steamEligible={steamEligible}

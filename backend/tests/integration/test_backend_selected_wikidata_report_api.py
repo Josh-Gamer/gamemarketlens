@@ -615,7 +615,7 @@ def test_route_inventory_and_health_publish_only_the_new_operation() -> None:
         if method in {"GET", "POST", "DELETE"}
     }
     assert ("POST", _PATH) in method_paths
-    assert len(method_paths) == 30
+    assert len(method_paths) == 16
     capabilities = client.get("/api/health").json()["data"]["capabilities"]
     assert "research_report_wikidata_game_profile_run" in capabilities
-    assert len(capabilities) == 30
+    assert len(capabilities) == 16

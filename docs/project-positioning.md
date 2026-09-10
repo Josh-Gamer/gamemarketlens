@@ -6,7 +6,10 @@
 matches, select it, generate its supported IGDB-only, Wikidata-only, or combined
 profile, optionally bind Steam when an exact IGDB member exists, inspect evidence,
 download the current response, save/reopen/delete eligible history, or explicitly
-regenerate the exact saved scope; bounded Custom Analysis remains secondary.
+regenerate the exact saved scope. Default navigation has only Research a game and
+Recent reports, with 16 backend operations and 16 health capabilities. The explicit
+local legacy workbench retains Custom/Manual/decisions/Project Records at 30/30
+for engineering compatibility, outside hosted v1.0 and its launch prerequisites.
 
 **Selected revised-v1.0 target:** **Bounded Hosted Research Workspace v1.0** under
 **Model H — Privately Hosted Individual-Account v1.0**. It is a privately hosted
@@ -19,8 +22,11 @@ remains a separate Gate-4 decision.
 
 OpenCritic, IsThereAnyDeal, and Gamalytic are conditional selected-source targets.
 They require separate provider-method, commercial-use, attribution, retention,
-runtime, and live-acceptance gates; none is implemented. G15 is the current v1.0
-planning authority. G16H is its subordinate managed-OIDC/public-registration
+runtime, and live-acceptance gates; none is implemented.
+[G17AK](phase_6g_g17ak_v1_report_only_cutover.md) owns the contracted report-only
+product scope; G15 retains applicable tiers, and G17AH retains security and release
+acceptance. Project-only PG/migration is not scheduled. No restoration in v1.1 is
+promised; new user-need validation and approval would be required. G16H is its subordinate managed-OIDC/public-registration
 architecture authority and remains planning only. G13 remains closed historical
 planning authority.
 
@@ -109,8 +115,9 @@ exact-ID IGDB compatibility is isolated, and Manual research receives only an
 explicit title/scope-revision handoff rather than provider records or automatic-
 report evidence.
 
-One top-level `Saved work` destination groups two user concepts without merging
-their storage contracts. Custom Analysis records is available over the existing
+The default top-level `Recent reports` destination opens automatic-report history
+directly. The legacy-only Saved work overview retains its two independent storage
+concepts; Custom/Project continuity is not selected for hosted v1.0. Custom Analysis records is available over the existing
 technical Project Records API/storage and remains a bounded analyst decision-log
 capability. The backend can retain eligible automatic reports only under its
 independent explicit history root. Recent reports is the separate available leaf:
@@ -118,8 +125,8 @@ it preserves the backend global latest-five order, reopens immutable history,
 downloads exact stored Markdown/JSON, confirms best-effort non-cascading deletion,
 and offers exact-scope regeneration only on an active metadata-v2 detail. The fresh
 result is a separate current response; history changes only after explicit Refresh.
-One secondary `Advanced tools`
-area contains Game identity diagnostics, Exact-ID IGDB compatibility, Manual
+Only the development-only legacy shell has an `Advanced tools`
+area containing Game identity diagnostics, Exact-ID IGDB compatibility, Manual
 research, Custom analysis, and Examples and technical demos. The optional research
 objective appears only in Manual research and causes no provider request or identity
 invalidation. Manual inputs, mapping review, and draft recovery remain part of the
@@ -425,8 +432,9 @@ source targets remain conditional.
 
 ## Interview answer map
 
-- **What is the product?** Today, a bounded selected-game automatic-report journey
-  plus a separate supplied-input Custom Analysis workflow. Backend immutable
+- **What is the product?** Today, one bounded selected-game automatic-report
+  journey. Custom Analysis is retained in the development-only legacy workbench,
+  outside hosted v1.0. Backend immutable
   latest-five report capture/list/read/delete and the nested-lazy React Recent
   reports continuity surface are shipped, including explicit metadata-v2 same-
   scope regeneration and immutable lineage. The selected revised-v1.0 promise is
@@ -445,14 +453,14 @@ source targets remain conditional.
   English and Steam sampling stays independently bilingual. An exact-IGDB-member
   selection may separately bind Steam for the G10B bounded bilingual result while
   preserving the compatible profile action/result. G9B remains available through its
-   backend/API regression boundary rather than a peer React action. Saved work
-  contains the available Recent reports and Custom Analysis records leaves without
-  merging their storage contracts. Advanced tools contains five cards: read-only diagnostics,
-  isolated exact-ID compatibility, Manual research, Custom analysis, and Examples/technical
-  demos. Selected profiles, the compatible Steam result, and checked-in proof use the shared
+  backend/API regression boundary. The second ordinary destination is directly
+  **Recent reports**, with explicit list/reopen/download/delete/regeneration.
+  The development-only legacy shell retains Saved work and Advanced tools; its
+  Custom/Manual/Project/diagnostic/example leaves are outside the default graph. Selected profiles, the compatible Steam result, and checked-in proof use the shared
   five-state summary, exact twelve-section/Top-finding navigation, focus-managed
-  evidence inspection, and downloads; the shell also retains one
-  bounded official Steam News Source Candidate fetch/review with metadata-only
+  evidence inspection, and downloads. Only the legacy shell retains the following
+  analyst capabilities, none selected for hosted v1.0: a bounded official Steam
+  News Source Candidate fetch/review with metadata-only
   competitor draft mapping, Manual Intake bounded batch/file candidate creation,
   field-readiness guidance, visible-only confirmed selected review actions, one
   explicit browser-local saved draft, approved-only handoff, completed-run
@@ -551,16 +559,18 @@ G11C's combined/partial report is the sole twenty-third. G11C.1 reuses G4 and
 therefore changes neither that delivery-time operation inventory nor its health
 capabilities. G12.2 later adds history list/read/delete as operations 24–26 and
 four history capabilities. G12.4B adds the four same-scope operations/capabilities
-as 27–30, making current inventory exactly 30/30.
+as 27–30, establishing the historical 30/30 inventory retained by the explicit
+legacy factory. G17AK contracts the default surface to exactly 16/16.
 Project create retains compatible metadata-only and opt-in atomic continuity modes. The project root exists only in backend
 startup configuration, and explicit display models keep list/show private-
 content-free.
 
-React proves that a typed local UI can compose one continuous provider-neutral
-`Research a game` primary route, one Saved work umbrella for the current Custom
-Analysis records and Recent reports leaves, and one Advanced
-area for diagnostics, exact-ID compatibility, Manual research, Custom Analysis,
-Examples, and demos. The existing Project Records backend remains the technical
+The default React product composes the provider-neutral `Research a game` route
+and direct `Recent reports` entry. The following former three-destination layout
+and Maintenance.10B measurements are historical legacy engineering evidence,
+not the current production graph: Saved work grouped Custom Analysis records and
+Recent reports; Advanced grouped diagnostics, exact-ID compatibility, Manual
+research, Custom Analysis, examples, and demos. The existing Project Records backend remains the technical
 owner of Custom Analysis records; it is not automatic-report history. One volatile provider-neutral selected identity and one
 optional exact-IGDB-member Steam binding appear on the primary surface; the lazy
 checked-in catalogue appears only in the automatic-report demo leaf. Explicit profile/Steam/

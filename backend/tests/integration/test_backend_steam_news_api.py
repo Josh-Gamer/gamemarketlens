@@ -81,6 +81,7 @@ class _FakeClient:
 
 def _client(fake: _FakeClient, *, raise_server_exceptions: bool = True) -> TestClient:
     app = create_app(
+        surface="legacy_workbench",
         settings=load_settings(env_file=None),
         steam_news_client=fake,
         steam_news_clock=_CLOCK,

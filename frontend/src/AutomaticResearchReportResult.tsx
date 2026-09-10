@@ -583,7 +583,7 @@ function ReportView({
         </details>
       </> : scopeContent}
       {data && data.operation !== "research_report_example_run" ? <Typography component="p">
-        The capture status above is authoritative. When the configured backend saved this report, it can be reopened from Saved work → Recent reports. Browser storage is not used. Raw provider, review, and browser material is not retained.
+        The capture status above is authoritative. When the configured backend saved this report, it can be reopened from Recent reports. Browser storage is not used. Raw provider, review, and browser material is not retained.
       </Typography> : null}
     </Card>
     {data && isPlayerFeedbackResult(data) ? <PlayerFeedbackCoverage data={data} /> : null}

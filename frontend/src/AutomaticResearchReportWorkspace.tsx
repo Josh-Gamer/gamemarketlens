@@ -117,9 +117,9 @@ function classifyBrowserSubmitFailure(
       : "assisted_report_failed";
 }
 
-const AutomaticReportTechnicalDemoEntry = lazy(
+const AutomaticReportTechnicalDemoEntry = import.meta.env.DEV ? lazy(
   () => import("./lazy/AutomaticReportTechnicalDemoEntry")
-);
+) : null;
 
 function selectedResearchKey(value: SelectedAutomaticReportResearchObject | null): string | null {
   return value
@@ -781,7 +781,7 @@ export function AutomaticResearchReportWorkspace({
         >Cancel</Button>
       </DialogActions>
     </Dialog> : null}
-    {examplesVisited ? <LazyWorkspaceBoundary
+    {examplesVisited && AutomaticReportTechnicalDemoEntry ? <LazyWorkspaceBoundary
       active={showExamples}
       boundaryId="automatic-report-technical-demo"
       label="Automatic report technical demo"

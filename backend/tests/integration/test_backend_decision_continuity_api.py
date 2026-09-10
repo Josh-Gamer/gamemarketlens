@@ -33,7 +33,10 @@ CAPTURE_ID = "12345678-1234-4234-8234-123456789abc"
 
 def _client(root: Path) -> TestClient:
     return TestClient(
-        create_app(settings=AppSettings(provider="mock", project_storage_root=root))
+        create_app(
+            settings=AppSettings(provider="mock", project_storage_root=root),
+            surface="legacy_workbench",
+        )
     )
 
 

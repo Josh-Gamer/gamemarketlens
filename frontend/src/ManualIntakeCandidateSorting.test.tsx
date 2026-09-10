@@ -1,7 +1,7 @@
 import { fireEvent, render as testingLibraryRender, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import App from "./App";
+import App from "./LegacyWorkbenchApp";
 import {
   createCompetitorCandidate,
   createFeedbackCandidate,
@@ -325,15 +325,18 @@ describe("Manual Intake candidate sorting integration", { timeout: 60_000 }, () 
     expect(cardNumbers("Competitor")).toEqual([3, 1, 2]);
   });
 
-  it("applies competitor primary-label and Original ordering without renumbering", () => {
+  // Existing section caches preserved the full five-card interaction at 63.75 s.
+  it("applies competitor primary-label and Original ordering without renumbering", { timeout: 120_000 }, () => {
     render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
     submitCompetitorBatch(["Zulu", "alpha", "Beta", "ALPHA"]);
     fireEvent.click(screen.getByRole("button", { name: "Add competitor candidate" }));
     expect(screen.getByLabelText("Competitor candidate 5 name")).toBeInTheDocument();
 
-    chooseSort("Sort competitor candidates", "primary_label");
+    const sort = chooseSort("Sort competitor candidates", "primary_label");
     expect(cardNumbers("Competitor")).toEqual([2, 4, 3, 1, 5]);
-    chooseSort("Sort competitor candidates", "original");
+    expect(sort).toBeInTheDocument();
+    expect(sort).toHaveAccessibleName("Sort competitor candidates");
+    fireEvent.change(sort, { target: { value: "original" } });
     expect(cardNumbers("Competitor")).toEqual([1, 2, 3, 4, 5]);
   });
 

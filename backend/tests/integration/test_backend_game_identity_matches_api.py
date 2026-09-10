@@ -762,14 +762,14 @@ def test_health_and_fastapi_inventory_add_exactly_one_g11a_operation() -> None:
         if isinstance(route, APIRoute) and route.path.startswith("/api/")
         for method in route.methods or set()
     }
-    assert len(method_paths) == 30
+    assert len(method_paths) == 16
     assert ("POST", _PATH) in method_paths
     assert sum(path == _PATH for _, path in method_paths) == 1
     with TestClient(backend) as client:
         health = client.get("/api/health")
     assert health.status_code == 200
     capabilities = health.json()["data"]["capabilities"]
-    assert len(capabilities) == 30
+    assert len(capabilities) == 16
     assert "game_identity_match_resolve" in capabilities
     assert backend.openapi_url is None
 

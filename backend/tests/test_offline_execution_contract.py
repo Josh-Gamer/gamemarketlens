@@ -146,6 +146,7 @@ def test_checked_in_api_owns_offline_settings_under_hostile_environment(
     monkeypatch.setattr(api_app, "HttpxIgdbIdentityTransport", fail_igdb_transport)
     ignored_service = cast(Any, object())
     backend = api_app.create_app(
+        surface="legacy_workbench",
         settings=_offline_settings(),
         identity_service=ignored_service,
         wikidata_identity_service=ignored_service,

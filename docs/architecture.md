@@ -9,8 +9,9 @@ report, and export boundaries:
 - CLI `examples`, `sample`, `custom`, `custom-preview`, and the isolated G1
   `research-report` proof;
 - a local-only FastAPI delivery wrapper;
-- the React `Research a game` primary route and secondary `Advanced tools`
-  workspace.
+- the default React `Research a game` and `Recent reports` destinations;
+- an explicit local legacy factory and development HTML entry for historical
+  workbench access, excluded from hosted v1.0.
 
 The optional Chrome/Edge WebExtension is an auxiliary exact-local-origin Steam
 handoff into React, not a fourth analysis implementation.
@@ -21,9 +22,10 @@ FastAPI wrapper, CLI, tests, checked-in runtime data, and diagnostics. React and
 the WebExtension remain sibling delivery workspaces at repository root. This
 layout creates no service split and adds no Docker or deployment behavior.
 
-The current runtime has two bounded paths. Custom Analysis accepts the checked-in
-Hades and Trails packs or manually supplied title/context, competitor CSV, and
-player-feedback TXT/CSV. The selected-game automatic-report path uses one explicit
+The default runtime exposes only the automatic-report path under
+[G17AK](phase_6g_g17ak_v1_report_only_cutover.md). The explicit local legacy
+workbench retains Custom Analysis over checked-in packs or manually supplied
+context, competitor CSV and feedback TXT/CSV. The selected-game report path uses one explicit
 provider-neutral aggregate Search and selection, then dispatches an existing
 IGDB-only, Wikidata-only, or combined profile operation. Both paths remain offline-
 testable by default and perform no crawling, freshness scoring, or broad source
@@ -135,19 +137,24 @@ independent triangulation; language is not market or nationality. Implemented G1
 uses the required separate multi-reference review schema and explicit capability;
 it does not silently widen G9B. G12.2 later adds three history operations and
 capture delivery status without changing these source/report contracts. The
-current architecture therefore has thirty operations and thirty health
-capabilities.
+historical legacy architecture has thirty operations and thirty health
+capabilities. G17AK contracts the default startup surface to exactly sixteen
+operations and sixteen capabilities; capture remains a capability, not a route.
 
 ## Current shipped architecture
 
 **Current shipped capability:** one local Python modular monolith exposes the
-exact 30-operation/30-capability FastAPI wrapper, the React product surface, the
-CLI proof surface, and the optional unpacked Chrome/Edge WebExtension. Seven
+default 16-operation/16-capability FastAPI wrapper, the two-destination React
+product, the CLI proof surface, and the optional unpacked Chrome/Edge WebExtension.
+The explicit local legacy factory retains the historical 30/30. Seven
 eligible selected-game report families may publish into the independent
 filesystem-backed global latest-five history; Recent reports supports immutable
 reopen, exact stored download, confirmed deletion, and metadata-v2 exact-scope
-regeneration with lineage. Custom Analysis and its separate Project Records
-storage remain unchanged.
+regeneration with lineage. Legacy Custom Analysis and its separate Project Records
+formats/storage remain unchanged but are not selected for hosted v1.0. Their PG
+repositories and dedicated migration have no scheduled implementation and do not
+block BFF, Report History migration or release. Default React neither imports the
+legacy workbench nor discovers its browser draft.
 
 ## Selected revised-v1.0 target architecture
 
@@ -705,7 +712,11 @@ and CLI saved-record load/rerun remains unavailable.
 
 ### Local FastAPI delivery wrapper
 
-The wrapper exposes exactly thirty current backend operations:
+The default wrapper exposes the sixteen automatic-report operations fixed by
+[G17AK](phase_6g_g17ak_v1_report_only_cutover.md#3-fixed-startup-surfaces).
+The explicit local-only legacy factory retains this complete historical
+thirty-operation inventory; fourteen entries below are absent from the default
+factory, its module-level app, and its programmatic OpenAPI:
 
 ```text
 GET /api/health
@@ -1018,8 +1029,9 @@ the explicit read returns one complete validated historical context with
 
 ### React workspace
 
-The React shell exposes one default continuous `Research a game` route plus
-top-level `Saved work` and `Advanced tools` destinations without URL routing.
+The default React shell exposes `Research a game` and `Recent reports` without
+URL routing. G17AK retains the former Saved work and Advanced tools shell only
+through the explicit local-development legacy entry.
 The primary route sends one aggregate Search request, presents provider-neutral
 matches with preserved provider records, and lets the user explicitly select one
 game. Its always-visible native `Search & metadata language` selector is fixed to
@@ -1036,20 +1048,17 @@ requests backend health only. The primary route never
 requests either checked-in catalogue, Custom Analysis records, or the saved Manual Intake
 draft.
 
-Saved work opens an exactly two-card overview without requesting storage. Recent
-reports and Custom Analysis records are both available but independently nested-
-lazy. The overview requests neither API. The first explicit Recent reports open
-loads only its leaf and issues `GET /api/research-reports/history`; the first
-explicit Custom Analysis records open loads only Project Records and may issue
-`GET /api/projects`. Recent reports consumes the unchanged optional explicit
-history root, preserves backend latest-five order, and keeps its settled list/
-detail state mounted across lawful overview round trips. Custom Analysis records
-composes the existing `ProjectRecordsWorkspace`; its first explicit open
-may issue the unchanged `GET /api/projects`. It stores display-safe supplied-input
-metadata and optional analyst decision continuity, not raw inputs or full report
-exports. It is separate from automatic-report history.
+The first explicit Recent reports entry loads its lazy leaf and issues
+`GET /api/research-reports/history`. It consumes the unchanged optional explicit
+history root, preserves backend global latest-five order, and keeps settled
+list/detail state mounted across lawful navigation. The primary selection and
+compatible current report also stay mounted. Back to research restores the
+navigation opener; entering history focuses its heading. No Project Records,
+example catalogue, Manual Intake draft, or legacy workspace is loaded by the
+default shell. Custom Analysis records remains a separate legacy-only metadata
+and optional analyst-decision continuity contract.
 
-Advanced opens an overview with exactly five tools: Game identity diagnostics,
+Only `LegacyWorkbenchApp` exposes the historical Advanced overview with five tools: Game identity diagnostics,
 Exact-ID IGDB compatibility, Manual research, Custom analysis, and Examples and
 technical demos. Diagnostics is read-only and request-free; exact-ID compatibility is isolated from ordinary selection. The Manual,
 Custom, and automatic-report owners remain single mounted instances, so ordinary
@@ -1074,7 +1083,10 @@ G7.1 historically moved the entered-title fallback into a secondary disclosure a
 sent Wikidata confirmation to Manual research. G11D supersedes that ordinary-route
 ownership: one aggregate result and explicit provider-neutral selection now own the
 profile actions, while explicit Manual research handoff carries only title and a
-local scope revision. Generation remains separately explicit.
+local scope revision. Generation remains separately explicit. In the default G17AK shell, the manual
+handoff capability is absent; the fallback instead suggests another name or the
+existing language, platform, and edition hints without a request.
+
 The shared current presenter keeps operation scope and critical limitations visible,
 places secondary source/sampling/retention detail and technical metadata in closed-
 by-default native disclosures, and derives `Sources collected` from the actual
@@ -1225,8 +1237,8 @@ no request, application persistence, report/schema field, or historical/D1
 export. Raw Markdown/JSON tabs and downloads remain unchanged. The structured
 Review does not reproduce the report's competitor matrix; the complete matrix
 and report limitation wording remain in raw Markdown. CLI result presentation is
-unchanged. The local FastAPI wrapper now exposes exactly thirty operations;
-the D1 read is Project Records-only and current-response downloads alone do not
+unchanged. The explicit legacy FastAPI wrapper retains thirty operations; the
+default automatic-report wrapper exposes sixteen. The D1 read is legacy Project Records-only and current-response downloads alone do not
 add Project Record Markdown/JSON snapshot retention. Automatic-report history is
 a separate explicitly configured storage contract.
 
@@ -1384,7 +1396,7 @@ identity, active-leaf, mode/unmount, switch, and deletion invalidation prevent s
 views. Confirmed project deletion atomically hides the whole directory under a
 private tombstone before recursive cleanup.
 
-Saved work is presentation composition only. It does not create a shared storage
+Legacy Saved work remains presentation composition only. It creates no shared storage
 root or reinterpret `GMI_PROJECT_STORAGE_ROOT`. G12.2's independent optional
 `GMI_REPORT_HISTORY_ROOT` owns backend capture and history list/read/delete.
 G12.3's nested-lazy React client calls those unchanged operations only after
@@ -1392,11 +1404,10 @@ explicit Recent reports actions. Reopen makes no provider/source/model call and
 does not replace the primary current result. Downloads use the stored Markdown
 and `JSON.stringify(json_export, null, 2) + "\n"`; confirmed deletion is one-
 record, non-cascading, and best-effort. It cannot reuse Project Records or browser
-storage. The FastAPI
-inventory is exactly thirty method/path operations and thirty health
-capabilities.
+storage. The default FastAPI inventory is sixteen operations and sixteen health
+capabilities; only the explicit legacy factory retains thirty of each.
 
-App owns only cross-mode navigation, typed one-time handoff identity, and
+LegacyWorkbenchApp owns the historical cross-mode navigation, typed one-time handoff identity, and
 accessible overwrite confirmation. The Manual Intake handoff retains the exact
 allowlist of fresh Files, counts, title, and business question; confirmation epoch,
 workspace association, setup classification, and provider metadata cannot cross
@@ -1458,9 +1469,10 @@ approval. Historical chronology is maintained in
 [the milestone history](history/milestone_history.md). Backend/API and React
 planning remain useful for deferred operation families, project records,
 retention, deployment, and production questions, but the current architecture
-ends at the thirty local backend operations and the shipped delivery surfaces.
+ends at the default sixteen local backend operations, the separately retained
+legacy thirty-operation factory, and their respective delivery surfaces.
 
-## Current runtime flow
+## Retained legacy runtime flow and historical delivery graph
 
 Maintenance.10B changes only the React delivery graph: `Research a game` and its
 automatic-report presenter remain in the eager entry; Saved work and Advanced
@@ -1530,7 +1542,7 @@ flowchart TD
         G11CRUN --> RRSERVICE
     end
 
-    subgraph RX["React primary route and Advanced tools workspace"]
+    subgraph RX["Historical legacy React primary route and Advanced tools workspace"]
         REACT["Research a game primary route"]
         RXREPORT["Compatible profile and Steam current-response owners"]
         RXEX["Examples catalogue and selection"]

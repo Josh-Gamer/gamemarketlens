@@ -1152,31 +1152,37 @@ describe("GameIdentityPanel", () => {
     await waitFor(() => expect(summary).toHaveFocus());
     expect(resolveGameIdentityMock).not.toHaveBeenCalled();
 
-    fireEvent.change(screen.getByLabelText(/Research objective/), {
+    const titleInput = screen.getByLabelText(/Game title/);
+    const objectiveInput = screen.getByLabelText(/Research objective/);
+    const confirmSetup = screen.getByRole("button", { name: "Confirm analyst-supplied setup" });
+    fireEvent.change(objectiveInput, {
       target: { value: "Revised objective" }
     });
     expect(onConfirmedSetupChange).toHaveBeenLastCalledWith(null);
     expect(screen.queryByRole("heading", { name: "Confirmed game setup" })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Confirm analyst-supplied setup" }));
-    fireEvent.change(screen.getByLabelText(/Game title/), {
+    fireEvent.click(confirmSetup);
+    fireEvent.change(titleInput, {
       target: { value: "Synthetic Analyst Quest Revised" }
     });
     expect(onConfirmedSetupChange).toHaveBeenLastCalledWith(null);
 
-    fireEvent.click(screen.getByRole("button", { name: "Confirm analyst-supplied setup" }));
+    fireEvent.click(confirmSetup);
     fireEvent.click(screen.getByRole("button", { name: "Correct setup" }));
-    await waitFor(() => expect(screen.getByLabelText(/Game title/)).toHaveFocus());
-    expect(screen.getByLabelText(/Game title/)).toHaveValue("Synthetic Analyst Quest Revised");
-    expect(screen.getByLabelText(/Research objective/)).toHaveValue("Revised objective");
+    await waitFor(() => expect(titleInput).toHaveFocus());
+    expect(titleInput).toHaveValue("Synthetic Analyst Quest Revised");
+    expect(objectiveInput).toHaveValue("Revised objective");
 
-    fireEvent.click(screen.getByRole("button", { name: "Confirm analyst-supplied setup" }));
+    fireEvent.click(confirmSetup);
     fireEvent.click(screen.getByRole("button", { name: "Clear setup" }));
-    expect(screen.getByLabelText(/Game title/)).toHaveValue("");
-    expect(screen.getByLabelText(/Research objective/)).toHaveValue("");
+    expect(titleInput).toBeInTheDocument();
+    expect(objectiveInput).toBeInTheDocument();
+    expect(titleInput).toHaveValue("");
+    expect(objectiveInput).toHaveValue("");
     expect(onConfirmedSetupChange).toHaveBeenLastCalledWith(null);
 
-    fireEvent.change(screen.getByLabelText(/Game title/), { target: { value: "Reset Me" } });
-    fireEvent.click(screen.getByRole("button", { name: "Confirm analyst-supplied setup" }));
+    fireEvent.change(titleInput, { target: { value: "Reset Me" } });
+    expect(confirmSetup).toBeInTheDocument();
+    fireEvent.click(confirmSetup);
     view.rerender(<GameIdentityPanel
       onConfirmedSetupChange={onConfirmedSetupChange}
       resetRevision={1}

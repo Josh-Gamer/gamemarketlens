@@ -8,7 +8,11 @@ remains required.
 
 ## 1. Decision and authority
 
-This is the sole current v1.0 release-critical rebaseline authority.
+This remains the sole restricted Auth0 provisioning, 34-row disposition,
+DA1–DA6 and related development/activation authority. On 2026-09-10,
+[G17AK](phase_6g_g17ak_v1_report_only_cutover.md) contracts only the product scope,
+default/legacy entries and Project work dependencies; it changes no proof-row
+meaning, custody control or actual-provider acceptance.
 [G15](phase_6g_g15_v1_0_operating_model_authentication_postgresql_and_selected_source_portfolio_rebaseline.md)
 retains product tiers and Model H;
 [G16A](phase_6g_g16a_postgresql_persistence_canonical_artifact_and_filesystem_migration_architecture_freeze.md)
@@ -256,8 +260,8 @@ POST. Actual provider mismatch needs a bounded decision, never weaker security.
 verified-email self-registration remains selected. Minimum retains registration/
 verification/login/recovery/logout/session control; BFF opaque sessions/Cookie/
 CSRF/same-origin; operator MFA and necessary AuthDB-4/events/lifecycle/audit/quota;
-PG Report History/Project Records; per-user latest-five/canonical bytes/immutable
-lineage; filesystem migration/verification/cutover/rollback; export/delete/
+PG Report History; per-user latest-five/canonical bytes/immutable lineage;
+applicable report migration/verification/cutover/rollback; export/delete/
 30-day grace/cross-domain convergence; hosted TLS/secrets/observability/backup/
 PITR/restore; at least one fully accepted new source; formative and Gates2–6.
 
@@ -270,8 +274,11 @@ billing/federation, general crawling and bilingual UI/report switching.
 
 UI/report prose stays English; metadata en/zh-Hans; Steam reviews English and
 Simplified Chinese. Language is not nationality, region or market representation.
-Seven report families, explicit selection, Custom Preview-before-Run, decision
-continuity, save/reopen/download/delete and exact-scope regeneration remain.
+Seven report families, explicit selection, evidence inspection,
+save/reopen/download/delete and exact-scope regeneration remain. Custom/Manual,
+Structured Review/decisions and Project continuity are retained local legacy
+capabilities, not selected for hosted v1.0. Their exclusive PG/cloud migration
+work is unscheduled and is not a BFF/report migration/release predecessor.
 Loopback unpacked, hosted extension and store distribution are separate.
 All-family hosted support requires accepted browser-assisted support; failed
 hosted adaptation needs explicit support-matrix rebaseline, never silent removal.
@@ -281,9 +288,9 @@ other owners without duplicating their delivery count.
 
 | Work package | User-visible/security outcome | Current state | Lead owner | Hard dependency | Next deliverable | Acceptance | Tier |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Report History PG | Owned canonical durable reports | Filesystem shipped; PG absent | DATA report | G16A + g16v0011 | Section 9 foundation then atomic repository publication | Real PG isolation/bytes/rollback, later retention/lineage | Minimum |
-| Project Records PG | Owned Custom/decision continuity | Filesystem shipped; PG absent | DATA project | Existing owner foundation/project models | Bounded repository/transaction persistence | Exact model/opt-in continuity, isolation/rollback | Minimum |
-| Migration/export-delete data | Preserve history and owner-safe export/deletion | Unimplemented | DATA migration | Accepted report/project and lifecycle contracts | Inventory/owner-map/stage/verify/activate/cutover | IDs/bytes/hash/lineage, quarantine/rollback/source preservation, expiry/deletion | Minimum |
+| Report History PG | Owned canonical durable reports | G17AI/G17AJ internal foundation/publication implemented; application remains FS | DATA report | Accepted owner/session interfaces and report contracts | Owner-bound service/BFF composition | Real owner/session isolation and end-to-end bytes/lineage/replay/delete | Minimum |
+| Legacy analyst workflows / Project PG | Retained local compatibility and custody | Project proposal withdrawn before implementation | Product / legacy custody | New validated user need and explicit approval for reintroduction | None scheduled; no Project tables/repository/cloud migration | Preserve original formats/opt-in and account for any actually held legacy data | Not selected for hosted v1.0 |
+| Report migration/export-delete | Preserve report history and owner-safe export/deletion | Unimplemented | DATA migration | Accepted report and lifecycle contracts, explicit bootstrap owner; no Project predecessor | Inventory/owner-map/stage/verify/activate/cutover | IDs/bytes/hash/lineage, quarantine/rollback/source preservation, expiry/deletion | Minimum |
 | AuthDB-4/operator/lifecycle | Controlled events, recovery/grace/account lifecycle | Remaining uncomposed work | Account security | Existing auth/session; event/operator/data contracts | First bounded lifecycle/operator capability and separate M2M | Authenticity/replay/order, MFA/step-up, grace/revoke/tombstone, audit/quota/deletion convergence | Minimum |
 | W3–W8 restricted Auth0/email/Action | Actual identity/configuration/provider flow | Offline profile/Action/scaffold and bounded proof exist; deployment absent | I coordinating B/A/E/O | Actual inputs and Sections 4/6 per operation | Inventory then restricted actual plan/acceptance | DA1–4, provider6a/W8; O owns shared custody/ops | Minimum |
 | BFF/React | Account/session/protected application UX | Service interfaces exist; HTTP/UI composition absent | APP | Accepted interfaces/synthetic config; actual target before6b | Approved offline BFF contract/runtime and React | Unit/integration; real6b/browser/200%/CSRF/isolation/session/outage | Minimum |
@@ -292,7 +299,8 @@ other owners without duplicating their delivery count.
 | Final product/user/release | Accepted included product | Gate1 Mixed/Narrow; later gates absent | Product/release | Included account/data/source/ops/support + formative | Real Gate2 and candidate Gate3–6 | Section 10 gates and actual target evidence | Minimum |
 | Generic proof program | Broad provider research assurance | Full L3 incomplete; paused | Security research | Five-part reopening justification + approval | None scheduled | Original Master if reopened | Deferred research |
 
-The first eight workstreams can progress in parallel and converge in the ninth.
+Included workstreams may progress in parallel and converge in product/release.
+The legacy Project row has no scheduled implementation; it is not a prerequisite.
 This is not simultaneous execution approval. Business packages may need several
 bounded material slices; a docs-only slice records decisions, a runtime slice
 ships behavior, M/S are two commits of one slice, and read-only review adds no
@@ -308,20 +316,25 @@ implementation slice. Cases, SQL revisions and test methods are not slices.
 | Data | 11–18 | Includes AuthDB-4 |
 | Data plus managed PG/recovery | 13–22 | Inclusive, not additional |
 
-**Historical estimate / not recalculated.** Assurance scope and dependencies
+**Historical pre-contraction estimate / not recalculated / not a current
+remaining-work countdown.** Assurance scope and dependencies
 changed. Unique lead owners and overlap boundaries are identified, but actual
 runtime-slice before/after decomposition is insufficient for a new range.
 Do not subtract the conversational 14–19 proof estimate, add component ranges,
 or treat these as current exact remaining counts. No further estimate-only
 freeze is needed to approve concrete product work.
 
-## 9. Selected next runtime packet
+## 9. Historical selected packet and current successor relationship
 
-**Owner-Isolated PostgreSQL Automatic Report History Foundation** is the
-selected next capability. It persists and round-trips owner-isolated canonical
-storage on existing foundations. Full L3 and a real Auth0 tenant are not
-predecessors. No final successor phase/revision is assigned; no implementation
-or DB execution is approved here.
+The packet below records G17AH's original selection. G17AI later implemented the
+two-table foundation and G17AJ implemented owner-bound atomic publication,
+latest-five, lineage, replay/delete and explicit commit reconciliation. Their
+accepted execution records remain historical authority and are not rerun here.
+The current head is g17aj0013. G17AK contracts the ordinary product to automatic
+reports; the next candidate is separately approved offline BFF/React and report
+ownership composition over accepted interfaces, not Project PG. W8 still gates
+production admission, not offline code. The following original packet description
+is historical and does not schedule a duplicate foundation or repository.
 
 ### Actual existing and future code owners
 
@@ -405,10 +418,12 @@ Do not combine the whole AuthDB-4/data/hosting roadmap into the foundation.
 
 ## 10. Gates, validation and delivery
 
-Current product remains filesystem-backed **30 operations/30 health
-capabilities**. PostgreSQL remains **g16v0011**, eleven revisions, and the
-accepted auth/session/database foundations remain uncomposed. This phase adds
-no user runtime capability or changes to public schemas/provider boundaries.
+At G17AH's decision point, the application was filesystem-backed 30/30 at
+uncomposed g16v0011. G17AK now fixes the default local surface at **16 operations /
+16 health capabilities**, with explicit local legacy 30/30. Existing g17aj0013
+acceptance records thirteen revisions, eight tables, 107 columns, 36 indexes,
+32 policies and fourteen functions; no PG remeasurement or application composition
+occurs in G17AK. Security and source/public artifact contracts are preserved.
 
 | Gate | Preserved state and exit |
 | --- | --- |

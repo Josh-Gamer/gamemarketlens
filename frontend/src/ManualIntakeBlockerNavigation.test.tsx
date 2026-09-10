@@ -372,7 +372,8 @@ describe("Manual Intake handoff blocker navigation", { timeout: 60_000 }, () => 
     expect(location.href).toBe(href);
   });
 
-  it("clears a stale filter announcement when blocker navigation reconciles the view", () => {
+  // Cached/scoped section queries still took 83.38 s in the full parallel run.
+  it("clears a stale filter announcement when blocker navigation reconciles the view", { timeout: 120_000 }, () => {
     const { feedback } = navigationCollections();
     const competitors = [
       { ...completeCompetitor("competitor-1", "Target competitor", "candidate"), name: "" },
@@ -405,10 +406,11 @@ describe("Manual Intake handoff blocker navigation", { timeout: 60_000 }, () => 
 
     expect(filterButton("Approved with blockers")).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByLabelText("Find candidates")).toHaveValue("");
-    expect(filterSummary()).toHaveTextContent(
+    const reconciledSummary = filterSummary();
+    expect(reconciledSummary).toHaveTextContent(
       "Showing 2 of 4 candidates: Approved with blockers."
     );
-    expect(filterSummary()).not.toHaveTextContent(staleAnnouncement);
+    expect(reconciledSummary).not.toHaveTextContent(staleAnnouncement);
     expect(competitorSort).toHaveValue("primary_label");
     expect(feedbackSort).toHaveValue("mapping_readiness");
     expect(screen.getByText("0 selected", { exact: true })).toBeInTheDocument();

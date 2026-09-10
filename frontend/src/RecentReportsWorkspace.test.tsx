@@ -185,15 +185,17 @@ describe("RecentReportsWorkspace", () => {
       .toHaveLength(0);
 
     fireEvent.click(deleteButton);
-    const confirm = screen.getByRole("button", { name: "Confirm delete" });
+    const confirmationDialog = screen.getByRole("dialog", { name: "Delete saved report?" });
+    const confirm = within(confirmationDialog).getByRole("button", { name: "Confirm delete" });
     fireEvent.click(confirm);
     expect(confirm).toBeDisabled();
     await screen.findByText(/was deleted from active automatic-report history/);
     expect(fetchMock.mock.calls.filter(([, init]) => init?.method === "DELETE"))
       .toHaveLength(1);
     await waitFor(() => expect(getListCalls()).toBe(2));
-    await waitFor(() => expect(screen.getByRole("heading", { name: "Recent reports" }))
-      .toHaveFocus());
+    const historyHeading = screen.getByText("Recent reports", { selector: "h2" });
+    expect(historyHeading).toHaveAccessibleName("Recent reports");
+    await waitFor(() => expect(historyHeading).toHaveFocus());
     expect(await screen.findByText("No recent reports have been saved yet.")).toBeInTheDocument();
   });
 
@@ -206,11 +208,14 @@ describe("RecentReportsWorkspace", () => {
     }));
     await screen.findByText("Read-only history metadata");
     fireEvent.click(screen.getByRole("button", { name: "Delete saved report" }));
-    fireEvent.click(screen.getByRole("button", { name: "Confirm delete" }));
+    const dialog = screen.getByRole("dialog", { name: "Delete saved report?" });
+    const confirm = within(dialog).getByRole("button", { name: "Confirm delete" });
+    fireEvent.click(confirm);
     expect(await screen.findByText(
       "Automatic-report history could not be read safely."
     )).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Confirm delete" })).toBeEnabled();
+    expect(confirm).toBeInTheDocument();
+    expect(confirm).toBeEnabled();
     expect(screen.getByText("Read-only history metadata")).toBeInTheDocument();
   });
 

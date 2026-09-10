@@ -114,7 +114,7 @@ The infrastructure is multi-user only in the technical isolation sense. Product
 ownership remains individual-user only:
 
 ```text
-one account owns its projects, reports, history and sessions
+one account owns its automatic reports, history and sessions
 no organizations
 no teams
 no shared workspaces
@@ -149,16 +149,15 @@ choose Create account or Sign in
 → sign out or revoke sessions
 ```
 
-The separate Custom Analysis workflow remains part of revised v1.0:
-
-```text
-bounded user-supplied competitor/player-feedback inputs
-→ Preview-before-Run
-→ normalized cmp-* / fb-* evidence
-→ Structured Review
-→ analyst shortlist and decisions
-→ user-owned Project Records continuity
-```
+**2026-09-10 G17AK supersession:** Custom Analysis, Manual Intake, Structured
+Review/analyst decisions, decision briefs and Project Records are not selected for
+hosted v1.0. Their local legacy code, fixtures, tests, formats and custody
+obligations remain. Project PG and exclusive cloud migration are unscheduled;
+reintroduction requires validated user need and separate approval, with no v1.1
+promise. [G17AK](phase_6g_g17ak_v1_report_only_cutover.md) owns this contraction.
+G17AH retains restricted Auth0 acceptance and development/activation authority.
+The hosted promise above is a target; default runtime remains local filesystem
+16/16 and the explicit local legacy workbench preserves historical 30/30.
 
 This remains a bounded research workflow, not a general chatbot, general crawler,
 representative-market product, source-truth engine, market-sizing or revenue-
@@ -178,7 +177,7 @@ backend-for-frontend authentication boundary
 server-side opaque application sessions
 PostgreSQL primary persistence
 server-owned provider/model credentials
-per-user report/history/project ownership
+per-user automatic-report/history ownership
 TLS-required hosted origin
 bounded audit and rate-limit controls
 ```
@@ -265,8 +264,8 @@ user
 operator_admin
 ```
 
-A `user` owns only its own projects, Project Records, automatic reports, lineage,
-regeneration intents, sessions, exports, and deletion actions. `operator_admin`
+A `user` owns only its automatic reports, lineage, regeneration intents, sessions,
+exports, and deletion actions in the selected hosted product. `operator_admin`
 is for tightly controlled service operation only.
 
 The model selects no ordinary report-content browsing by support staff, default
@@ -308,8 +307,6 @@ users
 external identity bindings
 application sessions
 invitations
-projects
-Project Records metadata and allowed continuity data
 automatic-report metadata
 canonical automatic-report artifacts
 report lineage
@@ -380,18 +377,20 @@ import each bundle transactionally; record idempotent migration-batch identity;
 re-read PostgreSQL bytes for exact parity; retain the old filesystem root read-
 only until acceptance; and disable old writes before final cutover.
 
-### Project Records
+### Project Records — legacy reference, not a hosted launch dependency
 
-A future import must validate manifest/run/snapshot/decision relationships;
-preserve metadata-only and allowed decision-continuity records; quarantine
-unsupported or incomplete records; never invent missing values; remain idempotent
-by stable record identity and content hash; and support batch rollback before
-cutover.
+Project-only PostgreSQL/import work is not selected or scheduled under G17AK.
+The former import requirements remain historical design reference: preserve
+manifest/run/snapshot/decision relationships, metadata-only and explicit D1 opt-in,
+quarantine incomplete records, invent no missing values and preserve idempotency
+and rollback. Actual custody/export/delete duties cannot be erased if a future
+inventory finds held legacy data; they do not require building Project PG first.
 
 ### Manual Intake draft
 
-The browser `localStorage` draft remains browser-local in revised v1.0. There is
-no automatic server migration, account association, or silent sync. A later
+The retained legacy browser `localStorage` draft remains browser-local. Default
+React does not discover, read, write or remove it. It is outside hosted v1.0;
+there is no automatic server migration, account association or silent sync. A later
 explicit import/export feature requires a separate privacy and retention
 disclosure.
 
@@ -526,8 +525,11 @@ independent method and runtime acceptance.
 
 The minimum requires a privately hosted individual-account product, managed OIDC-
 compatible authentication, PostgreSQL primary persistence, per-user ownership and
-isolation, a filesystem migration/import path, backup/restore and rollback, and at
-least one of the three selected new source dimensions.
+isolation, an applicable Report History filesystem migration/import path,
+backup/restore and rollback, and at least one of the three selected new source
+dimensions. Project repositories and Project-only migration are not prerequisites
+for BFF, report migration or release; remaining account/security/data/ops gates
+are unchanged.
 
 If none of the three providers passes its method, legal, runtime, and live-
 acceptance gates, G15's source-expansion target is not met and Gate 5 may not
@@ -606,7 +608,9 @@ first-account activation, sign-in/sign-out/recovery;
 select and generate; evidence and limitation inspection; save/reopen/download/
 delete; same-scope regeneration; account/session recovery; source-unavailable
 behavior; history/lineage comprehension; and data export/deletion comprehension.
-Developer/Codex-operated product-proxy evidence does not count.
+The tasks cover the contracted automatic-report/account loop, without requiring
+legacy Custom or decision workflows. Developer/Codex-operated product-proxy
+evidence does not count.
 
 ### Gate 3
 

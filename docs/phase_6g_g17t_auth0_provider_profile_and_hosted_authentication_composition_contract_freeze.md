@@ -972,7 +972,12 @@ authentication exports and five equality owners; fixed `v0.9` is unchanged.
 ## 26. Full v1.0 roadmap and estimates
 
 The target remains **Bounded Hosted Research Workspace v1.0** under **Model H —
-Privately Hosted Individual-Account v1.0**. The register below distinguishes
+Privately Hosted Individual-Account v1.0**. The 2026-09-10
+[G17AK](phase_6g_g17ak_v1_report_only_cutover.md) contraction selects only the
+automatic-report/account loop. It removes Project PG and Project-only migration
+from the launch path; it changes no OIDC/C1, secret/session, transaction or actual-
+provider contract. Default local API is 16/16; explicit local legacy is 30/30.
+The register below distinguishes
 closed-with-retained-limitation, unresolved decision, unimplemented requirement,
 and unverified acceptance. A retained historical limitation is not automatically
 a new blocker, and an accepted limitation is not represented as repaired.
@@ -985,18 +990,25 @@ a new blocker, and an accepted limitation is not represented as repaired.
 | D. FastAPI BFF | unapproved, unimplemented, not started | G16H and future separate BFF freeze | accepted G17U/Action/service interfaces and synthetic config for offline work; actual target/6a for live acceptance; W8 for production activation | exact `disabled\|auth0` configuration, no-I/O local preservation, lifespan/cache close, four Session families, pre-session abuse/same-origin, initiation/callback/Cookies/303/headers/CSRF, session transport, limits/readiness/outage | contract matrix, offline/runtime integration, process lifecycle, safe-failure evidence | BFF freeze/runtime and 6b |
 | E. React account/session UX | unimplemented requirement | G15 and future BFF/React slices | accepted BFF routes and transport | signup/signin/verification/recovery/session/CSRF/logout/inventory/lifecycle UX | accessibility, 200% zoom, Chrome/Edge, failure recovery and native-download evidence | Gate 3 and 6b |
 | F. AuthDB-4 and account lifecycle | unimplemented requirement | G16H and successor database contracts | provider-event and operator contracts | authenticity/dedupe/replay/out-of-order; lifecycle M2M; block/unblock/export/delete reconciliation; operator enrollment/MFA/fresh step-up/recovery/registration breaker; 30-day deletion grace and restricted cancellation; revocation/finalization/tombstones/re-registration/cross-domain executor; audit retention/minimization/purge; usage/quota/cost | real-PostgreSQL cross-user/replay/concurrency/cleanup, provider event verification, lifecycle reconciliation and retention proof | Gate 3 and cross-domain convergence |
-| G. Report and project PostgreSQL | unimplemented application persistence | G16A and G15 | owner-bound repositories/UoWs/RLS and approved schema slices | Report History and Project Records schemas and composition | canonical Markdown/JSON `BYTEA`; exact bytes/count/hash/media/schema/family/owner/ID/time; per-user latest five; v1 readability/v2 writes; same-scope lineage; independent deletion; atomic publication; provider/model work outside transactions; metadata-only or opt-in decision continuity; no raw retention; cross-user isolation | database/data convergence |
-| H. Filesystem migration | unimplemented requirement | G16A migration architecture | accepted PostgreSQL persistence and explicit bootstrap-owner mapping | inventory, plan, stage, verify, activate, cutover and rollback | copy-before-cutover/backup; stable IDs/hashes/bytes/lineage; idempotent batches; quarantine; no invented values or in-place v1 rewrite; legacy roots read-only; bounded dual-read/write; first accepted migration preserves source filesystem; Manual Intake draft remains local; owner-safe export/status/expiry; deletion/backup non-secure-erase disclosure | Gate 3 migration/rollback |
+| G. Report PostgreSQL application composition | G17AI/G17AJ internal storage/publication delivered; application uncomposed | G16A, G17AI/G17AJ, G17AK | accepted owner/session and report repository/UoW contracts | BFF/service owner binding and Report History composition | canonical Markdown/JSON `BYTEA`; bytes/count/hash/media/schema/family/owner/ID/time; per-user latest five; v1 readability/v2 writes; same-scope lineage; deletion; replay/conflict/reconciliation; atomic publication; provider/model outside transactions; no raw retention; cross-user isolation | report/account data convergence |
+| H. Report History filesystem migration | unimplemented requirement; no Project migration scheduled | G16A migration architecture and G17AK | accepted report persistence/lifecycle and explicit bootstrap-owner mapping; no Project PG predecessor | inventory, plan, stage, verify, activate, cutover and rollback | copy-before-cutover/backup; stable IDs/hashes/bytes/lineage; idempotent batches; quarantine; no invented values or in-place v1 rewrite; legacy roots read-only; bounded dual-read/write; first accepted migration preserves source filesystem; Manual Intake draft remains local; owner-safe export/status/expiry; deletion/backup non-secure-erase disclosure | Gate 3 migration/rollback |
 | I. Selected source portfolio | OpenCritic, IsThereAnyDeal and Gamalytic remain conditional/unimplemented | G15 | separate source-method/legal approval per source | evaluate in order OpenCritic, IsThereAnyDeal, Gamalytic | identity/platform/edition, legal/commercial/attribution, cache/retention/export/deletion, cost/rate/quota/exit, fixture/live gates, bounded partial/unavailable, family/version, Source→Fact→Claim, no fallback/substitution | at least one accepted source for minimum; all three for preferred |
 | J. Hosted operations | unresolved and unimplemented | G15 and G16A | deployment model, managed PostgreSQL and exact secrets/domain decisions | hosting/runtime/region/budget; TLS/pools/roles/migration owner; Host/CORS/egress; logs/metrics/traces/alerts; quotas/abuse/cost; backup/PITR/export/isolated restore; RPO/RTO/retention/drills/incident/exit; WebExtension go/no-go; worker/queue only by separate decision | artifact parity, recovery drills, portable export, isolated restore and operational runbooks | Gate 3 and hosted readiness |
-| K. Product/release convergence | G12.1–G12.5 closed; G14.2 closed with retained limitations | G12, G14.2 and G15 | accepted account/data/source/operations tracks | preserve seven report families, explicit selection/no truth winner, Custom Preview-before-Run and decision continuity; disposition Vite advisory without weakening warnings; schema/API/artifact compatibility | Gate-1 limitations, native Windows download, formative usability/failure recovery and complete final matrices | Gates 2–6 |
+| K. Product/release convergence | G12.1–G12.5 closed; G14.2 closed with retained limitations | G12, G14.2 and G15 | accepted account/data/source/operations tracks | preserve seven report families, evidence inspection, explicit selection/no truth winner and exact saved-scope continuity; disposition Vite advisory without weakening warnings; schema/API/artifact compatibility | Gate-1 limitations, native Windows download, formative usability/failure recovery and complete final matrices | Gates 2–6 |
 
 Minimum v1.0 includes verified-email accounts; accepted Auth0 profile and tenant;
 BFF opaque session and CSRF/same-origin enforcement; React account and recovery
-UX; operator MFA and controlled lifecycle; AuthDB-4; PostgreSQL Report History
-and Project Records; filesystem migration and rollback; export/deletion;
+UX; operator MFA and controlled lifecycle; AuthDB-4; PostgreSQL Report History;
+applicable report filesystem migration and rollback; export/deletion;
 quota/rate/abuse/audit; hosted security, observability and recovery; at least one
 new source dimension through all gates; formative testing; and Gates 2–6.
+
+Legacy Manual/Custom/Structured Review/analyst decisions/Project Records remain
+engineering compatibility only, not selected for hosted v1.0. Their Project PG,
+cloud continuity and exclusive migration are not scheduled. New need evidence and
+approval are required for reintroduction. Actual held legacy data still requires
+custody/export/delete disposition; no nonexistent hosted Project adapter is a
+launch prerequisite.
 
 Preferred scope keeps all three selected sources independently accepted, mature
 optional provider logout, maturity beyond minimum for keys/outages/UX/operations,
@@ -1020,7 +1032,9 @@ The authentication critical path is Section 6's corrected D2 sequence. Parallel
 tracks remain:
 
 ```text
-AuthDB-4 + Report History PG + Project Records PG
+G17AK report-only entry → accepted-interface offline BFF → React accounts
+→ owner-bound Report History composition
+AuthDB-4 + Report History PG
 → canonical artifacts and owner isolation
 → migration/cutover/rollback
 → cross-domain export/deletion
@@ -1063,8 +1077,9 @@ The gate matrix remains exact:
 
 Gates 2–6 are neither executed nor closed here.
 
-The inherited starting-G17T estimates remain planning ranges, not a recomputed
-countdown or calendar schedule:
+The inherited starting-G17T values are **Historical pre-contraction estimate /
+not recalculated / not a current remaining-work countdown**. They are not a
+calendar schedule or a new savings estimate:
 
 | Estimate | Inherited range |
 | --- | ---: |

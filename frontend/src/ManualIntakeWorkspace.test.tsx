@@ -2,7 +2,7 @@ import { act, fireEvent, render as testingLibraryRender, screen, waitFor, within
 import { type ComponentProps, StrictMode, useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import App from "./App";
+import App from "./LegacyWorkbenchApp";
 import {
   createCompetitorCandidate,
   createFeedbackCandidate,
@@ -674,7 +674,8 @@ describe("Manual Intake workspace", { timeout: 60_000 }, () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("requires explicit same-title reassociation before title-bearing handoff", () => {
+  // Existing section caches/scoped batch helpers still took 65.38 s in the full run.
+  it("requires explicit same-title reassociation before title-bearing handoff", { timeout: 120_000 }, () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
     render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);

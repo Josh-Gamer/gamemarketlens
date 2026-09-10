@@ -314,13 +314,16 @@ describe("CompletedResultPanel downloads", () => {
     expect(screen.getByText(/"schema_version": "3c.3"/)).toBeInTheDocument();
   });
 
-  it("still keeps example and custom result IDs unique and locally associated", () => {
+  // The measured dual-result interaction took 6.45 s under full parallel load.
+  it("still keeps example and custom result IDs unique and locally associated", { timeout: 15_000 }, () => {
     const { container } = render(<DualResultHarness />);
     const ids = [...container.querySelectorAll<HTMLElement>("[id]")].map((element) => element.id);
     expect(new Set(ids).size).toBe(ids.length);
 
-    const exampleResult = within(screen.getByRole("region", { name: "Hades result" }));
-    const customResult = within(screen.getByRole("region", { name: "Custom test result" }));
+    const exampleRegion = screen.getByRole("region", { name: "Hades result" });
+    const customRegion = screen.getByRole("region", { name: "Custom test result" });
+    const exampleResult = within(exampleRegion);
+    const customResult = within(customRegion);
     fireEvent.click(exampleResult.getByRole("checkbox", {
       name: 'Add opportunity 1 "Validate replay depth" to Analyst shortlist'
     }));
@@ -334,11 +337,13 @@ describe("CompletedResultPanel downloads", () => {
     expect(customSummary.queryByRole("textbox")).not.toBeInTheDocument();
     expect(customResult.queryByText("Example-only note")).not.toBeInTheDocument();
 
-    for (const [regionName, prefix] of [
-      ["Hades result", "example-result"],
-      ["Custom test result", "custom-result"]
+    for (const [region, regionName, prefix] of [
+      [exampleRegion, "Hades result", "example-result"],
+      [customRegion, "Custom test result", "custom-result"]
     ] as const) {
-      const region = screen.getByRole("region", { name: regionName });
+      expect(region).toBeInTheDocument();
+      expect(region).toBeVisible();
+      expect(region).toHaveAccessibleName(regionName);
       const scoped = within(region);
       const tabs = scoped.getAllByRole("tab");
       const panel = scoped.getByRole("tabpanel");

@@ -47,35 +47,34 @@ sampling stays on its independent bilingual pair contract, and the selector is n
 nationality, residence, region, market, or representativeness. It does not alter
 either G9B or G9B.2.
 
-Current delivery surfaces are the CLI, a local-only FastAPI wrapper with exactly
-thirty backend operations and thirty health capabilities, and the complete React
-product/reviewer UI: the `Research a game` primary route with top-level `Saved work`
-and `Advanced tools` destinations. The optional Chrome/Edge WebExtension remains
-an auxiliary exact-local-origin Steam handoff. Initial mount requests backend
-health only. Saved work presents Recent reports and Custom Analysis records; Recent
-reports is an available nested-lazy continuity leaf over the configured backend's
-global latest five active eligible reports. The overview makes no history request;
-only explicit Recent reports entry lists history, and explicit item/delete actions
-read or delete one record. Reopen itself makes no provider/source/model request.
-New history saves contain G12.4A's private backend-owned same-scope descriptor;
-G12.4B lets an active eligible v2 detail create one single-use intent and run the
-exact saved request, with a brand-new WebExtension handoff for browser families.
-Custom Analysis records uses the
-existing Project Records contract and loads only after explicit entry. Game identity diagnostics, Exact-ID
-IGDB compatibility, Manual research, Custom analysis, and Examples and technical
-demos are secondary Advanced tools. Diagnostics are request-free and state-read-only; the
-exact-ID compatibility tool does not mutate ordinary selection. The analysis and synthetic report
-catalogues load once only after entering their own explicit leaf; Project Records
-and Manual Intake draft discovery are likewise deferred to their owning tool.
-At Maintenance.10B, the primary Research route and automatic-report presenter stay
-eager. Saved work and Advanced tools load their same-origin static chunks only on
-first explicit entry, and Project Records loads only after the Custom Analysis
-records leaf opens. Recent reports has a separate nested dynamic owner loaded only
-after its own leaf opens. Treat those static feature requests separately from
-backend, API, provider, and storage calls. The
-build deliberately keeps one visible, unsuppressed >500 kB primary/vendor advisory
-with zero secondary-workspace leakage; no warning threshold, `manualChunks`,
-dependency, or build-configuration workaround is used.
+Current delivery surfaces are the CLI, the default local FastAPI application
+with exactly 16 operations and 16 health capabilities, and React with only
+**Research a game** and **Recent reports**. Initial mount requests health only.
+Enter Recent reports explicitly to load the existing global latest-five history;
+Open reads one report, downloads preserve its bytes, Delete requires confirmation,
+and Regenerate preserves the exact eligible metadata-v2 scope. Reentry explicitly
+refreshes the list. Back returns focus while preserving legal current research
+selection, binding and report state. Reopen makes no provider/source/model call.
+
+The primary route/presenter stay eager; the Recent reports module loads only on
+first explicit entry behind the existing lazy failure boundary. There is no Saved
+work category chooser or Advanced tools entry. No-match help suggests alternate
+names and the existing language/platform/edition hints. It cannot hand off to
+Manual research or create a report without supported identity selection.
+
+[G17AK](phase_6g_g17ak_v1_report_only_cutover.md) contracts hosted v1.0 to this
+automatic-report/account target. Login and PG composition are still future.
+The seven families and necessary user-controlled Steam age-check continuation
+remain; this demonstration is not live-provider or hosted-extension acceptance.
+
+The following historical Custom/Project/demo instructions and screenshots are
+**legacy engineering evidence**, not the current default page or hosted launch
+requirements. To inspect them locally, use the explicit backend legacy factory
+in [backend setup](../backend/README.md) and Vite's development-only
+`/legacy.html`. It preserves the old 30/30 workbench. Production build has only
+the default index entry. Existing Vite advisories remain visible; use the G17AK
+acceptance record for measured build results, not old bundle-warning counts.
+
 Project Records requires a backend-configured explicit root; list/show remain
 display-safe and sensitive D1 context is fetched only after an explicit run-scoped
 Open action. The browser never selects or sees the root. Current-analysis mock
@@ -510,9 +509,9 @@ demo.
    review sample—not general multi-source research, representative market evidence,
    credibility judgment, or provider acceptance. Unavailable review pairs remain
    in the same report workflow and never cause a G9B fallback.
-4. **Saved work and report continuity — 1:40.** Open **Saved work**, confirm
-   heading focus, exactly two available cards, and zero additional requests. Open
-   **Recent reports** explicitly; only now should the global latest-five list load.
+4. **Recent reports and continuity — 1:40.** Open **Recent reports** directly,
+   confirm heading focus, and verify the first global latest-five list request
+   occurs only after this explicit entry.
    Reopen the just-generated report, confirm the same Report/Evidence/Markdown/JSON
    content and read-only lineage, then activate the exact stored Markdown/JSON
    downloads. State that reopen made no provider, source, model, save, or generation
@@ -524,34 +523,29 @@ demo.
    a brand-new extension handoff; no prior pairing or captured page is reused. Open
    the delete confirmation to show one-record, non-cascading, best-effort deletion
    and privacy copy; cancel for the standard demo, or confirm only in a disposable
-   synthetic history. Return to Saved work and open **Custom Analysis records** only
-   after noting that it is supplied-input metadata plus optional analyst decision
-   continuity, not full reports, raw uploads, or report history.
-5. **Advanced shell — 0:45.** Open **Advanced tools**, confirm heading focus and
-   the five cards, then return to research and confirm the selected report, current
-   tab, and inspector state remain valid. Navigation makes no request and writes no
-   URL, history, or browser storage.
-6. **Manual research and Custom Analysis — 1:20.** Open Advanced → Manual research.
-   Draft discovery occurs only now. Show the confirmed-game summary, optional
-   objective, bounded candidate/review/draft tools, and explicit handoff. Explain
-   that this material feeds the existing Custom Analysis workflow; it does not
-   refine the automatic profile report. Open Custom analysis and retain the current
-   Preview-before-Run, `cmp-*`/`fb-*` evidence, review, triage, and save story.
-   Return to Saved work → Custom Analysis records, inspect display-safe metadata and
-   optionally open/close saved decision context. The existing context handoff still
-   requires fresh files and preserves its replacement confirmation.
-7. **Diagnostics, compatibility, and examples — 1:20.** Confirm Game identity
-   diagnostics renders the ordinary snapshot without requests or mutations, then
-   confirm Exact-ID IGDB compatibility remains isolated. Open the example leaves.
-   Analysis examples alone loads Hades/Trails. Automatic report technical demo
-   alone loads the synthetic G1/G2 catalogue and never auto-runs. Close on the
-   boundary: G11D itself added no provider request shape or report schema; G12.4B
-   brings the current inventory to 30 operations and 30 capabilities. Its four-route
-   addition is limited to v2 same-scope regeneration; it adds no source family,
-   report schema, arbitrary refinement, persistence model, or retention expansion.
+   synthetic history. Custom Analysis records is outside this ordinary product
+   journey and does not share the automatic-report storage contract.
+5. **Back and current response — 0:45.** Activate **Back to research** and confirm
+   focus returns to the Recent reports opener. The selected identity, binding,
+   compatible current report, active tab and lawful inspector state remain valid.
+   Reentering history retains its existing explicit refresh behavior; navigation
+   never generates, saves, deletes or writes URL/history/browser storage.
+6. **Matching boundaries — 0:45.** Show the alternate-name guidance under
+   **Can't find the right game?** and the existing language/platform/edition hints.
+   There is no Manual research handoff, arbitrary URL, exact-ID shortcut or
+   automatic retry. Edit a hint only when ready to invalidate the old selection.
+   Explain that a failed or unavailable source never silently becomes a mock or
+   manual report.
+7. **Scope and delivery boundary — 0:45.** Close on the actual local default:
+   two destinations, sixteen API operations and sixteen health capabilities,
+   seven retained report families, and unchanged evidence/history contracts.
+   The explicit local legacy factory retains 30/30 and the old engineering
+   workbench; it is not part of hosted v1.0. Account login, owner-bound PostgreSQL
+   composition, source additions and deployment remain separately gated.
 
-The proof is the simpler primary route plus explicit secondary tools while all
-existing ownership, request, evidence, and retention contracts remain bounded.
+This demo exercises the automatic-report loop while the existing request,
+evidence and retention contracts remain bounded. Synthetic developer acceptance
+does not count toward Gate 2 non-developer samples.
 Do not read every result section, test case, or milestone aloud.
 
 ### Shortest credential-free CLI proof

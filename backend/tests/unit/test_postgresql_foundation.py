@@ -317,7 +317,7 @@ def test_current_fastapi_ignores_valid_unreachable_database_setting(
         for method in (route.methods or ())
     }
 
-    assert len(operations) == 30
-    assert len(capabilities) == 30
+    assert len(operations) == 16
+    assert len(capabilities) == 16
     assert engine_constructions == 0
     assert connection_attempts == 0

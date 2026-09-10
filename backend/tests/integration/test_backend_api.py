@@ -81,7 +81,11 @@ def _client(monkeypatch: MonkeyPatch) -> TestClient:
     monkeypatch.delenv("GMI_PROVIDER", raising=False)
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     monkeypatch.delenv("OPENAI_MODEL", raising=False)
-    return TestClient(api_app.create_app(settings=load_settings(env_file=None)))
+    return TestClient(
+        api_app.create_app(
+            surface="legacy_workbench", settings=load_settings(env_file=None)
+        )
+    )
 
 
 def _envelope(response_payload: Mapping[str, Any]) -> Mapping[str, Any]:
@@ -488,11 +492,12 @@ def test_provider_configuration_failure_returns_safe_error_envelope(
     monkeypatch.delenv("OPENAI_MODEL", raising=False)
     client = TestClient(
         api_app.create_app(
+            surface="legacy_workbench",
             settings=AppSettings(
                 provider="openai",
                 openai_api_key=None,
                 openai_model=None,
-            )
+            ),
         )
     )
 
@@ -531,7 +536,9 @@ def test_unexpected_internal_error_returns_safe_error_envelope(
         fail_get_example_pack_by_cli_id,
     )
     client = TestClient(
-        api_app.create_app(settings=load_settings(env_file=None)),
+        api_app.create_app(
+            surface="legacy_workbench", settings=load_settings(env_file=None)
+        ),
         raise_server_exceptions=False,
     )
 
@@ -668,11 +675,12 @@ def test_custom_preview_reuses_existing_helper_without_analysis(
     monkeypatch.setattr(api_app, "run_custom_analysis", fail_run_custom_analysis)
     client = TestClient(
         api_app.create_app(
+            surface="legacy_workbench",
             settings=AppSettings(
                 provider="openai",
                 openai_api_key=None,
                 openai_model=None,
-            )
+            ),
         )
     )
 
@@ -960,11 +968,12 @@ def test_custom_run_provider_configuration_failure_is_safe(
     monkeypatch.delenv("OPENAI_MODEL", raising=False)
     client = TestClient(
         api_app.create_app(
+            surface="legacy_workbench",
             settings=AppSettings(
                 provider="openai",
                 openai_api_key=None,
                 openai_model=None,
-            )
+            ),
         )
     )
 
