@@ -29,6 +29,59 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G17AK — Automatic-Report-Only v1.0 Scope Rebaseline and Product Surface Cutover
+
+[Scope, all acceptance/failure records, final byte bindings and nine-owner roadmap](../phase_6g_g17ak_v1_report_only_cutover.md).
+
+2026-09-10. Approved bounded product/frontend/backend cutover, direct
+fast-forward, with completed first main-only push and native/connector readback.
+M: **dd60f5f86df1070010d6175035d255d82586446b**.
+Title: `feat: focus v1.0 on automatic reports and retire legacy surfaces`.
+Tree: `f8585ca5d44c2ca64803a23178743f0b1ff84519`.
+Sole parent / B: `0a85dfcc19d0f41e7ca5c74eff07de42a83b56df`.
+50 material paths, nine added/41 modified, +2415/-756, all 100644; no status file.
+
+Default backend is exact 16/16; explicit local legacy remains 30/30. React's
+ordinary destinations are Research a game and Recent reports. Seven report
+families and evidence/download/history/delete/exact-scope regeneration/lineage
+remain. Retired operations fail safely with 404 and no legacy execution or
+storage/provider side effects. Production graph isolates legacy-only workspaces.
+The old Project G17AK is withdrawn before implementation; no five tables or
+g17ak0014. No old-data deletion/upload/migration, accounts, BFF or PG composition.
+Current application stays filesystem-backed; accepted g17aj0013 inventory is
+unchanged and was not remeasured against real PG.
+
+Final focused backend 242 passed; Ruff 342 and mypy 317 passed; full clean and
+synthetic-hostile backend each 5,395 passed with 26 warnings. Offline CLI passed
+seven paths/eight outputs/zero provider calls with outbound guard. Frontend
+typecheck/build passed; final full suite 874 tests/54 files, 1,069.18 seconds,
+exit 0. Actual graph: one entry/two JS chunks/332 modules/zero forbidden modules;
+the build advisory is retained. Failed development gates and their bounded
+corrections remain recorded. User-approved AGENTS rules prioritize query/test
+cost reduction before measured local budgets; seven affected budgets changed,
+without assertion, coverage, worker/pool/parallelism or retry weakening.
+
+Real Chrome/native 200%, reflow/focus/history/evidence/dialog-cancel and current/
+saved downloads passed with recorded hashes. No fresh browser run after the
+DEV-only graph guard is claimed: unchanged navigation/rendering evidence is
+reused within its stated boundary, with corrected production build/graph proof.
+Final 39-file binding is recorded in the phase authority.
+
+First readback matched full M identity/tree and all 50 paths/blobs/modes at 0/0;
+task/primary clean. Worktrees 39, Windows 36 checked, same WSL 3 unverified.
+HTTPS needed no recovery; fixed v0.9 tag/Release retained. Synthetic evidence
+is retained; nonessential cleanup omitted. This two-file S records first-push
+facts only, without predicting itself or the second push; local feature stays M.
+
+Supplied independent G17AJ review is accepted within its source/contract limits;
+independent G17AK closure/readiness review remains pending. The complete nine-owner
+register, Gates 1–6, G17AH proof dispositions and historical not-recalculated
+estimates remain. Offline BFF/React/report ownership is the next separately
+approved candidate; Project PG is no longer a release prerequisite.
+Real PG/Auth0 proof/live sources/hosted restore/Gate2 users/production/Release
+gates are OMITTED — NOT PASSED; G17AG's historical final full regression remains
+OMITTED BY USER — NOT PASSED. Stop for independent review; no successor begins.
+
 ## Phase 6G-G17AJ — Owner-Bound Report History Repository and Atomic Publication
 
 [Exact internal contract, acceptance/failures, hashes and remaining-work owners](../phase_6g_g17aj_pg_report_publication.md).

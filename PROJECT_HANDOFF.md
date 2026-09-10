@@ -10,6 +10,90 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G17AK — Automatic-Report-Only v1.0 Scope Rebaseline and Product Surface Cutover
+
+[Implemented scope, complete acceptance/failure record, byte bindings and nine-owner release register](docs/phase_6g_g17ak_v1_report_only_cutover.md).
+
+2026-09-10. The approved product contraction and bounded frontend/backend cutover
+are delivered by material M and its completed first main-only push/readback.
+The supplied independent G17AJ source/contract review is accepted within its
+recorded limits. Independent G17AK closure/readiness review remains pending.
+
+M: **dd60f5f86df1070010d6175035d255d82586446b**.
+Title: `feat: focus v1.0 on automatic reports and retire legacy surfaces`.
+Tree: `f8585ca5d44c2ca64803a23178743f0b1ff84519`.
+Sole parent / B: `0a85dfcc19d0f41e7ca5c74eff07de42a83b56df`.
+Exactly 50 material paths: nine added/41 modified, +2415/-756, all 100644.
+Neither status file is in M. Infrastructure tree and G17AJ authority bytes,
+all migrations, production persistence and dependency/configuration owners remain
+unchanged.
+
+Default FastAPI now registers exactly 16 operations/16 health capabilities;
+the explicit local legacy factory retains the original 30/30. Default React
+offers Research a game and Recent reports, with first-entry lazy history,
+selection/current-report continuity, honest match guidance and no manual handoff.
+The explicit DEV legacy entry preserves the historical workbench and data
+contracts. All seven automatic-report families, evidence, downloads, immutable
+latest-five history, delete, metadata-v1/v2 and exact-scope regeneration/lineage
+remain. The 14 retired operations return safe 404 without legacy handler,
+parser, storage, provider or model execution.
+
+The old Project G17AK proposal is withdrawn before implementation and not
+selected for hosted v1.0: no five-table foundation, g17ak0014, Project PG or
+Project-only cloud migration is scheduled. No old data was read, deleted,
+uploaded or migrated. The current application remains local/filesystem-backed,
+without accounts, BFF or PostgreSQL composition. The unchanged accepted database
+checkpoint remains g17aj0013: 13 revisions/8 tables/107 columns/36 indexes/
+32 policies/14 functions; no real PG measurement was rerun here.
+
+Final focused backend 242 passed; Ruff format/check passed (342 files);
+strict mypy src/tests passed (317 files). Full clean and synthetic-hostile
+backend each passed 5,395 tests with 26 warnings. Canonical offline CLI passed
+seven paths/eight outputs/zero provider calls with an outbound guard.
+Final frontend typecheck and full regression passed: 874 tests in 54 files,
+1,069.18 seconds, exit 0. The normal build passed with 574 transformed modules
+and an existing >500 kB advisory; actual graph has one index entry, two JS chunks,
+332 modules and zero forbidden legacy-exclusive workspace modules.
+
+Development failures and their classified corrections remain recorded. The user
+approved the two exact scope extensions and bounded graph/test fixes, then
+requested AGENTS' cost-first rule: reduce repeated queries and redundant test
+work before measured, affected-test-only budget increases. Seven demonstrated
+cases received local budgets; assertions, coverage, workers/pool/parallelism,
+retries and global/production/provider timeout contracts are preserved.
+Final 39-file code binding:
+`4560e7b8b7acfbf2d0cb36739fcca558e13f5bbfed41fea2281cccbba572d6b7`.
+
+Real Chrome, user-confirmed native 200%, narrow/desktop reflow, keyboard/focus,
+evidence/history/dialog cancellation and actual current/saved Markdown/JSON
+downloads passed within the linked synthetic scope and exact download hashes.
+Browser tools later disappeared; no fresh browser run after the DEV-only
+technical-demo guard is claimed. Tested navigation/rendering/CSS bytes are
+unchanged; the production difference passed the corrected build/actual graph.
+The earlier preview request trace remains earlier-build evidence.
+
+First push used only the exact main refspec. Fresh task FETCH_HEAD, shared
+main/origin/main, direct remote and GitHub agreed on full M identity/tree and
+all 50 paths/blobs/modes, ahead/behind 0/0; task/primary were clean.
+Pre-delivery enumeration: 39 worktrees, 36 Windows checked, same three historical
+WSL exceptions unverified; no new exception or conflict. HTTPS needed no recovery.
+Fixed v0.9 annotated object/peeled target and Release 370723421 remain protected.
+Task-owned synthetic evidence is retained; nonessential cleanup is omitted.
+
+This two-file S records only completed M/first-push facts, without predicting
+its own identity or second-push outcome. The local-only feature remains M;
+no feature push, PR, new tag/Release, asset or visibility change is selected.
+
+G17AK section 6 preserves the complete nine-owner register and Gates 1–6.
+Project PG is no longer a prerequisite; accepted-auth offline BFF/React/report
+ownership composition is the next separately approved candidate. Report data,
+lifecycle, migration/export-delete, W3–W8/custody, selected sources, hosting/
+recovery and product/support remain. Historical estimates are not recalculated.
+Real PG, Terraform/Auth0 proof, live sources/accounts, hosted restore, real Gate2
+users and production/Release gates are OMITTED — NOT PASSED here. G17AG's
+historical final full regression remains OMITTED BY USER — NOT PASSED.
+Stop for independent G17AK closure/readiness review; no successor starts.
+
 ## Phase 6G-G17AJ — Owner-Bound Report History Repository and Atomic Publication
 
 [Implemented contract, actual acceptance/failures, byte binding and complete remaining-work register](docs/phase_6g_g17aj_pg_report_publication.md).
