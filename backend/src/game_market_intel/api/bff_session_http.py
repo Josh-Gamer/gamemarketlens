@@ -2,23 +2,20 @@
 
 from __future__ import annotations
 
-import asyncio
 import json
-import math
 import re
 from collections.abc import Callable
 from contextlib import AbstractAsyncContextManager
 from dataclasses import dataclass, replace
-from email.utils import format_datetime
 from functools import partial
 from typing import Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Request
-from starlette.concurrency import run_in_threadpool
 from starlette.requests import ClientDisconnect
 from starlette.responses import Response
 
+from game_market_intel.api import bff_http_common as common
 from game_market_intel.api.bff_session_models import (
     BffAnonymousData,
     BffAuthenticatedData,
@@ -88,10 +85,7 @@ type Operation = Literal[
 type BorrowRuntime = Callable[[], AbstractAsyncContextManager[BffSessionRuntime]]
 
 
-class _RejectedRequest(Exception):
-    def __init__(self, status: int = 400) -> None:
-        self.status = status
-        super().__init__("Session HTTP request rejected.")
+_RejectedRequest = common.RejectedRequest
 
 
 @dataclass(frozen=True, slots=True, repr=False)
@@ -102,69 +96,16 @@ class _Input:
 
 
 def _cookie_value(fields: list[bytes], http_version: str) -> str | None:
-    if sum(map(len, fields)) > MAX_COOKIE_BYTES or (
-        http_version != "2" and len(fields) > 1
-    ):
-        raise _RejectedRequest()
-    selected: str | None = None
-    found = False
-    count = 0
-    for value in fields:
-        for pair in value.split(b";"):
-            count += 1
-            if count > MAX_COOKIE_PAIRS:
-                raise _RejectedRequest()
-            pair = pair.strip(b" \t")
-            name, separator, raw = pair.partition(b"=")
-            if not separator or _TOKEN_NAME.fullmatch(name) is None or b"," in raw:
-                raise _RejectedRequest()
-            if name == SESSION_COOKIE_NAME.encode("ascii"):
-                if found:
-                    raise _RejectedRequest()
-                found = True
-                selected = raw.decode("ascii")
-    return selected
+    return common.cookie_values(fields, http_version, names=(SESSION_COOKIE_NAME,)).get(
+        SESSION_COOKIE_NAME
+    )
 
 
 def _metadata(
     request: Request, runtime: BffSessionRuntime, operation: Operation
 ) -> _Input:
     scope = request.scope
-    headers = scope.get("headers", [])
-    if (
-        len(headers) > MAX_HEADER_FIELDS
-        or sum(len(name) + len(value) for name, value in headers) > MAX_HEADER_BYTES
-    ):
-        raise _RejectedRequest()
-    singles: dict[bytes, str] = {}
-    cookies: list[bytes] = []
-    for name, value in headers:
-        if (
-            type(name) is not bytes
-            or type(value) is not bytes
-            or _TOKEN_NAME.fullmatch(name) is None
-            or any(byte < 32 and byte != 9 or byte > 126 for byte in value)
-        ):
-            raise _RejectedRequest()
-        key = name.lower()
-        if key == b"cookie":
-            cookies.append(value)
-        elif key in singles:
-            raise _RejectedRequest()
-        else:
-            singles[key] = value.decode("ascii")
-    if any(
-        key in singles
-        for key in (
-            b"authorization",
-            b"transfer-encoding",
-            b"content-encoding",
-            b"x-http-method-override",
-            b"x-method-override",
-            b"x-http-method",
-        )
-    ):
-        raise _RejectedRequest()
+    singles, cookies = common.raw_headers(request)
     if scope.get("query_string", b"") or scope.get("scheme") != "https":
         raise _RejectedRequest()
     host = singles.get(b"host")
@@ -227,36 +168,7 @@ def _metadata(
 
 
 async def _body(request: Request, value: _Input, *, mutation: bool) -> None:
-    collected = bytearray()
-    try:
-        async with asyncio.timeout(BODY_DEADLINE_SECONDS):
-            while True:
-                message = await request.receive()
-                if message["type"] == "http.disconnect":
-                    raise ClientDisconnect()
-                if message["type"] != "http.request":
-                    raise _RejectedRequest()
-                chunk = message.get("body", b"")
-                if (
-                    type(chunk) is not bytes
-                    or len(collected) + len(chunk) > MAX_BODY_BYTES
-                ):
-                    raise _RejectedRequest(413)
-                collected.extend(chunk)
-                if not message.get("more_body", False):
-                    break
-    except TimeoutError:
-        raise _RejectedRequest(408) from None
-    if value.content_length is not None and len(collected) != value.content_length:
-        raise _RejectedRequest()
-    if not mutation:
-        if collected:
-            raise _RejectedRequest()
-        return
-    # The accepted language is exactly an empty object with JSON whitespace.
-    # No generic JSON parser can silently coerce duplicates, NaN, BOM or Unicode.
-    if re.fullmatch(rb"[ \t\r\n]*\{[ \t\r\n]*\}[ \t\r\n]*", collected) is None:
-        raise _RejectedRequest()
+    await common.bounded_body(request, value.content_length, mutation=mutation)
 
 
 def _response(
@@ -367,16 +279,11 @@ def _project(
         assert result.context is not None and result.replacement_intent is not None
         context = replace(result.context)
         intent = replace(result.replacement_intent)
-        remaining = math.floor(
-            (context.absolute_expires_at - runtime.completed_at()).total_seconds()
-        )
-        if remaining <= 0:
-            raise ValueError("Session response is unavailable.")
-        cookie = (
-            f"{SESSION_COOKIE_NAME}={intent.session_cookie_value}; Path=/; "
-            "Secure; HttpOnly; SameSite=Lax; "
-            f"Max-Age={remaining}; "
-            f"Expires={format_datetime(context.absolute_expires_at, usegmt=True)}"
+        cookie = common.replacement_cookie(
+            SESSION_COOKIE_NAME,
+            intent.session_cookie_value,
+            context.absolute_expires_at,
+            runtime.completed_at(),
         )
         return _response(
             BffAuthenticatedData(
@@ -429,21 +336,7 @@ def _operation(
 
 
 async def _await_service(call: Callable[[], object]) -> object:
-    # Check cancellation before scheduling; after dispatch keep the worker owned.
-    await asyncio.sleep(0)
-    task = asyncio.create_task(run_in_threadpool(call))
-    cancelled = False
-    while True:
-        try:
-            result = await asyncio.shield(task)
-            break
-        except asyncio.CancelledError:
-            if task.cancelled():
-                raise
-            cancelled = True
-    if cancelled:
-        raise asyncio.CancelledError()
-    return result
+    return await common.await_worker(call)
 
 
 def build_bff_session_router(

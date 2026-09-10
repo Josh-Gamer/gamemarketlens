@@ -199,6 +199,7 @@ BACKEND_ROOT: Final = Path(__file__).resolve().parents[2]
 ALEMBIC_INI: Final = BACKEND_ROOT / "alembic.ini"
 
 FailureCategory = Literal[
+    "bff_authentication_http_failed",
     "bff_session_http_failed",
     "arguments_rejected",
     "configuration_missing",
@@ -281,6 +282,7 @@ FailureCategory = Literal[
 ]
 
 SAFE_FAILURE_CATEGORIES: Final[tuple[FailureCategory, ...]] = (
+    "bff_authentication_http_failed",
     "bff_session_http_failed",
     "arguments_rejected",
     "configuration_missing",
@@ -387,6 +389,8 @@ class SafeVerificationSummary:
     publication_negative_cases: int
     bff_session_http: Literal["passed"]
     bff_http_fault_cases: int
+    bff_authentication_http: Literal["passed"]
+    bff_authentication_cases: int
     column_count: Literal[107] = 107
     index_count: Literal[36] = 36
     policy_count: Literal[32] = 32
@@ -496,6 +500,8 @@ class SafeVerificationSummary:
             "publication_negative_cases": self.publication_negative_cases,
             "bff_session_http": self.bff_session_http,
             "bff_http_fault_cases": self.bff_http_fault_cases,
+            "bff_authentication_http": self.bff_authentication_http,
+            "bff_authentication_cases": self.bff_authentication_cases,
             "column_count": self.column_count,
             "index_count": self.index_count,
             "policy_count": self.policy_count,
@@ -15826,8 +15832,647 @@ def _verify_bff_session_http(engine: Engine, runtime: _RoleSpecificRuntime) -> i
             _cleanup_activation_state(engine)
 
 
+def _verify_bff_authentication_http(
+    engine: Engine, runtime: _RoleSpecificRuntime
+) -> int:
+    """Real Runtime 1-4 and SessionSvc, with only synthetic provider transport."""
+    import asyncio
+    import base64
+    from collections.abc import AsyncIterator
+    from contextlib import asynccontextmanager
+    from threading import get_ident
+    from types import TracebackType
+    from urllib.parse import parse_qsl, urlencode, urlsplit
+
+    import httpx
+    import jwt
+    from cryptography.hazmat.primitives.asymmetric import rsa
+    from sqlalchemy import event as sqlalchemy_event
+
+    from game_market_intel.api.bff_auth_app import create_authentication_bff_app
+    from game_market_intel.api.bff_auth_runtime import (
+        BffAuthenticationHttpConfig,
+        BffAuthenticationRuntime,
+        build_bff_authentication_runtime,
+    )
+    from game_market_intel.authentication.auth0_profile import (
+        Auth0ProviderProfileConfiguration,
+    )
+    from game_market_intel.authentication.auth_mutation_security import (
+        AuthMutationHmacKeyring,
+    )
+    from game_market_intel.authentication.csrf import CsrfHmacKeyring
+    from game_market_intel.authentication.oidc_discovery import OidcEndpointOriginPolicy
+    from game_market_intel.authentication.oidc_initiation import (
+        OidcInitiationProviderConfiguration,
+    )
+    from game_market_intel.authentication.oidc_provider import OidcTokenClientCredential
+    from game_market_intel.authentication.oidc_transaction import (
+        OidcPkceSealingKeyring,
+        OidcTransactionHmacKeyring,
+    )
+    from game_market_intel.authentication.session_security import (
+        ApplicationSessionTokenCodec,
+        SessionHmacKeyring,
+    )
+    from game_market_intel.storage.auth import AuthPersistenceUnitOfWork
+    from game_market_intel.storage.unit_of_work import (
+        AuthenticatedPersistenceUnitOfWork,
+    )
+
+    origin = "https://auth-app.example.invalid"
+    issuer = "https://auth-provider.example.invalid"
+    client_id = "synthetic-http-client"
+    client_secret = secrets.token_urlsafe(32)
+    claim_name = "https://claims.example.invalid/claims/auth0-session-attestation"
+    cookie_name, transaction_name = "__Host-gmi_session", "__Host-gmi_oidc_tx"
+    mutation_headers = {"Origin": origin, "Sec-Fetch-Site": "same-origin"}
+    navigation = {
+        "Sec-Fetch-Mode": "navigate",
+        "Sec-Fetch-Dest": "document",
+        "Sec-Fetch-Site": "cross-site",
+    }
+    now = datetime.now(UTC).replace(microsecond=0)
+    clock_tick = 0.0
+    events: list[tuple[int, str, int]] = []
+    units: list[AuthenticationHttpUnit] = []
+    thread_units: dict[int, int] = {}
+    active = 0
+    fault: tuple[str, str] | None = None
+    case_count = 0
+    token_posts = 0
+    adapter_closed = False
+    protocol_loop: asyncio.AbstractEventLoop | None = None
+    codes: dict[str, tuple[str, str, str, str, bool]] = {}
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+
+    def require(condition: bool) -> None:
+        if not condition:
+            raise FoundationVerificationError("bff_authentication_http_failed")
+
+    def b64(value: bytes) -> str:
+        return base64.urlsafe_b64encode(value).rstrip(b"=").decode("ascii")
+
+    class ObservedOperations:
+        def __init__(self, unit: AuthenticationHttpUnit, target: Any) -> None:
+            self.unit, self.target = unit, target
+
+        def __getattr__(self, name: str) -> Any:
+            operation = getattr(self.target, name)
+
+            def invoke(*args: Any, **kwargs: Any) -> Any:
+                self.unit.action = name
+                self.unit.mark("operation")
+                return operation(*args, **kwargs)
+
+            return invoke
+
+    class AuthenticationHttpUnit:
+        def __init__(self, wrapped: Any, family: str) -> None:
+            self.wrapped, self.action = wrapped, family
+            self.identifier = len(units)
+            units.append(self)
+
+        def mark(self, event: str) -> None:
+            events.append((self.identifier, event, get_ident()))
+
+        def __enter__(self) -> AuthenticationHttpUnit:
+            nonlocal active
+            self.mark("enter")
+            self.wrapped.__enter__()
+            thread_units[get_ident()] = self.identifier
+            active += 1
+            return self
+
+        def __exit__(
+            self,
+            kind: type[BaseException] | None,
+            value: BaseException | None,
+            traceback: TracebackType | None,
+        ) -> Literal[False]:
+            nonlocal active
+            try:
+                self.wrapped.__exit__(kind, value, traceback)
+            finally:
+                active -= 1
+                self.mark("close")
+                thread_units.pop(get_ident())
+            if fault == (self.action, "close"):
+                raise RuntimeError("Synthetic authentication close failure.")
+            return False
+
+        def __getattr__(self, name: str) -> Any:
+            target = getattr(self.wrapped, name)
+            return (
+                ObservedOperations(self, target)
+                if name in ("gateway", "resolver", "application_sessions")
+                else target
+            )
+
+        def commit(self) -> None:
+            self.mark("commit")
+            if fault == (self.action, "commit_before"):
+                raise RuntimeError("Synthetic authentication commit failure.")
+            self.wrapped.commit()
+            if fault == (self.action, "commit_after"):
+                raise RuntimeError("Synthetic authentication post-commit failure.")
+
+        def rollback(self) -> None:
+            self.mark("rollback")
+            self.wrapped.rollback()
+
+    def pre_auth() -> PreAuthPersistenceUnitOfWork:
+        return cast(
+            PreAuthPersistenceUnitOfWork,
+            AuthenticationHttpUnit(
+                PostgresqlPreAuthPersistenceUnitOfWork(runtime.factories.pre_auth),
+                "pre_auth",
+            ),
+        )
+
+    def auth() -> AuthPersistenceUnitOfWork:
+        return cast(
+            AuthPersistenceUnitOfWork,
+            AuthenticationHttpUnit(
+                PostgresqlAuthPersistenceUnitOfWork(runtime.factories.auth), "auth"
+            ),
+        )
+
+    def authenticated(owner: UUID) -> AuthenticatedPersistenceUnitOfWork:
+        return cast(
+            AuthenticatedPersistenceUnitOfWork,
+            AuthenticationHttpUnit(
+                PostgresqlAuthenticatedPersistenceUnitOfWork(
+                    runtime.factories.authenticated, owner_user_id=owner
+                ),
+                "authenticated",
+            ),
+        )
+
+    class SyntheticProvider(httpx.MockTransport):
+        def __init__(self) -> None:
+            super().__init__(self.handle)
+
+        async def handle(self, request: httpx.Request) -> httpx.Response:
+            nonlocal token_posts, protocol_loop
+            loop = asyncio.get_running_loop()
+            if protocol_loop is None:
+                protocol_loop = loop
+            require(protocol_loop is loop and active == 0)
+            payload: dict[str, Any]
+            if request.url.path == "/.well-known/openid-configuration":
+                payload = {
+                    "issuer": issuer,
+                    "authorization_endpoint": issuer + "/authorize",
+                    "token_endpoint": issuer + "/oauth/token",
+                    "jwks_uri": issuer + "/jwks",
+                    "response_types_supported": ["code"],
+                    "subject_types_supported": ["public"],
+                    "id_token_signing_alg_values_supported": ["RS256"],
+                    "token_endpoint_auth_methods_supported": ["client_secret_basic"],
+                    "code_challenge_methods_supported": ["S256"],
+                }
+            elif request.url.path == "/jwks":
+                numbers = key.public_key().public_numbers()
+                payload = {
+                    "keys": [
+                        {
+                            "kty": "RSA",
+                            "kid": "synthetic-key",
+                            "alg": "RS256",
+                            "use": "sig",
+                            "n": b64(
+                                numbers.n.to_bytes(
+                                    (numbers.n.bit_length() + 7) // 8, "big"
+                                )
+                            ),
+                            "e": b64(numbers.e.to_bytes(3, "big")),
+                        }
+                    ]
+                }
+            elif request.url.path == "/oauth/token":
+                token_posts += 1
+                require(request.method == "POST")
+                require(
+                    request.headers.get("authorization")
+                    == "Basic "
+                    + base64.b64encode(
+                        (client_id + ":" + client_secret).encode()
+                    ).decode()
+                )
+                pairs = parse_qsl(request.content.decode("ascii"), strict_parsing=True)
+                form = dict(pairs)
+                require(
+                    len(pairs) == 4
+                    and set(form)
+                    == {"grant_type", "code", "redirect_uri", "code_verifier"}
+                )
+                require(
+                    form["grant_type"] == "authorization_code"
+                    and form["redirect_uri"] == origin + "/api/v1/auth/callback"
+                )
+                nonce, challenge, subject, email, wrong_claim = codes[form["code"]]
+                require(
+                    b64(hashlib.sha256(form["code_verifier"].encode()).digest())
+                    == challenge
+                )
+                claims = {
+                    "iss": issuer,
+                    "sub": subject,
+                    "aud": client_id,
+                    "iat": int(now.timestamp()),
+                    "exp": int(now.timestamp()) + 300,
+                    "nonce": "invalid-nonce" if wrong_claim else nonce,
+                    "email": email,
+                    "email_verified": True,
+                    claim_name: {
+                        "v": 1,
+                        "connection_id": "synthetic-connection",
+                        "connection_strategy": "auth0",
+                        "password_method_present": True,
+                    },
+                }
+                token = jwt.encode(
+                    claims, key, algorithm="RS256", headers={"kid": "synthetic-key"}
+                )
+                payload = {
+                    "access_token": "synthetic-access",
+                    "token_type": "Bearer",
+                    "id_token": token,
+                }
+            else:
+                raise FoundationVerificationError("bff_authentication_http_failed")
+            return httpx.Response(
+                200,
+                headers={
+                    "content-type": "application/json",
+                    "cache-control": "max-age=300",
+                },
+                stream=httpx.ByteStream(json.dumps(payload).encode()),
+            )
+
+        async def aclose(self) -> None:
+            nonlocal adapter_closed
+            require(active == 0 and not adapter_closed)
+            adapter_closed = True
+            await super().aclose()
+
+    configuration = BffAuthenticationHttpConfig(
+        "auth0",
+        origin,
+        OidcInitiationProviderConfiguration(
+            issuer, client_id, origin + "/api/v1/auth/callback", ("openid", "email")
+        ),
+        Auth0ProviderProfileConfiguration(
+            client_id, "synthetic-connection", "Synthetic-Database", claim_name
+        ),
+    )
+
+    @asynccontextmanager
+    async def resources() -> AsyncIterator[BffAuthenticationRuntime]:
+        try:
+            yield await build_bff_authentication_runtime(
+                configuration,
+                token_codec=ApplicationSessionTokenCodec(
+                    SessionHmacKeyring(
+                        active_key_id="g18b", active_key_bytes=secrets.token_bytes(32)
+                    )
+                ),
+                csrf_keyring=CsrfHmacKeyring(
+                    active_key_id="g18b", active_key_bytes=secrets.token_bytes(32)
+                ),
+                transaction_hmac_keyring=OidcTransactionHmacKeyring(
+                    active_bundle_key_id="g18b0001",
+                    active_handle_key_bytes=secrets.token_bytes(32),
+                    active_state_key_bytes=secrets.token_bytes(32),
+                    active_nonce_key_bytes=secrets.token_bytes(32),
+                ),
+                pkce_sealing_keyring=OidcPkceSealingKeyring(
+                    active_key_id="g18b", active_key_bytes=secrets.token_bytes(32)
+                ),
+                auth_mutation_hmac_keyring=AuthMutationHmacKeyring(
+                    current_key_id="g18b",
+                    current_key_bytes=secrets.token_bytes(32),
+                    current_effective_from=now - timedelta(days=1),
+                ),
+                pre_auth_uow_factory=pre_auth,
+                auth_uow_factory=auth,
+                authenticated_uow_factory=authenticated,
+                clock=lambda: now,
+                monotonic_clock=lambda: clock_tick,
+                uuid_factory=uuid4,
+                entropy_source=secrets.token_bytes,
+                endpoint_origin_policy=OidcEndpointOriginPolicy(frozenset({issuer})),
+                token_client_credential=OidcTokenClientCredential(
+                    client_id, client_secret
+                ),
+                transport=SyntheticProvider(),
+            )
+        finally:
+            require(active == 0 and adapter_closed)
+
+    def counts() -> tuple[int, int, int]:
+        with engine.connect() as connection:
+            attempts, users, sessions = (
+                int(connection.scalar(select(func.count()).select_from(row)) or 0)
+                for row in (OidcAuthorizationAttemptRow, UserRow, ApplicationSessionRow)
+            )
+        return attempts, users, sessions
+
+    async def run() -> None:
+        nonlocal clock_tick, fault, case_count
+        app = create_authentication_bff_app(configuration, runtime_factory=resources)
+        async with app.router.lifespan_context(app):
+            require(not units and protocol_loop is None)
+            async with httpx.AsyncClient(
+                transport=httpx.ASGITransport(app),
+                base_url=origin,
+                follow_redirects=False,
+            ) as client:
+
+                async def start(route: str = "sign-up") -> httpx.Response:
+                    nonlocal clock_tick
+                    clock_tick += 61.0
+                    response = await client.post(
+                        "/api/v1/auth/" + route, headers=mutation_headers, json={}
+                    )
+                    return response
+
+                def authorize(
+                    response: httpx.Response,
+                    subject: str,
+                    *,
+                    wrong: bool = False,
+                    email: str | None = None,
+                ) -> tuple[str, str]:
+                    require(response.status_code == 200)
+                    values = dict(
+                        parse_qsl(
+                            urlsplit(response.json()["data"]["authorization_url"]).query
+                        )
+                    )
+                    code = secrets.token_urlsafe(24)
+                    codes[code] = (
+                        values["nonce"],
+                        values["code_challenge"],
+                        subject,
+                        email or subject + "@example.invalid",
+                        wrong,
+                    )
+                    return urlencode(
+                        {"state": values["state"], "code": code, "iss": issuer}
+                    ), str(client.cookies[transaction_name])
+
+                async def callback(query: str, tx: str) -> httpx.Response:
+                    response = await client.get(
+                        "/api/v1/auth/callback?" + query,
+                        headers={**navigation, "Cookie": transaction_name + "=" + tx},
+                    )
+                    require(
+                        response.status_code == 303
+                        and response.headers.get("location") == "/"
+                        and response.content == b""
+                    )
+                    for name, value in (
+                        ("cache-control", "no-store"),
+                        ("pragma", "no-cache"),
+                        ("x-content-type-options", "nosniff"),
+                        ("referrer-policy", "no-referrer"),
+                    ):
+                        require(response.headers.get(name) == value)
+                    require("access-control-allow-origin" not in response.headers)
+                    return response
+
+                async def bootstrap() -> dict[str, Any]:
+                    response = await client.get(
+                        "/api/v1/session", headers=mutation_headers
+                    )
+                    require(response.status_code == 200)
+                    return cast(dict[str, Any], response.json()["data"])
+
+                require(counts() == (0, 0, 0))
+                query, tx = authorize(await start(), "http-owner-a")
+                first = await callback(query, tx)
+                require(
+                    len(first.headers.get_list("set-cookie")) == 2
+                    and counts() == (1, 1, 1)
+                )
+                require(
+                    (await bootstrap())["authenticated"] is True and token_posts == 1
+                )
+                owner_a_cookie = str(client.cookies[cookie_name])
+                case_count += 1
+                duplicate = await callback(query, tx)
+                require(
+                    len(duplicate.headers.get_list("set-cookie")) == 1
+                    and token_posts == 1
+                    and counts() == (1, 1, 1)
+                )
+                case_count += 1
+                query, tx = authorize(await start("sign-in"), "http-owner-a")
+                signed_in = await callback(query, tx)
+                require(
+                    len(signed_in.headers.get_list("set-cookie")) == 2
+                    and counts() == (2, 1, 2)
+                )
+                current = await bootstrap()
+                inventory = await client.get(
+                    "/api/v1/sessions", headers=mutation_headers
+                )
+                require(len(inventory.json()["data"]["sessions"]) == 2)
+                owner_a_ids = {
+                    item["session_id"] for item in inventory.json()["data"]["sessions"]
+                }
+                old = str(client.cookies[cookie_name])
+                rotation = await client.post(
+                    "/api/v1/session/rotate",
+                    headers={**mutation_headers, "X-GMI-CSRF": current["csrf_token"]},
+                    json={},
+                )
+                require(rotation.status_code == 200)
+                replacement = str(client.cookies[cookie_name])
+                require(replacement != old)
+                rejected = await client.get(
+                    "/api/v1/session",
+                    headers={**mutation_headers, "Cookie": cookie_name + "=" + old},
+                )
+                require(rejected.json()["data"]["authenticated"] is False)
+                client.cookies.set(
+                    cookie_name,
+                    replacement,
+                    domain="auth-app.example.invalid",
+                    path="/",
+                )
+                current = await bootstrap()
+                logged_out = await client.post(
+                    "/api/v1/auth/logout",
+                    headers={**mutation_headers, "X-GMI-CSRF": current["csrf_token"]},
+                    json={},
+                )
+                require(
+                    logged_out.status_code == 200
+                    and (await bootstrap())["authenticated"] is False
+                )
+                case_count += 1
+                query, tx = authorize(await start(), "http-owner-b")
+                await callback(query, tx)
+                inventory = await client.get(
+                    "/api/v1/sessions", headers=mutation_headers
+                )
+                owner_b_ids = {
+                    item["session_id"] for item in inventory.json()["data"]["sessions"]
+                }
+                require(
+                    len(owner_b_ids) == 1
+                    and owner_a_ids.isdisjoint(owner_b_ids)
+                    and counts()[1] == 2
+                )
+                client.cookies.set(
+                    cookie_name,
+                    owner_a_cookie,
+                    domain="auth-app.example.invalid",
+                    path="/",
+                )
+                require((await bootstrap())["authenticated"] is True)
+                case_count += 1
+                for route, subject, wrong, email in (
+                    ("sign-up", "wrong-claim", True, None),
+                    ("sign-in", "absent-binding", False, None),
+                    (
+                        "sign-up",
+                        "email-conflict",
+                        False,
+                        "http-owner-a@example.invalid",
+                    ),
+                ):
+                    before = counts()
+                    query, tx = authorize(
+                        await start(route), subject, wrong=wrong, email=email
+                    )
+                    response = await callback(query, tx)
+                    require(
+                        len(response.headers.get_list("set-cookie")) == 1
+                        and counts()[1:] == before[1:]
+                    )
+                    require(str(client.cookies[cookie_name]) == owner_a_cookie)
+                    case_count += 1
+                started = await start()
+                values = dict(
+                    parse_qsl(
+                        urlsplit(started.json()["data"]["authorization_url"]).query
+                    )
+                )
+                before_posts = token_posts
+                await callback(
+                    urlencode({"state": values["state"], "error": "access_denied"}),
+                    str(client.cookies[transaction_name]),
+                )
+                require(token_posts == before_posts)
+                case_count += 1
+
+                for action in (
+                    "create_oidc_authorization_attempt",
+                    "consume_oidc_authorization_attempt",
+                    "activate_verified_self_registered_account",
+                    "sign_in_existing_binding_and_issue_application_session",
+                ):
+                    for point in ("commit_before", "commit_after", "close"):
+                        before = counts()
+                        is_create = action == "create_oidc_authorization_attempt"
+                        is_consume = action == "consume_oidc_authorization_attempt"
+                        is_sign_in = (
+                            action
+                            == "sign_in_existing_binding_and_issue_application_session"
+                        )
+                        fault = (action, point) if is_create else None
+                        started = await start("sign-in" if is_sign_in else "sign-up")
+                        durable = point != "commit_before"
+                        if is_create:
+                            require(
+                                started.status_code == 503
+                                and "set-cookie" not in started.headers
+                            )
+                            require(
+                                counts()
+                                == (before[0] + int(durable), before[1], before[2])
+                            )
+                        else:
+                            query, tx = authorize(
+                                started,
+                                "http-owner-a"
+                                if is_sign_in
+                                else "fault-" + str(case_count),
+                            )
+                            fault = (action, point)
+                            posts = token_posts
+                            response = await callback(query, tx)
+                            require(len(response.headers.get_list("set-cookie")) == 1)
+                            require(token_posts == posts + int(not is_consume))
+                            extra = int(durable and not is_consume)
+                            require(
+                                counts()
+                                == (
+                                    before[0] + 1,
+                                    before[1] + (0 if is_sign_in else extra),
+                                    before[2] + extra,
+                                )
+                            )
+                        require(
+                            str(client.cookies[cookie_name]) == owner_a_cookie
+                            and active == 0
+                        )
+                        fault = None
+                        case_count += 1
+                for identifier in range(len(units)):
+                    sequence = [
+                        (event, thread)
+                        for serial, event, thread in events
+                        if serial == identifier
+                    ]
+                    require(sequence[0][0] == "enter" and sequence[-1][0] == "close")
+                    require(
+                        len({thread for _, thread in sequence}) == 1
+                        and sequence[0][1] != get_ident()
+                    )
+                    require(
+                        sum(event in ("commit", "rollback") for event, _ in sequence)
+                        >= 1
+                    )
+
+    def observed_rollback(connection: Connection) -> None:
+        del connection
+        thread = get_ident()
+        identifier = thread_units.get(thread)
+        if identifier is not None:
+            events.append((identifier, "rollback", thread))
+
+    observed_engines = (
+        runtime.authenticated_engine,
+        runtime.pre_auth_engine,
+        runtime.auth_engine,
+    )
+    for observed_engine in observed_engines:
+        sqlalchemy_event.listen(observed_engine, "rollback", observed_rollback)
+    try:
+        _cleanup_activation_state(engine)
+        _reset_registration_control(engine)
+        # Read-only UoWs roll back inside their close, below the public facade.
+        asyncio.run(run())
+        require(adapter_closed and active == 0)
+        return case_count
+    except FoundationVerificationError:
+        raise
+    except Exception:
+        raise FoundationVerificationError("bff_authentication_http_failed") from None
+    finally:
+        fault = None
+        for observed_engine in observed_engines:
+            sqlalchemy_event.remove(observed_engine, "rollback", observed_rollback)
+        _cleanup_activation_state(engine)
+
+
 def _validated_url() -> URL:
-    """Read only the explicit synthetic task connection setting."""
+    """Read the explicit task-owned synthetic PostgreSQL connection setting."""
     raw_database_url = os.environ.get("GMI_TEST_DATABASE_URL")
     if raw_database_url is None or not raw_database_url.strip():
         raise FoundationVerificationError("configuration_missing")
@@ -15954,6 +16599,7 @@ def run_foundation_verification() -> SafeVerificationSummary:
         )
         _verify_transaction_context(role_runtime)
         bff_http_fault_count = _verify_bff_session_http(engine, role_runtime)
+        bff_authentication_count = _verify_bff_authentication_http(engine, role_runtime)
         _verify_invitation_removal_lifecycle(
             engine,
             migration_engine,
@@ -16045,6 +16691,8 @@ def run_foundation_verification() -> SafeVerificationSummary:
             publication_negative_cases=publication_negative_count,
             bff_session_http="passed",
             bff_http_fault_cases=bff_http_fault_count,
+            bff_authentication_http="passed",
+            bff_authentication_cases=bff_authentication_count,
         )
     except FoundationVerificationError as original_error:
         cleanup_failed = False
@@ -16160,6 +16808,8 @@ def _summary_lines(summary: SafeVerificationSummary) -> tuple[str, ...]:
         f"publication negative cases: {summary.publication_negative_cases}",
         f"BFF session HTTP: {summary.bff_session_http}",
         f"BFF HTTP transaction fault cases: {summary.bff_http_fault_cases}",
+        f"BFF authentication HTTP: {summary.bff_authentication_http}",
+        f"BFF authentication cases: {summary.bff_authentication_cases}",
         f"column count: {summary.column_count}",
         f"index count: {summary.index_count}",
         f"policy count: {summary.policy_count}",

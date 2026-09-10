@@ -3653,4 +3653,17 @@ commits, tags and migrations are not renamed; G17AK corrections may retain
 G17AK.1. G17AK product scope, G17AH's sole 34-row/DA1–DA6 authority, G15 tiers,
 G16A data/recovery and real 6a/6b/W8/activation gates remain. No Project PG or
 Advanced reinstatement is scheduled. The full remaining-owner register and
-historical estimates are retained in G18A; no next slice is automatically started.
+historical estimates remain in the G18A authority; successor work needs approval.
+
+## Phase 6G-G18B OIDC and session HTTP composition relationship
+
+[Phase 6G-G18B](docs/phase_6g_g18b_oidc_http.md) composes accepted OIDC Runtime1-4,
+G17U and the G18A router in an explicit authentication-only BFF: enabled nine
+operations, disabled zero. It adds bounded initiation/callback, transaction and
+session Cookies, a compatible callback worker executor, owned resource drain and
+fixed local admission. Synthetic provider and task-owned PG evidence do not
+establish real Auth0/6a/6b/W8, React accounts, protected reports or deployment.
+Default filesystem 16/16, local legacy 30/30, session-only 0/6, 28 authentication
+exports and g17aj0013 remain. Supplied bounded G18A review is accepted; independent
+G18B closure/readiness review is pending. G17AH/G17AK, all nine remaining owners,
+tiers/gates/estimates and the prohibition on automatic successor work remain.

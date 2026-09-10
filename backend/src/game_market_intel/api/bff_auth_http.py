@@ -1,0 +1,446 @@
+"""Three bounded authentication HTTP routes over real Runtime 1 through 4."""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Callable
+from contextlib import AbstractAsyncContextManager
+from dataclasses import replace
+from functools import partial
+from typing import Literal
+from urllib.parse import urlencode
+
+from fastapi import APIRouter, Request
+from starlette.requests import ClientDisconnect
+from starlette.responses import Response
+
+from game_market_intel.api.bff_auth_admission import AuthAdmissionRejected
+from game_market_intel.api.bff_auth_models import (
+    MAX_QUERY_BYTES,
+    BffAuthenticationEnvelope,
+    BffAuthError,
+    BffAuthErrorCode,
+    BffAuthorizationStartedData,
+    callback_request,
+)
+from game_market_intel.api.bff_auth_runtime import (
+    CALLBACK_PATH,
+    BffAuthenticationRuntime,
+)
+from game_market_intel.api.bff_http_common import (
+    MAX_RESPONSE_BYTES,
+    SECURITY_HEADERS,
+    SESSION_COOKIE_NAME,
+    TRANSACTION_COOKIE_NAME,
+    RejectedRequest,
+    await_owned,
+    await_worker,
+    bounded_body,
+    clear_cookie,
+    content_length,
+    cookie_values,
+    raw_headers,
+    replacement_cookie,
+)
+from game_market_intel.api.bff_session_runtime import canonical_origin
+from game_market_intel.authentication.auth0_profile import (
+    adapt_auth0_authorization_request,
+)
+from game_market_intel.authentication.mutation_guard import http_origin_matches
+from game_market_intel.authentication.oidc_authorization import (
+    OidcAuthorizationAdaptationOutcome,
+    OidcAuthorizationAdaptationResult,
+)
+from game_market_intel.authentication.oidc_callback import (
+    OidcAuthorizationCodeCallbackRequest,
+    OidcCallbackOutcome,
+    OidcCallbackRequest,
+    OidcCallbackResult,
+)
+from game_market_intel.authentication.oidc_discovery import (
+    ValidatedOidcDiscoveryMetadata,
+)
+from game_market_intel.authentication.oidc_handoff import (
+    ApplicationSessionCredentialIntent,
+    OidcAuthenticationHandoffOutcome,
+    OidcAuthenticationHandoffRequest,
+    OidcAuthenticationHandoffResult,
+)
+from game_market_intel.authentication.oidc_initiation import (
+    OidcInitiationOutcome,
+    OidcInitiationRequest,
+    OidcInitiationResult,
+)
+from game_market_intel.authentication.oidc_provider import (
+    OidcDiscoveryPreflightResult,
+    OidcProtocolOutcome,
+)
+from game_market_intel.authentication.session_client_metadata import (
+    SafeBrowserClientMetadata,
+)
+
+AUTHENTICATION_OPERATIONS = (
+    ("POST", "/api/v1/auth/sign-up"),
+    ("POST", "/api/v1/auth/sign-in"),
+    ("GET", CALLBACK_PATH),
+)
+type BorrowAuthenticationRuntime = Callable[
+    [], AbstractAsyncContextManager[BffAuthenticationRuntime]
+]
+_ERROR = "Authentication response is unavailable."
+
+
+def _response(
+    data: BffAuthorizationStartedData | None = None,
+    *,
+    status: int = 200,
+    error: BffAuthErrorCode | None = None,
+    cookies: tuple[str, ...] = (),
+    redirect: bool = False,
+) -> Response:
+    if redirect:
+        body = b""
+    else:
+        envelope = BffAuthenticationEnvelope(
+            data=data, errors=() if error is None else (BffAuthError(code=error),)
+        )
+        body = json.dumps(
+            envelope.model_dump(mode="json"),
+            ensure_ascii=True,
+            allow_nan=False,
+            separators=(",", ":"),
+        ).encode("utf-8")
+    if len(body) > MAX_RESPONSE_BYTES or len(cookies) > 2:
+        raise ValueError(_ERROR)
+    headers = dict(SECURITY_HEADERS)
+    headers["Vary"] = "Cookie, Origin, Sec-Fetch-Site, Sec-Fetch-Mode, Sec-Fetch-Dest"
+    if redirect:
+        if status != 303:
+            raise ValueError(_ERROR)
+        headers["Location"] = "/"
+    encoded_cookies: list[tuple[bytes, bytes]] = []
+    for cookie in cookies:
+        if not cookie.isascii() or any(
+            ord(char) < 32 or ord(char) > 126 for char in cookie
+        ):
+            raise ValueError(_ERROR)
+        encoded_cookies.append((b"set-cookie", cookie.encode("ascii")))
+    response = Response(
+        body,
+        status_code=status,
+        headers=headers,
+        media_type=None if redirect else "application/json",
+    )
+    response.raw_headers.extend(encoded_cookies)
+    return response
+
+
+def safe_auth_error(
+    status: int, code: BffAuthErrorCode, *, clear_transaction: bool = False
+) -> Response:
+    # Independently assembled fallback never publishes an application credential.
+    headers = dict(SECURITY_HEADERS)
+    headers["Vary"] = "Cookie, Origin, Sec-Fetch-Site, Sec-Fetch-Mode, Sec-Fetch-Dest"
+    if clear_transaction:
+        headers["Set-Cookie"] = clear_cookie(TRANSACTION_COOKIE_NAME)
+    return Response(
+        BffAuthenticationEnvelope(
+            data=None, errors=(BffAuthError(code=code),)
+        ).model_dump_json(),
+        status_code=status,
+        media_type="application/json",
+        headers=headers,
+    )
+
+
+def _restart() -> Response:
+    headers = dict(SECURITY_HEADERS)
+    headers["Vary"] = "Cookie, Origin, Sec-Fetch-Site, Sec-Fetch-Mode, Sec-Fetch-Dest"
+    headers["Location"] = "/"
+    headers["Set-Cookie"] = clear_cookie(TRANSACTION_COOKIE_NAME)
+    return Response(status_code=303, headers=headers)
+
+
+def _target(
+    request: Request, origin: str, path: str
+) -> tuple[dict[bytes, str], list[bytes]]:
+    headers, cookies = raw_headers(request)
+    scope = request.scope
+    host = headers.get(b"host")
+    if (
+        scope.get("scheme") != "https"
+        or scope.get("root_path", "")
+        or scope.get("path") != path
+        or scope.get("raw_path", path.encode("ascii")) != path.encode("ascii")
+        or host is None
+        or not http_origin_matches(
+            origin, origin="https://" + host, referer=None, sec_fetch_site="same-origin"
+        )
+    ):
+        raise RejectedRequest()
+    return headers, cookies
+
+
+def _validated_metadata(
+    value: OidcDiscoveryPreflightResult, runtime: BffAuthenticationRuntime
+) -> ValidatedOidcDiscoveryMetadata:
+    config = runtime.config.provider_configuration
+    assert config is not None
+    if type(value) is not OidcDiscoveryPreflightResult:
+        raise ValueError(_ERROR)
+    result = replace(value)
+    if (
+        result.outcome is not OidcProtocolOutcome.AVAILABLE
+        or type(result.metadata) is not ValidatedOidcDiscoveryMetadata
+    ):
+        raise ValueError(_ERROR)
+    metadata = replace(result.metadata)
+    if metadata.issuer != config.provider_issuer:
+        raise ValueError(_ERROR)
+    for uri in (
+        metadata.issuer,
+        metadata.authorization_endpoint,
+        metadata.token_endpoint,
+        metadata.jwks_uri,
+    ):
+        runtime.endpoint_origin_policy._validate_uri(uri, allow_query=False)
+        if any(char in uri for char in "?#"):
+            raise ValueError(_ERROR)
+    return metadata
+
+
+async def _initiate(
+    runtime: BffAuthenticationRuntime, intent: Literal["sign_in", "sign_up"]
+) -> Response:
+    with runtime.admission.admit("initiation"):
+        metadata = _validated_metadata(
+            await runtime.provider_adapter.preflight_authorization(), runtime
+        )
+        request = OidcInitiationRequest(
+            intent, "research", runtime.session.correlation_id()
+        )
+        result = await await_worker(partial(runtime.initiation.initiate, request))
+        if type(result) is not OidcInitiationResult:
+            raise ValueError(_ERROR)
+        result = replace(result)
+        if result.outcome is not OidcInitiationOutcome.STARTED:
+            raise ValueError(_ERROR)
+        authorization = result.authorization_request_intent
+        transaction = result.transaction_cookie_intent
+        assert authorization is not None and transaction is not None
+        generic = runtime.provider_adapter.adapt_authorization(
+            metadata=metadata, initiation_intent=authorization
+        )
+        profile = runtime.config.profile
+        assert profile is not None
+        decorated = adapt_auth0_authorization_request(
+            profile=profile, generic_result=generic, initiation_intent=authorization
+        )
+        if type(decorated) is not OidcAuthorizationAdaptationResult:
+            raise ValueError(_ERROR)
+        decorated = replace(decorated)
+        if decorated.outcome is not OidcAuthorizationAdaptationOutcome.AVAILABLE:
+            raise ValueError(_ERROR)
+        redirect = decorated.redirect_intent
+        assert redirect is not None
+        redirect = replace(redirect)
+        if redirect.authorization_endpoint != metadata.authorization_endpoint:
+            raise ValueError(_ERROR)
+        url = (
+            redirect.authorization_endpoint
+            + "?"
+            + urlencode(redirect.parameters, encoding="utf-8", errors="strict")
+        )
+        data = BffAuthorizationStartedData(authorization_url=url)
+        transaction = replace(transaction)
+        cookie = replacement_cookie(
+            TRANSACTION_COOKIE_NAME,
+            transaction.cookie_value,
+            transaction.expires_at,
+            runtime.session.completed_at(),
+        )
+        return _response(data, cookies=(cookie,))
+
+
+async def _callback(
+    runtime: BffAuthenticationRuntime, request: OidcCallbackRequest
+) -> Response:
+    with runtime.admission.admit("callback"):
+        result = await runtime.callback.complete_callback(request)
+        if type(result) is not OidcCallbackResult:
+            return _restart()
+        result = replace(result)
+        if (
+            result.outcome is not OidcCallbackOutcome.HANDOFF_READY
+            or type(request) is not OidcAuthorizationCodeCallbackRequest
+        ):
+            return _restart()
+        material = result.handoff_material
+        assert material is not None
+        material = replace(material, identity=replace(material.identity))
+        if material.return_destination != "research":
+            return _restart()
+        completed = await await_worker(
+            partial(
+                runtime.handoff.complete_handoff,
+                OidcAuthenticationHandoffRequest(
+                    material, SafeBrowserClientMetadata(None, None)
+                ),
+            )
+        )
+        if type(completed) is not OidcAuthenticationHandoffResult:
+            return _restart()
+        completed = replace(completed)
+        credential = completed.session_credential_intent
+        if (
+            completed.outcome is not OidcAuthenticationHandoffOutcome.SESSION_READY
+            or completed.return_destination != "research"
+            or type(credential) is not ApplicationSessionCredentialIntent
+        ):
+            return _restart()
+        credential = replace(credential)
+        cookie = replacement_cookie(
+            SESSION_COOKIE_NAME,
+            credential.session_cookie_value,
+            credential.absolute_expires_at,
+            runtime.session.completed_at(),
+        )
+        return _response(
+            status=303,
+            redirect=True,
+            cookies=(clear_cookie(TRANSACTION_COOKIE_NAME), cookie),
+        )
+
+
+def build_bff_authentication_router(
+    *, expected_origin: str, borrow_runtime: BorrowAuthenticationRuntime
+) -> APIRouter:
+    if not canonical_origin(expected_origin) or not callable(borrow_runtime):
+        raise ValueError(_ERROR)
+    router = APIRouter(redirect_slashes=False)
+
+    def initiation_handler(
+        intent: Literal["sign_in", "sign_up"], path: str
+    ) -> Callable[[Request], object]:
+        async def handle(request: Request) -> Response:
+            try:
+                async with borrow_runtime() as runtime:
+                    runtime.require_available()
+                    if runtime.config.expected_origin != expected_origin:
+                        raise ValueError(_ERROR)
+                    headers, cookies = _target(request, expected_origin, path)
+                    if (
+                        request.scope.get("query_string", b"")
+                        or headers.get(b"content-type", "").lower()
+                        != "application/json"
+                    ):
+                        raise RejectedRequest()
+                    cookie_values(
+                        cookies,
+                        str(request.scope.get("http_version", "1.1")),
+                        names=(SESSION_COOKIE_NAME, TRANSACTION_COOKIE_NAME),
+                    )
+                    if not http_origin_matches(
+                        expected_origin,
+                        origin=headers.get(b"origin"),
+                        referer=headers.get(b"referer"),
+                        sec_fetch_site=headers.get(b"sec-fetch-site"),
+                    ):
+                        raise RejectedRequest(403)
+                    await bounded_body(request, content_length(headers), mutation=True)
+                    return await await_owned(lambda: _initiate(runtime, intent))
+            except RejectedRequest as error:
+                return safe_auth_error(
+                    error.status,
+                    "forbidden" if error.status == 403 else "invalid_request",
+                )
+            except AuthAdmissionRejected as error:
+                return safe_auth_error(
+                    error.status,
+                    "rate_limited" if error.status == 429 else "service_unavailable",
+                )
+            except ClientDisconnect:
+                return safe_auth_error(400, "invalid_request")
+            except Exception:
+                return safe_auth_error(503, "service_unavailable")
+
+        return handle
+
+    async def callback_handler(request: Request) -> Response:
+        owned_target = False
+        try:
+            async with borrow_runtime() as runtime:
+                runtime.require_available()
+                if runtime.config.expected_origin != expected_origin:
+                    raise ValueError(_ERROR)
+                headers, cookies = _target(request, expected_origin, CALLBACK_PATH)
+                owned_target = True
+                length = content_length(headers)
+                if (
+                    b"content-type" in headers
+                    or length not in (None, 0)
+                    or headers.get(b"sec-fetch-mode") != "navigate"
+                    or headers.get(b"sec-fetch-dest") != "document"
+                    or headers.get(b"sec-fetch-site")
+                    not in ("same-origin", "same-site", "cross-site", "none")
+                ):
+                    raise RejectedRequest()
+                selected = cookie_values(
+                    cookies,
+                    str(request.scope.get("http_version", "1.1")),
+                    names=(SESSION_COOKIE_NAME, TRANSACTION_COOKIE_NAME),
+                )
+                query = request.scope.get("query_string", b"")
+                if len(query) > MAX_QUERY_BYTES:
+                    raise RejectedRequest(413)
+                await bounded_body(request, length, mutation=False)
+                provider = runtime.config.provider_configuration
+                assert provider is not None
+                value = callback_request(
+                    query,
+                    transaction_cookie=selected.get(TRANSACTION_COOKIE_NAME),
+                    issuer=provider.provider_issuer,
+                    correlation_id=runtime.session.correlation_id(),
+                )
+                return await await_owned(lambda: _callback(runtime, value))
+        except AuthAdmissionRejected as error:
+            return safe_auth_error(
+                error.status,
+                "rate_limited" if error.status == 429 else "service_unavailable",
+                clear_transaction=owned_target,
+            )
+        except RejectedRequest as error:
+            if owned_target:
+                return _restart()
+            return safe_auth_error(error.status, "invalid_request")
+        except ClientDisconnect:
+            return (
+                _restart() if owned_target else safe_auth_error(400, "invalid_request")
+            )
+        except Exception:
+            return (
+                _restart()
+                if owned_target
+                else safe_auth_error(503, "service_unavailable")
+            )
+
+    initiation_routes: tuple[tuple[Literal["sign_up", "sign_in"], str], ...] = (
+        ("sign_up", AUTHENTICATION_OPERATIONS[0][1]),
+        ("sign_in", AUTHENTICATION_OPERATIONS[1][1]),
+    )
+    for intent, path in initiation_routes:
+        router.add_api_route(
+            path,
+            initiation_handler(intent, path),
+            methods=["POST"],
+            response_model=None,
+            name=intent,
+        )
+    router.add_api_route(
+        CALLBACK_PATH,
+        callback_handler,
+        methods=["GET"],
+        response_model=None,
+        name="callback",
+    )
+    return router

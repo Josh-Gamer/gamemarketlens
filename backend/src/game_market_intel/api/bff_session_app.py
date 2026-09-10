@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import asyncio
 from collections.abc import AsyncIterator, Callable
 from contextlib import AbstractAsyncContextManager, asynccontextmanager
 
@@ -11,6 +10,7 @@ from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException
 from starlette.responses import Response
 
+from game_market_intel.api.bff_http_resources import BffHttpResources
 from game_market_intel.api.bff_session_http import (
     build_bff_session_router,
     safe_error_response,
@@ -26,41 +26,8 @@ type BffSessionResourceFactory = Callable[
 ]
 
 
-class _SessionResources:
-    def __init__(self) -> None:
-        self.runtime: BffSessionRuntime | None = None
-        self.active = 0
-        self.drained = asyncio.Event()
-        self.drained.set()
-
-    @asynccontextmanager
-    async def borrow(self) -> AsyncIterator[BffSessionRuntime]:
-        runtime = self.runtime
-        if runtime is None:
-            raise RuntimeError("BFF session runtime is unavailable.")
-        self.active += 1
-        self.drained.clear()
-        try:
-            yield runtime
-        finally:
-            self.active -= 1
-            if self.active == 0:
-                self.drained.set()
-
-    async def quiesce(self) -> None:
-        self.runtime = None
-        task = asyncio.create_task(self.drained.wait())
-        cancelled = False
-        while True:
-            try:
-                await asyncio.shield(task)
-                break
-            except asyncio.CancelledError:
-                if task.cancelled():
-                    raise
-                cancelled = True
-        if cancelled:
-            raise asyncio.CancelledError()
+class _SessionResources(BffHttpResources[BffSessionRuntime]):
+    pass
 
 
 def create_session_bff_app(

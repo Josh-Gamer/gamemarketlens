@@ -667,4 +667,35 @@ Database head/inventory remain g17aj0013 and 13/8/107/36/32/14. This component
 does not protect the existing report API. OIDC HTTP, account UI, full report
 owner binding, resource configuration, abuse/readiness, migration, real browser
 6b and hosted activation remain separately approved work. Never present a
-session-router mount beside anonymous report/history routes as secure hosting.
+session router alongside anonymous report/history routes as secure hosting.
+
+## G18B explicit authentication-only HTTP component
+
+[Phase 6G-G18B](../docs/phase_6g_g18b_oidc_http.md) provides the opt-in
+`api.bff_auth_app.create_authentication_bff_app` factory. Its default disabled
+configuration constructs no authentication resources and exposes zero routes.
+Enabled configuration requires an explicit async resource factory using
+`api.bff_auth_runtime.build_bff_authentication_runtime` on the owning loop, with
+validated origin/provider/profile, explicit keys, clocks, three UoW families,
+endpoint policy, client credential and optional httpx transport. Missing enabled
+configuration fails startup; there is no environment-secret loader or ready-made
+production launcher.
+
+POST /api/v1/auth/sign-up and sign-in accept same-origin strict empty JSON and
+return a bounded authorization URL plus transaction Cookie. GET callback accepts
+bounded top-level navigation input, executes real Runtime3/4 and returns only
+303 Location: /, clearing tx and setting s1 only after successful durable handoff.
+The existing six session routes are reused directly: enabled total nine, with no
+new health/report/legacy/debug endpoints or default-app import. Owned workers
+keep complete DB transactions off the provider event loop; shutdown drains work,
+closes the adapter, then releases external resources. Fixed local budgets are
+ten initiations and sixty callbacks per rolling minute, four shared in flight.
+
+The real-PG/synthetic-provider matrix is part of the existing canonical verifier.
+It proves HTTP-issued session bootstrap and session operations, not native browser
+SameSite/HttpOnly, real Auth0/6a/6b/W8 or hosted readiness. Future React must use
+top-level navigation after the same-origin initiation POST. Deployment must
+exclude sensitive callback/authorization URLs from upstream access logs. Default
+product remains filesystem-backed 16/16 and reports remain unprotected by this
+explicit component. See the phase authority for full acceptance/failures, byte
+binding, limitations and all nine remaining owners.

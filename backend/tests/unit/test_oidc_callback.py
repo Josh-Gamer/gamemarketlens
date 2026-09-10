@@ -1241,14 +1241,19 @@ def test_static_privacy_async_and_package_boundaries() -> None:
         "OidcTransactionBoundIdentity",
         "OidcCallbackHandoffMaterial",
         "OidcCallbackResult",
+        "OidcCallbackSyncExecutor",
         "OidcCallbackOrchestrationService",
     ]
     await_nodes = [node for node in ast.walk(tree) if isinstance(node, ast.Await)]
-    assert len(await_nodes) == 1
-    awaited = await_nodes[0].value
-    assert isinstance(awaited, ast.Call)
-    assert isinstance(awaited.func, ast.Attribute)
-    assert awaited.func.attr == "exchange_authorization_code"
+    assert len(await_nodes) == 7
+    awaited_names = []
+    for node in await_nodes:
+        awaited = node.value
+        assert isinstance(awaited, ast.Call)
+        assert isinstance(awaited.func, ast.Attribute)
+        awaited_names.append(awaited.func.attr)
+    assert sorted(awaited_names) == ["exchange_authorization_code"] + ["run"] * 6
+    assert "OidcCallbackSyncExecutor" not in authentication.__all__
     imported_roots = {
         node.module.split(".")[0]
         for node in tree.body

@@ -9,7 +9,8 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from enum import Enum
-from typing import Literal, cast
+from functools import partial
+from typing import Literal, Protocol, cast
 from uuid import UUID
 
 from game_market_intel.authentication.oidc_initiation import (
@@ -422,12 +423,24 @@ def _exchange_failure_category(
     return "provider_unavailable"
 
 
+class OidcCallbackSyncExecutor(Protocol):
+    """Execute one complete synchronous callback step without exposing its data."""
+
+    async def run[T](self, operation: Callable[[], T]) -> T: ...
+
+
+class _InlineCallbackExecutor:
+    async def run[T](self, operation: Callable[[], T]) -> T:
+        return operation()
+
+
 class OidcCallbackOrchestrationService:
     """Consume one OIDC attempt and produce a private Runtime-4 handoff."""
 
     __slots__ = (
         "_auth_uow_factory",
         "_client_identity",
+        "_executor",
         "_pkce_sealing_keyring",
         "_provider_adapter",
         "_provider_issuer",
@@ -445,6 +458,7 @@ class OidcCallbackOrchestrationService:
         provider_adapter: OidcProviderProtocolAdapter,
         wall_clock: Callable[[], datetime],
         uuid_factory: Callable[[], UUID],
+        executor: OidcCallbackSyncExecutor | None = None,
     ) -> None:
         if (
             type(transaction_hmac_keyring) is not OidcTransactionHmacKeyring
@@ -453,6 +467,10 @@ class OidcCallbackOrchestrationService:
             or type(provider_adapter) is not OidcProviderProtocolAdapter
             or not _valid_sync_callable(wall_clock)
             or not _valid_sync_callable(uuid_factory)
+            or (
+                executor is not None
+                and not inspect.iscoroutinefunction(getattr(executor, "run", None))
+            )
         ):
             raise ValueError(_DEPENDENCY_ERROR)
         provider_configuration = provider_adapter._provider_configuration
@@ -473,6 +491,7 @@ class OidcCallbackOrchestrationService:
         self._transaction_hmac_keyring = transaction_hmac_keyring
         self._pkce_sealing_keyring = pkce_sealing_keyring
         self._auth_uow_factory = auth_uow_factory
+        self._executor = _InlineCallbackExecutor() if executor is None else executor
         self._provider_adapter = provider_adapter
         self._wall_clock = wall_clock
         self._uuid_factory = uuid_factory
@@ -633,7 +652,9 @@ class OidcCallbackOrchestrationService:
     ) -> OidcCallbackResult:
         _validate_callback_request(request)
         try:
-            consumed_state = self._consume_callback(request)
+            consumed_state = await self._executor.run(
+                partial(self._consume_callback, request)
+            )
         except Exception:
             return _restart_result()
         if consumed_state is None:
@@ -641,10 +662,13 @@ class OidcCallbackOrchestrationService:
         material, transaction_bundle = consumed_state
 
         if type(request) is OidcProviderErrorCallbackRequest:
-            self._record_terminal_failure(
-                material=material,
-                failure_category=_provider_error_category(request.provider_error),
-                correlation_id=request.correlation_id,
+            await self._executor.run(
+                partial(
+                    self._record_terminal_failure,
+                    material=material,
+                    failure_category=_provider_error_category(request.provider_error),
+                    correlation_id=request.correlation_id,
+                )
             )
             return _restart_result()
 
@@ -672,10 +696,13 @@ class OidcCallbackOrchestrationService:
                 pkce_verifier=canonical_verifier,
             )
         except Exception:
-            self._record_terminal_failure(
-                material=material,
-                failure_category="sealed_verifier_unavailable",
-                correlation_id=request.correlation_id,
+            await self._executor.run(
+                partial(
+                    self._record_terminal_failure,
+                    material=material,
+                    failure_category="sealed_verifier_unavailable",
+                    correlation_id=request.correlation_id,
+                )
             )
             return _restart_result()
 
@@ -684,19 +711,25 @@ class OidcCallbackOrchestrationService:
                 exchange_request
             )
         except Exception:
-            self._record_terminal_failure(
-                material=material,
-                failure_category="provider_unavailable",
-                correlation_id=request.correlation_id,
+            await self._executor.run(
+                partial(
+                    self._record_terminal_failure,
+                    material=material,
+                    failure_category="provider_unavailable",
+                    correlation_id=request.correlation_id,
+                )
             )
             return _restart_result()
 
         failure_category = _exchange_failure_category(exchange_result)
         if failure_category is not None:
-            self._record_terminal_failure(
-                material=material,
-                failure_category=failure_category,
-                correlation_id=request.correlation_id,
+            await self._executor.run(
+                partial(
+                    self._record_terminal_failure,
+                    material=material,
+                    failure_category=failure_category,
+                    correlation_id=request.correlation_id,
+                )
             )
             return _restart_result()
 
@@ -740,9 +773,12 @@ class OidcCallbackOrchestrationService:
                 handoff,
             )
         except Exception:
-            self._record_terminal_failure(
-                material=material,
-                failure_category="token_validation_failed",
-                correlation_id=request.correlation_id,
+            await self._executor.run(
+                partial(
+                    self._record_terminal_failure,
+                    material=material,
+                    failure_category="token_validation_failed",
+                    correlation_id=request.correlation_id,
+                )
             )
             return _restart_result()

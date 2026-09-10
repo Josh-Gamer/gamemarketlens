@@ -3195,4 +3195,40 @@ ownership, pre-session abuse/readiness, React accounts and protection of every
 report operation remain incomplete. Full composition must close anonymous
 report and global filesystem-history bypasses. G17AK remains product authority;
 G17AH remains the sole 34-row disposition and deployment-acceptance authority.
-No production admission, Project PG or Advanced reinstatement follows.
+This predecessor grants no production admission or Project/Advanced reinstatement.
+
+## G18B OIDC authentication and unified session HTTP
+
+[G18B](phase_6g_g18b_oidc_http.md) composes actual OIDC Runtime1-4 and G17U with
+the existing G18A router in one explicit factory. Its three new auth routes plus
+six session routes are nine enabled operations, zero disabled; ordinary 16/16,
+legacy 30/30 and session-only 0/6 remain independent. No default import, report
+mount, new root export or database object is introduced.
+
+Initiation validates bounded raw HTTP and same-origin empty JSON, admits local
+work, preflights provider metadata, then executes one full initiation UoW in a
+worker. Its unchanged intent passes through generic and Auth0 A1 adaptation once,
+then publishes a bounded URL and the existing eight-minute transaction Cookie.
+Callback uses navigation metadata, independent tx/state and strict single-decode
+query validation; it retains PKCE/nonce/issuer/audience/signature/time/verified-email/
+C1. The optional direct-module callback executor runs whole consume/failure UoWs
+in workers while provider async operations remain on their original loop. The
+inline default keeps old callers compatible. Exact HANDOFF_READY then permits one
+worker Runtime4 call; definite SESSION_READY publishes s1 with a separate tx-clear
+Set-Cookie and empty fixed 303 /. Failure preserves the existing session and never
+replays a token exchange or committed mutation.
+
+Common helpers own bounded headers/Cookies/body, secure Cookie projection and
+owned waits. A single borrow/drain coordinator first rejects new work, drains all
+owned tasks/transactions, closes provider/cache/client, then lets the external
+context close Engines. Cancellation does not abandon dispatched work. Ten combined
+initiations and sixty callbacks per rolling minute share four immediate-admission
+slots; clocks fail closed and no identity/IP state is retained. Provider outage
+and auth buckets do not affect existing session routes. Cross-instance abuse,
+real server/proxy log suppression and browser/provider acceptance remain separate.
+
+Default report ownership/PG wiring, React accounts, migration/lifecycle, real
+Auth0/email, 6a/6b/W8 and hosting/recovery remain unimplemented here. The current
+catalog remains g17aj0013 with 13 revisions/8 tables/107 columns/36 indexes/
+32 policies/14 functions. The phase authority retains every owner, gate, tier and
+historical pre-contraction estimate; independent G18B review is pending.
