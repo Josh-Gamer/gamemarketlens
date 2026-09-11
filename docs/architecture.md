@@ -3317,8 +3317,9 @@ old local/browser callers. Observed cancellation stops future phases and drains
 started workers or dispatched commit/close before guards/resources release.
 One receive owner watches disconnect after body completion. Shutdown quiesces
 the existing shared borrow counter, drains all routers, exits research resources,
-then auth/client and external Engines. Request-local Steam eligibility is
-discarded and cannot be reused for another user/request or browser continuation.
+then auth/client and external Engines. In G18D research-only mode, request-local
+Steam eligibility is discarded. G18E below adds explicit owner/session-bound
+retention after an actual direct age-gate and completion authorization.
 
 Closed generation responses separate the valid current report from confirmed
 history capture. Only saved supplies a detail path after committed=True and
@@ -3331,10 +3332,72 @@ send failure cannot establish rollback or guarantee delivery of a replacement.
 The HTTP 16 MiB envelope does not enlarge original source/model/public-result,
 1 MiB artifact or 262144-byte PG projection limits.
 
-This composes five direct families with synthetic source/provider acceptance and
-task-owned PG. Two browser-assisted families, all exact-scope regeneration and
-then React account/research/history composition remain selected v1.0 work,
-followed by migration/lifecycle/data closure. No anonymous FS shortcut, Project
-PG reinstatement, real provider, hosting or production activation follows.
-Independent G18D closure/readiness review and all nine remaining owners/gates
-remain as recorded in the phase authority.
+G18D composed five direct families with synthetic source/provider acceptance
+and task-owned PG. Its supplied bounded source/contract and delivery Pass is
+recorded by G18E. React account/research/history composition, migration/lifecycle/
+data closure, actual providers, hosting and activation remain separately gated.
+
+## G18E protected browser continuation and same-scope regeneration
+
+[Phase 6G-G18E](phase_6g_g18e_owned_browser_regeneration.md) adds six POSTs to the
+same explicit report BFF through continuation_runtime_factory. It receives the
+actual direct runtime and borrows the same history/auth graph, clients, owned
+executor and generation admission. Composition is independently 0/13, 0/19 or
+0/25; default filesystem 16/16, legacy 30/30, session 0/6 and auth 0/9 remain.
+There is no new schema, migration, role, grant, repository, health capability,
+parallel application or production launcher.
+
+OwnedReportContinuationRegistry wraps the unchanged Steam and regeneration
+coordinators. Trusted user UUID plus application-session UUID, initial versus
+regeneration purpose, Store versus feedback capability and complete research
+composite bind every flow. Parent-backed flows additionally retain only the
+validated private metadata-v2 descriptor and exact scope digest. Wrong bindings
+are rejected before any lower token operation; replay, unknown and stale state
+have a uniform safe response. The bounded list is the only retained index:
+32 active and 128 total records, including terminal replay and reserved pairing
+slots. In-flight claims survive expiration until worker/commit settlement.
+Monotonic and UTC faults latch closed. No persistence or distributed-state
+assumption follows; restart invalidates controls.
+
+The real direct Steam failure supplies initial eligibility; fabricated source
+errors and successful requests cannot mint grants. Eligibility remains 300
+seconds. Pairing and regeneration intent remain 600 seconds under their original
+coordinators. Saved browser-parent regeneration intentionally uses accepted
+server-owned browser scope and does not claim new direct age-gate evidence.
+HTML/URL/token/composite validation and capsule parsing remain original owners;
+the BFF retains no raw HTML, reviews, session credentials or full report.
+
+Six routes reuse strict bounded HTTP/session/CSRF/completion and publication
+helpers extracted from G18D. Control uses 65536 bytes, submit 262144 outer bytes;
+begin/cancel keep the smaller limit. Inner HTML/URL limits and depth/time/node
+budgets remain fixed. Control admission is 60/minute with four slots; all report
+execution shares generation 10/minute with one slot. Auth/history remain usable
+while a pairing waits or a model worker runs.
+
+Intent creation reads the owned parent without acquiring sources or model work.
+Five direct and two browser-assisted execution paths reconstruct only the stored
+scope through original builders and services. Each child uses rerun_same_scope,
+unchanged descriptor/scope, immutable root/parent/generation and no refinement
+note. Parent checks occur at claim/completion and finally in G17AJ's locked
+publication transaction; deletion/retention races cannot recreate the parent or
+publish a partial child. Parent/root retirement does not invalidate legal child
+artifacts.
+
+Each real source/model phase runs outside auth/report transactions. Cancellation
+keeps the claim, generation slot and borrowed resources until workers or a
+dispatched commit/close settle. No known cancellation starts a later save.
+Terminal flows cannot be reopened after parser/provider/parent/DB/response
+failure. The five original capture outcomes retain their durability meanings;
+a child lineage conflict is a separate unavailable continuation. A durable
+commit followed by assembly/send failure is not rolled back, retried or
+reconciled automatically. Single execution is bounded to a claimed in-process
+flow, not global HTTP/network exactly-once delivery.
+
+Shutdown quiesces the shared borrow counter, drains all work, clears continuation
+state and exits continuation/direct/auth resources before caller-owned Engines.
+The canonical verifier exercises real HTTP identity and report pipelines with
+synthetic providers plus task PG, seven-family parent/child byte parity, isolation,
+parent races and durability. Independent G18E closure/readiness remains pending.
+React account/session epochs, real browser bridge/6b, process-routing/restart
+strategy, filesystem cutover, lifecycle/migration, W8 and production activation
+remain in the complete nine-owner register, tiers and Gates1-6.

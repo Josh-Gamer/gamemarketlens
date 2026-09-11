@@ -32,6 +32,19 @@ follow-ons, not Post-v1.0. Supplied bounded G18C review is recorded; independent
 G18D closure/readiness review is pending. G17AK/G17AH, all nine remaining owners,
 tiers/gates/estimates and all contributor/security/delivery rules remain.
 
+[Phase 6G-G18E](docs/phase_6g_g18e_owned_browser_regeneration.md) subsequently
+composes owner/session-bound initial Steam browser continuations and all seven
+metadata-v2 exact-scope regeneration families in the same explicit report BFF:
+0/13 without research, 0/19 without continuation, 0/25 with both factories.
+Original coordinators, TTLs, source/report pipelines and G17AJ publication remain
+authoritative; bounded process memory, single-use claims, completion identity
+and parent checks preserve the synthetic/task-PG scope. The supplied bounded
+G18D source/contract and delivery Pass is recorded; independent G18E closure/
+readiness review is pending. Default filesystem 16/16, legacy 30/30, session 0/6,
+auth 0/9, all database objects, G17AK/G17AH and all nine owners/tiers/gates/
+historical estimates remain. React, real browser/6b, migration/lifecycle, actual
+providers/W8 and production activation require separate approval and acceptance.
+
 [Phase 6G-G0](docs/game_name_to_automatic_research_report_north_star_rebaseline_planning.md)
 is the predecessor planning authority for the automatic evidence-backed report
 path, LLM-assisted bounded fact extraction and synthesis, generalized evidence,

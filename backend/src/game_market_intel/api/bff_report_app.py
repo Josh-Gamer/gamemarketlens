@@ -20,6 +20,12 @@ from game_market_intel.api.bff_direct_research_http import build_direct_research
 from game_market_intel.api.bff_direct_research_runtime import BffDirectResearchRuntime
 from game_market_intel.api.bff_http_common import await_owned
 from game_market_intel.api.bff_http_resources import BffHttpResources
+from game_market_intel.api.bff_report_continuation_http import (
+    build_report_continuation_router,
+)
+from game_market_intel.api.bff_report_continuation_runtime import (
+    BffReportContinuationRuntime,
+)
 from game_market_intel.api.bff_report_history_http import (
     build_report_history_router,
     safe_report_error,
@@ -34,6 +40,10 @@ type BffReportResourceFactory = Callable[
 type BffResearchResourceFactory = Callable[
     [BffReportHistoryRuntime], AbstractAsyncContextManager[BffDirectResearchRuntime]
 ]
+type BffContinuationResourceFactory = Callable[
+    [BffDirectResearchRuntime],
+    AbstractAsyncContextManager[BffReportContinuationRuntime],
+]
 
 
 def create_report_bff_app(
@@ -41,17 +51,37 @@ def create_report_bff_app(
     *,
     runtime_factory: BffReportResourceFactory | None = None,
     research_runtime_factory: BffResearchResourceFactory | None = None,
+    continuation_runtime_factory: BffContinuationResourceFactory | None = None,
 ) -> FastAPI:
     selected = BffAuthenticationHttpConfig() if config is None else config
     if type(selected) is not BffAuthenticationHttpConfig:
         raise ValueError("BFF report configuration is invalid.")
     selected = replace(selected)
+    if (
+        selected.mode != "disabled"
+        and continuation_runtime_factory is not None
+        and research_runtime_factory is None
+    ):
+        raise ValueError("Continuation requires the direct research factory.")
     resources = (
         BffHttpResources[BffReportHistoryRuntime]()
         if selected.mode == "auth0"
         else None
     )
     direct_runtime: BffDirectResearchRuntime | None = None
+    continuation_runtime: BffReportContinuationRuntime | None = None
+
+    @asynccontextmanager
+    async def borrow_continuation() -> AsyncIterator[BffReportContinuationRuntime]:
+        async with borrow_research() as direct:
+            continuation = continuation_runtime
+            if (
+                type(continuation) is not BffReportContinuationRuntime
+                or continuation.direct is not direct
+            ):
+                raise RuntimeError("Continuation resource ownership is invalid.")
+            continuation.require_available()
+            yield continuation
 
     @asynccontextmanager
     async def borrow_research() -> AsyncIterator[BffDirectResearchRuntime]:
@@ -82,7 +112,7 @@ def create_report_bff_app(
 
     @asynccontextmanager
     async def lifespan(application: FastAPI) -> AsyncIterator[None]:
-        nonlocal direct_runtime
+        nonlocal direct_runtime, continuation_runtime
         del application
         if selected.mode == "disabled":
             yield
@@ -113,6 +143,23 @@ def create_report_bff_app(
                             raise RuntimeError("BFF research ownership is invalid.")
                         direct.require_available()
                         direct_runtime = direct
+                        if continuation_runtime_factory is not None:
+                            if not callable(continuation_runtime_factory):
+                                raise ValueError(
+                                    "Missing continuation resource factory."
+                                )
+                            continuation = await research_resources.enter_async_context(
+                                continuation_runtime_factory(direct)
+                            )
+                            if (
+                                type(continuation) is not BffReportContinuationRuntime
+                                or continuation.direct is not direct
+                            ):
+                                raise RuntimeError(
+                                    "Continuation resource ownership is invalid."
+                                )
+                            continuation.require_available()
+                            continuation_runtime = continuation
                     resources.runtime = runtime
                     yield
                 finally:
@@ -120,10 +167,18 @@ def create_report_bff_app(
                         await resources.quiesce()
                     finally:
                         try:
-                            direct_runtime = None
-                            await await_owned(
-                                research_resources.aclose, check_cancelled=False
-                            )
+                            try:
+                                if continuation_runtime is not None:
+                                    await await_owned(
+                                        continuation_runtime.aclose,
+                                        check_cancelled=False,
+                                    )
+                            finally:
+                                continuation_runtime = None
+                                direct_runtime = None
+                                await await_owned(
+                                    research_resources.aclose, check_cancelled=False
+                                )
                         finally:
                             await await_owned(runtime.aclose, check_cancelled=False)
         except Exception:
@@ -188,4 +243,11 @@ def create_report_bff_app(
                     borrow_runtime=borrow_research,
                 )
             )
+            if continuation_runtime_factory is not None:
+                app.include_router(
+                    build_report_continuation_router(
+                        expected_origin=selected.expected_origin,
+                        borrow_runtime=borrow_continuation,
+                    )
+                )
     return app

@@ -401,6 +401,10 @@ class SafeVerificationSummary:
     bff_direct_research_cases: int
     bff_direct_source_calls: int
     bff_direct_model_calls: int
+    bff_continuation_http: Literal["passed"]
+    bff_continuation_cases: int
+    bff_continuation_source_calls: int
+    bff_continuation_model_calls: int
     column_count: Literal[107] = 107
     index_count: Literal[36] = 36
     policy_count: Literal[32] = 32
@@ -518,6 +522,10 @@ class SafeVerificationSummary:
             "bff_direct_research_cases": self.bff_direct_research_cases,
             "bff_direct_source_calls": self.bff_direct_source_calls,
             "bff_direct_model_calls": self.bff_direct_model_calls,
+            "bff_continuation_http": self.bff_continuation_http,
+            "bff_continuation_cases": self.bff_continuation_cases,
+            "bff_continuation_source_calls": self.bff_continuation_source_calls,
+            "bff_continuation_model_calls": self.bff_continuation_model_calls,
             "column_count": self.column_count,
             "index_count": self.index_count,
             "policy_count": self.policy_count,
@@ -17138,9 +17146,12 @@ def _verify_bff_report_history_http(
 
 
 def _verify_bff_direct_research_http(
-    engine: Engine, runtime: _RoleSpecificRuntime
+    engine: Engine,
+    runtime: _RoleSpecificRuntime,
+    *,
+    continuations: bool = False,
 ) -> tuple[int, int, int]:
-    """Run authenticated direct pipelines and exact PG capture under offline guards."""
+    """Run either bounded HTTP matrix with shared synthetic provider/PG boundaries."""
     import asyncio
     import base64
     from collections.abc import AsyncIterator
@@ -17307,6 +17318,8 @@ def _verify_bff_direct_research_http(
                         unit.mark(operation)
                         if operation == "stage_publication" and fault == "operation":
                             raise RuntimeError("Synthetic pre-publication failure.")
+                        if operation == "stage_publication":
+                            before_publication(cast(UUID, unit.owner), args[0])
                         return getattr(target, operation)(*args, **kwargs)
 
                     return invoke
@@ -17494,6 +17507,11 @@ def _verify_bff_direct_research_http(
 
     research_now = [100.0]
     research_observations = [0, 0]
+
+    def no_publication_hook(owner: UUID, prepared: Any) -> None:
+        del owner, prepared
+
+    before_publication: Callable[[UUID, Any], None] = no_publication_hook
 
     NOW = datetime(2026, 9, 11, tzinfo=UTC)
     TITLE = "Synthetic Quest"
@@ -18204,6 +18222,541 @@ def _verify_bff_direct_research_http(
         require(research_closed and closed)
         research_observations[:] = [len(sources.calls), len(model.calls)]
 
+    async def run_continuations() -> None:
+        nonlocal cases, fault, now, before_publication
+        from game_market_intel.api.bff_report_continuation_http import (
+            CONTINUATION_OPERATIONS,
+        )
+        from game_market_intel.api.bff_report_continuation_runtime import (
+            BffReportContinuationRuntime,
+            build_report_continuation_runtime,
+        )
+        from game_market_intel.services.steam_browser_handoff import (
+            CAPTURE_METHOD,
+            CAPTURE_PROTOCOL,
+        )
+
+        sources, model = SyntheticSources(), SyntheticModel()
+        sources.on_source = lambda: require(active == 0)
+        model.on_call = lambda: require(active == 0)
+        direct_holder: list[BffDirectResearchRuntime] = []
+        continuation_holder: list[BffReportContinuationRuntime] = []
+        lifecycle: list[str] = []
+
+        @asynccontextmanager
+        async def research_resources(
+            history: BffReportHistoryRuntime,
+        ) -> AsyncIterator[BffDirectResearchRuntime]:
+            direct = build_direct_research_runtime(
+                history, **research_dependencies(sources, model)
+            )
+            direct_holder.append(direct)
+            try:
+                yield direct
+            finally:
+                require(active == 0)
+                await direct.aclose()
+                lifecycle.append("direct")
+
+        @asynccontextmanager
+        async def continuation_resources(
+            direct: BffDirectResearchRuntime,
+        ) -> AsyncIterator[BffReportContinuationRuntime]:
+            continuation = build_report_continuation_runtime(
+                direct, monotonic_clock=lambda: research_now[0], utc_clock=lambda: now
+            )
+            continuation_holder.append(continuation)
+            try:
+                yield continuation
+            finally:
+                require(active == 0)
+                await continuation.aclose()
+                lifecycle.append("continuation")
+
+        app = create_report_bff_app(
+            configuration,
+            runtime_factory=resources,
+            research_runtime_factory=research_resources,
+            continuation_runtime_factory=continuation_resources,
+        )
+        require(sum(len(methods) for methods in app.openapi()["paths"].values()) == 25)
+        paths = dict(
+            zip(
+                ("search", *FAMILIES),
+                (path for _, path in DIRECT_RESEARCH_OPERATIONS),
+                strict=True,
+            )
+        )
+        store, feedback, create, execute, regen_store, regen_feedback = (
+            path for _, path in CONTINUATION_OPERATIONS
+        )
+
+        def submission(pair: dict[str, Any]) -> dict[str, Any]:
+            return dict(
+                selected_request("steam"),
+                handoff_stage="submit",
+                **{
+                    name: pair[name]
+                    for name in ("pairing_id", "pairing_token", "bridge_nonce")
+                },
+                capture_method=CAPTURE_METHOD,
+                capture_protocol=CAPTURE_PROTOCOL,
+                page_url="https://store.steampowered.com/app/1145360/",
+                page_html=sources.steam_html.replace(
+                    "<!doctype html>", "<!DOCTYPE html>"
+                ),
+            )
+
+        def publications() -> int:
+            return sum(action == "stage_publication" for action, _ in report_actions)
+
+        async with app.router.lifespan_context(app):
+            async with httpx.AsyncClient(
+                transport=httpx.ASGITransport(app),
+                base_url=origin,
+                follow_redirects=False,
+            ) as client:
+
+                async def login(
+                    subject: str, returning: bool = False
+                ) -> tuple[UUID, dict[str, str]]:
+                    nonlocal cases
+                    client.cookies.clear()
+                    started = await client.post(
+                        "/api/v1/auth/" + ("sign-in" if returning else "sign-up"),
+                        headers=headers,
+                        json={},
+                    )
+                    require(started.status_code == 200)
+                    values = dict(
+                        parse_qsl(
+                            urlsplit(started.json()["data"]["authorization_url"]).query
+                        )
+                    )
+                    code = secrets.token_urlsafe(24)
+                    codes[code] = {**values, "subject": subject}
+                    callback = await client.get(
+                        "/api/v1/auth/callback?"
+                        + urlencode({"state": values["state"], "code": code}),
+                        headers=navigation,
+                    )
+                    require(callback.status_code == 303)
+                    bootstrap = await client.get("/api/v1/session", headers=headers)
+                    require(bootstrap.status_code == 200)
+                    data = bootstrap.json()["data"]
+                    with engine.connect() as connection:
+                        owner = connection.scalar(
+                            select(ApplicationSessionRow.user_id).where(
+                                ApplicationSessionRow.session_id
+                                == UUID(data["session"]["session_id"])
+                            )
+                        )
+                    require(type(owner) is UUID)
+                    selected_owner = cast(UUID, owner)
+                    owners.append(selected_owner)
+                    wire = str(client.cookies[cookie])
+                    client.cookies.clear()
+                    cases += 1
+                    return selected_owner, dict(
+                        headers,
+                        Cookie=cookie + "=" + wire,
+                        **{"X-GMI-CSRF": data["csrf_token"]},
+                    )
+
+                owner_a, a = await login("g18e-owner-a")
+                owner_b, b = await login("g18e-owner-b")
+                owner_again, a2 = await login("g18e-owner-a", True)
+                require(owner_a == owner_again and owner_a != owner_b)
+                require(a["Cookie"] != a2["Cookie"])
+
+                async def generate_parent(
+                    family: DirectFamily, browser: bool
+                ) -> dict[str, Any]:
+                    nonlocal cases, now
+                    research_now[0] += 61.0
+                    now += timedelta(seconds=1)
+                    sources.age_gate = browser
+                    response = await client.post(
+                        paths[family], headers=a, json=selected_request(family)
+                    )
+                    if browser:
+                        require(response.status_code == 409)
+                        require(
+                            response.json()["errors"][0]["code"]
+                            == "source_age_gate_required"
+                        )
+                        page_path = store if family == "steam" else feedback
+                        begin = dict(selected_request(family), handoff_stage="begin")
+                        before = len(sources.calls), len(model.calls), publications()
+                        for other in (a2, b):
+                            denied = await client.post(
+                                page_path, headers=other, json=begin
+                            )
+                            require(denied.status_code == 409)
+                            cases += 1
+                        require(
+                            (len(sources.calls), len(model.calls), publications())
+                            == before
+                        )
+                        paired = await client.post(page_path, headers=a, json=begin)
+                        require(paired.status_code == 200)
+                        body = submission(paired.json()["data"])
+                        for other in (a2, b):
+                            denied = await client.post(
+                                page_path, headers=other, json=body
+                            )
+                            require(denied.status_code == 409)
+                            cases += 1
+                        response = await client.post(page_path, headers=a, json=body)
+                    require(response.status_code == 200)
+                    data: dict[str, Any] = response.json()["data"]
+                    require(data["history_capture"]["status"] == "saved")
+                    return data
+
+                async def new_intent(identifier: str) -> str:
+                    response = await client.post(
+                        create.replace("{report_id}", identifier), headers=a, json={}
+                    )
+                    require(response.status_code == 200)
+                    require(
+                        "regeneration_descriptor" not in response.text
+                        and str(owner_a) not in response.text
+                    )
+                    return str(response.json()["data"]["regeneration_intent_id"])
+
+                async def verify_bytes(data: dict[str, Any]) -> dict[str, Any]:
+                    identifier = data["history_capture"]["report_id"]
+                    detail = await client.get(
+                        "/api/v1/reports/" + identifier, headers=a
+                    )
+                    require(detail.status_code == 200)
+                    value: dict[str, Any] = detail.json()["data"]
+                    with engine.connect() as connection:
+                        artifacts = (
+                            connection.execute(
+                                select(AutomaticReportArtifactRow).where(
+                                    AutomaticReportArtifactRow.owner_user_id == owner_a,
+                                    AutomaticReportArtifactRow.report_id == identifier,
+                                )
+                            )
+                            .mappings()
+                            .all()
+                        )
+                    require(len(artifacts) == 2)
+                    for kind in ("markdown", "json"):
+                        reference = value["artifacts"][kind]
+                        downloaded = await client.get(
+                            reference["download_path"], headers=a
+                        )
+                        require(downloaded.status_code == 200)
+                        stored = next(
+                            row for row in artifacts if row["artifact_kind"] == kind
+                        )
+                        require(downloaded.content == bytes(stored["content"]))
+                        require(
+                            hashlib.sha256(downloaded.content).hexdigest()
+                            == reference["sha256"]
+                        )
+                        if kind == "markdown":
+                            require(
+                                data["result"]["rendered_markdown"].encode()
+                                == downloaded.content
+                            )
+                        else:
+                            require(
+                                data["result"]["json_export"]
+                                == json.loads(downloaded.content)
+                            )
+                    require("PRIVATE-REVIEW" not in detail.text)
+                    return value
+
+                for family, browser in [
+                    *((family, False) for family in FAMILIES),
+                    ("steam", True),
+                    ("feedback", True),
+                ]:
+                    parent = await generate_parent(family, browser)
+                    parent_id = parent["history_capture"]["report_id"]
+                    await verify_bytes(parent)
+                    intent = await new_intent(parent_id)
+                    before = len(model.calls), publications()
+                    request = {"regeneration_intent_id": intent}
+                    for other in (a2, b):
+                        denied = await client.post(execute, headers=other, json=request)
+                        require(denied.status_code == 409)
+                    require((len(model.calls), publications()) == before)
+                    if browser:
+                        child_path = (
+                            regen_store if family == "steam" else regen_feedback
+                        )
+                        denied = await client.post(execute, headers=a, json=request)
+                        require(denied.status_code == 409)
+                        paired = await client.post(
+                            child_path,
+                            headers=a,
+                            json=dict(request, handoff_stage="begin"),
+                        )
+                        require(paired.status_code == 200)
+                        request = submission(paired.json()["data"])
+                        wrong = await client.post(
+                            store if family == "steam" else feedback,
+                            headers=a,
+                            json=request,
+                        )
+                        require(wrong.status_code == 409)
+                    else:
+                        child_path = execute
+                    sources.age_gate = False
+                    now += timedelta(seconds=1)
+                    child_response = await client.post(
+                        child_path, headers=a, json=request
+                    )
+                    require(child_response.status_code == 200)
+                    child = child_response.json()["data"]
+                    require(child["history_capture"]["status"] == "saved")
+                    require(
+                        len(model.calls) == before[0] + 2
+                        and publications() == before[1] + 1
+                    )
+                    detail = await verify_bytes(child)
+                    child_id = child["history_capture"]["report_id"]
+                    require(detail["summary"]["parent_report_id"] == parent_id)
+                    require(detail["summary"]["root_report_id"] == parent_id)
+                    require(detail["summary"]["generation_number"] == 1)
+                    require(detail["refinement_kind"] == "rerun_same_scope")
+                    with engine.connect() as connection:
+                        rows = (
+                            connection.execute(
+                                select(AutomaticReportRow).where(
+                                    AutomaticReportRow.owner_user_id == owner_a,
+                                    AutomaticReportRow.report_id.in_(
+                                        (parent_id, child_id)
+                                    ),
+                                )
+                            )
+                            .mappings()
+                            .all()
+                        )
+                    require(len(rows) == 2)
+                    require(rows[0]["scope_sha256"] == rows[1]["scope_sha256"])
+                    require(
+                        rows[0]["regeneration_descriptor"]
+                        == rows[1]["regeneration_descriptor"]
+                    )
+                    require(rows[0]["operation"] == rows[1]["operation"])
+                    replay = await client.post(child_path, headers=a, json=request)
+                    require(
+                        replay.status_code == 409 and len(model.calls) == before[0] + 2
+                    )
+                    deleted = await client.request(
+                        "DELETE", "/api/v1/reports/" + parent_id, headers=a, json={}
+                    )
+                    require(deleted.status_code == 200)
+                    require(
+                        (
+                            await client.get("/api/v1/reports/" + child_id, headers=a)
+                        ).status_code
+                        == 200
+                    )
+                    require(
+                        (
+                            await client.get("/api/v1/reports/" + child_id, headers=b)
+                        ).status_code
+                        == 404
+                    )
+                    cases += 1
+
+                # A real direct-parent age gate terminates the claimed direct intent.
+                parent = await generate_parent("steam", False)
+                parent_id = parent["history_capture"]["report_id"]
+                intent = await new_intent(parent_id)
+                sources.age_gate = True
+                before = len(model.calls), publications()
+                gated = await client.post(
+                    execute, headers=a, json={"regeneration_intent_id": intent}
+                )
+                require(gated.status_code == 409)
+                require((len(model.calls), publications()) == before)
+                require(
+                    (
+                        await client.post(
+                            store,
+                            headers=a,
+                            json=dict(selected_request("steam"), handoff_stage="begin"),
+                        )
+                    ).status_code
+                    == 409
+                )
+                require(
+                    (
+                        await client.post(
+                            execute, headers=a, json={"regeneration_intent_id": intent}
+                        )
+                    ).status_code
+                    == 409
+                )
+                cases += 1
+
+                for point in (
+                    "after_create",
+                    "during_source",
+                    "before_locked_publication",
+                ):
+                    parent = await generate_parent("igdb", False)
+                    parent_id = parent["history_capture"]["report_id"]
+                    intent = await new_intent(parent_id)
+                    history = direct_holder[0].history
+
+                    def retire() -> None:
+                        history.reports.delete(owner_a, parent_id)
+
+                    if point == "after_create":
+                        deleted = await client.request(
+                            "DELETE", "/api/v1/reports/" + parent_id, headers=a, json={}
+                        )
+                        require(deleted.status_code == 200)
+                    elif point == "during_source":
+
+                        def retire_source() -> None:
+                            require(active == 0)
+                            retire()
+                            sources.on_source = lambda: require(active == 0)
+
+                        sources.on_source = retire_source
+                    else:
+
+                        def retire_before_publication(
+                            owner: UUID, prepared: Any
+                        ) -> None:
+                            nonlocal before_publication
+                            require(
+                                owner == owner_a
+                                and prepared.parent_report_id == parent_id
+                            )
+                            before_publication = no_publication_hook
+                            retire()
+
+                        before_publication = retire_before_publication
+                    before_publication_count = publications()
+                    rejected = await client.post(
+                        execute, headers=a, json={"regeneration_intent_id": intent}
+                    )
+                    require(rejected.status_code == 409)
+                    require(
+                        (
+                            await client.post(
+                                execute,
+                                headers=a,
+                                json={"regeneration_intent_id": intent},
+                            )
+                        ).status_code
+                        == 409
+                    )
+                    with engine.connect() as connection:
+                        children = connection.scalar(
+                            select(func.count())
+                            .select_from(AutomaticReportRow)
+                            .where(
+                                AutomaticReportRow.owner_user_id == owner_a,
+                                AutomaticReportRow.parent_report_id == parent_id,
+                            )
+                        )
+                    require(children == 0)
+                    require(
+                        publications()
+                        == before_publication_count
+                        + (1 if point == "before_locked_publication" else 0)
+                    )
+                    cases += 1
+
+                for point, status, durable in (
+                    ("operation", "save_unavailable", False),
+                    ("commit_before", "commit_uncertain", False),
+                    ("commit_after", "commit_uncertain", True),
+                    ("close", "committed_response_unavailable", True),
+                ):
+                    parent = await generate_parent("igdb", False)
+                    parent_id = parent["history_capture"]["report_id"]
+                    intent = await new_intent(parent_id)
+                    fault = point
+                    before = len(model.calls), publications()
+                    response = await client.post(
+                        execute, headers=a, json={"regeneration_intent_id": intent}
+                    )
+                    fault = None
+                    require(response.status_code == 200)
+                    capture = response.json()["data"]["history_capture"]
+                    require(
+                        capture["status"] == status and capture["detail_path"] is None
+                    )
+                    require(
+                        len(model.calls) == before[0] + 2
+                        and publications() == before[1] + 1
+                    )
+                    with engine.connect() as connection:
+                        count = connection.scalar(
+                            select(func.count())
+                            .select_from(AutomaticReportRow)
+                            .where(
+                                AutomaticReportRow.owner_user_id == owner_a,
+                                AutomaticReportRow.report_id == capture["report_id"],
+                            )
+                        )
+                    require(bool(count) is durable)
+                    require(
+                        (
+                            await client.post(
+                                execute,
+                                headers=a,
+                                json={"regeneration_intent_id": intent},
+                            )
+                        ).status_code
+                        == 409
+                    )
+                    cases += 1
+
+                parent = await generate_parent("igdb", False)
+                intent = await new_intent(parent["history_capture"]["report_id"])
+                before_logout = len(sources.calls), len(model.calls), publications()
+                logged_out = await client.post(
+                    "/api/v1/auth/logout", headers=a, json={}
+                )
+                require(logged_out.status_code == 200)
+                require(
+                    (
+                        await client.post(
+                            execute, headers=a, json={"regeneration_intent_id": intent}
+                        )
+                    ).status_code
+                    == 401
+                )
+                require(
+                    (
+                        await client.post(
+                            execute, headers=a2, json={"regeneration_intent_id": intent}
+                        )
+                    ).status_code
+                    == 409
+                )
+                require(
+                    (len(sources.calls), len(model.calls), publications())
+                    == before_logout
+                )
+                cases += 1
+                require(calls.count("/oauth/token") == 3)
+                require(all(thread != get_ident() for thread in model.threads))
+                require(active == 0)
+                for identifier in range(1, serial + 1):
+                    require(
+                        len(
+                            {thread for item, _, thread in events if item == identifier}
+                        )
+                        == 1
+                    )
+        require(lifecycle == ["continuation", "direct"] and closed)
+        require(not continuation_holder[0].registry._records)
+        research_observations[:] = [len(sources.calls), len(model.calls)]
+
     try:
         with engine.connect() as connection:
             require(
@@ -18218,8 +18771,28 @@ def _verify_bff_direct_research_http(
         _reset_registration_control(engine)
         with installed_offline_cli_guards():
             attest_offline_cli_guards()
-            asyncio.run(run())
+            asyncio.run(run_continuations() if continuations else run())
         require(closed and active == 0)
+        if continuations:
+            # The parent-deletion race uses two simultaneous task-owned checkouts.
+            # Inspect both returned connections before ending this matrix's pool.
+            from sqlalchemy.pool import QueuePool
+
+            pool = runtime.authenticated_engine.pool
+            require(isinstance(pool, QueuePool) and pool.checkedout() == 0)
+            with (
+                runtime.factories.authenticated() as first,
+                runtime.factories.authenticated() as second,
+            ):
+                require(_session_backend_pid(first) != _session_backend_pid(second))
+                for session in (first, second):
+                    require(_session_context_value(session) is None)
+                    require(
+                        int(session.scalar(text("SELECT count(*) FROM gmi.users")) or 0)
+                        == 0
+                    )
+                    session.rollback()
+            require(isinstance(pool, QueuePool) and pool.checkedout() == 0)
         return cases, research_observations[0], research_observations[1]
     except FoundationVerificationError:
         raise
@@ -18241,6 +18814,11 @@ def _verify_bff_direct_research_http(
                     )
                 )
         _cleanup_activation_state(engine)
+        if continuations:
+            # Match the existing G17AI/G17AJ matrix cleanup: terminate only this
+            # verifier-owned pool after checking both connections and draining UoWs.
+            # Historical same-connection checks retain their original prerequisites.
+            runtime.authenticated_engine.dispose()
 
 
 # Shared task-owned URL validation remains unchanged.
@@ -18377,6 +18955,9 @@ def run_foundation_verification() -> SafeVerificationSummary:
         direct_cases, direct_sources, direct_models = _verify_bff_direct_research_http(
             engine, role_runtime
         )
+        continuation_cases, continuation_sources, continuation_models = (
+            _verify_bff_direct_research_http(engine, role_runtime, continuations=True)
+        )
         _verify_invitation_removal_lifecycle(
             engine,
             migration_engine,
@@ -18476,6 +19057,10 @@ def run_foundation_verification() -> SafeVerificationSummary:
             bff_direct_research_cases=direct_cases,
             bff_direct_source_calls=direct_sources,
             bff_direct_model_calls=direct_models,
+            bff_continuation_http="passed",
+            bff_continuation_cases=continuation_cases,
+            bff_continuation_source_calls=continuation_sources,
+            bff_continuation_model_calls=continuation_models,
         )
     except FoundationVerificationError as original_error:
         cleanup_failed = False
@@ -18599,6 +19184,12 @@ def _summary_lines(summary: SafeVerificationSummary) -> tuple[str, ...]:
         f"BFF direct research cases: {summary.bff_direct_research_cases}",
         f"BFF direct synthetic source calls: {summary.bff_direct_source_calls}",
         f"BFF direct synthetic model calls: {summary.bff_direct_model_calls}",
+        f"BFF report continuation HTTP: {summary.bff_continuation_http}",
+        f"BFF report continuation cases: {summary.bff_continuation_cases}",
+        "BFF continuation synthetic source calls: "
+        f"{summary.bff_continuation_source_calls}",
+        "BFF continuation synthetic model calls: "
+        f"{summary.bff_continuation_model_calls}",
         f"column count: {summary.column_count}",
         f"index count: {summary.index_count}",
         f"policy count: {summary.policy_count}",

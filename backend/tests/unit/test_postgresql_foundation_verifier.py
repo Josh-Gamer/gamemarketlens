@@ -111,6 +111,10 @@ def test_safe_summary_contains_only_bounded_fields() -> None:
         bff_direct_research_cases=25,
         bff_direct_source_calls=24,
         bff_direct_model_calls=22,
+        bff_continuation_http="passed",
+        bff_continuation_cases=1,
+        bff_continuation_source_calls=2,
+        bff_continuation_model_calls=2,
     )
 
     payload = summary.to_safe_dict()
@@ -141,6 +145,10 @@ def test_safe_summary_contains_only_bounded_fields() -> None:
         "bff_direct_research_cases": 25,
         "bff_direct_source_calls": 24,
         "bff_direct_model_calls": 22,
+        "bff_continuation_http": "passed",
+        "bff_continuation_cases": 1,
+        "bff_continuation_source_calls": 2,
+        "bff_continuation_model_calls": 2,
         "column_count": 107,
         "index_count": 36,
         "policy_count": 32,
@@ -503,6 +511,10 @@ def test_security_cleanup_is_part_of_success_and_failure_contracts() -> None:
         bff_direct_research_cases=25,
         bff_direct_source_calls=24,
         bff_direct_model_calls=22,
+        bff_continuation_http="passed",
+        bff_continuation_cases=1,
+        bff_continuation_source_calls=2,
+        bff_continuation_model_calls=2,
     ).to_safe_dict()
 
     assert payload["security_cleanup"] == "passed"

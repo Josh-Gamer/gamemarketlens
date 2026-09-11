@@ -50,6 +50,9 @@ from game_market_intel.research_reports.regeneration_descriptors import (
 from game_market_intel.research_reports.report_history_validation import (
     prepare_automatic_report_publication,
 )
+from game_market_intel.services.owned_report_continuations import (
+    OwnedReportContinuationRegistry,
+)
 from game_market_intel.services.report_regeneration_descriptors import (
     build_igdb_game_profile_descriptor,
     build_igdb_steam_player_feedback_descriptor,
@@ -108,6 +111,7 @@ class PreparedDirectReport:
 class BffDirectResearchRuntime:
     history: BffReportHistoryRuntime
     identity: GameIdentityMatchService
+    continuations: OwnedReportContinuationRegistry | None
     admission: BffResearchAdmission
     _settings: AppSettings
     _igdb: IgdbGameProfileSource
@@ -148,7 +152,11 @@ class BffDirectResearchRuntime:
             object.__setattr__(self, "_closed", True)
 
     async def generate(
-        self, family: DirectFamily, request: DirectRequest
+        self,
+        family: DirectFamily,
+        request: DirectRequest,
+        *,
+        handoff_coordinator: SteamBrowserHandoffCoordinator | None = None,
     ) -> PreparedDirectReport:
         self.require_available()
         warnings: tuple[ResearchWarning, ...] = ()
@@ -217,7 +225,8 @@ class BffDirectResearchRuntime:
                 openai_client=self._client,
                 provider_factory=self._steam_providers,
                 executor=self._executor,
-                handoff_coordinator=SteamBrowserHandoffCoordinator(),
+                handoff_coordinator=handoff_coordinator
+                or SteamBrowserHandoffCoordinator(),
             )
             steam_result = await steam.run(request)
             data = selected_igdb_steam_research_report_run_data(request, steam_result)
@@ -234,7 +243,8 @@ class BffDirectResearchRuntime:
                 openai_client=self._client,
                 provider_factory=self._feedback_providers,
                 executor=self._executor,
-                handoff_coordinator=SteamBrowserHandoffCoordinator(),
+                handoff_coordinator=handoff_coordinator
+                or SteamBrowserHandoffCoordinator(),
             )
             feedback_result = await feedback.run(request)
             data = selected_igdb_steam_player_feedback_run_data(
@@ -322,6 +332,7 @@ def build_direct_research_runtime(
     for name, value in (
         ("history", history),
         ("identity", identity_service),
+        ("continuations", None),
         ("admission", BffResearchAdmission(monotonic_clock)),
         ("_settings", snapshot),
         ("_igdb", igdb_source_service),

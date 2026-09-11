@@ -698,8 +698,8 @@ def test_unwired_routes_have_no_effect(key: rsa.RSAPrivateKey, path: str) -> Non
 def test_validation_and_response_failure_no_retry(
     key: rsa.RSAPrivateKey, point: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from game_market_intel.api import bff_direct_research_http as direct_http
     from game_market_intel.api import bff_direct_research_runtime as direct_runtime
+    from game_market_intel.api import bff_research_http_common as direct_http
     from game_market_intel.services.report_history import AutomaticReportHistoryService
 
     fs_calls: list[str] = []

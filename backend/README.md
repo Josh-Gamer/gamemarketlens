@@ -740,8 +740,9 @@ MockTransport are not browser Save As, real Auth0/6a/6b/W8 or production recover
 The default filesystem app remains 16/16, legacy 30/30, session-only 0/6,
 authentication-only 0/9; counts are independent. No health capability list or
 schema/migration is added. G18C itself did not compose search/generation/capture.
-G18D adds the optional direct path below. Regeneration/pairing, React
-accounts/report UI, FS migration and deployment remain uncomposed.
+G18D adds the optional direct path below; G18E subsequently adds protected
+continuation/regeneration. React accounts/report UI, FS migration and deployment
+remain uncomposed.
 Advanced/Projects remain excluded; the full nine-owner register and gates remain.
 
 ## G18D authenticated direct research and PostgreSQL capture
@@ -775,8 +776,9 @@ Source clients stay on their loop. The five real services use an optional
 ResearchReportSyncExecutor for the complete synchronous report core; old callers
 default inline, BFF uses the existing owned worker. Cancellation drains started
 workers and prevents later capture; dispatched publication settles before close.
-Steam services use a fresh request-local handoff coordinator. Age-gate errors
-retain their meaning and explicitly have no authenticated browser continuation.
+Steam services use a fresh request-local handoff coordinator. In research-only
+0/19 mode, age-gate errors retain their meaning with no authenticated browser
+continuation. G18E's explicit continuation factory enables bounded retention.
 
 Generation data contains result and history_capture. The validated original
 public result retains Markdown/JSON/metadata/coverage. Capture is saved only
@@ -789,8 +791,61 @@ no report. No provider/publish retry, reconciliation write or filesystem fallbac
 occurs. The generation envelope limit is 16 MiB; existing family, artifact,
 projection and 16 KiB error limits remain.
 
-Five direct families are composed; both browser-assisted families and all
-same-scope regeneration remain selected v1.0 successors. React/default FS cutover,
-real Auth0/sources/models, actual 6a/6b/W8 and production restore/activation are
-separate. The authority records actual acceptance, failures, final-byte binding,
-all nine remaining owners and independent G18D review pending.
+At the G18D checkpoint five direct families were composed. Its supplied bounded
+source/contract and delivery review is recorded in G18E. React/default FS cutover,
+real Auth0/sources/models, actual 6a/6b/W8 and production restore/activation remain
+separate.
+
+## G18E owner/session-bound continuation and exact-scope regeneration
+
+[Phase 6G-G18E](../docs/phase_6g_g18e_owned_browser_regeneration.md) adds the
+keyword-only continuation_runtime_factory to the same create_report_bff_app.
+Its async context receives the actual BffDirectResearchRuntime and yields
+build_report_continuation_runtime(direct, monotonic_clock=..., utc_clock=...).
+The direct factory is required. Disabled remains zero; history-only 13 and
+research-only 19 remain available; both explicit factories enable exactly 25.
+No default enabled launcher or health capability list is added.
+
+Six new POSTs under /api/v1 are research-reports/igdb-steam-store-profile/user-page,
+research-reports/igdb-steam-store-player-feedback/user-page,
+reports/{report_id}/regeneration-intents, research-reports/regeneration-intents/run,
+research-reports/regeneration-intents/igdb-steam-store-profile/user-page and
+research-reports/regeneration-intents/igdb-steam-store-player-feedback/user-page.
+The user-page endpoints retain the original begin/submit/cancel request family.
+Intent creation accepts {}; direct execution accepts only regeneration_intent_id.
+Private stored descriptors never cross the HTTP boundary.
+
+Initial begin requires a real matching direct-service age-gate grant retained
+after a same-owner/session completion check. A saved browser-parent regeneration
+uses its validated server-owned metadata-v2 scope instead; it is not evidence
+of a new live age-gate detection. Existing coordinator token/nonce and single-use
+rules remain. Eligibility is 300 seconds; pairing and intent are 600 seconds,
+with original replay semantics and new global bounds of 32 active/128 total
+records including replay records and pending pairing reservations. No unexpired
+replay is evicted, no failed probe renews a TTL, and restart loses pending state.
+
+Every request reauthorizes its original session/CSRF; wrong owner, session,
+purpose, capability or scope fails before token access. Control requests share
+60/minute and four active slots. All initial/direct/browser/regeneration report
+execution shares the existing 10/minute, one-active generation admission.
+Control JSON is 65536 bytes; user-page submit outer JSON is 262144 bytes, with
+begin/cancel still limited to 65536. Five-second, depth-32/node-4096 strict
+reading, page_html 32768 scalars/131072 UTF-8 bytes and page_url 2048/8192 limits
+do not enlarge original parser/source/model budgets.
+
+Real original browser services use the shared owned worker for synchronous report
+work. No auth/report transaction spans source/model IO. A claimed flow stays
+terminal after source/capsule/parent/DB/cancellation/response failure. Completion
+reauthorizes the exact original owner/session and rechecks the parent; G17AJ
+finally checks it under its existing owner lock. Children preserve exact scope,
+root/parent/generation and rerun_same_scope lineage. Current report, BYTEA and
+authenticated downloads retain canonical byte identity and original durability
+outcomes. Cancellation drains started workers and dispatched commit/close;
+response failure triggers no regeneration, retry, reconciliation or compensation.
+
+Registry state contains bounded control metadata, not HTML, raw reviews, s1/c1
+credentials or full reports; private object representations are redacted.
+Resource shutdown drains all routers, clears continuation state, then closes
+direct and auth resources. This is one-process synthetic/task-PG acceptance,
+not multi-instance routing, React integration, native extension/browser/6b,
+real Steam age verification, hosted activation or secure erasure.

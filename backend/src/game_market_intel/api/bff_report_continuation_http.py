@@ -1,0 +1,367 @@
+"""Six explicit owner/session-bound control and execution POST operations."""
+
+from __future__ import annotations
+
+from collections.abc import Awaitable, Callable
+from contextlib import AbstractAsyncContextManager
+from functools import partial
+
+from fastapi import APIRouter, Request
+from starlette.requests import ClientDisconnect
+from starlette.responses import Response
+
+from game_market_intel.api import bff_http_common as common
+from game_market_intel.api.bff_direct_research_http import _service_failure
+from game_market_intel.api.bff_direct_research_models import ResearchErrorCode
+from game_market_intel.api.bff_report_continuation_models import (
+    MAX_CONTROL_BYTES,
+    MAX_SUBMIT_BYTES,
+    ContinuationRequest,
+    ContinuationRoute,
+    continuation_request,
+    control_response,
+)
+from game_market_intel.api.bff_report_continuation_runtime import (
+    BffReportContinuationRuntime,
+)
+from game_market_intel.api.bff_research_admission import ResearchAdmissionRejected
+from game_market_intel.api.bff_research_http_common import (
+    _authorization,
+    _Input,
+    _metadata,
+    _publish,
+    _with_disconnect,
+    completion_authorization,
+    read_body,
+    safe_research_error,
+)
+from game_market_intel.api.bff_session_runtime import canonical_origin
+from game_market_intel.api.igdb_steam_player_feedback_user_page import (
+    player_feedback_browser_cancel_data,
+    player_feedback_browser_pairing_data,
+)
+from game_market_intel.api.igdb_steam_store_user_page import (
+    steam_browser_cancel_data,
+    steam_browser_pairing_data,
+)
+from game_market_intel.api.report_history import is_valid_report_id
+from game_market_intel.api.report_regeneration import (
+    RegenerationBrowserBeginRequest,
+    RegenerationIntentRunRequest,
+    regeneration_browser_cancel_data,
+    regeneration_browser_pairing_data,
+    regeneration_intent_data,
+)
+from game_market_intel.services.owned_report_continuations import (
+    ContinuationUnavailable,
+)
+from game_market_intel.services.report_regeneration_intents import (
+    RegenerationBrowserCapability,
+    RegenerationIntentBinding,
+)
+from game_market_intel.services.report_regeneration_requests import (
+    request_from_regeneration_descriptor,
+)
+from game_market_intel.services.selected_igdb_steam_browser_research_report import (
+    SelectedIgdbSteamBrowserResearchReportError,
+)
+from game_market_intel.services.steam_browser_handoff import (
+    SteamBrowserHandoffBeginRequest,
+    SteamBrowserHandoffCancelRequest,
+    SteamBrowserHandoffError,
+    SteamBrowserHandoffSubmitRequest,
+    SteamBrowserResearchComposite,
+    SteamBrowserSubmission,
+)
+from game_market_intel.sources.steam_store_browser_capsule import SteamBrowserPageError
+from game_market_intel.sources.steam_store_html import SteamStoreHtmlProjectionError
+
+CONTINUATION_OPERATIONS = (
+    ("POST", "/api/v1/research-reports/igdb-steam-store-profile/user-page"),
+    ("POST", "/api/v1/research-reports/igdb-steam-store-player-feedback/user-page"),
+    ("POST", "/api/v1/reports/{report_id}/regeneration-intents"),
+    ("POST", "/api/v1/research-reports/regeneration-intents/run"),
+    (
+        "POST",
+        "/api/v1/research-reports/regeneration-intents/igdb-steam-store-profile/user-page",
+    ),
+    (
+        "POST",
+        "/api/v1/research-reports/regeneration-intents/igdb-steam-store-player-feedback/user-page",
+    ),
+)
+_ROUTES: tuple[tuple[ContinuationRoute, RegenerationBrowserCapability | None], ...] = (
+    ("initial", "steam_store_profile"),
+    ("initial", "player_feedback"),
+    ("create", None),
+    ("run", None),
+    ("regeneration", "steam_store_profile"),
+    ("regeneration", "player_feedback"),
+)
+type BorrowContinuation = Callable[
+    [], AbstractAsyncContextManager[BffReportContinuationRuntime]
+]
+
+
+async def _execute(
+    runtime: BffReportContinuationRuntime,
+    value: _Input,
+    route: ContinuationRoute,
+    capability: RegenerationBrowserCapability | None,
+    selected: ContinuationRequest,
+    parent_id: str | None,
+) -> Response:
+    # Translate original frozen service exceptions before resource context exits.
+    try:
+        return await _execute_owned(
+            runtime, value, route, capability, selected, parent_id
+        )
+    except (ContinuationUnavailable, ResearchAdmissionRejected) as error:
+        code: ResearchErrorCode = (
+            "continuation_unavailable"
+            if error.status == 409
+            else "research_rate_limited"
+            if error.status == 429
+            else "service_unavailable"
+        )
+        return safe_research_error(error.status, code)
+    except (
+        SteamBrowserHandoffError,
+        SteamBrowserPageError,
+        SteamStoreHtmlProjectionError,
+        SelectedIgdbSteamBrowserResearchReportError,
+    ):
+        return safe_research_error(409, "continuation_unavailable")
+    except Exception as error:
+        return _service_failure(error)
+
+
+async def _execute_owned(
+    runtime: BffReportContinuationRuntime,
+    value: _Input,
+    route: ContinuationRoute,
+    capability: RegenerationBrowserCapability | None,
+    selected: ContinuationRequest,
+    parent_id: str | None,
+) -> Response:
+    direct, registry = runtime.direct, runtime.registry
+    binding: RegenerationIntentBinding | None
+    context = await common.await_worker(partial(_authorization, direct, value.metadata))
+    if isinstance(context, Response):
+        return context
+    generation = isinstance(
+        selected, (RegenerationIntentRunRequest, SteamBrowserHandoffSubmitRequest)
+    )
+    with direct.admission.admit("generation" if generation else "control"):
+        owner, session = context.user_id, context.session_id
+        if route == "create":
+            assert parent_id is not None
+            created_binding, _ = await common.await_worker(
+                partial(runtime.read_parent, owner, parent_id)
+            )
+            completed = await completion_authorization(direct, value.metadata, context)
+            if isinstance(completed, Response):
+                return completed
+            return control_response(
+                regeneration_intent_data(
+                    registry.create_intent(owner, session, created_binding)
+                )
+            )
+        if isinstance(selected, SteamBrowserHandoffBeginRequest):
+            assert route == "initial" and capability is not None
+            issue = registry.begin_initial(
+                owner,
+                session,
+                capability,
+                SteamBrowserResearchComposite.from_request(selected),
+            )
+            projection = (
+                steam_browser_pairing_data
+                if capability == "steam_store_profile"
+                else player_feedback_browser_pairing_data
+            )
+            return control_response(projection(issue))
+        if isinstance(selected, RegenerationBrowserBeginRequest):
+            assert route == "regeneration" and capability is not None
+            flow = registry.claim_intent(
+                owner,
+                session,
+                selected.regeneration_intent_id,
+                "browser_assisted",
+                capability,
+            )
+            try:
+                binding = flow.binding
+                if binding is None:
+                    raise ContinuationUnavailable()
+                await common.await_worker(partial(runtime.check_parent, owner, binding))
+                composite = request_from_regeneration_descriptor(
+                    binding.regeneration_descriptor
+                )
+                if not isinstance(composite, SteamBrowserResearchComposite):
+                    raise ContinuationUnavailable()
+                completed = await completion_authorization(
+                    direct, value.metadata, context
+                )
+                if isinstance(completed, Response):
+                    return completed
+                issue = registry.begin_regeneration(flow, composite)
+                return control_response(
+                    regeneration_browser_pairing_data(issue, capability)
+                )
+            finally:
+                registry.finish(flow)
+        if isinstance(selected, SteamBrowserHandoffCancelRequest):
+            assert route in ("initial", "regeneration") and capability is not None
+            registry.cancel(owner, session, route, capability, selected)
+            if route == "regeneration":
+                return control_response(
+                    regeneration_browser_cancel_data(selected, capability)
+                )
+            cancel_projection = (
+                steam_browser_cancel_data
+                if capability == "steam_store_profile"
+                else player_feedback_browser_cancel_data
+            )
+            return control_response(cancel_projection(selected))
+        if isinstance(selected, RegenerationIntentRunRequest):
+            flow = registry.claim_intent(
+                owner, session, selected.regeneration_intent_id, "direct"
+            )
+            submission = None
+        elif isinstance(selected, SteamBrowserHandoffSubmitRequest):
+            assert route in ("initial", "regeneration") and capability is not None
+            submission = SteamBrowserSubmission.from_request(selected)
+            flow = registry.claim_submission(
+                owner, session, route, capability, submission
+            )
+        else:
+            raise common.RejectedRequest()
+        try:
+            binding = flow.binding
+            if binding is not None:
+                await common.await_worker(partial(runtime.check_parent, owner, binding))
+            if submission is None:
+                prepared = await runtime.generate_direct(flow)
+            else:
+                assert isinstance(selected, SteamBrowserHandoffSubmitRequest)
+                prepared = await runtime.generate_browser(
+                    flow, submission, selected.page_html
+                )
+            completed = await completion_authorization(direct, value.metadata, context)
+            if isinstance(completed, Response):
+                return completed
+            parent = (
+                None
+                if binding is None
+                else await common.await_worker(
+                    partial(runtime.check_parent, owner, binding)
+                )
+            )
+            return await common.await_worker(
+                partial(_publish, direct, context, prepared, parent)
+            )
+        finally:
+            # A consumed/claimed flow never becomes available after any failure,
+            # cancellation, commit ambiguity or response failure.
+            registry.finish(flow)
+
+
+def build_report_continuation_router(
+    *,
+    expected_origin: str,
+    borrow_runtime: BorrowContinuation,
+) -> APIRouter:
+    if not canonical_origin(expected_origin) or not callable(borrow_runtime):
+        raise ValueError("Invalid continuation router configuration.")
+    router = APIRouter(redirect_slashes=False)
+
+    def endpoint(
+        route: ContinuationRoute,
+        capability: RegenerationBrowserCapability | None,
+        template: str,
+    ) -> Callable[[Request], Awaitable[Response]]:
+        async def handle(request: Request) -> Response:
+            try:
+                async with borrow_runtime() as runtime:
+                    if (
+                        type(runtime) is not BffReportContinuationRuntime
+                        or runtime.direct.history.config.expected_origin
+                        != expected_origin
+                    ):
+                        raise ContinuationUnavailable(503)
+                    runtime.require_available()
+                    parent_id = (
+                        request.path_params.get("report_id")
+                        if route == "create"
+                        else None
+                    )
+                    if route == "create" and (
+                        not isinstance(parent_id, str)
+                        or not is_valid_report_id(parent_id)
+                    ):
+                        raise common.RejectedRequest()
+                    path = (
+                        template.replace("{report_id}", parent_id)
+                        if parent_id is not None
+                        else template
+                    )
+                    limit = (
+                        MAX_SUBMIT_BYTES
+                        if route in ("initial", "regeneration")
+                        else MAX_CONTROL_BYTES
+                    )
+                    metadata = _metadata(request, runtime.direct, path, limit)
+                    body = await read_body(request, metadata.content_length, limit)
+                    selected = continuation_request(body, route)
+                    del body
+                    return await _with_disconnect(
+                        request,
+                        partial(
+                            _execute,
+                            runtime,
+                            metadata,
+                            route,
+                            capability,
+                            selected,
+                            parent_id,
+                        ),
+                    )
+            except common.RejectedRequest as error:
+                return safe_research_error(
+                    error.status,
+                    "forbidden" if error.status == 403 else "invalid_request",
+                )
+            except ClientDisconnect:
+                return safe_research_error(400, "invalid_request")
+            except (ContinuationUnavailable, ResearchAdmissionRejected) as error:
+                code: ResearchErrorCode = (
+                    "continuation_unavailable"
+                    if error.status == 409
+                    else "research_rate_limited"
+                    if error.status == 429
+                    else "service_unavailable"
+                )
+                return safe_research_error(error.status, code)
+            except (
+                SteamBrowserHandoffError,
+                SteamBrowserPageError,
+                SteamStoreHtmlProjectionError,
+                SelectedIgdbSteamBrowserResearchReportError,
+            ):
+                return safe_research_error(409, "continuation_unavailable")
+            except Exception as error:
+                return _service_failure(error)
+
+        return handle
+
+    for (method, path), (route, capability) in zip(
+        CONTINUATION_OPERATIONS, _ROUTES, strict=True
+    ):
+        router.add_api_route(
+            path,
+            endpoint(route, capability, path),
+            methods=[method],
+            response_model=None,
+        )
+    return router

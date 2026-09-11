@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import math
 from collections import deque
-from collections.abc import Callable, Iterator
-from contextlib import contextmanager
+from collections.abc import Callable
 from threading import Lock
+from types import TracebackType
 from typing import Literal
 
-type ResearchFlow = Literal["search", "generation"]
+type ResearchFlow = Literal["search", "generation", "control"]
 
 
 class ResearchAdmissionRejected(Exception):
@@ -28,8 +28,13 @@ class BffResearchAdmission:
         self._buckets: dict[ResearchFlow, deque[float]] = {
             "search": deque(),
             "generation": deque(),
+            "control": deque(),
         }
-        self._active: dict[ResearchFlow, int] = {"search": 0, "generation": 0}
+        self._active: dict[ResearchFlow, int] = {
+            "search": 0,
+            "generation": 0,
+            "control": 0,
+        }
         self._last: float | None = None
         self._failed = False
         self._lock = Lock()
@@ -37,8 +42,10 @@ class BffResearchAdmission:
     def __repr__(self) -> str:
         return "BffResearchAdmission()"
 
-    @contextmanager
-    def admit(self, flow: ResearchFlow) -> Iterator[None]:
+    def admit(self, flow: ResearchFlow) -> _AdmissionLease:
+        return _AdmissionLease(self, flow)
+
+    def _acquire(self, flow: ResearchFlow) -> None:
         with self._lock:
             if self._failed or type(flow) is not str or flow not in self._buckets:
                 raise ResearchAdmissionRejected(503)
@@ -58,12 +65,43 @@ class BffResearchAdmission:
             bucket = self._buckets[flow]
             while bucket and bucket[0] <= now - 60:
                 bucket.popleft()
-            if self._active[flow] or len(bucket) >= (30 if flow == "search" else 10):
+            rate, concurrent = {
+                "search": (30, 1),
+                "generation": (10, 1),
+                "control": (60, 4),
+            }[flow]
+            if self._active[flow] >= concurrent or len(bucket) >= rate:
                 raise ResearchAdmissionRejected(429)
             bucket.append(now)
             self._active[flow] += 1
-        try:
-            yield
-        finally:
-            with self._lock:
-                self._active[flow] -= 1
+
+    def _release(self, flow: ResearchFlow) -> None:
+        with self._lock:
+            self._active[flow] -= 1
+
+
+class _AdmissionLease:
+    """Release a slot without mutating original frozen service exceptions."""
+
+    def __init__(self, owner: BffResearchAdmission, flow: ResearchFlow) -> None:
+        self._owner, self._flow = owner, flow
+        self._used = self._entered = False
+
+    def __enter__(self) -> None:
+        if self._used:
+            raise ResearchAdmissionRejected(503)
+        self._used = True
+        self._owner._acquire(self._flow)
+        self._entered = True
+
+    def __exit__(
+        self,
+        kind: type[BaseException] | None,
+        value: BaseException | None,
+        trace: TracebackType | None,
+    ) -> Literal[False]:
+        del kind, value, trace
+        if self._entered:
+            self._entered = False
+            self._owner._release(self._flow)
+        return False

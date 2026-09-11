@@ -128,17 +128,53 @@ class FeedbackResult(_ReportResult):
     coverage: LimitedBilingualPlayerFeedbackCoverage
 
 
+class BrowserHandoff(_Closed):
+    method: Literal["webextension_active_tab"]
+    capture_protocol: Literal["steam_store_browser_parser_capsule_v1"]
+    explicit_user_action: Literal["send_current_steam_page"]
+    user_completion_attestation: Literal["manual_provider_access_outside_gmi"]
+    backend_fetched_accepted_page: Literal[False]
+    challenge_automation_performed: Literal[False]
+    cookie_or_account_state_imported: Literal[False]
+    raw_capture_retained: Literal[False]
+
+
+class SteamBrowserResult(_ReportResult):
+    operation: Literal["research_report_igdb_steam_store_browser_page_run"]
+    research_sources: SelectedIgdbSteamResearchSources
+    coverage: SteamCoverage
+    source_handoff: BrowserHandoff
+
+
+class FeedbackBrowserResult(_ReportResult):
+    operation: Literal[
+        "research_report_igdb_steam_store_player_feedback_browser_page_run"
+    ]
+    research_sources: SelectedIgdbSteamPlayerFeedbackResearchSources
+    coverage: LimitedBilingualPlayerFeedbackCoverage
+    source_handoff: BrowserHandoff
+
+
+type ReportFamily = DirectFamily | Literal["steam_browser", "feedback_browser"]
 type DirectResult = Annotated[
-    IgdbResult | WikidataResult | CombinedResult | SteamResult | FeedbackResult,
+    IgdbResult
+    | WikidataResult
+    | CombinedResult
+    | SteamResult
+    | FeedbackResult
+    | SteamBrowserResult
+    | FeedbackBrowserResult,
     Field(discriminator="operation"),
 ]
 _RESULT: TypeAdapter[DirectResult] = TypeAdapter(DirectResult)
-RESULT_MODELS: dict[DirectFamily, type[BaseModel]] = {
+RESULT_MODELS: dict[ReportFamily, type[BaseModel]] = {
     "igdb": IgdbResult,
     "wikidata": WikidataResult,
     "combined": CombinedResult,
     "steam": SteamResult,
     "feedback": FeedbackResult,
+    "steam_browser": SteamBrowserResult,
+    "feedback_browser": FeedbackBrowserResult,
 }
 
 
@@ -265,9 +301,11 @@ type ResearchErrorCode = Literal[
     "research_busy",
     "report_result_unavailable",
     "report_publication_response_unavailable",
+    "continuation_unavailable",
 ]
 _ERROR_MESSAGES: dict[ResearchErrorCode, str] = {
-    "invalid_request": "The research request is invalid.",
+    "invalid_request": ("The research request is invalid."),
+    "continuation_unavailable": "The continuation is unavailable or stale.",
     "forbidden": "The research request was not authorized.",
     "authentication_required": "An active application session is required.",
     "service_unavailable": "The research service is unavailable.",
@@ -366,7 +404,7 @@ def capture_envelope(
     )
 
 
-def validate_direct_result(data: dict[str, Any], family: DirectFamily) -> DirectResult:
+def validate_direct_result(data: dict[str, Any], family: ReportFamily) -> DirectResult:
     if projected_success_envelope_size(data) > MAX_RESEARCH_REPORT_API_RESPONSE_BYTES:
         raise ValueError("Original report response budget exceeded.")
     model = RESULT_MODELS[family]

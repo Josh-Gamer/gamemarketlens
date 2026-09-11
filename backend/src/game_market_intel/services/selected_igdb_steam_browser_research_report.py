@@ -21,6 +21,10 @@ from game_market_intel.research_reports.providers import (
 from game_market_intel.research_reports.steam_store_browser_source_projection import (
     build_browser_steam_store_validated_material,
 )
+from game_market_intel.services.research_report_execution import (
+    InlineResearchReportExecutor,
+    ResearchReportSyncExecutor,
+)
 from game_market_intel.services.research_reports import (
     run_research_report_from_validated_materials,
 )
@@ -79,12 +83,16 @@ class SelectedIgdbSteamBrowserResearchReportService:
         run_guard: threading.Lock,
         *,
         utc_clock: Callable[[], datetime] = lambda: datetime.now(UTC),
+        executor: ResearchReportSyncExecutor | None = None,
     ) -> None:
         self._igdb_source_service = igdb_source_service
         self._coordinator = coordinator
         self._provider_resolver = provider_resolver
         self._run_guard = run_guard
         self._utc_clock = utc_clock
+        self._executor = (
+            InlineResearchReportExecutor() if executor is None else executor
+        )
 
     async def run(
         self,
@@ -143,12 +151,14 @@ class SelectedIgdbSteamBrowserResearchReportService:
                 research_object,
                 projection,
             )
-            result = run_research_report_from_validated_materials(
-                research_object,
-                (igdb_material, steam_material),
-                providers[0],
-                providers[1],
-                budget_plan=selected_igdb_steam_store_budget(),
+            result = await self._executor.run(
+                lambda: run_research_report_from_validated_materials(
+                    research_object,
+                    (igdb_material, steam_material),
+                    providers[0],
+                    providers[1],
+                    budget_plan=selected_igdb_steam_store_budget(),
+                )
             )
             return SelectedIgdbSteamBrowserResearchReportResult(
                 research_sources=SelectedIgdbSteamResearchSources(

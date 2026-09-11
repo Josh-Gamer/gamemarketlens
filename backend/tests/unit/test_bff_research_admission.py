@@ -45,7 +45,7 @@ def test_slots_are_separate_release_on_failure_and_store_no_identity() -> None:
                     with admission.admit(flow):
                         pytest.fail("active slot must reject")
                 assert rejected.value.status == 429
-    assert admission._active == {"search": 0, "generation": 0}
+    assert admission._active == {"search": 0, "generation": 0, "control": 0}
     assert all(
         type(item) is float for bucket in admission._buckets.values() for item in bucket
     )
