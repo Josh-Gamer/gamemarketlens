@@ -34,6 +34,10 @@ from game_market_intel.research_reports.providers.openai_provider import OpenAIC
 from game_market_intel.research_reports.steam_store_source_projection import (
     build_steam_store_validated_material,
 )
+from game_market_intel.services.research_report_execution import (
+    InlineResearchReportExecutor,
+    ResearchReportSyncExecutor,
+)
 from game_market_intel.services.research_reports import (
     ResearchReportPipelineError,
     run_research_report_from_validated_materials,
@@ -140,6 +144,7 @@ class SelectedIgdbSteamResearchReportService:
         *,
         openai_client: OpenAIClient | None = None,
         provider_factory: ProviderFactory | None = None,
+        executor: ResearchReportSyncExecutor | None = None,
         handoff_coordinator: SteamBrowserHandoffCoordinator | None = None,
         run_guard: threading.Lock | None = None,
     ) -> None:
@@ -148,6 +153,9 @@ class SelectedIgdbSteamResearchReportService:
         self._settings = settings
         self._openai_client = openai_client
         self._provider_factory = provider_factory
+        self._executor = (
+            executor if executor is not None else InlineResearchReportExecutor()
+        )
         self._handoff_coordinator = (
             handoff_coordinator or SteamBrowserHandoffCoordinator()
         )
@@ -256,12 +264,14 @@ class SelectedIgdbSteamResearchReportService:
                 research_object,
                 steam_projection,
             )
-            result = run_research_report_from_validated_materials(
-                research_object,
-                (igdb_material, steam_material),
-                providers[0],
-                providers[1],
-                budget_plan=selected_igdb_steam_store_budget(),
+            result = await self._executor.run(
+                lambda: run_research_report_from_validated_materials(
+                    research_object,
+                    (igdb_material, steam_material),
+                    providers[0],
+                    providers[1],
+                    budget_plan=selected_igdb_steam_store_budget(),
+                )
             )
             return SelectedIgdbSteamResearchReportResult(
                 research_sources=SelectedIgdbSteamResearchSources(

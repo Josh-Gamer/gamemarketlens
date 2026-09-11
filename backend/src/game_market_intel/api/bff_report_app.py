@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import AsyncIterator, Callable
-from contextlib import AbstractAsyncContextManager, asynccontextmanager
+from contextlib import AbstractAsyncContextManager, AsyncExitStack, asynccontextmanager
 from dataclasses import replace
 
 from fastapi import FastAPI, Request
@@ -16,6 +16,8 @@ from game_market_intel.api.bff_auth_runtime import (
     BffAuthenticationHttpConfig,
     BffAuthenticationRuntime,
 )
+from game_market_intel.api.bff_direct_research_http import build_direct_research_router
+from game_market_intel.api.bff_direct_research_runtime import BffDirectResearchRuntime
 from game_market_intel.api.bff_http_common import await_owned
 from game_market_intel.api.bff_http_resources import BffHttpResources
 from game_market_intel.api.bff_report_history_http import (
@@ -29,12 +31,16 @@ from game_market_intel.api.bff_session_runtime import BffSessionRuntime
 type BffReportResourceFactory = Callable[
     [], AbstractAsyncContextManager[BffReportHistoryRuntime]
 ]
+type BffResearchResourceFactory = Callable[
+    [BffReportHistoryRuntime], AbstractAsyncContextManager[BffDirectResearchRuntime]
+]
 
 
 def create_report_bff_app(
     config: BffAuthenticationHttpConfig | None = None,
     *,
     runtime_factory: BffReportResourceFactory | None = None,
+    research_runtime_factory: BffResearchResourceFactory | None = None,
 ) -> FastAPI:
     selected = BffAuthenticationHttpConfig() if config is None else config
     if type(selected) is not BffAuthenticationHttpConfig:
@@ -45,6 +51,21 @@ def create_report_bff_app(
         if selected.mode == "auth0"
         else None
     )
+    direct_runtime: BffDirectResearchRuntime | None = None
+
+    @asynccontextmanager
+    async def borrow_research() -> AsyncIterator[BffDirectResearchRuntime]:
+        if resources is None:
+            raise RuntimeError("BFF research resources are unavailable.")
+        async with resources.borrow() as history:
+            direct = direct_runtime
+            if (
+                type(direct) is not BffDirectResearchRuntime
+                or direct.history is not history
+            ):
+                raise RuntimeError("BFF research ownership is invalid.")
+            direct.require_available()
+            yield direct
 
     @asynccontextmanager
     async def borrow_authentication() -> AsyncIterator[BffAuthenticationRuntime]:
@@ -61,6 +82,7 @@ def create_report_bff_app(
 
     @asynccontextmanager
     async def lifespan(application: FastAPI) -> AsyncIterator[None]:
+        nonlocal direct_runtime
         del application
         if selected.mode == "disabled":
             yield
@@ -73,17 +95,37 @@ def create_report_bff_app(
             async with runtime_factory() as runtime:
                 if type(runtime) is not BffReportHistoryRuntime:
                     raise RuntimeError("BFF report runtime is unavailable.")
+                research_resources = AsyncExitStack()
                 try:
                     runtime.require_available()
                     if runtime.config != selected or resources.runtime is not None:
                         raise RuntimeError("BFF report ownership is invalid.")
+                    if research_runtime_factory is not None:
+                        if not callable(research_runtime_factory):
+                            raise ValueError("Missing BFF research resource factory.")
+                        direct = await research_resources.enter_async_context(
+                            research_runtime_factory(runtime)
+                        )
+                        if (
+                            type(direct) is not BffDirectResearchRuntime
+                            or direct.history is not runtime
+                        ):
+                            raise RuntimeError("BFF research ownership is invalid.")
+                        direct.require_available()
+                        direct_runtime = direct
                     resources.runtime = runtime
                     yield
                 finally:
                     try:
                         await resources.quiesce()
                     finally:
-                        await await_owned(runtime.aclose, check_cancelled=False)
+                        try:
+                            direct_runtime = None
+                            await await_owned(
+                                research_resources.aclose, check_cancelled=False
+                            )
+                        finally:
+                            await await_owned(runtime.aclose, check_cancelled=False)
         except Exception:
             raise RuntimeError("BFF report resource lifecycle failed.") from None
 
@@ -97,8 +139,17 @@ def create_report_bff_app(
 
     @app.exception_handler(HTTPException)
     async def http_error(request: Request, error: HTTPException) -> Response:
-        del request
-        if error.status_code == 404:
+        unavailable_research_path = (
+            research_runtime_factory is not None
+            and request.url.path
+            in {
+                "/api/v1/reports/publish",
+                "/api/v1/reports/import",
+                "/api/v1/reports/upload",
+                "/api/v1/reports/seed",
+            }
+        )
+        if error.status_code == 404 or unavailable_research_path:
             return safe_report_error(404, "not_found")
         if error.status_code == 405:
             return safe_report_error(405, "method_not_allowed")
@@ -130,4 +181,11 @@ def create_report_bff_app(
                 borrow_runtime=resources.borrow,
             )
         )
+        if research_runtime_factory is not None:
+            app.include_router(
+                build_direct_research_router(
+                    expected_origin=selected.expected_origin,
+                    borrow_runtime=borrow_research,
+                )
+            )
     return app

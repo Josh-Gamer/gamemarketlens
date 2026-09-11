@@ -107,9 +107,18 @@ def test_safe_summary_contains_only_bounded_fields() -> None:
         bff_http_fault_cases=15,
         bff_owned_history_http="passed",
         bff_owned_history_cases=29,
+        bff_direct_research_http="passed",
+        bff_direct_research_cases=25,
+        bff_direct_source_calls=24,
+        bff_direct_model_calls=22,
     )
 
     payload = summary.to_safe_dict()
+    lines = verifier_module._summary_lines(summary)
+    assert "BFF direct research HTTP: passed" in lines
+    assert "BFF direct research cases: 25" in lines
+    assert "BFF direct synthetic source calls: 24" in lines
+    assert "BFF direct synthetic model calls: 22" in lines
 
     assert payload == {
         "postgresql_version": "18.6",
@@ -128,6 +137,10 @@ def test_safe_summary_contains_only_bounded_fields() -> None:
         "bff_authentication_cases": 20,
         "bff_owned_history_http": "passed",
         "bff_owned_history_cases": 29,
+        "bff_direct_research_http": "passed",
+        "bff_direct_research_cases": 25,
+        "bff_direct_source_calls": 24,
+        "bff_direct_model_calls": 22,
         "column_count": 107,
         "index_count": 36,
         "policy_count": 32,
@@ -237,6 +250,7 @@ def test_safe_summary_contains_only_bounded_fields() -> None:
 
 def test_safe_failure_categories_are_closed_and_non_secret() -> None:
     assert SAFE_FAILURE_CATEGORIES == (
+        "bff_direct_research_http_failed",
         "bff_report_history_http_failed",
         "bff_authentication_http_failed",
         "bff_session_http_failed",
@@ -485,6 +499,10 @@ def test_security_cleanup_is_part_of_success_and_failure_contracts() -> None:
         bff_http_fault_cases=15,
         bff_owned_history_http="passed",
         bff_owned_history_cases=29,
+        bff_direct_research_http="passed",
+        bff_direct_research_cases=25,
+        bff_direct_source_calls=24,
+        bff_direct_model_calls=22,
     ).to_safe_dict()
 
     assert payload["security_cleanup"] == "passed"

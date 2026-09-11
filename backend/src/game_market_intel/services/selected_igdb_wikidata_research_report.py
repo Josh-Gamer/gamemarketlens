@@ -76,6 +76,10 @@ from game_market_intel.research_reports.source_projection import (
 from game_market_intel.research_reports.wikidata_fact_projector import (
     WikidataStructuredFactProjector,
 )
+from game_market_intel.services.research_report_execution import (
+    InlineResearchReportExecutor,
+    ResearchReportSyncExecutor,
+)
 from game_market_intel.services.research_reports import (
     ResearchReportPipelineError,
     run_research_report_from_validated_materials,
@@ -485,12 +489,16 @@ class SelectedIgdbWikidataResearchReportService:
         *,
         openai_client: OpenAIClient | None = None,
         provider_factory: ProviderFactory | None = None,
+        executor: ResearchReportSyncExecutor | None = None,
     ) -> None:
         self._igdb_source_service = igdb_source_service
         self._wikidata_source_service = wikidata_source_service
         self._settings = settings
         self._openai_client = openai_client
         self._provider_factory = provider_factory
+        self._executor = (
+            executor if executor is not None else InlineResearchReportExecutor()
+        )
         self._active_guard = threading.Lock()
 
     def _providers(self) -> tuple[StructuredFactExtractor, ResearchReportSynthesizer]:
@@ -751,13 +759,15 @@ class SelectedIgdbWikidataResearchReportService:
                     aggregation_revision=request.aggregation_revision,
                     selection_revision=request.selection_revision,
                 )
-            report = run_research_report_from_validated_materials(
-                research_object,
-                cast(tuple[ValidatedProjectedSourceMaterial, ...], materials),
-                providers[0],
-                providers[1],
-                budget_plan=selected_igdb_wikidata_profile_budget(publication_mode),
-                deterministic_drafts_override=comparison.drafts,
+            report = await self._executor.run(
+                lambda: run_research_report_from_validated_materials(
+                    research_object,
+                    cast(tuple[ValidatedProjectedSourceMaterial, ...], materials),
+                    providers[0],
+                    providers[1],
+                    budget_plan=selected_igdb_wikidata_profile_budget(publication_mode),
+                    deterministic_drafts_override=comparison.drafts,
+                )
             )
             coverage = G11cSourceCoverage(
                 collected_source_count=cast(Literal[1, 2], len(materials)),

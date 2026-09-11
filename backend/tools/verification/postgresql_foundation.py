@@ -199,6 +199,7 @@ BACKEND_ROOT: Final = Path(__file__).resolve().parents[2]
 ALEMBIC_INI: Final = BACKEND_ROOT / "alembic.ini"
 
 FailureCategory = Literal[
+    "bff_direct_research_http_failed",
     "bff_report_history_http_failed",
     "bff_authentication_http_failed",
     "bff_session_http_failed",
@@ -283,6 +284,7 @@ FailureCategory = Literal[
 ]
 
 SAFE_FAILURE_CATEGORIES: Final[tuple[FailureCategory, ...]] = (
+    "bff_direct_research_http_failed",
     "bff_report_history_http_failed",
     "bff_authentication_http_failed",
     "bff_session_http_failed",
@@ -395,6 +397,10 @@ class SafeVerificationSummary:
     bff_authentication_cases: int
     bff_owned_history_http: Literal["passed"]
     bff_owned_history_cases: int
+    bff_direct_research_http: Literal["passed"]
+    bff_direct_research_cases: int
+    bff_direct_source_calls: int
+    bff_direct_model_calls: int
     column_count: Literal[107] = 107
     index_count: Literal[36] = 36
     policy_count: Literal[32] = 32
@@ -508,6 +514,10 @@ class SafeVerificationSummary:
             "bff_authentication_cases": self.bff_authentication_cases,
             "bff_owned_history_http": self.bff_owned_history_http,
             "bff_owned_history_cases": self.bff_owned_history_cases,
+            "bff_direct_research_http": self.bff_direct_research_http,
+            "bff_direct_research_cases": self.bff_direct_research_cases,
+            "bff_direct_source_calls": self.bff_direct_source_calls,
+            "bff_direct_model_calls": self.bff_direct_model_calls,
             "column_count": self.column_count,
             "index_count": self.index_count,
             "policy_count": self.policy_count,
@@ -17127,6 +17137,1113 @@ def _verify_bff_report_history_http(
         _cleanup_activation_state(engine)
 
 
+def _verify_bff_direct_research_http(
+    engine: Engine, runtime: _RoleSpecificRuntime
+) -> tuple[int, int, int]:
+    """Run authenticated direct pipelines and exact PG capture under offline guards."""
+    import asyncio
+    import base64
+    from collections.abc import AsyncIterator
+    from contextlib import asynccontextmanager
+    from threading import get_ident
+    from types import TracebackType
+    from urllib.parse import parse_qsl, urlencode, urlsplit
+
+    import httpx
+    import jwt
+    from cryptography.hazmat.primitives.asymmetric import rsa
+    from pydantic import BaseModel
+
+    from game_market_intel.api.bff_auth_runtime import BffAuthenticationHttpConfig
+    from game_market_intel.api.bff_direct_research_http import (
+        DIRECT_RESEARCH_OPERATIONS,
+    )
+    from game_market_intel.api.bff_direct_research_models import DirectFamily
+    from game_market_intel.api.bff_direct_research_runtime import (
+        BffDirectResearchRuntime,
+        build_direct_research_runtime,
+    )
+    from game_market_intel.api.bff_report_app import create_report_bff_app
+    from game_market_intel.api.bff_report_history_runtime import (
+        BffReportHistoryRuntime,
+        build_report_history_bff_runtime,
+    )
+    from game_market_intel.authentication.auth0_profile import (
+        Auth0ProviderProfileConfiguration,
+    )
+    from game_market_intel.authentication.auth_mutation_security import (
+        AuthMutationHmacKeyring,
+    )
+    from game_market_intel.authentication.csrf import CsrfHmacKeyring
+    from game_market_intel.authentication.oidc_discovery import OidcEndpointOriginPolicy
+    from game_market_intel.authentication.oidc_initiation import (
+        OidcInitiationProviderConfiguration,
+    )
+    from game_market_intel.authentication.oidc_provider import OidcTokenClientCredential
+    from game_market_intel.authentication.oidc_transaction import (
+        OidcPkceSealingKeyring,
+        OidcTransactionHmacKeyring,
+    )
+    from game_market_intel.authentication.session_security import (
+        ApplicationSessionTokenCodec,
+        SessionHmacKeyring,
+    )
+    from game_market_intel.config import AppSettings
+    from game_market_intel.identity.game_matches import GameIdentityMatchService
+    from game_market_intel.identity.service import (
+        IdentityCredentials,
+        IdentityResolverService,
+    )
+    from game_market_intel.identity.transport import IdentityHttpResponse
+    from game_market_intel.identity.wikidata import WikidataIdentityService
+    from game_market_intel.identity.wikidata_transport import WikidataHttpResponse
+    from game_market_intel.sources.igdb_game_profile import (
+        ProjectedIgdbGameProfile,
+        project_igdb_game_profile,
+    )
+    from game_market_intel.sources.steam_store_html import (
+        SteamStoreProductPageProjectionV1,
+        project_steam_store_html,
+    )
+    from game_market_intel.sources.steam_store_product_page import (
+        SteamStoreProductPageError,
+    )
+    from game_market_intel.sources.steam_user_reviews import (
+        SteamReviewLanguage,
+        SteamReviewPolarity,
+        SteamUserReviewExpectedFailure,
+        SteamUserReviewsHttpResponse,
+        SteamUserReviewsService,
+    )
+    from game_market_intel.sources.wikidata_game_profile import (
+        ProjectedWikidataGameProfile,
+        WikidataGameProfileSourceError,
+        project_wikidata_game_profile,
+    )
+    from game_market_intel.storage.auth import AuthPersistenceUnitOfWork
+    from game_market_intel.storage.report_history_ports import (
+        AutomaticReportPersistenceUnitOfWork,
+    )
+    from tools.verification.offline_isolation import (
+        attest_offline_cli_guards,
+        installed_offline_cli_guards,
+    )
+
+    origin, issuer = (
+        "https://reports.example.invalid",
+        "https://report-provider.example.invalid",
+    )
+    client_id, secret = "report-http-client", secrets.token_urlsafe(32)
+    claim_name = "https://claims.example.invalid/claims/auth0-session-attestation"
+    cookie = "__Host-gmi_session"
+    headers = {"Origin": origin, "Sec-Fetch-Site": "same-origin"}
+    navigation = {
+        "Sec-Fetch-Site": "cross-site",
+        "Sec-Fetch-Mode": "navigate",
+        "Sec-Fetch-Dest": "document",
+    }
+    now = datetime.now(UTC).replace(microsecond=0)
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    codes: dict[str, dict[str, str]] = {}
+    calls: list[str] = []
+    owners: list[UUID] = []
+    events: list[tuple[int, str, int]] = []
+    report_actions: list[tuple[str, UUID]] = []
+    serial = 0
+    active = 0
+    fault: str | None = None
+    closed = False
+    cases = 0
+
+    def require(condition: bool) -> None:
+        if not condition:
+            raise FoundationVerificationError("bff_direct_research_http_failed")
+
+    class Unit:
+        def __init__(self, wrapped: Any, owner: UUID | None = None) -> None:
+            nonlocal serial
+            serial += 1
+            self.identifier, self.wrapped, self.owner = serial, wrapped, owner
+            self.action = "authentication"
+
+        def mark(self, event: str) -> None:
+            events.append((self.identifier, event, get_ident()))
+
+        def __enter__(self) -> Unit:
+            nonlocal active
+            self.mark("enter")
+            self.wrapped.__enter__()
+            active += 1
+            return self
+
+        def __exit__(
+            self,
+            kind: type[BaseException] | None,
+            value: BaseException | None,
+            trace: TracebackType | None,
+        ) -> Literal[False]:
+            nonlocal active
+            try:
+                self.wrapped.__exit__(kind, value, trace)
+            finally:
+                active -= 1
+                self.mark("close")
+            if self.action == "stage_publication" and fault == "close":
+                raise RuntimeError("Synthetic report close failure.")
+            return False
+
+        def __getattr__(self, name: str) -> Any:
+            target = getattr(self.wrapped, name)
+            if name != "automatic_reports":
+                return target
+            unit = self
+
+            class Reports:
+                def __getattr__(self, operation: str) -> Any:
+                    def invoke(*args: Any, **kwargs: Any) -> Any:
+                        unit.action = operation
+                        require(type(unit.owner) is UUID)
+                        report_actions.append((operation, cast(UUID, unit.owner)))
+                        unit.mark(operation)
+                        if operation == "stage_publication" and fault == "operation":
+                            raise RuntimeError("Synthetic pre-publication failure.")
+                        return getattr(target, operation)(*args, **kwargs)
+
+                    return invoke
+
+            return Reports()
+
+        def commit(self) -> None:
+            self.mark("commit")
+            if self.action == "stage_publication" and fault == "commit_before":
+                raise RuntimeError("Synthetic report commit failure.")
+            self.wrapped.commit()
+            if self.action == "stage_publication" and fault == "commit_after":
+                raise RuntimeError("Synthetic report post-commit failure.")
+
+        def rollback(self) -> None:
+            self.mark("rollback")
+            self.wrapped.rollback()
+
+    def authenticated(owner_user_id: UUID) -> AutomaticReportPersistenceUnitOfWork:
+        return cast(
+            AutomaticReportPersistenceUnitOfWork,
+            Unit(
+                PostgresqlAuthenticatedPersistenceUnitOfWork(
+                    runtime.factories.authenticated, owner_user_id=owner_user_id
+                ),
+                owner_user_id,
+            ),
+        )
+
+    def b64(value: bytes) -> str:
+        return base64.urlsafe_b64encode(value).rstrip(b"=").decode("ascii")
+
+    class Provider(httpx.MockTransport):
+        def __init__(self) -> None:
+            super().__init__(self.handle)
+
+        async def handle(self, request: httpx.Request) -> httpx.Response:
+            require(active == 0)
+            calls.append(request.url.path)
+            payload: dict[str, Any]
+            if request.url.path == "/.well-known/openid-configuration":
+                payload = {
+                    "issuer": issuer,
+                    "authorization_endpoint": issuer + "/authorize",
+                    "token_endpoint": issuer + "/oauth/token",
+                    "jwks_uri": issuer + "/jwks",
+                    "response_types_supported": ["code"],
+                    "subject_types_supported": ["public"],
+                    "id_token_signing_alg_values_supported": ["RS256"],
+                    "token_endpoint_auth_methods_supported": ["client_secret_basic"],
+                    "code_challenge_methods_supported": ["S256"],
+                }
+            elif request.url.path == "/jwks":
+                numbers = key.public_key().public_numbers()
+                payload = {
+                    "keys": [
+                        {
+                            "kty": "RSA",
+                            "kid": "report-key",
+                            "alg": "RS256",
+                            "use": "sig",
+                            "n": b64(
+                                numbers.n.to_bytes(
+                                    (numbers.n.bit_length() + 7) // 8, "big"
+                                )
+                            ),
+                            "e": b64(numbers.e.to_bytes(3, "big")),
+                        }
+                    ]
+                }
+            elif request.url.path == "/oauth/token":
+                require(
+                    request.headers.get("authorization")
+                    == "Basic "
+                    + base64.b64encode((client_id + ":" + secret).encode()).decode()
+                )
+                form = dict(parse_qsl(request.content.decode("ascii")))
+                values = codes[form["code"]]
+                require(
+                    b64(hashlib.sha256(form["code_verifier"].encode()).digest())
+                    == values["code_challenge"]
+                )
+                require(form["redirect_uri"] == origin + "/api/v1/auth/callback")
+                claims = {
+                    "iss": issuer,
+                    "sub": values["subject"],
+                    "aud": client_id,
+                    "iat": int(now.timestamp()),
+                    "exp": int(now.timestamp()) + 300,
+                    "nonce": values["nonce"],
+                    "email": values["subject"] + "@example.invalid",
+                    "email_verified": True,
+                    claim_name: {
+                        "v": 1,
+                        "connection_id": "report-connection",
+                        "connection_strategy": "auth0",
+                        "password_method_present": True,
+                    },
+                }
+                payload = {
+                    "access_token": "synthetic",
+                    "token_type": "Bearer",
+                    "id_token": jwt.encode(
+                        claims, key, algorithm="RS256", headers={"kid": "report-key"}
+                    ),
+                }
+            else:
+                raise FoundationVerificationError("bff_direct_research_http_failed")
+            return httpx.Response(
+                200,
+                headers={
+                    "content-type": "application/json",
+                    "cache-control": "max-age=300",
+                },
+                stream=httpx.ByteStream(json.dumps(payload).encode("utf-8")),
+            )
+
+        async def aclose(self) -> None:
+            nonlocal closed
+            require(active == 0 and not closed)
+            closed = True
+            await super().aclose()
+
+    configuration = BffAuthenticationHttpConfig(
+        "auth0",
+        origin,
+        OidcInitiationProviderConfiguration(
+            issuer, client_id, origin + "/api/v1/auth/callback", ("openid", "email")
+        ),
+        Auth0ProviderProfileConfiguration(
+            client_id, "report-connection", "Synthetic-Database", claim_name
+        ),
+    )
+
+    @asynccontextmanager
+    async def resources() -> AsyncIterator[BffReportHistoryRuntime]:
+        try:
+            yield await build_report_history_bff_runtime(
+                configuration,
+                token_codec=ApplicationSessionTokenCodec(
+                    SessionHmacKeyring(
+                        active_key_id="g18d", active_key_bytes=secrets.token_bytes(32)
+                    )
+                ),
+                csrf_keyring=CsrfHmacKeyring(
+                    active_key_id="g18d", active_key_bytes=secrets.token_bytes(32)
+                ),
+                transaction_hmac_keyring=OidcTransactionHmacKeyring(
+                    active_bundle_key_id="g18d0001",
+                    active_handle_key_bytes=secrets.token_bytes(32),
+                    active_state_key_bytes=secrets.token_bytes(32),
+                    active_nonce_key_bytes=secrets.token_bytes(32),
+                ),
+                pkce_sealing_keyring=OidcPkceSealingKeyring(
+                    active_key_id="g18d", active_key_bytes=secrets.token_bytes(32)
+                ),
+                auth_mutation_hmac_keyring=AuthMutationHmacKeyring(
+                    current_key_id="g18d",
+                    current_key_bytes=secrets.token_bytes(32),
+                    current_effective_from=now - timedelta(days=1),
+                ),
+                pre_auth_uow_factory=lambda: cast(
+                    PreAuthPersistenceUnitOfWork,
+                    Unit(
+                        PostgresqlPreAuthPersistenceUnitOfWork(
+                            runtime.factories.pre_auth
+                        )
+                    ),
+                ),
+                auth_uow_factory=lambda: cast(
+                    AuthPersistenceUnitOfWork,
+                    Unit(PostgresqlAuthPersistenceUnitOfWork(runtime.factories.auth)),
+                ),
+                authenticated_uow_factory=authenticated,
+                clock=lambda: now,
+                monotonic_clock=monotonic,
+                uuid_factory=uuid4,
+                entropy_source=secrets.token_bytes,
+                endpoint_origin_policy=OidcEndpointOriginPolicy(frozenset({issuer})),
+                token_client_credential=OidcTokenClientCredential(client_id, secret),
+                transport=Provider(),
+            )
+        finally:
+            require(active == 0 and closed)
+
+    research_now = [100.0]
+    research_observations = [0, 0]
+
+    NOW = datetime(2026, 9, 11, tzinfo=UTC)
+    TITLE = "Synthetic Quest"
+    FAMILIES: tuple[DirectFamily, ...] = (
+        "igdb",
+        "wikidata",
+        "combined",
+        "steam",
+        "feedback",
+    )
+
+    def igdb_payload() -> list[dict[str, Any]]:
+        return [
+            {
+                "id": 1942,
+                "name": TITLE,
+                "url": "https://www.igdb.com/games/synthetic-quest",
+                "summary": "A bounded synthetic profile.",
+                "storyline": "A synthetic journey.",
+                "genres": [{"id": 1, "name": "Adventure"}],
+                "game_modes": [{"id": 1, "name": "Single player"}],
+                "themes": [{"id": 1, "name": "Fantasy"}],
+                "player_perspectives": [{"id": 1, "name": "Third person"}],
+                "game_type": {"id": 0, "type": "Main Game"},
+                "game_status": {"id": 0, "status": "Released"},
+                "version_parent": None,
+                "version_title": None,
+                "parent_game": None,
+                "involved_companies": [],
+                "platforms": [{"id": 6, "name": "PC"}],
+                "first_release_date": 1_700_000_000,
+                "release_dates": [],
+            }
+        ]
+
+    def wikidata_payload(language: str = "en") -> dict[str, Any]:
+        return {
+            "entities": {
+                "Q42": {
+                    "type": "item",
+                    "id": "Q42",
+                    "labels": {language: {"language": language, "value": TITLE}},
+                    "descriptions": {
+                        language: {
+                            "language": language,
+                            "value": "synthetic video game",
+                        }
+                    },
+                    "aliases": {language: []},
+                    "claims": {},
+                }
+            }
+        }
+
+    class SyntheticSources:
+        def __init__(self) -> None:
+            self.calls: list[str] = []
+            self.loop: asyncio.AbstractEventLoop | None = None
+            self.on_source: Callable[[], None] = lambda: None
+            self.source_wait: asyncio.Event | None = None
+            self.source_started = asyncio.Event()
+            self.source_cleaned = False
+            self.age_gate = False
+            self.wikidata_unavailable = False
+            self.review_failure_languages: set[str] = set()
+            self.steam_html = (
+                '<!doctype html><html lang="en"><head>'
+                '<link rel="canonical" href="https://store.steampowered.com/app/1145360/synthetic/">'
+                '<meta property="og:url" content="https://store.steampowered.com/app/1145360/">'
+                '</head><body><div class="apphub_AppName">Synthetic Quest</div>'
+                '<div class="game_description_snippet">'
+                "A synthetic tactical adventure.</div>"
+                '<div id="game_area_description"><h2>About This Game</h2>'
+                "<p>Explore a bounded synthetic world with tactical choices.</p></div>"
+                "</body></html>"
+            )
+
+        async def observe(self, action: str) -> None:
+            loop = asyncio.get_running_loop()
+            if self.loop is None:
+                self.loop = loop
+            assert loop is self.loop
+            self.calls.append(action)
+            self.on_source()
+            self.source_started.set()
+            try:
+                if self.source_wait is not None:
+                    await self.source_wait.wait()
+                await asyncio.sleep(0)
+            finally:
+                self.source_cleaned = True
+
+        async def acquire(
+            self, identifier: int | str, title_or_language: str | None = None
+        ) -> Any:
+            if isinstance(identifier, str):
+                await self.observe("wikidata")
+                if self.wikidata_unavailable:
+                    raise WikidataGameProfileSourceError(
+                        "source_upstream", "private upstream", 503
+                    )
+                return project_wikidata_game_profile(
+                    wikidata_payload(title_or_language or "en"),
+                    identifier,
+                    title_or_language or "en",
+                    retrieved_at=NOW,
+                )
+            if title_or_language is None:
+                await self.observe("igdb")
+                return project_igdb_game_profile(
+                    igdb_payload(), identifier, retrieved_at=NOW
+                )
+            await self.observe("steam")
+            if self.age_gate:
+                raise SteamStoreProductPageError(
+                    "source_age_gate_required", "private source", 409
+                )
+            return project_steam_store_html(
+                self.steam_html,
+                steam_app_id=identifier,
+                expected_title=title_or_language,
+                retrieved_at=NOW,
+            )
+
+        async def fetch_reviews(
+            self,
+            steam_app_id: int,
+            language: SteamReviewLanguage,
+            polarity: SteamReviewPolarity,
+        ) -> SteamUserReviewsHttpResponse:
+            await self.observe("review:" + language + ":" + polarity)
+            if language in self.review_failure_languages:
+                raise SteamUserReviewExpectedFailure("request_transport")
+            reviews = [
+                {
+                    "language": language,
+                    "review": (
+                        "Synthetic sample describes clear tactical choices "
+                        "and progression "
+                        if language == "english"
+                        else "合成样本描述清晰的战术选择与成长过程，仅供离线验证 "
+                    )
+                    + str(n),
+                    "timestamp_created": 1_700_000_000 + n,
+                    "timestamp_updated": 1_700_000_100 + n,
+                    "voted_up": polarity == "positive",
+                    "steam_purchase": True,
+                    "received_for_free": False,
+                    "written_during_early_access": False,
+                    "author": {"steamid": "PRIVATE-REVIEW-AUTHOR"},
+                    "recommendationid": "PRIVATE-RECOMMENDATION-" + str(n),
+                }
+                for n in range(4)
+            ]
+            body = json.dumps(
+                {
+                    "success": 1,
+                    "reviews": reviews,
+                    "query_summary": {"num_reviews": 4},
+                    "cursor": "ignored",
+                }
+            ).encode()
+            return SteamUserReviewsHttpResponse(
+                200, "application/json; charset=utf-8", "identity", str(len(body)), body
+            )
+
+    class IgdbSource:
+        def __init__(self, sources: SyntheticSources) -> None:
+            self.sources = sources
+
+        async def acquire(self, igdb_id: int) -> ProjectedIgdbGameProfile:
+            return cast(ProjectedIgdbGameProfile, await self.sources.acquire(igdb_id))
+
+    class WikidataSource:
+        def __init__(self, sources: SyntheticSources) -> None:
+            self.sources = sources
+
+        async def acquire(
+            self, qid: str, requested_language: str
+        ) -> ProjectedWikidataGameProfile:
+            return cast(
+                ProjectedWikidataGameProfile,
+                await self.sources.acquire(qid, requested_language),
+            )
+
+    class SteamSource:
+        def __init__(self, sources: SyntheticSources) -> None:
+            self.sources = sources
+
+        async def acquire(
+            self, steam_app_id: int, expected_title: str
+        ) -> SteamStoreProductPageProjectionV1:
+            return cast(
+                SteamStoreProductPageProjectionV1,
+                await self.sources.acquire(steam_app_id, expected_title),
+            )
+
+    class SyntheticIdentityTransport:
+        def __init__(self, sources: SyntheticSources) -> None:
+            self.sources = sources
+
+        async def acquire_app_token(
+            self, client_id: str, client_secret: str, *, timeout_seconds: float
+        ) -> IdentityHttpResponse:
+            await self.sources.observe("identity_token")
+            return self.response(
+                {
+                    "access_token": "synthetic-token",
+                    "expires_in": 3600,
+                    "token_type": "bearer",
+                }
+            )
+
+        async def validate_app_token(
+            self, token: str, *, timeout_seconds: float
+        ) -> IdentityHttpResponse:
+            await self.sources.observe("identity_validate")
+            return self.response(
+                {"client_id": "synthetic-client", "scopes": [], "expires_in": 3600}
+            )
+
+        async def query_games(
+            self, client_id: str, token: str, query: str, *, timeout_seconds: float
+        ) -> IdentityHttpResponse:
+            await self.sources.observe("identity_igdb")
+            return self.response(igdb_payload())
+
+        async def revoke_app_token(
+            self, client_id: str, token: str, *, timeout_seconds: float
+        ) -> IdentityHttpResponse:
+            await self.sources.observe("identity_revoke")
+            return IdentityHttpResponse(200, None, "0", b"")
+
+        @staticmethod
+        def response(value: Any) -> IdentityHttpResponse:
+            body = json.dumps(value).encode()
+            return IdentityHttpResponse(200, "application/json", str(len(body)), body)
+
+        async def search_entities(
+            self, game_name: str, language: str, *, timeout_seconds: float
+        ) -> WikidataHttpResponse:
+            await self.sources.observe("identity_wikidata")
+            body = json.dumps(
+                {
+                    "search": [
+                        {
+                            "id": "Q42",
+                            "label": TITLE,
+                            "description": "synthetic video game",
+                        }
+                    ]
+                }
+            ).encode()
+            return WikidataHttpResponse(
+                200, "application/json", str(len(body)), False, body
+            )
+
+        async def get_match_entities(
+            self, qids: tuple[str, ...], language: str, *, timeout_seconds: float
+        ) -> WikidataHttpResponse:
+            await self.sources.observe("identity_enrichment")
+            body = json.dumps(wikidata_payload(language)).encode()
+            return WikidataHttpResponse(
+                200, "application/json", str(len(body)), False, body
+            )
+
+    class Parsed:
+        def __init__(self, parsed: BaseModel) -> None:
+            self.output_parsed = parsed
+
+    class SyntheticModel:
+        def __init__(self) -> None:
+            self.responses = self
+            self.calls: list[str] = []
+            self.threads: list[int] = []
+            self.on_call: Callable[[], None] = lambda: None
+
+        def parse(
+            self,
+            *,
+            model: str,
+            instructions: str,
+            input: str,
+            text_format: type[BaseModel],
+            store: bool,
+        ) -> Parsed:
+            assert store is False
+            self.threads.append(get_ident())
+            self.on_call()
+            value: dict[str, Any]
+            if "primary_fact_ids" in text_format.model_fields:
+                self.calls.append("selection")
+                payload = json.loads(input.split("\n", 1)[1].rsplit("\n", 1)[0])
+                ids = tuple(
+                    item["fact_id"] for item in payload["primary_candidates"][:1]
+                )
+                assert ids
+                value = {"primary_fact_ids": ids}
+            else:
+                self.calls.append("extraction")
+                slots = text_format.model_fields["fact_slots"].annotation
+                assert isinstance(slots, type) and issubclass(slots, BaseModel)
+                drafts: dict[str, Any] = {name: () for name in slots.model_fields}
+                payload = json.loads(input.split("\n", 1)[1].rsplit("\n", 1)[0])
+                if "steam_short_product_positioning" in drafts:
+                    segment = next(
+                        segment
+                        for source in payload["sources"]
+                        if source["source_type"] == "steam_store_app_page"
+                        for segment in source["segments"]
+                        if "short_description" in segment["locator"]
+                    )
+                    drafts["steam_short_product_positioning"] = (
+                        {
+                            "fact_type": "product_positioning",
+                            "subject": TITLE,
+                            "statement": segment["text"],
+                            "classification": "quotation_summary",
+                            "source_references": (
+                                {
+                                    "source_id": segment["source_id"],
+                                    "locator": segment["locator"],
+                                },
+                            ),
+                        },
+                    )
+                value = {"fact_slots": drafts}
+            return Parsed(text_format.model_validate(value))
+
+    def research_dependencies(
+        sources: SyntheticSources, model: SyntheticModel
+    ) -> dict[str, Any]:
+        transport = SyntheticIdentityTransport(sources)
+        settings_values: dict[str, Any] = {
+            "_env_file": None,
+            "GMI_RESEARCH_REPORT_PROVIDER": "openai",
+            "OPENAI_API_KEY": "synthetic-only",
+            "GMI_RESEARCH_REPORT_OPENAI_MODEL": "synthetic-model",
+        }
+        return dict(
+            settings=AppSettings(**settings_values),
+            identity_service=GameIdentityMatchService(
+                IdentityResolverService(
+                    transport,
+                    IdentityCredentials("synthetic-client", "synthetic-secret"),
+                ),
+                WikidataIdentityService(transport),
+            ),
+            igdb_source_service=IgdbSource(sources),
+            wikidata_source_service=WikidataSource(sources),
+            steam_source_service=SteamSource(sources),
+            review_source_service=SteamUserReviewsService(
+                sources, utc_clock=lambda: NOW
+            ),
+            monotonic_clock=lambda: research_now[0],
+            openai_client=model,
+        )
+
+    def selected_request(
+        family: DirectFamily, *, language: str = "en"
+    ) -> dict[str, Any]:
+        if family == "igdb":
+            return {
+                "igdb_id": 1942,
+                "selected_title": TITLE,
+                "research_object_revision": 1,
+            }
+        if family in ("steam", "feedback"):
+            return {
+                "igdb_id": 1942,
+                "selected_title": TITLE,
+                "research_object_revision": 1,
+                "steam_app_id": 1145360,
+                "steam_expected_title": TITLE,
+            }
+        if family == "wikidata":
+            return {
+                "wikidata_qid": "Q42",
+                "selected_title": TITLE,
+                "selected_match_id": "gim-0123456789ab",
+                "aggregation_revision": "agr-0123456789ab",
+                "selection_revision": 1,
+                "requested_language": language,
+            }
+        records = ["pir-0123456789ab", "pir-abcdef012345"]
+        aggregation = "agr-0123456789ab"
+        payload = {
+            "schema": "g11a-match-v1",
+            "aggregation_revision": aggregation,
+            "classification": "possible_match",
+            "member_record_ids": sorted(records),
+        }
+        match_id = (
+            "gim-"
+            + hashlib.sha256(
+                json.dumps(
+                    payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+                ).encode()
+            ).hexdigest()[:12]
+        )
+        return {
+            "selected_match_id": match_id,
+            "selected_title": TITLE,
+            "match_classification": "possible_match",
+            "aggregation_revision": aggregation,
+            "selection_revision": 1,
+            "requested_language": language,
+            "member_source_references": [
+                {
+                    "provider": "wikidata",
+                    "record_id": records[0],
+                    "provider_record_id": "Q42",
+                    "selected_record_title": TITLE,
+                },
+                {
+                    "provider": "igdb",
+                    "record_id": records[1],
+                    "provider_record_id": 1942,
+                    "selected_record_title": TITLE,
+                },
+            ],
+        }
+
+    async def run() -> None:
+        nonlocal cases, fault, now
+        sources, model = SyntheticSources(), SyntheticModel()
+        sources.on_source = lambda: require(active == 0)
+        model.on_call = lambda: require(active == 0)
+        research_closed = False
+
+        @asynccontextmanager
+        async def research_resources(
+            history: BffReportHistoryRuntime,
+        ) -> AsyncIterator[BffDirectResearchRuntime]:
+            nonlocal research_closed
+            direct = build_direct_research_runtime(
+                history, **research_dependencies(sources, model)
+            )
+            try:
+                yield direct
+            finally:
+                require(active == 0)
+                await direct.aclose()
+                research_closed = True
+
+        app = create_report_bff_app(
+            configuration,
+            runtime_factory=resources,
+            research_runtime_factory=research_resources,
+        )
+        require(sum(len(methods) for methods in app.openapi()["paths"].values()) == 19)
+        async with app.router.lifespan_context(app):
+            async with httpx.AsyncClient(
+                transport=httpx.ASGITransport(app),
+                base_url=origin,
+                follow_redirects=False,
+            ) as client:
+                credentials: list[tuple[UUID, str, str]] = []
+                for subject in ("g18d-owner-a", "g18d-owner-b"):
+                    client.cookies.clear()
+                    started = await client.post(
+                        "/api/v1/auth/sign-up", headers=headers, json={}
+                    )
+                    require(started.status_code == 200)
+                    values = dict(
+                        parse_qsl(
+                            urlsplit(started.json()["data"]["authorization_url"]).query
+                        )
+                    )
+                    code = secrets.token_urlsafe(24)
+                    codes[code] = {**values, "subject": subject}
+                    response = await client.get(
+                        "/api/v1/auth/callback?"
+                        + urlencode({"state": values["state"], "code": code}),
+                        headers=navigation,
+                    )
+                    require(response.status_code == 303)
+                    bootstrap = await client.get("/api/v1/session", headers=headers)
+                    require(bootstrap.status_code == 200)
+                    data = bootstrap.json()["data"]
+                    with engine.connect() as connection:
+                        owner = connection.scalar(
+                            select(ApplicationSessionRow.user_id).where(
+                                ApplicationSessionRow.session_id
+                                == UUID(data["session"]["session_id"])
+                            )
+                        )
+                    require(type(owner) is UUID)
+                    owners.append(cast(UUID, owner))
+                    credentials.append(
+                        (
+                            cast(UUID, owner),
+                            str(client.cookies[cookie]),
+                            data["csrf_token"],
+                        )
+                    )
+                    cases += 1
+                client.cookies.clear()
+                paths = dict(
+                    zip(
+                        ("search", *FAMILIES),
+                        (path for _, path in DIRECT_RESEARCH_OPERATIONS),
+                        strict=True,
+                    )
+                )
+                owner_a, wire_a, csrf_a = credentials[0]
+                owner_b, wire_b, csrf_b = credentials[1]
+                a = {**headers, "Cookie": cookie + "=" + wire_a, "X-GMI-CSRF": csrf_a}
+                b = {**headers, "Cookie": cookie + "=" + wire_b, "X-GMI-CSRF": csrf_b}
+                search = await client.post(
+                    paths["search"], headers=a, json={"game_name": TITLE}
+                )
+                require(
+                    search.status_code == 200 and search.json()["data"]["matches"] != []
+                )
+                require(
+                    sources.calls.count("identity_igdb") == 1
+                    and sources.calls.count("identity_wikidata") == 1
+                )
+                cases += 1
+                created_a: list[str] = []
+                generated_b = ""
+                for family, selected_headers, owner in [
+                    *((family, a, owner_a) for family in FAMILIES),
+                    ("igdb", b, owner_b),
+                    ("wikidata", a, owner_a),
+                ]:
+                    now += timedelta(seconds=1)
+                    before = len(model.calls), len(report_actions)
+                    response = await client.post(
+                        paths[family],
+                        headers=selected_headers,
+                        json=selected_request(family, language="zh-Hans"),
+                    )
+                    require(response.status_code == 200)
+                    data = response.json()["data"]
+                    require(data["history_capture"]["status"] == "saved")
+                    identifier = data["history_capture"]["report_id"]
+                    require(
+                        len(model.calls) == before[0] + 2
+                        and len(report_actions) == before[1] + 1
+                    )
+                    require(report_actions[-1] == ("stage_publication", owner))
+                    if owner == owner_a:
+                        created_a.append(identifier)
+                    else:
+                        generated_b = identifier
+                    with engine.connect() as connection:
+                        rows = (
+                            connection.execute(
+                                select(AutomaticReportArtifactRow).where(
+                                    AutomaticReportArtifactRow.owner_user_id == owner,
+                                    AutomaticReportArtifactRow.report_id == identifier,
+                                )
+                            )
+                            .mappings()
+                            .all()
+                        )
+                    require(len(rows) == 2)
+                    detail = await client.get(
+                        data["history_capture"]["detail_path"], headers=selected_headers
+                    )
+                    require(detail.status_code == 200)
+                    details = detail.json()["data"]
+                    require(
+                        details["metadata_version"] == 2
+                        and details["lineage_version"] == 2
+                    )
+                    require(
+                        details["refinement_kind"] == "initial"
+                        and details["summary"]["generation_number"] == 0
+                    )
+                    for kind in ("markdown", "json"):
+                        artifact = details["artifacts"][kind]
+                        downloaded = await client.get(
+                            artifact["download_path"], headers=selected_headers
+                        )
+                        require(downloaded.status_code == 200)
+                        require(artifact["byte_count"] == len(downloaded.content))
+                        require(
+                            artifact["sha256"]
+                            == hashlib.sha256(downloaded.content).hexdigest()
+                        )
+                        require(
+                            downloaded.headers["content-length"]
+                            == str(len(downloaded.content))
+                        )
+                        require(downloaded.headers["cache-control"] == "no-store")
+                        row = next(row for row in rows if row["artifact_kind"] == kind)
+                        require(bytes(row["content"]) == downloaded.content)
+                        if kind == "markdown":
+                            require(
+                                data["result"]["rendered_markdown"].encode()
+                                == downloaded.content
+                            )
+                        else:
+                            require(
+                                data["result"]["json_export"]
+                                == json.loads(downloaded.content)
+                            )
+                    require(
+                        "regeneration_descriptor" not in response.text
+                        and "PRIVATE-REVIEW" not in response.text
+                    )
+                    cases += 1
+                listed_a = await client.get("/api/v1/reports", headers=a)
+                listed_b = await client.get("/api/v1/reports", headers=b)
+                require(len(listed_a.json()["data"]["reports"]) == 5)
+                require(len(listed_b.json()["data"]["reports"]) == 1)
+                require(
+                    (
+                        await client.get("/api/v1/reports/" + created_a[0], headers=a)
+                    ).status_code
+                    == 404
+                )
+                require(
+                    (
+                        await client.get("/api/v1/reports/" + generated_b, headers=b)
+                    ).status_code
+                    == 200
+                )
+                cases += 1
+                for suffix in ("", "/artifacts/markdown", "/artifacts/json"):
+                    require(
+                        (
+                            await client.get(
+                                "/api/v1/reports/" + generated_b + suffix, headers=a
+                            )
+                        ).status_code
+                        == 404
+                    )
+                    cases += 1
+                for point, capture_status, durable in (
+                    ("operation", "save_unavailable", False),
+                    ("commit_before", "commit_uncertain", False),
+                    ("commit_after", "commit_uncertain", True),
+                    ("close", "committed_response_unavailable", True),
+                ):
+                    # Seven completed admissions above plus these four span a new
+                    # synthetic monotonic window without changing production budgets.
+                    research_now[0] += 61.0
+                    fault = point
+                    before = len(model.calls), len(report_actions)
+                    response = await client.post(
+                        paths["igdb"], headers=a, json=selected_request("igdb")
+                    )
+                    fault = None
+                    require(response.status_code == 200)
+                    capture = response.json()["data"]["history_capture"]
+                    require(
+                        capture["status"] == capture_status
+                        and capture["detail_path"] is None
+                    )
+                    require(
+                        len(model.calls) == before[0] + 2
+                        and len(report_actions) == before[1] + 1
+                    )
+                    with engine.connect() as connection:
+                        count = connection.scalar(
+                            select(func.count())
+                            .select_from(AutomaticReportRow)
+                            .where(
+                                AutomaticReportRow.owner_user_id == owner_a,
+                                AutomaticReportRow.report_id == capture["report_id"],
+                            )
+                        )
+                    require(bool(count) is durable)
+                    cases += 1
+                source_count, model_count, publication_count = (
+                    len(sources.calls),
+                    len(model.calls),
+                    len(report_actions),
+                )
+                for path in paths.values():
+                    denied = await client.post(
+                        path, headers={**a, "X-GMI-CSRF": "invalid"}, json={}
+                    )
+                    require(denied.status_code == 403)
+                    cases += 1
+                require(
+                    (len(sources.calls), len(model.calls), len(report_actions))
+                    == (source_count, model_count, publication_count)
+                )
+                logged_out = await client.post(
+                    "/api/v1/auth/logout", headers=a, json={}
+                )
+                require(logged_out.status_code == 200)
+                denied = await client.post(
+                    paths["igdb"], headers=a, json=selected_request("igdb")
+                )
+                require(denied.status_code == 401 and denied.json()["data"] is None)
+                require(
+                    (len(sources.calls), len(model.calls), len(report_actions))
+                    == (source_count, model_count, publication_count)
+                )
+                cases += 1
+                require(calls.count("/oauth/token") == 2)
+                require(model.calls == ["extraction", "selection"] * 11)
+                require(all(thread != get_ident() for thread in model.threads))
+                require(active == 0)
+                for identifier in range(1, serial + 1):
+                    require(
+                        len(
+                            {thread for item, _, thread in events if item == identifier}
+                        )
+                        == 1
+                    )
+        require(research_closed and closed)
+        research_observations[:] = [len(sources.calls), len(model.calls)]
+
+    try:
+        with engine.connect() as connection:
+            require(
+                int(
+                    connection.scalar(
+                        select(func.count()).select_from(AutomaticReportRow)
+                    )
+                    or 0
+                )
+                == 0
+            )
+        _reset_registration_control(engine)
+        with installed_offline_cli_guards():
+            attest_offline_cli_guards()
+            asyncio.run(run())
+        require(closed and active == 0)
+        return cases, research_observations[0], research_observations[1]
+    except FoundationVerificationError:
+        raise
+    except Exception:
+        raise FoundationVerificationError("bff_direct_research_http_failed") from None
+    finally:
+        fault = None
+        # Only the newly admitted task owners' fixtures, before historical guards.
+        if owners:
+            with engine.begin() as connection:
+                connection.execute(
+                    delete(AutomaticReportArtifactRow).where(
+                        AutomaticReportArtifactRow.owner_user_id.in_(owners)
+                    )
+                )
+                connection.execute(
+                    delete(AutomaticReportRow).where(
+                        AutomaticReportRow.owner_user_id.in_(owners)
+                    )
+                )
+        _cleanup_activation_state(engine)
+
+
+# Shared task-owned URL validation remains unchanged.
 def _validated_url() -> URL:
     """Read the explicit task-owned synthetic PostgreSQL connection setting."""
     raw_database_url = os.environ.get("GMI_TEST_DATABASE_URL")
@@ -17257,6 +18374,9 @@ def run_foundation_verification() -> SafeVerificationSummary:
         bff_http_fault_count = _verify_bff_session_http(engine, role_runtime)
         bff_authentication_count = _verify_bff_authentication_http(engine, role_runtime)
         bff_report_count = _verify_bff_report_history_http(engine, role_runtime)
+        direct_cases, direct_sources, direct_models = _verify_bff_direct_research_http(
+            engine, role_runtime
+        )
         _verify_invitation_removal_lifecycle(
             engine,
             migration_engine,
@@ -17352,6 +18472,10 @@ def run_foundation_verification() -> SafeVerificationSummary:
             bff_authentication_cases=bff_authentication_count,
             bff_owned_history_http="passed",
             bff_owned_history_cases=bff_report_count,
+            bff_direct_research_http="passed",
+            bff_direct_research_cases=direct_cases,
+            bff_direct_source_calls=direct_sources,
+            bff_direct_model_calls=direct_models,
         )
     except FoundationVerificationError as original_error:
         cleanup_failed = False
@@ -17471,6 +18595,10 @@ def _summary_lines(summary: SafeVerificationSummary) -> tuple[str, ...]:
         f"BFF authentication cases: {summary.bff_authentication_cases}",
         f"BFF report history HTTP: {summary.bff_owned_history_http}",
         f"BFF report history cases: {summary.bff_owned_history_cases}",
+        f"BFF direct research HTTP: {summary.bff_direct_research_http}",
+        f"BFF direct research cases: {summary.bff_direct_research_cases}",
+        f"BFF direct synthetic source calls: {summary.bff_direct_source_calls}",
+        f"BFF direct synthetic model calls: {summary.bff_direct_model_calls}",
         f"column count: {summary.column_count}",
         f"index count: {summary.index_count}",
         f"policy count: {summary.policy_count}",

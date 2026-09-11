@@ -20,6 +20,18 @@ user need and approval. Historical 30/30 statements below retain checkpoint
 meaning. The application remains local and filesystem-backed, with no account,
 BFF or PostgreSQL composition and no data deletion/migration in G17AK.
 
+[Phase 6G-G18D](docs/phase_6g_g18d_authenticated_direct_research.md) adds explicit
+authenticated aggregate search, five direct report families and owner-bound PG
+capture to the existing report BFF: research factory omitted 0/13, supplied 0/19.
+Default filesystem 16/16, legacy 30/30, session-only 0/6, auth-only 0/9 and all
+database objects remain. Initial and completion identity checkpoints, owned
+workers and request-local Steam state preserve the bounded synthetic/task-PG
+scope. Browser families, all exact-scope regeneration, React and default cutover
+remain selected
+follow-ons, not Post-v1.0. Supplied bounded G18C review is recorded; independent
+G18D closure/readiness review is pending. G17AK/G17AH, all nine remaining owners,
+tiers/gates/estimates and all contributor/security/delivery rules remain.
+
 [Phase 6G-G0](docs/game_name_to_automatic_research_report_north_star_rebaseline_planning.md)
 is the predecessor planning authority for the automatic evidence-backed report
 path, LLM-assisted bounded fact extraction and synthesis, generalized evidence,

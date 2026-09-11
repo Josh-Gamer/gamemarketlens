@@ -711,8 +711,9 @@ OwnedAutomaticReportHistoryService. Disabled is zero routes/no resource IO;
 missing or mismatched enabled dependencies fail startup. No default enabled
 app, secret/config loader or production launcher is provided.
 
-Enabled has exactly thirteen operations: nine reused authentication/session
-handlers plus GET /api/v1/reports, GET /api/v1/reports/{report_id}, GET
+Without an explicit research resource factory, enabled report BFF has exactly
+thirteen operations: nine reused authentication/session handlers plus GET
+/api/v1/reports, GET /api/v1/reports/{report_id}, GET
 /api/v1/reports/{report_id}/artifacts/{artifact_kind}, and DELETE
 /api/v1/reports/{report_id}. Artifact kind is markdown or json in one operation.
 Every request resolves/authorizes its opaque session anew; owner comes only
@@ -738,6 +739,58 @@ execution, cleanup, final hashes and omissions. Synthetic HTTPS/ASGI and
 MockTransport are not browser Save As, real Auth0/6a/6b/W8 or production recovery.
 The default filesystem app remains 16/16, legacy 30/30, session-only 0/6,
 authentication-only 0/9; counts are independent. No health capability list or
-schema/migration is added. Search/generation/capture, regeneration/pairing,
-React accounts/report UI, FS migration and deployment remain uncomposed.
+schema/migration is added. G18C itself did not compose search/generation/capture.
+G18D adds the optional direct path below. Regeneration/pairing, React
+accounts/report UI, FS migration and deployment remain uncomposed.
 Advanced/Projects remain excluded; the full nine-owner register and gates remain.
+
+## G18D authenticated direct research and PostgreSQL capture
+
+[Phase 6G-G18D](../docs/phase_6g_g18d_authenticated_direct_research.md) adds the
+keyword-only research_runtime_factory to the same create_report_bff_app.
+The existing history factory creates auth/history; the research async resource
+context receives that actual BffReportHistoryRuntime and yields a
+build_direct_research_runtime result with complete trusted AppSettings,
+identity/source services and provider dependencies. It owns its source/provider
+clients and closes after the app drains all started work. No .env/secret loader,
+new app, Engine or UoW family is introduced. Disabled evaluates neither factory.
+
+The optional enabled composition has nineteen operations: the original thirteen
+plus aggregate POST /api/v1/game-identities/matches/resolve and five POSTs under
+/api/v1/research-reports: igdb-game-profile, wikidata-game-profile,
+igdb-wikidata-game-profile, igdb-steam-store-profile and
+igdb-steam-store-player-feedback. Each retains its original exact request.
+There is no upload/import/publish endpoint, arbitrary URL/source payload,
+caller owner/model/prompt/budget or regeneration parameter.
+
+Each POST uses existing session/CSRF and same-origin guards. A bounded 64 KiB
+strict JSON reader preserves JSON array semantics; original session/empty-body
+limits remain. Process-local rolling limits are search 30/minute with one active
+search and all direct generation 10/minute with one active generation. Search
+and generated results require a second real authorization with the original
+Cookie/CSRF and identical owner/session. Auth transactions close before sources
+and models; publication opens only after the completion check closes.
+
+Source clients stay on their loop. The five real services use an optional
+ResearchReportSyncExecutor for the complete synchronous report core; old callers
+default inline, BFF uses the existing owned worker. Cancellation drains started
+workers and prevents later capture; dispatched publication settles before close.
+Steam services use a fresh request-local handoff coordinator. Age-gate errors
+retain their meaning and explicitly have no authenticated browser continuation.
+
+Generation data contains result and history_capture. The validated original
+public result retains Markdown/JSON/metadata/coverage. Capture is saved only
+after legal committed=True, owner/ID/family binding and clean close; only saved
+has /api/v1/reports/{report_id}. save_unavailable, commit_uncertain,
+committed_response_unavailable and conflict have null detail_path and fixed safe
+warnings. They may accompany a valid current report with HTTP 200; they never
+mean confirmed history availability. Invalid identity/publication data returns
+no report. No provider/publish retry, reconciliation write or filesystem fallback
+occurs. The generation envelope limit is 16 MiB; existing family, artifact,
+projection and 16 KiB error limits remain.
+
+Five direct families are composed; both browser-assisted families and all
+same-scope regeneration remain selected v1.0 successors. React/default FS cutover,
+real Auth0/sources/models, actual 6a/6b/W8 and production restore/activation are
+separate. The authority records actual acceptance, failures, final-byte binding,
+all nine remaining owners and independent G18D review pending.

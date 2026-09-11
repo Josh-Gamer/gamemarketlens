@@ -3268,13 +3268,73 @@ work; shutdown drains all routers before auth adapter/client and Engine close.
 Already authorized in-flight work may finish during later revocation; new
 requests must revalidate. This is not retrospective distributed cancellation.
 
-The app mounts no anonymous FS routes or generation/publish/import/debug path.
-It adds no health capabilities, migration, table, grant, RLS or database rule;
+At the G18C checkpoint the app mounted no anonymous FS routes or
+generation/publish/import/debug path. It adds no health capabilities, migration,
+table, grant, RLS or database rule;
 g17aj0013 and 13/8/107/36/32/14 remain. Synthetic-provider/task-PG history access
-is the accepted scope, not a complete logged-in report lifecycle. Protected
-search/seven-family generation/capture, owner/session-bound regeneration and
-browser pairing, React accounts/report UI and data migration/lifecycle remain.
-Successors must keep providers outside transactions, verify owner on publication,
-handle publication failure and prevent stale UI/in-flight cross-account results.
-Real Auth0/6a/6b/W8, sources, hosting/recovery and production activation retain
-their separate gates. Independent G18C closure/readiness review is pending.
+is the accepted scope, not a complete logged-in report lifecycle. At the G18C
+checkpoint, protected search/generation/capture, owner/session-bound regeneration
+and browser pairing, React accounts/report UI and data migration/lifecycle
+remained. G18D composes the
+direct path below. Supplied bounded G18C review is recorded in its successor;
+real Auth0/6a/6b/W8, sources, hosting/recovery and production activation retain
+their separate gates.
+
+## G18D optional authenticated direct research composition
+
+[Phase 6G-G18D](phase_6g_g18d_authenticated_direct_research.md) extends the same
+report BFF through an explicit research async resource factory over its actual
+history runtime. No factory retains 0/13; a complete enabled factory composes
+0/19. Default filesystem 16/16, legacy 30/30, session 0/6 and auth 0/9 remain
+independent. No health capability, SQL object, migration, new repository or
+parallel research app is added.
+
+One aggregate identity POST and five exact selected-game generation POSTs reuse
+the original identity service, selected report services, public projections,
+descriptor builders, report core/renderer/export validation, pure save-request
+preparation and G17AJ owner-bound publication. The generation facade constructs
+only the selected family for the authorized request. Trusted composition owns
+settings/provider/model and external client lifetime; request data cannot select
+credentials, owner, model, prompt, budget, arbitrary source or upload/import.
+
+All six routes retain canonical HTTPS/raw metadata/same-origin/session/CSRF
+checks. Their own body reader bounds complete JSON to 65536 bytes, five seconds,
+32 nested levels and 4096 values/containers before existing model validation.
+Only real authorization consumes separate process-local search 30/minute and
+generation 10/minute slots, one active request per group. Slots contain no user
+data and fail closed on invalid monotonic time.
+
+The initial trusted owner and session are fixed. After successful source/model
+work, the original Cookie/CSRF is independently reauthorized and must resolve
+the same owner/session. No request DB transaction spans source or model calls.
+A completed auth UoW precedes the owner-bound publication UoW. Later revocation
+cannot retrospectively cancel all commits/sends; future React must invalidate
+old in-flight/current/saved state by account/session epoch.
+
+The complete synchronous report-core call uses the existing owned worker while
+async sources remain on their loop. Default optional executor semantics preserve
+old local/browser callers. Observed cancellation stops future phases and drains
+started workers or dispatched commit/close before guards/resources release.
+One receive owner watches disconnect after body completion. Shutdown quiesces
+the existing shared borrow counter, drains all routers, exits research resources,
+then auth/client and external Engines. Request-local Steam eligibility is
+discarded and cannot be reused for another user/request or browser continuation.
+
+Closed generation responses separate the valid current report from confirmed
+history capture. Only saved supplies a detail path after committed=True and
+exact binding/clean close. save_unavailable, commit_uncertain,
+committed_response_unavailable and conflict preserve distinct durability
+meanings, null paths and fixed safe warnings. Canonical/prepublication and all
+five envelope budgets are checked before PG writes; post-publication response
+assembly failure returns a bounded error without retry/compensation. Network
+send failure cannot establish rollback or guarantee delivery of a replacement.
+The HTTP 16 MiB envelope does not enlarge original source/model/public-result,
+1 MiB artifact or 262144-byte PG projection limits.
+
+This composes five direct families with synthetic source/provider acceptance and
+task-owned PG. Two browser-assisted families, all exact-scope regeneration and
+then React account/research/history composition remain selected v1.0 work,
+followed by migration/lifecycle/data closure. No anonymous FS shortcut, Project
+PG reinstatement, real provider, hosting or production activation follows.
+Independent G18D closure/readiness review and all nine remaining owners/gates
+remain as recorded in the phase authority.

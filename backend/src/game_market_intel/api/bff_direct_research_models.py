@@ -1,0 +1,390 @@
+"""Closed direct-research projections and pre-publication response budgets."""
+
+from __future__ import annotations
+
+import json
+from typing import Annotated, Any, Literal, Self
+
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    TypeAdapter,
+    computed_field,
+    model_validator,
+)
+
+from game_market_intel.api.igdb_steam_player_feedback_report import (
+    LimitedBilingualPlayerFeedbackCoverage,
+    SelectedIgdbSteamPlayerFeedbackResearchSources,
+)
+from game_market_intel.api.igdb_steam_store_report import limited_multi_source_coverage
+from game_market_intel.api.research_report_examples import (
+    MAX_RESEARCH_REPORT_API_RESPONSE_BYTES,
+    projected_success_envelope_size,
+)
+from game_market_intel.identity.game_match_models import GameIdentityMatchResolveData
+from game_market_intel.research_reports.models import (
+    AutomaticResearchReportExport,
+    ReportId,
+)
+from game_market_intel.research_reports.published_results import (
+    AutomaticReportRunMetadata,
+)
+from game_market_intel.research_reports.selected_igdb_wikidata_export import (
+    SelectedIgdbWikidataResearchReportJsonExport,
+)
+from game_market_intel.research_reports.steam_user_review_fact_filtering import (
+    ALL_REVIEW_FACTS_FILTERED_WARNING,
+    PARTIAL_FILTERING_WARNING,
+)
+from game_market_intel.services.selected_igdb_research_report import (
+    SelectedIgdbResearchSource,
+)
+from game_market_intel.services.selected_igdb_steam_research_report import (
+    SelectedIgdbSteamResearchSources,
+)
+from game_market_intel.services.selected_wikidata_research_report import (
+    SelectedWikidataResearchSource,
+)
+
+MAX_GENERATION_RESPONSE_BYTES = 16_777_216
+MAX_ERROR_RESPONSE_BYTES = 16_384
+type DirectFamily = Literal["igdb", "wikidata", "combined", "steam", "feedback"]
+type CaptureStatus = Literal[
+    "saved",
+    "save_unavailable",
+    "commit_uncertain",
+    "committed_response_unavailable",
+    "conflict",
+]
+CAPTURE_STATUSES: tuple[CaptureStatus, ...] = (
+    "saved",
+    "save_unavailable",
+    "commit_uncertain",
+    "committed_response_unavailable",
+    "conflict",
+)
+
+
+class _Closed(BaseModel):
+    model_config = ConfigDict(
+        strict=True, frozen=True, extra="forbid", hide_input_in_errors=True
+    )
+
+    def __repr__(self) -> str:
+        return type(self).__name__ + "()"
+
+    def __str__(self) -> str:
+        return repr(self)
+
+
+class _ReportResult(_Closed):
+    rendered_markdown: str = Field(min_length=1, max_length=1_048_576)
+    json_export: AutomaticResearchReportExport
+    run_metadata: AutomaticReportRunMetadata
+
+
+class IgdbResult(_ReportResult):
+    operation: Literal["research_report_igdb_game_profile_run"]
+    research_source: SelectedIgdbResearchSource
+
+
+class WikidataResult(_ReportResult):
+    operation: Literal["research_report_wikidata_game_profile_run"]
+    research_source: SelectedWikidataResearchSource
+
+
+class CombinedResult(_Closed):
+    operation: Literal["research_report_igdb_wikidata_game_profile_run"]
+    rendered_markdown: str = Field(min_length=1, max_length=1_048_576)
+    json_export: SelectedIgdbWikidataResearchReportJsonExport
+    run_metadata: AutomaticReportRunMetadata
+
+
+class SteamCoverage(_Closed):
+    report_label: Literal["Limited multi-source research report"]
+    source_count: Literal[2]
+    collected_dimensions: tuple[str, ...]
+    not_collected_dimensions: tuple[str, ...]
+    independent_triangulation: Literal[False]
+
+    @model_validator(mode="after")
+    def exact_coverage(self) -> Self:
+        if self.model_dump(mode="json") != limited_multi_source_coverage():
+            raise ValueError("Report coverage is invalid.")
+        return self
+
+
+class SteamResult(_ReportResult):
+    operation: Literal["research_report_igdb_steam_store_profile_run"]
+    research_sources: SelectedIgdbSteamResearchSources
+    coverage: SteamCoverage
+
+
+class FeedbackResult(_ReportResult):
+    operation: Literal["research_report_igdb_steam_store_player_feedback_run"]
+    research_sources: SelectedIgdbSteamPlayerFeedbackResearchSources
+    coverage: LimitedBilingualPlayerFeedbackCoverage
+
+
+type DirectResult = Annotated[
+    IgdbResult | WikidataResult | CombinedResult | SteamResult | FeedbackResult,
+    Field(discriminator="operation"),
+]
+_RESULT: TypeAdapter[DirectResult] = TypeAdapter(DirectResult)
+RESULT_MODELS: dict[DirectFamily, type[BaseModel]] = {
+    "igdb": IgdbResult,
+    "wikidata": WikidataResult,
+    "combined": CombinedResult,
+    "steam": SteamResult,
+    "feedback": FeedbackResult,
+}
+
+
+class HistoryCapture(_Closed):
+    status: CaptureStatus
+    report_id: ReportId
+    detail_path: str | None
+
+    @model_validator(mode="after")
+    def exact_path(self) -> Self:
+        expected = (
+            "/api/v1/reports/" + self.report_id if self.status == "saved" else None
+        )
+        if self.detail_path != expected:
+            raise ValueError("Report capture is invalid.")
+        return self
+
+
+type WarningCode = Literal[
+    "identity_no_matches",
+    "identity_partial",
+    "identity_provider_failure_count",
+    "identity_provider_unavailable_count",
+    "cross_source_relation_unverified",
+    "steam_review_item_contract_omission",
+    "steam_review_pair_unavailable",
+    "review_fact_trust_filtering",
+    "save_unavailable",
+    "commit_uncertain",
+    "committed_response_unavailable",
+    "conflict",
+]
+_CAPTURE_MESSAGES = {
+    "save_unavailable": (
+        "The report was generated successfully, but saving was not confirmed."
+    ),
+    "commit_uncertain": (
+        "The report was generated successfully. The save commit outcome is uncertain."
+    ),
+    "committed_response_unavailable": (
+        "The report was generated successfully. Saving "
+        "committed, but clean completion was unavailable."
+    ),
+    "conflict": (
+        "The report was generated successfully, but saving encountered a conflict."
+    ),
+}
+_SAFE_WARNINGS: dict[str, set[str]] = {
+    "identity_no_matches": {"No provider-neutral game identity matches are available."},
+    "identity_partial": {"The result contains partial provider identity coverage."},
+    "identity_provider_failure_count": {
+        f"{n} provider identity attempt(s) failed or canceled." for n in (1, 2)
+    },
+    "identity_provider_unavailable_count": {
+        f"{n} provider identity attempt(s) were unavailable." for n in (1, 2)
+    },
+    "cross_source_relation_unverified": {
+        "The fresh cross-source relation could not be revalidated; "
+        "source-local report coverage remains explicit."
+    },
+    "review_fact_trust_filtering": {
+        PARTIAL_FILTERING_WARNING,
+        ALL_REVIEW_FACTS_FILTERED_WARNING,
+    },
+    **{code: {message} for code, message in _CAPTURE_MESSAGES.items()},
+}
+_SAFE_WARNINGS["steam_review_item_contract_omission"] = {
+    f"The {language} {polarity} Steam review stratum omitted {n} returned "
+    f"{'item' if n == 1 else 'items'} because "
+    f"{'its' if n == 1 else 'their'} language or recommendation polarity did not match "
+    "the requested stratum. Only matching items remained eligible for projection."
+    for language in ("English", "Simplified Chinese")
+    for polarity in ("positive", "negative")
+    for n in range(1, 21)
+}
+_SAFE_WARNINGS["steam_review_pair_unavailable"] = {
+    f"The {language} Steam review pair was unavailable because its {polarity} stratum "
+    f"{reason}. The pair was omitted atomically."
+    for language in ("English", "Simplified Chinese")
+    for polarity in ("positive", "negative")
+    for reason in (
+        "request timed out",
+        "request did not complete safely",
+        "upstream response was unsuccessful",
+        "response did not satisfy the bounded projection contract",
+        *(
+            f"did not satisfy the bounded {label}"
+            for label in (
+                "response-header requirements",
+                "response-body limits",
+                "JSON-envelope requirements",
+                "review-item shape requirements",
+                "review language-or-polarity requirements",
+                "review-timestamp requirements",
+                "review-text limits",
+            )
+        ),
+    )
+}
+
+
+class ResearchWarning(_Closed):
+    code: WarningCode
+    message: str
+
+    @model_validator(mode="after")
+    def safe_message(self) -> Self:
+        if self.message not in _SAFE_WARNINGS[self.code]:
+            raise ValueError("Research warning is invalid.")
+        return self
+
+
+type ResearchErrorCode = Literal[
+    "invalid_request",
+    "forbidden",
+    "authentication_required",
+    "service_unavailable",
+    "research_rate_limited",
+    "source_age_gate_required",
+    "source_identity_mismatch",
+    "source_timeout",
+    "source_rate_limited",
+    "source_unavailable",
+    "research_busy",
+    "report_result_unavailable",
+    "report_publication_response_unavailable",
+]
+_ERROR_MESSAGES: dict[ResearchErrorCode, str] = {
+    "invalid_request": "The research request is invalid.",
+    "forbidden": "The research request was not authorized.",
+    "authentication_required": "An active application session is required.",
+    "service_unavailable": "The research service is unavailable.",
+    "research_rate_limited": "The local research admission limit was reached.",
+    "source_age_gate_required": (
+        "Steam requires an age-gate action. This authenticated "
+        "entry does not yet support browser continuation."
+    ),
+    "source_identity_mismatch": (
+        "The selected game no longer matches the source. Search and select it again."
+    ),
+    "source_timeout": (
+        "A required source did not complete within its existing deadline."
+    ),
+    "source_rate_limited": "A required source is rate limited.",
+    "source_unavailable": "A required source is unavailable.",
+    "research_busy": "Another request is using a required research service.",
+    "report_result_unavailable": (
+        "The generated report could not be validated for publication."
+    ),
+    "report_publication_response_unavailable": (
+        "Publication was attempted, but its response is "
+        "unavailable. Saving is not confirmed by this response."
+    ),
+}
+
+
+class ResearchError(_Closed):
+    code: ResearchErrorCode
+
+    @computed_field
+    def message(self) -> str:
+        return _ERROR_MESSAGES[self.code]
+
+
+class GenerationData(_Closed):
+    result: DirectResult
+    history_capture: HistoryCapture
+
+    @model_validator(mode="after")
+    def report_binding(self) -> Self:
+        if self.history_capture.report_id != self.result.run_metadata.report_id:
+            raise ValueError("Report response is invalid.")
+        return self
+
+
+class ResearchEnvelope(_Closed):
+    data: GenerationData | GameIdentityMatchResolveData | None
+    warnings: tuple[ResearchWarning, ...] = Field(default=(), max_length=16)
+    errors: tuple[ResearchError, ...] = Field(default=(), max_length=1)
+
+    @model_validator(mode="after")
+    def shape(self) -> Self:
+        if (self.data is None) != (len(self.errors) == 1):
+            raise ValueError("Research envelope is invalid.")
+        if self.errors and self.warnings:
+            raise ValueError("Research envelope is invalid.")
+        return self
+
+
+def encode_envelope(envelope: ResearchEnvelope, limit: int) -> bytes:
+    body = json.dumps(
+        envelope.model_dump(mode="json"),
+        ensure_ascii=True,
+        allow_nan=False,
+        separators=(",", ":"),
+    ).encode("utf-8", "strict")
+    if len(body) > limit:
+        raise ValueError("Research response budget exceeded.")
+    return body
+
+
+def capture_envelope(
+    result: DirectResult,
+    warnings: tuple[ResearchWarning, ...],
+    status: CaptureStatus,
+) -> ResearchEnvelope:
+    report_id = result.run_metadata.report_id
+    added = (
+        ()
+        if status == "saved"
+        else (ResearchWarning(code=status, message=_CAPTURE_MESSAGES[status]),)
+    )
+    return ResearchEnvelope(
+        data=GenerationData(
+            result=result,
+            history_capture=HistoryCapture(
+                status=status,
+                report_id=report_id,
+                detail_path="/api/v1/reports/" + report_id
+                if status == "saved"
+                else None,
+            ),
+        ),
+        warnings=warnings + added,
+    )
+
+
+def validate_direct_result(data: dict[str, Any], family: DirectFamily) -> DirectResult:
+    if projected_success_envelope_size(data) > MAX_RESEARCH_REPORT_API_RESPONSE_BYTES:
+        raise ValueError("Original report response budget exceeded.")
+    model = RESULT_MODELS[family]
+    if set(data) != set(model.model_fields):
+        raise ValueError("Report result fields are invalid.")
+    result = _RESULT.validate_json(
+        json.dumps(data, ensure_ascii=False, allow_nan=False), strict=True
+    )
+    if type(result) is not model:
+        raise ValueError("Report family is invalid.")
+    return result
+
+
+def validate_capture_budgets(
+    result: DirectResult, warnings: tuple[ResearchWarning, ...]
+) -> None:
+    # The storage outcome is not known yet. Validate every possible public envelope.
+    for status in CAPTURE_STATUSES:
+        encode_envelope(
+            capture_envelope(result, warnings, status), MAX_GENERATION_RESPONSE_BYTES
+        )

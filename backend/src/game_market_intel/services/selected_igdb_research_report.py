@@ -46,6 +46,10 @@ from game_market_intel.research_reports.source_projection import (
     ValidatedIgdbProjectedSourceMaterial,
     build_selected_igdb_segments,
 )
+from game_market_intel.services.research_report_execution import (
+    InlineResearchReportExecutor,
+    ResearchReportSyncExecutor,
+)
 from game_market_intel.services.research_reports import (
     ResearchReportPipelineError,
     run_research_report_from_validated_materials,
@@ -208,11 +212,15 @@ class SelectedIgdbResearchReportService:
         *,
         openai_client: OpenAIClient | None = None,
         provider_factory: ProviderFactory | None = None,
+        executor: ResearchReportSyncExecutor | None = None,
     ) -> None:
         self._source_service = source_service
         self._settings = settings
         self._openai_client = openai_client
         self._provider_factory = provider_factory
+        self._executor = (
+            executor if executor is not None else InlineResearchReportExecutor()
+        )
         self._active_guard = threading.Lock()
 
     def _providers(
@@ -280,12 +288,14 @@ class SelectedIgdbResearchReportService:
                 profile,
                 revision=request.research_object_revision,
             )
-            result = run_research_report_from_validated_materials(
-                research_object,
-                (material,),
-                providers[0],
-                providers[1],
-                budget_plan=selected_igdb_profile_budget(),
+            result = await self._executor.run(
+                lambda: run_research_report_from_validated_materials(
+                    research_object,
+                    (material,),
+                    providers[0],
+                    providers[1],
+                    budget_plan=selected_igdb_profile_budget(),
+                )
             )
             return SelectedIgdbResearchReportResult(
                 research_source=SelectedIgdbResearchSource(

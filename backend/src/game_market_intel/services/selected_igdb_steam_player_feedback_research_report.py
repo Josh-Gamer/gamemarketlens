@@ -35,6 +35,10 @@ from game_market_intel.research_reports.steam_user_review_fact_filtering import 
 from game_market_intel.research_reports.steam_user_review_source_projection import (
     build_steam_user_review_validated_material,
 )
+from game_market_intel.services.research_report_execution import (
+    InlineResearchReportExecutor,
+    ResearchReportSyncExecutor,
+)
 from game_market_intel.services.research_reports import (
     ResearchReportPipelineError,
     run_research_report_from_validated_materials,
@@ -110,6 +114,7 @@ class SelectedIgdbSteamPlayerFeedbackResearchReportService:
         *,
         openai_client: OpenAIClient | None = None,
         provider_factory: ProviderFactory | None = None,
+        executor: ResearchReportSyncExecutor | None = None,
         handoff_coordinator: SteamBrowserHandoffCoordinator | None = None,
         run_guard: threading.Lock | None = None,
     ) -> None:
@@ -119,6 +124,9 @@ class SelectedIgdbSteamPlayerFeedbackResearchReportService:
         self._settings = settings
         self._openai_client = openai_client
         self._provider_factory = provider_factory
+        self._executor = (
+            executor if executor is not None else InlineResearchReportExecutor()
+        )
         self._handoff_coordinator = (
             handoff_coordinator or SteamBrowserHandoffCoordinator()
         )
@@ -282,13 +290,15 @@ class SelectedIgdbSteamPlayerFeedbackResearchReportService:
         materials = (igdb_material, steam_material, *review_materials)
         plan = selected_igdb_steam_player_feedback_budget(review_materials)
         filtering_extractor = SteamUserReviewFactFilteringExtractor(providers[0])
-        result = run_research_report_from_validated_materials(
-            research_object,
-            materials,
-            filtering_extractor,
-            providers[1],
-            budget_plan=plan,
-            review_collection=collection,
+        result = await self._executor.run(
+            lambda: run_research_report_from_validated_materials(
+                research_object,
+                materials,
+                filtering_extractor,
+                providers[1],
+                budget_plan=plan,
+                review_collection=collection,
+            )
         )
         await _check_cancelled(cancel_probe)
         return SelectedIgdbSteamPlayerFeedbackResearchReportResult(
