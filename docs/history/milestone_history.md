@@ -29,7 +29,140 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
-## Phase 6G-G18C - Authenticated PostgreSQL Report History HTTP Composition
+## Phase 6G-G18D - Authenticated Direct Research and PostgreSQL Capture
+
+[Implemented contract, measured acceptance/failures, final byte binding and complete A-I register](../phase_6g_g18d_authenticated_direct_research.md).
+
+2026-09-11. The explicitly approved bounded backend/security/product integration
+is delivered by M and its completed first main-only push/readback. Supplied
+independent G18C review is recorded as a bounded source/contract and delivery
+Pass accepting repository-recorded evidence; it did not rerun tests/DB/browser,
+inspect worktrees, recompute every hash or perform a repository-wide security
+audit. Independent G18D closure/readiness review remains pending.
+
+M: **bf2779b1d81e8e0b36c9a283e949f0d00b466118**.
+Title: `feat: compose authenticated direct research and PostgreSQL capture`.
+Tree: `a87fc6081677b5b680fa5cb58d15f328c72fcb9f`.
+Sole parent / B: `6d501944cb7007eab199f63b08df024224126e64`.
+Exactly 23 material paths: 12 added/11 modified, +5388/-49, all 100644.
+Neither status file is in M; all 866 other B tracked files are unchanged.
+The original AGENTS bytes are preserved around one short current relationship.
+No migration, persistence implementation, G18A/B authentication core, G18C
+history handler/model, public projection/pure save helper, pipeline core,
+frontend/WebExtension, package/lock/Environment/CI or infrastructure/proof change
+occurs beyond the exact approved app/executor seams and new owners.
+
+The same create_report_bff_app gains explicit research_runtime_factory:
+omitted 0/13; complete enabled composition 0/19; disabled evaluates neither
+factory and performs no resource IO. It adds six POST operations: aggregate
+game identity search and IGDB, Wikidata, combined IGDB/Wikidata, IGDB/Steam Store,
+and IGDB/Steam Store/player-feedback direct reports. Each uses its original
+exact selected request and actual service/core/renderer/export/projection/
+descriptor/save preparation. G17AJ performs one owner-bound PG publication;
+G18C provides existing list/detail/download/delete of the same stored bytes.
+
+Initial and completion authorization use the original Cookie/CSRF metadata
+and must resolve the identical owner/session. Auth UoWs close before source/model
+work and before publication. The bounded JSON reader is 65536 bytes/five seconds/
+32 levels/4096 values and retains JSON array semantics. Separate process-local
+search 30/minute and generation 10/minute each allow one in-flight request.
+Async sources stay on their loop; complete sync cores use the existing owned
+worker. Cancellation drains started work and prevents later publication; an
+already-started commit settles. Request-local Steam eligibility is discarded,
+with no pairing token or authenticated browser continuation.
+
+Closed responses distinguish saved, save_unavailable, commit_uncertain,
+committed_response_unavailable and conflict. Only confirmed saved has a detail
+path. Valid current reports may accompany fixed save warnings; rejected identity,
+invalid canonical data or invalid saved-result binding returns no report.
+No second provider/publish attempt, overwrite, compensation, reconciliation
+write or filesystem fallback is added. The 16 MiB envelope retains original
+family, artifact, PG projection and small-error budgets.
+
+Focused acceptance passed 274 tests (241 new plus 33 retained verifier cases),
+one warning, 10.99 seconds; the later test-only ASGI callback type correction
+was accepted by final mypy and full suites. Original five-service/browser-shared/
+regeneration/history preservation passed 257 tests, one warning, 13.68 seconds.
+Final Ruff format/check passed 382 files; mypy passed 358 files.
+Final full clean passed 6119 tests, 25 warnings, 220.68 seconds; final
+synthetic-hostile passed 6119 tests, 25 warnings, 232.33 seconds. Both ran serially
+and bind the unchanged final nineteen Python files:
+`39e9445772f7e092b80e321e42151d02ee0eb18a54070ddd99c0116c4ae37051`.
+Canonical offline CLI passed 7 paths/8 outputs/0 provider calls with guards.
+
+Canonical task PostgreSQL passed in 42.32 seconds, measured 18.6/180006,
+g17aj0013 and 13 revisions/8 tables/107 columns/36 indexes/32 policies/
+14 functions. New direct research: 25 cases, 24 synthetic source-boundary calls,
+22 synthetic model logical calls, zero real external provider requests. Real
+HTTP signup/callback/bootstrap admitted two owners; all five real direct report
+pipelines published and reopened/downloaded identical canonical bytes, including
+per-owner latest-five and real commit-before/after/close durability failures.
+G18C29/G18B20/G18A15/G17AI225/G17AJ112 and original security/migration matrices
+all ran, mandatory skips zero. The four old explicit auth PG entrypoints are
+NOT RERUN with unchanged dependencies.
+
+Both fresh loopback task containers and their anonymous volumes were removed;
+new fixture cleanup preceded historical empty-only checks, and final role/schema
+cleanup passed after the complete matrix.
+External synthetic logs/CLI outputs are retained; nonessential recursive cleanup
+is omitted. The authority preserves initial fixture failures, frozen-exception
+and reserved-path fixes, final type correction, CLI basename rejection, the
+first successful PG run's missing text counters and corrected final execution.
+Setup's supporting README hash is stale at G18A; current interpreter/editable/
+import/dependency health passed without installation or marker rewrite.
+
+Fresh task-local FETCH_HEAD, shared main/origin/main, direct remote and GitHub
+matched full M SHA/title/tree/sole parent after the first main-only push.
+All 23 paths/blobs/modes and the 889-blob GitHub tree were read back. Task and
+primary were clean with 0/0. Actual inventory remains 41 worktrees: 38 Windows
+checked, three historical WSL exceptions unverified, zero locks or unrelated
+changes. The feature is local-only at M; this status record is prepared on
+detached task HEAD. Protected infrastructure tree
+da480614d66255311f5b31f908c68d699f9db336 and v0.9 annotated object
+3146118e5184a0ed50e0f26ab17e54443a47faa1 / peeled target
+6f0f503a7367d5b3b5ccaf8d12fa8e583872c005 / Release370723421 remain unchanged.
+No PR, feature push, tag, Release, asset or visibility action occurred.
+
+Default filesystem remains 16/16, legacy30/30, session-only0/6 and auth-only0/9.
+The independent 0/13 and 0/19 report compositions add no health capabilities
+and are not a default35/35 or a permanent hosted-API total.
+Authenticated direct research and PostgreSQL capture are composed
+and accepted with synthetic sources/providers and task-owned PG.
+This is not real-user launch, real-provider acceptance, React composition,
+all-seven-family authenticated closure or production activation.
+
+All nine remaining owners are retained in the linked authority: A report browser/
+regeneration/React/cutover/full E2E; B legacy held-data custody/export/delete;
+C AuthDB-4/operator/lifecycle/audit/usage; D migration/export-delete/data continuity;
+E protected BFF/React/session epochs/config/readiness/browser6b; F actual W3-W8/
+Auth0/Resend/secret custody/DA1-DA6/6a/6b; G selected sources OpenCritic -> ITAD ->
+Gamalytic; H hosting/managed PG/backup/PITR/restore/operations; I formative product/
+support/release. Two browser-assisted families and all exact-scope regeneration
+remain selected v1.0, not Post-v1.0. Project PG has no schedule; no held data is
+automatically deleted or migrated. Real Auth0/sources/models, W8, production
+restore, native browser/200%/Save As/6b, Gate2 and Release are OMITTED - NOT PASSED.
+
+G17AK remains product authority; G17AH remains sole34-row/DA1-DA6 authority.
+Generic proof scheduled slices remain zero; Full L3/strict-P0 are incomplete
+without blocking all offline work. G17AG remains OMITTED BY USER - NOT PASSED;
+old failed-grant/quarantine/custody dispositions are not rewritten or re-counted.
+Gate1 Mixed/Narrow; Gate2 >=3 non-developers/>=4 games; final security/legal/
+browser/data/migration/restore/source/ops Gate3; independent visibility Gate4;
+exact main/tree/scope/version/support/evidence/rollback Gate5; executable
+Release-qualified Gate6. Minimum/Preferred/Post-v1.0 and necessary rotation/
+recovery remain; email auto-link/merge remains forbidden.
+Historical pre-contraction / not recalculated / not countdown estimates:
+Gross34-61/41-72; Critical14-24/16-27; Parallel20-37/25-45;
+Authentication9-14/11-17; AuthDB-4 4-7 included in Data11-18;
+Data+PG/recovery13-22 inclusive. No mechanical subtraction or double counting.
+
+This two-file status record contains completed M/first-readback facts only,
+without its own SHA/tree or a second-push prediction. Stop for independent G18D
+closure/readiness review; no successor work starts automatically.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## Historical Phase 6G-G18C - Authenticated PostgreSQL Report History HTTP Composition
 
 [HTTP/owner/bytes contract, measured tests and failures, cleanup, byte binding and full remaining register](../phase_6g_g18c_authenticated_report_history_http.md).
 
