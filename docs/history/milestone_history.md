@@ -29,6 +29,52 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G18F - React Account/Session and Protected Report Workflow Integration
+
+2026-09-12. [Full implemented contract, source bindings, acceptance/failures and remaining A-I register](../phase_6g_g18f_react_protected_reports.md);
+[current delivery record](../../PROJECT_HANDOFF.md#phase-6g-g18f---react-accountsession-and-protected-report-workflow-integration).
+
+Material M **bb17d40a5b219610f42430a75df8a2abaf949f41**, title
+`feat: integrate protected React account and report workflows`, tree
+`ee25c5edc2eeccce7b4a30bd0ade040b1982fe73`, sole parent/B
+`05ccf70fee083823603d14ce6045d16c5feef7b5`: 54 paths, 17 added/37 modified,
++5288/-701, all 100644, excluding both status documents. The first main-only
+push and complete native/direct/GitHub readback succeeded: exact identity,
+917 file blobs/modes, 54 task/primary file hashes, both trees clean and 0/0.
+The feature remains local-only at M; this two-file S is prepared on detached
+task HEAD afterward, without predicting its own identity or second-push result.
+
+The same React App adds explicit protected startup composition over G18A-E,
+independent DTO/transport guards, account/session epochs and invalidation,
+five direct/two browser report families, owner latest-five history, exact
+downloads, confirmed deletion and seven-family same-scope regeneration/lineage.
+Default local16/16 and explicit legacy30/30 remain; backend inventories,
+database objects, G17AK/G17AH and protected infrastructure remain unchanged.
+
+Final frontend984 and extension83 tests passed, with typecheck/builds;
+refreshed backend clean/hostile each6,313 passed, Ruff394/mypy368, offline CLI
+7 paths/8 outputs/zero provider calls and canonical PostgreSQL18.6 passed.
+Mandatory PG skips=0. The Alembic warning correction passed its later63-test
+gate and canonical PG. Bounded native HTTPS/Cookie/account/history/bridge,
+actual saved Markdown/JSON disk hash checks and user-established Chrome200%
+layout/focus/interaction passed using synthetic data and task PG. User-operated
+Send produced saved browser report `report-69778f6f3ad5`. Final sign-out,
+task process/container/schema/role cleanup, private-key/config deletion and
+removal of both temporary trusted roots were verified.
+
+Earlier failed runs and exact repair/acceptance limits remain in the authority.
+Four older explicit auth PG entrypoints were NOT RERUN; native OS Save As
+was NOT EXECUTED and was not separately mandatory. Existing v0.9 tag/Release
+metadata/body/assets remain unchanged. Supplied independent G18E review is
+accepted only as bounded source/contract and remote-delivery Pass using
+recorded execution evidence; independent G18F closure/readiness remains pending.
+Actual Auth0/provider6b, lifecycle/migration, source adoption, managed hosting/
+restore, broader support, real formative research, DA1-DA6 and Gates2-6 remain
+separate. All nine owners, tiers, 34-row authority and historical estimates
+retain their meaning; no successor implementation or production activation began.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
 ## Phase 6G-G18E - Owner-Session-Bound Browser Continuation and Exact-Scope Regeneration
 
 [Implemented contract, exact routes, acceptance/failures, final byte binding and complete A-I register](../phase_6g_g18e_owned_browser_regeneration.md).

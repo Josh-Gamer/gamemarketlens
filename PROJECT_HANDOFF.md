@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-09-11
+Last updated: 2026-09-12
 
 ## Authority and repository baseline
 
@@ -9,6 +9,106 @@ Repository: [Josh-Gamer/game-market-intelligence-agent](https://github.com/Josh-
 Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
+
+## Phase 6G-G18F - React Account/Session and Protected Report Workflow Integration
+
+[Implemented contract, 54-path material scope, exact commands, source bindings, native evidence, failures and complete A-I register](docs/phase_6g_g18f_react_protected_reports.md).
+
+2026-09-12. The approved bounded React/account-session/protected-report
+integration is delivered by M and its completed first main-only push/readback.
+Supplied independent G18E review is accepted as Pass within bounded
+source/contract and remote-delivery review, accepting repository-recorded
+execution evidence. It did not rerun tests/PG/browser, inspect local worktrees,
+recompute every execution hash or perform a whole-repository security audit.
+Independent G18F closure/readiness review remains pending.
+
+M: **bb17d40a5b219610f42430a75df8a2abaf949f41**.
+Title: `feat: integrate protected React account and report workflows`.
+Tree: `ee25c5edc2eeccce7b4a30bd0ade040b1982fe73`.
+Sole parent / B: `05ccf70fee083823603d14ce6045d16c5feef7b5`.
+Exactly 54 material paths: 17 added/37 modified, +5288/-701, all 100644;
+neither status document is in M. All 28 recorded source Git-blob/SHA256 pairs
+matched the final candidate. The frozen material manifest binds all 54 files.
+
+The same React App retains the default local profile and adds explicit,
+startup-fixed protected composition over the existing G18A-E BFF. Independent
+public wire guards, exact same-origin HTTPS transport, session epochs and
+private-work invalidation support account/session controls, explicit game
+selection, five direct and two browser report families, separate current-result
+and history-capture outcomes, owner latest-five history, exact saved-byte
+downloads, confirmed deletion and seven-family same-scope regeneration/lineage.
+The existing bridge uses the exact paired tab; production security guards,
+coordinators, provider/report pipelines and database objects remain authoritative.
+No default hosted cutover, new backend production route, dependency upgrade,
+Environment, migration/RLS/grant, live provider or infrastructure change occurs.
+Default filesystem16/16, legacy30/30, session0/6, auth0/9 and report BFF
+0/13, 0/19, 0/25 retain their independent meanings.
+
+Final frontend: 60 files/984 tests passed; typecheck and local/protected builds
+passed. Final extension: 12 files/83 tests passed; typecheck and production/
+acceptance builds passed. Refreshed backend clean and synthetic-hostile suites
+each passed 6,313 tests; Ruff394/mypy368 and offline CLI7 paths/8 outputs/
+zero provider calls passed. The later user-requested Alembic `path_separator=os`
+amendment passed its explicit63-test warning gate and final canonical PG.
+The complete owned PostgreSQL18.6 matrix passed with mandatory skips=0:
+head g17aj0013, 13 revisions/8 tables/107 columns/36 indexes/32 policies/
+14 functions; all required security, ownership, pool, concurrency, migration
+and cleanup checks passed. Counts and temporal source-binding limits are
+recorded in the authority; they are not inherited G18E test results.
+
+Qualified native Chrome acceptance passed in the user's explicitly approved
+existing profile and trusted exact task HTTPS origin, using synthetic data and
+task PG. It covered authorization cancellation, Cookie/session/account
+invalidation, protected history/reopen/regeneration/delete, responsive and
+keyboard/focus behavior, user-operated extension Send through real BFF/PG,
+and saved Markdown/JSON disk bytes and hashes. Final browser report
+`report-69778f6f3ad5` had 6 sources; Markdown21,482 bytes and JSON53,712 bytes
+matched protected stored artifacts. User-confirmed actual Chrome200% was
+independently observed as zoom2; relevant layouts and dialogs had no horizontal
+overflow, and the explicit final console window had zero errors/warnings.
+Final sign-out removed private UI and all task-origin Cookies.
+
+Earlier frontend assertion/readiness failures, native Origin:null403,
+client-blocked navigation, pairing expiry/visibility observations, an expired
+native run and hostile-environment cleanup failure remain recorded as failures.
+The synthetic authorization fixture's referrer policy was corrected while
+strict BFF Origin guards stayed unchanged. Exact pairing-disappearance trigger
+remains unproven. Vite chunk-size and upstream Starlette/AnyIO warnings remain.
+Four older explicit auth PG entrypoints were NOT RERUN; native OS Save As was
+NOT EXECUTED and was not separately mandatory. Actual Auth0/provider6b,
+live Steam/sources/models, managed hosting and production acceptance remain
+unexecuted. No generic retry, timeout or security relaxation was introduced.
+
+All task servers/listeners stopped, mandatory schema/role cleanup passed and
+the owned PG container was removed. Both task roots were deleted from current-
+user trust with user confirmation and verified absent; six leaf-key PEMs and
+the owned private PG configuration were deleted. Public manifests/certificates,
+bounded synthetic artifacts and the user's downloads remain; unrelated
+worktrees, browser data and old proof artifacts were not cleaned.
+
+After the first push, fresh task-local FETCH_HEAD, shared main/origin/main,
+direct remote and GitHub matched M SHA/title/tree/sole parent. All 917 GitHub
+file blobs/modes matched native Git; all 54 task/primary file SHA256 values
+matched the frozen manifest. Both trees were clean and 0/0. One mistaken
+read-only infrastructure-path query failed; the corrected root
+`infrastructure` read verified unchanged tree
+`da480614d66255311f5b31f908c68d699f9db336`. Fixed v0.9 annotated/peeled
+objects and Release370723421 metadata/body/assets remained unchanged.
+The feature stays local-only at M; this two-file status record is prepared
+on detached task HEAD after that readback. No PR, feature push, tag or Release
+action occurred, and this record does not predict its own commit or second push.
+
+G17AK/G17AH remain authoritative. All nine A-I owners, DA1-DA6, unchanged
+34-row dispositions, Minimum/Preferred/Post-v1.0 boundaries, Gates1-6 and
+historical estimates remain fully recorded in the linked authority.
+Generic proof scheduled slices=0; Full L3/strict-P0 remain incomplete;
+G17AG remains OMITTED BY USER - NOT PASSED. Remaining work includes actual
+browser/support/6b, legacy custody, lifecycle/operator/export-delete/migration,
+Auth0/Resend/custody/W8, accepted sources, hosting/restore/operations and real
+formative/release acceptance. No successor implementation is started.
+Stop next at independent G18F closure/readiness review.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
 
 ## Phase 6G-G18E - Owner-Session-Bound Browser Continuation and Exact-Scope Regeneration
 
