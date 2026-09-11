@@ -18,14 +18,18 @@ import {
   type AutomaticReportClaim,
   type AutomaticResearchReportExport,
   type AutomaticReportSectionStatus,
-  type AutomaticReportResultData,
+  type AutomaticReportPresentationData as AutomaticReportResultData,
   type SelectedIgdbWikidataResearchReportJsonExport,
-  type SelectedIgdbWikidataAutomaticResearchReportRunData,
-  type SelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData,
-  type SelectedIgdbSteamPlayerFeedbackResearchReportRunData
+  type SelectedIgdbWikidataAutomaticResearchReportRunData as CombinedWireData,
+  type SelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData as FeedbackBrowserWireData,
+  type SelectedIgdbSteamPlayerFeedbackResearchReportRunData as FeedbackWireData
 } from "./automaticResearchReport";
+import { useReportDownload, type ReportCapture } from "./reportWorkflow";
+type SelectedIgdbWikidataAutomaticResearchReportRunData = Omit<CombinedWireData, "history_capture">;
+type SelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData = Omit<FeedbackBrowserWireData, "history_capture">;
+type SelectedIgdbSteamPlayerFeedbackResearchReportRunData = Omit<FeedbackWireData, "history_capture">;
 import { StatusChip } from "./components/StatusChip";
-import { downloadText } from "./downloadText";
+import type { BffReportDetail } from "./bffWire";
 import styles from "./AutomaticResearchReportWorkspace.module.css";
 import buttonStyles from "./styles/shared/button.module.css";
 import cardStyles from "./styles/shared/card.module.css";
@@ -57,13 +61,25 @@ function resultLabel(data: AutomaticReportResultData): string {
   return `${data.research_source.title} automatic research report`;
 }
 
-function captureStatusLabel(data: AutomaticReportResultData): string {
-  if (data.operation === "research_report_example_run" ||
-      data.history_capture === "not_configured") return "Current response only";
-  return data.history_capture === "saved"
-    ? "Saved to automatic-report history"
-    : "Current response available; history save failed";
+function captureStatusLabel(data: AutomaticReportResultData, capture?: ReportCapture): string {
+  if (capture?.kind === "protected") {
+    const labels: Record<HistoryCaptureStatus, string> = {
+      saved: "Report generated and saved to your history",
+      save_unavailable: "Report generated; saving was not confirmed",
+      commit_uncertain: "Report generated; save commit outcome is uncertain",
+      committed_response_unavailable: "Report generated; save committed but clean completion was unavailable",
+      conflict: "Report generated; saving encountered a conflict"
+    };
+    return labels[capture.value.status];
+  }
+  const status = capture?.kind === "local" ? capture.status :
+    "history_capture" in data ? data.history_capture : undefined;
+  if (data.operation === "research_report_example_run" || status === undefined ||
+      status === "not_configured") return "Current response only";
+  return status === "saved" ? "Saved to automatic-report history" :
+    "Current response available; history save failed";
 }
+type HistoryCaptureStatus = Extract<ReportCapture, { kind: "protected" }>["value"]["status"];
 
 export function safeAutomaticReportTitle(value: string): string {
   return value.normalize("NFKD").toLowerCase()
@@ -750,6 +766,8 @@ export interface AutomaticResearchReportPresenterProps {
   activeTab: AutomaticReportResultTab;
   currentData?: AutomaticReportResultData;
   downloadJsonFileName: string;
+  savedArtifactDetail?: BffReportDetail;
+  downloadsEnabled?: boolean;
   downloadMarkdownFileName: string;
   eyebrow: string;
   idPrefix: string;
@@ -772,6 +790,8 @@ export function AutomaticResearchReportPresenter({
   activeTab,
   currentData,
   downloadJsonFileName,
+  savedArtifactDetail,
+  downloadsEnabled = true,
   downloadMarkdownFileName,
   eyebrow,
   idPrefix,
@@ -788,6 +808,7 @@ export function AutomaticResearchReportPresenter({
   supplementaryReportContent
 }: AutomaticResearchReportPresenterProps) {
   const jsonText = useMemo(() => JSON.stringify(publishedJson, null, 2), [publishedJson]);
+  const downloads = useReportDownload(savedArtifactDetail ?? publishedJson, downloadsEnabled);
   const inspectorHeadingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -829,26 +850,21 @@ export function AutomaticResearchReportPresenter({
       <div className={styles.downloadActions}>
         <Button
           className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
-          onClick={() => downloadText(
-            downloadMarkdownFileName,
-            renderedMarkdown,
-            "text/markdown;charset=utf-8"
-          )}
+          disabled={!downloadsEnabled || downloads.busy}
+          onClick={() => void downloads.start("markdown", downloadMarkdownFileName, renderedMarkdown, savedArtifactDetail)}
           type="button"
           variant="outlined"
-        >Download automatic report Markdown</Button>
+        >{downloads.protectedMode ? savedArtifactDetail ? "Download saved Markdown artifact" : "Download current response Markdown" : "Download automatic report Markdown"}</Button>
         <Button
           className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
-          onClick={() => downloadText(
-            downloadJsonFileName,
-            `${jsonText}\n`,
-            "application/json;charset=utf-8"
-          )}
+          disabled={!downloadsEnabled || downloads.busy}
+          onClick={() => void downloads.start("json", downloadJsonFileName, savedArtifactDetail ? "" : `${jsonText}\n`, savedArtifactDetail)}
           type="button"
           variant="outlined"
-        >Download automatic report JSON</Button>
+        >{downloads.protectedMode ? savedArtifactDetail ? "Download saved JSON artifact" : "Download current response JSON" : "Download automatic report JSON"}</Button>
       </div>
     </div>
+    {downloads.note ? <p role="status" aria-live="polite">{downloads.note}</p> : null}
     {preTabsContent}
     <div aria-label="Automatic report views" className={styles.tabList} role="tablist">
       {RESULT_TABS.map((tab) => <button
@@ -897,6 +913,8 @@ export function AutomaticResearchReportPresenter({
 
 export function AutomaticResearchReportResult({
   data,
+  capture,
+  downloadsEnabled = true,
   idPrefix,
   label,
   activeTab,
@@ -906,6 +924,8 @@ export function AutomaticResearchReportResult({
   onCloseInspector
 }: {
   data: AutomaticReportResultData;
+  capture?: ReportCapture;
+  downloadsEnabled?: boolean;
   idPrefix: string;
   label?: string;
   activeTab: AutomaticReportResultTab;
@@ -922,9 +942,10 @@ export function AutomaticResearchReportResult({
   return <AutomaticResearchReportPresenter
     activeTab={activeTab}
     currentData={data}
+    downloadsEnabled={downloadsEnabled}
     downloadJsonFileName={downloadFileName(data, "json")}
     downloadMarkdownFileName={downloadFileName(data, "md")}
-    eyebrow={captureStatusLabel(data)}
+    eyebrow={captureStatusLabel(data, capture)}
     idPrefix={idPrefix}
     inspectedClaimId={inspectedClaimId}
     label={label ?? resultLabel(data)}

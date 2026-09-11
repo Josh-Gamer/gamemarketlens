@@ -14,7 +14,39 @@ report, and export boundaries:
   workbench access, excluded from hosted v1.0.
 
 The optional Chrome/Edge WebExtension is an auxiliary exact-local-origin Steam
-handoff into React, not a fourth analysis implementation.
+handoff into React; it adds no separate analysis implementation.
+
+[G18F](phase_6g_g18f_react_protected_reports.md) is an approved implementation
+candidate with passed bounded native acceptance; delivery is recorded in the
+handoff and independent closure/readiness remains separate.
+It composes the same React application with an explicit startup-selected
+protected profile, an account/session boundary and a typed adapter to the
+existing G18A-E BFF. Missing/local profile retains the default filesystem path;
+protected requires HTTPS and same-origin relative /api/v1 requests. Unknown
+profiles fail closed. No new production BFF route, factory, database object,
+domain service or hosted launcher is added.
+
+Session epoch and observation checks bind requests, callbacks, browser pairings,
+focus and downloads to the current account context. The four account states
+are checking, anonymous, authenticated and unavailable. The browser receives
+only the existing public BFF DTOs; no legacy filesystem envelope or metadata
+is fabricated. Current report data and five history-capture outcomes remain
+separate. Saved history retains actual public summary/detail/lineage; saved
+downloads read server artifact bytes and verify size/hash. Seven-family
+metadata-v2 regeneration obtains a fresh server-issued exact-scope intent and
+uses the original direct/browser report workflows.
+
+The extension candidate retains HTTP127.0.0.1:5173 and adds only the task target
+https://g18f.localhost:8443, with exact runtime origin/port checks. Its unpacked
+loopback acceptance is separate from hosted-extension and browser-store support.
+The task-native fixture borrows the canonical real-PG/BFF resource graph and
+uses synthetic OIDC/source/model transports. TLS probes, HTTP unit tests,
+synthetic captures and Blob creation do not replace actual browser Cookie,
+extension Send, native200%, downloaded disk-byte or actual-provider6b gates.
+Production configuration/routing, actual Auth0/Resend, migration/lifecycle,
+selected sources, managed-PG/recovery and all remaining release obligations
+remain under G15/G16A/G17AH. The default product is still the local report-only
+application and this candidate does not authorize production admission.
 
 The top-level `backend/` workspace is the explicit Python build and workspace
 boundary. It contains the unchanged `game_market_intel` modular monolith,

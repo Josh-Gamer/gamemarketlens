@@ -1,29 +1,56 @@
 // @vitest-environment jsdom
 
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { postCaptureToGmi } from "../src/bridge/postCapture";
+import { readGmiPairingMarker } from "../src/bridge/readMarker";
+import type { BridgeMessage } from "../src/core/contracts";
+
+afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 describe("one-time React bridge", () => {
-  it("reconstructs exact message order after Chromium argument serialization", () => {
-    const postMessage = vi.spyOn(window, "postMessage").mockImplementation(() => undefined);
-    postCaptureToGmi({
-      page_html: "<html lang=\"en\"></html>",
-      page_url: "https://store.steampowered.com/app/1145360/synthetic-quest/",
-      research_object_revision: 2,
-      steam_app_id: 1_145_360,
-      bridge_nonce: "B".repeat(22),
-      pairing_id: "A".repeat(22),
-      capture_protocol: "steam_store_browser_parser_capsule_v1",
-      handoff_protocol: "gmi_steam_page_handoff_v1",
-      type: "gmi.steam-page-handoff.capture.v1"
-    });
-    expect(postMessage).toHaveBeenCalledTimes(1);
-    const [message, targetOrigin] = postMessage.mock.calls[0];
-    expect(Object.keys(message as object)).toEqual([
-      "type", "handoff_protocol", "capture_protocol", "pairing_id", "bridge_nonce",
-      "steam_app_id", "research_object_revision", "page_url", "page_html"
-    ]);
-    expect(targetOrigin).toBe("http://127.0.0.1:5173");
-  });
+  const capture: BridgeMessage = {
+    page_html: "<html lang=\"en\"></html>",
+    page_url: "https://store.steampowered.com/app/1145360/synthetic-quest/",
+    research_object_revision: 2,
+    steam_app_id: 1_145_360,
+    bridge_nonce: "B".repeat(22),
+    pairing_id: "A".repeat(22),
+    capture_protocol: "steam_store_browser_parser_capsule_v1",
+    handoff_protocol: "gmi_steam_page_handoff_v1",
+    type: "gmi.steam-page-handoff.capture.v1"
+  };
+  it.each(["http://127.0.0.1:5173", "https://g18f.localhost:8443"])(
+    "reconstructs ordered messages only at the current exact target %s", (origin) => {
+      const postMessage = vi.fn<(message: BridgeMessage, origin: string) => void>();
+      vi.stubGlobal("window", { location: { origin }, postMessage });
+      postCaptureToGmi(capture);
+      expect(postMessage).toHaveBeenCalledTimes(1);
+      const [message, targetOrigin] = postMessage.mock.calls[0];
+      expect(Object.keys(message)).toEqual([
+        "type", "handoff_protocol", "capture_protocol", "pairing_id", "bridge_nonce",
+        "steam_app_id", "research_object_revision", "page_url", "page_html"
+      ]);
+      expect(targetOrigin).toBe(origin);
+      expect(message).toEqual(capture);
+      const read = vi.spyOn(document, "getElementById").mockReturnValue(null);
+      expect(readGmiPairingMarker()).toBeNull();
+      expect(read).toHaveBeenCalledWith("gmi-steam-page-handoff-marker");
+    }
+  );
+  it.each([
+    "https://g18f.localhost:8444", "http://g18f.localhost:8443",
+    "https://127.0.0.1:8443", "https://127.0.0.1:8444",
+    "http://127.0.0.1:8443", "https://localhost:8443", "https://example.invalid"
+  ])(
+    "refuses marker reads and capsule posts after target navigation to %s", (origin) => {
+      const postMessage = vi.fn();
+      vi.stubGlobal("window", { location: { origin }, postMessage });
+      const read = vi.spyOn(document, "getElementById");
+      expect(readGmiPairingMarker()).toBeNull();
+      expect(read).not.toHaveBeenCalled();
+      expect(() => postCaptureToGmi(capture)).toThrow("GMI target origin changed.");
+      expect(postMessage).not.toHaveBeenCalled();
+    }
+  );
 });

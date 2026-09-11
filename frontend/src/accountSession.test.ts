@@ -1,0 +1,107 @@
+/** @vitest-environment-options {"url":"https://127.0.0.1:8443/"} */
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { AccountSession } from "./accountSession";
+import { BffTransport } from "./bffTransport";
+
+const session = { session_id: "00000000-0000-0000-0000-000000000001", created_at: "2026-09-11T00:00:00Z",
+  last_seen_at: "2026-09-11T01:00:00Z", idle_expires_at: "2026-09-11T02:00:00Z", absolute_expires_at: "2026-09-12T00:00:00Z" };
+const active = { authenticated: true, session, csrf_token: "c1.test." + "a".repeat(43) };
+const anonymous = { authenticated: false, session: null, csrf_token: null };
+const json = (data: unknown, status = 200) => new Response(JSON.stringify({ data, warnings: [], errors: [] }),
+  { status, headers: { "Content-Type": "application/json" } });
+function deferred<T>() { let resolve!: (value: T) => void; const promise = new Promise<T>((yes) => { resolve = yes; }); return { promise, resolve }; }
+const accounts: AccountSession[] = [];
+function create() { const account = new AccountSession(new BffTransport({ kind: "protected", origin: "https://127.0.0.1:8443" })); accounts.push(account); return account; }
+afterEach(() => { accounts.forEach((account) => account.dispose()); accounts.length = 0; });
+
+describe("tab-local session epochs with real bounded transport", () => {
+  it("coalesces StrictMode-style concurrent bootstrap and keeps c1 out of public state", async () => {
+    const pending = deferred<Response>();
+    const fetcher = vi.fn(() => pending.promise); vi.stubGlobal("fetch", fetcher);
+    const account = create();
+    const first = account.check(); const second = account.check();
+    expect(first).toBe(second); expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(() => account.lease()).toThrow();
+    pending.resolve(json(active)); await first;
+    expect(account.snapshot().status).toBe("authenticated");
+    expect(JSON.stringify(account.snapshot())).not.toContain(active.csrf_token);
+    expect(account.lease().csrf).toBe(active.csrf_token);
+  });
+  it("cancels old bootstrap and coalesces a burst of invalidations into one replacement", async () => {
+    const old = deferred<Response>(); const fresh = deferred<Response>();
+    const fetcher = vi.fn().mockReturnValueOnce(old.promise).mockReturnValueOnce(fresh.promise); vi.stubGlobal("fetch", fetcher);
+    const account = create(); const first = account.check();
+    for (let i = 0; i < 8; i++) void account.revalidate("Peer session changed.");
+    await vi.waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));
+    expect(fetcher.mock.calls[0][1].signal.aborted).toBe(true);
+    fresh.resolve(json(anonymous)); await first;
+    old.resolve(json(active)); await Promise.resolve(); await Promise.resolve();
+    expect(account.snapshot().status).toBe("anonymous");
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+  it("invalidates existing leases and cleanup before same-row rotation, then adopts only the new c1", async () => {
+    const rotating = deferred<Response>();
+    const fetcher = vi.fn().mockResolvedValueOnce(json(active)).mockReturnValueOnce(rotating.promise); vi.stubGlobal("fetch", fetcher);
+    const account = create(); await account.check();
+    const lease = account.lease(); const before = account.snapshot(); const cleanup = vi.fn(); account.cleanupOnInvalidation(cleanup);
+    const operation = account.mutate("rotate");
+    expect(account.snapshot().epoch).toBeGreaterThan(before.epoch);
+    expect(account.snapshot().busy).toBe(true); expect(lease.current()).toBe(false); expect(cleanup).toHaveBeenCalledTimes(1);
+    await account.mutate("logout"); expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(fetcher.mock.calls[1][1].headers["X-GMI-CSRF"]).toBe(active.csrf_token);
+    const replacement = { ...active, csrf_token: "c1.next." + "b".repeat(43) };
+    rotating.resolve(json(replacement)); await operation;
+    expect(account.snapshot().session?.session_id).toBe(session.session_id);
+    expect(account.snapshot().observation).toBeGreaterThan(before.observation);
+    expect(account.lease().csrf).toBe(replacement.csrf_token); expect(lease.current()).toBe(false);
+  });
+  it("does not replay uncertain mutations and keeps private state locked", async () => {
+    const fetcher = vi.fn().mockResolvedValueOnce(json(active)).mockRejectedValueOnce(new Error("sensitive transport detail")); vi.stubGlobal("fetch", fetcher);
+    const account = create(); await account.check(); await account.mutate("logout");
+    expect(account.snapshot().status).toBe("unavailable");
+    expect(account.snapshot().session).toBeNull(); expect(account.snapshot().busy).toBe(false);
+    expect(JSON.stringify(account.snapshot())).not.toContain("sensitive"); expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+  it("drops a late mutation result after peer invalidation and rechecks instead", async () => {
+    const old = deferred<Response>();
+    const fetcher = vi.fn().mockResolvedValueOnce(json(active)).mockReturnValueOnce(old.promise).mockResolvedValueOnce(json(anonymous));
+    vi.stubGlobal("fetch", fetcher); const account = create(); await account.check();
+    const operation = account.mutate("rotate"); void account.revalidate();
+    old.resolve(json(active)); await operation;
+    await vi.waitFor(() => expect(account.snapshot().status).toBe("anonymous"));
+    expect(fetcher).toHaveBeenCalledTimes(3);
+  });
+  it("posts the real empty initiation body and navigates only with the untouched current URL", async () => {
+    const url = "https://synthetic-issuer.test/authorize?state=x%2Fy&nonce=z";
+    const fetcher = vi.fn().mockResolvedValue(json({ outcome: "authorization_started", authorization_url: url }));
+    vi.stubGlobal("fetch", fetcher); const navigate = vi.fn(); const account = create();
+    await account.startAuthorization("signIn", navigate);
+    expect(fetcher.mock.calls[0][0]).toBe("/api/v1/auth/sign-in");
+    expect(fetcher.mock.calls[0][1]).toMatchObject({ method: "POST", body: "{}", credentials: "same-origin", redirect: "error" });
+    expect(fetcher.mock.calls[0][1].headers).not.toHaveProperty("X-GMI-CSRF");
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(url);
+    expect(account.snapshot().status).not.toBe("authenticated");
+  });
+  it("cannot navigate from a stale initiation completion", async () => {
+    const pending = deferred<Response>(); vi.stubGlobal("fetch", vi.fn(() => pending.promise));
+    const account = create(); const navigate = vi.fn(); const operation = account.startAuthorization("signUp", navigate);
+    account.invalidate(); pending.resolve(json({ outcome: "authorization_started", authorization_url: "https://issuer.test/?state=x" }));
+    // Dispose prevents a queued recheck from issuing another request.
+    account.dispose(); await operation; expect(navigate).not.toHaveBeenCalled();
+  });
+  it("ordinary source failure does not revoke a current session, while current 403 does", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(json(active))); const account = create(); await account.check();
+    const lease = account.lease();
+    account.observeFailure({ ok: false, failure: { status: 502, code: "source_unavailable", outcomeUncertain: false } }, lease);
+    expect(account.snapshot().status).toBe("authenticated");
+    account.observeFailure({ ok: false, failure: { status: 403, code: "forbidden", outcomeUncertain: false } }, lease);
+    expect(account.snapshot().status).toBe("unavailable");
+  });
+  it("a stale 401 cannot invalidate a newer authenticated observation", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockImplementation(() => Promise.resolve(json(active))));
+    const account = create(); await account.check(); const old = account.lease(); await account.revalidate();
+    const epoch = account.snapshot().epoch;
+    account.observeFailure({ ok: false, failure: { status: 401, code: "authentication_required", outcomeUncertain: false } }, old);
+    expect(account.snapshot().epoch).toBe(epoch); expect(account.snapshot().status).toBe("authenticated");
+  });
+});

@@ -32,7 +32,7 @@ function message(): SteamBrowserCaptureMessage {
 }
 
 describe("Steam browser handoff message boundary", () => {
-  it("accepts only the exact ordered current-pairing message", () => {
+  it("accepts the exact current-pairing message", () => {
     expect(isSteamBrowserCaptureMessage(message(), pairing)).toBe(true);
     expect(Object.keys(message())).toEqual([
       "type", "handoff_protocol", "capture_protocol", "pairing_id", "bridge_nonce",
@@ -52,10 +52,11 @@ describe("Steam browser handoff message boundary", () => {
     expect(isSteamBrowserCaptureMessage({ ...message(), ...mutation }, pairing)).toBe(false);
   });
 
-  it("rejects reordered, extra, and oversized raw capture data", () => {
+  it("accepts reordered exact fields and rejects missing, extra, and oversized capture data", () => {
     const { page_html: capturedHtml, ...otherFields } = message();
     const reordered = { page_html: capturedHtml, ...otherFields };
-    expect(isSteamBrowserCaptureMessage(reordered, pairing)).toBe(false);
+    expect(isSteamBrowserCaptureMessage(reordered, pairing)).toBe(true);
+    expect(isSteamBrowserCaptureMessage(otherFields, pairing)).toBe(false);
     expect(isSteamBrowserCaptureMessage({ ...message(), token: "secret" }, pairing)).toBe(false);
     expect(isSteamBrowserCaptureMessage({ ...message(), page_html: "x".repeat(32_769) }, pairing)).toBe(false);
     expect(isSteamBrowserCaptureMessage({ ...message(), page_html: "😀".repeat(32_768) }, pairing)).toBe(true);

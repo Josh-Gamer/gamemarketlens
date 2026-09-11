@@ -60,6 +60,10 @@ function deferred<T>() {
 }
 
 beforeEach(() => {
+  Object.defineProperty(HTMLElement.prototype, "scrollIntoView", {
+    configurable: true,
+    value: vi.fn()
+  });
   listResearchReportExamplesMock.mockReset();
   runIgdbGameProfileResearchReportMock.mockReset();
   runIgdbSteamPlayerFeedbackResearchReportMock.mockReset();
@@ -95,9 +99,17 @@ describe("AutomaticResearchReportWorkspace execution-state alignment", () => {
     await act(async () => pending.resolve(
       envelope(createSelectedIgdbSteamPlayerFeedbackResearchReportRunData())
     ));
-    expect(await screen.findByRole("region", {
+    const completed = await screen.findByRole("region", {
       name: "Synthetic Quest — Limited bilingual player-feedback research report result"
-    })).toBeInTheDocument();
+    });
+    expect(completed).toBeInTheDocument();
+    const heading = within(completed).getByRole("heading", {
+      name: "Synthetic Quest — Limited bilingual player-feedback research report"
+    });
+    await waitFor(() => expect(heading).toHaveFocus());
+    expect(HTMLElement.prototype.scrollIntoView).toHaveBeenCalledWith({
+      behavior: "auto", block: "start"
+    });
   });
 
   it("shows contextual first-run failure guidance without contradictory confirmation copy", async () => {

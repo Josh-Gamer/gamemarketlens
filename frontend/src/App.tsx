@@ -6,6 +6,7 @@ import Container from "@mui/material/Container";
 import Typography from "@mui/material/Typography";
 
 import { getHealth } from "./api";
+import { useAccountSession } from "./AccountSessionBoundary";
 import { EnvelopeMessages } from "./EnvelopeMessages";
 import { GameResearchWorkspace } from "./GameMatchTechnicalPreviewWorkspace";
 import {
@@ -51,6 +52,7 @@ function BackendHealthSummary({
 }
 
 export default function App() {
+  const account = useAccountSession();
   const [destination, setDestination] = useState<AppDestination>("research");
   const [recentReportsVisited, setRecentReportsVisited] = useState(false);
   const [navigationAnnouncement, setNavigationAnnouncement] = useState("Research a game is open.");
@@ -64,6 +66,7 @@ export default function App() {
   useNavigationFocusRequest(destination === "research", destinationFocusRequest);
 
   useEffect(() => {
+    if (account) return;
     let current = true;
     async function loadHealth() {
       const health = await getHealth();
@@ -73,7 +76,7 @@ export default function App() {
     }
     void loadHealth();
     return () => { current = false; };
-  }, []);
+  }, [account]);
 
   function openRecentReports(): void {
     setRecentReportsVisited(true);
@@ -131,7 +134,7 @@ export default function App() {
             type="button"
           >Recent reports</Button>
         </nav>
-        <BackendHealthSummary healthEnvelope={healthEnvelope} status={backendHealthStatus} />
+        {account ? null : <BackendHealthSummary healthEnvelope={healthEnvelope} status={backendHealthStatus} />}
       </div>
     </header>
     <section aria-labelledby="research-heading" className={shellStyles.primaryRoute} hidden={destination !== "research"}>

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { GMI_TAB_PATTERN } from "../src/core/contracts";
+import { GMI_TAB_PATTERNS } from "../src/core/contracts";
 
 const query = vi.fn();
 
@@ -19,7 +19,7 @@ describe("Chromium tab projection", () => {
     const { chromiumHandoffPort } = await import("../src/adapters/chromium");
 
     await expect(chromiumHandoffPort.gmiTabs()).resolves.toEqual([{ id: 42 }]);
-    expect(query).toHaveBeenCalledWith({ url: GMI_TAB_PATTERN });
+    expect(query).toHaveBeenCalledWith({ url: [...GMI_TAB_PATTERNS] });
   });
 
   it("still requires the active capture tab to expose its URL", async () => {

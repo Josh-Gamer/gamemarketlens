@@ -12,5 +12,9 @@ export function postCaptureToGmi(message: BridgeMessage): void {
     page_url: message.page_url,
     page_html: message.page_html
   };
-  window.postMessage(orderedMessage, "http://127.0.0.1:5173");
+  const origin = window.location.origin;
+  if (origin !== "http://127.0.0.1:5173" && origin !== "https://g18f.localhost:8443") {
+    throw new Error("GMI target origin changed.");
+  }
+  window.postMessage(orderedMessage, origin);
 }

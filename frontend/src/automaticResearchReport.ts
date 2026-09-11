@@ -538,6 +538,16 @@ export type AutomaticReportResultData =
   | SelectedIgdbSteamPlayerFeedbackResearchReportRunData
   | SelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData;
 
+/** A wire mode selects an actual contract; no capture field is synthesized. */
+export type ReportWireMode = "filesystem" | "bff";
+export type ReportForMode<T, Mode extends ReportWireMode> =
+  Mode extends "bff" ? Omit<T, "history_capture"> : T;
+type WithoutCapture<T> = T extends unknown ? Omit<T, "history_capture"> : never;
+export type SelectedReportCore = WithoutCapture<Exclude<
+  AutomaticReportResultData, AutomaticResearchReportRunData
+>>;
+export type AutomaticReportPresentationData = AutomaticResearchReportRunData | SelectedReportCore;
+
 const SOURCE_FAMILIES = new Set<AutomaticReportSourceFamily>([
   "identity_official_metadata", "official_product_page", "official_announcement",
   "player_feedback", "competitor_context", "analyst_supplied"
@@ -571,6 +581,9 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const hasExactKeys = (value: unknown, keys: readonly string[]): value is Record<string, unknown> =>
   isRecord(value) && Object.keys(value).length === keys.length &&
   keys.every((key) => Object.prototype.hasOwnProperty.call(value, key));
+function hasResultKeys(value: unknown, fields: readonly string[], mode?: ReportWireMode): value is Record<string, unknown> {
+  return hasExactKeys(value, mode === "bff" ? fields.filter((field) => field !== "history_capture") : fields);
+}
 const isNonEmptyString = (value: unknown): value is string =>
   typeof value === "string" && value.length > 0;
 const isHistoryCaptureStatus = (
@@ -852,14 +865,15 @@ function isExactIgdbGameUrl(value: string): boolean {
   }
 }
 
-export function isSelectedIgdbAutomaticResearchReportRunData(
+export function isSelectedIgdbAutomaticResearchReportRunData<Mode extends ReportWireMode = "filesystem">(
   value: unknown,
-  expected: SelectedAutomaticReportResearchObject
-): value is SelectedIgdbAutomaticResearchReportRunData {
-  if (!hasExactKeys(value, [
+  expected: SelectedAutomaticReportResearchObject,
+  mode?: Mode
+): value is ReportForMode<SelectedIgdbAutomaticResearchReportRunData, Mode> {
+  if (!hasResultKeys(value, [
     "operation", "research_source", "rendered_markdown", "json_export", "run_metadata",
     "history_capture"
-  ]) || value.operation !== "research_report_igdb_game_profile_run" ||
+  ], mode) || value.operation !== "research_report_igdb_game_profile_run" ||
       !hasExactKeys(value.research_source, ["provider", "source_game_id", "title"]) ||
       value.research_source.provider !== "igdb" ||
       !isPositiveInteger(value.research_source.source_game_id) ||
@@ -867,7 +881,7 @@ export function isSelectedIgdbAutomaticResearchReportRunData(
       !isNonEmptyString(value.rendered_markdown) ||
       !isAutomaticResearchReportExport(value.json_export) ||
       !isRunMetadata(value.run_metadata) ||
-      !isHistoryCaptureStatus(value.history_capture)) return false;
+      !(mode === "bff" || isHistoryCaptureStatus(value.history_capture))) return false;
   const source = value.research_source;
   const report = value.json_export;
   const object = report.research_object;
@@ -898,14 +912,15 @@ function isExactWikidataEntityUrl(value: string, qid: string): boolean {
   }
 }
 
-export function isSelectedWikidataAutomaticResearchReportRunData(
+export function isSelectedWikidataAutomaticResearchReportRunData<Mode extends ReportWireMode = "filesystem">(
   value: unknown,
-  expected: SelectedWikidataAutomaticReportResearchObject
-): value is SelectedWikidataAutomaticResearchReportRunData {
-  if (!hasExactKeys(value, [
+  expected: SelectedWikidataAutomaticReportResearchObject,
+  mode?: Mode
+): value is ReportForMode<SelectedWikidataAutomaticResearchReportRunData, Mode> {
+  if (!hasResultKeys(value, [
     "operation", "research_source", "rendered_markdown", "json_export", "run_metadata",
     "history_capture"
-  ]) || value.operation !== "research_report_wikidata_game_profile_run" ||
+  ], mode) || value.operation !== "research_report_wikidata_game_profile_run" ||
       !hasExactKeys(value.research_source, [
         "provider", "wikidata_qid", "title", "selected_match_id",
         "aggregation_revision", "selection_revision"
@@ -921,7 +936,7 @@ export function isSelectedWikidataAutomaticResearchReportRunData(
       !isNonEmptyString(value.rendered_markdown) ||
       !isAutomaticResearchReportExport(value.json_export) ||
       !isRunMetadata(value.run_metadata) ||
-      !isHistoryCaptureStatus(value.history_capture)) return false;
+      !(mode === "bff" || isHistoryCaptureStatus(value.history_capture))) return false;
   const source = value.research_source;
   const report = value.json_export;
   const object = report.research_object;
@@ -1154,16 +1169,17 @@ export function isPublishedAutomaticReportJson(
     isSelectedIgdbWikidataResearchReportJsonExport(value);
 }
 
-export function isSelectedIgdbWikidataAutomaticResearchReportRunData(
+export function isSelectedIgdbWikidataAutomaticResearchReportRunData<Mode extends ReportWireMode = "filesystem">(
   value: unknown,
-  expected: SelectedIgdbWikidataAutomaticReportResearchObject
-): value is SelectedIgdbWikidataAutomaticResearchReportRunData {
-  if (!hasExactKeys(value, [
+  expected: SelectedIgdbWikidataAutomaticReportResearchObject,
+  mode?: Mode
+): value is ReportForMode<SelectedIgdbWikidataAutomaticResearchReportRunData, Mode> {
+  if (!hasResultKeys(value, [
     "operation", "rendered_markdown", "json_export", "run_metadata", "history_capture"
-  ]) || value.operation !== "research_report_igdb_wikidata_game_profile_run" ||
+  ], mode) || value.operation !== "research_report_igdb_wikidata_game_profile_run" ||
       !isNonEmptyString(value.rendered_markdown) ||
       !isRunMetadata(value.run_metadata) ||
-      !isHistoryCaptureStatus(value.history_capture) ||
+      !(mode === "bff" || isHistoryCaptureStatus(value.history_capture)) ||
       !isSelectedIgdbWikidataResearchReportJsonExport(value.json_export) ||
       value.rendered_markdown !== value.json_export.markdown) return false;
   const outer = value.json_export;
@@ -1272,7 +1288,7 @@ export function isSelectedIgdbWikidataAutomaticResearchReportRunData(
 }
 
 export function automaticResearchReportExport(
-  data: AutomaticReportResultData
+  data: AutomaticReportPresentationData
 ): AutomaticResearchReportExport {
   return data.operation === "research_report_igdb_wikidata_game_profile_run"
     ? data.json_export.report
@@ -1297,31 +1313,28 @@ function isBoundedNormalizedTitle(value: unknown): value is string {
     Array.from(value).length <= 180 && new TextEncoder().encode(value).length <= 720;
 }
 
-export function isSelectedIgdbSteamAutomaticResearchReportRunData(
+export function isSelectedIgdbSteamAutomaticResearchReportRunData<Mode extends ReportWireMode = "filesystem">(
   value: unknown,
-  expected: SelectedIgdbSteamAutomaticReportResearchObject
-): value is SelectedIgdbSteamAutomaticResearchReportRunData {
+  expected: SelectedIgdbSteamAutomaticReportResearchObject,
+  mode?: Mode
+): value is ReportForMode<SelectedIgdbSteamAutomaticResearchReportRunData, Mode> {
   const topKeys = [
     "operation", "research_sources", "coverage", "rendered_markdown", "json_export",
     "run_metadata", "history_capture"
   ];
-  if (!hasExactKeys(value, topKeys) || !arraysEqual(Object.keys(value), topKeys) ||
+  if (!hasResultKeys(value, topKeys, mode) ||
       value.operation !== "research_report_igdb_steam_store_profile_run" ||
       !hasExactKeys(value.research_sources, ["igdb_game_profile", "steam_store_product_page"]) ||
-      !arraysEqual(Object.keys(value.research_sources), ["igdb_game_profile", "steam_store_product_page"]) ||
       !hasExactKeys(value.research_sources.igdb_game_profile, ["provider", "source_game_id", "title"]) ||
       !hasExactKeys(value.research_sources.steam_store_product_page, [
         "provider", "steam_app_id", "title", "canonical_url"
       ]) || !hasExactKeys(value.coverage, [
         "report_label", "source_count", "collected_dimensions", "not_collected_dimensions",
         "independent_triangulation"
-      ]) || !arraysEqual(Object.keys(value.coverage), [
-        "report_label", "source_count", "collected_dimensions", "not_collected_dimensions",
-        "independent_triangulation"
       ]) || !isNonEmptyString(value.rendered_markdown) ||
       !isAutomaticResearchReportExport(value.json_export) ||
       !isRunMetadata(value.run_metadata) ||
-      !isHistoryCaptureStatus(value.history_capture)) return false;
+      !(mode === "bff" || isHistoryCaptureStatus(value.history_capture))) return false;
 
   const igdb = value.research_sources.igdb_game_profile;
   const steam = value.research_sources.steam_store_product_page;
@@ -1382,7 +1395,7 @@ function researchObjectMatchesSteamBinding(
     "igdb_id", "selected_title", "steam_app_id", "steam_expected_title",
     "research_object_revision"
   ];
-  return hasExactKeys(value, keys) && arraysEqual(Object.keys(value), keys) &&
+  return hasExactKeys(value, keys) &&
     value.igdb_id === expected.igdbId && value.selected_title === expected.selectedTitle &&
     value.steam_app_id === expected.steamAppId &&
     value.steam_expected_title === expected.steamExpectedTitle &&
@@ -1397,7 +1410,7 @@ export function isSteamBrowserHandoffPairingData(
     "operation", "pairing_id", "pairing_token", "bridge_nonce", "expires_at",
     "capture_protocol", "research_object"
   ];
-  return hasExactKeys(value, keys) && arraysEqual(Object.keys(value), keys) &&
+  return hasExactKeys(value, keys) &&
     value.operation === "research_report_igdb_steam_store_browser_page_pairing" &&
     typeof value.pairing_id === "string" && /^[A-Za-z0-9_-]{22}$/.test(value.pairing_id) &&
     typeof value.pairing_token === "string" && /^[A-Za-z0-9_-]{43}$/.test(value.pairing_token) &&
@@ -1413,7 +1426,7 @@ export function isSteamBrowserHandoffCancelData(
   expectedPairingId: string
 ): value is SteamBrowserHandoffCancelData {
   const keys = ["operation", "pairing_id", "cancelled", "cancel_reason"];
-  return hasExactKeys(value, keys) && arraysEqual(Object.keys(value), keys) &&
+  return hasExactKeys(value, keys) &&
     value.operation === "research_report_igdb_steam_store_browser_page_pairing_cancel" &&
     value.pairing_id === expectedPairingId && value.cancelled === true &&
     value.cancel_reason === "user_cancelled";
@@ -1433,7 +1446,7 @@ export function isSteamPlayerFeedbackBrowserHandoffCancelData(
   expectedPairingId: string
 ): value is SteamPlayerFeedbackBrowserHandoffCancelData {
   const keys = ["operation", "pairing_id", "cancelled", "cancel_reason"];
-  return hasExactKeys(value, keys) && arraysEqual(Object.keys(value), keys) &&
+  return hasExactKeys(value, keys) &&
     value.operation ===
       "research_report_igdb_steam_store_player_feedback_browser_page_pairing_cancel" &&
     value.pairing_id === expectedPairingId && value.cancelled === true &&
@@ -1448,7 +1461,7 @@ function isSteamBrowserHandoffPairingShape(
     "operation", "pairing_id", "pairing_token", "bridge_nonce", "expires_at",
     "capture_protocol", "research_object"
   ];
-  return hasExactKeys(value, keys) && arraysEqual(Object.keys(value), keys) &&
+  return hasExactKeys(value, keys) &&
     typeof value.pairing_id === "string" && /^[A-Za-z0-9_-]{22}$/.test(value.pairing_id) &&
     typeof value.pairing_token === "string" && /^[A-Za-z0-9_-]{43}$/.test(value.pairing_token) &&
     typeof value.bridge_nonce === "string" && /^[A-Za-z0-9_-]{22}$/.test(value.bridge_nonce) &&
@@ -1458,10 +1471,11 @@ function isSteamBrowserHandoffPairingShape(
     researchObjectMatchesSteamBinding(value.research_object, expected);
 }
 
-export function isSelectedIgdbSteamBrowserAutomaticResearchReportRunData(
+export function isSelectedIgdbSteamBrowserAutomaticResearchReportRunData<Mode extends ReportWireMode = "filesystem">(
   value: unknown,
-  expected: SelectedIgdbSteamAutomaticReportResearchObject
-): value is SelectedIgdbSteamBrowserAutomaticResearchReportRunData {
+  expected: SelectedIgdbSteamAutomaticReportResearchObject,
+  mode?: Mode
+): value is ReportForMode<SelectedIgdbSteamBrowserAutomaticResearchReportRunData, Mode> {
   const topKeys = [
     "operation", "research_sources", "coverage", "source_handoff",
     "rendered_markdown", "json_export", "run_metadata", "history_capture"
@@ -1472,10 +1486,9 @@ export function isSelectedIgdbSteamBrowserAutomaticResearchReportRunData(
     "challenge_automation_performed", "cookie_or_account_state_imported",
     "raw_capture_retained"
   ];
-  if (!hasExactKeys(value, topKeys) || !arraysEqual(Object.keys(value), topKeys) ||
+  if (!hasResultKeys(value, topKeys, mode) ||
       value.operation !== "research_report_igdb_steam_store_browser_page_run" ||
-      !hasExactKeys(value.source_handoff, handoffKeys) ||
-      !arraysEqual(Object.keys(value.source_handoff), handoffKeys)) return false;
+      !hasExactKeys(value.source_handoff, handoffKeys)) return false;
   const handoff = value.source_handoff;
   if (handoff.method !== "webextension_active_tab" ||
       handoff.capture_protocol !== "steam_store_browser_parser_capsule_v1" ||
@@ -1492,14 +1505,13 @@ export function isSelectedIgdbSteamBrowserAutomaticResearchReportRunData(
     rendered_markdown: value.rendered_markdown,
     json_export: value.json_export,
     run_metadata: value.run_metadata,
-    history_capture: value.history_capture
+    ...(mode === "bff" ? {} : { history_capture: value.history_capture })
   };
-  if (!isSelectedIgdbSteamAutomaticResearchReportRunData(directCandidate, expected)) {
+  if (!isSelectedIgdbSteamAutomaticResearchReportRunData(directCandidate, expected, mode)) {
     return false;
   }
-  const browserValue = value as unknown as SelectedIgdbSteamBrowserAutomaticResearchReportRunData;
-  const steam = browserValue.research_sources.steam_store_product_page;
-  const steamRecord = browserValue.json_export.source_records[1];
+  const steam = directCandidate.research_sources.steam_store_product_page;
+  const steamRecord = directCandidate.json_export.source_records[1];
   return steam.canonical_url.endsWith("/") &&
     steamRecord.attribution.includes("explicit WebExtension action") &&
     steamRecord.reuse_note.includes("manually completed provider access outside GMI") &&
@@ -1538,7 +1550,7 @@ function isReviewStratumCoverage(
   const expectedType = language === "english"
     ? `steam_user_reviews_recent_english_${polarity}`
     : `steam_user_reviews_recent_simplified_chinese_${polarity}`;
-  if (!hasExactKeys(value, keys) || !arraysEqual(Object.keys(value), keys) ||
+  if (!hasExactKeys(value, keys) ||
       value.source_type !== expectedType || value.polarity !== polarity ||
       !isIntegerInRange(value.received_count, 0, 20) ||
       !isIntegerInRange(value.eligible_count, 0, 20) ||
@@ -1566,7 +1578,7 @@ function isReviewPairCoverage(
   language: "english" | "schinese"
 ): value is SteamReviewLanguagePairCoverage {
   const keys = ["language_code", "display_language", "status", "strata"];
-  if (!hasExactKeys(value, keys) || !arraysEqual(Object.keys(value), keys) ||
+  if (!hasExactKeys(value, keys) ||
       value.language_code !== language ||
       value.display_language !== (language === "english" ? "English" : "Simplified Chinese") ||
       !["collected", "source_unavailable"].includes(String(value.status)) ||
@@ -1589,15 +1601,14 @@ function isPlayerFeedbackCoverage(
     "prevalence_estimate", "language_is_market_proxy", "raw_review_retained",
     "language_pairs"
   ];
-  if (!hasExactKeys(value, keys) || !arraysEqual(Object.keys(value), keys) ||
+  if (!hasExactKeys(value, keys) ||
       value.report_label !== "Limited bilingual player-feedback research report" ||
       ![2, 4, 6].includes(Number(value.source_count)) ||
       value.independent_triangulation !== false ||
       !isStringArray(value.collected_dimensions) ||
       !arraysEqual(value.not_collected_dimensions as string[], [
         "competitor_context", "recent_official_developments", "commercial_market_context"
-      ]) || !hasExactKeys(value.player_feedback, playerKeys) ||
-      !arraysEqual(Object.keys(value.player_feedback), playerKeys)) return false;
+      ]) || !hasExactKeys(value.player_feedback, playerKeys)) return false;
   const feedback = value.player_feedback;
   if (feedback.method !== "steam_user_reviews_recent_bilingual_strata" ||
       feedback.maximum_received_count !== 80 || feedback.maximum_projected_count !== 16 ||
@@ -1627,12 +1638,11 @@ function isPlayerFeedbackResearchSources(
     "provider", "steam_app_id", "method", "endpoint", "filter", "purchase_type",
     "language_codes", "raw_review_retained"
   ];
-  if (!hasExactKeys(value, keys) || !arraysEqual(Object.keys(value), keys) ||
+  if (!hasExactKeys(value, keys) ||
       !hasExactKeys(value.igdb_game_profile, ["provider", "source_game_id", "title"]) ||
       !hasExactKeys(value.steam_store_product_page, [
         "provider", "steam_app_id", "title", "canonical_url"
-      ]) || !hasExactKeys(value.steam_user_reviews, reviewKeys) ||
-      !arraysEqual(Object.keys(value.steam_user_reviews), reviewKeys)) return false;
+      ]) || !hasExactKeys(value.steam_user_reviews, reviewKeys)) return false;
   const igdb = value.igdb_game_profile;
   const steam = value.steam_store_product_page;
   const reviews = value.steam_user_reviews;
@@ -1652,18 +1662,19 @@ function isPlayerFeedbackRunData(
   value: unknown,
   expected: SelectedIgdbSteamAutomaticReportResearchObject,
   operation: "research_report_igdb_steam_store_player_feedback_run" |
-    "research_report_igdb_steam_store_player_feedback_browser_page_run"
+    "research_report_igdb_steam_store_player_feedback_browser_page_run",
+  mode?: ReportWireMode
 ): boolean {
   const browser = operation.endsWith("browser_page_run");
   const topKeys = browser
     ? ["operation", "research_sources", "coverage", "source_handoff", "rendered_markdown", "json_export", "run_metadata", "history_capture"]
     : ["operation", "research_sources", "coverage", "rendered_markdown", "json_export", "run_metadata", "history_capture"];
-  if (!hasExactKeys(value, topKeys) || !arraysEqual(Object.keys(value), topKeys) ||
+  if (!hasResultKeys(value, topKeys, mode) ||
       value.operation !== operation || !isPlayerFeedbackResearchSources(value.research_sources, expected) ||
       !isPlayerFeedbackCoverage(value.coverage) || !isNonEmptyString(value.rendered_markdown) ||
       !isAutomaticResearchReportExport(value.json_export) ||
       !isRunMetadata(value.run_metadata) ||
-      !isHistoryCaptureStatus(value.history_capture)) return false;
+      !(mode === "bff" || isHistoryCaptureStatus(value.history_capture))) return false;
   const report = value.json_export;
   if (report.research_object.canonical_source !== "IGDB" ||
       report.research_object.canonical_source_id !== String(expected.igdbId) ||
@@ -1691,7 +1702,7 @@ function isSteamBrowserSourceHandoff(value: unknown): value is SteamBrowserSourc
     "backend_fetched_accepted_page", "challenge_automation_performed",
     "cookie_or_account_state_imported", "raw_capture_retained"
   ];
-  return hasExactKeys(value, keys) && arraysEqual(Object.keys(value), keys) &&
+  return hasExactKeys(value, keys) &&
     value.method === "webextension_active_tab" &&
     value.capture_protocol === "steam_store_browser_parser_capsule_v1" &&
     value.explicit_user_action === "send_current_steam_page" &&
@@ -1701,22 +1712,24 @@ function isSteamBrowserSourceHandoff(value: unknown): value is SteamBrowserSourc
     value.cookie_or_account_state_imported === false && value.raw_capture_retained === false;
 }
 
-export function isSelectedIgdbSteamPlayerFeedbackResearchReportRunData(
+export function isSelectedIgdbSteamPlayerFeedbackResearchReportRunData<Mode extends ReportWireMode = "filesystem">(
   value: unknown,
-  expected: SelectedIgdbSteamAutomaticReportResearchObject
-): value is SelectedIgdbSteamPlayerFeedbackResearchReportRunData {
+  expected: SelectedIgdbSteamAutomaticReportResearchObject,
+  mode?: Mode
+): value is ReportForMode<SelectedIgdbSteamPlayerFeedbackResearchReportRunData, Mode> {
   return isPlayerFeedbackRunData(
-    value, expected, "research_report_igdb_steam_store_player_feedback_run"
+    value, expected, "research_report_igdb_steam_store_player_feedback_run", mode
   );
 }
 
-export function isSelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData(
+export function isSelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData<Mode extends ReportWireMode = "filesystem">(
   value: unknown,
-  expected: SelectedIgdbSteamAutomaticReportResearchObject
-): value is SelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData {
+  expected: SelectedIgdbSteamAutomaticReportResearchObject,
+  mode?: Mode
+): value is ReportForMode<SelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData, Mode> {
   return isPlayerFeedbackRunData(
     value, expected,
-    "research_report_igdb_steam_store_player_feedback_browser_page_run"
+    "research_report_igdb_steam_store_player_feedback_browser_page_run", mode
   );
 }
 

@@ -47,7 +47,10 @@ describe("Steam browser handoff response guards", () => {
       pairing_id: cancelled.pairing_id,
       cancel_reason: cancelled.cancel_reason
     };
-    expect(isSteamBrowserHandoffCancelData(reorderedCancel, "A".repeat(22))).toBe(false);
+    expect(isSteamBrowserHandoffCancelData(reorderedCancel, "A".repeat(22))).toBe(true);
+    const { cancel_reason: _reason, ...missingReason } = cancelled;
+    expect(isSteamBrowserHandoffCancelData(missingReason, "A".repeat(22))).toBe(false);
+    expect(isSteamBrowserHandoffCancelData({ ...cancelled, extra: true }, "A".repeat(22))).toBe(false);
   });
 
   it("accepts the distinct browser result and rejects provenance or relationship drift", () => {
@@ -66,18 +69,14 @@ describe("Steam browser handoff response guards", () => {
       selectedIgdbSteamResearchObject
     )).toBe(false);
 
-    const wrongOrder = structuredClone(run) as unknown as Record<string, unknown>;
-    const reordered = {
-      source_handoff: wrongOrder.source_handoff,
-      operation: wrongOrder.operation,
-      research_sources: wrongOrder.research_sources,
-      coverage: wrongOrder.coverage,
-      rendered_markdown: wrongOrder.rendered_markdown,
-      json_export: wrongOrder.json_export,
-      run_metadata: wrongOrder.run_metadata
-    };
+    const reordered = Object.fromEntries(Object.entries(run).reverse());
     expect(isSelectedIgdbSteamBrowserAutomaticResearchReportRunData(
       reordered,
+      selectedIgdbSteamResearchObject
+    )).toBe(true);
+    const { history_capture: _capture, ...missingCapture } = run;
+    expect(isSelectedIgdbSteamBrowserAutomaticResearchReportRunData(
+      missingCapture,
       selectedIgdbSteamResearchObject
     )).toBe(false);
   });

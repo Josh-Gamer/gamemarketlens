@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "description": "Offline-only harness for the explicit user-completed Steam product-page handoff to a paired local GMI tab.",
   "permissions": ["activeTab", "scripting"],
-  "optional_host_permissions": ["http://127.0.0.1:5173/*"],
+  "optional_host_permissions": ["http://127.0.0.1:5173/*", "https://g18f.localhost:8443/*"],
   "icons": {
     "16": "icons/gmi-mark-16.png",
     "32": "icons/gmi-mark-32.png",

@@ -10,29 +10,20 @@ import Button from "@mui/material/Button";
 import Card from "@mui/material/Card";
 import Typography from "@mui/material/Typography";
 
-import {
-  isAbortError,
-  resolveGameIdentityMatches,
-  runIgdbGameProfileResearchReport,
-  runIgdbWikidataGameProfileResearchReport,
-  runWikidataGameProfileResearchReport
-} from "./api";
+import { isAbortError } from "./api";
+import { useReportWorkflow, type WorkflowReply, type ReportCapture,
+  type ProfileReport, type PlayerFeedbackReport } from "./reportWorkflow";
 import {
   AutomaticResearchReportResult,
   type AutomaticReportResultTab
 } from "./AutomaticResearchReportResult";
 import { AutomaticResearchReportWorkspace } from "./AutomaticResearchReportWorkspace";
 import type {
-  AutomaticReportResultData,
+  SelectedReportCore,
   SelectedAutomaticReportResearchObject,
-  SelectedIgdbAutomaticResearchReportRunData,
   SelectedIgdbSteamAutomaticReportResearchObject,
-  SelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData,
-  SelectedIgdbSteamPlayerFeedbackResearchReportRunData,
   SelectedWikidataAutomaticReportResearchObject,
-  SelectedWikidataAutomaticResearchReportRunData,
-  SelectedIgdbWikidataAutomaticReportResearchObject,
-  SelectedIgdbWikidataAutomaticResearchReportRunData
+  SelectedIgdbWikidataAutomaticReportResearchObject
 } from "./automaticResearchReport";
 import { EnvelopeMessages } from "./EnvelopeMessages";
 import type { GameResearchDiagnosticsSnapshot } from "./gameResearchDiagnostics";
@@ -48,7 +39,7 @@ import {
   validateGameIdentityMatchInput
 } from "./gameIdentityMatches";
 import { StatusChip } from "./components/StatusChip";
-import type { ApiEnvelope } from "./types";
+// Shared notices above are presentation values, never filesystem wire envelopes.
 import styles from "./GameMatchTechnicalPreviewWorkspace.module.css";
 import buttonStyles from "./styles/shared/button.module.css";
 import cardStyles from "./styles/shared/card.module.css";
@@ -286,30 +277,24 @@ export function GameResearchWorkspace({
   onDiagnosticsChange = () => undefined,
   onUseManualResearch
 }: GameResearchWorkspaceProps) {
+  const { current: workflowCurrent, onInvalidation, resolveGameIdentityMatches, runIgdbGameProfileResearchReport,
+    runWikidataGameProfileResearchReport, runIgdbWikidataGameProfileResearchReport } = useReportWorkflow();
   const [values, setValues] = useState<GameIdentityMatchInputValues>(INITIAL_VALUES);
   const [inputErrors, setInputErrors] = useState<GameIdentityMatchInputErrors>({});
   const [state, setState] = useState<SearchState>("idle");
   const [result, setResult] = useState<GameIdentityMatchResolveData | null>(null);
-  const [envelope, setEnvelope] = useState<ApiEnvelope<GameIdentityMatchResolveData> | null>(null);
+  const [envelope, setEnvelope] = useState<WorkflowReply<GameIdentityMatchResolveData> | null>(null);
   const [selected, setSelected] = useState<SelectedGameIdentity | null>(null);
   const [announcement, setAnnouncement] = useState("");
   const [reportState, setReportState] = useState<ReportState>("idle");
-  const [reportResult, setReportResult] = useState<
-    SelectedIgdbAutomaticResearchReportRunData |
-    SelectedWikidataAutomaticResearchReportRunData |
-    SelectedIgdbWikidataAutomaticResearchReportRunData | null
-  >(null);
-  const [reportEnvelope, setReportEnvelope] = useState<ApiEnvelope<
-    SelectedIgdbAutomaticResearchReportRunData |
-    SelectedWikidataAutomaticResearchReportRunData |
-    SelectedIgdbWikidataAutomaticResearchReportRunData
-  > | null>(null);
+  const [reportResult, setReportResult] = useState<ProfileReport | null>(null);
+  const [reportCapture, setReportCapture] = useState<ReportCapture | undefined>(undefined);
+  const [reportEnvelope, setReportEnvelope] = useState<WorkflowReply<ProfileReport> | null>(null);
   const [reportTargetKey, setReportTargetKey] = useState<string | null>(null);
   const [steamBinding, setSteamBinding] = useState<ProviderNeutralSteamBinding | null>(null);
-  const [steamResult, setSteamResult] = useState<
-    SelectedIgdbSteamPlayerFeedbackResearchReportRunData |
-    SelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData | null
-  >(null);
+  const [steamResult, setSteamResult] = useState<PlayerFeedbackReport | null>(null);
+  const [steamCapture, setSteamCapture] = useState<ReportCapture | undefined>(undefined);
+  const [steamRunStatus, setSteamRunStatus] = useState<"idle" | "running" | "completed" | "failed">("idle");
   const [visibleResultFamily, setVisibleResultFamily] =
     useState<VisibleResultFamily>("profile");
   const [activeReportTab, setActiveReportTab] = useState<AutomaticReportResultTab>("report");
@@ -326,21 +311,39 @@ export function GameResearchWorkspace({
   const lastSelectButton = useRef<HTMLButtonElement | null>(null);
   const inspectorOpener = useRef<HTMLButtonElement | null>(null);
   const manualScopeActionRevision = useRef(0);
-
-  useEffect(() => () => {
-    requestRevision.current += 1;
-    controllerRef.current?.abort();
-    reportRequestRevision.current += 1;
-    reportControllerRef.current?.abort();
-  }, []);
-
+  const alive = useRef(false);
+  const activeWorkspace = useRef(active);
+  activeWorkspace.current = active;
+  function cancelPending(): void {
+    requestRevision.current += 1; controllerRef.current?.abort();
+    reportRequestRevision.current += 1; reportControllerRef.current?.abort();
+    manualScopeActionRevision.current += 1;
+  }
+  function queueFocus(target: () => HTMLElement | null): void {
+    const revisions = [requestRevision.current, reportRequestRevision.current, selectionRevision.current, bindingRevision.current];
+    globalThis.setTimeout(() => {
+      if (!alive.current || !activeWorkspace.current || !workflowCurrent() ||
+          revisions.some((value, index) => value !== [requestRevision.current, reportRequestRevision.current, selectionRevision.current, bindingRevision.current][index])) return;
+      const element = target();
+      if (element?.isConnected && !element.closest("[hidden]")) element.focus();
+    }, 0);
+  }
   useEffect(() => {
-    if (state === "completed" && result) resultsHeading.current?.focus();
-  }, [result, state]);
-
+    alive.current = true;
+    const unregister = onInvalidation(cancelPending);
+    return () => { alive.current = false; unregister(); cancelPending(); };
+  }, [onInvalidation]);
   useEffect(() => {
-    if (selected) selectedHeading.current?.focus();
-  }, [selected]);
+    if (active) return;
+    cancelPending();
+    setState("idle"); setReportState("idle");
+  }, [active]);
+  useEffect(() => {
+    if (active && workflowCurrent() && state === "completed" && result) queueFocus(() => resultsHeading.current);
+  }, [active, result, state]);
+  useEffect(() => {
+    if (active && workflowCurrent() && selected) queueFocus(() => selectedHeading.current);
+  }, [active, selected]);
 
   function invalidateForInputEdit(): void {
     requestRevision.current += 1;
@@ -360,6 +363,8 @@ export function GameResearchWorkspace({
     bindingRevision.current += 1;
     setSteamBinding(null);
     setSteamResult(null);
+    setSteamCapture(undefined);
+    setSteamRunStatus("idle");
   }
 
   function clearReport(clearCompleted: boolean): void {
@@ -372,6 +377,7 @@ export function GameResearchWorkspace({
     inspectorOpener.current = null;
     if (clearCompleted) {
       setReportResult(null);
+      setReportCapture(undefined);
       setReportTargetKey(null);
       setActiveReportTab("report");
     }
@@ -451,9 +457,10 @@ export function GameResearchWorkspace({
     controllerRef.current = null;
     setSelected(null);
     clearReport(true);
+    clearSteamState();
     setState("canceled");
     setAnnouncement("Game search canceled. The prior result remains reviewable.");
-    globalThis.setTimeout(() => resolveButton.current?.focus(), 0);
+    queueFocus(() => resolveButton.current);
   }
 
   function clearPreview(): void {
@@ -469,11 +476,11 @@ export function GameResearchWorkspace({
     clearReport(true);
     clearSteamState();
     setAnnouncement("Game research cleared.");
-    globalThis.setTimeout(() => resolveButton.current?.focus(), 0);
+    queueFocus(() => resolveButton.current);
   }
 
   function selectMatch(match: GameIdentityMatch, trigger: HTMLButtonElement): void {
-    if (!result) return;
+    if (!result || !workflowCurrent() || !activeWorkspace.current) return;
     lastSelectButton.current = trigger;
     selectionRevision.current += 1;
     const next = buildSelectedGameIdentity(result, match, selectionRevision.current);
@@ -488,10 +495,7 @@ export function GameResearchWorkspace({
     clearSteamState();
     setSelected(null);
     setAnnouncement("Selected game cleared. Search results were preserved.");
-    globalThis.setTimeout(() => {
-      if (lastSelectButton.current?.isConnected) lastSelectButton.current.focus();
-      else resultsHeading.current?.focus();
-    }, 0);
+    queueFocus(() => lastSelectButton.current?.isConnected ? lastSelectButton.current : resultsHeading.current);
   }
 
   function invalidateWholeSelection(field: string | null): void {
@@ -619,6 +623,7 @@ export function GameResearchWorkspace({
       setReportEnvelope(nextEnvelope);
       if (nextEnvelope.data) {
         setReportResult(nextEnvelope.data);
+        setReportCapture(nextEnvelope.capture);
         setReportTargetKey(key);
         setReportState("completed");
         setVisibleResultFamily("profile");
@@ -626,8 +631,7 @@ export function GameResearchWorkspace({
         setInspectedClaimId(null);
         inspectorOpener.current = null;
         setAnnouncement("IGDB-only automatic report ready.");
-        globalThis.setTimeout(() =>
-          document.getElementById("primary-game-research-report-result-heading")?.focus(), 0);
+        queueFocus(() => document.getElementById("primary-game-research-report-result-heading"));
       } else if (nextEnvelope.errors.some((error) =>
         error.category === "source_identity_mismatch")) {
         invalidateWholeSelection(nextEnvelope.errors.find((error) =>
@@ -671,6 +675,7 @@ export function GameResearchWorkspace({
       setReportEnvelope(nextEnvelope);
       if (nextEnvelope.data) {
         setReportResult(nextEnvelope.data);
+        setReportCapture(nextEnvelope.capture);
         setReportTargetKey(key);
         setReportState("completed");
         setVisibleResultFamily("profile");
@@ -678,8 +683,7 @@ export function GameResearchWorkspace({
         setInspectedClaimId(null);
         inspectorOpener.current = null;
         setAnnouncement("Wikidata-only automatic report ready.");
-        globalThis.setTimeout(() =>
-          document.getElementById("primary-game-research-report-result-heading")?.focus(), 0);
+        queueFocus(() => document.getElementById("primary-game-research-report-result-heading"));
       } else if (nextEnvelope.errors.some((error) =>
         error.category === "source_identity_mismatch")) {
         invalidateWholeSelection(nextEnvelope.errors.find((error) =>
@@ -723,6 +727,7 @@ export function GameResearchWorkspace({
       setReportEnvelope(nextEnvelope);
       if (nextEnvelope.data) {
         setReportResult(nextEnvelope.data);
+        setReportCapture(nextEnvelope.capture);
         setReportTargetKey(key);
         setReportState("completed");
         setVisibleResultFamily("profile");
@@ -730,8 +735,7 @@ export function GameResearchWorkspace({
         setInspectedClaimId(null);
         inspectorOpener.current = null;
         setAnnouncement("Combined IGDB and Wikidata automatic report ready.");
-        globalThis.setTimeout(() =>
-          document.getElementById("primary-game-research-report-result-heading")?.focus(), 0);
+        queueFocus(() => document.getElementById("primary-game-research-report-result-heading"));
       } else if (nextEnvelope.errors.some((error) =>
         error.category === "source_identity_mismatch")) {
         invalidateWholeSelection(nextEnvelope.errors.find((error) =>
@@ -765,7 +769,7 @@ export function GameResearchWorkspace({
     setInspectedClaimId(null);
     const opener = inspectorOpener.current;
     inspectorOpener.current = null;
-    globalThis.setTimeout(() => opener?.isConnected && opener.focus(), 0);
+    queueFocus(() => opener);
   }
 
   function generateProfileReport(): void {
@@ -781,6 +785,7 @@ export function GameResearchWorkspace({
     if (!igdbReference) return;
     bindingRevision.current += 1;
     setSteamResult(null);
+    setSteamCapture(undefined);
     setSteamBinding({
       selectedMatchId: selected.selectedMatchId,
       aggregationRevision: selected.aggregationRevision,
@@ -872,8 +877,9 @@ export function GameResearchWorkspace({
   const compatibleReport = reportResult && currentReportKey && expectedReportOperation &&
     reportResult.operation === expectedReportOperation && reportTargetKey === currentReportKey ?
     reportResult : null;
-  const visibleReport: AutomaticReportResultData | null =
+  const visibleReport: SelectedReportCore | null =
     visibleResultFamily === "steam" ? steamResult : compatibleReport;
+  const visibleCapture = visibleResultFamily === "steam" ? steamCapture : reportCapture;
 
   useEffect(() => {
     onDiagnosticsChange({
@@ -1046,19 +1052,22 @@ export function GameResearchWorkspace({
       onClearSteamBinding={clearSteamBinding}
       onConfirmSteamBinding={confirmSteamBinding}
       onSteamBindingIdentityMismatch={invalidateSteamBinding}
-      onSteamReportResultChange={(next) => {
+      onSteamReportResultChange={(next, capture) => {
         setSteamResult(next);
+        setSteamCapture(capture);
         if (next) {
           setVisibleResultFamily("steam");
           setAnnouncement("Steam-backed automatic report ready.");
         }
       }}
+      onSteamRunStateChange={setSteamRunStatus}
+      onReportRunStart={() => setSteamRunStatus("running")}
       onWholeSelectionIdentityMismatch={invalidateWholeSelection}
       renderCompletedResult={false}
       selectedIgdbSteamResearchObject={selectedSteamResearchObject}
       selectedResearchObject={selectedSteamProfileObject}
       steamOnly
-      surface="selected"
+      surface={active ? "selected" : "hidden"}
     /> : null}
     {compatibleReport && steamResult ? <nav aria-label="Current report family" className={styles.actions}>
       <Button disabled={visibleResultFamily === "profile"} onClick={() => changeVisibleResultFamily("profile")} type="button">Review profile report</Button>
@@ -1067,6 +1076,11 @@ export function GameResearchWorkspace({
     {visibleReport ? <AutomaticResearchReportResult
         activeTab={activeReportTab}
         data={visibleReport}
+        capture={visibleCapture}
+        downloadsEnabled={active && workflowCurrent() && reportState !== "pending" && steamRunStatus !== "running"}
+        label={visibleCapture?.kind === "protected" && (visibleResultFamily === "profile"
+          ? reportState === "failed" : steamRunStatus === "failed")
+          ? "Previous successful report — latest attempt did not complete" : undefined}
         idPrefix="primary-game-research-report"
         inspectedClaimId={inspectedClaimId}
         onCloseInspector={closeReportInspector}

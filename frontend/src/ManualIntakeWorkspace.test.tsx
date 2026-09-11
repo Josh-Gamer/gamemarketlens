@@ -858,18 +858,21 @@ describe("Manual Intake workspace", { timeout: 60_000 }, () => {
   it("preserves the current association across Save, Replace, and Clear draft storage", async () => {
     render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
     confirmAnalystSetup("Storage Scope Game", "Storage lifecycle objective.");
-    fillApprovedPair();
-    const scopeSummary = screen.getByRole("status", { name: "Manual Intake workspace scope" });
+    fillApprovedPairWithin();
+    const scopeSummary = within(sectionForHeading("Send to analysis"))
+      .getByRole("status", { name: "Manual Intake workspace scope" });
+    const draftControls = within(sectionForHeading("Saved browser draft"));
+    const competitorReview = within(sectionForHeading("Competitor mapping candidates"));
     const currentScope = "Mappings are associated with Storage Scope Game for this page session.";
     expect(scopeSummary).toHaveTextContent(currentScope);
 
     await confirmInitialBrowserDraftSave();
     expect(scopeSummary).toHaveTextContent(currentScope);
-    fireEvent.change(screen.getByLabelText("Competitor candidate 1 review note"), {
+    fireEvent.change(competitorReview.getByLabelText("Competitor candidate 1 review note"), {
       target: { value: "Ordinary revision save." }
     });
-    fireEvent.click(screen.getByRole("button", { name: "Save browser draft" }));
-    await screen.findByText("Saved revision 2.");
+    fireEvent.click(draftControls.getByRole("button", { name: "Save browser draft" }));
+    await draftControls.findByText("Saved revision 2.");
     expect(scopeSummary).toHaveTextContent(currentScope);
 
     const revisionTwoRaw = localStorage.getItem(MANUAL_INTAKE_DRAFT_STORAGE_KEY);
@@ -877,7 +880,7 @@ describe("Manual Intake workspace", { timeout: 60_000 }, () => {
     const revisionTwo = parseManualIntakeDraft(revisionTwoRaw);
     expect(revisionTwo.ok).toBe(true);
     if (!revisionTwo.ok) return;
-    fireEvent.change(screen.getByLabelText("Competitor candidate 1 review note"), {
+    fireEvent.change(competitorReview.getByLabelText("Competitor candidate 1 review note"), {
       target: { value: "Current tab replacement." }
     });
     const external = createUpdatedManualIntakeDraft(revisionTwo.draft, {
@@ -894,18 +897,18 @@ describe("Manual Intake workspace", { timeout: 60_000 }, () => {
       newValue: external.serialized,
       storageArea: localStorage
     }));
-    fireEvent.click(screen.getByRole("button", { name: "Replace saved draft" }));
+    fireEvent.click(draftControls.getByRole("button", { name: "Replace saved draft" }));
     fireEvent.click(within(screen.getByRole("alertdialog", {
       name: "Replace the saved browser draft?"
     })).getByRole("button", { name: "Replace saved draft" }));
-    await screen.findByText("Saved revision 4.");
+    await draftControls.findByText("Saved revision 4.");
     expect(scopeSummary).toHaveTextContent(currentScope);
 
-    fireEvent.click(screen.getByRole("button", { name: "Clear saved draft" }));
+    fireEvent.click(draftControls.getByRole("button", { name: "Clear saved draft" }));
     fireEvent.click(within(screen.getByRole("alertdialog", {
       name: "Clear the saved browser draft?"
     })).getByRole("button", { name: "Clear saved draft" }));
-    await screen.findByText("No saved draft");
+    await draftControls.findByText("No saved draft");
     expect(scopeSummary).toHaveTextContent(currentScope);
   });
 

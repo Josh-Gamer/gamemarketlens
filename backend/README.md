@@ -1,8 +1,37 @@
 # Python backend workspace
 
 This directory owns the Game Market Intelligence Agent Python modular monolith,
-its FastAPI wrapper, and its CLI. The repository-root README remains the public
+its FastAPI wrapper, and its CLI. The repository-root README is the public
 product entrance.
+
+The [G18F candidate](../docs/phase_6g_g18f_react_protected_reports.md) supplies a
+bounded native-acceptance resource owner in
+`tools.verification.g18f_protected_workflow`; it is not a production launcher.
+`--tls-probe` creates a fresh one-day localhost/loopback-constrained public root
+and server certificate. Root private material is never persisted; server private
+material stays only in the task-owned ignored run directory. Trust installation
+and its cleanup require the task's explicit authority. The probe alone proves
+no BFF, account, report or browser-workflow acceptance.
+
+With an explicitly supplied fresh task `GMI_TEST_DATABASE_URL` and
+`GMI_G18F_TLS_DIRECTORY`, the separately approved `--native` mode reuses the
+canonical PostgreSQL verifier's actual BFF/auth/history/research/continuation
+resource graph. It serves the protected React build on
+`https://g18f.localhost:8443`, plus the checked-in Steam fixture on loopback
+HTTP4179. The synthetic authorization page uses the original BFF state/PKCE/
+callback/session flow; it never issues a session cookie itself. No actual
+Auth0, source or model endpoint is called. The existing no-argument
+`tools.verification.postgresql_foundation` remains the canonical PG gate.
+
+The native owner admits bounded local fixture actions for at most one hour;
+an explicit `stop-native` file inside that run directory ends the native
+interval and lets the remaining canonical checks and owned cleanup complete.
+Access logs and proxy-header trust are disabled. A ready-server message is not
+an acceptance result. Original BFF 0/13, 0/19 and 0/25 contracts and every
+production handler/schema/RLS/grant remain unchanged. Bounded G18F native
+acceptance and final canonical-PG cleanup passed; consult the phase record for
+the exact task-resource and browser evidence boundaries before execution.
+Production activation and independent closure/readiness remain separate.
 
 Run normal Python installation, CLI, FastAPI, and verification commands from
 this directory. The editable development environment lives at `.venv/`, and an

@@ -2,7 +2,7 @@ import { postCaptureToGmi } from "../bridge/postCapture";
 import { readGmiPairingMarker } from "../bridge/readMarker";
 import { captureCurrentSteamPage } from "../capture/captureCurrentPage";
 import {
-  GMI_TAB_PATTERN,
+  GMI_TAB_PATTERNS,
   type BridgeMessage,
   type CaptureAttempt,
   type HandoffPort,
@@ -37,7 +37,7 @@ export const chromiumHandoffPort: HandoffPort = {
     return results[0].result as CaptureAttempt;
   },
   async gmiTabs() {
-    const tabs = await chrome.tabs.query({ url: GMI_TAB_PATTERN });
+    const tabs = await chrome.tabs.query({ url: [...GMI_TAB_PATTERNS] });
     return tabs.map(gmiTabReference).filter(
       (value): value is Pick<TabReference, "id"> => value !== null
     );

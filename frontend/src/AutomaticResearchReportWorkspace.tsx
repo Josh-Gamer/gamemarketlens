@@ -10,23 +10,12 @@ import DialogTitle from "@mui/material/DialogTitle";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 
+import { isAbortError } from "./api";
+import { useReportWorkflow, type WorkflowReply, type PlayerFeedbackReport, type ReportCapture } from "./reportWorkflow";
 import {
-  beginSteamBrowserPageHandoff,
-  beginSteamPlayerFeedbackBrowserPageHandoff,
-  cancelSteamBrowserPageHandoff,
-  cancelSteamPlayerFeedbackBrowserPageHandoff,
-  isAbortError,
-  runIgdbGameProfileResearchReport,
-  runIgdbSteamPlayerFeedbackResearchReport,
-  submitSteamBrowserPageHandoff,
-  submitSteamPlayerFeedbackBrowserPageHandoff
-} from "./api";
-import {
-  type AutomaticReportResultData,
+  type AutomaticReportPresentationData as AutomaticReportResultData,
   type SelectedAutomaticReportResearchObject,
-  type SelectedIgdbSteamAutomaticReportResearchObject,
-  type SelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData,
-  type SelectedIgdbSteamPlayerFeedbackResearchReportRunData
+  type SelectedIgdbSteamAutomaticReportResearchObject
 } from "./automaticResearchReport";
 import {
   AutomaticResearchReportResult,
@@ -45,8 +34,6 @@ import styles from "./AutomaticResearchReportWorkspace.module.css";
 import buttonStyles from "./styles/shared/button.module.css";
 import cardStyles from "./styles/shared/card.module.css";
 import dialogStyles from "./styles/shared/dialog.module.css";
-import type { ApiEnvelope } from "./types";
-
 type RunStatus = "idle" | "running" | "completed" | "failed";
 type SteamHandoffStatus =
   | "idle"
@@ -94,7 +81,7 @@ const DOWNSTREAM_REPORT_FAILURE_CATEGORIES = new Set([
 ]);
 
 function classifyBrowserSubmitFailure(
-  errors: ApiEnvelope<unknown>["errors"]
+  errors: WorkflowReply<unknown>["errors"]
 ): Extract<SteamHandoffStatus, "failed" | "report_failed" | "assisted_report_failed"> {
   if (errors.length === 0) return "assisted_report_failed";
   const classifications = errors.map((error) => {
@@ -162,6 +149,7 @@ export function AutomaticResearchReportWorkspace({
   onConfirmSteamBinding = () => undefined,
   onSteamBindingIdentityMismatch = () => undefined,
   onSteamReportResultChange = () => undefined,
+  onSteamRunStateChange,
   onWholeSelectionIdentityMismatch = () => undefined,
   onReportRunStart = () => undefined,
   renderCompletedResult = true,
@@ -175,10 +163,8 @@ export function AutomaticResearchReportWorkspace({
   onClearSteamBinding?: () => void;
   onConfirmSteamBinding?: (steamAppId: number, steamExpectedTitle: string) => void;
   onSteamBindingIdentityMismatch?: (field: string | null) => void;
-  onSteamReportResultChange?: (
-    result: SelectedIgdbSteamPlayerFeedbackResearchReportRunData |
-      SelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData | null
-  ) => void;
+  onSteamReportResultChange?: (result: PlayerFeedbackReport | null, capture?: ReportCapture) => void;
+  onSteamRunStateChange?: (state: RunStatus) => void;
   onWholeSelectionIdentityMismatch?: (field: string | null) => void;
   onReportRunStart?: () => void;
   renderCompletedResult?: boolean;
@@ -187,20 +173,27 @@ export function AutomaticResearchReportWorkspace({
   selectedResearchObject?: SelectedAutomaticReportResearchObject | null;
   surface?: AutomaticResearchReportSurface;
 }) {
+  const { kind: workflowKind, current: workflowCurrent, onInvalidation, beginSteamBrowserPageHandoff, beginSteamPlayerFeedbackBrowserPageHandoff,
+    cancelSteamBrowserPageHandoff, cancelSteamPlayerFeedbackBrowserPageHandoff, runIgdbGameProfileResearchReport,
+    runIgdbSteamPlayerFeedbackResearchReport, submitSteamBrowserPageHandoff, submitSteamPlayerFeedbackBrowserPageHandoff } = useReportWorkflow();
   const resolvedSurface = surface ?? (active === false ? "hidden" : "combined");
-  const showExamples = resolvedSurface === "combined" || resolvedSurface === "examples";
+  const showExamples = workflowKind === "local" && (resolvedSurface === "combined" || resolvedSurface === "examples");
   const showSelected = resolvedSurface === "combined" || resolvedSurface === "selected";
   const [examplesVisited, setExamplesVisited] = useState(showExamples);
   const [runStatus, setRunStatus] = useState<RunStatus>("idle");
-  const [runEnvelope, setRunEnvelope] = useState<ApiEnvelope<AutomaticReportResultData> | null>(null);
-  const [completedResult, setCompletedResult] = useState<AutomaticReportResultData | null>(null);
+  const [runEnvelope, setRunEnvelope] = useState<WorkflowReply<AutomaticReportResultData> | null>(null);
+  const [completedResult, setCompletedData] = useState<AutomaticReportResultData | null>(null);
+  const [completedCapture, setCompletedCapture] = useState<ReportCapture | undefined>(undefined);
+  function setCompletedResult(data: AutomaticReportResultData | null, capture?: ReportCapture) {
+    setCompletedData(data); setCompletedCapture(data ? capture : undefined);
+  }
   const [activeResultTab, setActiveResultTab] = useState<AutomaticReportResultTab>("report");
   const [inspectedClaimId, setInspectedClaimId] = useState<string | null>(null);
   const [steamAppIdInput, setSteamAppIdInput] = useState("");
   const [steamTitleInput, setSteamTitleInput] = useState("");
   const [steamBindingError, setSteamBindingError] = useState<string | null>(null);
   const [handoffStatus, setHandoffStatus] = useState<SteamHandoffStatus>("idle");
-  const [handoffEnvelope, setHandoffEnvelope] = useState<ApiEnvelope<unknown> | null>(null);
+  const [handoffEnvelope, setHandoffEnvelope] = useState<WorkflowReply<unknown> | null>(null);
   const [pairingMarker, setPairingMarker] = useState<SteamBrowserPairingMarker | null>(null);
   const [handoffCapability, setHandoffCapability] = useState<SteamReportCapability>("limited");
   const [pendingSteamReview, setPendingSteamReview] = useState<{
@@ -223,11 +216,31 @@ export function AutomaticResearchReportWorkspace({
   const steamReviewOpener = useRef<HTMLButtonElement | null>(null);
   const lastSelectedKey = useRef<string | null>(null);
   const mounted = useRef(true);
-
+  const activeSelected = useRef(showSelected);
+  const scope = useRef("");
+  activeSelected.current = showSelected;
+  scope.current = `${selectedResearchKey(selectedResearchObject)}|${compositeResearchKey(selectedIgdbSteamResearchObject)}`;
+  function queueFocus(target: () => HTMLElement | null, reveal = false): void {
+    const run = runSequence.current, handoff = handoffSequence.current, identity = scope.current;
+    requestAnimationFrame(() => {
+      if (!mounted.current || !activeSelected.current || !workflowCurrent() || run !== runSequence.current ||
+          handoff !== handoffSequence.current || identity !== scope.current) return;
+      const element = target();
+      if (!canReceiveNavigationFocus(element)) return;
+      if (reveal) element.scrollIntoView({ behavior: "auto", block: "start" });
+      element.focus({ preventScroll: reveal });
+    });
+  }
+  function invalidatePending(): void {
+    runSequence.current += 1; handoffSequence.current += 1;
+    runController.current?.abort(); handoffController.current?.abort();
+    pairingToken.current = null; captureConsumed.current = true;
+  }
   function handleIdentityMismatch(errors: Array<{ category: string; field: string | null }>): boolean {
     const mismatch = errors.find((error) => error.category === "source_identity_mismatch");
     if (!mismatch) return false;
-    if (mismatch.field === "igdb_id" || mismatch.field === "selected_title") {
+    if (mismatch.field === "igdb_id" || mismatch.field === "selected_title" ||
+        (workflowKind === "protected" && mismatch.field === null)) {
       onWholeSelectionIdentityMismatch(mismatch.field);
     } else {
       onSteamBindingIdentityMismatch(mismatch.field);
@@ -241,23 +254,26 @@ export function AutomaticResearchReportWorkspace({
 
   useEffect(() => {
     mounted.current = true;
-    return () => {
-      mounted.current = false;
-      runSequence.current += 1;
-      handoffSequence.current += 1;
-      runController.current?.abort();
-      handoffController.current?.abort();
-      pairingToken.current = null;
-      captureConsumed.current = true;
-    };
-  }, []);
+    const invalidate = () => { mounted.current = false; invalidatePending(); };
+    const unregister = onInvalidation(invalidate);
+    return () => { unregister(); invalidate(); };
+  }, [onInvalidation]);
+  useEffect(() => {
+    if (showSelected) return;
+    invalidatePending();
+    setPairingMarker(null); setHandoffEnvelope(null); setHandoffStatus("idle");
+    setRunEnvelope(null); setRunStatus("idle"); setPendingSteamReview(null);
+  }, [showSelected]);
   const runSelectedGame = useCallback(async () => {
-    if (!selectedResearchObject || runStatus === "running") return;
-    onReportRunStart();
-    runController.current?.abort();
+    if (!selectedResearchObject || runStatus === "running" || !mounted.current ||
+        !activeSelected.current || !workflowCurrent() ||
+        (runController.current && !runController.current.signal.aborted)) return;
     const controller = new AbortController();
     runController.current = controller;
-    const sequence = ++runSequence.current;
+    const sequence = ++runSequence.current, identity = scope.current;
+    const isCurrent = () => mounted.current && activeSelected.current && workflowCurrent() &&
+      sequence === runSequence.current && identity === scope.current;
+    onReportRunStart();
     const key = selectedResearchKey(selectedResearchObject) as string;
     runContext.current = { kind: "selected", key };
     setRunStatus("running");
@@ -267,11 +283,11 @@ export function AutomaticResearchReportWorkspace({
         selectedResearchObject,
         controller.signal
       );
-      if (!mounted.current || sequence !== runSequence.current) return;
+      if (!isCurrent()) return;
       setRunEnvelope(envelope);
       if (envelope.data) {
         inspectorOpener.current = null;
-        setCompletedResult(envelope.data);
+        setCompletedResult(envelope.data, envelope.capture);
         setActiveResultTab("report");
         setInspectedClaimId(null);
         setRunStatus("completed");
@@ -279,14 +295,21 @@ export function AutomaticResearchReportWorkspace({
         setRunStatus("failed");
       }
     } catch (error) {
-      if (!isAbortError(error) && mounted.current && sequence === runSequence.current) {
-        setRunStatus("failed");
-      }
+      if (!isAbortError(error) && isCurrent()) setRunStatus("failed");
+    } finally {
+      if (runController.current === controller) runController.current = null;
     }
-  }, [onReportRunStart, runStatus, selectedResearchObject]);
+  }, [onReportRunStart, runStatus, selectedResearchObject, workflowCurrent, runIgdbGameProfileResearchReport]);
 
   const runPlayerFeedbackReport = useCallback(async () => {
-    if (!selectedIgdbSteamResearchObject || runStatus === "running") return;
+    if (!selectedIgdbSteamResearchObject || runStatus === "running" || !mounted.current ||
+        !activeSelected.current || !workflowCurrent() ||
+        (runController.current && !runController.current.signal.aborted)) return;
+    const controller = new AbortController();
+    runController.current = controller;
+    const sequence = ++runSequence.current, identity = scope.current;
+    const isCurrent = () => mounted.current && activeSelected.current && workflowCurrent() &&
+      sequence === runSequence.current && identity === scope.current;
     onReportRunStart();
     handoffSequence.current += 1;
     handoffController.current?.abort();
@@ -297,10 +320,6 @@ export function AutomaticResearchReportWorkspace({
     setHandoffEnvelope(null);
     setHandoffStatus("idle");
     setHandoffCapability("player_feedback");
-    runController.current?.abort();
-    const controller = new AbortController();
-    runController.current = controller;
-    const sequence = ++runSequence.current;
     const key = compositeResearchKey(selectedIgdbSteamResearchObject) as string;
     runContext.current = { kind: "player_feedback", key };
     setRunStatus("running");
@@ -310,19 +329,16 @@ export function AutomaticResearchReportWorkspace({
         selectedIgdbSteamResearchObject,
         controller.signal
       );
-      if (!mounted.current || sequence !== runSequence.current) return;
+      if (!isCurrent()) return;
       setRunEnvelope(envelope);
       if (envelope.data) {
         inspectorOpener.current = null;
-        setCompletedResult(envelope.data);
-        onSteamReportResultChange(envelope.data);
+        setCompletedResult(envelope.data, envelope.capture);
+        onSteamReportResultChange(envelope.data, envelope.capture);
         setActiveResultTab("report");
         setInspectedClaimId(null);
         setRunStatus("completed");
-        revealCompletedResult(
-          completedResultIdPrefix,
-          () => mounted.current && sequence === runSequence.current
-        );
+        revealCompletedResult(completedResultIdPrefix, isCurrent);
       } else if (envelope.errors.some((error) =>
         error.category === "source_age_gate_required")) {
         setRunStatus("idle");
@@ -331,27 +347,32 @@ export function AutomaticResearchReportWorkspace({
         setRunStatus("failed");
       }
     } catch (error) {
-      if (!isAbortError(error) && mounted.current && sequence === runSequence.current) {
-        setRunStatus("failed");
-      }
+      if (!isAbortError(error) && isCurrent()) setRunStatus("failed");
+    } finally {
+      if (runController.current === controller) runController.current = null;
     }
-  }, [completedResultIdPrefix, onReportRunStart, runStatus, selectedIgdbSteamResearchObject]);
+  }, [completedResultIdPrefix, onReportRunStart, onSteamReportResultChange, runStatus,
+    selectedIgdbSteamResearchObject, workflowCurrent, runIgdbSteamPlayerFeedbackResearchReport]);
 
   useEffect(() => {
     if (handoffStatus === "source_age_gate_required") {
-      handoffHeading.current?.focus();
+      queueFocus(() => handoffHeading.current);
     }
   }, [handoffStatus]);
 
   async function prepareSteamBrowserHandoff(): Promise<void> {
-    if (!selectedIgdbSteamResearchObject || handoffStatus !== "source_age_gate_required") {
+    if (!selectedIgdbSteamResearchObject || handoffStatus !== "source_age_gate_required" ||
+        !mounted.current || !activeSelected.current || !workflowCurrent() ||
+        (handoffController.current && !handoffController.current.signal.aborted)) {
       return;
     }
     setRunEnvelope(null);
     handoffController.current?.abort();
     const controller = new AbortController();
     handoffController.current = controller;
-    const sequence = ++handoffSequence.current;
+    const sequence = ++handoffSequence.current, identity = scope.current;
+    const isCurrent = () => mounted.current && activeSelected.current && workflowCurrent() &&
+      sequence === handoffSequence.current && identity === scope.current;
     setHandoffEnvelope(null);
     setHandoffStatus("pairing_beginning");
     try {
@@ -364,7 +385,7 @@ export function AutomaticResearchReportWorkspace({
           selectedIgdbSteamResearchObject,
           controller.signal
         );
-      if (!mounted.current || sequence !== handoffSequence.current) return;
+      if (!isCurrent()) return;
       setHandoffEnvelope(envelope);
       if (!envelope.data) {
         pairingToken.current = null;
@@ -381,23 +402,21 @@ export function AutomaticResearchReportWorkspace({
         expiresAt: data.expires_at,
         selected: selectedIgdbSteamResearchObject
       });
-      setHandoffStatus("extension_status_unknown");
-      requestAnimationFrame(() => {
-        if (!mounted.current || sequence !== handoffSequence.current) return;
-        setHandoffStatus("waiting_for_capture");
-        handoffHeading.current?.focus();
-      });
+      setHandoffStatus("waiting_for_capture");
+      queueFocus(() => handoffHeading.current);
     } catch (error) {
-      if (!isAbortError(error) && mounted.current && sequence === handoffSequence.current) {
+      if (!isAbortError(error) && isCurrent()) {
         pairingToken.current = null;
         setPairingMarker(null);
         setHandoffStatus("failed");
       }
+    } finally {
+      if (handoffController.current === controller) handoffController.current = null;
     }
   }
 
   function openSteamProductPage(): void {
-    if (!selectedIgdbSteamResearchObject) return;
+    if (!selectedIgdbSteamResearchObject || !activeSelected.current || !workflowCurrent()) return;
     window.open(
       `https://store.steampowered.com/app/${selectedIgdbSteamResearchObject.steamAppId}/`,
       "_blank",
@@ -410,11 +429,13 @@ export function AutomaticResearchReportWorkspace({
   ): Promise<void> {
     const marker = pairingMarker;
     const token = pairingToken.current;
-    if (!marker || !token) return;
+    if (!marker || !token || !mounted.current || !activeSelected.current || !workflowCurrent()) return;
     const controller = new AbortController();
     handoffController.current?.abort();
     handoffController.current = controller;
-    const sequence = ++handoffSequence.current;
+    const sequence = ++handoffSequence.current, identity = scope.current;
+    const isCurrent = () => mounted.current && activeSelected.current && workflowCurrent() &&
+      sequence === handoffSequence.current && identity === scope.current;
     pairingToken.current = null;
     captureConsumed.current = true;
     setPairingMarker(null);
@@ -434,22 +455,26 @@ export function AutomaticResearchReportWorkspace({
         reason,
         controller.signal
       );
-      if (!mounted.current || sequence !== handoffSequence.current) return;
+      if (!isCurrent()) return;
       setHandoffEnvelope(envelope);
     } catch (error) {
-      if (!isAbortError(error) && mounted.current && sequence === handoffSequence.current) {
+      if (!isAbortError(error) && isCurrent()) {
         setHandoffStatus("failed");
       }
     } finally {
-      queueMicrotask(() => handoffHeading.current?.focus());
+      if (isCurrent()) queueFocus(() => handoffHeading.current);
+      if (handoffController.current === controller) handoffController.current = null;
     }
   }
 
   useEffect(() => {
     if (!pairingMarker) return;
+    const sequence = handoffSequence.current, identity = scope.current;
     const expiresAt = Date.parse(pairingMarker.expiresAt);
     const delay = Math.max(0, expiresAt - Date.now());
     const timer = window.setTimeout(() => {
+      if (!mounted.current || !activeSelected.current || !workflowCurrent() ||
+          sequence !== handoffSequence.current || identity !== scope.current) return;
       handoffSequence.current += 1;
       handoffController.current?.abort();
       handoffController.current = null;
@@ -458,7 +483,7 @@ export function AutomaticResearchReportWorkspace({
       setPairingMarker(null);
       setHandoffEnvelope(null);
       setHandoffStatus("expired");
-      requestAnimationFrame(() => handoffHeading.current?.focus());
+      queueFocus(() => handoffHeading.current);
     }, delay);
     return () => window.clearTimeout(timer);
   }, [pairingMarker]);
@@ -468,24 +493,21 @@ export function AutomaticResearchReportWorkspace({
         !["extension_status_unknown", "waiting_for_capture"].includes(handoffStatus)) {
       return;
     }
-    const sequence = handoffSequence.current;
+    const sequence = handoffSequence.current, identity = scope.current;
+    const isCurrent = () => mounted.current && activeSelected.current && workflowCurrent() &&
+      sequence === handoffSequence.current && identity === scope.current;
     const handleCapture = (event: MessageEvent<unknown>) => {
       const message = event.data;
-      if (event.source !== window || event.origin !== window.location.origin ||
-          captureConsumed.current ||
-          !isSteamBrowserCaptureMessage(message, pairingMarker)) return;
+      if (!isCurrent() || event.source !== window || event.origin !== window.location.origin ||
+          captureConsumed.current || !isSteamBrowserCaptureMessage(message, pairingMarker)) return;
       const token = pairingToken.current;
       if (!token || Date.now() >= Date.parse(pairingMarker.expiresAt)) return;
       captureConsumed.current = true;
+      pairingToken.current = null;
       setHandoffStatus("capture_received");
-      requestAnimationFrame(() => {
-        if (!mounted.current || sequence !== handoffSequence.current ||
-            pairingToken.current === null) return;
-        handoffHeading.current?.scrollIntoView({ behavior: "auto", block: "start" });
-        handoffHeading.current?.focus({ preventScroll: true });
-      });
       const controller = new AbortController();
       handoffController.current = controller;
+      queueFocus(() => handoffController.current === controller ? handoffHeading.current : null, true);
       void (async () => {
         let pageHtml: string | undefined = message.page_html;
         try {
@@ -505,39 +527,34 @@ export function AutomaticResearchReportWorkspace({
           );
           pageHtml = undefined;
           const envelope = await request;
-          if (!mounted.current || sequence !== handoffSequence.current) return;
-          pairingToken.current = null;
+          if (!isCurrent()) return;
           setPairingMarker(null);
           setHandoffEnvelope(envelope);
           if (envelope.data) {
             inspectorOpener.current = null;
-            setCompletedResult(envelope.data);
+            setCompletedResult(envelope.data, envelope.capture);
             if (envelope.data.operation ===
                 "research_report_igdb_steam_store_player_feedback_browser_page_run") {
-              onSteamReportResultChange(envelope.data);
+              onSteamReportResultChange(envelope.data, envelope.capture);
             }
             setActiveResultTab("report");
             setInspectedClaimId(null);
             setRunStatus("completed");
             setHandoffStatus("completed");
-            revealCompletedResult(
-              completedResultIdPrefix,
-              () => mounted.current && sequence === handoffSequence.current
-            );
+            revealCompletedResult(completedResultIdPrefix, isCurrent);
           } else if (!handleIdentityMismatch(envelope.errors)) {
             setHandoffStatus(classifyBrowserSubmitFailure(envelope.errors));
-            requestAnimationFrame(() => handoffHeading.current?.focus());
+            queueFocus(() => handoffHeading.current);
           }
         } catch (error) {
-          if (!isAbortError(error) && mounted.current &&
-              sequence === handoffSequence.current) {
-            pairingToken.current = null;
+          if (!isAbortError(error) && isCurrent()) {
             setPairingMarker(null);
             setHandoffStatus("assisted_report_failed");
-            requestAnimationFrame(() => handoffHeading.current?.focus());
+            queueFocus(() => handoffHeading.current);
           }
         } finally {
           pageHtml = undefined;
+          if (handoffController.current === controller) handoffController.current = null;
         }
       })();
     };
@@ -596,7 +613,7 @@ export function AutomaticResearchReportWorkspace({
           bridgeNonce: pairingMarker.bridgeNonce
         },
         "user_cancelled"
-      );
+      ).catch(() => undefined);
     }
   }, [handoffCapability, pairingMarker, twoSourceKey]);
 
@@ -662,11 +679,11 @@ export function AutomaticResearchReportWorkspace({
     const opener = steamReviewOpener.current;
     steamReviewOpener.current = null;
     setPendingSteamReview(null);
-    queueMicrotask(() => opener?.focus());
+    queueFocus(() => opener);
   }
 
   function confirmReviewedSteamBinding(): void {
-    if (!pendingSteamReview) return;
+    if (!pendingSteamReview || !activeSelected.current || !workflowCurrent()) return;
     onConfirmSteamBinding(
       pendingSteamReview.steamAppId,
       pendingSteamReview.steamExpectedTitle
@@ -675,46 +692,48 @@ export function AutomaticResearchReportWorkspace({
     setSteamTitleInput(pendingSteamReview.steamExpectedTitle);
     steamReviewOpener.current = null;
     setPendingSteamReview(null);
-    requestAnimationFrame(() => {
-      document.getElementById("generate-steam-bound-report")?.focus();
-    });
   }
 
   function changeSteamBinding(): void {
-    if (!selectedIgdbSteamResearchObject) return;
+    if (!selectedIgdbSteamResearchObject || !activeSelected.current || !workflowCurrent()) return;
     setSteamAppIdInput(String(selectedIgdbSteamResearchObject.steamAppId));
     setSteamTitleInput(selectedIgdbSteamResearchObject.steamExpectedTitle);
     onClearSteamBinding();
-    requestAnimationFrame(() => document.getElementById("steam-store-app-id")?.focus());
   }
 
   function clearSteamBinding(): void {
+    if (!activeSelected.current || !workflowCurrent()) return;
     setSteamAppIdInput("");
     setSteamTitleInput("");
     setSteamBindingError(null);
     onClearSteamBinding();
-    requestAnimationFrame(() => document.getElementById("steam-store-app-id")?.focus());
   }
 
+  const previousBinding = useRef(twoSourceKey);
+  useEffect(() => {
+    if (previousBinding.current === twoSourceKey) return;
+    previousBinding.current = twoSourceKey;
+    if (!activeSelected.current || !workflowCurrent()) return;
+    queueFocus(() => document.getElementById(selectedIgdbSteamResearchObject
+      ? "generate-steam-bound-report" : "steam-store-app-id"));
+  }, [twoSourceKey]);
+
   const inspectEvidence = useCallback((claimId: string, opener: HTMLButtonElement) => {
+    if (!activeSelected.current || !workflowCurrent()) return;
     inspectorOpener.current = opener;
     setInspectedClaimId(claimId);
-  }, []);
+  }, [workflowCurrent]);
   const closeInspector = useCallback(() => {
     const opener = inspectorOpener.current;
     inspectorOpener.current = null;
     setInspectedClaimId(null);
-    queueMicrotask(() => {
-      const fallbackTargets = [
-        opener,
-        document.getElementById("automatic-report-workspace-result-heading"),
-        document.getElementById("automatic-report-workspace-section-index-heading"),
-        document.querySelector<HTMLElement>('button[id^="automatic-report-workspace-section-index-"]')
-      ];
-      const target = fallbackTargets.find(canReceiveNavigationFocus);
-      target?.focus({ preventScroll: true });
-    });
-  }, []);
+    queueFocus(() => [
+      opener,
+      document.getElementById("automatic-report-workspace-result-heading"),
+      document.getElementById("automatic-report-workspace-section-index-heading"),
+      document.querySelector<HTMLElement>('button[id^="automatic-report-workspace-section-index-"]')
+    ].find(canReceiveNavigationFocus) ?? null);
+  }, [workflowCurrent]);
   const changeResultTab = useCallback((tab: AutomaticReportResultTab) => {
     inspectorOpener.current = null;
     setInspectedClaimId(null);
@@ -733,6 +752,12 @@ export function AutomaticResearchReportWorkspace({
     "pairing_beginning", "extension_status_unknown", "waiting_for_capture",
     "capture_received", "browser_page_running"
   ].includes(handoffStatus);
+  useEffect(() => {
+    if (!mounted.current || !workflowCurrent()) return;
+    const failed = ["failed", "report_failed", "assisted_report_failed", "cancelled", "expired", "age_assurance_unsupported"].includes(handoffStatus);
+    onSteamRunStateChange?.(!showSelected ? "idle" : handoffBusy || runStatus === "running"
+      ? "running" : failed ? "failed" : runStatus);
+  }, [handoffBusy, handoffStatus, runStatus, showSelected, onSteamRunStateChange, workflowCurrent]);
   const emptyResultGuidance = !selectedResearchObject
     ? "Confirm an IGDB candidate to make automatic report generation available."
     : selectedIgdbSteamResearchObject
@@ -1100,6 +1125,8 @@ export function AutomaticResearchReportWorkspace({
     {showSelected && (renderCompletedResult && compatibleResult ? <AutomaticResearchReportResult
       activeTab={activeResultTab}
       data={compatibleResult}
+      capture={completedCapture}
+      downloadsEnabled={showSelected && workflowCurrent() && runStatus !== "running" && !handoffBusy}
       idPrefix={completedResultIdPrefix}
       inspectedClaimId={inspectedClaimId}
       onCloseInspector={closeInspector}

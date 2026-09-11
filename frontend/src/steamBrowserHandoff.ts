@@ -48,7 +48,7 @@ export function isSteamBrowserCaptureMessage(
   pairing: SteamBrowserPairingMarker
 ): value is SteamBrowserCaptureMessage {
   if (!isRecord(value) || Object.keys(value).length !== exactKeys.length ||
-      !exactKeys.every((key, index) => Object.keys(value)[index] === key)) return false;
+      !exactKeys.every((key) => Object.hasOwn(value, key))) return false;
   return value.type === STEAM_HANDOFF_MESSAGE_TYPE &&
     value.handoff_protocol === STEAM_HANDOFF_PROTOCOL &&
     value.capture_protocol === STEAM_CAPTURE_PROTOCOL &&

@@ -42,8 +42,23 @@ and parent checks preserve the synthetic/task-PG scope. The supplied bounded
 G18D source/contract and delivery Pass is recorded; independent G18E closure/
 readiness review is pending. Default filesystem 16/16, legacy 30/30, session 0/6,
 auth 0/9, all database objects, G17AK/G17AH and all nine owners/tiers/gates/
-historical estimates remain. React, real browser/6b, migration/lifecycle, actual
-providers/W8 and production activation require separate approval and acceptance.
+historical estimates remain. At G18E close, React, real browser/6b,
+migration/lifecycle, actual providers/W8 and production activation required
+separate approval and acceptance.
+
+[Phase 6G-G18F](docs/phase_6g_g18f_react_protected_reports.md) is the subsequently
+approved React/account-session/protected-report implementation candidate. It
+uses the same App and G18A-E BFF, with independent public wire validation,
+epoch-bound private work, owner history/downloads and seven-family regeneration.
+Supplied bounded G18E source/contract and delivery review is recorded. Mandatory
+bounded native acceptance passed, including user-operated extension Send,
+protected disk downloads and user-established real Chrome 200%. Delivery is
+recorded in PROJECT_HANDOFF.md; independent closure/readiness and production
+acceptance remain separate. Default filesystem 16/16, legacy 30/30,
+session 0/6, auth 0/9, report BFF 0/13, 0/19, 0/25 and all database objects remain.
+G17AK/G17AH, all nine remaining responsibilities, tiers/gates and historical
+estimates retain authority. Actual provider6b, migration/lifecycle, source
+adoption, managed hosting/recovery and production activation remain separate.
 
 [Phase 6G-G0](docs/game_name_to_automatic_research_report_north_star_rebaseline_planning.md)
 is the predecessor planning authority for the automatic evidence-backed report

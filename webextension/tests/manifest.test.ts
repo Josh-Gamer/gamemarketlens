@@ -38,7 +38,9 @@ describe("Chromium manifest contract", () => {
       expect(manifest.manifest_version).toBe(3);
       expect(manifest.version).toBe("0.1.0");
       expect(manifest.permissions).toEqual(["activeTab", "scripting"]);
-      expect(manifest.optional_host_permissions).toEqual(["http://127.0.0.1:5173/*"]);
+      expect(manifest.optional_host_permissions).toEqual([
+        "http://127.0.0.1:5173/*", "https://g18f.localhost:8443/*"
+      ]);
       expect(manifest.icons).toEqual(icons);
       expect(manifest.action).toEqual({ default_popup: "popup.html", default_icon: icons });
       expect(manifest.background).toEqual({ service_worker: "assets/worker.js", type: "module" });

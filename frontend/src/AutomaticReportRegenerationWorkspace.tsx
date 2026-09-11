@@ -11,18 +11,12 @@ import Typography from "@mui/material/Typography";
 
 import { isAbortError } from "./api";
 import type { AutomaticReportHistoryReadData } from "./automaticReportHistory";
-import {
-  beginReportRegenerationBrowserHandoff,
-  cancelReportRegenerationBrowserHandoff,
-  createReportRegenerationIntent,
-  runReportRegenerationIntent,
-  submitReportRegenerationBrowserHandoff,
-  type RegenerationBrowserCapability,
-  type ReportRegenerationBrowserPublicPairing
-} from "./automaticReportRegeneration";
+import type { RegenerationBrowserCapability, ReportRegenerationBrowserPublicPairing } from "./automaticReportRegeneration";
+import { useReportWorkflow, localReportSummary, type ReportHistoryDetail,
+  type WorkflowReply, type ReportCapture } from "./reportWorkflow";
 import {
   automaticResearchReportExport,
-  type AutomaticReportResultData
+  type AutomaticReportPresentationData as AutomaticReportResultData
 } from "./automaticResearchReport";
 import {
   AutomaticResearchReportResult,
@@ -35,8 +29,8 @@ import {
   STEAM_HANDOFF_PROTOCOL,
   type SteamBrowserPairingMarker
 } from "./steamBrowserHandoff";
-import type { ApiEnvelope } from "./types";
 import styles from "./AutomaticReportRegenerationWorkspace.module.css";
+// Regeneration keeps the transport-specific parent descriptor private to its adapter.
 import buttonStyles from "./styles/shared/button.module.css";
 import cardStyles from "./styles/shared/card.module.css";
 
@@ -58,16 +52,12 @@ type RegenerationStatus =
 
 const RESULT_ID_PREFIX = "saved-report-regeneration-current";
 
-function capabilityForParent(
-  parent: AutomaticReportHistoryReadData
-): RegenerationBrowserCapability {
-  return parent.history.generation_operation ===
-    "research_report_igdb_steam_store_browser_page_run"
-    ? "steam_store_profile"
-    : "player_feedback";
+function capabilityForParent(parent: ReportHistoryDetail): RegenerationBrowserCapability {
+  return parent.summary.operation === "research_report_igdb_steam_store_browser_page_run"
+    ? "steam_store_profile" : "player_feedback";
 }
 
-function classifyFailure(envelope: ApiEnvelope<unknown>): RegenerationStatus {
+function classifyFailure(envelope: WorkflowReply<unknown>): RegenerationStatus {
   const categories = envelope.errors.map((error) => error.category);
   if (categories.includes("research_report_regeneration_intent_expired") ||
       categories.includes("source_browser_handoff_expired")) return "expired";
@@ -114,21 +104,30 @@ function revealCompletedResult(sequence: number, isCurrent: () => boolean): void
 }
 
 export function AutomaticReportRegenerationWorkspace({
-  parent,
-  selectedParentId
+  parent: suppliedParent, selectedParentId, active = true
 }: {
-  parent: AutomaticReportHistoryReadData | null;
+  parent: ReportHistoryDetail | AutomaticReportHistoryReadData | null;
   selectedParentId: string | null;
+  active?: boolean;
 }) {
+  const { current: workflowCurrent, createReportRegenerationIntent, runReportRegenerationIntent, beginReportRegenerationBrowserHandoff,
+    submitReportRegenerationBrowserHandoff, cancelReportRegenerationBrowserHandoff } = useReportWorkflow();
+  const parent: ReportHistoryDetail | null = !suppliedParent ? null : "kind" in suppliedParent ? suppliedParent
+    : { kind: "local", value: suppliedParent, summary: localReportSummary(suppliedParent.history) };
+  const eligibility = !parent ? null : parent.kind === "local" ? parent.value.regeneration_eligibility
+    : { status: parent.value.metadata_version === 2 && parent.value.lineage_version === 2 ? "candidate" : "legacy_unavailable",
+      execution_kind: null };
+  const canRequest = eligibility?.status === "available" || eligibility?.status === "candidate";
   const [dialogOpen, setDialogOpen] = useState(false);
   const [status, setStatus] = useState<RegenerationStatus>("idle");
-  const [envelope, setEnvelope] = useState<ApiEnvelope<unknown> | null>(null);
+  const [envelope, setEnvelope] = useState<WorkflowReply<unknown> | null>(null);
   const [publicPairing, setPublicPairing] =
     useState<ReportRegenerationBrowserPublicPairing | null>(null);
   const [pairingMarker, setPairingMarker] = useState<SteamBrowserPairingMarker | null>(null);
   const [currentResult, setCurrentResult] = useState<{
     parentReportId: string;
     data: AutomaticReportResultData;
+    capture?: ReportCapture;
   } | null>(null);
   const [activeTab, setActiveTab] = useState<AutomaticReportResultTab>("report");
   const [inspectedClaimId, setInspectedClaimId] = useState<string | null>(null);
@@ -142,9 +141,21 @@ export function AutomaticReportRegenerationWorkspace({
   const captureConsumed = useRef(false);
   const selectedIdentity = useRef<string | null>(null);
   const dialogOpener = useRef<HTMLButtonElement | null>(null);
+  const dialogRevision = useRef<number | null>(null);
   const restoreDialogFocus = useRef(false);
   const statusHeading = useRef<HTMLHeadingElement | null>(null);
   const evidenceOpener = useRef<HTMLButtonElement | null>(null);
+  const activeScope = useRef<string | null>(null);
+  activeScope.current = !active ? null : parent?.summary.id === selectedParentId ? selectedParentId
+    : !selectedParentId && currentResult?.capture?.kind === "local" ? currentResult.parentReportId : null;
+  const isCurrent = (revision: number) => mounted.current && workflowCurrent() &&
+    activeScope.current !== null && activeScope.current === selectedIdentity.current && revision === sequence.current;
+  function focusStatus(revision = sequence.current): void {
+    requestAnimationFrame(() => {
+      const heading = statusHeading.current;
+      if (isCurrent(revision) && heading?.isConnected && !heading.closest("[hidden]")) heading.focus();
+    });
+  }
 
   const busy = [
     "creating", "running", "preparing", "capture_received", "generating"
@@ -164,9 +175,9 @@ export function AutomaticReportRegenerationWorkspace({
     };
   }, []);
 
+  const scopeIdentity = activeScope.current;
   useEffect(() => {
-    if (!selectedParentId) return;
-    if (selectedIdentity.current && selectedIdentity.current !== selectedParentId) {
+    if (selectedIdentity.current !== scopeIdentity) {
       sequence.current += 1;
       controller.current?.abort();
       controller.current = null;
@@ -184,13 +195,15 @@ export function AutomaticReportRegenerationWorkspace({
       setInspectedClaimId(null);
       setStatus("idle");
     }
-    selectedIdentity.current = selectedParentId;
-  }, [selectedParentId]);
+    selectedIdentity.current = scopeIdentity;
+  }, [scopeIdentity]);
 
   useEffect(() => {
     if (!pairingMarker) return;
+    const revision = sequence.current;
     const delay = Math.max(0, Date.parse(pairingMarker.expiresAt) - Date.now());
     const timer = window.setTimeout(() => {
+      if (!isCurrent(revision)) return;
       sequence.current += 1;
       controller.current?.abort();
       controller.current = null;
@@ -201,31 +214,27 @@ export function AutomaticReportRegenerationWorkspace({
       setPublicPairing(null);
       setPairingMarker(null);
       setStatus("expired");
-      requestAnimationFrame(() => statusHeading.current?.focus());
+      focusStatus();
     }, delay);
     return () => window.clearTimeout(timer);
   }, [pairingMarker]);
 
   useLayoutEffect(() => {
-    if (!pairingMarker || !publicPairing || status !== "waiting_for_capture") return;
+    if (!pairingMarker || !publicPairing || !parent || status !== "waiting_for_capture") return;
     const activeSequence = sequence.current;
     const capability = activeCapability.current;
     const parentReportId = activeParentReportId.current;
     const handleCapture = (event: MessageEvent<unknown>) => {
-      if (event.source !== window || event.origin !== window.location.origin ||
+      if (!isCurrent(activeSequence) || parent.summary.id !== parentReportId ||
+          event.source !== window || event.origin !== window.location.origin ||
           captureConsumed.current || capability === null ||
           !isSteamBrowserCaptureMessage(event.data, pairingMarker)) return;
       const token = pairingToken.current;
       if (!token || Date.now() >= Date.parse(pairingMarker.expiresAt)) return;
       captureConsumed.current = true;
       setStatus("capture_received");
-      requestAnimationFrame(() => {
-        if (mounted.current && activeSequence === sequence.current) {
-          statusHeading.current?.scrollIntoView({ behavior: "auto", block: "start" });
-          statusHeading.current?.focus({ preventScroll: true });
-        }
-      });
-      const capture = event.data;
+      focusStatus(activeSequence);
+      const capture = { ...event.data };
       const activePairing = publicPairing;
       const requestController = new AbortController();
       controller.current = requestController;
@@ -236,32 +245,21 @@ export function AutomaticReportRegenerationWorkspace({
       setPairingMarker(null);
       setStatus("generating");
       void (async () => {
-        const resultEnvelope = await submitReportRegenerationBrowserHandoff(
-          activePairing,
-          token,
-          capture,
-          capability,
-          requestController.signal
-        );
-        if (!mounted.current || activeSequence !== sequence.current) return;
-        setEnvelope(resultEnvelope);
-        if (resultEnvelope.data) {
-          setCurrentResult({
-            parentReportId: parentReportId ?? "",
-            data: resultEnvelope.data
-          });
-          setActiveTab("report");
-          setInspectedClaimId(null);
-          evidenceOpener.current = null;
-          setStatus("completed");
-          revealCompletedResult(
-            activeSequence,
-            () => mounted.current && activeSequence === sequence.current
+        try {
+          const resultEnvelope = await submitReportRegenerationBrowserHandoff(
+            parent, activePairing, token, capture, capability, requestController.signal
           );
-        } else {
-          setStatus(classifyFailure(resultEnvelope));
-          requestAnimationFrame(() => statusHeading.current?.focus());
-        }
+          if (!isCurrent(activeSequence)) return;
+          setEnvelope(resultEnvelope);
+          if (resultEnvelope.data) {
+            setCurrentResult({ parentReportId: parent.summary.id, data: resultEnvelope.data, capture: resultEnvelope.capture });
+            setActiveTab("report"); setInspectedClaimId(null); evidenceOpener.current = null;
+            setStatus("completed");
+            revealCompletedResult(activeSequence, () => isCurrent(activeSequence));
+          } else { setStatus(classifyFailure(resultEnvelope)); focusStatus(activeSequence); }
+        } catch (error) {
+          if (!isAbortError(error) && isCurrent(activeSequence)) { setStatus("failed"); focusStatus(activeSequence); }
+        } finally { capture.page_html = ""; }
       })();
     };
     window.addEventListener("message", handleCapture);
@@ -269,6 +267,8 @@ export function AutomaticReportRegenerationWorkspace({
   }, [pairingMarker, publicPairing, status]);
 
   function openDialog(opener: HTMLButtonElement): void {
+    if (!isCurrent(sequence.current) || busy) return;
+    dialogRevision.current = sequence.current;
     dialogOpener.current = opener;
     restoreDialogFocus.current = false;
     setEnvelope(null);
@@ -276,32 +276,31 @@ export function AutomaticReportRegenerationWorkspace({
   }
 
   function cancelDialog(): void {
-    if (busy) return;
+    if (busy || dialogRevision.current === null || !isCurrent(dialogRevision.current)) return;
     restoreDialogFocus.current = true;
     setDialogOpen(false);
   }
 
   function finishDialogExit(): void {
-    if (restoreDialogFocus.current) dialogOpener.current?.focus();
+    const opener = dialogOpener.current;
+    const revision = dialogRevision.current;
+    if (restoreDialogFocus.current && revision !== null && isCurrent(revision) &&
+        opener?.isConnected && !opener.closest("[hidden]")) opener.focus();
     restoreDialogFocus.current = false;
   }
 
   async function confirmRegeneration(): Promise<void> {
-    if (!parent || busy || parent.regeneration_eligibility.status !== "available") return;
-    if (parent.regeneration_eligibility.execution_kind === "browser_assisted" &&
+    if (!parent || busy || !canRequest || dialogRevision.current === null ||
+        !isCurrent(dialogRevision.current)) return;
+    if ((parent.kind === "protected" || eligibility?.execution_kind === "browser_assisted") &&
         document.getElementById("gmi-steam-page-handoff-marker")) {
       setDialogOpen(false);
       setStatus("failed");
-      setEnvelope({
-        data: null,
-        warnings: [],
-        errors: [{
-          category: "source_browser_handoff_stale",
-          message: "Finish or cancel the active Steam browser handoff first.",
-          field: null
-        }]
-      });
-      requestAnimationFrame(() => statusHeading.current?.focus());
+      setEnvelope({ data: null, warnings: [], errors: [{
+        category: "source_browser_handoff_stale",
+        message: "Finish or cancel the active Steam browser handoff first.", field: null
+      }] });
+      focusStatus();
       return;
     }
     restoreDialogFocus.current = false;
@@ -312,61 +311,43 @@ export function AutomaticReportRegenerationWorkspace({
     const activeSequence = ++sequence.current;
     setEnvelope(null);
     setStatus("creating");
-    requestAnimationFrame(() => statusHeading.current?.focus());
+    focusStatus(activeSequence);
     try {
-      const intentEnvelope = await createReportRegenerationIntent(
-        parent, requestController.signal
-      );
-      if (!mounted.current || activeSequence !== sequence.current) return;
+      const intentEnvelope = await createReportRegenerationIntent(parent, requestController.signal);
+      if (!isCurrent(activeSequence)) return;
       if (!intentEnvelope.data) {
-        setEnvelope(intentEnvelope);
-        setStatus(classifyFailure(intentEnvelope));
-        return;
+        setEnvelope(intentEnvelope); setStatus(classifyFailure(intentEnvelope)); return;
       }
       setEnvelope(null);
       intentId.current = intentEnvelope.data.regeneration_intent_id;
       if (intentEnvelope.data.execution_kind === "direct") {
         setStatus("running");
         const resultEnvelope = await runReportRegenerationIntent(
-          intentEnvelope.data.regeneration_intent_id,
-          requestController.signal
+          parent, intentEnvelope.data.regeneration_intent_id, requestController.signal
         );
+        if (!isCurrent(activeSequence)) return;
         intentId.current = null;
-        if (!mounted.current || activeSequence !== sequence.current) return;
         setEnvelope(resultEnvelope);
-        if (!resultEnvelope.data) {
-          setStatus(classifyFailure(resultEnvelope));
-          return;
-        }
+        if (!resultEnvelope.data) { setStatus(classifyFailure(resultEnvelope)); return; }
         setCurrentResult({
-          parentReportId: parent.history.report_id,
-          data: resultEnvelope.data
+          parentReportId: parent.summary.id, data: resultEnvelope.data, capture: resultEnvelope.capture
         });
-        setActiveTab("report");
-        setInspectedClaimId(null);
-        evidenceOpener.current = null;
+        setActiveTab("report"); setInspectedClaimId(null); evidenceOpener.current = null;
         setStatus("completed");
-        revealCompletedResult(
-          activeSequence,
-          () => mounted.current && activeSequence === sequence.current
-        );
+        revealCompletedResult(activeSequence, () => isCurrent(activeSequence));
         return;
       }
       setStatus("preparing");
       const capability = capabilityForParent(parent);
       activeCapability.current = capability;
-      activeParentReportId.current = parent.history.report_id;
+      activeParentReportId.current = parent.summary.id;
       const pairingEnvelope = await beginReportRegenerationBrowserHandoff(
-        intentEnvelope.data.regeneration_intent_id,
-        capability,
-        requestController.signal
+        intentEnvelope.data.regeneration_intent_id, capability, requestController.signal
       );
+      if (!isCurrent(activeSequence)) return;
       intentId.current = null;
-      if (!mounted.current || activeSequence !== sequence.current) return;
       if (!pairingEnvelope.data) {
-        setEnvelope(pairingEnvelope);
-        setStatus(classifyFailure(pairingEnvelope));
-        return;
+        setEnvelope(pairingEnvelope); setStatus(classifyFailure(pairingEnvelope)); return;
       }
       setEnvelope(null);
       const { pairing_token: token, ...safePairing } = pairingEnvelope.data;
@@ -374,9 +355,7 @@ export function AutomaticReportRegenerationWorkspace({
       captureConsumed.current = false;
       setPublicPairing(safePairing);
       setPairingMarker({
-        pairingId: safePairing.pairing_id,
-        bridgeNonce: safePairing.bridge_nonce,
-        expiresAt: safePairing.expires_at,
+        pairingId: safePairing.pairing_id, bridgeNonce: safePairing.bridge_nonce, expiresAt: safePairing.expires_at,
         selected: {
           igdbId: safePairing.research_object.igdb_id,
           selectedTitle: safePairing.research_object.selected_title,
@@ -386,10 +365,9 @@ export function AutomaticReportRegenerationWorkspace({
         }
       });
       setStatus("waiting_for_capture");
-      requestAnimationFrame(() => statusHeading.current?.focus());
+      focusStatus(activeSequence);
     } catch (error) {
-      if (!isAbortError(error) && mounted.current &&
-          activeSequence === sequence.current) setStatus("failed");
+      if (!isAbortError(error) && isCurrent(activeSequence)) setStatus("failed");
     }
   }
 
@@ -397,7 +375,7 @@ export function AutomaticReportRegenerationWorkspace({
     const pairing = publicPairing;
     const token = pairingToken.current;
     const capability = activeCapability.current;
-    if (!pairing || !token || !capability) return;
+    if (!pairing || !token || !capability || !isCurrent(sequence.current)) return;
     const activeSequence = ++sequence.current;
     controller.current?.abort();
     const requestController = new AbortController();
@@ -409,16 +387,21 @@ export function AutomaticReportRegenerationWorkspace({
     setPublicPairing(null);
     setPairingMarker(null);
     setStatus("cancelled");
-    const cancelEnvelope = await cancelReportRegenerationBrowserHandoff(
-      pairing, token, capability, requestController.signal
-    );
-    if (!mounted.current || activeSequence !== sequence.current) return;
-    setEnvelope(cancelEnvelope);
-    if (!cancelEnvelope.data) setStatus(classifyFailure(cancelEnvelope));
-    requestAnimationFrame(() => statusHeading.current?.focus());
+    try {
+      const cancelEnvelope = await cancelReportRegenerationBrowserHandoff(
+        pairing, token, capability, requestController.signal
+      );
+      if (!isCurrent(activeSequence)) return;
+      setEnvelope(cancelEnvelope);
+      if (!cancelEnvelope.data) setStatus(classifyFailure(cancelEnvelope));
+      focusStatus(activeSequence);
+    } catch (error) {
+      if (!isAbortError(error) && isCurrent(activeSequence)) { setStatus("failed"); focusStatus(activeSequence); }
+    }
   }
 
   function inspectEvidence(claimId: string, opener: HTMLButtonElement): void {
+    if (!isCurrent(sequence.current)) return;
     evidenceOpener.current = opener;
     setInspectedClaimId(claimId);
   }
@@ -426,12 +409,14 @@ export function AutomaticReportRegenerationWorkspace({
   function closeInspector(): void {
     setInspectedClaimId(null);
     const opener = evidenceOpener.current;
+    const revision = sequence.current;
     evidenceOpener.current = null;
-    globalThis.setTimeout(() => opener?.isConnected && opener.focus(), 0);
+    globalThis.setTimeout(() => {
+      if (isCurrent(revision) && opener?.isConnected && !opener.closest("[hidden]")) opener.focus();
+    }, 0);
   }
 
-  const eligibility = parent?.regeneration_eligibility ?? null;
-  const result = currentResult?.data ?? null;
+  const result = currentResult?.parentReportId === scopeIdentity ? currentResult?.data ?? null : null;
 
   if (!parent && !result) return null;
 
@@ -450,14 +435,17 @@ export function AutomaticReportRegenerationWorkspace({
             Use the exact saved request scope and reacquire every source freshly. Availability and report contents may differ; the configured provider/model and possible provider cost apply. Success creates a new report ID, and the saved parent is never edited.
           </Typography>
         </div>
-        {eligibility?.status === "available" ? <Button
+        {canRequest ? <Button
           className={[buttonStyles.button, buttonStyles.primary].join(" ")}
-          disabled={busy || status === "waiting_for_capture"}
+          disabled={!active || busy || status === "waiting_for_capture"}
           onClick={(event) => openDialog(event.currentTarget)}
           type="button"
           variant="contained"
         >Regenerate same scope</Button> : null}
       </div>
+      {eligibility?.status === "candidate" ? <p className={styles.notice}>
+        The server checks current availability and the exact saved scope when you confirm.
+      </p> : null}
       {eligibility?.status === "legacy_unavailable" ? <p className={styles.notice}>
         This legacy saved report has no metadata-v2 same-scope descriptor. Regenerate from the ordinary research route instead.
       </p> : null}
@@ -467,10 +455,10 @@ export function AutomaticReportRegenerationWorkspace({
       <details className={styles.disclosure}>
         <summary>What will stay the same?</summary>
         <dl className={styles.scopeGrid}>
-          <div><dt>Report family</dt><dd>{parent.history.report_family}</dd></div>
-          <div><dt>Generation operation</dt><dd>{parent.history.generation_operation}</dd></div>
-          <div><dt>Execution</dt><dd>{eligibility?.execution_kind ?? "Unavailable"}</dd></div>
-          <div><dt>Parent generation</dt><dd>{parent.history.lineage.generation_number}</dd></div>
+          <div><dt>Report family</dt><dd>{parent.summary.family}</dd></div>
+          <div><dt>Generation operation</dt><dd>{parent.summary.operation}</dd></div>
+          <div><dt>Execution</dt><dd>{eligibility?.execution_kind ?? (parent.kind === "protected" ? "Confirmed by the server" : "Unavailable")}</dd></div>
+          <div><dt>Parent generation</dt><dd>{parent.summary.generation}</dd></div>
         </dl>
         <p>The backend privately binds the exact persisted descriptor and scope digest. No editable source ID, title, language, provider member, or Steam binding is accepted here.</p>
       </details>
@@ -528,9 +516,11 @@ export function AutomaticReportRegenerationWorkspace({
       <AutomaticResearchReportResult
         activeTab={activeTab}
         data={result}
+        capture={currentResult?.capture}
+        downloadsEnabled={active && !busy && workflowCurrent()}
         idPrefix={RESULT_ID_PREFIX}
         inspectedClaimId={inspectedClaimId}
-        label={`${automaticResearchReportExport(result).research_object.title} — Current generated result`}
+        label={`${automaticResearchReportExport(result).research_object.title} — ${currentResult?.capture?.kind === "protected" && status !== "completed" ? "Previous successful result" : "Current generated result"}`}
         onCloseInspector={closeInspector}
         onInspect={inspectEvidence}
         onTabChange={(tab) => {
@@ -540,7 +530,10 @@ export function AutomaticReportRegenerationWorkspace({
         }}
       />
       <p className={styles.refreshGuidance}>
-        This is the current regenerated result. Choose Refresh in Recent reports to update the latest-five list; no child report is opened automatically.
+        {currentResult?.capture?.kind === "protected" && status !== "completed"
+          ? "The previous successful result remains available. This attempt has not produced a new result. "
+          : "This is the current regenerated result. "}
+        Choose Refresh in Recent reports to update the latest-five list; no child report is opened automatically.
       </p>
     </div> : null}
 
@@ -562,9 +555,9 @@ export function AutomaticReportRegenerationWorkspace({
           <p>The saved parent remains immutable and the scope cannot be edited. A successful durable result is saved as a new child with a new report ID; if history saving fails, the current result remains available.</p>
           <p>Browser-assisted report families require a brand-new WebExtension handoff.</p>
           {parent ? <dl className={styles.scopeGrid}>
-            <div><dt>Title</dt><dd>{parent.history.research_object.title}</dd></div>
-            <div><dt>Family</dt><dd>{parent.history.report_family}</dd></div>
-            <div><dt>Execution</dt><dd>{parent.regeneration_eligibility.execution_kind}</dd></div>
+            <div><dt>Title</dt><dd>{parent.summary.title}</dd></div>
+            <div><dt>Family</dt><dd>{parent.summary.family}</dd></div>
+            <div><dt>Execution</dt><dd>{eligibility?.execution_kind ?? "Confirmed by the server"}</dd></div>
           </dl> : null}
         </DialogContentText>
       </DialogContent>

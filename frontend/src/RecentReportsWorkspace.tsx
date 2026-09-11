@@ -10,18 +10,9 @@ import DialogTitle from "@mui/material/DialogTitle";
 import Typography from "@mui/material/Typography";
 
 import { isAbortError } from "./api";
-import {
-  deleteAutomaticReportHistory,
-  listAutomaticReportHistory,
-  readAutomaticReportHistory
-} from "./automaticReportHistoryApi";
-import {
-  AUTOMATIC_REPORT_FAMILY_LABELS,
-  type AutomaticReportHistoryDeleteData,
-  type AutomaticReportHistoryListData,
-  type AutomaticReportHistoryReadData,
-  type AutomaticReportHistorySummary
-} from "./automaticReportHistory";
+import { useReportWorkflow, type WorkflowReply, type ReportSummaryPresentation,
+  type ReportHistoryDetail, type ReportHistoryList, type ReportHistoryDeleted } from "./reportWorkflow";
+import { AUTOMATIC_REPORT_FAMILY_LABELS } from "./automaticReportHistory";
 import {
   HistoricalAutomaticResearchReportResult
 } from "./HistoricalAutomaticResearchReportResult";
@@ -31,8 +22,8 @@ import {
 import type { AutomaticReportResultTab } from "./AutomaticResearchReportResult";
 import { EnvelopeMessages } from "./EnvelopeMessages";
 import { StatusChip } from "./components/StatusChip";
-import type { ApiEnvelope } from "./types";
 import styles from "./RecentReportsWorkspace.module.css";
+// History state below is a rendering model; transport-specific detail stays tagged.
 import buttonStyles from "./styles/shared/button.module.css";
 import cardStyles from "./styles/shared/card.module.css";
 
@@ -50,7 +41,7 @@ function SafeEnvelopeMessages({
   envelope,
   label
 }: {
-  envelope: ApiEnvelope<unknown> | null;
+  envelope: WorkflowReply<unknown> | null;
   label: string;
 }) {
   if (!envelope || envelope.errors.length === 0) return envelope
@@ -74,36 +65,29 @@ function SafeEnvelopeMessages({
 }
 
 function RecentReportCard({
-  disabled,
-  onOpen,
-  registerOpener,
-  report,
-  selected
+  disabled, onOpen, registerOpener, report, selected
 }: {
   disabled: boolean;
-  onOpen: (report: AutomaticReportHistorySummary, opener: HTMLButtonElement) => void;
+  onOpen: (report: ReportSummaryPresentation, opener: HTMLButtonElement) => void;
   registerOpener: (element: HTMLButtonElement | null) => void;
-  report: AutomaticReportHistorySummary;
+  report: ReportSummaryPresentation;
   selected: boolean;
 }) {
-  return <Card
-    className={[cardStyles.panel, cardStyles.compact, styles.reportCard].join(" ")}
-    component="article"
-  >
+  return <Card className={[cardStyles.panel, cardStyles.compact, styles.reportCard].join(" ")} component="article">
     <div className={styles.reportCardHeading}>
-      <Typography component="h3" variant="h3">{report.research_object.title}</Typography>
+      <Typography component="h3" variant="h3">{report.title}</Typography>
       {selected ? <StatusChip label="Opened" tone="success" /> : null}
     </div>
     <dl className={styles.reportSummary}>
-      <div><dt>Family</dt><dd>{AUTOMATIC_REPORT_FAMILY_LABELS[report.report_family]}</dd></div>
-      <div><dt>Saved</dt><dd><time dateTime={report.saved_at}>{utcText(report.saved_at)}</time></dd></div>
-      <div><dt>Generated</dt><dd><time dateTime={report.generated_at}>{utcText(report.generated_at)}</time></dd></div>
-      <div><dt>Report ID</dt><dd>{report.report_id}</dd></div>
-      <div><dt>Generation</dt><dd>{report.lineage.generation_number}</dd></div>
+      <div><dt>Family</dt><dd>{AUTOMATIC_REPORT_FAMILY_LABELS[report.family]}</dd></div>
+      <div><dt>Saved</dt><dd><time dateTime={report.savedAt}>{utcText(report.savedAt)}</time></dd></div>
+      <div><dt>Generated</dt><dd><time dateTime={report.generatedAt}>{utcText(report.generatedAt)}</time></dd></div>
+      <div><dt>Report ID</dt><dd>{report.id}</dd></div>
+      <div><dt>Generation</dt><dd>{report.generation}</dd></div>
     </dl>
     <Button
       aria-current={selected ? "true" : undefined}
-      aria-label={`Open saved report: ${report.research_object.title}`}
+      aria-label={`Open saved report: ${report.title}`}
       disabled={disabled}
       onClick={(event) => onOpen(report, event.currentTarget)}
       ref={registerOpener}
@@ -114,15 +98,13 @@ function RecentReportCard({
 }
 
 export function RecentReportsWorkspace({ active = true }: { active?: boolean }) {
-  const [listEnvelope, setListEnvelope] =
-    useState<ApiEnvelope<AutomaticReportHistoryListData> | null>(null);
-  const [detailEnvelope, setDetailEnvelope] =
-    useState<ApiEnvelope<AutomaticReportHistoryReadData> | null>(null);
-  const [deleteEnvelope, setDeleteEnvelope] =
-    useState<ApiEnvelope<AutomaticReportHistoryDeleteData> | null>(null);
+  const { kind, onInvalidation, current: workflowCurrent, listReports: listAutomaticReportHistory, readReport: readAutomaticReportHistory,
+    deleteReport: deleteAutomaticReportHistory } = useReportWorkflow();
+  const [listEnvelope, setListEnvelope] = useState<WorkflowReply<ReportHistoryList> | null>(null);
+  const [detailEnvelope, setDetailEnvelope] = useState<WorkflowReply<ReportHistoryDetail> | null>(null);
+  const [deleteEnvelope, setDeleteEnvelope] = useState<WorkflowReply<ReportHistoryDeleted> | null>(null);
   const [selectedReportId, setSelectedReportId] = useState<string | null>(null);
-  const [confirmDelete, setConfirmDelete] =
-    useState<AutomaticReportHistorySummary | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState<ReportSummaryPresentation | null>(null);
   const [loadingList, setLoadingList] = useState(false);
   const [loadingDetail, setLoadingDetail] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -144,6 +126,7 @@ export function RecentReportsWorkspace({ active = true }: { active?: boolean }) 
   const evidenceOpener = useRef<HTMLButtonElement | null>(null);
   const deleteOpener = useRef<HTMLButtonElement | null>(null);
   const pendingDeleteFocus = useRef<"opener" | "list" | null>(null);
+  const deleteInFlight = useRef(false);
   activeWorkspace.current = active;
 
   function resetPresentation(): void {
@@ -177,7 +160,7 @@ export function RecentReportsWorkspace({ active = true }: { active?: boolean }) 
       if (!envelope.data) return;
       const reports = envelope.data.reports;
       const selected = activeReportIdentity.current;
-      if (selected && !reports.some((report) => report.report_id === selected)) {
+      if (selected && !reports.some((report) => report.id === selected)) {
         clearSelected("The previously opened report is no longer in the active latest five.");
         listHeading.current?.focus();
       } else if (reason !== "initial" && reason !== "delete") {
@@ -193,17 +176,21 @@ export function RecentReportsWorkspace({ active = true }: { active?: boolean }) 
 
   useEffect(() => {
     mounted.current = true;
-    void refreshReports("initial");
-    return () => {
-      mounted.current = false;
+    const invalidate = () => {
       listSequence.current += 1;
       detailSequence.current += 1;
       deleteSequence.current += 1;
       listController.current?.abort();
       detailController.current?.abort();
       deleteController.current?.abort();
+      deleteInFlight.current = false;
+      activeReportIdentity.current = null;
+      pendingDeleteFocus.current = null;
     };
-  }, []);
+    const unregister = onInvalidation(invalidate);
+    if (activeWorkspace.current && workflowCurrent()) void refreshReports("initial");
+    return () => { mounted.current = false; unregister(); invalidate(); };
+  }, [onInvalidation]);
 
   useEffect(() => {
     const previouslyActive = wasActive.current;
@@ -218,6 +205,8 @@ export function RecentReportsWorkspace({ active = true }: { active?: boolean }) 
     listController.current?.abort();
     detailController.current?.abort();
     deleteController.current?.abort();
+    deleteInFlight.current = false;
+    pendingDeleteFocus.current = null;
     setLoadingList(false);
     setLoadingDetail(false);
     setDeleting(false);
@@ -225,17 +214,16 @@ export function RecentReportsWorkspace({ active = true }: { active?: boolean }) 
   }, [active]);
 
   useEffect(() => {
-    if (!active || !detailEnvelope?.data ||
-        detailEnvelope.data.history.report_id !== selectedReportId) return;
+    if (!active || !workflowCurrent() || !detailEnvelope?.data ||
+        detailEnvelope.data.summary.id !== selectedReportId) return;
     const heading = document.getElementById("saved-automatic-report-result-heading");
-    if (heading && !heading.closest("[hidden]")) heading.focus();
+    if (heading?.isConnected && !heading.closest("[hidden]")) heading.focus();
   }, [active, detailEnvelope, selectedReportId]);
 
-  async function openReport(
-    report: AutomaticReportHistorySummary,
-    opener: HTMLButtonElement
-  ) {
-    const reportId = report.report_id;
+  async function openReport(report: ReportSummaryPresentation, opener: HTMLButtonElement) {
+    if (!mounted.current || !activeWorkspace.current || !workflowCurrent() || deleteInFlight.current) return;
+    pendingDeleteFocus.current = null;
+    const reportId = report.id;
     const sequence = ++detailSequence.current;
     detailController.current?.abort();
     const controller = new AbortController();
@@ -251,10 +239,9 @@ export function RecentReportsWorkspace({ active = true }: { active?: boolean }) 
     try {
       const envelope = await readAutomaticReportHistory(reportId, controller.signal);
       if (!mounted.current || !activeWorkspace.current ||
-          sequence !== detailSequence.current ||
-          activeReportIdentity.current !== reportId) return;
+          sequence !== detailSequence.current || activeReportIdentity.current !== reportId) return;
       setDetailEnvelope(envelope);
-      if (envelope.data) setAnnouncement(`${report.research_object.title} opened from read-only history.`);
+      if (envelope.data) setAnnouncement(`${report.title} opened from read-only history.`);
     } catch (error) {
       if (!isAbortError(error)) throw error;
     } finally {
@@ -272,8 +259,12 @@ export function RecentReportsWorkspace({ active = true }: { active?: boolean }) 
   function closeInspector(): void {
     setInspectedClaimId(null);
     const opener = evidenceOpener.current;
+    const revision = detailSequence.current;
     evidenceOpener.current = null;
-    globalThis.setTimeout(() => opener?.isConnected && opener.focus(), 0);
+    globalThis.setTimeout(() => {
+      if (mounted.current && activeWorkspace.current && revision === detailSequence.current &&
+          opener?.isConnected && !opener.closest("[hidden]")) opener.focus();
+    }, 0);
   }
 
   function backToList(): void {
@@ -282,7 +273,7 @@ export function RecentReportsWorkspace({ active = true }: { active?: boolean }) 
     else listHeading.current?.focus();
   }
 
-  function openDeleteDialog(summary: AutomaticReportHistorySummary, opener: HTMLButtonElement) {
+  function openDeleteDialog(summary: ReportSummaryPresentation, opener: HTMLButtonElement) {
     deleteOpener.current = opener;
     setDeleteEnvelope(null);
     setConfirmDelete(summary);
@@ -299,17 +290,18 @@ export function RecentReportsWorkspace({ active = true }: { active?: boolean }) 
     pendingDeleteFocus.current = null;
     const opener = deleteOpener.current;
     deleteOpener.current = null;
-    if (focusTarget === "list") listHeading.current?.focus();
-    else if (focusTarget === "opener") {
-      if (opener?.isConnected) opener.focus();
-      else listHeading.current?.focus();
-    }
+    if (!mounted.current || !activeWorkspace.current || !workflowCurrent()) return;
+    const target = focusTarget === "list" ? listHeading.current
+      : focusTarget === "opener" ? opener?.isConnected ? opener : listHeading.current : null;
+    if (target?.isConnected && !target.closest("[hidden]")) target.focus();
   }
 
   async function confirmDeleteReport() {
     const target = confirmDelete;
-    if (!target || deleting) return;
-    const reportId = target.report_id;
+    if (!target || deleting || deleteInFlight.current || !mounted.current ||
+        !activeWorkspace.current || !workflowCurrent() || activeReportIdentity.current !== target.id) return;
+    deleteInFlight.current = true;
+    const reportId = target.id;
     const sequence = ++deleteSequence.current;
     deleteController.current?.abort();
     detailSequence.current += 1;
@@ -320,46 +312,36 @@ export function RecentReportsWorkspace({ active = true }: { active?: boolean }) 
     setDeleteEnvelope(null);
     try {
       const envelope = await deleteAutomaticReportHistory(reportId, controller.signal);
-      if (!mounted.current || !activeWorkspace.current ||
-          sequence !== deleteSequence.current ||
-          confirmDelete?.report_id !== reportId) return;
+      if (!mounted.current || !activeWorkspace.current || !workflowCurrent() ||
+          sequence !== deleteSequence.current || activeReportIdentity.current !== reportId) return;
       setDeleteEnvelope(envelope);
       if (!envelope.data) return;
       listSequence.current += 1;
       listController.current?.abort();
       setListEnvelope((current) => current?.data ? {
-        ...current,
-        data: {
-          ...current.data,
-          reports: current.data.reports.filter((report) => report.report_id !== reportId),
-          retention: {
-            ...current.data.retention,
-            active_count: current.data.reports.filter((report) =>
-              report.report_id !== reportId).length
-          }
-        }
+        ...current, data: { ...current.data, reports: current.data.reports.filter((report) => report.id !== reportId) }
       } : current);
       pendingDeleteFocus.current = "list";
       clearSelected();
       setConfirmDelete(null);
-      setAnnouncement(`${target.research_object.title} was deleted from active automatic-report history.`);
+      setAnnouncement(`${target.title} was deleted from active automatic-report history.`);
       void refreshReports("delete");
     } catch (error) {
       if (!isAbortError(error)) throw error;
     } finally {
-      if (mounted.current && activeWorkspace.current &&
-          sequence === deleteSequence.current) setDeleting(false);
+      if (mounted.current && activeWorkspace.current && workflowCurrent() &&
+          sequence === deleteSequence.current) {
+        deleteInFlight.current = false;
+        setDeleting(false);
+      }
     }
   }
 
   const reports = listEnvelope?.data?.reports ?? [];
-  const selectedSummary = reports.find((report) =>
-    report.report_id === selectedReportId) ?? null;
+  const selectedSummary = reports.find((report) => report.id === selectedReportId) ?? null;
   const detail = detailEnvelope?.data ?? null;
-  const cleanupPending = Boolean(
-    listEnvelope?.data?.cleanup_pending || detail?.cleanup_pending ||
-    deleteEnvelope?.data?.cleanup_pending
-  );
+  const cleanupPending = Boolean(listEnvelope?.data?.cleanupPending ||
+    (detail?.kind === "local" && detail.value.cleanup_pending) || deleteEnvelope?.data?.cleanupPending);
 
   return <section
     aria-busy={loadingList || loadingDetail || deleting}
@@ -373,7 +355,7 @@ export function RecentReportsWorkspace({ active = true }: { active?: boolean }) 
           Recent reports
         </Typography>
         <Typography component="p">
-          Global latest-five automatic-report history. Reopening a report makes no provider, source, model, or report-generation request.
+          {kind === "protected" ? "Your latest-five automatic-report history." : "Global latest-five automatic-report history."} Reopening a report makes no provider, source, model, or report-generation request.
         </Typography>
       </div>
       <Button
@@ -394,7 +376,7 @@ export function RecentReportsWorkspace({ active = true }: { active?: boolean }) 
 
     {listEnvelope?.data ? <div className={styles.retentionSummary}>
       <strong>{reports.length} of 5 active reports</strong>
-      <span>Global latest-five retention</span>
+      <span>{kind === "protected" ? "Latest-five retention for your account" : "Global latest-five retention"}</span>
     </div> : null}
 
     {listEnvelope?.data && reports.length === 0 ? <Card
@@ -402,8 +384,9 @@ export function RecentReportsWorkspace({ active = true }: { active?: boolean }) 
       component="section"
     >
       <Typography component="h3" variant="h3">No recent reports have been saved yet.</Typography>
-      <Typography component="p">
-        Only eligible successful selected-game reports enter this global list, up to five. Checked-in demos and Custom Analysis records remain separate and do not enter automatic-report history.
+      <Typography component="p">{kind === "protected"
+        ? "Successfully saved reports appear here, up to five for your account."
+        : "Only eligible successful selected-game reports enter this global list, up to five. Checked-in demos and Custom Analysis records remain separate and do not enter automatic-report history."}
       </Typography>
     </Card> : null}
 
@@ -412,14 +395,14 @@ export function RecentReportsWorkspace({ active = true }: { active?: boolean }) 
         <Typography component="h3" id="recent-report-list-heading" variant="h3">Active latest five</Typography>
         <div className={styles.reportList}>{reports.map((report) => <RecentReportCard
           disabled={deleting}
-          key={report.report_id}
+          key={report.id}
           onOpen={(summary, opener) => void openReport(summary, opener)}
           registerOpener={(element) => {
-            if (element) reportOpeners.current.set(report.report_id, element);
-            else reportOpeners.current.delete(report.report_id);
+            if (element) reportOpeners.current.set(report.id, element);
+            else reportOpeners.current.delete(report.id);
           }}
           report={report}
-          selected={report.report_id === selectedReportId}
+          selected={report.id === selectedReportId}
         />)}</div>
       </section>
 
@@ -435,6 +418,7 @@ export function RecentReportsWorkspace({ active = true }: { active?: boolean }) 
           <HistoricalAutomaticResearchReportResult
             activeTab={activeTab}
             data={detail}
+            downloadsEnabled={active && !deleting}
             inspectedClaimId={inspectedClaimId}
             onCloseInspector={closeInspector}
             onInspect={inspectEvidence}
@@ -446,8 +430,9 @@ export function RecentReportsWorkspace({ active = true }: { active?: boolean }) 
           />
           <Card className={[cardStyles.panel, styles.deletePanel].join(" ")} component="section">
             <Typography component="h3" variant="h3">Remove from active history</Typography>
-            <Typography component="p">
-              Deletion applies only to this automatic-report history record. Custom Analysis records are unaffected.
+            <Typography component="p">{kind === "protected"
+              ? "Remove this report from your active history. Parent and child reports are not deleted."
+              : "Deletion applies only to this automatic-report history record. Custom Analysis records are unaffected."}
             </Typography>
             <Button
               color="error"
@@ -470,14 +455,16 @@ export function RecentReportsWorkspace({ active = true }: { active?: boolean }) 
     </div> : null}
 
     <AutomaticReportRegenerationWorkspace
+      active={active && !deleting}
       parent={detail && selectedSummary ? detail : null}
       selectedParentId={selectedReportId}
     />
 
     <Card className={[cardStyles.panel, styles.privacyPanel].join(" ")} component="aside">
-      <Typography component="h3" variant="h3">Local history retention</Typography>
-      <Typography component="p">
-        Automatic-report history uses plaintext local filesystem storage with no application-layer encryption and no automatic TTL. Filesystem deletion is best-effort, provides no secure-erase guarantee, and cannot control copies retained by backups or cloud sync.
+      <Typography component="h3" variant="h3">{kind === "protected" ? "Your history retention" : "Local history retention"}</Typography>
+      <Typography component="p">{kind === "protected"
+        ? "Your account retains its latest five saved reports. Removing an active report is not secure erase and does not delete copies you already downloaded or copies retained in backups."
+        : "Automatic-report history uses plaintext local filesystem storage with no application-layer encryption and no automatic TTL. Filesystem deletion is best-effort, provides no secure-erase guarantee, and cannot control copies retained by backups or cloud sync."}
       </Typography>
     </Card>
 
@@ -498,12 +485,16 @@ export function RecentReportsWorkspace({ active = true }: { active?: boolean }) 
         {confirmDelete ? <>
           <DialogContentText component="div" id="delete-saved-report-description">
             <dl className={styles.dialogSummary}>
-              <div><dt>Title</dt><dd>{confirmDelete.research_object.title}</dd></div>
-              <div><dt>Report ID</dt><dd>{confirmDelete.report_id}</dd></div>
-              <div><dt>Saved</dt><dd>{utcText(confirmDelete.saved_at)}</dd></div>
+              <div><dt>Title</dt><dd>{confirmDelete.title}</dd></div>
+              <div><dt>Report ID</dt><dd>{confirmDelete.id}</dd></div>
+              <div><dt>Saved</dt><dd>{utcText(confirmDelete.savedAt)}</dd></div>
             </dl>
-            <p>This removes only this active automatic-report history record. No other record is deleted, parent and child records do not cascade, and Project Records are unaffected.</p>
-            <p>This cannot be undone in the app. Filesystem deletion is best-effort, is not secure erase, and backups or cloud sync may retain copies.</p>
+            <p>{kind === "protected"
+              ? "This removes only this active report from your history. Parent and child reports are not deleted."
+              : "This removes only this active automatic-report history record. No other record is deleted, parent and child records do not cascade, and Project Records are unaffected."}</p>
+            <p>{kind === "protected"
+              ? "This cannot be undone in the app. Removal is not secure erase. Downloads and backup copies may remain."
+              : "This cannot be undone in the app. Filesystem deletion is best-effort, is not secure erase, and backups or cloud sync may retain copies."}</p>
           </DialogContentText>
           <SafeEnvelopeMessages envelope={deleteEnvelope} label="Delete confirmation messages" />
         </> : null}

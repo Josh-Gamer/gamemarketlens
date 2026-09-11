@@ -17150,8 +17150,11 @@ def _verify_bff_direct_research_http(
     runtime: _RoleSpecificRuntime,
     *,
     continuations: bool = False,
+    native_g18f: bool = False,
 ) -> tuple[int, int, int]:
-    """Run either bounded HTTP matrix with shared synthetic provider/PG boundaries."""
+    """Reuse bounded synthetic resources for HTTP matrices or explicit G18F UI."""
+    if native_g18f and not continuations:
+        raise FoundationVerificationError("configuration_rejected")
     import asyncio
     import base64
     from collections.abc import AsyncIterator
@@ -17241,8 +17244,12 @@ def _verify_bff_direct_research_http(
     )
 
     origin, issuer = (
-        "https://reports.example.invalid",
-        "https://report-provider.example.invalid",
+        ("https://g18f.localhost:8443", "https://g18f.localhost:8443")
+        if native_g18f
+        else (
+            "https://reports.example.invalid",
+            "https://report-provider.example.invalid",
+        )
     )
     client_id, secret = "report-http-client", secrets.token_urlsafe(32)
     claim_name = "https://claims.example.invalid/claims/auth0-session-attestation"
@@ -17269,6 +17276,11 @@ def _verify_bff_direct_research_http(
     def require(condition: bool) -> None:
         if not condition:
             raise FoundationVerificationError("bff_direct_research_http_failed")
+
+    def utc_clock() -> datetime:
+        # Native browser interaction uses elapsed wall time; canonical fault
+        # matrices retain their explicitly advanced deterministic clock.
+        return datetime.now(UTC) if native_g18f else now
 
     class Unit:
         def __init__(self, wrapped: Any, owner: UUID | None = None) -> None:
@@ -17397,18 +17409,19 @@ def _verify_bff_direct_research_http(
                     + base64.b64encode((client_id + ":" + secret).encode()).decode()
                 )
                 form = dict(parse_qsl(request.content.decode("ascii")))
-                values = codes[form["code"]]
+                values = codes.pop(form["code"]) if native_g18f else codes[form["code"]]
                 require(
                     b64(hashlib.sha256(form["code_verifier"].encode()).digest())
                     == values["code_challenge"]
                 )
                 require(form["redirect_uri"] == origin + "/api/v1/auth/callback")
+                issued_at = int(utc_clock().timestamp())
                 claims = {
                     "iss": issuer,
                     "sub": values["subject"],
                     "aud": client_id,
-                    "iat": int(now.timestamp()),
-                    "exp": int(now.timestamp()) + 300,
+                    "iat": issued_at,
+                    "exp": issued_at + 300,
                     "nonce": values["nonce"],
                     "email": values["subject"] + "@example.invalid",
                     "email_verified": True,
@@ -17494,7 +17507,7 @@ def _verify_bff_direct_research_http(
                     Unit(PostgresqlAuthPersistenceUnitOfWork(runtime.factories.auth)),
                 ),
                 authenticated_uow_factory=authenticated,
-                clock=lambda: now,
+                clock=utc_clock,
                 monotonic_clock=monotonic,
                 uuid_factory=uuid4,
                 entropy_source=secrets.token_bytes,
@@ -17507,6 +17520,9 @@ def _verify_bff_direct_research_http(
 
     research_now = [100.0]
     research_observations = [0, 0]
+
+    def research_clock() -> float:
+        return research_now[0] + (monotonic() if native_g18f else 0.0)
 
     def no_publication_hook(owner: UUID, prepared: Any) -> None:
         del owner, prepared
@@ -17737,7 +17753,20 @@ def _verify_bff_direct_research_http(
             self, client_id: str, token: str, query: str, *, timeout_seconds: float
         ) -> IdentityHttpResponse:
             await self.sources.observe("identity_igdb")
-            return self.response(igdb_payload())
+            # Identity search has a narrower wire contract than report collection.
+            return self.response(
+                [
+                    {
+                        "id": 1942,
+                        "name": TITLE,
+                        "slug": "synthetic-quest",
+                        "game_type": {"type": "Main Game"},
+                        "game_status": {"status": "Released"},
+                        "platforms": [{"name": "PC"}],
+                        "first_release_date": 1_700_000_000,
+                    }
+                ]
+            )
 
         async def revoke_app_token(
             self, client_id: str, token: str, *, timeout_seconds: float
@@ -17866,7 +17895,7 @@ def _verify_bff_direct_research_http(
             review_source_service=SteamUserReviewsService(
                 sources, utc_clock=lambda: NOW
             ),
-            monotonic_clock=lambda: research_now[0],
+            monotonic_clock=research_clock,
             openai_client=model,
         )
 
@@ -18026,6 +18055,20 @@ def _verify_bff_direct_research_http(
                 )
                 require(
                     search.status_code == 200 and search.json()["data"]["matches"] != []
+                )
+                require(
+                    {
+                        (item["provider"], item["status"], item["record_count"])
+                        for item in search.json()["data"]["provider_statuses"]
+                    }
+                    == {("igdb", "completed", 1), ("wikidata", "completed", 1)}
+                )
+                require(
+                    {
+                        (item["provider"], item["provider_record_id"])
+                        for item in search.json()["data"]["provider_records"]
+                    }
+                    == {("igdb", 1942), ("wikidata", "Q42")}
                 )
                 require(
                     sources.calls.count("identity_igdb") == 1
@@ -18263,7 +18306,7 @@ def _verify_bff_direct_research_http(
             direct: BffDirectResearchRuntime,
         ) -> AsyncIterator[BffReportContinuationRuntime]:
             continuation = build_report_continuation_runtime(
-                direct, monotonic_clock=lambda: research_now[0], utc_clock=lambda: now
+                direct, monotonic_clock=research_clock, utc_clock=utc_clock
             )
             continuation_holder.append(continuation)
             try:
@@ -18280,6 +18323,18 @@ def _verify_bff_direct_research_http(
             continuation_runtime_factory=continuation_resources,
         )
         require(sum(len(methods) for methods in app.openapi()["paths"].values()) == 25)
+        if native_g18f:
+            from tools.verification.g18f_protected_workflow import serve_native
+
+            try:
+                await serve_native(app, codes, sources, research_now)
+            finally:
+                with engine.connect() as connection:
+                    owners.extend(connection.scalars(select(UserRow.user_id)).all())
+            require(lifecycle == ["continuation", "direct"] and closed)
+            require(not continuation_holder[0].registry._records)
+            research_observations[:] = [len(sources.calls), len(model.calls)]
+            return
         paths = dict(
             zip(
                 ("search", *FAMILIES),
@@ -18835,8 +18890,10 @@ def _validated_url() -> URL:
     return url
 
 
-def run_foundation_verification() -> SafeVerificationSummary:
-    """Run the complete real-PostgreSQL lifecycle with fail-closed cleanup."""
+def run_foundation_verification(
+    *, native_g18f: bool = False
+) -> SafeVerificationSummary:
+    """Run canonical gates; optionally retain their resources for explicit G18F UI."""
 
     url = _validated_url()
     suffix = _task_suffix(url)
@@ -18958,6 +19015,10 @@ def run_foundation_verification() -> SafeVerificationSummary:
         continuation_cases, continuation_sources, continuation_models = (
             _verify_bff_direct_research_http(engine, role_runtime, continuations=True)
         )
+        if native_g18f:
+            _verify_bff_direct_research_http(
+                engine, role_runtime, continuations=True, native_g18f=True
+            )
         _verify_invitation_removal_lifecycle(
             engine,
             migration_engine,

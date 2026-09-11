@@ -1,4 +1,6 @@
 export function readGmiPairingMarker(): unknown {
+  const origin = window.location.origin;
+  if (origin !== "http://127.0.0.1:5173" && origin !== "https://g18f.localhost:8443") return null;
   const marker = document.getElementById("gmi-steam-page-handoff-marker");
   if (!marker) return null;
   return {

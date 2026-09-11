@@ -323,7 +323,9 @@ async function openCustom() {
 async function openProject(projectName = "Saved Alpha") {
   await screen.findByText("Backend available");
   fireEvent.click(await tabButton("Custom Analysis records"));
-  fireEvent.click(await screen.findByRole("button", { name: new RegExp(projectName) }));
+  await act(async () => { await vi.dynamicImportSettled(); });
+  const records = await screen.findByRole("region", { name: "Custom Analysis records" });
+  fireEvent.click(await within(records).findByRole("button", { name: new RegExp(projectName) }));
   await screen.findByRole("heading", { name: projectName });
 }
 function files(raw = "BROWSER_RAW_SENTINEL") {
@@ -703,14 +705,9 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     expect(textButton("Download Markdown")).toBeEnabled();
     expect(bodies).toHaveLength(1);
 
-    fireEvent.click(await tabButton("Custom Analysis records"));
-    fireEvent.click(await screen.findByRole(
-      "button",
-      { name: /Saved Alpha/ },
-      { timeout: 15_000 }
-    ));
-    await screen.findByRole("heading", { name: "Saved Alpha" }, { timeout: 5_000 });
-    expect(textButton("Use context in Custom Analysis")).toBeDisabled();
+    await openProject();
+    const handoffButton = textButton("Use context in Custom Analysis");
+    expect(handoffButton).toBeDisabled();
     expect(screen.getByText(/Finish the in-progress metadata save/)).toBeInTheDocument();
 
     await act(async () => { pending.resolve(response({
@@ -720,7 +717,7 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
         created: true, idempotent_replay: false, retention: "metadata_only"
       }, warnings: [], errors: []
     })); });
-    await waitFor(() => expect(textButton("Use context in Custom Analysis")).toBeEnabled());
+    await waitFor(() => expect(handoffButton).toBeEnabled());
   });
 
   it("saves one frozen metadata payload without including current decision triage", async () => {
@@ -1461,19 +1458,21 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     fireEvent.click(textButton("Run analysis"));
     await expectReviewSelected();
     expect(textButton("Download Markdown")).toBeInTheDocument();
-    fireEvent.click(screen.getAllByRole("button", { name: "View evidence cmp-111111111111" })[0]);
-    expect(screen.getByRole("region", { name: "Evidence detail" })).toBeInTheDocument();
-    await waitFor(() => expect(screen.getByRole("heading", { name: "Evidence detail" })).toHaveFocus());
-    fireEvent.click(screen.getByRole("checkbox", {
+    const completed = within(screen.getByRole("region", { name: "Custom test result" }));
+    fireEvent.click(completed.getAllByRole("button", { name: "View evidence cmp-111111111111" })[0]);
+    expect(completed.getByRole("region", { name: "Evidence detail" })).toBeInTheDocument();
+    const evidenceHeading = completed.getByRole("heading", { name: "Evidence detail" });
+    await waitFor(() => expect(evidenceHeading).toHaveFocus());
+    fireEvent.click(completed.getByRole("checkbox", {
       name: 'Add opportunity 1 "Validate combat variety" to Analyst shortlist'
     }));
-    fireEvent.change(screen.getByLabelText('Disposition for opportunity 1 "Validate combat variety"'), {
+    fireEvent.change(completed.getByLabelText('Disposition for opportunity 1 "Validate combat variety"'), {
       target: { value: "advance" }
     });
-    fireEvent.change(screen.getByLabelText('Analyst note for opportunity 1 "Validate combat variety" (optional)'), {
+    fireEvent.change(completed.getByLabelText('Analyst note for opportunity 1 "Validate combat variety" (optional)'), {
       target: { value: "Cancel preserves; confirm clears." }
     });
-    expect(screen.getByText("1 selected, 1 assessed, 0 not assessed")).toBeInTheDocument();
+    expect(completed.getByText("1 selected, 1 assessed, 0 not assessed")).toBeInTheDocument();
 
     await openProject();
     const handoffButton = textButton("Use context in Custom Analysis");
@@ -1490,15 +1489,15 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     expect(screen.getByLabelText("Title")).toHaveValue("Custom test");
     expect(competitorInput.files).toHaveLength(1); expect(feedbackInput.files).toHaveLength(1);
     expect(screen.getByText("Current preview")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Custom test" })).toBeInTheDocument();
-    expect(screen.getByRole("region", { name: "Evidence detail" })).toBeInTheDocument();
-    expect(screen.getByRole("checkbox", {
+    expect(completed.getByRole("heading", { name: "Custom test" })).toBeInTheDocument();
+    expect(completed.getByRole("region", { name: "Evidence detail" })).toBeInTheDocument();
+    expect(completed.getByRole("checkbox", {
       name: 'Remove opportunity 1 "Validate combat variety" from Analyst shortlist and discard its current-response disposition and analyst note'
     })).toBeChecked();
-    expect(screen.getByLabelText('Disposition for opportunity 1 "Validate combat variety"')).toHaveValue("advance");
-    expect(screen.getByLabelText('Analyst note for opportunity 1 "Validate combat variety" (optional)'))
+    expect(completed.getByLabelText('Disposition for opportunity 1 "Validate combat variety"')).toHaveValue("advance");
+    expect(completed.getByLabelText('Analyst note for opportunity 1 "Validate combat variety" (optional)'))
       .toHaveValue("Cancel preserves; confirm clears.");
-    expect(screen.getByText("1 selected, 1 assessed, 0 not assessed")).toBeInTheDocument();
+    expect(completed.getByText("1 selected, 1 assessed, 0 not assessed")).toBeInTheDocument();
 
     await openProject();
     fireEvent.click(textButton("Use context in Custom Analysis"));

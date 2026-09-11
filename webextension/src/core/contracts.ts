@@ -1,5 +1,7 @@
 export const GMI_ORIGIN = "http://127.0.0.1:5173" as const;
-export const GMI_TAB_PATTERN = "http://127.0.0.1:5173/*" as const;
+export const GMI_TAB_PATTERNS = [
+  "http://127.0.0.1:5173/*", "https://g18f.localhost:8443/*"
+] as const;
 export const HANDOFF_PROTOCOL = "gmi_steam_page_handoff_v1" as const;
 export const CAPTURE_PROTOCOL = "steam_store_browser_parser_capsule_v1" as const;
 export const BRIDGE_MESSAGE_TYPE = "gmi.steam-page-handoff.capture.v1" as const;

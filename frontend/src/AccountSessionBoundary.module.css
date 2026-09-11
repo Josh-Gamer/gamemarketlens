@@ -1,0 +1,14 @@
+.panel {
+  margin: 1rem;
+  padding: 1rem;
+  overflow-wrap: anywhere;
+}
+.summary {
+  display: grid;
+  gap: .75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+}
+.summary dd { margin: 0; }
+.actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.sessions { display: grid; gap: 1rem; padding-inline-start: 1.25rem; }
+.sessions li { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem; }

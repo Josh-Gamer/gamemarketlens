@@ -920,6 +920,7 @@ describe("App", { timeout: 15_000 }, () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Advanced tools" }));
     fireEvent.click(screen.getByRole("button", { name: "Open Custom analysis" }));
+    await act(async () => { await vi.dynamicImportSettled(); });
     expect(await screen.findByRole(
       "heading",
       { name: "Custom analysis" },
@@ -1084,6 +1085,7 @@ describe("App", { timeout: 15_000 }, () => {
     expect(fetchMock.mock.calls.filter(([path]) => String(path) === "/api/projects")).toHaveLength(0);
     const recordsOpener = screen.getByRole("button", { name: "Open Custom Analysis records" });
     fireEvent.click(recordsOpener);
+    await act(async () => { await vi.dynamicImportSettled(); });
     expect(await screen.findByRole("heading", { name: "Custom Analysis records" })).toHaveFocus();
     expect(fetchMock.mock.calls.filter(([path]) => String(path) === "/api/projects")).toHaveLength(1);
     fireEvent.click(await screen.findByRole("button", { name: /Project Alpha/ }));

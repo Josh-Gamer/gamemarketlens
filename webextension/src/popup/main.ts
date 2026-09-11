@@ -1,6 +1,6 @@
 import "./popup.css";
 
-import { GMI_TAB_PATTERN, type SendResult } from "../core/contracts";
+import { GMI_TAB_PATTERNS, type SendResult } from "../core/contracts";
 
 const SEND_ACTION = "gmi.send-current-steam-page.v1" as const;
 const button = document.getElementById("send-page");
@@ -16,7 +16,7 @@ if (button instanceof HTMLButtonElement) {
     setStatus("Requesting exact local GMI-tab access for this explicit Send action.");
     void (async () => {
       try {
-        const granted = await chrome.permissions.request({ origins: [GMI_TAB_PATTERN] });
+        const granted = await chrome.permissions.request({ origins: [...GMI_TAB_PATTERNS] });
         if (!granted) {
           setStatus("GMI permission denied. Nothing was captured or sent.");
           return;

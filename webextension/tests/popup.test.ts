@@ -63,7 +63,9 @@ describe("popup explicit action", () => {
     await import("../src/popup/main");
     button.click();
     await vi.waitFor(() => expect(permissionRequest).toHaveBeenCalledTimes(1));
-    expect(permissionRequest).toHaveBeenCalledWith({ origins: ["http://127.0.0.1:5173/*"] });
+    expect(permissionRequest).toHaveBeenCalledWith({
+      origins: ["http://127.0.0.1:5173/*", "https://g18f.localhost:8443/*"]
+    });
     expect(sendMessage).not.toHaveBeenCalled();
     expect(status.textContent).toBe("GMI permission denied. Nothing was captured or sent.");
   });

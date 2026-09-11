@@ -1,0 +1,341 @@
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { downloadText } from "./downloadText";
+import { useAccountSession } from "./AccountSessionBoundary";
+import type { AccountSession } from "./accountSession";
+import * as local from "./api";
+import {
+  isSelectedIgdbAutomaticResearchReportRunData, isSelectedWikidataAutomaticResearchReportRunData,
+  isSelectedIgdbWikidataAutomaticResearchReportRunData, isSelectedIgdbSteamAutomaticResearchReportRunData,
+  isSelectedIgdbSteamPlayerFeedbackResearchReportRunData, isSelectedIgdbSteamBrowserAutomaticResearchReportRunData,
+  isSelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData, isSteamBrowserHandoffPairingData,
+  isSteamPlayerFeedbackBrowserHandoffPairingData, isSteamBrowserHandoffCancelData, isSteamPlayerFeedbackBrowserHandoffCancelData,
+  type SelectedAutomaticReportResearchObject, type SelectedWikidataAutomaticReportResearchObject,
+  type SelectedIgdbWikidataAutomaticReportResearchObject, type SelectedIgdbSteamAutomaticReportResearchObject,
+  type SelectedReportCore, automaticResearchReportExport, type AutomaticReportResultData,
+  type AutomaticReportPresentationData, type AutomaticReportHistoryCaptureStatus
+} from "./automaticResearchReport";
+import { isGameIdentityMatchResolveData, type GameIdentityMatchResolveRequest } from "./gameIdentityMatches";
+import { requireCurrent, staleRequest, type BffOperation, type BffReply } from "./bffTransport";
+import { generationGuard, researchEnvelopeGuard, RESEARCH_ERROR_MESSAGES,
+  envelopeGuard, HISTORY_ERRORS, keys, isBffReportList, bffReportDetailGuard,
+  bffRegenerationIntentGuard, bffReportDeletedGuard,
+  type BffEnvelope, type Guard, type HistoryCapture, type BffReportDetail, type BffReportSummary } from "./bffWire";
+import * as localHistory from "./automaticReportHistoryApi";
+import * as regeneration from "./automaticReportRegeneration";
+import type { SteamBrowserCaptureMessage } from "./steamBrowserHandoff";
+import type { AutomaticReportHistorySummary, AutomaticReportHistoryReadData,
+  AutomaticReportHistoryOperation, AutomaticReportFamily } from "./automaticReportHistory";
+
+export type ReportCapture = { kind: "local"; status: AutomaticReportHistoryCaptureStatus } |
+  { kind: "protected"; value: HistoryCapture };
+export type ProfileReport = Extract<SelectedReportCore, { operation:
+  "research_report_igdb_game_profile_run" | "research_report_wikidata_game_profile_run" | "research_report_igdb_wikidata_game_profile_run" }>;
+export type PlayerFeedbackReport = Extract<SelectedReportCore, { operation:
+  "research_report_igdb_steam_store_player_feedback_run" | "research_report_igdb_steam_store_player_feedback_browser_page_run" }>;
+/** Presentation only: wire contracts are validated before producing these notices. */
+export interface WorkflowReply<T> {
+  data: T | null;
+  warnings: { category: string; message: string }[];
+  errors: { category: string; message: string; field: string | null }[];
+  capture?: ReportCapture;
+}
+function present<T>(reply: BffReply<T>): WorkflowReply<T> {
+  if (reply.ok) return { data: reply.data,
+    warnings: reply.warnings.map((item) => ({ category: item.code, message: item.message })), errors: [] };
+  const code = reply.failure.code;
+  const message = Object.hasOwn(RESEARCH_ERROR_MESSAGES, code)
+    ? code === "source_age_gate_required"
+      ? "Steam requires a browser step. Explicitly begin a new handoff in this application session."
+      : RESEARCH_ERROR_MESSAGES[code][0]
+    : "The current response could not be confirmed. No automatic retry was made.";
+  return { data: null, warnings: [], errors: [{ category: code, message, field: null }] };
+}
+/** Rendering fields only. Neither branch manufactures the other transport's metadata. */
+export interface ReportSummaryPresentation {
+  id: string; title: string; objectId: string; savedAt: string; generatedAt: string;
+  operation: AutomaticReportHistoryOperation; family: AutomaticReportFamily;
+  rootId: string; parentId: string | null; generation: number;
+}
+export type ReportHistoryDetail =
+  | { kind: "local"; value: AutomaticReportHistoryReadData; summary: ReportSummaryPresentation }
+  | { kind: "protected"; value: BffReportDetail; summary: ReportSummaryPresentation };
+export interface ReportHistoryList { reports: ReportSummaryPresentation[]; cleanupPending: boolean }
+export interface ReportHistoryDeleted { id: string; cleanupPending: boolean }
+export function localReportSummary(value: AutomaticReportHistorySummary): ReportSummaryPresentation {
+  return { id: value.report_id, title: value.research_object.title, objectId: value.research_object.research_object_id,
+    savedAt: value.saved_at, generatedAt: value.generated_at, operation: value.generation_operation,
+    family: value.report_family, rootId: value.lineage.root_report_id,
+    parentId: value.lineage.parent_report_id, generation: value.lineage.generation_number };
+}
+export function protectedReportSummary(value: BffReportSummary): ReportSummaryPresentation {
+  return { id: value.report_id, title: value.research_object_title, objectId: value.research_object_id,
+    savedAt: value.saved_at, generatedAt: value.generated_at, operation: value.operation,
+    family: value.report_family, rootId: value.root_report_id, parentId: value.parent_report_id,
+    generation: value.generation_number };
+}
+function mapReply<A, B>(reply: WorkflowReply<A>, map: (value: A) => B): WorkflowReply<B> {
+  return { data: reply.data ? map(reply.data) : null, warnings: reply.warnings, errors: reply.errors };
+}
+
+type Pairing = { pairingId: string; pairingToken: string; bridgeNonce: string };
+type Capture = Readonly<{ pageUrl: string; pageHtml: string }>;
+function steamBody(selected: SelectedIgdbSteamAutomaticReportResearchObject) {
+  return { igdb_id: selected.igdbId, selected_title: selected.selectedTitle, steam_app_id: selected.steamAppId,
+    steam_expected_title: selected.steamExpectedTitle, research_object_revision: selected.researchObjectRevision };
+}
+function pairingBody(pairing: Pairing) {
+  return { pairing_id: pairing.pairingId, pairing_token: pairing.pairingToken, bridge_nonce: pairing.bridgeNonce };
+}
+function submittedBody(selected: SelectedIgdbSteamAutomaticReportResearchObject, pairing: Pairing, capture: Capture) {
+  return { handoff_stage: "submit", ...steamBody(selected), ...pairingBody(pairing),
+    capture_method: "webextension_active_tab", capture_protocol: "steam_store_browser_parser_capsule_v1",
+    page_url: capture.pageUrl, page_html: capture.pageHtml };
+}
+
+/** Same workspaces, explicit transport selection, no global fetch interception or fallback. */
+export function createReportWorkflow(account: AccountSession | null) {
+  const created = account?.snapshot();
+  const current = () => !account || (account.snapshot().status === "authenticated" &&
+    account.snapshot().epoch === created?.epoch && account.snapshot().observation === created?.observation);
+  async function request<T>(operation: BffOperation, guard: Guard<BffEnvelope<T>>, body: unknown, signal?: AbortSignal, id?: string): Promise<BffReply<T>> {
+    if (!account) throw new Error("Protected session boundary is missing.");
+    if (!current()) throw staleRequest();
+    const permit = account.lease();
+    const controller = new AbortController();
+    const abort = () => controller.abort();
+    signal?.addEventListener("abort", abort, { once: true });
+    if (signal?.aborted) abort();
+    const unregister = account.cleanupOnInvalidation(abort);
+    try {
+      const result = await account.transport.request(operation, guard, permit, { body, signal: controller.signal, id });
+      requireCurrent(permit, controller.signal);
+      account.observeFailure(result, permit);
+      requireCurrent(permit, controller.signal);
+      return result;
+    } finally {
+      unregister(); signal?.removeEventListener("abort", abort);
+    }
+  }
+  async function research<T>(operation: BffOperation, guard: Guard<T>, body: unknown, signal?: AbortSignal): Promise<WorkflowReply<T>> {
+    return present(await request(operation, researchEnvelopeGuard(guard), body, signal));
+  }
+  async function generate<T extends SelectedReportCore>(
+    operation: BffOperation, guard: Guard<T>, body: unknown, signal?: AbortSignal
+  ): Promise<WorkflowReply<T>> {
+    const reply = await request(operation, researchEnvelopeGuard(generationGuard(guard)), body, signal);
+    if (!reply.ok) return present(reply);
+    return { data: reply.data.result, capture: { kind: "protected", value: reply.data.history_capture },
+      warnings: reply.warnings.map((item) => ({ category: item.code, message: item.message })), errors: [] };
+  }
+  async function localGenerated<T extends SelectedReportCore & { history_capture: AutomaticReportHistoryCaptureStatus }>(
+    result: Promise<WorkflowReply<T>>
+  ): Promise<WorkflowReply<T>> {
+    const reply = await result;
+    return reply.data ? { ...reply, capture: { kind: "local", status: reply.data.history_capture } } : reply;
+  }
+  async function localRegenerated(result: Promise<WorkflowReply<AutomaticReportResultData>>): Promise<WorkflowReply<AutomaticReportPresentationData>> {
+    const reply = await result;
+    return reply.data && reply.data.operation !== "research_report_example_run"
+      ? { ...reply, capture: { kind: "local", status: reply.data.history_capture } } : reply;
+  }
+  function regeneratedGuard(parent: ReportHistoryDetail): Guard<SelectedReportCore> {
+    return (value): value is SelectedReportCore => {
+      if (!regeneration.isReportRegenerationResultData(value, "bff") || value.operation !== parent.summary.operation) return false;
+      const report = automaticResearchReportExport(value);
+      return report.report_id !== parent.summary.id &&
+        report.research_object.research_object_id === parent.summary.objectId &&
+        report.research_object.title === parent.summary.title;
+    };
+  }
+  const kind = account ? "protected" as const : "local" as const;
+  const browserOperation = (capability: regeneration.RegenerationBrowserCapability) =>
+    capability === "steam_store_profile" ? "regenerateSteamBrowser" as const : "regenerateFeedbackBrowser" as const;
+  const regenerationPairingBody = (pairing: regeneration.ReportRegenerationBrowserPublicPairing, token: string) =>
+    ({ ...pairing.research_object, pairing_id: pairing.pairing_id, pairing_token: token, bridge_nonce: pairing.bridge_nonce });
+  return {
+    kind, current,
+    onInvalidation: (cleanup: () => void) => account?.cleanupOnInvalidation(cleanup) ?? (() => undefined),
+    createReportRegenerationIntent: async (parent: ReportHistoryDetail, signal?: AbortSignal): Promise<WorkflowReply<regeneration.ReportRegenerationIntentData>> => {
+      if (!account && parent.kind === "local") return regeneration.createReportRegenerationIntent(parent.value, signal);
+      if (!account || parent.kind !== "protected") throw new Error("History transport does not match the active session.");
+      return present(await request("createIntent", researchEnvelopeGuard(bffRegenerationIntentGuard(parent.value)), {}, signal, parent.summary.id));
+    },
+    runReportRegenerationIntent: async (parent: ReportHistoryDetail, id: string, signal?: AbortSignal) =>
+      account ? generate("runIntent", regeneratedGuard(parent), { regeneration_intent_id: id }, signal)
+        : localRegenerated(regeneration.runReportRegenerationIntent(id, signal)),
+    beginReportRegenerationBrowserHandoff: async (id: string, capability: regeneration.RegenerationBrowserCapability, signal?: AbortSignal) =>
+      account ? research(browserOperation(capability),
+        (value): value is regeneration.ReportRegenerationBrowserPairingData =>
+          regeneration.isReportRegenerationBrowserPairingData(value, capability),
+        { handoff_stage: "begin", regeneration_intent_id: id }, signal)
+        : regeneration.beginReportRegenerationBrowserHandoff(id, capability, signal),
+    submitReportRegenerationBrowserHandoff: async (parent: ReportHistoryDetail, pairing: regeneration.ReportRegenerationBrowserPublicPairing,
+      token: string, capture: SteamBrowserCaptureMessage, capability: regeneration.RegenerationBrowserCapability, signal?: AbortSignal) =>
+      account ? generate(browserOperation(capability), regeneratedGuard(parent), {
+        handoff_stage: "submit", ...regenerationPairingBody(pairing, token),
+        capture_method: "webextension_active_tab", capture_protocol: "steam_store_browser_parser_capsule_v1",
+        page_url: capture.page_url, page_html: capture.page_html
+      }, signal) : localRegenerated(regeneration.submitReportRegenerationBrowserHandoff(pairing, token, capture, capability, signal)),
+    cancelReportRegenerationBrowserHandoff: async (pairing: regeneration.ReportRegenerationBrowserPublicPairing,
+      token: string, capability: regeneration.RegenerationBrowserCapability, signal?: AbortSignal) =>
+      account ? research(browserOperation(capability), (value): value is regeneration.ReportRegenerationBrowserCancelData =>
+        keys(value, ["operation", "pairing_id", "cancelled", "cancel_reason"]) &&
+        value.operation === pairing.operation + "_cancel" && value.pairing_id === pairing.pairing_id &&
+        value.cancelled === true && value.cancel_reason === "user_cancelled",
+      { handoff_stage: "cancel", ...regenerationPairingBody(pairing, token), cancel_reason: "user_cancelled" }, signal)
+        : regeneration.cancelReportRegenerationBrowserHandoff(pairing, token, capability, signal),
+    listReports: async (signal?: AbortSignal): Promise<WorkflowReply<ReportHistoryList>> => {
+      if (!account) return mapReply(await localHistory.listAutomaticReportHistory(signal),
+        (value) => ({ reports: value.reports.map(localReportSummary), cleanupPending: value.cleanup_pending }));
+      return mapReply(present(await request("reports", envelopeGuard(isBffReportList, HISTORY_ERRORS), undefined, signal)),
+        (value) => ({ reports: value.reports.map(protectedReportSummary), cleanupPending: false }));
+    },
+    readReport: async (id: string, signal?: AbortSignal): Promise<WorkflowReply<ReportHistoryDetail>> => {
+      if (!account) return mapReply(await localHistory.readAutomaticReportHistory(id, signal),
+        (value) => ({ kind: "local", value, summary: localReportSummary(value.history) }));
+      return mapReply(present(await request("detail", envelopeGuard(bffReportDetailGuard(id), HISTORY_ERRORS), undefined, signal, id)),
+        (value) => ({ kind: "protected", value, summary: protectedReportSummary(value.summary) }));
+    },
+    deleteReport: async (id: string, signal?: AbortSignal): Promise<WorkflowReply<ReportHistoryDeleted>> => {
+      if (!account) return mapReply(await localHistory.deleteAutomaticReportHistory(id, signal),
+        (value) => ({ id: value.report_id, cleanupPending: value.cleanup_pending }));
+      return mapReply(present(await request("deleteReport", envelopeGuard(bffReportDeletedGuard(id), HISTORY_ERRORS), {}, signal, id)),
+        (value) => ({ id: value.report_id, cleanupPending: false }));
+    },
+    resolveGameIdentityMatches: async (input: GameIdentityMatchResolveRequest, signal?: AbortSignal) =>
+      account ? research("search", (value): value is Awaited<ReturnType<typeof local.resolveGameIdentityMatches>>["data"] & {} =>
+        isGameIdentityMatchResolveData(value, input), input, signal) : local.resolveGameIdentityMatches(input, signal),
+    runIgdbGameProfileResearchReport: async (selected: SelectedAutomaticReportResearchObject, signal?: AbortSignal) =>
+      account ? generate("igdb", (value): value is Extract<SelectedReportCore, { operation: "research_report_igdb_game_profile_run" }> =>
+        isSelectedIgdbAutomaticResearchReportRunData(value, selected, "bff"),
+      { igdb_id: selected.sourceGameId, selected_title: selected.title, research_object_revision: selected.selectionRevision }, signal)
+      : localGenerated(local.runIgdbGameProfileResearchReport(selected, signal)),
+    runWikidataGameProfileResearchReport: async (selected: SelectedWikidataAutomaticReportResearchObject, signal?: AbortSignal) =>
+      account ? generate("wikidata", (value): value is Extract<SelectedReportCore, { operation: "research_report_wikidata_game_profile_run" }> =>
+        isSelectedWikidataAutomaticResearchReportRunData(value, selected, "bff"),
+      { wikidata_qid: selected.wikidataQid, selected_title: selected.selectedTitle, selected_match_id: selected.selectedMatchId,
+        aggregation_revision: selected.aggregationRevision, selection_revision: selected.selectionRevision, requested_language: selected.requestedLanguage }, signal)
+      : localGenerated(local.runWikidataGameProfileResearchReport(selected, signal)),
+    runIgdbWikidataGameProfileResearchReport: async (selected: SelectedIgdbWikidataAutomaticReportResearchObject, signal?: AbortSignal) =>
+      account ? generate("combined", (value): value is Extract<SelectedReportCore, { operation: "research_report_igdb_wikidata_game_profile_run" }> =>
+        isSelectedIgdbWikidataAutomaticResearchReportRunData(value, selected, "bff"),
+      { selected_match_id: selected.selectedMatchId, selected_title: selected.selectedTitle, match_classification: selected.matchClassification,
+        aggregation_revision: selected.aggregationRevision, selection_revision: selected.selectionRevision,
+        member_source_references: selected.memberSourceReferences.map((ref) => ({ provider: ref.provider, record_id: ref.recordId,
+          provider_record_id: ref.providerRecordId, selected_record_title: ref.selectedRecordTitle })), requested_language: selected.requestedLanguage }, signal)
+      : localGenerated(local.runIgdbWikidataGameProfileResearchReport(selected, signal)),
+    runIgdbSteamStoreResearchReport: async (selected: SelectedIgdbSteamAutomaticReportResearchObject, signal?: AbortSignal) =>
+      account ? generate("steam", (value): value is Extract<SelectedReportCore, { operation: "research_report_igdb_steam_store_profile_run" }> =>
+        isSelectedIgdbSteamAutomaticResearchReportRunData(value, selected, "bff"), steamBody(selected), signal)
+      : localGenerated(local.runIgdbSteamStoreResearchReport(selected, signal)),
+    runIgdbSteamPlayerFeedbackResearchReport: async (selected: SelectedIgdbSteamAutomaticReportResearchObject, signal?: AbortSignal) =>
+      account ? generate("feedback", (value): value is Extract<SelectedReportCore, { operation: "research_report_igdb_steam_store_player_feedback_run" }> =>
+        isSelectedIgdbSteamPlayerFeedbackResearchReportRunData(value, selected, "bff"), steamBody(selected), signal)
+      : localGenerated(local.runIgdbSteamPlayerFeedbackResearchReport(selected, signal)),
+    beginSteamBrowserPageHandoff: async (selected: SelectedIgdbSteamAutomaticReportResearchObject, signal?: AbortSignal) =>
+      account ? research("steamBrowser", (value): value is NonNullable<Awaited<ReturnType<typeof local.beginSteamBrowserPageHandoff>>["data"]> =>
+        isSteamBrowserHandoffPairingData(value, selected), { handoff_stage: "begin", ...steamBody(selected) }, signal)
+      : local.beginSteamBrowserPageHandoff(selected, signal),
+    beginSteamPlayerFeedbackBrowserPageHandoff: async (selected: SelectedIgdbSteamAutomaticReportResearchObject, signal?: AbortSignal) =>
+      account ? research("feedbackBrowser", (value): value is NonNullable<Awaited<ReturnType<typeof local.beginSteamPlayerFeedbackBrowserPageHandoff>>["data"]> =>
+        isSteamPlayerFeedbackBrowserHandoffPairingData(value, selected), { handoff_stage: "begin", ...steamBody(selected) }, signal)
+      : local.beginSteamPlayerFeedbackBrowserPageHandoff(selected, signal),
+    submitSteamBrowserPageHandoff: async (selected: SelectedIgdbSteamAutomaticReportResearchObject, pairing: Pairing, capture: Capture, signal?: AbortSignal) =>
+      account ? generate("steamBrowser", (value): value is Extract<SelectedReportCore, { operation: "research_report_igdb_steam_store_browser_page_run" }> =>
+        isSelectedIgdbSteamBrowserAutomaticResearchReportRunData(value, selected, "bff"), submittedBody(selected, pairing, capture), signal)
+      : localGenerated(local.submitSteamBrowserPageHandoff(selected, pairing, capture, signal)),
+    submitSteamPlayerFeedbackBrowserPageHandoff: async (selected: SelectedIgdbSteamAutomaticReportResearchObject, pairing: Pairing, capture: Capture, signal?: AbortSignal) =>
+      account ? generate("feedbackBrowser", (value): value is Extract<SelectedReportCore, { operation: "research_report_igdb_steam_store_player_feedback_browser_page_run" }> =>
+        isSelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData(value, selected, "bff"), submittedBody(selected, pairing, capture), signal)
+      : localGenerated(local.submitSteamPlayerFeedbackBrowserPageHandoff(selected, pairing, capture, signal)),
+    cancelSteamBrowserPageHandoff: async (selected: SelectedIgdbSteamAutomaticReportResearchObject, pairing: Pairing, cancelReason: "user_cancelled" | "source_age_assurance_unsupported", signal?: AbortSignal) =>
+      account ? research("steamBrowser", (value): value is NonNullable<Awaited<ReturnType<typeof local.cancelSteamBrowserPageHandoff>>["data"]> =>
+        cancelReason === "user_cancelled" && isSteamBrowserHandoffCancelData(value, pairing.pairingId),
+      { handoff_stage: "cancel", ...steamBody(selected), ...pairingBody(pairing), cancel_reason: cancelReason }, signal)
+      : local.cancelSteamBrowserPageHandoff(selected, pairing, cancelReason, signal),
+    cancelSteamPlayerFeedbackBrowserPageHandoff: async (selected: SelectedIgdbSteamAutomaticReportResearchObject, pairing: Pairing, cancelReason: "user_cancelled" | "source_age_assurance_unsupported", signal?: AbortSignal) =>
+      account ? research("feedbackBrowser", (value): value is NonNullable<Awaited<ReturnType<typeof local.cancelSteamPlayerFeedbackBrowserPageHandoff>>["data"]> =>
+        cancelReason === "user_cancelled" && isSteamPlayerFeedbackBrowserHandoffCancelData(value, pairing.pairingId),
+      { handoff_stage: "cancel", ...steamBody(selected), ...pairingBody(pairing), cancel_reason: cancelReason }, signal)
+      : local.cancelSteamPlayerFeedbackBrowserPageHandoff(selected, pairing, cancelReason, signal)
+  };
+}
+export function useReportWorkflow() {
+  const session = useAccountSession();
+  return useMemo(() => createReportWorkflow(session), [session]);
+}
+
+/** Own every pending artifact read, temporary link and object URL for this visible report. */
+export function useReportDownload(identity: object, enabled = true) {
+  const account = useAccountSession();
+  const currentIdentity = useRef(identity);
+  const active = useRef(enabled);
+  const mounted = useRef(false);
+  const pending = useRef(false);
+  const revision = useRef(0);
+  const cleanups = useRef(new Set<() => void>());
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState("");
+  currentIdentity.current = identity; active.current = enabled;
+  useLayoutEffect(() => {
+    mounted.current = true; ++revision.current; pending.current = false; setBusy(false); setNote("");
+    return () => {
+      mounted.current = false; ++revision.current;
+      for (const cleanup of cleanups.current) cleanup();
+      cleanups.current.clear(); pending.current = false;
+    };
+  }, [identity, enabled, account]);
+  async function start(kind: "markdown" | "json", filename: string, contents: string, saved?: BffReportDetail) {
+    if (!enabled || !mounted.current || pending.current || (account && account.snapshot().status !== "authenticated")) return;
+    const mime = kind === "json" ? "application/json;charset=utf-8" : "text/markdown;charset=utf-8";
+    if (!account) { downloadText(filename, contents, mime); return; }
+    const lease = account.lease();
+    const controller = new AbortController();
+    const sequence = ++revision.current;
+    const permit = { ...lease, current: () => lease.current() && mounted.current && active.current &&
+      identity === currentIdentity.current && sequence === revision.current };
+    let url: string | null = null, link: HTMLAnchorElement | null = null;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let unregister: () => void = () => undefined;
+    const cleanup = () => {
+      controller.abort();
+      if (timer !== undefined) clearTimeout(timer);
+      link?.remove(); link = null;
+      if (url !== null) URL.revokeObjectURL(url);
+      url = null; unregister(); cleanups.current.delete(cleanup);
+    };
+    unregister = account.cleanupOnInvalidation(cleanup);
+    cleanups.current.add(cleanup);
+    pending.current = true; setBusy(true); setNote("");
+    try {
+      requireCurrent(permit, controller.signal);
+      let blob: Blob;
+      if (saved) {
+        const artifact = saved.artifacts[kind];
+        const reply = await account.transport.artifact({
+          reportId: saved.summary.report_id, kind, downloadPath: artifact.download_path,
+          byteCount: artifact.byte_count, sha256: artifact.sha256
+        }, permit, controller.signal);
+        requireCurrent(permit, controller.signal);
+        account.observeFailure(reply, permit);
+        requireCurrent(permit, controller.signal);
+        if (!reply.ok) { setNote("The saved artifact could not be verified. No download was started."); return; }
+        blob = new Blob([Uint8Array.from(reply.data).buffer], { type: mime });
+      } else blob = new Blob([contents], { type: mime });
+      requireCurrent(permit, controller.signal);
+      url = URL.createObjectURL(blob);
+      link = document.createElement("a"); link.href = url; link.download = filename;
+      document.body.append(link);
+      requireCurrent(permit, controller.signal);
+      link.click(); link.remove(); link = null;
+      setNote(saved ? "Verified saved artifact sent to your browser's downloads." : "Current response sent to your browser's downloads.");
+      timer = setTimeout(cleanup, 1000);
+    } catch {
+      if (permit.current()) setNote("The download could not be completed. You can explicitly try again.");
+    } finally {
+      if (timer === undefined) cleanup();
+      if (permit.current()) { pending.current = false; setBusy(false); }
+    }
+  }
+  return { start, busy, note, protectedMode: account !== null };
+}
