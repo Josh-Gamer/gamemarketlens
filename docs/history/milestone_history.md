@@ -29,6 +29,148 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G18E - Owner-Session-Bound Browser Continuation and Exact-Scope Regeneration
+
+[Implemented contract, exact routes, acceptance/failures, final byte binding and complete A-I register](../phase_6g_g18e_owned_browser_regeneration.md).
+
+2026-09-11. The explicitly approved bounded backend/security/product integration
+is delivered by M and its completed first main-only push/readback. Supplied
+independent G18D review is recorded as Pass within bounded source/contract and
+delivery review, accepting repository-recorded execution evidence. It did not
+rerun tests/DB/browser, inspect worktrees, recompute every execution hash or
+perform a whole-repository security audit. Independent G18E closure/readiness
+review remains pending.
+
+M: **a8c0e6e5c99158721afb16478e7d6b99d203c047**.
+Title: `feat: bind browser continuation and regeneration to owner sessions`.
+Tree: `3b605acd0c5978c8a108b59a7869ca97cfcdca13`.
+Sole parent / B: `900ffdc63ae8f616c6dce0dca145ca221cfc7fce`.
+Exactly 24 material paths: 11 added/13 modified, +5231/-374, all 100644.
+Neither status file is in M. All 876 other B tracked files retain exact bytes;
+original AGENTS bytes remain around the short G18E relationship. No schema,
+migration, G17AJ business persistence, auth core/root, G18C handler, original
+coordinator/parser/descriptor/public export/pipeline, frontend/WebExtension,
+dependency/config/Environment/CI or infrastructure/proof change is included.
+
+The same create_report_bff_app adds the optional continuation resource over its
+actual direct/history/auth graph. Independent report compositions remain 0/13
+without research and 0/19 with research only; supplied continuation is 0/25.
+Default filesystem16/16, legacy30/30, session-only0/6 and auth-only0/9 remain.
+Six new POST operations cover two initial user-page families, regeneration-intent
+creation, one five-direct-family run and two browser-regeneration user-page
+families. Their exact paths and independent inventories are in the authority.
+These counts are not additive default-product totals or a launch cutover.
+
+Trusted owner/session/purpose/capability/composite/parent-scope bindings wrap the
+original coordinators and token protocol. Real request-local direct age-gate
+eligibility alone enables initial browser continuation; stored browser parents
+start fresh same-family regeneration pairing. Seven actual pipelines retain
+core/renderer/export/descriptor preparation and one G17AJ owner-bound publication;
+G18C reopens/downloads identical stored bytes. Parent v2 validation occurs at
+intent creation, claim and completion, with final repository checks under its
+existing publication lock. No cross-family fallback or automatic rerun exists.
+
+The process registry caps 32 active/128 total including replay and reservations;
+eligibility TTL300, pairing TTL600 and intent TTL600 retain their separate
+contracts. In-flight state cannot expire early. Single-use claims, terminal
+replay bounds, short locks, monotonic failure handling and object-tree privacy
+are accepted. Control60/minute/4 active, search30/minute/1 and shared
+generation10/minute/1 retain separate bounded budgets. Initial/completion auth
+requires the identical owner/session; source work owns no auth UoW. Cancellation
+drains started work/commit before releasing its flow and slot. Publication and
+response uncertainty never cause a second provider/publish or compensation.
+Restart loses transient state; process routing/multi-instance production policy
+and native bridge acceptance remain future. Memory release is not secure erase.
+
+Final focused/preservation manifest: 787 passed, one warning, 34.08 seconds.
+Ruff check and format passed, 392 Python files already formatted. Mypy passed
+368 source files. Final full clean: 6294 passed, 25 warnings, 208.84 seconds.
+Final synthetic-hostile: 6294 passed, 25 warnings, 217.63 seconds. Heavy gates
+ran serially within their fixed outer budgets. Final 20-path Python binding:
+`6709d67193e99f349915687c319bce0593487c13098fa9ea1329d7e40e671165`.
+Final focused/full checks and delivery readback bind the exact committed bytes.
+Canonical offline CLI passed 7 paths/8 outputs/0 provider calls with outbound
+guard active. Setup/interpreter/editable/import/dependency checks passed at
+admission; the later approved README change only drifts supporting-doc hash.
+No installation or Environment/marker rewrite occurred.
+
+Final canonical task PostgreSQL passed in 50.03 seconds, measured 18.6/180006
+within 180006 <= version < 190000. Measured head/catalog remains g17aj0013,
+13 revisions/8 tables/107 columns/36 indexes/32 policies/14 functions.
+New G18E matrix: 27 cases, 58 synthetic source-boundary calls and 58 synthetic
+model logical calls, zero live external provider requests. Actual HTTP identity,
+age-gate, browser-parent and seven-family child pipelines used real PG/UoWs.
+G18D25 (24 source/22 model), G18C29, G18B20, G18A15, G17AI225, G17AJ112
+and all original security/role/RLS/grant/pool/concurrency/function/migration/
+downgrade/re-upgrade matrices ran; mandatory skips zero. Four older explicit
+auth PG entrypoints are NOT RERUN, citing G18B with unchanged dependencies.
+
+Failures and fixes remain in the authority: frozen-exception context masking,
+synthetic capsule/field/assertion corrections, shared patch and idle-bucket
+expectations, safe-summary naming and final lint/type fixes. The first PG failure
+and one bounded fresh diagnostic isolated two returned connections from the
+nested parent-race test before an old same-connection assertion. The new stage
+now verifies both connections have no owner context/visibility and drains its
+owned pool; all old safety assertions remain. No production timeout/pool/worker/
+retry contract was relaxed. Final fresh PG passed. Exact-edit/temporary-plan
+errors and Windows command-length error are preserved, with byte readback and
+bounded target writes; no unknown failure was blindly retried to obtain green.
+All three fresh loopback task containers and anonymous volumes were removed and
+absence verified; mandatory workers/UoWs/registry/fixtures/role/schema cleanup
+passed. External synthetic logs/CLI outputs remain; nonessential recursive
+temporary cleanup is omitted, not passed.
+
+Fresh task-local FETCH_HEAD, shared main/origin/main, direct remote and GitHub
+matched full M SHA/title/tree/sole parent after the first main-only push.
+All 24 material paths and their task/primary bytes, and all 900 GitHub blobs/
+modes, matched native Git. Task and primary were clean with 0/0. Preflight
+inventory was 42 worktrees: 39 Windows checked, three historical WSL exceptions
+not inspected; no unrelated changes/locks were found. The feature remains
+local-only at M; this record is prepared on detached task HEAD. Protected
+infrastructure tree da480614d66255311f5b31f908c68d699f9db336, v0.9 annotated
+object 3146118e5184a0ed50e0f26ab17e54443a47faa1, peeled target
+6f0f503a7367d5b3b5ccaf8d12fa8e583872c005 and Release370723421 metadata/body/
+assets remain unchanged. No PR, feature push, tag, Release or visibility action
+occurred.
+
+All nine remaining owners retain full dependency/deliverable/acceptance/tier/gate
+records in the authority: A report React/real bridge/cutover/full E2E;
+B legacy held-data custody/export/delete; C AuthDB-4/operator/lifecycle/audit/
+usage; D migration/export-delete/data continuity; E protected BFF/React/session
+epochs/config/readiness/process routing/browser6b; F actual W3-W8/Auth0/Resend/
+secret custody/DA1-DA6/6a/6b; G OpenCritic -> ITAD -> Gamalytic; H hosting/
+managed PG/backup/PITR/restore/operations; I formative product/support/release.
+React account/session integration with these same protected APIs is the next
+priority only after independent review and approval. No successor phase starts.
+Seven families and exact-scope regeneration remain selected v1.0; Project PG is
+unscheduled, with held-data obligations retained and no automatic deletion or
+migration. Real Auth0/Resend/sources/models, W8, production restore, native browser/
+Chrome200%/Save As/real6b, Gate2 and Release remain OMITTED - NOT PASSED.
+Unchanged frontend/WebExtension suites were not rerun.
+
+G17AK remains product authority; G17AH remains sole34-row/DA1-DA6 authority.
+Generic proof scheduled slices remain zero; Full L3/strict-P0 remain incomplete
+without blocking all offline work. G17AG remains OMITTED BY USER - NOT PASSED.
+Historical failed-grant/quarantine/custody dispositions and protected proof
+bytes remain unchanged. Gate1 Mixed/Narrow; Gate2 >=3 non-developers/>=4 games;
+final security/legal/browser/data/migration/restore/source/ops Gate3;
+independent visibility Gate4; exact main/tree/scope/version/support/evidence/
+rollback Gate5; separately executable Release-qualified Gate6.
+Minimum/Preferred/Post-v1.0, necessary rotation/recovery and the prohibition on
+email auto-link/merge remain. Selected sources require at least one complete new
+dimension for Minimum, all three for Preferred. Historical pre-contraction /
+not recalculated / not countdown estimates: Gross34-61/41-72;
+Critical14-24/16-27; Parallel20-37/25-45; Authentication9-14/11-17;
+AuthDB-4 4-7 included in Data11-18; Data+PG/recovery13-22 inclusive.
+No mechanical subtraction or double counting follows.
+
+This two-file status record contains completed M/first-readback facts only,
+without its own SHA/tree or a second-push prediction. Stop for independent G18E
+closure/readiness review; no automatic React, WebExtension, AuthDB-4, migration,
+real-provider, hosting or production-activation work follows.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
 ## Phase 6G-G18D - Authenticated Direct Research and PostgreSQL Capture
 
 [Implemented contract, measured acceptance/failures, final byte binding and complete A-I register](../phase_6g_g18d_authenticated_direct_research.md).
