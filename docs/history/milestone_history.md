@@ -29,6 +29,34 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G18J - Render Free Shutdown Compatibility Correction
+
+2026-09-13. [Correction and evidence](../phase_6g_g18i_portfolio_free_deploy.md#phase-6g-g18j---render-free-shutdown-compatibility-correction);
+[current cloud checkpoint](../../PROJECT_HANDOFF.md#phase-6g-g18j---free-tier-cloud-deployment-and-controlled-identity-acceptance).
+The actual Free Blueprint rejected G18I's custom shutdown field before creation.
+The approved correction omits it and gives only the Render entry a 25-second
+request-drain budget; original lifecycle ownership and research closure remain.
+
+M **402240a0a944a470e75604782aff927a06a00755**, title
+`fix: correct Phase 6G-G18J Render Free shutdown`, tree
+`102a6578ed2bbf05527a2c38c4b367fb86869206`, sole parent/B
+`87b715c84a883d0b938daac03edf85675a780831`: four modified material files,
++54/-9, all100644, excluding both status documents. First main-only push and
+fresh native/direct/GitHub commit/tree/parent, four blobs/modes and both
+worktrees' raw-byte read-back passed; both trees were clean0/0. Feature stays M.
+
+Ruff408, strict mypy382, focused54, full offline6701 and corrected native
+disabled/closed-configuration smoke passed. The initial smoke's wrong default
+error-body assertion remains recorded; Windows termination is not graceful
+shutdown proof. Unchanged frontend/CLI/extension/PG and actual cloud gates were
+not run. Synthetic artifacts remain and owned smoke processes were stopped.
+The author connected the repository to a Hobby/no-card Render workspace;
+no service/application URL or Neon/Auth0 acceptance existed at this checkpoint.
+Research/source/model calls remain zero, schema remains g17aj0013. This bounded
+correction does not complete G18J cloud acceptance or rewrite G18I's history.
+This two-file status update records the first push only; no PR, remote feature,
+tag or Release action occurred.
+
 ## Phase 6G-G18I - Portfolio-First Scope Rebaseline and Minimal Free-Tier Deployment Preparation
 
 2026-09-13. [Single implementation/scope/free-deployment guide](../phase_6g_g18i_portfolio_free_deploy.md);

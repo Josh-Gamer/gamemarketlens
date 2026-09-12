@@ -10,6 +10,47 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G18J - Free-Tier Cloud Deployment and Controlled Identity Acceptance
+
+2026-09-13. **Shutdown compatibility correction delivered; cloud acceptance
+incomplete.** The actual Free Blueprint rejected the original G18I 300-second
+shutdown field before resource creation. The author approved its removal and
+a Render-only 25-second Uvicorn request-drain budget.
+[Bounded correction, actual error, evidence and retained limits](docs/phase_6g_g18i_portfolio_free_deploy.md#phase-6g-g18j---render-free-shutdown-compatibility-correction).
+The original lifespan and research barriers are unchanged; total shutdown within
+the platform's default 30 seconds still needs actual evidence.
+
+M: **402240a0a944a470e75604782aff927a06a00755**.
+Title: `fix: correct Phase 6G-G18J Render Free shutdown`.
+Tree: `102a6578ed2bbf05527a2c38c4b367fb86869206`.
+Sole parent / B: `87b715c84a883d0b938daac03edf85675a780831`.
+Exactly four modified material files, +54/-9, all 100644; neither status file
+is in M. Ruff408, strict mypy382, focused54, full offline6701 and corrected
+native disabled/closed-configuration checks passed. The initial native smoke's
+wrong error-envelope assertion is retained; graceful shutdown was not asserted.
+Unchanged frontend/CLI/extension/PG and real cloud gates were not run.
+
+The first main-only push completed. Fresh task FETCH_HEAD, local main/origin/main,
+direct remote and GitHub matched M/title/tree/sole parent; all four remote/native
+blobs/modes and task/primary raw bytes/SHA256 matched. Both worktrees were clean
+0/0. Native Git used the supported host execution path; initial restricted HTTPS,
+process-inspection and primary-ownership failures were excluded environment
+incidents. No proxy override, safe.directory or persistent configuration changed.
+
+The author has signed in to Render and connected the dedicated repository.
+The inspected workspace was Hobby with no card and no existing service/Blueprint.
+No application URL, deployment, Neon database or Auth0 identity acceptance exists
+at this checkpoint. Test identities 0/2, authorization flows 0/20, emails 0/10;
+source/model calls 0. First resource-target confirmation remains pending.
+Continue the approved G18J cloud workflow from corrected Blueprint validation;
+do not infer enabled login, report generation or full G18J acceptance.
+
+The local feature remains at M. This detached two-file status update records the
+completed first push/read-back, not its own identity or a future second push.
+No PR, remote feature, tag or Release was created; original G18I prepared history
+remains unchanged. Synthetic test/cache artifacts are retained; smoke children
+were stopped. Schema remains g17aj0013 and source/model use remains prohibited.
+
 ## Phase 6G-G18I - Portfolio-First Scope Rebaseline and Minimal Free-Tier Deployment Preparation
 
 2026-09-13. **Prepared, not deployed.** The bounded repository implementation
