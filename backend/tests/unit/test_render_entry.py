@@ -259,7 +259,7 @@ def test_start_options_and_safe_failure(monkeypatch: pytest.MonkeyPatch) -> None
         "proxy_headers": False,
         "forwarded_allow_ips": "",
         "access_log": False,
-        "timeout_graceful_shutdown": 280,
+        "timeout_graceful_shutdown": 25,
     }
     runner.reset_mock()
     monkeypatch.setenv("PORT", CANARY)
@@ -285,7 +285,6 @@ def test_blueprint_is_one_free_disabled_service_without_side_effect_hooks() -> N
         "autoDeployTrigger",
         "buildCommand",
         "startCommand",
-        "maxShutdownDelaySeconds",
         "envVars",
     }
     assert (service["type"], service["runtime"], service["plan"]) == (
@@ -294,7 +293,8 @@ def test_blueprint_is_one_free_disabled_service_without_side_effect_hooks() -> N
         "free",
     )
     assert service["autoDeployTrigger"] == "off"
-    assert service["maxShutdownDelaySeconds"] == 300
+    # The live Free Blueprint validator rejects this field, even in a Free recipe.
+    assert "maxShutdownDelaySeconds" not in service
     env = {item["key"]: item["value"] for item in service["envVars"]}
     assert env["GMI_BFF_MODE"] == "disabled"
     assert env["PGSSLROOTCERT"] == CA_BUNDLE

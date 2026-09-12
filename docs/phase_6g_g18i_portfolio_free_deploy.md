@@ -1,9 +1,53 @@
 # Phase 6G-G18I — Portfolio-First Scope Rebaseline and Minimal Free-Tier Deployment Preparation
 
-Status: **prepared, not deployed**. Official documentation checked 2026-09-13.
-This is the single implementation record and prospective deployment guide.
-No cloud resource, account connection, mail, credential access or live source/model
-request was authorized or performed. Real source/model call budget: **0**.
+Original G18I status: **prepared, not deployed**. Documentation checked 2026-09-13.
+This remains its implementation record and deployment guide, with the bounded
+G18J correction below. During G18I, no cloud resource, account connection, mail,
+credential access or live source/model request was authorized or performed.
+Real source/model call budget remains **0**.
+
+## Phase 6G-G18J - Render Free Shutdown Compatibility Correction
+
+2026-09-13. The actual Render Free Blueprint preview of baseline
+`87b715c84a883d0b938daac03edf85675a780831` rejected
+`services[0].maxShutdownDelaySeconds` with
+`max shutdown delay is not supported for free tier services`.
+The author connected the dedicated repository after signing in; the workspace
+was Hobby with no card on file and no existing service or Blueprint. Creation
+stopped at validation: no service, deployment or application URL existed.
+
+The author approved this bounded correction: omit that unsupported Blueprint
+field and set only the Render launcher's Uvicorn request-drain timeout to
+25 seconds. The platform's documented default shutdown delay is 30 seconds.
+Uvicorn waits for application lifespan shutdown separately; 25 seconds is not
+a bound on total cleanup or a guarantee against platform SIGKILL. Original
+quiesce, dispatched-work settlement and resource-close ownership remain intact.
+[Render shutdown](https://render.com/docs/deploys#graceful-shutdown),
+[Blueprint field](https://render.com/docs/blueprint-spec#maxshutdowndelayseconds).
+
+This correction supersedes the original 300-second/280-second preparation
+assumptions retained below. It does not turn G18I's historical evidence into
+cloud acceptance. Disabled mode, strict ingress, all research barriers, TLS,
+identity checks, database schema g17aj0013 and the zero source/model budget
+remain unchanged. No frontend, dependency or Environment change is included.
+
+Verification: Ruff format/check passed (408 files); strict mypy src/tests passed
+(382 files); focused Render tests passed 54/54; one canonical isolated full
+backend run passed 6701/6701 (263.62 seconds, one existing Starlette deprecation
+warning). Native disabled startup/PORT/root-404/canonical BFF envelope and
+incomplete-auth0 fixed-error exit 2 passed; task-owned children were stopped.
+The first native smoke incorrectly expected FastAPI's default detail body and
+failed after observing 404. Source review identified the original BFF
+not_found envelope; the corrected smoke passed without a production response
+change. That failed attempt is retained, not counted as a pass. Windows child
+termination does not prove graceful shutdown. Test/cache artifacts are retained.
+
+Frontend, CLI/extension, exclusive-PG, hostile-provider repetition and real
+cloud acceptance were not run for this correction; their owners are unchanged.
+The required public documentation was reviewed; only this guide needs a scoped
+addendum because product/schema/provider contracts are unchanged. Actual
+corrected Blueprint admission, Linux deployment, enabled identity/PG binding,
+platform shutdown, restart and cold-start remain separate G18J cloud gates.
 
 ## Decision and retained responsibilities
 

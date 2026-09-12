@@ -145,7 +145,9 @@ def main() -> None:
         proxy_headers=False,
         forwarded_allow_ips="",
         access_log=False,
-        timeout_graceful_shutdown=280,
+        # Free has a 30-second platform stop window; reserve time for cleanup.
+        # This request-drain budget does not bound the application's lifespan.
+        timeout_graceful_shutdown=25,
     )
 
 

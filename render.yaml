@@ -9,7 +9,6 @@
       "autoDeployTrigger": "off",
       "buildCommand": "python -m pip install ./backend && npm --prefix frontend ci --include=dev && VITE_GMI_APP_PROFILE=protected VITE_GMI_API_BASE= npm --prefix frontend run build",
       "startCommand": "GMI_WEB_BUNDLE_ROOT=\"$PWD/frontend/dist\" python -m game_market_intel.api.render_entry",
-      "maxShutdownDelaySeconds": 300,
       "envVars": [
         {
           "key": "PYTHON_VERSION",
