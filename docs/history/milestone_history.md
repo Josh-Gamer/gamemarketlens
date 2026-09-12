@@ -29,6 +29,49 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G18H - Same-Origin Protected Web Delivery and Build-Artifact Binding
+
+2026-09-13. [Implemented contract, 25-path scope, source/build bindings,
+verification/failures and native cleanup](../phase_6g_g18h_protected_web_delivery.md);
+[current operational record](../../PROJECT_HANDOFF.md#phase-6g-g18h---same-origin-protected-web-delivery-and-build-artifact-binding).
+
+Material M **8da4ef92ac5a57aa404e2ec31102178e03646cf8**, title
+`feat: add Phase 6G-G18H protected web delivery`, tree
+`63c315196b7ee9e5f169f7937b5a2d9ad1625b43`, sole parent/B
+`1d983d420ddbbb69d4f17d3ce7739da33980134b`: 25 paths, 7 added/18 modified,
++2446/-55, all100644, excluding both status files. First main-only push and
+fresh native/direct/GitHub identity, all25 material blobs/modes, task/primary
+raw bytes/SHA256, clean trees and0/0 passed. The local feature stays at M;
+this two-file S records completed first readback, not its own identity or
+second push. A restricted-user primary-Git ownership rejection was excluded;
+the identical read passed under the host user without configuration changes.
+
+The separate formal Web factory admits one explicit protected build with finite
+profile/path/graph/byte/hash bindings before the unchanged configured BFF
+lifespan. Original25 business operations gain six public GET/HEAD static
+method/pattern combinations. Default disabled0/local16/16/legacy30/30 remain.
+Setup, both builds, Ruff406/mypy380, focused327, backend clean/hostile6647 each,
+CLI7/8/0 and canonical PG configured30/Web31 passed. The completed frontend
+full run retained1070 passes/five timeouts; seven local waiting-budget changes
+resolved all five in the focused rerun. Additional full run was NOT RERUN under
+the subsequently user-approved AGENTS exception; no new full pass was claimed.
+
+Resumed real Chrome acceptance passed trusted formal delivery/callback,
+generation/save/lazy reopen, user Send/settlement/foreground continuity, native
+menu200%/keyboard/reflow, host Known Folder baseline/new-file bytes/hashes and
+rotation/logout. Wrong-context Downloads/certificate observations and the first
+incomplete native window remain recorded. Both task roots and private keys,
+task services/PG resources/tabs were removed with final host-user readback.
+Four current synthetic downloads, ignored builds/caches, external CLI output
+and the user-loaded task harness remain; no native Save As coverage is claimed.
+
+Only A/E's bounded Web-delivery portion advances. G17AH remains sole34-row/DA
+authority; all other A-I/DA1-6/Minimum/Preferred/Release duties persist.
+Stop at independent G18H closure/readiness; no successor, actual provider,
+hosting or production activation follows automatically. No PR, remote feature,
+tag or Release action occurred; fresh Release metadata was not read.
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
 ## Phase 6G-G18G - Configured Protected BFF Application Entry and Owned Resource Composition
 
 2026-09-12. [Implemented contract, 18-path scope, configuration, source bindings,

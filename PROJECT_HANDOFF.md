@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-09-12
+Last updated: 2026-09-13
 
 ## Authority and repository baseline
 
@@ -10,14 +10,87 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
-## Phase 6G-G18G - Configured Protected BFF Application Entry and Owned Resource Composition
+## Phase 6G-G18H - Same-Origin Protected Web Delivery and Build-Artifact Binding
 
-2026-09-12. The bounded implementation is delivered by M and its completed first
-main-only push/readback. [Contract, 18-path manifest, complete configuration,
-source bindings, verification/failures and retained boundaries](docs/phase_6g_g18g_configured_bff_entry.md).
-Stop next at independent G18G closure/readiness review. No G18H, actual-provider
+2026-09-13. The bounded implementation is delivered by M and its completed first
+main-only push/readback. [Contract, 25-path manifest, exact source/build bindings,
+verification, native evidence and retained boundaries](docs/phase_6g_g18h_protected_web_delivery.md).
+Stop at independent G18H closure/readiness review. No G18I, actual-provider
 configuration, AuthDB-4, migration, sources, hosting or production activation
 is authorized by this delivery.
+
+M: **8da4ef92ac5a57aa404e2ec31102178e03646cf8**.
+Title: `feat: add Phase 6G-G18H protected web delivery`.
+Tree: `63c315196b7ee9e5f169f7937b5a2d9ad1625b43`.
+Sole parent / B: `1d983d420ddbbb69d4f17d3ce7739da33980134b`.
+Exactly 25 material paths: 7 added/18 modified, +2446/-55, all 100644;
+neither status document is in M. The initial 20-path scope gained five measured
+test-budget files; the user additionally approved the AGENTS rerun rule.
+
+The formal Web factory is
+`game_market_intel.api.protected_web_app:create_protected_web_app`.
+Only `GMI_WEB_BUNDLE_ROOT` extends the original 22-field BFF configuration.
+It admits the protected build's profile, finite paths, dependency closure and
+exact bytes/hashes before entering the unchanged BFF lifespan/resource owner.
+Disabled remains zero business/static routes. Enabled retains 25 business
+operations plus public GET/HEAD root, icon and admitted asset patterns: six
+additional method/pattern combinations. Local report-only16/16 and legacy30/30
+remain. Actual hosted/provider/production admission is separate.
+
+Setup/dependencies, local/protected builds, final typecheck, Ruff406/mypy380,
+327 focused composition tests and backend clean/hostile6647 each passed.
+The first frontend full run completed with 1070 passes/five waiting timeouts.
+Only seven local waiting budgets in five cases changed; the final five-case
+rerun passed. Additional full run: NOT RERUN - local-wait-budget exception.
+The original exit1 is preserved, not labeled a full pass. AGENTS records the
+user-approved evidence/unchanged-scope conditions; assertions, fixtures,
+production and global worker/runner contracts are preserved.
+
+Canonical offline CLI passed7 paths/8 outputs/0 provider calls. Actual PG18.6
+passed configured30/Web31, synthetic source/model154/58 per stage, no mandatory
+skips and complete lifecycle/security/cleanup. The resumed canonical run built
+the fresh native database; counts are not additive product-completion metrics.
+Real Chrome passed trusted formal root/assets and original signup callback,
+generation/save/first lazy history/reopen, user extension Send and settlement,
+foreground same-session continuity, real menu200%/keyboard/reflow, exact host
+Known Folder baseline/new downloads and rotation/logout/reload anonymity.
+
+The first native window's missing Send/zoom/download evidence and cleanup failure
+remain recorded. Restricted-user Known Folder and certificate absence observations
+were excluded after actual host-user checks corrected the context. Four current
+synthetic downloaded files were byte/hash verified and retained; native Save As
+was not claimed. All task services/PG resources/tabs and temporary private keys
+were removed. User-confirmed deletion and fresh host-user provider/registry reads
+proved both exact roots absent; the cleanup launcher and listeners were gone.
+Ignored builds/caches, external CLI output and the user-loaded acceptance harness
+remain. Earlier-window downloads were not searched in the actual host folder.
+
+After first push, fresh task FETCH_HEAD, shared main/origin/main, direct remote
+and GitHub matched M SHA/title/tree/sole parent. All25 GitHub/native material
+blobs/modes and task/primary raw bytes/SHA256 matched; both trees were clean and
+0/0. One restricted-user primary-Git read failed the ownership check; the same
+read passed in the supported host-user context. The failure is excluded, with
+no safe.directory, proxy, Git, Windows or Environment configuration change.
+This read-only recovery implied no live-source/provider permission.
+
+The local feature remains at M. This two-file S is prepared on detached task
+HEAD after completed first readback and does not predict its own identity or
+second push. No PR, remote feature, tag or Release action occurred; current
+v0.9 Git objects were read unchanged, while fresh Release metadata was not read.
+Only A/E's same-origin Web-delivery portion advances. G17AH's sole34-row
+authority, all A-I/DA1-6/Minimum/Preferred and remaining Release gates persist.
+G17AG final full regression remains OMITTED BY USER - NOT PASSED.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## Phase 6G-G18G - Configured Protected BFF Application Entry and Owned Resource Composition
+
+2026-09-12 historical checkpoint. The bounded implementation was delivered by M
+and its completed first main-only push/readback. [Contract, 18-path manifest,
+configuration, source bindings, verification/failures and retained boundaries](docs/phase_6g_g18g_configured_bff_entry.md).
+At that checkpoint, the next boundary was independent G18G closure/readiness;
+G18H and actual-provider/production work were not yet authorized. The supplied
+bounded G18G closure and later G18H approval/delivery are recorded above.
 
 M: **eb1fb77fc6a89965faedfb4f920abb4b7ee02646**.
 Title: `feat: add Phase 6G-G18G configured protected BFF entry`.
