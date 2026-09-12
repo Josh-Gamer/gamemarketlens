@@ -10,6 +10,69 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G18I - Portfolio-First Scope Rebaseline and Minimal Free-Tier Deployment Preparation
+
+2026-09-13. **Prepared, not deployed.** The bounded repository implementation
+is delivered by M and its completed first main-only push/read-back.
+[Single scope, compatibility, implementation and deployment guide](docs/phase_6g_g18i_portfolio_free_deploy.md).
+The current launch goal is a noncommercial personal portfolio demo for the author
+and a few controlled reviewers. Commercial Model H minimums are not universal
+demo prerequisites; adopted security, owner isolation and existing-data duties
+remain. The author configures service credentials in the hosting platform;
+reviewers do not supply API keys. This does not authorize actual cloud setup.
+
+M: **9e5856d87c2b842a53d002ca5287b228a6f86c7e**.
+Title: `feat: prepare free-tier portfolio deployment`.
+Tree: `b7872ee66a91c3e6c1a07066d134e53ce81a2442`.
+Sole parent / B: `5febdce0e0179b93598de7e823b0409aada0dcf6`.
+Exactly ten material paths: four added/six modified, +1041/-39, all100644.
+Neither status document is in M. No historical phase body was rewritten.
+
+One Render Free native service reuses the G18H protected bundle/factory and
+original G18G resource lifespan. Default remains zero routes; configured mode
+retains 25 protected registrations plus the six static method/pattern combinations,
+with all twelve source/research/continuation operations blocked by the new
+launcher before dispatch. Strict default-host ingress changes only ASGI scheme;
+Forwarded headers are not trusted. Direct Neon verify-full/CA is required.
+No database parser/pool/schema changes: current head remains g17aj0013.
+Local16/16, explicit legacy30/30 and existing source/provider boundaries remain.
+
+Final required offline evidence: Ruff408, full mypy382, focused410, clean backend
+6701 and hostile-synthetic backend6701 passed. Both full runs use the final
+verified external temp boundary and offline guards. Frontend profile/bundle45,
+TypeScript/protected build and original six-file/733795-byte bundle admission
+passed; native disabled startup/404 and incomplete-auth0 fixed-error exit passed.
+Initial assertion/type/format and execution-surface failures are recorded in the
+guide and excluded where appropriate, without weakened assertions or timeout
+changes. Full frontend, CLI/extension/exclusive-PG/native Chrome matrices and
+Linux/actual Render/Neon/Auth0/provider acceptance were not run for this slice.
+G18H's 1070 passes/five wait failures and focused five passes/full NOT RERUN remain
+historical; they are not a new full pass. Ignored build/cache and external
+synthetic test/log artifacts are retained; no temporary service remains.
+
+After first push, fresh task FETCH_HEAD, shared main/origin/main, direct remote
+and GitHub matched M SHA/title/tree/sole parent. All ten GitHub/native material
+blobs/modes and task/primary raw bytes/SHA256 matched; both trees were clean0/0.
+Native remote reads used the supported host execution path after the excluded
+initial restricted HTTPS failure, with no proxy override or persistent repository,
+Git, Windows, Clash, DNS or Environment change and no provider permission.
+No deployment signal was observed in available GitHub/native configuration reads;
+the connector could not exhaustively inspect administrator-only external hooks.
+
+The local feature remains at M. This detached two-file S records completed first
+read-back and does not predict its own identity or second push. Delivery is the
+direct fast-forward B→M→S path with only main pushed; no PR, remote feature, tag,
+Release, cloud creation, secret access, mail or real source/model call occurred.
+Stop at independent G18I preparation review and a separate explicit free-resource/
+deployment authorization. Keep research closed until durable fee admission is
+separately implemented and authorized. Actual free-tenant enrollment, TLS ingress,
+512 MB/cold-start behavior, Neon privileges and basic data recovery/deletion need
+cloud evidence before the corresponding reviewer use.
+
+Earlier phase sections below preserve their original checkpoint and stop scope;
+their former commercial prerequisites and G18I exclusions do not override this
+new explicitly approved preparation.
+
 ## Phase 6G-G18H - Same-Origin Protected Web Delivery and Build-Artifact Binding
 
 2026-09-13. The bounded implementation is delivered by M and its completed first

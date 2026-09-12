@@ -29,6 +29,46 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G18I - Portfolio-First Scope Rebaseline and Minimal Free-Tier Deployment Preparation
+
+2026-09-13. [Single implementation/scope/free-deployment guide](../phase_6g_g18i_portfolio_free_deploy.md);
+[current operational record](../../PROJECT_HANDOFF.md#phase-6g-g18i---portfolio-first-scope-rebaseline-and-minimal-free-tier-deployment-preparation).
+Status: **prepared, not deployed**. Personal controlled-demo scope supersedes
+universal commercial launch prerequisites while preserving adopted security,
+owner isolation, data duties and original historical evidence.
+
+M **9e5856d87c2b842a53d002ca5287b228a6f86c7e**, title
+`feat: prepare free-tier portfolio deployment`, tree
+`b7872ee66a91c3e6c1a07066d134e53ce81a2442`, sole parent/B
+`5febdce0e0179b93598de7e823b0409aada0dcf6`: ten material paths,
+four added/six modified, +1041/-39, all100644, excluding both status files.
+The first main-only push and fresh native/direct/GitHub commit/tree/parent,
+all ten material blobs/modes and task/primary raw bytes/SHA256 passed; both
+worktrees were clean0/0. Feature stays M; this detached two-file S records
+completed first read-back, not its own future identity or second push.
+
+The minimal Render Free recipe and launcher reuse protected Web delivery and
+original resource ownership, require strict default-host ingress/direct Neon TLS,
+and close all twelve research/continuation operations pending durable fee controls.
+The author owns server credentials; reviewers supply no API keys. Schema remains
+g17aj0013; local16/16, legacy30/30 and existing provider contracts are unchanged.
+
+Ruff408/mypy382, focused410, clean6701/hostile6701, frontend profile/bundle45,
+protected build and six-file/733795-byte admission, plus disabled native startup
+and closed configuration failure passed. Required final Python gates used the
+verified external temp boundary. Initial corrected/excluded failures and warnings
+are retained in the guide. Full frontend/CLI/extension/PG/native-browser matrices
+and actual Linux/Render/Neon/Auth0/provider gates were NOT RUN. Historical G18H
+full1070/five wait failures, focused five passes and full NOT RERUN stay unchanged.
+Ignored build/cache and external synthetic artifacts remain; temporary service
+was stopped. Native HTTPS recovery used only the supported execution context,
+without proxy/configuration persistence or provider authority.
+
+No reference-repository write, external resource, secret, email, live source/model,
+PR, remote feature, tag or Release action occurred. Actual cloud setup, enrollment,
+free-tier capacity, data disposal/recovery and fee admission require their later
+explicit approval/verification. Stop at independent preparation review.
+
 ## Phase 6G-G18H - Same-Origin Protected Web Delivery and Build-Artifact Binding
 
 2026-09-13. [Implemented contract, 25-path scope, source/build bindings,
