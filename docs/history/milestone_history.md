@@ -29,6 +29,56 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G18G - Configured Protected BFF Application Entry and Owned Resource Composition
+
+2026-09-12. [Implemented contract, 18-path scope, configuration, source bindings,
+acceptance/failures and retained A-I/DA duties](../phase_6g_g18g_configured_bff_entry.md);
+[current operational record](../../PROJECT_HANDOFF.md#phase-6g-g18g---configured-protected-bff-application-entry-and-owned-resource-composition).
+
+Material M **eb1fb77fc6a89965faedfb4f920abb4b7ee02646**, title
+`feat: add Phase 6G-G18G configured protected BFF entry`, tree
+`c4756669955d9efae2874ed38f3e4f8a4074df5f`, sole parent/B
+`52b94a34390ab57329046cd80edb204f0258bec9`: 18 paths, 9 added/9 modified,
++3346/-40, all100644, excluding both status documents. First main-only push and
+fresh native/direct/GitHub identity, all18 material blobs/modes, task/primary
+raw bytes/SHA256, clean trees and0/0 readback passed. The local feature stays
+at M; this two-file S does not predict its own identity or second push.
+
+The new formal Uvicorn factory loads22 explicit bounded fields, preserves five
+typed keyrings, admits and owns three PG Engine/Session families and composes
+the existing auth/history/direct/continuation builders through the existing
+lifespan/drain contract. Disabled0/enabled25, original0/6,0/9,0/13,0/19,0/25,
+default local16/16 and explicit legacy30/30 remain. Restart preserves externally
+retained keys/PG sessions while lost in-memory intents fail closed.
+
+Final backend clean/hostile each passed6528, affected selection2440,
+Ruff402/full mypy376, new focused/Uvicorn tests and canonical offline CLI
+seven paths/eight outputs/zero provider calls passed. Actual task PostgreSQL18.6
+canonical gates and cleanup passed, exit0/skips0, unchanged13 revisions/8 tables/
+107 columns/36 indexes/32 policies/14 functions. The actual configured
+seven-family stage passed30 with synthetic source/model154/58; historical stages
+retain separate counts. Two owners/multiple sessions, five capture outcomes,
+latest-five/v1-v2/canonical bytes/cross-owner/restart boundaries were exercised.
+
+Fixture/type/format and PG observer/collation/owner/close repairs, initial CLI
+GUID-precondition failure and the documentation C1 regex mistake remain recorded.
+No test retry, timeout or assertion was weakened. Initial restricted execution
+incidents were excluded; supported native execution and fresh authority readback
+succeeded without persistent environment/proxy/security changes. Task containers,
+children and the exact temporary test/cache/synthetic-output tree were removed.
+v0.9 annotated/peeled objects and Release370723421 metadata/body/latest/zero
+assets were freshly read back unchanged. No PR, remote feature, tag or Release
+action occurred.
+
+Frontend/extension/browser/native-download/TLS gates were NOT RERUN. Actual
+Auth0/Resend/6a/6b/W8, live providers, hosting/restore, human Gate2 and production
+were not executed. Only E's configuration/composition/lifetime portion advances;
+G17AH sole34-row/DA authority, A-I, Minimum/Preferred and Gates1-6 remain.
+G17AG full regression stays OMITTED BY USER - NOT PASSED. Delivery stops at
+independent G18G closure/readiness; no successor implementation starts.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
 ## Phase 6G-G18F.2 - Initial Browser Handoff Submission Settlement and Session-Gate Styling Correction
 
 2026-09-12. [Implemented contract, exact scope, source bindings and acceptance

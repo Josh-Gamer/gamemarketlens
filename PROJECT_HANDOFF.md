@@ -10,13 +10,104 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G18G - Configured Protected BFF Application Entry and Owned Resource Composition
+
+2026-09-12. The bounded implementation is delivered by M and its completed first
+main-only push/readback. [Contract, 18-path manifest, complete configuration,
+source bindings, verification/failures and retained boundaries](docs/phase_6g_g18g_configured_bff_entry.md).
+Stop next at independent G18G closure/readiness review. No G18H, actual-provider
+configuration, AuthDB-4, migration, sources, hosting or production activation
+is authorized by this delivery.
+
+M: **eb1fb77fc6a89965faedfb4f920abb4b7ee02646**.
+Title: `feat: add Phase 6G-G18G configured protected BFF entry`.
+Tree: `c4756669955d9efae2874ed38f3e4f8a4074df5f`.
+Sole parent / B: `52b94a34390ab57329046cd80edb204f0258bec9`.
+Exactly 18 material paths: 9 added/9 modified, +3346/-40, all 100644;
+neither status document is in M. The initial 16-path manifest gained only two
+necessary current-state documentation corrections, announced before editing.
+
+The formal installed-Uvicorn factory is
+`game_market_intel.api.protected_app:create_protected_app`. Its finite 22-key
+namespace uses explicit inputs and five existing typed keyring contracts;
+disabled/missing mode acquires no resources and exposes zero BFF routes.
+Complete enabled configuration owns three authenticated/pre-auth/auth PG
+Engine/Session families, read-only admission, existing history/auth/direct/
+continuation builders and quiesce/drain/close. It retains exactly 25 protected
+routes, original 0/6,0/9,0/13,0/19,0/25 factories, default local16/16 and
+explicit legacy30/30. No runtime migration, operator fallback or anonymous mount
+is added. One-worker/lifespan/no-reload/no-access-log/no-proxy-trust is the
+validated process scope; actual HTTPS/same-origin React hosting remains separate.
+
+Worktree Setup/editable/dependency identity passed. Final clean and hostile
+backend suites each passed 6528, with one existing Starlette/AnyIO warning;
+affected BFF/auth/history selection passed 2440. New config/resource/entry tests,
+installed-Uvicorn children, Ruff402 and full mypy376 passed. Canonical offline
+CLI passed seven paths/eight outputs/zero provider calls with active guards.
+Final canonical PostgreSQL18.6 exited0, mandatory skips0, at unchanged
+g17aj0013: 13 revisions/8 tables/107 columns/36 indexes/32 policies/14 functions.
+All foundation/security/upgrade-downgrade-reupgrade and cleanup gates passed.
+
+The actual configured entry reused the seven-family matrix through real
+signup/callback/session, aggregate search, publication/history/exact artifacts,
+regeneration/continuation and delete/shutdown, with two owners/multiple sessions.
+Its separate stage passed30, synthetic source/model calls154/58; historical
+session/auth/history/direct/continuation remained15/20/29/25/27, with historical
+direct24/22 and continuation58/58 source/model calls. Latest-five, v1/v2, five
+capture outcomes, canonical bytes/hashes, cross-owner denial and restart
+key continuity/lost-intent failure were retained. These counts are not additive
+product completion metrics.
+
+Development fixture/type/format failures and PG observer/collation/function-owner/
+per-instance-close repairs remain recorded. The first CLI invocation lacked a
+GUID in its output-root basename and failed before child execution; the corrected
+canonical invocation passed without changing the verifier. A documentation audit
+regex initially omitted digit-bearing C1; its correction proved all22 fields.
+No required failure remains unresolved and no assertion/retry/timeout was weakened.
+
+Frontend/extension builds and tests, extension Send, real Chrome200%, native
+downloads/Save As and browser TLS trust are NOT RERUN. Actual Auth0/Resend/6a/6b/
+W8, live sources/model, production restore and human Gate2 were not executed.
+All task PG containers and controlled launcher children closed; task-process and
+container inventory was empty. The exact task temporary tree, including test
+caches and eight synthetic CLI outputs, was removed after safe path/link checks.
+No user/browser/private-proof data, certificate or real credential was acquired.
+
+After first push, fresh native task FETCH_HEAD, shared main/origin/main, direct
+remote and GitHub matched M SHA/title/tree/sole parent. All18 GitHub material
+blobs/modes matched native Git; task/primary raw bytes and SHA256 matched M,
+and both worktrees were clean and0/0. Protected infrastructure remains
+`da480614d66255311f5b31f908c68d699f9db336`. v0.9 annotated/peeled objects and
+Release370723421 title/body/draft=false/prerelease=false/latest/zero assets
+were freshly revalidated unchanged. The local feature remains at M.
+This two-file S is prepared on detached task HEAD after that readback and does
+not predict its own identity or second push. No PR, remote feature push, tag
+or Release action occurred.
+
+Initial restricted HTTPS Git/process reads were excluded environment incidents;
+authorized native execution succeeded with generic/Git-specific/SSH proxy
+signals unset and no matching persistent Git proxy configuration. No proxy
+override or Windows/Git/repository/Clash/DNS/Environment persistence occurred;
+native/direct/GitHub authority checks were repeated. This implied no provider
+or live-source permission.
+
+Only E's loader/factory/resource-lifetime portion advances. A-I, DA1-6, G17AH's
+sole34-row authority, Minimum/Preferred and Gates1-6 retain their responsibilities.
+Actual config/auth, lifecycle, migration/account export-delete, accepted sources,
+hosting/recovery/support and production remain separate. G17AG final full
+regression remains OMITTED BY USER - NOT PASSED. Historical estimates are not
+a recalculated remaining countdown.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
 ## Phase 6G-G18F.2 - Initial Browser Handoff Submission Settlement and Session-Gate Styling Correction
 
-2026-09-12. The bounded correction is delivered by M and its completed first
-main-only push/readback. [Contract, 12-path manifest, exact source bindings,
+2026-09-12 historical checkpoint. The bounded correction was delivered by M
+and its completed first main-only push/readback. [Contract, 12-path manifest, exact source bindings,
 verification, failures and retained A-I boundaries](docs/phase_6g_g18f_2_handoff_settlement.md).
-Stop next at independent G18F.2 closure/readiness review; no G18G implementation
-or actual-provider/production activation is authorized.
+At that checkpoint, the next boundary was independent G18F.2 closure/readiness;
+G18G implementation and actual-provider/production activation were not authorized.
+The supplied bounded G18F.2 closure and later G18G approval are recorded above.
 
 M: **cbfb8849e50437b94eec7111e0b6098162fcd26e**.
 Title: `fix: separate browser submission settlement from pairing expiry`.
