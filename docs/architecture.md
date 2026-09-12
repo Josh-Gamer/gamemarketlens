@@ -2,6 +2,15 @@
 
 ## System overview
 
+[G18I](phase_6g_g18i_portfolio_free_deploy.md) selects a noncommercial controlled
+portfolio demo as the current launch goal. Its prepared Render Free module wraps
+the G18H Web factory once, preserves its lifespan and finite public bundle, uses
+strict default-host TLS ingress and direct Neon TLS, and blocks paid/source work.
+It adds no database schema, distributed registry or alternate authentication.
+Actual hosting is not yet accepted; subsequent phase descriptions retain their
+original bounds. Commercial Model H requirements are no longer universal demo
+prerequisites; adopted security and existing-data responsibilities remain.
+
 Game Market Intelligence Agent is a Python modular monolith with three direct
 delivery surfaces over shared application, ingestion, analysis, validation,
 report, and export boundaries:

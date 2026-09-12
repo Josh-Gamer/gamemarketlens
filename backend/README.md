@@ -169,6 +169,19 @@ handlers over production root/assets. The original native mode remains separate.
 Temporary TLS trust and user extension Send/Chrome menu 200% still need actual
 task qualification; a PG result alone is not browser or production acceptance.
 
+## Render Free portfolio preparation
+
+[G18I](../docs/phase_6g_g18i_portfolio_free_deploy.md) adds the separate module
+`python -m game_market_intel.api.render_entry` and repository-root `render.yaml`.
+It reuses this Web factory and original lifespan, binds `0.0.0.0:$PORT` with one
+worker, and defaults to disabled/zero routes. Its enabled topology is restricted
+to the default Render Free HTTPS ingress and direct Neon connections with
+`verify-full` plus the Debian CA bundle. It never trusts Forwarded headers.
+All twelve research/continuation operations remain unavailable in this launcher;
+there is no generation-enabling environment switch. Cloud creation, real secrets,
+provider calls and actual TLS/role/memory acceptance remain separately authorized.
+The guide owns setup, shutdown, data handling and cost boundaries.
+
 ## Existing PostgreSQL foundation and local configuration
 
 The default local runtime still requires no PostgreSQL. Its optional backend-only

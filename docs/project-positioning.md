@@ -11,24 +11,26 @@ Recent reports, with 16 backend operations and 16 health capabilities. The expli
 local legacy workbench retains Custom/Manual/decisions/Project Records at 30/30
 for engineering compatibility, outside hosted v1.0 and its launch prerequisites.
 
-**Selected revised-v1.0 target:** **Bounded Hosted Research Workspace v1.0** under
-**Model H — Privately Hosted Individual-Account v1.0**. It is a privately hosted
-React + FastAPI product with public verified-email self-registration into private
-owner-isolated individual workspaces. Auth0 Customer Identity Cloud is the
-selected managed email/password OIDC provider; the FastAPI BFF owns server-side
-opaque sessions, and PostgreSQL is selected primary persistence. The explicit
-G18A-F protected BFF/React implementation has bounded acceptance, and
-[G18G](phase_6g_g18g_configured_bff_entry.md) adds its configured backend entry
-and owned resource composition. Actual hosted deployment, secret delivery and
-Auth0/Resend acceptance remain target work. The default demonstrated workflow
-above remains local. Repository visibility is a separate Gate-4 decision.
+**Current launch goal:** a noncommercial personal portfolio demo for the author
+and a few controlled reviewers, under
+[G18I](phase_6g_g18i_portfolio_free_deploy.md). Render Free + Neon Free preparation
+reuses React, FastAPI, owner-isolated PostgreSQL and the existing Auth0/BFF
+identity boundary. Controlled pre-created accounts replace public self-registration
+as the selected initial access policy. The prepared launcher keeps source/model
+work closed pending explicit cost-control authorization. Status is **prepared,
+not deployed**: real cloud, free-tenant identity, memory, ingress and basic data
+handling still need acceptance. Sleep, cold starts, low concurrency and lost
+in-memory intents are disclosed limits. The demonstrated default above remains
+local; repository visibility remains a separate decision.
 
-OpenCritic, IsThereAnyDeal, and Gamalytic are conditional selected-source targets.
-They require separate provider-method, commercial-use, attribution, retention,
-runtime, and live-acceptance gates; none is implemented.
-[G17AK](phase_6g_g17ak_v1_report_only_cutover.md) owns the contracted report-only
-product scope; G15 retains applicable tiers, and G17AH retains security and release
-acceptance. Project-only PG/migration is not scheduled. No restoration in v1.1 is
+OpenCritic, IsThereAnyDeal and Gamalytic remain conditional future targets,
+not controlled-demo prerequisites; none is implemented. Commercial Model H public
+registration/mail operations, complete lifecycle/operator automation, advanced
+recovery/HA and original commercial Release gates require later reassessment.
+[G17AK](phase_6g_g17ak_v1_report_only_cutover.md) retains report-only workflow
+scope; adopted G17AH security and existing data/custody responsibilities remain.
+The G18I compact mapping takes precedence over historical commercial minimums.
+Project-only PG/migration is not scheduled. No restoration in v1.1 is
 promised; new user-need validation and approval would be required. G16H is its subordinate managed-OIDC/public-registration
 architecture authority and remains planning only. G13 remains closed historical
 planning authority.

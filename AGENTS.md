@@ -51,7 +51,16 @@ acceptance does not close actual hosted/provider or production readiness.
 The bounded [G18H Web entry](docs/phase_6g_g18h_protected_web_delivery.md)
 binds a protected build to finite public static delivery on that same BFF app.
 Its build/offline/PG/native evidence and delivery gates are recorded separately.
-All A-I, DA1-6, source/lifecycle/migration/recovery and production gates remain unchanged.
+The current launch scope is [G18I — Portfolio-First Scope Rebaseline and Minimal
+Free-Tier Deployment Preparation](docs/phase_6g_g18i_portfolio_free_deploy.md): a
+noncommercial personal portfolio demo for the author and a few controlled reviewers.
+G18I supersedes commercial Model H prerequisites for this demo; it does not mark
+them passed. G17AK workflow scope and adopted security/data contracts remain.
+The compact G18I mapping governs which A-I/34-row/DA obligations apply now;
+public registration/mail operations, full lifecycle/operator automation, advanced
+recovery/HA, new sources and commercial Release gates await separate approval.
+Historical failures, unrun gates, existing data duties and retention are unchanged.
+Render Free + Neon Free preparation is not cloud deployment authority.
 
 ### Browser surfaces for Windows interactions
 

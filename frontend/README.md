@@ -62,6 +62,16 @@ at the complete protected output. It rejects local, incomplete, mixed or changed
 bytes; replacing disk files affects only a subsequent successful application
 startup. These hashes establish build consistency, not a supply-chain signature.
 
+### Portfolio deployment build
+
+[G18I](../docs/phase_6g_g18i_portfolio_free_deploy.md) uses one repository-root
+Render build: install backend production dependencies, run frontend `npm ci`,
+then build with `VITE_GMI_APP_PROFILE=protected` and empty `VITE_GMI_API_BASE`.
+The backend serves the complete validated output on the same HTTPS origin.
+No frontend credential, second static service or runtime npm build is added.
+The Render preparation launcher keeps research calls closed until later explicit
+cost-control approval; the shared React workflow itself is unchanged.
+
 ## Account and report behavior
 
 The session boundary distinguishes checking, anonymous, authenticated and

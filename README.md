@@ -6,9 +6,10 @@
 > evidence-backed profile, inspect claim → fact → source traceability, download
 > the current response, and explicitly reopen or regenerate eligible saved work.
 
-Game Market Intelligence Agent is a local, portfolio-grade workflow for game
-publishing and market analysis. It is not a generic chatbot, crawler, broad
-connector platform, or statistically representative research product.
+Game Market Intelligence Agent is a noncommercial personal portfolio project for
+game publishing and market analysis. The working default remains local; the
+current launch goal is an online demo for the author and a few controlled
+reviewers. It makes no commercial availability or representative-market claim.
 
 The default product has one bounded selected-game report workflow. Search once
 across IGDB/Wikidata, explicitly select a match, and generate the supported
@@ -29,10 +30,12 @@ obligations remain; this cutover deletes or migrates no old data.
 
 ## Product scope and operating-model authority
 
-[G17AK](docs/phase_6g_g17ak_v1_report_only_cutover.md) owns the current report-only
-product scope and default-entry cutover. G17AH retains release-critical security
-and Auth0 acceptance; G15 tiers and G16A report/account data authority remain
-applicable within that contracted scope. Hosted target: sign in to a private
+[G18I](docs/phase_6g_g18i_portfolio_free_deploy.md) owns the current personal-demo
+launch scope and minimal Render Free + Neon Free preparation. This supersedes
+commercial launch prerequisites for this demo without marking them passed.
+[G17AK](docs/phase_6g_g17ak_v1_report_only_cutover.md) retains report-only workflow
+scope; adopted G17AH security and G16A data/custody obligations remain applicable.
+Hosted target: sign in to a private
 account, select one game, generate a bounded evidence-backed report, inspect its
 evidence, then reopen, download, delete or regenerate the exact saved scope.
 
@@ -52,21 +55,22 @@ evidence, then reopen, download, delete or regenerate the exact saved scope.
   Web factory that admits an explicit protected build and serves its public shell
   and finite assets alongside those 25 business operations. Its acceptance and
   delivery remain bounded by the phase record.
-- **Selected revised-v1.0 target:** **Bounded Hosted Research Workspace v1.0**
-  under **Model H — Privately Hosted Individual-Account v1.0**: a privately
-  hosted React + FastAPI product with public verified-email self-registration
-  into private owner-isolated individual workspaces. Auth0 Customer Identity
-  Cloud is the selected managed email/password OIDC provider; the BFF owns opaque
-  application sessions and PostgreSQL persistence. Actual deployment, Auth0/Resend
-  acceptance, secret custody and actual TLS/proxy/hosting admission remain outstanding.
-  Repository visibility remains a separate Gate-4 decision.
-- **Conditional selected-source targets:** OpenCritic, IsThereAnyDeal, and
-  Gamalytic are selected for provider-specific evaluation and implementation
-  before v1.0. Inclusion remains conditional on separate method, commercial-use,
-  attribution, retention, runtime, and live-acceptance gates.
+- **Current launch preparation:** one same-origin Render Free service, Neon Free
+  PostgreSQL and controlled pre-created Auth0 Free database accounts. The new
+  launcher defaults to zero routes; even after explicit auth configuration it
+  blocks source search/generation/continuation pending separate cost controls.
+  See the [single deployment guide](docs/phase_6g_g18i_portfolio_free_deploy.md).
+  Status: **prepared, not deployed**; actual cloud, TLS/proxy, role, identity,
+  memory and data-handling acceptance remain outstanding. Cold starts, low
+  concurrency and restart-lost temporary intents are declared demo limits.
+- **Later public/commercial work:** Model H public registration, custom mail,
+  full lifecycle/operator automation, advanced recovery/HA and commercial gates
+  require fresh scope and acceptance. OpenCritic, IsThereAnyDeal and Gamalytic
+  remain conditional future work, not prerequisites for the controlled demo.
+  No new source or ProjectPG work is scheduled; repository visibility is separate.
 
 The following phase summaries describe their original checkpoints; later
-G18A-H implementation and the current entry distinctions above take precedence
+G18A-I implementation and the current entry distinctions above take precedence
 over historical statements that authentication or PG composition was absent.
 The canonical operating-model decision and revised gates are recorded in
 [Phase 6G-G15](docs/phase_6g_g15_v1_0_operating_model_authentication_postgresql_and_selected_source_portfolio_rebaseline.md).
