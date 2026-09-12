@@ -29,6 +29,39 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G18F.2 - Initial Browser Handoff Submission Settlement and Session-Gate Styling Correction
+
+2026-09-12. [Implemented contract, exact scope, source bindings and acceptance
+record](../phase_6g_g18f_2_handoff_settlement.md);
+[current operational record](../../PROJECT_HANDOFF.md#phase-6g-g18f2---initial-browser-handoff-submission-settlement-and-session-gate-styling-correction).
+
+Material M **cbfb8849e50437b94eec7111e0b6098162fcd26e**, title
+`fix: separate browser submission settlement from pairing expiry`, tree
+`5432024561462a7c553a0cb9f062d174d90bd98c`, sole parent/B
+`3f2908ec0b044b7b479a3ec3dd698c3ed83a49eb`: 12 paths, 2 added/10 modified,
++741/-19, all 100644, excluding both status documents. First main-only push and
+fresh native/direct/GitHub identity, 12 material blobs/modes, task/primary raw
+blobs and SHA256, clean worktrees and 0/0 readback passed. Local feature stays
+at M; this two-file status record does not predict its own SHA or second push.
+
+Actual B expiry RED and both regeneration queued-callback REDs drove the
+consumed guard, marker clearing and retained scope abort. Session-gate hiding
+now belongs to its existing CSS Module. Backend/security/TTL/report contracts
+remain unchanged. Final frontend 62 files/1046 tests, typecheck/builds, full
+mypy, extension 83 tests and bounded backend 81 tests passed after the preserved
+failed runs and measured cost-first correction. Required real HTTPS/BFF/task-PG
+Send/settlement/rotation/CSS/200%/disk-artifact acceptance passed; a truncated
+native hard-check observation was excluded and replaced. PostgreSQL 18.6
+canonical final gates and cleanup passed, exit 0, mandatory skips 0.
+The single authorized TLS trust and leaf private key were precisely removed;
+task processes/container/tabs were closed. Public records and verified synthetic
+downloads remain. Natural full-TTL native, Save As and unchanged broader suites
+were not claimed as rerun. All A-I/DA and independent G18F.2 closure/readiness
+responsibilities remain; no successor implementation, PR, feature push, tag or
+Release occurred.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
 ## Phase 6G-G18F.1 - Non-Destructive Foreground Session Revalidation and Report Continuity
 
 2026-09-12. [Implemented contract, 25-path manifest, source bindings, acceptance

@@ -10,6 +10,63 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G18F.2 - Initial Browser Handoff Submission Settlement and Session-Gate Styling Correction
+
+2026-09-12. The bounded correction is delivered by M and its completed first
+main-only push/readback. [Contract, 12-path manifest, exact source bindings,
+verification, failures and retained A-I boundaries](docs/phase_6g_g18f_2_handoff_settlement.md).
+Stop next at independent G18F.2 closure/readiness review; no G18G implementation
+or actual-provider/production activation is authorized.
+
+M: **cbfb8849e50437b94eec7111e0b6098162fcd26e**.
+Title: `fix: separate browser submission settlement from pairing expiry`.
+Tree: `5432024561462a7c553a0cb9f062d174d90bd98c`.
+Sole parent / B: `3f2908ec0b044b7b479a3ec3dd698c3ed83a49eb`.
+Exactly 12 material paths: 2 added/10 modified, +741/-19, all 100644;
+neither status document is in M.
+
+The B regression dispatched one valid initial submit, then pairing expiry
+aborted it, showed Expired and dropped the later result. Consumption now closes
+replay, clears the marker and guards queued expiry; original deadline, scope,
+hard invalidation and server authorization still govern settlement. A separately
+reproduced queued regeneration race justified one identical consumed guard.
+Session-gate hiding moved to its CSS Module with hidden/inert/key unchanged.
+Backend, extension, formats, security owners, TTLs, dependencies and Environment
+remain unchanged.
+
+Final frontend 62 files/1046 tests, typecheck, local/protected builds, full
+backend mypy src/tests, extension 83 tests/typecheck/acceptance build and bounded
+backend 81 tests/Ruff passed. First full frontend run failed one measured timeout;
+cost-first query reduction and one local 7500 ms budget preceded the passing
+full rerun. Earlier RED/type/timer-fixture failures remain recorded.
+Real HTTPS/BFF/task-PG acceptance passed: original Prepare/foreground/Send,
+zero consumed marker, pending same-session confirmation without duplicate POST,
+saved/reopened report, real rotation canceling the old pending request,
+computed CSS/focus/dialog behavior, actual Chrome-menu 200%, and exact protected
+Markdown 21482/JSON 53712 disk bytes and hashes. An unrecorded second Send was
+excluded from hard-invalidation evidence; a continuous-window replacement passed.
+Canonical PostgreSQL 18.6 completed all gates and cleanup, exit 0, skips 0.
+Natural 600-second expiry native and Save As were NOT RUN; backend full pytest
+and extension production-package build were NOT RERUN.
+
+The one approved temporary root trust was removed by exact thumbprint; leaf
+private key absence, root key never persisted, zero task processes/containers,
+released ports and closed task tabs were verified. Public verification records
+and the two verified synthetic downloads are retained.
+
+After first push, fresh native task FETCH_HEAD, shared main/origin/main, direct
+remote and GitHub matched M SHA/title/tree/sole parent. All 12 GitHub material
+blobs/modes matched native Git, all 12 task/primary raw blobs and SHA256 values
+matched M, and both worktrees were clean and 0/0. Protected infrastructure
+remains `da480614d66255311f5b31f908c68d699f9db336`.
+The local feature stays at M. This two-file S is prepared on detached task HEAD
+after that readback and does not predict its own identity or second push.
+No PR, feature push, tag or Release action occurred; v0.9/Release metadata was
+not freshly revalidated in this slice. A-I, DA1-6, G17AK/G17AH, all source/data/
+auth/hosting/recovery/support and final-candidate gates retain their boundaries.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
 ## Phase 6G-G18F.1 - Non-Destructive Foreground Session Revalidation and Report Continuity
 
 2026-09-12. The bounded correction is delivered by M and its completed first
