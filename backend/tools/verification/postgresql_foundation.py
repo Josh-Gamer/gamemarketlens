@@ -405,6 +405,10 @@ class SafeVerificationSummary:
     bff_continuation_cases: int
     bff_continuation_source_calls: int
     bff_continuation_model_calls: int
+    bff_configured_application: Literal["passed"]
+    bff_configured_cases: int
+    bff_configured_source_calls: int
+    bff_configured_model_calls: int
     column_count: Literal[107] = 107
     index_count: Literal[36] = 36
     policy_count: Literal[32] = 32
@@ -526,6 +530,10 @@ class SafeVerificationSummary:
             "bff_continuation_cases": self.bff_continuation_cases,
             "bff_continuation_source_calls": self.bff_continuation_source_calls,
             "bff_continuation_model_calls": self.bff_continuation_model_calls,
+            "bff_configured_application": self.bff_configured_application,
+            "bff_configured_cases": self.bff_configured_cases,
+            "bff_configured_source_calls": self.bff_configured_source_calls,
+            "bff_configured_model_calls": self.bff_configured_model_calls,
             "column_count": self.column_count,
             "index_count": self.index_count,
             "policy_count": self.policy_count,
@@ -17174,14 +17182,17 @@ def _verify_bff_direct_research_http(
     *,
     continuations: bool = False,
     native_g18f: bool = False,
+    configured: bool = False,
 ) -> tuple[int, int, int]:
-    """Reuse bounded synthetic resources for HTTP matrices or explicit G18F UI."""
-    if native_g18f and not continuations:
+    """Reuse the same matrix, optionally through the configured application."""
+    if (native_g18f and not continuations) or (
+        configured and (not continuations or native_g18f)
+    ):
         raise FoundationVerificationError("configuration_rejected")
     import asyncio
     import base64
     from collections.abc import AsyncIterator
-    from contextlib import asynccontextmanager
+    from contextlib import ExitStack, asynccontextmanager
     from threading import get_ident
     from types import TracebackType
     from urllib.parse import parse_qsl, urlencode, urlsplit
@@ -17389,6 +17400,10 @@ def _verify_bff_direct_research_http(
 
     class Provider(httpx.MockTransport):
         def __init__(self) -> None:
+            nonlocal closed
+            # The restart matrix observes each fresh transport's own close latch.
+            closed = False
+            self.was_closed = False
             super().__init__(self.handle)
 
         async def handle(self, request: httpx.Request) -> httpx.Response:
@@ -17475,7 +17490,8 @@ def _verify_bff_direct_research_http(
 
         async def aclose(self) -> None:
             nonlocal closed
-            require(active == 0 and not closed)
+            require(active == 0 and not self.was_closed)
+            self.was_closed = True
             closed = True
             await super().aclose()
 
@@ -17840,6 +17856,11 @@ def _verify_bff_direct_research_http(
             self.calls: list[str] = []
             self.threads: list[int] = []
             self.on_call: Callable[[], None] = lambda: None
+            self.close_count = 0
+
+        def close(self) -> None:
+            require(active == 0)
+            self.close_count += 1
 
         def parse(
             self,
@@ -17893,9 +17914,216 @@ def _verify_bff_direct_research_http(
                 value = {"fact_slots": drafts}
             return Parsed(text_format.model_validate(value))
 
+    configured_inputs: dict[str, str] = {}
+    configured_engines: list[Engine] = []
+    configured_disposals: list[Engine] = []
+
+    def configured_application(
+        sources: SyntheticSources, model: SyntheticModel
+    ) -> tuple[Any, Any]:
+        from unittest.mock import patch
+
+        from game_market_intel.api import bff_application_resources as composition
+        from game_market_intel.api import protected_app
+        from game_market_intel.sources.steam_store_transport import (
+            SteamStoreHttpResponse,
+        )
+        from game_market_intel.sources.wikidata_game_profile import (
+            WikidataGameProfileHttpResponse,
+        )
+
+        class SourceTransport(SyntheticIdentityTransport):
+            async def query_games(
+                self, client_id: str, token: str, query: str, *, timeout_seconds: float
+            ) -> IdentityHttpResponse:
+                if query.startswith("where id ="):
+                    await sources.observe("igdb")
+                    return self.response(igdb_payload())
+                return await super().query_games(
+                    client_id, token, query, timeout_seconds=timeout_seconds
+                )
+
+            async def get_entity(
+                self, qid: str, language: str, *, timeout_seconds: float
+            ) -> WikidataGameProfileHttpResponse:
+                await sources.observe("wikidata")
+                body = json.dumps(wikidata_payload(language)).encode()
+                return WikidataGameProfileHttpResponse(
+                    503 if sources.wikidata_unavailable else 200,
+                    "application/json",
+                    str(len(body)),
+                    False,
+                    body,
+                )
+
+            async def get_linked_item_labels(
+                self, qids: tuple[str, ...], language: str, *, timeout_seconds: float
+            ) -> WikidataGameProfileHttpResponse:
+                raise AssertionError("Synthetic entity has no linked labels.")
+
+            async def fetch_product_page(self, app_id: int) -> SteamStoreHttpResponse:
+                await sources.observe("steam")
+                if sources.age_gate:
+                    return SteamStoreHttpResponse(
+                        302,
+                        "text/html",
+                        "identity",
+                        "0",
+                        b"",
+                        (f"https://store.steampowered.com/agecheck/app/{app_id}/",),
+                    )
+                body = sources.steam_html.encode()
+                return SteamStoreHttpResponse(
+                    200, "text/html; charset=utf-8", "identity", str(len(body)), body
+                )
+
+        def application_engine(url: URL) -> Engine:
+            selected = create_postgresql_engine(url)
+            configured_engines.append(selected)
+            dispose = selected.dispose
+
+            def observed_dispose() -> None:
+                require(active == 0)
+                configured_disposals.append(selected)
+                dispose()
+
+            composition_patches.enter_context(
+                patch.object(selected, "dispose", observed_dispose)
+            )
+            return selected
+
+        if not configured_inputs:
+
+            def rotating() -> str:
+                return json.dumps(
+                    {
+                        "active": {
+                            "key_id": "g18g",
+                            "key": b64(secrets.token_bytes(32)),
+                        },
+                        "retiring": [],
+                    }
+                )
+
+            configured_inputs.update(
+                {
+                    "GMI_BFF_MODE": "auth0",
+                    "GMI_BFF_EXPECTED_ORIGIN": origin,
+                    "GMI_BFF_ISSUER": issuer,
+                    "GMI_BFF_CLIENT_ID": client_id,
+                    "GMI_BFF_CALLBACK_URI": origin + "/api/v1/auth/callback",
+                    "GMI_BFF_CONNECTION_ID": "report-connection",
+                    "GMI_BFF_CONNECTION_NAME": "Synthetic-Database",
+                    "GMI_BFF_C1_CLAIM": claim_name,
+                    "GMI_BFF_OIDC_ORIGINS": json.dumps([issuer]),
+                    "GMI_BFF_LOGIN_CLIENT_SECRET": secret,
+                    "GMI_BFF_SESSION_KEYS": rotating(),
+                    "GMI_BFF_CSRF_KEYS": rotating(),
+                    "GMI_BFF_PKCE_KEYS": rotating(),
+                    "GMI_BFF_TRANSACTION_KEYS": json.dumps(
+                        {
+                            "active": {
+                                "bundle_key_id": "g18g0001",
+                                "handle_key": b64(secrets.token_bytes(32)),
+                                "state_key": b64(secrets.token_bytes(32)),
+                                "nonce_key": b64(secrets.token_bytes(32)),
+                            },
+                            "retiring": [],
+                        }
+                    ),
+                    "GMI_BFF_AUTH_MUTATION_KEYS": json.dumps(
+                        {
+                            "current": {
+                                "key_id": "g18g",
+                                "key": b64(secrets.token_bytes(32)),
+                                "effective_from": (now - timedelta(days=1))
+                                .isoformat()
+                                .replace("+00:00", "Z"),
+                            },
+                            "historical": [],
+                        }
+                    ),
+                    "GMI_BFF_IGDB_CLIENT_ID": "synthetic-client",
+                    "GMI_BFF_IGDB_CLIENT_SECRET": "synthetic-secret",
+                    "GMI_BFF_OPENAI_API_KEY": "synthetic-only",
+                    "GMI_BFF_REPORT_MODEL": "synthetic-model",
+                }
+            )
+            for field, selected in (
+                ("AUTHENTICATED", runtime.authenticated_engine),
+                ("PREAUTH", runtime.pre_auth_engine),
+                ("AUTH", runtime.auth_engine),
+            ):
+                configured_inputs[f"GMI_BFF_{field}_DATABASE_URL"] = (
+                    selected.url.update_query_dict(
+                        {
+                            "sslmode": "disable",
+                            "connect_timeout": "5",
+                        }
+                    ).render_as_string(hide_password=False)
+                )
+            # Reuse the historical observer around actual, newly composed PG UoWs.
+            # No result, owner binding, repository or SQL operation is substituted.
+            composition_patches.enter_context(
+                patch.object(
+                    composition,
+                    "PostgresqlAuthenticatedPersistenceUnitOfWork",
+                    lambda factory, *, owner_user_id: Unit(
+                        PostgresqlAuthenticatedPersistenceUnitOfWork(
+                            factory, owner_user_id=owner_user_id
+                        ),
+                        owner_user_id,
+                    ),
+                )
+            )
+            composition_patches.enter_context(
+                patch.object(
+                    composition,
+                    "PostgresqlPreAuthPersistenceUnitOfWork",
+                    lambda factory: Unit(
+                        PostgresqlPreAuthPersistenceUnitOfWork(factory)
+                    ),
+                )
+            )
+            composition_patches.enter_context(
+                patch.object(
+                    composition,
+                    "PostgresqlAuthPersistenceUnitOfWork",
+                    lambda factory: Unit(PostgresqlAuthPersistenceUnitOfWork(factory)),
+                )
+            )
+
+        factories = composition.BffApplicationFactories(
+            engine=application_engine,
+            oidc_transport=Provider,
+            igdb_transport=lambda: SourceTransport(sources),
+            wikidata_identity=lambda: SourceTransport(sources),
+            wikidata_profile=lambda: SourceTransport(sources),
+            steam_transport=lambda: SourceTransport(sources),
+            reviews_transport=lambda: sources,
+            model_client=lambda _: model,
+            utc_clock=utc_clock,
+            monotonic_clock=research_clock,
+        )
+        owners_created: list[composition.BffApplicationResources] = []
+
+        def observe_owner(*args: Any) -> composition.BffApplicationResources:
+            owner = composition.BffApplicationResources(*args)
+            owners_created.append(owner)
+            return owner
+
+        # Observe construction; the factory still receives the actual resource owner.
+        with patch.object(protected_app, "BffApplicationResources", observe_owner):
+            app = protected_app.create_protected_app(
+                configured_inputs, factories=factories
+            )
+        require(len(owners_created) == 1)
+        return app, owners_created[0]
+
     def research_dependencies(
         sources: SyntheticSources, model: SyntheticModel
     ) -> dict[str, Any]:
+        """Historical explicit builder matrix retains its existing dependencies."""
         transport = SyntheticIdentityTransport(sources)
         settings_values: dict[str, Any] = {
             "_env_file": None,
@@ -18339,12 +18567,16 @@ def _verify_bff_direct_research_http(
                 await continuation.aclose()
                 lifecycle.append("continuation")
 
-        app = create_report_bff_app(
-            configuration,
-            runtime_factory=resources,
-            research_runtime_factory=research_resources,
-            continuation_runtime_factory=continuation_resources,
-        )
+        application_owner: Any = None
+        if configured:
+            app, application_owner = configured_application(sources, model)
+        else:
+            app = create_report_bff_app(
+                configuration,
+                runtime_factory=resources,
+                research_runtime_factory=research_resources,
+                continuation_runtime_factory=continuation_resources,
+            )
         require(sum(len(methods) for methods in app.openapi()["paths"].values()) == 25)
         if native_g18f:
             from tools.verification.g18f_protected_workflow import serve_native
@@ -18389,6 +18621,12 @@ def _verify_bff_direct_research_http(
             return sum(action == "stage_publication" for action, _ in report_actions)
 
         async with app.router.lifespan_context(app):
+            if configured:
+                direct = application_owner._direct
+                require(type(direct) is BffDirectResearchRuntime)
+                direct_holder.append(direct)
+                configured_registry = direct.continuations
+                require(configured_registry is not None)
             async with httpx.AsyncClient(
                 transport=httpx.ASGITransport(app),
                 base_url=origin,
@@ -18446,6 +18684,20 @@ def _verify_bff_direct_research_http(
                 owner_again, a2 = await login("g18e-owner-a", True)
                 require(owner_a == owner_again and owner_a != owner_b)
                 require(a["Cookie"] != a2["Cookie"])
+                if configured:
+                    search = await client.post(
+                        paths["search"], headers=a, json={"game_name": TITLE}
+                    )
+                    require(search.status_code == 200)
+                    require(bool(search.json()["data"]["matches"]))
+                    require(
+                        {
+                            (item["provider"], item["status"], item["record_count"])
+                            for item in search.json()["data"]["provider_statuses"]
+                        }
+                        == {("igdb", "completed", 1), ("wikidata", "completed", 1)}
+                    )
+                    cases += 1
 
                 async def generate_parent(
                     family: DirectFamily, browser: bool
@@ -18795,6 +19047,22 @@ def _verify_bff_direct_research_http(
 
                 parent = await generate_parent("igdb", False)
                 intent = await new_intent(parent["history_capture"]["report_id"])
+                restart_intent = ""
+                if configured:
+                    pending_restart = await client.post(
+                        create.replace(
+                            "{report_id}", parent["history_capture"]["report_id"]
+                        ),
+                        headers=a2,
+                        json={},
+                    )
+                    require(pending_restart.status_code == 200)
+                    restart_intent = pending_restart.json()["data"][
+                        "regeneration_intent_id"
+                    ]
+                    listed = await client.get("/api/v1/reports", headers=a)
+                    require(len(listed.json()["data"]["reports"]) == 5)
+                    cases += 1
                 before_logout = len(sources.calls), len(model.calls), publications()
                 logged_out = await client.post(
                     "/api/v1/auth/logout", headers=a, json={}
@@ -18831,8 +19099,40 @@ def _verify_bff_direct_research_http(
                         )
                         == 1
                     )
-        require(lifecycle == ["continuation", "direct"] and closed)
-        require(not continuation_holder[0].registry._records)
+        require(closed)
+        if configured:
+            require(not configured_registry._records)
+            require(model.close_count == 1)
+            require(configured_disposals == list(reversed(configured_engines)))
+            require(
+                application_owner._history is None and application_owner._direct is None
+            )
+            restarted_model = SyntheticModel()
+            restarted, restarted_owner = configured_application(
+                SyntheticSources(), restarted_model
+            )
+            require(restarted_owner is not application_owner)
+            async with restarted.router.lifespan_context(restarted):
+                async with httpx.AsyncClient(
+                    transport=httpx.ASGITransport(restarted), base_url=origin
+                ) as client:
+                    bootstrap = await client.get("/api/v1/session", headers=a2)
+                    require(bootstrap.status_code == 200)
+                    require(not restarted_owner._direct.continuations._records)
+                    lost = await client.post(
+                        execute,
+                        headers=a2,
+                        json={"regeneration_intent_id": restart_intent},
+                    )
+                    require(lost.status_code == 409)
+                    require(not restarted_model.calls)
+                    cases += 1
+            require(restarted_model.close_count == 1)
+            require(len(configured_engines) == len(configured_disposals) == 6)
+            require(set(configured_engines) == set(configured_disposals))
+        else:
+            require(not continuation_holder[0].registry._records)
+            require(lifecycle == ["continuation", "direct"])
         research_observations[:] = [len(sources.calls), len(model.calls)]
 
     try:
@@ -18847,7 +19147,7 @@ def _verify_bff_direct_research_http(
                 == 0
             )
         _reset_registration_control(engine)
-        with installed_offline_cli_guards():
+        with installed_offline_cli_guards(), ExitStack() as composition_patches:
             attest_offline_cli_guards()
             asyncio.run(run_continuations() if continuations else run())
         require(closed and active == 0)
@@ -19038,6 +19338,11 @@ def run_foundation_verification(
         continuation_cases, continuation_sources, continuation_models = (
             _verify_bff_direct_research_http(engine, role_runtime, continuations=True)
         )
+        configured_cases, configured_sources, configured_models = (
+            _verify_bff_direct_research_http(
+                engine, role_runtime, continuations=True, configured=True
+            )
+        )
         if native_g18f:
             _verify_bff_direct_research_http(
                 engine, role_runtime, continuations=True, native_g18f=True
@@ -19145,6 +19450,10 @@ def run_foundation_verification(
             bff_continuation_cases=continuation_cases,
             bff_continuation_source_calls=continuation_sources,
             bff_continuation_model_calls=continuation_models,
+            bff_configured_application="passed",
+            bff_configured_cases=configured_cases,
+            bff_configured_source_calls=configured_sources,
+            bff_configured_model_calls=configured_models,
         )
     except FoundationVerificationError as original_error:
         cleanup_failed = False
@@ -19274,6 +19583,10 @@ def _summary_lines(summary: SafeVerificationSummary) -> tuple[str, ...]:
         f"{summary.bff_continuation_source_calls}",
         "BFF continuation synthetic model calls: "
         f"{summary.bff_continuation_model_calls}",
+        f"BFF configured application: {summary.bff_configured_application}",
+        f"BFF configured cases: {summary.bff_configured_cases}",
+        f"BFF configured synthetic source calls: {summary.bff_configured_source_calls}",
+        f"BFF configured synthetic model calls: {summary.bff_configured_model_calls}",
         f"column count: {summary.column_count}",
         f"index count: {summary.index_count}",
         f"policy count: {summary.policy_count}",

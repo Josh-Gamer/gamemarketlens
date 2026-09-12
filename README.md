@@ -40,22 +40,31 @@ evidence, then reopen, download, delete or regenerate the exact saved scope.
   with exactly 16 default FastAPI operations / 16 health capabilities. The explicit
   local legacy workbench preserves the historical 30/30 surface. Both remain
   filesystem-backed, unauthenticated local application compositions.
+- **Explicit protected implementation:** G18A-E provide the protected BFF and
+  PostgreSQL account/report services; G18F and its corrections provide the
+  protected React profile with bounded synthetic-provider/native acceptance.
+  [G18G](docs/phase_6g_g18g_configured_bff_entry.md) adds the separate configured
+  application factory and ownership of its three database pools and clients.
+  Its disabled default exposes zero routes; complete explicit configuration
+  composes the existing 25 protected operations. See the
+  [backend entry](backend/README.md#configured-protected-bff-entry).
 - **Selected revised-v1.0 target:** **Bounded Hosted Research Workspace v1.0**
   under **Model H — Privately Hosted Individual-Account v1.0**: a privately
   hosted React + FastAPI product with public verified-email self-registration
   into private owner-isolated individual workspaces. Auth0 Customer Identity
-  Cloud is the selected managed email/password OIDC provider; authentication
-  remains behind a FastAPI BFF with opaque sessions. PostgreSQL primary
-  persistence is also selected. None of this account/hosted behavior is shipped,
-  and repository visibility remains a separate Gate-4 decision. G16K implements
-  only the uncomposed AuthDB-1 persistence/security foundation; it does not make
-  the hosted account behavior current application capability.
+  Cloud is the selected managed email/password OIDC provider; the BFF owns opaque
+  application sessions and PostgreSQL persistence. Actual deployment, Auth0/Resend
+  acceptance, secret custody and same-origin React/TLS hosting remain outstanding.
+  Repository visibility remains a separate Gate-4 decision.
 - **Conditional selected-source targets:** OpenCritic, IsThereAnyDeal, and
   Gamalytic are selected for provider-specific evaluation and implementation
   before v1.0. Inclusion remains conditional on separate method, commercial-use,
   attribution, retention, runtime, and live-acceptance gates.
 
-The canonical current decision and revised gates are recorded in
+The following phase summaries describe their original checkpoints; later
+G18A-G implementation and the current entry distinctions above take precedence
+over historical statements that authentication or PG composition was absent.
+The canonical operating-model decision and revised gates are recorded in
 [Phase 6G-G15](docs/phase_6g_g15_v1_0_operating_model_authentication_postgresql_and_selected_source_portfolio_rebaseline.md).
 [Phase 6G-G16H](docs/phase_6g_g16h_managed_oidc_provider_selection_verified_email_self_registration_opaque_session_cookie_csrf_and_account_lifecycle_architecture_freeze.md)
 is the subordinate authentication/provider architecture authority; it selects no

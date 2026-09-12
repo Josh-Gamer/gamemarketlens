@@ -42,7 +42,12 @@ not a whole-repository or unconditional Pass. The bounded
 [G18F.2 correction](docs/phase_6g_g18f_2_handoff_settlement.md) separates consumed
 pairing admission from submitted-request settlement and moves session-gate
 hiding into its CSS Module; its own required gates and delivery remain separate.
-All A-I, DA1-6, source/lifecycle/migration/recovery and production gates remain.
+The bounded [G18G configured entry](docs/phase_6g_g18g_configured_bff_entry.md)
+adds a separate protected BFF factory, finite configuration and owned resource
+composition over the existing services. Default/disabled remains zero BFF routes;
+complete enabled configuration retains exactly 25. Its backend and exclusive-PG
+acceptance does not close actual hosted/provider or production readiness.
+All A-I, DA1-6, source/lifecycle/migration/recovery and production gates remain unchanged.
 
 ### Browser surfaces for Windows interactions
 

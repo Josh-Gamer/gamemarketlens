@@ -1,0 +1,272 @@
+"""Composition ownership without real SQL or external source/model requests."""
+
+from __future__ import annotations
+
+import asyncio
+import traceback
+from dataclasses import replace
+from typing import TYPE_CHECKING, Any, cast
+from unittest.mock import Mock
+
+import httpx
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy.engine import URL, Engine
+
+from game_market_intel.api import bff_application_resources as resources_module
+from game_market_intel.api.bff_application_config import (
+    load_bff_application_configuration,
+)
+from game_market_intel.api.bff_application_resources import (
+    BffApplicationFactories,
+    BffApplicationResources,
+)
+from game_market_intel.api.protected_app import create_protected_app
+from game_market_intel.storage.postgresql.engine import create_postgresql_engine
+
+if TYPE_CHECKING:
+    from test_bff_application_config import CANARY, synthetic_configuration
+else:
+    from tests.unit.test_bff_application_config import CANARY, synthetic_configuration
+
+
+class OwnedClient:
+    def __init__(self, name: str, events: list[str], fail_close: bool = False) -> None:
+        self.name, self.events, self.fail_close = name, events, fail_close
+        self.responses = self
+
+    def parse(self, **kwargs: Any) -> Any:
+        raise AssertionError("Unexpected model request.")
+
+    def close(self) -> None:
+        self.events.append("close:" + self.name)
+        if self.fail_close:
+            raise RuntimeError(CANARY)
+
+
+class OwnedTransport(httpx.AsyncBaseTransport):
+    def __init__(self, events: list[str]) -> None:
+        self.events = events
+
+    async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
+        raise AssertionError("Unexpected OIDC request.")
+
+    async def aclose(self) -> None:
+        self.events.append("close:oidc")
+
+
+class ResourceProbe:
+    def __init__(
+        self, monkeypatch: pytest.MonkeyPatch, fail: str = "", fail_close: bool = False
+    ) -> None:
+        self.events: list[str] = []
+        self.engines: list[Engine] = []
+        self.fail, self.fail_close = fail, fail_close
+        self.monkeypatch = monkeypatch
+        self.admissions = 0
+        monkeypatch.setattr(resources_module, "admit_application_database", self.admit)
+
+    def acquire(self, name: str) -> None:
+        self.events.append("acquire:" + name)
+        if self.fail == name:
+            raise RuntimeError(CANARY)
+
+    def engine(self, url: URL) -> Engine:
+        name = "db" + str(len(self.engines))
+        self.acquire(name)
+        engine = create_postgresql_engine(url)
+        self.engines.append(engine)
+        original = engine.dispose
+
+        def dispose() -> None:
+            self.events.append("close:" + name)
+            original()
+            if self.fail_close:
+                raise RuntimeError(CANARY)
+
+        self.monkeypatch.setattr(engine, "dispose", dispose)
+        return engine
+
+    def admit(self, engine: Engine, category: str) -> None:
+        del engine, category
+        self.acquire("admit" + str(self.admissions))
+        self.admissions += 1
+
+    def client(self, name: str) -> Any:
+        self.acquire(name)
+        return OwnedClient(name, self.events, self.fail_close)
+
+    def oidc(self) -> httpx.AsyncBaseTransport:
+        self.acquire("oidc")
+        return OwnedTransport(self.events)
+
+    def factories(self) -> BffApplicationFactories:
+        return BffApplicationFactories(
+            engine=self.engine,
+            oidc_transport=self.oidc,
+            igdb_transport=lambda: self.client("igdb"),
+            wikidata_identity=lambda: self.client("identity"),
+            wikidata_profile=lambda: self.client("profile"),
+            steam_transport=lambda: self.client("steam"),
+            reviews_transport=lambda: self.client("reviews"),
+            model_client=lambda settings: self.client("model"),
+        )
+
+
+@pytest.mark.parametrize(
+    "fail",
+    [
+        "db0",
+        "admit0",
+        "db1",
+        "admit1",
+        "db2",
+        "admit2",
+        "oidc",
+        "igdb",
+        "identity",
+        "profile",
+        "steam",
+        "reviews",
+        "model",
+    ],
+)
+def test_each_acquisition_failure_closes_only_owned(
+    fail: str,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    probe = ResourceProbe(monkeypatch, fail)
+    app = create_protected_app(synthetic_configuration(), factories=probe.factories())
+    assert not probe.events
+    with pytest.raises(RuntimeError, match="resource lifecycle failed") as caught:
+        with TestClient(app):
+            raise AssertionError("Startup should fail.")
+    acquired = [
+        event.removeprefix("acquire:")
+        for event in probe.events
+        if event.startswith("acquire:")
+        and not event.startswith("acquire:admit")
+        and event != "acquire:" + fail
+    ]
+    closed = [
+        event.removeprefix("close:")
+        for event in probe.events
+        if event.startswith("close:")
+    ]
+    assert sorted(closed) == sorted(acquired)
+    assert len(closed) == len(set(closed))
+    assert CANARY not in "".join(traceback.format_exception(caught.value))
+    assert CANARY not in caplog.text
+
+
+def test_pre_adapter_failure_releases_transport(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    probe = ResourceProbe(monkeypatch)
+    factories = replace(probe.factories(), monotonic_clock=cast(Any, None))
+    with pytest.raises(RuntimeError, match="resource lifecycle failed"):
+        with TestClient(
+            create_protected_app(synthetic_configuration(), factories=factories)
+        ):
+            pass
+    assert probe.events.count("close:oidc") == 1
+    assert probe.events[-3:] == ["close:db2", "close:db1", "close:db0"]
+
+
+@pytest.mark.parametrize("fail_close", [False, True])
+def test_complete_lifespan_releases_all_clients_before_engines(
+    fail_close: bool,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    probe = ResourceProbe(monkeypatch, fail_close=fail_close)
+    app = create_protected_app(synthetic_configuration(), factories=probe.factories())
+
+    def run() -> None:
+        with TestClient(app, base_url="https://reports.example.invalid") as client:
+            response = client.get(
+                "/api/v1/reports",
+                headers={
+                    "Origin": "https://reports.example.invalid",
+                    "Sec-Fetch-Site": "same-origin",
+                },
+            )
+            assert response.status_code in (401, 403)
+            assert not any(event.startswith("close:") for event in probe.events)
+
+    if fail_close:
+        with pytest.raises(RuntimeError, match="resource lifecycle failed"):
+            run()
+    else:
+        run()
+    closed = [event for event in probe.events if event.startswith("close:")]
+    assert closed == [
+        "close:model",
+        "close:reviews",
+        "close:steam",
+        "close:profile",
+        "close:identity",
+        "close:igdb",
+        "close:oidc",
+        "close:db2",
+        "close:db1",
+        "close:db0",
+    ]
+    assert CANARY not in caplog.text
+
+
+def test_two_apps_own_distinct_services(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def run() -> None:
+        config = load_bff_application_configuration(synthetic_configuration())
+        assert config is not None
+        probes = [ResourceProbe(monkeypatch), ResourceProbe(monkeypatch)]
+        owners = [
+            BffApplicationResources(config, probe.factories()) for probe in probes
+        ]
+        async with (
+            owners[1].history() as second,
+            owners[1].research(second) as direct_b,
+            owners[1].continuation(direct_b) as b,
+        ):
+            async with (
+                owners[0].history() as first,
+                owners[0].research(first) as direct_a,
+                owners[0].continuation(direct_a) as a,
+            ):
+                assert first is not second
+                assert direct_a.history is first and direct_b.history is second
+                assert direct_a.admission is not direct_b.admission
+                assert a is not b and a.registry is not b.registry
+                assert a.direct is direct_a and b.direct is direct_b
+                assert direct_a._client is not direct_b._client
+                with pytest.raises(RuntimeError):
+                    async with owners[0].research(second):
+                        pass
+            assert owners[0]._history is None and owners[0]._direct is None
+            assert probes[0].events.count("close:model") == 1
+            assert not any(event.startswith("close:") for event in probes[1].events)
+            direct_b.require_available()
+            b.require_available()
+            assert owners[1]._history is second and owners[1]._direct is direct_b
+        for probe in probes:
+            assert all(
+                probe.events.count("close:db" + str(index)) == 1 for index in range(3)
+            )
+
+    asyncio.run(run())
+
+
+def test_sdk_ambient_header_gate_reads_presence_only(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    config = load_bff_application_configuration(synthetic_configuration())
+    assert config is not None
+    monkeypatch.setenv("OPENAI_CUSTOM_HEADERS", CANARY)
+    constructor = Mock(side_effect=AssertionError("SDK must not be constructed"))
+    monkeypatch.setattr(resources_module, "OpenAI", constructor)
+    with pytest.raises(ValueError, match="ambient configuration"):
+        resources_module._create_model_client(config.research)
+    constructor.assert_not_called()

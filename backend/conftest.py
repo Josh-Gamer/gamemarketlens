@@ -8,6 +8,7 @@ from typing import NoReturn
 import openai
 import pytest
 
+from game_market_intel.api.bff_application_config import BFF_CONFIGURATION_KEYS
 from tools.verification.offline_isolation import PROVIDER_ENV_NAMES
 
 NETWORK_BLOCK_MESSAGE = "Outbound network is disabled during pytest."
@@ -97,7 +98,7 @@ def pytest_configure(config: pytest.Config) -> None:
         raise RuntimeError("Pytest offline isolation was configured more than once.")
 
     monkeypatch = pytest.MonkeyPatch()
-    for name in PROVIDER_ENV_NAMES:
+    for name in (*PROVIDER_ENV_NAMES, *BFF_CONFIGURATION_KEYS):
         monkeypatch.delenv(name, raising=False)
 
     monkeypatch.setattr(socket, "create_connection", _raise_network_violation)

@@ -1,0 +1,405 @@
+"""Application-owned resources composed through the existing report BFF lifespan."""
+
+from __future__ import annotations
+
+import logging
+import os
+import secrets
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from time import monotonic
+from typing import cast
+from uuid import uuid4
+
+import httpx
+from openai import DefaultHttpxClient, OpenAI
+from sqlalchemy.engine import URL, Engine
+
+from game_market_intel.api.bff_application_config import BffApplicationConfiguration
+from game_market_intel.api.bff_application_database import (
+    ApplicationLogin,
+    admit_application_database,
+)
+from game_market_intel.api.bff_direct_research_runtime import (
+    BffDirectResearchRuntime,
+    build_direct_research_runtime,
+)
+from game_market_intel.api.bff_http_common import await_owned, await_worker
+from game_market_intel.api.bff_report_continuation_runtime import (
+    BffReportContinuationRuntime,
+    build_report_continuation_runtime,
+)
+from game_market_intel.api.bff_report_history_runtime import (
+    BffReportHistoryRuntime,
+    build_report_history_bff_runtime,
+)
+from game_market_intel.authentication.session_security import (
+    ApplicationSessionTokenCodec,
+)
+from game_market_intel.config import AppSettings
+from game_market_intel.identity.game_matches import GameIdentityMatchService
+from game_market_intel.identity.service import (
+    IdentityCredentials,
+    IdentityResolverService,
+)
+from game_market_intel.identity.transport import (
+    HttpxIgdbIdentityTransport,
+    IdentityTransport,
+)
+from game_market_intel.identity.wikidata import WikidataIdentityService
+from game_market_intel.identity.wikidata_transport import (
+    HttpxWikidataIdentityClient,
+    WikidataIdentityClient,
+)
+from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
+from game_market_intel.sources.igdb_game_profile import IgdbGameProfileSourceService
+from game_market_intel.sources.steam_store_product_page import (
+    SteamStoreProductPageService,
+)
+from game_market_intel.sources.steam_store_transport import (
+    HttpxSteamStoreTransport,
+    SteamStoreTransport,
+)
+from game_market_intel.sources.steam_user_reviews import (
+    HttpxSteamUserReviewsTransport,
+    SteamUserReviewsService,
+    SteamUserReviewsTransport,
+)
+from game_market_intel.sources.wikidata_game_profile import (
+    HttpxWikidataGameProfileClient,
+    WikidataGameProfileClient,
+    WikidataGameProfileSourceService,
+)
+from game_market_intel.storage.postgresql.configuration import parse_postgresql_url
+from game_market_intel.storage.postgresql.engine import create_postgresql_engine
+from game_market_intel.storage.postgresql.session import (
+    create_postgresql_session_factory,
+)
+from game_market_intel.storage.postgresql.session_families import (
+    AuthenticatedPostgresqlSessionFactory,
+    AuthPostgresqlSessionFactory,
+    PreAuthPostgresqlSessionFactory,
+)
+from game_market_intel.storage.postgresql.unit_of_work import (
+    PostgresqlAuthenticatedPersistenceUnitOfWork,
+    PostgresqlAuthPersistenceUnitOfWork,
+    PostgresqlPreAuthPersistenceUnitOfWork,
+)
+
+_LOG = logging.getLogger(__name__)
+
+
+def _utc_now() -> datetime:
+    return datetime.now(UTC)
+
+
+def _no_oidc_transport() -> httpx.AsyncBaseTransport | None:
+    return None
+
+
+def _create_model_client(settings: AppSettings) -> OpenAIClient:
+    # Presence only. Never read the values of SDK-owned ambient configuration.
+    # The installed SDK has no explicit opt-out for OPENAI_CUSTOM_HEADERS.
+    if any(name in os.environ for name in ("OPENAI_CUSTOM_HEADERS", "OPENAI_LOG")):
+        raise ValueError("BFF SDK ambient configuration is unsupported.")
+    assert settings.openai_api_key is not None
+    http = DefaultHttpxClient(trust_env=False)
+    try:
+        return cast(
+            OpenAIClient,
+            OpenAI(
+                api_key=settings.openai_api_key.get_secret_value(),
+                admin_api_key="",
+                organization="",
+                project="",
+                webhook_secret="",
+                base_url="https://api.openai.com/v1",
+                timeout=30.0,
+                max_retries=0,
+                http_client=http,
+            ),
+        )
+    except BaseException:
+        try:
+            http.close()
+        except BaseException:
+            _LOG.error("BFF model transport cleanup failed.")
+        raise
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class BffApplicationFactories:
+    """Explicit Python injection at resource seams; never selected by configuration."""
+
+    engine: Callable[[URL], Engine] = create_postgresql_engine
+    oidc_transport: Callable[[], httpx.AsyncBaseTransport | None] = _no_oidc_transport
+    igdb_transport: Callable[[], IdentityTransport] = HttpxIgdbIdentityTransport
+    wikidata_identity: Callable[[], WikidataIdentityClient] = (
+        HttpxWikidataIdentityClient
+    )
+    wikidata_profile: Callable[[], WikidataGameProfileClient] = (
+        HttpxWikidataGameProfileClient
+    )
+    steam_transport: Callable[[], SteamStoreTransport] = HttpxSteamStoreTransport
+    reviews_transport: Callable[[], SteamUserReviewsTransport] = (
+        HttpxSteamUserReviewsTransport
+    )
+    model_client: Callable[[AppSettings], OpenAIClient] = _create_model_client
+    utc_clock: Callable[[], datetime] = _utc_now
+    monotonic_clock: Callable[[], float] = monotonic
+
+    def __repr__(self) -> str:
+        return "BffApplicationFactories()"
+
+
+class _OwnedOidcTransport(httpx.AsyncBaseTransport):
+    """Single close of an injected transport, including pre-adapter failures."""
+
+    def __init__(self, transport: httpx.AsyncBaseTransport) -> None:
+        self._transport = transport
+        self._closed = False
+
+    async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
+        return await self._transport.handle_async_request(request)
+
+    async def aclose(self) -> None:
+        if not self._closed:
+            self._closed = True
+            await self._transport.aclose()
+
+
+class _OwnedClosers:
+    """Release successfully acquired resources in reverse order."""
+
+    def __init__(self) -> None:
+        self.callbacks: list[Callable[[], Awaitable[None]]] = []
+
+    def own(self, callback: Callable[[], Awaitable[None]]) -> None:
+        self.callbacks.append(callback)
+
+    def own_client(self, client: object, *, required: bool = False) -> None:
+        asynchronous = getattr(client, "aclose", None)
+        synchronous = getattr(client, "close", None)
+        if callable(asynchronous):
+
+            async def close() -> None:
+                await asynchronous()
+
+            self.own(close)
+        elif callable(synchronous):
+
+            async def close_sync() -> None:
+                await await_worker(synchronous)
+
+            self.own(close_sync)
+        elif required:
+            raise ValueError("BFF client close contract is unavailable.")
+        # Existing source transports own their HTTP clients per call. They keep
+        # no open client here; injected retained clients must expose close/aclose.
+
+    async def close(self) -> None:
+        failed = False
+        while self.callbacks:
+            callback = self.callbacks.pop()
+            try:
+                await await_owned(callback, check_cancelled=False)
+            except BaseException:
+                failed = True
+                _LOG.error("BFF application resource cleanup failed.")
+        if failed:
+            raise RuntimeError("BFF application resource cleanup failed.")
+
+
+class BffApplicationResources:
+    """One owner per app; all acquisition stays inside the existing lifespan."""
+
+    def __init__(
+        self, config: BffApplicationConfiguration, factories: BffApplicationFactories
+    ) -> None:
+        self._config = config
+        self._factories = factories
+        self._entered = False
+        self._history: BffReportHistoryRuntime | None = None
+        self._direct: BffDirectResearchRuntime | None = None
+
+    def __repr__(self) -> str:
+        return "BffApplicationResources()"
+
+    @asynccontextmanager
+    async def history(self) -> AsyncIterator[BffReportHistoryRuntime]:
+        if self._entered:
+            raise RuntimeError("BFF application ownership is unavailable.")
+        self._entered = True
+        owned = _OwnedClosers()
+        failed = False
+        stage = "database acquisition"
+        try:
+            engines: list[Engine] = []
+            categories: tuple[ApplicationLogin, ...] = (
+                "authenticated",
+                "pre_auth",
+                "auth",
+            )
+            config = self._config
+            for category, value in zip(
+                categories,
+                (
+                    config.databases.authenticated,
+                    config.databases.pre_auth,
+                    config.databases.auth,
+                ),
+            ):
+                engine = self._factories.engine(parse_postgresql_url(value))
+                if any(engine is previous for previous in engines):
+                    raise RuntimeError("BFF application engine ownership is invalid.")
+                engines.append(engine)
+
+                async def dispose(owned_engine: Engine = engine) -> None:
+                    await await_worker(owned_engine.dispose)
+
+                owned.own(dispose)
+                stage = "database admission"
+                await await_worker(lambda: admit_application_database(engine, category))
+                stage = "database acquisition"
+            authenticated = AuthenticatedPostgresqlSessionFactory(
+                create_postgresql_session_factory(engines[0])
+            )
+            pre_auth = PreAuthPostgresqlSessionFactory(
+                create_postgresql_session_factory(engines[1])
+            )
+            auth = AuthPostgresqlSessionFactory(
+                create_postgresql_session_factory(engines[2])
+            )
+            stage = "authentication acquisition"
+            acquired_transport = self._factories.oidc_transport()
+            transport = (
+                _OwnedOidcTransport(acquired_transport)
+                if acquired_transport is not None
+                else None
+            )
+            if transport is not None:
+                owned.own(transport.aclose)
+            runtime = await build_report_history_bff_runtime(
+                config.http,
+                token_codec=ApplicationSessionTokenCodec(config.session_keys),
+                csrf_keyring=config.csrf_keys,
+                transaction_hmac_keyring=config.transaction_keys,
+                pkce_sealing_keyring=config.pkce_keys,
+                auth_mutation_hmac_keyring=config.mutation_keys,
+                pre_auth_uow_factory=lambda: PostgresqlPreAuthPersistenceUnitOfWork(
+                    pre_auth
+                ),
+                auth_uow_factory=lambda: PostgresqlAuthPersistenceUnitOfWork(auth),
+                authenticated_uow_factory=lambda owner: (
+                    PostgresqlAuthenticatedPersistenceUnitOfWork(
+                        authenticated, owner_user_id=owner
+                    )
+                ),
+                clock=self._factories.utc_clock,
+                monotonic_clock=self._factories.monotonic_clock,
+                uuid_factory=uuid4,
+                entropy_source=secrets.token_bytes,
+                endpoint_origin_policy=config.endpoint_policy,
+                token_client_credential=config.login_credential,
+                transport=transport,
+            )
+            owned.own(runtime.aclose)
+            self._history = runtime
+            stage = "application lifespan"
+            yield runtime
+        except BaseException:
+            failed = True
+            _LOG.error("BFF application failure during %s.", stage)
+            raise
+        finally:
+            self._history = None
+            try:
+                await owned.close()
+            except BaseException:
+                if not failed:
+                    raise
+            finally:
+                self._entered = False
+
+    @asynccontextmanager
+    async def research(
+        self, history: BffReportHistoryRuntime
+    ) -> AsyncIterator[BffDirectResearchRuntime]:
+        if history is not self._history or self._direct is not None:
+            raise RuntimeError("BFF application ownership is unavailable.")
+        owned = _OwnedClosers()
+        failed = False
+        factories, config = self._factories, self._config
+        try:
+            igdb_transport = factories.igdb_transport()
+            owned.own_client(igdb_transport)
+            wikidata_identity = factories.wikidata_identity()
+            owned.own_client(wikidata_identity)
+            wikidata_profile = factories.wikidata_profile()
+            owned.own_client(wikidata_profile)
+            steam_transport = factories.steam_transport()
+            owned.own_client(steam_transport)
+            reviews_transport = factories.reviews_transport()
+            owned.own_client(reviews_transport)
+            model = factories.model_client(config.research)
+            owned.own_client(model, required=True)
+            assert config.research.igdb_client_id is not None
+            assert config.research.igdb_client_secret is not None
+            credentials = IdentityCredentials(
+                config.research.igdb_client_id,
+                config.research.igdb_client_secret.get_secret_value(),
+            )
+            direct = build_direct_research_runtime(
+                history,
+                settings=config.research,
+                identity_service=GameIdentityMatchService(
+                    IdentityResolverService(igdb_transport, credentials),
+                    WikidataIdentityService(wikidata_identity),
+                ),
+                igdb_source_service=IgdbGameProfileSourceService(
+                    igdb_transport, credentials, utc_clock=factories.utc_clock
+                ),
+                wikidata_source_service=WikidataGameProfileSourceService(
+                    wikidata_profile, clock=factories.utc_clock
+                ),
+                steam_source_service=SteamStoreProductPageService(
+                    steam_transport, utc_clock=factories.utc_clock
+                ),
+                review_source_service=SteamUserReviewsService(
+                    reviews_transport, utc_clock=factories.utc_clock
+                ),
+                openai_client=model,
+                monotonic_clock=factories.monotonic_clock,
+            )
+            owned.own(direct.aclose)
+            self._direct = direct
+            yield direct
+        except BaseException:
+            failed = True
+            _LOG.error("BFF application research resource failure.")
+            raise
+        finally:
+            self._direct = None
+            try:
+                await owned.close()
+            except BaseException:
+                if not failed:
+                    raise
+
+    @asynccontextmanager
+    async def continuation(
+        self, direct: BffDirectResearchRuntime
+    ) -> AsyncIterator[BffReportContinuationRuntime]:
+        if direct is not self._direct:
+            raise RuntimeError("BFF application ownership is unavailable.")
+        runtime = build_report_continuation_runtime(
+            direct,
+            monotonic_clock=self._factories.monotonic_clock,
+            utc_clock=self._factories.utc_clock,
+        )
+        try:
+            yield runtime
+        finally:
+            await await_owned(runtime.aclose, check_cancelled=False)

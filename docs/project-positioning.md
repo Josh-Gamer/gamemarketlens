@@ -16,9 +16,12 @@ for engineering compatibility, outside hosted v1.0 and its launch prerequisites.
 React + FastAPI product with public verified-email self-registration into private
 owner-isolated individual workspaces. Auth0 Customer Identity Cloud is the
 selected managed email/password OIDC provider; the FastAPI BFF owns server-side
-opaque sessions, and PostgreSQL is selected primary persistence. These are
-selected targets, not demonstrated or shipped capability. Repository visibility
-remains a separate Gate-4 decision.
+opaque sessions, and PostgreSQL is selected primary persistence. The explicit
+G18A-F protected BFF/React implementation has bounded acceptance, and
+[G18G](phase_6g_g18g_configured_bff_entry.md) adds its configured backend entry
+and owned resource composition. Actual hosted deployment, secret delivery and
+Auth0/Resend acceptance remain target work. The default demonstrated workflow
+above remains local. Repository visibility is a separate Gate-4 decision.
 
 OpenCritic, IsThereAnyDeal, and Gamalytic are conditional selected-source targets.
 They require separate provider-method, commercial-use, attribution, retention,

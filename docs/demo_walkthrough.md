@@ -63,9 +63,13 @@ names and the existing language/platform/edition hints. It cannot hand off to
 Manual research or create a report without supported identity selection.
 
 [G17AK](phase_6g_g17ak_v1_report_only_cutover.md) contracts hosted v1.0 to this
-automatic-report/account target. Login and PG composition are still future.
-The seven families and necessary user-controlled Steam age-check continuation
-remain; this demonstration is not live-provider or hosted-extension acceptance.
+automatic-report/account target. This walkthrough uses the default local entry.
+The explicit G18A-F protected BFF/React implementation has bounded acceptance;
+[G18G](phase_6g_g18g_configured_bff_entry.md) adds its configured backend entry
+with owned PG/auth/research resources. Actual hosted deployment, secret delivery
+and Auth0/Resend acceptance remain separate. The seven families and necessary
+user-controlled Steam age-check continuation remain; this demonstration is not
+live-provider or hosted-extension acceptance.
 
 The following historical Custom/Project/demo instructions and screenshots are
 **legacy engineering evidence**, not the current default page or hosted launch

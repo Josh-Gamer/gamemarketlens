@@ -41,9 +41,9 @@ optional local configuration file would live at `.env` beside the tracked
 The default module/factory registers exactly 16 automatic-report operations and
 16 health capabilities under [G17AK](../docs/phase_6g_g17ak_v1_report_only_cutover.md).
 It reads no Project data, even when the existing Project root setting is present.
-The application remains local and filesystem-backed, without accounts or PG
-composition. Start it without a local environment file to read only the current
-backend process environment:
+The default application remains local and filesystem-backed, without accounts
+or PG composition. Start that default entry without a local environment file to
+read only the current backend process environment:
 
 ```powershell
 python -m uvicorn game_market_intel.api.app:app --reload
@@ -79,11 +79,60 @@ remain independently configured. Uvicorn defaults to port 8000. If another local
 process owns it, use an available loopback port and set
 `VITE_GMI_BACKEND_ORIGIN` in the frontend process to that same origin.
 
-The current local runtime still requires no PostgreSQL. `GMI_DATABASE_URL` is an
-optional backend-only secret setting and is not consumed by current product
-composition. G16B exposes the reusable synchronous SQLAlchemy and Alembic
-foundation. G16C adds exactly four relational account-foundation tables: users,
-external identities,
+## Configured protected BFF entry
+
+[G18G](../docs/phase_6g_g18g_configured_bff_entry.md) adds the separate formal
+factory `game_market_intel.api.protected_app:create_protected_app`. Missing mode
+or literal `GMI_BFF_MODE=disabled` registers zero routes and acquires no clients
+or pools. `GMI_BFF_MODE=auth0` requires every field in the phase record's finite
+22-key table; invalid or incomplete configuration fails closed. An explicit
+Python input mapping never supplements missing fields from the environment.
+The loader reads no `.env`, generates no long-term keys, and has no legacy
+settings aliases. Keep credentials and complete JSON keyrings out of command
+arguments and logs; the actual deployment secret-delivery contract is separate.
+
+From this backend directory, the installed Uvicorn factory recipe is:
+
+```powershell
+& .\.venv\Scripts\python.exe -m uvicorn `
+  game_market_intel.api.protected_app:create_protected_app `
+  --factory --host 127.0.0.1 --workers 1 --lifespan on `
+  --no-access-log --no-proxy-headers --log-level info
+```
+
+Use a controlled supervisor environment with no implicit `UVICORN_*` overrides,
+particularly reload, environment-file or logging configuration. Do not add
+`--reload` or `--env-file`; explicit workers=1 overrides `WEB_CONCURRENCY`.
+The recipe was checked against installed Uvicorn 0.52.4, including a real
+loopback disabled-mode startup/shutdown and closed failure for incomplete
+`auth0` configuration. Plain loopback HTTP is a process smoke/internal binding;
+it does not serve an enabled protected browser workflow. That workflow requires
+separately selected HTTPS termination, same-origin protected React hosting and
+callback routing while preserving Secure cookies and request-origin checks.
+No reverse-proxy trust, TLS deployment, certificate installation or public
+hosting is configured here. Access-log suppression does not prove protection
+of upstream callback/proxy logs. Single-worker operation is this slice's
+validated contract; distributed admission, rolling restart and cross-process
+continuation ownership remain separate work.
+
+Complete enabled configuration composes three separately owned authenticated,
+pre-auth and auth PostgreSQL Engine/pool families, performs read-only startup
+role/object admission, then builds the existing auth/history/research and
+continuation services. It preserves exactly 25 protected BFF routes and the
+existing quiesce/drain/close lifecycle. Startup does not provision roles, migrate
+schemas, or issue source/model/OIDC requests. The three explicit
+`GMI_BFF_*_DATABASE_URL` fields identify distinct login roles in one database;
+`GMI_DATABASE_URL` does not supply or override them. Five distinct typed keyring
+formats retain their original rotation/time-window contracts. A restart uses
+the externally retained keys and PG state; in-memory continuation intents are
+lost and fail closed.
+
+## Existing PostgreSQL foundation and local configuration
+
+The default local runtime still requires no PostgreSQL. Its optional backend-only
+`GMI_DATABASE_URL` secret setting is not consumed by default local composition.
+G16B exposes the reusable synchronous SQLAlchemy and Alembic foundation.
+G16C adds exactly four relational account-foundation tables: users, external identities,
 invitations, and application sessions. G16D adds internal immutable persistence
 records, repository protocols, synchronous PostgreSQL adapters, safe database-
 error translation, and one explicit one-Session unit of work over those unchanged

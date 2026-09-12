@@ -69,10 +69,24 @@ The task-native fixture borrows the canonical real-PG/BFF resource graph and
 uses synthetic OIDC/source/model transports. TLS probes, HTTP unit tests,
 synthetic captures and Blob creation do not replace actual browser Cookie,
 extension Send, native200%, downloaded disk-byte or actual-provider6b gates.
-Production configuration/routing, actual Auth0/Resend, migration/lifecycle,
-selected sources, managed-PG/recovery and all remaining release obligations
-remain under G15/G16A/G17AH. The default product is still the local report-only
-application and this candidate does not authorize production admission.
+[G18G](phase_6g_g18g_configured_bff_entry.md) adds a separate configured protected
+BFF factory over these existing services. Its finite explicit inputs construct
+three distinct authenticated/pre-auth/auth Engine and Session families in one
+PG database, with read-only role/object admission before serving requests.
+The existing BffHttpResources owner and admission gates quiesce and drain active
+work before clients and pools close; separate applications share no resource
+owner or continuation registry. Five externally retained typed keyrings preserve
+the original credential windows across restarts; process-memory intents do not
+survive. Disabled/default BFF remains empty and enabled composition retains the
+same 25 routes. The entry adds no schema, migration, provider algorithm, public
+DTO or anonymous report mount. See the backend README for the installed Uvicorn
+factory recipe and its single-worker, lifespan and logging constraints.
+
+Actual secret delivery, HTTPS/same-origin React hosting and proxy routing,
+Auth0/Resend, migration/lifecycle, selected sources, managed-PG/recovery and all
+remaining release obligations stay under G15/G16A/G17AH. The default product
+is still the local report-only application; the configured protected entry
+does not authorize production admission.
 
 The top-level `backend/` workspace is the explicit Python build and workspace
 boundary. It contains the unchanged `game_market_intel` modular monolith,

@@ -1,0 +1,335 @@
+"""Bounded read-only admission for the three application PostgreSQL logins."""
+
+from __future__ import annotations
+
+from typing import Literal
+
+from sqlalchemy import text
+from sqlalchemy.engine import Engine
+
+from game_market_intel.storage.postgresql import POSTGRESQL_METADATA
+from game_market_intel.storage.postgresql.security_roles import (
+    ENVIRONMENT_LOGIN_MEMBERSHIPS,
+)
+
+ApplicationLogin = Literal["authenticated", "pre_auth", "auth"]
+_AUTH_FUNCTIONS = frozenset(
+    {
+        "rotate_application_session",
+        "touch_current_application_session",
+        "revoke_current_application_session",
+        "revoke_one_other_own_application_session",
+        "revoke_all_application_sessions",
+        "create_oidc_authorization_attempt",
+        "consume_oidc_authorization_attempt",
+        "record_oidc_authorization_attempt_failure",
+        "cleanup_oidc_authorization_attempts",
+        "activate_verified_self_registered_account",
+        "sign_in_existing_binding_and_issue_application_session",
+    }
+)
+_PREAUTH_FUNCTIONS = frozenset(
+    {"preauth_resolve_external_identity", "preauth_resolve_application_session"}
+)
+_FUNCTIONS = _AUTH_FUNCTIONS | _PREAUTH_FUNCTIONS | {"lock_automatic_report_owner"}
+# Fixed interfaces called by the existing PostgreSQL adapters at g17aj0013.
+_FUNCTION_SIGNATURES = {
+    "preauth_resolve_external_identity": (
+        "text, text",
+        "TABLE(external_identity_id uuid, user_id uuid, user_role text, "
+        "user_status text, user_updated_at timestamptz, user_deleted_at "
+        "timestamptz)",
+    ),
+    "preauth_resolve_application_session": (
+        "bytea",
+        "TABLE(session_id uuid, user_id uuid, created_at timestamptz, "
+        "last_seen_at timestamptz, idle_expires_at timestamptz, "
+        "absolute_expires_at timestamptz, revoked_at timestamptz, "
+        "user_role text, user_status text, user_updated_at timestamptz, "
+        "user_deleted_at timestamptz)",
+    ),
+    "create_oidc_authorization_attempt": (
+        "uuid, bytea, text, text, text, bytea, bytea, bytea, text, text, "
+        "timestamptz, timestamptz, uuid, uuid, uuid",
+        "TABLE(authorization_attempt_id uuid, created_at timestamptz, "
+        "expires_at timestamptz, replayed boolean)",
+    ),
+    "consume_oidc_authorization_attempt": (
+        "bytea, bytea, timestamptz, uuid, uuid",
+        "TABLE(outcome text, authorization_attempt_id uuid, "
+        "provider_issuer text, client_identity text, intent text, "
+        "nonce_digest bytea, sealed_pkce_verifier bytea, sealing_key_id "
+        "text, return_destination text, created_at timestamptz, "
+        "expires_at timestamptz, consumed_at timestamptz)",
+    ),
+    "record_oidc_authorization_attempt_failure": (
+        "uuid, text, timestamptz, uuid, uuid",
+        "TABLE(outcome text, failed_at timestamptz, replayed boolean)",
+    ),
+    "cleanup_oidc_authorization_attempts": (
+        "timestamptz, integer",
+        "TABLE(deleted_count integer)",
+    ),
+    "activate_verified_self_registered_account": (
+        "uuid, text, text, bigint, bigint, bigint, uuid, uuid, uuid, "
+        "bytea, bytea, jsonb, timestamptz, uuid, uuid, uuid, uuid, uuid",
+        "TABLE(outcome text, authorization_attempt_id uuid, user_id "
+        "uuid, external_identity_id uuid, session_id uuid, activated_at "
+        "timestamptz, session_created_at timestamptz, idle_expires_at "
+        "timestamptz, absolute_expires_at timestamptz, replayed boolean)",
+    ),
+    "sign_in_existing_binding_and_issue_application_session": (
+        "uuid, text, text, bigint, bigint, bigint, bigint, uuid, uuid, "
+        "uuid, bytea, bytea, jsonb, timestamptz, uuid, uuid, uuid, uuid",
+        "TABLE(outcome text, authorization_attempt_id uuid, user_id "
+        "uuid, external_identity_id uuid, session_id uuid, signed_in_at "
+        "timestamptz, session_created_at timestamptz, idle_expires_at "
+        "timestamptz, absolute_expires_at timestamptz, replayed boolean)",
+    ),
+    "touch_current_application_session": (
+        "uuid, uuid, bytea, bigint, timestamptz, uuid, uuid",
+        "TABLE(outcome text, user_id uuid, session_id uuid, last_seen_at "
+        "timestamptz, idle_expires_at timestamptz, timestamps_updated "
+        "boolean)",
+    ),
+    "revoke_current_application_session": (
+        "uuid, uuid, bytea, bigint, timestamptz, uuid, uuid",
+        "TABLE(outcome text, user_id uuid, session_id uuid, revoked_at "
+        "timestamptz, revocation_reason text)",
+    ),
+    "rotate_application_session": (
+        "uuid, uuid, bytea, bytea, bigint, bigint, jsonb, timestamptz, uuid, uuid",
+        "TABLE(outcome text, user_id uuid, session_id uuid, last_seen_at "
+        "timestamptz, idle_expires_at timestamptz, absolute_expires_at "
+        "timestamptz, rotation_counter integer)",
+    ),
+    "revoke_one_other_own_application_session": (
+        "uuid, uuid, bytea, uuid, bigint, timestamptz, uuid, uuid",
+        "TABLE(outcome text, user_id uuid, session_id uuid, revoked_at "
+        "timestamptz, revocation_reason text)",
+    ),
+    "revoke_all_application_sessions": (
+        "uuid, uuid, bytea, bigint, timestamptz, uuid, uuid",
+        "TABLE(outcome text, user_id uuid, revoked_at timestamptz, "
+        "revoked_count integer)",
+    ),
+    "lock_automatic_report_owner": (
+        "uuid",
+        "boolean",
+    ),
+}
+
+
+class BffDatabaseAdmissionError(RuntimeError):
+    def __init__(self) -> None:
+        super().__init__("BFF database admission failed.")
+
+
+def admit_application_database(engine: Engine, category: ApplicationLogin) -> None:
+    """Inspect metadata only, with no provisioning, migration or business probe.
+
+    This is startup compatibility and capability separation, not a complete
+    deployment ACL, function-body, RLS-policy or backup/restore acceptance gate.
+    """
+    try:
+        expected = next(
+            item
+            for item in ENVIRONMENT_LOGIN_MEMBERSHIPS
+            if item.login_class == category
+        )
+        with engine.connect() as connection:
+            connection.execute(text("SET TRANSACTION READ ONLY"))
+            connection.execute(text("SET LOCAL statement_timeout = '5s'"))
+            identity = connection.execute(
+                text(
+                    "SELECT current_database(), session_user, current_user, "
+                    "rolcanlogin, rolsuper, rolcreatedb, rolcreaterole, "
+                    "rolreplication, rolbypassrls "
+                    "FROM pg_catalog.pg_roles WHERE rolname = session_user"
+                )
+            ).one()
+            if tuple(identity) != (
+                engine.url.database,
+                engine.url.username,
+                engine.url.username,
+                True,
+                False,
+                False,
+                False,
+                False,
+                False,
+            ):
+                raise BffDatabaseAdmissionError()
+            capability = connection.execute(
+                text(
+                    "SELECT rolcanlogin, rolsuper, rolcreatedb, rolcreaterole, "
+                    "rolreplication, rolbypassrls "
+                    "FROM pg_catalog.pg_roles WHERE rolname = :role"
+                ),
+                {"role": expected.target},
+            ).one()
+            if tuple(capability) != (False,) * 6:
+                raise BffDatabaseAdmissionError()
+            memberships = connection.execute(
+                text(
+                    "SELECT granted.rolname, member.rolname, m.admin_option, "
+                    "m.inherit_option, m.set_option "
+                    "FROM pg_catalog.pg_auth_members m "
+                    "JOIN pg_catalog.pg_roles granted ON granted.oid=m.roleid "
+                    "JOIN pg_catalog.pg_roles member ON member.oid=m.member "
+                    "WHERE member.rolname IN (session_user, :role) LIMIT 3"
+                ),
+                {"role": expected.target},
+            ).all()
+            if [tuple(row) for row in memberships] != [
+                (expected.target, engine.url.username, False, True, False)
+            ]:
+                raise BffDatabaseAdmissionError()
+            schema = connection.execute(
+                text(
+                    "SELECT pg_catalog.pg_get_userbyid(nspowner), "
+                    "has_schema_privilege(current_user, oid, 'USAGE'), "
+                    "has_schema_privilege(current_user, oid, 'CREATE'), "
+                    "has_database_privilege(current_user, "
+                    "current_database(), 'CREATE') "
+                    "FROM pg_catalog.pg_namespace WHERE nspname='gmi'"
+                )
+            ).one()
+            if tuple(schema) != ("gmi_schema_owner", True, False, False):
+                raise BffDatabaseAdmissionError()
+            tables = connection.execute(
+                text(
+                    "SELECT c.relname, c.relkind, c.relrowsecurity, "
+                    "c.relforcerowsecurity, pg_catalog.pg_get_userbyid(c.relowner), "
+                    "has_any_column_privilege(current_user, c.oid, "
+                    "'SELECT,INSERT,UPDATE,REFERENCES'), "
+                    "has_table_privilege(current_user, c.oid, "
+                    "'DELETE,TRUNCATE,TRIGGER') "
+                    "FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n "
+                    "ON n.oid=c.relnamespace WHERE n.nspname='gmi' "
+                    "AND c.relkind IN ('r','p','v','m','f') LIMIT 9"
+                )
+            ).all()
+            names = {table.name for table in POSTGRESQL_METADATA.tables.values()}
+            if len(tables) != len(names) or {row[0] for row in tables} != names:
+                raise BffDatabaseAdmissionError()
+            for row in tables:
+                if tuple(row[1:5]) != ("r", True, True, "gmi_schema_owner"):
+                    raise BffDatabaseAdmissionError()
+                if category != "authenticated" and (row[5] or row[6]):
+                    raise BffDatabaseAdmissionError()
+            # No login-specific table or column privilege can broaden its capability.
+            extra = connection.execute(
+                text(
+                    "SELECT EXISTS (SELECT 1 FROM pg_catalog.pg_class c "
+                    "JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace "
+                    "CROSS JOIN (VALUES ('SELECT'),('INSERT'),('UPDATE'),"
+                    "('REFERENCES'),('DELETE'),('TRUNCATE'),('TRIGGER')) "
+                    "AS p(privilege) "
+                    "WHERE n.nspname='gmi' AND c.relkind='r' AND "
+                    "has_table_privilege(current_user,c.oid,p.privilege) <> "
+                    "has_table_privilege(:role,c.oid,p.privilege)) OR EXISTS ("
+                    "SELECT 1 FROM pg_catalog.pg_attribute a "
+                    "JOIN pg_catalog.pg_class c ON c.oid=a.attrelid "
+                    "JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace "
+                    "CROSS JOIN (VALUES ('SELECT'),('INSERT'),('UPDATE'),"
+                    "('REFERENCES')) AS p(privilege) "
+                    "WHERE n.nspname='gmi' AND a.attnum>0 AND NOT a.attisdropped AND "
+                    "has_column_privilege(current_user,c.oid,a.attnum,p.privilege) <> "
+                    "has_column_privilege(:role,c.oid,a.attnum,p.privilege))"
+                ),
+                {"role": expected.target},
+            ).scalar_one()
+            if extra:
+                raise BffDatabaseAdmissionError()
+            columns = connection.execute(
+                text(
+                    "SELECT c.relname,a.attname,a.attnotnull, "
+                    "pg_catalog.format_type(a.atttypid,a.atttypmod), "
+                    "CASE WHEN coll.collname='default' "
+                    "THEN NULL ELSE coll.collname END "
+                    "FROM pg_catalog.pg_attribute a "
+                    "JOIN pg_catalog.pg_class c ON c.oid=a.attrelid "
+                    "JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace "
+                    "LEFT JOIN pg_catalog.pg_collation coll "
+                    "ON coll.oid=a.attcollation "
+                    "WHERE n.nspname='gmi' AND c.relkind='r' AND a.attnum>0 "
+                    "AND NOT a.attisdropped LIMIT 108"
+                )
+            ).all()
+            required_columns = {
+                (
+                    table.name,
+                    column.name,
+                    not column.nullable,
+                    column.type.compile(dialect=engine.dialect)
+                    .lower()
+                    .replace("varchar", "character varying")
+                    .split(" collate ", 1)[0],
+                    getattr(column.type, "collation", None),
+                )
+                for table in POSTGRESQL_METADATA.tables.values()
+                for column in table.columns
+            }
+            if {tuple(row) for row in columns} != required_columns or len(
+                columns
+            ) != len(required_columns):
+                raise BffDatabaseAdmissionError()
+            functions = connection.execute(
+                text(
+                    "SELECT p.proname,p.prokind,p.prosecdef,"
+                    "pg_catalog.pg_get_userbyid(p.proowner), "
+                    "has_function_privilege(current_user,p.oid,'EXECUTE'), "
+                    "has_function_privilege(:role,p.oid,'EXECUTE'), "
+                    "pg_catalog.oidvectortypes(p.proargtypes), "
+                    "pg_catalog.pg_get_function_result(p.oid) "
+                    "FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n "
+                    "ON n.oid=p.pronamespace "
+                    "WHERE n.nspname='gmi' LIMIT 15"
+                ),
+                {"role": expected.target},
+            ).all()
+            if (
+                len(functions) != len(_FUNCTIONS)
+                or {row[0] for row in functions} != _FUNCTIONS
+            ):
+                raise BffDatabaseAdmissionError()
+            allowed = (
+                _AUTH_FUNCTIONS
+                if category == "auth"
+                else _PREAUTH_FUNCTIONS
+                if category == "pre_auth"
+                else frozenset({"lock_automatic_report_owner"})
+            )
+            for (
+                name,
+                kind,
+                security_definer,
+                owner,
+                login_execute,
+                role_execute,
+                argument_types,
+                result_type,
+            ) in functions:
+                function_owner = (
+                    "gmi_preauth_function_owner"
+                    if name in _PREAUTH_FUNCTIONS
+                    else "gmi_auth_function_owner"
+                )
+                if (
+                    kind != "f"
+                    or owner != function_owner
+                    or not security_definer
+                    or login_execute != (name in allowed)
+                    or role_execute != login_execute
+                    or (
+                        argument_types.replace(
+                            "timestamp with time zone", "timestamptz"
+                        ),
+                        result_type.replace("timestamp with time zone", "timestamptz"),
+                    )
+                    != _FUNCTION_SIGNATURES[name]
+                ):
+                    raise BffDatabaseAdmissionError()
+    except Exception:
+        raise BffDatabaseAdmissionError() from None
