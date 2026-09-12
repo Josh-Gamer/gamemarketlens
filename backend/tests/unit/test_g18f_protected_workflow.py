@@ -6,6 +6,7 @@ import ipaddress
 import re
 from datetime import timedelta
 from pathlib import Path
+from typing import TYPE_CHECKING
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
@@ -228,6 +229,43 @@ def test_native_controls_only_change_existing_synthetic_source_switches(
         assert client.get("/other.svg").status_code == 404
         # The fixture leaves authentication and research APIs to the original BFF.
         assert client.get("/api/v1/session").status_code == 404
+
+
+def test_web_native_routes_preserve_production_static_owner(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from game_market_intel.api.protected_web_app import create_protected_web_app
+
+    if TYPE_CHECKING:
+        from test_bff_application_config import synthetic_configuration
+        from test_bff_application_resources import ResourceProbe
+        from test_web_bundle import PRIMARY, write_bundle
+    else:
+        from tests.unit.test_bff_application_config import synthetic_configuration
+        from tests.unit.test_bff_application_resources import ResourceProbe
+        from tests.unit.test_web_bundle import PRIMARY, write_bundle
+
+    write_bundle(tmp_path)
+    probe = ResourceProbe(monkeypatch)
+    app = create_protected_web_app(
+        {**synthetic_configuration(), "GMI_WEB_BUNDLE_ROOT": str(tmp_path)},
+        factories=probe.factories(),
+    )
+    original_routes = tuple(app.routes)
+    # An absent fixture output makes accidental StaticFiles registration fail.
+    attach_native_routes(
+        app, {}, _Sources(), [100.0], tmp_path / "absent", production_static=True
+    )
+    assert tuple(app.routes[: len(original_routes)]) == original_routes
+    assert len(app.routes) == len(original_routes) + 3
+    with TestClient(app, base_url="https://reports.example.invalid") as client:
+        assert client.get("/").content == (tmp_path / "index.html").read_bytes()
+        asset = client.get("/" + PRIMARY)
+        assert asset.content == (tmp_path / PRIMARY).read_bytes()
+        assert asset.headers["x-content-type-options"] == "nosniff"
+        assert client.head("/" + PRIMARY).headers["content-length"] == str(
+            (tmp_path / PRIMARY).stat().st_size
+        )
 
 
 def test_native_origin_satisfies_unchanged_bff_and_oidc_configuration() -> None:

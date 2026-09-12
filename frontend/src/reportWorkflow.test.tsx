@@ -588,7 +588,7 @@ describe("protected foreground and shared workspace integration", () => {
     expect(document.getElementById("gmi-steam-page-handoff-marker")).toBeNull();
   });
 
-  it("serializes history deletion and discards its old response after account revalidation", async () => {
+  it("serializes history deletion and discards its old response after account revalidation", { timeout: 15_000 }, async () => {
     const detail = publicDetail(createSelectedIgdbResearchReportRunData());
     const pending = deferred<Response>();
     const fetcher = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {

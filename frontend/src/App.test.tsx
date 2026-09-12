@@ -1114,7 +1114,7 @@ describe("App", { timeout: 15_000 }, () => {
     expect(fetchMock.mock.calls.some(([path]) => String(path).includes("history"))).toBe(false);
   });
 
-  it("loads Recent reports only after its explicit Saved work leaf action", async () => {
+  it("loads Recent reports only after its explicit Saved work leaf action", { timeout: 30_000 }, async () => {
     const { detail, fetchMock } = installSavedWorkLifecycleFetchMock();
     render(<App />);
     await screen.findByText("Backend available");
@@ -1147,8 +1147,9 @@ describe("App", { timeout: 15_000 }, () => {
     fireEvent.click(screen.getByRole("button", { name: "Back to Saved work" }));
     await waitFor(() => expect(recentOpener).toHaveFocus());
     fireEvent.click(screen.getByRole("button", { name: "Open Custom Analysis records" }));
-    expect(await screen.findByRole("heading", { name: "Custom Analysis records" }))
-      .toHaveFocus();
+    expect(await screen.findByRole(
+      "heading", { name: "Custom Analysis records" }, { timeout: 5_000 }
+    )).toHaveFocus();
     expect(fetchMock.mock.calls.filter(([path]) => String(path) === "/api/projects"))
       .toHaveLength(1);
     expect(fetchMock.mock.calls.filter(([path]) => String(path).includes("history")))

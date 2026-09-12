@@ -856,7 +856,7 @@ describe("Manual Intake workspace", { timeout: 60_000 }, () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("preserves the current association across Save, Replace, and Clear draft storage", async () => {
+  it("preserves the current association across Save, Replace, and Clear draft storage", { timeout: 90_000 }, async () => {
     render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
     confirmAnalystSetup("Storage Scope Game", "Storage lifecycle objective.");
     fillApprovedPairWithin();

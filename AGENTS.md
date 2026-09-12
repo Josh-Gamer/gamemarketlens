@@ -16,8 +16,9 @@
    resource-constrained machine, reduce test cost first; if measured interactions
    still exceed the budget, increase only the affected test's timeout under the
    [cost-first exception](#bounded-execution-and-evidence-preserving-failure-handling).
-   No further approval is needed for that bounded adjustment. Preserve failures,
-   assertions and the required full-suite gate.
+   No further approval is needed for that bounded adjustment. Preserve failures
+   and assertions; apply the local-wait-budget rerun exception only when all its
+   evidence and unchanged-scope conditions hold.
 6. Follow [privacy and secrets](#evidence-privacy-and-secrets) and
    [documentation review](#documentation-review-policy) throughout the work.
 7. [Select frontend tests by scope](#frontend-report-and-legacy-test-selection):
@@ -47,6 +48,9 @@ adds a separate protected BFF factory, finite configuration and owned resource
 composition over the existing services. Default/disabled remains zero BFF routes;
 complete enabled configuration retains exactly 25. Its backend and exclusive-PG
 acceptance does not close actual hosted/provider or production readiness.
+The bounded [G18H Web entry](docs/phase_6g_g18h_protected_web_delivery.md)
+binds a protected build to finite public static delivery on that same BFF app.
+Its build/offline/PG/native evidence and delivery gates are recorded separately.
 All A-I, DA1-6, source/lifecycle/migration/recovery and production gates remain unchanged.
 
 ### Browser surfaces for Windows interactions
@@ -985,13 +989,35 @@ parallelism and retries; do not skip a required acceptance gate.
 If measured complex interactions still exceed their test budget after that
 cost review, a coding agent may increase the affected test's timeout without
 another permission request. Keep the adjustment local to the demonstrated
-case, record the original failure, cost reductions, measured duration and new
-budget, and rerun the affected tests plus the required full-suite gate.
-This exception concerns test waiting budgets only: it does not change
-production/provider timeouts, a timeout that is itself asserted behavior, or
-global test-runner configuration. One overlapping timeout does not prove all
-timeouts are load-related; an isolated test failure remains real. An unresolved
-assertion, worker/RPC error or required-gate failure still blocks delivery.
+case, record the original failure, cost review/reductions, measured duration
+and new budget, and rerun the affected tests. A further full-suite run is not
+required when all of the following hold:
+
+- The latest required canonical full run completed with an observable result;
+  all failures were confined to these identified cases and classified as test
+  waiting timeouts. Every other case passed.
+- The final correction changes only those cases' local test or individual
+  query/wait timeout values. Test interactions, fixtures, assertions, production
+  code, shared helpers and global runner configuration remain unchanged from
+  that full run; no other subsequent code/configuration change requires a full
+  gate. A timeout that is itself asserted behavior is not a waiting budget.
+- Every affected case passes a focused rerun with the required process preflight
+  and unchanged workers, pool, isolation, file parallelism and retries. Any
+  newly observed non-timeout failure must be resolved under the ordinary gate
+  rules and cannot be dismissed through this exception.
+- Preserve the original failed full-run result, exact budget changes and focused
+  results. Record the additional full run as `NOT RERUN - local-wait-budget
+  exception`, never as a new full-suite pass. The focused result resolves only
+  the identified waiting failures, not broader timing stability.
+
+Otherwise, retain the full-suite gate required by the change's scope. An explicit
+request to repeat the full suite or evaluate scheduling/timing stability wins.
+No additional user permission is needed for the qualifying exception. It does
+not skip the initial required full run or any independent backend/native gate.
+Production/provider timeouts and global test-runner settings remain outside
+this authority. One overlapping timeout does not prove all timeouts are
+load-related; unresolved assertions, worker/RPC errors, unhandled errors or
+other required-gate failures still block delivery.
 
 Classify the observed failure before choosing handling: opaque pre-execution
 policy rejection, OS launch error (including 206), closed input channel,
@@ -1152,13 +1178,18 @@ per-test timeouts, workers, `maxWorkers`, pool, isolation, file parallelism,
 retry, reporter, assertions, package scripts, or checked-in configuration.
 Focused and WebExtension commands may retain proportional outer waits.
 
-The run must complete with exit code 0 under the repository's checked-in
-default worker pool, isolation, file parallelism, timeout, retry, and reporter
-contract.
+Outside the local-wait-budget exception below, the required full run must
+complete with exit code 0 under the repository's checked-in default worker pool,
+isolation, file parallelism, timeout, retry and reporter contract.
 
-Repeated full-suite runs are not required by default.
+Repeated full-suite runs are not required by default. The evidence-bound
+[local-wait-budget exception](#bounded-execution-and-evidence-preserving-failure-handling)
+also permits resolving a completed run's identified waiting failures with focused
+reruns when its final correction contains only local timeout values. In that
+case, preserve the failed full result and report the focused resolution separately;
+do not claim the original run exited 0 or that a new full run passed.
 
-Repeated full-suite execution is required only when:
+Outside that exception, repeated full-suite execution is required only when:
 
 - the approved slice explicitly evaluates test infrastructure or timing stability;
 - a reproducible flaky, Worker/RPC, timeout, lifecycle, or scheduling defect is

@@ -40,6 +40,28 @@ trusted HTTPS origin as the BFF; starting the Vite HTTP server does not establis
 that contract. The task fixture uses `https://g18f.localhost:8443`; it is not a
 production launcher, accepted hosted origin, or default-entry cutover.
 
+### Build-bound same-origin Web delivery
+
+[G18H](../docs/phase_6g_g18h_protected_web_delivery.md) adds the build-only
+`src/build/webBundle.ts` plugin. Each ordinary local/protected Vite build emits
+`.vite/manifest.json` and a private `gmi-web-bundle.json`. The descriptor binds
+the resolved profile, root base, sorted public files, eager/lazy dependencies,
+byte counts and SHA256 values. A same-build HTML profile marker is also hashed.
+Do not copy or relabel a descriptor onto a pre-existing build.
+
+Budgets are 64 public files, 2 MiB per file, 8 MiB total and 64 KiB descriptor.
+The current root HTML, JS/CSS chunks and `gmi-mark.svg` are supported. Legacy
+HTML entries, source maps and arbitrary public files are outside this Web
+contract. Recent reports stays lazy and the existing bundle-size warning remains.
+Generated outputs stay ignored and are not Release assets.
+
+Use a fresh task-owned output when separate builds are required:
+`npm run build -- --outDir dist/<task-build>`, with the explicit profile above.
+Point the [backend Web entry](../backend/README.md#same-origin-protected-web-entry)
+at the complete protected output. It rejects local, incomplete, mixed or changed
+bytes; replacing disk files affects only a subsequent successful application
+startup. These hashes establish build consistency, not a supply-chain signature.
+
 ## Account and report behavior
 
 The session boundary distinguishes checking, anonymous, authenticated and

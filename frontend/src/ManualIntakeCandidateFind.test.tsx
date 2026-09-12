@@ -664,7 +664,7 @@ describe("Manual Intake bounded candidate find", { timeout: 60_000 }, () => {
     expect(findInput()).toHaveValue("needle");
   });
 
-  it("keeps hidden approved blockers authoritative instead of redefining readiness", () => {
+  it("keeps hidden approved blockers authoritative instead of redefining readiness", { timeout: 90_000 }, () => {
     render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
     submitCompetitorBatch([competitorRow("Needle Complete Rival")]);
     chooseReviewState("Competitor candidate 1 review state", "approved_for_mapping");

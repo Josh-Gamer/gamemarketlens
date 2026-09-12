@@ -2,6 +2,11 @@
 
 ## Authority and bounded scope
 
+Successor relationship: [G18H same-origin Web delivery](phase_6g_g18h_protected_web_delivery.md)
+uses this API-only entry and its resource owner unchanged, adding build-bound
+public static delivery in a separate factory. It owns separate acceptance and
+delivery evidence. The G18G execution records below remain historical.
+
 2026-09-12. B is pushed main `52b94a34390ab57329046cd80edb204f0258bec9`,
 title `docs: record Phase 6G-G18F.2 push status`, tree
 `152e1e297da4e92fc80d4f9d96fc81033b13e87a`, sole parent

@@ -82,7 +82,18 @@ same 25 routes. The entry adds no schema, migration, provider algorithm, public
 DTO or anonymous report mount. See the backend README for the installed Uvicorn
 factory recipe and its single-worker, lifespan and logging constraints.
 
-Actual secret delivery, HTTPS/same-origin React hosting and proxy routing,
+[G18H](phase_6g_g18h_protected_web_delivery.md) composes that same application
+with a startup-admitted protected Vite bundle. The build plugin records the
+actual resolved profile, Vite dependency graph and emitted bytes/hashes.
+The Web factory snapshots the original configuration plus one explicit
+`GMI_WEB_BUNDLE_ROOT`, validates the finite build before acquiring pools, and
+wraps the original lifespan once. Immutable admitted bytes belong to one app.
+Public GET/HEAD root, icon and manifest-listed assets add three static route
+patterns; the original 25 business operations and their authorization remain.
+No synthetic identity/control route, SPA fallback, file watcher or package
+directory server belongs to this production entry.
+
+Actual secret delivery, HTTPS termination and proxy routing,
 Auth0/Resend, migration/lifecycle, selected sources, managed-PG/recovery and all
 remaining release obligations stay under G15/G16A/G17AH. The default product
 is still the local report-only application; the configured protected entry

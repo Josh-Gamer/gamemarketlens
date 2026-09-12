@@ -127,6 +127,48 @@ formats retain their original rotation/time-window contracts. A restart uses
 the externally retained keys and PG state; in-memory continuation intents are
 lost and fail closed.
 
+## Same-origin protected Web entry
+
+[G18H](../docs/phase_6g_g18h_protected_web_delivery.md) adds
+`game_market_intel.api.protected_web_app:create_protected_web_app`.
+Use that target with the same factory/lifespan/single-worker/logging options
+above and explicitly selected trusted HTTPS termination. For direct Uvicorn TLS,
+use the selected certificate/key paths with `--ssl-certfile`/`--ssl-keyfile`;
+the resulting HTTPS host and port must exactly match `GMI_BFF_EXPECTED_ORIGIN`.
+This recipe creates no certificate or trust and enables no proxy-header trust.
+
+Web configuration adds only `GMI_WEB_BUNDLE_ROOT`: an explicit absolute path
+to a complete output from this repository's protected frontend build.
+Do not pass secrets on the command line. An explicit input mapping is a single
+snapshot of the 22 BFF fields plus this path, without ambient supplementation.
+Disabled mode reads no bundle and registers neither business nor static routes.
+
+Startup validates the closed build descriptor, profile/HTML marker, eager/lazy
+dependency closure, file types/paths, sizes and SHA256 before entering the
+original BFF lifespan. Missing/local/mixed/tampered/unknown/reparse-linked
+outputs fail with a fixed error. No nearby-output search, build/download,
+runtime HTML rewriting or anonymous fallback occurs.
+
+Enabled HTTP adds public GET/HEAD `/`, `/gmi-mark.svg` and only admitted
+`/assets/{asset_name:path}` members. There is no index alias, SPA fallback,
+directory listing or public descriptor. These three static patterns are
+additional to the unchanged 25 business operations. Public immutable bytes
+carry fixed MIME/length, no-store, nosniff and same-origin referrer policy;
+they contain no personalized data or Set-Cookie. API auth/cache/error handling
+remains under the existing BFF owner. Disk changes take effect only after a
+new successful startup; stopping still drains and closes the original owners.
+
+Canonical task-PG accepts `--web-bundle-root <absolute-task-build>` to run a
+separate Web stage through the existing seven-family/continuation matrix.
+The no-argument API-only gate remains valid and reports Web as not_run.
+For explicitly approved native verification, the existing test-only
+`tools.verification.g18f_protected_workflow --native --web-bundle-root <path>`
+reuses that Web factory and retains only synthetic issuer/control routes.
+Its Web mode has a 30-minute window and never installs old fixture static
+handlers over production root/assets. The original native mode remains separate.
+Temporary TLS trust and user extension Send/Chrome menu 200% still need actual
+task qualification; a PG result alone is not browser or production acceptance.
+
 ## Existing PostgreSQL foundation and local configuration
 
 The default local runtime still requires no PostgreSQL. Its optional backend-only

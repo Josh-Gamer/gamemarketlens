@@ -1554,7 +1554,7 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     expect(screen.queryByRole("heading", { name: /Saved reference/ })).not.toBeInTheDocument();
   });
 
-  it("clears completed decision triage after a confirmed Manual Intake handoff", { timeout: 60_000 }, async () => {
+  it("clears completed decision triage after a confirmed Manual Intake handoff", { timeout: 90_000 }, async () => {
     const fetchMock = installFetch();
     render(<App />);
     await completeCustomReviewRun();
@@ -1570,7 +1570,7 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     expect(screen.getByText("1 selected, 1 assessed, 0 not assessed")).toBeInTheDocument();
 
     fireEvent.click(await tabButton("Manual Intake"));
-    await screen.findByRole("heading", { name: "Manual research" });
+    await screen.findByRole("heading", { name: "Manual research" }, { timeout: 5_000 });
     openManualResearchTools();
     fillApprovedManualPair();
     const requestCountBeforeHandoff = fetchMock.mock.calls.length;

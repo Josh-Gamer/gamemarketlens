@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 from dataclasses import replace
+from pathlib import Path
 from uuid import UUID
 
 import pytest
@@ -157,6 +158,10 @@ def test_safe_summary_contains_only_bounded_fields() -> None:
         "bff_configured_cases": 3,
         "bff_configured_source_calls": 4,
         "bff_configured_model_calls": 6,
+        "bff_web_application": "not_run",
+        "bff_web_cases": 0,
+        "bff_web_source_calls": 0,
+        "bff_web_model_calls": 0,
         "column_count": 107,
         "index_count": 36,
         "policy_count": 32,
@@ -373,15 +378,54 @@ def test_expected_revision_and_table_authority_is_exact() -> None:
     )
 
 
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        ["raw-secret-marker"],
+        ["--web-bundle-root"],
+        ["--web-bundle-root", ""],
+        ["--web-bundle-root", "raw-secret-marker", "--extra"],
+    ],
+)
 def test_command_line_arguments_are_rejected_without_echo(
-    capsys: CaptureFixture[str],
+    capsys: CaptureFixture[str], arguments: list[str]
 ) -> None:
-    assert main(["raw-secret-marker"]) == 2
+    assert main(arguments) == 2
 
     captured = capsys.readouterr()
     assert captured.out == ""
     assert captured.err == safe_failure_message("arguments_rejected") + "\n"
     assert "raw-secret-marker" not in captured.err
+
+
+def test_web_option_reaches_canonical_owner_without_echo(
+    tmp_path: Path, monkeypatch: MonkeyPatch, capsys: CaptureFixture[str]
+) -> None:
+    observed: list[Path | None] = []
+
+    def inspect_root(*, web_bundle_root: Path | None = None) -> SafeVerificationSummary:
+        observed.append(web_bundle_root)
+        raise verifier_module.FoundationVerificationError("configuration_rejected")
+
+    monkeypatch.setattr(verifier_module, "run_foundation_verification", inspect_root)
+    assert main(["--web-bundle-root", str(tmp_path)]) == 1
+    assert observed == [tmp_path]
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert captured.err == safe_failure_message("configuration_rejected") + "\n"
+    assert str(tmp_path) not in captured.err
+
+
+def test_invalid_web_bundle_stops_before_database_admission(
+    tmp_path: Path, monkeypatch: MonkeyPatch
+) -> None:
+    def no_database() -> None:
+        raise AssertionError("An invalid Web build must precede database admission.")
+
+    monkeypatch.setattr(verifier_module, "_validated_url", no_database)
+    with pytest.raises(verifier_module.FoundationVerificationError) as error:
+        verifier_module.run_foundation_verification(web_bundle_root=tmp_path)
+    assert error.value.category == "configuration_rejected"
 
 
 def test_unexpected_failure_is_bounded_without_exception_detail(

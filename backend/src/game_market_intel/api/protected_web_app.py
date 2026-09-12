@@ -1,0 +1,56 @@
+"""Same-origin protected Web factory over the unchanged configured BFF app."""
+
+from __future__ import annotations
+
+import os
+from collections.abc import AsyncIterator, Mapping
+from contextlib import asynccontextmanager
+from typing import Any
+
+from fastapi import FastAPI
+
+from game_market_intel.api.bff_application_config import BFF_CONFIGURATION_KEYS
+from game_market_intel.api.bff_application_resources import BffApplicationFactories
+from game_market_intel.api.protected_app import create_protected_app
+from game_market_intel.api.web_bundle import (
+    WEB_BUNDLE_ROOT,
+    WebBundleResources,
+    bundle_root,
+    load_protected_bundle,
+)
+
+
+def create_protected_web_app(
+    inputs: Mapping[str, str] | None = None,
+    *,
+    factories: BffApplicationFactories | None = None,
+) -> FastAPI:
+    """Snapshot explicit inputs once; acquire bundle before the original lifespan."""
+    source = os.environ if inputs is None else inputs
+    mode = source.get("GMI_BFF_MODE", "disabled")
+    if mode == "disabled":
+        return create_protected_app({"GMI_BFF_MODE": mode}, factories=factories)
+    snapshot = {"GMI_BFF_MODE": mode}
+    for key in BFF_CONFIGURATION_KEYS[1:]:
+        value = source.get(key)
+        if value is not None:
+            snapshot[key] = value
+    root_value = source.get(WEB_BUNDLE_ROOT)
+    app = create_protected_app(snapshot, factories=factories)
+    root = bundle_root(root_value)
+    static = WebBundleResources(snapshot["GMI_BFF_EXPECTED_ORIGIN"])
+    original_lifespan = app.router.lifespan_context
+
+    @asynccontextmanager
+    async def lifespan(application: FastAPI) -> AsyncIterator[Any]:
+        admitted = load_protected_bundle(root)
+        try:
+            async with original_lifespan(application) as state:
+                static.files = admitted
+                yield state
+        finally:
+            static.files = None
+
+    app.router.lifespan_context = lifespan
+    static.attach(app)
+    return app

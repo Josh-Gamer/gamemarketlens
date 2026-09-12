@@ -409,6 +409,10 @@ class SafeVerificationSummary:
     bff_configured_cases: int
     bff_configured_source_calls: int
     bff_configured_model_calls: int
+    bff_web_application: Literal["passed", "not_run"] = "not_run"
+    bff_web_cases: int = 0
+    bff_web_source_calls: int = 0
+    bff_web_model_calls: int = 0
     column_count: Literal[107] = 107
     index_count: Literal[36] = 36
     policy_count: Literal[32] = 32
@@ -534,6 +538,10 @@ class SafeVerificationSummary:
             "bff_configured_cases": self.bff_configured_cases,
             "bff_configured_source_calls": self.bff_configured_source_calls,
             "bff_configured_model_calls": self.bff_configured_model_calls,
+            "bff_web_application": self.bff_web_application,
+            "bff_web_cases": self.bff_web_cases,
+            "bff_web_source_calls": self.bff_web_source_calls,
+            "bff_web_model_calls": self.bff_web_model_calls,
             "column_count": self.column_count,
             "index_count": self.index_count,
             "policy_count": self.policy_count,
@@ -17183,10 +17191,14 @@ def _verify_bff_direct_research_http(
     continuations: bool = False,
     native_g18f: bool = False,
     configured: bool = False,
+    web_bundle_root: Path | None = None,
 ) -> tuple[int, int, int]:
-    """Reuse the same matrix, optionally through the configured application."""
-    if (native_g18f and not continuations) or (
-        configured and (not continuations or native_g18f)
+    """Reuse the same matrix through the API-only or same-origin Web factory."""
+    if (
+        (native_g18f and not continuations)
+        or (configured and not continuations)
+        or (configured and native_g18f and web_bundle_root is None)
+        or (web_bundle_root is not None and not configured)
     ):
         raise FoundationVerificationError("configuration_rejected")
     import asyncio
@@ -18114,9 +18126,19 @@ def _verify_bff_direct_research_http(
 
         # Observe construction; the factory still receives the actual resource owner.
         with patch.object(protected_app, "BffApplicationResources", observe_owner):
-            app = protected_app.create_protected_app(
-                configured_inputs, factories=factories
-            )
+            if web_bundle_root is None:
+                app = protected_app.create_protected_app(
+                    configured_inputs, factories=factories
+                )
+            else:
+                from game_market_intel.api.protected_web_app import (
+                    create_protected_web_app,
+                )
+
+                app = create_protected_web_app(
+                    {**configured_inputs, "GMI_WEB_BUNDLE_ROOT": str(web_bundle_root)},
+                    factories=factories,
+                )
         require(len(owners_created) == 1)
         return app, owners_created[0]
 
@@ -18582,12 +18604,21 @@ def _verify_bff_direct_research_http(
             from tools.verification.g18f_protected_workflow import serve_native
 
             try:
-                await serve_native(app, codes, sources, research_now)
+                await serve_native(
+                    app, codes, sources, research_now, web_bundle_root=web_bundle_root
+                )
             finally:
                 with engine.connect() as connection:
                     owners.extend(connection.scalars(select(UserRow.user_id)).all())
-            require(lifecycle == ["continuation", "direct"] and closed)
-            require(not continuation_holder[0].registry._records)
+            if configured:
+                require(application_owner._history is None)
+                require(application_owner._direct is None)
+                require(len(configured_engines) == 3)
+                require(configured_disposals == list(reversed(configured_engines)))
+                require(model.close_count == 1 and closed)
+            else:
+                require(lifecycle == ["continuation", "direct"] and closed)
+                require(not continuation_holder[0].registry._records)
             research_observations[:] = [len(sources.calls), len(model.calls)]
             return
         paths = dict(
@@ -18632,6 +18663,26 @@ def _verify_bff_direct_research_http(
                 base_url=origin,
                 follow_redirects=False,
             ) as client:
+                if web_bundle_root is not None:
+                    from game_market_intel.api.web_bundle import load_protected_bundle
+
+                    for name, admitted in load_protected_bundle(
+                        web_bundle_root
+                    ).items():
+                        path = "/" if name == "index.html" else "/" + name
+                        public = await client.get(path)
+                        require(public.status_code == 200)
+                        require(public.content == admitted.content)
+                        require("set-cookie" not in public.headers)
+                        head = await client.head(path)
+                        require(head.status_code == 200 and not head.content)
+                        require(
+                            head.headers["content-length"] == str(len(admitted.content))
+                        )
+                    require(
+                        (await client.get("/gmi-web-bundle.json")).status_code == 404
+                    )
+                    cases += 1
 
                 async def login(
                     subject: str, returning: bool = False
@@ -19214,10 +19265,18 @@ def _validated_url() -> URL:
 
 
 def run_foundation_verification(
-    *, native_g18f: bool = False
+    *, native_g18f: bool = False, web_bundle_root: Path | None = None
 ) -> SafeVerificationSummary:
-    """Run canonical gates; optionally retain their resources for explicit G18F UI."""
+    """Run canonical gates, plus an explicitly selected Web build and native UI."""
 
+    if web_bundle_root is not None:
+        from game_market_intel.api.web_bundle import bundle_root, load_protected_bundle
+
+        try:
+            web_bundle_root = bundle_root(str(web_bundle_root))
+            load_protected_bundle(web_bundle_root)
+        except ValueError:
+            raise FoundationVerificationError("configuration_rejected") from None
     url = _validated_url()
     suffix = _task_suffix(url)
     try:
@@ -19343,9 +19402,23 @@ def run_foundation_verification(
                 engine, role_runtime, continuations=True, configured=True
             )
         )
+        web_cases = web_sources = web_models = 0
+        if web_bundle_root is not None:
+            web_cases, web_sources, web_models = _verify_bff_direct_research_http(
+                engine,
+                role_runtime,
+                continuations=True,
+                configured=True,
+                web_bundle_root=web_bundle_root,
+            )
         if native_g18f:
             _verify_bff_direct_research_http(
-                engine, role_runtime, continuations=True, native_g18f=True
+                engine,
+                role_runtime,
+                continuations=True,
+                native_g18f=True,
+                configured=web_bundle_root is not None,
+                web_bundle_root=web_bundle_root,
             )
         _verify_invitation_removal_lifecycle(
             engine,
@@ -19454,6 +19527,10 @@ def run_foundation_verification(
             bff_configured_cases=configured_cases,
             bff_configured_source_calls=configured_sources,
             bff_configured_model_calls=configured_models,
+            bff_web_application="passed" if web_bundle_root is not None else "not_run",
+            bff_web_cases=web_cases,
+            bff_web_source_calls=web_sources,
+            bff_web_model_calls=web_models,
         )
     except FoundationVerificationError as original_error:
         cleanup_failed = False
@@ -19587,6 +19664,10 @@ def _summary_lines(summary: SafeVerificationSummary) -> tuple[str, ...]:
         f"BFF configured cases: {summary.bff_configured_cases}",
         f"BFF configured synthetic source calls: {summary.bff_configured_source_calls}",
         f"BFF configured synthetic model calls: {summary.bff_configured_model_calls}",
+        f"BFF Web application: {summary.bff_web_application}",
+        f"BFF Web cases: {summary.bff_web_cases}",
+        f"BFF Web synthetic source calls: {summary.bff_web_source_calls}",
+        f"BFF Web synthetic model calls: {summary.bff_web_model_calls}",
         f"column count: {summary.column_count}",
         f"index count: {summary.index_count}",
         f"policy count: {summary.policy_count}",
@@ -19695,14 +19776,20 @@ def _summary_lines(summary: SafeVerificationSummary) -> tuple[str, ...]:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """Run with no arguments and emit only bounded safe result fields."""
+    """Keep the no-argument contract; accept only one explicit Web-build option."""
 
     arguments = list(sys.argv[1:] if argv is None else argv)
-    if arguments:
+    if arguments and not (
+        len(arguments) == 2 and arguments[0] == "--web-bundle-root" and arguments[1]
+    ):
         print(safe_failure_message("arguments_rejected"), file=sys.stderr)
         return 2
     try:
-        summary = run_foundation_verification()
+        summary = (
+            run_foundation_verification(web_bundle_root=Path(arguments[1]))
+            if arguments
+            else run_foundation_verification()
+        )
     except FoundationVerificationError as error:
         print(safe_failure_message(error.category), file=sys.stderr)
         return 1

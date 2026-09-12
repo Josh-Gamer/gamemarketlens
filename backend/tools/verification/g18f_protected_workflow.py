@@ -224,8 +224,10 @@ def attach_native_routes(
     sources: SyntheticSourceControls,
     research_clock: list[float],
     frontend: Path,
+    *,
+    production_static: bool = False,
 ) -> None:
-    """Attach fixture UI and static assets, leaving every BFF handler intact."""
+    """Keep synthetic UI test-owned; Web mode retains production static routes."""
     pending: dict[str, dict[str, str]] = {}
     common_headers = {
         "Cache-Control": "no-store",
@@ -378,9 +380,10 @@ def attach_native_routes(
     app.add_route("/authorize", authorize, methods=["GET"])
     app.add_route("/__g18f/authorize", authorize_submit, methods=["POST"])
     app.add_route("/__g18f/control", controls, methods=["GET", "POST"])
-    app.add_route("/", index, methods=["GET"])
-    app.add_route("/gmi-mark.svg", mark, methods=["GET"])
-    app.mount("/assets", StaticFiles(directory=frontend / "assets"))
+    if not production_static:
+        app.add_route("/", index, methods=["GET"])
+        app.add_route("/gmi-mark.svg", mark, methods=["GET"])
+        app.mount("/assets", StaticFiles(directory=frontend / "assets"))
 
 
 def existing_task_tls() -> TaskTls:
@@ -419,14 +422,23 @@ async def serve_native(
     codes: dict[str, dict[str, str]],
     sources: SyntheticSourceControls,
     research_clock: list[float],
+    *,
+    web_bundle_root: Path | None = None,
 ) -> None:
-    """Serve the actual BFF with TLS, under the canonical outbound network guards."""
+    """Serve the actual app with TLS under canonical outbound network guards."""
     material = existing_task_tls()
     repository = Path(__file__).resolve().parents[3]
-    frontend = repository / "frontend" / "dist"
+    frontend = web_bundle_root or repository / "frontend" / "dist"
     if not (frontend / "index.html").is_file():
         raise ValueError("Build the protected frontend before native acceptance.")
-    attach_native_routes(app, codes, sources, research_clock, frontend)
+    attach_native_routes(
+        app,
+        codes,
+        sources,
+        research_clock,
+        frontend,
+        production_static=web_bundle_root is not None,
+    )
     fixture = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
     async def fixture_page(request: Request) -> Response:
@@ -487,7 +499,8 @@ async def serve_native(
             listeners.append(listener)
             listener.bind(("127.0.0.1", port))
             tasks.append(asyncio.create_task(server.serve(sockets=[listener])))
-        deadline = asyncio.get_running_loop().time() + 3600
+        window_seconds = 1800 if web_bundle_root is not None else 3600
+        deadline = asyncio.get_running_loop().time() + window_seconds
         announced = False
         while not stop_file.exists() and asyncio.get_running_loop().time() < deadline:
             if any(task.done() for task in tasks):
@@ -519,7 +532,10 @@ def main() -> None:
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--tls-probe", action="store_true")
     mode.add_argument("--native", action="store_true")
+    parser.add_argument("--web-bundle-root", type=Path)
     options = parser.parse_args()
+    if options.web_bundle_root is not None and not options.native:
+        parser.error("A Web bundle requires native mode.")
     if options.native:
         from tools.verification.postgresql_foundation import (
             FoundationVerificationError,
@@ -530,7 +546,9 @@ def main() -> None:
 
         try:
             existing_task_tls()
-            summary = run_foundation_verification(native_g18f=True)
+            summary = run_foundation_verification(
+                native_g18f=True, web_bundle_root=options.web_bundle_root
+            )
         except FoundationVerificationError as error:
             print(safe_failure_message(error.category))
             raise SystemExit(1) from None

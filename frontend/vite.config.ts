@@ -1,6 +1,7 @@
 import react from "@vitejs/plugin-react";
 import { loadEnv } from "vite";
 import { configDefaults, defineConfig } from "vitest/config";
+import { webBundlePlugin } from "./src/build/webBundle";
 
 // Only reviewed legacy suites leave the reports/compatibility group. New suites
 // stay in reports by default until their ownership is explicitly reviewed.
@@ -46,7 +47,8 @@ export default defineConfig(({ mode }) => {
 
   return {
     envDir: isolated ? false : undefined,
-    plugins: [react()],
+    plugins: [react(), webBundlePlugin()],
+    build: { manifest: true },
     server: {
       host: "127.0.0.1",
       port: 5173,

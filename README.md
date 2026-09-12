@@ -48,13 +48,17 @@ evidence, then reopen, download, delete or regenerate the exact saved scope.
   Its disabled default exposes zero routes; complete explicit configuration
   composes the existing 25 protected operations. See the
   [backend entry](backend/README.md#configured-protected-bff-entry).
+  [G18H](docs/phase_6g_g18h_protected_web_delivery.md) adds a separate same-origin
+  Web factory that admits an explicit protected build and serves its public shell
+  and finite assets alongside those 25 business operations. Its acceptance and
+  delivery remain bounded by the phase record.
 - **Selected revised-v1.0 target:** **Bounded Hosted Research Workspace v1.0**
   under **Model H — Privately Hosted Individual-Account v1.0**: a privately
   hosted React + FastAPI product with public verified-email self-registration
   into private owner-isolated individual workspaces. Auth0 Customer Identity
   Cloud is the selected managed email/password OIDC provider; the BFF owns opaque
   application sessions and PostgreSQL persistence. Actual deployment, Auth0/Resend
-  acceptance, secret custody and same-origin React/TLS hosting remain outstanding.
+  acceptance, secret custody and actual TLS/proxy/hosting admission remain outstanding.
   Repository visibility remains a separate Gate-4 decision.
 - **Conditional selected-source targets:** OpenCritic, IsThereAnyDeal, and
   Gamalytic are selected for provider-specific evaluation and implementation
@@ -62,7 +66,7 @@ evidence, then reopen, download, delete or regenerate the exact saved scope.
   attribution, retention, runtime, and live-acceptance gates.
 
 The following phase summaries describe their original checkpoints; later
-G18A-G implementation and the current entry distinctions above take precedence
+G18A-H implementation and the current entry distinctions above take precedence
 over historical statements that authentication or PG composition was absent.
 The canonical operating-model decision and revised gates are recorded in
 [Phase 6G-G15](docs/phase_6g_g15_v1_0_operating_model_authentication_postgresql_and_selected_source_portfolio_rebaseline.md).

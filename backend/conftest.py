@@ -98,7 +98,7 @@ def pytest_configure(config: pytest.Config) -> None:
         raise RuntimeError("Pytest offline isolation was configured more than once.")
 
     monkeypatch = pytest.MonkeyPatch()
-    for name in (*PROVIDER_ENV_NAMES, *BFF_CONFIGURATION_KEYS):
+    for name in (*PROVIDER_ENV_NAMES, *BFF_CONFIGURATION_KEYS, "GMI_WEB_BUNDLE_ROOT"):
         monkeypatch.delenv(name, raising=False)
 
     monkeypatch.setattr(socket, "create_connection", _raise_network_violation)
