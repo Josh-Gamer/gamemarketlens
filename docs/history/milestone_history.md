@@ -29,6 +29,52 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G18F.1 - Non-Destructive Foreground Session Revalidation and Report Continuity
+
+2026-09-12. [Implemented contract, 25-path manifest, source bindings, acceptance
+and preserved failures](../phase_6g_g18f_1_foreground_continuity.md);
+[current operational record](../../PROJECT_HANDOFF.md#phase-6g-g18f1---non-destructive-foreground-session-revalidation-and-report-continuity).
+
+Material M **79df39fd03dcfdad6070c10d81ceb333c850d5ce**, title
+`fix: preserve report workflows across same-session foreground checks`, tree
+`709cdaa175ca5ad777c9f7bfd5ab170fa82de9ab`, sole parent/B
+`4d680b175bd78d8167f15954bde0e09387f723d0`: 25 paths, 3 added/22 modified,
++3627/-2001, all 100644, excluding both status documents. First main-only push
+and fresh native/direct/GitHub readback passed: exact identity, all920 file
+blobs/modes, all25 task/primary hashes, clean trees and0/0. Local feature stays
+at M; this two-file status record follows that completed readback and does not
+predict its own SHA or second push.
+
+The actual B regression reproduced input/workspace loss after a fresh same-
+session foreground check. Separate hard epoch and ordinary revalidation now
+preserve one gated memory candidate only on fresh session/c1 continuity;
+hard account/credential changes still destroy it. Original in-flight results,
+pairings and downloads retain their scope, TTL and authorization contracts.
+
+Final frontend1027, extension83, backend clean/hostile6313 each, static checks,
+CLI and local/protected/extension builds passed. Canonical PostgreSQL18.6
+passed with unchanged13/8/107/36/32/14 inventory and mandatory skips0.
+Second qualified native A-D passed: true tab-return session GETs, original
+pairing and user Send into task-PG/history, real rotation/canceled old response,
+exact protected Markdown21482/JSON53712 disk bytes/hashes and real Chrome200%.
+Native Save As was NOT EXECUTED. Four failed frontend full runs and the first
+incomplete native attempt remain failures/incomplete in their recorded scopes.
+All task roots/private keys, containers/listeners and task tabs were cleaned;
+verified synthetic downloads remain in the user's Downloads folder.
+
+User-approved report/legacy groups contain31/30 files; shared/full acceptance
+still uses the complete suite. Active AGENTS rules now lead; detailed phase
+context moved verbatim to its reference, separate from this historical ledger.
+Chrome integration/current-profile preference and cost-first measured timeout
+handling are explicit. Default16/16, legacy30/30, all BFF/database inventories,
+G17AK/G17AH, A-I, DA1-6, tiers/Gates1-6 and historical estimates remain.
+Infrastructure and protected v0.9 tag/Release are unchanged. Supplied G18F
+review is bounded; stop at independent G18F.1 closure/readiness. Actual target/
+provider, lifecycle/migration, sources, hosting/recovery and production remain
+separate; no successor implementation began.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
 ## Phase 6G-G18F - React Account/Session and Protected Report Workflow Integration
 
 2026-09-12. [Full implemented contract, source bindings, acceptance/failures and remaining A-I register](../phase_6g_g18f_react_protected_reports.md);

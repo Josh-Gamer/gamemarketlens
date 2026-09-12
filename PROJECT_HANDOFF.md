@@ -10,6 +10,84 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G18F.1 - Non-Destructive Foreground Session Revalidation and Report Continuity
+
+2026-09-12. The bounded correction is delivered by M and its completed first
+main-only push/readback. [Contract, 25-path scope, source bindings, actual
+verification, failures and remaining A-I responsibilities](docs/phase_6g_g18f_1_foreground_continuity.md).
+Supplied G18F review retained historical evidence but deferred product closure
+for the reproduced continuity defect; it was not an unconditional security Pass.
+Stop next at independent G18F.1 closure/readiness review.
+
+M: **79df39fd03dcfdad6070c10d81ceb333c850d5ce**.
+Title: `fix: preserve report workflows across same-session foreground checks`.
+Tree: `709cdaa175ca5ad777c9f7bfd5ab170fa82de9ab`.
+Sole parent / B: `4d680b175bd78d8167f15954bde0e09387f723d0`.
+Exactly 25 material paths: 3 added/22 modified, +3627/-2001, all 100644;
+neither status document is in M.
+
+On B, the actual App regression lost its original input after a same-session
+foreground check. The correction keeps one hidden/inert in-memory workspace
+during a real fresh BFF check, resuming only on matching session/c1 and immutable
+identity. Changed credentials, account mutations and existing hard boundaries
+destroy old work. Original in-flight results/downloads remain bounded and gated;
+pairing expiry, single-use, request scope and server authorization stay intact.
+No backend production, schema, provider, dependency, Environment or default
+product-surface change occurs. Default filesystem16/16, legacy30/30, session0/6,
+auth0/9 and report BFF0/13,0/19,0/25 retain their meanings.
+
+Final frontend61 files/1027 tests, typecheck and local/protected builds passed.
+Extension12 files/83 tests, typecheck and both builds passed. Backend clean and
+hostile suites each passed6313, Ruff394/mypy368 and offline CLI7 paths/8 outputs/
+zero-provider guard passed. The final canonical PostgreSQL18.6 run exited0,
+mandatory skips0, at unchanged head g17aj0013 and inventory13 revisions/8 tables/
+107 columns/36 indexes/32 policies/14 functions. All 19 source Git-blob/SHA256
+bindings matched final tested bytes.
+
+Mandatory native A-D passed in the second newly authorized TLS run: actual
+human tab returns generated real session GET/200 while preserving original
+input/report without regeneration; the original unexpired pairing survived
+the return sequence and user Send saved `report-3b3788293a9c` through real
+BFF/task PG/history. Real rotation changed c1 on the same session row, cleared
+old content/pairing and aborted the old pending response. Saved Markdown21482
+and JSON53712 disk bytes/hashes matched task PG. User-established real Chrome200%
+checking/dialog/focus and measured CSS320/390/640 reflow passed.
+Native Windows Save As was NOT EXECUTED and was not separately mandatory.
+
+Four failed frontend full runs, first incomplete native A-D, earlier PG/launch
+failures and browser diagnostic/tool limits remain recorded, not relabeled.
+Cost-first query repairs preserved assertions; only measured affected tests
+received the user-approved bounded local timeout adjustments. Report/legacy
+test projects now collect31/30 files without overlap; shared changes and full
+acceptance still run all61. AGENTS.md puts active rules first, including Chrome
+integration/current-profile preference and cost-first timeouts; the verbatim
+phase-context snapshot is separate from the milestone ledger.
+
+Real logout removed private UI and all task-origin Cookies. Both native-run
+roots, TLS directories and leaf keys were removed with exact trust readback;
+canonical schema/role cleanup passed, task containers/listeners stopped, and
+ports8443/4179/32768 were free after the final run. Final Chrome listing had no
+task tabs. Verified synthetic downloads remain in the user's Downloads folder.
+
+After the first push, fresh native task FETCH_HEAD, shared main/origin/main,
+direct remote and GitHub matched M SHA/title/tree/sole parent. All920 GitHub
+file blobs/modes matched native Git; all25 task/primary file SHA256 values
+matched, both trees were clean and0/0. Protected infrastructure tree and v0.9
+annotated/peeled objects remained unchanged; Release370723421 retained its
+original metadata and zero assets. Feature remains local-only at M.
+This two-file S is prepared on detached task HEAD after that readback and does
+not predict its own identity or second push. No PR, feature push, tag or Release
+action occurred.
+
+All A-I, DA1-6, G17AK/G17AH, 34-row dispositions, tiers and Gates1-6 remain.
+Actual Auth0/provider6b, lifecycle/migration/export-delete, accepted sources,
+hosting/recovery/support and real formative/production acceptance are separate.
+Generic proof slices=0; Full L3/strict-P0 remain incomplete; G17AG full regression
+remains OMITTED BY USER - NOT PASSED. Historical estimates are not a remaining
+countdown. No successor implementation or production activation is started.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
 ## Phase 6G-G18F - React Account/Session and Protected Report Workflow Integration
 
 [Implemented contract, 54-path material scope, exact commands, source bindings, native evidence, failures and complete A-I register](docs/phase_6g_g18f_react_protected_reports.md).
