@@ -41,7 +41,19 @@ checks, artifact bytes/hash and server authorization remain authoritative.
 Bounded native acceptance covers real foreground continuity, original-pairing
 Send, credential rotation, protected disk downloads and real Chrome 200%.
 Actual hosted/provider and independent readiness acceptance remain separate.
-The four account states are checking, anonymous, authenticated and unavailable.
+
+The [G18F.2 correction](phase_6g_g18f_2_handoff_settlement.md) keeps pairing TTL
+as capture-admission control. Consuming an accepted capture synchronously closes
+replay, clears its marker, and makes an already queued expiry callback inert.
+The original submit still obeys its request deadline, scope, hard security epoch
+and BFF response; local dispatch does not prove server claim or persistence.
+An explicit scope change still cancels it after the marker is gone. The same
+queued-callback guard applies to regeneration, retaining parent checks.
+Session-gate display ownership moves to the existing CSS Module's `[hidden]`
+rule with the same hidden/inert attributes and subtree identity. The correction's
+own native acceptance and delivery are recorded separately.
+
+The four account states remain checking, anonymous, authenticated and unavailable.
 The browser receives
 only the existing public BFF DTOs; no legacy filesystem envelope or metadata
 is fabricated. Current report data and five history-capture outcomes remain

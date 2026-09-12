@@ -162,7 +162,7 @@ export function AccountSessionBoundary({ account, children }: { account: Account
     <AccountPanel account={account} />
     {state.session ? <section key={state.epoch} aria-label="Protected report workspace"
       hidden={state.status !== "authenticated"} inert={state.status !== "authenticated"}
-      style={state.status !== "authenticated" ? { display: "none" } : undefined}
+      className={styles.workspace}
       onClickCapture={(event) => { if (account.snapshot().status !== "authenticated") event.stopPropagation(); }}
       onChangeCapture={(event) => { if (account.snapshot().status !== "authenticated") event.stopPropagation(); }}
       onSubmitCapture={(event) => {

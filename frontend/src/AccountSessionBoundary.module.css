@@ -3,6 +3,7 @@
   padding: 1rem;
   overflow-wrap: anywhere;
 }
+.workspace[hidden] { display: none; }
 .summary {
   display: grid;
   gap: .75rem;

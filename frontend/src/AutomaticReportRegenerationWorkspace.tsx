@@ -204,7 +204,7 @@ export function AutomaticReportRegenerationWorkspace({
     const revision = sequence.current;
     const delay = Math.max(0, Date.parse(pairingMarker.expiresAt) - Date.now());
     const timer = window.setTimeout(() => {
-      if (!isInFlight(revision)) return;
+      if (captureConsumed.current || !isInFlight(revision)) return;
       sequence.current += 1;
       controller.current?.abort();
       controller.current = null;

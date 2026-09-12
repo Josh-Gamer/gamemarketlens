@@ -72,7 +72,7 @@ const cases = [
   { create: createSelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData, path: "igdb-steam-store-player-feedback/user-page",
     run: (w: ReturnType<typeof createReportWorkflow>) => w.submitSteamPlayerFeedbackBrowserPageHandoff(selectedIgdbSteamResearchObject, pairing, page) }
 ];
-afterEach(() => { act(() => { accounts.forEach((account) => account.dispose()); }); accounts.length = 0; vi.useRealTimers(); });
+afterEach(() => { act(() => { accounts.forEach((account) => account.dispose()); }); accounts.length = 0; vi.restoreAllMocks(); vi.useRealTimers(); });
 
 describe("shared report workflow using the actual bounded BFF transport", () => {
   it.each(CAPTURE_STATUSES.flatMap((status) => ["result first", "check first"].map((order) => ({ status, order }))))(
@@ -314,6 +314,64 @@ function regenerationIntent(detail: BffReportDetail, browser = false) {
 }
 
 describe("protected foreground and shared workspace integration", () => {
+  it.each(cases.filter(({ path }) => path.endsWith("/user-page")))(
+    "ignores an already queued pairing expiry after regeneration capture: $path", async ({ create, path }) => {
+      Object.defineProperty(HTMLElement.prototype, "scrollIntoView", { configurable: true, value: vi.fn() });
+      vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
+      const start = Date.now(), response = deferred<Response>();
+      const { history_capture: omitted, ...result } = create();
+      expect(omitted).toBe("not_configured");
+      const detail = parentDetail(result), parent = tag(detail);
+      const paired = {
+        operation: path.includes("player-feedback") ? "research_report_regeneration_igdb_steam_store_player_feedback_browser_page_pairing"
+          : "research_report_regeneration_igdb_steam_store_browser_page_pairing",
+        pairing_id: pairing.pairingId, pairing_token: pairing.pairingToken, bridge_nonce: pairing.bridgeNonce,
+        expires_at: new Date(start + 1000).toISOString(), capture_protocol: "steam_store_browser_parser_capsule_v1",
+        research_object: { igdb_id: selectedIgdbSteamResearchObject.igdbId,
+          selected_title: selectedIgdbSteamResearchObject.selectedTitle, steam_app_id: selectedIgdbSteamResearchObject.steamAppId,
+          steam_expected_title: selectedIgdbSteamResearchObject.steamExpectedTitle,
+          research_object_revision: selectedIgdbSteamResearchObject.researchObjectRevision }
+      };
+      const fetcher = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input), body = typeof init?.body === "string" ? JSON.parse(init.body) : {};
+        if (url === "/api/v1/session") return Promise.resolve(json(active));
+        if (url.endsWith("/regeneration-intents")) return Promise.resolve(json(regenerationIntent(detail, true)));
+        if (body.handoff_stage === "begin") return Promise.resolve(json(paired));
+        return response.promise;
+      });
+      vi.stubGlobal("fetch", fetcher);
+      const account = createAccount();
+      await act(async () => { render(<AccountSessionBoundary account={account}><AutomaticReportRegenerationWorkspace
+        parent={parent} selectedParentId={parent.summary.id} /></AccountSessionBoundary>); });
+      let queuedExpiry!: () => void;
+      const schedule = setTimeout;
+      const expirySpy = vi.spyOn(window, "setTimeout").mockImplementation((handler, delay, ...args) => {
+        if (delay === 1000 && typeof handler === "function") queuedExpiry = () => handler(...args);
+        return schedule(handler, delay, ...args);
+      });
+      try {
+        fireEvent.click(screen.getByText("Regenerate same scope", { selector: "button" }));
+        await act(async () => { fireEvent.click(screen.getByText("Confirm regeneration", { selector: "button" })); });
+      } finally { expirySpy.mockRestore(); }
+      expect(document.getElementById("gmi-steam-page-handoff-marker")).not.toBeNull();
+      expect(queuedExpiry).toBeTypeOf("function");
+      const message = { type: "gmi.steam-page-handoff.capture.v1", handoff_protocol: "gmi_steam_page_handoff_v1",
+        capture_protocol: paired.capture_protocol, pairing_id: paired.pairing_id, bridge_nonce: paired.bridge_nonce,
+        steam_app_id: paired.research_object.steam_app_id, research_object_revision: paired.research_object.research_object_revision,
+        page_url: "https://store.steampowered.com/app/" + paired.research_object.steam_app_id + "/",
+        page_html: "<html>Synthetic regeneration capture</html>" };
+      const send = () => window.dispatchEvent(new MessageEvent("message", { data: message, origin: window.location.origin, source: window }));
+      act(() => { vi.setSystemTime(start + 999); send(); send(); vi.setSystemTime(start + 1001); queuedExpiry(); });
+      const submitted = fetcher.mock.calls.filter(([, init]) => init?.body && JSON.parse(String(init.body)).handoff_stage === "submit");
+      expect(submitted).toHaveLength(1);
+      expect.soft(submitted[0][1]!.signal!.aborted).toBe(false);
+      expect.soft(screen.queryByText("The intent or browser pairing expired. Start a new regeneration attempt.")).toBeNull();
+      await act(async () => { response.resolve(json({ result, history_capture: capture(result) })); });
+      expect.soft(screen.queryByText("Same-scope regeneration completed.")).not.toBeNull();
+      expect(document.getElementById("gmi-steam-page-handoff-marker")).toBeNull();
+      expect(fetcher).toHaveBeenCalledTimes(4);
+    }
+  );
   it.each(["continuous", "expired", "changed scope"] as const)(
     "keeps the initial pairing single-use across checking: %s", async (outcome) => {
       Object.defineProperty(HTMLElement.prototype, "scrollIntoView", { configurable: true, value: vi.fn() });

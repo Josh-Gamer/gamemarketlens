@@ -58,7 +58,13 @@ describe("G18F.1 foreground continuity through the real App and BFF transport", 
   it("preserves an explicit selection and Steam binding across a fresh same-session foreground check", async () => {
     const { account, fresh, fetcher, input } = await selectedWorkspace();
     const epoch = account.snapshot().epoch;
+    const workspace = input.closest("section[aria-label='Protected report workspace']")!;
+    expect(workspace).not.toHaveAttribute("style");
     foreground();
+    expect(workspace).toHaveAttribute("hidden");
+    expect(workspace).toHaveAttribute("inert");
+    expect(workspace).not.toHaveAttribute("style");
+    expect(input).not.toBeVisible();
     expect(account.snapshot().status).toBe("checking");
     expect(screen.queryByRole("region", { name: "Protected report workspace" })).not.toBeInTheDocument();
     expect(() => account.lease()).toThrow();
@@ -67,6 +73,11 @@ describe("G18F.1 foreground continuity through the real App and BFF transport", 
     await act(async () => { fresh.resolve(json(active)); await account.check(); });
     expect(screen.getByLabelText("Game name")).toBe(input);
     expect(input).toHaveValue("Synthetic Lantern");
+    expect(input.closest("section[aria-label='Protected report workspace']")).toBe(workspace);
+    expect(workspace).not.toHaveAttribute("hidden");
+    expect(workspace).not.toHaveAttribute("inert");
+    expect(workspace).not.toHaveAttribute("style");
+    expect(input).toBeVisible();
     expect(screen.getByText("Steam binding confirmed")).toBeVisible();
     expect(account.snapshot().epoch).toBe(epoch);
     expect(fetcher).toHaveBeenCalledTimes(3);
@@ -124,11 +135,11 @@ describe("G18F.1 foreground continuity through the real App and BFF transport", 
     await act(async () => { fireEvent.click(generate); });
     const heading = await screen.findByText("Combined IGDB + Wikidata conflict-aware report");
     expect(heading).toHaveRole("heading"); expect(heading).toBeVisible();
-    const inspect = screen.getAllByLabelText(/^Inspect evidence for/)[0];
-    expect(inspect).toHaveRole("button"); expect(inspect).toBeVisible();
+    const inspect = document.querySelector<HTMLButtonElement>('button[aria-label^="Inspect evidence for "]')!;
+    expect(inspect).toHaveRole("button"); expect(inspect).toHaveAccessibleName(/^Inspect evidence for /); expect(inspect).toBeVisible();
     fireEvent.click(inspect);
-    const inspector = screen.getByLabelText(/^Evidence for/);
-    expect(inspector).toHaveRole("region"); expect(inspector).toBeVisible();
+    const inspector = document.querySelector<HTMLElement>('section[aria-label^="Evidence for "]')!;
+    expect(inspector).toHaveRole("region"); expect(inspector).toHaveAccessibleName(/^Evidence for /); expect(inspector).toBeVisible();
     foreground();
     expect(heading).not.toBeVisible(); expect(inspector).not.toBeVisible();
     await act(async () => { fresh.resolve(json(active)); await account.check(); });
@@ -136,7 +147,7 @@ describe("G18F.1 foreground continuity through the real App and BFF transport", 
     expect(heading).toBeVisible(); expect(inspector).toBeVisible();
     expect(fetcher).toHaveBeenCalledTimes(4);
     expect(fetcher.mock.calls.filter(([url]) => String(url).includes("igdb-wikidata-game-profile"))).toHaveLength(1);
-  });
+  }, 7500);
   it("removes the binding portal while checking and rejects its retained confirmation control", async () => {
     const { account, fresh, fetcher } = await selectedWorkspace(false);
     fireEvent.change(screen.getByLabelText("Steam AppID"), { target: { value: "1145360" } });

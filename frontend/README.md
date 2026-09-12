@@ -62,7 +62,19 @@ retry, new intent, refreshed pairing or capture replay. Saved files already on
 disk cannot be revoked by the app. Bounded native acceptance covers these
 continuity and isolation paths; actual hosted/provider acceptance remains separate.
 
-Current generation and history capture are separate. Saved, unavailable,
+The bounded [G18F.2 correction](../docs/phase_6g_g18f_2_handoff_settlement.md)
+separates pairing admission from request settlement. Capture admission closes
+replay synchronously and clears the marker through the workspace state update;
+even an already queued expiry callback cannot cancel the original submit.
+Unconsumed pairings still expire while checking. Submitted requests retain
+their original deadline, scope and hard-invalidation rules, including scope
+changes after marker removal.
+A failed or unknown response never starts a replacement pairing automatically
+and does not establish that the server saved nothing. The session gate keeps
+hidden/inert and subtree identity while its CSS Module owns `display: none`.
+This correction has its own acceptance record and delivery gate.
+
+Current generation remains separate from history capture. Saved, unavailable,
 uncertain, committed-response-unavailable and conflict capture outcomes remain
 distinct; none automatically repeats generation. A saved download reads the
 actual owner-bound artifact and checks byte count and SHA256 before handing
@@ -109,16 +121,18 @@ selection/history remain continuous. Mixed API/identity/UI compatibility suites
 also remain there. The legacy group retains Manual Intake, Custom Analysis,
 Project Records, structured decisions and the explicit legacy shell tests.
 `vite.config.ts` lists only reviewed legacy files; all other discovered tests
-belong to reports by default. Current collection is 31 reports + 30 legacy = 61
-files, with no overlap. New tests require an ownership review, not a blanket
-filename-based exclusion. A group-selection change must verify complete,
-nonduplicated collection and the full suite.
+belong to reports by default. G18F.2's dedicated initial settlement regression
+belongs to reports, adding one file to the prior 31 reports + 30 legacy files.
+The grouping configuration is unchanged. New tests require an ownership review,
+not a blanket filename-based exclusion. A group-selection change must verify
+complete, nonduplicated collection and the full suite.
 
 Use `npm run test -- list --filesOnly --json` to inspect actual collection and
 project names. `--project reports` or `--project legacy` can narrow that listing.
 A selected-group pass must name its scope; it is never a full-suite pass.
-G18F.1 changes the shared session boundary, so the complete suite and its native
-acceptance remain required. Existing `npm run test` watch behavior is preserved.
+Both G18F.1 and G18F.2 touch the shared session boundary, so each requires the
+complete suite and its own native acceptance. Existing `npm run test` watch
+behavior is preserved.
 
 Windows execution, fresh process inventory, default Vitest workers/isolation/
 retries and global timeouts, local cost-first timeout exceptions, and external

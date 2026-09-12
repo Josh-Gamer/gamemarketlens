@@ -51,6 +51,14 @@ Node workspace metadata were verified. An initial distribution-name probe used
 the wrong package name and failed; the corrected name from pyproject passed.
 No environment marker, dependency, lockfile or installation was changed.
 
+## Bounded successor
+
+[G18F.2 - Initial Browser Handoff Submission Settlement and Session-Gate
+Styling Correction](phase_6g_g18f_2_handoff_settlement.md) addresses the separate
+consumed-pairing expiry race and session-gate CSS ownership. Its acceptance and
+delivery must be established independently. This pointer does not rewrite the
+G18F.1 execution record or establish when that race was first introduced.
+
 ## Supplied G18F review and deterministic defect
 
 The supplied independent review verified the G18F remote identity/parent chain

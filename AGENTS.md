@@ -38,8 +38,11 @@ Current product authority remains [G17AK](docs/phase_6g_g17ak_v1_report_only_cut
 contracts. The bounded [G18F.1 correction](docs/phase_6g_g18f_1_foreground_continuity.md)
 separates ordinary session checks from hard invalidation; required acceptance
 and delivery status are recorded there. Its supplied G18F review is bounded,
-not a whole-repository or unconditional Pass. All A-I, DA1-6, source/lifecycle/
-migration/recovery and production gates remain.
+not a whole-repository or unconditional Pass. The bounded
+[G18F.2 correction](docs/phase_6g_g18f_2_handoff_settlement.md) separates consumed
+pairing admission from submitted-request settlement and moves session-gate
+hiding into its CSS Module; its own required gates and delivery remain separate.
+All A-I, DA1-6, source/lifecycle/migration/recovery and production gates remain.
 
 ### Browser surfaces for Windows interactions
 

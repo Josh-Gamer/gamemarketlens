@@ -474,7 +474,7 @@ export function AutomaticResearchReportWorkspace({
     const delay = Math.max(0, expiresAt - Date.now());
     const timer = window.setTimeout(() => {
       if (!mounted.current || !activeSelected.current || !workflowInFlight() ||
-          sequence !== handoffSequence.current || identity !== scope.current) return;
+          captureConsumed.current || sequence !== handoffSequence.current || identity !== scope.current) return;
       handoffSequence.current += 1;
       handoffController.current?.abort();
       handoffController.current = null;
@@ -504,6 +504,8 @@ export function AutomaticResearchReportWorkspace({
       if (!token || Date.now() >= Date.parse(pairingMarker.expiresAt)) return;
       captureConsumed.current = true;
       pairingToken.current = null;
+      // Pairing expiry governs capture admission, not the dispatched response.
+      setPairingMarker(null);
       setHandoffStatus("capture_received");
       const controller = new AbortController();
       handoffController.current = controller;
@@ -579,6 +581,14 @@ export function AutomaticResearchReportWorkspace({
     if ((runContext.current?.kind === "two_source" ||
         runContext.current?.kind === "player_feedback") &&
         runContext.current.key !== twoSourceKey) {
+      // A consumed pairing no longer owns a marker; its request still owns this scope.
+      if (captureConsumed.current) {
+        handoffSequence.current += 1;
+        handoffController.current?.abort();
+        handoffController.current = null;
+        setHandoffEnvelope(null);
+        setHandoffStatus("idle");
+      }
       runSequence.current += 1;
       runController.current?.abort();
       runController.current = null;
