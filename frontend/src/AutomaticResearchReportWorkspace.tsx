@@ -173,7 +173,7 @@ export function AutomaticResearchReportWorkspace({
   selectedResearchObject?: SelectedAutomaticReportResearchObject | null;
   surface?: AutomaticResearchReportSurface;
 }) {
-  const { kind: workflowKind, current: workflowCurrent, onInvalidation, beginSteamBrowserPageHandoff, beginSteamPlayerFeedbackBrowserPageHandoff,
+  const { kind: workflowKind, current: workflowCurrent, inFlight: workflowInFlight, onInvalidation, beginSteamBrowserPageHandoff, beginSteamPlayerFeedbackBrowserPageHandoff,
     cancelSteamBrowserPageHandoff, cancelSteamPlayerFeedbackBrowserPageHandoff, runIgdbGameProfileResearchReport,
     runIgdbSteamPlayerFeedbackResearchReport, submitSteamBrowserPageHandoff, submitSteamPlayerFeedbackBrowserPageHandoff } = useReportWorkflow();
   const resolvedSurface = surface ?? (active === false ? "hidden" : "combined");
@@ -473,7 +473,7 @@ export function AutomaticResearchReportWorkspace({
     const expiresAt = Date.parse(pairingMarker.expiresAt);
     const delay = Math.max(0, expiresAt - Date.now());
     const timer = window.setTimeout(() => {
-      if (!mounted.current || !activeSelected.current || !workflowCurrent() ||
+      if (!mounted.current || !activeSelected.current || !workflowInFlight() ||
           sequence !== handoffSequence.current || identity !== scope.current) return;
       handoffSequence.current += 1;
       handoffController.current?.abort();
@@ -770,7 +770,7 @@ export function AutomaticResearchReportWorkspace({
       : "The latest one-source profile report attempt failed. The confirmed IGDB selection remains available for another explicit attempt.";
 
   return <div className={styles.workspace} hidden={resolvedSurface === "hidden"}>
-    {pendingSteamReview ? <Dialog
+    {pendingSteamReview && workflowCurrent() ? <Dialog
       aria-describedby="steam-binding-review-description"
       aria-labelledby="steam-binding-review-heading"
       disableRestoreFocus
@@ -1043,7 +1043,7 @@ export function AutomaticResearchReportWorkspace({
         type="button"
         variant="contained"
       >Prepare browser handoff</Button> : null}
-      {pairingMarker ? <>
+      {pairingMarker && (workflowKind === "local" || (workflowCurrent() && !captureConsumed.current && Date.now() < Date.parse(pairingMarker.expiresAt))) ? <>
         <div
           data-bridge-nonce={pairingMarker.bridgeNonce}
           data-capture-protocol={STEAM_CAPTURE_PROTOCOL}

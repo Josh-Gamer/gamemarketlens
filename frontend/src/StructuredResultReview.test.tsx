@@ -445,18 +445,31 @@ describe("StructuredResultReview", () => {
       'Add opportunity 1 "Validate combat variety" to Analyst shortlist',
       'Add risk 1 "Bounded evidence" to Analyst shortlist',
       'Add recommendation candidate 1 "Research combat variety" to Analyst shortlist'
-    ]) fireEvent.click(screen.getByRole("checkbox", { name }));
+    ]) {
+      const choice = screen.getByLabelText(name);
+      expect(choice).toHaveRole("checkbox");
+      expect(choice).toHaveAccessibleName(name);
+      expect(choice).toBeVisible();
+      fireEvent.click(choice);
+    }
 
     const summary = screen.getByRole("region", { name: "Analyst shortlist" });
-    fireEvent.change(within(summary).getByRole("combobox", {
-      name: 'Disposition for risk 1 "Bounded evidence"'
-    }), { target: { value: "hold" } });
-    fireEvent.change(within(summary).getByRole("combobox", {
-      name: 'Disposition for recommendation candidate 1 "Research combat variety"'
-    }), { target: { value: "advance" } });
-    fireEvent.change(within(summary).getByRole("textbox", {
-      name: 'Analyst note for opportunity 1 "Validate combat variety" (optional)'
-    }), { target: { value: "Preserve this current-response note." } });
+    const riskDisposition = within(summary).getByLabelText('Disposition for risk 1 "Bounded evidence"');
+    const recommendationDisposition = within(summary).getByLabelText(
+      'Disposition for recommendation candidate 1 "Research combat variety"'
+    );
+    const opportunityNote = within(summary).getByLabelText(
+      'Analyst note for opportunity 1 "Validate combat variety" (optional)'
+    );
+    for (const control of [riskDisposition, recommendationDisposition]) {
+      expect(control).toHaveRole("combobox");
+      expect(control).toBeVisible();
+    }
+    expect(opportunityNote).toHaveRole("textbox");
+    expect(opportunityNote).toBeVisible();
+    fireEvent.change(riskDisposition, { target: { value: "hold" } });
+    fireEvent.change(recommendationDisposition, { target: { value: "advance" } });
+    fireEvent.change(opportunityNote, { target: { value: "Preserve this current-response note." } });
     const countBefore = within(summary).getByText(/3 selected, 2 assessed, 1 not assessed/).textContent;
 
     const opportunityHeading = document.getElementById("shortlist-test-review-source-heading-opportunity-0")!;
@@ -492,7 +505,9 @@ describe("StructuredResultReview", () => {
       expect(headingScroll).toHaveBeenCalledWith({ behavior: "auto", block: "start" });
       expect(headingFocus).toHaveBeenCalledWith({ preventScroll: true });
       expect(heading).toHaveFocus();
-      expect(screen.getByRole("status")).toHaveTextContent(`Opened source item for ${context}.`);
+      expect(screen.getByText(`Opened source item for ${context}.`, {
+        selector: '[role="status"]'
+      })).toBeVisible();
 
       const back = within(heading.closest("article")!).getByRole("button", {
         name: `Back to shortlist decision for ${context}`
@@ -507,7 +522,9 @@ describe("StructuredResultReview", () => {
       expect(actionScroll).toHaveBeenCalledWith({ behavior: "auto", block: "start" });
       expect(actionFocus).toHaveBeenCalledWith({ preventScroll: true });
       expect(action).toHaveFocus();
-      expect(screen.getByRole("status")).toHaveTextContent(`Returned to shortlist decision for ${context}.`);
+      expect(screen.getByText(`Returned to shortlist decision for ${context}.`, {
+        selector: '[role="status"]'
+      })).toBeVisible();
       headingFocus.mockRestore();
       actionFocus.mockRestore();
     }

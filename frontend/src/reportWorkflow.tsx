@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { downloadText } from "./downloadText";
 import { useAccountSession } from "./AccountSessionBoundary";
 import type { AccountSession } from "./accountSession";
@@ -95,8 +95,8 @@ function submittedBody(selected: SelectedIgdbSteamAutomaticReportResearchObject,
 /** Same workspaces, explicit transport selection, no global fetch interception or fallback. */
 export function createReportWorkflow(account: AccountSession | null) {
   const created = account?.snapshot();
-  const current = () => !account || (account.snapshot().status === "authenticated" &&
-    account.snapshot().epoch === created?.epoch && account.snapshot().observation === created?.observation);
+  const inFlight = () => !account || account.snapshot().epoch === created?.epoch;
+  const current = () => inFlight() && (!account || account.snapshot().status === "authenticated");
   async function request<T>(operation: BffOperation, guard: Guard<BffEnvelope<T>>, body: unknown, signal?: AbortSignal, id?: string): Promise<BffReply<T>> {
     if (!account) throw new Error("Protected session boundary is missing.");
     if (!current()) throw staleRequest();
@@ -153,7 +153,7 @@ export function createReportWorkflow(account: AccountSession | null) {
   const regenerationPairingBody = (pairing: regeneration.ReportRegenerationBrowserPublicPairing, token: string) =>
     ({ ...pairing.research_object, pairing_id: pairing.pairing_id, pairing_token: token, bridge_nonce: pairing.bridge_nonce });
   return {
-    kind, current,
+    kind, current, inFlight,
     onInvalidation: (cleanup: () => void) => account?.cleanupOnInvalidation(cleanup) ?? (() => undefined),
     createReportRegenerationIntent: async (parent: ReportHistoryDetail, signal?: AbortSignal): Promise<WorkflowReply<regeneration.ReportRegenerationIntentData>> => {
       if (!account && parent.kind === "local") return regeneration.createReportRegenerationIntent(parent.value, signal);
@@ -260,8 +260,12 @@ export function createReportWorkflow(account: AccountSession | null) {
       : local.cancelSteamPlayerFeedbackBrowserPageHandoff(selected, pairing, cancelReason, signal)
   };
 }
+const localSubscribe = () => () => undefined;
+const localSnapshot = () => null;
 export function useReportWorkflow() {
   const session = useAccountSession();
+  // Re-render presentation gates without replacing workflow closures or business state.
+  useSyncExternalStore(session?.subscribe ?? localSubscribe, session?.snapshot ?? localSnapshot);
   return useMemo(() => createReportWorkflow(session), [session]);
 }
 
@@ -292,8 +296,10 @@ export function useReportDownload(identity: object, enabled = true) {
     const lease = account.lease();
     const controller = new AbortController();
     const sequence = ++revision.current;
-    const permit = { ...lease, current: () => lease.current() && mounted.current && active.current &&
-      identity === currentIdentity.current && sequence === revision.current };
+    const sameScope = () => mounted.current && active.current &&
+      identity === currentIdentity.current && sequence === revision.current;
+    const permit = { ...lease, current: () => lease.current() && sameScope(),
+      inFlight: () => (lease.inFlight?.() ?? lease.current()) && sameScope() };
     let url: string | null = null, link: HTMLAnchorElement | null = null;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let unregister: () => void = () => undefined;

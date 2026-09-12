@@ -110,7 +110,7 @@ export function AutomaticReportRegenerationWorkspace({
   selectedParentId: string | null;
   active?: boolean;
 }) {
-  const { current: workflowCurrent, createReportRegenerationIntent, runReportRegenerationIntent, beginReportRegenerationBrowserHandoff,
+  const { kind: workflowKind, current: workflowCurrent, inFlight: workflowInFlight, createReportRegenerationIntent, runReportRegenerationIntent, beginReportRegenerationBrowserHandoff,
     submitReportRegenerationBrowserHandoff, cancelReportRegenerationBrowserHandoff } = useReportWorkflow();
   const parent: ReportHistoryDetail | null = !suppliedParent ? null : "kind" in suppliedParent ? suppliedParent
     : { kind: "local", value: suppliedParent, summary: localReportSummary(suppliedParent.history) };
@@ -148,8 +148,9 @@ export function AutomaticReportRegenerationWorkspace({
   const activeScope = useRef<string | null>(null);
   activeScope.current = !active ? null : parent?.summary.id === selectedParentId ? selectedParentId
     : !selectedParentId && currentResult?.capture?.kind === "local" ? currentResult.parentReportId : null;
-  const isCurrent = (revision: number) => mounted.current && workflowCurrent() &&
+  const isInFlight = (revision: number) => mounted.current && workflowInFlight() &&
     activeScope.current !== null && activeScope.current === selectedIdentity.current && revision === sequence.current;
+  const isCurrent = (revision: number) => isInFlight(revision) && workflowCurrent();
   function focusStatus(revision = sequence.current): void {
     requestAnimationFrame(() => {
       const heading = statusHeading.current;
@@ -203,7 +204,7 @@ export function AutomaticReportRegenerationWorkspace({
     const revision = sequence.current;
     const delay = Math.max(0, Date.parse(pairingMarker.expiresAt) - Date.now());
     const timer = window.setTimeout(() => {
-      if (!isCurrent(revision)) return;
+      if (!isInFlight(revision)) return;
       sequence.current += 1;
       controller.current?.abort();
       controller.current = null;
@@ -476,7 +477,7 @@ export function AutomaticReportRegenerationWorkspace({
         label="Same-scope regeneration messages"
         warnings={envelope?.warnings ?? []}
       />
-      {pairingMarker && publicPairing ? <div className={styles.handoffPanel}>
+      {pairingMarker && publicPairing && (workflowKind === "local" || (workflowCurrent() && !captureConsumed.current && Date.now() < Date.parse(pairingMarker.expiresAt))) ? <div className={styles.handoffPanel}>
         <div
           data-bridge-nonce={pairingMarker.bridgeNonce}
           data-capture-protocol={STEAM_CAPTURE_PROTOCOL}
@@ -517,7 +518,7 @@ export function AutomaticReportRegenerationWorkspace({
         activeTab={activeTab}
         data={result}
         capture={currentResult?.capture}
-        downloadsEnabled={active && !busy && workflowCurrent()}
+        downloadsEnabled={active && !busy}
         idPrefix={RESULT_ID_PREFIX}
         inspectedClaimId={inspectedClaimId}
         label={`${automaticResearchReportExport(result).research_object.title} — ${currentResult?.capture?.kind === "protected" && status !== "completed" ? "Previous successful result" : "Current generated result"}`}
@@ -544,7 +545,8 @@ export function AutomaticReportRegenerationWorkspace({
       fullWidth
       maxWidth="sm"
       onClose={cancelDialog}
-      open={dialogOpen}
+      open={dialogOpen && workflowCurrent()}
+      style={workflowCurrent() ? undefined : { display: "none" }}
       slotProps={{ transition: { onExited: finishDialogExit } }}
     >
       <DialogTitle id="same-scope-regeneration-title">Regenerate this exact scope?</DialogTitle>

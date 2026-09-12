@@ -1,6 +1,25 @@
 # Phase 6G-G18F - React Account/Session and Protected Report Workflow Integration
 
-## Status and authority
+## Successor review and bounded correction
+
+The supplied independent review of final pushed G18F S
+`4d680b175bd78d8167f15954bde0e09387f723d0` verified the remote identity/parent
+chain and retained the recorded bounded evidence, but found that ordinary
+hidden-to-visible revalidation hard-clears the report workspace. That review
+deferred G18F product closure for this defect. The
+[G18F.1 correction](phase_6g_g18f_1_foreground_continuity.md) now records the
+implemented separation and its bounded native acceptance; independent
+closure/readiness remains separate. This supplied review was not a
+whole-repository security audit and did not rerun the 984/83/6313 suites, PG,
+browser or native cleanup. It is not a complete unconditional G18F Pass.
+
+The historical records below remain unchanged: completed user Send, saved-byte
+downloads and real 200% evidence are not revoked. The specific trigger for
+every historical marker disappearance is not known. Preflight, pending and
+final-cleanup paragraphs describe different times. Old roots/keys were removed;
+their historical trust and approvals confer no new G18F.1 TLS qualification.
+
+## Historical status and authority
 
 The explicitly approved candidate is implemented locally. Final frontend full
 regression passed60 files and984 tests. Mandatory bounded native acceptance

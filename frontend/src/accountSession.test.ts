@@ -104,4 +104,48 @@ describe("tab-local session epochs with real bounded transport", () => {
     account.observeFailure({ ok: false, failure: { status: 401, code: "authentication_required", outcomeUncertain: false } }, old);
     expect(account.snapshot().epoch).toBe(epoch); expect(account.snapshot().status).toBe("authenticated");
   });
+  it.each(["network", "401", "403", "invalid DTO", "deadline"])("clears a suspended candidate permanently on %s", async (failure) => {
+    const pending = deferred<Response>();
+    const fetcher = vi.fn().mockResolvedValueOnce(json(active)).mockReturnValueOnce(pending.promise);
+    vi.stubGlobal("fetch", fetcher); const account = create(); await account.check();
+    const lease = account.lease(), cleanup = vi.fn(); account.cleanupOnInvalidation(cleanup);
+    if (failure === "network") fetcher.mockReset().mockRejectedValueOnce(new Error("offline"));
+    if (failure === "deadline") vi.useFakeTimers();
+    try {
+      const checking = account.check();
+      if (failure === "deadline") await vi.advanceTimersByTimeAsync(30_000);
+      else if (failure === "invalid DTO") pending.resolve(json({ ...active, csrf_token: "invalid" }));
+      else if (failure !== "network") pending.resolve(new Response("untrusted", { status: Number(failure) }));
+      await checking;
+      expect(account.snapshot().status).toBe("unavailable");
+      expect(account.snapshot().session).toBeNull();
+      expect(cleanup).toHaveBeenCalledTimes(1); expect(lease.inFlight?.()).toBe(false);
+      fetcher.mockResolvedValueOnce(json(active)); await account.check();
+      expect(account.snapshot().status).toBe("authenticated"); expect(lease.current()).toBe(false);
+    } finally { vi.useRealTimers(); }
+  });
+  it.each(["logout", "rotate", "revokeAll", "revokeOther", "peer", "signIn", "dispose"] as const)(
+    "gives %s precedence over an in-progress same-session check", async (action) => {
+      const pending = deferred<Response>();
+      const fetcher = vi.fn().mockResolvedValueOnce(json(active)).mockReturnValueOnce(pending.promise);
+      vi.stubGlobal("fetch", fetcher); const account = create(); await account.check();
+      const cleanup = vi.fn(), lease = account.lease(); account.cleanupOnInvalidation(cleanup);
+      const checking = account.check();
+      fetcher.mockImplementation(() => Promise.resolve(json(active)));
+      let operation: Promise<void> = Promise.resolve();
+      if (action === "peer") operation = account.revalidate("A peer changed the account.");
+      else if (action === "dispose") account.dispose();
+      else if (action === "signIn") operation = account.startAuthorization("signIn", vi.fn());
+      else {
+        fetcher.mockResolvedValueOnce(action === "rotate" ? json({ ...active, csrf_token: "c1.next." + "b".repeat(43) })
+          : json({ outcome: "completed", operation: action === "revokeAll" ? "revoke_all" : action === "revokeOther" ? "revoke_other" : "logout" }));
+        operation = account.mutate(action, action === "revokeOther" ? "00000000-0000-0000-0000-000000000002" : undefined);
+      }
+      expect(cleanup).toHaveBeenCalledTimes(1); expect(lease.inFlight?.()).toBe(false);
+      await operation; await checking;
+      const final = account.snapshot();
+      pending.resolve(json(active)); await Promise.resolve(); await Promise.resolve();
+      expect(account.snapshot()).toBe(final); expect(lease.current()).toBe(false);
+    }
+  );
 });

@@ -142,7 +142,7 @@ export function AccountSessionBoundary({ account, children }: { account: Account
     let hidden = document.visibilityState === "hidden";
     const visibility = () => {
       const nextHidden = document.visibilityState === "hidden";
-      if (hidden && !nextHidden) void account.revalidate("Page visible again: checking your session.");
+      if (hidden && !nextHidden) void account.check("Page visible again: checking your session.");
       hidden = nextHidden;
     };
     window.addEventListener("pagehide", pagehide);
@@ -160,6 +160,13 @@ export function AccountSessionBoundary({ account, children }: { account: Account
   }, [account]);
   return <AccountContext.Provider value={account}>
     <AccountPanel account={account} />
-    {state.status === "authenticated" ? <section key={state.epoch} aria-label="Protected report workspace">{children}</section> : null}
+    {state.session ? <section key={state.epoch} aria-label="Protected report workspace"
+      hidden={state.status !== "authenticated"} inert={state.status !== "authenticated"}
+      style={state.status !== "authenticated" ? { display: "none" } : undefined}
+      onClickCapture={(event) => { if (account.snapshot().status !== "authenticated") event.stopPropagation(); }}
+      onChangeCapture={(event) => { if (account.snapshot().status !== "authenticated") event.stopPropagation(); }}
+      onSubmitCapture={(event) => {
+        if (account.snapshot().status !== "authenticated") { event.preventDefault(); event.stopPropagation(); }
+      }}>{children}</section> : null}
   </AccountContext.Provider>;
 }

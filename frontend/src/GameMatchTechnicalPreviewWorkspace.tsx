@@ -1077,7 +1077,7 @@ export function GameResearchWorkspace({
         activeTab={activeReportTab}
         data={visibleReport}
         capture={visibleCapture}
-        downloadsEnabled={active && workflowCurrent() && reportState !== "pending" && steamRunStatus !== "running"}
+        downloadsEnabled={active && reportState !== "pending" && steamRunStatus !== "running"}
         label={visibleCapture?.kind === "protected" && (visibleResultFamily === "profile"
           ? reportState === "failed" : steamRunStatus === "failed")
           ? "Previous successful report — latest attempt did not complete" : undefined}

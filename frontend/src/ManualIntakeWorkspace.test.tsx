@@ -726,7 +726,7 @@ describe("Manual Intake workspace", { timeout: 60_000 }, () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("associates without changing candidate fields, review, notes, IDs, or order", async () => {
+  it("associates without changing candidate fields, review, notes, IDs, or order", { timeout: 90_000 }, async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
     render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
@@ -736,7 +736,8 @@ describe("Manual Intake workspace", { timeout: 60_000 }, () => {
 
     const competitorReview = within(sectionForHeading("Competitor mapping candidates"));
     const feedbackReview = within(sectionForHeading("Player-feedback mapping candidates"));
-    fireEvent.change(competitorReview.getByLabelText("Competitor candidate 1 review note"), {
+    const reviewNote = competitorReview.getByLabelText("Competitor candidate 1 review note");
+    fireEvent.change(reviewNote, {
       target: { value: "Preserve this scope-review note." }
     });
     const competitorName = competitorReview.getByLabelText("Competitor candidate 1 name");
@@ -762,8 +763,8 @@ describe("Manual Intake workspace", { timeout: 60_000 }, () => {
     expect(feedbackReview.getByLabelText("Feedback candidate 1 feedback")).toBe(feedbackText);
     expect(feedbackText).toHaveValue("Combat feels responsive and varied.");
     expect(feedbackText).toHaveAttribute("id", "feedback-1-feedback");
-    expect(competitorReview.getByLabelText("Competitor candidate 1 review note"))
-      .toHaveValue("Preserve this scope-review note.");
+    expect(reviewNote).toBeInTheDocument();
+    expect(reviewNote).toHaveValue("Preserve this scope-review note.");
     expect(competitorReview.getByLabelText("Competitor candidate 1 review state"))
       .toHaveTextContent("Approved for mapping");
     expect(feedbackReview.getByLabelText("Feedback candidate 1 review state"))

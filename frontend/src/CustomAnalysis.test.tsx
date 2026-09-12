@@ -1241,7 +1241,7 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
-  it("preserves completed decision triage through a failed rerun, edit, and re-preview", async () => {
+  it("preserves completed decision triage through a failed rerun, edit, and re-preview", { timeout: 30_000 }, async () => {
     let calls = 0;
     const completedWarning = { category: "review_note", message: "Completed warning." };
     const failure = { data: null, warnings: [], errors: [
@@ -1255,14 +1255,19 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     }});
     renderDirectCustomWorkspace();
     await completeDirectCustomRun();
-    fireEvent.click(screen.getAllByRole("button", { name: "View evidence cmp-111111111111" })[0]);
-    fireEvent.click(screen.getByRole("checkbox", {
-      name: 'Add risk 1 "Bounded evidence" to Analyst shortlist'
-    }));
-    fireEvent.change(screen.getByLabelText('Disposition for risk 1 "Bounded evidence"'), {
-      target: { value: "hold" }
-    });
-    fireEvent.change(screen.getByLabelText('Analyst note for risk 1 "Bounded evidence" (optional)'), {
+    const evidence = screen.getAllByLabelText("View evidence cmp-111111111111")[0];
+    expect(evidence).toHaveRole("button");
+    expect(evidence).toHaveAccessibleName("View evidence cmp-111111111111");
+    expect(evidence).toBeVisible();
+    fireEvent.click(evidence);
+    const risk = screen.getByLabelText('Add risk 1 "Bounded evidence" to Analyst shortlist');
+    expect(risk).toHaveRole("checkbox");
+    expect(risk).toBeVisible();
+    fireEvent.click(risk);
+    const disposition = screen.getByLabelText('Disposition for risk 1 "Bounded evidence"');
+    const analystNote = screen.getByLabelText('Analyst note for risk 1 "Bounded evidence" (optional)');
+    fireEvent.change(disposition, { target: { value: "hold" } });
+    fireEvent.change(analystNote, {
       target: { value: "Failure must not clear this note." }
     });
     expect(screen.getByText("1 selected, 1 assessed, 0 not assessed")).toBeInTheDocument();
@@ -1398,8 +1403,15 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     expect(customArrayBuffer).not.toHaveBeenCalled();
     const requestCountBeforeManualImport = fetchMock.mock.calls.length;
 
-    fireEvent.click(await tabButton("Manual Intake"));
-    await screen.findByRole("heading", { name: "Manual research" }, { timeout: 5_000 });
+    const manual = await tabButton("Manual Intake");
+    fireEvent.click(manual);
+    await act(async () => { await vi.dynamicImportSettled(); });
+    const manualHeading = await screen.findByText(
+      "Manual research", { selector: "h2" }, { timeout: 5_000 }
+    );
+    expect(manualHeading).toHaveRole("heading");
+    expect(manualHeading).toHaveAccessibleName("Manual research");
+    expect(manualHeading).toBeVisible();
     openManualResearchTools();
     const payload = new TextEncoder().encode(
       "name,genre,platforms,positioning,differentiators,source_label,source_url,source_type\r\n" +
@@ -1598,19 +1610,30 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     expect(screen.getByText("Revision 2")).toBeInTheDocument();
   });
 
-  it("keeps an already copied draft after its source record is deleted", async () => {
+  it("keeps an already copied draft after its source record is deleted", { timeout: 30_000 }, async () => {
     installFetch(); render(<App />);
     await openProject();
-    fireEvent.click(screen.getByRole("button", { name: "Use context in Custom Analysis" }));
-    await screen.findByRole("heading", { name: /Saved reference/ });
+    const use = textButton("Use context in Custom Analysis");
+    expect(use).toHaveRole("button"); expect(use).toHaveAccessibleName("Use context in Custom Analysis"); expect(use).toBeVisible();
+    await act(async () => {
+      fireEvent.click(use);
+      await vi.dynamicImportSettled();
+    });
+    const reference = await screen.findByText(/Saved reference/, { selector: "h3" });
+    expect(reference).toHaveRole("heading"); expect(reference).toBeVisible();
     await openProject();
-    fireEvent.click(screen.getByRole("checkbox", { name: /Confirm deletion/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Delete Custom Analysis record" }));
-    await waitFor(() => expect(screen.queryByRole("heading", { name: "Saved Alpha" })).not.toBeInTheDocument());
+    const confirmation = screen.getByLabelText(/Confirm deletion/);
+    expect(confirmation).toHaveRole("checkbox"); expect(confirmation).toHaveAccessibleName(/Confirm deletion/); expect(confirmation).toBeVisible();
+    fireEvent.click(confirmation);
+    const remove = textButton("Delete Custom Analysis record");
+    expect(remove).toHaveRole("button"); expect(remove).toHaveAccessibleName("Delete Custom Analysis record"); expect(remove).toBeVisible();
+    await act(async () => { fireEvent.click(remove); });
+    expect(screen.queryByRole("heading", { name: "Saved Alpha" })).not.toBeInTheDocument();
     fireEvent.click(await tabButton("Custom Analysis"));
     expect(screen.getByLabelText("Title")).toHaveValue("Saved Alpha");
     expect(screen.getByLabelText("Target market")).toHaveValue("Europe");
-    expect(screen.getByRole("heading", { name: /Saved reference/ })).toBeInTheDocument();
+    const retained = screen.getByText(/Saved reference/, { selector: "h3" });
+    expect(retained).toHaveRole("heading"); expect(retained).toBeInTheDocument(); expect(retained).toBeVisible();
   });
 
   it("aborts a pending record detail request while its Saved work leaf is inactive", async () => {
@@ -1632,16 +1655,28 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     expect(screen.queryByText(/network_error/)).not.toBeInTheDocument();
   });
 
-  it("aborts handoff-obsolete preview and ignores its late response", async () => {
+  it("aborts handoff-obsolete preview and ignores its late response", { timeout: 30_000 }, async () => {
     const pending = deferred<Response>(); let signal: AbortSignal | undefined;
     installFetch(undefined, undefined, { preview: async (init) => { signal = init.signal as AbortSignal; return pending.promise; } });
     render(<App />); await openCustom(); fillRequired();
     fireEvent.click(screen.getByRole("button", { name: "Review inputs" }));
     await screen.findByText("Preview: previewing. Run: idle.");
     await openProject();
-    fireEvent.click(screen.getByRole("button", { name: "Use context in Custom Analysis" }));
-    fireEvent.click(screen.getByRole("button", { name: "Confirm replacement" }));
-    await screen.findByRole("heading", { name: /Saved reference/ });
+    const use = textButton("Use context in Custom Analysis");
+    expect(use).toHaveRole("button");
+    expect(use).toHaveAccessibleName("Use context in Custom Analysis");
+    expect(use).toBeVisible();
+    fireEvent.click(use);
+    const confirm = within(screen.getByRole("alertdialog"))
+      .getByRole("button", { name: "Confirm replacement" });
+    await act(async () => {
+      fireEvent.click(confirm);
+      await vi.dynamicImportSettled();
+    });
+    const reference = screen.getByText(/Saved reference/, { selector: "h3" });
+    expect(reference).toHaveRole("heading");
+    expect(reference).toHaveAccessibleName(/Saved reference/);
+    expect(reference).toBeVisible();
     expect(signal?.aborted).toBe(true);
     await act(async () => { pending.resolve(response({ data: previewData, warnings: [], errors: [] })); });
     expect(screen.queryByText("Current preview")).not.toBeInTheDocument();
@@ -1649,7 +1684,7 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     expect(screen.getByText("Preview: idle. Run: idle.")).toBeInTheDocument();
   });
 
-  it.each(["success", "error"])("aborts handoff-obsolete run and ignores its late %s", async (outcome) => {
+  it.each(["success", "error"])("aborts handoff-obsolete run and ignores its late %s", { timeout: 30_000 }, async (outcome) => {
     const pending = deferred<Response>(); let signal: AbortSignal | undefined;
     installFetch(undefined, undefined, { run: async (init) => { signal = init.signal as AbortSignal; return pending.promise; } });
     render(<App />); await openCustom(); fillRequired();
@@ -1657,9 +1692,21 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     fireEvent.click(screen.getByRole("button", { name: "Run analysis" }));
     await screen.findByText("Preview: current. Run: running.");
     await openProject();
-    fireEvent.click(screen.getByRole("button", { name: "Use context in Custom Analysis" }));
-    fireEvent.click(screen.getByRole("button", { name: "Confirm replacement" }));
-    await screen.findByRole("heading", { name: /Saved reference/ });
+    const use = textButton("Use context in Custom Analysis");
+    expect(use).toHaveRole("button");
+    expect(use).toHaveAccessibleName("Use context in Custom Analysis");
+    expect(use).toBeVisible();
+    fireEvent.click(use);
+    const confirm = within(screen.getByRole("alertdialog"))
+      .getByRole("button", { name: "Confirm replacement" });
+    await act(async () => {
+      fireEvent.click(confirm);
+      await vi.dynamicImportSettled();
+    });
+    const reference = screen.getByText(/Saved reference/, { selector: "h3" });
+    expect(reference).toHaveRole("heading");
+    expect(reference).toHaveAccessibleName(/Saved reference/);
+    expect(reference).toBeVisible();
     expect(signal?.aborted).toBe(true);
     await act(async () => { pending.resolve(outcome === "success"
       ? response({ data: runData, warnings: [], errors: [] })

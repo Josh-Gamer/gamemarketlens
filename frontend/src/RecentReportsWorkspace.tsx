@@ -477,7 +477,8 @@ export function RecentReportsWorkspace({ active = true }: { active?: boolean }) 
       onClose={() => {
         if (!deleting) cancelDelete();
       }}
-      open={confirmDelete !== null}
+      open={confirmDelete !== null && workflowCurrent()}
+      style={workflowCurrent() ? undefined : { display: "none" }}
       slotProps={{ transition: { onExited: finishDeleteDialogExit } }}
     >
       <DialogTitle id="delete-saved-report-title">Delete saved report?</DialogTitle>

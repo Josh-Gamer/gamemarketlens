@@ -2,7 +2,18 @@ import type { ApplicationProfile } from "./applicationProfile";
 import { csrfToken, reportId, uuid, envelopeGuard, HISTORY_ERRORS,
   type BffEnvelope, type BffWarning, type Guard } from "./bffWire";
 
-export interface RequestPermit { current(): boolean; csrf?: string }
+export interface RequestPermit {
+  /** Permission to dispatch or release a result. */
+  current(): boolean;
+  /** An already dispatched request still belongs to this hard boundary and scope. */
+  inFlight?(): boolean;
+  confirmed?(signal: AbortSignal): Promise<void>;
+  deny?(): void;
+  csrf?: string;
+}
+function requireInFlight(permit: RequestPermit, signal?: AbortSignal): void {
+  if (!(permit.inFlight?.() ?? permit.current()) || signal?.aborted) throw staleRequest();
+}
 export interface BffFailure {
   code: string;
   status: number | null;
@@ -96,16 +107,22 @@ async function exchange<T>(
   const abort = () => { controller.abort(); rejectBoundary(staleRequest()); };
   signal?.addEventListener("abort", abort, { once: true });
   const timer = setTimeout(() => {
+    // A held result cannot outlive its original response deadline.
+    if (permit.inFlight?.() && !permit.current()) permit.deny?.();
     controller.abort();
     rejectBoundary(new Error("Bounded response deadline exceeded."));
   }, deadlineMs);
   let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
   try {
     const response = await Promise.race([fetch(url, { ...init, signal: controller.signal }), boundary]);
-    requireCurrent(permit, signal ?? undefined);
+    requireInFlight(permit, signal ?? undefined);
     if (response.redirected || response.status < 200 || response.status >= 600 ||
         (response.status >= 300 && response.status < 400)) throw new Error("Unexpected redirect or status.");
-    if (response.status === 401 || response.status === 403) accessStatus = response.status;
+    if (response.status === 401 || response.status === 403) {
+      accessStatus = response.status;
+      permit.deny?.();
+      requireInFlight(permit, signal ?? undefined);
+    }
     const responseLimit = response.status === 200 ? maxBytes : Math.min(SMALL, maxBytes);
     const declared = response.headers.get("Content-Length");
     if (declared !== null && (!/^\d+$/.test(declared) || Number(declared) > responseLimit)) {
@@ -117,7 +134,7 @@ async function exchange<T>(
     let count = 0, chunks = 0;
     for (;;) {
       const part = await Promise.race([reader.read(), boundary]);
-      requireCurrent(permit, signal ?? undefined);
+      requireInFlight(permit, signal ?? undefined);
       if (part.done) break;
       if (++chunks > 262_144 || count + part.value.byteLength > responseLimit) {
         throw new Error("Response exceeds its stream budget.");
@@ -127,9 +144,13 @@ async function exchange<T>(
     }
     if (count === 0) throw new Error("Empty response.");
     const result = await Promise.race([Promise.resolve(consume(response, buffer.subarray(0, count))), boundary]);
+    requireInFlight(permit, signal ?? undefined);
+    if (!permit.current() && permit.confirmed) await Promise.race([permit.confirmed(controller.signal), boundary]);
     requireCurrent(permit, signal ?? undefined);
     return result;
   } catch {
+    requireInFlight(permit, signal ?? undefined);
+    if (!permit.current() && permit.confirmed) await Promise.race([permit.confirmed(controller.signal), boundary]);
     requireCurrent(permit, signal ?? undefined);
     // An observed access rejection still invalidates the epoch if its body is malformed.
     throw new ResponseBoundaryFailure(accessStatus);

@@ -7,7 +7,10 @@
     "dev": "vite --host 127.0.0.1",
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b",
-    "test": "vitest"
+    "test": "vitest",
+    "test:reports": "vitest run --project reports",
+    "test:legacy": "vitest run --project legacy",
+    "test:all": "vitest run"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",

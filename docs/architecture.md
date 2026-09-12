@@ -26,9 +26,23 @@ protected requires HTTPS and same-origin relative /api/v1 requests. Unknown
 profiles fail closed. No new production BFF route, factory, database object,
 domain service or hosted launcher is added.
 
-Session epoch and observation checks bind requests, callbacks, browser pairings,
-focus and downloads to the current account context. The four account states
-are checking, anonymous, authenticated and unavailable. The browser receives
+The [G18F.1 correction](phase_6g_g18f_1_foreground_continuity.md) separates
+the hard security epoch from bootstrap revision and business scope. Ordinary
+foreground/explicit checks suspend one memory candidate without replacing the
+React subtree key. Fresh BFF session ID, c1, creation and absolute-expiry
+continuity permits resumption; normal last-seen/idle touch changes do not reset
+work. Failed or changed identity observations, account mutations and the
+existing page/peer boundaries hard-clear it. Dispatch and result-release gates
+require confirmed authentication; in-flight ownership uses the unchanged hard
+epoch plus original scope. One original response may await confirmation inside
+its original bounds. Hidden/inert content, portal gates and marker removal
+prevent private interaction until confirmation. Pairing TTL/single-use, parent
+checks, artifact bytes/hash and server authorization remain authoritative.
+Bounded native acceptance covers real foreground continuity, original-pairing
+Send, credential rotation, protected disk downloads and real Chrome 200%.
+Actual hosted/provider and independent readiness acceptance remain separate.
+The four account states are checking, anonymous, authenticated and unavailable.
+The browser receives
 only the existing public BFF DTOs; no legacy filesystem envelope or metadata
 is fabricated. Current report data and five history-capture outcomes remain
 separate. Saved history retains actual public summary/detail/lineage; saved

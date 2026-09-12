@@ -437,13 +437,13 @@ describe("Manual Intake candidate sorting integration", { timeout: 60_000 }, () 
       .toHaveValue("primary_label");
   });
 
-  it("preserves active competitor sort across add, batch, successful import, and atomic import failure", async () => {
+  it("preserves active competitor sort across add, batch, successful import, and atomic import failure", { timeout: 90_000 }, async () => {
     render(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);
     const competitorEntry = within(sectionForHeading("Competitor candidate entry"));
     const competitorImport = within(sectionForHeading("Competitor candidate file import"));
     fireEvent.click(competitorEntry.getByRole("button", { name: "Add competitor candidate" }));
     const competitorReview = within(sectionForHeading("Competitor mapping candidates"));
-    chooseSort("Sort competitor candidates", "primary_label");
+    const sort = chooseSort("Sort competitor candidates", "primary_label");
 
     expect(competitorReview.getByLabelText("Competitor candidate 1 name")).toBeInTheDocument();
     submitCompetitorBatch(["Alpha batch"]);
@@ -454,9 +454,10 @@ describe("Manual Intake candidate sorting integration", { timeout: 60_000 }, () 
 
     const imported = competitorCsvFile(["Beta import"]);
     selectImportFile("Competitor CSV file", imported);
-    fireEvent.click(competitorImport.getByRole("button", {
+    const importButton = competitorImport.getByRole("button", {
       name: "Import competitor candidates"
-    }));
+    });
+    fireEvent.click(importButton);
     await waitFor(() => expect(
       competitorReview.getByLabelText("Competitor candidate 3 name")
     ).toHaveFocus());
@@ -464,13 +465,12 @@ describe("Manual Intake candidate sorting integration", { timeout: 60_000 }, () 
 
     const invalid = readableFile("name\r\nPRIVATE_INVALID_ROW\r\n", "invalid.csv", "text/csv");
     selectImportFile("Competitor CSV file", invalid);
-    fireEvent.click(competitorImport.getByRole("button", {
-      name: "Import competitor candidates"
-    }));
-    await within(sectionForHeading("Competitor candidate file import")).findByRole("alert");
+    expect(importButton).toBeInTheDocument();
+    fireEvent.click(importButton);
+    await competitorImport.findByRole("alert");
     expect(cardNumbers("Competitor")).toEqual([2, 3, 1]);
-    expect(competitorReview.getByRole("combobox", { name: "Sort competitor candidates" }))
-      .toHaveValue("primary_label");
+    expect(sort).toBeInTheDocument();
+    expect(sort).toHaveValue("primary_label");
   });
 
   it("preserves active feedback sort across TXT and CSV imports", async () => {

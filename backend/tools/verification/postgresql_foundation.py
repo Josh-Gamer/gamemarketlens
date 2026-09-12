@@ -15435,7 +15435,8 @@ def _verify_bff_session_http(engine: Engine, runtime: _RoleSpecificRuntime) -> i
 
     origin = "https://session.example.invalid"
     cookie_name = "__Host-gmi_session"
-    now = datetime.now(UTC).replace(microsecond=0)
+    # Cross the real touch coalescing window without exceeding DB future skew.
+    now = (datetime.now(UTC) - timedelta(minutes=6)).replace(microsecond=0)
     codec = ApplicationSessionTokenCodec(
         SessionHmacKeyring(active_key_id="http", active_key_bytes=b"s" * 32)
     )
@@ -15664,6 +15665,16 @@ def _verify_bff_session_http(engine: Engine, runtime: _RoleSpecificRuntime) -> i
             other_id, other_token = seed(owner, 18002)
             foreign_id, foreign_token = seed(foreign, 18003)
             csrf = bootstrap(old_token)
+            first = request("GET", "/api/v1/session", old_token).json()["data"]
+            require(first["authenticated"] is True and first["csrf_token"] == csrf)
+            now += timedelta(minutes=6)
+            touched = request("GET", "/api/v1/session", old_token).json()["data"]
+            require(touched["authenticated"] is True and touched["csrf_token"] == csrf)
+            for field in ("session_id", "created_at", "absolute_expires_at"):
+                require(first["session"][field] == touched["session"][field])
+            for field in ("last_seen_at", "idle_expires_at"):
+                require(touched["session"][field] > first["session"][field])
+            require(bootstrap(old_token) == csrf)
             before = len(units)
             inventory = request("GET", "/api/v1/sessions", old_token)
             require(inventory.status_code == 200)
@@ -15696,6 +15707,18 @@ def _verify_bff_session_http(engine: Engine, runtime: _RoleSpecificRuntime) -> i
             require(invalid.json()["data"]["authenticated"] is False)
             require("Max-Age=0" in invalid.headers["set-cookie"])
             require(bootstrap(replacement) == new_csrf)
+            after_rotation = request("GET", "/api/v1/session", replacement).json()[
+                "data"
+            ]
+            require(
+                after_rotation["session"]["session_id"]
+                == first["session"]["session_id"]
+            )
+            require(
+                after_rotation["session"]["absolute_expires_at"]
+                == first["session"]["absolute_expires_at"]
+            )
+            require(after_rotation["csrf_token"] == new_csrf)
             stale = request("POST", "/api/v1/session/rotate", replacement, csrf)
             require(stale.status_code == 403)
             rejected = request(

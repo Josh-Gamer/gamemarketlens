@@ -1,10 +1,13 @@
 /** @vitest-environment-options {"url":"https://127.0.0.1:8443/"} */
 import { webcrypto } from "node:crypto";
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AccountSession } from "./accountSession";
 import { AccountSessionBoundary } from "./AccountSessionBoundary";
-import { AutomaticReportRegenerationWorkspace } from "./AutomaticReportRegenerationWorkspace";
+import { AutomaticResearchReportWorkspace } from "./AutomaticResearchReportWorkspace";
+import {
+  AutomaticReportRegenerationWorkspace
+} from "./AutomaticReportRegenerationWorkspace";
 import { RecentReportsWorkspace } from "./RecentReportsWorkspace";
 import { BffTransport } from "./bffTransport";
 import { CAPTURE_STATUSES, type BffReportDetail } from "./bffWire";
@@ -72,6 +75,70 @@ const cases = [
 afterEach(() => { act(() => { accounts.forEach((account) => account.dispose()); }); accounts.length = 0; vi.useRealTimers(); });
 
 describe("shared report workflow using the actual bounded BFF transport", () => {
+  it.each(CAPTURE_STATUSES.flatMap((status) => ["result first", "check first"].map((order) => ({ status, order }))))(
+    "releases the original generation once with $status, $order", async ({ status, order }) => {
+      const report = deferred<Response>(), fresh = deferred<Response>(), held = deferred<void>();
+      const { account, workflow, fetcher } = await ready(() => report.promise);
+      const originalLease = account.lease.bind(account);
+      vi.spyOn(account, "lease").mockImplementation(() => {
+        const lease = originalLease();
+        return { ...lease, confirmed: (signal) => { held.resolve(); return lease.confirmed!(signal); } };
+      });
+      const controller = new AbortController(), accepted = vi.fn();
+      const request = workflow.runIgdbGameProfileResearchReport(selectedIgdbResearchObject, controller.signal).then((reply) => { accepted(reply); return reply; });
+      fetcher.mockReturnValueOnce(fresh.promise);
+      const checking = account.check();
+      expect(fetcher.mock.calls[1][1].signal.aborted).toBe(false);
+      await expect(workflow.listReports()).rejects.toHaveProperty("name", "AbortError");
+      const { history_capture: omitted, ...result } = createSelectedIgdbResearchReportRunData();
+      expect(omitted).toBe("not_configured");
+      if (order === "result first") {
+        report.resolve(json({ result, history_capture: capture(result, status) }));
+        await held.promise; expect(accepted).not.toHaveBeenCalled();
+        fresh.resolve(json(active)); await checking;
+      } else {
+        fresh.resolve(json(active)); await checking;
+        report.resolve(json({ result, history_capture: capture(result, status) }));
+      }
+      const reply = await request;
+      expect(reply.data).toEqual(result); expect(reply.capture).toEqual({ kind: "protected", value: capture(result, status) });
+      expect(accepted).toHaveBeenCalledTimes(1); expect(fetcher).toHaveBeenCalledTimes(3);
+      expect(workflow.current()).toBe(true);
+    }
+  );
+  it.each(["cancel", "new credentials", "401", "403"] as const)(
+    "does not accept a generation interleaved with checking after %s", async (event) => {
+      const report = deferred<Response>(), fresh = deferred<Response>(), held = deferred<void>();
+      const { account, workflow, fetcher } = await ready(() => report.promise);
+      const originalLease = account.lease.bind(account);
+      vi.spyOn(account, "lease").mockImplementation(() => {
+        const lease = originalLease();
+        return { ...lease, confirmed: (signal) => { held.resolve(); return lease.confirmed!(signal); } };
+      });
+      const controller = new AbortController();
+      const request = workflow.runIgdbGameProfileResearchReport(selectedIgdbResearchObject, controller.signal);
+      const rejected = expect(request).rejects.toHaveProperty("name", "AbortError");
+      fetcher.mockReturnValueOnce(fresh.promise);
+      const checking = account.check();
+      const epoch = account.snapshot().epoch;
+      if (event === "401" || event === "403") {
+        fetcher.mockResolvedValueOnce(json({ authenticated: false, csrf_token: null, session: null }));
+        report.resolve(new Response("malformed", { status: Number(event) }));
+        await rejected;
+        expect(account.snapshot().epoch).toBeGreaterThan(epoch);
+      } else {
+        const { history_capture: omitted, ...result } = createSelectedIgdbResearchReportRunData();
+        expect(omitted).toBe("not_configured");
+        report.resolve(json({ result, history_capture: capture(result) })); await held.promise;
+        if (event === "cancel") controller.abort();
+      }
+      fresh.resolve(json(event === "new credentials" ? { ...active, csrf_token: "c1.next." + "b".repeat(43) } : active));
+      await checking; await rejected;
+      expect(fetcher.mock.calls.filter(([url]) => String(url).endsWith("/igdb-game-profile"))).toHaveLength(1);
+      if (event === "cancel") expect(workflow.current()).toBe(true);
+      else expect(workflow.current()).toBe(false);
+    }
+  );
   it.each(cases)("accepts the actual generation wrapper for $path without adding legacy metadata", async ({ create, path, run }) => {
     const { history_capture: omitted, ...result } = create();
     expect(omitted).toBe("not_configured");
@@ -142,7 +209,7 @@ function DownloadProbe({ detail, enabled = true }: { detail: BffReportDetail; en
   return <><button disabled={download.busy} onClick={() => void download.start("json", "safe-report.json", "must not be saved", detail)}>Save exact artifact</button>
     <p role="status">{download.note}</p></>;
 }
-async function downloadSetup() {
+async function downloadSetup(waitEntered?: () => void) {
   vi.stubGlobal("crypto", webcrypto);
   const bytes = new TextEncoder().encode('{  "exact" : "saved bytes" }\n');
   const digest = await webcrypto.subtle.digest("SHA-256", bytes);
@@ -155,12 +222,51 @@ async function downloadSetup() {
   const read = deferred<Response>();
   const fetcher = vi.fn().mockResolvedValueOnce(json(active)).mockReturnValueOnce(read.promise);
   vi.stubGlobal("fetch", fetcher); const account = createAccount();
+  if (waitEntered) {
+    const lease = account.lease.bind(account);
+    vi.spyOn(account, "lease").mockImplementation(() => {
+      const permit = lease();
+      return { ...permit, confirmed: (signal) => { waitEntered(); return permit.confirmed!(signal); } };
+    });
+  }
   const view = render(<AccountSessionBoundary account={account}><DownloadProbe detail={detail} /></AccountSessionBoundary>);
   await screen.findByRole("button", { name: "Save exact artifact" });
   fireEvent.click(screen.getByRole("button", { name: "Save exact artifact" }));
   return { account, bytes, detail, urls, revoke, click, read, fetcher, view };
 }
 describe("saved download ownership", () => {
+  it.each(["same session", "new credentials", "changed detail"] as const)(
+    "gates the one pending saved artifact through a foreground check: %s", async (outcome) => {
+      const fresh = deferred<Response>(), held = deferred<void>();
+      const task = await downloadSetup(() => held.resolve());
+      task.fetcher.mockReturnValueOnce(fresh.promise);
+      let checking!: Promise<void>;
+      act(() => { checking = task.account.check(); });
+      await act(async () => {
+        task.read.resolve(new Response(task.bytes, { headers: { "Content-Type": "application/json" } }));
+        await held.promise;
+      });
+      expect(task.urls).not.toHaveBeenCalled(); expect(task.click).not.toHaveBeenCalled();
+      if (outcome === "changed detail") task.view.rerender(<AccountSessionBoundary account={task.account}>
+        <DownloadProbe detail={{ ...task.detail }} />
+      </AccountSessionBoundary>);
+      await act(async () => {
+        fresh.resolve(json(outcome === "new credentials" ? { ...active, csrf_token: "c1.next." + "b".repeat(43) } : active));
+        await checking;
+      });
+      expect(task.click).toHaveBeenCalledTimes(outcome === "same session" ? 1 : 0);
+      expect(task.fetcher).toHaveBeenCalledTimes(3);
+      if (outcome === "same session") {
+        const blob: Blob = task.urls.mock.calls[0][0];
+        const actual = await new Promise<ArrayBuffer>((resolve) => {
+          const reader = new FileReader(); reader.onload = () => resolve(reader.result as ArrayBuffer); reader.readAsArrayBuffer(blob);
+        });
+        expect(Array.from(new Uint8Array(actual))).toEqual(Array.from(task.bytes));
+        act(() => task.account.invalidate());
+        expect(task.revoke).toHaveBeenCalledExactlyOnceWith("blob:task-artifact");
+      }
+    }
+  );
   it("hands the exact verified bytes to Blob and revokes its URL on session invalidation", async () => {
     const task = await downloadSetup();
     await act(async () => { task.read.resolve(new Response(task.bytes, { headers: { "Content-Type": "application/json" } })); });
@@ -207,7 +313,103 @@ function regenerationIntent(detail: BffReportDetail, browser = false) {
     research_object: { research_object_id: detail.summary.research_object_id, title: detail.summary.research_object_title } };
 }
 
-describe("protected shared workspace integration", () => {
+describe("protected foreground and shared workspace integration", () => {
+  it.each(["continuous", "expired", "changed scope"] as const)(
+    "keeps the initial pairing single-use across checking: %s", async (outcome) => {
+      Object.defineProperty(HTMLElement.prototype, "scrollIntoView", { configurable: true, value: vi.fn() });
+      const fresh = deferred<Response>();
+      const expires = new Date(Date.now() + 600_000).toISOString();
+      const paired = {
+        operation: "research_report_igdb_steam_store_player_feedback_browser_page_pairing",
+        pairing_id: pairing.pairingId, pairing_token: pairing.pairingToken, bridge_nonce: pairing.bridgeNonce,
+        expires_at: expires, capture_protocol: "steam_store_browser_parser_capsule_v1",
+        research_object: { igdb_id: selectedIgdbSteamResearchObject.igdbId,
+          selected_title: selectedIgdbSteamResearchObject.selectedTitle,
+          steam_app_id: selectedIgdbSteamResearchObject.steamAppId,
+          steam_expected_title: selectedIgdbSteamResearchObject.steamExpectedTitle,
+          research_object_revision: selectedIgdbSteamResearchObject.researchObjectRevision }
+      };
+      const { history_capture: omitted, ...result } = createSelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData();
+      expect(omitted).toBe("not_configured");
+      const fetcher = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+        if (String(input) === "/api/v1/session") return Promise.resolve(json(active));
+        const body = JSON.parse(String(init?.body));
+        if (body.handoff_stage === "begin") return Promise.resolve(json(paired));
+        if (body.handoff_stage === "submit") return Promise.resolve(json({ result, history_capture: capture(result) }));
+        return Promise.resolve(json(null, [{ code: "source_age_gate_required",
+          message: "Steam requires an age-gate action. Explicitly begin browser continuation in this application session." }], 409));
+      });
+      vi.stubGlobal("fetch", fetcher); const account = createAccount();
+      const content = (revision = selectedIgdbSteamResearchObject.researchObjectRevision) => <AccountSessionBoundary account={account}>
+        <AutomaticResearchReportWorkspace active surface="selected" selectedResearchObject={selectedIgdbResearchObject}
+          selectedIgdbSteamResearchObject={{ ...selectedIgdbSteamResearchObject, researchObjectRevision: revision }} />
+      </AccountSessionBoundary>;
+      const view = render(content());
+      fireEvent.click(await screen.findByRole("button", { name: "Generate report" }));
+      fireEvent.click(await screen.findByRole("button", { name: "Prepare browser handoff" }));
+      await screen.findByText(/Extension not yet confirmed/);
+      const original = document.getElementById("gmi-steam-page-handoff-marker")!;
+      expect(original).toHaveAttribute("data-pairing-id", pairing.pairingId);
+      expect(original).toHaveAttribute("data-expires-at", expires);
+      const message = { type: "gmi.steam-page-handoff.capture.v1", handoff_protocol: "gmi_steam_page_handoff_v1",
+        capture_protocol: paired.capture_protocol, pairing_id: paired.pairing_id, bridge_nonce: paired.bridge_nonce,
+        steam_app_id: paired.research_object.steam_app_id, research_object_revision: paired.research_object.research_object_revision,
+        page_url: "https://store.steampowered.com/app/" + paired.research_object.steam_app_id + "/",
+        page_html: "<html>Synthetic initial capture</html>" };
+      const send = () => window.dispatchEvent(new MessageEvent("message", { data: message, origin: window.location.origin, source: window }));
+      fetcher.mockReturnValueOnce(fresh.promise);
+      let checking!: Promise<void>;
+      act(() => { checking = account.check(); });
+      expect(document.getElementById("gmi-steam-page-handoff-marker")).toBeNull();
+      act(send); expect(fetcher).toHaveBeenCalledTimes(4);
+      if (outcome === "expired") vi.spyOn(Date, "now").mockReturnValue(Date.parse(expires) + 1);
+      if (outcome === "changed scope") view.rerender(content(paired.research_object.research_object_revision + 1));
+      await act(async () => { fresh.resolve(json(active)); await checking; });
+      if (outcome === "continuous") {
+        expect(document.getElementById("gmi-steam-page-handoff-marker")).toHaveAttribute("data-expires-at", expires);
+        act(() => { send(); send(); });
+        await screen.findByText("Report generated and saved to your history");
+        await act(async () => { await account.check(); });
+        expect(document.getElementById("gmi-steam-page-handoff-marker")).toBeNull();
+        act(send);
+      } else {
+        expect(document.getElementById("gmi-steam-page-handoff-marker")).toBeNull();
+        act(send);
+      }
+      const bodies = fetcher.mock.calls.filter(([url]) => String(url) !== "/api/v1/session").map(([, init]) => JSON.parse(String(init?.body)));
+      expect(bodies.filter((body) => body.handoff_stage === "begin")).toHaveLength(1);
+      expect(bodies.filter((body) => body.handoff_stage === "submit")).toHaveLength(outcome === "continuous" ? 1 : 0);
+    }
+  );
+  it("preserves the selected saved report and delete confirmation through a fresh check", async () => {
+    const detail = publicDetail(createSelectedIgdbResearchReportRunData()), fresh = deferred<Response>();
+    const fetcher = vi.fn((input: RequestInfo | URL) => Promise.resolve(json(String(input) === "/api/v1/session" ? active :
+      String(input) === "/api/v1/reports" ? { reports: [detail.summary],
+        retention: { policy: "per_user_latest_five", retention_limit: 5, secure_erase_guaranteed: false } } : detail)));
+    vi.stubGlobal("fetch", fetcher); const account = createAccount();
+    render(<AccountSessionBoundary account={account}><RecentReportsWorkspace /></AccountSessionBoundary>);
+    const openerName = "Open saved report: " + detail.summary.research_object_title;
+    const open = await screen.findByLabelText(openerName);
+    expect(open).toHaveRole("button"); expect(open).toHaveAccessibleName(openerName); expect(open).toBeVisible();
+    await act(async () => { fireEvent.click(open); });
+    const remove = screen.getByText("Delete saved report", { selector: "button" });
+    expect(remove).toHaveRole("button"); expect(remove).toHaveAccessibleName("Delete saved report"); expect(remove).toBeVisible();
+    fireEvent.click(remove);
+    const confirm = within(screen.getByRole("dialog")).getByRole("button", { name: "Confirm delete" });
+    fetcher.mockReturnValueOnce(fresh.promise); let checking!: Promise<void>;
+    act(() => { checking = account.check(); });
+    expect(remove).not.toBeVisible(); expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    fireEvent.click(confirm); expect(fetcher).toHaveBeenCalledTimes(4);
+    await act(async () => { fresh.resolve(json(active)); await checking; });
+    expect(remove).toBeInTheDocument();
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).getByRole("button", { name: "Confirm delete" })).toBeVisible();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(screen.getByText("Delete saved report", { selector: "button" })).toBe(remove);
+    expect(remove).toBeVisible();
+    expect(fetcher).toHaveBeenCalledTimes(4);
+  });
   it.each(cases)("regenerates $path through one fresh intent and the original workflow", async ({ create, path }) => {
     Object.defineProperty(HTMLElement.prototype, "scrollIntoView", { configurable: true, value: vi.fn() });
     const { history_capture: omitted, ...result } = create();
@@ -249,10 +451,31 @@ describe("protected shared workspace integration", () => {
         research_object_revision: freshPairing.research_object.research_object_revision,
         page_url: `https://store.steampowered.com/app/${freshPairing.research_object.steam_app_id}/`,
         page_html: "<html><title>Checked-in synthetic page</title></html>" };
+      const expiry = marker!.getAttribute("data-expires-at");
+      const fresh = deferred<Response>();
+      fetcher.mockReturnValueOnce(fresh.promise);
+      let checking!: Promise<void>;
+      act(() => {
+        vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+        document.dispatchEvent(new Event("visibilitychange"));
+        vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
+        document.dispatchEvent(new Event("visibilitychange"));
+        checking = account.check();
+      });
+      expect(document.getElementById("gmi-steam-page-handoff-marker")).toBeNull();
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      act(() => {
+        window.dispatchEvent(new MessageEvent("message", { data: message, origin: window.location.origin, source: window }));
+      });
+      expect(fetcher).toHaveBeenCalledTimes(4);
+      await act(async () => { fresh.resolve(json(active)); await checking; });
+      const restored = document.getElementById("gmi-steam-page-handoff-marker");
+      expect(restored).toHaveAttribute("data-pairing-id", pairing.pairingId);
+      expect(restored!.getAttribute("data-expires-at")).toBe(expiry);
       act(() => {
         window.dispatchEvent(new MessageEvent("message", { data: message, origin: "https://wrong.invalid", source: window }));
       });
-      expect(fetcher).toHaveBeenCalledTimes(3);
+      expect(fetcher).toHaveBeenCalledTimes(4);
       act(() => {
         window.dispatchEvent(new MessageEvent("message", { data: message, origin: window.location.origin, source: window }));
         window.dispatchEvent(new MessageEvent("message", { data: message, origin: window.location.origin, source: window }));
@@ -260,8 +483,12 @@ describe("protected shared workspace integration", () => {
     }
     await screen.findByText("Same-scope regeneration completed.");
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
-    expect(fetcher).toHaveBeenCalledTimes(browser ? 4 : 3);
-    const calls = fetcher.mock.calls.slice(1);
+    if (browser) {
+      await act(async () => { await account.check(); });
+      expect(document.getElementById("gmi-steam-page-handoff-marker")).toBeNull();
+    }
+    expect(fetcher).toHaveBeenCalledTimes(browser ? 6 : 3);
+    const calls = fetcher.mock.calls.filter(([url]) => String(url) !== "/api/v1/session");
     expect(calls[0][0]).toBe("/api/v1/reports/" + detail.summary.report_id + "/regeneration-intents");
     expect(calls[0][1]?.body).toBe("{}");
     expect(calls.every(([, init]) => (init?.headers as Record<string, string>)["X-GMI-CSRF"] === active.csrf_token)).toBe(true);

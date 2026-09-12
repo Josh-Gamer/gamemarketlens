@@ -56,9 +56,26 @@ export class AccountSession {
   lease(): RequestPermit {
     if (!this.#authenticated || this.#snapshot.status !== "authenticated" || this.#disposed) throw staleRequest();
     const epoch = this.#snapshot.epoch;
-    const observation = this.#snapshot.observation;
-    return { csrf: this.#authenticated.csrf_token, current: () => !this.#disposed &&
-      this.#snapshot.status === "authenticated" && epoch === this.#snapshot.epoch && observation === this.#snapshot.observation };
+    const inFlight = () => !this.#disposed && epoch === this.#snapshot.epoch;
+    const current = () => inFlight() && this.#snapshot.status === "authenticated";
+    return { csrf: this.#authenticated.csrf_token, current, inFlight,
+      confirmed: (signal) => new Promise<void>((resolve, reject) => {
+        let unsubscribe = () => undefined as void;
+        const finish = () => {
+          if (inFlight() && !signal.aborted && !current()) return;
+          unsubscribe(); signal.removeEventListener("abort", finish);
+          if (current() && !signal.aborted) resolve(); else reject(staleRequest());
+        };
+        unsubscribe = this.subscribe(finish);
+        signal.addEventListener("abort", finish, { once: true });
+        finish();
+      }),
+      deny: () => {
+        if (!inFlight()) return;
+        this.invalidate("Access could not be confirmed. Check your session before continuing.");
+        this.#publish({ status: "unavailable" });
+      }
+    };
   }
   #controlPermit(epoch: number, csrf?: string): RequestPermit {
     return { csrf, current: () => !this.#disposed && this.#snapshot.epoch === epoch };
@@ -80,12 +97,15 @@ export class AccountSession {
     this.invalidate(reason);
     return this.check();
   }
-  check(): Promise<void> {
+  /** Ordinary foreground / explicit checks retain one candidate in the same hard epoch. */
+  check(reason = "Checking your session."): Promise<void> {
     if (this.#disposed) return Promise.resolve();
     if (this.#snapshot.busy) { this.#pendingRevalidation = true; return Promise.resolve(); }
     if (this.#bootstrap) return this.#bootstrap;
     const revision = ++this.#bootstrapRevision;
-    const epoch = this.#advance("Checking your session.");
+    const candidate = this.#snapshot.status === "authenticated" ? this.#authenticated : null;
+    const epoch = candidate ? this.#snapshot.epoch : this.#advance(reason);
+    if (candidate) this.#publish({ status: "checking", note: reason });
     const permit = this.#controlPermit(epoch);
     const controller = new AbortController();
     this.#bootstrapAbort = controller;
@@ -93,11 +113,19 @@ export class AccountSession {
       try {
         const reply = await this.transport.request("session", envelopeGuard(isSessionData, SESSION_ERRORS), permit, { signal: controller.signal });
         if (!permit.current() || revision !== this.#bootstrapRevision) return;
-        if (!reply.ok) { this.#publish({ status: "unavailable", note: "Your session could not be confirmed. Check again when ready." }); return; }
-        if (reply.data.authenticated) this.#adopt(reply.data);
-        else this.#publish({ status: "anonymous", session: null, note: "No active application session was confirmed." });
+        if (!reply.ok) { this.#advance("Your session could not be confirmed. Check again when ready.", "unavailable"); return; }
+        if (reply.data.authenticated) {
+          const next = reply.data;
+          if (candidate && (candidate.csrf_token !== next.csrf_token ||
+              candidate.session.session_id !== next.session.session_id ||
+              candidate.session.created_at !== next.session.created_at ||
+              candidate.session.absolute_expires_at !== next.session.absolute_expires_at)) {
+            this.#advance("The session changed. Previous private work was cleared.");
+          }
+          this.#adopt(next);
+        } else this.#advance("No active application session was confirmed.", "anonymous");
       } catch {
-        if (permit.current() && revision === this.#bootstrapRevision) this.#publish({ status: "unavailable", note: "Your session could not be confirmed." });
+        if (permit.current() && revision === this.#bootstrapRevision) this.#advance("Your session could not be confirmed.", "unavailable");
       } finally {
         this.#bootstrap = null;
         this.#bootstrapAbort = null;
@@ -152,15 +180,16 @@ export class AccountSession {
     }
   }
   async mutate(operation: AccountOperation, id?: string): Promise<void> {
-    if (this.#snapshot.busy || this.#disposed || this.#snapshot.status !== "authenticated") return;
-    const before = this.lease();
+    if (this.#snapshot.busy || this.#disposed || !this.#authenticated) return;
+    // An already requested account action wins over an ordinary check.
+    const before = this.#authenticated;
     const revision = ++this.#controlRevision;
     ++this.#bootstrapRevision;
     this.#bootstrapAbort?.abort();
     const epoch = this.#advance("Session operation in progress. Private work has been cleared.");
     this.#publish({ busy: true });
     this.#broadcast();
-    const permit = this.#controlPermit(epoch, before.csrf);
+    const permit = this.#controlPermit(epoch, before.csrf_token);
     try {
       if (operation === "rotate") {
         const reply = await this.transport.request(operation, envelopeGuard(isAuthenticatedSession, SESSION_ERRORS), permit, { body: {} });
