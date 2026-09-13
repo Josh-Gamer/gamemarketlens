@@ -6,6 +6,7 @@ import argparse
 import ast
 import json
 import os
+import sys
 from pathlib import Path
 from typing import BinaryIO
 
@@ -18,6 +19,16 @@ from tools import verify_auth0_iac_contract as v
 from tools.auth0_post_login_action import render_auth0_post_login_action as render
 
 _SENTINEL = "private-sentinel-never-publish"
+
+
+@pytest.fixture
+def windows_directory_boundary(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # Pure admission/policy tests need a directory identity, not native Win32 I/O.
+    # Windows retains the real API boundary; Linux supplies only this fixture.
+    if sys.platform != "win32":
+        system_root = tmp_path / "windows"
+        monkeypatch.setenv("SystemRoot", str(system_root))
+        monkeypatch.setattr(v, "_system_directory", lambda: system_root / "System32")
 
 
 def _argv(tmp_path: Path) -> list[str]:
@@ -110,6 +121,7 @@ def test_incoming_key_presence_even_empty(
 def test_minimal_environment_owns_home_and_drops_unrelated_values(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
+    windows_directory_boundary: None,
 ) -> None:
     monkeypatch.setenv("UNRELATED_PRIVATE_VALUE", _SENTINEL)
     child = v._minimal_environment(tmp_path)
@@ -371,7 +383,11 @@ def test_process_partial_output_limits_and_reap(
 
 
 @pytest.fixture
-def admitted(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> argparse.Namespace:
+def admitted(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    windows_directory_boundary: None,
+) -> argparse.Namespace:
     for key in tuple(os.environ):
         try:
             v._environment_keys((key,))
@@ -618,6 +634,7 @@ def test_effective_policy_is_required(
     field: str,
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
+    windows_directory_boundary: None,
 ) -> None:
     values: dict[str, object] = {
         "Account": True,
@@ -642,6 +659,12 @@ def test_system_directory_cannot_be_redirected_by_environment(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    if sys.platform != "win32":
+        with pytest.raises(v.ContractError, match="^unsupported-isolation$"):
+            v._system_directory()
+        with pytest.raises(v.ContractError, match="^unsupported-isolation$"):
+            v._kernel_isolation()
+        return
     actual = v._system_directory()
     assert actual.is_absolute()
     monkeypatch.setenv("SystemRoot", str(tmp_path))
@@ -651,7 +674,7 @@ def test_system_directory_cannot_be_redirected_by_environment(
 
 def test_unc_path_rejected_before_filesystem_access() -> None:
     with pytest.raises(v.ContractError, match="local-path"):
-        v._path(Path(r"\\synthetic.invalid\share\terraform.exe"), directory=False)
+        v._path(Path("//synthetic.invalid/share/terraform.exe"), directory=False)
 
 
 def test_reparse_ancestor_rejected_before_descendant_lookup(

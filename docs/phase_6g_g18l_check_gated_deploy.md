@@ -61,7 +61,9 @@ Business acceptance runs:
 
 - Editable installation of existing backend/dev requirements and pip check;
   OS/image/Python/Node and resolved Python dependency evidence; Ruff format/check;
-  complete strict mypy `src tests`; one full backend pytest from `backend/`.
+  complete strict mypy `src tests` for both Linux and Windows typing targets;
+  one full backend pytest from `backend/` on the Linux runner. The Windows
+  typing target is static coverage, not a Windows runtime matrix.
 - The existing collection-early network/OpenAI guards remain in force. Existing
   config, Render/default/custom origin, research barriers and controlled activation
   regressions stay in the full suite. Explicit PostgreSQL acceptance functions
@@ -162,18 +164,45 @@ approved host execution path completed native fetch/direct reads and agreed with
 the connector. No proxy override, persistent OS/Git/Clash/DNS/Environment change or
 provider permission was involved; failed attempts are excluded incidents.
 
+## Bootstrap platform correction
+
+M `357da77246145a25ac1d77cc8f8089295ba638a0` was delivered and retained.
+Real run `34768525673`, job `103753743187`, failed complete mypy with 11 Linux
+platform typing errors in three files. All later business checks were unrun;
+the always-run gate also failed. Job time was 1m16s; account included usage
+advanced from 5 to 7 of 3,000 minutes, with $0 billable usage. Render stayed Off.
+
+The minimal correction makes Win32 branches explicit to mypy without removing
+Windows handle, process or directory checks. Pure isolation-policy unit fixtures
+receive a synthetic Windows directory only on Linux; native Win32 tests retain
+the real Windows boundary, while Linux verifies unsupported-isolation rejection.
+The UNC fixture uses a spelling recognized by both path implementations. CI now
+checks both complete platform typing targets on its same Linux runner; this
+workflow correction also requires the full initial extension baseline.
+No assertion, offline guard, worker, timeout or suite scope is weakened.
+
+Local correction evidence: Ruff format/check 412 files; complete mypy 385 files
+for both Windows and Linux targets; 359 focused cases; full backend 6,987 passed
+in 295.92s with the existing Starlette deprecation warning. An initial fixture
+format-only failure was corrected before these accepted checks. The correction
+manifest is four platform source/test files, workflow and this authority.
+Corrective commits/runs remain linear and visible; no amend or forced push.
+Hosted results and actual final chain remain in the two final status records.
+
 ## Staged activation and operational acceptance
 
 1. M bootstraps CI and filters with Render still Off. Commit on the local feature,
    fast-forward main, push main only and reconcile native/direct/GitHub authority.
-   Real required checks on M must succeed before any auto-deploy activation.
+   Real required checks on M or its minimal corrective successor must succeed
+   before any auto-deploy activation.
 2. Show the exact existing service/origin, successful check and SHA, then use the
    authorized native Render setting to select After CI Checks Pass. Apply only the
    five ignored paths above; no included-path restriction. Do not sync the Blueprint,
    which still contains initial `GMI_BFF_MODE=disabled`. Keep Free/Oregon, existing
    Auth0/Neon/keys, expected origin/callback and `tls-only-free` unchanged.
 3. If activation requires a subsequent substantive commit, A has sole parent M
-   and changes only render.yaml's off-to-checksPass declaration. Push main only;
+   (or the last accepted minimal correction) and changes only render.yaml's
+   off-to-checksPass declaration. Push main only;
    observe A's own checks and a native automatic event after those checks. If the
    platform natively triggers already-checked M and the declaration is correct,
    do not invent A. A manual deploy button never proves automatic deployment.

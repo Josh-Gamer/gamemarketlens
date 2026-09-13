@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import sys
 from pathlib import Path
 from typing import Any
 from unittest.mock import Mock
@@ -315,7 +316,7 @@ def test_directory_link_to_task_fixture_is_rejected(tmp_path: Path) -> None:
     root = tmp_path / "bundle"
     outside = tmp_path / "outside"
     write_bundle(outside)
-    if os.name == "nt":
+    if sys.platform == "win32":
         import _winapi
 
         _winapi.CreateJunction(str(outside), str(root))
@@ -325,7 +326,7 @@ def test_directory_link_to_task_fixture_is_rejected(tmp_path: Path) -> None:
         with pytest.raises(WebBundleError):
             load_protected_bundle(root)
     finally:
-        if os.name == "nt":
+        if sys.platform == "win32":
             root.rmdir()
         else:
             root.unlink()

@@ -99,7 +99,7 @@
           "id": "mypy",
           "if": "${{ steps.scope.outputs.mode == 'business' }}",
           "working-directory": "backend",
-          "run": "\"${{ steps.python.outputs.python-path }}\" -m mypy src tests --cache-dir \"$RUNNER_TEMP/gmi-mypy-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT\""
+          "run": "\"${{ steps.python.outputs.python-path }}\" -m mypy src tests --platform linux --cache-dir \"$RUNNER_TEMP/gmi-mypy-linux-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT\"\n\"${{ steps.python.outputs.python-path }}\" -m mypy src tests --platform win32 --cache-dir \"$RUNNER_TEMP/gmi-mypy-win32-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT\""
         },
         {
           "name": "Full offline backend pytest",

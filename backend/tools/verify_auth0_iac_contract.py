@@ -268,7 +268,8 @@ def _environment_keys(keys: Sequence[str]) -> None:
 
 
 def _system_directory() -> Path:
-    _require(os.name == "nt", "unsupported-isolation")
+    if sys.platform != "win32":
+        raise ContractError("unsupported-isolation")
     kernel = ctypes.WinDLL("kernel32", use_last_error=True)
     kernel.GetSystemDirectoryW.argtypes = (ctypes.c_wchar_p, ctypes.c_uint32)
     kernel.GetSystemDirectoryW.restype = ctypes.c_uint32
@@ -294,7 +295,9 @@ def _minimal_environment(home: Path) -> dict[str, str]:
 
 
 def _kernel_isolation() -> None:
-    _require(os.name == "nt" and struct.calcsize("P") == 8, "unsupported-isolation")
+    if sys.platform != "win32":
+        raise ContractError("unsupported-isolation")
+    _require(struct.calcsize("P") == 8, "unsupported-isolation")
     kernel = ctypes.WinDLL("kernel32", use_last_error=True)
     advapi = ctypes.WinDLL("advapi32", use_last_error=True)
     kernel.GetCurrentProcess.restype = ctypes.c_void_p
@@ -374,6 +377,8 @@ class _OwnedProcess:
         out: BinaryIO,
         err: BinaryIO,
     ) -> None:
+        if sys.platform != "win32":
+            raise ContractError("unsupported-isolation")
         import msvcrt
 
         api = importlib.import_module("_winapi")
@@ -451,11 +456,15 @@ class _OwnedProcess:
             raise
 
     def poll(self) -> int | None:
+        if sys.platform != "win32":
+            raise ContractError("unsupported-isolation")
         if self._api.WaitForSingleObject(self._process, 0) == 258:
             return None
         return int(self._api.GetExitCodeProcess(self._process))
 
     def close(self) -> None:
+        if sys.platform != "win32":
+            raise ContractError("unsupported-isolation")
         try:
             _require(
                 bool(self._kernel.TerminateJobObject(self._job, 1)), "child-terminate"

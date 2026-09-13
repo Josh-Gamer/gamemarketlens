@@ -7,6 +7,7 @@ import json
 import os
 import re
 import stat
+import sys
 from collections.abc import Mapping
 from dataclasses import dataclass
 from html.parser import HTMLParser
@@ -102,7 +103,7 @@ def _read_regular(path: Path, maximum: int) -> bytes:
             != (before.st_dev, before.st_ino, before.st_size)
         ):
             raise _invalid()
-        if os.name == "nt":
+        if sys.platform == "win32":
             # Check the opened handle before reading. A changed parent junction
             # cannot redirect an admitted name to an outside file's contents.
             import ctypes
