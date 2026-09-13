@@ -11,8 +11,13 @@ It adds no database schema, distributed registry or alternate authentication.
 controlled-activation navigation option through the existing BFF/Web composition.
 The enabled Render launcher selects it: the original sign_up intent retains
 prompt=login and omits screen_hint=signup. Default Auth0 navigation, C1, callback
-validation, PG binding and session ownership remain unchanged. The public shell
-and anonymous bootstrap are deployed; full hosted acceptance is incomplete.
+validation, PG binding and session ownership remain unchanged.
+[G18J cloud acceptance](phase_6g_g18j_cloud_acceptance.md) records the deployed
+protected shell, two verified accounts with distinct PG owners/sessions, bounded
+session lifecycle/isolation and persistence through a deliberate Render restart.
+Search and all research dispatch remain closed. These observations do not accept
+hosted report generation, generation memory, full graceful shutdown, report
+recovery/deletion or commercial readiness.
 Subsequent phase descriptions retain their original bounds. Commercial Model H
 requirements are no longer universal demo prerequisites; adopted security and
 existing-data responsibilities remain.

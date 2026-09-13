@@ -16,13 +16,16 @@ and a few controlled reviewers, under
 [G18I](phase_6g_g18i_portfolio_free_deploy.md). Render Free + Neon Free preparation
 reuses React, FastAPI, owner-isolated PostgreSQL and the existing Auth0/BFF
 identity boundary. Controlled pre-created accounts replace public self-registration
-as the selected initial access policy. The prepared launcher keeps source/model
-work closed pending explicit cost-control authorization. G18J has deployed the
-public protected shell and anonymous session bootstrap; controlled identity,
-restart, shutdown, memory and basic data-handling acceptance remain incomplete.
+as the selected initial access policy. The deployed launcher keeps source/model
+work closed pending explicit cost-control authorization.
+[G18J cloud acceptance](phase_6g_g18j_cloud_acceptance.md) records the real
+Render URL, two verified accounts with distinct PG owners/sessions, bounded
+session rotation/logout/isolation and persistence through a deliberate restart.
 [Controlled activation](phase_6g_g18j_2_controlled_activation.md) uses the existing
-BFF first-binding intent with login navigation for pre-created accounts. Sleep,
-cold starts, low concurrency and lost in-memory intents are disclosed limits.
+BFF first-binding intent with login navigation for pre-created accounts.
+Hosted reviewers cannot yet generate reports. Generation memory, full graceful
+shutdown and report backup/restore/deletion remain unaccepted. Sleep, cold starts,
+low concurrency and lost in-memory intents are disclosed limits.
 The demonstrated default above remains local; repository visibility remains a
 separate decision.
 

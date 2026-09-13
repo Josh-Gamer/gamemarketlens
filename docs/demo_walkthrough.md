@@ -66,15 +66,21 @@ Manual research or create a report without supported identity selection.
 automatic-report/account target. This walkthrough uses the default local entry.
 The explicit G18A-F protected BFF/React implementation has bounded acceptance;
 [G18G](phase_6g_g18g_configured_bff_entry.md) adds its configured backend entry
-with owned PG/auth/research resources. G18J has deployed the public protected
-shell and anonymous bootstrap, with controlled identity and remaining cloud
-acceptance still incomplete. During the bounded
-[G18J.2 activation check](phase_6g_g18j_2_controlled_activation.md), use Sign up
-once for an author-created, email-verified account's first application activation;
-the Render entry opens Auth0 login for that existing account. Use Sign in after
-the application binding exists. Public registration remains disabled. Keep
-research/generation closed during this check. The seven families and necessary
-user-controlled Steam age-check continuation remain local demonstration scope;
+with owned PG/auth/research resources.
+[G18J cloud acceptance](phase_6g_g18j_cloud_acceptance.md) records the real
+[Render application](https://gmi-portfolio.onrender.com), two verified accounts
+with distinct PG owners/sessions, session lifecycle/isolation and a deliberate
+restart. Both accepted accounts now use Sign in to return to the application;
+signing into the Auth0 management console does not sign into GMI.
+The [controlled activation path](phase_6g_g18j_2_controlled_activation.md) uses
+Sign up only for the first application binding of an approved pre-created,
+email-verified account; it opens Auth0 login, not public registration.
+The hosted demonstration currently covers account access and session management.
+Search, research and generation remain closed. Local code changes must be
+verified locally, pushed to GitHub and explicitly deployed in Render before
+this URL can demonstrate them; automatic deployment remains off.
+The seven families and necessary user-controlled Steam age-check continuation
+remain local demonstration scope;
 this walkthrough is not live-provider or hosted-extension acceptance.
 
 The following historical Custom/Project/demo instructions and screenshots are

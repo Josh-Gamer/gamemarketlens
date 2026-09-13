@@ -178,9 +178,15 @@ worker, and defaults to disabled/zero routes. Its enabled topology is restricted
 to the default Render Free HTTPS ingress and direct Neon connections with
 `verify-full` plus the Debian CA bundle. It never trusts Forwarded headers.
 All twelve research/continuation operations remain unavailable in this launcher;
-there is no generation-enabling environment switch. Cloud creation, real secrets,
-provider calls and actual TLS/role/memory acceptance remain separately authorized.
-The guide owns setup, shutdown, data handling and cost boundaries.
+there is no generation-enabling environment switch. The separately authorized
+[G18J cloud acceptance](../docs/phase_6g_g18j_cloud_acceptance.md) records the real
+Render/Neon/Auth0 deployment, TLS/role admission, two controlled identity bindings
+and bounded session/restart evidence. Source/model calls remain zero; generation
+memory and report data-handling acceptance remain outstanding.
+The guide owns setup, shutdown, data handling and cost boundaries. Local default
+and legacy entries do not reproduce this protected hosted composition. Verify
+changes with the applicable local gates, then explicitly deploy a verified
+GitHub commit and check the hosted service; auto-deploy remains off.
 [G18J.2](../docs/phase_6g_g18j_2_controlled_activation.md) adds controlled-account
 activation navigation selected by this Render entry. The original BFF sign_up
 intent opens Auth0 login with prompt=login, omitting screen_hint=signup while

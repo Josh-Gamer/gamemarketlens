@@ -55,17 +55,21 @@ evidence, then reopen, download, delete or regenerate the exact saved scope.
   Web factory that admits an explicit protected build and serves its public shell
   and finite assets alongside those 25 business operations. Its acceptance and
   delivery remain bounded by the phase record.
-- **Current launch preparation:** one same-origin Render Free service, Neon Free
-  PostgreSQL and controlled pre-created Auth0 Free database accounts. The new
-  launcher defaults to zero routes; even after explicit auth configuration it
-  blocks source search/generation/continuation pending separate cost controls.
-  See the [single deployment guide](docs/phase_6g_g18i_portfolio_free_deploy.md).
-  G18J has deployed the public protected shell and anonymous session bootstrap.
-  [Controlled-account activation navigation](docs/phase_6g_g18j_2_controlled_activation.md)
-  lets the Render entry authenticate pre-created accounts before the original
-  first-binding flow. Identity, restart, shutdown, memory and data-handling
-  acceptance remain incomplete; report generation remains blocked. Cold starts,
-  low concurrency and restart-lost temporary intents are declared demo limits.
+- **Current hosted demo:** [GMI on Render](https://gmi-portfolio.onrender.com)
+  serves the protected React application with Neon Free PostgreSQL and controlled
+  pre-created Auth0 Free accounts. Two verified accounts completed original
+  first binding into distinct PG owners and sessions; own-session rotation,
+  logout, cross-account session denial and a deliberate service restart were
+  observed. [G18J cloud acceptance](docs/phase_6g_g18j_cloud_acceptance.md)
+  records the exact evidence and remaining limits. The Render launcher continues
+  to block search, research, generation and continuation before dispatch.
+  Report generation is not available to hosted reviewers. Cold starts, low
+  concurrency and lost temporary intents remain demo limits; generation memory,
+  report backup/restore and reviewer-data deletion have not been accepted.
+  The [deployment guide](docs/phase_6g_g18i_portfolio_free_deploy.md) owns the
+  setup contract. Local edits need local verification, then a verified GitHub
+  commit, an explicit Render deployment and a hosted smoke check. Auto-deploy
+  remains off; pushing main alone does not change the running website.
 - **Later public/commercial work:** Model H public registration, custom mail,
   full lifecycle/operator automation, advanced recovery/HA and commercial gates
   require fresh scope and acceptance. OpenCritic, IsThereAnyDeal and Gamalytic
@@ -73,8 +77,9 @@ evidence, then reopen, download, delete or regenerate the exact saved scope.
   No new source or ProjectPG work is scheduled; repository visibility is separate.
 
 The following phase summaries describe their original checkpoints; later
-G18A-I implementation and the current entry distinctions above take precedence
-over historical statements that authentication or PG composition was absent.
+G18A-J implementation and cloud evidence, with the current entry distinctions
+above, take precedence over historical statements that authentication or PG
+composition was absent.
 The canonical operating-model decision and revised gates are recorded in
 [Phase 6G-G15](docs/phase_6g_g15_v1_0_operating_model_authentication_postgresql_and_selected_source_portfolio_rebaseline.md).
 [Phase 6G-G16H](docs/phase_6g_g16h_managed_oidc_provider_selection_verified_email_self_registration_opaque_session_cookie_csrf_and_account_lifecycle_architecture_freeze.md)
