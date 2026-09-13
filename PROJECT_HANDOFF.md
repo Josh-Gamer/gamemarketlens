@@ -10,7 +10,70 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
-## Phase 6G-G18J.2 - Controlled-Account Activation Navigation Correction
+## Phase 6G-G18J - Completed Controlled Cloud Acceptance
+
+2026-09-13. **Real deployment and bounded controlled identity/session acceptance
+completed; research remains closed.**
+[Actual resources, A-H observations, ingress, limits and data procedure](docs/phase_6g_g18j_cloud_acceptance.md).
+The application is [GMI on Render](https://gmi-portfolio.onrender.com).
+The original disabled entry, public protected shell and two real verified-account
+PG activations were observed. Two distinct owners/bindings/sessions, own-session
+rotation, cross-account session denial, logout and reload-anonymous checks passed.
+One deliberate restart preserved B's authenticated logical session; sixteen
+research-barrier probes passed before and after it. Nine final public ingress
+probes retained origin/raw-path/cost boundaries; upstream Host canonicalization
+is explicitly distinguished from original client-byte preservation.
+
+Natural idle from 12:57:37 UTC to the first 13:15:00.166 UTC access produced the
+Render waking page, then root200 at +83.8 seconds and session200 at +85.5 seconds.
+The final UI stayed anonymous. No keepalive or agent retry loop was configured.
+PG final counts: 15 authorization attempts, 2 owners, 2 bindings, 2 sessions,
+1 revoked session, 0 reports and 0 report artifacts. Both controlled identities
+are used; at least two verification emails are known, not an exact historical
+mail total. Original limits remain 20 flows / 2 identities / 10 emails.
+Actual source/model requests and budget remain zero.
+
+M: **26eb1d016c880ef860335f5993c0d237eaee45f9**.
+Title: `docs: record Phase 6G-G18J cloud acceptance`.
+Tree: `db74919767567d10190b659d249537d32af952da`.
+Sole parent/B: `0a0deae36f383a9ff381c7847ca3b1e2257f7c4a`.
+Six material Markdown files, +268/-33, all100644; neither status file is in M.
+No production/test/schema/dependency/Environment/deployment-config bytes changed.
+UTF-8/LF, links, literal full diffs, scope and privacy were checked. Existing
+G18J.2 runtime suites remain historical evidence; no runtime suite was rerun for
+this factual record. AGENTS and sample_report were reviewed unchanged.
+
+The first main-only push and fresh native/direct/GitHub read-back completed.
+FETCH_HEAD/main/origin/main/direct main and GitHub matched M; connector compare
+was ahead1/behind0 over B. All six GitHub/native blob IDs, decoded byte counts
+and SHA-256 values matched, as did commit/task/primary raw bytes and file modes.
+Both worktrees were clean and main was 0/0. Native Git used the supported host
+execution path without a proxy override or persistent configuration mutation.
+The local feature codex/phase-6g-g18j-cloud-acceptance remains at M.
+This detached two-file status correction records completed first-push evidence;
+it does not predict its own SHA or a future action.
+
+Render remains deployed at **0a0deae36f383a9ff381c7847ca3b1e2257f7c4a**,
+deployment dep-daj8dquk1f9s73clllo0, Free/Oregon. Auto Deploy Off, Blueprint
+Auto Sync No and PR previews Off remain; documentation-only commits do not
+redeploy. Local changes need applicable local verification, a verified main
+commit, explicit Render deployment and a hosted smoke check. The default
+local filesystem entry is not the protected cloud-login composition.
+
+All dedicated cloud resources, identities and author-held key backups remain.
+Secret-free test/cache receipts remain retained; no temporary test service is
+left running. Exact Linux distribution, total graceful-shutdown timing,
+generation memory/concurrency, real-report isolation/backup/restore/deletion and
+commercial/Release readiness remain unaccepted. No reviewer report is accepted.
+G18I's declared whole-demo disposal fallback is not per-account erasure, and no
+data disposal or old private-evidence retention reset occurred.
+Next candidate: minimal durable cost admission across restarts and then a
+separately explicit source/model budget. Do not implement or open it here.
+No PR, remote feature, tag, Release, paid upgrade or keepalive was created.
+
+## Historical Phase 6G-G18J.2 - Controlled-Account Activation Navigation Correction
+
+Historical correction-delivery checkpoint; subsequent cloud acceptance is above.
 
 2026-09-13. **Navigation correction delivered; complete cloud acceptance remains
 incomplete.** The author approved source correction, tests and redeployment after

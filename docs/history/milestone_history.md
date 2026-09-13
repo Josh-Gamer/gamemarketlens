@@ -29,7 +29,43 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
-## Phase 6G-G18J.2 - Controlled-Account Activation Navigation Correction
+## Phase 6G-G18J - Completed Controlled Cloud Acceptance
+
+2026-09-13. [Actual bounded cloud record](../phase_6g_g18j_cloud_acceptance.md).
+Real Render Free/Neon Free/Auth0 Free deployment, two verified first PG bindings,
+own-session rotation/logout, cross-account session denial, deliberate restart
+continuity and natural cold access were observed. Research remained closed:
+sixteen fixed503 probes passed before and after restart, with zero source/model
+calls. Nine public ingress probes preserved the observed source/origin/raw-path
+boundaries. After a quiet interval exceeding seventeen minutes, root200 returned
+at +83.8 seconds and anonymous session200 at +85.5 seconds.
+
+Final PG counts were fifteen authorization attempts, two owners/bindings/sessions,
+one revoked session and zero reports/artifacts. Both permitted controlled
+identities were used; at least two verification emails were known without an
+independently exact historical mail total. Resource/key retention continued;
+no keepalive, paid upgrade, data disposal or research activation occurred.
+Generation memory, total graceful shutdown, real-report isolation/recovery/
+deletion and commercial/Release gates were not accepted.
+
+M **26eb1d016c880ef860335f5993c0d237eaee45f9**, title
+`docs: record Phase 6G-G18J cloud acceptance`, tree
+`db74919767567d10190b659d249537d32af952da`, sole parent/B
+`0a0deae36f383a9ff381c7847ca3b1e2257f7c4a`: six Markdown files,
++268/-33, all100644; no production, tests, schema, dependencies or configuration
+changed. Documentation scope, UTF-8/LF, links, literal diffs and privacy passed;
+runtime suites were not rerun for this factual record.
+
+Direct fast-forward first main push and fresh native/direct/GitHub readback
+completed: refs matched M, connector comparison ahead1/behind0, six blob IDs,
+decoded byte counts/SHA-256 and both worktrees' raw bytes/modes matched.
+Main was 0/0 and both worktrees clean; no proxy override or persistent transport
+change. The local feature remains M; the detached two-file status correction
+records the completed first-push checkpoint. No PR, remote feature, tag or Release.
+Render remained at the already accepted B revision; documentation-only delivery
+did not redeploy, and Auto Deploy/Blueprint Auto Sync remained off.
+
+## Historical Phase 6G-G18J.2 - Controlled-Account Activation Navigation Correction
 
 2026-09-13. [Bounded correction and evidence](../phase_6g_g18j_2_controlled_activation.md).
 Actual Auth0 rejection of screen_hint=signup with public signup disabled led to
