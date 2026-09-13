@@ -29,27 +29,58 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G18L - Minimal CI and Check-Gated Auto Deployment on the Existing Origin
+
+2026-09-14. [Bounded CI/CD contract](../phase_6g_g18l_check_gated_deploy.md);
+[exact chain, run/job results, quota and smoke](../../PROJECT_HANDOFF.md).
+Starting B `27a83b8cbaee4f55c0afb1f0250018c61f28ff81` was freshly reconciled.
+Four linear material main pushes completed: M `357da77246145a25ac1d77cc8f8089295ba638a0`,
+C1 `e73a86064ce9b660cead91f6830440039f9ea143`,
+C2 `62fd3bab6146f2d02a765dcb8dd187517776517a`,
+A `afb5d7e7bd81e77c6355f4847391ceeb1469443e`. Each has the previous commit as
+sole parent. Native/direct/GitHub authority agreed at A; local feature remains A.
+This detached two-file status record is the required S, whose delivery and
+light-documentation CI must be read back after its main-only push.
+
+Actual GMI CI / Required offline checks runs 34768525673 and 34769544923 failed;
+minimal platform/runtime/fixture corrections preserved both runs and history.
+Render stayed Off until run 34770105742 on C2 passed. Run 34771443882 on A then
+passed all required steps: Ruff412, complete mypy385 for both platform targets,
+Linux offline backend6992 with one existing Windows-only skip, canonical CLI7/8,
+frontend1075 and protected bundle, extension83/typecheck/build. Local Windows
+full6987 is separate earlier evidence. No assertion/worker/timeout weakening.
+
+A changed only render.yaml off to checksPass. Actual Render Auto-Deploy
+`dep-daje4j8jo6nc73cam5gg` began at 2026-09-13 17:50:05 UTC, three seconds after
+A's required job completed, and reached Live on the identical A SHA. Nineteen
+original-origin smoke requests passed: six public files/733,795 bytes matched
+CI hashes, protected shell and anonymous session passed, twelve fixed503 barriers
+remained closed. No manual deployment, sign-in, new account, mail or provider call.
+The existing Free/Oregon service and tls-only-free origin remain unchanged;
+Blueprint Auto Sync No, PR previews Off and public signup disabled were read back.
+Five finite document exclusions match CI and Render; S needs no heavy suite or
+manual deployment. Live rejection of a failed commit was not deliberately tested.
+Included usage through A was Actions62/3000 minutes, storage0/2GB and Render3/500
+pipeline minutes, all $0 billable. Existing warnings and unrun PG/native/200%/
+Send/download/cold-start/login gates are retained, with no new readiness claim.
+Next: durable cost admission, separately budgeted controlled generation, then
+public registration/mail/recovery/deletion. Domain purchase is no prerequisite;
+G18I scope and actual data/retention duties remain. No PR/remote feature/tag/Release.
+
 ## Phase 6G-G18K - Canonical Application Domain Preparation
 
-2026-09-13. [Prepared entry and cutover contract](../phase_6g_g18k_canonical_domain.md).
-B: `7f0de4133d1d54b7d05eb964022ccd5849e9f4fd`. Only the Render production entry
-changes: explicit custom-origin mode, separate platform identity, one canonical
-Host, unchanged default mode and no old callback/query forwarding. Existing
-Auth0/C1/PG/keyring, resource/bundle ownership and fixed research barrier remain.
-Ruff format/lint (410), complete mypy (384), focused tests (842) and full offline
-backend (6,848 in 254.48 seconds) passed. New-test formatting and one initial
-mypy import/export error were corrected; no failing backend run, retry or timeout
-change. External synthetic verification artifacts are retained.
-Material title: `feat: support a canonical portfolio application domain`;
-sole parent B; local feature `codex/phase-6g-g18k-canonical-domain`.
-This record accompanies prepared M and does not predict its SHA or push.
-No chosen custom domain, DNS/provider/fee approval, hosted deployment or new-domain
-acceptance; no source/model/email/account operation. Last G18J running revision
-remains the recorded `0a0deae36f383a9ff381c7847ca3b1e2257f7c4a`, not reobserved.
-Cloud-only status S and its second main-only push await actual acceptance;
-no PR/remote feature/tag/Release or docs-only deployment. Current next order is
-domain, CI/check-passing deployment, durable cost control/explicit model budget,
-then public registration/mail, each later item requiring separate scope.
+2026-09-13. [Retained preparation and successor decision](../phase_6g_g18k_canonical_domain.md).
+M `27a83b8cbaee4f55c0afb1f0250018c61f28ff81`, title
+`feat: support a canonical portfolio application domain`, sole parent
+`7f0de4133d1d54b7d05eb964022ccd5849e9f4fd`, was delivered in one main push.
+G18K had no S. On 2026-09-14 the user explicitly deferred custom-domain purchase,
+DNS and hosted cutover; no domain success or second G18K push is claimed.
+Prepared custom-origin code/tests remain, with original default mode,
+Auth0/C1/PG/keyring, resource/bundle ownership and fixed research barrier intact.
+Historical Ruff410, mypy384, focused842 and full offline6848 (254.48s), initial
+format/import corrections and retained synthetic artifacts are unchanged.
+G18K did not deploy or perform source/model/email/account operations. Its last
+recorded G18J live SHA was 0a0deae; current G18L online evidence is above.
 
 ## Phase 6G-G18J - Completed Controlled Cloud Acceptance
 

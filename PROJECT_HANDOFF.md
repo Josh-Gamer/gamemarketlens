@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-09-13
+Last updated: 2026-09-14
 
 ## Authority and repository baseline
 
@@ -10,47 +10,136 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G18L - Minimal CI and Check-Gated Auto Deployment on the Existing Origin
+
+2026-09-14. **Real required GitHub CI and one matching Render Auto-Deploy passed;
+the original HTTPS origin remains in use and research remains closed.**
+[Implementation, finite scope and failure contract](docs/phase_6g_g18l_check_gated_deploy.md).
+Verified starting B is G18K M `27a83b8cbaee4f55c0afb1f0250018c61f28ff81`,
+tree `4cb716d45224fd76c1e299ee12b5f69d096d8f99`, sole parent
+`7f0de4133d1d54b7d05eb964022ccd5849e9f4fd`. Native and connector reads agreed.
+
+Delivered material chain (each entry has the previous entry as sole parent):
+
+| Stage | Commit | Material scope |
+| --- | --- | --- |
+| M | `357da77246145a25ac1d77cc8f8089295ba638a0` | CI bootstrap, finite filters and required documentation |
+| C1 | `e73a86064ce9b660cead91f6830440039f9ea143` | Explicit platform typing and synthetic isolation fixtures |
+| C2 | `62fd3bab6146f2d02a765dcb8dd187517776517a` | Existing Node parity runtime and inert fixture wiring |
+| A | `afb5d7e7bd81e77c6355f4847391ceeb1469443e` | Only render.yaml: off to checksPass |
+
+A tree is `169b4279444a5391eb85d7c58b957813c75c6504`; render.yaml blob is
+`675c95878204a60d77feb665b597398bd07e126f`. Four main-only material pushes and
+fresh native/direct/GitHub reads completed; FETCH_HEAD/main/origin/main/direct
+main and GitHub matched A, 0/0, with both worktrees clean. The local feature
+`codex/phase-6g-g18l-check-gated-deploy` remains A. This detached, two-file S
+records those completed results; its sole-parent rule is A, and its own SHA,
+push, light CI and absence of a duplicate deploy require post-push read-back.
+No PR, remote feature, amend, force-push, tag or Release was created.
+
+Actual workflow **GMI CI**, job/check **Required offline checks**, push event,
+refs/heads/main, one standard Ubuntu 24.04 runner, attempt 1 for every run:
+
+| Stage | Run / job | Result | Actual job time |
+| --- | --- | --- | --- |
+| M | 34768525673 / 103753743187 | Failed mypy: 11 platform typing errors | 1m16s |
+| C1 | 34769544923 / 103756500973 | Failed backend: 6,941 passed, 5 failed, 40 setup errors, 1 skip | 6m16s |
+| C2 | 34770105742 / 103758017600 | All required steps succeeded | 20m49s |
+| A | 34771443882 / 103761656790 | All required steps succeeded | 26m37s |
+
+Failed runs and later unrun steps remain evidence; the final gate failed on both
+failures and Render stayed Off. Minimal corrections preserved assertions, guards,
+workers and timeouts. No retry-for-green or deliberately broken main was used.
+C2 and A each actually passed Ruff format/check (412 files), complete mypy src/tests
+(385 files for each of Linux and win32 typing targets), full offline backend
+(6,992 passed, one existing Windows-only skip), canonical CLI (7 paths, 8 outputs,
+zero provider calls), frontend typecheck/test:all (63 files, 1,075 tests), protected
+build and production bundle loader, plus extension typecheck/offline tests
+(12 files, 83 tests)/build. Backend times were 201.38s and 253.68s; frontend times
+906.25s and 1176.17s. The win32 typing pass is static coverage, not a Windows runner.
+Python was 3.13.11; Node 22.20.0 satisfied existing backend Action-parity tests,
+then 24.14.1 built frontend/extension. Runner image was ubuntu24 20260907.300.1.
+Official Actions are SHA-pinned, contents permission read-only, timeout 45 minutes;
+no deploy hook, provider secrets, cache, uploaded artifact or scheduled run.
+
+Local evidence is separate: C1 full Windows backend 6,987 passed in 295.92s;
+C2 affected regressions 292 passed in 8.14s with Ruff and both complete mypy targets;
+A config regressions 200 passed in 2.79s. C2 did not rerun the local full backend.
+S does not rerun heavy suites. Explicit PG/migrations, native/200%, Steam Send,
+download, cold-start and controlled-login acceptance are NOT RERUN by G18L.
+Existing Starlette deprecation, npm's two moderate vulnerability notices and the
+Vite chunk-size advisory remain; no dependency fix or security-clean claim follows.
+
+After C2's real success, only the existing service's Auto Deploy and build filters
+were saved. A's required job completed 2026-09-13 17:50:02 UTC; actual
+[Render Auto-Deploy dep-daje4j8jo6nc73cam5gg](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-daje4j8jo6nc73cam5gg)
+started at 17:50:05 UTC on the exact A SHA. The dashboard showed Deploy succeeded,
+Live, duration 1m51s; service-live log was 17:51:57 UTC. It was an Auto-Deploy,
+not a manual deployment. The prior four-deploy history gained exactly this event.
+Render built the protected frontend with Node 24.14.1 on the same Free/Oregon
+service `gmi-portfolio`, `srv-daj0dkm7bikc73aac6g0`.
+
+At 17:53:45-17:54:15 UTC, 19 stateless requests to
+[GMI on Render](https://gmi-portfolio.onrender.com) passed: six public files were
+HTTP 200, 733,795 bytes in total, with every SHA-256 matching A's CI bundle;
+protected marker and local asset references passed; same-origin anonymous session
+was 200/authenticated false/no-store; all twelve direct/continue/regeneration
+barriers returned the exact fixed 503/no-store response. Chrome settled to the
+anonymous protected shell. The detailed safe hash receipt is retained externally;
+actual matching bytes do not establish universally reproducible dependencies.
+New Sign ins 0/2, new accounts 0, new mail 0, source/model calls 0.
+
+Saved Auto Deploy reads **After CI Checks Pass / checksPass**. Both local and
+remote filters exclude only AGENTS.md, PROJECT_HANDOFF.md, PROJECT_PHASE_CONTEXT.md,
+root README.md and docs/**, with no included-path restriction. The whole-push
+classifier handles mixed changes, rename/delete and multiple commits; unknown,
+workflow, dependency and configuration changes require normal checks. The docs
+exception retains a real lightweight job and validates explicit expected skips;
+it is not a full-suite pass. Failure/cancel/missing/neutral/unexpected-skip refusal
+has deterministic offline tests plus the documented platform contract; no live
+failed-commit Render-blocking experiment was performed.
+
+Fresh cloud read-back retained Blueprint Auto Sync No, PR previews Off and Auth0
+Disable Sign Ups checked. No Blueprint sync, origin/callback/issuer/connection,
+Neon/schema/role/keyring, ingress or environment value was changed. The successful
+original-origin admission remains the tls-only-free path; custom origin is deferred.
+GitHub Actions included usage rose from 5 to 62 of 3,000 minutes through A;
+storage remained 0/2 GB and billable usage $0, with the existing $0 stop-usage
+budget unchanged. Render pipeline usage rose from 2 to 3 of 500 minutes, $0
+billable. These are observed account totals, not unlimited-free guarantees.
+No paid runner, plan upgrade, purchase, keepalive or new resource was used.
+
+The initial restricted HTTPS Git failure is an excluded environment incident;
+the supported approved host path succeeded without a proxy override. Allowlisted
+Process/User/Machine transport variables were unset, Git proxy configuration had
+no matches, and synthetic-range DNS alone did not establish causation. Persistent
+Windows/Git/Clash/DNS/Environment configuration remained unchanged; native/direct/
+GitHub authority was repeated. No provider permission follows from Git transport.
+
+Next approved-scope decision: minimal durable cost admission across restarts,
+then explicitly budgeted controlled real report generation, then public
+registration and purpose-limited mail/recovery/deletion. These remain unapproved
+for implementation here. Domain purchase is no prerequisite. G18I portfolio
+scope, historical failures and actual data/retention duties remain in force;
+commercial Model H, ProjectPG, FullL3 and enterprise HA are not reinstated.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
 ## Phase 6G-G18K - Canonical Application Domain Preparation
 
-2026-09-13. **Code prepared; required offline gates passed; domain choice and
-hosted cutover await explicit confirmation.**
-[Entry contract, exact cutover/rollback and acceptance](docs/phase_6g_g18k_canonical_domain.md).
-Verified B: `7f0de4133d1d54b7d05eb964022ccd5849e9f4fd`.
-Material M is the preparation commit titled
-`feat: support a canonical portfolio application domain`, with sole parent B;
-resolve its actual SHA from native Git/GitHub. The approved local feature
-`codex/phase-6g-g18k-canonical-domain` is reserved to remain at M. This pre-push
-record states completed offline evidence, not completed delivery or cloud work.
-
-One production file adds the explicit `tls-only-free-custom-origin` choice.
-Platform identity and one strict application origin are separate; old-host
-requests fail 404 without callback/query transfer. Original mode, BFF/Auth0/C1,
-PG/schema/owner, keyrings, protected bundle/lifespan and fixed research 503 remain.
-Ruff410 and full mypy384 passed; focused842 and full backend6848 passed,
-the latter in254.48 seconds. Original new-test formatting and one mypy import
-error were corrected before final checks; no test failure/retry/timeout change.
-Synthetic external logs/caches are retained. No frontend/extension/CLI/200%/
-native-browser/exclusive-PG/migration/cloud-build/login/cold-start rerun.
-
-No target custom domain, ownership/DNS provider or purchase budget is confirmed.
-No cloud/DNS/Auth0/account/secret change or source/model/email call occurred.
-Last accepted running SHA remains `0a0deae36f383a9ff381c7847ca3b1e2257f7c4a`
-at [GMI on Render](https://gmi-portfolio.onrender.com), based on G18J evidence;
-G18K has not rechecked the consoles or deployed. Auto Deploy, Blueprint Auto Sync,
-PR previews, public signup and research remain closed. The next cloud action
-requires one concrete target/DNS/fee/origin/callback/deploy/test-budget approval.
-
-Direct fast-forward M delivery is main-only; no PR, remote feature, tag or
-Release. S `docs: record Phase 6G-G18K domain cutover status` is deferred until
-actual cloud acceptance and must have sole parent M. No docs-only redeployment.
-The authority's future results point here and to milestone history.
-
-Current order supersedes earlier next-candidate pointers: application domain,
-necessary CI/check-passing automatic deployment, minimal durable cost control
-with explicit model budget and controlled generation, then public registration/
-verification/password-recovery mail. Later items remain separately unapproved;
-domain choice is not a technical prerequisite for cost control. G18J's accepted
-scope, two corrections, historical failures and data/retention duties remain.
+2026-09-13 preparation, reconciled 2026-09-14: **M delivered; custom-domain
+purchase, DNS and hosted cutover explicitly deferred by the user.**
+[Retained entry contract and successor decision](docs/phase_6g_g18k_canonical_domain.md).
+G18K M is `27a83b8cbaee4f55c0afb1f0250018c61f28ff81`, titled
+`feat: support a canonical portfolio application domain`, sole parent
+`7f0de4133d1d54b7d05eb964022ccd5849e9f4fd`. G18K had only M and one push, no S;
+no domain-success status commit is fabricated. Its unused custom-origin code
+and tests remain. Historical Ruff410, mypy384, focused842 and full backend6848
+(254.48s), formatting/import corrections and retained synthetic receipts are
+unchanged; G18L does not relabel them as rerun or as custom-domain cloud acceptance.
+G18K did not deploy or change cloud/DNS/Auth0/accounts/secrets, and made no
+source/model/email calls. Its historical live G18J SHA was 0a0deae; the actual
+current online A and automatic deployment evidence are recorded above.
 
 ## Phase 6G-G18J - Completed Controlled Cloud Acceptance
 
