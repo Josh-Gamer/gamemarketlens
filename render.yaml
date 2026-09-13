@@ -6,7 +6,7 @@
       "runtime": "python",
       "plan": "free",
       "branch": "main",
-      "autoDeployTrigger": "off",
+      "autoDeployTrigger": "checksPass",
       "buildFilter": {
         "ignoredPaths": [
           "AGENTS.md",
