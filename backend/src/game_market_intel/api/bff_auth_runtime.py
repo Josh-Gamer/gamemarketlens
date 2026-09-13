@@ -62,13 +62,16 @@ class BffAuthenticationHttpConfig:
     expected_origin: str | None = None
     provider_configuration: OidcInitiationProviderConfiguration | None = None
     profile: Auth0ProviderProfileConfiguration | None = None
+    controlled_account_activation: bool = False
 
     def __post_init__(self) -> None:
         try:
+            if type(self.controlled_account_activation) is not bool:
+                raise ValueError(_ERROR)
             if type(self.mode) is not str or self.mode not in ("disabled", "auth0"):
                 raise ValueError(_ERROR)
             if self.mode == "disabled":
-                if any(
+                if self.controlled_account_activation or any(
                     value is not None
                     for value in (
                         self.expected_origin,

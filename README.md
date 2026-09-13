@@ -60,9 +60,12 @@ evidence, then reopen, download, delete or regenerate the exact saved scope.
   launcher defaults to zero routes; even after explicit auth configuration it
   blocks source search/generation/continuation pending separate cost controls.
   See the [single deployment guide](docs/phase_6g_g18i_portfolio_free_deploy.md).
-  Status: **prepared, not deployed**; actual cloud, TLS/proxy, role, identity,
-  memory and data-handling acceptance remain outstanding. Cold starts, low
-  concurrency and restart-lost temporary intents are declared demo limits.
+  G18J has deployed the public protected shell and anonymous session bootstrap.
+  [Controlled-account activation navigation](docs/phase_6g_g18j_2_controlled_activation.md)
+  lets the Render entry authenticate pre-created accounts before the original
+  first-binding flow. Identity, restart, shutdown, memory and data-handling
+  acceptance remain incomplete; report generation remains blocked. Cold starts,
+  low concurrency and restart-lost temporary intents are declared demo limits.
 - **Later public/commercial work:** Model H public registration, custom mail,
   full lifecycle/operator automation, advanced recovery/HA and commercial gates
   require fresh scope and acceptance. OpenCritic, IsThereAnyDeal and Gamalytic

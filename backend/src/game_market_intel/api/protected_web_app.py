@@ -24,8 +24,9 @@ def create_protected_web_app(
     inputs: Mapping[str, str] | None = None,
     *,
     factories: BffApplicationFactories | None = None,
+    controlled_account_activation: bool = False,
 ) -> FastAPI:
-    """Snapshot explicit inputs once; acquire bundle before the original lifespan."""
+    """Snapshot inputs; the caller alone selects controlled-account navigation."""
     source = os.environ if inputs is None else inputs
     mode = source.get("GMI_BFF_MODE", "disabled")
     if mode == "disabled":
@@ -36,7 +37,11 @@ def create_protected_web_app(
         if value is not None:
             snapshot[key] = value
     root_value = source.get(WEB_BUNDLE_ROOT)
-    app = create_protected_app(snapshot, factories=factories)
+    app = create_protected_app(
+        snapshot,
+        factories=factories,
+        controlled_account_activation=controlled_account_activation,
+    )
     root = bundle_root(root_value)
     static = WebBundleResources(snapshot["GMI_BFF_EXPECTED_ORIGIN"])
     original_lifespan = app.router.lifespan_context

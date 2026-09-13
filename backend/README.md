@@ -181,6 +181,12 @@ All twelve research/continuation operations remain unavailable in this launcher;
 there is no generation-enabling environment switch. Cloud creation, real secrets,
 provider calls and actual TLS/role/memory acceptance remain separately authorized.
 The guide owns setup, shutdown, data handling and cost boundaries.
+[G18J.2](../docs/phase_6g_g18j_2_controlled_activation.md) adds controlled-account
+activation navigation selected by this Render entry. The original BFF sign_up
+intent opens Auth0 login with prompt=login, omitting screen_hint=signup while
+public provider registration remains disabled. The generic BFF/Web factories
+retain their default navigation. No new environment setting is required, and
+first binding, callback validation, C1 and session ownership remain unchanged.
 
 ## Existing PostgreSQL foundation and local configuration
 

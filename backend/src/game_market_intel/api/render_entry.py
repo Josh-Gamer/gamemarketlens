@@ -121,7 +121,11 @@ def prepare_render_app(
                 or url.query.get("sslmode") != "verify-full"
             ):
                 raise RenderPreparationError()
-        app = create_protected_web_app(snapshot, factories=factories)
+        # Pre-created demo accounts authenticate before the original sign_up binds
+        # their identity. Auth0 public signup stays disabled at the connection.
+        app = create_protected_web_app(
+            snapshot, factories=factories, controlled_account_activation=True
+        )
     except Exception:
         raise RenderPreparationError() from None
     app.add_middleware(RenderFreeIngress, host=host)

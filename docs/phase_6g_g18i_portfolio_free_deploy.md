@@ -5,6 +5,10 @@ This remains its implementation record and deployment guide, with the bounded
 G18J correction below. During G18I, no cloud resource, account connection, mail,
 credential access or live source/model request was authorized or performed.
 Real source/model call budget remains **0**.
+The subsequent [G18J.2 correction](phase_6g_g18j_2_controlled_activation.md) records
+the deployed public entry, actual Auth0 signup-navigation rejection and bounded
+controlled-account activation adjustment. Its evidence does not close all G18J
+cloud acceptance or rewrite the historical preparation record below.
 
 ## Phase 6G-G18J - Render Free Shutdown Compatibility Correction
 

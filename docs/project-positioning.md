@@ -17,11 +17,14 @@ and a few controlled reviewers, under
 reuses React, FastAPI, owner-isolated PostgreSQL and the existing Auth0/BFF
 identity boundary. Controlled pre-created accounts replace public self-registration
 as the selected initial access policy. The prepared launcher keeps source/model
-work closed pending explicit cost-control authorization. Status is **prepared,
-not deployed**: real cloud, free-tenant identity, memory, ingress and basic data
-handling still need acceptance. Sleep, cold starts, low concurrency and lost
-in-memory intents are disclosed limits. The demonstrated default above remains
-local; repository visibility remains a separate decision.
+work closed pending explicit cost-control authorization. G18J has deployed the
+public protected shell and anonymous session bootstrap; controlled identity,
+restart, shutdown, memory and basic data-handling acceptance remain incomplete.
+[Controlled activation](phase_6g_g18j_2_controlled_activation.md) uses the existing
+BFF first-binding intent with login navigation for pre-created accounts. Sleep,
+cold starts, low concurrency and lost in-memory intents are disclosed limits.
+The demonstrated default above remains local; repository visibility remains a
+separate decision.
 
 OpenCritic, IsThereAnyDeal and Gamalytic remain conditional future targets,
 not controlled-demo prerequisites; none is implemented. Commercial Model H public

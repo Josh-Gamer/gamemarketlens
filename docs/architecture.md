@@ -7,9 +7,15 @@ portfolio demo as the current launch goal. Its prepared Render Free module wraps
 the G18H Web factory once, preserves its lifespan and finite public bundle, uses
 strict default-host TLS ingress and direct Neon TLS, and blocks paid/source work.
 It adds no database schema, distributed registry or alternate authentication.
-Actual hosting is not yet accepted; subsequent phase descriptions retain their
-original bounds. Commercial Model H requirements are no longer universal demo
-prerequisites; adopted security and existing-data responsibilities remain.
+[G18J.2](phase_6g_g18j_2_controlled_activation.md) adds an explicit default-false
+controlled-activation navigation option through the existing BFF/Web composition.
+The enabled Render launcher selects it: the original sign_up intent retains
+prompt=login and omits screen_hint=signup. Default Auth0 navigation, C1, callback
+validation, PG binding and session ownership remain unchanged. The public shell
+and anonymous bootstrap are deployed; full hosted acceptance is incomplete.
+Subsequent phase descriptions retain their original bounds. Commercial Model H
+requirements are no longer universal demo prerequisites; adopted security and
+existing-data responsibilities remain.
 
 Game Market Intelligence Agent is a Python modular monolith with three direct
 delivery surfaces over shared application, ingestion, analysis, validation,

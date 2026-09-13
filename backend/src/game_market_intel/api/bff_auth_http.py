@@ -234,7 +234,10 @@ async def _initiate(
         profile = runtime.config.profile
         assert profile is not None
         decorated = adapt_auth0_authorization_request(
-            profile=profile, generic_result=generic, initiation_intent=authorization
+            profile=profile,
+            generic_result=generic,
+            initiation_intent=authorization,
+            controlled_account_activation=runtime.config.controlled_account_activation,
         )
         if type(decorated) is not OidcAuthorizationAdaptationResult:
             raise ValueError(_ERROR)

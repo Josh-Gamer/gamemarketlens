@@ -150,10 +150,13 @@ def adapt_auth0_authorization_request(
     profile: Auth0ProviderProfileConfiguration,
     generic_result: _Result,
     initiation_intent: _Intent,
+    controlled_account_activation: bool = False,
 ) -> _Result:
-    """Decorate the same intent's generic result; composition owns provenance."""
+    """Decorate the same intent; only explicit controlled activation uses login."""
     unavailable = _Result(_Outcome.CONFIGURATION_UNAVAILABLE, None)
     try:
+        if type(controlled_account_activation) is not bool:
+            return unavailable
         checked_profile = _validated_profile(profile)
         if (
             type(initiation_intent) is not _Intent
@@ -198,7 +201,9 @@ def adapt_auth0_authorization_request(
             ("connection", checked_profile.connection_name),
         )
         if intent.intent == "sign_up":
-            prefix += (("screen_hint", "signup"), ("prompt", "login"))
+            if not controlled_account_activation:
+                prefix += (("screen_hint", "signup"),)
+            prefix += (("prompt", "login"),)
         # The existing constructor validates the complete ASCII URL after encoding.
         decorated = _Redirect(checked.authorization_endpoint, prefix + expected)
         return _Result(_Outcome.AVAILABLE, decorated)

@@ -66,10 +66,16 @@ Manual research or create a report without supported identity selection.
 automatic-report/account target. This walkthrough uses the default local entry.
 The explicit G18A-F protected BFF/React implementation has bounded acceptance;
 [G18G](phase_6g_g18g_configured_bff_entry.md) adds its configured backend entry
-with owned PG/auth/research resources. Actual hosted deployment, secret delivery
-and Auth0/Resend acceptance remain separate. The seven families and necessary
-user-controlled Steam age-check continuation remain; this demonstration is not
-live-provider or hosted-extension acceptance.
+with owned PG/auth/research resources. G18J has deployed the public protected
+shell and anonymous bootstrap, with controlled identity and remaining cloud
+acceptance still incomplete. During the bounded
+[G18J.2 activation check](phase_6g_g18j_2_controlled_activation.md), use Sign up
+once for an author-created, email-verified account's first application activation;
+the Render entry opens Auth0 login for that existing account. Use Sign in after
+the application binding exists. Public registration remains disabled. Keep
+research/generation closed during this check. The seven families and necessary
+user-controlled Steam age-check continuation remain local demonstration scope;
+this walkthrough is not live-provider or hosted-extension acceptance.
 
 The following historical Custom/Project/demo instructions and screenshots are
 **legacy engineering evidence**, not the current default page or hosted launch
