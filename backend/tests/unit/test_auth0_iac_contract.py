@@ -27,6 +27,9 @@ def windows_directory_boundary(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
     # Windows retains the real API boundary; Linux supplies only this fixture.
     if sys.platform != "win32":
         system_root = tmp_path / "windows"
+        powershell = system_root / "System32" / "WindowsPowerShell" / "v1.0"
+        powershell.mkdir(parents=True)
+        (powershell / "powershell.exe").write_bytes(b"synthetic-never-executed")
         monkeypatch.setenv("SystemRoot", str(system_root))
         monkeypatch.setattr(v, "_system_directory", lambda: system_root / "System32")
 

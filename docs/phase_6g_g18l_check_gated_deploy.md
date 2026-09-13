@@ -52,9 +52,13 @@ The three official Actions were resolved and their interfaces checked:
 [setup-python](https://github.com/actions/setup-python/commit/ece7cb06caefa5fff74198d8649806c4678c61a1),
 [setup-node](https://github.com/actions/setup-node/commit/249970729cb0ef3589644e2896645e5dc5ba9c38).
 Full SHAs are pinned. Business commands use setup-python's absolute executable,
-Python 3.13.11 and Node 24.14.1. The official Python manifest includes an Ubuntu
-24.04 x64 archive; Node's [24.14.1 release](https://nodejs.org/en/blog/release/v24.14.1)
-is available. This is not a claim that Ubuntu matches Render's Linux distribution.
+Python 3.13.11, Node 22.20.0 for the existing backend Action-parity contract,
+then Node 24.14.1 for frontend/extension. Both Node setup steps are required by
+the final gate; the runner remains one serial Linux job. The official Python
+manifest includes an Ubuntu 24.04 x64 archive; Node's official
+[22.20.0](https://nodejs.org/en/blog/release/v22.20.0) and
+[24.14.1](https://nodejs.org/en/blog/release/v24.14.1) releases are available.
+This is not a claim that Ubuntu matches Render's Linux distribution.
 The lightweight stdlib scope/final checks use the runner's `/usr/bin/python3`.
 
 Business acceptance runs:
@@ -188,6 +192,24 @@ format-only failure was corrected before these accepted checks. The correction
 manifest is four platform source/test files, workflow and this authority.
 Corrective commits/runs remain linear and visible; no amend or forced push.
 Hosted results and actual final chain remain in the two final status records.
+
+C1 `e73a86064ce9b660cead91f6830440039f9ea143` retained M as sole parent.
+Real run `34769544923`, job `103756500973`, passed both complete mypy targets
+but failed backend pytest: 6,941 passed, 5 failed, 40 setup errors, one existing
+Windows-only skip, in 264.58s. The 40 parity errors required the already-adopted
+Node 22 runtime; they are not authority to relax its version assertion. The five
+policy failures showed the synthetic directory needed real inert fixture files
+for path admission before its mocked process boundary. Later business steps were
+unrun and the final gate failed; Render stayed Off.
+
+C2 only wires official Node 22.20.0 before backend checks and restores 24.14.1
+before frontend/extension, includes that setup in required-step rejection tests,
+and creates the synthetic directory plus never-executed powershell.exe fixture.
+No Action-version assertion or production behavior changes. Its four-file manifest
+is workflow, CI verifier, isolation unit fixture and this authority. Local full
+Ruff and both complete mypy targets passed; 292 affected regressions passed in
+8.14s. The Windows full backend result remains C1 evidence (NOT RERUN for C2);
+full Linux backend/CLI/frontend/extension/build must run again on this correction.
 
 ## Staged activation and operational acceptance
 

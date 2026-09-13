@@ -57,12 +57,12 @@
           }
         },
         {
-          "name": "Set up Node 24.14.1",
+          "name": "Set up Node 22.20.0 for backend Action parity",
           "id": "node",
           "if": "${{ steps.scope.outputs.mode == 'business' }}",
           "uses": "actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38",
           "with": {
-            "node-version": "24.14.1",
+            "node-version": "22.20.0",
             "package-manager-cache": false
           }
         },
@@ -116,7 +116,17 @@
           "run": "\"${{ steps.python.outputs.python-path }}\" -m tools.verification.offline_cli_smoke --output-root \"$RUNNER_TEMP/gmi-test-$(cat /proc/sys/kernel/random/uuid)\""
         },
         {
-          "name": "Install locked frontend dependencies",
+          "name": "Set up Node 24.14.1 for frontend and extension",
+          "id": "build_node",
+          "if": "${{ steps.scope.outputs.mode == 'business' }}",
+          "uses": "actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38",
+          "with": {
+            "node-version": "24.14.1",
+            "package-manager-cache": false
+          }
+        },
+        {
+          "name": "Install locked frontend dependencies with Node 24",
           "id": "frontend_install",
           "if": "${{ steps.scope.outputs.mode == 'business' }}",
           "working-directory": "frontend",

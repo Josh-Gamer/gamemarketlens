@@ -27,6 +27,7 @@ BUSINESS_STEPS = (
     "mypy",
     "backend_tests",
     "offline_cli",
+    "build_node",
     "frontend_install",
     "frontend_typecheck",
     "frontend_tests",
