@@ -67,9 +67,12 @@ evidence, then reopen, download, delete or regenerate the exact saved scope.
   concurrency and lost temporary intents remain demo limits; generation memory,
   report backup/restore and reviewer-data deletion have not been accepted.
   The [deployment guide](docs/phase_6g_g18i_portfolio_free_deploy.md) owns the
-  setup contract. Local edits need local verification, then a verified GitHub
-  commit, an explicit Render deployment and a hosted smoke check. Auto-deploy
-  remains off; pushing main alone does not change the running website.
+  setup contract. [G18L CI and deployment](docs/phase_6g_g18l_check_gated_deploy.md)
+  adds required offline checks for approved main changes on the existing origin.
+  Activation follows the first real CI success; the live switch, checked SHA and
+  automatic deployment evidence are recorded in [current status](PROJECT_HANDOFF.md).
+  Explicit documentation-only changes avoid heavy checks and deployment. Domains
+  are deferred by the author; the onrender address remains the application URL.
 - **Later public/commercial work:** Model H public registration, custom mail,
   full lifecycle/operator automation, advanced recovery/HA and commercial gates
   require fresh scope and acceptance. OpenCritic, IsThereAnyDeal and Gamalytic

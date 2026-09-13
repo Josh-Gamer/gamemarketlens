@@ -1,0 +1,202 @@
+{
+  "name": "GMI CI",
+  "on": {
+    "push": {
+      "branches": [
+        "main"
+      ]
+    },
+    "workflow_dispatch": {}
+  },
+  "permissions": {
+    "contents": "read"
+  },
+  "concurrency": {
+    "group": "gmi-ci-${{ github.ref }}",
+    "cancel-in-progress": false
+  },
+  "jobs": {
+    "verify": {
+      "name": "Required offline checks",
+      "runs-on": "ubuntu-24.04",
+      "timeout-minutes": 45,
+      "defaults": {
+        "run": {
+          "shell": "bash",
+          "working-directory": "backend"
+        }
+      },
+      "env": {
+        "PYTHONNOUSERSITE": "1",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1"
+      },
+      "steps": [
+        {
+          "name": "Checkout exact event commit",
+          "id": "checkout",
+          "uses": "actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+          "with": {
+            "fetch-depth": 0,
+            "persist-credentials": false
+          }
+        },
+        {
+          "name": "Classify complete push",
+          "id": "scope",
+          "run": "/usr/bin/python3 -m tools.verification.ci_contract scope"
+        },
+        {
+          "name": "Set up Python 3.13.11",
+          "id": "python",
+          "if": "${{ steps.scope.outputs.mode == 'business' }}",
+          "uses": "actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1",
+          "with": {
+            "python-version": "3.13.11",
+            "architecture": "x64"
+          }
+        },
+        {
+          "name": "Set up Node 24.14.1",
+          "id": "node",
+          "if": "${{ steps.scope.outputs.mode == 'business' }}",
+          "uses": "actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38",
+          "with": {
+            "node-version": "24.14.1",
+            "package-manager-cache": false
+          }
+        },
+        {
+          "name": "Install backend and existing dev dependencies",
+          "id": "backend_install",
+          "if": "${{ steps.scope.outputs.mode == 'business' }}",
+          "working-directory": "backend",
+          "run": "\"${{ steps.python.outputs.python-path }}\" -m pip install -e \".[dev]\"\n\"${{ steps.python.outputs.python-path }}\" -m pip check"
+        },
+        {
+          "name": "Record runner and dependency versions",
+          "id": "versions",
+          "if": "${{ steps.scope.outputs.mode == 'business' }}",
+          "working-directory": "backend",
+          "run": "cat /etc/os-release\nprintf \"Runner image: %s %s\\n\" \"$ImageOS\" \"$ImageVersion\"\n\"${{ steps.python.outputs.python-path }}\" --version\n\"${{ steps.python.outputs.python-path }}\" -m pip list --format=json\ncommand -v node\nnode --version\nnpm --version"
+        },
+        {
+          "name": "Ruff format",
+          "id": "ruff_format",
+          "if": "${{ steps.scope.outputs.mode == 'business' }}",
+          "working-directory": "backend",
+          "run": "\"${{ steps.python.outputs.python-path }}\" -m ruff format --check ."
+        },
+        {
+          "name": "Ruff check",
+          "id": "ruff_check",
+          "if": "${{ steps.scope.outputs.mode == 'business' }}",
+          "working-directory": "backend",
+          "run": "\"${{ steps.python.outputs.python-path }}\" -m ruff check ."
+        },
+        {
+          "name": "Complete mypy src tests",
+          "id": "mypy",
+          "if": "${{ steps.scope.outputs.mode == 'business' }}",
+          "working-directory": "backend",
+          "run": "\"${{ steps.python.outputs.python-path }}\" -m mypy src tests --cache-dir \"$RUNNER_TEMP/gmi-mypy-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT\""
+        },
+        {
+          "name": "Full offline backend pytest",
+          "id": "backend_tests",
+          "if": "${{ steps.scope.outputs.mode == 'business' }}",
+          "working-directory": "backend",
+          "run": "\"${{ steps.python.outputs.python-path }}\" -m pytest --basetemp \"$RUNNER_TEMP/gmi-pytest-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT\""
+        },
+        {
+          "name": "Canonical seven-path offline CLI",
+          "id": "offline_cli",
+          "if": "${{ steps.scope.outputs.mode == 'business' }}",
+          "working-directory": "backend",
+          "run": "\"${{ steps.python.outputs.python-path }}\" -m tools.verification.offline_cli_smoke --output-root \"$RUNNER_TEMP/gmi-test-$(cat /proc/sys/kernel/random/uuid)\""
+        },
+        {
+          "name": "Install locked frontend dependencies",
+          "id": "frontend_install",
+          "if": "${{ steps.scope.outputs.mode == 'business' }}",
+          "working-directory": "frontend",
+          "run": "npm ci --include=dev"
+        },
+        {
+          "name": "Frontend typecheck",
+          "id": "frontend_typecheck",
+          "if": "${{ steps.scope.outputs.mode == 'business' }}",
+          "working-directory": "frontend",
+          "run": "npm run typecheck"
+        },
+        {
+          "name": "Frontend selected offline suites",
+          "id": "frontend_tests",
+          "if": "${{ steps.scope.outputs.mode == 'business' }}",
+          "working-directory": "frontend",
+          "run": "case \"$FRONTEND_SUITE\" in\n  reports) npm run test:reports ;;\n  legacy)\n    npm run test:legacy\n    npm exec -- vitest run --project reports src/App.reportOnly.test.tsx src/applicationProfile.test.ts\n    ;;\n  all) npm run test:all ;;\n  *) exit 1 ;;\nesac",
+          "env": {
+            "FRONTEND_SUITE": "${{ steps.scope.outputs.frontend }}"
+          }
+        },
+        {
+          "name": "Build protected same-origin frontend",
+          "id": "protected_build",
+          "if": "${{ steps.scope.outputs.mode == 'business' }}",
+          "working-directory": "frontend",
+          "run": "npm run build",
+          "env": {
+            "VITE_GMI_APP_PROFILE": "protected",
+            "VITE_GMI_API_BASE": ""
+          }
+        },
+        {
+          "name": "Validate protected bundle with production loader",
+          "id": "bundle",
+          "if": "${{ steps.scope.outputs.mode == 'business' }}",
+          "working-directory": "backend",
+          "run": "\"${{ steps.python.outputs.python-path }}\" - <<'PY'\nimport json\nfrom pathlib import Path\nfrom game_market_intel.api.web_bundle import load_protected_bundle\nbundle = load_protected_bundle(Path(\"../frontend/dist\").resolve())\nprint(json.dumps({name: {\"bytes\": len(item.content), \"sha256\": item.sha256} for name, item in bundle.items()}, sort_keys=True))\nPY"
+        },
+        {
+          "name": "Install locked extension dependencies",
+          "id": "extension_install",
+          "if": "${{ steps.scope.outputs.mode == 'business' && steps.scope.outputs.extension == 'true' }}",
+          "working-directory": "webextension",
+          "run": "npm ci --include=dev"
+        },
+        {
+          "name": "Extension typecheck",
+          "id": "extension_typecheck",
+          "if": "${{ steps.scope.outputs.mode == 'business' && steps.scope.outputs.extension == 'true' }}",
+          "working-directory": "webextension",
+          "run": "npm run typecheck"
+        },
+        {
+          "name": "Extension offline tests",
+          "id": "extension_tests",
+          "if": "${{ steps.scope.outputs.mode == 'business' && steps.scope.outputs.extension == 'true' }}",
+          "working-directory": "webextension",
+          "run": "npm test -- --run"
+        },
+        {
+          "name": "Extension production build",
+          "id": "extension_build",
+          "if": "${{ steps.scope.outputs.mode == 'business' && steps.scope.outputs.extension == 'true' }}",
+          "working-directory": "webextension",
+          "run": "npm run build"
+        },
+        {
+          "name": "Verify every required step actually succeeded",
+          "id": "gate",
+          "if": "${{ always() }}",
+          "working-directory": "backend",
+          "run": "/usr/bin/python3 -m tools.verification.ci_contract gate",
+          "env": {
+            "CI_STEPS_JSON": "${{ toJSON(steps) }}",
+            "CI_JOB_STATUS": "${{ job.status }}"
+          }
+        }
+      ]
+    }
+  }
+}

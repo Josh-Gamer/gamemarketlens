@@ -765,6 +765,27 @@ typecheck/builds and separately required native/backend/extension gates remain.
 An explicit task requiring the full frontend gate still wins. G18F.1 changes
 shared session behavior, so its full frontend and mandatory native gates remain.
 
+### Main CI and existing-origin deployment
+
+[G18L](docs/phase_6g_g18l_check_gated_deploy.md) owns the minimal `GMI CI` workflow
+and its single `Required offline checks` job. Every main push receives an uncapped
+whole-push scope check. Only root AGENTS, PROJECT_HANDOFF, PROJECT_PHASE_CONTEXT,
+README and `docs/**` are documentation exclusions; backend README, dependencies,
+locks, workflow and Render configuration remain business inputs. Keep these exact
+exclusions aligned with Render build filters. Documentation gate success is not
+new business acceptance. Shared, mixed and unknown scopes use frontend `test:all`;
+only the verifier's finite reviewed leaves use narrower groups, and legacy always
+adds the report-entry/profile compatibility tests. Scope exclusions and required
+step outcomes are validated explicitly; failure, cancellation or missing work
+must never qualify a business deployment. Hosted bootstrap/activation and current
+switch state are distinct facts in the phase and status records.
+
+This is the existing personal portfolio service only. Keep Blueprint Auto Sync,
+PR previews, public registration and research closed. CI has no production secrets,
+live database/source/model access or migration authority. Disposable hosted runners
+may install the existing dependencies; this grants no local Environment recovery.
+Free-minute limits remain account-wide and finite. No domain purchase is pending.
+
 ### Canonical offline CLI verification
 
 Ordinary maintenance and Release acceptance for credential-free CLI behavior

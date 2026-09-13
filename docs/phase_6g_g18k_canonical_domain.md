@@ -1,12 +1,19 @@
 # Phase 6G-G18K — Canonical Application Domain and Controlled Origin Cutover
 
-2026-09-13. **Code prepared and offline gates passed; cloud cutover awaits confirmation.**
-The approved slice is the minimal Render entry adaptation, offline regression
-and necessary documentation. Domain choice, ownership, DNS provider and purchase
-budget have been requested together; no target custom hostname has been supplied.
-All custom hosts in tests are synthetic and grant no ownership or deployment
-authority. The existing application remains
-[GMI on Render](https://gmi-portfolio.onrender.com).
+2026-09-14 successor decision: **Custom-domain purchase and hosted cutover are
+explicitly deferred by the author.** Keep the prepared custom-origin code and
+regressions, while the application continues on
+[GMI on Render](https://gmi-portfolio.onrender.com) with `tls-only-free`.
+[G18L](phase_6g_g18l_check_gated_deploy.md) proceeds with necessary CI and deployment
+after checks on this existing origin. A domain is neither pending selection nor
+a prerequisite; no DNS or domain action is authorized by this successor.
+
+G18K delivered only material M `27a83b8cbaee4f55c0afb1f0250018c61f28ff81`.
+The supplied independent review accepts its bounded preparation, recorded 842
+focused/6,848 full-backend, Ruff/mypy and correction evidence. That review did not
+rerun tests or inspect cloud consoles. There was no G18K S or second push and no
+custom-domain acceptance. The cutover/rollback proposal below is retained as an
+unexecuted historical plan; G18L does not manufacture a domain-success record.
 
 ## Baseline and accepted predecessor
 
@@ -194,12 +201,11 @@ zero new mail and zero source/model calls; it requires the cloud confirmation
 above and does not reset G18J's 15 historical flows. No forced 17-minute cold
 start, report generation, Steam Send, download or recovery test belongs here.
 
-Current next order: domain, necessary CI with deployment only after passing
-checks, minimal durable cost control plus explicit model budget/controlled
-generation, then public registration and verification/password-recovery mail.
-These are future candidates, not implemented or approved by ordering. Domain
-choice is not a technical prerequisite for cost-control work. Public signup
-still requires mail purpose, abuse/cost limits and a deletion plan. Auto Deploy,
-Blueprint Auto Sync, PR previews, public signup and research stay closed.
+The author's successor order is necessary CI/check-passing automatic deployment,
+minimal durable cost control, controlled report generation only after an explicit
+budget, then public registration and compliant mail/recovery/deletion capability.
+G18L alone authorizes this first step and records its actual deployment switch.
+The other capabilities remain unapproved. Blueprint Auto Sync, PR previews, public
+signup and research remain closed; domain purchase is not a scheduled prerequisite.
 
 Delivery was authorized, but no executable tag or Release contract was part of this slice.

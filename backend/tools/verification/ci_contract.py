@@ -1,0 +1,190 @@
+"""Small, credential-free push scope and required-step checks for G18L CI."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import subprocess
+from collections.abc import Mapping, Sequence
+from pathlib import Path
+
+DOCUMENT_PATHS = (
+    "AGENTS.md",
+    "PROJECT_HANDOFF.md",
+    "PROJECT_PHASE_CONTEXT.md",
+    "README.md",
+    "docs/**",
+)
+BUSINESS_STEPS = (
+    "python",
+    "node",
+    "backend_install",
+    "versions",
+    "ruff_format",
+    "ruff_check",
+    "mypy",
+    "backend_tests",
+    "offline_cli",
+    "frontend_install",
+    "frontend_typecheck",
+    "frontend_tests",
+    "protected_build",
+    "bundle",
+)
+EXTENSION_STEPS = (
+    "extension_install",
+    "extension_typecheck",
+    "extension_tests",
+    "extension_build",
+)
+# Only these reviewed leaf families receive narrower frontend scheduling.
+# Shared session/transport, configuration, mixed and unknown changes use all.
+REPORT_LEAVES = {
+    "frontend/src/reportWorkflow.tsx",
+    "frontend/src/reportWorkflow.test.tsx",
+}
+LEGACY_LEAVES = {
+    "frontend/src/manualIntake.ts",
+    "frontend/src/manualIntake.test.ts",
+    "frontend/src/manualIntakeDraft.ts",
+    "frontend/src/manualIntakeDraft.test.ts",
+}
+
+
+def is_document(path: str) -> bool:
+    return path in DOCUMENT_PATHS[:-1] or path.startswith("docs/")
+
+
+def classify(paths: Sequence[str] | None) -> dict[str, str]:
+    """Unknown/empty scopes fail safe to the complete baseline, never docs."""
+    business = [path for path in paths or () if not is_document(path)]
+    if paths and not business:
+        return {"mode": "docs", "frontend": "none", "extension": "false"}
+    frontend = "all"
+    if business and all(path in REPORT_LEAVES for path in business):
+        frontend = "reports"
+    elif business and all(path in LEGACY_LEAVES for path in business):
+        frontend = "legacy"
+    extension = not business or any(
+        not path.startswith("backend/")
+        or path.startswith("backend/tools/verification/ci_contract.py")
+        for path in business
+    )
+    return {
+        "mode": "business",
+        "frontend": frontend,
+        "extension": str(extension).lower(),
+    }
+
+
+def changed_paths(root: Path, before: str, head: str) -> list[str]:
+    """Compare the entire push, without API pagination or rename information loss."""
+    if not all(re.fullmatch(r"[0-9a-f]{40}", sha) for sha in (before, head)):
+        raise ValueError("Invalid push commit identity.")
+    subprocess.run(
+        ["git", "merge-base", "--is-ancestor", before, head],
+        cwd=root,
+        check=True,
+        capture_output=True,
+        timeout=30,
+    )
+    result = subprocess.run(
+        ["git", "diff", "--no-renames", "--name-only", "-z", before, head, "--"],
+        cwd=root,
+        check=True,
+        capture_output=True,
+        timeout=30,
+    )
+    return [
+        name.decode("utf-8", "strict") for name in result.stdout.split(b"\0") if name
+    ]
+
+
+def check_steps(steps: Mapping[str, object], job_status: str) -> list[str]:
+    """Reject failure, cancellation, neutral, skipped or missing required work."""
+    if job_status != "success":
+        raise ValueError("The job was not successful before the final gate.")
+    scope = steps.get("scope")
+    if not isinstance(scope, dict):
+        raise ValueError("Missing scope result.")
+    outputs = scope.get("outputs")
+    if not isinstance(outputs, dict):
+        raise ValueError("Missing scope outputs.")
+    mode, frontend, extension = (
+        outputs.get(key) for key in ("mode", "frontend", "extension")
+    )
+    if mode == "docs":
+        if frontend != "none" or extension != "false":
+            raise ValueError("Invalid documentation exclusion.")
+        required = ["checkout", "scope"]
+        excluded = [*BUSINESS_STEPS, *EXTENSION_STEPS]
+    elif (
+        mode == "business"
+        and frontend in {"all", "reports", "legacy"}
+        and extension in {"true", "false"}
+    ):
+        required = ["checkout", "scope", *BUSINESS_STEPS]
+        excluded = []
+        if extension == "true":
+            required.extend(EXTENSION_STEPS)
+        else:
+            excluded.extend(EXTENSION_STEPS)
+    else:
+        raise ValueError("Invalid business scope.")
+    for name in required + excluded:
+        result = steps.get(name)
+        expected = "success" if name in required else "skipped"
+        if not isinstance(result, dict) or any(
+            result.get(field) != expected for field in ("outcome", "conclusion")
+        ):
+            raise ValueError(f"Unexpected or missing result for {name}.")
+    return required
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("command", choices=("scope", "gate"))
+    command = parser.parse_args().command
+    if command == "gate":
+        steps = json.loads(os.environ["CI_STEPS_JSON"])
+        required = check_steps(steps, os.environ["CI_JOB_STATUS"])
+        print("Required steps actually succeeded: " + ", ".join(required))
+        if steps["scope"]["outputs"]["mode"] == "docs":
+            print("Documentation exclusion only; no new business acceptance.")
+        return
+    if os.environ["GITHUB_REF"] != "refs/heads/main":
+        raise ValueError("Only the approved main branch is eligible.")
+    root = Path(__file__).resolve().parents[3]
+    head = os.environ["GITHUB_SHA"]
+    actual = subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], cwd=root, text=True, encoding="utf-8", timeout=30
+    ).strip()
+    if actual != head:
+        raise ValueError("Checkout and event SHA disagree.")
+    event_name = os.environ["GITHUB_EVENT_NAME"]
+    paths = None
+    if event_name == "push":
+        event = json.loads(
+            Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8")
+        )
+        before = event["before"]
+        if before != "0" * 40:
+            paths = changed_paths(root, before, head)
+    elif event_name != "workflow_dispatch":
+        raise ValueError("Unsupported CI event.")
+    scope = classify(paths)
+    with Path(os.environ["GITHUB_OUTPUT"]).open(
+        "a", encoding="utf-8", newline="\n"
+    ) as stream:
+        stream.write("".join(f"{key}={value}\n" for key, value in scope.items()))
+    print(
+        json.dumps(
+            {"event": event_name, "ref": "refs/heads/main", "sha": head, **scope}
+        )
+    )
+
+
+if __name__ == "__main__":
+    main()

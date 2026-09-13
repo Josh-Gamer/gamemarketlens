@@ -184,8 +184,9 @@ host. The existing `tls-only-free` mode still requires the platform hostname.
 `GMI_BFF_EXPECTED_ORIGIN` alone selects the exact application origin, without
 ports, aliases or redirects. Its callback must be that origin plus
 `/api/v1/auth/callback`. The custom choice requires separate DNS/TLS/origin/Auth0
-callback and deployment confirmation; the original Blueprint remains disabled
-and unchanged. The G18K record distinguishes prepared code from hosted cutover.
+callback and deployment confirmation. The original Blueprint's BFF mode remains
+disabled by default. The G18K record distinguishes prepared code from hosted
+cutover, which the author has explicitly deferred in favor of the existing URL.
 All twelve research/continuation operations remain unavailable in this launcher;
 there is no generation-enabling environment switch. The separately authorized
 [G18J cloud acceptance](../docs/phase_6g_g18j_cloud_acceptance.md) records the real
@@ -194,8 +195,11 @@ and bounded session/restart evidence. Source/model calls remain zero; generation
 memory and report data-handling acceptance remain outstanding.
 The guide owns setup, shutdown, data handling and cost boundaries. Local default
 and legacy entries do not reproduce this protected hosted composition. Verify
-changes with the applicable local gates, then explicitly deploy a verified
-GitHub commit and check the hosted service; auto-deploy remains off.
+changes with the applicable local gates. [G18L](../docs/phase_6g_g18l_check_gated_deploy.md)
+adds GitHub offline checks and the native Render checksPass activation contract;
+[current status](../PROJECT_HANDOFF.md) records the actual checked/deployed SHA
+and live switch. Keep Blueprint Auto Sync off: syncing the initial disabled BFF
+configuration would replace the separately accepted hosted configuration.
 [G18J.2](../docs/phase_6g_g18j_2_controlled_activation.md) adds controlled-account
 activation navigation selected by this Render entry. The original BFF sign_up
 intent opens Auth0 login with prompt=login, omitting screen_hint=signup while

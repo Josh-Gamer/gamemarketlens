@@ -289,6 +289,7 @@ def test_blueprint_is_one_free_disabled_service_without_side_effect_hooks() -> N
         "plan",
         "branch",
         "autoDeployTrigger",
+        "buildFilter",
         "buildCommand",
         "startCommand",
         "envVars",
@@ -298,7 +299,17 @@ def test_blueprint_is_one_free_disabled_service_without_side_effect_hooks() -> N
         "python",
         "free",
     )
-    assert service["autoDeployTrigger"] == "off"
+    # G18L bootstraps Off, then permits only native check-gated activation.
+    assert service["autoDeployTrigger"] in {"off", "checksPass"}
+    assert service["buildFilter"] == {
+        "ignoredPaths": [
+            "AGENTS.md",
+            "PROJECT_HANDOFF.md",
+            "PROJECT_PHASE_CONTEXT.md",
+            "README.md",
+            "docs/**",
+        ]
+    }
     # The live Free Blueprint validator rejects this field, even in a Free recipe.
     assert "maxShutdownDelaySeconds" not in service
     env = {item["key"]: item["value"] for item in service["envVars"]}
