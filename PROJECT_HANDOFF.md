@@ -10,7 +10,57 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G18J.2 - Controlled-Account Activation Navigation Correction
+
+2026-09-13. **Navigation correction delivered; complete cloud acceptance remains
+incomplete.** The author approved source correction, tests and redeployment after
+the real Auth0 error `this connection does not support signups (incompatible screen_hint)`.
+[Bounded implementation, cloud checkpoint and remaining acceptance](docs/phase_6g_g18j_2_controlled_activation.md).
+
+M: **8f3b54e22bba3827d45640af510ceb89eee0dcd9**.
+Title: `fix: correct Phase 6G-G18J.2 controlled activation`.
+Tree: `1aa1421946b7a0aad862124240e460d177697145`.
+Sole parent/B: `df3bdf8a128c93b330c006b7d2030fc88ddc966f`.
+Fourteen material files, +449/-22, all100644: six source files, one regression
+module and seven documentation files. Neither status document is in M.
+Only the validated enabled Render entry selects controlled-account navigation;
+generic Auth0 defaults remain unchanged. The original sign_up intent retains
+prompt=login and omits screen_hint=signup. C1, PKCE/state/nonce, verified-email
+checks, PG binding/session ownership and the research 503 barrier are unchanged.
+Schema remains g17aj0013; no migration, frontend, dependency, Environment, key
+or Auth0-console configuration changed in this correction.
+
+Ruff format/lint409, strict mypy383, focused488 (24 new cases) and canonical
+full offline6725 passed. The initial full run's 16 relative-path failures
+(6709 passes) are retained: restoring backend cwd corrected launcher preparation,
+with no source/test/assertion/timeout change. One existing Starlette warning
+remains. No full frontend/CLI/extension/exclusive-PG/native matrix was rerun.
+AGENTS and sample_report were reviewed unchanged; six existing public/technical
+documents plus the new phase record describe the bounded behavior and evidence.
+
+The first main-only push and fresh native/direct/GitHub readback completed.
+Native FETCH_HEAD/main/origin/main/direct main and GitHub matched M; connector
+comparison was ahead1/behind0 over B. Fourteen GitHub/native blobs and modes,
+and task/primary/commit raw bytes matched. Both worktrees were clean, main 0/0.
+Native Git used the supported host execution path with no proxy override or
+persistent configuration change. The feature remains at M. This detached,
+two-file status correction records completed first-push evidence and does not
+predict its own SHA or the later deployment.
+
+At this code-delivery checkpoint the existing Free Render service had a verified
+public protected shell and anonymous bootstrap, Neon migration/admissions were
+complete, and one author-created Auth0 identity was email verified. No first
+application binding/session had been accepted. Eleven matching failed auth events
+are evidenced; keep the original cumulative 20-flow/2-identity/10-email limits
+and zero source/model calls. Deploy the final verified pushed commit manually,
+retain all keys, then verify one controlled activation with author-entered login.
+Further identity, lifecycle, restart/shutdown/cold-start and data gates remain.
+Resources and secret-free test/cache artifacts are retained. No PR, remote feature,
+tag or Release was created.
+
 ## Phase 6G-G18J - Free-Tier Cloud Deployment and Controlled Identity Acceptance
+
+Historical checkpoint before cloud resource creation; later G18J.2 evidence is above.
 
 2026-09-13. **Shutdown compatibility correction delivered; cloud acceptance
 incomplete.** The actual Free Blueprint rejected the original G18I 300-second

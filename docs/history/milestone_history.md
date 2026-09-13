@@ -29,7 +29,35 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G18J.2 - Controlled-Account Activation Navigation Correction
+
+2026-09-13. [Bounded correction and evidence](../phase_6g_g18j_2_controlled_activation.md).
+Actual Auth0 rejection of screen_hint=signup with public signup disabled led to
+the author-approved Render-only controlled activation navigation. Original
+sign_up binding, ordinary sign-in, C1 and OIDC/session/security ownership remain;
+all research operations stay closed and source/model calls remain zero.
+
+M **8f3b54e22bba3827d45640af510ceb89eee0dcd9**, title
+`fix: correct Phase 6G-G18J.2 controlled activation`, tree
+`1aa1421946b7a0aad862124240e460d177697145`, sole parent/B
+`df3bdf8a128c93b330c006b7d2030fc88ddc966f`: fourteen material files,
++449/-22, all100644, excluding both status documents. Ruff409, mypy383,
+focused488 and corrected full offline6725 passed. The original full run's
+16 cwd-relative file failures are preserved and classified as launcher
+preparation, resolved without code/test/assertion/timeout changes.
+
+Direct fast-forward first main push and native/direct/GitHub readback completed:
+refs matched M, connector comparison ahead1/behind0, fourteen blobs/modes and
+both worktrees' raw bytes matched. The feature remains at M; the detached
+two-file status correction records the completed first-push checkpoint.
+No PR, remote feature, tag or Release. Hosted shell/bootstrap had been accepted,
+but first real identity binding and full cloud gates remained incomplete.
+Retained free resources, cumulative auth/email budgets and secret-free test
+artifacts carry forward; later deployment/identity outcomes require actual proof.
+
 ## Phase 6G-G18J - Render Free Shutdown Compatibility Correction
+
+Historical first G18J source correction; subsequent G18J.2 evidence is above.
 
 2026-09-13. [Correction and evidence](../phase_6g_g18i_portfolio_free_deploy.md#phase-6g-g18j---render-free-shutdown-compatibility-correction);
 [current cloud checkpoint](../../PROJECT_HANDOFF.md#phase-6g-g18j---free-tier-cloud-deployment-and-controlled-identity-acceptance).
