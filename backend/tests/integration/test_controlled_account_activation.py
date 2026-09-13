@@ -32,13 +32,13 @@ if TYPE_CHECKING:
     import test_auth0_profile as profile_tests
     import test_bff_auth_api as auth
     from test_bff_application_resources import ResourceProbe
-    from test_render_entry import HOST, ORIGIN, render_inputs
+    from test_render_entry import render_inputs
     from test_web_bundle import write_bundle
 else:
     from tests.integration import test_bff_auth_api as auth
     from tests.unit import test_auth0_profile as profile_tests
     from tests.unit.test_bff_application_resources import ResourceProbe
-    from tests.unit.test_render_entry import HOST, ORIGIN, render_inputs
+    from tests.unit.test_render_entry import render_inputs
     from tests.unit.test_web_bundle import write_bundle
 
 
@@ -47,8 +47,12 @@ def key() -> rsa.RSAPrivateKey:
     return rsa.generate_private_key(public_exponent=65537, key_size=2048)
 
 
-@pytest.fixture
-def controlled(monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.fixture(params=[auth.ORIGIN, "https://gmi.example.test"])
+def controlled(monkeypatch: pytest.MonkeyPatch, request: pytest.FixtureRequest) -> None:
+    monkeypatch.setattr(auth, "ORIGIN", request.param)
+    monkeypatch.setattr(
+        auth, "SAME_ORIGIN", {"Origin": request.param, "Sec-Fetch-Site": "same-origin"}
+    )
     original = auth.config
     monkeypatch.setattr(
         auth,
@@ -117,9 +121,11 @@ def test_disabled_config_cannot_enable_activation() -> None:
         BffAuthenticationHttpConfig(controlled_account_activation=True)
 
 
-@pytest.mark.parametrize("render", [False, True])
+@pytest.mark.parametrize(
+    ("render", "custom"), [(False, False), (True, False), (True, True)]
+)
 def test_only_render_entry_selects_controlled_navigation(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, render: bool
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, render: bool, custom: bool
 ) -> None:
     write_bundle(tmp_path)
     probe = ResourceProbe(monkeypatch)
@@ -135,15 +141,27 @@ def test_only_render_entry_selects_controlled_navigation(
     monkeypatch.setattr(protected_app, "BffApplicationResources", capture)
     # Arbitrary ambient/input fields cannot switch generic entry behavior.
     monkeypatch.setenv("GMI_CONTROLLED_ACCOUNT_ACTIVATION", "true")
-    inputs = render_inputs(tmp_path)
+    inputs = render_inputs(tmp_path, custom=custom)
+    origin = inputs["GMI_BFF_EXPECTED_ORIGIN"]
     inputs["GMI_CONTROLLED_ACCOUNT_ACTIVATION"] = "true"
     create = prepare_render_app if render else create_protected_web_app
     app = create(inputs, factories=probe.factories())
     assert len(observed) == 1
     assert observed[0].http.controlled_account_activation is render
+    assert observed[0].http.expected_origin == origin
+    provider = observed[0].http.provider_configuration
+    profile = observed[0].http.profile
+    assert provider is not None and profile is not None
+    assert provider.redirect_uri == origin + "/api/v1/auth/callback"
+    assert provider.provider_issuer == inputs["GMI_BFF_ISSUER"]
+    assert provider.client_identity == inputs["GMI_BFF_CLIENT_ID"]
+    assert profile.connection_id == inputs["GMI_BFF_CONNECTION_ID"]
+    assert profile.connection_name == inputs["GMI_BFF_CONNECTION_NAME"]
+    assert profile.attestation_claim_name == inputs["GMI_BFF_C1_CLAIM"]
     assert not probe.events
     assert sum(len(methods) for methods in app.openapi()["paths"].values()) == 25
-    with TestClient(app, base_url=("http://" + HOST) if render else ORIGIN) as client:
+    base_url = origin.replace("https:", "http:") if render else origin
+    with TestClient(app, base_url=base_url) as client:
         assert client.get("/").status_code == 200
         if render:
             response = client.post("/api/v1/research-reports/igdb-game-profile")

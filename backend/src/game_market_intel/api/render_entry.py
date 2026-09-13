@@ -15,6 +15,7 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 
 from game_market_intel.api.bff_application_config import BFF_CONFIGURATION_KEYS
 from game_market_intel.api.bff_application_resources import BffApplicationFactories
+from game_market_intel.api.bff_session_runtime import canonical_origin
 from game_market_intel.api.protected_web_app import create_protected_web_app
 from game_market_intel.api.web_bundle import WEB_BUNDLE_ROOT
 from game_market_intel.storage.postgresql.configuration import parse_postgresql_url
@@ -93,19 +94,32 @@ def prepare_render_app(
     if mode == "disabled":
         return create_protected_web_app({"GMI_BFF_MODE": mode}, factories=factories)
     try:
-        host = inputs.get("RENDER_EXTERNAL_HOSTNAME", "")
+        platform_host = inputs.get("RENDER_EXTERNAL_HOSTNAME", "")
+        ingress = inputs.get("GMI_RENDER_INGRESS")
+        origin = inputs.get("GMI_BFF_EXPECTED_ORIGIN")
         if (
             mode != "auth0"
             or inputs.get("RENDER") != "true"
-            or inputs.get("GMI_RENDER_INGRESS") != "tls-only-free"
-            or type(host) is not str
+            or ingress not in {"tls-only-free", "tls-only-free-custom-origin"}
+            or type(platform_host) is not str
             or re.fullmatch(
-                r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.onrender\.com", host
+                r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.onrender\.com",
+                platform_host,
             )
             is None
-            or inputs.get("GMI_BFF_EXPECTED_ORIGIN") != "https://" + host
+            or type(origin) is not str
+            or not canonical_origin(origin)
+            or ":" in origin.removeprefix("https://")
             or inputs.get("PGSSLROOTCERT") != CA_BUNDLE
         ):
+            raise RenderPreparationError()
+        # Platform identity stays separate from the sole configured application
+        # origin. Neither request headers nor an alias list can select this host.
+        host = origin.removeprefix("https://")
+        if ingress == "tls-only-free":
+            if host != platform_host:
+                raise RenderPreparationError()
+        elif host == "onrender.com" or host.endswith(".onrender.com"):
             raise RenderPreparationError()
         snapshot = {
             key: inputs[key]

@@ -174,9 +174,18 @@ task qualification; a PG result alone is not browser or production acceptance.
 [G18I](../docs/phase_6g_g18i_portfolio_free_deploy.md) adds the separate module
 `python -m game_market_intel.api.render_entry` and repository-root `render.yaml`.
 It reuses this Web factory and original lifespan, binds `0.0.0.0:$PORT` with one
-worker, and defaults to disabled/zero routes. Its enabled topology is restricted
-to the default Render Free HTTPS ingress and direct Neon connections with
-`verify-full` plus the Debian CA bundle. It never trusts Forwarded headers.
+worker, and defaults to disabled/zero routes. Its enabled topology uses Render
+Free HTTPS ingress and direct Neon connections with `verify-full` plus the Debian
+CA bundle. It never trusts Forwarded headers.
+[G18K](../docs/phase_6g_g18k_canonical_domain.md) adds the explicit
+`GMI_RENDER_INGRESS=tls-only-free-custom-origin` choice for one confirmed custom
+host. The existing `tls-only-free` mode still requires the platform hostname.
+`RENDER_EXTERNAL_HOSTNAME` always remains Render's automatic service identity;
+`GMI_BFF_EXPECTED_ORIGIN` alone selects the exact application origin, without
+ports, aliases or redirects. Its callback must be that origin plus
+`/api/v1/auth/callback`. The custom choice requires separate DNS/TLS/origin/Auth0
+callback and deployment confirmation; the original Blueprint remains disabled
+and unchanged. The G18K record distinguishes prepared code from hosted cutover.
 All twelve research/continuation operations remain unavailable in this launcher;
 there is no generation-enabling environment switch. The separately authorized
 [G18J cloud acceptance](../docs/phase_6g_g18j_cloud_acceptance.md) records the real

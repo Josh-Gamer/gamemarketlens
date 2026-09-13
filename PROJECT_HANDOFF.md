@@ -10,6 +10,48 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G18K - Canonical Application Domain Preparation
+
+2026-09-13. **Code prepared; required offline gates passed; domain choice and
+hosted cutover await explicit confirmation.**
+[Entry contract, exact cutover/rollback and acceptance](docs/phase_6g_g18k_canonical_domain.md).
+Verified B: `7f0de4133d1d54b7d05eb964022ccd5849e9f4fd`.
+Material M is the preparation commit titled
+`feat: support a canonical portfolio application domain`, with sole parent B;
+resolve its actual SHA from native Git/GitHub. The approved local feature
+`codex/phase-6g-g18k-canonical-domain` is reserved to remain at M. This pre-push
+record states completed offline evidence, not completed delivery or cloud work.
+
+One production file adds the explicit `tls-only-free-custom-origin` choice.
+Platform identity and one strict application origin are separate; old-host
+requests fail 404 without callback/query transfer. Original mode, BFF/Auth0/C1,
+PG/schema/owner, keyrings, protected bundle/lifespan and fixed research 503 remain.
+Ruff410 and full mypy384 passed; focused842 and full backend6848 passed,
+the latter in254.48 seconds. Original new-test formatting and one mypy import
+error were corrected before final checks; no test failure/retry/timeout change.
+Synthetic external logs/caches are retained. No frontend/extension/CLI/200%/
+native-browser/exclusive-PG/migration/cloud-build/login/cold-start rerun.
+
+No target custom domain, ownership/DNS provider or purchase budget is confirmed.
+No cloud/DNS/Auth0/account/secret change or source/model/email call occurred.
+Last accepted running SHA remains `0a0deae36f383a9ff381c7847ca3b1e2257f7c4a`
+at [GMI on Render](https://gmi-portfolio.onrender.com), based on G18J evidence;
+G18K has not rechecked the consoles or deployed. Auto Deploy, Blueprint Auto Sync,
+PR previews, public signup and research remain closed. The next cloud action
+requires one concrete target/DNS/fee/origin/callback/deploy/test-budget approval.
+
+Direct fast-forward M delivery is main-only; no PR, remote feature, tag or
+Release. S `docs: record Phase 6G-G18K domain cutover status` is deferred until
+actual cloud acceptance and must have sole parent M. No docs-only redeployment.
+The authority's future results point here and to milestone history.
+
+Current order supersedes earlier next-candidate pointers: application domain,
+necessary CI/check-passing automatic deployment, minimal durable cost control
+with explicit model budget and controlled generation, then public registration/
+verification/password-recovery mail. Later items remain separately unapproved;
+domain choice is not a technical prerequisite for cost control. G18J's accepted
+scope, two corrections, historical failures and data/retention duties remain.
+
 ## Phase 6G-G18J - Completed Controlled Cloud Acceptance
 
 2026-09-13. **Real deployment and bounded controlled identity/session acceptance

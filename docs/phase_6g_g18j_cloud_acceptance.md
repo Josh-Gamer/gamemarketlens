@@ -207,4 +207,11 @@ restarts, named eligible accounts, an operator kill switch and uncertain-result
 handling. It requires its own approval and then an explicit source/model budget.
 Do not enable research in this deployment slice.
 
+Current successor: [G18K canonical domain](phase_6g_g18k_canonical_domain.md).
+The author's later order is application domain, necessary CI with deployment
+after passing checks, minimal durable cost control with an explicit model budget,
+then public registration and verification/password-recovery mail. This pointer
+preserves the historical cost-control candidate above and authorizes none of
+those later capabilities. G18K distinguishes prepared code from actual cutover.
+
 Delivery was authorized, but no executable tag or Release contract was part of this slice.

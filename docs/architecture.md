@@ -7,6 +7,11 @@ portfolio demo as the current launch goal. Its prepared Render Free module wraps
 the G18H Web factory once, preserves its lifespan and finite public bundle, uses
 strict default-host TLS ingress and direct Neon TLS, and blocks paid/source work.
 It adds no database schema, distributed registry or alternate authentication.
+[G18K](phase_6g_g18k_canonical_domain.md) adds an explicit custom-origin option
+on that same Free ingress: platform identity remains separate from one strictly
+configured application Host. Default onrender compatibility, the 25 operations,
+resource ownership and research barrier remain; DNS/TLS and hosted cutover have
+their own confirmation and acceptance.
 [G18J.2](phase_6g_g18j_2_controlled_activation.md) adds an explicit default-false
 controlled-activation navigation option through the existing BFF/Web composition.
 The enabled Render launcher selects it: the original sign_up intent retains

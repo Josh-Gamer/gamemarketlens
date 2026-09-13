@@ -47,16 +47,19 @@ HOST = "gmi-synthetic.onrender.com"
 ORIGIN = "https://" + HOST
 
 
-def render_inputs(root: Path) -> dict[str, str]:
+def render_inputs(root: Path, *, custom: bool = False) -> dict[str, str]:
+    origin = "https://gmi.example.test" if custom else ORIGIN
     values = synthetic_configuration()
     values.update(
         {
             "RENDER": "true",
             "RENDER_EXTERNAL_HOSTNAME": HOST,
-            "GMI_RENDER_INGRESS": "tls-only-free",
+            "GMI_RENDER_INGRESS": (
+                "tls-only-free-custom-origin" if custom else "tls-only-free"
+            ),
             "PGSSLROOTCERT": CA_BUNDLE,
-            "GMI_BFF_EXPECTED_ORIGIN": ORIGIN,
-            "GMI_BFF_CALLBACK_URI": ORIGIN + "/api/v1/auth/callback",
+            "GMI_BFF_EXPECTED_ORIGIN": origin,
+            "GMI_BFF_CALLBACK_URI": origin + "/api/v1/auth/callback",
             "GMI_WEB_BUNDLE_ROOT": str(root),
         }
     )
@@ -155,19 +158,22 @@ def test_invalid_configuration_is_redacted(
     assert CANARY not in str(caught.value)
 
 
+@pytest.mark.parametrize("custom", [False, True])
 def test_real_web_factory_unchanged_routes_bundle_and_lifespan(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, custom: bool
 ) -> None:
     write_bundle(tmp_path)
     probe = ResourceProbe(monkeypatch)
-    values = render_inputs(tmp_path)
+    values = render_inputs(tmp_path, custom=custom)
+    origin = values["GMI_BFF_EXPECTED_ORIGIN"]
+    host = origin.removeprefix("https://")
     assert not probe.events
     # A process restart constructs a fresh app; it cannot reopen an old lifespan.
     monkeypatch.setenv("GMI_RENDER_PROVIDER_ACCESS", "enabled")
     for _ in range(2):
         app = prepare_render_app(values, factories=probe.factories())
         assert sum(len(methods) for methods in app.openapi()["paths"].values()) == 25
-        with TestClient(app, base_url="http://" + HOST) as client:
+        with TestClient(app, base_url="http://" + host) as client:
             shell = client.get(
                 "/",
                 headers={
@@ -195,7 +201,7 @@ def test_real_web_factory_unchanged_routes_bundle_and_lifespan(
             assert client.get("/api/v1/reports").status_code == 403
             anonymous = client.get(
                 "/api/v1/reports",
-                headers={"Origin": ORIGIN, "Sec-Fetch-Site": "same-origin"},
+                headers={"Origin": origin, "Sec-Fetch-Site": "same-origin"},
             )
             assert anonymous.status_code == 401
             for path in ("/.env", "/gmi-web-bundle.json", "/api/health", "/unknown"):

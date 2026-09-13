@@ -29,6 +29,28 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G18K - Canonical Application Domain Preparation
+
+2026-09-13. [Prepared entry and cutover contract](../phase_6g_g18k_canonical_domain.md).
+B: `7f0de4133d1d54b7d05eb964022ccd5849e9f4fd`. Only the Render production entry
+changes: explicit custom-origin mode, separate platform identity, one canonical
+Host, unchanged default mode and no old callback/query forwarding. Existing
+Auth0/C1/PG/keyring, resource/bundle ownership and fixed research barrier remain.
+Ruff format/lint (410), complete mypy (384), focused tests (842) and full offline
+backend (6,848 in 254.48 seconds) passed. New-test formatting and one initial
+mypy import/export error were corrected; no failing backend run, retry or timeout
+change. External synthetic verification artifacts are retained.
+Material title: `feat: support a canonical portfolio application domain`;
+sole parent B; local feature `codex/phase-6g-g18k-canonical-domain`.
+This record accompanies prepared M and does not predict its SHA or push.
+No chosen custom domain, DNS/provider/fee approval, hosted deployment or new-domain
+acceptance; no source/model/email/account operation. Last G18J running revision
+remains the recorded `0a0deae36f383a9ff381c7847ca3b1e2257f7c4a`, not reobserved.
+Cloud-only status S and its second main-only push await actual acceptance;
+no PR/remote feature/tag/Release or docs-only deployment. Current next order is
+domain, CI/check-passing deployment, durable cost control/explicit model budget,
+then public registration/mail, each later item requiring separate scope.
+
 ## Phase 6G-G18J - Completed Controlled Cloud Acceptance
 
 2026-09-13. [Actual bounded cloud record](../phase_6g_g18j_cloud_acceptance.md).
