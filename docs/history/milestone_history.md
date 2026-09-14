@@ -29,6 +29,35 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G18L.1 - Scoped CI and Local Verification Ownership
+
+2026-09-14. [Bounded scope and owner matrix](../phase_6g_g18l_1_scoped_ci.md);
+[exact result and deployment boundaries](../../PROJECT_HANDOFF.md).
+User-requested maintenance followed G18M's fully accepted M and docs S.
+B 5d0dc2fe1091724784a801abd20d779a00227b0e -> material
+9f3487beb9061a82027e8ce69514bf99f7be3413, tree
+5072556ce1e1c79e604b4fba7de02cc8a02d89a0. Native/direct/GitHub main-only
+read-back agreed, 0/0. Both feature material checkpoints remain; this two-file S
+requires its own lightweight check and no-duplicate-deploy read-back.
+
+Reviewed internal backend Python changes now skip all frontend setup/install/
+test/build steps while retaining full backend CI. Shared/API/schema/config and
+unknown/mixed scopes keep frontend checks. Local focused feedback replaces the
+routine duplicate full-local run; explicit Windows/PG/browser/release gates remain.
+Eight files changed workflow/classifier/test and rules/docs; no application,
+migration, dependencies, frontend/extension runtime or Render configuration changed.
+
+Local Ruff/focused mypy passed two files; classifier/gate199 passed in1.79s.
+Full local suites: NOT RERUN - CI-owned. Run34810662621/job103871183486 passed
+Ruff424, complete mypy393 twice, backend7108/one Windows-only skip, CLI7/8,
+frontend1075 (1173.16s), protected bundle and extension83/typecheck/build.
+The CI map equals G18M's six-file map; this is not fresh hosted-byte acceptance.
+Actual Auto-Deploy dep-dajovkdg1s2s73clhsq0 reached Live on exact material in1m33s.
+No new app probe: G18M's nineteen-request evidence stays bound to37f3d82.
+No manual/cloud/Neon/source/model/login/account/mail action or purchase.
+G18M resources remain stopped/retained; A-I/R2-R8 remain open.
+No PR/remote feature/tag/Release; prior failures retain their original meaning.
+
 ## Phase 6G-G18M - Bounded Durable Research Cost Admission and Settlement
 
 2026-09-14. R1 runtime and compatible delivery completed; research remains fixed503.

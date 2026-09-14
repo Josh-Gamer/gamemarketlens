@@ -10,6 +10,60 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G18L.1 - Scoped CI and Local Verification Ownership
+
+2026-09-14. The user requested this maintenance while G18M was completing.
+[Scope and verification ownership](docs/phase_6g_g18l_1_scoped_ci.md).
+Internal-backend changes now omit frontend installation/testing/build in CI;
+shared HTTP/identity/public-schema/configuration and unknown scopes retain their
+frontend checks. Ordinary local verification uses focused regressions and
+affected static checks; actual material CI owns the complete offline suites.
+Explicit Windows, task-PG, native/browser and release gates remain separate.
+
+Verified B is G18M S 5d0dc2fe1091724784a801abd20d779a00227b0e.
+Material 9f3487beb9061a82027e8ce69514bf99f7be3413, tree
+5072556ce1e1c79e604b4fba7de02cc8a02d89a0, has B as sole parent.
+Native/direct/GitHub main-only delivery matched, 0/0. The eight files are workflow,
+classifier/test, AGENTS, root/backend README, G18L successor note and authority.
+No application, migration, dependency, frontend/extension runtime or render.yaml
+bytes changed from accepted G18M. G18M feature remains 37f3d82; the CI-maintenance
+feature remains its material. This two-file S has material as sole parent and
+needs its own post-push lightweight CI/read-back.
+
+Local interpreter/import/editable and task-process preflight passed.
+Ruff format/check and focused mypy passed two Python files; 199 classifier/gate
+tests passed in 1.79s. Initial test formatting was corrected. No local full
+backend/frontend/extension, complete platform typing or CLI was duplicated:
+NOT RERUN - CI-owned. No production assertion, guard, worker or timeout changed.
+
+Actual GMI CI [run34810662621](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/34810662621),
+job103871183486, attempt1, succeeded on exact material SHA (05:43:28 to
+06:10:22 UTC). Ruff424, complete mypy393 for both Linux/win32 targets, Linux
+backend7108 passed/one existing Windows-only skip/two warnings in277.15s,
+canonical CLI7 paths/8 outputs, frontend typecheck/63 files/1075 tests in1173.16s,
+protected build/loader and extension typecheck/12 files/83 tests/build all passed.
+The six-file CI byte/hash map equals G18M's accepted map. This is not a new hosted
+byte check. The new internal-backend branch is proven by deterministic scope/
+workflow/gate tests; no artificial backend-only main push was manufactured.
+
+Existing Render Auto-Deploy [dep-dajovkdg1s2s73clhsq0](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-dajovkdg1s2s73clhsq0)
+reached Live on exact material, duration 1m33s; the history increased from six
+to seven events. No cloud setting or manual deployment changed. G18M's earlier
+19-request acceptance remains tied to 37f3d82, including its actual public bytes,
+anonymous session and twelve exact fixed503/no-store barriers. This maintenance
+added zero app requests; it makes no fresh hosted-byte or session/barrier probe
+claim for 9f3487b. Application source and fixed research barrier bytes are unchanged.
+
+Before this material push, account totals were Actions 86/3000 minutes, storage
+0/2GB and billable $0; Render 4/500 pipeline minutes, 4.73/750 free hours,
+no card and accrued/projected $0. These are dated totals, not final balances.
+No manual dispatch/deploy, cloud setting, migration, source/model call, login,
+account/mail, purchase or new resource. G18M's stopped synthetic resources and
+retained evidence remain unchanged. R2-R8 and A-I stay open. No PR/remote feature/
+tag/Release. G18M's accepted results below are not retroactively reclassified.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
 ## Phase 6G-G18M - Bounded Durable Research Cost Admission and Settlement
 
 2026-09-14. **R1 runtime and compatible delivery completed; hosted research remains
