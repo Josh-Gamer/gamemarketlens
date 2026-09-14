@@ -10,6 +10,98 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G18M.1 - GPT-5.6 Luna-Only Research Cost Compatibility Correction
+
+2026-09-14. **Runtime correction and compatible delivery completed; hosted research
+remains the fixed 503.** [Contract, implementation, local/PG evidence and retained
+failures](docs/phase_6g_g18m_1_luna_cost.md). The user selected `gpt-5.6-luna` and
+confirmed the Render model value; no real environment value was read or changed.
+This current route supersedes older model-selection prerequisites below, while
+preserving their dated historical facts.
+
+Starting B: 831236639476a0cea605b8f89973fd70162e8a2c, tree
+59cfb4ceb98805d600e2f6911e5b91b49c057529, sole parent
+9f3487beb9061a82027e8ce69514bf99f7be3413.
+Material M: 36de8ca5df2615cfa94736ddc8b672979686008b, tree
+ca2c6ce067f7eb34fa2155baff45b3645637df50, sole parent B.
+Native fresh fetch/FETCH_HEAD/main/origin/main/direct remote and GitHub commit,
+tree and parent read-back agreed, ahead/behind 0/0. The feature remains M.
+This compact two-file S has M as sole parent; its own final SHA, lightweight CI
+and deployment-filter result are resolved after push, not recursively recorded.
+
+M changes ten files: three production owners, one unit test, two isolated
+verification tools and four documents. Protected paid admission/dispatch now
+accept Luna only, with exact policy/config/request/response agreement and no
+fallback. Synthetic clients stay isolated; real SDK clients reject synthetic
+policies. Original local/offline/legacy configuration remains unchanged.
+Requests pin medium/standard reasoning, finite stage output and existing strict
+Responses parameters. Original wire usage is validated before SDK coercion;
+confirmed spend settles before structured parsing/publication.
+
+Whole input, including cache reads/writes, selects short/long pricing at >272,000.
+Ordinary=input-cached-written; reasoning is included once in output. Integer
+settlement uses the versioned four-category price schedule. Full-context
+reservation uses the conservative long cache-write/output maxima, separately
+from actual settlement rates. Python and real PG reserve exactly 532,372,800 and
+539,745,600 for the test stages; accepted worst cases stay below their reserves.
+Frozen legacy receipts remain settleable/closeable, without new legacy dispatch.
+
+Local final Ruff and affected typing passed six selected files; focused
+regressions 414 passed/one existing Starlette warning in4.68s. Full local
+backend/platform typing/CLI/frontend: NOT RERUN - CI-owned. Actual SDK2.54.0
+no-socket mock passed16 cases/17 HTTP attempts. Exclusive task PostgreSQL18.6
+passed eight bounded groups under real restricted roles, including old/new
+startup, Python/SQL money boundaries, both stages, kill/one-use, actual commit
+acknowledgement loss and frozen settlement. Final synthetic ledger: spent
+1,540,078,520; held5,856,100,800; active11; enabled=false. Both new task
+containers are stopped; synthetic volumes/roles/evidence are retained outside
+the repository. Prior G18M resources and matrices retain their dispositions.
+
+Actual [material CI34822720121](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/34822720121),
+job103907728287, attempt1, passed on exact M. Ruff427; full Linux/win32 mypy394
+each; backend7229 passed/one existing Windows-only skip/two warnings in247.97s;
+canonical CLI7 paths/8 files; frontend1075 in63 files (1116.56s), typecheck,
+protected build and production bundle loader passed. All required step outcomes
+passed. Extension setup/tests/build were scope-skipped, not newly accepted.
+The full local suites were not duplicated. This CI bundle was built here; no
+hosted asset-by-asset hash equivalence is claimed under the fourteen-request limit.
+
+Render service srv-daj0dkm7bikc73aac6g0 automatically deployed exact M after
+the check passed: dep-dajrb64s728c73bjulr0, Auto-Deploy, Live in1m44s.
+Deployment metadata was read through the existing Chrome session; no service
+settings, environment, secrets, logs, manual deploy or restart were accessed.
+
+One stateless acceptance consumed exactly14/14 authorized requests: root200
+(537 bytes, matching this CI's index.html SHA-256
+083a71fff2640d7cdb0a730bb1b41c7266d53cbe83ecd14f25abd6961c757c7c);
+anonymous session200 with authenticated=false/session=null/csrf_token=null;
+all twelve research/continuation POST barriers returned exact62-byte503 and
+no-store (SHA-256 05dd0f3a948e8f5d18646efe78fd5367743c4737f9deb04fad6308fab9e790f6).
+Every response was no-store with no Set-Cookie; requests had no Cookie,
+credentials, redirects, retries or keepalive. No additional application requests
+remain authorized by this slice. Asset bytes were not fetched.
+
+Delivered g18m0014 migration, SQL functions/tables and catalog fingerprint are
+unchanged. Public report schema/canonical bytes/history_capture, dependencies,
+frontend/extension, CI classifier and Render configuration are unchanged.
+Initial local fixture/static/SDK-coercion/PG-cap failures remain in the authority.
+No assertion reduction, skip, retry or timeout adjustment obtained a pass.
+Initial restricted native-Git transport/ownership attempts were excluded
+environment incidents; the supported host execution path completed authorized
+Git operations without proxy, safe-directory or other persistent configuration
+changes. No command-scoped proxy recovery or provider permission was implied.
+
+Current next step is R2 Neon migration preparation/approval/wiring; it is not
+executed here. R3 still requires price-applicability review, explicit total/user
+budgets, eligible users, games/call scope and activation. Model selection is
+complete. R4 real reports/bridge/owners/download/data protection, R5 mail flows,
+R6-R8 candidate/Release/maintenance and A-I/applicable G17AH/DA remain open.
+No real Neon connection, migration, policy/allowance write; source/model calls0;
+new login/account/mail0; no manual deployment/restart, cloud setting or resource,
+purchase, PR, remote feature, amend, force push, tag or Release.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
 ## Phase 6G-G18L.1 - Scoped CI and Local Verification Ownership
 
 2026-09-14. The user requested this maintenance while G18M was completing.

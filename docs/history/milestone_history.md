@@ -29,6 +29,44 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G18M.1 - GPT-5.6 Luna-Only Research Cost Compatibility Correction
+
+2026-09-14. [Runtime/price contract and preserved failures](../phase_6g_g18m_1_luna_cost.md);
+[delivery and remaining boundaries](../../PROJECT_HANDOFF.md). User-selected
+`gpt-5.6-luna` is the sole new protected paid model; the confirmed Render choice
+was not read or modified. Older model-selection prerequisites are historical.
+
+Verified B831236639476a0cea605b8f89973fd70162e8a2c -> material
+36de8ca5df2615cfa94736ddc8b672979686008b, tree
+ca2c6ce067f7eb34fa2155baff45b3645637df50, sole parent B.
+Native/direct/GitHub main-only fast-forward delivery agreed, 0/0. Feature stays M;
+this two-file S requires its own lightweight and no-duplicate-deploy read-back.
+
+Ten files correct request identity/default reasoning, original-wire strict usage,
+nonzero reasoning/cache writes, whole-request threshold rates and distinct
+integer reservation/settlement prices. Python/PG stage reserves match exactly;
+frozen legacy receipts can settle/close while new old-model dispatch is refused.
+Migration/catalog, schema/report bytes, dependencies and cloud settings unchanged.
+
+Local focused414, affected Ruff/typing and SDK2.54.0 mock16 cases/17 HTTP attempts
+passed. Full local suites: NOT RERUN - CI-owned. Exclusive PostgreSQL18.6 passed
+eight groups with real restricted roles; unknown holds remain and control is off.
+Both task containers stopped; synthetic evidence/volumes retained. First failures
+remain recorded and no old acceptance is retroactively relabelled.
+
+Actual M run34822720121/job103907728287 attempt1 passed Ruff427, both typing
+targets394 each, backend7229/one existing Windows-only skip, CLI7/8,
+frontend1075 (1116.56s), typecheck/protected build/bundle loader. Extension was
+scope-skipped, not passed again. No hosted asset-hash parity claim is made.
+Auto-Deploy dep-dajrb64s728c73bjulr0 reached Live on exact M in1m44s.
+The one14-request stateless gate passed root200, anonymous session200 and all
+twelve exact503/no-store barriers. Root537 bytes matched this CI's index hash;
+other hosted assets were not fetched. No Cookie, credentials, retry or keepalive.
+No real environment access/change, Neon connection/migration/policy/budget write,
+source/model call, login/account/mail or manual cloud action. Research remains503.
+R2 is the next approval/wiring step and was not executed; real budgets/activation
+and R3-R8/A-I/applicable G17AH/DA stay open. No PR/remote feature/tag/Release.
+
 ## Phase 6G-G18L.1 - Scoped CI and Local Verification Ownership
 
 2026-09-14. [Bounded scope and owner matrix](../phase_6g_g18l_1_scoped_ci.md);
