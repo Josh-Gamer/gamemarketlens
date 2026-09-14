@@ -29,6 +29,40 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G18M - Bounded Durable Research Cost Admission and Settlement
+
+2026-09-14. R1 runtime and compatible delivery completed; research remains fixed503.
+[Runtime/schema authority](../phase_6g_g18m_durable_research_cost.md);
+[full evidence and remaining boundaries](../../PROJECT_HANDOFF.md).
+Verified B 67a554fef366674eff3593774e6c15c1a40a7faf -> material
+37f3d82abb1bb1249a5f49a8ada4130893175bc0 (tree
+0663aefe81599cb0ed3960b9d966846b76ab6b58), direct fast-forward/main-only.
+Feature remains M; this two-file S has sole parent M and needs its own read-back.
+
+Three persistent tables/functions implement atomic global/eligible-owner money
+and execution admission, one-use stage grants, usage settlement before parsing,
+durable fencing and conservative unknown occupancy. Synthetic policy only; no
+real positive allowance. Revision g18m0014 follows g17aj0013; precise old/new
+catalog compatibility includes the expressly accepted old revision-read exception.
+Local Windows backend7055, Ruff424/mypy393 passed. Initial backend ten old-head
+assertion failures were corrected. Frontend1070/five waiting failures were resolved
+by five measured local budget changes/focused passes; additional local full
+NOT RERUN - local-wait-budget exception. Task-PG18.6 passed fourteen groups plus
+separate closed backup/restart/isolated restore. Chrome errors/focus and
+user-assisted real200% passed. Historical failures and auto-review incidents remain.
+
+M run34808317427/job103864471043 passed all required checks: Linux backend7054/
+one Windows-only skip, both full typing targets, CLI7/8, frontend1075 and protected
+bundle, extension83. Actual Render Auto-Deploy dep-dajoasgjo6nc73cisalg reached
+Live on exact M in1m58s. One19-request acceptance matched sixfiles/734040bytes
+and CI hashes, anonymous session and twelve exact503/no-store barriers.
+No production migration, actual model/source call, login/account/mail or cloud
+configuration change. Three synthetic PG containers and browser servers stopped;
+task-owned synthetic volumes/receipts retained. A-I/R2-R8 remain open; real Neon,
+model/prices/budget/eligible users, activation, reports and signup need separate
+approval. No tag/Release contract. The user's subsequent CI-efficiency request
+does not retrospectively change this completed material acceptance.
+
 ## Phase 6G-G18L - Minimal CI and Check-Gated Auto Deployment on the Existing Origin
 
 2026-09-14. [Bounded CI/CD contract](../phase_6g_g18l_check_gated_deploy.md);

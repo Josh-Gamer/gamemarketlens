@@ -10,6 +10,115 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G18M - Bounded Durable Research Cost Admission and Settlement
+
+2026-09-14. **R1 runtime and compatible delivery completed; hosted research remains
+the fixed 503.** [Scope, call bounds, permissions and retained failures](docs/phase_6g_g18m_durable_research_cost.md).
+This does not activate a real model, budget, eligible user or paid stage.
+
+Starting B: 67a554fef366674eff3593774e6c15c1a40a7faf, tree
+e062e28b1e36685b164d9bffa30957cca285e19c, sole parent
+afb5d7e7bd81e77c6355f4847391ceeb1469443e.
+Material M: 37f3d82abb1bb1249a5f49a8ada4130893175bc0, tree
+0663aefe81599cb0ed3960b9d966846b76ab6b58, sole parent B.
+Native direct fast-forward and main-only push/read-back agreed with GitHub, 0/0.
+The local feature remains M. This two-file status S has sole parent M; its actual
+SHA, light CI and absence of another deployment require post-push read-back.
+No PR, remote feature, amend, force push, tag or Release was created.
+
+M contains 43 files: 12 production, one Alembic revision, 23 tests, three task-PG
+verifiers and four documents. Existing execution/UoW owners now reserve global
+and eligible-owner money/concurrency atomically, grant each stage once, settle
+verified usage before report parsing/publication, and retain uncertain occupancy.
+Durable close fences unspent stages; kill blocks new admission/permits without
+pretending that already granted requests disappear. No automatic budget refresh
+or refund follows restart, cancellation, TTL, login or report deletion.
+Integer usd_nano and synthetic prices/allowances are separate from actual pricing.
+The two output caps and complete-request/full-context risk method are explicit;
+unsupported model/mode/SDK policy fails closed. Local/offline/legacy and report
+public JSON/Markdown/history_capture semantics remain unchanged.
+
+Revision g18m0014 follows g17aj0013, adding three tables and three functions.
+All three restricted connection categories passed precise old/new startup checks
+on task-owned PostgreSQL 18.6 (server_version_num 180006). The user explicitly
+accepted the old-catalog version-row visibility exception described in the authority;
+new catalog structure/ACL/RLS/function bodies and exact revision remain verified.
+The new empty catalog also refuses research. No production startup/CI migration,
+real Neon grant/DDL/DML, positive quota seed or environment change occurred.
+
+Local acceptance: Ruff format/check 424 files, full mypy src/tests 393 files, and
+Windows backend 7055 passed in 268.82 seconds. The first full backend result was
+7045 passed/10 old-head assertion failures; exact migration-test extension and
+63 owning-file passes preceded the final full pass. Focused cost, original
+direct/continuation and HTTP regressions passed; earlier fixture/type/format failures
+remain recorded. Frontend full test:all completed with 1070 passes/five local
+waiting timeouts. Only those five budgets changed after cost review; every affected
+case passed. Additional local full: NOT RERUN - local-wait-budget exception.
+Protected build/typecheck passed; existing Starlette/Vite/npm advisories remain.
+
+Task-PG passed 14 expanded groups using real restricted roles and separate
+processes: global/owner last-money and slot races, commit acknowledgement loss,
+one-use grants, stage order, kill, process termination/restart, catalog/permission
+refusal, publication/deletion and actual SDK no-socket transport behavior.
+A separate closed backup/restart/isolated restore retained 5720 synthetic settled
+units at the restore point versus 6160 at the source after another 440-unit receipt.
+Both remained closed. Unknown occupancy was not reclaimed and reopening requires
+manual post-restore-point reconciliation and separate approval.
+
+Chrome integration verified both English errors and keyboard search/selection/
+Generate. The user set Chrome's menu zoom to 200%; integration then verified full
+wrapping, no horizontal overflow and bidirectional visible focus (768x319 CSS,
+document width760, DPR2.5, visual scale1). This is user-assisted real zoom, not a
+claim of automated native-window acceptance. Browser fixture totals: one search,
+two explicit research actions, one fake model attempt, zero real provider calls.
+Native-window automatic-review refusals were retained; no unrelated browser state
+was used to bypass them. An initial commit rejection cited an obsolete WIP state;
+current gate evidence and fresh passing Ruff resolved it before the same commit
+action was approved. No failed commit was created.
+
+GitHub GMI CI run [34808317427](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/34808317427),
+job 103864471043, attempt 1, completed successfully on exact M at
+2026-09-14 05:26:08 UTC (run created 05:04:56 UTC). All required steps succeeded:
+Ruff, complete Linux/win32 mypy src/tests, Linux backend 7054 passed/one existing
+Windows-only skip/two warnings in 219.73s, canonical CLI seven paths/eight outputs,
+frontend typecheck and test:all 63 files/1075 passed in 906.16s, protected build/
+production loader, extension typecheck/12 files/83 tests/build. CI win32 typing
+does not replace the separate Windows runtime or task-PG evidence.
+
+Render Auto-Deploy [dep-dajoasgjo6nc73cisalg](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-dajoasgjo6nc73cisalg)
+reached Live on exact M, duration 1m58s; the service history increased from five
+to six deploys. One bounded 19-request stateless acceptance passed: six public
+files total 734040 bytes matched every actual CI SHA-256, protected marker/finite
+references passed, same-origin anonymous session was 200/no-store, and twelve
+research barriers returned exact fixed 503/no-store bytes. No probe was retried.
+Auto Deploy After CI Checks Pass, exact five ignored paths, Blueprint Auto Sync
+No and previews Off were read before delivery; no settings were changed.
+Pre-push account totals were Actions 63/3000 minutes, storage 0/2GB; Render 3/500
+pipeline minutes and 4.52/750 free-instance hours, no card, billable/accrued $0.
+These are dated totals, not post-run balances or unlimited-free guarantees.
+Auth0 signup configuration was not reread in this slice; its configuration was
+unchanged and no login/signup was performed.
+
+The three exact labelled task-PG containers are stopped; their synthetic volumes,
+role state, backup and evidence remain task-owned. Local synthetic browser server
+processes and acceptance tabs were closed. No private historical evidence, real
+credential, Cookie/storage value or user report was read. Actual source/model calls,
+new logins/accounts/mail and real Neon writes were all zero. No new cloud resource,
+payment, domain, registration opening, manual deploy/restart or configuration change.
+
+A-I and R2-R8 remain open at their existing scope; G17AH is still the sole 34-row/DA
+authority. R2 requires separate approval of real Neon backup, migration identity/
+command/permissions, compatible rollback and exact restricted-role read-back;
+research stays closed. R3 requires explicit model/version/prices/budget/owners/
+game/call scope and activation. Public registration/mail remain on the requested
+v1.0 path, not silently removed. Generic proof slices remain 0, FullL3/Proof-P1/P2
+uncompleted and strict-P0 internal attempt/retry unknown/unimplemented.
+G17AG remains OMITTED BY USER - NOT PASSED. Historical pre-contraction;
+not recalculated; not a current remaining-work countdown.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+
 ## Phase 6G-G18L - Minimal CI and Check-Gated Auto Deployment on the Existing Origin
 
 2026-09-14. **Real required GitHub CI and one matching Render Auto-Deploy passed;
