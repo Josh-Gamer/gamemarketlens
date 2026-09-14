@@ -199,8 +199,14 @@ changes with the applicable local gates. [G18L](../docs/phase_6g_g18l_check_gate
 adds GitHub offline checks and the native Render checksPass activation contract.
 [G18L.1](../docs/phase_6g_g18l_1_scoped_ci.md) assigns complete ordinary offline
 suites to CI and focused feedback to local verification. Reviewed internal Python
-changes skip frontend installation/tests/build; BFF/public/shared/unknown changes
-retain their frontend gates. Explicit Windows/PG/browser acceptance stays separate.
+changes skip frontend installation/tests/build.
+[G18L.2](../docs/phase_6g_g18l_2_backend_ci_scope.md) applies the same scheduling
+to exactly this package README, `tools/verification/research_cost_luna.py` and
+`tools/verification/research_cost_luna_sdk.py`. They retain full backend
+installation, Ruff, both typing targets, tests and canonical CLI checks; this
+README remains a business/deployment input. Other verifier paths require review.
+Mixing in BFF/public/shared/unknown changes retains the existing frontend gates.
+Explicit Windows/PG/browser acceptance stays separate.
 [current status](../PROJECT_HANDOFF.md) records the actual checked/deployed SHA
 and live switch. Keep Blueprint Auto Sync off: syncing the initial disabled BFF
 configuration would replace the separately accepted hosted configuration.

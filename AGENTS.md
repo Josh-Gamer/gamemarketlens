@@ -803,9 +803,18 @@ reviewed internal-backend scope that excludes all frontend installation/testing/
 build steps while retaining full backend CI. It includes Python storage, source/
 LLM/ingestion/provider internals, cost-policy leaves, revisions and owning Python
 tests; browser capsules and CI-contract tests are excluded from that allowlist.
+[G18L.2](docs/phase_6g_g18l_2_backend_ci_scope.md) additionally admits exactly
+`backend/README.md`, `backend/tools/verification/research_cost_luna.py` and
+`backend/tools/verification/research_cost_luna_sdk.py` as backend business inputs
+that do not independently require frontend checks. The README is package metadata,
+not a document exclusion; the verifiers consume existing backend contracts.
+No tools-directory or filename-pattern exemption is implied. Combinations of
+these reviewed inputs, other internal backend files and ordinary documents keep
+full backend CI with all six frontend steps skipped.
 BFF/API, identity/session, services, public report schema/export, configuration,
-mixed and unknown scopes keep frontend `test:all`; the finite frontend leaves
-retain their narrower groups and legacy report-entry/profile compatibility.
+shared/unknown inputs and mixtures containing them keep frontend `test:all`;
+the finite frontend leaves retain their narrower groups and legacy report-entry/
+profile compatibility when no other business scope is mixed in.
 Scope exclusions and required step outcomes are validated explicitly; failure, cancellation or missing work
 must never qualify a business deployment. Hosted bootstrap/activation and current
 switch state are distinct facts in the phase and status records.

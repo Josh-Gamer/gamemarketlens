@@ -56,9 +56,14 @@ BACKEND_INTERNAL_PREFIXES = (
     "backend/tests/unit/",
     "backend/tests/integration/",
 )
+# Exact reviewed leaves only: package metadata still requires full backend CI.
+# These verifiers consume backend contracts; no tools-directory wildcard is safe.
 BACKEND_INTERNAL_LEAVES = {
+    "backend/README.md",
     "backend/src/game_market_intel/research_reports/cost_policy.py",
     "backend/src/game_market_intel/research_reports/cost_provider.py",
+    "backend/tools/verification/research_cost_luna.py",
+    "backend/tools/verification/research_cost_luna_sdk.py",
 }
 BACKEND_SHARED_PATHS = {
     "backend/src/game_market_intel/sources/steam_store_browser_capsule.py",
@@ -83,7 +88,7 @@ def is_document(path: str) -> bool:
 
 
 def is_backend_internal(path: str) -> bool:
-    """Allow only reviewed internal Python owners and canonical Git paths."""
+    """Allow only reviewed internal owners and canonical Git paths."""
     if "\\" in path or any(part in {"", ".", ".."} for part in path.split("/")):
         return False
     if path in BACKEND_SHARED_PATHS:

@@ -6,12 +6,14 @@ import json
 import re
 import subprocess
 from copy import deepcopy
+from itertools import combinations
 from pathlib import Path
 from typing import Any
 
 import pytest
 
 from tools.verification.ci_contract import (
+    BACKEND_STEPS,
     BUSINESS_STEPS,
     DOCUMENT_PATHS,
     EXTENSION_STEPS,
@@ -22,6 +24,25 @@ from tools.verification.ci_contract import (
 )
 
 ROOT = Path(__file__).resolve().parents[3]
+REVIEWED_BACKEND_PATHS = (
+    "backend/README.md",
+    "backend/tools/verification/research_cost_luna.py",
+    "backend/tools/verification/research_cost_luna_sdk.py",
+)
+# Verified against native Git's actual 8312366 -> 36de8ca material diff.
+# This is an input to the new classifier, not a rerun of historical CI.
+G18M1_MATERIAL_PATHS = (
+    "README.md",
+    "backend/README.md",
+    "backend/src/game_market_intel/research_reports/cost_policy.py",
+    "backend/src/game_market_intel/research_reports/cost_provider.py",
+    "backend/src/game_market_intel/storage/postgresql/research_cost.py",
+    "backend/tests/unit/test_research_cost_luna.py",
+    "backend/tools/verification/research_cost_luna.py",
+    "backend/tools/verification/research_cost_luna_sdk.py",
+    "docs/architecture.md",
+    "docs/phase_6g_g18m_1_luna_cost.md",
+)
 
 
 @pytest.mark.parametrize(
@@ -95,18 +116,64 @@ def results(paths: list[str] | None = None) -> dict[str, Any]:
         "backend/alembic/versions/g18m0014_add_durable_research_cost.py",
         "backend/tests/unit/test_research_cost_policy.py",
         "backend/tests/integration/test_bff_research_cost_api.py",
+        *REVIEWED_BACKEND_PATHS,
     ],
 )
 def test_internal_backend_skips_every_frontend_step(path: str) -> None:
     paths = [path, "docs/status.md"]
-    assert classify(paths) == {
+    assert (
+        classify([path])
+        == classify(paths)
+        == {
+            "mode": "business",
+            "frontend": "none",
+            "extension": "false",
+        }
+    )
+    required = check_steps(results(paths), "success")
+    assert required == ["checkout", "scope", *BACKEND_STEPS]
+    assert not set(required).intersection((*FRONTEND_STEPS, *EXTENSION_STEPS))
+
+
+@pytest.mark.parametrize(
+    "reviewed",
+    [
+        list(group)
+        for size in range(1, len(REVIEWED_BACKEND_PATHS) + 1)
+        for group in combinations(REVIEWED_BACKEND_PATHS, size)
+    ],
+)
+def test_reviewed_metadata_verifier_combinations_keep_backend_ci(
+    reviewed: list[str],
+) -> None:
+    paths = [
+        *reviewed,
+        "backend/src/game_market_intel/storage/postgresql/research_cost.py",
+        "backend/tests/unit/test_research_cost_luna.py",
+        "README.md",
+        "docs/architecture.md",
+    ]
+    expected = {"mode": "business", "frontend": "none", "extension": "false"}
+    assert classify(reviewed) == classify(paths) == expected
+    assert check_steps(results(paths), "success") == [
+        "checkout",
+        "scope",
+        *BACKEND_STEPS,
+    ]
+
+
+def test_historical_g18m1_manifest_uses_new_backend_scope() -> None:
+    assert len(G18M1_MATERIAL_PATHS) == len(set(G18M1_MATERIAL_PATHS)) == 10
+    assert classify(G18M1_MATERIAL_PATHS) == {
         "mode": "business",
         "frontend": "none",
         "extension": "false",
     }
-    required = check_steps(results(paths), "success")
-    assert "backend_tests" in required and "offline_cli" in required
-    assert not set(required).intersection((*FRONTEND_STEPS, *EXTENSION_STEPS))
+    assert check_steps(results(list(G18M1_MATERIAL_PATHS)), "success") == [
+        "checkout",
+        "scope",
+        *BACKEND_STEPS,
+    ]
 
 
 @pytest.mark.parametrize(
@@ -125,7 +192,27 @@ def test_internal_backend_skips_every_frontend_step(path: str) -> None:
         "backend/tests/unit/test_ci_contract.py",
         "backend/tests/conftest.py",
         "backend/pyproject.toml",
-        "backend/README.md",
+        "backend/tools/verification/research_cost_future.py",
+        "backend/tools/verification/research_cost_luna_extra.py",
+        "backend/tools/verification/research_cost_luna.py.backup",
+        "backend/tools/verification/research_cost_luna/child.py",
+        "backend/tools/verification/postgresql_foundation.py",
+        "backend/tools/unreviewed.py",
+        "backend/README.md/child.py",
+        "backend/./README.md",
+        "./backend/README.md",
+        "backend//README.md",
+        "backend/tools/verification/../research_cost_luna.py",
+        "backend/tools/verification//research_cost_luna_sdk.py",
+        "backend/tools/verification/./research_cost_luna.py",
+        "/backend/tools/verification/research_cost_luna.py",
+        "frontend/src/reportWorkflow.tsx",
+        "frontend/src/manualIntake.ts",
+        "frontend/package.json",
+        "frontend/package-lock.json",
+        "frontend/vite.config.ts",
+        "frontend/tsconfig.json",
+        "unknown.md",
         "backend/src/game_market_intel/storage/new-config.toml",
         "backend/src/game_market_intel/storage/../api/app.py",
         "backend/src/game_market_intel/storage//new.py",
@@ -139,15 +226,22 @@ def test_internal_backend_skips_every_frontend_step(path: str) -> None:
     ],
 )
 def test_shared_unknown_and_mixed_backend_keeps_frontend(path: str) -> None:
-    assert classify([path])["frontend"] == "all"
+    single_group = {
+        "frontend/src/reportWorkflow.tsx": "reports",
+        "frontend/src/manualIntake.ts": "legacy",
+    }.get(path, "all")
+    assert classify([path])["frontend"] == single_group
     mixed = ["backend/src/game_market_intel/storage/models.py", path]
+    manifest = [*G18M1_MATERIAL_PATHS, path]
     assert classify(mixed)["frontend"] == "all"
+    assert classify(manifest) == classify(mixed)
     assert "frontend_tests" in check_steps(results(mixed), "success")
+    assert "frontend_tests" in check_steps(results(manifest), "success")
 
 
 @pytest.mark.parametrize("step", [*BUSINESS_STEPS, *EXTENSION_STEPS])
 def test_backend_only_gate_validates_required_and_excluded_steps(step: str) -> None:
-    steps = results(["backend/src/game_market_intel/storage/models.py"])
+    steps = results(list(G18M1_MATERIAL_PATHS))
     expected = steps[step]["outcome"]
     steps[step] = {
         "outcome": "skipped" if expected == "success" else "success",
@@ -156,6 +250,51 @@ def test_backend_only_gate_validates_required_and_excluded_steps(step: str) -> N
     with pytest.raises(ValueError):
         check_steps(steps, "success")
     del steps[step]
+    with pytest.raises(ValueError):
+        check_steps(steps, "success")
+
+
+@pytest.mark.parametrize("step", BACKEND_STEPS)
+@pytest.mark.parametrize("field", ["outcome", "conclusion"])
+@pytest.mark.parametrize(
+    "state", ["failure", "cancelled", "skipped", "neutral", "timed_out"]
+)
+def test_reviewed_backend_requires_both_success_fields(
+    step: str, field: str, state: str
+) -> None:
+    steps = results(list(G18M1_MATERIAL_PATHS))
+    steps[step][field] = state
+    with pytest.raises(ValueError):
+        check_steps(steps, "success")
+
+
+@pytest.mark.parametrize("step", [*FRONTEND_STEPS, *EXTENSION_STEPS])
+@pytest.mark.parametrize("field", ["outcome", "conclusion"])
+@pytest.mark.parametrize("state", ["success", "failure", "cancelled"])
+def test_reviewed_backend_exclusions_require_both_skip_fields(
+    step: str, field: str, state: str
+) -> None:
+    steps = results(list(G18M1_MATERIAL_PATHS))
+    steps[step][field] = state
+    with pytest.raises(ValueError):
+        check_steps(steps, "success")
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("mode", "unexpected"),
+        ("mode", None),
+        ("frontend", "all"),
+        ("frontend", "reports"),
+        ("frontend", "unexpected"),
+        ("extension", "true"),
+        ("extension", False),
+    ],
+)
+def test_reviewed_backend_rejects_inconsistent_scope(field: str, value: object) -> None:
+    steps = results(list(G18M1_MATERIAL_PATHS))
+    steps["scope"]["outputs"][field] = value
     with pytest.raises(ValueError):
         check_steps(steps, "success")
 
@@ -200,6 +339,37 @@ def test_complete_success_docs_exception_and_cancelled_job() -> None:
 
 
 def test_workflow_and_render_have_one_matching_gate_contract() -> None:
+    assert DOCUMENT_PATHS == (
+        "AGENTS.md",
+        "PROJECT_HANDOFF.md",
+        "PROJECT_PHASE_CONTEXT.md",
+        "README.md",
+        "docs/**",
+    )
+    assert classify([*DOCUMENT_PATHS[:-1], "docs/nested/note.md"]) == {
+        "mode": "docs",
+        "frontend": "none",
+        "extension": "false",
+    }
+    assert BACKEND_STEPS == (
+        "python",
+        "node",
+        "backend_install",
+        "versions",
+        "ruff_format",
+        "ruff_check",
+        "mypy",
+        "backend_tests",
+        "offline_cli",
+    )
+    assert FRONTEND_STEPS == (
+        "build_node",
+        "frontend_install",
+        "frontend_typecheck",
+        "frontend_tests",
+        "protected_build",
+        "bundle",
+    )
     workflow = json.loads(
         (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
     )
@@ -248,6 +418,69 @@ def test_workflow_and_render_have_one_matching_gate_contract() -> None:
     assert {v["key"]: v["value"] for v in service["envVars"]}[
         "GMI_BFF_MODE"
     ] == "disabled"
+
+
+def test_shared_rename_and_deletion_survive_later_document_commit(
+    tmp_path: Path,
+) -> None:
+    def git(*args: str) -> str:
+        return subprocess.check_output(
+            [
+                "git",
+                "-c",
+                "user.name=CI Fixture",
+                "-c",
+                "user.email=ci@example.test",
+                "-c",
+                "commit.gpgsign=false",
+                *args,
+            ],
+            cwd=tmp_path,
+            text=True,
+            encoding="utf-8",
+            timeout=30,
+        ).strip()
+
+    shared = "backend/src/game_market_intel/api/shared.py"
+    removed = "frontend/src/shared contract.ts"
+    reviewed = "backend/tools/verification/research_cost_luna.py"
+    document = "docs/含 空格.md"
+    git("init", "--quiet")
+    for path in (shared, removed):
+        target = tmp_path / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text("synthetic fixture", encoding="utf-8")
+    git("add", ".")
+    git("commit", "--quiet", "-m", "base")
+    before = git("rev-parse", "HEAD")
+
+    (tmp_path / reviewed).parent.mkdir(parents=True)
+    (tmp_path / shared).rename(tmp_path / reviewed)
+    (tmp_path / removed).unlink()
+    (tmp_path / "backend/README.md").write_text("metadata", encoding="utf-8")
+    git("add", ".")
+    git("commit", "--quiet", "-m", "shared rename and deletion")
+    moved = git("rev-parse", "HEAD")
+    assert set(changed_paths(tmp_path, before, moved)) == {
+        shared,
+        removed,
+        reviewed,
+        "backend/README.md",
+    }
+
+    (tmp_path / document).parent.mkdir()
+    (tmp_path / document).write_text("documentation", encoding="utf-8")
+    git("add", ".")
+    git("commit", "--quiet", "-m", "later documentation")
+    head = git("rev-parse", "HEAD")
+    assert changed_paths(tmp_path, moved, head) == [document]
+    paths = changed_paths(tmp_path, before, head)
+    assert set(paths) == {shared, removed, reviewed, "backend/README.md", document}
+    assert classify(paths) == {
+        "mode": "business",
+        "frontend": "all",
+        "extension": "true",
+    }
 
 
 def test_complete_push_detects_prior_commit_deletion_and_rename(tmp_path: Path) -> None:
