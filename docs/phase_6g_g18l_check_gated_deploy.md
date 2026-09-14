@@ -6,6 +6,11 @@ belong in [current status](../PROJECT_HANDOFF.md) and
 [milestone history](history/milestone_history.md); the contract itself is not a
 claim that hosted CI or automatic deployment already succeeded.
 
+The subsequently approved [G18L.1](phase_6g_g18l_1_scoped_ci.md) narrows reviewed
+internal-backend frontend scheduling and assigns ordinary complete offline suites
+to CI. It supersedes the unconditional business-frontend scheduling below while
+preserving this bootstrap's actual historical runs and failures.
+
 ## Baseline, predecessor and scope
 
 Native fetch, FETCH_HEAD, origin/main, local main, direct remote main and GitHub

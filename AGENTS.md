@@ -729,11 +729,35 @@ Current phase and approval details belong in `PROJECT_HANDOFF.md`, not here.
   behavior, or runtime behavior changed. Report omitted gates as omitted, not
   passed.
 - Repository-wide strict mypy always includes both production code and tests.
-  Every runtime or test slice must run the full `src tests` scope unless the
-  approved prompt is explicitly docs-only.
+  The complete `src tests` zero-error gate is owned by the actual material CI run
+  when CI is available. Local focused typing is feedback, not that complete pass;
+  do not duplicate both complete platform targets locally by default.
 - A no-new-errors or baseline-delta result cannot replace a full zero-error pass.
   Baseline type debt is not an exemption, and focused mypy cannot substitute for
   the repository-wide gate.
+
+### Local feedback and CI acceptance ownership
+
+Before verification, record the changed owners, focused regression commands and
+any checks that CI cannot provide. For ordinary approved maintenance, local work
+owns worktree/interpreter/Setup health, formatting/linting, affected type checks
+and focused regressions. Actual material CI owns the complete offline backend,
+complete Linux/win32 typing, canonical CLI, and the applicable frontend/extension
+suite and build. Do not run those complete suites locally and then again in CI
+by default. A green older commit does not substitute for the current material CI.
+
+Keep necessary local Windows-specific runtime, task-PG/migration/permission,
+native browser/200% and other explicit acceptance outside CI. Run the affected
+platform tests; a complete local suite needs a concrete wider risk, unavailable
+CI, an explicit full-local requirement, or version/release acceptance. Linux
+win32 typing is not Windows runtime, and ordinary pytest is not task-PG.
+
+Once focused checks pass, commit/push through the approved delivery contract and
+await the real required CI. Failures still require diagnosis and a scoped fix;
+do not retry unchanged failures or relax assertions. After a fix, rerun affected
+local checks and let the corrected material CI own its complete gate. Record
+unrun local suites as NOT RERUN - CI-owned, never as local passes. Existing
+historical failures and explicit slice requirements remain unchanged.
 
 ### Frontend report and legacy test selection
 
@@ -745,6 +769,7 @@ and `npm run test:all` still run both with the existing runner defaults.
 - Report-only leaf changes: run focused regressions and `npm run test:reports`.
   This group includes default-entry/hidden-legacy and retained-draft checks,
   account/transport/report contracts and shared compatibility helpers.
+  The selected complete group runs in CI; local feedback uses affected tests.
 - Legacy-only changes: run focused regressions and `npm run test:legacy`, plus
   affected report compatibility tests. At minimum retain the default-entry and
   public-profile checks (`App.reportOnly.test.tsx`, `applicationProfile.test.ts`).
@@ -773,10 +798,15 @@ whole-push scope check. Only root AGENTS, PROJECT_HANDOFF, PROJECT_PHASE_CONTEXT
 README and `docs/**` are documentation exclusions; backend README, dependencies,
 locks, workflow and Render configuration remain business inputs. Keep these exact
 exclusions aligned with Render build filters. Documentation gate success is not
-new business acceptance. Shared, mixed and unknown scopes use frontend `test:all`;
-only the verifier's finite reviewed leaves use narrower groups, and legacy always
-adds the report-entry/profile compatibility tests. Scope exclusions and required
-step outcomes are validated explicitly; failure, cancellation or missing work
+new business acceptance. [G18L.1](docs/phase_6g_g18l_1_scoped_ci.md) adds a
+reviewed internal-backend scope that excludes all frontend installation/testing/
+build steps while retaining full backend CI. It includes Python storage, source/
+LLM/ingestion/provider internals, cost-policy leaves, revisions and owning Python
+tests; browser capsules and CI-contract tests are excluded from that allowlist.
+BFF/API, identity/session, services, public report schema/export, configuration,
+mixed and unknown scopes keep frontend `test:all`; the finite frontend leaves
+retain their narrower groups and legacy report-entry/profile compatibility.
+Scope exclusions and required step outcomes are validated explicitly; failure, cancellation or missing work
 must never qualify a business deployment. Hosted bootstrap/activation and current
 switch state are distinct facts in the phase and status records.
 
@@ -807,9 +837,10 @@ the first failure, and never retries. Accepted attempts and excluded attempts mu
 remain explicit. Any accidental provider activity is a hard stop, not a warning.
 Isolation must not remove or disable normal user-configured OpenAI product behavior.
 
-Canonical commands, subject to the Windows policy and interpreter preflight
-below. Resolve the backend from the current worktree repository root, then run
-Python gates from `backend/`:
+Canonical commands when the respective local gate is required, subject to the
+verification-owner policy and interpreter preflight below. This is not a default
+instruction to duplicate CI's complete suites. Resolve the current worktree's
+backend and run the selected Python gates from `backend/`:
 
 ```powershell
 $Repo = (Get-Location).Path
@@ -1196,8 +1227,9 @@ unconfigured. This Windows full-suite contract is testing infrastructure, not
 product runtime behavior or a guarantee for every machine or future Vitest
 version. Focused test commands remain slice-specific.
 
-For ordinary frontend runtime and test slices, one complete successful
-default-parallel Vitest full-suite run is sufficient.
+For ordinary frontend runtime and test slices, the selected complete successful
+default-parallel Vitest suite is owned by CI under the verification-owner policy.
+If a complete local run is independently required, one successful run suffices.
 
 The first canonical full-frontend Vitest invocation in a task MUST receive a
 repository-external outer waiting allowance of at least 30 minutes. The current

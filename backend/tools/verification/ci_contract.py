@@ -17,7 +17,7 @@ DOCUMENT_PATHS = (
     "README.md",
     "docs/**",
 )
-BUSINESS_STEPS = (
+BACKEND_STEPS = (
     "python",
     "node",
     "backend_install",
@@ -27,6 +27,8 @@ BUSINESS_STEPS = (
     "mypy",
     "backend_tests",
     "offline_cli",
+)
+FRONTEND_STEPS = (
     "build_node",
     "frontend_install",
     "frontend_typecheck",
@@ -34,12 +36,34 @@ BUSINESS_STEPS = (
     "protected_build",
     "bundle",
 )
+BUSINESS_STEPS = (*BACKEND_STEPS, *FRONTEND_STEPS)
 EXTENSION_STEPS = (
     "extension_install",
     "extension_typecheck",
     "extension_tests",
     "extension_build",
 )
+# Internal Python changes retain full backend CI without a frontend installation.
+# HTTP/public schemas, identity/session, services/composition, configuration and
+# unknown paths are deliberately absent. Browser capsules remain bridge contracts.
+BACKEND_INTERNAL_PREFIXES = (
+    "backend/src/game_market_intel/storage/",
+    "backend/src/game_market_intel/sources/",
+    "backend/src/game_market_intel/llm/",
+    "backend/src/game_market_intel/ingestion/",
+    "backend/src/game_market_intel/research_reports/providers/",
+    "backend/alembic/versions/",
+    "backend/tests/unit/",
+    "backend/tests/integration/",
+)
+BACKEND_INTERNAL_LEAVES = {
+    "backend/src/game_market_intel/research_reports/cost_policy.py",
+    "backend/src/game_market_intel/research_reports/cost_provider.py",
+}
+BACKEND_SHARED_PATHS = {
+    "backend/src/game_market_intel/sources/steam_store_browser_capsule.py",
+    "backend/tests/unit/test_ci_contract.py",
+}
 # Only these reviewed leaf families receive narrower frontend scheduling.
 # Shared session/transport, configuration, mixed and unknown changes use all.
 REPORT_LEAVES = {
@@ -58,13 +82,26 @@ def is_document(path: str) -> bool:
     return path in DOCUMENT_PATHS[:-1] or path.startswith("docs/")
 
 
+def is_backend_internal(path: str) -> bool:
+    """Allow only reviewed internal Python owners and canonical Git paths."""
+    if "\\" in path or any(part in {"", ".", ".."} for part in path.split("/")):
+        return False
+    if path in BACKEND_SHARED_PATHS:
+        return False
+    return path in BACKEND_INTERNAL_LEAVES or (
+        path.endswith(".py") and path.startswith(BACKEND_INTERNAL_PREFIXES)
+    )
+
+
 def classify(paths: Sequence[str] | None) -> dict[str, str]:
     """Unknown/empty scopes fail safe to the complete baseline, never docs."""
     business = [path for path in paths or () if not is_document(path)]
     if paths and not business:
         return {"mode": "docs", "frontend": "none", "extension": "false"}
     frontend = "all"
-    if business and all(path in REPORT_LEAVES for path in business):
+    if business and all(is_backend_internal(path) for path in business):
+        frontend = "none"
+    elif business and all(path in REPORT_LEAVES for path in business):
         frontend = "reports"
     elif business and all(path in LEGACY_LEAVES for path in business):
         frontend = "legacy"
@@ -123,11 +160,16 @@ def check_steps(steps: Mapping[str, object], job_status: str) -> list[str]:
         excluded = [*BUSINESS_STEPS, *EXTENSION_STEPS]
     elif (
         mode == "business"
-        and frontend in {"all", "reports", "legacy"}
+        and frontend in {"none", "all", "reports", "legacy"}
         and extension in {"true", "false"}
+        and (frontend != "none" or extension == "false")
     ):
-        required = ["checkout", "scope", *BUSINESS_STEPS]
+        required = ["checkout", "scope", *BACKEND_STEPS]
         excluded = []
+        if frontend == "none":
+            excluded.extend(FRONTEND_STEPS)
+        else:
+            required.extend(FRONTEND_STEPS)
         if extension == "true":
             required.extend(EXTENSION_STEPS)
         else:

@@ -196,7 +196,11 @@ memory and report data-handling acceptance remain outstanding.
 The guide owns setup, shutdown, data handling and cost boundaries. Local default
 and legacy entries do not reproduce this protected hosted composition. Verify
 changes with the applicable local gates. [G18L](../docs/phase_6g_g18l_check_gated_deploy.md)
-adds GitHub offline checks and the native Render checksPass activation contract;
+adds GitHub offline checks and the native Render checksPass activation contract.
+[G18L.1](../docs/phase_6g_g18l_1_scoped_ci.md) assigns complete ordinary offline
+suites to CI and focused feedback to local verification. Reviewed internal Python
+changes skip frontend installation/tests/build; BFF/public/shared/unknown changes
+retain their frontend gates. Explicit Windows/PG/browser acceptance stays separate.
 [current status](../PROJECT_HANDOFF.md) records the actual checked/deployed SHA
 and live switch. Keep Blueprint Auto Sync off: syncing the initial disabled BFF
 configuration would replace the separately accepted hosted configuration.

@@ -15,6 +15,7 @@ from tools.verification.ci_contract import (
     BUSINESS_STEPS,
     DOCUMENT_PATHS,
     EXTENSION_STEPS,
+    FRONTEND_STEPS,
     changed_paths,
     check_steps,
     classify,
@@ -58,6 +59,7 @@ def test_narrow_frontend_groups_and_unknown_fallback() -> None:
         ]
         == "all"
     )
+    assert classify(["backend/src/changed.py"])["frontend"] == "all"
     assert classify(["backend/src/changed.py"])["extension"] == "false"
     assert classify(["webextension/src/popup.ts"])["extension"] == "true"
     assert classify([".github/workflows/ci.yml"])["extension"] == "true"
@@ -71,11 +73,98 @@ def results(paths: list[str] | None = None) -> dict[str, Any]:
     }
     steps["scope"].update(outputs=scope)
     for name in (*BUSINESS_STEPS, *EXTENSION_STEPS):
-        if scope["mode"] == "docs" or (
-            name in EXTENSION_STEPS and scope["extension"] == "false"
+        if (
+            scope["mode"] == "docs"
+            or (name in EXTENSION_STEPS and scope["extension"] == "false")
+            or (name in FRONTEND_STEPS and scope["frontend"] == "none")
         ):
             steps[name] = {"outcome": "skipped", "conclusion": "skipped"}
     return steps
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "backend/src/game_market_intel/storage/postgresql/unit_of_work.py",
+        "backend/src/game_market_intel/sources/steam_store_transport.py",
+        "backend/src/game_market_intel/llm/openai_provider.py",
+        "backend/src/game_market_intel/ingestion/normalize.py",
+        "backend/src/game_market_intel/research_reports/providers/openai_provider.py",
+        "backend/src/game_market_intel/research_reports/cost_policy.py",
+        "backend/src/game_market_intel/research_reports/cost_provider.py",
+        "backend/alembic/versions/g18m0014_add_durable_research_cost.py",
+        "backend/tests/unit/test_research_cost_policy.py",
+        "backend/tests/integration/test_bff_research_cost_api.py",
+    ],
+)
+def test_internal_backend_skips_every_frontend_step(path: str) -> None:
+    paths = [path, "docs/status.md"]
+    assert classify(paths) == {
+        "mode": "business",
+        "frontend": "none",
+        "extension": "false",
+    }
+    required = check_steps(results(paths), "success")
+    assert "backend_tests" in required and "offline_cli" in required
+    assert not set(required).intersection((*FRONTEND_STEPS, *EXTENSION_STEPS))
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "backend/src/game_market_intel/api/bff_direct_research_http.py",
+        "backend/src/game_market_intel/api/bff_application_config.py",
+        "backend/src/game_market_intel/api/web_bundle.py",
+        "backend/src/game_market_intel/authentication/models.py",
+        "backend/src/game_market_intel/identity/models.py",
+        "backend/src/game_market_intel/services/research_reports.py",
+        "backend/src/game_market_intel/research_reports/models.py",
+        "backend/src/game_market_intel/research_reports/export.py",
+        "backend/src/game_market_intel/sources/steam_store_browser_capsule.py",
+        "backend/tools/verification/ci_contract.py",
+        "backend/tests/unit/test_ci_contract.py",
+        "backend/tests/conftest.py",
+        "backend/pyproject.toml",
+        "backend/README.md",
+        "backend/src/game_market_intel/storage/new-config.toml",
+        "backend/src/game_market_intel/storage/../api/app.py",
+        "backend/src/game_market_intel/storage//new.py",
+        "backend/src/game_market_intel/storage/.hidden/../../app.py",
+        r"backend\src\game_market_intel\storage\new.py",
+        "backend/src/new-owner.py",
+        ".github/workflows/ci.yml",
+        "render.yaml",
+        "frontend/src/bffWire.ts",
+        "webextension/src/bridge.ts",
+    ],
+)
+def test_shared_unknown_and_mixed_backend_keeps_frontend(path: str) -> None:
+    assert classify([path])["frontend"] == "all"
+    mixed = ["backend/src/game_market_intel/storage/models.py", path]
+    assert classify(mixed)["frontend"] == "all"
+    assert "frontend_tests" in check_steps(results(mixed), "success")
+
+
+@pytest.mark.parametrize("step", [*BUSINESS_STEPS, *EXTENSION_STEPS])
+def test_backend_only_gate_validates_required_and_excluded_steps(step: str) -> None:
+    steps = results(["backend/src/game_market_intel/storage/models.py"])
+    expected = steps[step]["outcome"]
+    steps[step] = {
+        "outcome": "skipped" if expected == "success" else "success",
+        "conclusion": "skipped" if expected == "success" else "success",
+    }
+    with pytest.raises(ValueError):
+        check_steps(steps, "success")
+    del steps[step]
+    with pytest.raises(ValueError):
+        check_steps(steps, "success")
+
+
+def test_none_frontend_cannot_omit_extension_node_dependency() -> None:
+    steps = results(["backend/src/game_market_intel/storage/models.py"])
+    steps["scope"]["outputs"]["extension"] = "true"
+    with pytest.raises(ValueError):
+        check_steps(steps, "success")
 
 
 @pytest.mark.parametrize(
@@ -135,6 +224,18 @@ def test_workflow_and_render_have_one_matching_gate_contract() -> None:
     for step in steps:
         assert "continue-on-error" not in step
         assert "|| true" not in step.get("run", "")
+        if step["id"] in FRONTEND_STEPS:
+            assert step["if"] == (
+                "${{ steps.scope.outputs.mode == 'business' "
+                "&& steps.scope.outputs.frontend != 'none' }}"
+            )
+        elif step["id"] in BUSINESS_STEPS:
+            assert step["if"] == "${{ steps.scope.outputs.mode == 'business' }}"
+        elif step["id"] in EXTENSION_STEPS:
+            assert step["if"] == (
+                "${{ steps.scope.outputs.mode == 'business' "
+                "&& steps.scope.outputs.extension == 'true' }}"
+            )
         if "uses" in step:
             assert re.fullmatch(
                 r"actions/(checkout|setup-python|setup-node)@[0-9a-f]{40}", step["uses"]

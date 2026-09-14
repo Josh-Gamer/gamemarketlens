@@ -118,7 +118,7 @@
         {
           "name": "Set up Node 24.14.1 for frontend and extension",
           "id": "build_node",
-          "if": "${{ steps.scope.outputs.mode == 'business' }}",
+          "if": "${{ steps.scope.outputs.mode == 'business' && steps.scope.outputs.frontend != 'none' }}",
           "uses": "actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38",
           "with": {
             "node-version": "24.14.1",
@@ -128,21 +128,21 @@
         {
           "name": "Install locked frontend dependencies with Node 24",
           "id": "frontend_install",
-          "if": "${{ steps.scope.outputs.mode == 'business' }}",
+          "if": "${{ steps.scope.outputs.mode == 'business' && steps.scope.outputs.frontend != 'none' }}",
           "working-directory": "frontend",
           "run": "npm ci --include=dev"
         },
         {
           "name": "Frontend typecheck",
           "id": "frontend_typecheck",
-          "if": "${{ steps.scope.outputs.mode == 'business' }}",
+          "if": "${{ steps.scope.outputs.mode == 'business' && steps.scope.outputs.frontend != 'none' }}",
           "working-directory": "frontend",
           "run": "npm run typecheck"
         },
         {
           "name": "Frontend selected offline suites",
           "id": "frontend_tests",
-          "if": "${{ steps.scope.outputs.mode == 'business' }}",
+          "if": "${{ steps.scope.outputs.mode == 'business' && steps.scope.outputs.frontend != 'none' }}",
           "working-directory": "frontend",
           "run": "case \"$FRONTEND_SUITE\" in\n  reports) npm run test:reports ;;\n  legacy)\n    npm run test:legacy\n    npm exec -- vitest run --project reports src/App.reportOnly.test.tsx src/applicationProfile.test.ts\n    ;;\n  all) npm run test:all ;;\n  *) exit 1 ;;\nesac",
           "env": {
@@ -152,7 +152,7 @@
         {
           "name": "Build protected same-origin frontend",
           "id": "protected_build",
-          "if": "${{ steps.scope.outputs.mode == 'business' }}",
+          "if": "${{ steps.scope.outputs.mode == 'business' && steps.scope.outputs.frontend != 'none' }}",
           "working-directory": "frontend",
           "run": "npm run build",
           "env": {
@@ -163,7 +163,7 @@
         {
           "name": "Validate protected bundle with production loader",
           "id": "bundle",
-          "if": "${{ steps.scope.outputs.mode == 'business' }}",
+          "if": "${{ steps.scope.outputs.mode == 'business' && steps.scope.outputs.frontend != 'none' }}",
           "working-directory": "backend",
           "run": "\"${{ steps.python.outputs.python-path }}\" - <<'PY'\nimport json\nfrom pathlib import Path\nfrom game_market_intel.api.web_bundle import load_protected_bundle\nbundle = load_protected_bundle(Path(\"../frontend/dist\").resolve())\nprint(json.dumps({name: {\"bytes\": len(item.content), \"sha256\": item.sha256} for name, item in bundle.items()}, sort_keys=True))\nPY"
         },
