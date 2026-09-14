@@ -87,7 +87,8 @@ class ResearchCostAdmission:
         try:
             with self._uow_factory(owner) as uow:
                 policy = uow.research_cost.policy()
-                if model != policy.model:
+                policy.check_execution()
+                if policy.model != model:
                     raise ResearchCostUnavailable()
                 result = uow.research_cost.command(operation, "reserve", policy=policy)
                 if result != {
@@ -124,6 +125,7 @@ class ResearchCostAdmission:
 
     def dispatch(self, operation: ResearchCostOperation, stage: CostStage) -> None:
         try:
+            operation.policy.check_execution()
             self._command(operation, "dispatch", "authorized", stage=stage)
         except Exception:
             raise ResearchCostUncertain() from None

@@ -79,9 +79,11 @@ evidence, then reopen, download, delete or regenerate the exact saved scope.
   connects protected research to atomic PostgreSQL global/owner reservations,
   one-use model-stage permits and conservative settlement. The application accepts
   the exact old catalog with research closed and the exact new `g18m0014` catalog.
-  Local/offline/legacy use and report/export schemas are unchanged. Production
-  policy, real budgets, Neon migration and research activation require separate
-  approval; the existing Render launcher still returns its fixed research 503.
+  [G18M.1](docs/phase_6g_g18m_1_luna_cost.md) restricts new protected paid execution
+  to the user-selected `gpt-5.6-luna`, with reasoning/cache-write settlement and
+  conservative long-context reservations. Local/offline/legacy use and report
+  schemas remain unchanged. Real budgets, eligible users, Neon migration and
+  activation require separate approval; Render retains its fixed research 503.
 - **Later public/commercial work:** Model H public registration, custom mail,
   full lifecycle/operator automation, advanced recovery/HA and commercial gates
   require fresh scope and acceptance. OpenCritic, IsThereAnyDeal and Gamalytic

@@ -8,6 +8,16 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 MAX_MONEY = 9_000_000_000_000_000
+LUNA_MODEL = "gpt-5.6-luna"
+LUNA_CONTEXT = 1_050_000
+LUNA_MAX_INPUT = 922_000
+LUNA_MAX_OUTPUT = 128_000
+LUNA_LONG_CONTEXT_THRESHOLD = 272_000
+LUNA_PRICING = "openai-direct-luna-standard-2026-09-14"
+# Integer usd_nano/token: USD per million tokens multiplied by 1,000.
+# ordinary input, cache read, cache write, entire output (including reasoning).
+LUNA_SHORT_RATES = (200, 20, 250, 1200)
+LUNA_LONG_RATES = (400, 40, 500, 1800)
 STAGES = ("extraction", "synthesis")
 type CostStage = Literal["extraction", "synthesis"]
 
@@ -42,7 +52,11 @@ class ResearchCostPolicy(BaseModel):
     unit: Literal["usd_nano"]
     synthetic: bool
     bound_method: Literal["responses-full-context-v1"]
-    input_ceiling: int = Field(gt=0, le=1_047_576)
+    # Old JSON omits this field; keep frozen receipts byte/shape compatible.
+    settlement: Literal["openai-direct-luna-standard-2026-09-14"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    input_ceiling: int = Field(gt=0, le=LUNA_CONTEXT)
     extraction_output: int = Field(ge=16, le=32_768)
     synthesis_output: int = Field(ge=16, le=32_768)
     request_bytes: int = Field(ge=1024, le=4_194_304)
@@ -62,13 +76,31 @@ class ResearchCostPolicy(BaseModel):
         ) or (
             self.model == "gpt-4.1-mini-2025-04-14" and self.input_ceiling == 1_047_576
         )
+        if self.model == LUNA_MODEL:
+            supported = (
+                self.settlement == LUNA_PRICING
+                and self.input_ceiling == LUNA_CONTEXT
+                and (self.input_rate, self.cached_input_rate, self.output_rate)
+                == (500, 40, 1800)
+            )
+        elif self.settlement is not None:
+            supported = False
         if not supported or self.cached_input_rate > self.input_rate:
             raise ValueError("Unsupported cost policy.")
-        if sum(self.reserve(stage) for stage in STAGES) > MAX_MONEY:
+        total_reserve = sum(self.reserve(stage) for stage in STAGES)
+        if total_reserve > MAX_MONEY:
             raise ValueError("Cost policy exceeds the accounting range.")
         return self
 
+    def check_execution(self) -> None:
+        """Old policies remain readable for settlement/close, never new work."""
+        if self.model != LUNA_MODEL and not (
+            self.synthetic and self.model == "synthetic-model"
+        ):
+            raise ResearchCostUnavailable()
+
     def output_limit(self, stage: str) -> int:
+        """Application stage cap, independently smaller than model capacity."""
         if stage not in STAGES:
             raise ResearchCostUnavailable()
         return (
@@ -76,12 +108,25 @@ class ResearchCostPolicy(BaseModel):
         )
 
     def reserve(self, stage: str) -> int:
+        """Luna input/output rates are reservation maxima, not settlement rates.
+
+        Match the unchanged SQL formula. Full capacity times the long-context
+        cache-write rate bounds every accepted input mix; long output includes
+        reasoning. Actual billing uses the named settlement schedule instead.
+        """
         return (
             self.input_ceiling * self.input_rate
             + self.output_limit(stage) * self.output_rate
         )
 
     def check_request(self, stage: CostStage, request: dict[str, object]) -> None:
+        self.check_execution()
+        expected_reasoning = {"reasoning"} if self.model == LUNA_MODEL else set()
+        if expected_reasoning and request.get("reasoning") != {
+            "effort": "medium",
+            "mode": "standard",
+        }:
+            raise ResearchCostUnavailable()
         text_value = request.get("text")
         if not isinstance(text_value, dict) or text_value.keys() != {"format"}:
             raise ResearchCostUnavailable()
@@ -110,6 +155,7 @@ class ResearchCostPolicy(BaseModel):
                 "tools",
                 "tool_choice",
             }
+            | expected_reasoning
             or request["model"] != self.model
             or request["store"] is not False
             or request["stream"] is not False
@@ -167,8 +213,12 @@ class ResearchCostPolicy(BaseModel):
             return None
         if output_details.keys() != {"reasoning_tokens"}:
             return None
+        # Luna requires explicit cache-write usage; missing/null is unknown.
+        # Frozen legacy receipts retain their original missing-as-zero contract.
+        if self.model == LUNA_MODEL and "cache_write_tokens" not in details:
+            return None
         cached, written, reasoning = (
-            details.get("cached_tokens"),
+            details["cached_tokens"],
             details.get("cache_write_tokens", 0),
             output_details.get("reasoning_tokens"),
         )
@@ -182,15 +232,32 @@ class ResearchCostPolicy(BaseModel):
             and isinstance(outgoing, int)
             and isinstance(total, int)
         )
-        assert isinstance(cached, int)
+        assert isinstance(cached, int) and isinstance(written, int)
+        assert isinstance(reasoning, int)
         if (
             total != incoming + outgoing
             or incoming > self.input_ceiling
             or outgoing > self.output_limit(stage)
-            or cached > incoming
-            or written != 0
-            or reasoning != 0
+            or cached + written > incoming
+            or reasoning > outgoing
         ):
+            return None
+        if self.model == LUNA_MODEL:
+            if incoming > LUNA_MAX_INPUT or total > LUNA_CONTEXT:
+                return None
+            ordinary_rate, cached_rate, write_rate, output_rate = (
+                LUNA_LONG_RATES
+                if incoming > LUNA_LONG_CONTEXT_THRESHOLD
+                else LUNA_SHORT_RATES
+            )
+            return (
+                (incoming - cached - written) * ordinary_rate
+                + cached * cached_rate
+                + written * write_rate
+                + outgoing * output_rate
+            )
+        # Preserve the original settlement meaning for frozen legacy operations.
+        if written != 0 or reasoning != 0:
             return None
         return (
             (incoming - cached) * self.input_rate

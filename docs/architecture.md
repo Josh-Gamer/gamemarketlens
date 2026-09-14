@@ -31,8 +31,14 @@ Exact old-catalog compatibility keeps the shell/session available and cost execu
 closed; the complete `g18m0014` catalog uses a restricted revision reader. Three
 internal tables retain only owner/operation/policy/amount/state. No report schema,
 local/legacy dependency, real Neon migration or Render activation changes.
+[G18M.1](phase_6g_g18m_1_luna_cost.md) binds new protected paid execution to
+`gpt-5.6-luna`. Original SDK response JSON is validated before any coercion or
+structured parsing. A versioned Standard/direct-USD schedule prices reasoning,
+cache reads/writes and whole-request long context separately from the conservative
+reservation maxima used by the unchanged SQL formula. Historical policies remain
+readable for settlement and close; they cannot obtain new execution permits.
 
-Subsequent phase descriptions retain their original bounds. Commercial Model H
+The following phase descriptions retain their original bounds. Commercial Model H
 requirements are no longer universal demo prerequisites; adopted security and
 existing-data responsibilities remain.
 

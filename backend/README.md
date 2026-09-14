@@ -240,6 +240,20 @@ own checkpoints, not the new cost catalog. See [G18M](../docs/phase_6g_g18m_dura
 for observed gates, manual restore reconciliation, retained synthetic resources and
 separate R2 migration/R3 activation requirements.
 
+[G18M.1](../docs/phase_6g_g18m_1_luna_cost.md) fixes the protected paid model to
+`gpt-5.6-luna` (the existing explicit `GMI_BFF_REPORT_MODEL` must agree).
+Its versioned settlement schedule accepts reasoning and cache writes, selects
+whole-request long-context pricing and validates original SDK JSON before
+coercion. Reservation input/output fields are conservative maxima; settlement
+uses its own published rates. Existing policy JSON without the schedule retains
+its original settlement meaning but old models cannot reserve or dispatch anew.
+No policy or real allowance is provisioned by startup.
+The bounded `tools.verification.research_cost_luna --container <fresh-labelled-task>
+--output <new-external-directory>` verifier prepares only an explicitly owned,
+empty task cluster, uses its real restricted roles and no-socket SDK mock, then
+leaves research disabled and preserves unknown occupancy. Ordinary pytest guards
+remain enabled. This is separate from Neon migration and real research activation.
+
 ## Existing PostgreSQL foundation and local configuration
 
 The default local runtime still requires no PostgreSQL. Its optional backend-only

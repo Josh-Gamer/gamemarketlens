@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Protocol, cast
 
+from openai import OpenAI
 from openai import __version__ as SDK_VERSION
 from openai._base_client import SyncAPIClient
 from openai.lib._parsing._responses import parse_response, type_to_text_format_param
@@ -11,6 +12,7 @@ from openai.types.responses import Response
 from pydantic import BaseModel
 
 from game_market_intel.research_reports.cost_policy import (
+    LUNA_MODEL,
     CostStage,
     ResearchCostUnavailable,
     ResearchCostUncertain,
@@ -53,14 +55,16 @@ class CostBoundOpenAIClient:
         admission: ResearchCostAdmission,
         operation: ResearchCostOperation,
     ) -> None:
-        if SDK_VERSION != "2.54.0":
+        operation.policy.check_execution()
+        if SDK_VERSION not in ("2.54.0",):
             raise ResearchCostUnavailable()
         if not callable(getattr(client.responses, "create", None)):
             raise ResearchCostUnavailable()
         if isinstance(client, SyncAPIClient) and (
             operation.policy.synthetic
             or client.max_retries != 0
-            or client._client.follow_redirects
+            or client._client.follow_redirects is not False
+            or str(client.base_url) != "https://api.openai.com/v1/"
         ):
             raise ResearchCostUnavailable()
         self._client, self._admission, self._operation = client, admission, operation
@@ -128,16 +132,29 @@ class CostBoundOpenAIClient:
             "tools": [],
             "tool_choice": "none",
         }
+        if policy.model == LUNA_MODEL:
+            # Pin the documented defaults without disabling reasoning.
+            request["reasoning"] = {"effort": "medium", "mode": "standard"}
         policy.check_request(stage, request)
-        self._admission.dispatch(operation, stage)
+        self._admission.dispatch(self._operation, stage)
         # Dispatch commit is confirmed above; this is the only external attempt.
         try:
-            response = cast(_CreateResponses, self._client.responses).create(**request)
-            raw = (
-                response.model_dump(mode="python")
-                if isinstance(response, BaseModel)
-                else response
-            )
+            if isinstance(self._client, SyncAPIClient):
+                # SDK model construction can coerce bool/string/float counters.
+                # Validate original JSON before any SDK/Pydantic conversion.
+                wire = cast(OpenAI, self._client).responses.with_raw_response.create(
+                    **request
+                )
+                raw = wire.http_response.json()
+            else:
+                response = cast(_CreateResponses, self._client.responses).create(
+                    **request
+                )
+                raw = (
+                    response.model_dump(mode="python")
+                    if isinstance(response, BaseModel)
+                    else response
+                )
         except Exception:
             raise ResearchCostUncertain() from None
         amount = policy.usage_cost(stage, raw)
