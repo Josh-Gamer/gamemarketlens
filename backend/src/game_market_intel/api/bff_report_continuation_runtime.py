@@ -191,7 +191,7 @@ class BffReportContinuationRuntime:
         if isinstance(request, SteamBrowserResearchComposite):
             raise ContinuationUnavailable()
         prepared = await self.direct.generate(
-            _DIRECT_FAMILIES[binding.generation_operation], request
+            _DIRECT_FAMILIES[binding.generation_operation], request, owner=flow.owner
         )
         return self.prepare_child(prepared, binding)
 
@@ -228,6 +228,16 @@ class BffReportContinuationRuntime:
         submission: SteamBrowserSubmission,
         page_html: str,
     ) -> PreparedDirectReport:
+        async with self.direct.paid(flow.owner) as bounded:
+            return await self._generate_browser(bounded, flow, submission, page_html)
+
+    async def _generate_browser(
+        self,
+        direct: BffDirectResearchRuntime,
+        flow: OwnedContinuationFlow,
+        submission: SteamBrowserSubmission,
+        page_html: str,
+    ) -> PreparedDirectReport:
         self.require_available()
         coordinator = flow.handoff
         if (
@@ -237,7 +247,7 @@ class BffReportContinuationRuntime:
             or flow.capability not in ("steam_store_profile", "player_feedback")
         ):
             raise ContinuationUnavailable()
-        direct = self.direct
+        # The execution-scoped facade carries the durable model permit owner.
         settings = copy.deepcopy(direct._settings)
         warnings: tuple[ResearchWarning, ...] = ()
         descriptor: AutomaticReportRegenerationDescriptor

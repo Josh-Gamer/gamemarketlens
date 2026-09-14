@@ -293,6 +293,8 @@ def test_signup_search_real_generation_capture_history_bytes(
                 json={},
             )
             assert deleted.status_code == 200
+            assert model.costs.spent == 880 and model.costs.held == 0
+            assert len(model.costs.operations) == 1
         assert memory.lifecycle.index("research.close") < memory.lifecycle.index(
             "engines.close"
         )
@@ -339,6 +341,7 @@ def test_save_failure_truthfulness_without_retry(
                 len([c for c in memory.report_calls if c[0] == "report_publish"]) == 1
             )
             assert model.calls == ["extraction", "selection"]
+            assert model.costs.spent == 880 and model.costs.held == 0
             assert "private SQL" not in response.text
 
     asyncio.run(run())
@@ -394,6 +397,8 @@ def test_completion_reauth_rejects_without_result_or_publication(
             assert model.calls == (
                 [] if stage == "search" else ["extraction", "selection"]
             )
+            assert model.costs.spent == (0 if stage == "search" else 880)
+            assert model.costs.held == 0
 
     asyncio.run(run())
 

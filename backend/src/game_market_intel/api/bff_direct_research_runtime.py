@@ -6,7 +6,10 @@ import asyncio
 import copy
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import cast
+from functools import partial
+from types import TracebackType
+from typing import Literal, cast
+from uuid import UUID
 
 from pydantic import SecretStr
 
@@ -18,7 +21,11 @@ from game_market_intel.api.bff_direct_research_models import (
     validate_capture_budgets,
     validate_direct_result,
 )
-from game_market_intel.api.bff_http_common import BffWorkerExecutor
+from game_market_intel.api.bff_http_common import (
+    BffWorkerExecutor,
+    await_owned,
+    await_worker,
+)
 from game_market_intel.api.bff_report_history_runtime import BffReportHistoryRuntime
 from game_market_intel.api.bff_research_admission import BffResearchAdmission
 from game_market_intel.api.igdb_game_profile_report import (
@@ -40,6 +47,8 @@ from game_market_intel.api.wikidata_game_profile_report import (
 )
 from game_market_intel.config import AppSettings
 from game_market_intel.identity.game_matches import GameIdentityMatchService
+from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
+from game_market_intel.research_reports.cost_provider import CostBoundOpenAIClient
 from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
 from game_market_intel.research_reports.published_results import (
     AutomaticReportHistorySaveRequest,
@@ -87,6 +96,10 @@ from game_market_intel.services.steam_browser_handoff import (
     SteamBrowserHandoffCoordinator,
 )
 from game_market_intel.sources.steam_user_reviews import SteamUserReviewsService
+from game_market_intel.storage.postgresql.research_cost import (
+    ResearchCostAdmission,
+    ResearchCostOperation,
+)
 
 type DirectRequest = (
     SelectedIgdbResearchReportRequest
@@ -119,6 +132,7 @@ class BffDirectResearchRuntime:
     _steam: SteamStoreProductPageSource
     _reviews: SteamUserReviewsService
     _client: OpenAIClient | None
+    _cost_admission: ResearchCostAdmission | None
     _igdb_providers: ProviderFactory | None
     _wikidata_providers: ProviderFactory | None
     _combined_providers: ProviderFactory | None
@@ -151,7 +165,23 @@ class BffDirectResearchRuntime:
             self.require_available()
             object.__setattr__(self, "_closed", True)
 
+    def paid(self, owner: UUID | None) -> _PaidResearchExecution:
+        return _PaidResearchExecution(self, owner)
+
     async def generate(
+        self,
+        family: DirectFamily,
+        request: DirectRequest,
+        *,
+        owner: UUID | None = None,
+        handoff_coordinator: SteamBrowserHandoffCoordinator | None = None,
+    ) -> PreparedDirectReport:
+        async with self.paid(owner) as bounded:
+            return await bounded._generate(
+                family, request, handoff_coordinator=handoff_coordinator
+            )
+
+    async def _generate(
         self,
         family: DirectFamily,
         request: DirectRequest,
@@ -269,6 +299,81 @@ class BffDirectResearchRuntime:
         return PreparedDirectReport(public, save_request, warnings)
 
 
+class _PaidResearchExecution:
+    """Close only after the original source/worker execution has settled."""
+
+    def __init__(self, runtime: BffDirectResearchRuntime, owner: UUID | None) -> None:
+        self.runtime, self.owner = runtime, owner
+        self.operation: ResearchCostOperation | None = None
+        self.client: CostBoundOpenAIClient | None = None
+
+    async def __aenter__(self) -> BffDirectResearchRuntime:
+        runtime = self.runtime
+        runtime.require_available()
+        admission = runtime._cost_admission
+        model = runtime._settings.research_report_openai_model
+        if (
+            admission is None
+            or self.owner is None
+            or model is None
+            or runtime._client is None
+            or any(
+                factory is not None
+                for factory in (
+                    runtime._igdb_providers,
+                    runtime._wikidata_providers,
+                    runtime._combined_providers,
+                    runtime._steam_providers,
+                    runtime._feedback_providers,
+                )
+            )
+        ):
+            raise ResearchCostUnavailable()
+
+        # Retain the receipt inside the worker even if cancellation arrives while
+        # commit settles. No provider may start before this await returns.
+        def reserve() -> None:
+            assert self.owner is not None
+            self.operation = admission.reserve(self.owner, model)
+
+        try:
+            await await_worker(reserve)
+            assert self.operation is not None
+            client = CostBoundOpenAIClient(runtime._client, admission, self.operation)
+            self.client = client
+            bounded = copy.copy(runtime)
+            object.__setattr__(bounded, "_client", client)
+            return bounded
+        except BaseException:
+            await self._close()
+            raise
+
+    async def _close(self) -> None:
+        operation = self.operation
+        if operation is not None:
+            admission = self.runtime._cost_admission
+            assert admission is not None
+            await await_owned(
+                lambda: await_worker(partial(admission.close, operation)),
+                check_cancelled=False,
+            )
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_value: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> Literal[False]:
+        await self._close()
+        if (
+            exc_value is not None
+            and self.client is not None
+            and self.client.failure is not None
+        ):
+            raise self.client.failure from None
+        return False
+
+
 def build_direct_research_runtime(
     history: BffReportHistoryRuntime,
     *,
@@ -279,6 +384,7 @@ def build_direct_research_runtime(
     steam_source_service: SteamStoreProductPageSource,
     review_source_service: SteamUserReviewsService,
     monotonic_clock: Callable[[], float],
+    cost_admission: ResearchCostAdmission | None = None,
     openai_client: OpenAIClient | None = None,
     igdb_provider_factory: ProviderFactory | None = None,
     wikidata_provider_factory: ProviderFactory | None = None,
@@ -340,6 +446,7 @@ def build_direct_research_runtime(
         ("_steam", steam_source_service),
         ("_reviews", review_source_service),
         ("_client", openai_client),
+        ("_cost_admission", cost_admission),
         ("_igdb_providers", igdb_provider_factory),
         ("_wikidata_providers", wikidata_provider_factory),
         ("_combined_providers", combined_provider_factory),

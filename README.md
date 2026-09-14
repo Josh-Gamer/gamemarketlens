@@ -73,6 +73,13 @@ evidence, then reopen, download, delete or regenerate the exact saved scope.
   automatic deployment evidence are recorded in [current status](PROJECT_HANDOFF.md).
   Explicit documentation-only changes avoid heavy checks and deployment. Domains
   are deferred by the author; the onrender address remains the application URL.
+- **Durable cost control, R1:** [G18M](docs/phase_6g_g18m_durable_research_cost.md)
+  connects protected research to atomic PostgreSQL global/owner reservations,
+  one-use model-stage permits and conservative settlement. The application accepts
+  the exact old catalog with research closed and the exact new `g18m0014` catalog.
+  Local/offline/legacy use and report/export schemas are unchanged. Production
+  policy, real budgets, Neon migration and research activation require separate
+  approval; the existing Render launcher still returns its fixed research 503.
 - **Later public/commercial work:** Model H public registration, custom mail,
   full lifecycle/operator automation, advanced recovery/HA and commercial gates
   require fresh scope and acceptance. OpenCritic, IsThereAnyDeal and Gamalytic

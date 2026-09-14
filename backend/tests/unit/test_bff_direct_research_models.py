@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 from typing import TYPE_CHECKING, Any
+from uuid import UUID
 
 import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
@@ -103,7 +104,7 @@ def test_real_public_fields_and_every_capture_envelope(family: DirectFamily) -> 
                 family,
             )
             assert not isinstance(request, GameIdentityMatchResolveRequest)
-            prepared = await runtime.generate(family, request)
+            prepared = await runtime.generate(family, request, owner=UUID(int=9876))
             data = prepared.result.model_dump(mode="json")
             assert set(data) == FIELDS[family]
             validate_capture_budgets(prepared.result, prepared.warnings)

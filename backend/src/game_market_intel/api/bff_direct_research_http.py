@@ -174,6 +174,7 @@ async def _operation(
                     prepared = await runtime.generate(
                         operation,
                         cast(DirectRequest, request),
+                        owner=context.user_id,
                         handoff_coordinator=handoff,
                     )
                 except SteamStoreProductPageError as error:
@@ -232,6 +233,15 @@ async def _operation(
 
 
 def _service_failure(error: Exception) -> Response:
+    from game_market_intel.research_reports.cost_policy import (
+        ResearchCostUnavailable,
+        ResearchCostUncertain,
+    )
+
+    if isinstance(error, ResearchCostUnavailable):
+        return safe_research_error(503, "research_cost_unavailable")
+    if isinstance(error, ResearchCostUncertain):
+        return safe_research_error(503, "research_attempt_uncertain")
     if isinstance(error, ContinuationUnavailable):
         return safe_research_error(
             error.status,

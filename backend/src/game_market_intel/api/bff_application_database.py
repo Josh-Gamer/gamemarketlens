@@ -8,6 +8,11 @@ from sqlalchemy import text
 from sqlalchemy.engine import Engine
 
 from game_market_intel.storage.postgresql import POSTGRESQL_METADATA
+from game_market_intel.storage.postgresql.research_cost_catalog import (
+    COST_FUNCTIONS,
+    COST_TABLES,
+    admit_cost_catalog,
+)
 from game_market_intel.storage.postgresql.security_roles import (
     ENVIRONMENT_LOGIN_MEMBERSHIPS,
 )
@@ -207,11 +212,16 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> No
                     "'DELETE,TRUNCATE,TRIGGER') "
                     "FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n "
                     "ON n.oid=c.relnamespace WHERE n.nspname='gmi' "
-                    "AND c.relkind IN ('r','p','v','m','f') LIMIT 9"
+                    "AND c.relkind IN ('r','p','v','m','f') LIMIT 12"
                 )
             ).all()
             names = {table.name for table in POSTGRESQL_METADATA.tables.values()}
-            if len(tables) != len(names) or {row[0] for row in tables} != names:
+            observed_names = {row[0] for row in tables}
+            durable = observed_names == names | COST_TABLES
+            if durable:
+                admit_cost_catalog(connection)
+            expected_names = names | COST_TABLES if durable else names
+            if len(tables) != len(expected_names) or observed_names != expected_names:
                 raise BffDatabaseAdmissionError()
             for row in tables:
                 if tuple(row[1:5]) != ("r", True, True, "gmi_schema_owner"):
@@ -254,7 +264,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> No
                     "LEFT JOIN pg_catalog.pg_collation coll "
                     "ON coll.oid=a.attcollation "
                     "WHERE n.nspname='gmi' AND c.relkind='r' AND a.attnum>0 "
-                    "AND NOT a.attisdropped LIMIT 108"
+                    "AND NOT a.attisdropped LIMIT 148"
                 )
             ).all()
             required_columns = {
@@ -271,8 +281,9 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> No
                 for table in POSTGRESQL_METADATA.tables.values()
                 for column in table.columns
             }
-            if {tuple(row) for row in columns} != required_columns or len(
-                columns
+            old_columns = [row for row in columns if row[0] not in COST_TABLES]
+            if {tuple(row) for row in old_columns} != required_columns or len(
+                old_columns
             ) != len(required_columns):
                 raise BffDatabaseAdmissionError()
             functions = connection.execute(
@@ -285,13 +296,14 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> No
                     "pg_catalog.pg_get_function_result(p.oid) "
                     "FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n "
                     "ON n.oid=p.pronamespace "
-                    "WHERE n.nspname='gmi' LIMIT 15"
+                    "WHERE n.nspname='gmi' LIMIT 18"
                 ),
                 {"role": expected.target},
             ).all()
+            expected_functions = _FUNCTIONS | COST_FUNCTIONS if durable else _FUNCTIONS
             if (
-                len(functions) != len(_FUNCTIONS)
-                or {row[0] for row in functions} != _FUNCTIONS
+                len(functions) != len(expected_functions)
+                or {row[0] for row in functions} != expected_functions
             ):
                 raise BffDatabaseAdmissionError()
             allowed = (
@@ -311,6 +323,9 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> No
                 argument_types,
                 result_type,
             ) in functions:
+                if name in COST_FUNCTIONS:
+                    # Its complete definition and ACL already matched above.
+                    continue
                 function_owner = (
                     "gmi_preauth_function_owner"
                     if name in _PREAUTH_FUNCTIONS

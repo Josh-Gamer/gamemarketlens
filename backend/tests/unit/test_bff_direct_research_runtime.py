@@ -9,6 +9,7 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 from threading import get_ident
 from typing import TYPE_CHECKING, Any, cast
+from uuid import UUID
 
 import pytest
 from pydantic import BaseModel
@@ -55,9 +56,11 @@ from game_market_intel.sources.wikidata_game_profile import (
 if TYPE_CHECKING:
     from test_bff_auth_api import ProtocolTransport
     from test_bff_report_history_api import ReportMemory
+    from test_research_cost_support import SyntheticCostAdmission
 else:
     from tests.integration.test_bff_auth_api import ProtocolTransport
     from tests.integration.test_bff_report_history_api import ReportMemory
+    from tests.unit.test_research_cost_support import SyntheticCostAdmission
 
 NOW = datetime(2026, 9, 11, tzinfo=UTC)
 TITLE = "Synthetic Quest"
@@ -335,6 +338,59 @@ class SyntheticModel:
         self.calls: list[str] = []
         self.threads: list[int] = []
         self.on_call: Callable[[], None] = lambda: None
+        self.costs = SyntheticCostAdmission()
+        self.requests: list[dict[str, Any]] = []
+
+    def create(self, **request: Any) -> dict[str, Any]:
+        from game_market_intel.research_reports.providers import (
+            openai_provider as schemas,
+        )
+
+        self.requests.append(request)
+        name = request["text"]["format"]["name"]
+        schema = getattr(schemas, name)
+        stage = "synthesis" if name == "ReportFactSelectionPlan" else "extraction"
+        assert request["max_output_tokens"] == self.costs.policy.output_limit(stage)
+        parsed = self.parse(
+            model=request["model"],
+            instructions=request["instructions"],
+            input=request["input"],
+            text_format=schema,
+            store=request["store"],
+        )
+        return {
+            "id": "resp_synthetic",
+            "created_at": 0,
+            "object": "response",
+            "model": request["model"],
+            "status": "completed",
+            "service_tier": "default",
+            "parallel_tool_calls": False,
+            "tools": [],
+            "tool_choice": "none",
+            "output": [
+                {
+                    "id": "msg_synthetic",
+                    "type": "message",
+                    "role": "assistant",
+                    "status": "completed",
+                    "content": [
+                        {
+                            "type": "output_text",
+                            "text": parsed.output_parsed.model_dump_json(),
+                            "annotations": [],
+                        }
+                    ],
+                }
+            ],
+            "usage": {
+                "input_tokens": 100,
+                "output_tokens": 20,
+                "total_tokens": 120,
+                "input_tokens_details": {"cached_tokens": 0, "cache_write_tokens": 0},
+                "output_tokens_details": {"reasoning_tokens": 0},
+            },
+        }
 
     def parse(
         self,
@@ -410,6 +466,7 @@ def research_dependencies(
         steam_source_service=SteamSource(sources),
         review_source_service=SteamUserReviewsService(sources, utc_clock=lambda: NOW),
         monotonic_clock=lambda: 100.0,
+        cost_admission=model.costs,
         openai_client=model,
     )
 
@@ -513,7 +570,7 @@ def test_partial_coverage_and_review_strata(
                 family,
             )
             assert not isinstance(request, GameIdentityMatchResolveRequest)
-            prepared = await runtime.generate(family, request)
+            prepared = await runtime.generate(family, request, owner=UUID(int=9876))
             exported = prepared.result.model_dump(mode="json")["json_export"]
             report = exported["report"] if family == "combined" else exported
             assert len(report["source_records"]) == source_count
@@ -591,7 +648,7 @@ def test_real_services_core_projection_and_preparation(family: DirectFamily) -> 
                 json.dumps(selected_request(family)).encode(), family
             )
             assert not isinstance(selected, GameIdentityMatchResolveRequest)
-            result = await runtime.generate(family, selected)
+            result = await runtime.generate(family, selected, owner=UUID(int=9876))
             assert result.save_request.lineage.refinement_kind == "initial"
             assert result.save_request.lineage.parent_report_id is None
             assert model.calls == ["extraction", "selection"]

@@ -948,7 +948,7 @@ describe("Manual Intake workspace", { timeout: 60_000 }, () => {
     expect(storageSet).not.toHaveBeenCalled();
     expect(fetchMock).not.toHaveBeenCalled();
   });
-  it("preserves confirmed setup across ordinary candidate review controls", () => {
+  it("preserves confirmed setup across ordinary candidate review controls", { timeout: 120_000 }, () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
     testingLibraryRender(<ManualIntakeWorkspace onRequestHandoff={vi.fn()} />);

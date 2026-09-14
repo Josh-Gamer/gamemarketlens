@@ -302,6 +302,8 @@ type ResearchErrorCode = Literal[
     "report_result_unavailable",
     "report_publication_response_unavailable",
     "continuation_unavailable",
+    "research_cost_unavailable",
+    "research_attempt_uncertain",
 ]
 _ERROR_MESSAGES: dict[ResearchErrorCode, str] = {
     "invalid_request": ("The research request is invalid."),
@@ -309,6 +311,13 @@ _ERROR_MESSAGES: dict[ResearchErrorCode, str] = {
     "forbidden": "The research request was not authorized.",
     "authentication_required": "An active application session is required.",
     "service_unavailable": "The research service is unavailable.",
+    "research_cost_unavailable": (
+        "Research cannot start because its allowance or cost service is unavailable."
+    ),
+    "research_attempt_uncertain": (
+        "The research attempt started, but its result or cost is uncertain. "
+        "A new attempt may incur additional cost."
+    ),
     "research_rate_limited": "The local research admission limit was reached.",
     "source_age_gate_required": (
         "Steam requires an age-gate action. This authenticated "

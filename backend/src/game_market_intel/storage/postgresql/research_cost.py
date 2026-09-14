@@ -1,0 +1,180 @@
+"""Short owner-bound UoW commands; never hold a transaction across provider IO."""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Callable
+from dataclasses import dataclass
+from typing import Any, Literal, Protocol
+from uuid import UUID, uuid4
+
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+from game_market_intel.research_reports.cost_policy import (
+    CostStage,
+    ResearchCostPolicy,
+    ResearchCostUnavailable,
+    ResearchCostUncertain,
+)
+
+
+class CostUnitOfWork(Protocol):
+    @property
+    def research_cost(self) -> PostgresqlResearchCostRepository: ...
+    def __enter__(self) -> CostUnitOfWork: ...
+    def __exit__(self, *args: Any) -> Literal[False]: ...
+    def commit(self) -> None: ...
+
+
+class PostgresqlResearchCostRepository:
+    def __init__(
+        self, session: Session, owner: UUID, assert_active: Callable[[], None]
+    ) -> None:
+        self._session, self._owner, self._assert_active = session, owner, assert_active
+
+    def policy(self) -> ResearchCostPolicy:
+        self._assert_active()
+        value = self._session.execute(
+            text("SELECT policy FROM gmi.research_cost_control")
+        ).scalar_one()
+        return ResearchCostPolicy.model_validate(value)
+
+    def command(
+        self,
+        operation: UUID,
+        action: str,
+        *,
+        policy: ResearchCostPolicy | None = None,
+        stage: CostStage | None = None,
+        amount: int | None = None,
+    ) -> dict[str, Any]:
+        self._assert_active()
+        value = self._session.execute(
+            text(
+                "SELECT gmi.research_cost_command(:owner,:operation,:action,"
+                ":stage,CAST(:policy AS jsonb),:amount)"
+            ),
+            {
+                "owner": self._owner,
+                "operation": operation,
+                "action": action,
+                "stage": stage,
+                "policy": policy.model_dump_json() if policy is not None else None,
+                "amount": amount,
+            },
+        ).scalar_one()
+        if type(value) is not dict:
+            raise ResearchCostUnavailable()
+        return value
+
+
+@dataclass(frozen=True, repr=False)
+class ResearchCostOperation:
+    operation_id: UUID
+    owner: UUID
+    policy: ResearchCostPolicy
+
+
+class ResearchCostAdmission:
+    def __init__(self, uow_factory: Callable[[UUID], CostUnitOfWork]) -> None:
+        self._uow_factory = uow_factory
+
+    def reserve(self, owner: UUID, model: str) -> ResearchCostOperation:
+        if type(owner) is not UUID or type(model) is not str:
+            raise ResearchCostUnavailable()
+        operation = uuid4()
+        try:
+            with self._uow_factory(owner) as uow:
+                policy = uow.research_cost.policy()
+                if model != policy.model:
+                    raise ResearchCostUnavailable()
+                result = uow.research_cost.command(operation, "reserve", policy=policy)
+                if result != {
+                    "outcome": "reserved",
+                    "policy": policy.model_dump(mode="json"),
+                }:
+                    raise ResearchCostUnavailable()
+                uow.commit()
+        except Exception:
+            # Commit/close uncertainty must never yield an executable operation.
+            raise ResearchCostUnavailable() from None
+        return ResearchCostOperation(operation, owner, policy)
+
+    def _command(
+        self,
+        operation: ResearchCostOperation,
+        action: str,
+        expected: str,
+        *,
+        stage: CostStage | None = None,
+        amount: int | None = None,
+    ) -> None:
+        with self._uow_factory(operation.owner) as uow:
+            result = uow.research_cost.command(
+                operation.operation_id,
+                action,
+                policy=operation.policy,
+                stage=stage,
+                amount=amount,
+            )
+            if result != {"outcome": expected}:
+                raise ResearchCostUnavailable()
+            uow.commit()
+
+    def dispatch(self, operation: ResearchCostOperation, stage: CostStage) -> None:
+        try:
+            self._command(operation, "dispatch", "authorized", stage=stage)
+        except Exception:
+            raise ResearchCostUncertain() from None
+
+    def settle(
+        self, operation: ResearchCostOperation, stage: CostStage, amount: int
+    ) -> None:
+        try:
+            self._command(operation, "settle", "settled", stage=stage, amount=amount)
+        except Exception:
+            raise ResearchCostUncertain() from None
+
+    def close(self, operation: ResearchCostOperation) -> None:
+        try:
+            self._command(operation, "close", "closed")
+        except Exception:
+            raise ResearchCostUncertain() from None
+
+
+def configure_synthetic_cost(
+    session: Session,
+    policy: ResearchCostPolicy,
+    *,
+    limit: int,
+    concurrent: int,
+    enabled: bool,
+    owner: UUID | None = None,
+    owner_limit: int = 0,
+    owner_concurrent: int = 1,
+    eligible: bool = False,
+) -> None:
+    """Task-PG helper only. Operator role owns configuration, never runtime.
+
+    No URL/env loader, Web endpoint, first-user provisioning or implicit commit.
+    Production activation needs a separately approved operator procedure.
+    """
+    if not policy.synthetic:
+        raise ResearchCostUnavailable()
+    session.execute(
+        text(
+            "SELECT gmi.configure_research_cost(CAST(:policy AS jsonb),:limit,"
+            ":concurrent,:enabled,:owner,:owner_limit,:owner_concurrent,:eligible)"
+        ),
+        {
+            "policy": json.dumps(policy.model_dump(mode="json")),
+            "limit": limit,
+            "concurrent": concurrent,
+            "enabled": enabled,
+            "owner": owner,
+            "owner_limit": owner_limit,
+            "owner_concurrent": owner_concurrent,
+            "eligible": eligible,
+        },
+    )

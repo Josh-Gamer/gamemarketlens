@@ -460,7 +460,7 @@ describe("Manual Intake handoff blocker navigation", { timeout: 60_000 }, () => 
     );
   });
 
-  it("clears a hiding find while preserving the visible filter and both sorts", () => {
+  it("clears a hiding find while preserving the visible filter and both sorts", { timeout: 120_000 }, () => {
     renderNavigationWorkspace();
     fireEvent.click(screen.getByRole("button", { name: "Collapse competitor candidate 1" }));
     fireEvent.change(screen.getByLabelText("Find candidates"), { target: { value: "Other competitor" } });

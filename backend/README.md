@@ -207,6 +207,35 @@ public provider registration remains disabled. The generic BFF/Web factories
 retain their default navigation. No new environment setting is required, and
 first binding, callback validation, C1 and session ownership remain unchanged.
 
+## G18M durable research cost admission and settlement
+
+Protected direct generation, regeneration and browser submit share the existing
+execution owner with an explicit PostgreSQL cost dependency. Integer `usd_nano`
+reservations atomically bind global/eligible-owner budgets and execution slots;
+one-use stage permits precede each model attempt. Verified usage settles before
+report parsing/publication. Unknown effects retain conservative occupancy, and a
+durable close fences future dispatch before releasing undisbursed stages. Report
+deletion, login, restart and TTL do not renew allowance. No Web billing endpoint,
+automatic provisioning, production migration or enabling environment flag exists.
+
+The new Alembic head is `g18m0014`, a single child of `g17aj0013`: three internal
+cost tables and three restricted functions. Application admission precisely accepts
+the old structural catalog (revision row unobservable under its existing grants,
+as explicitly approved) or the complete new catalog plus exact revision reader.
+The old schema and unconfigured new schema cannot run durable research. Render
+retains its outer fixed 503 in both cases. Do not migrate Neon as part of startup/CI.
+
+For a freshly provisioned, labelled synthetic task-PG with fresh restricted role
+state, use `python -m tools.verification.research_cost --container <task-container>
+--role-state <fresh-role-state.json> --output <new-receipt.json> --bundle <protected-dist>`
+from this worktree backend and its own interpreter. This independent verifier uses
+existing foundation primitives and no-socket fake providers; ordinary pytest keeps
+its network guards. It refuses nonempty previous cost operations. Never point it at
+Neon or a shared/user database. Earlier foundation inventories below describe their
+own checkpoints, not the new cost catalog. See [G18M](../docs/phase_6g_g18m_durable_research_cost.md)
+for observed gates, manual restore reconciliation, retained synthetic resources and
+separate R2 migration/R3 activation requirements.
+
 ## Existing PostgreSQL foundation and local configuration
 
 The default local runtime still requires no PostgreSQL. Its optional backend-only
@@ -778,8 +807,8 @@ Writes return durable results only after explicit commit and clean close.
 Commit uncertainty and post-commit close failure are separate safe errors.
 Reconciliation is read-only current evidence; absent/retired is indeterminate.
 
-The sole linear `g17aj0013` child adds one hardened owner-lock function, thirteen
-column UPDATE grants and one retirement policy. Current inventory is
+At G17AJ, the linear `g17aj0013` child added one hardened owner-lock function,
+thirteen column UPDATE grants and one retirement policy. That checkpoint inventory is
 13 revisions/8 tables/107 columns/36 indexes/32 policies/14 functions.
 The old twelve revisions, mappings, authentication and filesystem behavior remain
 unchanged. The canonical PostgreSQL verifier adds an independent service/repository
@@ -821,7 +850,7 @@ records exact budgets, status mappings, cancellation and real-PG acceptance.
 
 The current api.app:app stays at 16 operations/16 capabilities without BFF
 imports or startup DB connections; explicit local legacy stays 30/30.
-Database head/inventory remain g17aj0013 and 13/8/107/36/32/14. This component
+At the G18A checkpoint, head/inventory were g17aj0013 and 13/8/107/36/32/14. This component
 does not protect the existing report API. OIDC HTTP, account UI, full report
 owner binding, resource configuration, abuse/readiness, migration, real browser
 6b and hosted activation remain separately approved work. Never present a

@@ -1,0 +1,156 @@
+"""Explicit per-operation adapter around the existing two-stage provider owner."""
+
+from __future__ import annotations
+
+from typing import Any, Protocol, cast
+
+from openai import __version__ as SDK_VERSION
+from openai._base_client import SyncAPIClient
+from openai.lib._parsing._responses import parse_response, type_to_text_format_param
+from openai.types.responses import Response
+from pydantic import BaseModel
+
+from game_market_intel.research_reports.cost_policy import (
+    CostStage,
+    ResearchCostUnavailable,
+    ResearchCostUncertain,
+)
+from game_market_intel.research_reports.providers.openai_provider import (
+    OpenAIClient,
+    OpenAIParsedResponse,
+)
+from game_market_intel.storage.postgresql.research_cost import (
+    ResearchCostAdmission,
+    ResearchCostOperation,
+)
+
+_EXTRACTORS = frozenset(
+    {
+        "OpenAISelectedIgdbProfileFactExtractionContent",
+        "OpenAISelectedWikidataProfileFactExtractionContent",
+        "OpenAISelectedIgdbWikidataProfileFactExtractionContent",
+        "OpenAISelectedIgdbSteamStoreFactExtractionContent",
+        "OpenAISelectedPlayerFeedbackFactExtractionContent",
+    }
+)
+
+
+class _CreateResponses(Protocol):
+    def create(self, **kwargs: Any) -> object: ...
+
+
+class CostBoundOpenAIClient:
+    """One fixed extraction and synthesis permit, with no client-owned retry.
+
+    Ordinary local/offline/legacy clients still use their existing parse method.
+    Cloud uses create -> usage settlement -> the SDK's same structured parser,
+    so a schema parse error cannot erase usage that has already been received.
+    """
+
+    def __init__(
+        self,
+        client: OpenAIClient,
+        admission: ResearchCostAdmission,
+        operation: ResearchCostOperation,
+    ) -> None:
+        if SDK_VERSION != "2.54.0":
+            raise ResearchCostUnavailable()
+        if not callable(getattr(client.responses, "create", None)):
+            raise ResearchCostUnavailable()
+        if isinstance(client, SyncAPIClient) and (
+            operation.policy.synthetic
+            or client.max_retries != 0
+            or client._client.follow_redirects
+        ):
+            raise ResearchCostUnavailable()
+        self._client, self._admission, self._operation = client, admission, operation
+        self.failure: ResearchCostUnavailable | ResearchCostUncertain | None = None
+
+    @property
+    def responses(self) -> CostBoundOpenAIClient:
+        return self
+
+    def parse(
+        self,
+        *,
+        model: str,
+        instructions: str,
+        input: str,
+        text_format: type[BaseModel],
+        store: bool,
+    ) -> OpenAIParsedResponse:
+        try:
+            return self._parse(
+                model=model,
+                instructions=instructions,
+                input=input,
+                text_format=text_format,
+                store=store,
+            )
+        except (ResearchCostUnavailable, ResearchCostUncertain) as error:
+            # The report core preserves its existing provider-error contract.
+            # This server-owned receipt keeps the separate cost failure axis.
+            self.failure = error
+            raise
+
+    def _parse(
+        self,
+        *,
+        model: str,
+        instructions: str,
+        input: str,
+        text_format: type[BaseModel],
+        store: bool,
+    ) -> OpenAIParsedResponse:
+        stage: CostStage
+        name = text_format.__name__
+        if name in _EXTRACTORS:
+            stage = "extraction"
+        elif name == "ReportFactSelectionPlan":
+            stage = "synthesis"
+        else:
+            raise ResearchCostUnavailable()
+        operation = self._operation
+        policy = operation.policy
+        if store is not False or model != policy.model:
+            raise ResearchCostUnavailable()
+        request: dict[str, Any] = {
+            "model": model,
+            "instructions": instructions,
+            "input": input,
+            "text": {"format": type_to_text_format_param(text_format)},
+            "store": False,
+            "stream": False,
+            "background": False,
+            "truncation": "disabled",
+            "service_tier": "default",
+            "max_output_tokens": policy.output_limit(stage),
+            "tools": [],
+            "tool_choice": "none",
+        }
+        policy.check_request(stage, request)
+        self._admission.dispatch(operation, stage)
+        # Dispatch commit is confirmed above; this is the only external attempt.
+        try:
+            response = cast(_CreateResponses, self._client.responses).create(**request)
+            raw = (
+                response.model_dump(mode="python")
+                if isinstance(response, BaseModel)
+                else response
+            )
+        except Exception:
+            raise ResearchCostUncertain() from None
+        amount = policy.usage_cost(stage, raw)
+        if amount is None:
+            raise ResearchCostUncertain()
+        self._admission.settle(operation, stage, amount)
+        if not isinstance(raw, dict) or raw.get("status") != "completed":
+            raise ResearchCostUncertain()
+        try:
+            validated = Response.model_validate(raw)
+            parsed = parse_response(
+                text_format=text_format, input_tools=[], response=validated
+            )
+        except Exception:
+            raise ResearchCostUncertain() from None
+        return parsed

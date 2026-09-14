@@ -51,6 +51,9 @@ from game_market_intel.storage.postgresql.pre_auth_resolver import (
 from game_market_intel.storage.postgresql.report_history_repositories import (
     PostgresqlAutomaticReportRepository,
 )
+from game_market_intel.storage.postgresql.research_cost import (
+    PostgresqlResearchCostRepository,
+)
 from game_market_intel.storage.postgresql.session_families import (
     AuthenticatedPostgresqlSessionFactory,
     AuthPostgresqlSessionFactory,
@@ -205,6 +208,14 @@ class PostgresqlAuthenticatedPersistenceUnitOfWork:
             PostgresqlAuthenticatedApplicationSessionRepository | None
         ) = None
         self._automatic_reports: PostgresqlAutomaticReportRepository | None = None
+
+    @property
+    def research_cost(self) -> PostgresqlResearchCostRepository:
+        self._assert_repository_active()
+        assert self._session is not None
+        return PostgresqlResearchCostRepository(
+            self._session, self._owner_user_id, self._assert_repository_active
+        )
 
     @property
     def automatic_reports(self) -> AuthenticatedAutomaticReportRepository:

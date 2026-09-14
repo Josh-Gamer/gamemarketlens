@@ -93,6 +93,14 @@ describe("actual protected report contracts", () => {
     const guard = researchEnvelopeGuard(isSessionData);
     const age = { code: "source_age_gate_required", message: "Steam requires an age-gate action. Explicitly begin browser continuation in this application session." };
     expect(guard({ data: null, warnings: [], errors: [age] })).toBe(true);
+    for (const [code, message] of [
+      ["research_cost_unavailable", "Research cannot start because its allowance or cost service is unavailable."],
+      ["research_attempt_uncertain", "The research attempt started, but its result or cost is uncertain. A new attempt may incur additional cost."]
+    ]) {
+      expect(guard({ data: null, warnings: [], errors: [{ code, message }] })).toBe(true);
+      expect(guard({ data: null, warnings: [], errors: [{ code, message: "Automatically refunded." }] })).toBe(false);
+      expect(guard({ data: null, warnings: [], errors: [{ code, message, remaining_balance: 100 }] })).toBe(false);
+    }
     expect(guard({ data: null, warnings: [], errors: [{ ...age, continuation_token: "private" }] })).toBe(false);
     expect(guard({ data: null, warnings: [], errors: [{ ...age, message: "Untrusted server detail" }] })).toBe(false);
     expect(guard({ data: null, warnings: [], errors: [{ category: age.code, message: age.message, field: null }] })).toBe(false);

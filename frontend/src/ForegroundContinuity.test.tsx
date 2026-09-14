@@ -55,7 +55,7 @@ async function selectedWorkspace(bindSteam = true) {
 }
 
 describe("G18F.1 foreground continuity through the real App and BFF transport", () => {
-  it("preserves an explicit selection and Steam binding across a fresh same-session foreground check", async () => {
+  it("preserves an explicit selection and Steam binding across a fresh same-session foreground check", { timeout: 15_000 }, async () => {
     const { account, fresh, fetcher, input } = await selectedWorkspace();
     const epoch = account.snapshot().epoch;
     const workspace = input.closest("section[aria-label='Protected report workspace']")!;

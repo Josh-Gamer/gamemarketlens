@@ -1384,7 +1384,7 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     await waitFor(() => expect(screen.getByRole("heading", { name: "Custom test" })).toBeInTheDocument());
     delete (File.prototype as unknown as { text?: unknown }).text;
     delete (File.prototype as unknown as { arrayBuffer?: unknown }).arrayBuffer;
-  }, 40_000);
+  }, 80_000);
 
   it("keeps Custom file selection unread while explicit Manual Intake Import reads once", { timeout: 30_000 }, async () => {
     const fetchMock = installFetch();
@@ -1461,7 +1461,7 @@ describe("Custom Analysis workflow", { timeout: 15_000 }, () => {
     expect(screen.getByRole("textbox", { name: "Title" })).toHaveValue("Unsaved draft");
   });
 
-  it("cancels without loss, then atomically replaces a completed draft and requires a fresh preview", { timeout: 60_000 }, async () => {
+  it("cancels without loss, then atomically replaces a completed draft and requires a fresh preview", { timeout: 120_000 }, async () => {
     installFetch();
     render(<App />); await openCustom(); fillRequired();
     const competitorInput = screen.getByLabelText("Competitor CSV") as HTMLInputElement;

@@ -74,6 +74,7 @@ from game_market_intel.sources.wikidata_game_profile import (
 )
 from game_market_intel.storage.postgresql.configuration import parse_postgresql_url
 from game_market_intel.storage.postgresql.engine import create_postgresql_engine
+from game_market_intel.storage.postgresql.research_cost import ResearchCostAdmission
 from game_market_intel.storage.postgresql.session import (
     create_postgresql_session_factory,
 )
@@ -105,7 +106,7 @@ def _create_model_client(settings: AppSettings) -> OpenAIClient:
     if any(name in os.environ for name in ("OPENAI_CUSTOM_HEADERS", "OPENAI_LOG")):
         raise ValueError("BFF SDK ambient configuration is unsupported.")
     assert settings.openai_api_key is not None
-    http = DefaultHttpxClient(trust_env=False)
+    http = DefaultHttpxClient(trust_env=False, follow_redirects=False)
     try:
         return cast(
             OpenAIClient,
@@ -223,6 +224,7 @@ class BffApplicationResources:
         self._entered = False
         self._history: BffReportHistoryRuntime | None = None
         self._direct: BffDirectResearchRuntime | None = None
+        self._cost_admission: ResearchCostAdmission | None = None
 
     def __repr__(self) -> str:
         return "BffApplicationResources()"
@@ -265,6 +267,11 @@ class BffApplicationResources:
                 stage = "database acquisition"
             authenticated = AuthenticatedPostgresqlSessionFactory(
                 create_postgresql_session_factory(engines[0])
+            )
+            self._cost_admission = ResearchCostAdmission(
+                lambda owner: PostgresqlAuthenticatedPersistenceUnitOfWork(
+                    authenticated, owner_user_id=owner
+                )
             )
             pre_auth = PreAuthPostgresqlSessionFactory(
                 create_postgresql_session_factory(engines[1])
@@ -315,6 +322,7 @@ class BffApplicationResources:
             raise
         finally:
             self._history = None
+            self._cost_admission = None
             try:
                 await owned.close()
             except BaseException:
@@ -371,6 +379,7 @@ class BffApplicationResources:
                     reviews_transport, utc_clock=factories.utc_clock
                 ),
                 openai_client=model,
+                cost_admission=self._cost_admission,
                 monotonic_clock=factories.monotonic_clock,
             )
             owned.own(direct.aclose)

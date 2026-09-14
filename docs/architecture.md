@@ -23,6 +23,15 @@ session lifecycle/isolation and persistence through a deliberate Render restart.
 Search and all research dispatch remain closed. These observations do not accept
 hosted report generation, generation memory, full graceful shutdown, report
 recovery/deletion or commercial readiness.
+[G18M](phase_6g_g18m_durable_research_cost.md) adds explicit durable cost admission
+inside the existing protected execution owner. PostgreSQL locks global then owner
+budget rows in short transactions; each extraction/synthesis attempt consumes one
+committed stage permit. Usage settlement is independent of report publication.
+Exact old-catalog compatibility keeps the shell/session available and cost execution
+closed; the complete `g18m0014` catalog uses a restricted revision reader. Three
+internal tables retain only owner/operation/policy/amount/state. No report schema,
+local/legacy dependency, real Neon migration or Render activation changes.
+
 Subsequent phase descriptions retain their original bounds. Commercial Model H
 requirements are no longer universal demo prerequisites; adopted security and
 existing-data responsibilities remain.
@@ -3213,8 +3222,8 @@ A bounded LEFT JOIN returns one consistent read/list snapshot.
 
 The sole g17aj0013 permission migration adds lock_automatic_report_owner(uuid),
 thirteen UPDATE column grants and one active-to-retired owner policy.
-Current head is thirteen revisions, eight tables, 107 columns, 36 indexes,
-32 policies and fourteen functions. The old twelve migrations and G17AI mappings
+The G17AJ checkpoint contained thirteen revisions, eight tables, 107 columns,
+36 indexes, 32 policies and fourteen functions. The old twelve migrations and G17AI mappings
 remain unchanged. PostgreSQL enforces shape/roles/RLS; the trusted repository
 enforces bundle completeness, canonical projections, replay, retention and lineage.
 RLS does not authenticate an arbitrary caller controlling the owner GUC.
