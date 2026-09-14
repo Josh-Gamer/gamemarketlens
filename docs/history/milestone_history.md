@@ -29,6 +29,32 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G18L.2 - Backend Metadata and Internal Verifier CI Scope Correction
+
+2026-09-14. [Contract and local evidence](../phase_6g_g18l_2_backend_ci_scope.md);
+[delivery status](../../PROJECT_HANDOFF.md).
+B edbea84df0ef2929828d8f2355265c1b7fb5507a -> M
+138119b07b8d75915330de082aa0df3c563e9b39, tree
+f7acff2e984a551f188b41fcde816a8b01e9b0c0, sole parent B.
+Native/direct/GitHub main-only read-back agreed, 0/0; feature remains M.
+Six material files add three exact backend metadata/verifier leaves. Full
+backend/final gates and shared/unknown/whole-push fallback remain unchanged.
+The fixed actual G18M.1 manifest selects business/none/false deterministically;
+its historical frontend pass is retained, with no fake backend CI push.
+Local affected Ruff/typing passed; owning tests 388 passed in 3.47s. Full local
+suites: NOT RERUN - CI-owned; bounded edit/layout/array incidents are preserved.
+Actual [M CI 34833436909](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/34833436909)
+passed business/all/true: both mypy targets 394 files; backend 7418 passed / 1
+skipped; CLI seven paths; frontend 1075; extension 83; builds/loader/final gate
+passed. No business step skipped; this shared maintenance is not backend-only CI.
+Render metadata: M Live, Auto-Deploy dep-dajt2ouk1f9s73854qd0, 1m40s,
+nine events; no new application HTTP request.
+Resolve the subsequent two-file S and its lightweight/filter read-back from main.
+No new application probes, task-PG/SDK/product-browser acceptance, real database,
+model/source/login/account/mail or cloud configuration action. Research remains
+503, model remains Luna; R2 preparation is next without execution here.
+No PR, remote feature, tag or Release.
+
 ## Phase 6G-G18M.1 - GPT-5.6 Luna-Only Research Cost Compatibility Correction
 
 2026-09-14. [Runtime/price contract and preserved failures](../phase_6g_g18m_1_luna_cost.md);

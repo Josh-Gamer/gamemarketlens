@@ -10,6 +10,67 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G18L.2 - Backend Metadata and Internal Verifier CI Scope Correction
+
+2026-09-14. **Bounded CI classification correction delivered.**
+[Exact paths, preserved gates and local evidence](docs/phase_6g_g18l_2_backend_ci_scope.md).
+The three reviewed backend metadata/verifier leaves retain full backend checks
+without independently scheduling frontend checks; shared and unknown scope keep
+the existing fallback. This extends G18L.1. G18M.1's actual historical frontend
+pass remains unchanged.
+
+Verified B: edbea84df0ef2929828d8f2355265c1b7fb5507a, tree
+829e0c8ad817540b4130aa1c188f268c2707866e, sole parent
+36de8ca5df2615cfa94736ddc8b672979686008b.
+Material M: 138119b07b8d75915330de082aa0df3c563e9b39, tree
+f7acff2e984a551f188b41fcde816a8b01e9b0c0, sole parent B.
+Native fresh fetch/FETCH_HEAD/main/origin/main/direct remote and GitHub commit,
+tree and parent agreed after main-only fast-forward delivery, ahead/behind 0/0.
+Feature remains M. The normal two-file status correction is based on M; resolve
+its own SHA and lightweight CI/deployment-filter result from pushed main.
+
+Six material files: classifier, existing owning test, AGENTS, root/backend README
+and compact G18L.2 authority. The native historical ten-file G18M.1 diff matches
+the fixed test input and now classifies business/none/false. Shared/unknown,
+rename/delete/NUL, all nine backend steps and explicit excluded skips are
+covered; no workflow, Render filter, runtime or dependency change.
+
+Local worktree/Setup/import/editable health, affected Ruff/typing (two files) and
+all 388 owning tests passed (3.47s). Full local suites: NOT RERUN - CI-owned.
+Initial exact-edit/layout incidents remain recorded in the authority. A
+pre-stage PowerShell array comparison also stopped without staging; raw file
+read-back confirmed the exact scope, then a flat comparison passed. No
+assertions, retries or timeouts were weakened. Synthetic Git fixtures and caches
+remain in the fresh external task directory.
+
+Actual [M CI 34833436909](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/34833436909)
+passed on M, attempt 1, with business/all/true because classifier/test maintenance
+is shared CI scope. Both complete mypy targets passed 394 files; backend 7418
+passed, 1 skipped (200.09s); seven-path CLI passed with zero provider calls;
+frontend 63 files / 1075 tests passed (896.04s); extension 12 files / 83 tests
+passed. Ruff, both Node setups, installs, typechecks, protected build, production
+bundle loader, extension build and final gate passed. No business step was
+skipped; the pytest skip is distinct from step exclusion. Nonfatal dependency,
+build-size and CSS-parser warnings remain visible in the successful run.
+This is full maintenance CI, not an actual backend-only main push.
+
+Read-only service metadata confirmed M Live in automatic deploy
+[dep-dajt2ouk1f9s73854qd0](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-dajt2ouk1f9s73854qd0),
+duration 1m40s, with nine total deploys (eight before M). The subsequent document
+S must be checked against this deployed M and event count; no application
+request is needed or claimed.
+
+No task-PG, SDK verifier, product browser/200%/download acceptance or application
+HTTP probe was run. Prior G18M.1 probes remain bound to 36de8ca; this slice makes
+no fresh hosted-byte, login or research-barrier acceptance claim. No real Neon
+connection/migration/backup/write, source/model call, login/account/mail, secret
+environment/Cookie/storage access, manual deploy/restart, cloud configuration,
+resource/payment/domain/DNS, PR, remote feature, tag or Release. Research remains
+503 and the protected paid model remains gpt-5.6-luna. Next is R2 operating
+preparation; R2 was not executed here.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
 ## Phase 6G-G18M.1 - GPT-5.6 Luna-Only Research Cost Compatibility Correction
 
 2026-09-14. **Runtime correction and compatible delivery completed; hosted research
