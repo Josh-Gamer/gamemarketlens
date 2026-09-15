@@ -29,6 +29,62 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## R3 saved-report download evidence correction and bounded re-acceptance
+
+2026-09-15 UTC (2026-09-16 Beijing). **New supplemental download chain PASSED**
+for the same retained Hades IGDB-only generation-0 parent. The original R3
+pre-download filename baseline remains **NOT PASSED**; original posthoc content
+verification and its limits are unchanged. This is new evidence, not backfilled
+history or complete R4/v1.0 acceptance.
+[Supplemental evidence and custody](../../PROJECT_HANDOFF.md#r3-saved-report-download-evidence-correction-and-bounded-re-acceptance).
+
+The old checker used the HTTP report-ID filename instead of the UI's
+`hades` + report ID + `saved-report` Blob filename. A new author-only,
+repository-external checker fixed the finite filename set, nonempty baseline,
+unique before/after addition, original-file integrity and redirect/partial/error
+handling. **20 synthetic offline tests passed** before the checker was fixed at
+SHA-256 `ad8d6e8988904615cb73a35effc36982d9ab9dae5b0a09719f67e2d021ff6276`.
+The Chrome host user matched; fresh Downloads Known Folder resolution preceded
+the two-file baseline at **2026-09-15T17:42:43.330570Z**.
+
+Original JSON button/GET once and Markdown button/GET once both returned 200 and
+produced unique new ` (1)` copies: JSON 48423 bytes, SHA-256
+`3ffeaf0523ccc50a9c4c1b8373c777cc94ad21200eb64fa9b15c14cdc7cd9178`;
+Markdown 18147 bytes, SHA-256
+`ee4c0cfdf7c3a415291d5aaa37beb6ad94ecfdd22da28731d061c70f031913fb`.
+Both hashes matched freshly read protected-detail expectations. Final filesystem
+read-back at **2026-09-15T17:45:31.773845Z** confirmed original files unchanged.
+Private filenames, paths and report identifier remain in safe author receipts.
+
+New login 0; history list/detail GETs 2/3; artifact GETs 1/1. A normal reload
+resolved a missing detail-response observation, without an artifact retry.
+Observed session/static requests and initial observation limits are recorded in
+the handoff. New source/model/search/generation/intent/regeneration/delete and
+configuration actions were 0. No direct database operation or report/cost
+configuration write occurred; normal session maintenance is not asserted absent.
+Live deployment remained `dep-daknanvqj5pc73d5k0b0`, material
+`6e8fa2d3d7cd55f39950dbc32810ebb5028a40cf`, SDK `2.54.0`, with its `closed`
+startup receipt. No Render configuration, restart, deployment or build action.
+Prior cost totals remain historical, without a new balance audit.
+
+Starting authority `4925d3948eb888e533ae2b170d1fd9bc6c85dfb8`, tree
+`c3e13864bbafa9f5f4cb6af9fe458a5a65c0b51c`, parent
+`8750fd5f0966f67dd8905676f04570491b955a33`, matched fresh native/direct/GitHub
+read-back. This two-file docs-only supplement uses local
+`codex/r3-download-evidence-correction` and native direct fast-forward main-only
+delivery with existing lightweight scope/final CI. Private checker tests and
+docs CI remain separate; product/SDK/CLI/task-PG suites were not rerun.
+No product, schema, dependency, workflow, classifier, cost or provider change;
+no PR, remote feature, tag/Release or recursive status commit.
+
+Author custody is unchanged: parent **2026-09-22T16:29:28.551199Z**, all original
+and new JSON copies **2026-09-22T16:32:25.113694Z**, all original and new Markdown
+copies **2026-09-22T16:33:15.021781Z**. R2 remains untouched with cutoff
+**2026-09-22T00:13:59.317150Z**. No deletion/reminder task or custody extension.
+Web review decides the next substantive R4 work; other R4-R8 and historical
+unpassed/omitted gates remain open. G17AG amended-byte full regression stays
+**OMITTED BY USER - NOT PASSED**.
+
 ## Phase 6G-R3 - Bounded First Live Hades IGDB Report Implementation and Acceptance
 
 2026-09-15 UTC (2026-09-16 Beijing). **Implementation and required CI delivered;

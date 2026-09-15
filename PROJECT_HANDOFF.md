@@ -10,6 +10,123 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## R3 saved-report download evidence correction and bounded re-acceptance
+
+2026-09-15 UTC (2026-09-16 Beijing). **New supplemental download chain PASSED.**
+The same retained Hades IGDB-only generation-0 parent was reopened through the
+original protected history UI. Current detail confirmed IGDB `113112` and both
+pre-approved artifact byte counts/hashes. Research was never reopened.
+
+### Separate conclusions and corrected checker
+
+- **Original R3 pre-download filename baseline: NOT PASSED, permanently retained.**
+- Original post-download content verification and its creation-time/filename
+  limitations remain exactly as recorded below; no historical result is backfilled.
+- This supplement establishes a new nonempty baseline -> original UI button/GET
+  -> unique new file -> exact canonical bytes chain, with new timestamps and a
+  separately identified checker. It fills this evidence gap without closing R4
+  or claiming unconditional v1.0 acceptance.
+
+The root cause was treating the HTTP `Content-Disposition` report-ID filename as
+Chrome's UI Blob filename. The unchanged presenter actually uses
+`safeAutomaticReportTitle(title)` + report ID + `saved-report`; `reportWorkflow`
+verifies the stored artifact then sets `link.download`. All four affected source
+owners match accepted material `6e8fa2d3d7cd55f39950dbc32810ebb5028a40cf`.
+The new repository-external checker allows the exact Hades basename and a finite
+normal collision set, compares before/after membership, rejects ambiguity,
+partials, wrong bytes, redirects and changed originals, and treats creation time
+only as auxiliary evidence. It neither downloads nor rewrites artifacts.
+
+**Focused offline acceptance: 20 tests PASSED**, using the worktree Python 3.13.11,
+new synthetic temporary directories and socket denial. Coverage includes UI/HTTP
+name differences, nonempty baselines, arbitrary allowed collision suffixes,
+old matching files without additions, partial/multiple/wrong files, unrelated
+file exclusion, changed/deleted originals, order/time constraints, directory,
+reparse/symlink and hardlink rejection. Checker identity was fixed before the real
+baseline; no subsequent logic change occurred.
+
+- Checker SHA-256: `ad8d6e8988904615cb73a35effc36982d9ab9dae5b0a09719f67e2d021ff6276`.
+- Focused-test SHA-256: `b315ae78441337bf314ac6611648bee2b6b9ccfb11a03bfc0241a6bb85c38b19`.
+- Safe browser receipt SHA-256: `ab62981450c29b898ffedb2d85af4df5b307f00f6dbc1331ba6a273e2bf96900`.
+- Baseline receipt SHA-256: `abfcf0284fb1191e23307ca748afc474159d733a641dbe56c3fc2a2763051da1`.
+- Final-file receipt SHA-256: `744a9992d2db14b5a07323c88258eabffcfaf5de00944aac8c3ff90fb2c929ab`.
+
+### Actual download evidence and bounded side effects
+
+Chrome's host-user ownership matched the execution user. A fresh
+`SHGetKnownFolderPath(FOLDERID_Downloads)` lookup resolved the effective directory;
+the private baseline at **2026-09-15T17:42:43.330570Z** contained the two existing
+original files with size, SHA, creation/modification time and file identity.
+No original file was renamed, moved, deleted or overwritten. Actual full paths,
+report identifier and complete collision filenames remain in the author-only
+private receipts, outside Git.
+
+| Artifact | Original UI click UTC | Sole artifact GET | New-file verification UTC | New collision suffix | Bytes |
+| --- | --- | --- | --- | --- | ---: |
+| JSON | 2026-09-15T17:44:04.422Z | 200 at 17:44:04.494Z | 2026-09-15T17:44:21.229861Z | ` (1).json` | 48423 |
+| Markdown | 2026-09-15T17:45:11.488Z | 200 at 17:45:13.537Z | 2026-09-15T17:45:31.394727Z | ` (1).md` | 18147 |
+
+JSON SHA-256: `3ffeaf0523ccc50a9c4c1b8373c777cc94ad21200eb64fa9b15c14cdc7cd9178`.
+Markdown SHA-256: `ee4c0cfdf7c3a415291d5aaa37beb6ad94ecfdd22da28731d061c70f031913fb`.
+Both UI results reported verified artifacts. Each new file was absent from its
+pre-click set; Markdown began only after JSON passed. Final read-back at
+**2026-09-15T17:45:31.773845Z** confirmed both new canonical files and all baseline
+files unchanged. Browser events alone were not used as filesystem proof.
+
+New login 0; original author session reused. Observed history list GETs 2,
+same-parent detail GETs 3, JSON artifact GET 1 and Markdown artifact GET 1.
+One ordinary page reload was needed for synchronous detail-body observation.
+CDP recorded one session GET and six app static-resource GETs; the initial
+foreground session confirmation preceded that observation window, so its exact
+network count is not claimed. One browser overlay resource is separate.
+The earlier missing response-body observation and a pre-action REPL binding
+error are retained in the safe receipt. Delayed transport cleanup emitted
+`ERR_ABORTED` after both artifact 200/UI successes; independent disk-byte checks
+passed. No artifact request was repeated. The private directory's initial ACL
+construction failures were corrected and read back before private content was
+written; only author/SYSTEM access remains.
+
+**New source/model/search/generation/intent/regeneration/delete/configuration
+operations: 0.** No direct database operation or report/cost configuration write
+occurred; ordinary application session maintenance is not asserted to be zero.
+No new balance audit was performed: the prior 2954580 usd_nano, held 0 and active
+0 are historical R3 settlement evidence. Render showed current Live deployment
+`dep-daknanvqj5pc73d5k0b0`, the accepted material above, SDK `2.54.0`, and its
+`closed` startup receipt. No Render configuration, restart, deploy or build action
+was performed. No child, browser download-history page, credentials, R2 material
+or recovery resource was accessed by this supplement.
+
+### Delivery, custody and remaining scope
+
+Starting pushed main `4925d3948eb888e533ae2b170d1fd9bc6c85dfb8`, tree
+`c3e13864bbafa9f5f4cb6af9fe458a5a65c0b51c`, sole parent
+`8750fd5f0966f67dd8905676f04570491b955a33`, matched fresh native/direct/GitHub
+read-back. This record changes only `PROJECT_HANDOFF.md` and milestone history,
+using local `codex/r3-download-evidence-correction`, native direct fast-forward
+and main-only delivery. Existing docs scope/final CI owns the lightweight
+repository gate; it is separate from the private checker's focused acceptance.
+Product backend/frontend/extension/SDK/CLI/task-PG suites are **NOT RERUN -
+unchanged product, docs-only scope**. No dependency, workflow, classifier, schema,
+provider boundary or product bytes changed; no PR, remote feature, tag, Release,
+new deployment or recursive self-SHA status record belongs to this supplement.
+AGENTS, README, architecture, sample report, positioning and walkthrough were
+reviewed without edits: their capability and acceptance-boundary wording remains
+applicable, and current execution evidence belongs in these two status files.
+
+The author retains the parent until **2026-09-22T16:29:28.551199Z**; original and
+new JSON copies until **2026-09-22T16:32:25.113694Z**; original and new Markdown
+copies until **2026-09-22T16:33:15.021781Z**. Re-download grants no extension.
+R2 custody remains **2026-09-22T00:13:59.317150Z**, wholly untouched. Necessary
+private checker/evidence files remain author-held; synthetic test directories
+were cleaned by their test owner. No deletion or reminder task was scheduled.
+Web review now decides the next substantive R4 slice. Other R4 families/hosted
+bridge/cross-owner/backup-restore/data duties, R5 registration/mail, R6-R8 gates,
+A-I, applicable G17AH/DA, historical failures and unrun gates remain unchanged.
+G17AG amended-byte full regression remains **OMITTED BY USER - NOT PASSED**.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G-R3 - Bounded First Live Hades IGDB Report Implementation and Acceptance
 
 2026-09-15 UTC (2026-09-16 Beijing). **Implementation and required CI delivered;
