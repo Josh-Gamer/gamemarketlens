@@ -29,6 +29,41 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-R3 - Bounded First Live Hades IGDB Report Implementation and Acceptance
+
+2026-09-15. **Implementation delivered; current CI and default-closed deployment
+verified; real report acceptance NOT RUN pending author participation.**
+[Material, verification and exact live boundary](../../PROJECT_HANDOFF.md#phase-6g-r3---bounded-first-live-hades-igdb-report-implementation-and-acceptance).
+Baseline `12dba6214dc2ab9ba5cea27ff9f9dcfb23ea51b8` -> sole-child material
+`6e8fa2d3d7cd55f39950dbc32810ebb5028a40cf`, tree
+`d984122e01ea5df8012f96a4b76cd65f0610c5c5`; direct fast-forward main-only delivery,
+native/direct/GitHub read-back and clean tree. Local feature remains at material.
+The compact two-file status record has no recursive self-SHA or manual deployment.
+
+Finite author/window/Hades/IGDB admission, existing cost/continuation owners,
+explicit dual-match IGDB-only action, safe evidence and SDK 2.54.0 were delivered
+in 37 files. No migration/schema/canonical-byte or privilege change. AGENTS records
+web review/Codex execution division. Focused Windows, no-socket SDK, owned synthetic
+PG, actual Chrome keyboard/focus/200%/390px checks passed. Current CI run 15 passed:
+7458 backend / 1 existing platform skip; full linux+win32 typing, seven CLI paths,
+1078 frontend and 83 extension tests, required builds and bundle gate. Full local
+duplicates were NOT RERUN - CI-owned. Development/checker failures and upstream
+warnings remain in the linked record; no async-test plugin was needed.
+
+Auto-Deploy `dep-dakge86k1f9s7383csdg` runs exact material, startup
+2026-09-15T08:53:22.557300Z, SDK 2.54.0 and closed mode. Shell 200 and exactly two
+minimal real probes (closed research 503 / wrong-origin session 403) passed.
+Limited Neon Console reads confirmed the specified current resource and operator
+name; no credentials/direct DB operations. Author login, fixed window, three
+Render batches, operator configure calls, game searches, source/model attempts,
+reports/downloads and child deletion all remain unstarted. Real cost balances
+are unobserved; synthetic amounts and R2's dated zeros are not current evidence.
+Research was never enabled. Existing R3 authorization continues at the concrete
+author login/hidden-input boundary, without another approval proposal.
+R2 custody deadline and R4-R8/A-I/G17AH/DA/old failure boundaries remain unchanged;
+G17AG amended-byte full regression stays OMITTED BY USER - NOT PASSED.
+No PR, remote feature, tag, Release, v1.0 publication or scheduled cleanup.
+
 ## Phase 6G-R2 - Real Neon Migration and Recovery Completion
 
 2026-09-15. **R2 completed; R3 preparation only.**

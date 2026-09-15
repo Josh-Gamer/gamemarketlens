@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-09-14
+Last updated: 2026-09-15
 
 ## Authority and repository baseline
 
@@ -9,6 +9,153 @@ Repository: [Josh-Gamer/game-market-intelligence-agent](https://github.com/Josh-
 Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
+
+## Phase 6G-R3 - Bounded First Live Hades IGDB Report Implementation and Acceptance
+
+2026-09-15. **Implementation delivered; default-closed deployment verified.
+Real report acceptance NOT RUN: the author will participate in login and private
+operator input later.** Existing R3 authorization remains; this is a concrete
+participation boundary, not a new proposal or approval gate.
+
+### Material, authority and ownership
+
+Baseline `12dba6214dc2ab9ba5cea27ff9f9dcfb23ea51b8`, tree
+`9c580dc55c0de0a3eedb4ef342cf3a4cef3d665e`, sole parent
+`207b96e228fb68f181e522cfeb463910ff6da976`, was verified before implementation.
+Material `6e8fa2d3d7cd55f39950dbc32810ebb5028a40cf`, tree
+`d984122e01ea5df8012f96a4b76cd65f0610c5c5`, has that baseline as its sole parent.
+Local `codex/r3-first-live-hades-igdb` remains at material. Native fast-forward
+main-only delivery succeeded; fresh fetch, FETCH_HEAD, main, origin/main, direct
+remote and GitHub matched material with a clean tree, repeated before cloud
+preflight. Native Git used the actual task owner execution path; no proxy or
+persistent configuration recovery was used. No PR, remote feature, tag or Release.
+
+The 37-file material connects existing owners: Render/config/resource composition;
+server owner/window/scope admission; direct and continuation HTTP/runtime;
+PostgreSQL reserve/stage admission and existing settlement; finite safe transport
+receipts; explicit React IGDB-member selection and post-render focus; SDK pin,
+focused tests, bounded verification helpers and necessary usage/architecture docs.
+AGENTS now records web review of source/public evidence and approved parameters,
+with Codex owning implementation, local verification, delivery and execution-only
+facts. No additional read-only approval loop is introduced.
+
+Default `closed`, finite `search_only` and `igdb_only` preserve the original
+host/origin/CSRF boundary. Exact author, absolute UTC deadline, Hades/en, policy
+and selected IGDB ID bind new source/reserve/stage admission; settlement and cleanup
+remain possible after closing. Initial saved-parent receipts and actual persisted
+descriptor/scope/lineage constrain the one-use existing regeneration intent.
+The private authenticated Render session header exposes only its own server-safe
+owner identifier for this operator workflow; session JSON and account UI remain unchanged.
+No actual author identifier has been obtained or stored in Git.
+The g18m0014 file and report schemas/canonical bytes are unchanged; no DDL or
+privilege expansion. Existing local/legacy and seven-family implementations remain.
+
+### Acceptance actually performed
+
+- Local Windows: task interpreter/editable/import/Setup health and pip check
+  passed. The existing Setup body was executed manually in the task-owned
+  environment; automatic Environment lifecycle acceptance is not claimed.
+  Affected Ruff/format passed; final Windows mypy passed for 21 source/test files.
+  Focused backend batches passed (236 and 116), with prior focused regression
+  evidence retained. Frontend typecheck and 51 affected workflow/continuity tests
+  passed, including G18F.1/F.2 behavior.
+- Installed SDK 2.54.0 no-socket serialization passed: exact Luna strict requests,
+  4096/6144 stage caps, medium/standard reasoning, default service tier and full
+  262144-byte rejection before dispatch. Four synthetic HTTP attempts and
+  real-shaped usage settled; this is not real provider acceptance.
+- Owned isolated synthetic PostgreSQL: existing g18m0014 catalog/three runtime
+  admissions, six bounded operator configuration steps, exact Python/PG reserves
+  532372800 + 536059200, four one-use stages, absolute deadline/kill and unknown
+  COMMIT preservation passed. Synthetic final spent 174800, held 532372800,
+  active 1 deliberately retain the unknown hold; global disabled/owner ineligible.
+  The exact task tmpfs container was stopped, exit 0, after ownership read-back.
+  No R2 verifier, restore, old volume or Neon execution was used.
+- Actual Chrome: explicit dual-source selection to IGDB-only action, keyboard
+  generation/report-heading focus, invalidation cleanup, real zoom 2.0 and
+  measured 390 CSS-pixel reflow (scroll width 390) passed. This was local synthetic
+  UI acceptance. Temporary viewport was reset and local processes/tab stopped.
+  A Ctrl+0 attempt did not restore zoom; no 100% restoration is claimed.
+- Private acceptance checker: one no-network real-envelope/lineage/canonical
+  download-byte check passed. Private operator wrapper: five no-network lifecycle,
+  wrong-owner and unknown-close checks passed. Its catalog/ACL reader passed 12
+  SELECTs through the real restricted task-PG operator, with only the production
+  database-name comparison substituted for the synthetic database.
+- Current material CI [run 15](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/34946799685)
+  passed, classifier `business / frontend=all / extension=true`: complete typing
+  linux + win32 (399 files each), backend 7458 passed / 1 skipped / 3 warnings,
+  canonical CLI 7 paths / 8 files, frontend 1078 tests in 64 files, extension
+  83 tests in 12 files, protected build/bundle and final required-step gate.
+  The existing Linux skip is the Windows namespace lifecycle regression, not a
+  new waiver. Full local backend/frontend/extension: **NOT RERUN - CI-owned**.
+  Upstream deprecation/field-metadata warnings, bundle-size warning and npm's
+  two moderate dependency advisories remain recorded; no adjacent dependency
+  upgrade or R6 security closure was performed.
+
+Development failures were corrected before delivery: optional config matrix,
+async-test harness without an added plugin, typing/negative fixtures, and React
+post-commit focus. The session-marker scope regression was fixed without weakening
+assertions. Private checker import/wire-shape failures were fixed before its real
+two-probe run. One private-test output was unobservable; after confirming zero
+residual processes its recorded run passed. These are development/checker issues,
+not live paid failures.
+
+### Actual default-closed cloud observation and remaining live boundary
+
+Render service `srv-daj0dkm7bikc73aac6g0` automatically deployed material through
+checksPass: deploy `dep-dakge86k1f9s7383csdg`, Auto-Deploy started
+2026-09-15T08:51:45Z, startup receipt 08:53:22.557300Z, service live 08:53:31Z.
+The exact live SHA is material; the new startup receipt says `mode=closed`,
+policy/end null and SDK `2.54.0`. The same-origin shell returned 200; its normal
+session check displayed no active application session. A prevalidated, no-retry
+private checker made exactly two additional requests: closed research POST 503
+(62 bytes), wrong-origin session GET 403 (59 bytes). Neither dispatched providers.
+
+Current Neon Console read-back was limited to the specified project/production
+branch, existing operator name and direct endpoint; no password was revealed,
+copied or reset. Free metrics displayed 1.05/100 CU-hours, 0.03/0.5 GB storage,
+0.01/5 GB network, 2/10 branches, with the platform's delayed-metric caveat.
+No database credential was entered and no direct database query or configure call
+ran. These UI reads do not prove the operator's live ACL or current cost balances.
+
+Policy remains `r3-hades-igdb-luna-2026-09-15-v1`, synthetic=false, exact
+`gpt-5.6-luna`, USD5 global and same-owner limits over the same cost, concurrency
+1/1. Official model/pricing pages checked on 2026-09-15 still match the approved
+rates, cache-write and long-context semantics. No model reselection or repricing.
+**UTC window not allocated; author login 0; Render configuration batches 0;
+operator configure calls 0; explicit searches 0; source/Twitch/Steam requests 0;
+initial reports 0; regenerations 0; model HTTP attempts 0.**
+The two negative probes and shell/session reads are separate from those counts.
+
+Actual owner binding, verified operator connection/ACL, fresh initial cost-table
+0/0/0, model account balance, real spent/held/active and the six-or-fewer COMMIT
+results remain unobserved. Do not substitute R2's dated zero balances or synthetic
+fees. Real global-disabled/owner-ineligible evidence is therefore not claimed;
+Render's newly verified closed mode blocks research and this task enabled nothing.
+No parent/child, history_capture, reopen, lineage, real file download or child
+deletion occurred; there is no R3 seven-day custody start yet. Downloads Known
+Folder was resolved privately without scanning unrelated files.
+
+Private minimal receipts/tools remain outside Git. Final operator wrapper SHA-256
+`8bbd70d4fe62986a8621ba790c2d38cb3369ac31621113f3950d7f0a85ce585d`;
+acceptance checker `8b785e8b846c6d2c192c0aa05eb6a45158962ac4cccdb8044c9bce672c0c591c`;
+two-probe checker `f31e81af716f87ec4ed80b174e1b99426f51ce93da6dd40688900578afe8cfc6`.
+No passwords, raw authorization/cookies/provider bodies or actual owner are in
+repository evidence. The author will paste the server-confirmed owner into a
+hidden private prompt, bound by a server-result hash, then enter existing operator
+credentials. No real connection is possible until those inputs are ready.
+
+Resume the already approved R3 at author login/private operator preflight, with a
+fresh moved-main guard, current deployment/closed and balance observations. Fix
+one <=60-minute UTC window only adjacent to first search_only publication.
+Retain the approved three configuration batches, six-call ceiling, source/model
+attempt ceilings and close-first/conditional-child-delete sequence; do not
+automatically replay these two completed negative probes or extend a later window.
+
+R2 recovery branch custody still ends **2026-09-22T00:13:59.317150Z**; no compute,
+branch deletion, recovery or schedule was created and it cannot overwrite later
+R3 production data. R4-R8, A-I, applicable G17AH/DA and historical failures/unrun
+gates remain separate. G17AG amended-byte full regression remains
+**OMITTED BY USER - NOT PASSED**. R3 bounded real acceptance is not complete.
 
 ## Phase 6G-R2 - Real Neon Migration and Recovery Completion
 
