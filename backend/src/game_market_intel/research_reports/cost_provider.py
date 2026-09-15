@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Any, Protocol, cast
 
 from openai import OpenAI
@@ -54,7 +55,10 @@ class CostBoundOpenAIClient:
         client: OpenAIClient,
         admission: ResearchCostAdmission,
         operation: ResearchCostOperation,
+        *,
+        on_settlement: Callable[[CostStage, dict[str, Any], int], None] | None = None,
     ) -> None:
+        self._on_settlement = on_settlement
         operation.policy.check_execution()
         if SDK_VERSION not in ("2.54.0",):
             raise ResearchCostUnavailable()
@@ -161,6 +165,8 @@ class CostBoundOpenAIClient:
         if amount is None:
             raise ResearchCostUncertain()
         self._admission.settle(operation, stage, amount)
+        if self._on_settlement is not None and isinstance(raw, dict):
+            self._on_settlement(stage, raw["usage"], amount)
         if not isinstance(raw, dict) or raw.get("status") != "completed":
             raise ResearchCostUncertain()
         try:

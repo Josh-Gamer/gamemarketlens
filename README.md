@@ -61,11 +61,12 @@ evidence, then reopen, download, delete or regenerate the exact saved scope.
   first binding into distinct PG owners and sessions; own-session rotation,
   logout, cross-account session denial and a deliberate service restart were
   observed. [G18J cloud acceptance](docs/phase_6g_g18j_cloud_acceptance.md)
-  records the exact evidence and remaining limits. The Render launcher continues
-  to block search, research, generation and continuation before dispatch.
-  Report generation is not available to hosted reviewers. Cold starts, low
-  concurrency and lost temporary intents remain demo limits; generation memory,
-  report backup/restore and reviewer-data deletion have not been accepted.
+  records the exact evidence and remaining limits. The Render launcher defaults
+  to closed research. R3 adds server-controlled, fixed-window Hades search and
+  IGDB-only generation for one approved author; hosted reviewer access remains
+  closed. Cold starts, low concurrency and lost temporary intents remain demo
+  limits. See [current status](PROJECT_HANDOFF.md) for actual live acceptance;
+  broader report backup/restore and reviewer-data handling remain outstanding.
   The [deployment guide](docs/phase_6g_g18i_portfolio_free_deploy.md) owns the
   setup contract. [G18L CI and deployment](docs/phase_6g_g18l_check_gated_deploy.md)
   adds required offline checks for approved main changes on the existing origin.
@@ -84,8 +85,17 @@ evidence, then reopen, download, delete or regenerate the exact saved scope.
   [G18M.1](docs/phase_6g_g18m_1_luna_cost.md) restricts new protected paid execution
   to the user-selected `gpt-5.6-luna`, with reasoning/cache-write settlement and
   conservative long-context reservations. Local/offline/legacy use and report
-  schemas remain unchanged. Real budgets, eligible users, Neon migration and
-  activation require separate approval; Render retains its fixed research 503.
+  schemas remain unchanged. R2 completed the existing Neon migration. R3 binds
+  the approved USD 5 global/author limits to the same spending path, one concurrent
+  operation and the fixed Luna policy. No allowance is provisioned by startup.
+- **R3 bounded Hades path:** explicit search and selection can project the exact
+  IGDB member of a dual-source match through **Generate IGDB-only report**.
+  A confirmed saved parent may reopen, download its original JSON/Markdown and
+  create a one-use same-scope regeneration intent within the author window.
+  [Controlled configuration](backend/README.md#r3-bounded-hades-configuration)
+  defines the default-closed modes and cleanup duties. Code and synthetic gates
+  do not establish real provider, download or fee acceptance; the actual outcome
+  belongs in [current status](PROJECT_HANDOFF.md).
 - **Later public/commercial work:** Model H public registration, custom mail,
   full lifecycle/operator automation, advanced recovery/HA and commercial gates
   require fresh scope and acceptance. OpenCritic, IsThereAnyDeal and Gamalytic

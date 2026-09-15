@@ -39,6 +39,7 @@ from game_market_intel.research_reports.published_results import (
 from game_market_intel.research_reports.regeneration_descriptors import (
     AUTOMATIC_REPORT_REGENERATION_DESCRIPTOR_ADAPTER,
     AutomaticReportRegenerationDescriptor,
+    IgdbGameProfileRegenerationDescriptor,
     regeneration_scope_sha256,
 )
 from game_market_intel.research_reports.report_history_validation import (
@@ -145,6 +146,23 @@ class BffReportContinuationRuntime:
             ):
                 raise ContinuationUnavailable()
             request_from_regeneration_descriptor(descriptor)
+            gate = self.direct.controlled_research
+            if gate is not None:
+                config = gate.config
+                if (
+                    type(descriptor) is not IgdbGameProfileRegenerationDescriptor
+                    or owner != config.owner
+                    or descriptor.igdb_id != config.igdb_id
+                    or descriptor.selected_title != "Hades"
+                    or summary.parent_report_id is not None
+                    or summary.root_report_id != summary.report_id
+                    or summary.generation_number != 0
+                    or config.starts_at is None
+                    or config.ends_at is None
+                    or not config.starts_at <= summary.generated_at < config.ends_at
+                    or not config.starts_at <= summary.saved_at < config.ends_at
+                ):
+                    raise ContinuationUnavailable()
             kind, capability = execution_kind_for_operation(descriptor.operation)
             return RegenerationIntentBinding(
                 parent_id,
@@ -188,6 +206,16 @@ class BffReportContinuationRuntime:
         ):
             raise ContinuationUnavailable()
         request = request_from_regeneration_descriptor(binding.regeneration_descriptor)
+        gate = self.direct.controlled_research
+        if gate is not None:
+            if flow.owner is None or flow.session is None:
+                raise ContinuationUnavailable()
+            gate.check_parent(
+                flow.owner,
+                flow.session,
+                binding.parent_report_id,
+                binding.scope_sha256,
+            )
         if isinstance(request, SteamBrowserResearchComposite):
             raise ContinuationUnavailable()
         prepared = await self.direct.generate(

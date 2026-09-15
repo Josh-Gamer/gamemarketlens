@@ -133,7 +133,7 @@ def test_unknown_mode_closed(mode: str) -> None:
         load_bff_application_configuration({"GMI_BFF_MODE": mode})
 
 
-@pytest.mark.parametrize("field", BFF_CONFIGURATION_KEYS[1:])
+@pytest.mark.parametrize("field", tuple(INPUT_LIMITS)[1:])
 @pytest.mark.parametrize("failure", ["missing", "empty", "oversize", "control"])
 def test_required_fields_fail_safely(
     field: str, failure: str, monkeypatch: pytest.MonkeyPatch

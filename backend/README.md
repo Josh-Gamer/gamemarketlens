@@ -187,12 +187,14 @@ ports, aliases or redirects. Its callback must be that origin plus
 callback and deployment confirmation. The original Blueprint's BFF mode remains
 disabled by default. The G18K record distinguishes prepared code from hosted
 cutover, which the author has explicitly deferred in favor of the existing URL.
-All twelve research/continuation operations remain unavailable in this launcher;
-there is no generation-enabling environment switch. The separately authorized
-[G18J cloud acceptance](../docs/phase_6g_g18j_cloud_acceptance.md) records the real
-Render/Neon/Auth0 deployment, TLS/role admission, two controlled identity bindings
-and bounded session/restart evidence. Source/model calls remain zero; generation
-memory and report data-handling acceptance remain outstanding.
+Research defaults to closed in this launcher. The R3 configuration below admits
+only fixed Hades search and IGDB direct generation/regeneration for one author
+inside one absolute UTC window; other research families remain unavailable.
+The separately authorized [G18J cloud acceptance](../docs/phase_6g_g18j_cloud_acceptance.md)
+records the original Render/Neon/Auth0 deployment, TLS/role admission, controlled
+identity bindings and bounded session/restart evidence. Its zero source/model
+count is historical. Current R3 provider/data acceptance belongs in
+[current status](../PROJECT_HANDOFF.md).
 The guide owns setup, shutdown, data handling and cost boundaries. Local default
 and legacy entries do not reproduce this protected hosted composition. Verify
 changes with the applicable local gates. [G18L](../docs/phase_6g_g18l_check_gated_deploy.md)
@@ -226,14 +228,16 @@ one-use stage permits precede each model attempt. Verified usage settles before
 report parsing/publication. Unknown effects retain conservative occupancy, and a
 durable close fences future dispatch before releasing undisbursed stages. Report
 deletion, login, restart and TTL do not renew allowance. No Web billing endpoint,
-automatic provisioning, production migration or enabling environment flag exists.
+automatic provisioning or production migration is performed. R3 adds only its
+finite research configuration; allowance remains a separate operator action.
 
 The new Alembic head is `g18m0014`, a single child of `g17aj0013`: three internal
 cost tables and three restricted functions. Application admission precisely accepts
 the old structural catalog (revision row unobservable under its existing grants,
 as explicitly approved) or the complete new catalog plus exact revision reader.
 The old schema and unconfigured new schema cannot run durable research. Render
-retains its outer fixed 503 in both cases. Do not migrate Neon as part of startup/CI.
+retains its outer fixed 503 when closed. R2 applied the existing migration to
+Neon; startup and CI never migrate it.
 
 For a freshly provisioned, labelled synthetic task-PG with fresh restricted role
 state, use `python -m tools.verification.research_cost --container <task-container>
@@ -259,6 +263,83 @@ The bounded `tools.verification.research_cost_luna --container <fresh-labelled-t
 empty task cluster, uses its real restricted roles and no-socket SDK mock, then
 leaves research disabled and preserves unknown occupancy. Ordinary pytest guards
 remain enabled. This is separate from Neon migration and real research activation.
+
+## R3 bounded Hades configuration
+
+R3 adds no migration, report schema or authentication system. Render defaults to
+`closed`; the standalone BFF retains its existing behavior when no controlled
+configuration is supplied. Active configuration requires every field below.
+Invalid values fail closed. Expiry stops new research while shell/history remain
+available. Host, TLS, Origin, fetch metadata, CSRF and session checks are unchanged.
+
+| Server-only setting | Exact R3 meaning |
+| --- | --- |
+| `GMI_BFF_RESEARCH_MODE` | `closed`, `search_only` or `igdb_only` |
+| `GMI_BFF_RESEARCH_OWNER` | One canonical internal author UUID; private configuration only |
+| `GMI_BFF_RESEARCH_START`, `GMI_BFF_RESEARCH_END` | Absolute UTC timestamps ending in `Z`, at most 60 minutes apart |
+| `GMI_BFF_RESEARCH_POLICY` | `r3-hades-igdb-luna-2026-09-15-v1` |
+| `GMI_BFF_RESEARCH_QUERY`, `GMI_BFF_RESEARCH_LANGUAGE` | `Hades`, `en`; all other search filters empty |
+| `GMI_BFF_RESEARCH_IGDB_ID` | Absent in search-only; exact positive ID from explicit real selection in IGDB-only |
+
+The first configuration batch opens only search. The second pins the selected
+IGDB ID and enables only IGDB direct generation and direct regeneration through
+the original BFF. It preserves the original UTC end. A restart may require the
+second explicit search; selection is never restored automatically. The final
+batch sets `closed`. Publish each batch to the accepted build and verify the
+running SHA/startup receipt; saving environment values alone is not activation.
+
+For the approved author login, Render's exact authenticated GET /api/v1/session
+also returns a private X-GMI-R3-Owner response header from the validated server
+session context. Capture only that header and the safe session summary for the
+private configuration receipt; never record Cookie/CSRF or the full response.
+No owner is added to JSON, frontend state, ordinary logs or Git. Anonymous,
+invalid-origin and expired-session responses expose no owner. Other entry
+factories retain their existing response behavior. This adds no route, database
+lookup or operator privilege.
+
+The operator separately configures global and the same owner limits to
+5,000,000,000 `usd_nano` and concurrency one each. Both constrain the same cost;
+the combined risk is USD 5. The six bounded actions are global-disabled setup,
+owner-ineligible setup, owner eligible, global enabled, global disabled, owner
+ineligible. Every action requires explicit COMMIT and limited read-back. Unknown
+commit outcomes are read back, never replayed. Reserve the final two actions for
+shutdown. Do not replace an existing policy, clear cost rows or add privileges.
+
+The installed OpenAI SDK is pinned to 2.54.0. The exact Luna model, default service
+tier and medium/standard reasoning remain fixed. Extraction/synthesis output caps
+are 4096/6144 including reasoning; the complete request, including strict schema
+and all parameters, is bounded to 262144 bytes before dispatch. The existing
+922000-input acceptance boundary is not an independently verified official limit.
+Server-minted scope/window context is required at reserve and each durable stage
+permit. Known settlement, close and source-token cleanup remain legal after
+expiry or closure; an in-flight authorized call is not promised to be cancelled.
+
+Only the first confirmed `saved` parent from this author/session/window can create
+a same-scope direct intent. Stored descriptor, owner, IGDB scope, timestamps and
+lineage are rechecked. A child, old report or lost/consumed intent cannot become
+a new parent. Original history-capture outcomes and canonical artifact bytes
+remain unchanged. The two-search/two-report/four-model-attempt bounds are execution
+limits for this acceptance, not new durable count quotas.
+
+Transport receipts contain only finite request category, process/sequence, UTC,
+stage, request size and validated usage/settled amount. They contain no owner,
+credential, provider body or prompt. Count all Twitch token/validate/revoke calls:
+a normal aggregate search uses six source requests and one IGDB fetch uses four,
+so the complete two-search/two-report plan uses at most twenty, with Steam zero.
+
+Use the worktree interpreter for `python -m tools.verification.r3_sdk` (actual SDK,
+no sockets), and `tools.verification.r3_postgresql --container <new-r3-task>
+--output <new-external-directory>` only on a fresh owned, labelled synthetic PG.
+The finite `r3_operator` helper is shared with private operator execution; it has
+no arbitrary SQL or reset action. `r3_browser --port <task-loopback-port>` supplies
+synthetic local UI data only. These checks do not prove live provider acceptance.
+
+Live acceptance additionally requires confirmed save, history reopen, both actual
+download files and known fees before one conditional regeneration. Close global,
+owner and Render admission before deleting the exact saved child once. Preserve
+the parent/downloads for seven days under author custody, with exact deadlines in
+private receipts; do not schedule automatic deletion. Existing R2 custody remains
+separate and its recovery branch cannot overwrite later R3 data.
 
 ## Existing PostgreSQL foundation and local configuration
 

@@ -32,6 +32,10 @@ from game_market_intel.authentication.oidc_transaction import (
 )
 from game_market_intel.authentication.session_security import SessionHmacKeyring
 from game_market_intel.config import AppSettings
+from game_market_intel.research_reports.controlled_research import (
+    ControlledResearchConfiguration,
+)
+from game_market_intel.research_reports.cost_policy import LUNA_MODEL
 from game_market_intel.storage.postgresql.configuration import parse_postgresql_url
 
 # This finite table also owns collection-early isolation and documentation tests.
@@ -59,7 +63,17 @@ INPUT_LIMITS = {
     "GMI_BFF_OPENAI_API_KEY": 4096,
     "GMI_BFF_REPORT_MODEL": 255,
 }
-BFF_CONFIGURATION_KEYS = tuple(INPUT_LIMITS)
+CONTROLLED_RESEARCH_KEYS = (
+    "GMI_BFF_RESEARCH_MODE",
+    "GMI_BFF_RESEARCH_OWNER",
+    "GMI_BFF_RESEARCH_START",
+    "GMI_BFF_RESEARCH_END",
+    "GMI_BFF_RESEARCH_POLICY",
+    "GMI_BFF_RESEARCH_QUERY",
+    "GMI_BFF_RESEARCH_LANGUAGE",
+    "GMI_BFF_RESEARCH_IGDB_ID",
+)
+BFF_CONFIGURATION_KEYS = (*INPUT_LIMITS, *CONTROLLED_RESEARCH_KEYS)
 
 
 class BffApplicationConfigurationError(ValueError):
@@ -286,9 +300,53 @@ class BffApplicationConfiguration:
     endpoint_policy: OidcEndpointOriginPolicy
     login_credential: OidcTokenClientCredential
     research: AppSettings
+    controlled_research: ControlledResearchConfiguration | None = None
 
     def __repr__(self) -> str:
         return "BffApplicationConfiguration()"
+
+
+def load_controlled_research(
+    source: Mapping[str, str],
+) -> ControlledResearchConfiguration | None:
+    from uuid import UUID
+
+    if not any(key in source for key in CONTROLLED_RESEARCH_KEYS):
+        return None
+    mode = source.get("GMI_BFF_RESEARCH_MODE")
+    if mode == "closed":
+        return ControlledResearchConfiguration()
+    if type(mode) is not str or mode not in {"search_only", "igdb_only"}:
+        raise _invalid("GMI_BFF_RESEARCH_MODE")
+    if source.get("GMI_BFF_REPORT_MODEL") != LUNA_MODEL:
+        raise _invalid("GMI_BFF_REPORT_MODEL")
+    values: dict[str, str] = {}
+    for key in CONTROLLED_RESEARCH_KEYS[1:7]:
+        value = source.get(key)
+        if type(value) is not str or not 1 <= len(value) <= 80:
+            raise _invalid(key)
+        values[key] = value
+    owner = UUID(values["GMI_BFF_RESEARCH_OWNER"])
+    if str(owner) != values["GMI_BFF_RESEARCH_OWNER"]:
+        raise _invalid("GMI_BFF_RESEARCH_OWNER")
+    raw_id = source.get("GMI_BFF_RESEARCH_IGDB_ID")
+    igdb_id = None
+    if mode == "igdb_only":
+        if type(raw_id) is not str or re.fullmatch(r"[1-9][0-9]{0,15}", raw_id) is None:
+            raise _invalid("GMI_BFF_RESEARCH_IGDB_ID")
+        igdb_id = int(raw_id)
+    elif raw_id is not None:
+        raise _invalid("GMI_BFF_RESEARCH_IGDB_ID")
+    return ControlledResearchConfiguration(
+        mode=cast(Any, mode),
+        owner=owner,
+        starts_at=_time(values["GMI_BFF_RESEARCH_START"]),
+        ends_at=_time(values["GMI_BFF_RESEARCH_END"]),
+        policy_version=values["GMI_BFF_RESEARCH_POLICY"],
+        query=values["GMI_BFF_RESEARCH_QUERY"],
+        language=values["GMI_BFF_RESEARCH_LANGUAGE"],
+        igdb_id=igdb_id,
+    )
 
 
 def _research(values: Mapping[str, str]) -> AppSettings:
@@ -326,8 +384,10 @@ def load_bff_application_configuration(
         if mode == "disabled":
             return None
         values = {}
-        for field in BFF_CONFIGURATION_KEYS[1:]:
+        for field in tuple(INPUT_LIMITS)[1:]:
             values[field] = _text(source, field)
+        field = "GMI_BFF_RESEARCH_MODE"
+        controlled = load_controlled_research(source)
         field = "GMI_BFF_EXPECTED_ORIGIN"
         http = BffAuthenticationHttpConfig(
             "auth0",
@@ -394,6 +454,7 @@ def load_bff_application_configuration(
             policy,
             credential,
             research,
+            controlled,
         )
     except Exception:
         raise _invalid(field) from None

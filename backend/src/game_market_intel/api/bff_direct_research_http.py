@@ -148,7 +148,7 @@ async def _operation(
             await asyncio.sleep(0)
             if operation == "search":
                 assert type(request) is GameIdentityMatchResolveRequest
-                found = await runtime.identity.resolve(request)
+                found = await runtime.search(context.user_id, request)
                 if type(found) is not GameIdentityMatchServiceResult:
                     raise ValueError
                 data = GameIdentityMatchResolveData.model_validate_json(

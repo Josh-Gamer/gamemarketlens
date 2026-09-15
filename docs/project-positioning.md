@@ -16,8 +16,11 @@ and a few controlled reviewers, under
 [G18I](phase_6g_g18i_portfolio_free_deploy.md). Render Free + Neon Free preparation
 reuses React, FastAPI, owner-isolated PostgreSQL and the existing Auth0/BFF
 identity boundary. Controlled pre-created accounts replace public self-registration
-as the selected initial access policy. The deployed launcher keeps source/model
-work closed pending explicit cost-control authorization.
+as the selected initial access policy. Research defaults to closed. The approved
+R3 slice adds one existing author's fixed-window Hades/en and IGDB-only path,
+with persistent USD 5 global/owner controls on the same spend and explicit
+activation followed by closing. See [current execution status](../PROJECT_HANDOFF.md);
+implementation and synthetic checks alone do not establish live acceptance.
 [G18J cloud acceptance](phase_6g_g18j_cloud_acceptance.md) records the real
 Render URL, two verified accounts with distinct PG owners/sessions, bounded
 session rotation/logout/isolation and persistence through a deliberate restart.

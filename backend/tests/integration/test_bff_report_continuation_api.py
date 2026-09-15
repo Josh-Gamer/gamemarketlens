@@ -45,13 +45,11 @@ from game_market_intel.storage.report_history_records import (
 )
 
 if TYPE_CHECKING:
-    from test_bff_auth_api import ProtocolTransport, config
-    from test_bff_direct_research_api import (
-        PATHS,
-        DirectMemory,
-        DirectUow,
-        assert_closed,
-    )
+    from test_bff_auth_api import ProtocolTransport as ProtocolTransport
+    from test_bff_auth_api import config
+    from test_bff_direct_research_api import PATHS as PATHS
+    from test_bff_direct_research_api import DirectMemory, DirectUow
+    from test_bff_direct_research_api import assert_closed as assert_closed
     from test_bff_direct_research_runtime import (
         FAMILIES,
         SyntheticModel,
@@ -59,13 +57,10 @@ if TYPE_CHECKING:
         research_dependencies,
         selected_request,
     )
-    from test_bff_report_history_api import (
-        ORIGIN,
-        SAME_ORIGIN,
-        secure,
-        signed_in,
-    )
+    from test_bff_report_history_api import ORIGIN, secure
+    from test_bff_report_history_api import SAME_ORIGIN as SAME_ORIGIN
     from test_bff_report_history_api import key as key
+    from test_bff_report_history_api import signed_in as signed_in
 else:
     from tests.integration.test_bff_direct_research_api import (
         PATHS,

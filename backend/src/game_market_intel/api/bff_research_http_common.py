@@ -38,6 +38,9 @@ from game_market_intel.authentication.mutation_guard import (
     SessionMutationRequestMetadata,
     http_origin_matches,
 )
+from game_market_intel.research_reports.report_history_validation import (
+    prepare_automatic_report_publication,
+)
 from game_market_intel.storage.persistence_errors import (
     PersistenceConflictError,
     PersistenceNotFoundError,
@@ -372,6 +375,15 @@ def _publish(
             capture_envelope(prepared.result, prepared.warnings, status),
             MAX_GENERATION_RESPONSE_BYTES,
         )
+        gate = runtime.controlled_research
+        if status == "saved" and parent is None and gate is not None:
+            publication = prepare_automatic_report_publication(prepared.save_request)
+            gate.remember_parent(
+                context.user_id,
+                context.session_id,
+                publication.report_id,
+                publication.scope_sha256,
+            )
         return Response(
             body, media_type="application/json", headers=dict(common.SECURITY_HEADERS)
         )

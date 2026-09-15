@@ -37,6 +37,34 @@ structured parsing. A versioned Standard/direct-USD schedule prices reasoning,
 cache reads/writes and whole-request long context separately from the conservative
 reservation maxima used by the unchanged SQL formula. Historical policies remain
 readable for settlement and close; they cannot obtain new execution permits.
+R2 subsequently applied the unchanged `g18m0014` migration to the existing Neon
+database. Its recovery copy predates R3 report/cost data and is not an automatic
+production restore source.
+
+R3 adds `ControlledResearchAdmission` to the existing BFF resource owner.
+Render's outer ingress remains closed by default and admits only exact
+method/raw-path pairs in `search_only` or `igdb_only`. Original authentication,
+same-origin/CSRF and schema validation precede the author/game/window guard.
+Free searches consult server configuration without reading paid eligibility.
+Paid direct work carries a server-minted scope/window context through the same
+UoW reservation and each persistent stage permit; expiry or closure does not
+block settlement, source cleanup or close. Limits remain PostgreSQL-owned.
+
+The finite policy pins Luna/SDK 2.54.0, output caps 4096/6144 and complete request
+bytes 262144. A shared transport observer records only finite request categories
+and validated fee counters. It introduces no retries, fallback, quota platform
+or database fields. The first confirmed saved parent has an ephemeral
+author/session/scope receipt; regeneration also rereads its stored descriptor,
+scope, timestamps and lineage. Lost or consumed intent state is not reconstructed
+after restart. History-capture meanings and canonical artifacts are unchanged.
+
+React adds an explicit IGDB-only action over the selected Hades match's unique
+IGDB member. Original dual-source classification remains intact, and existing
+selection revision, invalidation and focus rules apply. Other report families
+remain implemented for local/legacy use but outside this cloud opening.
+[Configuration and execution](../backend/README.md#r3-bounded-hades-configuration)
+and [current acceptance status](../PROJECT_HANDOFF.md) distinguish implementation,
+synthetic evidence and actual bounded live results.
 
 The following phase descriptions retain their original bounds. Commercial Model H
 requirements are no longer universal demo prerequisites; adopted security and

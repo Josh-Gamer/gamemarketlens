@@ -38,6 +38,7 @@ import {
   type SelectedGameIdentity,
   validateGameIdentityMatchInput
 } from "./gameIdentityMatches";
+import { selectedHadesIgdbMember } from "./gameIdentityIgdbSelection";
 import { StatusChip } from "./components/StatusChip";
 // Shared notices above are presentation values, never filesystem wire envelopes.
 import styles from "./GameMatchTechnicalPreviewWorkspace.module.css";
@@ -344,6 +345,12 @@ export function GameResearchWorkspace({
   useEffect(() => {
     if (active && workflowCurrent() && selected) queueFocus(() => selectedHeading.current);
   }, [active, selected]);
+  useEffect(() => {
+    if (active && workflowCurrent() && reportState === "completed" &&
+        reportResult?.operation === "research_report_igdb_game_profile_run") {
+      queueFocus(() => document.getElementById("primary-game-research-report-result-heading"));
+    }
+  }, [active, reportResult, reportState]);
 
   function invalidateForInputEdit(): void {
     requestRevision.current += 1;
@@ -598,9 +605,14 @@ export function GameResearchWorkspace({
     ].join("|");
   }
 
-  async function generateIgdbReport(): Promise<void> {
-    const reportSelection = igdbReportSelection();
-    if (!reportSelection || !selected) return;
+  async function generateIgdbReport(explicitIgdbOnly = false): Promise<void> {
+    if (!workflowCurrent() || !activeWorkspace.current || reportState === "pending") return;
+    const reportSelection = explicitIgdbOnly
+      ? selectedHadesIgdbMember(selected, result) : igdbReportSelection();
+    if (!reportSelection || !selected) {
+      setAnnouncement("Select an unambiguous Hades match with one valid IGDB member before generating an IGDB-only report.");
+      return;
+    }
     const key = igdbReportSelectionKey(reportSelection, selected);
     const hasCompatibleReport = reportResult?.operation ===
       "research_report_igdb_game_profile_run" && reportTargetKey === key;
@@ -631,7 +643,7 @@ export function GameResearchWorkspace({
         setInspectedClaimId(null);
         inspectorOpener.current = null;
         setAnnouncement("IGDB-only automatic report ready.");
-        queueFocus(() => document.getElementById("primary-game-research-report-result-heading"));
+        // The result effect moves focus after React commits the report heading.
       } else if (nextEnvelope.errors.some((error) =>
         error.category === "source_identity_mismatch")) {
         invalidateWholeSelection(nextEnvelope.errors.find((error) =>
@@ -839,6 +851,7 @@ export function GameResearchWorkspace({
   const primaryMatches = result?.matches.filter((match) => match.presentation_group === "primary") ?? [];
   const secondaryMatches = result?.matches.filter((match) => match.presentation_group === "secondary") ?? [];
   const igdbSelection = igdbReportSelection();
+  const igdbOnlySelection = selectedHadesIgdbMember(selected, result);
   const wikidataSelection = wikidataReportSelection();
   const combinedSelection = combinedReportSelection();
   const profileDispatchFamily = igdbSelection
@@ -866,11 +879,13 @@ export function GameResearchWorkspace({
       title: selectedIgdbReference.selectedRecordTitle,
       selectionRevision: selected.selectionRevision
     } : null;
-  const currentReportKey = igdbSelection && selected ?
-    igdbReportSelectionKey(igdbSelection, selected) :
+  const displayedIgdbSelection = reportResult?.operation === "research_report_igdb_game_profile_run"
+    ? igdbOnlySelection ?? igdbSelection : igdbSelection;
+  const currentReportKey = displayedIgdbSelection && selected ?
+    igdbReportSelectionKey(displayedIgdbSelection, selected) :
     wikidataSelection ? wikidataReportSelectionKey(wikidataSelection) :
     combinedSelection ? combinedReportSelectionKey(combinedSelection) : null;
-  const expectedReportOperation = igdbSelection ?
+  const expectedReportOperation = displayedIgdbSelection ?
     "research_report_igdb_game_profile_run" :
     wikidataSelection ? "research_report_wikidata_game_profile_run" :
     combinedSelection ? "research_report_igdb_wikidata_game_profile_run" : null;
@@ -1032,6 +1047,20 @@ export function GameResearchWorkspace({
       selected={selected}
       steamEligible={steamEligible}
     /> : null}
+    {selected ? <Card className={[cardStyles.panel, styles.selected].join(" ")} component="section">
+      <Typography component="h3" variant="h3">IGDB-only report</Typography>
+      <Typography component="p">
+        Uses the selected Hades match's IGDB member for report evidence. All original identity members and the match classification remain visible.
+      </Typography>
+      <Button className={[buttonStyles.button, buttonStyles.primary].join(" ")}
+        disabled={!igdbOnlySelection || reportState === "pending" || steamRunStatus === "running"}
+        onClick={() => void generateIgdbReport(true)} type="button" variant="contained">
+        Generate IGDB-only report
+      </Button>
+      {!igdbOnlySelection ? <Typography component="p">
+        Select an unambiguous Hades match in English with one valid IGDB member to use this action.
+      </Typography> : null}
+    </Card> : null}
     {selected && profileDispatchFamily ? <Card className={[cardStyles.panel, styles.selected].join(" ")} component="section">
       <Typography component="h3" variant="h3">Profile report</Typography>
       <Typography component="p">

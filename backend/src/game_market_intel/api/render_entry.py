@@ -1,4 +1,4 @@
-"""Render Free preparation over the existing Web factory; paid work stays closed."""
+"""Render Free Web entry with default-closed, finite R3 research admission."""
 
 from __future__ import annotations
 
@@ -52,9 +52,39 @@ class RenderFreeIngress:
     never rewritten or trusted. The original ASGI lifespan passes through.
     """
 
-    def __init__(self, app: ASGIApp, *, host: str) -> None:
+    def __init__(
+        self, app: ASGIApp, *, host: str, research_mode: str = "closed"
+    ) -> None:
+        if research_mode not in {"closed", "search_only", "igdb_only"}:
+            raise RenderPreparationError()
         self.app = app
         self.host = host.encode("ascii")
+        self.research_mode = research_mode
+
+    def _allows_research(self, scope: Scope) -> bool:
+        path = scope["path"]
+        if (
+            self.research_mode == "closed"
+            or scope["method"] != "POST"
+            or scope.get("raw_path", path.encode()) != path.encode()
+            or scope.get("query_string", b"")
+            or scope.get("root_path", "")
+        ):
+            return False
+        if path == "/api/v1/game-identities/matches/resolve":
+            return True
+        return self.research_mode == "igdb_only" and (
+            path
+            in {
+                "/api/v1/research-reports/igdb-game-profile",
+                "/api/v1/research-reports/regeneration-intents/run",
+            }
+            or re.fullmatch(
+                r"/api/v1/reports/report-[0-9a-f]{12}/regeneration-intents",
+                path,
+            )
+            is not None
+        )
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] == "http":
@@ -68,15 +98,23 @@ class RenderFreeIngress:
                 return
             scope = {**scope, "scheme": "https"}
             path = scope["path"]
-            # No enabling switch: a later approved cost-control slice is needed.
-            # Cover all source search, generation, pairing and regeneration paths,
-            # including decoded aliases. Do not read a body or enter their owners.
+            if (
+                scope["method"] == "GET"
+                and path == "/api/v1/session"
+                and scope.get("raw_path", path.encode()) == path.encode()
+                and not scope.get("query_string", b"")
+                and not scope.get("root_path", "")
+            ):
+                # Server-owned ASGI marker, never copied from an HTTP header.
+                scope["gmi.r3_owner_receipt"] = True
+            # Deny the whole research namespace before body reads; only exact
+            # approved method/raw-path pairs may reach the original BFF guards.
             if (
                 path.startswith("/api/v1/game-identities/")
                 or path.startswith("/api/v1/research-reports/")
                 or path.startswith("/api/v1/reports/")
-                and path.endswith("/regeneration-intents")
-            ):
+                and "/regeneration-intents" in path
+            ) and not self._allows_research(scope):
                 await JSONResponse(
                     {"detail": "Research is disabled for deployment verification."},
                     status_code=503,
@@ -135,14 +173,19 @@ def prepare_render_app(
                 or url.query.get("sslmode") != "verify-full"
             ):
                 raise RenderPreparationError()
-        # Pre-created demo accounts authenticate before the original sign_up binds
-        # their identity. Auth0 public signup stays disabled at the connection.
+        # Default closed is part of the same explicit configuration snapshot.
+        # Existing account/origin/credential configuration is unchanged.
+        snapshot.setdefault("GMI_BFF_RESEARCH_MODE", "closed")
         app = create_protected_web_app(
             snapshot, factories=factories, controlled_account_activation=True
         )
     except Exception:
         raise RenderPreparationError() from None
-    app.add_middleware(RenderFreeIngress, host=host)
+    app.add_middleware(
+        RenderFreeIngress,
+        host=host,
+        research_mode=snapshot["GMI_BFF_RESEARCH_MODE"],
+    )
     return app
 
 

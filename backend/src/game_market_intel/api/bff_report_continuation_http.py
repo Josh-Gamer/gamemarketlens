@@ -149,6 +149,11 @@ async def _execute_owned(
     context = await common.await_worker(partial(_authorization, direct, value.metadata))
     if isinstance(context, Response):
         return context
+    gate = direct.controlled_research
+    if gate is not None:
+        if route not in ("create", "run"):
+            return safe_research_error(503, "service_unavailable")
+        gate.check_window(context.user_id, paid=True)
     generation = isinstance(
         selected, (RegenerationIntentRunRequest, SteamBrowserHandoffSubmitRequest)
     )
@@ -159,6 +164,10 @@ async def _execute_owned(
             created_binding, _ = await common.await_worker(
                 partial(runtime.read_parent, owner, parent_id)
             )
+            if gate is not None:
+                gate.check_parent(
+                    owner, session, parent_id, created_binding.scope_sha256
+                )
             completed = await completion_authorization(direct, value.metadata, context)
             if isinstance(completed, Response):
                 return completed

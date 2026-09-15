@@ -555,6 +555,16 @@ historical authority, and is not a universal operating-system guarantee.
 
 ### Productization operating principles
 
+When web review has already approved source/public evidence, scope and
+parameters, Codex implements the approved slice, performs necessary local checks,
+delivers through its authorized Git path, and confirms execution-only local/cloud
+facts. Briefly identify actual owners, the material manifest and verification
+owners, then execute. Do not insert another read-only proposal and approval loop.
+Ask for author help only for concrete scope, permission, environment, budget,
+external-change or required private-input/browser blockers. Existing approvals
+continue to authorize their exact actions; normal implementation records this
+division without a separate maintenance phase.
+
 The project may continue toward a usable product through small, approved,
 verifiable runtime slices. Approval gates prevent scope creep; they are not a
 default preference for docs-only work.

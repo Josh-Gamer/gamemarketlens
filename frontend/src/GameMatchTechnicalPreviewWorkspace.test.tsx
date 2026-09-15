@@ -234,6 +234,54 @@ beforeEach(() => {
 });
 
 describe("GameMatchTechnicalPreviewWorkspace", { timeout: 15_000 }, () => {
+  it("explicitly generates IGDB-only from a dual-source Hades match", async () => {
+    const data = createGameIdentityMatchResolveData();
+    data.requested_name = "Hades";
+    data.matches[0]!.display_title = "Hades";
+    data.provider_records.forEach((record) => { record.display_title = "Hades"; });
+    const original = structuredClone(data);
+    const report = igdbReportData();
+    report.research_source.title = "Hades";
+    report.json_export.research_object.title = "Hades";
+    report.rendered_markdown = "# Hades automatic research report\n";
+    report.json_export.markdown = report.rendered_markdown;
+    resolveGameIdentityMatchesMock.mockResolvedValue(envelope(data));
+    runIgdbGameProfileResearchReportMock.mockResolvedValue({
+      data: report, warnings: [], errors: []
+    });
+
+    render(<GameMatchTechnicalPreviewWorkspace active />);
+    fireEvent.change(screen.getByLabelText("Game name"), { target: { value: "Hades" } });
+    fireEvent.click(screen.getByRole("button", { name: "Search games" }));
+    const select = await screen.findByRole("button", { name: "Select Hades" });
+    expect(runIgdbGameProfileResearchReportMock).not.toHaveBeenCalled();
+    fireEvent.click(select);
+    const generate = screen.getByRole("button", { name: "Generate IGDB-only report" });
+    expect(generate).toBeEnabled();
+    generate.focus();
+    expect(generate).toHaveFocus();
+    expect(runIgdbGameProfileResearchReportMock).not.toHaveBeenCalled();
+    fireEvent.click(generate);
+    const reportHeading = await screen.findByRole("heading", {
+      name: "Hades automatic research report"
+    });
+    await waitFor(() => expect(reportHeading).toHaveFocus());
+    expect(runIgdbGameProfileResearchReportMock).toHaveBeenCalledTimes(1);
+    expect(runIgdbGameProfileResearchReportMock.mock.calls[0]![0]).toEqual({
+      provider: "igdb", sourceGameId: 101, title: "Hades", selectionRevision: 1
+    });
+    expect(runIgdbWikidataGameProfileResearchReportMock).not.toHaveBeenCalled();
+    expect(runWikidataGameProfileResearchReportMock).not.toHaveBeenCalled();
+    expect(data).toEqual(original);
+    fireEvent.click(screen.getByRole("button", { name: "Change game" }));
+    expect(screen.queryByRole("heading", {
+      name: "Hades automatic research report"
+    })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", {
+      name: "Generate IGDB-only report"
+    })).not.toBeInTheDocument();
+  });
+
   it("renders provenance-backed Wikidata year and entity class", () => {
     const data = createGameIdentityMatchResolveData();
     const wikidata = data.provider_records[0]!;

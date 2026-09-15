@@ -11,6 +11,10 @@ from uuid import UUID, uuid4
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from game_market_intel.research_reports.controlled_research import (
+    ControlledResearchAdmission,
+    ControlledResearchExecution,
+)
 from game_market_intel.research_reports.cost_policy import (
     CostStage,
     ResearchCostPolicy,
@@ -74,11 +78,29 @@ class ResearchCostOperation:
     operation_id: UUID
     owner: UUID
     policy: ResearchCostPolicy
+    context: ControlledResearchExecution | None = None
 
 
 class ResearchCostAdmission:
-    def __init__(self, uow_factory: Callable[[UUID], CostUnitOfWork]) -> None:
+    def __init__(
+        self,
+        uow_factory: Callable[[UUID], CostUnitOfWork],
+        *,
+        controlled: ControlledResearchAdmission | None = None,
+        context: ControlledResearchExecution | None = None,
+    ) -> None:
         self._uow_factory = uow_factory
+        self._controlled, self._context = controlled, context
+
+    def for_execution(
+        self, context: ControlledResearchExecution
+    ) -> ResearchCostAdmission:
+        if self._controlled is None:
+            raise ResearchCostUnavailable()
+        self._controlled.check(context, context.owner)
+        return ResearchCostAdmission(
+            self._uow_factory, controlled=self._controlled, context=context
+        )
 
     def reserve(self, owner: UUID, model: str) -> ResearchCostOperation:
         if type(owner) is not UUID or type(model) is not str:
@@ -90,6 +112,8 @@ class ResearchCostAdmission:
                 policy.check_execution()
                 if policy.model != model:
                     raise ResearchCostUnavailable()
+                if self._controlled is not None:
+                    self._controlled.check(self._context, owner, policy)
                 result = uow.research_cost.command(operation, "reserve", policy=policy)
                 if result != {
                     "outcome": "reserved",
@@ -100,7 +124,7 @@ class ResearchCostAdmission:
         except Exception:
             # Commit/close uncertainty must never yield an executable operation.
             raise ResearchCostUnavailable() from None
-        return ResearchCostOperation(operation, owner, policy)
+        return ResearchCostOperation(operation, owner, policy, self._context)
 
     def _command(
         self,
@@ -112,6 +136,10 @@ class ResearchCostAdmission:
         amount: int | None = None,
     ) -> None:
         with self._uow_factory(operation.owner) as uow:
+            if action == "dispatch" and self._controlled is not None:
+                self._controlled.check(
+                    operation.context, operation.owner, operation.policy
+                )
             result = uow.research_cost.command(
                 operation.operation_id,
                 action,

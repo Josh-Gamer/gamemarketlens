@@ -15,6 +15,7 @@ from uuid import uuid4
 
 import httpx
 from openai import DefaultHttpxClient, OpenAI
+from openai import __version__ as SDK_VERSION
 from sqlalchemy.engine import URL, Engine
 
 from game_market_intel.api.bff_application_config import BffApplicationConfiguration
@@ -35,6 +36,7 @@ from game_market_intel.api.bff_report_history_runtime import (
     BffReportHistoryRuntime,
     build_report_history_bff_runtime,
 )
+from game_market_intel.api.bff_research_observation import BffResearchObservation
 from game_market_intel.authentication.session_security import (
     ApplicationSessionTokenCodec,
 )
@@ -53,7 +55,12 @@ from game_market_intel.identity.wikidata_transport import (
     HttpxWikidataIdentityClient,
     WikidataIdentityClient,
 )
-from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
+from game_market_intel.research_reports.controlled_research import (
+    ControlledResearchAdmission,
+)
+from game_market_intel.research_reports.providers.openai_provider import (
+    OpenAIClient,
+)
 from game_market_intel.sources.igdb_game_profile import IgdbGameProfileSourceService
 from game_market_intel.sources.steam_store_product_page import (
     SteamStoreProductPageService,
@@ -100,13 +107,20 @@ def _no_oidc_transport() -> httpx.AsyncBaseTransport | None:
     return None
 
 
-def _create_model_client(settings: AppSettings) -> OpenAIClient:
+def _create_model_client(
+    settings: AppSettings,
+    on_request: Callable[[httpx.Request], None] | None = None,
+) -> OpenAIClient:
     # Presence only. Never read the values of SDK-owned ambient configuration.
     # The installed SDK has no explicit opt-out for OPENAI_CUSTOM_HEADERS.
     if any(name in os.environ for name in ("OPENAI_CUSTOM_HEADERS", "OPENAI_LOG")):
         raise ValueError("BFF SDK ambient configuration is unsupported.")
     assert settings.openai_api_key is not None
-    http = DefaultHttpxClient(trust_env=False, follow_redirects=False)
+    http = DefaultHttpxClient(
+        trust_env=False,
+        follow_redirects=False,
+        event_hooks={"request": [on_request]} if on_request else None,
+    )
     try:
         return cast(
             OpenAIClient,
@@ -221,6 +235,14 @@ class BffApplicationResources:
     ) -> None:
         self._config = config
         self._factories = factories
+        self._controlled = (
+            ControlledResearchAdmission(config.controlled_research, factories.utc_clock)
+            if config.controlled_research is not None
+            else None
+        )
+        self._observation = (
+            BffResearchObservation() if self._controlled is not None else None
+        )
         self._entered = False
         self._history: BffReportHistoryRuntime | None = None
         self._direct: BffDirectResearchRuntime | None = None
@@ -271,7 +293,8 @@ class BffApplicationResources:
             self._cost_admission = ResearchCostAdmission(
                 lambda owner: PostgresqlAuthenticatedPersistenceUnitOfWork(
                     authenticated, owner_user_id=owner
-                )
+                ),
+                controlled=self._controlled,
             )
             pre_auth = PreAuthPostgresqlSessionFactory(
                 create_postgresql_session_factory(engines[1])
@@ -341,9 +364,20 @@ class BffApplicationResources:
         failed = False
         factories, config = self._factories, self._config
         try:
-            igdb_transport = factories.igdb_transport()
+            observation = self._observation
+            igdb_transport = (
+                HttpxIgdbIdentityTransport(observation.source_request)
+                if observation is not None
+                and factories.igdb_transport is HttpxIgdbIdentityTransport
+                else factories.igdb_transport()
+            )
             owned.own_client(igdb_transport)
-            wikidata_identity = factories.wikidata_identity()
+            wikidata_identity = (
+                HttpxWikidataIdentityClient(observation.source_request)
+                if observation is not None
+                and factories.wikidata_identity is HttpxWikidataIdentityClient
+                else factories.wikidata_identity()
+            )
             owned.own_client(wikidata_identity)
             wikidata_profile = factories.wikidata_profile()
             owned.own_client(wikidata_profile)
@@ -351,7 +385,12 @@ class BffApplicationResources:
             owned.own_client(steam_transport)
             reviews_transport = factories.reviews_transport()
             owned.own_client(reviews_transport)
-            model = factories.model_client(config.research)
+            model = (
+                _create_model_client(config.research, observation.model_request)
+                if observation is not None
+                and factories.model_client is _create_model_client
+                else factories.model_client(config.research)
+            )
             owned.own_client(model, required=True)
             assert config.research.igdb_client_id is not None
             assert config.research.igdb_client_secret is not None
@@ -380,9 +419,20 @@ class BffApplicationResources:
                 ),
                 openai_client=model,
                 cost_admission=self._cost_admission,
+                controlled_research=self._controlled,
+                observation=observation,
                 monotonic_clock=factories.monotonic_clock,
             )
             owned.own(direct.aclose)
+            if observation is not None:
+                controlled = config.controlled_research
+                assert controlled is not None
+                observation.startup(
+                    controlled.mode,
+                    controlled.policy_version,
+                    controlled.ends_at,
+                    SDK_VERSION,
+                )
             self._direct = direct
             yield direct
         except BaseException:

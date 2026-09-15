@@ -69,8 +69,15 @@ Render build: install backend production dependencies, run frontend `npm ci`,
 then build with `VITE_GMI_APP_PROFILE=protected` and empty `VITE_GMI_API_BASE`.
 The backend serves the complete validated output on the same HTTPS origin.
 No frontend credential, second static service or runtime npm build is added.
-The Render preparation launcher keeps research calls closed until later explicit
-cost-control approval; the shared React workflow itself is unchanged.
+Render research defaults to closed. R3 permits one configured author to search
+Hades in English and explicitly choose **Generate IGDB-only report** within a
+fixed UTC window. The action projects a unique, valid IGDB member from the
+current match, preserving its original classification and other source members.
+It never searches, selects, generates or changes report family automatically.
+An invalid, ambiguous, stale or non-Hades selection disables the action with an
+explanation. Existing local/offline/legacy report actions remain available.
+Server configuration and persistent costs govern hosted execution; no private
+owner, window, provider credential or allowance belongs in `VITE_*` values.
 
 ## Account and report behavior
 

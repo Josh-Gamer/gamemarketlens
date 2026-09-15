@@ -28,6 +28,7 @@ from game_market_intel.api.bff_http_common import (
 )
 from game_market_intel.api.bff_report_history_runtime import BffReportHistoryRuntime
 from game_market_intel.api.bff_research_admission import BffResearchAdmission
+from game_market_intel.api.bff_research_observation import BffResearchObservation
 from game_market_intel.api.igdb_game_profile_report import (
     selected_igdb_research_report_run_data,
 )
@@ -46,7 +47,15 @@ from game_market_intel.api.wikidata_game_profile_report import (
     selected_wikidata_research_report_run_data,
 )
 from game_market_intel.config import AppSettings
-from game_market_intel.identity.game_matches import GameIdentityMatchService
+from game_market_intel.identity.game_match_models import GameIdentityMatchResolveRequest
+from game_market_intel.identity.game_matches import (
+    GameIdentityMatchService,
+    GameIdentityMatchServiceResult,
+)
+from game_market_intel.research_reports.controlled_research import (
+    ControlledResearchAdmission,
+    ControlledResearchExecution,
+)
 from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
 from game_market_intel.research_reports.cost_provider import CostBoundOpenAIClient
 from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
@@ -126,6 +135,8 @@ class BffDirectResearchRuntime:
     identity: GameIdentityMatchService
     continuations: OwnedReportContinuationRegistry | None
     admission: BffResearchAdmission
+    controlled_research: ControlledResearchAdmission | None
+    _observation: BffResearchObservation | None
     _settings: AppSettings
     _igdb: IgdbGameProfileSource
     _wikidata: WikidataGameProfileSource
@@ -165,8 +176,25 @@ class BffDirectResearchRuntime:
             self.require_available()
             object.__setattr__(self, "_closed", True)
 
-    def paid(self, owner: UUID | None) -> _PaidResearchExecution:
-        return _PaidResearchExecution(self, owner)
+    async def search(
+        self, owner: UUID, request: GameIdentityMatchResolveRequest
+    ) -> GameIdentityMatchServiceResult:
+        self.require_available()
+        if self.controlled_research is not None:
+            self.controlled_research.search(
+                owner,
+                request.game_name,
+                request.language,
+                (request.platform, request.region, request.release_or_edition),
+            )
+        return await self.identity.resolve(request)
+
+    def paid(
+        self,
+        owner: UUID | None,
+        execution: ControlledResearchExecution | None = None,
+    ) -> _PaidResearchExecution:
+        return _PaidResearchExecution(self, owner, execution)
 
     async def generate(
         self,
@@ -176,7 +204,28 @@ class BffDirectResearchRuntime:
         owner: UUID | None = None,
         handoff_coordinator: SteamBrowserHandoffCoordinator | None = None,
     ) -> PreparedDirectReport:
-        async with self.paid(owner) as bounded:
+        execution = None
+        gate = self.controlled_research
+        if gate is not None:
+            if (
+                owner is None
+                or family != "igdb"
+                or type(request) is not SelectedIgdbResearchReportRequest
+                or handoff_coordinator is not None
+            ):
+                raise ResearchCostUnavailable()
+            execution = gate.igdb(
+                owner,
+                request.igdb_id,
+                request.selected_title,
+                request.research_object_revision,
+            )
+        async with self.paid(owner, execution) as bounded:
+            # A reserve may have waited/committed as the fixed window expired.
+            # Close can release undispatched reservations even after this denial.
+            if gate is not None:
+                assert owner is not None
+                gate.check(execution, owner)
             return await bounded._generate(
                 family, request, handoff_coordinator=handoff_coordinator
             )
@@ -302,8 +351,15 @@ class BffDirectResearchRuntime:
 class _PaidResearchExecution:
     """Close only after the original source/worker execution has settled."""
 
-    def __init__(self, runtime: BffDirectResearchRuntime, owner: UUID | None) -> None:
+    def __init__(
+        self,
+        runtime: BffDirectResearchRuntime,
+        owner: UUID | None,
+        execution: ControlledResearchExecution | None,
+    ) -> None:
         self.runtime, self.owner = runtime, owner
+        self.execution = execution
+        self.admission = runtime._cost_admission
         self.operation: ResearchCostOperation | None = None
         self.client: CostBoundOpenAIClient | None = None
 
@@ -329,6 +385,11 @@ class _PaidResearchExecution:
             )
         ):
             raise ResearchCostUnavailable()
+        if runtime.controlled_research is not None:
+            runtime.controlled_research.check(self.execution, self.owner)
+            assert self.execution is not None
+            admission = admission.for_execution(self.execution)
+            self.admission = admission
 
         # Retain the receipt inside the worker even if cancellation arrives while
         # commit settles. No provider may start before this await returns.
@@ -339,7 +400,16 @@ class _PaidResearchExecution:
         try:
             await await_worker(reserve)
             assert self.operation is not None
-            client = CostBoundOpenAIClient(runtime._client, admission, self.operation)
+            client = CostBoundOpenAIClient(
+                runtime._client,
+                admission,
+                self.operation,
+                on_settlement=(
+                    runtime._observation.settled
+                    if runtime._observation is not None
+                    else None
+                ),
+            )
             self.client = client
             bounded = copy.copy(runtime)
             object.__setattr__(bounded, "_client", client)
@@ -351,7 +421,7 @@ class _PaidResearchExecution:
     async def _close(self) -> None:
         operation = self.operation
         if operation is not None:
-            admission = self.runtime._cost_admission
+            admission = self.admission
             assert admission is not None
             await await_owned(
                 lambda: await_worker(partial(admission.close, operation)),
@@ -385,6 +455,8 @@ def build_direct_research_runtime(
     review_source_service: SteamUserReviewsService,
     monotonic_clock: Callable[[], float],
     cost_admission: ResearchCostAdmission | None = None,
+    controlled_research: ControlledResearchAdmission | None = None,
+    observation: BffResearchObservation | None = None,
     openai_client: OpenAIClient | None = None,
     igdb_provider_factory: ProviderFactory | None = None,
     wikidata_provider_factory: ProviderFactory | None = None,
@@ -440,6 +512,8 @@ def build_direct_research_runtime(
         ("identity", identity_service),
         ("continuations", None),
         ("admission", BffResearchAdmission(monotonic_clock)),
+        ("controlled_research", controlled_research),
+        ("_observation", observation),
         ("_settings", snapshot),
         ("_igdb", igdb_source_service),
         ("_wikidata", wikidata_source_service),

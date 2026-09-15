@@ -805,6 +805,50 @@ def test_started_worker_drains_before_resource_shutdown(
     asyncio.run(run())
 
 
+@pytest.mark.parametrize("render", [False, True])
+def test_r3_private_owner_receipt_uses_only_authenticated_server_context(
+    render: bool, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from game_market_intel.api.render_entry import RenderFreeIngress
+
+    memory = _Memory()
+    token = memory.seed(OWNER_A, 1)
+    foreign = memory.seed(OWNER_B, 2)
+    app = memory.app()
+    if render:
+        app.add_middleware(RenderFreeIngress, host="app.example.test")
+    base_url = ORIGIN.replace("https:", "http:") if render else ORIGIN
+    with TestClient(app, base_url=base_url) as client:
+        headers = dict(_headers(token), **{"X-GMI-R3-Owner": str(OWNER_B)})
+        response = client.get("/api/v1/session", headers=headers)
+        assert response.status_code == 200
+        _safe(response, token)
+        assert response.headers.get("x-gmi-r3-owner") == (
+            str(OWNER_A) if render else None
+        )
+        assert set(response.json()["data"]) == {
+            "authenticated",
+            "session",
+            "csrf_token",
+        }
+        other = client.get("/api/v1/session", headers=_headers(foreign))
+        assert other.headers.get("x-gmi-r3-owner") == (str(OWNER_B) if render else None)
+        for path, request_headers in (
+            ("/api/v1/session", _headers()),
+            ("/api/v1/session", dict(headers, Origin="https://wrong.example")),
+            ("/api/v1/session?owner=" + str(OWNER_B), headers),
+            ("/api/v1/sessions", headers),
+        ):
+            denied_or_inventory = client.get(path, headers=request_headers)
+            assert "x-gmi-r3-owner" not in denied_or_inventory.headers
+        memory.now += timedelta(days=2)
+        expired = client.get("/api/v1/session", headers=headers)
+        assert "x-gmi-r3-owner" not in expired.headers
+    output = capsys.readouterr()
+    assert str(OWNER_A) not in output.out + output.err
+    assert str(OWNER_B) not in output.out + output.err
+
+
 def test_send_failure_does_not_retry_or_claim_rollback() -> None:
     memory = _Memory()
     token = memory.seed(OWNER_A, 1)

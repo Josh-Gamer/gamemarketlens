@@ -75,13 +75,19 @@ signing into the Auth0 management console does not sign into GMI.
 The [controlled activation path](phase_6g_g18j_2_controlled_activation.md) uses
 Sign up only for the first application binding of an approved pre-created,
 email-verified account; it opens Auth0 login, not public registration.
-The hosted demonstration currently covers account access and session management.
-Search, research and generation remain closed. Local code changes must be
-verified locally, pushed to GitHub and explicitly deployed in Render before
-this URL can demonstrate them; automatic deployment remains off.
-The seven families and necessary user-controlled Steam age-check continuation
-remain local demonstration scope;
-this walkthrough is not live-provider or hosted-extension acceptance.
+The hosted application defaults to closed research. Approved R3 permits one
+existing author's fixed-window Hades/en search and IGDB-only report path through
+the same BFF. After explicit selection, use **Generate IGDB-only report**; a
+dual-source match keeps both identity members and its original classification.
+Only a confirmed saved parent, successful history reopen and verified JSON and
+Markdown downloads permit the bounded same-scope regeneration.
+See [R3 configuration](../backend/README.md#r3-bounded-hades-configuration) for
+the finite activation and closing steps, and
+[current acceptance](../PROJECT_HANDOFF.md) for actual execution results.
+Verified main pushes use Render's existing checksPass automatic deployment.
+Code delivery alone opens no research and does not prove a live report passed.
+The other families and user-controlled Steam age-check continuation remain
+local demonstration scope; this walkthrough is not hosted-extension acceptance.
 
 The following historical Custom/Project/demo instructions and screenshots are
 **legacy engineering evidence**, not the current default page or hosted launch

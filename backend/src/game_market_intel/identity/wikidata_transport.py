@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from typing import Literal, Protocol, runtime_checkable
 
@@ -89,6 +90,12 @@ def _validate_declared_length(value: str | None, cap: int) -> None:
 class HttpxWikidataIdentityClient:
     """Production client for search and one optional bounded match enrichment."""
 
+    def __init__(
+        self,
+        on_request: Callable[[httpx.Request], Awaitable[None]] | None = None,
+    ) -> None:
+        self._on_request = on_request
+
     async def _request(
         self,
         stage: WikidataStage,
@@ -104,6 +111,9 @@ class HttpxWikidataIdentityClient:
                 follow_redirects=False,
                 timeout=httpx.Timeout(timeout_seconds),
                 trust_env=False,
+                event_hooks=(
+                    {"request": [self._on_request]} if self._on_request else None
+                ),
             ) as client:
                 async with client.stream(
                     "GET",

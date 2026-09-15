@@ -1,0 +1,105 @@
+"""Finite R3 transport/settlement receipts, without identity or request content."""
+
+from __future__ import annotations
+
+import json
+import sys
+from collections.abc import Callable
+from datetime import UTC, datetime
+from threading import Lock
+from typing import Any
+from uuid import uuid4
+
+import httpx
+
+from game_market_intel.research_reports.cost_policy import CostStage
+
+
+def _stderr(line: str) -> None:
+    print(line, file=sys.stderr, flush=True)
+
+
+class BffResearchObservation:
+    """Process-local evidence only; admission and durable limits live elsewhere."""
+
+    def __init__(self, sink: Callable[[str], None] = _stderr) -> None:
+        self._sink = sink
+        self._boot = uuid4().hex
+        self._sequence = 0
+        self._lock = Lock()
+
+    def _emit(self, event: str, values: dict[str, Any]) -> None:
+        with self._lock:
+            self._sequence += 1
+            self._sink(
+                json.dumps(
+                    {
+                        "receipt": "r3-research-v1",
+                        "boot": self._boot,
+                        "sequence": self._sequence,
+                        "utc": datetime.now(UTC).isoformat(),
+                        "event": event,
+                        **values,
+                    },
+                    separators=(",", ":"),
+                )
+            )
+
+    def startup(
+        self, mode: str, policy: str | None, end: datetime | None, sdk: str
+    ) -> None:
+        self._emit(
+            "startup",
+            {
+                "mode": mode,
+                "policy": policy,
+                "ends_at": end.isoformat() if end is not None else None,
+                "sdk": sdk,
+            },
+        )
+
+    async def source_request(self, request: httpx.Request) -> None:
+        # Only finite categories are recorded, never URL/query/header values.
+        category = {
+            ("id.twitch.tv", "/oauth2/token"): "twitch.token",
+            ("id.twitch.tv", "/oauth2/validate"): "twitch.validate",
+            ("id.twitch.tv", "/oauth2/revoke"): "twitch.revoke",
+            ("api.igdb.com", "/v4/games"): "igdb.games",
+        }.get((request.url.host, request.url.path), "source.unclassified")
+        if request.url.host == "www.wikidata.org" and request.url.path == "/w/api.php":
+            category = {
+                "wbsearchentities": "wikidata.search",
+                "wbgetentities": "wikidata.enrichment",
+            }.get(request.url.params.get("action", ""), "source.unclassified")
+        self._emit("http_attempt", {"category": category})
+
+    def model_request(self, request: httpx.Request) -> None:
+        body = json.loads(request.content)
+        stage = {4096: "extraction", 6144: "synthesis"}.get(
+            body.get("max_output_tokens"), "unclassified"
+        )
+        self._emit(
+            "http_attempt",
+            {
+                "category": "openai.responses",
+                "stage": stage,
+                "request_bytes": len(request.content),
+            },
+        )
+
+    def settled(self, stage: CostStage, usage: dict[str, Any], amount: int) -> None:
+        # Called only after strict policy usage validation and confirmed COMMIT.
+        self._emit(
+            "settled",
+            {
+                "stage": stage,
+                "input_tokens": usage["input_tokens"],
+                "cached_tokens": usage["input_tokens_details"]["cached_tokens"],
+                "cache_write_tokens": usage["input_tokens_details"][
+                    "cache_write_tokens"
+                ],
+                "output_tokens": usage["output_tokens"],
+                "reasoning_tokens": usage["output_tokens_details"]["reasoning_tokens"],
+                "spent_usd_nano": amount,
+            },
+        )
