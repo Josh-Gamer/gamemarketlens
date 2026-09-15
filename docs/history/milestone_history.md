@@ -29,6 +29,58 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-R2 - Real Neon Migration and Recovery Completion
+
+2026-09-15. **R2 completed; R3 preparation only.**
+[Completion, exceptions and custody](../../PROJECT_HANDOFF.md#phase-6g-r2---real-neon-migration-and-recovery-completion).
+Operational main `207b96e228fb68f181e522cfeb463910ff6da976`, tree
+`844d2999b564c8db6a409705c18fc0da81c2aa8a`, sole parent
+`138119b07b8d75915330de082aa0df3c563e9b39`; R2 worktree clean, no repository
+change/new build/deploy. This later two-file recording starts from that verified
+main; its own commit/CI is resolved from GitHub without recursive status commits.
+
+Final local completion report/result/manifest: 168/168 byte counts and hashes
+matched, including 143 current-operation and 25 core entries; manifest-receipt,
+seven-file core collection, five core acceptance bindings and final adapter/app
+bindings checked. No R2 program or live operation was rerun; this is not an
+independent web review of the private collection. Real Neon 18.6, original
+A eight tables/107 columns/88 rows (time-specific), `g17aj0013` -> `g18m0014`,
+one upgrade/COMMIT, original acknowledged `COMMITTED_VERIFIED`; complete restore
+comparison, catalog/ACL/fingerprint, original-data preservation and three separate
+restricted LOGIN admissions passed. Cost tables 0/0/0; no policy/quota/operation.
+DDL/version writes did occur. Connections released and engines disposed.
+
+The 36.396524-second restore timestamp difference is retained. The same created
+branch was accepted subject to full original-A comparison: the local
+`continue-existing-20260915/contract.json` at `2026-09-14T18:18:35.205577Z`
+contains the author's transcribed instruction, bound by restore/migration receipts;
+the original conversation was not independently read. No equal-time or
+microsecond PITR claim. Original application session 403 is retained; checker
+headers/envelope were corrected, 13 offline checks passed, then the separate
+`application-20260915/correction-01/author-approval.json` authorized one replacement
+and total 15. It supplies neither approval wording nor timestamp: execution
+report records approval; original wording was not verified. Final application
+14/14 passed across 15 requests; this was not an automatic retry. Render restart
+one, actual new-process startup complete, running SHA still the parent above.
+No valid old application-session baseline: NOT RUN. Actual report/artifact zero;
+real report-file restore not accepted. Source/model/product-login/signup/mail
+calls zero; research closed and R3 unexecuted.
+
+Project `spring-water-72485860`, source `br-square-heart-armkku0s`, database
+`gmi_portfolio`; recovery branch `br-empty-cloud-ardwji9z` retained. Endpoint
+`ep-lingering-bird-arfh7yfx` deleted and temporary project Key revoked per safety
+receipts. Author custody: `2026-09-15T00:13:59.317150Z` through
+`2026-09-22T00:13:59.317150Z` (Beijing end `2026-09-22 08:13:59.317150`),
+manual cleanup, no schedule. Compute deletion did not delete branch data.
+The copy predates R3 and cannot automatically replace later identity/session/cost
+state. Console Free-usage figures remain timestamped observations in the handoff;
+metrics can lag and cloud/billing state was not re-observed for this recording.
+R2 live permissions expired. R3 parameters and activation remain unapproved,
+without new phase authority; R4-R8, applicable A-I/G17AH/DA and historical failures
+remain. G17AG amended-byte full regression: OMITTED BY USER - NOT PASSED.
+Only Markdown closure scope/lightweight CI applies; runtime/PG/SDK/browser gates
+omitted, not passed. No PR, remote feature branch, tag or Release.
+
 ## Phase 6G-G18L.2 - Backend Metadata and Internal Verifier CI Scope Correction
 
 2026-09-14. [Contract and local evidence](../phase_6g_g18l_2_backend_ci_scope.md);

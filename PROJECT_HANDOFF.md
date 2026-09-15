@@ -10,6 +10,100 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-R2 - Real Neon Migration and Recovery Completion
+
+2026-09-15. **R2 completed; R3 first-live-report preparation only.** This dated
+completion supersedes earlier R2-not-executed statements for current status;
+those statements remain accurate records of their respective slices.
+
+R2 operated at main `207b96e228fb68f181e522cfeb463910ff6da976`, tree
+`844d2999b564c8db6a409705c18fc0da81c2aa8a`, sole parent
+`138119b07b8d75915330de082aa0df3c563e9b39`. Its assigned worktree was clean;
+R2 made no repository change, push, new build or deploy. The closure task freshly
+matched that baseline through native fetch/direct remote and GitHub, then read
+source at that SHA. This record is a separate, exactly two-file docs-only slice.
+Resolve its delivery SHA and lightweight CI from pushed main, without a
+recursive self-SHA status commit.
+
+Local evidence: the final `completion-20260915/REPORT.md`, `result.json` and
+manifest were read; all 168 listed byte counts/SHA-256 values matched (143 current
+operation files, 25 original-core files). The manifest receipt also matched both
+manifest projections, report and result. The seven-file core collection, five
+core acceptance bindings, final DB/API adapter and continuation-program bindings
+matched. Necessary migration/restore, corrected-app, startup and cleanup receipts
+were read without running their programs. This is local byte/receipt verification,
+not a new live run or an independent web review of all private materials. Private
+handoff/credential and raw data-summary bodies were not inspected or copied here.
+
+- Real Neon PostgreSQL 18.6: `g17aj0013` -> `g18m0014`, upgrade once, outer COMMIT
+  once, `COMMITTED_VERIFIED`, original `commit_acknowledged=true` receipt and
+  post-commit checks. Catalog, exact ACL delta/fingerprint and three independent
+  restricted database LOGIN admissions (authenticated/pre_auth/auth) passed.
+- Original A was eight tables / 107 columns / 88 rows at that collection, not a
+  permanent current count. Full restore-to-A comparison passed; A/B and original
+  post-commit data were preserved. Cost tables were 0/0/0; no policy, quota or
+  cost operation was configured. Real DDL/version-row writes occurred; Neon
+  writes were not zero. Engines disposed, checked-out connections and prior
+  backend sessions zero, release probe passed, cleanup errors empty.
+- Recovery exception: requested `2026-09-14T17:27:45.396524Z`, returned parent
+  timestamp `2026-09-14T17:27:09Z`, difference 36.396524 seconds. The fixed branch
+  came from the same single create POST. `continue-existing-20260915/contract.json`
+  (recorded `2026-09-14T18:18:35.205577Z`) contains the author's transcribed
+  instruction accepting that resource subject to complete original-A comparison;
+  `restore.json` and `migration.json` bind it. The transcript copy was checked,
+  not the original conversation. No timestamp equality, microsecond PITR proof
+  or general permission for future time differences is claimed.
+- Same-version Render restart totaled one. The new process completed startup at
+  `2026-09-14T20:49:02Z`; running SHA remained
+  `138119b07b8d75915330de082aa0df3c563e9b39`. Fourteen required application checks
+  ultimately passed across 15 actual requests. Original session 403 remains in
+  `application-20260915/request-02.json`: the added checker omitted same-origin
+  headers and misread the response envelope; product security was not weakened.
+  `application-20260915/correction-01/checks.json` records 13 offline checks;
+  its `author-approval.json` separately authorizes one replacement and cap 15,
+  bound to the same corrected program as `application-result.json`. That approval
+  receipt has no original wording or timestamp: execution report records approval;
+  original wording was not verified. This was not an automatic retry allowance.
+- Existing valid application-session continuity: **NOT RUN - no pre-existing
+  valid session**. Actual report/artifact count was zero; real report-file restore
+  was not accepted. Source, model, product login, registration and mail calls were
+  zero. Research remains closed; R3 has not run. R2's expired database/API/probe/
+  restart authority and unused call allowances do not carry into R3.
+
+Recovery custody: project `spring-water-72485860`, source
+`br-square-heart-armkku0s`, database `gmi_portfolio`; retained recovery branch
+`br-empty-cloud-ardwji9z`. Verification endpoint `ep-lingering-bird-arfh7yfx`
+was deleted once; `cleanup-result.json` records its disappearance and the branch
+remaining without compute. `key-revocation.json` records author revocation and
+Console absence of the temporary project Key. No secret value is retained here.
+The author owns custody from `2026-09-15T00:13:59.317150Z` through
+`2026-09-22T00:13:59.317150Z` (Beijing end: `2026-09-22 08:13:59.317150`).
+Expiry was Never; later manual cleanup remains the author's responsibility;
+no schedule or branch deletion was created. Compute deletion is not branch
+removal. This pre-migration safeguard contains no later R3 reports; restoring it
+could discard subsequent identity/session/cost state and is not authority to
+automatically overwrite production after an R3 problem.
+
+At the recorded `2026-09-15T00:22:22.4788281Z` Console observation: Free,
+2/10 branches, 1/100 CU-hours, 0.03/0.5 GB storage, 0.01/5 GB network; recovery
+branch 0.05 CU-hours. These potentially delayed metrics are neither current
+balances nor zero-consumption/permanently-free claims. Cloud runtime, billing
+and cleanup state were not newly observed by the closure task.
+
+Closure scope changes only this file and the milestone ledger. Existing docs
+classification/build-filter exclusions predict no Render deployment; no cloud
+console or application probe is authorized here. Runtime, SDK, database and
+browser suites are intentionally omitted, not passed. R3's minimum activation
+manifest, one-author/one-game Luna budget and live-operation approval package
+remain in the task response, with no policy/configuration or live call performed.
+R4 support matrix/hosted bridge/cross-owner/report recovery/data handling, R5
+public signup/mail/abuse controls, R6 candidate acceptance, R7 exact Release
+proposal and independent release authority, and R8 bounded maintenance remain
+separate. A-I, applicable G17AH/DA and old failures remain; G17AG amended-byte
+full regression is **OMITTED BY USER - NOT PASSED**.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
 ## Phase 6G-G18L.2 - Backend Metadata and Internal Verifier CI Scope Correction
 
 2026-09-14. **Bounded CI classification correction delivered.**
