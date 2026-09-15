@@ -31,38 +31,72 @@ This file is historical, not current runtime authority.
 
 ## Phase 6G-R3 - Bounded First Live Hades IGDB Report Implementation and Acceptance
 
-2026-09-15. **Implementation delivered; current CI and default-closed deployment
-verified; real report acceptance NOT RUN pending author participation.**
-[Material, verification and exact live boundary](../../PROJECT_HANDOFF.md#phase-6g-r3---bounded-first-live-hades-igdb-report-implementation-and-acceptance).
+2026-09-15 UTC (2026-09-16 Beijing). **Implementation and required CI delivered;
+bounded live business path completed; research closed.** Acceptance retains a
+specific evidence deviation: the pre-download filename baseline was incorrect
+and is **NOT PASSED**. Actual file bytes were verified afterward without a
+re-download; no unconditional all-gates R3 PASS is claimed.
+[Material, execution, qualification and custody](../../PROJECT_HANDOFF.md#phase-6g-r3---bounded-first-live-hades-igdb-report-implementation-and-acceptance).
 Baseline `12dba6214dc2ab9ba5cea27ff9f9dcfb23ea51b8` -> sole-child material
 `6e8fa2d3d7cd55f39950dbc32810ebb5028a40cf`, tree
-`d984122e01ea5df8012f96a4b76cd65f0610c5c5`; direct fast-forward main-only delivery,
-native/direct/GitHub read-back and clean tree. Local feature remains at material.
-The compact two-file status record has no recursive self-SHA or manual deployment.
+`d984122e01ea5df8012f96a4b76cd65f0610c5c5` -> first status
+`8750fd5f0966f67dd8905676f04570491b955a33`, tree
+`6ee5f76eae1758aaee5448db2ab9beaab352b8f2` -> this two-file outcome record.
+Native direct fast-forward/main-only delivery; local feature stays at material.
+Resolve final status SHA and lightweight CI from pushed main; no recursive
+self-SHA record or manual status deployment.
 
 Finite author/window/Hades/IGDB admission, existing cost/continuation owners,
-explicit dual-match IGDB-only action, safe evidence and SDK 2.54.0 were delivered
-in 37 files. No migration/schema/canonical-byte or privilege change. AGENTS records
-web review/Codex execution division. Focused Windows, no-socket SDK, owned synthetic
-PG, actual Chrome keyboard/focus/200%/390px checks passed. Current CI run 15 passed:
-7458 backend / 1 existing platform skip; full linux+win32 typing, seven CLI paths,
-1078 frontend and 83 extension tests, required builds and bundle gate. Full local
-duplicates were NOT RERUN - CI-owned. Development/checker failures and upstream
-warnings remain in the linked record; no async-test plugin was needed.
+explicit dual-match IGDB-only action, safe receipts and SDK 2.54.0 shipped in
+37 files. AGENTS records web review/Codex execution division. No migration or
+report-schema/canonical-byte change. The user later authorized only initialization
+of the existing operator password: COMMITTED_VERIFIED with unchanged role flags
+and memberships, no SQL Editor password history and verify-full maintained.
+All cost commands used the operator. No new role, grant, cloud resource or payment.
 
-Auto-Deploy `dep-dakge86k1f9s7383csdg` runs exact material, startup
-2026-09-15T08:53:22.557300Z, SDK 2.54.0 and closed mode. Shell 200 and exactly two
-minimal real probes (closed research 503 / wrong-origin session 403) passed.
-Limited Neon Console reads confirmed the specified current resource and operator
-name; no credentials/direct DB operations. Author login, fixed window, three
-Render batches, operator configure calls, game searches, source/model attempts,
-reports/downloads and child deletion all remain unstarted. Real cost balances
-are unobserved; synthetic amounts and R2's dated zeros are not current evidence.
-Research was never enabled. Existing R3 authorization continues at the concrete
-author login/hidden-input boundary, without another approval proposal.
-R2 custody deadline and R4-R8/A-I/G17AH/DA/old failure boundaries remain unchanged;
-G17AG amended-byte full regression stays OMITTED BY USER - NOT PASSED.
-No PR, remote feature, tag, Release, v1.0 publication or scheduled cleanup.
+Focused Windows, installed SDK no-socket, owned synthetic PG and actual Chrome
+keyboard/focus/200%/390px gates passed. Material CI run 15 passed: backend 7458 /
+1 existing platform skip, full linux+win32 typing, seven CLI paths, frontend 1078,
+extension 83, required builds/bundle. Status CI run 16 was lightweight and passed.
+Full local duplicates were **NOT RERUN - CI-owned**. Private resume/parameter
+checks passed before activation; download reconciliation passed four no-network
+checks before reading actual files. Development/checker failures, existing
+warnings and no-plugin async-test resolution remain recorded separately.
+
+Default-closed Auto-Deploy ran exact material and SDK 2.54.0. First `search_only`
+activation failed before providers because the agent supplied noncanonical
+three-digit fractional timestamps; its window and failure remain preserved.
+After verified closing, the user explicitly authorized one new <=60-minute window
+and three additional Render batches (cumulative maximum five), keeping all other
+limits unchanged. Continuation used 2026-09-15T16:12:31.721562Z through
+17:12:31.721562Z. Successful search_only -> igdb_only -> closed reused material;
+final deploy `dep-daknanvqj5pc73d5k0b0` started closed at 16:42:41.889461Z,
+SDK 2.54.0, live 16:42:50Z. Five total config batches, no extra rebuild/deploy.
+
+One existing bound-author login, one Hades/en aggregate search and explicit
+selection of actual IGDB 113112 led to one saved parent. It was reopened and
+its JSON/Markdown downloaded once each. Disk bytes/hashes and unchanged schema
+matched the stored artifacts; the wrong filename baseline remains a qualified
+evidence gate, with creation-after-baseline proof recorded separately. One
+same-scope intent/execution produced a saved generation-1 child with the correct
+parent/root and full matching scope. After closure only that child was deleted
+once; list/readback retained the parent and the full unchanged cost ledger.
+
+Actual totals: 14 source/Twitch HTTP attempts (including three revokes), Steam 0,
+model HTTP 4, configure calls 6 with COMMIT/readback. Parent spent 1690500 plus
+child 1264080 = **2954580 usd_nano (USD0.00295458)**. Final held/active 0/0,
+global disabled, owner ineligible, Render closed; both operations fully settled
+and closed. Conservative reserves remain distinct from actual charges. No paid
+failure/retry/fallback, refund or unknown hold. Operator and task-PG stopped.
+
+Author custody: parent until 2026-09-22T16:29:28.551199Z; JSON until
+16:32:25.113694Z and Markdown until 16:33:15.021781Z on that same UTC date.
+Private report/operation IDs and receipts remain outside Git. No scheduled cleanup.
+Next is web review of actual output and the evidence deviation, then an R4 decision.
+R2 recovery custody still ends 2026-09-22T00:13:59.317150Z; its old copy cannot
+overwrite R3 data. R4-R8/A-I/G17AH/DA/old failures remain open as applicable;
+G17AG amended-byte full regression stays **OMITTED BY USER - NOT PASSED**.
+No PR, remote feature, tag, Release, v1.0 publication or v0.9 change.
 
 ## Phase 6G-R2 - Real Neon Migration and Recovery Completion
 

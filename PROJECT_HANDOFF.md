@@ -12,10 +12,17 @@ repository files at that SHA as the source of truth.
 
 ## Phase 6G-R3 - Bounded First Live Hades IGDB Report Implementation and Acceptance
 
-2026-09-15. **Implementation delivered; default-closed deployment verified.
-Real report acceptance NOT RUN: the author will participate in login and private
-operator input later.** Existing R3 authorization remains; this is a concrete
-participation boundary, not a new proposal or approval gate.
+2026-09-15 UTC (2026-09-16 Beijing). **Implementation and required CI delivered;
+the bounded live business path completed and research is closed.** One Hades
+search, an IGDB-only parent, saved-history reopen, two actual canonical downloads,
+one same-scope child and its single deletion completed. Final spent is
+2954580 usd_nano (USD0.00295458), held/active 0/0, global disabled and owner
+ineligible. **Acceptance qualification: the original pre-download filename
+baseline used the wrong filename pattern and is NOT PASSED.** Existing files
+were subsequently verified by creation time and exact stored hashes; this is
+not an unconditional all-gates R3 PASS. The first activation failure remains
+recorded; the later window and additional configuration batches were explicitly
+authorized by the user. No further live window is open or automatically approved.
 
 ### Material, authority and ownership
 
@@ -29,6 +36,12 @@ main-only delivery succeeded; fresh fetch, FETCH_HEAD, main, origin/main, direct
 remote and GitHub matched material with a clean tree, repeated before cloud
 preflight. Native Git used the actual task owner execution path; no proxy or
 persistent configuration recovery was used. No PR, remote feature, tag or Release.
+The first status commit `8750fd5f0966f67dd8905676f04570491b955a33`, tree
+`6ee5f76eae1758aaee5448db2ab9beaab352b8f2`, is material's sole child. Its
+[lightweight CI run 16](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/34951156103)
+passed. This final two-file outcome record follows that verified main directly;
+resolve its own SHA and light CI from pushed main without recursive recording.
+No new product material or manual status-commit deployment is involved.
 
 The 37-file material connects existing owners: Render/config/resource composition;
 server owner/window/scope admission; direct and continuation HTTP/runtime;
@@ -46,9 +59,12 @@ remain possible after closing. Initial saved-parent receipts and actual persiste
 descriptor/scope/lineage constrain the one-use existing regeneration intent.
 The private authenticated Render session header exposes only its own server-safe
 owner identifier for this operator workflow; session JSON and account UI remain unchanged.
-No actual author identifier has been obtained or stored in Git.
-The g18m0014 file and report schemas/canonical bytes are unchanged; no DDL or
-privilege expansion. Existing local/legacy and seven-family implementations remain.
+The actual author was confirmed through the existing authenticated session;
+its identifier remains in private execution custody and is absent from Git.
+The g18m0014 file and report schemas/canonical bytes are unchanged. Product code
+adds no DDL or privilege expansion. A later explicit user exception authorized
+only initialization of the existing operator password, with unchanged roles and
+permissions, as recorded below. Local/legacy and seven-family implementations remain.
 
 ### Acceptance actually performed
 
@@ -99,7 +115,7 @@ two-probe run. One private-test output was unobservable; after confirming zero
 residual processes its recorded run passed. These are development/checker issues,
 not live paid failures.
 
-### Actual default-closed cloud observation and remaining live boundary
+### Actual cloud execution and final closure
 
 Render service `srv-daj0dkm7bikc73aac6g0` automatically deployed material through
 checksPass: deploy `dep-dakge86k1f9s7383csdg`, Auto-Deploy started
@@ -110,52 +126,212 @@ session check displayed no active application session. A prevalidated, no-retry
 private checker made exactly two additional requests: closed research POST 503
 (62 bytes), wrong-origin session GET 403 (59 bytes). Neither dispatched providers.
 
-Current Neon Console read-back was limited to the specified project/production
-branch, existing operator name and direct endpoint; no password was revealed,
-copied or reset. Free metrics displayed 1.05/100 CU-hours, 0.03/0.5 GB storage,
-0.01/5 GB network, 2/10 branches, with the platform's delayed-metric caveat.
-No database credential was entered and no direct database query or configure call
-ran. These UI reads do not prove the operator's live ACL or current cost balances.
+The author subsequently completed one normal existing-account sign-in, creating
+its bound session at 2026-09-15T13:54:19.019664Z. An earlier agent-started sign-in
+request timed out during cold start; it is retained separately, not counted as a
+second successful login. The private server owner header was checked and manually
+copied by the author into hidden operator input; browser clipboard automation did
+not reach the native clipboard. No account, identity or verification state changed.
 
-Policy remains `r3-hades-igdb-luna-2026-09-15-v1`, synthetic=false, exact
-`gpt-5.6-luna`, USD5 global and same-owner limits over the same cost, concurrency
-1/1. Official model/pricing pages checked on 2026-09-15 still match the approved
-rates, cache-write and long-context semantics. No model reselection or repricing.
-**UTC window not allocated; author login 0; Render configuration batches 0;
-operator configure calls 0; explicit searches 0; source/Twitch/Steam requests 0;
-initial reports 0; regenerations 0; model HTTP attempts 0.**
-The two negative probes and shell/session reads are separate from those counts.
+The existing operator had no password. The user separately authorized only its
+password initialization, using the existing owner solely for that action and
+bounded readback. Three password-write attempts are preserved: an initially
+unknown result reconciled to absent password, a Neon control-plane rejection of
+precomputed SCRAM, then COMMIT at 15:06:50.859053Z and independent operator login /
+unchanged role flags and membership at 15:06:56.926570Z, **COMMITTED_VERIFIED**.
+The correction followed [Neon's role documentation](https://neon.com/docs/manage/roles#manage-roles-with-sql)
+for supplying passwords over TLS;
+no password was placed in SQL Editor history, chat or receipts. The verified CA
+bytes were copied to an ASCII path after a libpq path failure; verify-full stayed
+required. Neither database owner nor operator was rebuilt; no grant or role changed.
 
-Actual owner binding, verified operator connection/ACL, fresh initial cost-table
-0/0/0, model account balance, real spent/held/active and the six-or-fewer COMMIT
-results remain unobserved. Do not substitute R2's dated zero balances or synthetic
-fees. Real global-disabled/owner-ineligible evidence is therefore not claimed;
-Render's newly verified closed mode blocks research and this task enabled nothing.
-No parent/child, history_capture, reopen, lineage, real file download or child
-deletion occurred; there is no R3 seven-day custody start yet. Downloads Known
-Folder was resolved privately without scanning unrelated files.
+Actual restricted operator preflight verified target/catalog/ACL and initial
+cost counts **0/0/0**. Two pre-write configuration-command failures recorded no
+configure attempt. A later read-only diagnostic proved an invalidated pooled
+connection on the first SELECT. The private wrapper now opens a fresh verify-full
+connection per transaction, with no configuration retry; ten no-network checks
+passed. One separate console interruption was the author's confirmed window close.
+All failure/COMMIT receipts remain private and are not replaced by successful runs.
 
-Private minimal receipts/tools remain outside Git. Final operator wrapper SHA-256
-`8bbd70d4fe62986a8621ba790c2d38cb3369ac31621113f3950d7f0a85ce585d`;
-acceptance checker `8b785e8b846c6d2c192c0aa05eb6a45158962ac4cccdb8044c9bce672c0c591c`;
-two-probe checker `f31e81af716f87ec4ed80b174e1b99426f51ce93da6dd40688900578afe8cfc6`.
-No passwords, raw authorization/cookies/provider bodies or actual owner are in
-repository evidence. The author will paste the server-confirmed owner into a
-hidden private prompt, bound by a server-result hash, then enter existing operator
-credentials. No real connection is possible until those inputs are ready.
+Policy `r3-hades-igdb-luna-2026-09-15-v1` is now persisted, synthetic=false,
+exact `gpt-5.6-luna`, USD5 global and same-owner limits over the same cost,
+concurrency 1/1, output caps 4096/6144 and request cap 262144 bytes. Official
+pricing rechecked before activation still matched; the existing billing UI showed
+USD9.95. No purchase, auto-reload setting change, model change or repricing occurred;
+key-to-billing-account identity was not exposed or independently established.
 
-Resume the already approved R3 at author login/private operator preflight, with a
-fresh moved-main guard, current deployment/closed and balance observations. Fix
-one <=60-minute UTC window only adjacent to first search_only publication.
-Retain the approved three configuration batches, six-call ceiling, source/model
-attempt ceilings and close-first/conditional-child-delete sequence; do not
-automatically replay these two completed negative probes or extend a later window.
+| Actual configure call | COMMIT UTC on 2026-09-15 | Confirmed result |
+| --- | --- | --- |
+| 1 global_init | 15:40:36.154940Z | enabled=false; USD5 / concurrency 1 |
+| 2 owner_init | 15:41:54.083679Z | eligible=false; USD5 / concurrency 1 |
+| 3 owner_enable | 16:27:46.428670Z | eligible=true |
+| 4 global_enable | 16:28:41.213140Z | enabled=true |
+| 5 global_close | 16:40:24.597394Z | enabled=false |
+| 6 owner_close | 16:41:12.537555Z | eligible=false |
 
-R2 recovery branch custody still ends **2026-09-22T00:13:59.317150Z**; no compute,
-branch deletion, recovery or schedule was created and it cannot overwrite later
-R3 production data. R4-R8, A-I, applicable G17AH/DA and historical failures/unrun
-gates remain separate. G17AG amended-byte full regression remains
-**OMITTED BY USER - NOT PASSED**. R3 bounded real acceptance is not complete.
+Every call had explicit COMMIT and limited readback. Before continuation, calls
+1/2 remained committed with counts 1/1/0 and both switches false; the tables were
+not reinitialized. Final readback after child deletion confirms counts **1/1/2**,
+spent **2954580**, held **0**, active **0**, both operations closed, both slots
+released and all four stages settled. The operator process then exited. No ledger
+entry was deleted, refunded, reset or zeroed by report deletion.
+
+The first fixed window **2026-09-15T15:45:15.259Z to
+2026-09-15T16:45:15.259Z** failed before any search or provider attempt and was
+closed. The agent supplied three fractional timestamp digits; the existing
+canonical parser accepts whole seconds or six digits. Its exact failure shape
+was reproduced offline. Original window and failed receipts remain unchanged.
+The user then explicitly approved one new fixed window and three additional
+Render batches, raising the cumulative maximum from three to five. All other
+cumulative limits stayed unchanged, including six configure calls and four model
+HTTP attempts. This was separate corrective authority, not an automatic retry.
+
+The validated continuation window was **2026-09-15T16:12:31.721562Z to
+2026-09-15T17:12:31.721562Z**, allocated adjacent to publication after readiness.
+It never slid or extended; deployment waiting consumed its time. The private
+parameter serializer passed four no-network regressions through the installed
+product parser. The prepared-state resume guard passed its additional checks;
+26 private no-network tests passed before continuation. Existing author/policy
+and spent/held state were retained, without credential reinitialization.
+
+All five environment batches used **Save and deploy** on the same material build:
+
+| Batch | Mode / deployment | Actual result, UTC on 2026-09-15 |
+| --- | --- | --- |
+| 1 | search_only / dep-dakmgl15efls73eh7qu0 | Triggered 15:46:28; FAILED startup configuration validation |
+| 2 | closed / dep-dakmj1u1egvs738imba0 | Startup 15:52:14.377652; live 15:52:18 |
+| 3 | search_only / dep-dakmt6lbvr0c73e6mrt0 | Startup 16:13:53.394248; live 16:13:58 |
+| 4 | igdb_only / dep-dakn2vp594qs73f3mgq0 | Startup 16:26:11.633411; live 16:26:17 |
+| 5 | closed / dep-daknanvqj5pc73d5k0b0 | Startup 16:42:41.889461; live 16:42:50 |
+
+Successful startup receipts confirm SDK **2.54.0** and exact material
+`6e8fa2d3d7cd55f39950dbc32810ebb5028a40cf`. Batches 3/4 share the fixed
+continuation end; batch 5 confirms closed with policy/end null. The database
+switches were already closed before batch 5. Closing blocks new admission; it
+does not claim to cancel in-flight calls or refund fees. Render's transient
+cached event display and asynchronous masked-value loading were resolved by
+readback, without additional environment batches or a manual deployment.
+
+### Actual reports, requests, fees and custody
+
+One explicit Hades/en aggregate search at 16:16:25.006Z completed both original
+identity providers. The author-side executor explicitly selected the strong
+Wikidata + IGDB match for Supergiant Games' 2020 Hades, inspecting actual members
+and IGDB ID **113112**. Its dual-source classification remained intact. Selection
+survived batch 4, so no second search or restored private snapshot was used.
+One explicit IGDB-only Generate began at 16:29:09.367Z. The original product
+reported history_capture **saved**, and history returned that exact root parent
+with generation 0, one IGDB source and matching scope. Parent saved at
+**16:29:28.551199Z**. Its normal authenticated history read caused no source/model
+attempt. The original intent confirmation created and executed exactly one
+same-scope intent after disk verification; child saved at **16:39:20.937266Z**.
+The child's saved metadata has generation 1, refinement `rerun_same_scope`,
+metadata/lineage version 2, exact parent/root and an identical full game scope.
+Both exports identify exact Luna extraction/synthesis and two provider calls.
+
+| Actual cumulative action | Count |
+| --- | ---: |
+| Successful author product login | 1 |
+| Explicit aggregate searches | 1 |
+| Wikidata search / enrichment | 1 / 1 |
+| Twitch token / validation / revoke | 3 / 3 / 3 |
+| IGDB games | 3 |
+| Total source/Twitch HTTP attempts | 14 |
+| Steam requests | 0 |
+| Initial report / intent creation / same-scope execution | 1 / 1 / 1 |
+| Extraction / synthesis HTTP attempts | 2 / 2 |
+| Total model HTTP attempts | 4 |
+| Parent JSON / Markdown downloads | 1 / 1 |
+| Child deletion | 1 |
+
+Search used six source/Twitch requests; each report used four, including token
+cleanup. Runtime receipts were deduplicated by boot/sequence. The two original
+negative probes, ordinary session checks, static assets and history/artifact
+reads are separate; they are not source/model attempts. No paid failure,
+incomplete output, provider retry or fallback occurred. Browser debugger body
+retention was unavailable for some completed responses; authoritative product
+saved-state UI, successful protected history reads and exact saved artifacts
+supply the acceptance evidence, not a reconstructed network response.
+
+| Report / stage | Full request bytes | Input | Cached | Cache-write | Output | Reasoning | Settled usd_nano |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Parent extraction | 8374 | 1532 | 0 | 1529 | 422 | 95 | 889250 |
+| Parent synthesis | 7506 | 1684 | 0 | 1681 | 317 | 250 | 801250 |
+| Child extraction | 8374 | 1532 | 1529 | 0 | 386 | 72 | 494380 |
+| Child synthesis | 7426 | 1673 | 0 | 1670 | 293 | 222 | 769700 |
+
+Reasoning is within output, not an extra allowance. Actual request caps remained
+4096/6144, medium/standard and service_tier=default; every serialized request was
+below 262144 bytes. Each operation reserved **532372800 extraction** and
+**536059200 synthesis** usd_nano under the existing conservative policy. These
+reserves are not charges. Parent actual 1690500 plus child actual 1264080 equals
+**2954580 usd_nano (USD0.00295458)**. The same global/owner amount is counted once.
+All four settlement receipts followed confirmed COMMIT, with no unknown held
+amount. Program input acceptance at 922000 is not an independently verified
+official hard model limit.
+
+The parent downloads used the protected saved-artifact flow, returning 200 and
+then saving the original bytes in the author's resolved Windows Downloads Known
+Folder. No JSON sorting, Markdown rerender, extra download or native Save As was
+used. Actual filename/byte-count/hash receipts remain in private custody:
+
+| Artifact | Bytes | SHA-256 |
+| --- | ---: | --- |
+| Parent JSON | 48423 | 3ffeaf0523ccc50a9c4c1b8373c777cc94ad21200eb64fa9b15c14cdc7cd9178 |
+| Parent Markdown | 18147 | ee4c0cfdf7c3a415291d5aaa37beb6ad94ecfdd22da28731d061c70f031913fb |
+
+**Evidence deviation:** the pre-download baseline checker expected the response
+header's report-ID filename. The UI uses title + report ID + saved-report instead,
+so that original filename baseline is **NOT PASSED**. A four-case no-network
+reconciliation check then verified only these two actual files, their creation
+after the pre-download baseline timestamp, exact server sizes/hashes, unchanged
+public schema and identical Markdown in both exports. This proves actual disk
+bytes without retroactively claiming a correct original filename baseline.
+An attempted Chrome internal-download-page read was blocked by browser policy;
+no workaround was used. Source-file inspection resolved the filename mismatch.
+These checker errors did not trigger extra downloads or provider attempts.
+
+Report inspection retained the stated one-source/third-party limitations and
+fact-to-claim citations. Five sections are available, four lack sufficient
+evidence and three were not collected. Release-date projection truncation and
+its two-of-twelve-row summary are disclosed. This is a bounded game profile,
+not independently corroborated market strategy, player sentiment or competitor
+research. Generated results were not edited to improve their acceptance.
+
+After all three closing states were verified, the exact saved child alone was
+deleted once at **16:44:03.572Z**. Delete returned 200, refreshed history contained
+only the parent, and reopening that parent again returned 200. The final operator
+read confirmed the full unchanged cost above. No child file was downloaded.
+Author custody is seven days from actual saving/file creation:
+
+- Parent report: **2026-09-22T16:29:28.551199Z**.
+- Parent JSON: **2026-09-22T16:32:25.113694Z**.
+- Parent Markdown: **2026-09-22T16:33:15.021781Z**.
+
+The original helper additionally recorded later verification-time-plus-seven-day
+timestamps; those are verification metadata, not the actual acquisition times.
+No automatic deletion, reminder, secure-erase claim or scheduled task was created.
+Private operation/report IDs, safe usage/closure receipts and helper versions are
+retained outside Git; passwords, owner/session values and raw provider bodies are
+excluded. Private operator SHA-256:
+`86c2cb5c437489102b1f67e58e3b7f063f036bea6b7897777e98610aeafbab5c`;
+parameter serializer:
+`7db6994322250f593c83af588b6cf45c5dbed37090c22b3d522cfef9702dfb4e`;
+download reconciliation:
+`f67f9797086da506ea5cabb7d6b44bd74846a941c3eb953efb3a4e8947ba036b`;
+private `live-outcome-20260915.json` SHA-256:
+`dc18a95b3161f938f17e57c9f936202aa680aabc62b62d7fb863175b2ec6c1d4`.
+Original failed attempts and executed helper versions remain preserved. The
+operator and owned synthetic PG process are stopped; no old task volume was touched.
+
+Next, web review should assess the actual parent, quality limitations and the
+explicit baseline-evidence deviation, then decide R4. Do not allocate another
+window, repeat paid trials or initialize the nonempty cost tables automatically.
+R2 recovery custody still ends **2026-09-22T00:13:59.317150Z**; its branch/compute
+were not operated and the copy cannot overwrite later R3 production data.
+R4-R8, A-I, applicable G17AH/DA and historical failures/unrun gates remain separate.
+G17AG amended-byte full regression remains **OMITTED BY USER - NOT PASSED**.
+No v1.0 or v0.9 tag/Release change is implied by the completed bounded business path.
 
 ## Phase 6G-R2 - Real Neon Migration and Recovery Completion
 
