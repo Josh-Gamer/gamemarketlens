@@ -237,13 +237,31 @@ passed backend gates with frontend-none and extension-false. Status
 [CI 35109674006](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35109674006)
 was docs exclusion only. Neither later run completed the original frontend scope.
 
-Final R4.1 material CI and deployment evidence are pending at this local
-implementation checkpoint. Both this correction's changed paths and the complete
-range from original baseline `491643229ae815a9a9e30f7f257fd08f87996e38` require
-business / frontend-all / extension-false under the unchanged classifier.
-Required completion includes all backend gates, canonical seven-path offline CLI,
-all six frontend steps and the final required-step gate. Full local suites are
-NOT RERUN - CI-owned; no workflow/classifier change or synthetic event is used.
+Final material `9deee5a1e0eddb352f9ad21244845f54dde573b5`, tree
+`cc3aef089e58547399defe60dd16dafb9d4ab42c`, sole parent
+`74554736dd8538d0cfbdcc683a1ff44cafd59fd3`, was fast-forwarded and pushed
+main-only. Its [CI 35115809912](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35115809912)
+/ job 104860814730 **passed** on that exact SHA. The actual seven-file correction
+and the fourteen-file range from original baseline
+`491643229ae815a9a9e30f7f257fd08f87996e38` both selected business /
+frontend-all / extension-false with the unchanged classifier. Ruff, complete
+Linux/win32 mypy (405 files each), backend **7518 passed / 2 skipped / 1 dependency
+deprecation warning**, canonical **7 CLI paths / 8 files / zero provider calls /
+outbound guard active**, frontend **65 files / 1087 passed**, protected same-origin
+build, production bundle loader and final required-step gate succeeded.
+All six FRONTEND_STEPS actually ran; extension was legitimately excluded.
+The new Linux-only skip is native Windows no-clobber, which passed locally.
+This completes the original material's missing frontend acceptance at the final
+candidate; it does not change the three historical runs' outcomes.
+Full local suites are NOT RERUN - CI-owned; no workflow_dispatch was needed.
+
+Existing Render service automatically deployed that exact material as
+[dep-dalbjugae00c739eu090](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-dalbjugae00c739eu090),
+observed **Live**, Auto-Deploy, 1m42s. The safe startup receipt at
+`2026-09-16T15:48:44.913604+00:00` reports closed, policy/ends_at null and
+SDK 2.54.0. Read-back used the existing deployment page, without secret/environment
+access, product login, research request or manual deployment. Material CI,
+deployment and subsequent documentation exclusion checks remain separate facts.
 
 The PostgreSQL reader and projection source files are unchanged. The original
 nine synthetic PostgreSQL groups, 22 connections/rollbacks/closes and zero

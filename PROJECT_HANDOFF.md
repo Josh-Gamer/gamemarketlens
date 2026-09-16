@@ -12,14 +12,18 @@ repository files at that SHA as the source of truth.
 
 ## R4.1 - Owner Export Post-Publication Outcome Propagation and Material Acceptance Completion
 
-2026-09-16 UTC. Local correction and Windows focused acceptance completed;
-material Git delivery, full applicable CI and deployment read-back are not yet
-completed at this implementation checkpoint. Starting pushed main
-`74554736dd8538d0cfbdcc683a1ff44cafd59fd3`, tree
-`2325e0663b3a77f2461edcb223d67adbbeefd01c`, sole parent
-`3d0fb57c89b66af0a2e86600f46d88f5852f6d92`, matched fresh native fetch,
-local/direct refs and GitHub in the clean assigned worktree. Feature:
-`codex/r4-owner-export-publication-correction`.
+2026-09-16 UTC. **Propagation corrected; original complete-material acceptance
+completed at the final candidate.** Material
+`9deee5a1e0eddb352f9ad21244845f54dde573b5`, tree
+`cc3aef089e58547399defe60dd16dafb9d4ab42c`, has sole parent/starting main
+`74554736dd8538d0cfbdcc683a1ff44cafd59fd3` (starting tree
+`2325e0663b3a77f2461edcb223d67adbbeefd01c`, parent
+`3d0fb57c89b66af0a2e86600f46d88f5852f6d92`). Local feature
+`codex/r4-owner-export-publication-correction` -> material commit -> native
+fast-forward -> main-only push completed. Fresh fetch/FETCH_HEAD/local main/
+origin/main/direct remote/GitHub SHA/tree/parent agreed, ahead/behind 0/0;
+both worktrees were clean. The moved-main guard was repeated before this compact
+three-document status correction; its own final SHA is intentionally not recursive.
 
 The [R4.1 correction record](docs/r4_owner_data_export.md#r41---owner-export-post-publication-outcome-propagation-and-material-acceptance-completion)
 owns the bounded propagation/receipt contract and regression evidence. Material
@@ -39,13 +43,41 @@ corrected; no failed attempt is counted as acceptance. Full local suites and
 the original nine-group PostgreSQL matrix are NOT RERUN. PG evidence remains
 historical, not current-SHA acceptance; no real database or owner export occurred.
 
-The initial material CI failed before its frontend-all work; the subsequent
-test-only correction's frontend-none success and docs status CI did not fill
-that gap. Both the R4.1 push scope and original-baseline-to-final-material scope
-require business / frontend-all / extension-false. The final material run must
-complete the backend, seven-path CLI, six frontend steps and required gate before
-this correction's full acceptance closes. Existing checksPass auto-deployment
-and main pushes are authorized real side effects; no manual deploy is included.
+Final [CI 35115809912](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35115809912),
+job 104860814730, passed on the exact material: Ruff, both full mypy platforms
+(405 files each), backend **7518 passed / 2 skipped / 1 dependency warning**,
+canonical **7 CLI paths / 8 files / 0 provider calls / outbound guard active**,
+frontend **65 files / 1087 passed**, protected same-origin build, production
+bundle loader and final required-step gate. Both seven-file correction and
+fourteen-file original-baseline-to-material scopes were business / frontend-all /
+extension-false. All six frontend steps ran; frontend tests took 700.94 seconds.
+This run fills the original frontend gap; failed CI 35107512718, narrow backend
+CI 35108332516 and docs-exclusion CI 35109674006 retain their original outcomes.
+No dispatch or local duplicate full suite was needed.
+
+Render Auto-Deploy
+[dep-dalbjugae00c739eu090](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-dalbjugae00c739eu090)
+was observed Live at this exact material (1m42s). Safe startup receipt
+`2026-09-16T15:48:44.913604+00:00`: closed, policy/ends_at null, SDK 2.54.0.
+No secret/environment read, product login, research request or manual deploy.
+Main pushes, CI and automatic deployment are real side effects. The three-document
+status correction has only docs-exclusion CI and adds no product acceptance.
+
+Initial sandbox Git-metadata/process-read/primary-ownership constraints and one
+HTTPS connection failure to github.com:443 were resolved through standard approved
+execution, not configuration repair. Generic/Git-specific proxy and SSH override
+variables were absent in the inspected Process/User/Machine scopes; Git system/
+global/local queries had no proxy entries. DNS returned an address but did not
+prove the failed transport cause. No command-scoped proxy override, repository,
+Windows, Git, DNS or Environment persistence occurred; native/direct/GitHub checks
+were repeated and failed attempts excluded. Synthetic pytest artifacts remain in
+test temporary storage; no test server was left running.
+
+Real export, deletion/account closure, all private custody deadlines and remaining
+R4-R8/public-v1.0 duties remain open. On September 16 the fixed September 22 UTC
+deadlines below have not arrived; no object was read, deleted, extended or scheduled.
+No PR, remote feature push, amend, force-push, tag or Release occurred.
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
 
 ## R4 - Author-Assisted Owner-Scoped Data Export and Custody Manifest
 

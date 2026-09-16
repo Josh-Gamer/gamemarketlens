@@ -29,9 +29,50 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## R4.1 - Owner Export Post-Publication Outcome Propagation and Material Acceptance Completion
+
+2026-09-16 UTC. Material `9deee5a1e0eddb352f9ad21244845f54dde573b5`,
+tree `cc3aef089e58547399defe60dd16dafb9d4ab42c`, sole parent
+`74554736dd8538d0cfbdcc683a1ff44cafd59fd3`, shipped by local feature /
+native fast-forward / main-only push. Seven material files: three production
+Python files, two export tests, export record and handoff. A prepared immutable
+receipt and dedicated published error now preserve confirmed publication from
+publisher through service to CLI exit 3. Exit 2 remains unconfirmed publication;
+existing destinations do not prove success. No retry, overwrite or final-ZIP
+cleanup was added. The old mock-receipt test had not covered publisher-return
+failure; the new real-chain matrix does.
+
+Current-worktree Setup and health, five-file Ruff/mypy and Windows focused
+**61/61** passed. Real NTFS staging/rename/read-back/no-clobber/junction rejection
+remain distinct from injected post-rename RuntimeError/KeyboardInterrupt and
+output-stream failures. Exact bytes/hash, unchanged original report artifacts,
+receipt privacy, one read/build/publish/ID and frozen service propagation passed.
+Initial static failures were corrected, not hidden; synthetic temp artifacts
+remain. No PostgreSQL matrix, real database/owner export or old private artifact
+was accessed. Original nine PG groups and 22 rollback/close pairs remain historical.
+
+[CI 35115809912](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35115809912),
+job 104860814730, passed on the exact final material: Ruff, complete Linux/win32
+mypy (405 each), backend 7518 passed / 2 skipped / 1 dependency warning, canonical
+7 CLI paths / 8 files / zero provider calls / outbound guard, frontend 65 files /
+1087 tests, protected build, bundle loader and final required gate. Both correction
+and original fourteen-file material range selected business/all/false. All six
+frontend steps completed here; initial failed CI 35107512718, narrow correction
+CI 35108332516 and docs CI 35109674006 are not rewritten as prior full acceptance.
+No dispatch or duplicate full local suites were needed.
+
+Render Auto-Deploy `dep-dalbjugae00c739eu090` was Live at this exact SHA;
+safe startup `2026-09-16T15:48:44.913604+00:00` reported closed and SDK 2.54.0.
+This real deployment is separate from product acceptance and the subsequent
+three-document status exclusion gate. The unchanged projection/PG reader and
+current focused/CI results bridge the historical PG evidence. No schema, RLS,
+dependency, workflow/classifier, Render configuration, PR, tag or Release changed
+in R4.1. Real export/deletion, custody deadlines, remaining R4-R8 and public v1.0
+remain open. Final status SHA is resolved from pushed main, not recursively saved.
+
 ## R4 - Author-Assisted Owner-Scoped Data Export and Custody Manifest
 
-2026-09-16 UTC. From `491643229ae815a9a9e30f7f257fd08f87996e38`, the bounded
+At the original 2026-09-16 UTC delivery, from `491643229ae815a9a9e30f7f257fd08f87996e38`, the bounded
 [R4 owner-export implementation](../r4_owner_data_export.md) adds an author-local
 single-owner safe projection/original-artifact ZIP and explicit custody manifest.
 No public route, production export, account deletion, restore or full R4/v1.0
