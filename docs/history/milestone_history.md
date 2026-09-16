@@ -31,17 +31,59 @@ This file is historical, not current runtime authority.
 
 ## R4 - Account UX and Layout-Stable Session Revalidation
 
-2026-09-16 UTC. Approved frontend material is locally implemented from
-`032f762c02e0b29419c76329561332b52169881c`; main delivery, material CI,
-automatic deployment and live acceptance are not yet recorded. The
-[implementation record](../r4_account_ux_session_revalidation.md) documents
-compact state-specific account entry, nested security disclosure, stable public
-shell, measured private-layout suspension and expiring portal confirmations.
-The existing security epoch, transport, lifecycle and local/legacy contracts
-remain. Local final evidence covers 123 focused cases, both profile builds,
-actual deferred geometry, reflow, keyboard/AX and user-confirmed Chrome 200%.
-Prior unsuccessful attempts and their fixes remain in that record. Earlier R3
-and R4 live evidence and data-custody obligations are unchanged.
+2026-09-16 UTC. **Material delivered and bounded acceptance completed**, with
+the initial live workspace timeout preserved separately from its authorized
+successful supplemental observation. Material
+`943fc5e9d495d28f1b20d560a7e7a143ed3b2e1e`, tree
+`5ecc3ded32dd9b5aea4b68820f5227a41b8b7b90`, sole parent
+`032f762c02e0b29419c76329561332b52169881c`, used local
+`codex/r4-account-ux-session-revalidation`, native fast-forward and main-only push.
+Native/direct/GitHub authority aligned; the feature remains at material. The
+compact correction is handoff/history only, with no recursive self-SHA record.
+
+The [implementation record](../r4_account_ux_session_revalidation.md) describes
+compact state-specific account controls, nested security disclosure, persistent
+public shell, measured hidden/inert private suspension and expiring confirmations.
+The 21-file material changed 9 production, 4 test and 8 documentation owners;
+backend/schema/provider/dependency/CI/deployment contracts stayed unchanged.
+Local final evidence covers 123 focused cases, both profile builds, deferred
+geometry, reflow, keyboard/AX and user-confirmed Chrome 200%. Material CI
+**35065683139 succeeded**: business/frontend-all/extension-true; backend
+7458 passed, 1 skipped, 2 warnings; frontend 1087/65 files; extension 83/12 files;
+all required static/build/offline/final gates succeeded. Earlier local failures
+and fixes, the backend skip and warnings remain accurately recorded.
+
+Exact material automatically became Live as `dep-dal42q3ncjis73bhrumg`, with the
+07:14:29.200145Z closed startup receipt and SDK 2.54.0. The live/recovery bundle
+matched material. Home, supplemental scrolled draft and allowed Hades-report
+returns preserved observed before/pending/restored geometry, scroll and state.
+The first draft return reached unavailable after 30005.6 ms with no recorded
+transfer bytes; safe private clearing worked. Its cause is unestablished. One
+explicitly authorized Retry and one repeated draft return succeeded without
+changing timeout/configuration or erasing the failed attempt. The
+[handoff](../../PROJECT_HANDOFF.md#r4---account-ux-and-layout-stable-session-revalidation)
+retains exact geometry/counts, real-zoom authorship and observation limitations.
+Live 390px and separately author-confirmed 200% interaction/focus/reflow passed.
+
+One GMI application Logout cleared private UI and exposed Sign in without Sign up.
+The author restored original A once, and the same report reopened. This is not
+a new server-owner equality or account-switch test. Observed resource counts:
+session 15 across two documents including one failed request and one Retry,
+inventory 1, history list/detail 2/2, Logout 1; initial login 0, author recovery
+login 1. Static/protocol traffic was not exhaustively counted. New source/model/
+research/intent/artifact/download/direct-DB/configuration operations were zero;
+ordinary session maintenance may write. A non-secret Render boot nonce appeared
+in tool output; its value is not repeated and no secure-erase claim is made.
+
+The final A report page is retained at user-established 200%; auxiliary/fixture
+tabs and task Vite were closed, ignored builds and a sanitized failure receipt
+retained. Research stays closed and model policy gpt-5.6-luna; real model/cost
+configuration was untouched. Earlier R3/R4 failures/privacy/isolation evidence,
+all custody deadlines and G17AG **OMITTED BY USER - NOT PASSED** are unchanged.
+Backup/isolated recovery and remaining R4/R5/later obligations are not closed.
+No PR, remote feature, tag or Release was created.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
 
 ## R4 - Live Cross-Account Saved-Report Isolation Acceptance
 

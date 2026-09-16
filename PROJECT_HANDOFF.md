@@ -12,28 +12,123 @@ repository files at that SHA as the source of truth.
 
 ## R4 - Account UX and Layout-Stable Session Revalidation
 
-The approved frontend implementation and local acceptance are complete on
-`codex/r4-account-ux-session-revalidation` from baseline
-`032f762c02e0b29419c76329561332b52169881c`. Material main delivery, exact-material
-CI, automatic deployment and bounded live UI acceptance have not yet executed.
-See the [implementation record](docs/r4_account_ux_session_revalidation.md) for
-owners, preserved failure corrections and evidence boundaries.
+2026-09-16 UTC. **Material delivered; exact-material CI, automatic deployment
+and bounded live UI acceptance completed.** The first live workspace-return
+attempt failed at the response deadline; its separately authorized recovery and
+supplemental acceptance succeeded. That failure remains evidence, not a pass.
 
-Confirmed accounts now show Signed in, Account & security and Sign out.
-Security/technical detail disclosures start collapsed; protected Sign up is
-absent, anonymous Sign in and unavailable Retry are state-specific. The public
-shell persists during checks. Private content stays hidden/inert with measured
-layout retained only across soft checks; hard invalidation clears private state,
-dimensions and focus references. Confirmation portals expire across checks.
+Material `943fc5e9d495d28f1b20d560a7e7a143ed3b2e1e`, tree
+`5ecc3ded32dd9b5aea4b68820f5227a41b8b7b90`, has sole parent/baseline
+`032f762c02e0b29419c76329561332b52169881c`. Local feature
+`codex/r4-account-ux-session-revalidation` was committed, fast-forwarded into
+main and pushed main-only. Fresh native fetch/FETCH_HEAD/local main/origin/main,
+direct remote and GitHub SHA/tree/parent agreed, with clean worktrees and zero
+ahead/behind. The moved-main guard was repeated before live acceptance and this
+two-file status correction. The feature remains at material; resolve the final
+status SHA from pushed main rather than recursively recording its own SHA.
 
-Local evidence covers 123 focused cases across final executions, TypeScript,
-protected/local builds, 320/390/640 CSS-pixel reflow, actual browser geometry,
-keyboard/focus/AX gates, reduced motion and author-confirmed real Chrome 200%
-with agent in-page acceptance. The full applicable offline suites belong to CI.
-Research remains closed; model policy remains gpt-5.6-luna. No real model/cost
-configuration, source/model call, database operation or report download was used.
-Prior R3 failures, R4 isolation evidence, retained reports/files and all original
-custody deadlines remain unchanged. This slice does not close R4 backup/restore.
+The [implementation record](docs/r4_account_ux_session_revalidation.md) owns the
+21-file manifest (9 production, 4 test, 8 documentation), preserved corrections
+and local evidence. Confirmed accounts show Signed in, Account & security and
+Sign out; nested security/technical details start collapsed. Protected Sign up
+is absent; anonymous Sign in and unavailable Retry are state-specific. Public
+shell and navigation survive checks. Soft checks hide/inert the private subtree
+while preserving measured space; hard invalidation destroys private state,
+dimensions and focus references. Portal confirmations expire across checks.
+No backend/schema/provider/model/dependency/workflow/classifier change shipped.
+
+Local final evidence: 123 focused cases across the recorded final executions,
+TypeScript, protected/local builds, 320/390/640 CSS-pixel reflow, deferred actual
+browser geometry, keyboard/focus/AX, reduced motion and user-confirmed Chrome
+200% with agent in-page acceptance. Full applicable suites ran once in actual
+material [CI 35065683139](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35065683139):
+classifier business / frontend all / extension true; backend **7458 passed,
+1 skipped, 2 warnings**; frontend **65 files / 1087 passed**; extension **12 files /
+83 passed**. Ruff, Linux/win32 mypy, seven-path offline CLI, type checks, protected
+build, production bundle loader and the required final gate succeeded. The
+backend skip, deprecation warnings and existing Vite chunk advisory remain.
+No duplicate local full suite, task-PG or live SDK acceptance was added.
+
+Render service `srv-daj0dkm7bikc73aac6g0` automatically deployed exact material
+as **Live `dep-dal42q3ncjis73bhrumg`**, following checksPass. Its startup receipt
+at **2026-09-16T07:14:29.200145+00:00** showed **closed**, policy/ends_at null and
+SDK 2.54.0. The normal live load and post-login page both ran
+`/assets/index-yi7blvTx.js`, matching the protected material build. No manual
+deploy/restart or service/environment/fee configuration read or change occurred.
+
+Three deliberate return scenarios used the task-owned about:blank tab and
+explicit author-performed leave/return confirmations. At fixed 1536 CSS px,
+the following frame height/top/width and scrollY matched before, observed pending
+and restored states; brand/navigation remained mounted throughout:
+
+| Scenario | Frame height / top / width (CSS px) | ScrollY | Completed session count window |
+| --- | --- | --- | --- |
+| Home | 852.40 / 263.20 / 1392 | 0 | 1 to 4 |
+| Supplemental scrolled draft | 903.60 / -151.20 / 1392 | 414.40 | 6 to 8 |
+| Open Hades report | 9483 / -591.20 / 1392 | 854.40 | 8 to 10 |
+
+Draft and report pending states were actually hidden/inert; focus moved to the
+public account status and returned to the original language control/report
+heading on success. The draft and Report tab survived. No history refetch occurred
+on report return. Counts cover observation windows, including other foreground
+entries during interaction; they do not assert one request per deliberate switch
+or inspection of every animation frame. No production delay/interception was used.
+
+The first scrolled return kept its geometry and hidden/inert draft while pending,
+then reached unavailable after a **30005.6 ms** session resource with zero recorded
+transfer bytes. This is consistent with the unchanged 30-second transport boundary;
+the underlying network/server cause is unestablished, and resource responseStatus
+0 is not an HTTP-status assertion. Hard failure correctly removed draft/private
+layout and retained the public shell with Retry, without declaring expiry. The
+author explicitly authorized one original Retry and one supplemental return.
+Retry was disabled in flight, restored authentication, and did not resurrect the
+old draft; the new draft's supplemental observation passed as above. Original
+failure and the short premature locator wait remain excluded from passed evidence.
+
+Live 390px reflow had no page overflow; the confirmation fit horizontally and
+vertically, and keyboard Cancel returned focus to Sign out. A pointer automation
+attempt with no visible effect was not counted as successful interaction. The
+author separately confirmed exact Chrome-menu **200% on the live origin**. Under
+that established zoom (768 CSS-pixel viewport), report/account reflow and the
+confirmation fitted, with keyboard cancellation/focus return and no horizontal
+overflow. This is user-confirmed real zoom plus agent in-page acceptance, not
+independent automated Chrome-menu verification. Captured live console warning/
+error counts were zero before logout and after recovery.
+
+Exactly one original GMI Logout completed to anonymous: private report/actions
+and Advanced details cleared, public shell/navigation remained, Sign in appeared
+and Sign up did not. The author performed one normal recovery Sign in and
+confirmed original A; the same permitted Hades generation-0 report reopened via
+original history with the new UI. No provider logout, account B, new user or
+Switch-account acceptance occurred. Same-A restoration is author-confirmed plus
+same-report access; no new server-owner equality audit was performed.
+
+Observed completed resource counts across pre-logout and recovery documents:
+**session 12 + 3 = 15** (including the preserved timeout and one explicit Retry),
+**inventory 1**, **history list 2 / detail 2**, **Logout 1**. Initial Sign in was
+unnecessary; recovery Sign in was author-performed once. Normal static/login
+redirect traffic was not exhaustively counted; resource timing resets on navigation.
+New source/model/research/generation/intent/artifact/download, direct DB and
+configuration operations were **0**. Normal session/login maintenance may write;
+this is not a claim of zero total database writes or a fresh balance audit.
+
+One Render startup observation included a non-secret runtime boot nonce in tool
+output; its value is not copied here, and no secure-erase claim is made. No owner,
+email, session/CSRF/token, Cookie/storage or private report body was exported in
+this acceptance. The task auxiliary/local fixture tabs are closed and the local
+Vite process was stopped with zero residual task Vite/Vitest processes observed.
+Ignored fixture/protected/local build outputs and a sanitized timeout receipt are
+retained. The final A report page remains available at the user's 200% zoom.
+
+This compact correction changes only handoff/history; lightweight status CI is
+separate from material acceptance. No PR, remote feature, tag, Release or runtime
+rerun belongs to the correction. Research remains **closed**, model policy remains
+**gpt-5.6-luna**, and real model/cost/database configuration was not read or changed.
+Prior R3 failures, R4 isolation/privacy records, all report/file/R2 custody deadlines
+and **G17AG OMITTED BY USER - NOT PASSED** are unchanged. R4 backup/isolated recovery,
+other families/hosted bridge, R5 registration/mail and later obligations remain open.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
 
 ## R4 - Live Cross-Account Saved-Report Isolation Acceptance
 
