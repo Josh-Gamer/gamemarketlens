@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Button from "@mui/material/Button";
 import Card from "@mui/material/Card";
 import Dialog from "@mui/material/Dialog";
+import { SessionConfirmation } from "./SessionConfirmation";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogContentText from "@mui/material/DialogContentText";
@@ -538,7 +539,9 @@ export function AutomaticReportRegenerationWorkspace({
       </p>
     </div> : null}
 
-    <Dialog
+    <SessionConfirmation open={dialogOpen} onInvalidate={() => {
+      setDialogOpen(false); dialogRevision.current = null; restoreDialogFocus.current = false; dialogOpener.current = null;
+    }}><Dialog
       aria-describedby="same-scope-regeneration-description"
       aria-labelledby="same-scope-regeneration-title"
       disableRestoreFocus
@@ -572,6 +575,6 @@ export function AutomaticReportRegenerationWorkspace({
           variant="contained"
         >Confirm regeneration</Button>
       </DialogActions>
-    </Dialog>
+    </Dialog></SessionConfirmation>
   </section>;
 }

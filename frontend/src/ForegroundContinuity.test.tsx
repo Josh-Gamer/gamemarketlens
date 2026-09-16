@@ -4,7 +4,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 import { AccountSession } from "./accountSession";
-import { AccountSessionBoundary } from "./AccountSessionBoundary";
+import { AccountSessionProvider } from "./AccountSessionBoundary";
 import { BffTransport } from "./bffTransport";
 import { createGameIdentityMatchResolveData } from "./test/gameIdentityMatchFixture";
 import { createSelectedIgdbWikidataResearchReportRunData } from "./test/automaticResearchReportFixture";
@@ -33,7 +33,7 @@ async function selectedWorkspace(bindSteam = true) {
   Object.defineProperty(HTMLElement.prototype, "scrollIntoView", { configurable: true, value: vi.fn() });
   const account = new AccountSession(new BffTransport({ kind: "protected", origin: window.location.origin }));
   accounts.push(account);
-  render(<StrictMode><AccountSessionBoundary account={account}><App /></AccountSessionBoundary></StrictMode>);
+  render(<StrictMode><AccountSessionProvider account={account}><App /></AccountSessionProvider></StrictMode>);
   const input = await screen.findByLabelText<HTMLInputElement>("Game name");
   fireEvent.change(input, { target: { value: "Synthetic Lantern" } });
   const search = within(input.form!).getByRole("button", { name: "Search games" });
@@ -97,6 +97,8 @@ describe("G18F.1 foreground continuity through the real App and BFF transport", 
     expect(account.snapshot().session).toEqual(touched.session);
     expect(lease.current()).toBe(true); expect(cleanup).not.toHaveBeenCalled();
     fetcher.mockResolvedValueOnce(json(touched));
+    fireEvent.click(screen.getByRole("button", { name: "Account & security" }));
+    fireEvent.click(screen.getByText("Session details / Advanced"));
     fireEvent.click(screen.getByRole("button", { name: "Check session again" }));
     await act(async () => { await account.check(); });
     expect(account.snapshot().epoch).toBe(epoch);
@@ -159,6 +161,10 @@ describe("G18F.1 foreground continuity through the real App and BFF transport", 
     fireEvent.click(confirm);
     await act(async () => { fresh.resolve(json(active)); await account.check(); });
     expect(screen.queryByText("Steam binding confirmed")).not.toBeInTheDocument();
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    fireEvent.click(confirm);
+    expect(screen.queryByText("Steam binding confirmed")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Review Steam binding" }));
     fireEvent.click(screen.getByRole("button", { name: "Confirm binding" }));
     expect(screen.getByText("Steam binding confirmed")).toBeVisible();
     expect(fetcher).toHaveBeenCalledTimes(3);

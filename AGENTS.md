@@ -670,6 +670,13 @@ Current phase and approval details belong in `PROJECT_HANDOFF.md`, not here.
   only after source search plus test/browser proof.
 - A visual migration does not authorize workflow, API, schema, storage,
   provider, analyzer, evidence, privacy, or retention contract changes.
+- Protected account presentation keeps the public shell outside private gates.
+  Soft session checks retain only same-epoch private subtree identity and measured
+  layout, with private content hidden/inert and existing operation gates closed.
+  Hard invalidation clears the private subtree, dimensions and focus references.
+  Portal confirmations expire across checks; layout continuity grants no lease,
+  result-release, replay, session-renewal or public-registration authority.
+  See [R4 account UX](docs/r4_account_ux_session_revalidation.md).
 
 ### Data and analysis quality
 

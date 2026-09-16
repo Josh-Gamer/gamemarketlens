@@ -1,9 +1,14 @@
-.panel {
-  margin: 1rem;
-  padding: 1rem;
-  overflow-wrap: anywhere;
-}
-.workspace[hidden] { display: none; }
+.panel { margin-block: 0 1rem; overflow-wrap: anywhere; }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; min-block-size: 2.75rem; }
+.toolbar > p { margin: 0; min-inline-size: 10rem; }
+.security { padding: 1rem; margin-block-start: .75rem; }
+.advanced { margin-block: 1rem; }
+.advanced > summary { cursor: pointer; padding-block: .75rem; font-weight: 700; }
+.frame { position: relative; min-inline-size: 0; }
+.workspace { display: flow-root; min-inline-size: 0; }
+.spacer { display: block; max-inline-size: 100%; }
+.placeholder { position: absolute; inset: 0; padding: 1rem; overflow: hidden; background: var(--gmi-color-surface-muted); color: var(--gmi-color-ink-muted); }
+.workspace[hidden], .placeholder[hidden] { display: none; }
 .summary {
   display: grid;
   gap: .75rem;

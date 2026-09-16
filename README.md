@@ -96,6 +96,13 @@ evidence, then reopen, download, delete or regenerate the exact saved scope.
   defines the default-closed modes and cleanup duties. Code and synthetic gates
   do not establish real provider, download or fee acceptance; the actual outcome
   belongs in [current status](PROJECT_HANDOFF.md).
+- **R4 account UX:** the protected page keeps its public brand/navigation during
+  session checks. Confirmed access shows Signed in, Account & security and Sign
+  out; session management and technical details start folded. Anonymous access
+  offers Sign in, with no public Sign up. Soft checks hide/inert private content
+  while retaining measured layout and same-session state; hard boundaries clear
+  it. See [implementation and acceptance](docs/r4_account_ux_session_revalidation.md)
+  and [current delivery status](PROJECT_HANDOFF.md).
 - **Later public/commercial work:** Model H public registration, custom mail,
   full lifecycle/operator automation, advanced recovery/HA and commercial gates
   require fresh scope and acceptance. OpenCritic, IsThereAnyDeal and Gamalytic

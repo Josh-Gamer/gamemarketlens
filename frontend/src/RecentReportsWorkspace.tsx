@@ -10,6 +10,7 @@ import DialogTitle from "@mui/material/DialogTitle";
 import Typography from "@mui/material/Typography";
 
 import { isAbortError } from "./api";
+import { SessionConfirmation } from "./SessionConfirmation";
 import { useReportWorkflow, type WorkflowReply, type ReportSummaryPresentation,
   type ReportHistoryDetail, type ReportHistoryList, type ReportHistoryDeleted } from "./reportWorkflow";
 import { AUTOMATIC_REPORT_FAMILY_LABELS } from "./automaticReportHistory";
@@ -468,7 +469,9 @@ export function RecentReportsWorkspace({ active = true }: { active?: boolean }) 
       </Typography>
     </Card>
 
-    <Dialog
+    <SessionConfirmation open={confirmDelete !== null} onInvalidate={() => {
+      setConfirmDelete(null); pendingDeleteFocus.current = null; deleteOpener.current = null;
+    }}><Dialog
       aria-describedby="delete-saved-report-description"
       aria-labelledby="delete-saved-report-title"
       disableRestoreFocus
@@ -510,6 +513,6 @@ export function RecentReportsWorkspace({ active = true }: { active?: boolean }) 
           variant="contained"
         >{deleting ? "Deleting" : "Confirm delete"}</Button>
       </DialogActions>
-    </Dialog>
+    </Dialog></SessionConfirmation>
   </section>;
 }

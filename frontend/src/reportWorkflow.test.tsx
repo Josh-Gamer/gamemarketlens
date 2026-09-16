@@ -439,7 +439,7 @@ describe("protected foreground and shared workspace integration", () => {
       expect(bodies.filter((body) => body.handoff_stage === "submit")).toHaveLength(outcome === "continuous" ? 1 : 0);
     }
   );
-  it("preserves the selected saved report and delete confirmation through a fresh check", async () => {
+  it("preserves the selected saved report but expires its delete confirmation through a fresh check", async () => {
     const detail = publicDetail(createSelectedIgdbResearchReportRunData()), fresh = deferred<Response>();
     const fetcher = vi.fn((input: RequestInfo | URL) => Promise.resolve(json(String(input) === "/api/v1/session" ? active :
       String(input) === "/api/v1/reports" ? { reports: [detail.summary],
@@ -460,6 +460,10 @@ describe("protected foreground and shared workspace integration", () => {
     fireEvent.click(confirm); expect(fetcher).toHaveBeenCalledTimes(4);
     await act(async () => { fresh.resolve(json(active)); await checking; });
     expect(remove).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    fireEvent.click(confirm);
+    expect(fetcher).toHaveBeenCalledTimes(4);
+    fireEvent.click(remove);
     const dialog = screen.getByRole("dialog");
     expect(within(dialog).getByRole("button", { name: "Confirm delete" })).toBeVisible();
     fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));

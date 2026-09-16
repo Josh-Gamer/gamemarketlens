@@ -1,0 +1,174 @@
+/** @vitest-environment-options {"url":"https://127.0.0.1:8443/"} */
+import { StrictMode } from "react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import App from "./App";
+import { AccountSessionProvider } from "./AccountSessionBoundary";
+import { AccountSession } from "./accountSession";
+import { BffTransport } from "./bffTransport";
+
+const active = { authenticated: true, csrf_token: "c1.test." + "a".repeat(43), session: {
+  session_id: "00000000-0000-0000-0000-000000000001", created_at: "2026-09-11T00:00:00Z",
+  last_seen_at: "2026-09-11T01:00:00Z", idle_expires_at: "2026-09-11T02:00:00Z", absolute_expires_at: "2026-09-12T00:00:00Z" } };
+const anonymous = { authenticated: false, csrf_token: null, session: null };
+const json = (data: unknown) => new Response(JSON.stringify({ data, warnings: [], errors: [] }),
+  { headers: { "Content-Type": "application/json" } });
+function deferred<T>() { let resolve!: (value: T) => void; const promise = new Promise<T>((yes) => { resolve = yes; }); return { promise, resolve }; }
+const accounts: AccountSession[] = [];
+afterEach(() => { act(() => accounts.forEach((account) => account.dispose())); accounts.length = 0; });
+function setup(fetcher: ReturnType<typeof vi.fn>) {
+  vi.stubGlobal("fetch", fetcher);
+  const account = new AccountSession(new BffTransport({ kind: "protected", origin: window.location.origin }));
+  accounts.push(account);
+  const view = render(<StrictMode><AccountSessionProvider account={account}><App /></AccountSessionProvider></StrictMode>);
+  return { account, ...view };
+}
+const brand = () => screen.getByRole("heading", { name: "Game Market Intelligence Agent" });
+const noAuthorization = () => {
+  expect(screen.queryByRole("button", { name: "Sign in" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Sign up" })).not.toBeInTheDocument();
+};
+function openSecurity(advanced = false) {
+  const toggle = screen.getByRole("button", { name: "Account & security" });
+  fireEvent.click(toggle);
+  expect(toggle).toHaveAttribute("aria-expanded", "true");
+  expect(toggle).toHaveAttribute("aria-controls", "account-security");
+  if (advanced) fireEvent.click(screen.getByText("Session details / Advanced"));
+}
+
+describe("R4 account UX through actual AccountSession, BffTransport and App", () => {
+  it("keeps a public shell during initial pending and anonymous without private initialization", async () => {
+    const pending = deferred<Response>(), fetcher = vi.fn().mockReturnValue(pending.promise);
+    setup(fetcher);
+    const heading = brand(); expect(heading).toBeVisible(); noAuthorization();
+    const navigation = screen.getByRole("navigation", { name: "Product destinations" });
+    for (const button of within(navigation).getAllByRole("button")) {
+      expect(button).toBeDisabled(); fireEvent.click(button);
+    }
+    expect(screen.queryByLabelText("Game name")).not.toBeInTheDocument();
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    await act(async () => { pending.resolve(json(anonymous)); });
+    expect(brand()).toBe(heading); expect(heading).toBeVisible();
+    const signIn = screen.getByRole("button", { name: "Sign in" });
+    expect(signIn).toBeEnabled();
+    expect(screen.queryByRole("button", { name: "Sign up" })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Game name")).not.toBeInTheDocument();
+    expect(fetcher.mock.calls.map(([url]) => url)).toEqual(["/api/v1/session"]);
+  });
+  it("offers one bounded retry on unavailable, without authorization or a private query", async () => {
+    const pending = deferred<Response>(), fetcher = vi.fn().mockRejectedValueOnce(new TypeError("offline")).mockReturnValue(pending.promise);
+    const { account } = setup(fetcher);
+    const retry = await screen.findByRole("button", { name: "Retry session check" });
+    expect(brand()).toBeVisible(); noAuthorization();
+    expect(screen.queryByLabelText("Game name")).not.toBeInTheDocument();
+    fireEvent.click(retry); fireEvent.click(retry);
+    expect(retry).toBeInTheDocument(); expect(retry).toBeDisabled();
+    noAuthorization(); expect(fetcher).toHaveBeenCalledTimes(2);
+    await act(async () => { pending.resolve(json(active)); await account.check(); });
+    expect(await screen.findByLabelText("Game name")).toBeVisible();
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+  it("folds technical values and only fetches inventory on an explicit request, retaining management confirmations", async () => {
+    const fetcher = vi.fn().mockResolvedValueOnce(json(active)).mockResolvedValueOnce(json({ sessions: [
+      { ...active.session, is_current: true, browser_family: "chrome", operating_system_family: "windows" },
+      { ...active.session, session_id: "00000000-0000-0000-0000-000000000002", is_current: false, browser_family: "firefox", operating_system_family: "linux" }
+    ] }));
+    setup(fetcher); await screen.findByLabelText("Game name"); noAuthorization();
+    expect(screen.queryByText(active.session.session_id)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Check session again" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Account & security" })).toHaveAttribute("aria-expanded", "false");
+    openSecurity(); expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(screen.getByText(active.session.session_id)).not.toBeVisible();
+    expect(screen.getByRole("button", { name: "Rotate current session" })).not.toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Show or refresh my sessions" }));
+    expect(await screen.findByText("firefox / linux")).toBeVisible();
+    for (const label of ["Revoke this other session", "Revoke all my sessions"]) {
+      fireEvent.click(screen.getByRole("button", { name: label }));
+      const dialog = screen.getByRole("dialog");
+      expect(dialog).toHaveTextContent(/application session/);
+      fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+      await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    }
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    fireEvent.click(screen.getByText("Session details / Advanced"));
+    expect(screen.getByText(active.session.session_id)).toBeVisible();
+    expect(screen.getByRole("button", { name: "Rotate current session" })).toBeEnabled();
+  });
+  it("clears history navigation before a changed credential can initialize a replacement private tree", async () => {
+    const fresh = deferred<Response>();
+    let sessionCalls = 0;
+    const fetcher = vi.fn((url: string) => url === "/api/v1/session"
+      ? ++sessionCalls === 1 ? Promise.resolve(json(active)) : fresh.promise
+      : Promise.resolve(json({ reports: [], retention: {
+        policy: "per_user_latest_five", retention_limit: 5, secure_erase_guaranteed: false
+      } })));
+    const { account } = setup(fetcher); await screen.findByLabelText("Game name");
+    const heading = brand();
+    fireEvent.click(screen.getByRole("button", { name: "Recent reports" }));
+    // Existing history initialization is replayed by StrictMode, with the first request invalidated.
+    await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(3));
+    let checking!: Promise<void>; act(() => { checking = account.check(); });
+    await act(async () => { fresh.resolve(json({ ...active, csrf_token: "c1.changed." + "b".repeat(43) })); await checking; });
+    expect(brand()).toBe(heading);
+    expect(await screen.findByLabelText("Game name")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Research a game" })).toHaveAttribute("aria-current", "page");
+    expect(fetcher.mock.calls.map(([url]) => url)).toEqual([
+      "/api/v1/session", "/api/v1/reports", "/api/v1/reports", "/api/v1/session"
+    ]);
+  });
+  it.each([false, true])("preserves measured layout and input, and restores focus only without user focus choice (%s)", async (userChoice) => {
+    const fresh = deferred<Response>(), fetcher = vi.fn().mockResolvedValueOnce(json(active)).mockReturnValue(fresh.promise);
+    const { account } = setup(fetcher);
+    const input = await screen.findByLabelText<HTMLInputElement>("Game name");
+    const workspace = screen.getByRole("region", { name: "Protected report workspace" });
+    const heading = brand(), frame = workspace.parentElement!;
+    vi.spyOn(workspace, "getBoundingClientRect").mockImplementation(() => new DOMRect(0, 300, 1000, workspace.hidden ? 0 : 2400));
+    fireEvent.change(input, { target: { value: "Retained draft" } }); input.focus();
+    const focus = vi.spyOn(input, "focus");
+    let checking!: Promise<void>;
+    act(() => { checking = account.check(); });
+    expect(brand()).toBe(heading); expect(heading).toBeVisible(); noAuthorization();
+    expect(input).not.toBeVisible(); expect(workspace).toHaveAttribute("hidden"); expect(workspace).toHaveAttribute("inert");
+    expect(frame.querySelector("svg")).toHaveAttribute("height", "2400");
+    expect(frame.querySelector("svg")).not.toHaveTextContent("Retained draft");
+    expect(frame).not.toHaveAttribute("style"); expect(workspace).not.toHaveAttribute("style");
+    expect(document.getElementById("account-session-status")).toHaveFocus();
+    expect(() => account.lease()).toThrow();
+    fireEvent.submit(input.form!); expect(fetcher).toHaveBeenCalledTimes(2);
+    if (userChoice) { heading.tabIndex = -1; heading.focus(); }
+    await act(async () => { fresh.resolve(json(active)); await checking; });
+    expect(screen.getByLabelText("Game name")).toBe(input); expect(input).toHaveValue("Retained draft");
+    expect(input).toBeVisible(); expect(frame.querySelector("svg")).toBeNull();
+    if (userChoice) { expect(heading).toHaveFocus(); expect(focus).not.toHaveBeenCalled(); }
+    else { expect(input).toHaveFocus(); expect(focus).toHaveBeenCalledWith({ preventScroll: true }); }
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+  it("hides account details and expires the session portal through a soft check", async () => {
+    const fresh = deferred<Response>(), fetcher = vi.fn().mockResolvedValueOnce(json(active)).mockReturnValue(fresh.promise);
+    const { account } = setup(fetcher); await screen.findByLabelText("Game name");
+    openSecurity(true);
+    const details = screen.getByRole("region", { name: "Account security details" });
+    fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
+    const confirm = within(screen.getByRole("dialog")).getByRole("button", { name: "Confirm session action" });
+    let checking!: Promise<void>; act(() => { checking = account.check(); });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument(); expect(details).not.toBeVisible();
+    expect(document.getElementById("account-session-status")).toHaveFocus();
+    fireEvent.click(confirm); expect(fetcher).toHaveBeenCalledTimes(2);
+    await act(async () => { fresh.resolve(json(active)); await checking; });
+    fireEvent.click(confirm); expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument(); expect(details).toBeVisible();
+  });
+  it.each([anonymous, { ...active, csrf_token: "c1.rotated." + "b".repeat(43) }])("clears drafts, dimensions and account disclosure at hard boundaries %#", async (next) => {
+    const fresh = deferred<Response>(), fetcher = vi.fn().mockResolvedValueOnce(json(active)).mockReturnValue(fresh.promise);
+    const { account } = setup(fetcher); const input = await screen.findByLabelText<HTMLInputElement>("Game name");
+    fireEvent.change(input, { target: { value: "Previous private draft" } });
+    openSecurity(true); const oldFrame = input.closest("[data-session-layout]")!;
+    let checking!: Promise<void>; act(() => { checking = account.check(); });
+    await act(async () => { fresh.resolve(json(next)); await checking; });
+    expect(brand()).toBeVisible(); expect(input).not.toBeInTheDocument(); expect(oldFrame).not.toBeInTheDocument();
+    expect(document.querySelector("[data-session-layout='pending']")).toBeNull();
+    expect(screen.queryByRole("region", { name: "Account security details" })).not.toBeInTheDocument();
+    if (next === anonymous) expect(screen.getByRole("button", { name: "Sign in" })).toBeEnabled();
+    else { expect(screen.getByLabelText("Game name")).toHaveValue(""); expect(screen.getByRole("button", { name: "Account & security" })).toHaveAttribute("aria-expanded", "false"); }
+  });
+});

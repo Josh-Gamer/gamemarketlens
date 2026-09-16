@@ -81,10 +81,18 @@ owner, window, provider credential or allowance belongs in `VITE_*` values.
 
 ## Account and report behavior
 
-The session boundary distinguishes checking, anonymous, authenticated and
-unavailable states. Registration and sign-in start with an empty POST and use
-the server-returned navigation URL. The original BFF callback completes the
-authentication flow. Private work is discarded on session invalidation,
+The session owner still distinguishes checking, anonymous, authenticated and
+unavailable states. [R4 account UX](../docs/r4_account_ux_session_revalidation.md)
+keeps the public brand and navigation mounted across them. Confirmed sessions
+show **Signed in**, **Account & security**, and **Sign out**. Security controls
+start collapsed; inventory loads only on request. Session ID/times, manual
+check and rotation are further folded under **Session details / Advanced**.
+Anonymous users see **Sign in**; unavailable checks offer **Retry session check**,
+disabled while pending. Initial and soft checks offer no authorization action.
+The protected UI exposes no Sign up action; existing controlled-activation and
+sign-up service contracts remain intact. Sign-in uses the existing empty POST,
+server-returned navigation URL and original BFF callback.
+Private work is discarded on session invalidation,
 rotation, relevant page lifecycle events and a minimal peer-tab invalidation
 signal. An uncertain account mutation requires an explicit new check. The
 [G18F.1 correction](../docs/phase_6g_g18f_1_foreground_continuity.md) separates
@@ -94,6 +102,13 @@ inert; portals, bridge submission and new private requests are gated. Only a
 fresh strict BFF response with the same session ID, c1, creation and absolute
 expiry restores it. Normal touch fields may advance. Failure, uncertainty or
 changed credentials destroys the candidate permanently.
+R4 retains the last confirmed workspace height in memory using an empty native
+SVG spacer and opaque public placeholder while the private section remains
+`hidden`/`inert` with CSS-owned `display: none`. Same-epoch confirmation restores
+the same subtree. Focus returns with `preventScroll` only if its node is still
+valid and the user has not chosen another focus. Hard invalidation unmounts the
+private tree, dimensions and focus references. Portal confirmations expire at
+every check and require a new explicit confirmation after resumption.
 
 Already dispatched results and downloads wait for that confirmation within
 their original byte/time limits and original scope. There is no automatic

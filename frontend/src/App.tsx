@@ -6,7 +6,9 @@ import Container from "@mui/material/Container";
 import Typography from "@mui/material/Typography";
 
 import { getHealth } from "./api";
-import { useAccountSession } from "./AccountSessionBoundary";
+import { AccountControls, PrivateWorkspace, useAccountSession } from "./AccountSessionBoundary";
+import { useSyncExternalStore } from "react";
+import type { AccountSession } from "./accountSession";
 import { EnvelopeMessages } from "./EnvelopeMessages";
 import { GameResearchWorkspace } from "./GameMatchTechnicalPreviewWorkspace";
 import {
@@ -53,6 +55,14 @@ function BackendHealthSummary({
 
 export default function App() {
   const account = useAccountSession();
+  return account ? <ProtectedApp account={account} /> : <ApplicationContent />;
+}
+function ProtectedApp({ account }: { account: AccountSession }) {
+  const state = useSyncExternalStore(account.subscribe, account.snapshot);
+  return <ApplicationContent ready={state.status === "authenticated"} epoch={state.epoch} />;
+}
+function ApplicationContent({ ready = true, epoch = 0 }: { ready?: boolean; epoch?: number }) {
+  const account = useAccountSession();
   const [destination, setDestination] = useState<AppDestination>("research");
   const [recentReportsVisited, setRecentReportsVisited] = useState(false);
   const [navigationAnnouncement, setNavigationAnnouncement] = useState("Research a game is open.");
@@ -63,7 +73,15 @@ export default function App() {
   const nextDestinationFocusRevision = useRef(0);
   const recentReportsOpener = useRef<HTMLButtonElement>(null);
 
-  useNavigationFocusRequest(destination === "research", destinationFocusRequest);
+  useNavigationFocusRequest(ready && destination === "research", destinationFocusRequest);
+
+  const [renderedEpoch, setRenderedEpoch] = useState(epoch);
+  if (renderedEpoch !== epoch) {
+    // Reset navigation before committing a new private subtree or its initialization effects.
+    setRenderedEpoch(epoch);
+    setDestination("research"); setRecentReportsVisited(false);
+    setNavigationAnnouncement("Research a game is open."); setDestinationFocusRequest(null);
+  }
 
   useEffect(() => {
     if (account) return;
@@ -122,14 +140,16 @@ export default function App() {
           <Button
             aria-current={destination === "research" ? "page" : undefined}
             className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
-            onClick={() => openResearch()}
+            disabled={!ready}
+            onClick={() => { if (!account || account.snapshot().status === "authenticated") openResearch(); }}
             type="button"
           >Research a game</Button>
           <Button
             aria-current={destination === "recent-reports" ? "page" : undefined}
             className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
+            disabled={!ready}
             id="recent-reports-button"
-            onClick={openRecentReports}
+            onClick={() => { if (!account || account.snapshot().status === "authenticated") openRecentReports(); }}
             ref={recentReportsOpener}
             type="button"
           >Recent reports</Button>
@@ -137,6 +157,8 @@ export default function App() {
         {account ? null : <BackendHealthSummary healthEnvelope={healthEnvelope} status={backendHealthStatus} />}
       </div>
     </header>
+    <AccountControls />
+    <PrivateWorkspace>
     <section aria-labelledby="research-heading" className={shellStyles.primaryRoute} hidden={destination !== "research"}>
       <Card className={[cardStyles.panel, shellStyles.primaryLead].join(" ")} component="section">
         <Typography className={shellStyles.eyebrow} component="p">Primary research</Typography>
@@ -178,5 +200,6 @@ export default function App() {
       data-state={navigationAnnouncement ? "populated" : "empty"}
       role="status"
     >{navigationAnnouncement}</p>
+    </PrivateWorkspace>
   </Container>;
 }

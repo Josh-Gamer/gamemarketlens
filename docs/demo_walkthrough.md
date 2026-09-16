@@ -72,9 +72,17 @@ with owned PG/auth/research resources.
 with distinct PG owners/sessions, session lifecycle/isolation and a deliberate
 restart. Both accepted accounts now use Sign in to return to the application;
 signing into the Auth0 management console does not sign into GMI.
-The [controlled activation path](phase_6g_g18j_2_controlled_activation.md) uses
-Sign up only for the first application binding of an approved pre-created,
-email-verified account; it opens Auth0 login, not public registration.
+The historical [controlled activation path](phase_6g_g18j_2_controlled_activation.md)
+used Sign up for the first binding of an approved pre-created, verified account.
+[R4 account UX](r4_account_ux_session_revalidation.md) preserves that service
+but removes Sign up from ordinary protected UI. After Sign in, the compact
+account row shows Signed in, Account & security and Sign out. Open Account &
+security for explicit inventory and session management; open its Advanced
+section only when technical details, manual checks or rotation are needed.
+Returning to the tab still checks the session automatically. The public shell
+stays mounted; private content is hidden while its measured space is retained.
+Same-session confirmation resumes the original work. Failed confirmation or
+hard invalidation clears it. Account logout is application-session-only.
 The hosted application defaults to closed research. Approved R3 permits one
 existing author's fixed-window Hades/en search and IGDB-only report path through
 the same BFF. After explicit selection, use **Generate IGDB-only report**; a

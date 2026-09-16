@@ -5,7 +5,7 @@ import App from "./App";
 import { resolveApplicationProfile } from "./applicationProfile";
 import { BffTransport } from "./bffTransport";
 import { AccountSession } from "./accountSession";
-import { AccountSessionBoundary } from "./AccountSessionBoundary";
+import { AccountSessionProvider } from "./AccountSessionBoundary";
 import { AppThemeProvider } from "./theme/AppThemeProvider";
 import "./styles/tokens.css";
 import "./styles/global.css";
@@ -24,7 +24,7 @@ function startupContent() {
     );
     if (profile.kind === "local") return <App />;
     const account = new AccountSession(new BffTransport(profile));
-    return <AccountSessionBoundary account={account}><App /></AccountSessionBoundary>;
+    return <AccountSessionProvider account={account}><App /></AccountSessionProvider>;
   } catch {
     return <main><h1>Application configuration unavailable</h1>
       <p role="alert">The application could not start with this configuration. No API request was made.</p></main>;

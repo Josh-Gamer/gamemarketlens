@@ -8,7 +8,17 @@ import DialogTitle from "@mui/material/DialogTitle";
 import Typography from "@mui/material/Typography";
 import { AccountSession, type AccountOperation } from "./accountSession";
 import type { InventoryData } from "./bffWire";
+import { PrivateSessionGate } from "./PrivateSessionGate";
 import styles from "./AccountSessionBoundary.module.css";
+
+export function PrivateWorkspace({ children, label = "Protected report workspace" }: { children: ReactNode; label?: string }) {
+  const account = useAccountSession();
+  return account ? <ConfirmedWorkspace account={account} label={label}>{children}</ConfirmedWorkspace> : children;
+}
+function ConfirmedWorkspace({ account, label, children }: { account: AccountSession; label: string; children: ReactNode }) {
+  const state = useSyncExternalStore(account.subscribe, account.snapshot);
+  return state.session ? <PrivateSessionGate key={state.epoch} account={account} label={label}>{children}</PrivateSessionGate> : null;
+}
 
 const AccountContext = createContext<AccountSession | null>(null);
 export const useAccountSession = () => useContext(AccountContext);
@@ -18,32 +28,42 @@ function AccountPanel({ account }: { account: AccountSession }) {
   const [inventory, setInventory] = useState<{ epoch: number; data: InventoryData } | null>(null);
   const [inventoryBusy, setInventoryBusy] = useState(false);
   const [inventoryError, setInventoryError] = useState("");
-  const [confirmation, setConfirmation] = useState<{ epoch: number; operation: AccountOperation; id?: string } | null>(null);
+  const [securityOpen, setSecurityOpen] = useState(false);
+  const [retrying, setRetrying] = useState(false);
+  const [confirmation, setConfirmation] = useState<{ epoch: number; observation: number; operation: AccountOperation; id?: string } | null>(null);
   const inventoryRevision = useRef(0);
   const mounted = useRef(false);
   const inventoryPending = useRef(false);
   const confirmationOpen = useRef(false);
   const restoreFocus = useRef<{ epoch: number; target: HTMLElement } | null>(null);
-  confirmationOpen.current = confirmation?.epoch === state.epoch && state.status === "authenticated";
+  confirmationOpen.current = confirmation?.epoch === state.epoch &&
+    confirmation.observation === state.observation && state.status === "authenticated";
   function openConfirmation(operation: AccountOperation, target: HTMLElement, id?: string) {
     const current = account.snapshot();
     if (!mounted.current || current.epoch !== state.epoch || current.status !== "authenticated" || current.busy) return;
     restoreFocus.current = { epoch: current.epoch, target };
-    setConfirmation({ epoch: current.epoch, operation, id });
+    setConfirmation({ epoch: current.epoch, observation: current.observation, operation, id });
   }
   function finishConfirmationExit() {
     if (confirmationOpen.current) return;
     const restore = restoreFocus.current;
     restoreFocus.current = null;
-    if (!mounted.current || !restore || account.snapshot().epoch !== restore.epoch) return;
-    if (restore.target.isConnected && !restore.target.closest("[hidden], [aria-hidden='true']")) restore.target.focus();
+    const current = account.snapshot();
+    if (!mounted.current || !restore || current.epoch !== restore.epoch || current.status !== "authenticated") return;
+    if (restore.target.isConnected && !restore.target.closest("[hidden], [inert], [aria-hidden='true']")) restore.target.focus({ preventScroll: true });
   }
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; ++inventoryRevision.current; }; }, []);
   useEffect(() => {
     ++inventoryRevision.current;
     inventoryPending.current = false;
-    setInventory(null); setInventoryBusy(false); setInventoryError(""); setConfirmation(null);
+    setInventory(null); setInventoryBusy(false); setInventoryError(""); setConfirmation(null); setSecurityOpen(false);
+    restoreFocus.current = null;
   }, [state.epoch]);
+  useEffect(() => {
+    if (state.status === "authenticated") return;
+    if (confirmation) document.getElementById("account-session-status")?.focus({ preventScroll: true });
+    setConfirmation(null); restoreFocus.current = null;
+  }, [state.status, confirmation]);
   async function loadSessions() {
     if (inventoryPending.current || account.snapshot().status !== "authenticated") return;
     inventoryPending.current = true;
@@ -63,25 +83,52 @@ function AccountPanel({ account }: { account: AccountSession }) {
     }
   }
   const authenticated = state.status === "authenticated";
-  const pending = confirmation?.epoch === state.epoch && authenticated ? confirmation : null;
+  const pending = confirmationOpen.current ? confirmation : null;
   const summary = state.session;
-  return <Card component="section" aria-labelledby="account-session-heading" className={styles.panel}>
-    <Typography component="h2" variant="h2" id="account-session-heading">Account and sessions</Typography>
-    <p role="status" aria-live="polite">{state.note}</p>
-    {authenticated && summary ? <>
-      <dl className={styles.summary}>
-        <div><dt>Current session</dt><dd>{summary.session_id}</dd></div>
-        <div><dt>Created</dt><dd><time dateTime={summary.created_at}>{summary.created_at}</time></dd></div>
-        <div><dt>Last seen</dt><dd><time dateTime={summary.last_seen_at}>{summary.last_seen_at}</time></dd></div>
-        <div><dt>Idle expiry</dt><dd><time dateTime={summary.idle_expires_at}>{summary.idle_expires_at}</time></dd></div>
-        <div><dt>Absolute expiry</dt><dd><time dateTime={summary.absolute_expires_at}>{summary.absolute_expires_at}</time></dd></div>
-      </dl>
+  const display = authenticated ? "authenticated" : summary ? "revalidating"
+    : state.status === "checking" ? (state.busy || state.epoch > 1 ? "hard-transition" : "initial-check") : state.status;
+  const statusText = authenticated ? "Signed in" : state.status === "checking" ? "Checking session…"
+    : state.status === "anonymous" ? "Signed out" : "Session unavailable";
+  return <section aria-label="Account" className={styles.panel} data-session-display={display}>
+    <div className={styles.toolbar}>
+      <p id="account-session-status" role="status" aria-live="polite" tabIndex={-1}>{statusText}</p>
+      {summary ? <div className={styles.actions}>
+        <Button type="button" disabled={!authenticated || state.busy} aria-expanded={securityOpen} aria-controls="account-security"
+          onClick={() => { if (account.snapshot().status === "authenticated") setSecurityOpen((open) => !open); }}>Account &amp; security</Button>
+        <Button type="button" disabled={!authenticated || state.busy} onClick={(event) => openConfirmation("logout", event.currentTarget)}>Sign out</Button>
+      </div> : state.status === "anonymous" ? <Button type="button" variant="contained" disabled={state.busy}
+        onClick={() => { if (account.snapshot().status === "anonymous") void account.startAuthorization("signIn", (url) => window.location.assign(url)); }}>Sign in</Button>
+        : state.status === "unavailable" || retrying ? <Button type="button" disabled={state.busy || retrying || state.status === "checking"}
+          onClick={() => {
+            if (account.snapshot().status !== "unavailable") return;
+            setRetrying(true);
+            void account.check().finally(() => { if (mounted.current) setRetrying(false); });
+          }}>Retry session check</Button> : null}
+    </div>
+    {state.status === "anonymous" ? <p>Sign in to open your reports. Self-service registration is not available.</p> : null}
+    {state.status === "unavailable" ? <p>We could not confirm access. Retry when ready; this does not mean your session expired.</p> : null}
+    <div id="account-security" hidden={!securityOpen}>
+      {securityOpen && summary ? <PrivateWorkspace label="Account security details"><Card className={styles.security}>
+      <Typography component="h2" variant="h2">Account &amp; security</Typography>
+      <p>Manage application sessions. These actions do not sign out your identity provider or delete downloaded files.</p>
       <div className={styles.actions}>
-        <Button type="button" disabled={state.busy || inventoryBusy} onClick={() => void loadSessions()}>Show or refresh my sessions</Button>
-        <Button type="button" disabled={state.busy} onClick={(event) => openConfirmation("rotate", event.currentTarget)}>Rotate current session</Button>
-        <Button type="button" disabled={state.busy} onClick={(event) => openConfirmation("logout", event.currentTarget)}>Sign out</Button>
-        <Button type="button" disabled={state.busy} onClick={(event) => openConfirmation("revokeAll", event.currentTarget)}>Revoke all my sessions</Button>
+        <Button type="button" disabled={!authenticated || state.busy || inventoryBusy} onClick={() => void loadSessions()}>Show or refresh my sessions</Button>
+        <Button type="button" disabled={!authenticated || state.busy} onClick={(event) => openConfirmation("revokeAll", event.currentTarget)}>Revoke all my sessions</Button>
       </div>
+      <details className={styles.advanced}>
+        <summary>Session details / Advanced</summary>
+        <dl className={styles.summary}>
+          <div><dt>Session ID</dt><dd>{summary.session_id}</dd></div>
+          <div><dt>Created</dt><dd><time dateTime={summary.created_at}>{summary.created_at}</time></dd></div>
+          <div><dt>Last seen</dt><dd><time dateTime={summary.last_seen_at}>{summary.last_seen_at}</time></dd></div>
+          <div><dt>Idle expiry</dt><dd><time dateTime={summary.idle_expires_at}>{summary.idle_expires_at}</time></dd></div>
+          <div><dt>Absolute expiry</dt><dd><time dateTime={summary.absolute_expires_at}>{summary.absolute_expires_at}</time></dd></div>
+        </dl>
+        <div className={styles.actions}>
+          <Button type="button" disabled={!authenticated || state.busy} onClick={() => { if (account.snapshot().status === "authenticated") void account.check(); }}>Check session again</Button>
+          <Button type="button" disabled={!authenticated || state.busy} onClick={(event) => openConfirmation("rotate", event.currentTarget)}>Rotate current session</Button>
+        </div>
+      </details>
       {inventoryError ? <p role="alert">{inventoryError}</p> : null}
       {inventory?.epoch === state.epoch ? <ul className={styles.sessions}>{inventory.data.sessions.map((item) =>
         <li key={item.session_id}>
@@ -93,15 +140,10 @@ function AccountPanel({ account }: { account: AccountSession }) {
           <span>Absolute expiry: <time dateTime={item.absolute_expires_at}>{item.absolute_expires_at}</time></span>
           {!item.is_current ? <Button type="button" disabled={state.busy} onClick={(event) => openConfirmation("revokeOther", event.currentTarget, item.session_id)}>Revoke this other session</Button> : null}
         </li>)}</ul> : null}
-    </> : null}
-    {!authenticated ? <p>Your reports are available only after the current application session is confirmed.</p> : null}
-    <div className={styles.actions}>
-      <Button type="button" disabled={state.busy || state.status === "checking"} onClick={() => void account.check()}>Check session again</Button>
-      <Button type="button" disabled={state.busy} onClick={() => void account.startAuthorization("signIn", (url) => window.location.assign(url))}>Sign in</Button>
-      <Button type="button" disabled={state.busy} onClick={() => void account.startAuthorization("signUp", (url) => window.location.assign(url))}>Sign up</Button>
+      </Card></PrivateWorkspace> : null}
     </div>
-    <p>Sign-in opens the configured identity provider. Returning to an active session does not confirm that a new sign-in or account change succeeded.</p>
-    <Dialog open={Boolean(pending)} disableRestoreFocus slotProps={{ transition: { onExited: finishConfirmationExit } }}
+    {authenticated ? <Dialog open={Boolean(pending)} disableRestoreFocus
+      slotProps={{ transition: { onExited: finishConfirmationExit } }}
       onClose={() => !account.snapshot().busy && setConfirmation(null)} aria-labelledby="session-confirmation-title">
       <DialogTitle id="session-confirmation-title">Confirm session action</DialogTitle>
       <DialogContent><p>{pending?.operation === "rotate"
@@ -115,16 +157,16 @@ function AccountPanel({ account }: { account: AccountSession }) {
         <Button type="button" disabled={state.busy} onClick={() => setConfirmation(null)}>Cancel</Button>
         <Button type="button" disabled={state.busy} onClick={() => {
           const current = account.snapshot();
-          if (!pending || current.epoch !== pending.epoch || current.status !== "authenticated" || current.busy) return;
+          if (!pending || current.epoch !== pending.epoch || current.observation !== pending.observation ||
+              current.status !== "authenticated" || current.busy) return;
           setConfirmation(null); void account.mutate(pending.operation, pending.id);
         }}>Confirm session action</Button>
       </DialogActions>
-    </Dialog>
-  </Card>;
+    </Dialog> : null}
+  </section>;
 }
 
-export function AccountSessionBoundary({ account, children }: { account: AccountSession; children: ReactNode }) {
-  const state = useSyncExternalStore(account.subscribe, account.snapshot);
+export function AccountSessionProvider({ account, children }: { account: AccountSession; children: ReactNode }) {
   const connection = useRef(0);
   useEffect(() => {
     const revision = ++connection.current;
@@ -158,15 +200,18 @@ export function AccountSessionBoundary({ account, children }: { account: Account
       queueMicrotask(() => { if (connection.current === revision) account.invalidate("Session view unmounted."); });
     };
   }, [account]);
-  return <AccountContext.Provider value={account}>
-    <AccountPanel account={account} />
-    {state.session ? <section key={state.epoch} aria-label="Protected report workspace"
-      hidden={state.status !== "authenticated"} inert={state.status !== "authenticated"}
-      className={styles.workspace}
-      onClickCapture={(event) => { if (account.snapshot().status !== "authenticated") event.stopPropagation(); }}
-      onChangeCapture={(event) => { if (account.snapshot().status !== "authenticated") event.stopPropagation(); }}
-      onSubmitCapture={(event) => {
-        if (account.snapshot().status !== "authenticated") { event.preventDefault(); event.stopPropagation(); }
-      }}>{children}</section> : null}
-  </AccountContext.Provider>;
+  return <AccountContext.Provider value={account}>{children}</AccountContext.Provider>;
+}
+
+export function AccountControls() {
+  const account = useAccountSession();
+  return account ? <AccountPanel account={account} /> : null;
+}
+
+// Retained for isolated workflow consumers; the product entry composes its public shell separately.
+export function AccountSessionBoundary({ account, children }: { account: AccountSession; children: ReactNode }) {
+  return <AccountSessionProvider account={account}>
+    <AccountControls />
+    <PrivateWorkspace>{children}</PrivateWorkspace>
+  </AccountSessionProvider>;
 }

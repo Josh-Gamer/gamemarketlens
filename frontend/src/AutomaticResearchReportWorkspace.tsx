@@ -3,6 +3,7 @@ import { lazy, useCallback, useEffect, useRef, useState } from "react";
 import Button from "@mui/material/Button";
 import Card from "@mui/material/Card";
 import Dialog from "@mui/material/Dialog";
+import { SessionConfirmation } from "./SessionConfirmation";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogContentText from "@mui/material/DialogContentText";
@@ -780,7 +781,9 @@ export function AutomaticResearchReportWorkspace({
       : "The latest one-source profile report attempt failed. The confirmed IGDB selection remains available for another explicit attempt.";
 
   return <div className={styles.workspace} hidden={resolvedSurface === "hidden"}>
-    {pendingSteamReview && workflowCurrent() ? <Dialog
+    <SessionConfirmation open={pendingSteamReview !== null} onInvalidate={() => {
+      setPendingSteamReview(null); steamReviewOpener.current = null;
+    }}>{pendingSteamReview && workflowCurrent() ? <Dialog
       aria-describedby="steam-binding-review-description"
       aria-labelledby="steam-binding-review-heading"
       disableRestoreFocus
@@ -815,7 +818,7 @@ export function AutomaticResearchReportWorkspace({
           type="button"
         >Cancel</Button>
       </DialogActions>
-    </Dialog> : null}
+    </Dialog> : null}</SessionConfirmation>
     {examplesVisited && AutomaticReportTechnicalDemoEntry ? <LazyWorkspaceBoundary
       active={showExamples}
       boundaryId="automatic-report-technical-demo"

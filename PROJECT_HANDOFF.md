@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-09-15
+Last updated: 2026-09-16
 
 ## Authority and repository baseline
 
@@ -9,6 +9,31 @@ Repository: [Josh-Gamer/game-market-intelligence-agent](https://github.com/Josh-
 Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
+
+## R4 - Account UX and Layout-Stable Session Revalidation
+
+The approved frontend implementation and local acceptance are complete on
+`codex/r4-account-ux-session-revalidation` from baseline
+`032f762c02e0b29419c76329561332b52169881c`. Material main delivery, exact-material
+CI, automatic deployment and bounded live UI acceptance have not yet executed.
+See the [implementation record](docs/r4_account_ux_session_revalidation.md) for
+owners, preserved failure corrections and evidence boundaries.
+
+Confirmed accounts now show Signed in, Account & security and Sign out.
+Security/technical detail disclosures start collapsed; protected Sign up is
+absent, anonymous Sign in and unavailable Retry are state-specific. The public
+shell persists during checks. Private content stays hidden/inert with measured
+layout retained only across soft checks; hard invalidation clears private state,
+dimensions and focus references. Confirmation portals expire across checks.
+
+Local evidence covers 123 focused cases across final executions, TypeScript,
+protected/local builds, 320/390/640 CSS-pixel reflow, actual browser geometry,
+keyboard/focus/AX gates, reduced motion and author-confirmed real Chrome 200%
+with agent in-page acceptance. The full applicable offline suites belong to CI.
+Research remains closed; model policy remains gpt-5.6-luna. No real model/cost
+configuration, source/model call, database operation or report download was used.
+Prior R3 failures, R4 isolation evidence, retained reports/files and all original
+custody deadlines remain unchanged. This slice does not close R4 backup/restore.
 
 ## R4 - Live Cross-Account Saved-Report Isolation Acceptance
 

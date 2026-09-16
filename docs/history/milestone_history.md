@@ -29,6 +29,20 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## R4 - Account UX and Layout-Stable Session Revalidation
+
+2026-09-16 UTC. Approved frontend material is locally implemented from
+`032f762c02e0b29419c76329561332b52169881c`; main delivery, material CI,
+automatic deployment and live acceptance are not yet recorded. The
+[implementation record](../r4_account_ux_session_revalidation.md) documents
+compact state-specific account entry, nested security disclosure, stable public
+shell, measured private-layout suspension and expiring portal confirmations.
+The existing security epoch, transport, lifecycle and local/legacy contracts
+remain. Local final evidence covers 123 focused cases, both profile builds,
+actual deferred geometry, reflow, keyboard/AX and user-confirmed Chrome 200%.
+Prior unsuccessful attempts and their fixes remain in that record. Earlier R3
+and R4 live evidence and data-custody obligations are unchanged.
+
 ## R4 - Live Cross-Account Saved-Report Isolation Acceptance
 
 2026-09-16 UTC. **Bounded product isolation and post-operation preservation

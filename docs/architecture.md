@@ -122,6 +122,21 @@ rule with the same hidden/inert attributes and subtree identity. The correction'
 own native acceptance and delivery are recorded separately.
 
 The four account states remain checking, anonymous, authenticated and unavailable.
+[R4 account UX](r4_account_ux_session_revalidation.md) derives initial-check,
+revalidating and hard-transition presentation without changing that authority.
+One AccountSessionProvider owns the existing lifecycle listeners; App retains
+only the public shell and nonprivate navigation. AccountControls owns compact
+state-specific entry points and nested security disclosure. PrivateWorkspace
+mounts each private subtree only with a session candidate, keyed by hard epoch.
+PrivateSessionGate measures confirmed geometry before hiding, reserves only its
+height with an empty SVG, and retains hidden/inert plus action/lease gates.
+It restores valid focus with preventScroll only without an intervening user
+choice. Hard transitions reset navigation before private initialization and
+destroy the previous subtree, measured size and focus references.
+SessionConfirmation expires body-portal confirmations across checking and
+observation changes; inspector selection may remain in the gated subtree.
+The protected UI omits Sign up, while controlled activation services remain.
+Local composition has no account provider and retains its original behavior.
 The browser receives
 only the existing public BFF DTOs; no legacy filesystem envelope or metadata
 is fabricated. Current report data and five history-capture outcomes remain
