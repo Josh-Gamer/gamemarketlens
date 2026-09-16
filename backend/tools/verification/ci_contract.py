@@ -43,30 +43,14 @@ EXTENSION_STEPS = (
     "extension_tests",
     "extension_build",
 )
-# Internal Python changes retain full backend CI without a frontend installation.
-# HTTP/public schemas, identity/session, services/composition, configuration and
-# unknown paths are deliberately absent. Browser capsules remain bridge contracts.
-BACKEND_INTERNAL_PREFIXES = (
-    "backend/src/game_market_intel/storage/",
-    "backend/src/game_market_intel/sources/",
-    "backend/src/game_market_intel/llm/",
-    "backend/src/game_market_intel/ingestion/",
-    "backend/src/game_market_intel/research_reports/providers/",
-    "backend/alembic/versions/",
-    "backend/tests/unit/",
-    "backend/tests/integration/",
-)
-# Exact reviewed leaves only: package metadata still requires full backend CI.
-# These verifiers consume backend contracts; no tools-directory wildcard is safe.
-BACKEND_INTERNAL_LEAVES = {
-    "backend/README.md",
-    "backend/src/game_market_intel/research_reports/cost_policy.py",
-    "backend/src/game_market_intel/research_reports/cost_provider.py",
-    "backend/tools/verification/research_cost_luna.py",
-    "backend/tools/verification/research_cost_luna_sdk.py",
-}
-BACKEND_SHARED_PATHS = {
+# Backend-owned changes retain full backend CI without frontend installation.
+# These finite owners directly validate/deliver browser assets or the CI rules;
+# they keep the frontend gate even when the complete push has no frontend path.
+BACKEND_FRONTEND_PATHS = {
+    "backend/src/game_market_intel/api/web_bundle.py",
+    "backend/tests/unit/test_web_bundle.py",
     "backend/src/game_market_intel/sources/steam_store_browser_capsule.py",
+    "backend/tools/verification/ci_contract.py",
     "backend/tests/unit/test_ci_contract.py",
 }
 # Only these reviewed leaf families receive narrower frontend scheduling.
@@ -87,15 +71,11 @@ def is_document(path: str) -> bool:
     return path in DOCUMENT_PATHS[:-1] or path.startswith("docs/")
 
 
-def is_backend_internal(path: str) -> bool:
-    """Allow only reviewed internal owners and canonical Git paths."""
+def is_backend_only(path: str) -> bool:
+    """Classify canonical backend paths, retaining explicit browser/CI owners."""
     if "\\" in path or any(part in {"", ".", ".."} for part in path.split("/")):
         return False
-    if path in BACKEND_SHARED_PATHS:
-        return False
-    return path in BACKEND_INTERNAL_LEAVES or (
-        path.endswith(".py") and path.startswith(BACKEND_INTERNAL_PREFIXES)
-    )
+    return path.startswith("backend/") and path not in BACKEND_FRONTEND_PATHS
 
 
 def classify(paths: Sequence[str] | None) -> dict[str, str]:
@@ -104,7 +84,7 @@ def classify(paths: Sequence[str] | None) -> dict[str, str]:
     if paths and not business:
         return {"mode": "docs", "frontend": "none", "extension": "false"}
     frontend = "all"
-    if business and all(is_backend_internal(path) for path in business):
+    if business and all(is_backend_only(path) for path in business):
         frontend = "none"
     elif business and all(path in REPORT_LEAVES for path in business):
         frontend = "reports"

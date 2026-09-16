@@ -72,10 +72,11 @@ evidence, then reopen, download, delete or regenerate the exact saved scope.
   adds required offline checks for approved main changes on the existing origin.
   Activation follows the first real CI success; the live switch, checked SHA and
   automatic deployment evidence are recorded in [current status](PROJECT_HANDOFF.md).
-  [Scoped CI](docs/phase_6g_g18l_1_scoped_ci.md) skips frontend checks for reviewed
-  backend internals, including [three explicit package-metadata/verifier paths](docs/phase_6g_g18l_2_backend_ci_scope.md).
-  These inputs retain full backend CI; shared or unknown changes retain frontend
-  checks. Ordinary local verification uses focused regressions and CI owns
+  [Backend-only CI scope](docs/phase_6g_g18l_3_backend_frontend_ci.md) skips all six
+  frontend steps for canonical backend changes, including API, exports, CLI,
+  dependencies and package metadata, while retaining full backend CI. Explicit
+  browser/CI owners, frontend/shared configuration and unknown inputs keep
+  frontend checks. Ordinary local verification uses focused regressions and CI owns
   complete offline acceptance. Exact documentation-only changes avoid heavy
   checks and deployment. Domains are deferred by the author; the onrender address remains the application URL.
 - **Durable cost control, R1:** [G18M](docs/phase_6g_g18m_durable_research_cost.md)

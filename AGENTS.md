@@ -815,23 +815,26 @@ whole-push scope check. Only root AGENTS, PROJECT_HANDOFF, PROJECT_PHASE_CONTEXT
 README and `docs/**` are documentation exclusions; backend README, dependencies,
 locks, workflow and Render configuration remain business inputs. Keep these exact
 exclusions aligned with Render build filters. Documentation gate success is not
-new business acceptance. [G18L.1](docs/phase_6g_g18l_1_scoped_ci.md) adds a
-reviewed internal-backend scope that excludes all frontend installation/testing/
-build steps while retaining full backend CI. It includes Python storage, source/
-LLM/ingestion/provider internals, cost-policy leaves, revisions and owning Python
-tests; browser capsules and CI-contract tests are excluded from that allowlist.
-[G18L.2](docs/phase_6g_g18l_2_backend_ci_scope.md) additionally admits exactly
-`backend/README.md`, `backend/tools/verification/research_cost_luna.py` and
-`backend/tools/verification/research_cost_luna_sdk.py` as backend business inputs
-that do not independently require frontend checks. The README is package metadata,
-not a document exclusion; the verifiers consume existing backend contracts.
-No tools-directory or filename-pattern exemption is implied. Combinations of
-these reviewed inputs, other internal backend files and ordinary documents keep
-full backend CI with all six frontend steps skipped.
-BFF/API, identity/session, services, public report schema/export, configuration,
-shared/unknown inputs and mixtures containing them keep frontend `test:all`;
-the finite frontend leaves retain their narrower groups and legacy report-entry/
-profile compatibility when no other business scope is mixed in.
+new business acceptance. [G18L.3](docs/phase_6g_g18l_3_backend_frontend_ci.md)
+supersedes the G18L.1/G18L.2 finite internal-backend allowlist for future pushes.
+Canonical `backend/**` business inputs, alone or with ordinary documents, retain
+full backend CI and skip all six frontend installation/typecheck/test/build
+steps. This includes backend API/session/services/export, CLI/verifiers, package
+metadata, dependencies, migrations and tests. Backend README remains a business
+input. Five exact browser/CI owners retain frontend `test:all`:
+`backend/src/game_market_intel/api/web_bundle.py`,
+`backend/tests/unit/test_web_bundle.py`,
+`backend/src/game_market_intel/sources/steam_store_browser_capsule.py`,
+`backend/tools/verification/ci_contract.py` and
+`backend/tests/unit/test_ci_contract.py`.
+Frontend dependencies/configuration, workflow/Render configuration, unknown or
+noncanonical business paths and mixed frontend/backend changes retain
+`test:all`. The finite frontend leaves retain their narrower groups and legacy
+report-entry/profile compatibility when no other business scope is mixed in.
+Empty/unknown scope and workflow_dispatch retain the full baseline. Whole-push
+rename/delete coverage, extension scheduling and required-step validation remain
+unchanged. A skipped frontend gate is not frontend compatibility acceptance;
+explicit complete acceptance requirements and historical results still apply.
 Scope exclusions and required step outcomes are validated explicitly; failure, cancellation or missing work
 must never qualify a business deployment. Hosted bootstrap/activation and current
 switch state are distinct facts in the phase and status records.

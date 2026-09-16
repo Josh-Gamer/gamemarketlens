@@ -29,8 +29,31 @@ REVIEWED_BACKEND_PATHS = (
     "backend/tools/verification/research_cost_luna.py",
     "backend/tools/verification/research_cost_luna_sdk.py",
 )
-# Verified against native Git's actual 8312366 -> 36de8ca material diff.
-# This is an input to the new classifier, not a rerun of historical CI.
+ADDITIONAL_BACKEND_PATHS = (
+    "backend/src/game_market_intel/account_export.py",
+    "backend/src/game_market_intel/account_export_bundle.py",
+    "backend/tools/account_export.py",
+    "backend/src/game_market_intel/api/bff_direct_research_http.py",
+    "backend/src/game_market_intel/api/bff_application_config.py",
+    "backend/src/game_market_intel/authentication/models.py",
+    "backend/src/game_market_intel/identity/models.py",
+    "backend/src/game_market_intel/services/research_reports.py",
+    "backend/src/game_market_intel/research_reports/models.py",
+    "backend/src/game_market_intel/research_reports/export.py",
+    "backend/tests/conftest.py",
+    "backend/pyproject.toml",
+    "backend/tools/verification/research_cost_future.py",
+    "backend/tools/verification/research_cost_luna_extra.py",
+    "backend/tools/verification/research_cost_luna.py.backup",
+    "backend/tools/verification/research_cost_luna/child.py",
+    "backend/tools/verification/postgresql_foundation.py",
+    "backend/tools/unreviewed.py",
+    "backend/README.md/child.py",
+    "backend/src/game_market_intel/storage/new-config.toml",
+    "backend/src/new-owner.py",
+)
+# Native Git verified the actual 8312366 -> 36de8ca material diff.
+# This remains classifier input, not a rerun or reinterpretation of historical CI.
 G18M1_MATERIAL_PATHS = (
     "README.md",
     "backend/README.md",
@@ -80,7 +103,7 @@ def test_narrow_frontend_groups_and_unknown_fallback() -> None:
         ]
         == "all"
     )
-    assert classify(["backend/src/changed.py"])["frontend"] == "all"
+    assert classify(["backend/src/changed.py"])["frontend"] == "none"
     assert classify(["backend/src/changed.py"])["extension"] == "false"
     assert classify(["webextension/src/popup.ts"])["extension"] == "true"
     assert classify([".github/workflows/ci.yml"])["extension"] == "true"
@@ -117,9 +140,10 @@ def results(paths: list[str] | None = None) -> dict[str, Any]:
         "backend/tests/unit/test_research_cost_policy.py",
         "backend/tests/integration/test_bff_research_cost_api.py",
         *REVIEWED_BACKEND_PATHS,
+        *ADDITIONAL_BACKEND_PATHS,
     ],
 )
-def test_internal_backend_skips_every_frontend_step(path: str) -> None:
+def test_backend_owned_paths_skip_every_frontend_step(path: str) -> None:
     paths = [path, "docs/status.md"]
     assert (
         classify([path])
@@ -162,7 +186,54 @@ def test_reviewed_metadata_verifier_combinations_keep_backend_ci(
     ]
 
 
-def test_historical_g18m1_manifest_uses_new_backend_scope() -> None:
+def test_r41_manifest_keeps_backend_gates_without_frontend() -> None:
+    # Native Git verified 7455473 -> 9deee5a; actual historical CI stays all.
+    paths = [
+        "PROJECT_HANDOFF.md",
+        "backend/src/game_market_intel/account_export.py",
+        "backend/src/game_market_intel/account_export_bundle.py",
+        "backend/tests/unit/test_account_export.py",
+        "backend/tests/unit/test_account_export_files.py",
+        "backend/tools/account_export.py",
+        "docs/r4_owner_data_export.md",
+    ]
+    assert classify(paths) == {
+        "mode": "business",
+        "frontend": "none",
+        "extension": "false",
+    }
+    assert check_steps(results(paths), "success") == [
+        "checkout",
+        "scope",
+        *BACKEND_STEPS,
+    ]
+
+
+def test_combined_backend_owners_keep_backend_gates() -> None:
+    paths = [*ADDITIONAL_BACKEND_PATHS, *G18M1_MATERIAL_PATHS]
+    assert classify(paths) == {
+        "mode": "business",
+        "frontend": "none",
+        "extension": "false",
+    }
+    assert check_steps(results(paths), "success") == [
+        "checkout",
+        "scope",
+        *BACKEND_STEPS,
+    ]
+    for browser_owner in (
+        "backend/src/game_market_intel/api/web_bundle.py",
+        "backend/tests/unit/test_web_bundle.py",
+        "backend/src/game_market_intel/sources/steam_store_browser_capsule.py",
+        "backend/tools/verification/ci_contract.py",
+        "backend/tests/unit/test_ci_contract.py",
+    ):
+        mixed = [*paths, browser_owner]
+        assert classify(mixed)["frontend"] == "all"
+        assert set(FRONTEND_STEPS).issubset(check_steps(results(mixed), "success"))
+
+
+def test_historical_g18m1_manifest_retains_backend_scope() -> None:
     assert len(G18M1_MATERIAL_PATHS) == len(set(G18M1_MATERIAL_PATHS)) == 10
     assert classify(G18M1_MATERIAL_PATHS) == {
         "mode": "business",
@@ -179,26 +250,11 @@ def test_historical_g18m1_manifest_uses_new_backend_scope() -> None:
 @pytest.mark.parametrize(
     "path",
     [
-        "backend/src/game_market_intel/api/bff_direct_research_http.py",
-        "backend/src/game_market_intel/api/bff_application_config.py",
         "backend/src/game_market_intel/api/web_bundle.py",
-        "backend/src/game_market_intel/authentication/models.py",
-        "backend/src/game_market_intel/identity/models.py",
-        "backend/src/game_market_intel/services/research_reports.py",
-        "backend/src/game_market_intel/research_reports/models.py",
-        "backend/src/game_market_intel/research_reports/export.py",
+        "backend/tests/unit/test_web_bundle.py",
         "backend/src/game_market_intel/sources/steam_store_browser_capsule.py",
         "backend/tools/verification/ci_contract.py",
         "backend/tests/unit/test_ci_contract.py",
-        "backend/tests/conftest.py",
-        "backend/pyproject.toml",
-        "backend/tools/verification/research_cost_future.py",
-        "backend/tools/verification/research_cost_luna_extra.py",
-        "backend/tools/verification/research_cost_luna.py.backup",
-        "backend/tools/verification/research_cost_luna/child.py",
-        "backend/tools/verification/postgresql_foundation.py",
-        "backend/tools/unreviewed.py",
-        "backend/README.md/child.py",
         "backend/./README.md",
         "./backend/README.md",
         "backend//README.md",
@@ -213,12 +269,10 @@ def test_historical_g18m1_manifest_uses_new_backend_scope() -> None:
         "frontend/vite.config.ts",
         "frontend/tsconfig.json",
         "unknown.md",
-        "backend/src/game_market_intel/storage/new-config.toml",
         "backend/src/game_market_intel/storage/../api/app.py",
         "backend/src/game_market_intel/storage//new.py",
         "backend/src/game_market_intel/storage/.hidden/../../app.py",
         r"backend\src\game_market_intel\storage\new.py",
-        "backend/src/new-owner.py",
         ".github/workflows/ci.yml",
         "render.yaml",
         "frontend/src/bffWire.ts",
