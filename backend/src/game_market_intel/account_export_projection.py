@@ -155,6 +155,21 @@ TABLE_FIELDS = {
     "oidc_authorization_attempts": ATTEMPT,
     "security_audit_events": AUDIT,
 }
+DISABLEMENT = (
+    "operation_id",
+    "owner_user_id",
+    "actor_sha256",
+    "action",
+    "reason",
+    "outcome",
+    "occurred_at",
+    "disabled_at",
+    "status_changed",
+    "revoked_count",
+    "eligibility_changed",
+)
+ALL_TABLE_FIELDS = TABLE_FIELDS | {"account_disablement_operations": DISABLEMENT}
+TABLE_PROFILES = {"g18m0014": TABLE_FIELDS, "r4ad0015": ALL_TABLE_FIELDS}
 EXCLUSIONS = {
     "external_auth0": "External accounts, passwords, supplier logs/configuration.",
     "supplier_copies": "Render/Neon control planes and supplier-retained copies.",

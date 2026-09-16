@@ -147,6 +147,7 @@ class ExportSnapshot:
     observed_at: datetime
     read_completed_at: datetime
     rows: dict[str, list[dict[str, Any]]]
+    revision: str = fields.REVISION
 
 
 class ExportReader(Protocol):
@@ -284,7 +285,8 @@ def build_bundle(request: ExportRequest, snapshot: ExportSnapshot) -> ExportBund
         if snapshot.read_completed_at < snapshot.observed_at:
             raise ExportError("integrity")
         rows = snapshot.rows
-        if rows.keys() != fields.TABLE_FIELDS.keys():
+        profile = fields.TABLE_PROFILES.get(snapshot.revision)
+        if profile is None or rows.keys() != profile.keys():
             raise ExportError("integrity")
         counts = {name: len(value) for name, value in rows.items()}
         total = sum(counts.values())
@@ -309,12 +311,17 @@ def build_bundle(request: ExportRequest, snapshot: ExportSnapshot) -> ExportBund
             or len(rows["research_cost_owners"]) > 1
         ):
             raise ExportError("integrity")
+        if any(
+            row["owner_user_id"] != request.owner
+            for row in rows.get("account_disablement_operations", [])
+        ):
+            raise ExportError("integrity")
         if rows["research_cost_operations"] and not rows["research_cost_owners"]:
             raise ExportError("integrity")
         members = _reports(rows, request.owner)
         projections = {
             name: [_project(row, keys) for row in rows[name]]
-            for name, keys in fields.TABLE_FIELDS.items()
+            for name, keys in profile.items()
             if name != "automatic_report_artifacts"
         }
         artifact_keys = tuple(key for key in fields.ARTIFACT if key != "content")
@@ -374,6 +381,10 @@ def build_bundle(request: ExportRequest, snapshot: ExportSnapshot) -> ExportBund
             "authentication_attempts.json": projections["oidc_authorization_attempts"],
             "security_audit_events.json": projections["security_audit_events"],
         }
+        if "account_disablement_operations" in projections:
+            documents["account_disablement_operations.json"] = projections[
+                "account_disablement_operations"
+            ]
         size = sum(map(len, members.values()))
         for name, value in documents.items():
             content = json_bytes(value)
@@ -387,12 +398,12 @@ def build_bundle(request: ExportRequest, snapshot: ExportSnapshot) -> ExportBund
             "export_id": export_id,
             "request_id": request.request_id,
             "owner": request.owner,
-            "source_schema_revision": fields.REVISION,
+            "source_schema_revision": snapshot.revision,
             "tool": tool_identity(),
             "snapshot_observed_at": snapshot.observed_at,
             "read_completed_at": snapshot.read_completed_at,
             "time_basis": "UTC observation times, not an LSN or precise PITR point.",
-            "scope": {name: list(keys) for name, keys in fields.TABLE_FIELDS.items()},
+            "scope": {name: list(keys) for name, keys in profile.items()},
             "nested_allowlists": {
                 "safe_client_metadata": fields.CLIENT,
                 "policy": fields.POLICY,

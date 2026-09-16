@@ -128,6 +128,16 @@ connection is released before complete no-clobber NTFS ZIP publication. The
 custody manifest does not supply authentication, encryption, deletion or restore.
 No BFF factory, ordinary repository, public schema, route or frontend composes it.
 
+[Phase 6G — R4 account disablement](phase_6g_r4_account_disablement.md) adds a
+separate local operator use case with purpose-limited SECURITY DEFINER mutation
+and stable read-only inspection. One transaction locks cost control, owner cost,
+user and sessions to disable/revoke/close eligibility and record a minimal result.
+Report bytes, identities and cost accounting survive. Exact `g18m0014` and
+`r4ad0015` catalogs remain distinct; startup performs no migration, grant or seed.
+The new-schema export includes the owner-related audit category. Existing guards
+reject disabled users on subsequent protected checks; no public administration,
+Auth0 logout, remote erasure or production migration is supplied by deployment.
+
 The four account states remain checking, anonymous, authenticated and unavailable.
 [R4 account UX](r4_account_ux_session_revalidation.md) derives initial-check,
 revalidating and hard-transition presentation without changing that authority.

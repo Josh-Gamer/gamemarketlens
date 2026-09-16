@@ -39,6 +39,11 @@ packages = ["src/game_market_intel"]
 addopts = "-q -p no:cacheprovider"
 pythonpath = ["src"]
 testpaths = ["tests"]
+# Temporary until an applicable stable Starlette release includes #3498.
+# https://github.com/Kludex/starlette/issues/3497 (1.6.0 remains latest on 2026-09-17).
+filterwarnings = [
+    'ignore:^The anyio\.abc\.BlockingPortal alias is deprecated, use anyio\.from_thread\.BlockingPortal instead\.$:DeprecationWarning:^starlette\.testclient$',
+]
 
 [tool.ruff]
 line-length = 88

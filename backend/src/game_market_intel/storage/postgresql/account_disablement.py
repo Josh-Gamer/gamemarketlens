@@ -1,0 +1,275 @@
+"""Single transaction attempt; no retries, secret discovery or Web identity reuse."""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Callable
+from typing import Any, Literal
+
+from game_market_intel.account_disablement import (
+    REVISION,
+    DisablementError,
+    DisablementRequest,
+    DisablementResult,
+    InspectionResult,
+    utc_now,
+)
+from game_market_intel.account_export import ExportError, ExportTarget
+from game_market_intel.storage.postgresql.account_disablement_catalog import (
+    CATALOG_TABLES,
+    DISABLEMENT_CATALOG_SHA256,
+    DISABLEMENT_CATALOG_SQL,
+    DISABLEMENT_FUNCTIONS,
+)
+from game_market_intel.storage.postgresql.account_export import (
+    Connection,
+    remote_connection,
+)
+from game_market_intel.storage.postgresql.research_cost_catalog import (
+    CATALOG_SQL,
+    COST_FUNCTIONS,
+    COST_TABLES,
+    catalog_fingerprint,
+)
+
+
+class CommittedDisablementError(DisablementError):
+    def __init__(self, result: DisablementResult) -> None:
+        self.result = result
+        super().__init__("committed_receipt_incomplete")
+
+
+def connect_operator(request: DisablementRequest, password: str) -> Connection:
+    # Reuse only explicit TLS transport validation, never export reader admission.
+    target = ExportTarget(
+        host=request.target.host,
+        port=request.target.port,
+        database=request.target.database,
+        reader=request.target.operator,
+        ca_file=request.target.ca_file,
+    )
+    try:
+        return remote_connection(target, password)
+    except ExportError as error:
+        raise DisablementError(error.category) from None
+
+
+def _catalog(
+    connection: Connection, sql: str, tables: list[str], functions: list[str]
+) -> str:
+    statement = sql.replace(":tables", "%(tables)s").replace(
+        ":functions", "%(functions)s"
+    )
+    row = connection.execute(
+        statement, {"tables": tables, "functions": functions}
+    ).fetchone()
+    if row is None:
+        raise DisablementError("denied")
+    return catalog_fingerprint(next(iter(row.values())))
+
+
+def admit_operator(connection: Connection, request: DisablementRequest) -> None:
+    identity = connection.execute("""
+        SELECT current_database() AS database,session_user AS login,
+            current_user AS current,rolcanlogin,rolsuper,rolcreatedb,rolcreaterole,
+            rolreplication,rolbypassrls
+        FROM pg_catalog.pg_roles WHERE rolname=session_user
+    """).fetchone()
+    if identity != dict(
+        database=request.target.database,
+        login=request.target.operator,
+        current=request.target.operator,
+        rolcanlogin=True,
+        rolsuper=False,
+        rolcreatedb=False,
+        rolcreaterole=False,
+        rolreplication=False,
+        rolbypassrls=False,
+    ):
+        raise DisablementError("denied")
+    memberships = connection.execute("""
+        SELECT c.rolname AS capability,r.rolname AS member,
+            m.inherit_option,m.set_option,m.admin_option
+        FROM pg_catalog.pg_auth_members m
+        JOIN pg_catalog.pg_roles r ON r.oid=m.member
+        JOIN pg_catalog.pg_roles c ON c.oid=m.roleid
+        WHERE r.rolname IN (session_user,'gmi_operator_runtime') LIMIT 3
+    """).fetchall()
+    if memberships != [
+        dict(
+            capability="gmi_operator_runtime",
+            member=request.target.operator,
+            inherit_option=True,
+            set_option=False,
+            admin_option=False,
+        )
+    ]:
+        raise DisablementError("denied")
+    attributes = connection.execute("""
+        SELECT rolcanlogin,rolsuper,rolcreatedb,rolcreaterole,
+            rolreplication,rolbypassrls
+        FROM pg_catalog.pg_roles WHERE rolname IN
+          ('gmi_operator_runtime','gmi_operator_function_owner') LIMIT 3
+    """).fetchall()
+    if len(attributes) != 2 or any(any(row.values()) for row in attributes):
+        raise DisablementError("denied")
+    schema = connection.execute("""
+        SELECT pg_get_userbyid(nspowner) AS owner,
+            has_schema_privilege(current_user,oid,'USAGE') AS usage,
+            has_schema_privilege(current_user,oid,'CREATE') AS ddl,
+            has_database_privilege(current_database(),'CREATE') AS database_ddl
+        FROM pg_catalog.pg_namespace WHERE nspname='gmi'
+    """).fetchone()
+    if schema != dict(
+        owner="gmi_schema_owner", usage=True, ddl=False, database_ddl=False
+    ):
+        raise DisablementError("denied")
+    # No mutation admission on any old/unknown schema; never fallback to direct DML.
+    functions = connection.execute("""
+        SELECT p.proname,has_function_privilege(current_user,p.oid,'EXECUTE') AS execute
+        FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n ON n.oid=p.pronamespace
+        WHERE n.nspname='gmi' AND p.proname IN
+            ('disable_account','inspect_account_disablement') LIMIT 3
+    """).fetchall()
+    if not functions:
+        raise DisablementError("schema_not_ready")
+    if {row["proname"] for row in functions} != DISABLEMENT_FUNCTIONS or len(
+        functions
+    ) != 2:
+        raise DisablementError("denied")
+    if not all(row["execute"] for row in functions):
+        raise DisablementError("denied")
+    version = connection.execute(
+        "SELECT gmi.research_cost_revision() AS revision"
+    ).fetchone()
+    if version != {"revision": REVISION}:
+        raise DisablementError("schema_not_ready")
+    from game_market_intel.storage.postgresql.research_cost_catalog import (
+        DISABLEMENT_COST_CATALOG_SHA256,
+    )
+
+    if (
+        _catalog(connection, CATALOG_SQL, sorted(COST_TABLES), sorted(COST_FUNCTIONS))
+        != DISABLEMENT_COST_CATALOG_SHA256
+        or _catalog(
+            connection,
+            DISABLEMENT_CATALOG_SQL,
+            CATALOG_TABLES,
+            sorted(DISABLEMENT_FUNCTIONS),
+        )
+        != DISABLEMENT_CATALOG_SHA256
+    ):
+        raise DisablementError("denied")
+    excessive = connection.execute("""
+        SELECT EXISTS (SELECT 1 FROM pg_catalog.pg_class c
+          JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace
+          WHERE n.nspname='gmi' AND c.relkind='r' AND
+          (has_any_column_privilege(current_user,c.oid,'INSERT,UPDATE,REFERENCES')
+           OR has_table_privilege(current_user,c.oid,'DELETE,TRUNCATE,TRIGGER')))
+          AS write_access
+    """).fetchone()
+    if excessive != {"write_access": False}:
+        raise DisablementError("denied")
+    request.validate_at(utc_now())
+
+
+class PostgresqlAccountDisablement:
+    def __init__(self, connect: Callable[[], Connection]) -> None:
+        self._connect = connect
+
+    def run(
+        self, request: DisablementRequest, mode: Literal["disable", "inspect"]
+    ) -> DisablementResult | InspectionResult:
+        request.validate_at(utc_now())
+        if mode not in ("disable", "inspect"):
+            raise DisablementError("invalid_request")
+        connection: Connection | None = None
+        result: DisablementResult | InspectionResult | None = None
+        failure: DisablementError | None = None
+        committing = False
+        committed = False
+        try:
+            connection = self._connect()
+            if not connection.autocommit:
+                raise DisablementError("denied")
+            connection.execute(
+                "BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY"
+                if mode == "inspect"
+                else "BEGIN ISOLATION LEVEL READ COMMITTED"
+            )
+            connection.execute("SET LOCAL search_path = pg_catalog")
+            connection.execute("SET LOCAL timezone = 'UTC'")
+            connection.execute("SET LOCAL row_security = on")
+            connection.execute("SET LOCAL statement_timeout = '5s'")
+            connection.execute("SET LOCAL lock_timeout = '2s'")
+            connection.execute("SET LOCAL idle_in_transaction_session_timeout = '5s'")
+            admit_operator(connection, request)
+            params: tuple[Any, ...] = (
+                request.operation_id,
+                request.owner,
+                request.action,
+                request.reason,
+            )
+            if mode == "inspect":
+                row = connection.execute(
+                    "SELECT gmi.inspect_account_disablement(%s,%s,%s,%s) AS result",
+                    params,
+                ).fetchone()
+                if row is None:
+                    raise DisablementError("inspection_uncertain")
+                result = InspectionResult.model_validate_json(json.dumps(row["result"]))
+            else:
+                row = connection.execute(
+                    "SELECT gmi.disable_account(%s,%s,%s,%s,%s,%s) AS result",
+                    (*params, request.valid_from, request.valid_until),
+                ).fetchone()
+                if row is None:
+                    raise DisablementError("unavailable")
+                result = DisablementResult.model_validate_json(
+                    json.dumps(row["result"])
+                )
+                if result.operation_id != request.operation_id:
+                    raise DisablementError("unavailable")
+                committing = True
+                connection.commit()
+                committed = True
+        except BaseException as error:
+            failure = (
+                DisablementError("commit_uncertain")
+                if committing
+                else (
+                    error
+                    if isinstance(error, DisablementError)
+                    else DisablementError(
+                        "inspection_uncertain"
+                        if mode == "inspect"
+                        else "unavailable"
+                        if connection is None
+                        else "rolled_back"
+                    )
+                )
+            )
+        finally:
+            if connection is not None:
+                if not committed:
+                    try:
+                        connection.rollback()
+                    except BaseException:
+                        if not committing:
+                            failure = DisablementError(
+                                "inspection_uncertain"
+                                if mode == "inspect"
+                                else "rollback_unconfirmed"
+                            )
+                try:
+                    connection.close()
+                except BaseException:
+                    if committed and isinstance(result, DisablementResult):
+                        failure = CommittedDisablementError(result)
+                    elif failure is None:
+                        failure = DisablementError("inspection_uncertain")
+        if failure is not None:
+            raise failure from None
+        if result is None:
+            raise DisablementError("unavailable")
+        return result

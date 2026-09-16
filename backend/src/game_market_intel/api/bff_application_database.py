@@ -8,6 +8,11 @@ from sqlalchemy import text
 from sqlalchemy.engine import Engine
 
 from game_market_intel.storage.postgresql import POSTGRESQL_METADATA
+from game_market_intel.storage.postgresql.account_disablement_catalog import (
+    DISABLEMENT_FUNCTIONS,
+    DISABLEMENT_TABLES,
+    admit_disablement_catalog,
+)
 from game_market_intel.storage.postgresql.research_cost_catalog import (
     COST_FUNCTIONS,
     COST_TABLES,
@@ -212,15 +217,25 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> No
                     "'DELETE,TRUNCATE,TRIGGER') "
                     "FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n "
                     "ON n.oid=c.relnamespace WHERE n.nspname='gmi' "
-                    "AND c.relkind IN ('r','p','v','m','f') LIMIT 12"
+                    "AND c.relkind IN ('r','p','v','m','f') LIMIT 13"
                 )
             ).all()
             names = {table.name for table in POSTGRESQL_METADATA.tables.values()}
             observed_names = {row[0] for row in tables}
-            durable = observed_names == names | COST_TABLES
+            disablement = observed_names == names | COST_TABLES | DISABLEMENT_TABLES
+            durable = disablement or observed_names == names | COST_TABLES
             if durable:
                 admit_cost_catalog(connection)
+                revision = connection.execute(
+                    text("SELECT gmi.research_cost_revision()")
+                ).scalar_one()
+                if (revision == "r4ad0015") != disablement:
+                    raise BffDatabaseAdmissionError()
+            if disablement:
+                admit_disablement_catalog(connection)
             expected_names = names | COST_TABLES if durable else names
+            if disablement:
+                expected_names = expected_names | DISABLEMENT_TABLES
             if len(tables) != len(expected_names) or observed_names != expected_names:
                 raise BffDatabaseAdmissionError()
             for row in tables:
@@ -264,7 +279,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> No
                     "LEFT JOIN pg_catalog.pg_collation coll "
                     "ON coll.oid=a.attcollation "
                     "WHERE n.nspname='gmi' AND c.relkind='r' AND a.attnum>0 "
-                    "AND NOT a.attisdropped LIMIT 148"
+                    "AND NOT a.attisdropped LIMIT 160"
                 )
             ).all()
             required_columns = {
@@ -281,7 +296,10 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> No
                 for table in POSTGRESQL_METADATA.tables.values()
                 for column in table.columns
             }
-            old_columns = [row for row in columns if row[0] not in COST_TABLES]
+            extension_tables = COST_TABLES | (
+                DISABLEMENT_TABLES if disablement else set()
+            )
+            old_columns = [row for row in columns if row[0] not in extension_tables]
             if {tuple(row) for row in old_columns} != required_columns or len(
                 old_columns
             ) != len(required_columns):
@@ -296,11 +314,13 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> No
                     "pg_catalog.pg_get_function_result(p.oid) "
                     "FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n "
                     "ON n.oid=p.pronamespace "
-                    "WHERE n.nspname='gmi' LIMIT 18"
+                    "WHERE n.nspname='gmi' LIMIT 20"
                 ),
                 {"role": expected.target},
             ).all()
             expected_functions = _FUNCTIONS | COST_FUNCTIONS if durable else _FUNCTIONS
+            if disablement:
+                expected_functions = expected_functions | DISABLEMENT_FUNCTIONS
             if (
                 len(functions) != len(expected_functions)
                 or {row[0] for row in functions} != expected_functions
@@ -325,6 +345,11 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> No
             ) in functions:
                 if name in COST_FUNCTIONS:
                     # Its complete definition and ACL already matched above.
+                    continue
+                if name in DISABLEMENT_FUNCTIONS:
+                    if login_execute or role_execute:
+                        raise BffDatabaseAdmissionError()
+                    # Complete R4 definition/ACL already matched; Web cannot call it.
                     continue
                 function_owner = (
                     "gmi_preauth_function_owner"

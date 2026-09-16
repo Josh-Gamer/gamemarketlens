@@ -109,6 +109,13 @@ evidence, then reopen, download, delete or regenerate the exact saved scope.
   manifest. It has no public Web entry and requires separately approved real
   access/custody; it is not full Auth0 export, deletion or database backup.
   See [usage and bounded acceptance](docs/r4_owner_data_export.md).
+- **Phase 6G — R4 author-assisted account disablement:** a local operator tool
+  disables one normal account, revokes retained sessions and closes new owner cost
+  admission while preserving reports and financial state. Explicit read-only
+  inspection handles commit uncertainty. It has no Web administration entry and
+  does not delete data, end Auth0 SSO or erase downloads. Production migration and
+  real operation require separate approval; the deployed code remains compatible
+  with `g18m0014`. See [contract and CLI](docs/phase_6g_r4_account_disablement.md).
 - **Later public/commercial work:** Model H public registration, custom mail,
   full lifecycle/operator automation, advanced recovery/HA and commercial gates
   require fresh scope and acceptance. OpenCritic, IsThereAnyDeal and Gamalytic

@@ -4,6 +4,28 @@ This directory owns the Game Market Intelligence Agent Python modular monolith,
 its FastAPI wrapper, and its CLI. The repository-root README is the public
 product entrance.
 
+## Phase 6G — R4 author-assisted account disablement
+
+The local single-owner `tools.account_disablement` entry atomically disables a
+normal account, revokes every retained unrevoked session and closes existing owner
+cost eligibility while preserving reports, identities and financial state. It has
+no public Web route or bulk/enable/delete option. Use a separately authorized
+private request and secure operator password entry from this worktree's backend:
+
+```powershell
+& .\.venv\Scripts\python.exe -m tools.account_disablement disable --request C:\Private\GMI\disable.json
+& .\.venv\Scripts\python.exe -m tools.account_disablement inspect --request C:\Private\GMI\disable.json
+```
+
+The example path is synthetic. [Request format, outcomes and acceptance](../docs/phase_6g_r4_account_disablement.md)
+explain the exact operator role, finite window, 10,000-session bound, commit
+uncertainty and explicit read-only inspection. Production migration and real
+account operations are separate. This is not Auth0 logout, deletion or erasure of
+previous downloads. The new `r4ad0015` head has sole predecessor `g18m0014`;
+ordinary startup retains the exact old profile, while this CLI returns
+`schema_not_ready` there. Startup never migrates, grants or seeds. New-schema owner
+exports include the retained disablement audit category and actual revision.
+
 ## Author-assisted owner data export
 
 `tools.account_export` is the local, single-owner retained GMI data export tool.
@@ -243,9 +265,10 @@ deletion, login, restart and TTL do not renew allowance. No Web billing endpoint
 automatic provisioning or production migration is performed. R3 adds only its
 finite research configuration; allowance remains a separate operator action.
 
-The new Alembic head is `g18m0014`, a single child of `g17aj0013`: three internal
-cost tables and three restricted functions. Application admission precisely accepts
-the old structural catalog (revision row unobservable under its existing grants,
+G18M added revision `g18m0014`, a single child of `g17aj0013`: three internal
+cost tables and three restricted functions. Phase 6G — R4 adds the separate
+`r4ad0015` head above it while preserving this exact older runtime profile.
+Application admission precisely accepts the old structural catalog (revision row unobservable under its existing grants,
 as explicitly approved) or the complete new catalog plus exact revision reader.
 The old schema and unconfigured new schema cannot run durable research. Render
 retains its outer fixed 503 when closed. R2 applied the existing migration to

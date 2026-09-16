@@ -1,0 +1,43 @@
+"""Finite R4 database catalog; reviewed constants, never startup-learned values."""
+
+from sqlalchemy import text
+from sqlalchemy.engine import Connection
+
+from game_market_intel.storage.postgresql.research_cost_catalog import (
+    CATALOG_SQL,
+    catalog_fingerprint,
+)
+
+DISABLEMENT_TABLES = frozenset({"account_disablement_operations"})
+DISABLEMENT_FUNCTIONS = frozenset({"disable_account", "inspect_account_disablement"})
+CATALOG_TABLES = sorted(
+    DISABLEMENT_TABLES
+    | {
+        "users",
+        "application_sessions",
+        "research_cost_control",
+        "research_cost_owners",
+    }
+)
+# Includes affected column ACLs and policies as well as complete function bodies.
+DISABLEMENT_CATALOG_SQL = (
+    CATALOG_SQL.replace("LIMIT 4", "LIMIT 6")
+    .replace("LIMIT 60", "LIMIT 100")
+    .replace("LIMIT 57", "LIMIT 100")
+    .replace("LIMIT 8", "LIMIT 40")
+)
+DISABLEMENT_CATALOG_SHA256 = (
+    "ae2a025f808546bfdf88a4c0151e9288177300688b1d89886a9849b435076bc8"
+)
+
+
+def admit_disablement_catalog(connection: Connection) -> None:
+    value = connection.execute(
+        text(DISABLEMENT_CATALOG_SQL),
+        {
+            "tables": CATALOG_TABLES,
+            "functions": sorted(DISABLEMENT_FUNCTIONS),
+        },
+    ).scalar_one()
+    if catalog_fingerprint(value) != DISABLEMENT_CATALOG_SHA256:
+        raise ValueError("Account disablement catalog is incompatible.")

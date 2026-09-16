@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-09-16
+Last updated: 2026-09-17
 
 ## Authority and repository baseline
 
@@ -9,6 +9,40 @@ Repository: [Josh-Gamer/game-market-intelligence-agent](https://github.com/Josh-
 Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
+
+## Phase 6G — R4: Author-Assisted Single-Account Disablement and Session Revocation with Data Preservation
+
+2026-09-17. Implementation and bounded local acceptance completed on local feature
+`codex/phase-6g-r4-account-disablement`; material Git/CI/automatic-deployment delivery
+is in progress, not yet claimed accepted. Starting pushed main
+`2e0209d8788298b0d90d8cc5965686200ac8ede2`, tree
+`3e3288901a1c4551cbfd46e2a6edd6f7496dc6ee`, sole parent
+`00bc0709fd4aebfcf30c4809da95dd949b749948`, agreed across native/direct/GitHub reads.
+
+The [implementation record](docs/phase_6g_r4_account_disablement.md) owns the exact
+CLI, role/grant/lock boundaries, preserved data, finite old/new profiles and original
+failures. Additive `r4ad0015` follows immutable `g18m0014`; ordinary old-schema
+startup remains admitted and the new CLI refuses it. No production migration,
+real account/credential/Auth0/provider action occurred. A later automatic deployment
+is a real production side effect; it does not enable the new database function.
+
+Local affected Ruff 25 files, strict source/test mypy 21 files and CLI/verifier
+mypy 3 files passed; focused offline tests **222 passed**. Final task-only PG 18.6
+run `2ab2eb2d380f` passed **12/12 groups**, including both orders of six actual
+lock races, duplicate requests, migration data preservation, fault atomicity,
+commit uncertainty/read-only reconciliation, disabled-owner export and real BFF
+services with synthetic PG plus B re-login. CLI normal/receipt-failure paths and
+help passed. Full local suites: NOT RERUN — material CI owns complete backend,
+dual-platform mypy and canonical CLI; G18L.3 selects backend-only/none/false.
+No product browser/200%, real Auth0, cloud PG, real export or provider gate ran.
+
+The exact Starlette/AnyIO pytest warning filter is temporary pending an applicable
+stable upstream fix; six negative-scope tests retain unrelated warnings. Original
+fixture/static failures and the sandbox temporary-directory failure remain excluded
+from acceptance. Research closed, Luna/SDK 2.54.0, existing fees/unknown and all
+September 22 UTC custody deadlines remain unchanged; no disposal was verified or
+scheduled. This slice does not close real migration/disablement, full account
+closure or the remaining R4–R8/public-v1.0 responsibilities.
 
 ## Phase 6G-G18L.3 - Backend-Only Frontend CI Scope Correction
 

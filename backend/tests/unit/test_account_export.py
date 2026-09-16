@@ -452,4 +452,46 @@ def test_receipt_failure_never_reexports(
     assert cli.main(["--request", "synthetic"], password_input=lambda: SENTINEL) == 3
     run.assert_called_once()
     captured = capsys.readouterr().err
-    assert "published_receipt_incomplete" in captured and SENTINEL not in captured
+    assert "published_receipt_incomplete" in captured
+    assert SENTINEL not in captured
+
+
+@pytest.mark.parametrize("revision", ["future0016", "r4ad0015"])
+def test_new_export_profile_rejects_missing_audit_category(
+    tmp_path: Path, revision: str
+) -> None:
+    request = request_for(tmp_path)
+    snapshot = snapshot_for(request)
+    incomplete = ExportSnapshot(NOW, NOW, snapshot.rows, revision)
+    with pytest.raises(ExportError, match="integrity"):
+        build_bundle(request, incomplete)
+
+
+def test_new_export_profile_includes_only_target_disablement(tmp_path: Path) -> None:
+    request = request_for(tmp_path)
+    snapshot = snapshot_for(request)
+    snapshot.rows["users"][0]["status"] = "disabled"
+    audit = dict(
+        operation_id=uuid4(),
+        owner_user_id=request.owner,
+        actor_sha256="a" * 64,
+        action="disable_preserve_data",
+        reason="author_verified_request",
+        outcome="disabled",
+        occurred_at=NOW,
+        disabled_at=NOW,
+        status_changed=True,
+        revoked_count=1,
+        eligibility_changed=True,
+    )
+    snapshot.rows["account_disablement_operations"] = [audit]
+    current = ExportSnapshot(NOW, NOW, snapshot.rows, "r4ad0015")
+    bundle = build_bundle(request, current)
+    member = json.loads(bundle.members["account_disablement_operations.json"])
+    assert member[0]["owner_user_id"] == str(request.owner)
+    manifest = json.loads(bundle.members["manifest.json"])
+    assert manifest["source_schema_revision"] == "r4ad0015"
+    assert manifest["record_counts"]["account_disablement_operations"] == 1
+    audit["owner_user_id"] = uuid4()
+    with pytest.raises(ExportError, match="integrity"):
+        build_bundle(request, current)

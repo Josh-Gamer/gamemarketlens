@@ -104,11 +104,20 @@ def catalog_fingerprint(value: object) -> str:
     ).hexdigest()
 
 
+DISABLEMENT_COST_CATALOG_SHA256 = (
+    "498f0da6fabe01373dad029b2128f8d94d5e275d45cbf0dac1f88d29984ed2fb"
+)
+
+
 def admit_cost_catalog(connection: Connection) -> None:
-    if catalog_fingerprint(cost_catalog_snapshot(connection)) != COST_CATALOG_SHA256:
-        raise ValueError("Research cost catalog is incompatible.")
     revision = connection.execute(
         text("SELECT gmi.research_cost_revision()")
     ).scalar_one()
-    if revision != "g18m0014":
+    profiles = {
+        "g18m0014": COST_CATALOG_SHA256,
+        "r4ad0015": DISABLEMENT_COST_CATALOG_SHA256,
+    }
+    if revision not in profiles:
         raise ValueError("Research cost revision is incompatible.")
+    if catalog_fingerprint(cost_catalog_snapshot(connection)) != profiles[revision]:
+        raise ValueError("Research cost catalog is incompatible.")

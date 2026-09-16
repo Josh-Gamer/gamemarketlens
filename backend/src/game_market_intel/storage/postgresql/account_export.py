@@ -49,9 +49,17 @@ def _expected_types(table: str) -> dict[str, str]:
         "application_session_id",
     }
     groups = {
-        "boolean": {"email_verified", "eligible", "closed", "slot_released"},
+        "boolean": {
+            "email_verified",
+            "eligible",
+            "closed",
+            "slot_released",
+            "status_changed",
+            "eligibility_changed",
+        },
         "integer": {
             "rotation_counter",
+            "revoked_count",
             "generation_number",
             "byte_count",
             "active_count",
@@ -90,7 +98,7 @@ def _expected_types(table: str) -> dict[str, str]:
         "bytea": {"content"},
     }
     result = {}
-    for name in fields.TABLE_FIELDS[table]:
+    for name in fields.ALL_TABLE_FIELDS[table]:
         kind = "text"
         if name in uuid_fields:
             kind = "uuid"
@@ -156,7 +164,7 @@ def remote_connection(target: ExportTarget, password: str) -> Connection:
 
 def _columns(table: str, alias: str) -> sql.Composed:
     parts: list[sql.Composable] = []
-    for name in fields.TABLE_FIELDS[table]:
+    for name in fields.ALL_TABLE_FIELDS[table]:
         expression: sql.Composable
         if name in ("safe_client_metadata", "policy"):
             allowed = fields.CLIENT if name == "safe_client_metadata" else fields.POLICY
@@ -265,14 +273,14 @@ class PostgresqlAccountExportReader:
             connection.execute("SET LOCAL statement_timeout = '5s'")
             connection.execute("SET LOCAL lock_timeout = '2s'")
             connection.execute("SET LOCAL idle_in_transaction_session_timeout = '5s'")
-            observed = self._admit(connection, request.target, budget)
+            observed, revision = self._admit(connection, request.target, budget)
             rows: dict[str, list[dict[str, Any]]] = {}
-            for table in fields.TABLE_FIELDS:
+            for table in fields.TABLE_PROFILES[revision]:
                 rows[table] = self._read_table(connection, table, request.owner, budget)
                 if table == "users" and not rows[table]:
                     raise ExportError("owner_not_found")
             budget.milliseconds_left()
-            snapshot = ExportSnapshot(observed, datetime.now(UTC), rows)
+            snapshot = ExportSnapshot(observed, datetime.now(UTC), rows, revision)
         except ExportError as error:
             failure = error
         except KeyboardInterrupt:
@@ -318,7 +326,7 @@ class PostgresqlAccountExportReader:
         connection: Connection,
         target: ExportTarget,
         budget: ReadBudget,
-    ) -> datetime:
+    ) -> tuple[datetime, str]:
         state = self._query(
             connection,
             """
@@ -423,9 +431,13 @@ class PostgresqlAccountExportReader:
             (),
             budget,
         )
-        if revisions != [{"version_num": fields.REVISION}]:
+        if (
+            len(revisions) != 1
+            or revisions[0]["version_num"] not in fields.TABLE_PROFILES
+        ):
             raise ExportError("denied")
-        for table, columns in fields.TABLE_FIELDS.items():
+        revision = str(revisions[0]["version_num"])
+        for table, columns in fields.TABLE_PROFILES[revision].items():
             catalog = self._query(
                 connection,
                 """
@@ -470,7 +482,7 @@ class PostgresqlAccountExportReader:
                 budget,
             )
         observed: datetime = state["observed"]
-        return observed
+        return observed, revision
 
     def _read_table(
         self,
@@ -590,7 +602,9 @@ class PostgresqlAccountExportReader:
                         validate_links(
                             row, owner, audit=table == "security_audit_events"
                         )
-                    projected = {key: row[key] for key in fields.TABLE_FIELDS[table]}
+                    projected = {
+                        key: row[key] for key in fields.ALL_TABLE_FIELDS[table]
+                    }
                     budget.include(projected)
                     result.append(projected)
         return result
