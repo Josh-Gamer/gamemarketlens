@@ -31,13 +31,35 @@ This file is historical, not current runtime authority.
 
 ## Phase 6G — R4: Account-Disablement Catalog Fingerprint Completeness Correction
 
-2026-09-17 (September 16 UTC). The bounded implementation and local acceptance
-are complete at this pre-delivery checkpoint; Git delivery, material CI and
-existing automatic Render read-back are not yet accepted here. Starting pushed
-main `2e9b865bf9b0d99459a7aaf503b29a9b44f32b9f`, tree
-`1f38917fc6ce4ef6270939ce6e5661c473b58eb0`, sole parent/original material
-`a9990672ef94c5429daeb292ba66db0d5ccccb12`; local branch
-`codex/phase-6g-r4-catalog-completeness`. Native/direct/GitHub authority matched.
+2026-09-17 (September 16 UTC). **Delivered and accepted within the bounded
+correction scope.** Material `ad940140f86cbcd85ae577534962f05e02ce8ab3`, tree
+`0187aac942f9a17f763a9ea275c1c43723bae900`, sole parent/starting main
+`2e9b865bf9b0d99459a7aaf503b29a9b44f32b9f` (tree
+`1f38917fc6ce4ef6270939ce6e5661c473b58eb0`, parent/original implementation
+`a9990672ef94c5429daeb292ba66db0d5ccccb12`) shipped through local feature
+`codex/phase-6g-r4-catalog-completeness`, native fast-forward and main-only push.
+Native fresh fetch/FETCH_HEAD/main/origin/main/direct/GitHub SHA/tree/parent
+matched, clean worktrees and 0/0 before this compact two-document correction.
+No PR, remote feature push, amend, force, tag, Release or proxy recovery.
+
+[Material CI 35136717546](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35136717546),
+job 104930822533: success at exact material; business/frontend=none/extension=false;
+Ruff **454 files**, Linux/win32 mypy **410 each**, backend **7569 passed / 2 skipped /
+1 warning** (211.98s); canonical **7 CLI paths / 8 output files / 0 provider calls /
+outbound guard**, final required-step gate passed. Six frontend/four extension
+steps actually skipped; the two existing Windows-specific pytest skips remain.
+The same concurrent-capture test emitted UnsupportedFieldAttributeWarning for
+alias **platforms** in this run; target_market was not observed. This differing
+alias is preserved evidence, not root-cause closure or a repaired protocol.
+
+Existing Render Auto-Deploy `dep-dalebkvqj5pc73dre5g0` was observed Deploy succeeded /
+Live at exact ad940140f86cbcd85ae577534962f05e02ce8ab3. Filtered startup receipt
+`2026-09-16T18:55:52.977171+00:00`: closed, policy/ends_at null, SDK 2.54.0.
+Only deployment identity/status and the safe startup filter were read; no full
+logs/secrets/environment, product login/research, manual deploy or restart.
+Task-created Chrome tab closed. The actual deployment did not migrate production
+g18m0014 or enable real disablement. The status correction's own SHA and docs-only
+CI are resolved at final read-back without a recursive status commit.
 
 The [correction record](../phase_6g_r4_account_disablement.md#phase-6g--r4-account-disablement-catalog-fingerprint-completeness-correction)
 adds complete fixed SQL projections and named finite limits with ordering before

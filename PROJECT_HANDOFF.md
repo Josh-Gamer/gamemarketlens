@@ -12,13 +12,41 @@ repository files at that SHA as the source of truth.
 
 ## Phase 6G — R4: Account-Disablement Catalog Fingerprint Completeness Correction
 
-2026-09-17 (September 16 UTC). Local implementation and bounded acceptance
-completed; material commit/main-only delivery, material CI, automatic Render
-read-back and compact status correction remain pending at this pre-delivery
-checkpoint. Starting pushed main `2e9b865bf9b0d99459a7aaf503b29a9b44f32b9f`,
-tree `1f38917fc6ce4ef6270939ce6e5661c473b58eb0`, sole parent/original material
-`a9990672ef94c5429daeb292ba66db0d5ccccb12` were freshly reconciled by native Git
-and GitHub. Local feature: `codex/phase-6g-r4-catalog-completeness`.
+2026-09-17 (September 16 UTC). **Delivered and accepted within this bounded
+catalog correction scope.** Material `ad940140f86cbcd85ae577534962f05e02ce8ab3`,
+tree `0187aac942f9a17f763a9ea275c1c43723bae900`, has sole parent/starting pushed
+main `2e9b865bf9b0d99459a7aaf503b29a9b44f32b9f` (tree
+`1f38917fc6ce4ef6270939ce6e5661c473b58eb0`; sole parent/original implementation
+`a9990672ef94c5429daeb292ba66db0d5ccccb12`). Local feature
+`codex/phase-6g-r4-catalog-completeness` -> scoped material -> native fast-forward
+main -> main-only push completed. Fresh fetch/FETCH_HEAD/local main/origin/main/
+direct remote/GitHub SHA/tree/parent agreed, ahead/behind 0/0, both worktrees clean.
+The moved-main guard was repeated before this compact handoff/history correction.
+Its own SHA and docs-only CI are read back at final delivery without recursive
+status commits. Native HTTPS execution required no proxy recovery or persistent
+Windows/Git/DNS/Environment change.
+
+[Material CI 35136717546](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35136717546),
+job 104930822533, succeeded at that exact material: business/frontend=none/
+extension=false; Ruff format **454 files**, Ruff lint, Linux/win32 mypy **410 files
+each**, full offline pytest **7569 passed / 2 skipped / 1 warning** (211.98s),
+canonical **7 CLI paths / 8 files / 0 provider calls / outbound guard**, final
+required-step gate. All six frontend and four extension steps were actually
+skipped under unchanged G18L.3. Existing two Windows-specific pytest skips remain;
+Linux win32 mypy is not native Windows acceptance. This CI warning came from the
+same concurrent-capture test but named alias **platforms**, not target_market.
+The UnsupportedFieldAttributeWarning family remains unresolved and unsuppressed;
+neither an absent target_market warning nor this changed alias proves a fix.
+
+Existing Render Auto-Deploy
+[dep-dalebkvqj5pc73dre5g0](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-dalebkvqj5pc73dre5g0)
+was observed **Deploy succeeded / Live** at exact material ad940140f86cbcd85ae577534962f05e02ce8ab3.
+Filtered safe startup `2026-09-16T18:55:52.977171+00:00` confirmed **closed**,
+policy/ends_at null, SDK **2.54.0**. Read-back used only deployment identity/status
+and the startup filter; no environment/secrets/full logs, product login/research,
+manual deploy or restart. The task-created Chrome tab was closed. This production
+automatic-deployment side effect did not migrate the database or enable real
+account disablement.
 
 The [correction record](docs/phase_6g_r4_account_disablement.md#phase-6g--r4-account-disablement-catalog-fingerprint-completeness-correction)
 owns the complete projection/count/limit table, caller audit and original failures.
