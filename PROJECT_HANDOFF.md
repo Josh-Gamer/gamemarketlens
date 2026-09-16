@@ -12,8 +12,9 @@ repository files at that SHA as the source of truth.
 
 ## R4 - Author-Assisted Owner-Scoped Data Export and Custody Manifest
 
-2026-09-16 UTC. Local implementation and bounded synthetic acceptance completed;
-Git material delivery/actual CI and deployment read-back are not yet recorded.
+2026-09-16 UTC. The author-assisted retained-owner export tool and bounded
+local/synthetic acceptance are delivered; corrected material CI and the existing
+checksPass automatic deployment passed. No real owner export was performed.
 Starting authority: `491643229ae815a9a9e30f7f257fd08f87996e38`, tree
 `f49c27a82c8346d80918426ce2634e96db543d75`, sole parent
 `d93910c32838c08bc8567520cebaa4aab680812c`. Native/direct/GitHub reads agreed;
@@ -32,11 +33,45 @@ Final real synthetic PostgreSQL 18.6:
 nine groups passed, 22 connections/rollbacks/closes, zero exporter commits;
 fixture setup and synchronized writer did write synthetic data. Native NTFS
 publication/disk read-back/no-clobber/junction rejection passed, with injected
-failure paths identified separately. Affected strict mypy passed; complete
-backend/platform typing/CLI and actual classifier-selected frontend/extension
-acceptance belong to material CI. Initial static/preflight errors are preserved
-in the record, not counted as passes. No production DB/real export, source/model,
-Auth0, provider configuration, cloud-resource or manual-deploy action occurred.
+failure paths identified separately. Initial static/preflight errors are preserved
+in the record, not counted as passes. No direct production DB/real-export,
+source/model, Auth0, provider-configuration, new-cloud-resource or manual-deploy
+action occurred. Main pushes and the existing automatic deployment are real
+side effects; this is not a zero-production-impact claim.
+
+Material `30df910b4fa2fc3ee50e732b9754d6713edc80de`, tree
+`f1b0ee38a184b2bc0675611c8824e5a35af3ecf0`, has the starting SHA as sole parent
+and exactly 14 files. Its [CI 35107512718](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35107512718)
+failed complete mypy because one new test imported another test through a
+conflicting namespace. Backend tests/CLI and selected frontend-all then skipped;
+that run remains failed, not acceptance. The one-file test correction is
+`3d0fb57c89b66af0a2e86600f46d88f5852f6d92`, tree
+`f86851d5c63fdf2f014ac56b9850eed1ab9da2d0`, sole parent the first material SHA.
+Local corrected Linux/win32 complete mypy passed 405 files each; focused 45/45
+passed. A sandbox pytest attempt had 38 temporary-directory permission setup
+errors and 7 passes; it is excluded from acceptance, and standard execution passed.
+No assertions, timeout, worker or CI configuration changed.
+
+Corrected [CI 35108332516](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35108332516)
+passed Ruff format/lint, Linux/win32 mypy (405 each), backend **7503 passed,
+1 skipped, 1 dependency deprecation warning**, and canonical **7 CLI paths / 8
+files / zero provider calls / outbound guard active**. The existing classifier
+selected business/frontend-none/extension-false for the one-file correction;
+frontend/extension checks were excluded, not passed. Local full pytest/CLI were
+NOT RERUN - CI-owned. Real synthetic PG/Windows evidence remains separate.
+
+Both material commits followed local feature -> native fast-forward -> main-only
+push. Fresh native fetch/FETCH_HEAD/local main/origin/main/direct remote/GitHub
+matched the corrected SHA, ahead/behind 0/0; both worktrees were clean before this
+compact two-file status correction. No PR, remote feature, amend, force push, tag
+or Release. This record does not recursively record its own final SHA.
+Existing Render service `srv-daj0dkm7bikc73aac6g0` automatically deployed corrected
+material as [dep-dalagcbncjis73bp7jf0](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-dalagcbncjis73bp7jf0),
+observed **Live** at that exact commit. Only the filtered safe startup receipt was
+read: `2026-09-16T14:32:54.784071+00:00`, event startup, mode closed, policy/ends_at
+null, SDK 2.54.0. No full logs, user content, secrets/configuration, product login
+or research endpoint were accessed. Documentation/status CI remains a separate
+lightweight exclusion check; this status change adds no product acceptance.
 
 This closes only the author-assisted retained-owner GMI export tool and its
 bounded offline/synthetic acceptance. Real export acceptance, account deletion/

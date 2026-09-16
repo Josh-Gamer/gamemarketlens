@@ -38,10 +38,30 @@ No public route, production export, account deletion, restore or full R4/v1.0
 acceptance is implied. Local Windows focused acceptance passed 45 tests; final
 exclusive synthetic PostgreSQL passed nine groups, with 22 rollback/close pairs
 and zero exporter commits. Synthetic setup/concurrent-writer DML is separate.
-Initial static/preflight errors remain excluded failed evidence. Material Git/CI
-and existing checksPass deployment facts are recorded separately in handoff after
-actual delivery. Existing true-data deadlines and all later lifecycle/Release
-obligations remain unchanged.
+Initial static/preflight errors remain excluded failed evidence. Material
+`30df910b4fa2fc3ee50e732b9754d6713edc80de` (tree
+`f1b0ee38a184b2bc0675611c8824e5a35af3ecf0`) was pushed through native direct
+fast-forward/main-only delivery. CI 35107512718 failed complete mypy on the new
+cross-test namespace import; all subsequent product gates skipped, not passed.
+One-file correction `3d0fb57c89b66af0a2e86600f46d88f5852f6d92` (tree
+`f86851d5c63fdf2f014ac56b9850eed1ab9da2d0`, sole parent the first material)
+used the same main-only path. Local Linux/win32 mypy passed 405 files each and
+focused tests passed 45/45; earlier adjacent regression was 108/108. The corrected
+CI 35108332516 passed Ruff, both complete typing targets, 7503 backend tests
+(1 skip/1 dependency warning) and canonical 7-path CLI. Its unchanged classifier
+excluded frontend/extension; no frontend acceptance is claimed. A sandbox pytest
+temporary-directory permission failure is retained separately from the standard
+execution pass. No assertion/configuration/timeout/worker contract was weakened.
+
+Existing service `srv-daj0dkm7bikc73aac6g0` Auto-Deploy
+`dep-dalagcbncjis73bp7jf0` became Live at corrected material. The filtered safe
+startup receipt at 2026-09-16T14:32:54.784071+00:00 reported mode closed and SDK
+2.54.0. This was a real automatic deployment, without manual/configuration or
+production-export actions. Exact delivery/read-back evidence is in the handoff;
+this compact correction is only the two status records, with its own SHA omitted
+to avoid recursive recording. Documentation CI is separate from product evidence.
+Existing true-data deadlines and all later lifecycle/Release obligations remain
+unchanged; real Neon reader/TLS/export acceptance was not performed.
 
 ## R4 - Retained Real-Report Backup and Isolated Recovery Acceptance
 
