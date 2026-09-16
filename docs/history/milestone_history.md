@@ -29,6 +29,56 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G — R4: Author-Assisted Single-Account Disablement and Session Revocation with Data Preservation
+
+2026-09-17 (September 16 UTC). Release Roadmap R4, not a new engineering phase.
+Material `a9990672ef94c5429daeb292ba66db0d5ccccb12`, tree
+`5bdf0dcf4b006ca5091c41a088583cadc64e8d7f`, sole parent
+`2e0209d8788298b0d90d8cc5965686200ac8ede2`, shipped through local feature
+`codex/phase-6g-r4-account-disablement`, native fast-forward and main-only push.
+Native/direct/GitHub authority agreed, clean worktrees and 0/0 ahead/behind, before
+this two-document status correction. No PR/remote feature push/amend/force/tag/Release.
+
+The [implementation record](../phase_6g_r4_account_disablement.md) owns the 31-file
+backend/CLI/migration/test/documentation scope, exact grants, lock order, data
+preservation, commit uncertainty and original excluded failures. Additive r4ad0015
+follows unchanged g18m0014; ordinary old-schema startup remains compatible while
+new disable/inspect commands refuse schema_not_ready. Single ordinary account only;
+all retained unrevoked sessions, existing eligibility and minimal audit are atomic.
+No refund, financial mutation, operation cancellation, data deletion or re-enable.
+
+Local Ruff 25 files, strict mypy 21 source/test plus 3 CLI/verifier files and
+focused **222 tests** passed. Final actual task-only PG 18.6 **12/12 groups** passed,
+including two-connection races in both orders, concurrent replay, all rollback
+points, actual commit uncertainty/read-only inspect, migration/data preservation,
+permissions, disabled-owner export, real BFF guards and B login. CLI help and
+synthetic execution/receipt-failure paths passed. Six task containers stopped;
+synthetic artifacts retained. Full local suites NOT RERUN — CI-owned.
+
+[Material CI 35129648118](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35129648118),
+job 104907170715: success, business/frontend=none/extension=false; Ruff 452 files,
+Linux/win32 mypy 409 files each; **7557 passed / 2 skipped / 1 warning** (256.63s);
+canonical 7 CLI paths / 8 files / zero provider calls / outbound guard; final gate
+passed. Six frontend steps and extension actually skipped. Existing pytest skips
+are Windows NTFS no-clobber rename and Windows namespace lifecycle. The exact
+Starlette/AnyIO test warning filter and six scope tests passed; no dependency
+upgrade. Remaining Pydantic target_market UnsupportedFieldAttributeWarning is
+separate, unresolved, and not suppressed. No claim of all-project warning closure.
+
+Existing Render Auto-Deploy `dep-daldc43ncjis73e3heq0` was Live at the exact material
+in 1m59s; safe startup `2026-09-16T17:48:53.911337+00:00` confirmed closed,
+policy/ends_at null and SDK 2.54.0. Read-back was limited to deployment identity/status
+and the filtered startup line. No full logs/environment/secrets, product login,
+research request or manual deploy. This actual production deployment did not
+migrate production g18m0014 or enable the new database functions.
+
+Production database/account/credential/Auth0/source/model actions were zero. All
+September 22 UTC custody deadlines and unverified disposal remain; no original
+artifact read/delete, extension, reminder or cleanup. Real migration/disablement,
+export/deletion/full closure and remaining R4–R8/public-v1.0 duties stay open.
+Original local failures remain excluded; supported host Git execution resolved
+restricted-runner transport without proxy or persistent environment changes.
+
 ## Phase 6G-G18L.3 - Backend-Only Frontend CI Scope Correction
 
 2026-09-16 UTC. Separately approved after R4.1/status CI completion.

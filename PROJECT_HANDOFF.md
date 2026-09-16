@@ -12,19 +12,28 @@ repository files at that SHA as the source of truth.
 
 ## Phase 6G — R4: Author-Assisted Single-Account Disablement and Session Revocation with Data Preservation
 
-2026-09-17. Implementation and bounded local acceptance completed on local feature
-`codex/phase-6g-r4-account-disablement`; material Git/CI/automatic-deployment delivery
-is in progress, not yet claimed accepted. Starting pushed main
-`2e0209d8788298b0d90d8cc5965686200ac8ede2`, tree
-`3e3288901a1c4551cbfd46e2a6edd6f7496dc6ee`, sole parent
-`00bc0709fd4aebfcf30c4809da95dd949b749948`, agreed across native/direct/GitHub reads.
+2026-09-17 (September 16 UTC). **Delivered and accepted within the approved
+implementation/offline/synthetic-PG scope.** Material
+`a9990672ef94c5429daeb292ba66db0d5ccccb12`, tree
+`5bdf0dcf4b006ca5091c41a088583cadc64e8d7f`, has sole parent/starting pushed main
+`2e0209d8788298b0d90d8cc5965686200ac8ede2` (tree
+`3e3288901a1c4551cbfd46e2a6edd6f7496dc6ee`). Local feature
+`codex/phase-6g-r4-account-disablement` -> material -> native fast-forward ->
+main-only push completed. Fresh fetch/FETCH_HEAD/local main/origin/main/direct
+remote/GitHub SHA/tree/parent agreed, ahead/behind 0/0 and both worktrees clean.
+The moved-main guard was repeated before this compact two-document correction;
+its own SHA is resolved from final pushed main without recursive status commits.
+No PR, remote feature push, amend, force-push, tag or Release occurred.
 
-The [implementation record](docs/phase_6g_r4_account_disablement.md) owns the exact
-CLI, role/grant/lock boundaries, preserved data, finite old/new profiles and original
-failures. Additive `r4ad0015` follows immutable `g18m0014`; ordinary old-schema
-startup remains admitted and the new CLI refuses it. No production migration,
-real account/credential/Auth0/provider action occurred. A later automatic deployment
-is a real production side effect; it does not enable the new database function.
+The [implementation record](docs/phase_6g_r4_account_disablement.md) owns the CLI,
+role/grant/lock boundaries, preserved data, finite profiles and original failures.
+The 31-file material covers backend/domain/operator CLI, additive migration,
+finite startup/export compatibility, focused/PG tests, pytest warning scope and
+five documentation owners. `r4ad0015` follows immutable `g18m0014`; exact old-schema
+startup remains admitted and the new CLI returns schema_not_ready there.
+Production migration and real account/credential/Auth0/provider actions were zero.
+The actual automatic deployment is a production side effect, not activation of
+the new database functions or acceptance of real account operations.
 
 Local affected Ruff 25 files, strict source/test mypy 21 files and CLI/verifier
 mypy 3 files passed; focused offline tests **222 passed**. Final task-only PG 18.6
@@ -32,17 +41,39 @@ run `2ab2eb2d380f` passed **12/12 groups**, including both orders of six actual
 lock races, duplicate requests, migration data preservation, fault atomicity,
 commit uncertainty/read-only reconciliation, disabled-owner export and real BFF
 services with synthetic PG plus B re-login. CLI normal/receipt-failure paths and
-help passed. Full local suites: NOT RERUN — material CI owns complete backend,
-dual-platform mypy and canonical CLI; G18L.3 selects backend-only/none/false.
+help passed. Six task-only synthetic containers were stopped; their synthetic
+artifacts remain retained. Full local suites: NOT RERUN — CI-owned.
+
+[Material CI 35129648118](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35129648118),
+job 104907170715, passed at the exact material: business/frontend=none/extension=false;
+Ruff format **452 files**, Ruff check, Linux/win32 mypy **409 files each**, backend
+**7557 passed / 2 skipped / 1 warning** (256.63s), canonical **7 CLI paths / 8 files /
+0 provider calls / outbound guard**, and the final required-step gate. All six
+frontend steps and extension steps were actually skipped by G18L.3. The existing
+two pytest skips are Windows NTFS no-clobber rename and Windows namespace lifecycle.
+The remaining warning is Pydantic UnsupportedFieldAttributeWarning for target_market,
+not the filtered Starlette/AnyIO warning; it remains separate unresolved work.
 No product browser/200%, real Auth0, cloud PG, real export or provider gate ran.
 
-The exact Starlette/AnyIO pytest warning filter is temporary pending an applicable
-stable upstream fix; six negative-scope tests retain unrelated warnings. Original
-fixture/static failures and the sandbox temporary-directory failure remain excluded
-from acceptance. Research closed, Luna/SDK 2.54.0, existing fees/unknown and all
-September 22 UTC custody deadlines remain unchanged; no disposal was verified or
-scheduled. This slice does not close real migration/disablement, full account
-closure or the remaining R4–R8/public-v1.0 responsibilities.
+Existing Render Auto-Deploy
+[dep-daldc43ncjis73e3heq0](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-daldc43ncjis73e3heq0)
+was observed Live at the exact material (1m59s). Narrow startup receipt
+`2026-09-16T17:48:53.911337+00:00`: closed, policy/ends_at null, SDK 2.54.0.
+Only deployment identity/status and the filtered safe startup line were read;
+no full logs, secrets/environment, product login/research or manual deployment.
+
+The exact Starlette/AnyIO pytest filter is temporary pending a stable upstream fix;
+six negative-scope tests preserve other warnings. Original fixture/static failures
+and the sandbox temporary-directory failure remain excluded from acceptance.
+The initial restricted HTTPS Git transport failure was resolved through the supported
+host execution path. Allowlisted proxy/SSH signals and Git proxy configuration
+were absent; DNS alone was not attributed as the cause. No proxy override, persistent
+Git/Windows/DNS/Environment change or provider permission resulted; native/direct/
+GitHub authority was reverified. Research closed, Luna/SDK 2.54.0, existing fees/unknown
+and all September 22 UTC custody deadlines remain unchanged; disposal is unverified.
+Real migration/disablement, full account closure and remaining R4–R8/public-v1.0
+responsibilities stay open. Documentation review found no R4 delivery contradiction;
+AGENTS, sample report, positioning and walkthrough required no changes.
 
 ## Phase 6G-G18L.3 - Backend-Only Frontend CI Scope Correction
 
