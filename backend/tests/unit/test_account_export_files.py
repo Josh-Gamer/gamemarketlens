@@ -12,12 +12,12 @@ from unittest.mock import MagicMock
 from uuid import UUID
 
 import pytest
+from test_account_export import request_for, snapshot_for
 
 from game_market_intel import account_export as domain
 from game_market_intel import account_export_bundle as files
 from game_market_intel import account_export_projection as fields
 from game_market_intel.account_export import ExportError, build_bundle
-from tests.unit.test_account_export import request_for, snapshot_for
 
 
 def test_final_manifest_counts_toward_exact_byte_limit(
