@@ -128,9 +128,11 @@ returns `schema_not_ready` on g18m0014 without direct-SQL fallback. Unknown or m
 versions, altered definitions/ACLs and partial new catalogs fail closed.
 The original cost fingerprint remains
 `c8a4779ac4b7c459b2cd6cf9138d23dcd572bb3a43245f6d392420494839e433`;
-new cost fingerprint is
-`498f0da6fabe01373dad029b2128f8d94d5e275d45cbf0dac1f88d29984ed2fb`;
-new disablement fingerprint is
+the corrected complete r4ad0015 cost fingerprint is
+`9ceca0d41d3f71befea4a4d3ac55244d751cee14761c2cfe2beab7355a0c447d`;
+the historical partial fingerprint
+`498f0da6fabe01373dad029b2128f8d94d5e275d45cbf0dac1f88d29984ed2fb`
+is no longer an accepted runtime candidate. The unchanged disablement fingerprint is
 `ae2a025f808546bfdf88a4c0151e9288177300688b1d89886a9849b435076bc8`.
 Constants are reviewed migration expectations, never learned at startup.
 
@@ -167,7 +169,7 @@ read failures do not mutate or invent success. If the original window has expire
 obtain a newly authorized finite inspection window while preserving operation ID
 and target; that is not authority to repeat disablement.
 
-## Local acceptance and preserved failures
+## Original implementation acceptance and preserved failures
 
 Owners: strict request/domain and author CLI; PostgreSQL operator adapter/catalog
 and additive migration; finite BFF/export compatibility; focused unit/migration
@@ -213,7 +215,131 @@ Task-only synthetic containers/artifacts are retained; their processes are stopp
 at completion. No production credential, database, account, provider or original
 custody object was accessed.
 
-## Dependency warning and unchanged responsibilities
+## Phase 6G — R4: Account-Disablement Catalog Fingerprint Completeness Correction
+
+2026-09-17 (September 16 UTC). This subsequent bounded correction starts from
+pushed main `2e9b865bf9b0d99459a7aaf503b29a9b44f32b9f`, tree
+`1f38917fc6ce4ef6270939ce6e5661c473b58eb0`, sole parent/original material
+`a9990672ef94c5429daeb292ba66db0d5ccccb12`. The original 12/12 acceptance above
+remains historical evidence; it did not cover this subsequently identified gap.
+It is neither retroactively failed nor proof of complete new-policy coverage.
+
+The delivered migrations define cost policies as control/owners/operations
+3/2/2 at g18m0014 and 5/4/2 at r4ad0015. Independent `pg_policies` projection on
+fresh task-only PostgreSQL 18.6 confirmed all 11 new policies, including table,
+name, command, permissive flag, roles and USING/WITH CHECK. The exact historical
+inner selection returned only 8. In this run it omitted control's
+r4_disablement_update and both owners r4 policies. Aggregate ordering cannot
+recover omitted rows. No actual unauthorized access or exploit was performed.
+
+A small fixed internal SQL template replaces numeric string replacement. Only
+cost and disablement scopes exist; their table/function constants are unchanged
+and no CLI/HTTP object selection was added. Every limited input is sorted before
+LIMIT: table name; table/attribute number; table/constraint name/OID tie-breaker;
+table/index name; table/policy name; function name/argument types. Legitimate
+semantic keys are unique; OIDs never enter canonical content or the fingerprint.
+Original aggregate normalization is unchanged. Trigger counting remains scoped
+to the same fixed tables; no unrelated schema or LIMIT ALL is introduced.
+
+Reviewed delivered-DDL counts, confirmed by actual PG (constraints include PG 18
+NOT NULL entries), and explicit query limits are:
+
+| Projection | Cost legal g18m / r4 | Cost limit | Disablement legal | Disablement limit |
+| --- | --- | --- | --- | --- |
+| tables | 3 / 3 | 4 | 5 | 6 |
+| columns | 26 / 26 | 27 | 43 | 44 |
+| constraints | 56 / 56 | 57 | 89 | 90 |
+| indexes | 4 / 4 | 5 | 11 | 12 |
+| policies | 7 / 11 | 12 | 26 | 27 |
+| functions | 3 / 3 | 4 | 2 | 3 |
+
+Each limit retains at least one extra row beyond the largest legal set. Exact
+revision-specific hashes reject extras, including old-schema rows 8 through 12;
+returning a capped but oversized array cannot equal either legal fingerprint.
+The old cost and complete disablement hashes above remain byte-for-byte equal.
+Only the r4 cost hash changes to its reviewed complete 11-policy projection.
+The historical partial hash is test/document evidence only, never an OR fallback
+or startup-learned expectation. Unknown revisions and mixed revision/catalog
+pairs remain rejected by finite profiles.
+
+Caller audit: all three BFF startup logins call the shared SQLAlchemy cost
+admission and the applicable disablement admission. Cost execution continues
+through its existing admitted BFF composition. The psycopg author adapter imports
+the same SQL, object sets and expected hashes; it only translates bind parameter
+syntax. It therefore reads the same complete cost projection, including
+research_cost_operations, which the separate five-table disablement scope does
+not include. Export uses its existing exact revision/table/column/read-role
+profile, not a duplicate cost hash; its r4 audit-category handoff was exercised.
+No disable/inspect/cost business SQL, migration bytes, permissions or data contracts
+changed. Existing full verifier behavior is preserved; `--catalog-only` selects
+the bounded correction scenarios on a fresh, exclusively labelled task cluster.
+
+From `backend/`, with the worktree-owned interpreter and a newly provisioned
+PostgreSQL 18.6 container labelled `gmi.task=<task UUID>` and
+`gmi.slice=phase-6g-r4-catalog-completeness`:
+
+```powershell
+& .\.venv\Scripts\python.exe -m tools.verification.account_disablement_postgresql --catalog-only --container "gmi-r4-catalog-<task UUID first 12 hex>" --output "<new task evidence directory>"
+```
+
+This entry reuses the existing synthetic role/credential/loopback-port foundation,
+requires an initially empty task database and accepts no DSN. It is not a tool
+for Neon or an existing shared cluster.
+
+Final task PG run `ddaf59032927`: **5/5 groups passed**. Both versions' complete
+projections and three startup logins passed; g18m kept its original hash and
+refused the new author commands with schema_not_ready. All 11 legal policies
+were individually changed to USING false and rejected. Additional bounded cases
+covered missing/role/command changes on each table, all three function policies'
+WITH CHECK and operations' permissive flag: **24 definition/removal cases**.
+Every case restored exact migration-derived policy DDL and readmitted the legal
+baseline before the next. Old 8/13 and new 12/16-policy arrays were refused, with
+extras sorted after the legal set; a separate operations extra was also refused.
+Invalid startup and both operator modes left business rows and audits unchanged.
+Reverse recreation replaced every policy OID while preserving the entire
+normalized snapshot and fingerprint. A synthetic disable -> read-only inspect ->
+disabled-owner export preserved original report bytes and audit/manifest data;
+temporary reader grants were revoked and ordinary startup readmitted afterward.
+
+Affected Ruff lint/format **5 files**, strict mypy **3 source/test + 2 verifier
+files**, and focused regression **151 passed**. The new 12-case profile regression
+also rejects historical partial hashes, cross-version hashes and unknown/mixed
+revision values. Full local suites, original six race families/12-group PG,
+Auth0/browser/200%, cloud PG and full NTFS export matrix: **NOT RERUN**. Material
+CI owns the applicable complete backend suite under unchanged G18L.3 selection;
+actual CI and automatic-deployment outcomes are recorded in the handoff.
+
+Preserved correction diagnostics: the first fresh PG run confirmed the old
+profile and all new counts/fields but deliberately stopped at the historical
+partial-hash mismatch; its newly computed value was reviewed before updating the
+constant. Initial local formatting findings were corrected. Neither is accepted
+as a passing run. Final acceptance used a fresh database and final code, with no
+retry, assertion removal, timeout increase or warning filter expansion. Both new
+task containers and volumes were verified by exact labels and removed; synthetic
+JSON/export and pytest evidence remains outside the repository. The six retained
+original implementation containers/artifacts were untouched.
+
+The separate target_market UnsupportedFieldAttributeWarning remains **unresolved**.
+A bounded run of the exact concurrent-capture test passed 1/1 and its entire
+integration file passed 52/52 with the warning category promoted to error; no
+warning appeared. Installed FastAPI 0.141.1 `_compat/v2.py` constructs a dynamic
+TypeAdapter from FieldInfo/Annotated and uses its own warning context; Pydantic
+2.13.5 warns when Field alias metadata is applied outside a model field. The app's
+optional Form declarations retain the external target_market name. This locates
+the construction path, but does not establish a reproducible root cause or a fix;
+FastAPI's internal filter can override the command-line warning setting. No
+concurrency serialization, protocol change, dependency/site-packages edit or
+additional warning suppression was made. The original precise Starlette/AnyIO
+filter and removal condition remain unchanged.
+
+Documentation review covered AGENTS, handoff, README, architecture, sample report,
+positioning and walkthrough. Only this record, handoff and milestone history need
+updates: public usage, architecture, report format and positioning are unchanged.
+Production remains last recorded g18m0014; all production DB/account/credential/
+Auth0/source/model operations are zero. The custody dates and open R4–R8 duties
+below apply unchanged to this correction.
+
+## Original dependency warning and unchanged responsibilities
 
 The finite upstream check found Starlette issue
 [#3497](https://github.com/Kludex/starlette/issues/3497) closed, while

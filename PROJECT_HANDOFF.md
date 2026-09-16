@@ -10,7 +10,49 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
-## Phase 6G — R4: Author-Assisted Single-Account Disablement and Session Revocation with Data Preservation
+## Phase 6G — R4: Account-Disablement Catalog Fingerprint Completeness Correction
+
+2026-09-17 (September 16 UTC). Local implementation and bounded acceptance
+completed; material commit/main-only delivery, material CI, automatic Render
+read-back and compact status correction remain pending at this pre-delivery
+checkpoint. Starting pushed main `2e9b865bf9b0d99459a7aaf503b29a9b44f32b9f`,
+tree `1f38917fc6ce4ef6270939ce6e5661c473b58eb0`, sole parent/original material
+`a9990672ef94c5429daeb292ba66db0d5ccccb12` were freshly reconciled by native Git
+and GitHub. Local feature: `codex/phase-6g-r4-catalog-completeness`.
+
+The [correction record](docs/phase_6g_r4_account_disablement.md#phase-6g--r4-account-disablement-catalog-fingerprint-completeness-correction)
+owns the complete projection/count/limit table, caller audit and original failures.
+Two catalog source owners use a fixed internal template with unique ordering before
+bounded LIMIT and complete policies 7/11. The new r4 cost hash is
+`9ceca0d41d3f71befea4a4d3ac55244d751cee14761c2cfe2beab7355a0c447d`;
+old g18m and disablement hashes are unchanged; the former partial r4 hash is never
+accepted. No migration, permission, disable/inspect/cost business SQL, frontend,
+CI workflow/classifier or Render filter changed.
+
+Affected Ruff 5 files, strict mypy 3 source/test + 2 verifier files, focused
+**151 passed** and task-only PG 18.6 **5/5 groups** passed. Actual independent
+new policies 11 versus historical query 8; 24 definition/removal negatives,
+old 8/13 and new 12/16 overflow plus operations extra; reverse recreation with
+new OIDs and identical full snapshot; three startup logins/operator admission,
+synthetic disable/inspect/export and unchanged rows on rejected admission passed.
+The two correction containers/volumes were removed after exact-label checks;
+synthetic evidence files remain. The original six stopped containers/artifacts
+were untouched. Original 12/12 acceptance below remains historical and did not
+cover this gap; six race families/full PG, NTFS matrix and complete local suites
+were NOT RERUN. Complete applicable backend acceptance belongs to material CI.
+
+The separate target_market warning remains unresolved: the exact concurrent test
+(1 passed) and its integration file (52 passed) did not reproduce it. The local
+FastAPI dynamic Field/Annotated/TypeAdapter path was inspected, but its own warning
+context prevents treating command-line error promotion as proof of a fix. No
+warning suppression, protocol/concurrency or dependency change was made.
+Production is last recorded g18m0014; production DB/account/credential/Auth0/
+source/model operations remain zero. Research closed, Luna/SDK 2.54.0, existing
+costs/unknown, September 22 UTC custody deadlines and open R4–R8 duties remain.
+README/architecture/sample report/positioning/walkthrough/AGENTS were reviewed and
+need no correction-specific change. No PR/remote feature/amend/force/tag/Release.
+
+## Original Phase 6G — R4: Author-Assisted Single-Account Disablement and Session Revocation with Data Preservation
 
 2026-09-17 (September 16 UTC). **Delivered and accepted within the approved
 implementation/offline/synthetic-PG scope.** Material

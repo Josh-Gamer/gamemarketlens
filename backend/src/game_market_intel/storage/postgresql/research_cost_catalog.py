@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from typing import Literal, NamedTuple
 
 from sqlalchemy import text
 from sqlalchemy.engine import Connection
@@ -29,16 +30,32 @@ COST_FUNCTIONS = frozenset(
 )
 COST_CATALOG_SHA256 = "c8a4779ac4b7c459b2cd6cf9138d23dcd572bb3a43245f6d392420494839e433"
 
-# Each subquery retains one extra row beyond the bounded expected object count.
-# Names, columns, ACLs, constraints, indexes, policies and function bodies are all
-# included; a present-but-incompatible object cannot masquerade as this revision.
-CATALOG_SQL = """
+
+class CatalogLimits(NamedTuple):
+    tables: int
+    columns: int
+    constraints: int
+    indexes: int
+    policies: int
+    functions: int
+
+
+# Reviewed from the delivered DDL, including PostgreSQL 18 NOT NULL constraints.
+# Each limit is the largest legal projection + one overflow sentinel. The cost
+# profiles have 7 / 11 policies; exact revision fingerprints reject any extras.
+COST_CATALOG_LIMITS = CatalogLimits(4, 27, 57, 5, 12, 4)
+DISABLEMENT_CATALOG_LIMITS = CatalogLimits(6, 44, 90, 12, 27, 3)
+
+# Every limited input is ordered by its unique catalog key before LIMIT. Aggregate
+# order keeps the original canonical representation; no OID enters the fingerprint.
+_CATALOG_TEMPLATE = """
 SELECT jsonb_build_object(
  'tables', (SELECT jsonb_agg(to_jsonb(x) ORDER BY name) FROM (
     SELECT c.relname AS name,c.relkind,c.relrowsecurity,c.relforcerowsecurity,
       pg_get_userbyid(c.relowner) AS owner,c.relacl::text AS acl
     FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
-    WHERE n.nspname='gmi' AND c.relname=ANY(:tables) LIMIT 4) x),
+    WHERE n.nspname='gmi' AND c.relname=ANY(:tables)
+    ORDER BY c.relname LIMIT {tables}) x),
  'columns', (SELECT jsonb_agg(to_jsonb(x) ORDER BY name,attnum) FROM (
     SELECT c.relname AS name,a.attnum,a.attname,
       format_type(a.atttypid,a.atttypmod) AS type,
@@ -49,19 +66,23 @@ SELECT jsonb_build_object(
     LEFT JOIN pg_attrdef d ON d.adrelid=a.attrelid AND d.adnum=a.attnum
     LEFT JOIN pg_collation coll ON coll.oid=a.attcollation
     WHERE n.nspname='gmi' AND c.relname=ANY(:tables) AND a.attnum>0
-      AND NOT a.attisdropped LIMIT 40) x),
+      AND NOT a.attisdropped
+    ORDER BY c.relname,a.attnum LIMIT {columns}) x),
  'constraints', (SELECT jsonb_agg(to_jsonb(x) ORDER BY name,conname) FROM (
     SELECT c.relname AS name,k.conname,k.contype,k.condeferrable,k.condeferred,
       k.convalidated,pg_get_constraintdef(k.oid) AS definition
     FROM pg_constraint k JOIN pg_class c ON c.oid=k.conrelid
     JOIN pg_namespace n ON n.oid=c.relnamespace
-    WHERE n.nspname='gmi' AND c.relname=ANY(:tables) LIMIT 57) x),
+    WHERE n.nspname='gmi' AND c.relname=ANY(:tables)
+    ORDER BY c.relname,k.conname,k.oid LIMIT {constraints}) x),
  'indexes', (SELECT jsonb_agg(to_jsonb(x) ORDER BY name,definition) FROM (
     SELECT c.relname AS name,i.indisvalid,i.indisready,
       pg_get_indexdef(i.indexrelid) AS definition
     FROM pg_index i JOIN pg_class c ON c.oid=i.indrelid
+    JOIN pg_class ix ON ix.oid=i.indexrelid
     JOIN pg_namespace n ON n.oid=c.relnamespace
-    WHERE n.nspname='gmi' AND c.relname=ANY(:tables) LIMIT 8) x),
+    WHERE n.nspname='gmi' AND c.relname=ANY(:tables)
+    ORDER BY c.relname,ix.relname LIMIT {indexes}) x),
  'policies', (SELECT jsonb_agg(to_jsonb(x) ORDER BY name,polname) FROM (
     SELECT c.relname AS name,p.polname,p.polcmd,p.polpermissive,
       ARRAY(SELECT CASE WHEN r=0 THEN 'PUBLIC' ELSE pg_get_userbyid(r) END
@@ -70,7 +91,8 @@ SELECT jsonb_build_object(
       pg_get_expr(p.polwithcheck,p.polrelid) AS check_expression
     FROM pg_policy p JOIN pg_class c ON c.oid=p.polrelid
     JOIN pg_namespace n ON n.oid=c.relnamespace
-    WHERE n.nspname='gmi' AND c.relname=ANY(:tables) LIMIT 8) x),
+    WHERE n.nspname='gmi' AND c.relname=ANY(:tables)
+    ORDER BY c.relname,p.polname LIMIT {policies}) x),
  'triggers', (SELECT count(*) FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid
     JOIN pg_namespace n ON n.oid=c.relnamespace
     WHERE n.nspname='gmi' AND c.relname=ANY(:tables) AND NOT t.tgisinternal),
@@ -82,11 +104,23 @@ SELECT jsonb_build_object(
       oidvectortypes(p.proargtypes) AS args,pg_get_function_result(p.oid) AS result
     FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
     JOIN pg_language l ON l.oid=p.prolang
-    WHERE n.nspname='gmi' AND p.proname=ANY(:functions) LIMIT 4) x),
+    WHERE n.nspname='gmi' AND p.proname=ANY(:functions)
+    ORDER BY p.proname,oidvectortypes(p.proargtypes) LIMIT {functions}) x),
  'revision_read', has_column_privilege('gmi_auth_function_owner',
     'public.gmi_alembic_version','version_num','SELECT')
 )
 """
+
+
+def catalog_sql(scope: Literal["cost", "disablement"]) -> str:
+    """Render only one of two fixed internal scopes, never user-supplied SQL."""
+    limits = {"cost": COST_CATALOG_LIMITS, "disablement": DISABLEMENT_CATALOG_LIMITS}[
+        scope
+    ]
+    return _CATALOG_TEMPLATE.format(**limits._asdict())
+
+
+CATALOG_SQL = catalog_sql("cost")
 
 
 def cost_catalog_snapshot(connection: Connection) -> object:
@@ -105,7 +139,7 @@ def catalog_fingerprint(value: object) -> str:
 
 
 DISABLEMENT_COST_CATALOG_SHA256 = (
-    "498f0da6fabe01373dad029b2128f8d94d5e275d45cbf0dac1f88d29984ed2fb"
+    "9ceca0d41d3f71befea4a4d3ac55244d751cee14761c2cfe2beab7355a0c447d"
 )
 
 

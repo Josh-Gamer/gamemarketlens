@@ -55,7 +55,7 @@ def require_rejected(action: Callable[[], object]) -> None:
     raise AssertionError("Required rejection absent")
 
 
-def verify(container: str, output: Path) -> None:
+def verify(container: str, output: Path, *, catalog_only: bool = False) -> None:
     raw = subprocess.check_output(
         [
             "docker",
@@ -73,9 +73,15 @@ def verify(container: str, output: Path) -> None:
     ports = json.loads(ports_json)
     task = UUID(labels["gmi.task"])
     suffix = task.hex[:12]
-    assert labels["gmi.slice"] == "phase-6g-r4-disablement"
+    expected_slice = (
+        "phase-6g-r4-catalog-completeness"
+        if catalog_only
+        else "phase-6g-r4-disablement"
+    )
+    expected_prefix = "gmi-r4-catalog-" if catalog_only else "gmi-r4-disable-"
+    assert labels["gmi.slice"] == expected_slice
     assert json.loads(running_json)
-    assert container == "gmi-r4-disable-" + suffix
+    assert container == expected_prefix + suffix
     bindings = ports["5432/tcp"]
     assert len(bindings) == 1 and bindings[0]["HostIp"] == "127.0.0.1"
     port = int(bindings[0]["HostPort"])
@@ -246,6 +252,13 @@ def verify(container: str, output: Path) -> None:
         ).scalar_one()
 
     try:
+        if catalog_only:
+            from tools.verification.account_disablement_catalog_postgresql import (
+                verify_catalog,
+            )
+
+            verify_catalog(admin, migration, runtime, roles, url, connect, base, output)
+            return
         with migration.connect() as c:
             pg._run_alembic(c, "upgrade", "g18m0014")
         all_admit()
@@ -586,8 +599,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--container", required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--catalog-only", action="store_true")
     args = parser.parse_args()
-    verify(args.container, args.output)
+    verify(args.container, args.output, catalog_only=args.catalog_only)
 
 
 if __name__ == "__main__":

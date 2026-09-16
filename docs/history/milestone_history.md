@@ -29,7 +29,44 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
-## Phase 6G — R4: Author-Assisted Single-Account Disablement and Session Revocation with Data Preservation
+## Phase 6G — R4: Account-Disablement Catalog Fingerprint Completeness Correction
+
+2026-09-17 (September 16 UTC). The bounded implementation and local acceptance
+are complete at this pre-delivery checkpoint; Git delivery, material CI and
+existing automatic Render read-back are not yet accepted here. Starting pushed
+main `2e9b865bf9b0d99459a7aaf503b29a9b44f32b9f`, tree
+`1f38917fc6ce4ef6270939ce6e5661c473b58eb0`, sole parent/original material
+`a9990672ef94c5429daeb292ba66db0d5ccccb12`; local branch
+`codex/phase-6g-r4-catalog-completeness`. Native/direct/GitHub authority matched.
+
+The [correction record](../phase_6g_r4_account_disablement.md#phase-6g--r4-account-disablement-catalog-fingerprint-completeness-correction)
+adds complete fixed SQL projections and named finite limits with ordering before
+LIMIT. Actual policies are old 7/new 11; the original new query returned only 8.
+The corrected r4 cost hash is
+`9ceca0d41d3f71befea4a4d3ac55244d751cee14761c2cfe2beab7355a0c447d`;
+old g18m and disablement hashes remain unchanged and the partial hash is rejected.
+BFF SQLAlchemy and operator psycopg share these definitions; export retains its
+existing exact profile. No migration/business SQL/permission/CI/frontend change.
+
+Affected Ruff 5 files, strict mypy 3+2 files, focused **151 passed**, and fresh
+synthetic PG 18.6 **5/5 groups** passed: both profiles/all startup logins/operator,
+24 policy changes/removals, old/new overflow, operations-only cases, reverse
+recreation/new OIDs, no admission mutation, and disable/inspect/original-byte
+export. Diagnostic partial-hash mismatch and initial formatting findings are
+excluded from acceptance. Two correction containers/volumes were label-verified
+and removed; synthetic evidence retained. Original six stopped containers and
+12/12 acceptance remain untouched history, not rerun coverage of this gap.
+Original full PG/races/NTFS and complete local suites were NOT RERUN — applicable
+complete backend CI owns final product verification.
+
+Exact concurrent target_market test 1/1 and integration file 52/52 passed without
+reproducing the warning; the inspected dynamic FastAPI/Pydantic path is not a
+proven root cause or fix. Warning unresolved, no added filter or concurrency/
+protocol/dependency change. Production last recorded g18m0014; real DB/accounts/
+credentials/Auth0/providers zero. Closed research, Luna/SDK, costs/unknown,
+September 22 UTC custody and remaining R4–R8/public-v1.0 responsibilities persist.
+
+## Original Phase 6G — R4: Author-Assisted Single-Account Disablement and Session Revocation with Data Preservation
 
 2026-09-17 (September 16 UTC). Release Roadmap R4, not a new engineering phase.
 Material `a9990672ef94c5429daeb292ba66db0d5ccccb12`, tree
