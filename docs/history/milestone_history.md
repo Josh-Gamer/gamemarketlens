@@ -29,6 +29,46 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## R4 - Retained Real-Report Backup and Isolated Recovery Acceptance
+
+2026-09-16 UTC. **Bounded real-report recovery accepted and test resources
+cleaned up.** From pushed main `d93910c32838c08bc8567520cebaa4aab680812c`, the
+approved task copied current committed source `br-square-heart-armkku0s` to backup
+`br-snowy-credit-arlislu6`, then to independent check `br-mute-fire-aryjoore` in
+Neon project `spring-water-72485860`. The [execution record](../r4_real_report_recovery.md)
+retains exact names, times, hashes, role/TLS conditions and subsequent operator
+requirements. This is same-project native-copy evidence, not supplier-independent
+backup, production failover, whole R4 or v1.0 acceptance.
+
+An explicit author amendment allowed a transient backup compute, deleted before
+the fixed 0.25 CU check endpoint was created: two new branches/two endpoints total,
+at most one new endpoint at a time. After three-phase acceptance, check endpoint
+`ep-gentle-frost-ark0ghkk` and check branch were deleted. Retained backup has no
+compute or TTL and ends at **2026-09-22T16:29:28.551199Z**, without extension.
+Old R2 and its deadline remain unchanged. Free capacity stayed within the observed
+quotas; unchanged delayed meters do not imply zero resource consumption.
+
+Final private material aggregate
+`750eec7c17b48a06e60475ec438dd7960873ea152561a568bc79d223b0725bdd`
+passed 37 focused tests. Source-before/restored/source-after stable summaries
+matched, including parent original bytes, retired child/lineage/no-artifact state,
+complete nonempty cost ledger, stable A/B bindings and application catalog.
+Global/owner spent stayed 2954580 usd_nano, held/active zero; disabled/ineligible,
+settled/closed/slot-released state and Luna policy were preserved. Three real
+restricted admissions and restored A/B UoW isolation passed. All 32 final
+connections rolled back/closed, zero commits. No SQL business writes, migration,
+provider/model call, research opening, keyring/session replay or product change.
+
+Initial TLS and audit-membership checker failures remain failed evidence; their
+bounded corrections preserved verify-full, actual non-migration identity and
+restricted-role gates. A deletion approval misclassification was resolved with
+the original explicit cleanup authorization and exact target evidence. Dynamic
+session/attempt/audit rows were excluded from equal-time comparison. The prior
+30-second session failure, R3/R4 historical exceptions, other data duties and
+G17AG **OMITTED BY USER - NOT PASSED** remain. Delivery uses one three-file
+docs-only commit, local feature/direct fast-forward/main-only push, without a
+recursive status commit; docs CI is separate from the private focused evidence.
+
 ## R4 - Account UX and Layout-Stable Session Revalidation
 
 2026-09-16 UTC. **Material delivered and bounded acceptance completed**, with

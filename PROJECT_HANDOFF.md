@@ -10,6 +10,56 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## R4 - Retained Real-Report Backup and Isolated Recovery Acceptance
+
+2026-09-16 UTC. **Real three-stage recovery acceptance passed; verification
+resources cleaned up.** The [executed recovery record](docs/r4_real_report_recovery.md)
+owns exact resources, original artifact hashes, identity/TLS conditions, failures,
+cleanup and future operator steps. Starting main was
+`d93910c32838c08bc8567520cebaa4aab680812c`; runtime remains
+`943fc5e9d495d28f1b20d560a7e7a143ed3b2e1e` on existing Render deployment
+`dep-dal42q3ncjis73bhrumg`, research closed. No product change or redeployment.
+
+In Neon project `spring-water-72485860`, source `br-square-heart-armkku0s`
+produced backup **`br-snowy-credit-arlislu6`**, then isolated check
+`br-mute-fire-aryjoore`. The check endpoint `ep-gentle-frost-ark0ghkk` ran at
+fixed 0.25 CU. It and the check branch were deleted after acceptance. The author
+explicitly allowed the Console's transient backup compute `ep-dry-pond-arkfu19g`;
+it was deleted before the check compute was created. Cumulative new resources
+were two branches/two endpoints, with at most one new endpoint at a time.
+
+The backup alone remains, **without compute or automatic deletion**, until
+**2026-09-22T16:29:28.551199Z** for exact-ID author disposal. No automatic custody
+extension or cleanup job exists. Old R2 and its separate deadline remain untouched.
+Free displays ended at 3/10 branches, 2.15/100 CU-hrs, 0.03/0.5 GB storage and
+0.02/5 GB transfer. No payment/upgrade occurred; delayed rounded meters do not
+establish zero incremental resource use.
+
+Final private material aggregate SHA-256
+`750eec7c17b48a06e60475ec438dd7960873ea152561a568bc79d223b0725bdd`
+passed 37 focused offline tests. Source-before, restored and source-after matched
+all fixed report/artifact, complete cost-ledger, stable identity and application
+catalog summaries. Hades parent original bytes passed; the deleted child stayed
+retired with lineage and no artifacts. Global/owner spent remained 2954580 usd_nano,
+held/active zero, global disabled, owner ineligible; both operations were settled,
+closed and slot-released under the existing Luna policy. Three real runtime
+admissions and restored A/B owner-bound repository isolation passed. All 32 final
+connections rolled back/closed with zero commits. No production SQL writes,
+research opening or source/model calls occurred; credentials stayed in memory.
+
+The two failed initial preflights are preserved: backend/client TLS conflation and
+an overly broad migration-membership check were corrected and revalidated, without
+new privileges. Dynamic session/attempt/audit rows were not compared at equal time.
+This same-project Neon copy is bounded report recovery evidence; it does not close
+whole-project/provider disaster recovery, Auth0 recovery, full account data duties,
+all R4, HA or v1.0. Later production recovery must reconcile subsequent costs,
+identity/revocation/deletion changes and keep research closed pending approval.
+The previous 30-second session failure remains unexplained; R3/R4 historical
+exceptions and G17AG **OMITTED BY USER - NOT PASSED** remain. Earlier backup-pending
+statements are superseded only for this completed bounded acceptance. Delivery is
+one three-file docs-only commit through local feature/direct fast-forward/main-only
+push; documentation CI remains separate from private focused evidence.
+
 ## R4 - Account UX and Layout-Stable Session Revalidation
 
 2026-09-16 UTC. **Material delivered; exact-material CI, automatic deployment
