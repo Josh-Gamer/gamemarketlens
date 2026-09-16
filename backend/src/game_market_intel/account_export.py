@@ -170,6 +170,16 @@ class ExportReceipt:
     outcome: str = "exported"
 
 
+class PublishedExportError(ExportError):
+    """A confirmed publication, carrying only its verified immutable receipt."""
+
+    def __init__(self, receipt: ExportReceipt) -> None:
+        self.receipt = receipt
+        super().__init__(
+            "published_receipt_incomplete", cleanup_pending=receipt.cleanup_pending
+        )
+
+
 def _project(row: Mapping[str, Any], keys: tuple[str, ...]) -> dict[str, Any]:
     return {key: row[key] for key in keys}
 

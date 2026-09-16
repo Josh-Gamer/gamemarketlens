@@ -10,11 +10,50 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## R4.1 - Owner Export Post-Publication Outcome Propagation and Material Acceptance Completion
+
+2026-09-16 UTC. Local correction and Windows focused acceptance completed;
+material Git delivery, full applicable CI and deployment read-back are not yet
+completed at this implementation checkpoint. Starting pushed main
+`74554736dd8538d0cfbdcc683a1ff44cafd59fd3`, tree
+`2325e0663b3a77f2461edcb223d67adbbeefd01c`, sole parent
+`3d0fb57c89b66af0a2e86600f46d88f5852f6d92`, matched fresh native fetch,
+local/direct refs and GitHub in the clean assigned worktree. Feature:
+`codex/r4-owner-export-publication-correction`.
+
+The [R4.1 correction record](docs/r4_owner_data_export.md#r41---owner-export-post-publication-outcome-propagation-and-material-acceptance-completion)
+owns the bounded propagation/receipt contract and regression evidence. Material
+scope is three Python production files (domain error, bundle publisher, CLI),
+two export test files, the existing export document and this handoff. The service
+preserves the new structured error through its existing typed-error branch.
+The original reader/projection, SQL/RLS, data scope, public API/frontend,
+dependencies, CI/classifier and Render configuration are unchanged.
+
+Current-worktree Setup/interpreter/editable/import and pip health passed.
+Five-file Ruff format/check and focused strict mypy passed; Windows focused
+suites passed **61 tests**, including 12 real-chain cases for exits 0/2/3,
+verified original ZIP bytes/hash, no-clobber, no retry and receipt privacy.
+Actual NTFS operations and existing junction/path rejection are distinct from
+injected post-rename and output-stream failures. Initial static issues were
+corrected; no failed attempt is counted as acceptance. Full local suites and
+the original nine-group PostgreSQL matrix are NOT RERUN. PG evidence remains
+historical, not current-SHA acceptance; no real database or owner export occurred.
+
+The initial material CI failed before its frontend-all work; the subsequent
+test-only correction's frontend-none success and docs status CI did not fill
+that gap. Both the R4.1 push scope and original-baseline-to-final-material scope
+require business / frontend-all / extension-false. The final material run must
+complete the backend, seven-path CLI, six frontend steps and required gate before
+this correction's full acceptance closes. Existing checksPass auto-deployment
+and main pushes are authorized real side effects; no manual deploy is included.
+
 ## R4 - Author-Assisted Owner-Scoped Data Export and Custody Manifest
 
-2026-09-16 UTC. The author-assisted retained-owner export tool and bounded
-local/synthetic acceptance are delivered; corrected material CI and the existing
-checksPass automatic deployment passed. No real owner export was performed.
+2026-09-16 UTC, original R4 delivery record. The author-assisted retained-owner
+export tool and local/synthetic evidence were delivered; the narrower corrected
+backend CI and existing checksPass automatic deployment passed. Original complete
+material frontend acceptance was still missing, as corrected by the R4.1 record
+above. No real owner export was performed.
 Starting authority: `491643229ae815a9a9e30f7f257fd08f87996e38`, tree
 `f49c27a82c8346d80918426ce2634e96db543d75`, sole parent
 `d93910c32838c08bc8567520cebaa4aab680812c`. Native/direct/GitHub reads agreed;

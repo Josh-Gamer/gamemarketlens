@@ -13,7 +13,12 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
-from game_market_intel.account_export import ExportBundle, ExportError, ExportReceipt
+from game_market_intel.account_export import (
+    ExportBundle,
+    ExportError,
+    ExportReceipt,
+    PublishedExportError,
+)
 from game_market_intel.account_export_projection import MAX_BYTES
 
 _FIXED = frozenset(
@@ -156,7 +161,7 @@ def publish_bundle(bundle: ExportBundle, directory: Path) -> ExportReceipt:
     temporary = directory / (".gmi-export-" + bundle.export_id.hex + ".tmp")
     final = directory / ("gmi-export-" + bundle.export_id.hex + ".zip")
     owns_temporary = False
-    published = False
+    published: PublishedExportError | None = None
     try:
         with _directory_guard(directory):
             try:
@@ -173,14 +178,17 @@ def publish_bundle(bundle: ExportBundle, directory: Path) -> ExportReceipt:
                     stream.flush()
                     os.fsync(stream.fileno())
                 size, digest = _verify_archive(temporary, bundle.members)
+                # Prepare safe immutable metadata before irreversible publication.
+                receipt = ExportReceipt(
+                    bundle.export_id, bundle.record_count, size, digest
+                )
+                incomplete = PublishedExportError(receipt)
                 # Windows MoveFile semantics: an existing destination fails. No
                 # exists-then-overwrite, replace(), copy, or cross-volume fallback.
                 os.rename(temporary, final)
-                published = True
+                published = incomplete
                 owns_temporary = False
-                return ExportReceipt(
-                    bundle.export_id, bundle.record_count, size, digest
-                )
+                return receipt
             finally:
                 if owns_temporary:
                     try:
@@ -189,8 +197,8 @@ def publish_bundle(bundle: ExportBundle, directory: Path) -> ExportReceipt:
                     except OSError:
                         pass
     except BaseException as error:
-        if published:
-            raise ExportError("published_receipt_incomplete") from None
+        if published is not None:
+            raise published from None
         category = (
             "interrupted"
             if isinstance(error, KeyboardInterrupt)

@@ -17,6 +17,7 @@ from game_market_intel.account_export import (
     ExportError,
     ExportReceipt,
     ExportRequest,
+    PublishedExportError,
     export_owner,
 )
 from game_market_intel.storage.postgresql.account_export import (
@@ -100,9 +101,11 @@ def main(
         receipt = export_owner(request, reader)
         _emit(sys.stdout, asdict(receipt))
         return 0
-    except SystemExit as error:
-        return int(error.code) if isinstance(error.code, int) else 2
     except BaseException as error:
+        if isinstance(error, PublishedExportError):
+            receipt = error.receipt
+        if isinstance(error, SystemExit) and receipt is None:
+            return int(error.code) if isinstance(error.code, int) else 2
         if receipt is not None:
             failure: dict[str, object] = {
                 "outcome": "published_receipt_incomplete",

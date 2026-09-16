@@ -79,9 +79,13 @@ that test seam is not a public CLI option.
 Normal output is a bounded JSON receipt: outcome, generated export ID, record
 count, ZIP bytes/hash and cleanup-pending boolean. It excludes owner, identity,
 connection parameters, data and absolute paths. Exit 0 means publication and
-receipt completed; 2 means a bounded failure; 3 means the file was published but
-the receipt could not be completed. Preserve that file and resolve delivery
-manually; never retry automatically or overwrite it. Import and `--help` do not
+receipt completed; 2 means failure without confirmed publication of this run;
+3 means the complete ZIP was confirmed published but subsequent handling or the
+normal receipt did not complete. Exit 2 does not prove the directory is empty or
+that an existing file belongs to this run. For exit 3, preserve the file and
+resolve delivery manually; never retry, re-export, overwrite or delete it
+automatically. The CLI attempts a safe `published_receipt_incomplete` receipt on
+stderr and still returns 3 if both output streams fail. Import and `--help` do not
 connect to a database or provider.
 
 ## Fixed projection and attribution
@@ -179,9 +183,80 @@ eligible for cleanup; cleanup failure is reported as pending. No recursive clean
 secure erase, malicious administrator resistance, power-loss durability or
 cross-filesystem atomicity is promised.
 
-## Execution evidence and limitations
+## R4.1 - Owner Export Post-Publication Outcome Propagation and Material Acceptance Completion
 
-Starting authority was `491643229ae815a9a9e30f7f257fd08f87996e38`, tree
+The original publisher could complete rename and then fail before returning its
+receipt. It raised an ordinary `ExportError`, so a CLI-local null receipt produced
+exit 2 despite a confirmed publication. The original
+`test_receipt_failure_never_reexports` covered only output failure after the
+service had already returned a mocked receipt; it did not exercise this boundary.
+
+The publisher now prepares the immutable verified receipt and a dedicated
+`PublishedExportError` before rename. Only a successful rename return records
+that structured published result. Catchable failures after that point preserve
+its receipt through the service's existing `ExportError` propagation and reach
+the CLI's exit-3 path. Neither exception text nor arbitrary path existence proves
+publication. Verified size/hash are never filled with placeholders. The receipt
+contains only export ID, count, bytes/hash, cleanup status and outcome/category;
+no request, owner, connection details, private path or original exception text
+is emitted. Pre-publication cleanup retains its existing exact-owned-file rules.
+
+Windows focused acceptance: **61 passed**, using this worktree's verified Python
+3.13.11, editable install and schema-2 Setup marker. Ruff format/check and focused
+strict mypy passed for the five affected Python files. Initial formatting/line
+length findings and one test import-attribute typing error were corrected before
+acceptance; these initial failed checks are not passes. No dependency, worker,
+assertion, retry or Environment change was made.
+
+The new 12-case CLI -> service -> build -> real publisher matrix uses synthetic
+reader snapshots and original synthetic report bytes. It verifies exit 0, ordinary
+exit 2, post-publication exit 3, exact ZIP members/bytes/hash, one export ID, one
+read/build/publish attempt and no rename retry. Real Windows NTFS guard, staging,
+rename, disk read-back and same-name no-clobber are exercised; existing actual
+junction and parent-traversal rejection remain covered. Injected write/verify/
+rename failures, guard-exit RuntimeError/KeyboardInterrupt after real publication,
+stdout write/flush failures and simultaneous stderr failure are **fault injection**,
+not naturally observed OS failures. Published ZIPs and unrelated files remain
+intact, own staging is absent, and synthetic secret/owner/request/path values
+never appear in receipts or exception str/repr. A separate service regression
+proves the same typed error and frozen receipt propagate unchanged; category
+text alone still cannot establish publication. POSIX protocol tests bypass only
+their Windows guard and are not Windows filesystem acceptance.
+
+This correction covers catchable in-process failures. It does not promise an
+exit code after power loss, forced termination, interpreter crash or asynchronous
+termination between arbitrary machine instructions, and adds no recovery system.
+
+Initial material `30df910b4fa2fc3ee50e732b9754d6713edc80de` /
+[CI 35107512718](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35107512718)
+failed complete mypy; its selected frontend-all steps did not run. The one-file
+test import correction `3d0fb57c89b66af0a2e86600f46d88f5852f6d92` /
+[CI 35108332516](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35108332516)
+passed backend gates with frontend-none and extension-false. Status
+`74554736dd8538d0cfbdcc683a1ff44cafd59fd3` /
+[CI 35109674006](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35109674006)
+was docs exclusion only. Neither later run completed the original frontend scope.
+
+Final R4.1 material CI and deployment evidence are pending at this local
+implementation checkpoint. Both this correction's changed paths and the complete
+range from original baseline `491643229ae815a9a9e30f7f257fd08f87996e38` require
+business / frontend-all / extension-false under the unchanged classifier.
+Required completion includes all backend gates, canonical seven-path offline CLI,
+all six frontend steps and the final required-step gate. Full local suites are
+NOT RERUN - CI-owned; no workflow/classifier change or synthetic event is used.
+
+The PostgreSQL reader and projection source files are unchanged. The original
+nine synthetic PostgreSQL groups, 22 connections/rollbacks/closes and zero
+exporter commits below remain historical evidence, **not rerun at R4.1**.
+Changed source fingerprints do not imply changed SQL/RLS semantics. One owner,
+10,000 records, 33,554,432 uncompressed member bytes including manifest, complete
+reader admission, active-RLS rejection, original artifacts/tombstones and no
+exporter commit/business DML/cost-command remain unchanged. Real owner export
+and all existing private custody duties remain outside this correction.
+
+## Original R4 execution evidence and limitations
+
+The original starting authority was `491643229ae815a9a9e30f7f257fd08f87996e38`, tree
 `f49c27a82c8346d80918426ce2634e96db543d75`, sole parent
 `d93910c32838c08bc8567520cebaa4aab680812c`. Fresh native fetch, local/direct/GitHub
 reads agreed, and the assigned worktree was clean. Local branch:

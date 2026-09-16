@@ -24,6 +24,7 @@ from game_market_intel.account_export import (
     ExportRequest,
     ExportSnapshot,
     ExportTarget,
+    PublishedExportError,
     ReadBudget,
     build_bundle,
     export_owner,
@@ -387,8 +388,55 @@ def test_archive_member_injection_rejected(tmp_path: Path, member: str) -> None:
         validate_members(bundle.members)
 
 
-def test_receipt_failure_never_reexports(
+def test_service_preserves_structured_publication_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from dataclasses import FrozenInstanceError
+
+    from game_market_intel import account_export_bundle as files
+
+    request = request_for(tmp_path)
+    reader = MagicMock()
+    reader.read.return_value = snapshot_for(request)
+    receipt = ExportReceipt(uuid4(), 1, 123, "a" * 64)
+    error = PublishedExportError(receipt)
+    publisher = MagicMock(side_effect=error)
+    monkeypatch.setattr(files, "publish_bundle", publisher)
+    with pytest.raises(PublishedExportError) as caught:
+        export_owner(request, reader, clock=lambda: NOW)
+    assert caught.value is error
+    assert caught.value.receipt is receipt
+    with pytest.raises(FrozenInstanceError):
+        setattr(receipt, "zip_bytes", 0)
+    reader.read.assert_called_once()
+    publisher.assert_called_once()
+
+
+def test_category_text_is_not_confirmed_publication(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(cli, "load_request", lambda _: request_for(tmp_path))
+    run = MagicMock(
+        side_effect=ExportError("published_receipt_incomplete", cleanup_pending=True)
+    )
+    monkeypatch.setattr(cli, "export_owner", run)
+    assert cli.main(["--request", "synthetic"], password_input=lambda: SENTINEL) == 2
+    run.assert_called_once()
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert json.loads(captured.err) == {
+        "outcome": "failed",
+        "category": "published_receipt_incomplete",
+        "cleanup_pending": True,
+    }
+
+
+@pytest.mark.parametrize("error_type", [OSError, KeyboardInterrupt, SystemExit])
+def test_receipt_failure_never_reexports(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    error_type: type[BaseException],
 ) -> None:
     request = request_for(tmp_path)
     monkeypatch.setattr(cli, "load_request", lambda _: request)
@@ -398,7 +446,7 @@ def test_receipt_failure_never_reexports(
 
     class BrokenOutput(io.StringIO):
         def write(self, value: str) -> int:
-            raise OSError(SENTINEL)
+            raise error_type(SENTINEL)
 
     monkeypatch.setattr(sys, "stdout", BrokenOutput())
     assert cli.main(["--request", "synthetic"], password_input=lambda: SENTINEL) == 3
