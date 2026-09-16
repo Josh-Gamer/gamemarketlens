@@ -29,6 +29,48 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G-G18L.3 - Backend-Only Frontend CI Scope Correction
+
+2026-09-16 UTC. Separately approved after R4.1/status CI completion.
+Material `00bc0709fd4aebfcf30c4809da95dd949b749948`, tree
+`1123ec76e8af88fad030fee05fb8a224832e467b`, sole parent
+`1415dd925c4eca565dba5ceedd9ed1807cb4f9fb`, shipped through local feature,
+native fast-forward and main-only push. Native/direct/GitHub authority agreed
+with 0/0 ahead/behind and clean worktrees before the two-document status update.
+The [compact contract](../phase_6g_g18l_3_backend_frontend_ci.md) owns six material
+files: classifier/test, AGENTS, root/backend README and the contract itself.
+
+Canonical backend-only pushes now retain full backend CI and skip six frontend
+steps. Five exact browser/CI owners, frontend/shared/unknown/noncanonical inputs,
+mixed frontend/backend scope and explicit complete acceptance retain frontend
+gates. The existing workflow, Render filters, document exclusions, extension
+rules, whole-push coverage and required outcome/conclusion checks are unchanged.
+No application or dependency behavior changed.
+
+Ruff/format and focused mypy passed two files; local classifier/gate regression
+passed **394/394**. No assertion reduction, retry, skip or timeout adjustment.
+Full local suites were NOT RERUN - CI-owned. Actual
+[CI 35119539598](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35119539598),
+job 104873494077, selected business/all/true and passed: full Linux/win32 mypy
+405 files each, backend 7524 passed / 2 skipped / 1 dependency warning, canonical
+7 CLI paths / 8 files / zero provider calls with outbound guard, frontend
+65 files / 1087 passed (684.12s), extension 12 files / 83 passed, all builds,
+bundle and final required gate. Future backend skip is supported by regression;
+no fake push or dispatch claims an operational skip before a real matching push.
+
+Render Auto-Deploy `dep-dalc3tfqj5pc73do8klg` was Live at the material in 1m45s.
+Safe startup `2026-09-16T16:22:51.526535+00:00` confirmed closed, policy/ends_at
+null and SDK 2.54.0. The page's asynchronous search reset exposed a limited
+build/startup tail, not a full log export; no secrets/environment or user content
+was read. Existing dependency/build warnings remain. Product login/research,
+manual deployment, cloud changes, live data and historical PG reruns were absent.
+
+R4.1's 9deee5a full acceptance and 1415dd9 status/docs CI 35118263955 remain
+historical facts; older failures and the original missing-frontend closure are
+not reclassified. R4 real export/deletion, custody and remaining R4-R8/public-v1.0
+duties remain open. No PR, tag or Release. Final status SHA is read from pushed
+main, not recursively embedded.
+
 ## R4.1 - Owner Export Post-Publication Outcome Propagation and Material Acceptance Completion
 
 2026-09-16 UTC. Material `9deee5a1e0eddb352f9ad21244845f54dde573b5`,

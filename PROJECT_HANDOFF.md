@@ -10,6 +10,65 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G-G18L.3 - Backend-Only Frontend CI Scope Correction
+
+2026-09-16 UTC (September 17 in Asia/Shanghai). **Delivered and accepted.**
+Material `00bc0709fd4aebfcf30c4809da95dd949b749948`, tree
+`1123ec76e8af88fad030fee05fb8a224832e467b`, has sole parent/starting main
+`1415dd925c4eca565dba5ceedd9ed1807cb4f9fb` (tree
+`43c3fe4a082dd8bd64e94792975b1da34313b0ba`, parent
+`9deee5a1e0eddb352f9ad21244845f54dde573b5`). Local feature
+`codex/phase-6g-g18l-3-backend-ci-scope` -> material -> native fast-forward ->
+main-only push completed. Fresh fetch/FETCH_HEAD/local main/origin/main/direct
+remote/GitHub SHA/tree/parent agreed, ahead/behind 0/0 and both worktrees clean.
+The moved-main guard was repeated before this two-document status correction;
+its own SHA is resolved from final pushed main, without recursive status commits.
+
+The [G18L.3 contract](docs/phase_6g_g18l_3_backend_frontend_ci.md) supersedes the
+old finite backend allowlist for future pushes. Canonical backend-only changes,
+including API/session/export/CLI/dependencies, retain full backend CI and skip
+all six frontend steps. Five direct browser/CI owners retain frontend-all;
+frontend/shared/unknown/noncanonical/mixed scope and explicit full acceptance
+retain their existing gates. Workflow YAML, document exclusions, Render filters,
+application runtime, required outcome/conclusion checks and extension scheduling
+are unchanged. Six material files: classifier, owning test, AGENTS, root/backend
+README and the compact contract.
+
+Local Ruff format/check and focused mypy passed two files; classifier/gate tests
+passed **394/394**. Process preflight found no test overlap. Setup/interpreter/
+editable/import/dependency health had passed in this task. Full local suites:
+NOT RERUN - CI-owned. Existing whole-push/rename/delete fixtures and failure/
+missing-step refusal remain. R4.1's actual seven-file manifest now deterministically
+selects backend-only; its historical full frontend run remains a real pass.
+
+[CI 35119539598](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35119539598),
+job 104873494077, passed on the exact material, business/all/true: both full mypy
+platforms **405 files each**, backend **7524 passed / 2 skipped / 1 dependency
+warning**, canonical **7 CLI paths / 8 files / 0 provider calls / outbound guard**,
+frontend **65 files / 1087 passed** (684.12s), extension **12 files / 83 passed**,
+all builds/bundle validation and the final required-step gate. This rule change
+itself ran the full baseline; no fake backend push, dispatch or historical
+reinterpretation was used to claim an actual skip. The first future matching
+backend push supplies that operational evidence.
+
+Existing Render Auto-Deploy
+[dep-dalc3tfqj5pc73do8klg](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-dalc3tfqj5pc73do8klg)
+was observed Live at the exact material (1m45s). Safe startup receipt
+`2026-09-16T16:22:51.526535+00:00`: closed, policy/ends_at null, SDK 2.54.0.
+The deployment page asynchronously reset its search and displayed a limited
+build/startup tail; no full log export, secret/environment or user-content read
+was performed. Dependency/build warnings remain, not security acceptance.
+No product login/research request, manual deployment or cloud settings changed.
+
+R4.1 status `1415dd925c4eca565dba5ceedd9ed1807cb4f9fb` and docs-exclusion
+CI 35118263955 passed before this separately approved correction. R4.1 material,
+its missing-frontend closure, original failures and historical PG evidence remain
+unchanged. Real export/deletion, September 22 UTC custody deadlines and all
+remaining R4-R8/public-v1.0 duties are still open. No object was read, deleted,
+extended or scheduled. Main pushes, CI and automatic deployment were the actual
+side effects; status-only checks add no product acceptance. No PR or tag/Release.
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
 ## R4.1 - Owner Export Post-Publication Outcome Propagation and Material Acceptance Completion
 
 2026-09-16 UTC. **Propagation corrected; original complete-material acceptance
