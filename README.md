@@ -103,6 +103,11 @@ evidence, then reopen, download, delete or regenerate the exact saved scope.
   while retaining measured layout and same-session state; hard boundaries clear
   it. See [implementation and acceptance](docs/r4_account_ux_session_revalidation.md)
   and [current delivery status](PROJECT_HANDOFF.md).
+- **R4 author-assisted data export:** a local, explicitly targeted tool exports
+  retained single-owner GMI projections and original report bytes with a custody
+  manifest. It has no public Web entry and requires separately approved real
+  access/custody; it is not full Auth0 export, deletion or database backup.
+  See [usage and bounded acceptance](docs/r4_owner_data_export.md).
 - **Later public/commercial work:** Model H public registration, custom mail,
   full lifecycle/operator automation, advanced recovery/HA and commercial gates
   require fresh scope and acceptance. OpenCritic, IsThereAnyDeal and Gamalytic

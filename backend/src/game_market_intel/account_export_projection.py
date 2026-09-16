@@ -1,0 +1,174 @@
+"""Fixed owner-export field lists, shared by SELECT and serialization."""
+
+from typing import Final
+
+FORMAT: Final = "gmi_owner_data_export_v1"
+REVISION: Final = "g18m0014"
+MAX_RECORDS: Final = 10_000
+MAX_BYTES: Final = 33_554_432
+
+USER = ("user_id", "role", "status", "created_at", "updated_at", "deleted_at")
+IDENTITY = (
+    "external_identity_id",
+    "user_id",
+    "issuer",
+    "subject",
+    "normalized_email",
+    "email_verified",
+    "created_at",
+    "last_seen_at",
+)
+SESSION = (
+    "session_id",
+    "user_id",
+    "created_at",
+    "last_seen_at",
+    "idle_expires_at",
+    "absolute_expires_at",
+    "revoked_at",
+    "revocation_reason",
+    "rotation_counter",
+    "safe_client_metadata",
+)
+CLIENT = ("client_kind", "browser_family", "operating_system_family")
+REPORT = (
+    "owner_user_id",
+    "report_id",
+    "operation",
+    "report_family",
+    "saved_at",
+    "generated_at",
+    "public_schema_version",
+    "report_contract_version",
+    "outer_schema_version",
+    "research_object_id",
+    "research_object_title",
+    "research_object_metadata",
+    "metadata_version",
+    "lineage_version",
+    "root_report_id",
+    "parent_report_id",
+    "generation_number",
+    "refinement_kind",
+    "refinement_note",
+    "scope_sha256",
+    "parent_snapshot",
+    "regeneration_descriptor",
+    "source_summary",
+    "section_status_summary",
+    "provider_summary",
+    "safe_operation_metadata",
+    "retention_metadata",
+    "lifecycle_state",
+    "retired_at",
+    "retirement_reason",
+)
+ARTIFACT = (
+    "owner_user_id",
+    "report_id",
+    "artifact_kind",
+    "media_type",
+    "content",
+    "byte_count",
+    "sha256",
+    "created_at",
+)
+COST_OWNER = (
+    "owner_user_id",
+    "eligible",
+    "limit_units",
+    "spent_units",
+    "held_units",
+    "active_count",
+    "max_active",
+)
+POLICY = (
+    "version",
+    "model",
+    "currency",
+    "unit",
+    "synthetic",
+    "bound_method",
+    "settlement",
+    "input_ceiling",
+    "extraction_output",
+    "synthesis_output",
+    "request_bytes",
+    "input_rate",
+    "cached_input_rate",
+    "output_rate",
+    "service_tier",
+    "source_policy",
+)
+COST_OPERATION = (
+    "operation_id",
+    "owner_user_id",
+    "policy",
+    "closed",
+    "slot_released",
+    "extraction_state",
+    "synthesis_state",
+    "extraction_reserved",
+    "synthesis_reserved",
+    "extraction_spent",
+    "synthesis_spent",
+)
+ATTEMPT = (
+    "authorization_attempt_id",
+    "provider_issuer",
+    "intent",
+    "return_destination",
+    "created_at",
+    "expires_at",
+    "consumed_at",
+    "completed_at",
+    "failed_at",
+    "failure_category",
+    "activation_user_id",
+    "activation_external_identity_id",
+    "activation_session_id",
+    "sign_in_user_id",
+    "sign_in_external_identity_id",
+    "sign_in_session_id",
+)
+AUDIT = (
+    "security_audit_event_id",
+    "occurred_at",
+    "event_name",
+    "outcome",
+    "reason_code",
+    "authorization_attempt_id",
+    "provider_alias",
+    "intent",
+    "subject_user_id",
+    "external_identity_id",
+    "application_session_id",
+)
+TABLE_FIELDS = {
+    "users": USER,
+    "external_identities": IDENTITY,
+    "application_sessions": SESSION,
+    "automatic_reports": REPORT,
+    "automatic_report_artifacts": ARTIFACT,
+    "research_cost_owners": COST_OWNER,
+    "research_cost_operations": COST_OPERATION,
+    "oidc_authorization_attempts": ATTEMPT,
+    "security_audit_events": AUDIT,
+}
+EXCLUSIONS = {
+    "external_auth0": "External accounts, passwords, supplier logs/configuration.",
+    "supplier_copies": "Render/Neon control planes and supplier-retained copies.",
+    "global_controls": "Global administration, registration and cost controls.",
+    "unattributable_events": (
+        "Pre-authentication/failed events without provable ownership; "
+        "other-owner counts are not collected."
+    ),
+    "retired_bodies": "Report bodies no longer retained are not reconstructed.",
+    "downloaded_copies": "Previously downloaded or synchronized copies.",
+    "legacy_local": "Local legacy Projects/Manual/Custom data.",
+    "other_owners": "Other users' data is excluded.",
+    "credentials": (
+        "Tokens, digests, cookies, handles, PKCE, keys, raw authentication "
+        "responses and logs."
+    ),
+}

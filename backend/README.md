@@ -4,6 +4,16 @@ This directory owns the Game Market Intelligence Agent Python modular monolith,
 its FastAPI wrapper, and its CLI. The repository-root README is the public
 product entrance.
 
+## Author-assisted owner data export
+
+`tools.account_export` is the local, single-owner retained GMI data export tool.
+It requires an explicit private request, secure password input, a separately
+approved complete reader and local Windows NTFS custody. It creates a plaintext
+ZIP with safe projections, original report bytes and a custody/integrity manifest.
+It grants no production access, self-service Web route or deletion authority.
+See [R4 usage and bounded acceptance](../docs/r4_owner_data_export.md) for the exact
+request format, command, limits, exclusions and future real-run prerequisites.
+
 The [G18F candidate](../docs/phase_6g_g18f_react_protected_reports.md) supplies a
 bounded native-acceptance resource owner in
 `tools.verification.g18f_protected_workflow`; it is not a production launcher.

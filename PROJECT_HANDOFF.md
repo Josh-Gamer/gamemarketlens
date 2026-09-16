@@ -10,6 +10,40 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## R4 - Author-Assisted Owner-Scoped Data Export and Custody Manifest
+
+2026-09-16 UTC. Local implementation and bounded synthetic acceptance completed;
+Git material delivery/actual CI and deployment read-back are not yet recorded.
+Starting authority: `491643229ae815a9a9e30f7f257fd08f87996e38`, tree
+`f49c27a82c8346d80918426ce2634e96db543d75`, sole parent
+`d93910c32838c08bc8567520cebaa4aab680812c`. Native/direct/GitHub reads agreed;
+the assigned worktree was clean and local feature is `codex/r4-owner-data-export`.
+
+The [R4 export record](docs/r4_owner_data_export.md) owns usage, field allowlists,
+linkage/exclusions, reader admission, snapshot/limits, private custody and local
+failure evidence. Five production files implement the use case, fixed projection,
+PG adapter, Windows NTFS bundle publisher and author CLI. Two focused test files
+and one exclusive-PG verifier cover this feature. Public/backend documentation,
+architecture, this handoff and milestone history are the documentation scope.
+
+Ruff format/lint and affected strict mypy passed for eight Python files.
+Final focused regression: 108 passed (45 export and 63 adjacent report/owner cases).
+Final real synthetic PostgreSQL 18.6:
+nine groups passed, 22 connections/rollbacks/closes, zero exporter commits;
+fixture setup and synchronized writer did write synthetic data. Native NTFS
+publication/disk read-back/no-clobber/junction rejection passed, with injected
+failure paths identified separately. Affected strict mypy passed; complete
+backend/platform typing/CLI and actual classifier-selected frontend/extension
+acceptance belong to material CI. Initial static/preflight errors are preserved
+in the record, not counted as passes. No production DB/real export, source/model,
+Auth0, provider configuration, cloud-resource or manual-deploy action occurred.
+
+This closes only the author-assisted retained-owner GMI export tool and its
+bounded offline/synthetic acceptance. Real export acceptance, account deletion/
+closure, existing custody deadlines and remaining R4/R5/public-v1.0 duties remain.
+Research stays closed, no new account gets positive cost admission, and the
+30-second session failure/G17AG omitted regression remain unresolved.
+
 ## R4 - Retained Real-Report Backup and Isolated Recovery Acceptance
 
 2026-09-16 UTC. **Real three-stage recovery acceptance passed; verification

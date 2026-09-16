@@ -29,6 +29,20 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## R4 - Author-Assisted Owner-Scoped Data Export and Custody Manifest
+
+2026-09-16 UTC. From `491643229ae815a9a9e30f7f257fd08f87996e38`, the bounded
+[R4 owner-export implementation](../r4_owner_data_export.md) adds an author-local
+single-owner safe projection/original-artifact ZIP and explicit custody manifest.
+No public route, production export, account deletion, restore or full R4/v1.0
+acceptance is implied. Local Windows focused acceptance passed 45 tests; final
+exclusive synthetic PostgreSQL passed nine groups, with 22 rollback/close pairs
+and zero exporter commits. Synthetic setup/concurrent-writer DML is separate.
+Initial static/preflight errors remain excluded failed evidence. Material Git/CI
+and existing checksPass deployment facts are recorded separately in handoff after
+actual delivery. Existing true-data deadlines and all later lifecycle/Release
+obligations remain unchanged.
+
 ## R4 - Retained Real-Report Backup and Isolated Recovery Acceptance
 
 2026-09-16 UTC. **Bounded real-report recovery accepted and test resources

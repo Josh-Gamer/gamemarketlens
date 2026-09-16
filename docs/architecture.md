@@ -121,6 +121,13 @@ Session-gate display ownership moves to the existing CSS Module's `[hidden]`
 rule with the same hidden/inert attributes and subtree identity. The correction's
 own native acceptance and delivery are recorded separately.
 
+The [R4 author-assisted owner export](r4_owner_data_export.md) is a separate local
+CLI/use case and fixed PostgreSQL reader. One admitted REPEATABLE READ/READ ONLY
+snapshot produces a bounded safe projection and original report BYTEA; the
+connection is released before complete no-clobber NTFS ZIP publication. The
+custody manifest does not supply authentication, encryption, deletion or restore.
+No BFF factory, ordinary repository, public schema, route or frontend composes it.
+
 The four account states remain checking, anonymous, authenticated and unavailable.
 [R4 account UX](r4_account_ux_session_revalidation.md) derives initial-check,
 revalidating and hard-transition presentation without changing that authority.
