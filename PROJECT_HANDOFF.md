@@ -10,6 +10,156 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## R4 - Live Cross-Account Saved-Report Isolation Acceptance
+
+2026-09-16 UTC. **This bounded product-isolation and data-preservation acceptance
+PASSED.** The same retained Hades IGDB `113112`, IGDB-only generation-0 parent
+was tested against two existing author-controlled accounts with distinct server
+owners. This accepts this report's list/detail/artifact/unauthorized-delete
+isolation, retained anonymous rejection and the observed account-switch UI
+cleanup. It does not close all R4, v1.0, other owners/families or concurrency.
+An execution privacy-observation exception is retained below; the run is not
+represented as a clean privacy-logging pass.
+
+### Preserved first attempt and bounded continuation
+
+The first attempt's ordinary Sign in reused A. The server-owner comparison
+stopped at `owner_mismatch` before any B list, report negative or DELETE. This
+was an unestablished B identity, not a failed cross-owner product check. Its
+19/19 synthetic offline checker acceptance, anonymous detail/JSON/Markdown
+401s, A-to-anonymous private-UI clearing and subsequent A detail/raw-artifact
+preservation checks remain original evidence; none is relabelled or backfilled.
+The original safe receipt remains unchanged at SHA-256
+`15fdcb355db82a9e70f87caa0982b9edd20cc322b7321db273f91124dc2d5f2d`.
+
+The author separately authorized the project tenant's official OIDC logout.
+The exact HTTPS issuer was author-confirmed. Two top-level `/oidc/logout`
+navigations used no query parameters; the author confirmed both official pages
+and performed normal existing-account login. GMI Logout was also used before
+each provider logout. This ends this browser's project-tenant SSO; it does not
+prove all-device revocation or add product Switch account/full-SSO Logout.
+**UX follow-up:** application-session-only Logout makes ordinary account
+switching indirect. No authentication code or tenant/account settings changed.
+
+Previously released identity references were re-established from the current
+same-origin `/api/v1/session` response and `X-GMI-R3-Owner`, only in page memory.
+The original fixed report checker is unchanged, SHA-256
+`0f5caf81f7c5e259e72614b2f4b0d41f1c1650cd5cdffaf982b7c7afbc03276a`.
+A repository-external additive continuation entry verifies actual anonymous
+session state and carries forward the three accepted 401s without repeating
+them. Original B/read/DELETE/restore logic remains byte-identical. Its effective
+browser source SHA-256 is
+`f87c41d29d993c810a3539a3f70a3308704d3db592963159637e76238c236adf`.
+Three focused fake-fetch checks passed: missing baseline blocks, still-A blocks,
+and true-anonymous continuation preserves the original B/delete/A sequence.
+The original 19 tests and anonymous negatives were **NOT RERUN**. These private
+checks are separate from repository CI and were not accepted by an older CI run.
+
+### Actual live results
+
+A's new baseline completed at **02:08:46.228Z**. It bound A to the unique parent,
+validated its scope/lineage and artifact descriptions, and retained a canonical
+complete-detail comparison in memory. No pre-B raw artifact GET was repeated.
+B's session at **03:07:39.056Z** proved **B owner != A owner**. Final session at
+**03:12:15.427Z** proved **restored A owner == starting A owner**. No owner UUID,
+CSRF, session payload or report body is stored in these documents or receipts.
+
+| Case | Actual result |
+| --- | --- |
+| Retained anonymous detail, JSON, Markdown, each once | 401; `data=null`; one `authentication_required` error |
+| B list before, 03:07:39.483Z | 200; target absent; unrelated entries not opened or output |
+| B detail / JSON / Markdown, 03:07:39.900Z / 03:07:40.320Z / 03:07:40.724Z | Each 404; `data=null`; one `report_not_found` error |
+| B DELETE, 03:08:39.424Z | Exactly once; 200; `completed` / `delete` / requested known target ID |
+| B list after, 03:08:39.825Z | 200; target absent; complete canonical list unchanged |
+| Restored A detail, 03:12:14.216Z | 200; complete canonical detail unchanged, including scope, generation, lineage, saved/generated times and artifact descriptions |
+| Restored A raw JSON / Markdown, 03:12:14.607Z / 03:12:14.985Z | Each 200; original bytes and SHA verified in browser memory only |
+
+All checked envelopes had the required empty warnings and exact success/error
+shape, expected Content-Type and `Cache-Control: no-store`. Negative responses
+had no attachment or owner header and no report content/metadata. No 401/403/503
+was substituted for B's required object-level 404. DELETE used B's fresh own
+session/CSRF, visible page/session equality, same-origin JSON `{}`, and a local
+marker consumed before dispatch; there was no retry or redirect following.
+
+The DELETE 200 is the existing uniform completed/no-op HTTP contract, not proof
+that A's data was deleted or protected by itself. The unchanged B list and the
+new post-B A checks together establish no observed report mutation. JSON remains
+**48423 bytes**, SHA-256
+`3ffeaf0523ccc50a9c4c1b8373c777cc94ad21200eb64fa9b15c14cdc7cd9178`;
+Markdown remains **18147 bytes**, SHA-256
+`ee4c0cfdf7c3a415291d5aaa37beb6ad94ecfdd22da28731d061c70f031913fb`.
+These memory checks are new post-B preservation evidence, not R3 disk-download
+re-acceptance. Final continuation receipt SHA-256:
+`30dc00d975899011befb9c61b0a6b661a8eb4aed00b5df418bade9bdc2b2cb84`.
+
+### UI, counts, privacy and delivery limits
+
+The retained A report had all four nonempty Report/Evidence/Markdown/JSON panels.
+Original GMI Logout cleared its panels, target and private workspace/actions at
+**02:10:04.486Z**, settling signed-out at **02:10:17.561Z**. B displayed none of
+A's target content; B Logout cleared its private workspace at **03:09:31.273Z**,
+settling at **03:09:46.640Z**. After each auxiliary-tab login, bringing the retained
+page forward left it anonymous until original **Check session again** was used.
+A's report reopened normally with four nonempty panels at **03:13:26.571Z** and
+was retained. Automatic foreground-only restoration is not proven. No storage
+clearing, DOM alteration, internal invalidation call or artificial race was used;
+B's missing-report UI was not separately rendered by the API checker.
+
+The first attempt had 14 checker requests; continuation had 19; **cumulative 33**.
+Continuation: session GETs 8, A list 1/detail 2, B lists 2, B negative GETs 3,
+B DELETE 1, final A raw artifacts 2; new anonymous negatives 0. Ordinary A UI
+list/detail openings were additionally 2/2 in continuation. New GMI Logout 2,
+Auth0 logout navigations/author confirmations 2/2, Sign in flows 2 and Check
+session again 2. Including the first attempt: GMI Logout 3, Sign in flows 3
+(including mistaken A), Check session again 3. Ordinary protocol redirects,
+session maintenance and static/UI traffic were not fully instrumented; no
+all-traffic exact-count claim is made.
+
+**New research/source/model calls, generation, successful report deletion,
+download files, direct DB operations, account creation/registration/email and
+configuration changes: 0.** No report/cost data change was observed. Normal
+identity/session maintenance and a no-op transaction may write; this is not a
+claim of completely zero database writes. No child or downloaded file was read
+or changed. Render's specified service showed the same Live deployment
+`dep-daknanvqj5pc73d5k0b0`, material
+`6e8fa2d3d7cd55f39950dbc32810ebb5028a40cf`, SDK `2.54.0` and its `closed` startup
+receipt at **03:14:28.303Z**. No deploy/build/restart/configuration action occurred.
+Global-disabled/owner-ineligible and prior balances remain earlier evidence;
+there was no fresh SQL/policy/balance audit.
+
+One official logout DOM snapshot inadvertently included an account email in
+tool output. Its value is excluded from Git and private receipts; subsequent
+identity-page observations used allowlisted states only. Cookie/storage, tokens,
+CSRF and owner values were not exported. The checker was removed and private
+comparison/byte references released, without a physical secure-erase claim.
+Only the task's auxiliary tab was closed; A's report page remains open.
+
+Starting native/direct/GitHub authority matched main
+`e753d88566a615fa86ec9cee8f5eac966a709391`, tree
+`3c3edcedc5654b53fc10994e0f44cc086c9acc81`, sole parent
+`4925d3948eb888e533ae2b170d1fd9bc6c85dfb8`, with clean owned worktree. This one
+compact two-file docs-only delivery uses local
+`codex/r4-live-cross-account-acceptance`, native direct fast-forward and main-only
+push. Existing lightweight scope/final CI owns the repository gate, separately
+from private focused checks. Product/backend/frontend/SDK/CLI/task-PG suites are
+**NOT RERUN - unchanged product, docs-only scope**. Required docs were reviewed;
+only these two status files need new execution evidence. No PR, remote feature,
+product/dependency/workflow/classifier change or recursive self-SHA commit.
+
+Custody remains parent **2026-09-22T16:29:28.551199Z**, all JSON
+**2026-09-22T16:32:25.113694Z**, all Markdown **2026-09-22T16:33:15.021781Z**;
+R2 branch `br-empty-cloud-ardwji9z` until **2026-09-22T00:13:59.317150Z**. No
+extension, cleanup or reminder was created. Original R3 pre-download baseline
+remains **NOT PASSED**; its independent new supplement remains **PASSED**.
+Regeneration-owner denial is untested: a closed-entry 503 cannot prove it.
+Report backup/isolated recovery/data handling and other included families/hosted
+bridge remain later R4 decisions; public registration/verification/recovery mail
+remain R5; R6-R8 candidate/Release/maintenance, A-I, applicable G17AH/DA and old
+failures remain open. G17AG amended-byte full regression remains
+**OMITTED BY USER - NOT PASSED**.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
 ## R3 saved-report download evidence correction and bounded re-acceptance
 
 2026-09-15 UTC (2026-09-16 Beijing). **New supplemental download chain PASSED.**

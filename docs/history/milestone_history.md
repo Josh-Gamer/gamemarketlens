@@ -29,6 +29,96 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## R4 - Live Cross-Account Saved-Report Isolation Acceptance
+
+2026-09-16 UTC. **Bounded product isolation and post-operation preservation
+PASSED** for the retained Hades IGDB `113112`, IGDB-only generation-0 parent:
+A-owned report versus a distinct existing author-controlled B, retained
+anonymous denial, and the two observed application-session logout cleanups.
+[Full results, counts, privacy exception and custody](../../PROJECT_HANDOFF.md#r4---live-cross-account-saved-report-isolation-acceptance).
+This does not close R4, v1.0, all owners/families, races or public registration.
+
+The first ordinary Sign in reused A; owner comparison stopped before any B
+negative or DELETE. That remains an identity-selection stop, not an owner-
+isolation failure. Original checker **19/19 offline tests**, three anonymous
+401/`authentication_required` envelopes, A-to-anonymous UI clearing and its A
+postcheck remain preserved. Original checker SHA-256
+`0f5caf81f7c5e259e72614b2f4b0d41f1c1650cd5cdffaf982b7c7afbc03276a` and original
+receipt SHA-256 `15fdcb355db82a9e70f87caa0982b9edd20cc322b7321db273f91124dc2d5f2d`
+are unchanged. Neither the 19 tests nor anonymous negatives were rerun.
+An additive private continuation entry, effective SHA-256
+`f87c41d29d993c810a3539a3f70a3308704d3db592963159637e76238c236adf`, passed three
+focused fake-fetch checks; original B/delete/restore logic stayed byte-identical.
+This private acceptance is separate from documentation CI.
+
+The author's supplemental authority allowed two no-parameter, top-level official
+OIDC logout navigations at the author-confirmed project issuer. The author
+confirmed both pages and logged into existing B, then original A. Each also
+used original GMI Logout first. Product Logout still ends only the application
+session; indirect account switching is a UX follow-up, not a new Switch account
+or full-SSO-logout capability. No account, tenant, authentication or product code
+was changed.
+
+Same-origin session results and the existing owner response header established
+**B != starting A**, then **restored A == starting A**, only in private memory.
+B list before/after returned 200, excluded the target and remained canonically
+identical. B detail/JSON/Markdown each returned exactly 404, `data=null`, empty
+warnings and one `report_not_found` error, JSON/no-store without private
+attachment/owner metadata. The sole B DELETE at **03:08:39.424Z**, with fresh B
+session/CSRF and a consumed-before-send marker, returned the existing 200
+`completed`/`delete`/known-ID envelope. That reply alone was not treated as
+preservation proof; there was no retry or A DELETE.
+
+After A restoration, the full parent detail was unchanged at **03:12:14.216Z**,
+including scope/generation/lineage/times/artifact descriptions. Post-B raw JSON
+and Markdown each returned 200 once in page memory, still 48423 and 18147 bytes,
+with their original SHA-256 values recorded in the handoff. No download or R3
+disk re-acceptance occurred. Final continuation safe receipt SHA-256:
+`30dc00d975899011befb9c61b0a6b661a8eb4aed00b5df418bade9bdc2b2cb84`.
+A's retained page reopened normally at **03:13:26.571Z** and remains available.
+Both GMI logouts cleared private UI. After auxiliary-tab login, the retained
+page needed original Check session again; automatic foreground-only recovery
+and a separately rendered B missing-report page are not claimed. No forced
+storage/DOM/internal cleanup or artificial race was used.
+
+Checker requests: prior 14 + continuation 19 = **33 cumulative**. Continuation
+had session 8, A list/detail 1/2, B lists 2, B negative GETs 3, B DELETE 1 and
+final A raw artifacts 2. Ordinary A UI list/detail opens were separately 2/2.
+Cumulative GMI Logout/Sign in/Check session again were 3/3/3, including the
+mistaken-A sign-in; new official provider logout/author confirmations were 2/2.
+Ordinary protocol/session/static traffic lacks a full exact-count observation.
+New source/model/research/generation/successful deletion/download/direct-DB/
+account creation/registration/email/configuration operations were 0. Ordinary
+session maintenance and no-op transaction activity may write; no complete
+zero-DB-write or fresh balance audit is claimed.
+
+Specified Render service still showed Live `dep-daknanvqj5pc73d5k0b0`, material
+`6e8fa2d3d7cd55f39950dbc32810ebb5028a40cf`, SDK `2.54.0` and its closed startup
+receipt. Existing disabled/ineligible/balance facts remain earlier evidence.
+One official logout DOM snapshot inadvertently included an account email in
+tool output; its value is excluded from Git/receipts, and later observations
+were allowlisted. This is a retained execution-privacy exception, not a clean
+privacy-logging pass. No Cookie/storage/session secret or owner value was
+exported; private helper references were released without secure-erase claims.
+
+Starting main/tree/parent were `e753d88566a615fa86ec9cee8f5eac966a709391` /
+`3c3edcedc5654b53fc10994e0f44cc086c9acc81` /
+`4925d3948eb888e533ae2b170d1fd9bc6c85dfb8`, native/direct/GitHub aligned and clean.
+One two-file docs-only commit uses local `codex/r4-live-cross-account-acceptance`,
+native direct fast-forward, main-only push and existing lightweight scope/final
+CI. Product suites were **NOT RERUN**; no product/workflow/classifier, PR, remote
+feature, deployment or recursive status commit. Required docs were reviewed;
+only the status owners need this evidence.
+
+All parent/artifact/R2 custody deadlines remain unchanged as listed in the
+handoff. Original R3 pre-download baseline **NOT PASSED**, new supplement
+**PASSED**, G17AG amended-byte full regression **OMITTED BY USER - NOT PASSED**
+and remaining A-I/G17AH/DA obligations are preserved. Regeneration-owner denial,
+backup/isolated recovery/data handling, other families/hosted bridge and later
+R4 decisions remain open; R5 mail/public registration and R6-R8 remain separate.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
 ## R3 saved-report download evidence correction and bounded re-acceptance
 
 2026-09-15 UTC (2026-09-16 Beijing). **New supplemental download chain PASSED**
