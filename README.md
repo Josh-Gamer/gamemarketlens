@@ -113,9 +113,11 @@ evidence, then reopen, download, delete or regenerate the exact saved scope.
   disables one normal account, revokes retained sessions and closes new owner cost
   admission while preserving reports and financial state. Explicit read-only
   inspection handles commit uncertainty. It has no Web administration entry and
-  does not delete data, end Auth0 SSO or erase downloads. Production migration and
-  real operation require separate approval; the deployed code remains compatible
-  with `g18m0014`. See [contract and CLI](docs/phase_6g_r4_account_disablement.md).
+  does not delete data, end Auth0 SSO or erase downloads. Production now uses
+  `r4ad0015`; the bounded [migration and data-preservation record](docs/phase_6g_r4_production_migration.md)
+  separates database acceptance from hosted startup evidence. Real account
+  operations still require separate approval and acceptance. The code retains
+  exact `g18m0014` compatibility. See [contract and CLI](docs/phase_6g_r4_account_disablement.md).
 - **Later public/commercial work:** Model H public registration, custom mail,
   full lifecycle/operator automation, advanced recovery/HA and commercial gates
   require fresh scope and acceptance. OpenCritic, IsThereAnyDeal and Gamalytic

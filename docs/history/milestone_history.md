@@ -29,6 +29,44 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G — R4: Account-Disablement Production Migration and Application Re-admission
+
+2026-09-17 (September 16 UTC). **Production database COMMITTED_VERIFIED;
+same-material hosted startup confirmed. Git delivery is not yet recorded.**
+Starting pushed main `8732ac13eb1816f8714eedc2930180182b0002f3`; unchanged running
+material `ad940140f86cbcd85ae577534962f05e02ce8ab3`. The
+[execution record](../phase_6g_r4_production_migration.md) owns exact resources,
+complete fingerprints, data scope, safe failures and custody deadlines.
+
+One explicit outer transaction upgraded production `g18m0014` to `r4ad0015`:
+one upgrade, one acknowledged commit, zero migration rollbacks, 22.704 seconds.
+Independent committed checks confirmed 11 cost policies, the complete expected
+cost/disablement fingerprints and zero disablement operations. Three independent
+actual Web logins passed admission; operator admission and exact capabilities
+passed without business-function calls. Stable reports/artifacts (2 each),
+users/identities (2 each), sessions (8) and all three cost-table digests matched;
+artifact bytes/hash were checked server-side. Dynamic projection limits remain.
+Research stayed closed, spent 2954580 usd_nano, held/active zero.
+
+One current data+schema custody branch `br-old-paper-ar7pfas0` was created from
+`br-square-heart-armkku0s`; its sole automatic compute `ep-old-wave-arq6bb0n` was
+deleted after ownership confirmation. The branch remains without compute until
+the author-owned deadline `2026-09-22T16:29:28.551199Z`; no TTL or cleanup was set.
+One Render Restart service retained material ad940140f86cbcd85ae577534962f05e02ce8ab3
+and Live deployment `dep-dalebkvqj5pc73dre5g0`. New boot
+`48d0409b3d44489892d7250a5f933521`, `2026-09-16T21:08:58.083758Z`, recorded closed /
+SDK 2.54.0 then application startup complete. The separately approved single
+public-root GET returned HTTP 503 before startup; no HTTP 200 acceptance.
+
+The private wrapper passed 38 focused tests and fresh synthetic PG checks;
+two task-owned containers were removed, safe private scripts/receipts retained.
+Original PG/race/catalog/NTFS/recovery/full-suite/Auth0 gates were NOT RERUN.
+Production DDL/version update, retained copy, compute create/delete, source wake,
+restart and public GET are actual effects. No real disable/revoke/export/delete,
+Auth0, source/model or cost business function ran. R4 business acceptance and
+R5-R8, warnings, old/new custody duties and G17AG omission remain open. Product
+source, migration, CI/deploy filters and existing tag/Release remain unchanged.
+
 ## Phase 6G — R4: Account-Disablement Catalog Fingerprint Completeness Correction
 
 2026-09-17 (September 16 UTC). **Delivered and accepted within the bounded

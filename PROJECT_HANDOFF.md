@@ -10,6 +10,71 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G — R4: Account-Disablement Production Migration and Application Re-admission
+
+2026-09-17 (September 16 UTC). **Production database COMMITTED_VERIFIED;
+same-material hosted startup confirmed. Git delivery is not yet recorded.**
+Starting pushed main `8732ac13eb1816f8714eedc2930180182b0002f3`, tree
+`094dc1d8ab8cb769add4e54f21e08a7b30a530b8`, sole parent/deployed material
+`ad940140f86cbcd85ae577534962f05e02ce8ab3`, material tree
+`0187aac942f9a17f763a9ea275c1c43723bae900`. The local delivery branch is
+`codex/phase-6g-r4-production-migration`; only this handoff, history, root README
+and the [execution record](docs/phase_6g_r4_production_migration.md) change.
+All are in existing docs exclusions, so no heavy product rerun or automatic
+deployment is selected. Product/migration/CI/Render configuration is unchanged.
+
+Actual Neon Free project `spring-water-72485860`, source `br-square-heart-armkku0s`,
+endpoint `ep-restless-night-arv3aoeu`, database `gmi_portfolio`, PG 18.6 (2078fcb).
+One caller-owned transaction applied exactly g18m0014 -> r4ad0015: upgrade **1**,
+commit **1**, acknowledged at `2026-09-16T21:00:21.677269Z`, migration rollback **0**,
+closed after 22.704s. Independent final checks passed at `21:01:58.728173Z`:
+complete cost policies **11**, cost hash
+`9ceca0d41d3f71befea4a4d3ac55244d751cee14761c2cfe2beab7355a0c447d`,
+disablement hash `ae2a025f808546bfdf88a4c0151e9288177300688b1d89886a9849b435076bc8`,
+new operation rows **0**. Three independent Web logins and operator read-only
+admission passed; Web/PUBLIC function denial and unchanged account DML held.
+
+Eight stable summaries retained 2 reports, 2 original-byte artifacts, 2 users,
+2 identity bindings, 8 sessions and cost rows 1/1/2. Global false, spent **2954580**,
+held/active **0**; owner/operation state and no new revocation preserved.
+Selected dynamic counts/boundaries were unchanged, not a claim of all dynamic
+columns equal. No report body, credentials, session-token/hash, PKCE or key
+material was output or committed. The input process and page were closed.
+
+New current-data/schema custody branch **br-old-paper-ar7pfas0**, explicitly from
+the source, was created `2026-09-16T20:57:11Z` at console second precision.
+Its single automatic compute **ep-old-wave-arq6bb0n** was deleted and no compute
+remains. Never connected to the copy. Author custody ends
+**2026-09-22T16:29:28.551199Z** (Beijing September 23 00:29:28.551199); no TTL,
+reminder, future deletion or extension of old custody was created.
+
+One Render Restart service on **srv-daj0dkm7bikc73aac6g0** recorded a new restart
+event at 21:03 UTC (minute precision), retaining Live deployment
+**dep-dalebkvqj5pc73dre5g0** and exact **ad940140f86cbcd85ae577534962f05e02ce8ab3**.
+New boot **48d0409b3d44489892d7250a5f933521**, startup
+**2026-09-16T21:08:58.083758Z**, confirmed **closed**, policy/ends_at null,
+SDK **2.54.0**, then Application startup complete. No separate restart/deployment
+ID was exposed. The user separately approved one cookieless public-root GET;
+it returned **503** before startup and was not repeated. HTTP 200/browser/Auth0
+acceptance is not claimed. No second restart, config change or manual deployment.
+
+Private wrapper **38 tests**, bounded synthetic PG entry/catalog/permission checks
+and Ruff F passed; two new synthetic containers were removed. Original form-origin,
+read-only 42501, fixture/search-path/permission-check defects and the rejected
+unapproved wake-up request are preserved in the record, not relabeled passes.
+All successful wrapper reads (13), six shipped admissions, and the earlier
+failed read were released; these are separate from the real DDL/version commit.
+Supported host Git transport required no proxy override or persistent change.
+
+Closed scope is only this production schema, real principal/data checks and same
+material startup. Real disable/inspect/cost business functions, account changes,
+export/deletion, Auth0 and source/model calls remain **zero**. All remaining R4–R8,
+September 22 custody/disposal, target_market/platforms warnings and temporary
+Starlette/AnyIO filter duties remain open. Original 12/12 PG, 5/5 catalog/24 negatives,
+NTFS/full suites and older recovery evidence were **NOT RERUN**. G17AH remains
+sole 34-row authority and G17AG OMITTED BY USER — NOT PASSED. See the execution
+record for exact remaining routes, custody deadlines, failures and limits.
+
 ## Phase 6G — R4: Account-Disablement Catalog Fingerprint Completeness Correction
 
 2026-09-17 (September 16 UTC). **Delivered and accepted within this bounded
