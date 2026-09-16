@@ -12,8 +12,20 @@ repository files at that SHA as the source of truth.
 
 ## Phase 6G — R4: Account-Disablement Production Migration and Application Re-admission
 
-2026-09-17 (September 16 UTC). **Production database COMMITTED_VERIFIED;
-same-material hosted startup confirmed. Git delivery is not yet recorded.**
+2026-09-17 (September 16 UTC). **Delivered and accepted within this bounded
+production-migration scope: COMMITTED_VERIFIED and same-material startup.**
+Execution-record material `80490510553abae99a4fcfb74b9f25ace2f5e2c8`, tree
+`1c715191e682d224d69cc738d3e9cf8259d6a0de`, sole parent
+`8732ac13eb1816f8714eedc2930180182b0002f3`, was fast-forwarded and pushed to main.
+Native fresh fetch/FETCH_HEAD/local main/origin/main/direct remote and GitHub
+SHA/tree/parent matched, worktrees clean, ahead/behind 0/0.
+[Material CI 35151920141](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35151920141),
+job 104982055913, succeeded at that exact SHA: docs / frontend none / extension
+false; checkout, scope and final required-step gate passed. All 19 backend,
+frontend and extension steps were actually skipped, not new product acceptance.
+This compact two-document status correction's own SHA and docs CI are resolved
+at final read-back without a recursive status commit. No PR, remote feature push,
+amend, force, tag or Release; unchanged docs filters exclude automatic deployment.
 Starting pushed main `8732ac13eb1816f8714eedc2930180182b0002f3`, tree
 `094dc1d8ab8cb769add4e54f21e08a7b30a530b8`, sole parent/deployed material
 `ad940140f86cbcd85ae577534962f05e02ce8ab3`, material tree

@@ -31,8 +31,18 @@ This file is historical, not current runtime authority.
 
 ## Phase 6G — R4: Account-Disablement Production Migration and Application Re-admission
 
-2026-09-17 (September 16 UTC). **Production database COMMITTED_VERIFIED;
-same-material hosted startup confirmed. Git delivery is not yet recorded.**
+2026-09-17 (September 16 UTC). **Delivered and accepted within the bounded
+production-migration scope.** Record material
+`80490510553abae99a4fcfb74b9f25ace2f5e2c8`, tree
+`1c715191e682d224d69cc738d3e9cf8259d6a0de`, sole parent
+`8732ac13eb1816f8714eedc2930180182b0002f3`, shipped through local
+`codex/phase-6g-r4-production-migration`, native fast-forward and main-only push.
+Native/direct/GitHub SHA/tree/parent agreed, clean worktrees and ahead/behind 0/0.
+[CI 35151920141](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35151920141),
+job 104982055913: success at exact material, docs / frontend none / extension false;
+checkout/scope/final gate passed, all 19 business/extension steps actually skipped.
+The compact status correction's SHA/CI is resolved at final read-back; no recursive
+status commit, PR, remote feature push, tag or Release. Deployed code is unchanged.
 Starting pushed main `8732ac13eb1816f8714eedc2930180182b0002f3`; unchanged running
 material `ad940140f86cbcd85ae577534962f05e02ce8ab3`. The
 [execution record](../phase_6g_r4_production_migration.md) owns exact resources,
