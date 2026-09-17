@@ -49,9 +49,39 @@ matched independent arrivals 20/20 and 4/4; browser legs made no Store GET.
 Five owned PG containers/volumes were removed after label checks; synthetic
 evidence remains external. No API byte test is native Save As acceptance.
 
-Material delivery, complete applicable CI and existing automatic closed deployment
-read-back are pending at this implementation record. Required failures block
-delivery; the later compact status correction records only actual outcomes.
+Material `b49e7176e47353dd866dba7b2ebedb643af54b6f`, tree
+`8319f53fb1e70bca33af202d00d709cdd985d180`, sole parent
+`afc9691d6c93127b98d37f8137d43f308f4426fe`, was fast-forwarded from local
+`codex/phase-6g-r4-steam-store-enablement` and pushed main-only. Fresh native
+FETCH_HEAD/main/origin/main/direct remote and GitHub SHA/tree/parent agreed;
+both worktrees were clean, ahead/behind 0/0. No PR or remote feature push.
+
+Actual [material CI 35249533974](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35249533974),
+attempt 1 / job 105298151942, succeeded with **business / frontend all /
+extension true**. Ruff format/lint passed (472 files); Linux/Win32 mypy each
+passed 422 files; backend **7714 passed, 2 skipped in 262.05s**; seven CLI paths /
+eight outputs passed, mock/fixture only, zero provider calls and active network
+guard. Frontend typecheck, **66 files / 1106 passed in 1173.94s**, protected build
+and production bundle loader passed. Extension typecheck, **13 files / 104 passed**
+and production build passed. The final required-step gate succeeded. No CI retry,
+assertion reduction or timeout change. Existing >500kB bundle and two moderate npm
+findings remain; absence of alias warnings does not close their root cause.
+
+Existing checksPass Auto-Deploy
+[dep-dam23dss728c738vdrpg](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-dam23dss728c738vdrpg)
+succeeded / **Live** on this exact material (1m50s).
+New startup **2026-09-17T17:23:46.694474Z**, boot
+`e5555c883ab04433930115609caf7713`, sequence 1, reported **closed**, null
+policy/end and SDK **2.54.0**. This verifies deployment/startup, not current
+production schema, A/B, ledger or live research. Automatic deployment is a real
+production effect. No manual deploy/restart, product probe or configuration write.
+The task-owned Chrome dashboard tab was closed after read-back.
+
+This compact correction changes only handoff/history; its own SHA and docs CI
+are resolved at final read-back, not recursively self-recorded. Initial sandbox
+Git permission/HTTPS attempts and a Chrome helper-start failure are excluded
+environment incidents; authorized native execution and one browser-session reset
+succeeded. No proxy/Git/Windows/DNS/Environment persistence or transport switch.
 Real Store quality/access, hosted Send, bilingual Reviews, all seven workstreams
 and September 22 UTC / September 22-23 Beijing custody remain open.
 
