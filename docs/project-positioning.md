@@ -21,6 +21,12 @@ R3 slice adds one existing author's fixed-window Hades/en and IGDB-only path,
 with persistent USD 5 global/owner controls on the same spend and explicit
 activation followed by closing. See [current execution status](../PROJECT_HANDOFF.md);
 implementation and synthetic checks alone do not establish live acceptance.
+R4 separately adds finite IGDB/Wikidata/combined metadata profiles and two-game
+synthetic PG evidence, while production remains closed. The
+[seven-family source matrix](v1_source_support_matrix.md) distinguishes each
+implemented path from hosted/live acceptance and keeps Store, bilingual Reviews
+and hosted browser bridge work in the roadmap. Only the bounded Hades IGDB loop
+has complete real research acceptance; this is not public v1.0 readiness.
 [G18J cloud acceptance](phase_6g_g18j_cloud_acceptance.md) records the real
 Render URL, two verified accounts with distinct PG owners/sessions, bounded
 session rotation/logout/isolation and persistence through a deliberate restart.

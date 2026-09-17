@@ -70,8 +70,9 @@ with owned PG/auth/research resources.
 [G18J cloud acceptance](phase_6g_g18j_cloud_acceptance.md) records the real
 [Render application](https://gmi-portfolio.onrender.com), two verified accounts
 with distinct PG owners/sessions, session lifecycle/isolation and a deliberate
-restart. Both accepted accounts now use Sign in to return to the application;
-signing into the Auth0 management console does not sign into GMI.
+restart. That two-account acceptance is historical: B was subsequently disabled
+and A's accepted working context was preserved; see current handoff for custody.
+Eligible accounts use Sign in; the Auth0 management console does not sign into GMI.
 The historical [controlled activation path](phase_6g_g18j_2_controlled_activation.md)
 used Sign up for the first binding of an approved pre-created, verified account.
 [R4 account UX](r4_account_ux_session_revalidation.md) preserves that service
@@ -94,8 +95,11 @@ the finite activation and closing steps, and
 [current acceptance](../PROJECT_HANDOFF.md) for actual execution results.
 Verified main pushes use Render's existing checksPass automatic deployment.
 Code delivery alone opens no research and does not prove a live report passed.
-The other families and user-controlled Steam age-check continuation remain
-local demonstration scope; this walkthrough is not hosted-extension acceptance.
+R4's separate finite metadata profiles add synthetic PG acceptance for two games
+across IGDB, Wikidata and combined, with stored bytes and same-scope continuation.
+Production remains closed and no new live metadata acceptance is claimed. The
+[seven-family matrix](v1_source_support_matrix.md) retains Steam Store, bilingual
+Reviews and hosted browser-bridge work; this walkthrough is not their acceptance.
 
 The following historical Custom/Project/demo instructions and screenshots are
 **legacy engineering evidence**, not the current default page or hosted launch

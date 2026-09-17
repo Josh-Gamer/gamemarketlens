@@ -10,6 +10,35 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G — R4: Existing-Source Support Matrix and Controlled Wikidata / IGDB+Wikidata Enablement
+
+2026-09-17 UTC. Bounded implementation and local acceptance complete; material
+commit/push, actual full backend CI and existing automatic deployment read-back
+are not yet recorded in this material snapshot. The post-push status correction
+will replace this paragraph with observed delivery facts.
+
+The [seven-family matrix](docs/v1_source_support_matrix.md) is the source-status
+entrance. [Execution record](docs/phase_6g_r4_metadata_source_enablement.md)
+owns strict independent metadata profiles, complete selection permits, five-root
+continuation and exact durable cost/publication boundaries. Existing IGDB,
+Wikidata and combined pipelines were exercised for two non-Hades synthetic games.
+Local focused suite: 372 passed; corrected actual Steam-path unit check: 34
+passed (overlap, not additive). Affected mypy passed for 11 files. Final exclusive
+task PG18.6 at r4ad0015 passed twelve named gates with both complete catalog
+hashes unchanged, 15 reports, 30 stored-byte downloads, four regenerations and
+unknown occupancy preserved through closed restart. Early fixture failures are
+retained, excluded from passing evidence. Task-created containers/volumes were
+removed after label checks; evidence remains outside Git.
+
+Production stays closed. No real source/model call, production credential/DB
+access, A/B operation, model change, environment mutation, migration or manual
+deploy occurred. Main business delivery may trigger the existing automatic
+deployment. Only the bounded Hades IGDB complete loop has live acceptance.
+Four Steam paths remain substantive roadmap work; R5–R8, G17AG omission,
+G17AH/DA duties, existing warnings and v0.9 are unchanged. Original data/backup/
+download deadlines and B disablement operation are preserved in the execution
+record; actual retained objects were not inspected and no TTL job was created.
+
 ## Phase 6G — R4: Real Single-Account Disablement, Session Invalidation and Other-Account Preservation Acceptance
 
 2026-09-17 UTC. **Bounded live business acceptance passed.** A's final valid

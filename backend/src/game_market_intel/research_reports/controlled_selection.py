@@ -1,0 +1,64 @@
+"""Project an existing validated selection into a server-owned execution binding."""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
+
+if TYPE_CHECKING:
+    from game_market_intel.research_reports.controlled_research import (
+        ControlledResearchConfiguration,
+    )
+
+
+def controlled_selection(
+    config: ControlledResearchConfiguration, family: str, request: object
+) -> tuple[int, str]:
+    # Local imports keep domain configuration independent of service construction.
+    from game_market_intel.services.selected_igdb_research_report import (
+        SelectedIgdbResearchReportRequest,
+    )
+    from game_market_intel.services.selected_igdb_wikidata_research_report import (
+        SelectedIgdbWikidataResearchReportRequest,
+    )
+    from game_market_intel.services.selected_wikidata_research_report import (
+        SelectedWikidataResearchReportRequest,
+    )
+
+    legacy = config.mode == "igdb_only"
+    if not legacy and (
+        config.mode != "metadata_selected" or family not in config.families
+    ):
+        raise ResearchCostUnavailable()
+    if family == "igdb" and type(request) is SelectedIgdbResearchReportRequest:
+        if request.igdb_id != config.igdb_id or request.selected_title != (
+            "Hades" if legacy else config.igdb_title
+        ):
+            raise ResearchCostUnavailable()
+        return request.research_object_revision, request.model_dump_json()
+    if legacy:
+        raise ResearchCostUnavailable()
+    if family == "wikidata" and type(request) is SelectedWikidataResearchReportRequest:
+        if (
+            request.wikidata_qid != config.wikidata_qid
+            or request.selected_title != config.wikidata_title
+            or request.requested_language != config.language
+        ):
+            raise ResearchCostUnavailable()
+        return request.selection_revision, request.model_dump_json()
+    if (
+        family == "combined"
+        and type(request) is SelectedIgdbWikidataResearchReportRequest
+    ):
+        if (
+            request.igdb_member.provider_record_id != config.igdb_id
+            or request.igdb_member.selected_record_title != config.igdb_title
+            or request.wikidata_member.provider_record_id != config.wikidata_qid
+            or request.wikidata_member.selected_record_title != config.wikidata_title
+            or request.selected_title not in (config.igdb_title, config.wikidata_title)
+            or request.requested_language != config.language
+        ):
+            raise ResearchCostUnavailable()
+        return request.selection_revision, request.model_dump_json()
+    raise ResearchCostUnavailable()

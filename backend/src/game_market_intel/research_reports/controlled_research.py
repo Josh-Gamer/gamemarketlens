@@ -43,7 +43,9 @@ def r3_cost_policy(*, synthetic: bool = False) -> ResearchCostPolicy:
 
 @dataclass(frozen=True, slots=True, repr=False)
 class ControlledResearchConfiguration:
-    mode: Literal["closed", "search_only", "igdb_only"] = "closed"
+    mode: Literal[
+        "closed", "search_only", "igdb_only", "metadata_search", "metadata_selected"
+    ] = "closed"
     owner: UUID | None = None
     starts_at: datetime | None = None
     ends_at: datetime | None = None
@@ -51,16 +53,34 @@ class ControlledResearchConfiguration:
     query: str | None = None
     language: str | None = None
     igdb_id: int | None = None
+    families: tuple[str, ...] = ()
+    igdb_title: str | None = None
+    wikidata_qid: str | None = None
+    wikidata_title: str | None = None
 
     def __post_init__(self) -> None:
         if type(self.mode) is not str or self.mode not in {
             "closed",
             "search_only",
             "igdb_only",
+            "metadata_search",
+            "metadata_selected",
         }:
             raise ResearchCostUnavailable()
         if self.mode == "closed":
             return
+        if self.mode in {"metadata_search", "metadata_selected"}:
+            from game_market_intel.research_reports.metadata_configuration import (
+                validate_metadata_configuration,
+            )
+
+            validate_metadata_configuration(self)
+            return
+        if self.families or any(
+            value is not None
+            for value in (self.igdb_title, self.wikidata_qid, self.wikidata_title)
+        ):
+            raise ResearchCostUnavailable()
         if (
             type(self.owner) is not UUID
             or self.owner.int == 0
@@ -87,7 +107,12 @@ class ControlledResearchExecution:
 
     authority: object
     owner: UUID
-    igdb_id: int
+    igdb_id: int | None
+    wikidata_qid: str | None
+    language: str
+    family: str
+    selection_json: str
+    configuration: ControlledResearchConfiguration
     revision: int
     starts_at: datetime
     ends_at: datetime
@@ -106,11 +131,12 @@ class ControlledResearchAdmission:
         if type(config) is not ControlledResearchConfiguration or not callable(clock):
             raise ResearchCostUnavailable()
         self.config, self._clock = config, clock
+        self._configuration = config
         self._authority = object()
         self._lock = Lock()
         # A confirmed response receipt, not a persistent operation-count quota.
         # A restart loses this receipt and cannot reconstruct a consumed intent.
-        self._parent: tuple[UUID, UUID, str, str] | None = None
+        self._parents: list[tuple[UUID, UUID, str, str]] = []
 
     def __repr__(self) -> str:
         return "ControlledResearchAdmission()"
@@ -120,8 +146,9 @@ class ControlledResearchAdmission:
         try:
             now = self._clock()
             if (
-                config.mode == "closed"
-                or (paid and config.mode != "igdb_only")
+                config is not self._configuration
+                or config.mode == "closed"
+                or (paid and config.mode not in {"igdb_only", "metadata_selected"})
                 or type(owner) is not UUID
                 or owner != config.owner
                 or type(now) is not datetime
@@ -142,27 +169,48 @@ class ControlledResearchAdmission:
         filters: tuple[str | None, ...],
     ) -> None:
         self.check_window(owner)
-        if query != "Hades" or language != "en" or filters != (None, None, None):
+        if (
+            query != self.config.query
+            or language != self.config.language
+            or filters != (None, None, None)
+        ):
             raise ResearchCostUnavailable()
 
     def igdb(
         self, owner: UUID, igdb_id: int, title: str, revision: int
     ) -> ControlledResearchExecution:
+        from game_market_intel.services.selected_igdb_research_report import (
+            SelectedIgdbResearchReportRequest,
+        )
+
+        try:
+            request = SelectedIgdbResearchReportRequest(
+                igdb_id=igdb_id, selected_title=title, research_object_revision=revision
+            )
+            return self.select(owner, "igdb", request)
+        except ValueError:
+            raise ResearchCostUnavailable() from None
+
+    def select(
+        self, owner: UUID, family: str, request: object
+    ) -> ControlledResearchExecution:
+        from game_market_intel.research_reports.controlled_selection import (
+            controlled_selection,
+        )
+
         self.check_window(owner, paid=True)
         config = self.config
-        if (
-            type(igdb_id) is not int
-            or igdb_id != config.igdb_id
-            or title != "Hades"
-            or type(revision) is not int
-            or revision <= 0
-        ):
-            raise ResearchCostUnavailable()
+        revision, selection = controlled_selection(config, family, request)
         execution = object.__new__(ControlledResearchExecution)
         for key, value in (
             ("authority", self._authority),
+            ("configuration", config),
             ("owner", owner),
-            ("igdb_id", igdb_id),
+            ("family", family),
+            ("selection_json", selection),
+            ("igdb_id", config.igdb_id if family in {"igdb", "combined"} else None),
+            ("wikidata_qid", config.wikidata_qid if family != "igdb" else None),
+            ("language", config.language),
             ("revision", revision),
             ("starts_at", config.starts_at),
             ("ends_at", config.ends_at),
@@ -183,11 +231,46 @@ class ControlledResearchAdmission:
             type(execution) is not ControlledResearchExecution
             or execution.authority is not self._authority
             or execution.owner != owner
-            or execution.igdb_id != config.igdb_id
+            or execution.configuration is not config
+            or execution.language != config.language
+            or execution.family
+            not in (("igdb",) if config.mode == "igdb_only" else config.families)
+            or execution.igdb_id
+            != (config.igdb_id if execution.family in {"igdb", "combined"} else None)
+            or execution.wikidata_qid
+            != (config.wikidata_qid if execution.family != "igdb" else None)
             or execution.starts_at != config.starts_at
             or execution.ends_at != config.ends_at
             or execution.policy_version != config.policy_version
-            or (policy is not None and policy != r3_cost_policy())
+            or (
+                policy is not None
+                and policy != r3_cost_policy()
+                and not (
+                    config.mode == "metadata_selected"
+                    and policy == r3_cost_policy(synthetic=True)
+                )
+            )
+        ):
+            raise ResearchCostUnavailable()
+
+    def check_selection(
+        self,
+        execution: ControlledResearchExecution | None,
+        family: str,
+        request: object,
+    ) -> None:
+        from game_market_intel.research_reports.controlled_selection import (
+            controlled_selection,
+        )
+
+        if type(execution) is not ControlledResearchExecution:
+            raise ResearchCostUnavailable()
+        self.check(execution, execution.owner)
+        revision, selection = controlled_selection(self.config, family, request)
+        if (
+            execution.family != family
+            or execution.revision != revision
+            or execution.selection_json != selection
         ):
             raise ResearchCostUnavailable()
 
@@ -195,16 +278,20 @@ class ControlledResearchAdmission:
         self, owner: UUID, session: UUID, report_id: str, scope: str
     ) -> None:
         # Publication/known settlement remains allowed after the time gate closes.
-        if owner != self.config.owner:
+        if owner != self.config.owner or self.config is not self._configuration:
             raise ResearchCostUnavailable()
+        receipt = (owner, session, report_id, scope)
+        limit = 5 if self.config.mode == "metadata_selected" else 1
         with self._lock:
-            if self._parent is None:
-                self._parent = (owner, session, report_id, scope)
+            # Capacity never revises confirmed publication, evicts a receipt or
+            # reconstructs permission from persisted reports after a restart.
+            if receipt not in self._parents and len(self._parents) < limit:
+                self._parents.append(receipt)
 
     def check_parent(
         self, owner: UUID, session: UUID, report_id: str, scope: str
     ) -> None:
         self.check_window(owner, paid=True)
         with self._lock:
-            if self._parent != (owner, session, report_id, scope):
+            if (owner, session, report_id, scope) not in self._parents:
                 raise ResearchCostUnavailable()

@@ -66,6 +66,17 @@ remain implemented for local/legacy use but outside this cloud opening.
 and [current acceptance status](../PROJECT_HANDOFF.md) distinguish implementation,
 synthetic evidence and actual bounded live results.
 
+[R4 metadata enablement](phase_6g_r4_metadata_source_enablement.md) adds separate
+finite search/selection profiles over the existing IGDB, Wikidata and combined
+services. Exact server-minted selection permits bind owner, configuration,
+family, members, language, revision and UTC window before source/cost dispatch.
+The durable cost adapter rejects a different owner or permit. At most five
+confirmed root receipts admit same-scope regeneration; no restart reconstruction
+or eviction widens permission. Existing raw-usage settlement, five capture
+outcomes, publication, immutable bytes and catalog hashes remain unchanged.
+Production stays closed. The [seven-family matrix](v1_source_support_matrix.md)
+preserves all four Steam paths and their remaining hosted/live work.
+
 The following phase descriptions retain their original bounds. Commercial Model H
 requirements are no longer universal demo prerequisites; adopted security and
 existing-data responsibilities remain.

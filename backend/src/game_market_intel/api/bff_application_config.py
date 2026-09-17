@@ -73,7 +73,12 @@ CONTROLLED_RESEARCH_KEYS = (
     "GMI_BFF_RESEARCH_LANGUAGE",
     "GMI_BFF_RESEARCH_IGDB_ID",
 )
-BFF_CONFIGURATION_KEYS = (*INPUT_LIMITS, *CONTROLLED_RESEARCH_KEYS)
+METADATA_CONFIGURATION_KEY = "GMI_BFF_RESEARCH_METADATA"
+BFF_CONFIGURATION_KEYS = (
+    *INPUT_LIMITS,
+    *CONTROLLED_RESEARCH_KEYS,
+    METADATA_CONFIGURATION_KEY,
+)
 
 
 class BffApplicationConfigurationError(ValueError):
@@ -306,16 +311,85 @@ class BffApplicationConfiguration:
         return "BffApplicationConfiguration()"
 
 
+def _metadata_research(
+    source: Mapping[str, str], mode: str
+) -> ControlledResearchConfiguration:
+    from uuid import UUID
+
+    from game_market_intel.research_reports.metadata_configuration import (
+        METADATA_JSON_BYTES,
+    )
+
+    try:
+        # Legacy R3 fields can never silently activate or widen a new profile.
+        if any(key in source for key in CONTROLLED_RESEARCH_KEYS[1:]):
+            raise ValueError
+        if source.get("GMI_BFF_REPORT_MODEL") != LUNA_MODEL:
+            raise ValueError
+        raw = source.get(METADATA_CONFIGURATION_KEY)
+        if (
+            type(raw) is not str
+            or not 1 <= len(raw.encode("utf-8")) <= METADATA_JSON_BYTES
+        ):
+            raise ValueError
+        data = _json(raw)  # Existing lexical depth=4, nodes=128, unique keys/strings.
+        common = {"owner", "start", "end", "policy", "query", "language"}
+        families: tuple[str, ...] = ()
+        igdb: dict[str, Any] = {}
+        wikidata: dict[str, Any] = {}
+        if mode == "metadata_selected":
+            if type(data) is not dict:
+                raise ValueError
+            families = tuple(_records(data.get("families"), 3))
+            fields = common | {"families"}
+            if set(families) & {"igdb", "combined"}:
+                fields.add("igdb")
+                igdb = _object(data.get("igdb"), {"id", "title"})
+                if re.fullmatch(r"[1-9][0-9]{0,15}", igdb["id"]) is None:
+                    raise ValueError
+            if set(families) & {"wikidata", "combined"}:
+                fields.add("wikidata")
+                wikidata = _object(data.get("wikidata"), {"qid", "title"})
+            _object(data, fields)
+        else:
+            _object(data, common)
+        owner = UUID(data["owner"])
+        if str(owner) != data["owner"]:
+            raise ValueError
+        return ControlledResearchConfiguration(
+            mode=cast(Any, mode),
+            owner=owner,
+            starts_at=_time(data["start"]),
+            ends_at=_time(data["end"]),
+            policy_version=data["policy"],
+            query=data["query"],
+            language=data["language"],
+            families=families,
+            igdb_id=int(igdb["id"]) if igdb else None,
+            igdb_title=igdb.get("title"),
+            wikidata_qid=wikidata.get("qid"),
+            wikidata_title=wikidata.get("title"),
+        )
+    except Exception:
+        raise _invalid(METADATA_CONFIGURATION_KEY) from None
+
+
 def load_controlled_research(
     source: Mapping[str, str],
 ) -> ControlledResearchConfiguration | None:
     from uuid import UUID
 
-    if not any(key in source for key in CONTROLLED_RESEARCH_KEYS):
+    if not any(
+        key in source for key in (*CONTROLLED_RESEARCH_KEYS, METADATA_CONFIGURATION_KEY)
+    ):
         return None
     mode = source.get("GMI_BFF_RESEARCH_MODE")
     if mode == "closed":
         return ControlledResearchConfiguration()
+    if type(mode) is str and mode in {"metadata_search", "metadata_selected"}:
+        return _metadata_research(source, mode)
+    if METADATA_CONFIGURATION_KEY in source:
+        raise _invalid(METADATA_CONFIGURATION_KEY)
     if type(mode) is not str or mode not in {"search_only", "igdb_only"}:
         raise _invalid("GMI_BFF_RESEARCH_MODE")
     if source.get("GMI_BFF_REPORT_MODEL") != LUNA_MODEL:

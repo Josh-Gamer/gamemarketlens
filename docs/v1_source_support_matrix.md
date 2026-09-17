@@ -1,0 +1,143 @@
+# Phase 6G — R4: Existing-Source Support Matrix
+
+Reviewed 2026-09-17 UTC against the R4 metadata implementation and its existing
+source owners. This is the single source-status entrance, not a second release
+or 34-row authority. [G17AH](phase_6g_g17ah_v1_release_critical_scope_and_restricted_auth0_provisioning_profile.md)
+and the existing A–I responsibilities remain authoritative.
+[The R4 record](phase_6g_r4_metadata_source_enablement.md) owns this slice's
+acceptance; [handoff](../PROJECT_HANDOFF.md) owns actual Git/CI/deployment state.
+
+## Status: code, configuration, evidence and promise are different
+
+Production remains **closed**. No new metadata profile was configured there.
+Only the bounded Hades IGDB complete real research loop has live acceptance.
+A compiled route, synthetic success or deployed commit does not accept real
+Wikidata, combined or Steam quality. No row is a general public hosted-support
+promise. Browser variants are acquisition paths, not additional data suppliers.
+`combined` means **IGDB + Wikidata only**, never four-source fusion.
+
+| Family | Information and acquisition | Configured reachability | Offline / synthetic PG | Hosted / live status | Next delivery and exit condition |
+| --- | --- | --- | --- | --- | --- |
+| `igdb` | Exact-ID IGDB profile; Twitch request-scoped authentication | Local workflow; old Hades `igdb_only`; explicit new `metadata_selected` member | Existing G4/G12/G18; this R4 two-game pipeline, real PG publication/download/continuation | Existing bounded Hades loop accepted; current hosted gate closed; arbitrary-game live not accepted | Keep accepted Hades evidence; accept another explicitly selected identity only under a new live contract |
+| `wikidata` | Exact-QID Wikidata item plus bounded optional linked labels | Local workflow; explicit new selected family without an unrelated IGDB member | G11B/B.1 and G12/G18; this R4 two-game PG and source/model failure gates | Hosted code can admit the configured family; current gate closed; no live acceptance | Priority next live acceptance: exact QID/title/language, provenance, missing fields, cost, raw stored bytes and same-scope child |
+| `combined` | Existing G11C pipeline over exact IGDB and Wikidata members | Local workflow; new selected family requires both exact members | G11C/G12/G18; R4 two-game PG, both partial modes, relation/conflict negatives | Current gate closed; no combined live acceptance; synthetic is not independent triangulation | Priority next live acceptance: complete/partial/failure outcomes and fresh relation, conflict and source-local provenance |
+| `steam` | IGDB + one explicitly bound Steam Store HTML page, direct transport | Existing local/API path; excluded from every controlled profile in this slice | Existing G9B/G12.5 and protected synthetic foundations; NOT RERUN as a Steam positive in R4 | Current hosted gate closed; prior age-check failure/classification is retained, not a completed live report loop | Substantive Store direct acceptance with exact AppID/title, supported page, safe age-check classification and explicit coverage |
+| `steam_browser` | Same two suppliers; user-completed same-AppID Steam page, inert capsule | Existing isolated local browser continuation; R4 never opens its routes | G9B.2/G12.5 and G18F corrections preserve bounded native/synthetic evidence; NOT RERUN here | No hosted bridge or Steam live acceptance inferred from local extension Send | Hosted target/bridge qualification, real pairing/Send, source trust, expiry and failure continuation, preserving F.1/F.2 |
+| `feedback` | IGDB + Steam Store + Valve User Reviews Get List, direct Store | Existing local Steam-bound primary report; closed under R4 profiles | G10B corrections/G12.5/G18 foundations; R4 tests deny its actual route | No new live acceptance; bilingual fixture coverage is not representative player sentiment | Store prerequisites plus English/Simplified-Chinese pair acceptance, omissions, source failure and aggregate provenance |
+| `feedback_browser` | Same suppliers and Reviews endpoint; Store comes from one fresh capsule | Existing isolated browser continuation; closed under R4 profiles | G10B browser corrections/G12.5/G18F.1/.2; original failed native attempts remain historical; NOT RERUN here | Hosted extension, age-check and live bilingual result remain unaccepted | Hosted bridge plus both review languages, pairing/Send, same-scope fresh capture and failure recovery |
+
+The four Steam rows remain substantive roadmap work. They have not been moved
+to post-v1 merely because this implementation changes only metadata admission.
+Historical [G12.5](phase_6g_g12_5_end_to_end_same_scope_regeneration_lineage_source_outcome_variability_and_history_continuity_acceptance.md)
+accepted all seven synthetic parent/child paths and explicitly omitted live
+providers, native Windows filesystem download and broader readiness. The
+[G18F record](phase_6g_g18f_react_protected_reports.md) and
+[F.1](phase_6g_g18f_1_foreground_continuity.md)/
+[F.2](phase_6g_g18f_2_handoff_settlement.md) retain each original failed attempt,
+subsequent bounded acceptance and independent unrun gates. R4 does not rewrite them.
+
+## Executable owners and report identity
+
+All routes below are POST under `/api/v1/research-reports/`. Operations retain
+prefix `research_report_` and suffix `_run`; the middle part is shown verbatim.
+Descriptors are version 1 private backend contracts inside metadata-v2 saves.
+[Operation mapping](../backend/src/game_market_intel/research_reports/published_results.py),
+[descriptors](../backend/src/game_market_intel/research_reports/regeneration_descriptors.py),
+[direct HTTP](../backend/src/game_market_intel/api/bff_direct_research_http.py) and
+[continuation HTTP](../backend/src/game_market_intel/api/bff_report_continuation_http.py)
+are executable authority. Public DTOs and report schemas are unchanged.
+
+| Family | Existing service module under `services/` | Route suffix | Operation middle | Descriptor class |
+| --- | --- | --- | --- | --- |
+| `igdb` | `selected_igdb_research_report.py` | `igdb-game-profile` | `igdb_game_profile` | `IgdbGameProfileRegenerationDescriptor` |
+| `wikidata` | `selected_wikidata_research_report.py` | `wikidata-game-profile` | `wikidata_game_profile` | `WikidataGameProfileRegenerationDescriptor` |
+| `combined` | `selected_igdb_wikidata_research_report.py` | `igdb-wikidata-game-profile` | `igdb_wikidata_game_profile` | `IgdbWikidataGameProfileRegenerationDescriptor` |
+| `steam` | `selected_igdb_steam_research_report.py` | `igdb-steam-store-profile` | `igdb_steam_store_profile` | `IgdbSteamStoreRegenerationDescriptor` |
+| `steam_browser` | `selected_igdb_steam_browser_research_report.py` | `igdb-steam-store-profile/user-page` | `igdb_steam_store_browser_page` | `IgdbSteamStoreBrowserRegenerationDescriptor` |
+| `feedback` | `selected_igdb_steam_player_feedback_research_report.py` | `igdb-steam-store-player-feedback` | `igdb_steam_store_player_feedback` | `IgdbSteamPlayerFeedbackRegenerationDescriptor` |
+| `feedback_browser` | `selected_igdb_steam_player_feedback_browser_research_report.py` | `igdb-steam-store-player-feedback/user-page` | `igdb_steam_store_player_feedback_browser_page` | `IgdbSteamPlayerFeedbackBrowserRegenerationDescriptor` |
+
+Existing owned regeneration uses `POST /api/v1/reports/{report_id}/regeneration-intents`
+and `POST /api/v1/research-reports/regeneration-intents/run`; browser descendants
+require their separate fresh `regeneration-intents/.../user-page` route. New
+metadata permits open only the direct metadata routes and eligible root intents.
+
+## Facts, boundaries and negative coverage
+
+- **IGDB:** bounded typed identity, developer/publisher, platforms, release dates,
+  taxonomy, modes, perspective, editions and optional description/storyline.
+  Exact ID/title drift, 429, timeout, invalid JSON and size limits fail safely.
+  It does not supply sales, price, representative feedback or competitor analysis.
+  Authentication/token cleanup failure is distinct from source content failure.
+- **Wikidata:** community-maintained QID/label/title/aliases, publication time,
+  organizations, platform, genre/series/mode and allowlisted external IDs/URLs.
+  Bounded optional label lookup retains QID/URL when unavailable. Source URL,
+  retrieved time, language, CC0 attribution and omission limitations survive.
+  Wrong/substituted QID and malformed primary response fail atomically; missing
+  fields never become inferred price, sales, player feedback or developer claims.
+  New profiles are `en`; existing local metadata language support remains separate.
+- **Combined:** one existing pipeline and fact budget, not two reports pasted
+  together. G11C stateless selection checks remain; a self-consistent match hash
+  is not authentication. Fresh relation is revalidated, unverified, or contradicted.
+  Contradiction rejects before model work; complete/IGDB-partial/Wikidata-partial
+  coverage stays explicit. Both unavailable cannot produce success. Conflict
+  groups retain source-local facts without selecting a universal truth source.
+- **Steam direct/browser:** the same IGDB facts plus allowlisted Store title,
+  About text and supported page metadata. It is not a price/sales estimator or
+  full Store scrape. Direct transport is one bounded no-retry request; age-check
+  redirect is classified, never automatically solved. Browser capture requires
+  an exact AppID/title, explicit user-completed access, pairing and Send. No
+  cookie/account import, challenge automation, arbitrary target or raw-page retention.
+- **Feedback direct/browser:** adds bounded recent English/Simplified-Chinese
+  positive/negative strata, at most four projected reviews per stratum / sixteen
+  total. Pair-level failure, item-local omission and trust filtering preserve
+  explicit count-only coverage and English aggregate paraphrases. No author IDs,
+  raw-review retention, prevalence, nationality, sales-market or representative
+  sentiment claims. Browser changes only the Store acquisition leg, not Reviews.
+
+Five history capture states remain `saved`, `save_unavailable`, `commit_uncertain`,
+`committed_response_unavailable`, `conflict`; only `saved` confirms persistence.
+R4's API byte/hash checks are not browser disk or native Save As acceptance.
+Existing v1 reads survive; absent descriptor blocks regeneration. The new bounded
+memory registry holds at most five confirmed roots, with no eviction/reconstruction
+of permission after capacity, session/profile change, restart, deletion or retention.
+
+## Access, licensing, retention and rate limits
+
+These rules apply by constituent supplier to every corresponding row above.
+Official documentation was read only on 2026-09-17; no source data API was called.
+This bounded documentation check is not a complete legal compliance audit.
+
+| Supplier / affected rows | Official access and reuse evidence | Existing code / retention / failure boundary | Still unknown or unaccepted |
+| --- | --- | --- | --- |
+| IGDB: `igdb`, `combined`, all Steam families | [IGDB docs](https://api-docs.igdb.com/) describe free noncommercial API use subject to Twitch terms, client credentials, four requests/second and eight open requests | Exact-ID field allowlist; 262144 response bytes, bounded token/validate/query/revoke stages and 20s overall; no retry; source attribution and canonical URL retained in reports | This review did not establish a universal cache/retention permission or commercial license; persistent source request quota/abuse control is not implemented by model budgets |
+| Wikidata: `wikidata`, `combined` | [Data access](https://www.wikidata.org/wiki/Wikidata:Data_access): structured-data CC0, attribution appreciated; descriptive client, bounded concurrency, compression, maxlag and rate/backoff guidance. [User-Agent policy](https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_User-Agent_Policy) requires informative identification/contact | Repository URL identifies existing client; `maxlag=5`, gzip, no redirects/retries; 524288 primary bytes, 32 linked QIDs / 262144 label bytes, 16s total source bound; raw response discarded after typed projection; saved reports retain bounded evidence | No new live service-level/rate acceptance; no invented TTL or claim that CC0 overrides all other access rules. Optional linked-label live failures not exercised here |
+| Steam Store: `steam`, `steam_browser`, `feedback`, `feedback_browser` | Existing [G9B contract](phase_6g_g9b_explicit_steam_appid_binding_and_igdb_steam_store_two_source_report_contract.md) is the acquisition authority; no new Valve legal review performed here | Fixed host/AppID, English direct request, 1MiB/10s bound, explicit age-check path, inert capsule validation; no browser cookies/storage or raw-page persistence | Current legal/cache/reuse terms remain unverified by this slice; local synthetic/browser evidence does not accept a hosted origin or live page |
+| Steam Reviews: `feedback`, `feedback_browser` | Existing [G10A method](phase_6g_g10a_bounded_player_feedback_evidence_dimension_source_method_and_trust_contract_planning.md) and [G10B implementation](phase_6g_g10b_steam_user_reviews_bounded_bilingual_player_feedback_source_mvp_contract.md) own the documented Valve Get List method and UGC trust rules | Four bounded strata; 524288 bytes/request, 10s request/40s stage, no pagination/retry; raw reviews/author identities discarded, aggregate paraphrases and count coverage only | No new commercial/reuse/cache license conclusion or live bilingual acceptance; no representative-market claim |
+
+Report retention is the existing owner latest-five contract plus separately
+approved real-object custody. Model allowance is not a durable source-call quota.
+No automatic retry, refund, price update or new source limiter is added here.
+
+## Seven continuing workstreams and exit conditions
+
+| Workstream | Current boundary | Next result / exit condition |
+| --- | --- | --- |
+| Sources and reports | Three metadata profiles synthetically accepted; production closed | Bounded real Wikidata/combined first, then Store, bilingual Reviews and hosted bridge; close every declared source path without silently reducing scope |
+| Continuing research/cost | Exact historical price snapshot and finite owner/window, not public ongoing policy | Accept new-user eligibility, quotas/windows, source rate/abuse, unknown handling and model price-change process |
+| Identity/email | Controlled pre-created accounts only | R5 public registration, verification, recovery, delivery dependency, abuse and account support remain open |
+| Data lifecycle | Operator export/disablement code and existing custody duties | Real owner export, scoped deletion/full closure and Auth0/PG/cost/backup coordination, including due-date disposal |
+| Reliability | One 42.541s homepage observation is not a performance result | Resolve 30s session cause, Free sleep, memory/low-concurrency and failure-support scope |
+| Security/support | Preserve bounded accepted proofs and current warnings | Close applicable npm risk, supported browsers, assistive technology, downloads and bridge scope; do not reopen already accepted local evidence |
+| Human/release | No public v1.0 acceptance | Nondeveloper multi-game quality feedback; R6 applicable readiness duties; R7 exact scope/main/tree/build/deployment/evidence/migration/rollback/limitations plus independent release authority; R8 post-release maintenance |
+
+OpenCritic, IsThereAnyDeal and Gamalytic remain **conditional candidates** requiring
+separate go/no-go, access/terms and implementation approval. None was chosen or
+implemented here; they are not automatically all mandatory launch gates.
+
+The next live metadata contract still needs an exact game and real explicit
+selection, A account, price applicability check, monetary and source/model request
+budgets, UTC window and close procedure, new report/download custody deadline,
+and complete/partial/failure acceptance criteria. Existing R3 USD5 is not that
+permission. [Custody and exclusions](phase_6g_r4_metadata_source_enablement.md#unchanged-custody-and-exclusions)
+remain due regardless of source-roadmap progress.

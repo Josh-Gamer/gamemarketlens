@@ -219,9 +219,10 @@ ports, aliases or redirects. Its callback must be that origin plus
 callback and deployment confirmation. The original Blueprint's BFF mode remains
 disabled by default. The G18K record distinguishes prepared code from hosted
 cutover, which the author has explicitly deferred in favor of the existing URL.
-Research defaults to closed in this launcher. The R3 configuration below admits
-only fixed Hades search and IGDB direct generation/regeneration for one author
-inside one absolute UTC window; other research families remain unavailable.
+Research defaults to closed in this launcher. The original R3 profile admits
+fixed Hades search and IGDB direct generation/regeneration. The separate R4
+metadata profiles below can admit exact IGDB/Wikidata/combined members for one
+owner and UTC window. Steam paths remain closed under every controlled profile.
 The separately authorized [G18J cloud acceptance](../docs/phase_6g_g18j_cloud_acceptance.md)
 records the original Render/Neon/Auth0 deployment, TLS/role admission, controlled
 identity bindings and bounded session/restart evidence. Its zero source/model
@@ -298,6 +299,61 @@ The bounded `tools.verification.research_cost_luna --container <fresh-labelled-t
 empty task cluster, uses its real restricted roles and no-socket SDK mock, then
 leaves research disabled and preserves unknown occupancy. Ordinary pytest guards
 remain enabled. This is separate from Neon migration and real research activation.
+
+## R4 controlled metadata configuration
+
+[R4 implementation and acceptance](../docs/phase_6g_r4_metadata_source_enablement.md)
+and the [seven-family matrix](../docs/v1_source_support_matrix.md) distinguish
+finite code availability from live permission. Production remains closed.
+There is no migration, new route, public DTO or source in this slice.
+
+Set `GMI_BFF_RESEARCH_MODE` to `metadata_search` or `metadata_selected` only
+under a separately approved exact live contract. Supply one
+`GMI_BFF_RESEARCH_METADATA` JSON object; never mix the old R3 owner/query/ID
+fields with it. Keep the existing `GMI_BFF_REPORT_MODEL=gpt-5.6-luna`.
+The following is an expired, synthetic shape example, not deployment values:
+
+```json
+{
+  "owner": "11111111-1111-4111-8111-111111111111",
+  "start": "2026-09-17T00:00:00Z",
+  "end": "2026-09-17T00:30:00Z",
+  "policy": "r3-hades-igdb-luna-2026-09-15-v1",
+  "query": "Synthetic Quest",
+  "language": "en",
+  "families": ["igdb", "wikidata", "combined"],
+  "igdb": {"id": "1942", "title": "Synthetic Quest"},
+  "wikidata": {"qid": "Q42", "title": "Synthetic Quest"}
+}
+```
+
+Search mode permits only the six common keys (owner/start/end/policy/query/
+language); omit families and both members. Selected mode requires unique
+families from the three shown above and exactly the members those families need.
+Wikidata-only needs no IGDB member; combined needs both. IDs are strings:
+canonical positive decimal IGDB ID (1–16 digits), QID with Q and 1–16 nonzero-
+leading digits. Query/title normalization follows existing services, bounded to
+120/180 scalars and 480/720 UTF-8 bytes. Owner is canonical nonzero UUID; language
+is en; UTC Z timestamps define a positive window of at most 60 minutes.
+JSON rejects duplicates, unknown fields, numeric/boolean scalars and more than
+4096 bytes, depth four or 128 value nodes. Invalid configuration fails closed.
+
+Search is free of model reservations. Selection and each dispatch bind the exact
+server-issued scope; only up to five confirmed root saves can regenerate in the
+same owner/session/profile/window. Capacity does not alter an already saved
+response. Restart, changed profile/session, deletion or retention cannot rebuild
+lost permission; children cannot become roots. History downloads read stored bytes.
+The historical R3 policy name identifies the exact supported price snapshot,
+not reuse of its old game/window/USD5 authorization. Known dispatched usage may
+settle after expiry; unknown usage stays held. Startup/reconfiguration does not
+seed, refund or reset cost. Close by using the existing `closed` mode; residual
+metadata/R3 fields cannot reopen routes.
+
+Local synthetic acceptance uses the existing exclusive empty task-PG contract:
+`python -m tools.verification.metadata_research_postgresql --container <task-container> --output <outside-repository-directory>`.
+It admits only its label-verified localhost task container; it takes no production
+DSN. Full backend and Linux/Win32 mypy/seven CLI acceptance belong to material CI.
+No browser/native filesystem download acceptance is implied by API byte checks.
 
 ## R3 bounded Hades configuration
 

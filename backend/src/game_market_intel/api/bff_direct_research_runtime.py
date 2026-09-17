@@ -143,6 +143,7 @@ class BffDirectResearchRuntime:
     _steam: SteamStoreProductPageSource
     _reviews: SteamUserReviewsService
     _client: OpenAIClient | None
+    _execution: ControlledResearchExecution | None
     _cost_admission: ResearchCostAdmission | None
     _igdb_providers: ProviderFactory | None
     _wikidata_providers: ProviderFactory | None
@@ -207,19 +208,9 @@ class BffDirectResearchRuntime:
         execution = None
         gate = self.controlled_research
         if gate is not None:
-            if (
-                owner is None
-                or family != "igdb"
-                or type(request) is not SelectedIgdbResearchReportRequest
-                or handoff_coordinator is not None
-            ):
+            if owner is None or handoff_coordinator is not None:
                 raise ResearchCostUnavailable()
-            execution = gate.igdb(
-                owner,
-                request.igdb_id,
-                request.selected_title,
-                request.research_object_revision,
-            )
+            execution = gate.select(owner, family, request)
         async with self.paid(owner, execution) as bounded:
             # A reserve may have waited/committed as the fixed window expired.
             # Close can release undispatched reservations even after this denial.
@@ -238,6 +229,10 @@ class BffDirectResearchRuntime:
         handoff_coordinator: SteamBrowserHandoffCoordinator | None = None,
     ) -> PreparedDirectReport:
         self.require_available()
+        if self.controlled_research is not None:
+            if handoff_coordinator is not None:
+                raise ResearchCostUnavailable()
+            self.controlled_research.check_selection(self._execution, family, request)
         warnings: tuple[ResearchWarning, ...] = ()
         descriptor: AutomaticReportRegenerationDescriptor
         settings = copy.deepcopy(self._settings)
@@ -413,6 +408,7 @@ class _PaidResearchExecution:
             self.client = client
             bounded = copy.copy(runtime)
             object.__setattr__(bounded, "_client", client)
+            object.__setattr__(bounded, "_execution", self.execution)
             return bounded
         except BaseException:
             await self._close()
@@ -520,6 +516,7 @@ def build_direct_research_runtime(
         ("_steam", steam_source_service),
         ("_reviews", review_source_service),
         ("_client", openai_client),
+        ("_execution", None),
         ("_cost_admission", cost_admission),
         ("_igdb_providers", igdb_provider_factory),
         ("_wikidata_providers", wikidata_provider_factory),

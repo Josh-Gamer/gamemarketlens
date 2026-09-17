@@ -145,15 +145,27 @@ class BffReportContinuationRuntime:
                 or regeneration_scope_sha256(descriptor) != context.scope_sha256
             ):
                 raise ContinuationUnavailable()
-            request_from_regeneration_descriptor(descriptor)
+            selected_request = request_from_regeneration_descriptor(descriptor)
             gate = self.direct.controlled_research
             if gate is not None:
+                from game_market_intel.research_reports.cost_policy import (
+                    ResearchCostUnavailable,
+                )
+
                 config = gate.config
+                try:
+                    gate.select(
+                        owner, _DIRECT_FAMILIES[descriptor.operation], selected_request
+                    )
+                except (ResearchCostUnavailable, KeyError):
+                    raise ContinuationUnavailable() from None
                 if (
-                    type(descriptor) is not IgdbGameProfileRegenerationDescriptor
+                    (
+                        config.mode == "igdb_only"
+                        and type(descriptor)
+                        is not IgdbGameProfileRegenerationDescriptor
+                    )
                     or owner != config.owner
-                    or descriptor.igdb_id != config.igdb_id
-                    or descriptor.selected_title != "Hades"
                     or summary.parent_report_id is not None
                     or summary.root_report_id != summary.report_id
                     or summary.generation_number != 0

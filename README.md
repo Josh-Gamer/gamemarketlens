@@ -62,11 +62,12 @@ evidence, then reopen, download, delete or regenerate the exact saved scope.
   logout, cross-account session denial and a deliberate service restart were
   observed. [G18J cloud acceptance](docs/phase_6g_g18j_cloud_acceptance.md)
   records the exact evidence and remaining limits. The Render launcher defaults
-  to closed research. R3 adds server-controlled, fixed-window Hades search and
-  IGDB-only generation for one approved author; hosted reviewer access remains
-  closed. Cold starts, low concurrency and lost temporary intents remain demo
-  limits. See [current status](PROJECT_HANDOFF.md) for actual live acceptance;
-  broader report backup/restore and reviewer-data handling remain outstanding.
+  to closed research. R3 retains its fixed-window Hades/IGDB-only path. R4 adds
+  separately configured metadata search and IGDB/Wikidata/combined selection
+  profiles; their synthetic PG acceptance grants no production opening.
+  Hosted reviewer research remains closed. Cold starts, low concurrency and
+  lost temporary intents remain demo limits. See [current status](PROJECT_HANDOFF.md)
+  for actual live acceptance; broader report backup/restore and reviewer-data handling remain outstanding.
   The [deployment guide](docs/phase_6g_g18i_portfolio_free_deploy.md) owns the
   setup contract. [G18L CI and deployment](docs/phase_6g_g18l_check_gated_deploy.md)
   adds required offline checks for approved main changes on the existing origin.
@@ -97,6 +98,11 @@ evidence, then reopen, download, delete or regenerate the exact saved scope.
   defines the default-closed modes and cleanup duties. Code and synthetic gates
   do not establish real provider, download or fee acceptance; the actual outcome
   belongs in [current status](PROJECT_HANDOFF.md).
+- **R4 existing-source enablement:** the [seven-family support matrix](docs/v1_source_support_matrix.md)
+  separates implemented paths, finite configuration, synthetic/PG evidence and
+  live acceptance. [Metadata configuration](backend/README.md#r4-controlled-metadata-configuration)
+  enables only an exact owner, query, member set, language and UTC window.
+  Production stays closed; four Steam families retain substantive roadmap work.
 - **R4 account UX:** the protected page keeps its public brand/navigation during
   session checks. Confirmed access shows Signed in, Account & security and Sign
   out; session management and technical details start folded. Anonymous access

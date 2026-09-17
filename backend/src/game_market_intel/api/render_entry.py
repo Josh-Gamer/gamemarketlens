@@ -53,13 +53,33 @@ class RenderFreeIngress:
     """
 
     def __init__(
-        self, app: ASGIApp, *, host: str, research_mode: str = "closed"
+        self,
+        app: ASGIApp,
+        *,
+        host: str,
+        research_mode: str = "closed",
+        research_families: tuple[str, ...] = (),
     ) -> None:
-        if research_mode not in {"closed", "search_only", "igdb_only"}:
+        if (
+            research_mode
+            not in {
+                "closed",
+                "search_only",
+                "igdb_only",
+                "metadata_search",
+                "metadata_selected",
+            }
+            or type(research_families) is not tuple
+            or any(type(family) is not str for family in research_families)
+            or len(set(research_families)) != len(research_families)
+            or not set(research_families) <= {"igdb", "wikidata", "combined"}
+            or (research_mode == "metadata_selected") != bool(research_families)
+        ):
             raise RenderPreparationError()
         self.app = app
         self.host = host.encode("ascii")
         self.research_mode = research_mode
+        self.research_families = research_families
 
     def _allows_research(self, scope: Scope) -> bool:
         path = scope["path"]
@@ -73,12 +93,17 @@ class RenderFreeIngress:
             return False
         if path == "/api/v1/game-identities/matches/resolve":
             return True
-        return self.research_mode == "igdb_only" and (
-            path
-            in {
-                "/api/v1/research-reports/igdb-game-profile",
-                "/api/v1/research-reports/regeneration-intents/run",
-            }
+        families = (
+            ("igdb",) if self.research_mode == "igdb_only" else self.research_families
+        )
+        routes = {
+            "igdb": "/api/v1/research-reports/igdb-game-profile",
+            "wikidata": "/api/v1/research-reports/wikidata-game-profile",
+            "combined": "/api/v1/research-reports/igdb-wikidata-game-profile",
+        }
+        return bool(families) and (
+            path in {routes[family] for family in families}
+            or path == "/api/v1/research-reports/regeneration-intents/run"
             or re.fullmatch(
                 r"/api/v1/reports/report-[0-9a-f]{12}/regeneration-intents",
                 path,
@@ -176,6 +201,12 @@ def prepare_render_app(
         # Default closed is part of the same explicit configuration snapshot.
         # Existing account/origin/credential configuration is unchanged.
         snapshot.setdefault("GMI_BFF_RESEARCH_MODE", "closed")
+        from game_market_intel.api.bff_application_config import (
+            load_controlled_research,
+        )
+
+        controlled = load_controlled_research(snapshot)
+        assert controlled is not None
         app = create_protected_web_app(
             snapshot, factories=factories, controlled_account_activation=True
         )
@@ -184,7 +215,8 @@ def prepare_render_app(
     app.add_middleware(
         RenderFreeIngress,
         host=host,
-        research_mode=snapshot["GMI_BFF_RESEARCH_MODE"],
+        research_mode=controlled.mode,
+        research_families=controlled.families,
     )
     return app
 

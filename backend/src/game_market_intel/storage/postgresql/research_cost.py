@@ -135,6 +135,12 @@ class ResearchCostAdmission:
         stage: CostStage | None = None,
         amount: int | None = None,
     ) -> None:
+        if self._controlled is not None and (
+            self._context is None
+            or operation.context is not self._context
+            or operation.owner != self._context.owner
+        ):
+            raise ResearchCostUnavailable()
         with self._uow_factory(operation.owner) as uow:
             if action == "dispatch" and self._controlled is not None:
                 self._controlled.check(
