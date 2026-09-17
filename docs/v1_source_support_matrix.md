@@ -9,8 +9,20 @@ acceptance; [handoff](../PROJECT_HANDOFF.md) owns actual Git/CI/deployment state
 
 ## Status: code, configuration, evidence and promise are different
 
-Production remains **closed**. No new metadata profile was configured there.
-Only the bounded Hades IGDB complete real research loop has live acceptance.
+Render research and global/author cost admission are **closed**. The
+[bounded live metadata execution](phase_6g_r4_live_metadata_reports.md) completed
+one Hades Wikidata-only authenticated API report and one ordinary UI combined
+report. Both were saved, settled, reopened after closure, and their four original
+artifact interfaces matched saved bytes and generated content. Combined collected
+both sources and revalidated their fresh relationship. Total incremental model
+spend was USD 0.0025061 across four settled calls. The initial failures, separately
+authorized continuation window and one approved service restart remain recorded.
+
+This accepts those two single-Hades functional/cost loops, not comprehensive
+source or evidence quality. Profile-source HTTP receipt coverage is incomplete;
+one combined provenance claim cites only Wikidata for a two-source workflow
+statement. Release-row coverage and lexical game-mode differences remain explicit.
+The prior bounded Hades IGDB loop remains accepted.
 A compiled route, synthetic success or deployed commit does not accept real
 Wikidata, combined or Steam quality. No row is a general public hosted-support
 promise. Browser variants are acquisition paths, not additional data suppliers.
@@ -19,8 +31,8 @@ promise. Browser variants are acquisition paths, not additional data suppliers.
 | Family | Information and acquisition | Configured reachability | Offline / synthetic PG | Hosted / live status | Next delivery and exit condition |
 | --- | --- | --- | --- | --- | --- |
 | `igdb` | Exact-ID IGDB profile; Twitch request-scoped authentication | Local workflow; old Hades `igdb_only`; explicit new `metadata_selected` member | Existing G4/G12/G18; this R4 two-game pipeline, real PG publication/download/continuation | Existing bounded Hades loop accepted; current hosted gate closed; arbitrary-game live not accepted | Keep accepted Hades evidence; accept another explicitly selected identity only under a new live contract |
-| `wikidata` | Exact-QID Wikidata item plus bounded optional linked labels | Local workflow; explicit new selected family without an unrelated IGDB member | G11B/B.1 and G12/G18; this R4 two-game PG and source/model failure gates | Hosted code can admit the configured family; current gate closed; no live acceptance | Priority next live acceptance: exact QID/title/language, provenance, missing fields, cost, raw stored bytes and same-scope child |
-| `combined` | Existing G11C pipeline over exact IGDB and Wikidata members | Local workflow; new selected family requires both exact members | G11C/G12/G18; R4 two-game PG, both partial modes, relation/conflict negatives | Current gate closed; no combined live acceptance; synthetic is not independent triangulation | Priority next live acceptance: complete/partial/failure outcomes and fresh relation, conflict and source-local provenance |
+| `wikidata` | Exact-QID Wikidata item plus bounded optional linked labels | Local workflow; explicit selected family; current hosted gate closed | G11B/B.1 and G12/G18; R4 two-game PG and source/model failure gates | One Hades Q59756366 authenticated API root: generation/save, cost closure, history reopen and exact original interfaces verified; ordinary Wikidata-only UI not tested; profile HTTP count gap remains | Bounded source-observation correction/acceptance, real same-scope child and additional identities require separate scope; no general-provider claim |
+| `combined` | Existing G11C pipeline over exact IGDB and Wikidata members | Local workflow; selected family requires both exact members; current hosted gate closed | G11C/G12/G18; R4 two-game PG, both partial modes, relation/conflict negatives | One Hades UI root collected both sources, fresh relation revalidated, saved/settled/reopened/original interfaces verified; bounded coverage, lexical difference and one underlinked provenance claim retained; not independent triangulation | Source receipt/citation limitations, real child, multi-game and live partial/failure coverage remain open; Steam/Reviews/bridge remain substantive next source outcomes |
 | `steam` | IGDB + one explicitly bound Steam Store HTML page, direct transport | Existing local/API path; excluded from every controlled profile in this slice | Existing G9B/G12.5 and protected synthetic foundations; NOT RERUN as a Steam positive in R4 | Current hosted gate closed; prior age-check failure/classification is retained, not a completed live report loop | Substantive Store direct acceptance with exact AppID/title, supported page, safe age-check classification and explicit coverage |
 | `steam_browser` | Same two suppliers; user-completed same-AppID Steam page, inert capsule | Existing isolated local browser continuation; R4 never opens its routes | G9B.2/G12.5 and G18F corrections preserve bounded native/synthetic evidence; NOT RERUN here | No hosted bridge or Steam live acceptance inferred from local extension Send | Hosted target/bridge qualification, real pairing/Send, source trust, expiry and failure continuation, preserving F.1/F.2 |
 | `feedback` | IGDB + Steam Store + Valve User Reviews Get List, direct Store | Existing local Steam-bound primary report; closed under R4 profiles | G10B corrections/G12.5/G18 foundations; R4 tests deny its actual route | No new live acceptance; bilingual fixture coverage is not representative player sentiment | Store prerequisites plus English/Simplified-Chinese pair acceptance, omissions, source failure and aggregate provenance |

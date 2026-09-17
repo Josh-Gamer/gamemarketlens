@@ -10,6 +10,56 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G — R4: Live Wikidata / IGDB+Wikidata Reports and Bounded Research-Cost Closure Acceptance
+
+2026-09-17 UTC. **Both bounded Hades functional/cost loops completed; evidence
+quality limitations remain.** [Execution record](docs/phase_6g_r4_live_metadata_reports.md)
+owns the original failure, two explicitly authorized windows, exact receipts,
+report/artifact hashes, finite content review and custody. The
+[seven-family matrix](docs/v1_source_support_matrix.md) reflects only this scope.
+
+Wikidata API root `report-194c5761fc2c` and ordinary-UI combined root
+`report-5535f7c1f7df` were saved, settled, independently reopened after closure,
+and verified through exactly four original JSON/Markdown artifact GETs. Combined
+collected IGDB 113112 and Wikidata Q59756366 and revalidated their fresh relation.
+Four model attempts settled for **USD 0.0025061** incremental spend. Source
+receipts verify 16 attempts; uninstrumented Wikidata profile requests keep the
+exact total incomplete, with conservative source bound <=20/32. A combined
+workflow claim cites only Wikidata for its two-source statement; bounded release
+rows and a lexical game-mode difference remain disclosed. No whole-evidence,
+all-provider or public-v1.0 Pass is claimed.
+
+Final Render deployment `dep-daltsvbl550s73cg3kh0` is **Deploy succeeded / Live**
+on unchanged runtime material `6ee48f2d5ab0f2f9004dbc7f934b369fd0390de8`.
+Closed boot `89bb010b39e54a518654836a8199dc36` at **12:35:58.701139Z** reported
+null policy/end and SDK 2.54.0. Independent database read at
+**12:38:56.768198Z** confirmed global enabled=false, A eligible=false, cumulative
+limits 3002954580 each, spent 5460680 each, held/active zero, both operations
+closed/slots released and preserved A/B/old data. Revision remains r4ad0015.
+The task credential processes are stopped; no new local report downloads exist.
+The same finite metadata remains safely retained under closed mode.
+
+Two windows were needed after explicit continuation approval; across the task,
+eight configuration-save deployments and one separately approved service restart
+occurred. The initial failed masked edit and later persistent 503 loading loop
+remain failures, not discarded evidence. Two activation/closure pairs used eight
+configure calls/four commits with unchanged cumulative limits; no emergency
+close, unknown-stage clearing, new migration or product-code patch occurred.
+
+Record delivery is pending on local `codex/phase-6g-r4-live-metadata-reports`;
+material commit, main-only fast-forward/push and actual docs CI are not yet
+claimed. The execution record, matrix, narrowly aligned positioning, this
+handoff and milestone history form the five-file documentation manifest.
+Full product/PG/native suites were not rerun.
+
+Both new reports share **2026-09-22T16:29:28.551199Z** custody deadline. All
+old backup/report/download deadlines remain unchanged; disposal was not
+performed. Backups predate B disablement and these new costs/reports, so any
+future restore needs separate coordinated approval. Steam Store direct/browser,
+bilingual Reviews and hosted bridge/real Send remain the next source outcomes.
+All seven workstreams, R5-R8, G17AH/DA, G17AG **OMITTED BY USER — NOT PASSED**,
+applicable DA/6a/6b/W8 and unchanged v0.9 remain open or retained as documented.
+
 ## Phase 6G — R4: Existing-Source Support Matrix and Controlled Wikidata / IGDB+Wikidata Enablement
 
 2026-09-17 UTC. **Bounded implementation, offline/PG acceptance and delivery

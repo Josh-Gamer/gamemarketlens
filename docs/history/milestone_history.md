@@ -29,6 +29,36 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G — R4: Live Wikidata / IGDB+Wikidata Reports and Bounded Research-Cost Closure Acceptance
+
+2026-09-17 UTC. **Bounded Hades functional/cost closure completed, with evidence
+quality limitations retained.** [Execution record](../phase_6g_r4_live_metadata_reports.md)
+records Wikidata API root `report-194c5761fc2c` and combined UI root
+`report-5535f7c1f7df`, both saved, settled, reopened after closure and verified
+through four exact original-artifact interfaces. Combined collected both sources
+and freshly revalidated their relationship. Four model calls cost **USD 0.0025061**
+incrementally. Sixteen source attempts are receipt-verified; exact Wikidata
+profile counts remain incomplete (conservative source total <=20/32). One
+combined workflow claim is underlinked; no whole-evidence or public-v1.0 Pass.
+
+Original failures, two author-approved windows, eight configuration saves and
+one separately approved service restart remain explicit. Two activation/closure
+pairs used eight configure calls/four commits, unchanged cumulative limits,
+no emergency close and no unknown-stage clearing. Final runtime stays
+`6ee48f2d5ab0f2f9004dbc7f934b369fd0390de8`, revision r4ad0015, successful Live
+closed deployment `dep-daltsvbl550s73cg3kh0`. Final independent snapshot at
+**12:38:56.768198Z** confirms false/false, spent 5460680, limits 3002954580,
+held/active zero, A/B/old-data preservation and three active reports.
+
+Record material and main-only delivery are pending on local
+`codex/phase-6g-r4-live-metadata-reports`; no commit, push or docs CI outcome is
+claimed yet. No code, migration, dependency, PR, remote feature, tag or Release.
+New-report custody remains **2026-09-22T16:29:28.551199Z**; old deadlines and
+separate lifecycle duties remain. Steam direct/browser, bilingual Reviews,
+hosted bridge/real Send, all seven workstreams, R5-R8 and G17AH/DA remain.
+G17AG is **OMITTED BY USER — NOT PASSED** and v0.9 is unchanged. Full product,
+PG, native-download and other omitted acceptance gates were not rerun.
+
 ## Phase 6G — R4: Existing-Source Support Matrix and Controlled Wikidata / IGDB+Wikidata Enablement
 
 2026-09-17 UTC. **Bounded implementation, offline/PG acceptance and delivery

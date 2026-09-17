@@ -25,8 +25,13 @@ R4 separately adds finite IGDB/Wikidata/combined metadata profiles and two-game
 synthetic PG evidence, while production remains closed. The
 [seven-family source matrix](v1_source_support_matrix.md) distinguishes each
 implemented path from hosted/live acceptance and keeps Store, bilingual Reviews
-and hosted browser bridge work in the roadmap. Only the bounded Hades IGDB loop
-has complete real research acceptance; this is not public v1.0 readiness.
+and hosted browser bridge work in the roadmap. Alongside the bounded Hades IGDB
+loop, [live metadata acceptance](phase_6g_r4_live_metadata_reports.md) completed
+one Hades Wikidata API root and one combined UI root: initial generation, saving,
+cost closure, history reopen and original-artifact interface integrity. These
+single-game loops retain incomplete Wikidata HTTP receipt coverage and one
+underlinked combined provenance claim; they do not establish comprehensive
+evidence quality, other games, live children or public v1.0 readiness.
 [G18J cloud acceptance](phase_6g_g18j_cloud_acceptance.md) records the real
 Render URL, two verified accounts with distinct PG owners/sessions, bounded
 session rotation/logout/isolation and persistence through a deliberate restart.
