@@ -12,10 +12,33 @@ repository files at that SHA as the source of truth.
 
 ## Phase 6G — R4: Existing-Source Support Matrix and Controlled Wikidata / IGDB+Wikidata Enablement
 
-2026-09-17 UTC. Bounded implementation and local acceptance complete; material
-commit/push, actual full backend CI and existing automatic deployment read-back
-are not yet recorded in this material snapshot. The post-push status correction
-will replace this paragraph with observed delivery facts.
+2026-09-17 UTC. **Bounded implementation, offline/PG acceptance and delivery
+passed.** Material `6ee48f2d5ab0f2f9004dbc7f934b369fd0390de8`, tree
+`eb47de352c541944beed31095f046f3e884200aa`, sole parent
+`418c021a6bd9d774ee69166b195e0f09c2f1a73b`, was committed on local
+`codex/phase-6g-r4-metadata-source-enablement`, fast-forwarded into main and
+pushed main-only. Fresh native fetch/FETCH_HEAD/local main/origin main/direct
+remote and GitHub SHA/tree/parent agreed; both worktrees were clean and
+ahead/behind was 0/0. No PR or remote feature branch was created.
+
+Actual [material CI 35194699523](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35194699523),
+attempt 1, succeeded on that exact main SHA: full Ruff; Linux/Win32 mypy each
+415 files; **7628 passed, 2 skipped, 1 warning in 266.46s**; seven offline CLI
+paths/eight outputs with outbound guard. The warning was Pydantic's ineffective
+`request` alias in a concurrent legacy Project Records test; no warning filter
+or dependency was changed. Skips are not passes. Frontend/extension checks were
+skipped under actual business / frontend=none / extension=false classification.
+
+Existing Render service `srv-daj0dkm7bikc73aac6g0` automatically deployed the exact
+material SHA. [Deployment dep-dalpg9hsrm7s73d5sg1g](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-dalpg9hsrm7s73d5sg1g)
+showed **Deploy succeeded | Live**. Safe startup receipt at
+`2026-09-17T07:36:57.712589Z` reported `mode=closed`, `sdk=2.54.0`,
+null policy/end; service-live log followed at 07:37:06Z. Read-back used only
+the existing authenticated Chrome dashboard's deployment/status/log surface.
+No environment/Secrets page, product request/login, manual deploy or restart.
+Deployment is a real production side effect; it activates no new research profile.
+This compact follow-up changes handoff/history only; its own docs CI and final
+Git reconciliation are checked after push without recursively recording its SHA.
 
 The [seven-family matrix](docs/v1_source_support_matrix.md) is the source-status
 entrance. [Execution record](docs/phase_6g_r4_metadata_source_enablement.md)
@@ -30,10 +53,10 @@ unknown occupancy preserved through closed restart. Early fixture failures are
 retained, excluded from passing evidence. Task-created containers/volumes were
 removed after label checks; evidence remains outside Git.
 
-Production stays closed. No real source/model call, production credential/DB
-access, A/B operation, model change, environment mutation, migration or manual
-deploy occurred. Main business delivery may trigger the existing automatic
-deployment. Only the bounded Hades IGDB complete loop has live acceptance.
+Production stays closed. No real source/model call, operator production
+credential/DB access, A/B operation, model change, environment mutation,
+migration or manual deploy occurred. The automatic business deployment above
+retained the existing closed configuration. Only the bounded Hades IGDB complete loop has live acceptance.
 Four Steam paths remain substantive roadmap work; R5–R8, G17AG omission,
 G17AH/DA duties, existing warnings and v0.9 are unchanged. Original data/backup/
 download deadlines and B disablement operation are preserved in the execution
