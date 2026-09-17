@@ -25,8 +25,31 @@ semantic quality remain open.
 Local focused adjacency: 457 passed; affected Ruff/strict typing: eight files.
 The later typing-only assertion split retains the same test coverage. Complete
 backend, both typing platforms and seven CLI paths are CI-owned, not rerun locally.
-Delivery and actual material CI/deployment are pending on local
-`codex/phase-6g-r4-metadata-evidence-correction`; no completion is claimed yet.
+Material `1c1c659bee2079883761a329575eecdc842e16cd`, tree
+`402aa449ec77ce7aae947ca36529e037dfa72359`, sole parent
+`32d69168bbb8ed22d0909a703b1b2bfa3b5ba8ff`, was delivered from local
+`codex/phase-6g-r4-metadata-evidence-correction` by fast-forward/main-only push.
+Fresh native FETCH_HEAD/main/origin main/direct remote and GitHub SHA/tree/parent
+agreed, clean worktrees and ahead/behind 0/0; no PR or remote feature push.
+
+Actual [material CI 35229337489](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35229337489),
+attempt 1 / job 105229010072, succeeded: business / frontend none / extension false;
+Ruff format 464 files and lint passed; Linux/win32 mypy each 417 files passed;
+full backend **7665 passed, 2 skipped in 257.28s**; seven-path CLI passed with
+eight outputs, mock/fixture only, zero provider calls and active network guard.
+All required steps passed; frontend/extension steps were skipped, not passed.
+
+Existing checksPass Auto-Deploy `dep-dalv23e7bikc73c8m550` succeeded / Live
+on exact material `1c1c659` (1m48s). Safe startup at
+**2026-09-17T13:56:08.179174Z**, boot `4f57865cb87a42dcadd91ae18294ab32`,
+sequence 1, reported **closed**, null policy/end and SDK **2.54.0**.
+This is new deployment/startup evidence, not a fresh ledger/A-B/production revision
+query or live source/report acceptance. Automatic deployment and normal startup
+are real production effects; no manual deploy/restart or product probe occurred.
+The task-owned read-only dashboard tab was closed.
+
+This compact correction changes only handoff/history; its final SHA/docs CI are
+reported at final read-back without recursively recording its own commit.
 No DB/live/provider/paid/A-B/Secrets operation occurred. Steam Store, bilingual
 Reviews and hosted bridge/real Send remain next; all seven workstreams and
 September 22 UTC / September 22-23 Beijing custody deadlines remain open.
