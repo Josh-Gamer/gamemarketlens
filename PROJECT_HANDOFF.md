@@ -16,9 +16,18 @@ repository files at that SHA as the source of truth.
 session/owner and retained report were verified at 05:24:50.332286Z; B remains
 disabled. [Execution record](docs/phase_6g_r4_live_account_disablement.md)
 contains the exact observations, failures, privacy limits and custody.
-The execution record is prepared on local
-`codex/phase-6g-r4-live-account-disablement`; native fast-forward/main-only
-delivery and actual docs CI have not yet run.
+Record material `825226e99bb3e819c1707dca8c97f70f3017cdc1`, tree
+`6331f683e369927be1e008d163be248efaae3f5f`, sole parent
+`fc217aa097356ff08a35d4b07da206744928249b`, was committed on local
+`codex/phase-6g-r4-live-account-disablement`, fast-forwarded into main and pushed
+main-only. Fresh native fetch/direct main/GitHub read-back agreed, both worktrees
+were clean, and ahead/behind was 0/0. Actual
+[GMI CI run 35186356858](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35186356858)
+and Required offline checks job `105089155237` succeeded: logged scope
+`docs / frontend none / extension false`, all 19 conditional business steps
+skipped, required-step gate passed. Render still showed the same Live material
+and deployment after this push. This compact handoff/history status correction
+records those completed facts; resolve its own final SHA from pushed main.
 
 Starting pushed main `fc217aa097356ff08a35d4b07da206744928249b`, tree
 `b34dfc6ab306e59a071bc925b5aa0eda8e0f39ff`, sole parent

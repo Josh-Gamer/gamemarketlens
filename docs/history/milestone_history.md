@@ -36,8 +36,16 @@ This file is historical, not current runtime authority.
 `ad940140f86cbcd85ae577534962f05e02ce8ab3`, production revision `r4ad0015`.
 The [execution record](../phase_6g_r4_live_account_disablement.md) owns safe
 identity proof, exact observations, original failed attempts and custody limits.
-Record delivery on local `codex/phase-6g-r4-live-account-disablement`,
-native fast-forward/main-only push and actual docs CI have not yet run.
+Record material `825226e99bb3e819c1707dca8c97f70f3017cdc1`, tree
+`6331f683e369927be1e008d163be248efaae3f5f`, sole parent the starting main,
+was committed on local `codex/phase-6g-r4-live-account-disablement`,
+fast-forwarded and pushed main-only. Native/direct/GitHub read-back agreed;
+both trees were clean and ahead/behind 0/0.
+[Actual docs CI 35186356858](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35186356858)
+/job `105089155237` passed, with logged docs/none/false scope, 19 conditional
+business steps skipped and the required-step gate successful. Render's observed
+Live deployment/material stayed unchanged. Final status-maintenance identity
+is resolved from pushed main rather than recursively recorded here.
 
 One standalone public root GET returned 200 in 42.541s; historical 503 was not
 reclassified. Original B was identified from the prior accepted isolation
