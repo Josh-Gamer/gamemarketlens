@@ -50,9 +50,15 @@ closed deployment `dep-daltsvbl550s73cg3kh0`. Final independent snapshot at
 **12:38:56.768198Z** confirms false/false, spent 5460680, limits 3002954580,
 held/active zero, A/B/old-data preservation and three active reports.
 
-Record material and main-only delivery are pending on local
-`codex/phase-6g-r4-live-metadata-reports`; no commit, push or docs CI outcome is
-claimed yet. No code, migration, dependency, PR, remote feature, tag or Release.
+Record material `8a8b1fdde1c4decc90d5875356fdc1b26fb30880`, tree
+`3a01ae110e282d266ae51adc782f6357b373669c`, sole parent `88bd421`, was delivered
+from local `codex/phase-6g-r4-live-metadata-reports` by fast-forward/main-only
+push. Native/direct/GitHub read-back agreed, ahead/behind 0/0. Actual
+[GMI CI 35224025665](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35224025665)
+attempt 1 / job 105210922677 passed: docs, frontend none, extension false;
+required checkout/scope gate passed and 19 business steps were skipped.
+This compact delivery correction touches handoff/history only. No code,
+migration, dependency, PR, remote feature, tag or Release.
 New-report custody remains **2026-09-22T16:29:28.551199Z**; old deadlines and
 separate lifecycle duties remain. Steam direct/browser, bilingual Reviews,
 hosted bridge/real Send, all seven workstreams, R5-R8 and G17AH/DA remain.
