@@ -306,16 +306,9 @@ class WikidataStructuredFactProjector:
                         "expansion, provider fallback, or linked claims, descriptions, "
                         "or aliases were acquired."
                         if self._scope == "one_source"
-                        else "This G11C run collected one exact-QID Wikidata profile "
-                        "alongside one separately acquired exact-ID IGDB profile. Each "
-                        "remains a separate Source Record; neither is a fallback, "
-                        "truth winner, or independent triangulation."
-                        if self._scope == "g11c_combined"
-                        else "This G11C two-profile-source attempt collected the "
-                        "exact-QID Wikidata profile while the selected IGDB profile "
-                        "was unavailable and remains explicit in outer coverage. "
-                        "Wikidata did not substitute for it, and the fresh "
-                        "cross-source relation is unverified."
+                        else f"This source describes Wikidata item {projection.qid} "
+                        f"at {projection.canonical_url}; its scope is that "
+                        "exact-QID Wikidata profile."
                     ),
                     pointers=("/qid", "/canonical_url"),
                 ),

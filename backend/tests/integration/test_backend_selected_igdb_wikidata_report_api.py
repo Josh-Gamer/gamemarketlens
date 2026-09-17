@@ -528,9 +528,15 @@ def test_combined_report_has_three_deterministic_groups_and_two_calls() -> None:
     scope_facts = [
         fact
         for fact in export["report"]["structured_facts"]
-        if "G11C" in fact["subject"] or "G11C" in fact["statement"]
+        if fact["subject"] in {"Wikidata source scope", "IGDB G11C source scope"}
     ]
     assert len(scope_facts) == 2
+    for fact in scope_facts:
+        provider = "Wikidata" if fact["subject"] == "Wikidata source scope" else "IGDB"
+        other = "IGDB" if provider == "Wikidata" else "Wikidata"
+        assert fact["statement"].startswith(f"This source describes {provider} ")
+        assert other not in fact["statement"]
+        assert len({ref["source_id"] for ref in fact["source_references"]}) == 1
 
 
 def test_outer_markdown_escapes_hostile_text_without_changing_json() -> None:

@@ -379,7 +379,15 @@ class BffApplicationResources:
                 else factories.wikidata_identity()
             )
             owned.own_client(wikidata_identity)
-            wikidata_profile = factories.wikidata_profile()
+            wikidata_profile = (
+                HttpxWikidataGameProfileClient(
+                    observation.wikidata_profile_entity_request,
+                    observation.wikidata_profile_labels_request,
+                )
+                if observation is not None
+                and factories.wikidata_profile is HttpxWikidataGameProfileClient
+                else factories.wikidata_profile()
+            )
             owned.own_client(wikidata_profile)
             steam_transport = factories.steam_transport()
             owned.own_client(steam_transport)

@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import re
-from collections.abc import Callable, Iterator, Mapping, Sequence
+from collections.abc import Awaitable, Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
@@ -145,6 +145,30 @@ class WikidataGameProfileClient(Protocol):
 class HttpxWikidataGameProfileClient:
     """Production client for the primary entity GET and optional labels-only batch."""
 
+    def __init__(
+        self,
+        on_entity_request: Callable[[httpx.Request], Awaitable[None]] | None = None,
+        on_labels_request: Callable[[httpx.Request], Awaitable[None]] | None = None,
+    ) -> None:
+        self._on_entity_request = on_entity_request
+        self._on_labels_request = on_labels_request
+
+    @staticmethod
+    def _request_hooks(
+        observer: Callable[[httpx.Request], Awaitable[None]] | None,
+    ) -> dict[str, list[Callable[[httpx.Request], Awaitable[None]]]] | None:
+        if observer is None:
+            return None
+
+        async def observe(request: httpx.Request) -> None:
+            try:
+                await observer(request)
+            except Exception:
+                # Fail this attempt safely; the owning context still closes.
+                raise WikidataGameProfileTransportUpstreamError from None
+
+        return {"request": [observe]}
+
     async def get_entity(
         self, qid: str, language: str, *, timeout_seconds: float
     ) -> WikidataGameProfileHttpResponse:
@@ -167,6 +191,7 @@ class HttpxWikidataGameProfileClient:
                 follow_redirects=False,
                 timeout=httpx.Timeout(timeout_seconds),
                 trust_env=False,
+                event_hooks=self._request_hooks(self._on_entity_request),
             ) as client:
                 async with client.stream(
                     "GET",
@@ -233,6 +258,7 @@ class HttpxWikidataGameProfileClient:
                 follow_redirects=False,
                 timeout=httpx.Timeout(timeout_seconds),
                 trust_env=False,
+                event_hooks=self._request_hooks(self._on_labels_request),
             ) as client:
                 async with client.stream(
                     "GET",

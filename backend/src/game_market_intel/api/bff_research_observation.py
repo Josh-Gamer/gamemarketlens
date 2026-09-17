@@ -73,6 +73,13 @@ class BffResearchObservation:
             }.get(request.url.params.get("action", ""), "source.unclassified")
         self._emit("http_attempt", {"category": category})
 
+    async def wikidata_profile_entity_request(self, request: httpx.Request) -> None:
+        # These hooks are selected by trusted client call sites, never wire input.
+        self._emit("http_attempt", {"category": "wikidata.profile.entity"})
+
+    async def wikidata_profile_labels_request(self, request: httpx.Request) -> None:
+        self._emit("http_attempt", {"category": "wikidata.profile.labels"})
+
     def model_request(self, request: httpx.Request) -> None:
         body = json.loads(request.content)
         stage = {4096: "extraction", 6144: "synthesis"}.get(

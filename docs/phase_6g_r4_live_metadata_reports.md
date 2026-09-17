@@ -18,6 +18,11 @@ early closure. Their zero-call observations apply only through 08:38 UTC; the
 two later continuation sections and final assessment own the completed totals.
 No failed initial action is relabelled as a passing attempt.
 
+Follow-up: [R4 request observability and source-local provenance correction](phase_6g_r4_metadata_evidence_correction.md)
+changes future code/output only. It does not backfill this record's 16 observed
+source attempts, missing exact profile count or <=20 bound, nor rewrite the
+original reports, windows, costs or failures.
+
 ## Authority and execution owners
 
 Starting pushed main was `88bd421d8679a7d622ba187be89890164e7ffb6d`, tree

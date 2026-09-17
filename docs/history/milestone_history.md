@@ -29,6 +29,27 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G — R4: Wikidata Request Observability and G11C Source-Local Provenance Correction
+
+2026-09-17 UTC. The bounded backend correction has local verification evidence.
+[Correction record](../phase_6g_r4_metadata_evidence_correction.md)
+owns the five production owners, regression/failure ledger and unchanged custody.
+Default BFF composition now observes actual Wikidata profile entity/labels HTTPX
+attempts separately from identity search/enrichment. Both G11C scope projectors
+describe only their own ID/URL/scope; coverage, relation and conflict ownership
+remain. Historical 16 receipts / missing exact profile count / <=20 bound and the
+two original reports remain unchanged. Corrected-code live receipts and new real
+semantic quality remain open.
+
+Local focused adjacency: 457 passed; affected Ruff/strict typing: eight files.
+Complete backend, both typing platforms and seven CLI paths are CI-owned,
+not rerun locally.
+Delivery and actual material CI/deployment are pending on local
+`codex/phase-6g-r4-metadata-evidence-correction`; no completion is claimed yet.
+No DB/live/provider/paid/A-B/Secrets operation occurred. Steam Store, bilingual
+Reviews and hosted bridge/real Send remain next; all seven workstreams and
+September 22 UTC / September 22-23 Beijing custody deadlines remain open.
+
 ## Phase 6G — R4: Live Wikidata / IGDB+Wikidata Reports and Bounded Research-Cost Closure Acceptance
 
 2026-09-17 UTC. **Bounded Hades functional/cost closure completed, with evidence

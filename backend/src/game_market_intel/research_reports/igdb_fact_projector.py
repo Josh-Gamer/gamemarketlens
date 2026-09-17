@@ -322,16 +322,9 @@ class IgdbStructuredFactProjector:
                     fact_type="limitation",
                     subject="IGDB G11C source scope",
                     statement=(
-                        "This G11C run collected one exact-ID IGDB profile alongside "
-                        "one separately acquired exact-QID Wikidata profile. Each "
-                        "remains a separate Source Record; neither is a fallback, "
-                        "truth winner, or independent triangulation."
-                        if self._scope == "g11c_combined"
-                        else "This G11C two-profile-source attempt collected the "
-                        "exact-ID IGDB profile while the selected Wikidata profile "
-                        "was unavailable and remains explicit in outer coverage. "
-                        "IGDB did not substitute for it, and the fresh cross-source "
-                        "relation is unverified."
+                        "This source describes IGDB game "
+                        f"{projection.source_game_id} at {projection.canonical_url}; "
+                        "its scope is that exact-ID IGDB profile."
                     ),
                     pointers=("/source_game_id", "/canonical_url"),
                 )
