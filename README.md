@@ -115,9 +115,12 @@ evidence, then reopen, download, delete or regenerate the exact saved scope.
   inspection handles commit uncertainty. It has no Web administration entry and
   does not delete data, end Auth0 SSO or erase downloads. Production now uses
   `r4ad0015`; the bounded [migration and data-preservation record](docs/phase_6g_r4_production_migration.md)
-  separates database acceptance from hosted startup evidence. Real account
-  operations still require separate approval and acceptance. The code retains
-  exact `g18m0014` compatibility. See [contract and CLI](docs/phase_6g_r4_account_disablement.md).
+  separates database acceptance from hosted startup evidence. A separately approved
+  [real single-account acceptance](docs/phase_6g_r4_live_account_disablement.md)
+  disabled original test B once, verified session and re-login rejection, preserved
+  A/report/cost data and restored A's working context. B remains disabled; further
+  account operations still require separate approval. The code retains exact
+  `g18m0014` compatibility. See [contract and CLI](docs/phase_6g_r4_account_disablement.md).
 - **Later public/commercial work:** Model H public registration, custom mail,
   full lifecycle/operator automation, advanced recovery/HA and commercial gates
   require fresh scope and acceptance. OpenCritic, IsThereAnyDeal and Gamalytic

@@ -10,6 +10,65 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
 
+## Phase 6G — R4: Real Single-Account Disablement, Session Invalidation and Other-Account Preservation Acceptance
+
+2026-09-17 UTC. **Bounded live business acceptance passed.** A's final valid
+session/owner and retained report were verified at 05:24:50.332286Z; B remains
+disabled. [Execution record](docs/phase_6g_r4_live_account_disablement.md)
+contains the exact observations, failures, privacy limits and custody.
+The execution record is prepared on local
+`codex/phase-6g-r4-live-account-disablement`; native fast-forward/main-only
+delivery and actual docs CI have not yet run.
+
+Starting pushed main `fc217aa097356ff08a35d4b07da206744928249b`, tree
+`b34dfc6ab306e59a071bc925b5aa0eda8e0f39ff`, sole parent
+`80490510553abae99a4fcfb74b9f25ace2f5e2c8`; current deployed material remains
+`ad940140f86cbcd85ae577534962f05e02ce8ab3`, Live deployment
+`dep-dalebkvqj5pc73dre5g0` on service `srv-daj0dkm7bikc73aac6g0`.
+Production Neon branch `br-square-heart-armkku0s`, endpoint
+`ep-restless-night-arv3aoeu`, database `gmi_portfolio` remains `r4ad0015`.
+Native/direct/GitHub main and deployed material were rechecked before mutation.
+
+The single standalone root GET returned **200** in **42.541s** with the expected
+entry. No second probe; the preceding slice's 503 stays historical and its cause
+is unproven. The current startup receipt showed research closed/SDK 2.54.0.
+A is the original Hades parent owner. Original B was recovered from the previous
+isolation acceptance's exact session/logout/identity/audit linkage, privately
+confirmed by the author, then matched to the actual new B browser session.
+B was active/user/not deleted, with no reports/artifacts/cost-owner/cost-operation.
+
+Operation **`429845f5-9624-4f51-9abc-5bfdbc6160e5`**: one shipped disable,
+one commit attempt, **commit_confirmed / disabled**, PostgreSQL timestamp
+**2026-09-17T05:08:53.418776Z**; two retained unrevoked sessions revoked.
+One explicit read-only inspect: historical disabled, invariants true, retained
+3/unrevoked 0. No replay, enable, deletion or migration. B had no cost owner,
+so existing eligible=true-to-false is not a new live-tested branch.
+
+The first actual check in B's original context returned **200/anonymous**,
+null session/CSRF and cleared private UI. One subsequent inventory GET returned
+**401/authentication_required**. One normal B re-login reached
+**account_unavailable**, with no new active session, owner, identity or quota.
+Four normal auth flows, two official SSO logouts and one A app logout were used.
+A was restored; inventory/report list returned 200 and the parent remained listed.
+A normal final login added one session/two audit events; that is distinct from the
+operator transaction's unchanged A session projection. Some navigation event
+buffers truncated; the record does not invent a complete all-traffic count.
+
+Two users/identities, two report metadata rows (one tombstone), two original
+artifacts and all cost-table digests were preserved. Actual spent **2954580**
+usd_nano, enabled false, held/active zero. Research stayed closed; source/model
+calls zero. There was no report export/download, cost command, provider management,
+new backup/compute, manual deploy/restart, configuration or product change.
+Prior input cancellation, unavailable connection and task-helper strict-type
+failure are retained separately from the successful preflight and operation.
+
+Existing custody deadlines remain September 22 UTC as detailed in the record.
+Every existing backup predates B's disablement; a separately approved restore
+must reconcile later account/session/data/cost/schema changes before access.
+Operation/auth audit retention and remaining R4–R8 duties stay open; no TTL or
+cleanup automation was created. Original PG/catalog/NTFS/recovery/full suites
+were NOT RERUN. The four-document delivery uses existing docs exclusions.
+
 ## Phase 6G — R4: Account-Disablement Production Migration and Application Re-admission
 
 2026-09-17 (September 16 UTC). **Delivered and accepted within this bounded

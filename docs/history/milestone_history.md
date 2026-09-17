@@ -29,6 +29,47 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G — R4: Real Single-Account Disablement, Session Invalidation and Other-Account Preservation Acceptance
+
+2026-09-17 UTC. **Bounded live business acceptance passed.** Starting main
+`fc217aa097356ff08a35d4b07da206744928249b`; unchanged running material
+`ad940140f86cbcd85ae577534962f05e02ce8ab3`, production revision `r4ad0015`.
+The [execution record](../phase_6g_r4_live_account_disablement.md) owns safe
+identity proof, exact observations, original failed attempts and custody limits.
+Record delivery on local `codex/phase-6g-r4-live-account-disablement`,
+native fast-forward/main-only push and actual docs CI have not yet run.
+
+One standalone public root GET returned 200 in 42.541s; historical 503 was not
+reclassified. Original B was identified from the prior accepted isolation
+session/logout/identity/audit linkage and the author's private alias check, then
+matched to its new valid browser session. Full-visibility read-only admission
+and independent restricted operator/catalog admission passed. B was ordinary
+active, distinct from A, with no report/artifact/cost-owner/cost-operation.
+
+Operation `429845f5-9624-4f51-9abc-5bfdbc6160e5` committed once at
+`2026-09-17T05:08:53.418776Z`: disabled, not replayed, two sessions revoked.
+Exactly one inspect found historical disabled/invariants true/three retained/
+zero unrevoked. Original B context produced 200/anonymous and cleared private UI;
+subsequent inventory was 401/authentication_required. Its sole normal re-login
+reached account_unavailable without new session, owner, binding or quota.
+A's final valid session was privately matched at `05:24:50.332286Z`;
+inventory/report list returned 200 and the retained Hades parent remained listed.
+
+Operator preservation held for A's user/identity/sessions, B's immutable and
+already-revoked fields, two report rows/one tombstone, original JSON 48423 bytes
+and Markdown 18147 bytes, and all three cost-table digests. Actual spent remained
+2954580 usd_nano, enabled false, held/active zero. Four normal login flows,
+two SSO logouts and one A app logout explain separate authentication changes;
+navigation buffer truncation prevents an invented complete request total.
+
+B remains disabled; retained operation history activates the existing downgrade
+refusal. Earlier backups do not include this disablement and require future
+reconciliation before restored public access. Existing September 22 UTC custody
+deadlines, audit/data lifecycle and remaining R4–R8/public-v1.0 work persist.
+No product/configuration/migration/deployment/source/model/export/delete action
+was added. Old PG/catalog/NTFS/recovery/full suites were NOT RERUN; docs CI owns
+this four-document record delivery. No PR/remote feature/tag/Release.
+
 ## Phase 6G — R4: Account-Disablement Production Migration and Application Re-admission
 
 2026-09-17 (September 16 UTC). **Delivered and accepted within the bounded
