@@ -5,8 +5,8 @@ import { AccountSession } from "./accountSession";
 import { AccountSessionBoundary } from "./AccountSessionBoundary";
 import { AutomaticResearchReportWorkspace } from "./AutomaticResearchReportWorkspace";
 import { BffTransport } from "./bffTransport";
-import { createSelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData,
-  selectedIgdbResearchObject, selectedIgdbSteamResearchObject } from "./test/automaticResearchReportFixture";
+import { createSelectedIgdbSteamBrowserResearchReportRunData,
+  createSelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData, selectedIgdbResearchObject, selectedIgdbSteamResearchObject } from "./test/automaticResearchReportFixture";
 
 const active = { authenticated: true, csrf_token: "c1.test." + "a".repeat(43), session: {
   session_id: "00000000-0000-0000-0000-000000000001", created_at: "2026-09-11T00:00:00Z",
@@ -21,13 +21,14 @@ function deferred<T>() {
 const accounts: AccountSession[] = [];
 afterEach(() => { act(() => accounts.forEach((account) => account.dispose())); accounts.length = 0; vi.restoreAllMocks(); vi.useRealTimers(); });
 
-async function waiting() {
+async function waitingFor(family: "feedback" | "store") {
   Object.defineProperty(HTMLElement.prototype, "scrollIntoView", { configurable: true, value: vi.fn() });
   const response = deferred<Response>();
   const settled = vi.fn();
   const start = Date.now();
   const paired = {
-    operation: "research_report_igdb_steam_store_player_feedback_browser_page_pairing",
+    operation: family === "feedback" ? "research_report_igdb_steam_store_player_feedback_browser_page_pairing"
+      : "research_report_igdb_steam_store_browser_page_pairing",
     pairing_id: "B".repeat(22), pairing_token: "C".repeat(43), bridge_nonce: "D".repeat(22),
     expires_at: new Date(start + 1000).toISOString(), capture_protocol: "steam_store_browser_parser_capsule_v1",
     research_object: { igdb_id: selectedIgdbSteamResearchObject.igdbId,
@@ -56,7 +57,7 @@ async function waiting() {
   </AccountSessionBoundary>;
   let view!: ReturnType<typeof render>;
   await act(async () => { view = render(content()); });
-  await act(async () => { fireEvent.click(screen.getByText("Generate report", { selector: "button" })); });
+  await act(async () => { fireEvent.click(screen.getByText(family === "store" ? "Generate Steam Store report" : "Generate report", { selector: "button" })); });
   let queuedExpiry!: () => void;
   const schedule = setTimeout;
   const expirySpy = vi.spyOn(window, "setTimeout").mockImplementation((handler, delay, ...args) => {
@@ -75,7 +76,9 @@ async function waiting() {
     page_html: "<html>Synthetic initial capture</html>" };
   const send = () => window.dispatchEvent(new MessageEvent("message", { data: message, origin: window.location.origin, source: window }));
   const submissions = () => fetcher.mock.calls.filter(([, init]) => init?.body && JSON.parse(String(init.body)).handoff_stage === "submit");
-  const { history_capture: omitted, ...result } = createSelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData();
+  const { history_capture: omitted, ...result } = family === "feedback"
+    ? createSelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData()
+    : createSelectedIgdbSteamBrowserResearchReportRunData();
   expect(omitted).toBe("not_configured");
   const success = () => json({ result, history_capture: { status: "saved", report_id: result.run_metadata.report_id,
     detail_path: "/api/v1/reports/" + result.run_metadata.report_id } });
@@ -83,7 +86,8 @@ async function waiting() {
   return { account, fetcher, response, settled, start, send, queuedExpiry, submissions, begins, success, view, content };
 }
 
-describe("G18F.2 initial submission settlement through the real workspace and BFF transport", () => {
+describe.each(["feedback", "store"] as const)("G18F.2 %s settlement through the real workspace and BFF transport", (family) => {
+  const waiting = () => waitingFor(family);
   it.each(["idle", "checking"] as const)("expires an unconsumed pairing while %s without dispatch", async (state) => {
     const flow = await waiting(), fresh = deferred<Response>();
     expect(screen.queryByText("Expired")).toBeNull();

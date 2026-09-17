@@ -151,9 +151,17 @@ async def _execute_owned(
         return context
     gate = direct.controlled_research
     if gate is not None:
-        if route not in ("create", "run"):
+        browser_allowed = (
+            gate.config.mode == "steam_store_selected"
+            and "steam_browser" in gate.config.families
+            and capability == "steam_store_profile"
+            and route in ("initial", "regeneration")
+        )
+        if route not in ("create", "run") and not browser_allowed:
             return safe_research_error(503, "service_unavailable")
-        gate.check_window(context.user_id, paid=True)
+        # Cancellation only cleans the original owner/session/purpose flow.
+        if not isinstance(selected, SteamBrowserHandoffCancelRequest):
+            gate.check_window(context.user_id, paid=True)
     generation = isinstance(
         selected, (RegenerationIntentRunRequest, SteamBrowserHandoffSubmitRequest)
     )
@@ -178,6 +186,12 @@ async def _execute_owned(
             )
         if isinstance(selected, SteamBrowserHandoffBeginRequest):
             assert route == "initial" and capability is not None
+            if gate is not None:
+                gate.select(
+                    owner,
+                    "steam_browser",
+                    SteamBrowserResearchComposite.from_request(selected),
+                )
             issue = registry.begin_initial(
                 owner,
                 session,

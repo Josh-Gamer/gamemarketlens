@@ -34,8 +34,11 @@ describe("production extension source security inventory", () => {
 
   it("checks the closed target origins before posting, without wildcard or backend URL", () => {
     const bridge = readFileSync(new URL("../src/bridge/postCapture.ts", import.meta.url), "utf8");
-    expect(bridge).toContain('origin !== "http://127.0.0.1:5173" && origin !== "https://g18f.localhost:8443"');
-    expect(bridge).toContain("window.postMessage(orderedMessage, origin)");
+    for (const origin of ["http://127.0.0.1:5173", "https://g18f.localhost:8443", "https://gmi-portfolio.onrender.com"]) {
+      expect(bridge).toContain(origin);
+    }
+    expect(bridge).toContain("origin !== expectedOrigin");
+    expect(bridge).toContain("window.postMessage(orderedMessage, expectedOrigin)");
     expect(bridge).not.toContain('postMessage(message, "*")');
     expect(sources.map((entry) => entry[1]).join("\n")).not.toContain("/api/");
   });

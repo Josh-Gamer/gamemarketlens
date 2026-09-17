@@ -12,7 +12,7 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 
 import { isAbortError } from "./api";
-import { useReportWorkflow, type WorkflowReply, type PlayerFeedbackReport, type ReportCapture } from "./reportWorkflow";
+import { useReportWorkflow, type WorkflowReply, type SteamReport, type ReportCapture } from "./reportWorkflow";
 import {
   type AutomaticReportPresentationData as AutomaticReportResultData,
   type SelectedAutomaticReportResearchObject,
@@ -164,7 +164,7 @@ export function AutomaticResearchReportWorkspace({
   onClearSteamBinding?: () => void;
   onConfirmSteamBinding?: (steamAppId: number, steamExpectedTitle: string) => void;
   onSteamBindingIdentityMismatch?: (field: string | null) => void;
-  onSteamReportResultChange?: (result: PlayerFeedbackReport | null, capture?: ReportCapture) => void;
+  onSteamReportResultChange?: (result: SteamReport | null, capture?: ReportCapture) => void;
   onSteamRunStateChange?: (state: RunStatus) => void;
   onWholeSelectionIdentityMismatch?: (field: string | null) => void;
   onReportRunStart?: () => void;
@@ -176,7 +176,8 @@ export function AutomaticResearchReportWorkspace({
 }) {
   const { kind: workflowKind, current: workflowCurrent, inFlight: workflowInFlight, onInvalidation, beginSteamBrowserPageHandoff, beginSteamPlayerFeedbackBrowserPageHandoff,
     cancelSteamBrowserPageHandoff, cancelSteamPlayerFeedbackBrowserPageHandoff, runIgdbGameProfileResearchReport,
-    runIgdbSteamPlayerFeedbackResearchReport, submitSteamBrowserPageHandoff, submitSteamPlayerFeedbackBrowserPageHandoff } = useReportWorkflow();
+    runIgdbSteamStoreResearchReport, runIgdbSteamPlayerFeedbackResearchReport,
+    submitSteamBrowserPageHandoff, submitSteamPlayerFeedbackBrowserPageHandoff } = useReportWorkflow();
   const resolvedSurface = surface ?? (active === false ? "hidden" : "combined");
   const showExamples = workflowKind === "local" && (resolvedSurface === "combined" || resolvedSurface === "examples");
   const showSelected = resolvedSurface === "combined" || resolvedSurface === "selected";
@@ -302,7 +303,7 @@ export function AutomaticResearchReportWorkspace({
     }
   }, [onReportRunStart, runStatus, selectedResearchObject, workflowCurrent, runIgdbGameProfileResearchReport]);
 
-  const runPlayerFeedbackReport = useCallback(async () => {
+  const runSteamReport = useCallback(async (capability: SteamReportCapability) => {
     if (!selectedIgdbSteamResearchObject || runStatus === "running" || !mounted.current ||
         !activeSelected.current || !workflowCurrent() ||
         (runController.current && !runController.current.signal.aborted)) return;
@@ -320,16 +321,15 @@ export function AutomaticResearchReportWorkspace({
     setPairingMarker(null);
     setHandoffEnvelope(null);
     setHandoffStatus("idle");
-    setHandoffCapability("player_feedback");
+    setHandoffCapability(capability);
     const key = compositeResearchKey(selectedIgdbSteamResearchObject) as string;
-    runContext.current = { kind: "player_feedback", key };
+    runContext.current = { kind: capability === "limited" ? "two_source" : "player_feedback", key };
     setRunStatus("running");
     setRunEnvelope(null);
     try {
-      const envelope = await runIgdbSteamPlayerFeedbackResearchReport(
-        selectedIgdbSteamResearchObject,
-        controller.signal
-      );
+      const generate = capability === "limited"
+        ? runIgdbSteamStoreResearchReport : runIgdbSteamPlayerFeedbackResearchReport;
+      const envelope = await generate(selectedIgdbSteamResearchObject, controller.signal);
       if (!isCurrent()) return;
       setRunEnvelope(envelope);
       if (envelope.data) {
@@ -353,7 +353,8 @@ export function AutomaticResearchReportWorkspace({
       if (runController.current === controller) runController.current = null;
     }
   }, [completedResultIdPrefix, onReportRunStart, onSteamReportResultChange, runStatus,
-    selectedIgdbSteamResearchObject, workflowCurrent, runIgdbSteamPlayerFeedbackResearchReport]);
+    selectedIgdbSteamResearchObject, workflowCurrent,
+    runIgdbSteamStoreResearchReport, runIgdbSteamPlayerFeedbackResearchReport]);
 
   useEffect(() => {
     if (handoffStatus === "source_age_gate_required") {
@@ -536,10 +537,7 @@ export function AutomaticResearchReportWorkspace({
           if (envelope.data) {
             inspectorOpener.current = null;
             setCompletedResult(envelope.data, envelope.capture);
-            if (envelope.data.operation ===
-                "research_report_igdb_steam_store_player_feedback_browser_page_run") {
-              onSteamReportResultChange(envelope.data, envelope.capture);
-            }
+            onSteamReportResultChange(envelope.data, envelope.capture);
             setActiveResultTab("report");
             setInspectedClaimId(null);
             setRunStatus("completed");
@@ -968,12 +966,24 @@ export function AutomaticResearchReportWorkspace({
             Findings are English aggregate paraphrases only. Raw review text and reviewer identity are not retained; report capture status is shown after generation.
           </Typography>
         </Card>
+        <Typography component="p" id="steam-store-report-scope">
+          The Steam Store report uses IGDB + Steam Store. It excludes player reviews,
+          sales estimates, and complete price analysis.
+        </Typography>
         <div className={styles.bindingActions}>
           <Button
+            aria-describedby="steam-store-report-scope"
+            className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
+            disabled={runStatus === "running" || handoffBusy || !workflowCurrent()}
+            id="generate-steam-store-report"
+            onClick={() => void runSteamReport("limited")}
+            type="button"
+          >Generate Steam Store report</Button>
+          <Button
             className={[buttonStyles.button, buttonStyles.primary].join(" ")}
-            disabled={runStatus === "running" || handoffBusy}
+            disabled={runStatus === "running" || handoffBusy || !workflowCurrent()}
             id="generate-steam-bound-report"
-            onClick={() => void runPlayerFeedbackReport()}
+            onClick={() => void runSteamReport("player_feedback")}
             type="button"
             variant="contained"
           >Generate report</Button>

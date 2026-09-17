@@ -154,9 +154,13 @@ class BffReportContinuationRuntime:
 
                 config = gate.config
                 try:
-                    gate.select(
-                        owner, _DIRECT_FAMILIES[descriptor.operation], selected_request
+                    family = (
+                        "steam_browser"
+                        if descriptor.operation
+                        == "research_report_igdb_steam_store_browser_page_run"
+                        else _DIRECT_FAMILIES[descriptor.operation]
                     )
+                    gate.select(owner, family, selected_request)
                 except (ResearchCostUnavailable, KeyError):
                     raise ContinuationUnavailable() from None
                 if (
@@ -268,7 +272,31 @@ class BffReportContinuationRuntime:
         submission: SteamBrowserSubmission,
         page_html: str,
     ) -> PreparedDirectReport:
-        async with self.direct.paid(flow.owner) as bounded:
+        self.require_available()
+        gate = self.direct.controlled_research
+        execution = None
+        if gate is not None:
+            self.registry.require_claimed(flow)
+            if (
+                flow.owner is None
+                or flow.session is None
+                or flow.capability != "steam_store_profile"
+                or flow.composite != submission.composite
+                or flow.handoff is None
+                or not self.registry.owns_handoff(flow.handoff)
+            ):
+                raise ContinuationUnavailable()
+            if flow.binding is not None:
+                gate.check_parent(
+                    flow.owner,
+                    flow.session,
+                    flow.binding.parent_report_id,
+                    flow.binding.scope_sha256,
+                )
+            execution = gate.select(flow.owner, "steam_browser", submission.composite)
+        async with self.direct.paid(flow.owner, execution) as bounded:
+            if gate is not None:
+                gate.check_selection(execution, "steam_browser", submission.composite)
             return await self._generate_browser(bounded, flow, submission, page_html)
 
     async def _generate_browser(

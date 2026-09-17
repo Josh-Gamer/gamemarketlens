@@ -208,7 +208,14 @@ class BffDirectResearchRuntime:
         execution = None
         gate = self.controlled_research
         if gate is not None:
-            if owner is None or handoff_coordinator is not None:
+            if owner is None:
+                raise ResearchCostUnavailable()
+            if handoff_coordinator is not None and (
+                family != "steam"
+                or "steam_browser" not in gate.config.families
+                or self.continuations is None
+                or not self.continuations.owns_handoff(handoff_coordinator)
+            ):
                 raise ResearchCostUnavailable()
             execution = gate.select(owner, family, request)
         async with self.paid(owner, execution) as bounded:
@@ -230,7 +237,12 @@ class BffDirectResearchRuntime:
     ) -> PreparedDirectReport:
         self.require_available()
         if self.controlled_research is not None:
-            if handoff_coordinator is not None:
+            if handoff_coordinator is not None and (
+                family != "steam"
+                or "steam_browser" not in self.controlled_research.config.families
+                or self.continuations is None
+                or not self.continuations.owns_handoff(handoff_coordinator)
+            ):
                 raise ResearchCostUnavailable()
             self.controlled_research.check_selection(self._execution, family, request)
         warnings: tuple[ResearchWarning, ...] = ()

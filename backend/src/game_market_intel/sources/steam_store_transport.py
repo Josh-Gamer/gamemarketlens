@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import re
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from typing import Literal, Protocol
 
@@ -16,7 +17,7 @@ STEAM_STORE_MAX_BYTES = 1_048_576
 STEAM_STORE_OVERALL_TIMEOUT_SECONDS = 10.0
 STEAM_STORE_USER_AGENT = (
     "GameMarketIntelligenceAgent/Phase-6G-G9B "
-    "(local single-user bounded experimental source adapter; no browser impersonation)"
+    "(controlled bounded experimental source adapter; no browser impersonation)"
 )
 STEAM_STORE_HEADERS = {
     "User-Agent": STEAM_STORE_USER_AGENT,
@@ -99,8 +100,22 @@ def _validate_content_headers(
 class HttpxSteamStoreTransport:
     """No-generic-URL production adapter for the sole approved Store request."""
 
-    def __init__(self, *, transport: httpx.AsyncBaseTransport | None = None) -> None:
+    def __init__(
+        self,
+        *,
+        transport: httpx.AsyncBaseTransport | None = None,
+        request_hook: Callable[[httpx.Request], Awaitable[None]] | None = None,
+    ) -> None:
         self._transport = transport
+        self._request_hook = request_hook
+
+    async def _observe_request(self, request: httpx.Request) -> None:
+        if self._request_hook is not None:
+            try:
+                await self._request_hook(request)
+            except Exception:
+                # Observation failure is closed, sanitized, and never retried.
+                raise SteamStoreTransportUpstreamError() from None
 
     async def fetch_product_page(self, steam_app_id: int) -> SteamStoreHttpResponse:
         if type(steam_app_id) is not int or not 1 <= steam_app_id <= UINT32_MAX:
@@ -128,6 +143,7 @@ class HttpxSteamStoreTransport:
             headers=STEAM_STORE_HEADERS,
             cookies=None,
             auth=None,
+            event_hooks={"request": [self._observe_request]},
         ) as client:
             async with client.stream("GET", exact_url) as response:
                 content_type = response.headers.get("Content-Type")

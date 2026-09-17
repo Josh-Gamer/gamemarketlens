@@ -16,7 +16,9 @@ function installPopupDom(): { button: HTMLButtonElement; status: HTMLParagraphEl
   const status = document.createElement("p");
   status.id = "status";
   status.textContent = "No capture has occurred.";
-  document.body.append(button, status);
+  const target = document.createElement("select");
+  target.id = "gmi-target";
+  document.body.append(target, button, status);
   return { button, status };
 }
 
@@ -64,7 +66,7 @@ describe("popup explicit action", () => {
     button.click();
     await vi.waitFor(() => expect(permissionRequest).toHaveBeenCalledTimes(1));
     expect(permissionRequest).toHaveBeenCalledWith({
-      origins: ["http://127.0.0.1:5173/*", "https://g18f.localhost:8443/*"]
+      origins: ["http://127.0.0.1:5173/*"]
     });
     expect(sendMessage).not.toHaveBeenCalled();
     expect(status.textContent).toBe("GMI permission denied. Nothing was captured or sent.");
@@ -81,7 +83,7 @@ describe("popup explicit action", () => {
     await import("../src/popup/main");
     button.click();
     await vi.waitFor(() => expect(sendMessage).toHaveBeenCalledTimes(1));
-    expect(sendMessage).toHaveBeenCalledWith({ action: "gmi.send-current-steam-page.v1" });
+    expect(sendMessage).toHaveBeenCalledWith({ action: "gmi.send-current-steam-page.v1", target: "local" });
     expect(status.textContent).toBe("The current Steam page was sent to the exact paired GMI tab.");
     expect(button.disabled).toBe(false);
   });

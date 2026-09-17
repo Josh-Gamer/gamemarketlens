@@ -79,9 +79,27 @@ explanation. Existing local/offline/legacy report actions remain available.
 Server configuration and persistent costs govern hosted execution; no private
 owner, window, provider credential or allowance belongs in `VITE_*` values.
 
+## Explicit Steam Store action
+
+After confirming an exact IGDB/Steam binding, **Generate Steam Store report**
+uses the existing Store workflow and `steam_store_profile` handoff capability.
+It includes IGDB + Store, excluding player reviews, sales estimates and full price
+analysis. **Generate report** retains the original player-feedback operation.
+Both use existing result/evidence, save notices and history navigation.
+No search, binding or capability change automatically generates a report.
+
+A classified age gate requires explicit **Prepare browser handoff**, manual
+provider handling and separate extension Send. Pairing secrets remain in memory;
+the DOM marker has only its existing bounded non-secret fields. Binding/capability
+changes and hard session invalidation clear old work. Soft checks keep private
+content hidden/inert; queued pairing expiry cannot abort an already consumed and
+submitted request. Real component/workflow tests cover both capabilities.
+Offline tests do not accept real hosted Send; hosted research stays closed.
+Server configuration remains the final gate.
+
 ## Account and report behavior
 
-The session owner still distinguishes checking, anonymous, authenticated and
+The existing session owner still distinguishes checking, anonymous, authenticated and
 unavailable states. [R4 account UX](../docs/r4_account_ux_session_revalidation.md)
 keeps the public brand and navigation mounted across them. Confirmed sessions
 show **Signed in**, **Account & security**, and **Sign out**. Security controls

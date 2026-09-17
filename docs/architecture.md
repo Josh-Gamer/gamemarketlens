@@ -173,9 +173,12 @@ downloads read server artifact bytes and verify size/hash. Seven-family
 metadata-v2 regeneration obtains a fresh server-issued exact-scope intent and
 uses the original direct/browser report workflows.
 
-The extension candidate retains HTTP127.0.0.1:5173 and adds only the task target
-https://g18f.localhost:8443, with exact runtime origin/port checks. Its unpacked
-loopback acceptance is separate from hosted-extension and browser-store support.
+The extension candidate offers exactly HTTP127.0.0.1:5173,
+https://g18f.localhost:8443 and https://gmi-portfolio.onrender.com. Each explicit
+Send requests only the selected optional host; discovery, standalone injected
+marker/post functions and navigation checks enforce the same exact origin.
+Offline diagnostics/test manifests retain only the two local targets. Candidate
+code/build evidence is separate from real hosted permission, activeTab and Send.
 The task-native fixture borrows the canonical real-PG/BFF resource graph and
 uses synthetic OIDC/source/model transports. TLS probes, HTTP unit tests,
 synthetic captures and Blob creation do not replace actual browser Cookie,
@@ -296,7 +299,16 @@ confirming a Steam binding replaced that CTA with one G10B **Generate report**
 action. G11D later preserves the compatible profile action/result while presenting
 Steam as a separate report family. Review-unavailable coverage remains inside G10B's two-,
 four-, or six-record result semantics. React never calls G9B first or as fallback;
-G9B/G9B.2 remain backend/API and regression-compatible internal capabilities.
+R4 now also exposes **Generate Steam Store report** through the existing
+G9B/G9B.2 workflow alongside the unchanged feedback action, without a new workspace.
+The separate `steam_store_selected` profile binds one exact IGDB/Steam composite
+and owner/window to direct or explicitly enabled browser execution. Registry-owned
+coordinators and claimed flows carry server-issued permits through existing PG
+admission. Claimed admission survives pairing TTL; the current window still gates
+reserve/dispatch while known settlement/close may complete. Browser capsules never
+cause a Store GET. Default-transport HTTPX attempts use `steam.store.page`.
+Schema, prices and report shapes stay unchanged; production stays closed. See
+[the Store record](phase_6g_r4_steam_store_enablement.md).
 
 G8A.2 narrows only the selected G4/G9B/G9B.2 OpenAI extraction adapter. Its
 provider-private strict output schema requires exactly one `SourceReference` for

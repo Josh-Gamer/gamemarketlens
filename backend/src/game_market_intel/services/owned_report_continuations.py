@@ -9,6 +9,7 @@ from datetime import UTC, datetime
 from threading import Lock
 from typing import Literal
 from uuid import UUID
+from weakref import WeakSet
 
 from game_market_intel.services.report_regeneration_intents import (
     REGENERATION_INTENT_TTL_SECONDS,
@@ -114,6 +115,7 @@ class OwnedReportContinuationRegistry:
             raise ValueError("Invalid continuation clocks.")
         self._clocks = _Clocks(monotonic_clock, utc_clock)
         self._records: list[OwnedContinuationFlow] = []
+        self._handoffs: WeakSet[SteamBrowserHandoffCoordinator] = WeakSet()
         self._lock = Lock()
         self._closed = False
         self._clocks.read()
@@ -126,9 +128,29 @@ class OwnedReportContinuationRegistry:
         self._clocks.read()
         if self._closed:
             raise ContinuationUnavailable(503)
-        return SteamBrowserHandoffCoordinator(
+        coordinator = SteamBrowserHandoffCoordinator(
             monotonic_clock=self._clocks.monotonic, utc_clock=self._clocks.utc
         )
+        self._handoffs.add(coordinator)
+        return coordinator
+
+    def owns_handoff(self, coordinator: SteamBrowserHandoffCoordinator) -> bool:
+        return (
+            not self._closed
+            and type(coordinator) is SteamBrowserHandoffCoordinator
+            and coordinator in self._handoffs
+        )
+
+    def require_claimed(self, flow: OwnedContinuationFlow) -> None:
+        with self._lock:
+            self._access()
+            if (
+                flow not in self._records
+                or flow.state != "claimed"
+                or flow.owner is None
+                or flow.session is None
+            ):
+                raise ContinuationUnavailable()
 
     def _access(self) -> float:
         if self._closed:
@@ -449,7 +471,7 @@ class OwnedReportContinuationRegistry:
             # Outer ownership/capability checks precede every lower token access.
             record.state = "claimed"
             try:
-                record.handoff.validate_submission(submission)
+                record.handoff.claim_submission(submission)
                 return record
             except Exception:
                 self._terminal(record)

@@ -167,7 +167,18 @@ async def _operation(
                 registry = runtime.continuations
                 handoff = (
                     registry.new_handoff()
-                    if registry is not None and operation in ("steam", "feedback")
+                    if (
+                        registry is not None
+                        and operation in ("steam", "feedback")
+                        and (
+                            runtime.controlled_research is None
+                            or (
+                                operation == "steam"
+                                and "steam_browser"
+                                in runtime.controlled_research.config.families
+                            )
+                        )
+                    )
                     else None
                 )
                 try:

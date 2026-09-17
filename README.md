@@ -14,7 +14,8 @@ reviewers. It makes no commercial availability or representative-market claim.
 The default product has one bounded selected-game report workflow. Search once
 across IGDB/Wikidata, explicitly select a match, and generate the supported
 IGDB-only, Wikidata-only, or combined profile. Exact-IGDB-member selections may
-separately bind Steam for bounded English/Simplified-Chinese player feedback.
+separately bind Steam and choose **Generate Steam Store report** (IGDB + Store)
+or the existing bounded English/Simplified-Chinese player-feedback action.
 
 The two ordinary destinations are **Research a game** and **Recent reports**.
 Seven report families retain evidence inspection, current Markdown/JSON downloads,
@@ -102,7 +103,10 @@ evidence, then reopen, download, delete or regenerate the exact saved scope.
   separates implemented paths, finite configuration, synthetic/PG evidence and
   live acceptance. [Metadata configuration](backend/README.md#r4-controlled-metadata-configuration)
   enables only an exact owner, query, member set, language and UTC window.
-  Production stays closed; four Steam families retain substantive roadmap work.
+  [Steam Store configuration](backend/README.md#r4-controlled-steam-store-configuration)
+  separately enables exact direct/browser families. The ordinary Store action and
+  exact hosted extension target have offline/synthetic-PG preparation; real Store,
+  hosted Send and bilingual Reviews acceptance remain open. Production stays closed.
 - **R4 account UX:** the protected page keeps its public brand/navigation during
   session checks. Confirmed access shows Signed in, Account & security and Sign
   out; session management and technical details start folded. Anonymous access

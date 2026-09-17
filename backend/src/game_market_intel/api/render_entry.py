@@ -68,12 +68,22 @@ class RenderFreeIngress:
                 "igdb_only",
                 "metadata_search",
                 "metadata_selected",
+                "steam_store_selected",
             }
             or type(research_families) is not tuple
             or any(type(family) is not str for family in research_families)
             or len(set(research_families)) != len(research_families)
-            or not set(research_families) <= {"igdb", "wikidata", "combined"}
-            or (research_mode == "metadata_selected") != bool(research_families)
+            or (
+                research_mode == "steam_store_selected"
+                and research_families not in (("steam",), ("steam", "steam_browser"))
+            )
+            or (
+                research_mode != "steam_store_selected"
+                and (
+                    not set(research_families) <= {"igdb", "wikidata", "combined"}
+                    or (research_mode == "metadata_selected") != bool(research_families)
+                )
+            )
         ):
             raise RenderPreparationError()
         self.app = app
@@ -100,7 +110,16 @@ class RenderFreeIngress:
             "igdb": "/api/v1/research-reports/igdb-game-profile",
             "wikidata": "/api/v1/research-reports/wikidata-game-profile",
             "combined": "/api/v1/research-reports/igdb-wikidata-game-profile",
+            "steam": "/api/v1/research-reports/igdb-steam-store-profile",
+            "steam_browser": (
+                "/api/v1/research-reports/igdb-steam-store-profile/user-page"
+            ),
         }
+        if "steam_browser" in families and path == (
+            "/api/v1/research-reports/regeneration-intents/"
+            "igdb-steam-store-profile/user-page"
+        ):
+            return True
         return bool(families) and (
             path in {routes[family] for family in families}
             or path == "/api/v1/research-reports/regeneration-intents/run"

@@ -44,7 +44,12 @@ def r3_cost_policy(*, synthetic: bool = False) -> ResearchCostPolicy:
 @dataclass(frozen=True, slots=True, repr=False)
 class ControlledResearchConfiguration:
     mode: Literal[
-        "closed", "search_only", "igdb_only", "metadata_search", "metadata_selected"
+        "closed",
+        "search_only",
+        "igdb_only",
+        "metadata_search",
+        "metadata_selected",
+        "steam_store_selected",
     ] = "closed"
     owner: UUID | None = None
     starts_at: datetime | None = None
@@ -57,6 +62,8 @@ class ControlledResearchConfiguration:
     igdb_title: str | None = None
     wikidata_qid: str | None = None
     wikidata_title: str | None = None
+    steam_app_id: int | None = None
+    steam_title: str | None = None
 
     def __post_init__(self) -> None:
         if type(self.mode) is not str or self.mode not in {
@@ -65,10 +72,20 @@ class ControlledResearchConfiguration:
             "igdb_only",
             "metadata_search",
             "metadata_selected",
+            "steam_store_selected",
         }:
             raise ResearchCostUnavailable()
         if self.mode == "closed":
             return
+        if self.mode == "steam_store_selected":
+            from game_market_intel.research_reports.steam_configuration import (
+                validate_steam_configuration,
+            )
+
+            validate_steam_configuration(self)
+            return
+        if self.steam_app_id is not None or self.steam_title is not None:
+            raise ResearchCostUnavailable()
         if self.mode in {"metadata_search", "metadata_selected"}:
             from game_market_intel.research_reports.metadata_configuration import (
                 validate_metadata_configuration,
@@ -148,7 +165,11 @@ class ControlledResearchAdmission:
             if (
                 config is not self._configuration
                 or config.mode == "closed"
-                or (paid and config.mode not in {"igdb_only", "metadata_selected"})
+                or (
+                    paid
+                    and config.mode
+                    not in {"igdb_only", "metadata_selected", "steam_store_selected"}
+                )
                 or type(owner) is not UUID
                 or owner != config.owner
                 or type(now) is not datetime
@@ -246,7 +267,7 @@ class ControlledResearchAdmission:
                 policy is not None
                 and policy != r3_cost_policy()
                 and not (
-                    config.mode == "metadata_selected"
+                    config.mode in {"metadata_selected", "steam_store_selected"}
                     and policy == r3_cost_policy(synthetic=True)
                 )
             )
@@ -281,7 +302,7 @@ class ControlledResearchAdmission:
         if owner != self.config.owner or self.config is not self._configuration:
             raise ResearchCostUnavailable()
         receipt = (owner, session, report_id, scope)
-        limit = 5 if self.config.mode == "metadata_selected" else 1
+        limit = 1 if self.config.mode == "igdb_only" else 5
         with self._lock:
             # Capacity never revises confirmed publication, evicts a receipt or
             # reconstructs permission from persisted reports after a restart.

@@ -9,7 +9,7 @@ import secrets
 import threading
 import time
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
 from typing import Annotated, Literal
 
@@ -224,6 +224,7 @@ class _PairingRecord:
     issued_monotonic: float
     expires_monotonic: float
     expires_at: datetime
+    claimed: bool = False
 
 
 @dataclass(frozen=True)
@@ -332,6 +333,15 @@ class SteamBrowserHandoffCoordinator:
         with self._lock:
             self._validate_locked(submission, now)
 
+    def claim_submission(self, submission: SteamBrowserSubmission) -> None:
+        """Freeze validated pairing admission for one server-owned execution."""
+        now = self._monotonic_clock()
+        with self._lock:
+            pairing = self._validate_locked(submission, now)
+            if pairing.claimed:
+                raise self._not_eligible()
+            self._pairing = replace(pairing, claimed=True)
+
     def consume_submission(self, submission: SteamBrowserSubmission) -> None:
         now = self._monotonic_clock()
         with self._lock:
@@ -384,7 +394,7 @@ class SteamBrowserHandoffCoordinator:
         presented_digest = self._token_digest(submission.pairing_token)
         pairing = self._pairing
         if pairing is not None and pairing.pairing_id == submission.pairing_id:
-            if now >= pairing.expires_monotonic:
+            if not pairing.claimed and now >= pairing.expires_monotonic:
                 self._pairing = None
                 raise SteamBrowserHandoffError(
                     "source_browser_handoff_expired",

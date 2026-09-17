@@ -2,7 +2,8 @@ import { postCaptureToGmi } from "../bridge/postCapture";
 import { readGmiPairingMarker } from "../bridge/readMarker";
 import { captureCurrentSteamPage } from "../capture/captureCurrentPage";
 import {
-  GMI_TAB_PATTERNS,
+  gmiTarget,
+  type GmiTarget,
   type BridgeMessage,
   type CaptureAttempt,
   type HandoffPort,
@@ -21,12 +22,26 @@ function gmiTabReference(
   return typeof tab.id === "number" ? { id: tab.id } : null;
 }
 
-export const chromiumHandoffPort: HandoffPort = {
+export function createChromiumHandoffPort(targetId: GmiTarget["id"]): HandoffPort {
+  const target = gmiTarget(targetId);
+  if (!target || (__GMI_OFFLINE_ACCEPTANCE__ && target.id === "hosted")) {
+    throw new Error("Unsupported GMI target.");
+  }
+  const origin = target.origin;
+  const origins = [`${origin}/*`];
+  async function permission(): Promise<void> {
+    if (!await chrome.permissions.contains({ origins })) {
+      throw new Error("Selected GMI permission unavailable.");
+    }
+  }
+  return {
   async activeTab() {
+    await permission();
     const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
     return tabs.length === 1 ? tabReference(tabs[0]) : null;
   },
   async capture(tabId) {
+    await permission();
     const results = await chrome.scripting.executeScript({
       target: { tabId },
       func: captureCurrentSteamPage
@@ -37,24 +52,30 @@ export const chromiumHandoffPort: HandoffPort = {
     return results[0].result as CaptureAttempt;
   },
   async gmiTabs() {
-    const tabs = await chrome.tabs.query({ url: [...GMI_TAB_PATTERNS] });
+    await permission();
+    const tabs = await chrome.tabs.query({ url: origins });
     return tabs.map(gmiTabReference).filter(
       (value): value is Pick<TabReference, "id"> => value !== null
     );
   },
   async marker(tabId) {
+    await permission();
     const results = await chrome.scripting.executeScript({
       target: { tabId },
-      func: readGmiPairingMarker
+      func: readGmiPairingMarker,
+      args: [origin]
     });
     return results.length === 1 && results[0].frameId === 0 ? results[0].result : null;
   },
   async post(tabId, message: BridgeMessage) {
+    await permission();
     const results = await chrome.scripting.executeScript({
       target: { tabId },
       func: postCaptureToGmi,
-      args: [message]
+      args: [message, origin]
     });
     if (results.length !== 1 || results[0].frameId !== 0) throw new Error("Bridge interrupted");
   }
-};
+  };
+}
+export const chromiumHandoffPort = createChromiumHandoffPort("local");

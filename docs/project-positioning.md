@@ -21,8 +21,11 @@ R3 slice adds one existing author's fixed-window Hades/en and IGDB-only path,
 with persistent USD 5 global/owner controls on the same spend and explicit
 activation followed by closing. See [current execution status](../PROJECT_HANDOFF.md);
 implementation and synthetic checks alone do not establish live acceptance.
-R4 separately adds finite IGDB/Wikidata/combined metadata profiles and two-game
-synthetic PG evidence, while production remains closed. The
+R4 separately adds finite IGDB/Wikidata/combined metadata profiles and an exact
+IGDB + Steam Store direct/browser profile. The ordinary Store action sits beside
+the feedback action; the exact hosted extension target is prepared in code.
+Two-game synthetic PG and offline evidence do not accept live Store/hosted Send,
+and production remains closed. The
 [seven-family source matrix](v1_source_support_matrix.md) distinguishes each
 implemented path from hosted/live acceptance and keeps Store, bilingual Reviews
 and hosted browser bridge work in the roadmap. Alongside the bounded Hades IGDB

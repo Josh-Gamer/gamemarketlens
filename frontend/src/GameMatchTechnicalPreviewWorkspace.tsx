@@ -12,7 +12,7 @@ import Typography from "@mui/material/Typography";
 
 import { isAbortError } from "./api";
 import { useReportWorkflow, type WorkflowReply, type ReportCapture,
-  type ProfileReport, type PlayerFeedbackReport } from "./reportWorkflow";
+  type ProfileReport, type SteamReport } from "./reportWorkflow";
 import {
   AutomaticResearchReportResult,
   type AutomaticReportResultTab
@@ -293,7 +293,7 @@ export function GameResearchWorkspace({
   const [reportEnvelope, setReportEnvelope] = useState<WorkflowReply<ProfileReport> | null>(null);
   const [reportTargetKey, setReportTargetKey] = useState<string | null>(null);
   const [steamBinding, setSteamBinding] = useState<ProviderNeutralSteamBinding | null>(null);
-  const [steamResult, setSteamResult] = useState<PlayerFeedbackReport | null>(null);
+  const [steamResult, setSteamResult] = useState<SteamReport | null>(null);
   const [steamCapture, setSteamCapture] = useState<ReportCapture | undefined>(undefined);
   const [steamRunStatus, setSteamRunStatus] = useState<"idle" | "running" | "completed" | "failed">("idle");
   const [visibleResultFamily, setVisibleResultFamily] =

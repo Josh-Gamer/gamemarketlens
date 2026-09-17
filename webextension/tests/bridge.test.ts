@@ -20,10 +20,17 @@ describe("one-time React bridge", () => {
     handoff_protocol: "gmi_steam_page_handoff_v1",
     type: "gmi.steam-page-handoff.capture.v1"
   };
-  it.each(["http://127.0.0.1:5173", "https://g18f.localhost:8443"])(
+  it.each(["http://127.0.0.1:5173", "https://g18f.localhost:8443", "https://gmi-portfolio.onrender.com"])(
     "reconstructs ordered messages only at the current exact target %s", (origin) => {
       const postMessage = vi.fn<(message: BridgeMessage, origin: string) => void>();
-      vi.stubGlobal("window", { location: { origin }, postMessage });
+      vi.stubGlobal("window", { location: { origin, href: origin + "/" }, postMessage });
+      const marker = document.createElement("div");
+      marker.id = "gmi-steam-page-handoff-marker";
+      for (const [key, value] of Object.entries(capture)) {
+        marker.setAttribute("data-" + key.replaceAll("_", "-"), String(value));
+      }
+      marker.setAttribute("data-expires-at", new Date(Date.now() + 60000).toISOString());
+      document.body.replaceChildren(marker);
       postCaptureToGmi(capture);
       expect(postMessage).toHaveBeenCalledTimes(1);
       const [message, targetOrigin] = postMessage.mock.calls[0];
@@ -41,11 +48,13 @@ describe("one-time React bridge", () => {
   it.each([
     "https://g18f.localhost:8444", "http://g18f.localhost:8443",
     "https://127.0.0.1:8443", "https://127.0.0.1:8444",
-    "http://127.0.0.1:8443", "https://localhost:8443", "https://example.invalid"
+    "https://example.invalid", "http://127.0.0.1:8443", "https://localhost:8443",
+    "https://gmi-portfolio.onrender.com:444", "https://gmi-portfolio.onrender.com.evil.invalid",
+    "http://gmi-portfolio.onrender.com"
   ])(
     "refuses marker reads and capsule posts after target navigation to %s", (origin) => {
       const postMessage = vi.fn();
-      vi.stubGlobal("window", { location: { origin }, postMessage });
+      vi.stubGlobal("window", { location: { origin, href: origin + "/" }, postMessage });
       const read = vi.spyOn(document, "getElementById");
       expect(readGmiPairingMarker()).toBeNull();
       expect(read).not.toHaveBeenCalled();

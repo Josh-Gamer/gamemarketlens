@@ -74,10 +74,12 @@ CONTROLLED_RESEARCH_KEYS = (
     "GMI_BFF_RESEARCH_IGDB_ID",
 )
 METADATA_CONFIGURATION_KEY = "GMI_BFF_RESEARCH_METADATA"
+STEAM_CONFIGURATION_KEY = "GMI_BFF_RESEARCH_STEAM_STORE"
 BFF_CONFIGURATION_KEYS = (
     *INPUT_LIMITS,
     *CONTROLLED_RESEARCH_KEYS,
     METADATA_CONFIGURATION_KEY,
+    STEAM_CONFIGURATION_KEY,
 )
 
 
@@ -374,18 +376,82 @@ def _metadata_research(
         raise _invalid(METADATA_CONFIGURATION_KEY) from None
 
 
+def _steam_research(source: Mapping[str, str]) -> ControlledResearchConfiguration:
+    from uuid import UUID
+
+    try:
+        if (
+            METADATA_CONFIGURATION_KEY in source
+            or any(key in source for key in CONTROLLED_RESEARCH_KEYS[1:])
+            or source.get("GMI_BFF_REPORT_MODEL") != LUNA_MODEL
+        ):
+            raise ValueError
+        raw = source.get(STEAM_CONFIGURATION_KEY)
+        if type(raw) is not str or not 1 <= len(raw.encode("utf-8")) <= 4096:
+            raise ValueError
+        data = _object(
+            _json(raw),
+            {
+                "owner",
+                "start",
+                "end",
+                "policy",
+                "query",
+                "language",
+                "families",
+                "igdb",
+                "steam",
+            },
+        )
+        igdb = _object(data["igdb"], {"id", "title"})
+        steam = _object(data["steam"], {"app_id", "title"})
+        if (
+            re.fullmatch(r"[1-9][0-9]{0,15}", igdb["id"]) is None
+            or re.fullmatch(r"[1-9][0-9]{0,9}", steam["app_id"]) is None
+        ):
+            raise ValueError
+        owner = UUID(data["owner"])
+        if str(owner) != data["owner"]:
+            raise ValueError
+        return ControlledResearchConfiguration(
+            mode="steam_store_selected",
+            owner=owner,
+            starts_at=_time(data["start"]),
+            ends_at=_time(data["end"]),
+            policy_version=data["policy"],
+            query=data["query"],
+            language=data["language"],
+            families=tuple(_records(data["families"], 2)),
+            igdb_id=int(igdb["id"]),
+            igdb_title=igdb["title"],
+            steam_app_id=int(steam["app_id"]),
+            steam_title=steam["title"],
+        )
+    except Exception:
+        raise _invalid(STEAM_CONFIGURATION_KEY) from None
+
+
 def load_controlled_research(
     source: Mapping[str, str],
 ) -> ControlledResearchConfiguration | None:
     from uuid import UUID
 
     if not any(
-        key in source for key in (*CONTROLLED_RESEARCH_KEYS, METADATA_CONFIGURATION_KEY)
+        key in source
+        for key in (
+            *CONTROLLED_RESEARCH_KEYS,
+            METADATA_CONFIGURATION_KEY,
+            STEAM_CONFIGURATION_KEY,
+        )
     ):
         return None
     mode = source.get("GMI_BFF_RESEARCH_MODE")
     if mode == "closed":
         return ControlledResearchConfiguration()
+    if mode == "steam_store_selected":
+        return _steam_research(source)
+    if STEAM_CONFIGURATION_KEY in source:
+        raise _invalid(STEAM_CONFIGURATION_KEY)
     if type(mode) is str and mode in {"metadata_search", "metadata_selected"}:
         return _metadata_research(source, mode)
     if METADATA_CONFIGURATION_KEY in source:

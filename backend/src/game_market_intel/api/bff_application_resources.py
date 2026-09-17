@@ -389,7 +389,12 @@ class BffApplicationResources:
                 else factories.wikidata_profile()
             )
             owned.own_client(wikidata_profile)
-            steam_transport = factories.steam_transport()
+            steam_transport = (
+                HttpxSteamStoreTransport(request_hook=observation.steam_store_request)
+                if observation is not None
+                and factories.steam_transport is HttpxSteamStoreTransport
+                else factories.steam_transport()
+            )
             owned.own_client(steam_transport)
             reviews_transport = factories.reviews_transport()
             owned.own_client(reviews_transport)

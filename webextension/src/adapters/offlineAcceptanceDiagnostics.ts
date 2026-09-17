@@ -1,5 +1,5 @@
 import { readGmiPairingMarker } from "../bridge/readMarker";
-import { GMI_TAB_PATTERNS } from "../core/contracts";
+import { LOCAL_GMI_TAB_PATTERNS as GMI_TAB_PATTERNS } from "../core/contracts";
 import { parsePairingMarker } from "../core/marker";
 
 /** Self-contained injected read; no marker values or other page content leave the tab. */

@@ -80,7 +80,11 @@ class BffResearchObservation:
     async def wikidata_profile_labels_request(self, request: httpx.Request) -> None:
         self._emit("http_attempt", {"category": "wikidata.profile.labels"})
 
+    async def steam_store_request(self, request: httpx.Request) -> None:
+        self._emit("http_attempt", {"category": "steam.store.page"})
+
     def model_request(self, request: httpx.Request) -> None:
+        # Model body stays internal to finite stage classification.
         body = json.loads(request.content)
         stage = {4096: "extraction", 6144: "synthesis"}.get(
             body.get("max_output_tokens"), "unclassified"

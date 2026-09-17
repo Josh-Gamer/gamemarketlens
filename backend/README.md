@@ -222,7 +222,8 @@ cutover, which the author has explicitly deferred in favor of the existing URL.
 Research defaults to closed in this launcher. The original R3 profile admits
 fixed Hades search and IGDB direct generation/regeneration. The separate R4
 metadata profiles below can admit exact IGDB/Wikidata/combined members for one
-owner and UTC window. Steam paths remain closed under every controlled profile.
+owner and UTC window. A separate `steam_store_selected` profile admits only the
+exact Store direct/browser families described below; feedback stays closed.
 The separately authorized [G18J cloud acceptance](../docs/phase_6g_g18j_cloud_acceptance.md)
 records the original Render/Neon/Auth0 deployment, TLS/role admission, controlled
 identity bindings and bounded session/restart evidence. Its zero source/model
@@ -300,9 +301,74 @@ empty task cluster, uses its real restricted roles and no-socket SDK mock, then
 leaves research disabled and preserves unknown occupancy. Ordinary pytest guards
 remain enabled. This is separate from Neon migration and real research activation.
 
+## R4 controlled Steam Store configuration
+
+[Store implementation and acceptance](../docs/phase_6g_r4_steam_store_enablement.md)
+connects existing Store families without changing schemas, models, prices or PG
+objects. Production remains `closed`; do not apply this example to Render.
+A separate `GMI_BFF_RESEARCH_MODE=steam_store_selected` requires exactly one
+`GMI_BFF_RESEARCH_STEAM_STORE` JSON object. Do not mix old R3 fields or the
+metadata JSON with it. Keep the existing Luna model and policy. Expired synthetic
+shape example:
+
+```json
+{
+  "owner": "11111111-1111-4111-8111-111111111111",
+  "start": "2026-09-17T00:00:00Z",
+  "end": "2026-09-17T00:30:00Z",
+  "policy": "r3-hades-igdb-luna-2026-09-15-v1",
+  "query": "Synthetic Quest",
+  "language": "en",
+  "families": ["steam", "steam_browser"],
+  "igdb": {"id": "1942", "title": "Synthetic Quest"},
+  "steam": {"app_id": "1145360", "title": "Synthetic Quest"}
+}
+```
+
+Only `["steam"]` and `["steam","steam_browser"]`, in that order, are allowed.
+Canonical string IDs, normalized bounded titles/query, one nonzero canonical UUID
+and a positive UTC-Z window <=60 minutes are mandatory. Steam AppID is
+1..4294967295; IGDB keeps its existing finite ID rule. JSON is <=4096 UTF-8 bytes,
+depth four, 128 nodes, with no duplicate/unknown keys or invalid scalars.
+Two IDs alone do not prove official cross-source identity equivalence.
+Aggregate search is reused; no Steam search or public config API is added.
+
+Direct permits bind owner, current profile/window, family and all five composite
+fields. Execution re-fetches IGDB then Store and requires both. Only a registry-
+owned coordinator can retain genuine age-gate eligibility after identity recheck.
+Direct-only configuration gives no usable browser eligibility. 429/503, arbitrary
+redirect, timeout or parse failure cannot qualify.
+
+Explicit begin consumes eligibility with no source/model/reserve call. Submit
+claims owner/session/purpose/capability/pairing/composite, mints a browser permit
+and reserves a separate operation. It re-fetches IGDB and parses the fresh inert
+capsule with no Store GET. Pairing TTL cannot revoke a claimed request; the
+research window still gates reserve/dispatch. Known dispatched usage may settle
+and close after expiry; unknown holds remain. Cancel only cleans the matching
+flow, including after window expiry, and never starts research under closed mode.
+
+Five confirmed root receipts, immutable originals, five capture outcomes,
+latest-five retention and lineage remain. Browser children need fresh capture;
+age-gated direct children do not switch family. Changed profile/session, restart,
+deleted/evicted parent or lost receipt fail closed. Startup never seeds, refunds,
+resets costs or migrates. The policy name grants no renewed USD3/live window.
+
+Default HTTPX Store requests emit a safe `steam.store.page` attempt at the request
+boundary; attempts are not server receipts. Browser capsules emit none. Fixed host,
+no redirects/cookies/auth, `trust_env=False`, 1 MiB/10s and zero retries remain.
+No raw capsule/page is logged or saved.
+
+From `backend/`, use this worktree interpreter against a new label-verified
+loopback task PG:
+`python -m tools.verification.steam_store_research_postgresql --container <task-container> --output <outside-repository-directory>`.
+This reuses r4ad0015, existing role/catalog admission, sessions, costs and publication
+with synthetic transports and outbound isolation. API hashes do not prove native
+Save As. Live access/reuse go/no-go, exact identities, budget/window, manual page
+access, permissions, custody and closing require separate authorization.
+
 ## R4 controlled metadata configuration
 
-[R4 implementation and acceptance](../docs/phase_6g_r4_metadata_source_enablement.md)
+[R4 metadata implementation and acceptance](../docs/phase_6g_r4_metadata_source_enablement.md)
 and the [seven-family matrix](../docs/v1_source_support_matrix.md) distinguish
 finite code availability from live permission. Production remains closed.
 There is no migration, new route, public DTO or source in this slice.

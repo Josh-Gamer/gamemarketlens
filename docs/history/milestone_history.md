@@ -29,9 +29,35 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G — R4: Controlled Steam Store Direct/Browser Enablement and Exact Hosted Extension Target Preparation
+
+2026-09-17 UTC / September 18 Beijing. The bounded Store profile, genuine Store
+UI action and exact hosted extension target code are implemented.
+[Implementation record](../phase_6g_r4_steam_store_enablement.md) owns configuration, changed owners, local
+verification/failure ledger, real synthetic PG evidence and unchanged custody.
+Production remains closed; feedback families remain excluded from this profile.
+No live source/model, production DB/A-B/ledger, extension installation/permission/
+Send or private-artifact operation occurred.
+
+Local evidence: affected Ruff 21 files, strict mypy 18 files; focused backend
+batches and real component/workflow 34 + 2 tests; extension 48 + 35 tests;
+protected build and six-file loader admission; both extension builds.
+Final task-owned r4ad0015 PG: 14 checkpoints, two games, 12 report responses,
+24 original API artifact reads, four regenerations, 26 fake dispatches, actual
+fees/publication/lineage and claim-crossing-TTL. Default Store request attempts
+matched independent arrivals 20/20 and 4/4; browser legs made no Store GET.
+Five owned PG containers/volumes were removed after label checks; synthetic
+evidence remains external. No API byte test is native Save As acceptance.
+
+Material delivery, complete applicable CI and existing automatic closed deployment
+read-back are pending at this implementation record. Required failures block
+delivery; the later compact status correction records only actual outcomes.
+Real Store quality/access, hosted Send, bilingual Reviews, all seven workstreams
+and September 22 UTC / September 22-23 Beijing custody remain open.
+
 ## Phase 6G — R4: Wikidata Request Observability and G11C Source-Local Provenance Correction
 
-2026-09-17 UTC. The bounded backend correction has local verification evidence.
+Historical entry, 2026-09-17 UTC. The bounded backend correction has local verification evidence.
 [Correction record](../phase_6g_r4_metadata_evidence_correction.md)
 owns the five production owners, regression/failure ledger and unchanged custody.
 Default BFF composition now observes actual Wikidata profile entity/labels HTTPX

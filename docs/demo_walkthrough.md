@@ -11,12 +11,17 @@ continuous provider-neutral `Research a game` journey—Search games → select 
 unified match → explicitly generate its eligible IGDB-only, Wikidata-only, or
 combined profile → inspect/download the current response. When the selection has an
 exact IGDB member, the analyst may separately bind a known Steam AppID/title and
-generate the bounded G10B player-feedback result. Search, selection, binding review,
+choose **Generate Steam Store report** (IGDB + Store; no player reviews, sales
+estimates or full price analysis), or the original bounded G10B player-feedback
+result. Search, selection, binding review,
 and shell navigation never auto-generate. The compatible profile action/result and
 the Steam-bound action/result remain distinct; Steam adds no Wikidata source or
 claim. G1/G2 remain checked-in foundation proof, while G4, G11B, and G11C own the
-three profile dispatches. G9B remains an API regression surface, and G10B owns the
-primary Steam-bound player-feedback result. These reports are bounded current
+three profile dispatches. R4 connects G9B to the ordinary Store action; G10B
+retains the separate feedback result. Hosted research stays closed. The exact
+hosted extension target is a tested code candidate, not real hosted Send acceptance;
+use offline fixtures unless a separate live contract authorizes page access,
+permissions, budget/window, custody and closure. These reports are bounded current
 responses, not the broader multi-source G0 journey or representative market
 evidence. G9B.2 adds only the exact same-AppID age-check continuation through a
 local Chrome/Edge extension, two explicit user actions, and one paired inert

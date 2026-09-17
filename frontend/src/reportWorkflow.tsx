@@ -32,6 +32,8 @@ export type ProfileReport = Extract<SelectedReportCore, { operation:
   "research_report_igdb_game_profile_run" | "research_report_wikidata_game_profile_run" | "research_report_igdb_wikidata_game_profile_run" }>;
 export type PlayerFeedbackReport = Extract<SelectedReportCore, { operation:
   "research_report_igdb_steam_store_player_feedback_run" | "research_report_igdb_steam_store_player_feedback_browser_page_run" }>;
+export type SteamReport = PlayerFeedbackReport | Extract<SelectedReportCore, { operation:
+  "research_report_igdb_steam_store_profile_run" | "research_report_igdb_steam_store_browser_page_run" }>;
 /** Presentation only: wire contracts are validated before producing these notices. */
 export interface WorkflowReply<T> {
   data: T | null;
