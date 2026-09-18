@@ -41,6 +41,62 @@ describe("parser-preserving capsule", () => {
     expect(first.page_html).not.toContain("bad.example");
   });
 
+  it("rejoins the strictly anchored current Steam split About layout", () => {
+    installDom(`<!doctype html><html lang="en"><head>
+      <link rel="canonical" href="https://store.steampowered.com/app/1145360/synthetic-quest/">
+      <meta property="og:url" content="https://store.steampowered.com/app/1145360/synthetic-quest/">
+    </head><body><div class="apphub_AppName">Synthetic Quest</div>
+      <div class="game_description_snippet">Bounded synthetic short copy.</div>
+      <div id="game_area_reviews" class="game_area_description"><h2>Reviews</h2><p>REVIEW_SENTINEL</p></div>
+      <div class="game_page_autocollapse_ctn collapsed"><div class="game_page_autocollapse">
+        <div class="game_area_description"><h2>Feature One</h2><p>First bounded detail.</p><img alt="IMAGE_SENTINEL"></div>
+        <div class="game_area_description"><h2>Feature Two</h2><p>Second bounded detail.</p></div>
+      </div><div class="game_page_autocollapse_fade"><div>READ_MORE_SENTINEL</div></div></div>
+      <div id="contentForThisGame_ctn"></div>
+      <div class="game_page_autocollapse_ctn collapsed"><div id="aboutThisGame" class="game_page_autocollapse">
+        <div id="game_area_description"><h2>About This Game</h2><p></p></div>
+      </div><div class="game_page_autocollapse_fade"><div>MARKER_FADE_SENTINEL</div></div></div>
+    </body></html>`);
+
+    const capture = captureCurrentSteamPage();
+
+    expect(capture.ok).toBe(true);
+    if (!capture.ok) return;
+    expect(capture.page_html).toContain(
+      '<div id="game_area_description"><h2>About This Game</h2><p></p>' +
+      '<h2>Feature One</h2><p>First bounded detail.</p>' +
+      '<h2>Feature Two</h2><p>Second bounded detail.</p></div>'
+    );
+    expect(capture.page_html).not.toContain("REVIEW_SENTINEL");
+    expect(capture.page_html).not.toContain("READ_MORE_SENTINEL");
+    expect(capture.page_html).not.toContain("MARKER_FADE_SENTINEL");
+    expect(capture.page_html).not.toContain("IMAGE_SENTINEL");
+  });
+
+  it("does not join an unanchored split-layout candidate", () => {
+    installDom(`<!doctype html><html lang="en"><head>
+      <link rel="canonical" href="https://store.steampowered.com/app/1145360/synthetic-quest/">
+      <meta property="og:url" content="https://store.steampowered.com/app/1145360/synthetic-quest/">
+    </head><body><div class="apphub_AppName">Synthetic Quest</div>
+      <div class="game_description_snippet">Bounded synthetic short copy.</div>
+      <div id="not_reviews" class="game_area_description"><h2>Other</h2></div>
+      <div class="game_page_autocollapse_ctn"><div class="game_page_autocollapse">
+        <div class="game_area_description"><h2>UNTRUSTED_HEADING</h2><p>UNTRUSTED_COPY</p></div>
+      </div><div class="game_page_autocollapse_fade"></div></div>
+      <div id="contentForThisGame_ctn"></div>
+      <div class="game_page_autocollapse_ctn"><div id="aboutThisGame" class="game_page_autocollapse">
+        <div id="game_area_description"><h2>About This Game</h2><p></p></div>
+      </div><div class="game_page_autocollapse_fade"></div></div>
+    </body></html>`);
+
+    const capture = captureCurrentSteamPage();
+
+    expect(capture.ok).toBe(true);
+    if (!capture.ok) return;
+    expect(capture.page_html).not.toContain("UNTRUSTED_HEADING");
+    expect(capture.page_html).not.toContain("UNTRUSTED_COPY");
+  });
+
   it("fails rather than truncating an oversized capsule", () => {
     installDom(`<html lang="en"><body><div class="apphub_AppName">${"x".repeat(33_000)}</div></body></html>`);
     expect(captureCurrentSteamPage()).toEqual({ ok: false, code: "capture_too_large" });

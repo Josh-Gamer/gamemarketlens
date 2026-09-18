@@ -109,6 +109,67 @@ export function captureCurrentSteamPage(): CaptureAttempt {
     }
     return output;
   };
+  const headingTags = new Set(["h1", "h2", "h3", "h4", "h5", "h6"]);
+  const hasClass = (element: Element | null, className: string): element is Element =>
+    element !== null && element.classList.contains(className);
+  const hasSubstantiveAboutCopy = (about: Element): boolean => {
+    for (const child of Array.from(about.childNodes)) {
+      if (child.nodeType === Node.TEXT_NODE) {
+        if (hasNonWhitespace(child.textContent)) return true;
+        continue;
+      }
+      if (child.nodeType !== Node.ELEMENT_NODE) continue;
+      const element = child as Element;
+      const tag = element.tagName.toLowerCase();
+      if (parserIgnored.has(tag) || privacyExcluded.has(tag)) continue;
+      const value = stripPythonWhitespaceEdges(collectParserText(element));
+      if (headingTags.has(tag) && value === "About This Game") continue;
+      if (hasNonWhitespace(value)) return true;
+    }
+    return false;
+  };
+  const currentSplitAboutSections = (about: Element): Element[] => {
+    if (document.querySelectorAll("#game_area_description").length !== 1 ||
+        hasSubstantiveAboutCopy(about)) return [];
+    const markerHost = about.parentElement;
+    const markerContainer = markerHost?.parentElement ?? null;
+    const markerFade = markerContainer?.lastElementChild ?? null;
+    if (markerHost?.tagName !== "DIV" || markerHost.id !== "aboutThisGame" ||
+        !hasClass(markerHost, "game_page_autocollapse") ||
+        markerHost.children.length !== 1 || markerHost.firstElementChild !== about ||
+        markerContainer?.tagName !== "DIV" || markerContainer.id ||
+        !hasClass(markerContainer, "game_page_autocollapse_ctn") ||
+        markerContainer.children.length !== 2 ||
+        markerContainer.firstElementChild !== markerHost ||
+        markerFade?.tagName !== "DIV" ||
+        !hasClass(markerFade, "game_page_autocollapse_fade")) return [];
+
+    const spacer = markerContainer.previousElementSibling;
+    const splitContainer = spacer?.previousElementSibling ?? null;
+    const reviews = splitContainer?.previousElementSibling ?? null;
+    if (spacer?.tagName !== "DIV" || spacer.id !== "contentForThisGame_ctn" ||
+        spacer.children.length !== 0 || hasNonWhitespace(collectParserText(spacer)) ||
+        splitContainer?.tagName !== "DIV" || splitContainer.id ||
+        !hasClass(splitContainer, "game_page_autocollapse_ctn") ||
+        reviews?.tagName !== "DIV" || reviews.id !== "game_area_reviews" ||
+        !hasClass(reviews, "game_area_description")) return [];
+
+    const splitBody = splitContainer.firstElementChild;
+    const splitFade = splitContainer.lastElementChild;
+    if (splitContainer.children.length !== 2 || splitBody?.tagName !== "DIV" ||
+        splitBody.id || !hasClass(splitBody, "game_page_autocollapse") ||
+        splitFade?.tagName !== "DIV" ||
+        !hasClass(splitFade, "game_page_autocollapse_fade")) return [];
+    const sections = Array.from(splitBody.children);
+    if (sections.length < 1 || sections.length > 4 ||
+        sections.some((section) =>
+          section.tagName !== "DIV" || section.id ||
+          !hasClass(section, "game_area_description") ||
+          section.querySelector("[id]") !== null ||
+          !hasSubstantiveAboutCopy(section)
+        )) return [];
+    return sections;
+  };
   const scalarLength = (value: string) => Array.from(value).length;
   const byteLength = (value: string) => new TextEncoder().encode(value).length;
 
@@ -150,7 +211,10 @@ export function captureCurrentSteamPage(): CaptureAttempt {
       bodyParts.push(`<div class="game_description_snippet">${escapeText(collectParserText(short))}</div>`);
     }
     for (const about of Array.from(document.querySelectorAll("#game_area_description"))) {
-      bodyParts.push(`<div id="game_area_description">${serializeChildren(about)}</div>`);
+      const splitSections = currentSplitAboutSections(about);
+      const content = serializeChildren(about) +
+        splitSections.map((section) => serializeChildren(section)).join("");
+      bodyParts.push(`<div id="game_area_description">${content}</div>`);
     }
     const langAttribute = ` lang="${escapeAttribute(lang)}"`;
     const pageHtml = `<!DOCTYPE html><html${langAttribute}><head>${headParts.join("")}</head><body>${bodyParts.join("")}</body></html>`;
