@@ -6,7 +6,8 @@ import json
 import math
 import re
 import unicodedata
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Iterable, Iterator, Mapping, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass
 from enum import Enum
 from typing import Any, cast
@@ -187,6 +188,16 @@ class IgdbProjectionError(Exception):
     def __init__(self, code: str = "projection") -> None:
         super().__init__(code)
         self.code = code
+
+
+@contextmanager
+def _projection_stage(code: str) -> Iterator[None]:
+    try:
+        yield
+    except IgdbProjectionError as exc:
+        if exc.code != "projection":
+            raise
+        raise IgdbProjectionError(code) from exc
 
 
 class IgdbIdentityAdapter:
@@ -771,24 +782,37 @@ def _project_one(
     *,
     evaluation_instant: float,
 ) -> _ProjectedCandidate:
-    item = _exact_mapping(raw, allowed=_GAME_KEYS, required=frozenset({"id", "name"}))
-    source_game_id = _positive_int(item["id"])
-    slug = _text(item["slug"], "slug") if "slug" in item else None
-    localized_titles, _localization_regions = _project_localizations(
-        item.get("game_localizations")
-    )
-    developers, publishers = _project_companies(item.get("involved_companies"))
-    version_context = IdentityVersionContext(
-        version_title=_optional_text(item.get("version_title"), "title"),
-        version_parent=_named_reference(item.get("version_parent")),
-        parent_game=_named_reference(item.get("parent_game")),
-    )
-    entity_projection = _project_entity_class(item.get("game_type"), version_context)
-    status_projection = _project_entity_status(item)
-    release_projection = _project_releases(
-        item.get("release_dates"),
-        evaluation_instant=evaluation_instant,
-    )
+    with _projection_stage("candidate_shape"):
+        item = _exact_mapping(
+            raw, allowed=_GAME_KEYS, required=frozenset({"id", "name"})
+        )
+    with _projection_stage("candidate_id"):
+        source_game_id = _positive_int(item["id"])
+    with _projection_stage("slug"):
+        slug = _text(item["slug"], "slug") if "slug" in item else None
+    with _projection_stage("game_localizations"):
+        localized_titles, _localization_regions = _project_localizations(
+            item.get("game_localizations")
+        )
+    with _projection_stage("involved_companies"):
+        developers, publishers = _project_companies(item.get("involved_companies"))
+    with _projection_stage("version_context"):
+        version_context = IdentityVersionContext(
+            version_title=_optional_text(item.get("version_title"), "title"),
+            version_parent=_named_reference(item.get("version_parent")),
+            parent_game=_named_reference(item.get("parent_game")),
+        )
+    with _projection_stage("entity_class"):
+        entity_projection = _project_entity_class(
+            item.get("game_type"), version_context
+        )
+    with _projection_stage("entity_status"):
+        status_projection = _project_entity_status(item)
+    with _projection_stage("release_dates"):
+        release_projection = _project_releases(
+            item.get("release_dates"),
+            evaluation_instant=evaluation_instant,
+        )
     fallback_applied = (
         status_projection.state in {_GameStatusState.ABSENT, _GameStatusState.NULL}
         and release_projection.has_qualifying_full_release
@@ -802,30 +826,41 @@ def _project_one(
         else ()
     )
     status_notes = (_RELEASED_STATUS_FALLBACK_NOTE,) if fallback_applied else ()
-    candidate = IdentityCandidate(
-        candidate_id=candidate_selection_id(request, source_game_id),
-        source_game_id=source_game_id,
-        canonical_title=_text(item["name"], "title"),
-        alternative_titles=_project_aliases(item.get("alternative_names")),
-        localized_titles=localized_titles,
-        entity_class=entity_projection.entity_class,
-        entity_status=entity_status,
-        version_or_parent_context=version_context,
-        developer_names=developers,
-        publisher_names=publishers,
-        platforms=_project_platforms(item.get("platforms")),
-        release_context=IdentityReleaseContext(
-            first_release_date=_optional_positive_int(item.get("first_release_date")),
-            releases=release_projection.public_releases,
-        ),
-        external_ids=_project_external_ids(item.get("external_games")),
-        identity_provenance=IdentityProvenance(
+    with _projection_stage("canonical_title"):
+        canonical_title = _text(item["name"], "title")
+    with _projection_stage("alternative_names"):
+        alternative_titles = _project_aliases(item.get("alternative_names"))
+    with _projection_stage("platforms"):
+        platforms = _project_platforms(item.get("platforms"))
+    with _projection_stage("first_release_date"):
+        first_release_date = _optional_positive_int(item.get("first_release_date"))
+    with _projection_stage("external_games"):
+        external_ids = _project_external_ids(item.get("external_games"))
+    with _projection_stage("candidate_model"):
+        candidate = IdentityCandidate(
+            candidate_id=candidate_selection_id(request, source_game_id),
             source_game_id=source_game_id,
-            entity_url=_candidate_entity_url(slug),
-        ),
-        match_reasons=(),
-        ambiguity_notes=(*taxonomy_notes, *status_notes),
-    )
+            canonical_title=canonical_title,
+            alternative_titles=alternative_titles,
+            localized_titles=localized_titles,
+            entity_class=entity_projection.entity_class,
+            entity_status=entity_status,
+            version_or_parent_context=version_context,
+            developer_names=developers,
+            publisher_names=publishers,
+            platforms=platforms,
+            release_context=IdentityReleaseContext(
+                first_release_date=first_release_date,
+                releases=release_projection.public_releases,
+            ),
+            external_ids=external_ids,
+            identity_provenance=IdentityProvenance(
+                source_game_id=source_game_id,
+                entity_url=_candidate_entity_url(slug),
+            ),
+            match_reasons=(),
+            ambiguity_notes=(*taxonomy_notes, *status_notes),
+        )
     return _ProjectedCandidate(candidate, entity_projection.provider_rank)
 
 

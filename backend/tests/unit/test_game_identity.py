@@ -491,10 +491,12 @@ def test_unsafe_slug_retains_atomic_fail_closed_projection(slug: str) -> None:
     game = _game()
     game["slug"] = slug
 
-    with pytest.raises(IgdbProjectionError):
+    with pytest.raises(IgdbProjectionError) as captured:
         project_igdb_candidates(
             [game], NameIdentityRequest(mode="name", game_name="Synthetic Quest")
         )
+
+    assert captured.value.code == "slug"
 
 
 @pytest.mark.parametrize(
