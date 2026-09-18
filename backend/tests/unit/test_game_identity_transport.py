@@ -159,6 +159,34 @@ def test_transport_streams_and_enforces_declared_and_actual_byte_caps(
             asyncio.run(revoke())
 
 
+def test_games_transport_uses_bounded_512_kib_compatibility_envelope(
+    monkeypatch: MonkeyPatch,
+) -> None:
+    cap = transport.GAMES_RESPONSE_BYTES
+    streams = [
+        _FakeStream(
+            headers={"Content-Length": str(cap)},
+            chunks=[b"a" * cap],
+        ),
+        _FakeStream(headers={"Content-Length": str(cap + 1)}),
+    ]
+    _install_fake(monkeypatch, streams)
+    client = transport.HttpxIgdbIdentityTransport()
+
+    async def query() -> transport.IdentityHttpResponse:
+        return await client.query_games(
+            "synthetic-client",
+            "synthetic-token",
+            "fields id; limit 20;",
+            timeout_seconds=8,
+        )
+
+    assert cap == 512 * 1024
+    assert len(asyncio.run(query()).body) == cap
+    with pytest.raises(transport.IdentityTransportResponseInvalidError):
+        asyncio.run(query())
+
+
 def test_transport_maps_timeout_and_network_failures_without_response_data(
     monkeypatch: MonkeyPatch,
 ) -> None:

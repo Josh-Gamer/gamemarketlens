@@ -14,7 +14,7 @@ GAMES_URL = "https://api.igdb.com/v4/games"
 REVOKE_URL = "https://id.twitch.tv/oauth2/revoke"
 TOKEN_RESPONSE_BYTES = 8 * 1024
 VALIDATE_RESPONSE_BYTES = 8 * 1024
-GAMES_RESPONSE_BYTES = 256 * 1024
+GAMES_RESPONSE_BYTES = 512 * 1024
 REVOKE_RESPONSE_BYTES = 1024
 
 IdentityStage = Literal["token", "validate", "games", "revoke"]
