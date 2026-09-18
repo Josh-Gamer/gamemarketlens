@@ -11,8 +11,11 @@ and GitHub agreed; assigned worktree and main checkout were clean, ahead/behind
 
 The separate `steam_feedback_selected` mode and
 `GMI_BFF_RESEARCH_STEAM_FEEDBACK` object bind one owner, exact IGDB/Steam
-identities and titles, revision 1, English query, existing Luna policy and a
-positive UTC-Z window of at most 60 minutes. Only `["feedback"]` or
+identities and titles, English query, existing Luna policy and a positive
+UTC-Z window of at most 60 minutes. The server-owned execution binds the validated
+request's `research_object_revision` and serialized selection; `check_selection`
+requires both to match. Direct request and browser composite require a positive
+revision, not a fixed revision of 1. Only `["feedback"]` or
 `["feedback","feedback_browser"]` is allowed. Strict JSON/scalar/string-ID,
 size/depth/node/unknown-key validation is shared with the Store profile.
 Metadata, Store and old R3 fields cannot mix. Closed takes precedence over
@@ -63,8 +66,11 @@ G10B retains four recent English/Simplified-Chinese positive/negative strata,
 four projected items each, sixteen total, pair atomicity, item-local omissions,
 deduplication, unsafe filtering, English aggregate paraphrases and Source → Fact →
 Claim provenance. No representative sentiment, nationality, market, raw-review
-or author-identity claim/retention is added. Normal success has at most one
-extraction and one selection. Five capture states retain their original meanings;
+or author-identity claim/retention is added. The normal successful pipeline has
+at most one model extraction call and one model synthesis call; synthesis returns
+a fact-selection plan, whereas the user's game selection is not a model stage.
+Failure, cancellation, unknown outcomes and actual billing remain separate runtime
+evidence. Five capture states retain their original meanings;
 only `saved` confirms publication. No retry repairs publication or unknown cost.
 
 ## HTTP observation and verification
@@ -188,5 +194,74 @@ startup are read back, with any missing evidence explicit. No manual restart/wak
 or production repair is authorized. The sole next candidate is separately approved
 real bilingual Reviews and Reviews Send, only after capacity/custody, source access,
 new owner/window/budget and exact operations are resolved.
+
+## 2026-09-18 UTC deployment evidence and bounded documentation correction
+
+This later R4 verification/documentation slice started from pushed
+`49bb74f954e91d4b15447d410985209fd16f381b`, tree
+`2f49d73036c087d59f28d4e8a0008c03176f5d5c`, sole parent the R4 material
+`0f7019c5e1bd8b6f65a73635dd03c68c53c599b1`. Native fresh fetch/FETCH_HEAD,
+local main/origin/main, direct remote and GitHub SHA/tree/parent/title agreed;
+assigned and main worktrees were clean with no active Git operation, 0/0.
+Only this document, handoff and milestone history are in the material manifest.
+
+A fresh connected-Chrome read of existing Render service
+`srv-daj0dkm7bikc73aac6g0` / `https://gmi-portfolio.onrender.com` identified
+[deployment dep-damhs5h7lnhs73cc2jg0](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-damhs5h7lnhs73cc2jg0):
+exact source `0f7019c5e1bd8b6f65a73635dd03c68c53c599b1`, Auto-Deploy,
+Deploy succeeded / Live, displayed deployed time 2026-09-18T11:18:46Z,
+duration 2m05s. The visible 30-deployment list contained no queued, in-progress
+or failed entry; this is a bounded observation, not all historical deployment audit.
+In that deployment's 11:17:46Z–11:21:51Z window, instance `f6l9g` recorded
+startup receipt `r3-research-v1`, boot `0574bfe1cde348e896e5be9193137b34`,
+sequence 1, UTC `2026-09-18T11:20:41.303055Z`, `mode=closed`,
+`policy=null`, `ends_at=null`, SDK `2.54.0`; the same instance then logged
+`Application startup complete`, and service-live at 11:20:51Z.
+This verifies that exact deployment and its closed startup, not ongoing mode,
+database fee gates, all HTTP/user flows or real Reviews quality. The earlier
+NOT VERIFIED observation remains historical. No deploy/restart/wake, product
+homepage request, private configuration/log export or production data read occurred.
+The task-created deployment tab was closed; unrelated tabs were preserved.
+
+Revision wording above follows `controlled_selection`,
+`ControlledResearchExecution` and `check_selection`; original request/composite
+types require positive revisions. Stage wording follows the G10B shared
+`research_reports.py` core and `CostBoundOpenAIClient`: extraction and synthesis.
+No runtime acceptance was added. Prior CI runs 35338462757 / job 105578688403
+and 35339467408 / job 105581823307 were re-read; product/component/PG/native
+suites were NOT RERUN. Synthetic unknown/held/active, the injected 2020 clock,
+limited model doubles, first failures and separate trust regressions remain.
+
+Source review of PostgreSQL report history confirms five active reports per
+owner across roots and children, ordered by `saved_at DESC, report_id ASC`.
+A new publication inserts both originals and retires the sixth in the same
+transaction; retirement deletes JSON/Markdown bytes, clears report projections
+and retains the lifecycle/lineage tombstone. It does not delete downloads,
+backups, descendants or cost records. The five real IDs and deadlines above are
+archived, not a fresh production count or a verified eviction order.
+At task start 2026-09-18T12:16:42Z every listed deadline was still future.
+All proposed disposition/capacity changes are NOT AUTHORIZED / NOT EXECUTED.
+
+The final task response owns the single proposed two-game live execution sheet.
+Its source-derived bounds include two aggregate searches, five IGDB business
+requests plus five each token/validate/revoke attempts, up to four Wikidata
+identity requests, two server Store GETs, eight Reviews GETs and four model calls.
+These bound the proposed normal Hades direct + Witcher direct-age-gate/browser
+path, not retries, browser page resources or missing historical counts.
+Each Reviews stratum is one recent first-page request; partial/cancelled paths
+may use fewer. The browser replaces only Store acquisition.
+
+[Official Luna model details](https://developers.openai.com/api/docs/models/gpt-5.6-luna)
+and [Standard pricing](https://developers.openai.com/api/docs/pricing) were read
+on 2026-09-18. They match the frozen settlement rates; account entitlement and
+actual charges were not queried. Existing policy reserves 532,372,800 usd_nano
+for extraction and 536,059,200 for synthesis, 1,068,432,000 per operation.
+Two model-bearing roots imply 2,136,864,000 total conservative reserve;
+proposed shared new allowance USD 2.14 is NOT AUTHORIZED. The intervening real
+age-gate-only attempt reserves then closes without model dispatch; its release
+must be verified before Send. No old USD3/window/retry permission carries forward.
+Exact new UTC windows, old-object capacity decisions, new custody deadline,
+applicable source-access/reuse go-no-go and production/operator/browser permissions
+remain explicit prerequisites. No next live or product slice started.
 
 Delivery was authorized, but no executable tag or Release contract was part of this slice.

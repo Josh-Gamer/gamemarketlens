@@ -29,6 +29,27 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this ledger only for historical milestones and original planning context.
 
+## Phase 6G — R4: Bilingual Reviews Deployment Evidence Completion, Live-Execution Readiness and Bounded Documentation Correction
+
+2026-09-18 UTC; baseline `49bb74f954e91d4b15447d410985209fd16f381b`.
+Three-document scope: [R4 record](../phase_6g_r4_bilingual_reviews_enablement.md),
+handoff and this ledger. Corrected request-bound positive revision and normal
+extraction/synthesis model-stage wording against their existing owners.
+Fresh connected-Chrome read associated exact `0f7019c5e1bd8b6f65a73635dd03c68c53c599b1`
+with Render `dep-damhs5h7lnhs73cc2jg0`, Auto-Deploy / Live, and same-instance
+closed startup at `2026-09-18T11:20:41.303055Z`, then startup complete.
+The earlier NOT VERIFIED record remains a historical observation.
+
+Prior CI was re-read, not re-executed. No runtime/test/configuration change,
+production data/fee action, live source/model, Send, new harness or full suite.
+Retention source review and the final-response live proposal preserve all five
+archived roots/deadlines and require explicit capacity/disposition approval;
+proposed USD 2.14 is one shared new allowance, not authorized spend.
+All disposition proposals are NOT AUTHORIZED / NOT EXECUTED; all deadlines
+were future at start UTC 12:16:42. R1-R8, seven workstreams, independent new
+source Minimum/Preferred goals and G17AH/DA boundaries are preserved.
+Actual main-only material delivery and docs CI will be recorded once below.
+
 ## Phase 6G — R4: Controlled Bilingual Steam Reviews Direct/Browser Enablement and Bounded Offline/PostgreSQL Acceptance
 
 2026-09-18 UTC. [Bounded implementation record](../phase_6g_r4_bilingual_reviews_enablement.md)

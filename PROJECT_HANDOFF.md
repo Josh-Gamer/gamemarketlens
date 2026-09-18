@@ -10,6 +10,40 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote and use repository files at that exact
 pushed SHA as the source of truth.
 
+## Phase 6G — R4: Bilingual Reviews Deployment Evidence Completion, Live-Execution Readiness and Bounded Documentation Correction
+
+2026-09-18 UTC; starting pushed main
+`49bb74f954e91d4b15447d410985209fd16f381b`. This three-document-only slice
+corrects revision binding and extraction/synthesis wording and records fresh
+read-only deployment evidence in the
+[R4 addendum](docs/phase_6g_r4_bilingual_reviews_enablement.md#2026-09-18-utc-deployment-evidence-and-bounded-documentation-correction).
+
+Connected Chrome identified service `srv-daj0dkm7bikc73aac6g0`, deployment
+`dep-damhs5h7lnhs73cc2jg0`, exact runtime source
+`0f7019c5e1bd8b6f65a73635dd03c68c53c599b1`, Auto-Deploy / Live.
+The associated instance startup at `2026-09-18T11:20:41.303055Z` recorded
+`closed`, null policy/end, SDK 2.54.0, boot
+`0574bfe1cde348e896e5be9193137b34`, followed by application startup complete.
+This supersedes the earlier evidence gap only for that deployment/startup;
+it is not ongoing switch, PG cost-gate, user-flow or real bilingual-quality proof.
+No manual deployment, wake, production query or live request was made.
+
+Next candidate remains only a separately approved two-game live sheet in this
+task's final response: existing A; Hades direct and genuine-age-gate Witcher
+`player_feedback` hosted Send; at most two roots, no children/retries.
+Proposed shared new allowance USD 2.14 is derived from current frozen reserves
+and re-read official Luna pricing, not permission or old-limit reuse.
+Explicit new <=60-minute profile windows, source access/reuse go-no-go,
+permitted old-object impacts verified before save, new report/receipt custody,
+and minimum operator/configuration/session/Send permissions remain unapproved.
+All disposition proposals are NOT AUTHORIZED / NOT EXECUTED. Five archived
+roots and every absolute September 22 deadline remain; no production 5/5
+recount or eviction-order claim was made. Start UTC 12:16:42 on September 18:
+all deadlines future. R1-R8, the independent new-source Minimum/Preferred goal,
+seven workstreams and sole G17AH authority remain unchanged.
+Runtime, component, PG and native acceptance were NOT RERUN; prior CI was read.
+Material Git/docs CI delivery will be recorded by one compact status correction.
+
 ## Phase 6G — R4: Controlled Bilingual Steam Reviews Direct/Browser Enablement and Bounded Offline/PostgreSQL Acceptance
 
 2026-09-18 UTC. Starting authority `279fed8397aebd92d6b0b363d6cab0cc8a970d61`.
