@@ -87,6 +87,12 @@ _MULTI_HEADING_HTML = (
 )
 
 
+def _assert_bound_report_selection_format(text_format: object) -> None:
+    assert isinstance(text_format, type)
+    assert issubclass(text_format, OpenAIReportFactSelectionContent)
+    assert text_format is not OpenAIReportFactSelectionContent
+
+
 def _settings(*, configured: bool = True) -> AppSettings:
     payload: dict[str, object] = {
         "GMI_RESEARCH_REPORT_PROVIDER": "openai" if configured else "mock",
@@ -633,8 +639,8 @@ def test_default_selected_provider_accepts_similar_source_local_positioning() ->
     assert openai_client.responses.calls[0]["text_format"] is (
         OpenAISelectedIgdbSteamStoreFactExtractionContent
     )
-    assert openai_client.responses.calls[1]["text_format"] is (
-        OpenAIReportFactSelectionContent
+    _assert_bound_report_selection_format(
+        openai_client.responses.calls[1]["text_format"]
     )
     assert all(call["store"] is False for call in openai_client.responses.calls)
 

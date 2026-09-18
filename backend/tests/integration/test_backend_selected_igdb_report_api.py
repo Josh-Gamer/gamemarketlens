@@ -58,6 +58,12 @@ _REQUEST = {
 }
 
 
+def _assert_bound_report_selection_format(text_format: object) -> None:
+    assert isinstance(text_format, type)
+    assert issubclass(text_format, OpenAIReportFactSelectionContent)
+    assert text_format is not OpenAIReportFactSelectionContent
+
+
 class FakeSource:
     def __init__(self, title: str = "Synthetic Quest") -> None:
         self.title = title
@@ -607,9 +613,11 @@ def test_api_accepts_flat_primary_selection_output_without_fallback() -> None:
     assert source.calls == [1942]
     assert source.cleanup_complete
     assert extractor.calls == 1
-    assert openai_client.responses.calls == [
-        {"text_format": OpenAIReportFactSelectionContent, "store": False}
-    ]
+    assert len(openai_client.responses.calls) == 1
+    assert openai_client.responses.calls[0]["store"] is False
+    _assert_bound_report_selection_format(
+        openai_client.responses.calls[0]["text_format"]
+    )
 
 
 def test_default_selected_provider_accepts_source_local_summary_and_storyline() -> None:
@@ -646,8 +654,8 @@ def test_default_selected_provider_accepts_source_local_summary_and_storyline() 
     assert openai_client.responses.calls[0]["text_format"] is (
         OpenAISelectedIgdbProfileFactExtractionContent
     )
-    assert openai_client.responses.calls[1]["text_format"] is (
-        OpenAIReportFactSelectionContent
+    _assert_bound_report_selection_format(
+        openai_client.responses.calls[1]["text_format"]
     )
     assert all(call["store"] is False for call in openai_client.responses.calls)
     assert source.calls == [1942]
@@ -809,10 +817,10 @@ def test_api_maps_forbidden_openai_output_field_to_safe_provider_execution() -> 
     assert source.cleanup_complete
     assert extractor.calls == 1
     assert len(openai_client.responses.calls) == 1
-    assert openai_client.responses.calls[0] == {
-        "text_format": OpenAIReportFactSelectionContent,
-        "store": False,
-    }
+    assert openai_client.responses.calls[0]["store"] is False
+    _assert_bound_report_selection_format(
+        openai_client.responses.calls[0]["text_format"]
+    )
 
 
 @pytest.mark.parametrize(
@@ -848,7 +856,13 @@ def test_api_maps_invalid_openai_primary_selection_to_safe_provider_execution(
     expected_message = (
         "The OpenAI report-synthesis output did not satisfy the required structured "
         "contract."
-        if mutation in {"selector_zero", "selector_six", "whitespace_primary_id"}
+        if mutation
+        in {
+            "selector_zero",
+            "selector_six",
+            "whitespace_primary_id",
+            "unknown_primary_id",
+        }
         else (
             "The report-synthesis plan did not satisfy the required structured "
             "contract."
@@ -874,9 +888,11 @@ def test_api_maps_invalid_openai_primary_selection_to_safe_provider_execution(
     assert source.calls == [1942]
     assert source.cleanup_complete
     assert extractor.calls == 1
-    assert openai_client.responses.calls == [
-        {"text_format": OpenAIReportFactSelectionContent, "store": False}
-    ]
+    assert len(openai_client.responses.calls) == 1
+    assert openai_client.responses.calls[0]["store"] is False
+    _assert_bound_report_selection_format(
+        openai_client.responses.calls[0]["text_format"]
+    )
 
 
 def test_api_rejects_query_extra_and_invalid_fields_before_service_call() -> None:

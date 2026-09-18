@@ -60,6 +60,13 @@ BACKEND_ROOT = Path(__file__).resolve().parents[2]
 REPOSITORY_ROOT = BACKEND_ROOT.parent
 ROOT = BACKEND_ROOT
 
+
+def _assert_bound_report_selection_format(text_format: object) -> None:
+    assert isinstance(text_format, type)
+    assert issubclass(text_format, OpenAIReportFactSelectionContent)
+    assert text_format is not OpenAIReportFactSelectionContent
+
+
 EXPECTED_SECTION_IDS = (
     "executive_summary",
     "game_profile",
@@ -422,7 +429,7 @@ def test_openai_pipeline_uses_exactly_two_calls_without_raw_synthesis_input(
     assert extraction_call["model"] == synthesis_call["model"] == "bounded-model"
     assert extraction_call["store"] is synthesis_call["store"] is False
     assert extraction_call["text_format"] is FactExtractionResult
-    assert synthesis_call["text_format"] is OpenAIReportFactSelectionContent
+    _assert_bound_report_selection_format(synthesis_call["text_format"])
     assert result.report.provider_metadata.provider == "openai"
     assert result.report.provider_metadata.provider_call_count == 2
     assert (
@@ -501,7 +508,7 @@ def test_shared_pipeline_invalid_selection_output_stops_publication() -> None:
     assert "fact-" not in str(error.value)
     assert len(client.responses.calls) == 2
     assert client.responses.calls[0]["text_format"] is FactExtractionResult
-    assert client.responses.calls[1]["text_format"] is OpenAIReportFactSelectionContent
+    _assert_bound_report_selection_format(client.responses.calls[1]["text_format"])
     assert all(call["store"] is False for call in client.responses.calls)
     assert client.responses.outputs == [selection]
     assert report_id_calls == 0
