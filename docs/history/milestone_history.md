@@ -29,6 +29,45 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this ledger only for historical milestones and original planning context.
 
+## Phase 6G — R4: Bounded Live Bilingual Steam Reviews Acceptance and Hades Publication Correction
+
+2026-09-18 UTC. [The execution record](../phase_6g_r4_live_bilingual_reviews.md)
+preserves one exact Witcher hosted Reviews Send and one exact Hades direct Reviews
+success, along with the expired first Witcher pairing, the first Hades publication
+failure and the author's explicit narrow retry approvals. Two author-directed old
+Hades roots were deleted through the protected owner path before execution; no
+other root was deleted or evicted.
+
+Witcher saved `report-dc91b20c3512`. The first Hades operation settled extraction
+and synthesis but saved no report because a syntactically valid fact ID could fall
+outside the current candidate inventory. Material
+`150e1cde526bc6b644b6c8755dcc0751a6f5962e` added an operation-specific exact-
+candidate response schema; test alignment `1f1a3db4a4a3bc523a987bdeb070c7727981706f`
+preserved product behavior. One authorized retry saved `report-f9a32bce6da6`.
+Both reports collected English and Simplified-Chinese positive/negative strata,
+were reopened once, and had one protected JSON plus Markdown read each with exact
+byte/SHA checks. Content remains small-sample and nonrepresentative.
+
+The first material CI 35366718888 failed on stale static-model integration
+assertions. Final material CI 35368044648 / job 105675144164 passed exact
+`1f1a3db` in 6m15s. Six settled model calls cost 19,038,920 usd_nano; final spent
+is 29,045,550 under unchanged shared cap 2,150,006,630. Final PG state is five
+active roots, global false, A false and zero held/active/unknown. Render closure
+`dep-dammuhqd0e5s7382htf0` reached Live on exact `1f1a3db`; startup
+`2026-09-18T17:06:53.634565Z`, boot `75648a4f3fdc4eab89310d694a4fc8c4`,
+reported closed with null policy/end and SDK 2.54.0.
+
+The three retained old roots keep deadline `2026-09-22T16:29:28.551199Z`; both
+new roots and necessary safe receipts are retained through
+`2026-09-25T16:00:00Z`. Children, third game, native Save As, public extension
+packaging, representative sentiment, commercial/general Steam reuse, R5-R8 and
+the independent new-source branch remain open. Next candidate only: separate
+5/5 capacity hard-guard and user-directed deletion-UX review. No PR, remote
+feature push, tag or Release.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G — R4: Bilingual Reviews Deployment Evidence Completion, Live-Execution Readiness and Bounded Documentation Correction
 
 2026-09-18 UTC; baseline `49bb74f954e91d4b15447d410985209fd16f381b`.

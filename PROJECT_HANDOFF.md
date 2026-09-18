@@ -10,6 +10,51 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote and use repository files at that exact
 pushed SHA as the source of truth.
 
+## Phase 6G — R4: Bounded Live Bilingual Steam Reviews Acceptance and Hades Publication Correction
+
+2026-09-18 UTC. The complete [live execution record](docs/phase_6g_r4_live_bilingual_reviews.md)
+owns the exact two-game production ledger, retained failures, correction, retry,
+artifact hashes, costs and custody. The Witcher 3: Wild Hunt / IGDB 1942 / Steam
+AppID 292030 completed one hosted `player_feedback` Send and saved
+`report-dc91b20c3512`. Hades / IGDB 113112 / Steam AppID 1145360 first failed
+publication validation after both model stages settled. The author then narrowly
+approved diagnosis, correction and one Hades retry; it saved
+`report-f9a32bce6da6`. Both saved roots were reopened once and each protected
+original JSON/Markdown interface was read once and matched recorded bytes/hashes.
+
+The Hades defect was an under-constrained synthesis response schema: fact IDs
+were syntactically validated but not bound to the current candidate inventory.
+Material `150e1cde526bc6b644b6c8755dcc0751a6f5962e` makes the provider response
+type operation-specific with exact candidate `Literal` values. Test alignment
+`1f1a3db4a4a3bc523a987bdeb070c7727981706f` changed no product behavior.
+The first material CI [35366718888](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35366718888)
+failed on stale static-model test assertions and remains recorded. Final material
+CI [35368044648](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35368044648),
+job 105675144164, passed on exact `1f1a3db` in 6m15s.
+
+Six model calls settled across Witcher, the failed Hades operation and the
+authorized retry. Incremental spend was **19,038,920 usd_nano / USD 0.01903892**;
+final spent is **29,045,550** under the unchanged single shared cumulative cap
+**2,150,006,630**. Final PostgreSQL read-back at
+`2026-09-18T17:03:33.117786Z` showed global disabled, A ineligible and zero
+held/active/unknown, with exactly five active roots. Owner B remained disabled.
+
+Final Render closure `dep-dammuhqd0e5s7382htf0` is Live on exact `1f1a3db`.
+Startup `2026-09-18T17:06:53.634565Z`, boot
+`75648a4f3fdc4eab89310d694a4fc8c4`, reported `closed`, null policy/end and SDK
+2.54.0. No research action followed. The three retained old roots keep deadline
+`2026-09-22T16:29:28.551199Z`; both new Reviews roots and necessary safe receipts
+are retained through `2026-09-25T16:00:00Z`. No TTL or automatic deletion exists.
+
+Real two-game bilingual Reviews direct/browser acceptance is boundedly complete;
+children, third game, native Save As, public extension packaging, representative
+sentiment and general/commercial Steam reuse remain unaccepted. The next candidate
+is only a separately approved 5/5 capacity hard-guard and user-directed deletion-
+UX review. No PR, remote feature push, tag or Release belongs to this slice.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G — R4: Bilingual Reviews Deployment Evidence Completion, Live-Execution Readiness and Bounded Documentation Correction
 
 2026-09-18 UTC; starting pushed main
