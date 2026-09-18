@@ -121,12 +121,14 @@ class IdentityResolverService:
         adapter: IgdbIdentityAdapter | None = None,
         clock: Callable[[], float] = time.monotonic,
         utc_clock: Callable[[], float] = time.time,
+        projection_error_observer: Callable[[str], None] | None = None,
     ) -> None:
         self._transport = transport
         self._credentials = credentials
         self._adapter = adapter or IgdbIdentityAdapter()
         self._deadline_clock = clock
         self._utc_clock = utc_clock
+        self._projection_error_observer = projection_error_observer
         self._active_guard = threading.Lock()
         self._authentication_uncertain = False
 
@@ -456,8 +458,17 @@ class IdentityResolverService:
                     len(data.model_dump_json().encode("utf-8"))
                     > MAX_PROJECTED_RESPONSE_BYTES
                 ):
-                    raise IgdbProjectionError
+                    raise IgdbProjectionError("projected_response_bytes")
             except (IgdbProjectionError, ValidationError, UnicodeError) as exc:
+                if self._projection_error_observer is not None:
+                    code = (
+                        exc.code
+                        if isinstance(exc, IgdbProjectionError)
+                        else "model_validation"
+                        if isinstance(exc, ValidationError)
+                        else "unicode"
+                    )
+                    self._projection_error_observer(code)
                 raise IdentityServiceError(
                     "identity_response_invalid",
                     (

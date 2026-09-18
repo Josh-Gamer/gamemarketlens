@@ -415,7 +415,15 @@ class BffApplicationResources:
                 history,
                 settings=config.research,
                 identity_service=GameIdentityMatchService(
-                    IdentityResolverService(igdb_transport, credentials),
+                    IdentityResolverService(
+                        igdb_transport,
+                        credentials,
+                        projection_error_observer=(
+                            observation.identity_projection_rejected
+                            if observation is not None
+                            else None
+                        ),
+                    ),
                     WikidataIdentityService(wikidata_identity),
                 ),
                 igdb_source_service=IgdbGameProfileSourceService(

@@ -1012,10 +1012,35 @@ def test_release_dates_reject_more_than_thirty_two_raw_rows() -> None:
     game = _game()
     game["release_dates"] = _release_dates(33)
 
-    with pytest.raises(IgdbProjectionError):
+    with pytest.raises(IgdbProjectionError) as captured:
         project_igdb_candidates(
             [game], NameIdentityRequest(mode="name", game_name="Synthetic Quest")
         )
+
+    assert captured.value.code == "release_dates"
+
+
+def test_service_projection_error_observer_receives_safe_release_code() -> None:
+    game = _game()
+    game["release_dates"] = _release_dates(33)
+    transport = FakeIdentityTransport()
+    transport.games_response = _json_response([game])
+    observed: list[str] = []
+    service = IdentityResolverService(
+        transport,
+        _CREDENTIALS,
+        projection_error_observer=observed.append,
+    )
+
+    with pytest.raises(IdentityServiceError):
+        asyncio.run(
+            service.resolve(
+                NameIdentityRequest(mode="name", game_name="Synthetic Quest")
+            )
+        )
+
+    assert observed == ["release_dates"]
+    assert transport.calls == ["token", "validate", "query", "revoke"]
 
 
 def test_public_release_context_model_still_rejects_more_than_twelve_rows() -> None:

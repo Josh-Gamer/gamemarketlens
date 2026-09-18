@@ -34,6 +34,21 @@ def test_two_searches_two_profiles_include_every_cleanup(
     asyncio.run(_verify_sources(monkeypatch))
 
 
+def test_projection_rejection_receipt_is_allowlisted() -> None:
+    receipts: list[str] = []
+    observation = BffResearchObservation(receipts.append)
+
+    observation.identity_projection_rejected("release_dates")
+    observation.identity_projection_rejected("unsafe-live-detail")
+
+    rows = [json.loads(item) for item in receipts]
+    assert [(row["event"], row["category"], row["code"]) for row in rows] == [
+        ("identity_rejected", "igdb.projection", "release_dates"),
+        ("identity_rejected", "igdb.projection", "projection"),
+    ]
+    assert "unsafe-live-detail" not in "\n".join(receipts)
+
+
 async def _verify_sources(monkeypatch: pytest.MonkeyPatch) -> None:
     # IDs and credentials are fictional; this does not identify live Hades.
     monkeypatch.setattr(fixtures, "TITLE", "Hades")

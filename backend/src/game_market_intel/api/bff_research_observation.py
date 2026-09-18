@@ -14,6 +14,21 @@ import httpx
 
 from game_market_intel.research_reports.cost_policy import CostStage
 
+_PROJECTION_CODES = frozenset(
+    {
+        "alternative_names",
+        "external_games",
+        "game_localizations",
+        "involved_companies",
+        "model_validation",
+        "platforms",
+        "projected_response_bytes",
+        "projection",
+        "release_dates",
+        "unicode",
+    }
+)
+
 
 def _stderr(line: str) -> None:
     print(line, file=sys.stderr, flush=True)
@@ -72,6 +87,13 @@ class BffResearchObservation:
                 "wbgetentities": "wikidata.enrichment",
             }.get(request.url.params.get("action", ""), "source.unclassified")
         self._emit("http_attempt", {"category": category})
+
+    def identity_projection_rejected(self, code: str) -> None:
+        safe_code = code if code in _PROJECTION_CODES else "projection"
+        self._emit(
+            "identity_rejected",
+            {"category": "igdb.projection", "code": safe_code},
+        )
 
     async def wikidata_profile_entity_request(self, request: httpx.Request) -> None:
         # These hooks are selected by trusted client call sites, never wire input.

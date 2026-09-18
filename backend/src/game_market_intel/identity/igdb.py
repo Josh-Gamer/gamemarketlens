@@ -184,6 +184,10 @@ class _ProjectedCandidate:
 class IgdbProjectionError(Exception):
     """The upstream identity payload could not be projected atomically."""
 
+    def __init__(self, code: str = "projection") -> None:
+        super().__init__(code)
+        self.code = code
+
 
 class IgdbIdentityAdapter:
     """One explicit adapter for the fixed IGDB identity-only contract."""
@@ -235,9 +239,11 @@ def _exact_mapping(
     return cast(Mapping[str, Any], value)
 
 
-def _array(value: Any, *, cap: int = _RECEIVE_ARRAY_CAP) -> Sequence[Any]:
+def _array(
+    value: Any, *, cap: int = _RECEIVE_ARRAY_CAP, code: str = "projection"
+) -> Sequence[Any]:
     if type(value) is not list or len(value) > cap:
-        raise IgdbProjectionError
+        raise IgdbProjectionError(code)
     return cast(Sequence[Any], value)
 
 
@@ -369,7 +375,7 @@ def _project_aliases(value: Any) -> tuple[str, ...]:
     if value is None:
         return ()
     names: list[str] = []
-    for raw in _array(value):
+    for raw in _array(value, code="alternative_names"):
         item = _exact_mapping(
             raw,
             allowed=frozenset({"id", "name"}),
@@ -386,7 +392,7 @@ def _project_localizations(value: Any) -> tuple[tuple[str, ...], tuple[str, ...]
         return (), ()
     names: list[str] = []
     regions: list[str] = []
-    for raw in _array(value):
+    for raw in _array(value, code="game_localizations"):
         item = _exact_mapping(
             raw,
             allowed=frozenset({"id", "name", "region"}),
@@ -413,7 +419,7 @@ def _project_companies(value: Any) -> tuple[tuple[str, ...], tuple[str, ...]]:
         return (), ()
     developers: list[str] = []
     publishers: list[str] = []
-    for raw in _array(value):
+    for raw in _array(value, code="involved_companies"):
         item = _exact_mapping(
             raw,
             allowed=frozenset({"id", "developer", "publisher", "company"}),
@@ -444,7 +450,7 @@ def _project_platforms(value: Any) -> tuple[str, ...]:
     if value is None:
         return ()
     names: list[str] = []
-    for raw in _array(value):
+    for raw in _array(value, code="platforms"):
         item = _exact_mapping(
             raw,
             allowed=frozenset({"id", "name"}),
@@ -465,7 +471,7 @@ def _project_releases(
         return _ReleaseProjection((), False)
     result: list[IdentityRelease] = []
     has_qualifying_full_release = False
-    for raw in _array(value, cap=_RELEASE_DATES_RECEIVE_CAP):
+    for raw in _array(value, cap=_RELEASE_DATES_RECEIVE_CAP, code="release_dates"):
         item = _exact_mapping(
             raw,
             allowed=frozenset(
@@ -500,7 +506,7 @@ def _project_external_ids(value: Any) -> tuple[IdentityExternalId, ...]:
         return ()
     result: list[IdentityExternalId] = []
     seen: set[tuple[str, str]] = set()
-    for raw in _array(value, cap=_EXTERNAL_GAMES_RECEIVE_CAP):
+    for raw in _array(value, cap=_EXTERNAL_GAMES_RECEIVE_CAP, code="external_games"):
         item = _exact_mapping(
             raw,
             allowed=frozenset({"id", "uid", "name", "external_game_source"}),
