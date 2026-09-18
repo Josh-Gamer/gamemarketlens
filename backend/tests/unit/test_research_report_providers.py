@@ -95,6 +95,7 @@ from game_market_intel.research_reports.steam_user_review_trust import (
 )
 from game_market_intel.research_reports.synthesis import (
     ReportCoveragePlan,
+    ReportFactSelectionPlan,
     ReportProjectionInventory,
     build_report_projection_inventory,
 )
@@ -1556,7 +1557,14 @@ def test_openai_stages_use_strict_parse_once_each_and_minimal_selection_input() 
     assert first["model"] == second["model"] == "bounded-model"
     assert first["store"] is second["store"] is False
     assert first["text_format"] is FactExtractionResult
-    assert second["text_format"] is OpenAIReportFactSelectionContent
+    selection_type = cast(type[BaseModel], second["text_format"])
+    assert selection_type.__name__ == "ReportFactSelectionPlan"
+    selection_items = selection_type.model_json_schema()["properties"][
+        "primary_fact_ids"
+    ]["items"]
+    assert set(selection_items["enum"]) == {
+        candidate.fact_id for candidate in inventory.primary_candidates
+    }
     assert "<untrusted_research_text_segments>" in str(first["input"])
     assert "RAW_SOURCE_BODY_ONLY_G1_MARKER" in str(first["input"])
 
@@ -2653,6 +2661,36 @@ def test_provider_only_selection_schema_is_flat_strict_and_bounded() -> None:
     assert len(json.dumps(schema, ensure_ascii=False).encode("utf-8")) < 10_000
 
 
+def test_openai_synthesis_binds_schema_to_exact_candidate_ids() -> None:
+    research_object, _ = load_normalized()
+    inventory = _inventory()
+    selected = inventory.primary_candidates[0].fact_id
+    client = FakeOpenAIClient([{"primary_fact_ids": (selected,)}])
+
+    result = OpenAIResearchReportSynthesizer(client, "bounded-model").synthesize(
+        research_object, inventory.primary_candidates
+    )
+
+    assert result == ReportFactSelectionPlan(primary_fact_ids=(selected,))
+    selection_type = cast(type[BaseModel], client.responses.calls[0]["text_format"])
+    selector = selection_type.model_json_schema()["properties"]["primary_fact_ids"]
+    assert selector["maxItems"] == min(5, len(inventory.primary_candidates))
+    assert set(selector["items"]["enum"]) == {
+        candidate.fact_id for candidate in inventory.primary_candidates
+    }
+
+    unknown = FakeOpenAIClient([{"primary_fact_ids": ("fact-ffffffffffff",)}])
+    with pytest.raises(ProviderExecutionError) as error:
+        OpenAIResearchReportSynthesizer(unknown, "bounded-model").synthesize(
+            research_object, inventory.primary_candidates
+        )
+    assert str(error.value) == (
+        "The OpenAI report-synthesis output did not satisfy the required "
+        "structured contract."
+    )
+    assert len(unknown.responses.calls) == 1
+
+
 @pytest.mark.parametrize(
     ("count", "accepted"),
     [(0, False), (1, True), (5, True), (6, False)],
@@ -2794,9 +2832,10 @@ def test_openai_synthesis_request_errors_are_sanitized_and_never_retry() -> None
     )
     assert "credential-marker" not in str(error.value)
     assert "raw-openai-error" not in str(error.value)
-    assert client.responses.calls == [
-        {"text_format": OpenAIReportFactSelectionContent, "store": False}
-    ]
+    assert len(client.responses.calls) == 1
+    assert client.responses.calls[0]["store"] is False
+    selection_type = cast(type[BaseModel], client.responses.calls[0]["text_format"])
+    assert selection_type.__name__ == "ReportFactSelectionPlan"
 
 
 def test_factory_defaults_to_mock_independent_of_existing_analysis_provider() -> None:

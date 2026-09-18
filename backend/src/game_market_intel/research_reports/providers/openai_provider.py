@@ -3,10 +3,11 @@
 import json
 from dataclasses import dataclass
 from importlib import resources
+from types import GenericAlias
 from typing import Literal, Protocol
 
 from openai import OpenAIError
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, Field, ValidationError, create_model
 
 from game_market_intel.llm.base import ProviderExecutionError
 from game_market_intel.models import ContractModel
@@ -90,6 +91,27 @@ _CROSS_LANGUAGE_SUPPORT_MODE_POLARITIES: tuple[
 
 
 OpenAIReportFactSelectionContent = ReportFactSelectionPlan
+
+
+def _bound_report_fact_selection_content(
+    primary_candidates: tuple[ReportPrimaryFactCandidate, ...],
+) -> type[ReportFactSelectionPlan]:
+    """Bind structured selection output to this request's exact candidate IDs."""
+
+    candidate_ids = tuple(candidate.fact_id for candidate in primary_candidates)
+    if not candidate_ids or len(candidate_ids) != len(set(candidate_ids)):
+        raise ProviderExecutionError(_REPORT_SYNTHESIS_OUTPUT_INVALID_MESSAGE)
+    allowed_fact_id = Literal.__getitem__(candidate_ids)
+    primary_ids_annotation = GenericAlias(tuple, (allowed_fact_id, Ellipsis))
+    bounded = create_model(
+        "ReportFactSelectionPlan",
+        __base__=ReportFactSelectionPlan,
+        primary_fact_ids=(
+            primary_ids_annotation,
+            Field(min_length=1, max_length=min(5, len(candidate_ids))),
+        ),
+    )
+    return bounded
 
 
 class OpenAISelectedProfileFactDraft(FactDraft):
@@ -1161,6 +1183,7 @@ class OpenAIResearchReportSynthesizer:
         research_object: ResearchObject,
         primary_candidates: tuple[ReportPrimaryFactCandidate, ...],
     ) -> ReportFactSelectionPlan:
+        selection_content = _bound_report_fact_selection_content(primary_candidates)
         parsed = _parse(
             self._client,
             model=self._model,
@@ -1169,9 +1192,9 @@ class OpenAIResearchReportSynthesizer:
                 research_object,
                 primary_candidates,
             ),
-            text_format=OpenAIReportFactSelectionContent,
-            expected_type=OpenAIReportFactSelectionContent,
+            text_format=selection_content,
+            expected_type=selection_content,
             stage="report-synthesis",
             validation_error_message=_REPORT_SYNTHESIS_OUTPUT_INVALID_MESSAGE,
         )
-        return parsed
+        return ReportFactSelectionPlan(primary_fact_ids=parsed.primary_fact_ids)
