@@ -39,12 +39,14 @@ def test_projection_rejection_receipt_is_allowlisted() -> None:
     observation = BffResearchObservation(receipts.append)
 
     observation.identity_projection_rejected("release_dates")
+    observation.identity_projection_rejected("alternative_name_public_cap")
     observation.identity_projection_rejected("slug")
     observation.identity_projection_rejected("unsafe-live-detail")
 
     rows = [json.loads(item) for item in receipts]
     assert [(row["event"], row["category"], row["code"]) for row in rows] == [
         ("identity_rejected", "igdb.projection", "release_dates"),
+        ("identity_rejected", "igdb.projection", "alternative_name_public_cap"),
         ("identity_rejected", "igdb.projection", "slug"),
         ("identity_rejected", "igdb.projection", "projection"),
     ]

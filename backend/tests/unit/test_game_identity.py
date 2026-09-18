@@ -830,6 +830,46 @@ def test_non_taxonomy_reference_ids_remain_positive_only(mutator: Any) -> None:
 
 
 @pytest.mark.parametrize(
+    ("alternative_names", "expected_code"),
+    [
+        pytest.param(
+            [{"unexpected": "Synthetic Alias"}],
+            "alternative_name_shape",
+            id="shape",
+        ),
+        pytest.param(
+            [{"id": 0, "name": "Synthetic Alias"}],
+            "alternative_name_id",
+            id="id",
+        ),
+        pytest.param(
+            [{"name": "unsafe\u0000alias"}],
+            "alternative_name_text",
+            id="text",
+        ),
+        pytest.param(
+            [{"name": f"Synthetic Alias {index:02d}"} for index in range(13)],
+            "alternative_name_public_cap",
+            id="public-cap",
+        ),
+    ],
+)
+def test_alternative_name_projection_reports_safe_stage_code(
+    alternative_names: list[dict[str, Any]],
+    expected_code: str,
+) -> None:
+    game = _game()
+    game["alternative_names"] = alternative_names
+
+    with pytest.raises(IgdbProjectionError) as captured:
+        project_igdb_candidates(
+            [game], NameIdentityRequest(mode="name", game_name="Synthetic Quest")
+        )
+
+    assert captured.value.code == expected_code
+
+
+@pytest.mark.parametrize(
     ("raw_count", "expected_public_count"),
     [(0, 0), (1, 1), (12, 12), (27, 12), (32, 12), (40, 12), (64, 12)],
 )

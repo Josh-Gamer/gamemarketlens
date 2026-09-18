@@ -387,15 +387,19 @@ def _project_aliases(value: Any) -> tuple[str, ...]:
         return ()
     names: list[str] = []
     for raw in _array(value, code="alternative_names"):
-        item = _exact_mapping(
-            raw,
-            allowed=frozenset({"id", "name"}),
-            required=frozenset({"name"}),
-        )
+        with _projection_stage("alternative_name_shape"):
+            item = _exact_mapping(
+                raw,
+                allowed=frozenset({"id", "name"}),
+                required=frozenset({"name"}),
+            )
         if "id" in item:
-            _positive_int(item["id"])
-        names.append(_text(item["name"], "title"))
-    return _stable_unique(names)
+            with _projection_stage("alternative_name_id"):
+                _positive_int(item["id"])
+        with _projection_stage("alternative_name_text"):
+            names.append(_text(item["name"], "title"))
+    with _projection_stage("alternative_name_public_cap"):
+        return _stable_unique(names)
 
 
 def _project_localizations(value: Any) -> tuple[tuple[str, ...], tuple[str, ...]]:

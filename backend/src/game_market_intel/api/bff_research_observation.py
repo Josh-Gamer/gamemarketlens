@@ -16,6 +16,10 @@ from game_market_intel.research_reports.cost_policy import CostStage
 
 _PROJECTION_CODES = frozenset(
     {
+        "alternative_name_id",
+        "alternative_name_public_cap",
+        "alternative_name_shape",
+        "alternative_name_text",
         "alternative_names",
         "candidate_id",
         "candidate_model",
