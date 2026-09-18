@@ -112,6 +112,13 @@ describe("one-action handoff orchestration", () => {
     large.captureResult = { ok: false, code: "capture_too_large" };
     expect((await performExplicitSend(large, productionPageIdentityAdapter)).code).toBe("capture_too_large");
 
+    const localized = new FakePort();
+    localized.captureResult = { ok: false, code: "page_not_english" };
+    const localizedResult = await performExplicitSend(localized, productionPageIdentityAdapter);
+    expect(localizedResult.code).toBe("page_not_english");
+    expect(localizedResult.message).toContain("not in English");
+    expect(localized.posts).toHaveLength(0);
+
     const interrupted = new FakePort();
     vi.spyOn(interrupted, "gmiTabs").mockRejectedValue(new Error("stopped"));
     expect((await performExplicitSend(interrupted, productionPageIdentityAdapter)).code).toBe("worker_interrupted");

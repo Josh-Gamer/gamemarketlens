@@ -20,6 +20,7 @@ const messages: Record<SendCode, string> = {
   pairing_expired: "The matching GMI pairing expired. Run the direct report again.",
   capture_too_large: "The sanitized page capsule is too large and was not sent.",
   capture_structure_unavailable: "The required Steam product-page structure is unavailable.",
+  page_not_english: "This Steam product page is not in English. Use Steam's visible language control to select English, then explicitly press Send again.",
   page_navigated: "The page navigated during capture. Verify the final product page and explicitly try again.",
   worker_interrupted: "The extension action was interrupted. Explicitly press Send again."
 };

@@ -46,6 +46,11 @@ describe("parser-preserving capsule", () => {
     expect(captureCurrentSteamPage()).toEqual({ ok: false, code: "capture_too_large" });
   });
 
+  it("refuses a non-English page before building or sending a capsule", () => {
+    installDom(`<html lang="zh-cn"><body><div class="apphub_AppName">巫师 3：狂猎 - 完全版</div></body></html>`);
+    expect(captureCurrentSteamPage()).toEqual({ ok: false, code: "page_not_english" });
+  });
+
   it("validates the production URL inside capture and isolates the offline adapter", () => {
     installDom("<html lang=\"en\"><body></body></html>", "http://127.0.0.1:4179/offline-steam-product/1145360");
     expect(captureCurrentSteamPage()).toEqual({ ok: false, code: "page_navigated" });

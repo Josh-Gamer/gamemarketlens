@@ -13,6 +13,7 @@ if (selection instanceof HTMLSelectElement) {
     option.value = target.id; option.textContent = target.name;
     selection.append(option);
   }
+  selection.value = __GMI_OFFLINE_ACCEPTANCE__ ? "local" : "hosted";
 }
 
 function setStatus(message: string): void {

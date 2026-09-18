@@ -1,7 +1,7 @@
 export const GMI_ORIGIN = "http://127.0.0.1:5173" as const;
 export const GMI_TARGETS = [
-  { id: "local", name: "Local GMI", origin: GMI_ORIGIN },
-  { id: "protected-local", name: "Protected local GMI", origin: "https://g18f.localhost:8443" },
+  { id: "local", name: "Local GMI (development)", origin: GMI_ORIGIN },
+  { id: "protected-local", name: "Protected local GMI (development)", origin: "https://g18f.localhost:8443" },
   { id: "hosted", name: "GMI portfolio hosted", origin: "https://gmi-portfolio.onrender.com" }
 ] as const;
 export type GmiTarget = typeof GMI_TARGETS[number];
@@ -40,7 +40,7 @@ export interface CaptureSuccess {
 
 export interface CaptureFailure {
   ok: false;
-  code: "capture_structure_unavailable" | "capture_too_large" | "page_navigated";
+  code: "capture_structure_unavailable" | "capture_too_large" | "page_navigated" | "page_not_english";
 }
 
 export type CaptureAttempt = CaptureSuccess | CaptureFailure;
@@ -67,6 +67,7 @@ export type SendCode =
   | "pairing_expired"
   | "capture_too_large"
   | "capture_structure_unavailable"
+  | "page_not_english"
   | "page_navigated"
   | "worker_interrupted";
 

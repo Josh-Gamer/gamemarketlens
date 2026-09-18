@@ -8,7 +8,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const permissionRequest = vi.fn();
 const sendMessage = vi.fn();
 
-function installPopupDom(): { button: HTMLButtonElement; status: HTMLParagraphElement } {
+function installPopupDom(): { button: HTMLButtonElement; status: HTMLParagraphElement; target: HTMLSelectElement } {
   document.body.replaceChildren();
   const button = document.createElement("button");
   button.id = "send-page";
@@ -19,7 +19,7 @@ function installPopupDom(): { button: HTMLButtonElement; status: HTMLParagraphEl
   const target = document.createElement("select");
   target.id = "gmi-target";
   document.body.append(target, button, status);
-  return { button, status };
+  return { button, status, target };
 }
 
 beforeEach(() => {
@@ -53,8 +53,9 @@ describe("popup explicit action", () => {
   });
 
   it("performs no permission request, capture, or send when merely opened", async () => {
-    installPopupDom();
+    const { target } = installPopupDom();
     await import("../src/popup/main");
+    expect(target.value).toBe("hosted");
     expect(permissionRequest).not.toHaveBeenCalled();
     expect(sendMessage).not.toHaveBeenCalled();
   });
@@ -66,7 +67,7 @@ describe("popup explicit action", () => {
     button.click();
     await vi.waitFor(() => expect(permissionRequest).toHaveBeenCalledTimes(1));
     expect(permissionRequest).toHaveBeenCalledWith({
-      origins: ["http://127.0.0.1:5173/*"]
+      origins: ["https://gmi-portfolio.onrender.com/*"]
     });
     expect(sendMessage).not.toHaveBeenCalled();
     expect(status.textContent).toBe("GMI permission denied. Nothing was captured or sent.");
@@ -83,7 +84,7 @@ describe("popup explicit action", () => {
     await import("../src/popup/main");
     button.click();
     await vi.waitFor(() => expect(sendMessage).toHaveBeenCalledTimes(1));
-    expect(sendMessage).toHaveBeenCalledWith({ action: "gmi.send-current-steam-page.v1", target: "local" });
+    expect(sendMessage).toHaveBeenCalledWith({ action: "gmi.send-current-steam-page.v1", target: "hosted" });
     expect(status.textContent).toBe("The current Steam page was sent to the exact paired GMI tab.");
     expect(button.disabled).toBe(false);
   });

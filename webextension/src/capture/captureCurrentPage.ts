@@ -118,6 +118,12 @@ export function captureCurrentSteamPage(): CaptureAttempt {
       return { ok: false, code: "capture_structure_unavailable" };
     }
     const lang = root.getAttribute("lang");
+    if (!hasNonWhitespace(lang)) {
+      return { ok: false, code: "capture_structure_unavailable" };
+    }
+    if (asciiCaseFold(stripPythonWhitespaceEdges(lang)).split("-", 1)[0] !== "en") {
+      return { ok: false, code: "page_not_english" };
+    }
     const headParts: string[] = [];
     for (const link of Array.from(document.querySelectorAll("link"))) {
       const rel = link.getAttribute("rel");
@@ -146,7 +152,7 @@ export function captureCurrentSteamPage(): CaptureAttempt {
     for (const about of Array.from(document.querySelectorAll("#game_area_description"))) {
       bodyParts.push(`<div id="game_area_description">${serializeChildren(about)}</div>`);
     }
-    const langAttribute = lang === null ? "" : ` lang="${escapeAttribute(lang)}"`;
+    const langAttribute = ` lang="${escapeAttribute(lang)}"`;
     const pageHtml = `<!DOCTYPE html><html${langAttribute}><head>${headParts.join("")}</head><body>${bodyParts.join("")}</body></html>`;
     const insideAfterUrl = location.href;
     if (insideAfterUrl !== insideBeforeUrl || validatedAppId(insideAfterUrl) !== beforeAppId) {
