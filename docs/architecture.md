@@ -20,9 +20,12 @@ validation, PG binding and session ownership remain unchanged.
 [G18J cloud acceptance](phase_6g_g18j_cloud_acceptance.md) records the deployed
 protected shell, two verified accounts with distinct PG owners/sessions, bounded
 session lifecycle/isolation and persistence through a deliberate Render restart.
-Search and all research dispatch remain closed. These observations do not accept
-hosted report generation, generation memory, full graceful shutdown, report
-recovery/deletion or commercial readiness.
+At that checkpoint, search and all research dispatch were closed. The later
+[bounded live Store acceptance](phase_6g_r4_live_steam_store.md) completed one
+Hades direct root and one Witcher hosted browser-assisted root, then restored
+closed mode. Those two exact cases do not accept standing hosted generation,
+generation memory, full graceful shutdown, report recovery/deletion or
+commercial readiness.
 [G18M](phase_6g_g18m_durable_research_cost.md) adds explicit durable cost admission
 inside the existing protected execution owner. PostgreSQL locks global then owner
 budget rows in short transactions; each extraction/synthesis attempt consumes one
@@ -308,7 +311,8 @@ admission. Claimed admission survives pairing TTL; the current window still gate
 reserve/dispatch while known settlement/close may complete. Browser capsules never
 cause a Store GET. Default-transport HTTPX attempts use `steam.store.page`.
 Schema, prices and report shapes stay unchanged; production stays closed. See
-[the Store record](phase_6g_r4_steam_store_enablement.md).
+[the Store implementation record](phase_6g_r4_steam_store_enablement.md) and
+[bounded live execution](phase_6g_r4_live_steam_store.md).
 
 G8A.2 narrows only the selected G4/G9B/G9B.2 OpenAI extraction adapter. Its
 provider-private strict output schema requires exactly one `SourceReference` for
@@ -400,7 +404,9 @@ loopback unpacked WebExtension remain current shipped and developer/reviewer pro
 They are also migration-source compatibility surfaces, not the revised hosted
 end-user operating model. v1.0 selects no local↔hosted automatic sync, dual-mode
 promise, offline account mode, or local authenticated PostgreSQL product. Hosted-
-origin WebExtension adaptation remains separately gated.
+origin WebExtension adaptation has one exact Witcher active-tab Send acceptance;
+public packaging, ordinary-user removal of the two development targets and
+multi-browser/multi-game acceptance remain separately gated.
 
 ## Selected PostgreSQL persistence and migration architecture — not current runtime
 

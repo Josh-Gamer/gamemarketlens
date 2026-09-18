@@ -23,12 +23,15 @@ activation followed by closing. See [current execution status](../PROJECT_HANDOF
 implementation and synthetic checks alone do not establish live acceptance.
 R4 separately adds finite IGDB/Wikidata/combined metadata profiles and an exact
 IGDB + Steam Store direct/browser profile. The ordinary Store action sits beside
-the feedback action; the exact hosted extension target is prepared in code.
-Two-game synthetic PG and offline evidence do not accept live Store/hosted Send,
-and production remains closed. The
+the feedback action. The
+[bounded live Store acceptance](phase_6g_r4_live_steam_store.md) completed one
+Hades direct root and one real Witcher age-gate to hosted active-tab Send browser
+root. This is exact two-game/one-Chrome evidence, not broad AppID/browser,
+redistribution or commercial permission; production remains closed. The
 [seven-family source matrix](v1_source_support_matrix.md) distinguishes each
-implemented path from hosted/live acceptance and keeps Store, bilingual Reviews
-and hosted browser bridge work in the roadmap. Alongside the bounded Hades IGDB
+implemented path from hosted/live acceptance and keeps bilingual Reviews,
+public extension packaging and broader browser validation in the roadmap.
+Alongside the bounded Hades IGDB
 loop, [live metadata acceptance](phase_6g_r4_live_metadata_reports.md) completed
 one Hades Wikidata API root and one combined UI root: initial generation, saving,
 cost closure, history reopen and original-artifact interface integrity. These
@@ -40,7 +43,7 @@ Render URL, two verified accounts with distinct PG owners/sessions, bounded
 session rotation/logout/isolation and persistence through a deliberate restart.
 [Controlled activation](phase_6g_g18j_2_controlled_activation.md) uses the existing
 BFF first-binding intent with login navigation for pre-created accounts.
-Hosted reviewers cannot yet generate reports. Generation memory, full graceful
+Hosted reviewers have no standing research entitlement. Generation memory, full graceful
 shutdown and report backup/restore/deletion remain unaccepted. Sleep, cold starts,
 low concurrency and lost in-memory intents are disclosed limits.
 The demonstrated default above remains local; repository visibility remains a

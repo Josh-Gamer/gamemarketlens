@@ -18,8 +18,10 @@ and shell navigation never auto-generate. The compatible profile action/result a
 the Steam-bound action/result remain distinct; Steam adds no Wikidata source or
 claim. G1/G2 remain checked-in foundation proof, while G4, G11B, and G11C own the
 three profile dispatches. R4 connects G9B to the ordinary Store action; G10B
-retains the separate feedback result. Hosted research stays closed. The exact
-hosted extension target is a tested code candidate, not real hosted Send acceptance;
+retains the separate feedback result. Hosted research stays closed. The
+[bounded live Store acceptance](phase_6g_r4_live_steam_store.md) completed one
+Hades direct root and one real Witcher age-gate to hosted active-tab Send browser
+root, then restored closed mode. It does not create a standing demo entitlement;
 use offline fixtures unless a separate live contract authorizes page access,
 permissions, budget/window, custody and closure. These reports are bounded current
 responses, not the broader multi-source G0 journey or representative market
@@ -102,9 +104,10 @@ Verified main pushes use Render's existing checksPass automatic deployment.
 Code delivery alone opens no research and does not prove a live report passed.
 R4's separate finite metadata profiles add synthetic PG acceptance for two games
 across IGDB, Wikidata and combined, with stored bytes and same-scope continuation.
-Production remains closed and no new live metadata acceptance is claimed. The
-[seven-family matrix](v1_source_support_matrix.md) retains Steam Store, bilingual
-Reviews and hosted browser-bridge work; this walkthrough is not their acceptance.
+The separately recorded bounded live metadata and Store executions accepted their
+exact roots; production is closed and this walkthrough grants no new live run.
+The [seven-family matrix](v1_source_support_matrix.md) retains bilingual Reviews,
+public extension packaging and broader browser/multi-game work.
 
 The following historical Custom/Project/demo instructions and screenshots are
 **legacy engineering evidence**, not the current default page or hosted launch

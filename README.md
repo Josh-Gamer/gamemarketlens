@@ -104,9 +104,11 @@ evidence, then reopen, download, delete or regenerate the exact saved scope.
   live acceptance. [Metadata configuration](backend/README.md#r4-controlled-metadata-configuration)
   enables only an exact owner, query, member set, language and UTC window.
   [Steam Store configuration](backend/README.md#r4-controlled-steam-store-configuration)
-  separately enables exact direct/browser families. The ordinary Store action and
-  exact hosted extension target have offline/synthetic-PG preparation; real Store,
-  hosted Send and bilingual Reviews acceptance remain open. Production stays closed.
+  separately enables exact direct/browser families. The
+  [bounded live Store acceptance](docs/phase_6g_r4_live_steam_store.md) completed
+  one Hades direct root and one real Witcher age-gate to hosted active-tab Send
+  browser root. This is two-game/one-Chrome evidence, not general Store access or
+  commercial permission; bilingual Reviews remain open. Production stays closed.
 - **R4 account UX:** the protected page keeps its public brand/navigation during
   session checks. Confirmed access shows Signed in, Account & security and Sign
   out; session management and technical details start folded. Anonymous access
@@ -779,10 +781,11 @@ The current automatic-report source methods are deliberately narrow:
 - one optional user-completed Chrome/Edge product-page handoff after the exact
   eligible same-AppID age-check outcome.
 
-The WebExtension uses only explicit `activeTab`/`scripting` capture and an
-optional loopback React origin. It does not import Cookies, account state,
-payment state, history, or broad browser storage, and it calls no backend
-directly.
+The WebExtension uses only explicit `activeTab`/`scripting` capture and one
+explicitly selected exact GMI origin. The production candidate defaults to the
+hosted portfolio origin; its two local origins are labelled development. It does
+not import Cookies, account state, payment state, history, or broad browser
+storage, and it calls no backend directly.
 
 ## Current limitations
 

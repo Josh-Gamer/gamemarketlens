@@ -29,6 +29,42 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this file only for historical milestones and original planning context.
 
+## Phase 6G — R4: Bounded Live Steam Store Direct and Hosted Browser-Send Acceptance
+
+2026-09-18 UTC. [The execution record](../phase_6g_r4_live_steam_store.md)
+preserves the complete finite live ledger. Hades / IGDB 113112 / Steam AppID
+1145360 completed one ordinary direct saved root. The Witcher 3: Wild Hunt /
+IGDB 1942 / Steam AppID 292030 produced the application's real
+`source_age_gate_required` classification, then completed one hosted unpacked
+WebExtension active-tab Send and browser-assisted saved root. This was actual
+GMI pipeline evidence, not an inference from Steam's public age-check URL.
+
+Both roots were reopened once and all four protected original-artifact
+interfaces matched saved byte counts and SHA-256 metadata. Four OpenAI calls
+settled; incremental spend was 4,545,950 usd_nano / USD 0.00454595. Final
+database read-back retained five active roots, spent 10,006,630, zero
+held/active/unknown, global false and A false. Final Render deployment
+`dep-damffu8u01pc73a33hl0` is Live at exact material `5099fb9`; startup
+`2026-09-18T08:37:47.215030Z`, boot
+`2e2bcf0a6eaa497bb68f0407dc3abad7`, reported `closed`.
+
+Author-approved bounded corrections between starting `4ebeaf9` and final
+`5099fb9` expanded only the IGDB response envelope, localized then bounded
+alternative-title projection, made hosted the extension default with local
+targets labelled development, required English capture, and added a strict
+anchored fallback for Steam's current split About layout. Full material CI
+[35320904693](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35320904693)
+succeeded. All prior reports/backups and custody deadlines remain. No Reviews,
+regeneration, third game, public registration, public extension publication,
+native Save As or general legal/commercial/provider-wide acceptance occurred.
+
+The documentation material's final SHA and docs-only CI are supplied by its
+post-push status correction. Direct fast-forward/main-only delivery is selected;
+no PR, remote feature branch, tag or Release.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
 ## Phase 6G — R4: Controlled Steam Store Direct/Browser Enablement and Exact Hosted Extension Target Preparation
 
 2026-09-17 UTC / September 18 Beijing. The bounded Store profile, genuine Store

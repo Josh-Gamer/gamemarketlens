@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-09-17
+Last updated: 2026-09-18
 
 ## Authority and repository baseline
 
@@ -9,6 +9,47 @@ Repository: [Josh-Gamer/game-market-intelligence-agent](https://github.com/Josh-
 Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote, resolve the exact remote SHA, and use
 repository files at that SHA as the source of truth.
+
+## Phase 6G — R4: Bounded Live Steam Store Direct and Hosted Browser-Send Acceptance
+
+2026-09-18 UTC. The
+[execution record](docs/phase_6g_r4_live_steam_store.md) owns the complete live
+ledger and limitations. Hades selected IGDB 113112 and Steam AppID 1145360,
+completed an ordinary direct root, and saved `report-b168612ef89f`. The Witcher
+3: Wild Hunt selected IGDB 1942 and Steam AppID 292030; its actual GMI direct
+transport produced `source_age_gate_required`, and the current unpacked
+production extension completed one hosted active-tab Send and saved browser root
+`report-5dee1e54b2fb`.
+
+Both roots were reopened once. Their original JSON/Markdown interfaces matched
+saved byte/hash metadata. Four model calls settled across two operations; total
+incremental spend was **4,545,950 usd_nano = USD 0.00454595**. Final independent
+read-back showed spent 10,006,630, held/active/unknown zero, global enabled=false
+and A eligible=false. Five roots are active; all three prior roots and backups
+remain preserved.
+
+Real execution exposed bounded IGDB projection and current Steam split-About
+capture defects. The author approved diagnosis and correction after safety
+closure. The final runtime material is `5099fb9c8cd30ef87c2a69b6edf52688dd7abffe`,
+tree `0c02fac2dcb1463a8bb6407e872a5e0f6d6a221a`, sole parent
+`5b2eebdcd07b22b4c64da0e2848ee5588df16a88`. Actual full material CI
+[35320904693](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35320904693)
+succeeded. The hosted target is the candidate default; two local targets are
+explicitly labelled development. Public packaging should hide/remove them for
+ordinary users and remains unimplemented.
+
+Final Render closure deployment `dep-damffu8u01pc73a33hl0` is Live on exact
+`5099fb9`. Startup `2026-09-18T08:37:47.215030Z`, boot
+`2e2bcf0a6eaa497bb68f0407dc3abad7`, reported `closed`, null policy/end and SDK
+2.54.0. Reviews, public extension distribution, multi-browser/multi-game scope,
+general Steam access/reuse/commercial approval and native Save As remain open.
+
+This documentation material's final Git SHA and docs-only CI are resolved by
+the compact post-push status correction; they are not recursively self-recorded
+here. No PR, remote feature branch, tag or Release belongs to this slice.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
 
 ## Phase 6G — R4: Controlled Steam Store Direct/Browser Enablement and Exact Hosted Extension Target Preparation
 
