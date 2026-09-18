@@ -25,10 +25,26 @@ unknown. Task PG resources were label-verified and removed; synthetic evidence
 remains external. First PG future-clock failure, test typing/command-input failures
 and their bounded fixes remain in the record.
 
-Material Git/CI and automatic deployment read-back are recorded by the compact
-post-push correction. No production research/configuration, account/cost/report,
-real source/model, private artifact or extension Send operation was performed.
-The last archived production state remains closed; this is not a fresh data query.
+Material `0f7019c5e1bd8b6f65a73635dd03c68c53c599b1`, tree
+`d110037dd33d0ef672b6265abb5c9c660143b56d`, sole parent `279fed8397aebd92d6b0b363d6cab0cc8a970d61`,
+was fast-forwarded and pushed main-only. Native fresh fetch/direct remote/GitHub
+agreed, ahead/behind 0/0. Exact push CI
+[35338462757](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35338462757)
+succeeded: `mode=business`, `frontend=none`, `extension=false`; Ruff format/check,
+complete mypy `src tests` for linux and win32 (426 files each), backend 7,782 passed /
+2 Windows-only skipped / 1 Pydantic alias warning, and seven-path offline CLI
+(8 files, zero provider calls, active outbound guard). The required-step gate
+succeeded. Six frontend and four extension steps were skipped, not passed;
+local targeted React/extension results above remain separate.
+
+Existing checksPass auto-deployment and normal startup can have production side
+effects. Exact deployment/source/status and safe closed startup are NOT VERIFIED:
+Chrome integration was unavailable, no Render connector was available, and GitHub
+exposed only the Actions check with no deployment status. No manual deploy, restart,
+wake or production research/configuration/account/cost/report operation occurred;
+no real source/model, private artifact or extension Send was used. The last archived
+production state was closed; it is not a fresh production read. This compact two-file
+correction's own SHA/docs CI are resolved at final read-back, not self-recorded.
 Five real roots still fill latest-five, and the absolute September 22 UTC custody
 deadlines in the implementation record remain unchanged and disposition unverified.
 
