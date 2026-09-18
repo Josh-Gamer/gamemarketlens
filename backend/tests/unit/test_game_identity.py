@@ -847,11 +847,6 @@ def test_non_taxonomy_reference_ids_remain_positive_only(mutator: Any) -> None:
             "alternative_name_text",
             id="text",
         ),
-        pytest.param(
-            [{"name": f"Synthetic Alias {index:02d}"} for index in range(13)],
-            "alternative_name_public_cap",
-            id="public-cap",
-        ),
     ],
 )
 def test_alternative_name_projection_reports_safe_stage_code(
@@ -867,6 +862,85 @@ def test_alternative_name_projection_reports_safe_stage_code(
         )
 
     assert captured.value.code == expected_code
+
+
+@pytest.mark.parametrize(
+    ("raw_count", "expected_public_count"),
+    [(0, 0), (1, 1), (12, 12), (13, 12), (32, 12)],
+)
+def test_alternative_names_project_first_twelve_after_full_validation(
+    raw_count: int,
+    expected_public_count: int,
+) -> None:
+    game = _game()
+    game["alternative_names"] = [
+        {"id": 9_100_000 + index, "name": f"Synthetic Alias {index:02d}"}
+        for index in range(raw_count)
+    ]
+
+    candidate = project_igdb_candidates(
+        [game], NameIdentityRequest(mode="name", game_name="Synthetic Quest")
+    )[0]
+
+    assert candidate.alternative_titles == tuple(
+        f"Synthetic Alias {index:02d}" for index in range(expected_public_count)
+    )
+
+
+def test_alternative_names_deduplicate_case_insensitively_in_stable_order() -> None:
+    game = _game()
+    game["alternative_names"] = [
+        {"id": 9_100_000, "name": "Synthetic Alias"},
+        {"id": 9_100_001, "name": "SYNTHETIC ALIAS"},
+        *[
+            {"id": 9_100_002 + index, "name": f"Synthetic Alias {index:02d}"}
+            for index in range(12)
+        ],
+    ]
+
+    candidate = project_igdb_candidates(
+        [game], NameIdentityRequest(mode="name", game_name="Synthetic Quest")
+    )[0]
+
+    assert candidate.alternative_titles == (
+        "Synthetic Alias",
+        *(f"Synthetic Alias {index:02d}" for index in range(11)),
+    )
+
+
+@pytest.mark.parametrize("malformed_index", [12, 31])
+def test_alternative_names_validate_items_after_public_position_twelve(
+    malformed_index: int,
+) -> None:
+    game = _game()
+    alternative_names = [
+        {"id": 9_100_000 + index, "name": f"Synthetic Alias {index:02d}"}
+        for index in range(32)
+    ]
+    alternative_names[malformed_index]["name"] = "unsafe\u0000alias"
+    game["alternative_names"] = alternative_names
+
+    with pytest.raises(IgdbProjectionError) as captured:
+        project_igdb_candidates(
+            [game], NameIdentityRequest(mode="name", game_name="Synthetic Quest")
+        )
+
+    assert captured.value.code == "alternative_name_text"
+
+
+def test_alternative_names_reject_more_than_thirty_two_raw_items() -> None:
+    game = _game()
+    game["alternative_names"] = [
+        {"id": 9_100_000 + index, "name": f"Synthetic Alias {index:02d}"}
+        for index in range(33)
+    ]
+
+    with pytest.raises(IgdbProjectionError) as captured:
+        project_igdb_candidates(
+            [game], NameIdentityRequest(mode="name", game_name="Synthetic Quest")
+        )
+
+    assert captured.value.code == "alternative_names"
 
 
 @pytest.mark.parametrize(

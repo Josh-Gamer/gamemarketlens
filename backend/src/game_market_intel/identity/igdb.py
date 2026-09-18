@@ -398,8 +398,16 @@ def _project_aliases(value: Any) -> tuple[str, ...]:
                 _positive_int(item["id"])
         with _projection_stage("alternative_name_text"):
             names.append(_text(item["name"], "title"))
-    with _projection_stage("alternative_name_public_cap"):
-        return _stable_unique(names)
+    result: list[str] = []
+    seen: set[str] = set()
+    for name in names:
+        key = unicodedata.normalize("NFC", name).casefold()
+        if key in seen:
+            continue
+        seen.add(key)
+        if len(result) < MAX_LIST_ITEMS:
+            result.append(name)
+    return tuple(result)
 
 
 def _project_localizations(value: Any) -> tuple[tuple[str, ...], tuple[str, ...]]:
