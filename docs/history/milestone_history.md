@@ -58,9 +58,14 @@ succeeded. All prior reports/backups and custody deadlines remain. No Reviews,
 regeneration, third game, public registration, public extension publication,
 native Save As or general legal/commercial/provider-wide acceptance occurred.
 
-The documentation material's final SHA and docs-only CI are supplied by its
-post-push status correction. Direct fast-forward/main-only delivery is selected;
-no PR, remote feature branch, tag or Release.
+Documentation material `b0b2db7c706572507c3c0ef4c9cfb8531cbf91ae`, tree
+`b5f652f87b2d23c0d77c5852ae8e34563a7dea41`, sole parent `5099fb9`, was
+fast-forwarded and pushed main-only. Docs CI
+[35326524567](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35326524567)
+succeeded in 11s with `mode=docs`, `frontend=none`, `extension=false`; required
+steps were checkout and scope only. Backend/frontend/extension were omitted, not
+passed. This compact two-file correction's own SHA and docs CI are resolved at
+final read-back. No PR, remote feature branch, tag or Release.
 
 Delivery was authorized, but no executable tag or Release contract was part of
 this slice.

@@ -44,9 +44,15 @@ Final Render closure deployment `dep-damffu8u01pc73a33hl0` is Live on exact
 2.54.0. Reviews, public extension distribution, multi-browser/multi-game scope,
 general Steam access/reuse/commercial approval and native Save As remain open.
 
-This documentation material's final Git SHA and docs-only CI are resolved by
-the compact post-push status correction; they are not recursively self-recorded
-here. No PR, remote feature branch, tag or Release belongs to this slice.
+Documentation material `b0b2db7c706572507c3c0ef4c9cfb8531cbf91ae`, tree
+`b5f652f87b2d23c0d77c5852ae8e34563a7dea41`, sole parent `5099fb9`, was
+fast-forwarded and pushed main-only. Actual docs CI
+[35326524567](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35326524567)
+succeeded in 11s: `mode=docs`, `frontend=none`, `extension=false`; the required
+gate confirmed only checkout and scope. Backend, frontend and extension suites
+were omitted, not passed. This compact two-file correction's own SHA and docs CI
+are resolved at final read-back, not recursively self-recorded. No PR, remote
+feature branch, tag or Release belongs to this slice.
 
 Delivery was authorized, but no executable tag or Release contract was part of
 this slice.
