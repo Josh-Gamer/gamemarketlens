@@ -48,7 +48,15 @@ proposed USD 2.14 is one shared new allowance, not authorized spend.
 All disposition proposals are NOT AUTHORIZED / NOT EXECUTED; all deadlines
 were future at start UTC 12:16:42. R1-R8, seven workstreams, independent new
 source Minimum/Preferred goals and G17AH/DA boundaries are preserved.
-Actual main-only material delivery and docs CI will be recorded once below.
+Material `77e27248bda2986e1489551f5f84535c0b8cbb4f`, tree
+`3d1f8e2f53b024ad981fbfbf9d069483972c2f6e`, sole parent the baseline,
+was fast-forwarded/pushed main-only; native/direct/GitHub agreed, 0/0.
+[CI 35344726402](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35344726402)
+/ job 105598528981 passed on that SHA with docs/none/false and the required
+checkout/scope gate; product steps were skipped, not new acceptance.
+Literal read-back, UTF-8/LF, complete file diffs, changed-link and docs-only scope
+checks passed. This is the single two-file status correction; final SHA/CI are
+reported externally. No external MOVED MAIN, PR, remote feature, tag or Release.
 
 ## Phase 6G — R4: Controlled Bilingual Steam Reviews Direct/Browser Enablement and Bounded Offline/PostgreSQL Acceptance
 

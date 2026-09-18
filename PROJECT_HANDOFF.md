@@ -42,7 +42,15 @@ recount or eviction-order claim was made. Start UTC 12:16:42 on September 18:
 all deadlines future. R1-R8, the independent new-source Minimum/Preferred goal,
 seven workstreams and sole G17AH authority remain unchanged.
 Runtime, component, PG and native acceptance were NOT RERUN; prior CI was read.
-Material Git/docs CI delivery will be recorded by one compact status correction.
+Documentation material `77e27248bda2986e1489551f5f84535c0b8cbb4f`, tree
+`3d1f8e2f53b024ad981fbfbf9d069483972c2f6e`, sole parent the starting main
+above, was fast-forwarded and pushed main-only. Native/direct/GitHub agreed,
+ahead/behind 0/0. [Docs CI 35344726402](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35344726402),
+job 105598528981, passed on that exact SHA: docs/none/false, checkout/scope
+and required-step gate succeeded; all product steps skipped, not passed.
+This single handoff/history correction records delivery without self-SHA recursion;
+its final SHA/docs CI are resolved in the task response. No external MOVED MAIN,
+PR, remote feature, tag, Release, next product or live execution occurred.
 
 ## Phase 6G — R4: Controlled Bilingual Steam Reviews Direct/Browser Enablement and Bounded Offline/PostgreSQL Acceptance
 
