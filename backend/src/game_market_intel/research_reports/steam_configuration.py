@@ -37,7 +37,12 @@ def validate_steam_configuration(config: ControlledResearchConfiguration) -> Non
             or config.policy_version != R3_POLICY_VERSION
             or config.language != "en"
             or type(config.families) is not tuple
-            or config.families not in (("steam",), ("steam", "steam_browser"))
+            or config.families
+            not in (
+                (("steam",), ("steam", "steam_browser"))
+                if config.mode == "steam_store_selected"
+                else (("feedback",), ("feedback", "feedback_browser"))
+            )
             or type(config.igdb_id) is not int
             or not 1 <= config.igdb_id < 10**16
             or type(config.steam_app_id) is not int

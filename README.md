@@ -64,8 +64,10 @@ evidence, then reopen, download, delete or regenerate the exact saved scope.
   observed. [G18J cloud acceptance](docs/phase_6g_g18j_cloud_acceptance.md)
   records the exact evidence and remaining limits. The Render launcher defaults
   to closed research. R3 retains its fixed-window Hades/IGDB-only path. R4 adds
-  separately configured metadata search and IGDB/Wikidata/combined selection
-  profiles; their synthetic PG acceptance grants no production opening.
+  separately configured metadata search and IGDB/Wikidata/combined selection,
+  Store and [bilingual Reviews](docs/phase_6g_r4_bilingual_reviews_enablement.md)
+  direct/browser profiles. Their code/offline/synthetic PG acceptance grants no
+  production opening; real Reviews and Reviews Send remain unaccepted.
   Hosted reviewer research remains closed. Cold starts, low concurrency and
   lost temporary intents remain demo limits. See [current status](PROJECT_HANDOFF.md)
   for actual live acceptance; broader report backup/restore and reviewer-data handling remain outstanding.

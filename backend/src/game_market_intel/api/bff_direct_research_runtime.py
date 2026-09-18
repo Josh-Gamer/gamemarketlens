@@ -211,8 +211,8 @@ class BffDirectResearchRuntime:
             if owner is None:
                 raise ResearchCostUnavailable()
             if handoff_coordinator is not None and (
-                family != "steam"
-                or "steam_browser" not in gate.config.families
+                family not in ("steam", "feedback")
+                or f"{family}_browser" not in gate.config.families
                 or self.continuations is None
                 or not self.continuations.owns_handoff(handoff_coordinator)
             ):
@@ -238,8 +238,8 @@ class BffDirectResearchRuntime:
         self.require_available()
         if self.controlled_research is not None:
             if handoff_coordinator is not None and (
-                family != "steam"
-                or "steam_browser" not in self.controlled_research.config.families
+                family not in ("steam", "feedback")
+                or f"{family}_browser" not in self.controlled_research.config.families
                 or self.continuations is None
                 or not self.continuations.owns_handoff(handoff_coordinator)
             ):

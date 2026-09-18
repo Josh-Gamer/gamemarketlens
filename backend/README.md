@@ -301,9 +301,55 @@ empty task cluster, uses its real restricted roles and no-socket SDK mock, then
 leaves research disabled and preserves unknown occupancy. Ordinary pytest guards
 remain enabled. This is separate from Neon migration and real research activation.
 
+## R4 controlled bilingual Reviews configuration
+
+[Reviews enablement and bounded acceptance](../docs/phase_6g_r4_bilingual_reviews_enablement.md)
+connects the existing feedback direct/browser services. Set
+`GMI_BFF_RESEARCH_MODE=steam_feedback_selected` only under separate live authority
+and provide exactly one `GMI_BFF_RESEARCH_STEAM_FEEDBACK` JSON object.
+Expired synthetic shape only; these are not deployment values:
+
+```json
+{
+  "owner": "11111111-1111-4111-8111-111111111111",
+  "start": "2026-09-17T00:00:00Z",
+  "end": "2026-09-17T00:30:00Z",
+  "policy": "r3-hades-igdb-luna-2026-09-15-v1",
+  "query": "Synthetic Quest",
+  "language": "en",
+  "families": ["feedback", "feedback_browser"],
+  "igdb": {"id": "1942", "title": "Synthetic Quest"},
+  "steam": {"app_id": "1145360", "title": "Synthetic Quest"}
+}
+```
+
+Only `["feedback"]` or `["feedback","feedback_browser"]` is valid. The strict
+Store JSON/identity/window bounds below also apply. Store JSON, metadata JSON
+and legacy R3 fields cannot mix; the Store profile retains its own two families.
+`closed` ignores residual profile inputs and blocks new sources/models. Expiry
+blocks new admission/dispatch, while known usage may still settle/close and
+unknown occupancy remains. Startup never provisions quota or migrates.
+
+Reviews uses the existing `player_feedback` capability. Initial browser begin
+requires genuine direct Store age gate; children need fresh capture and an
+owned confirmed-parent receipt. The default Reviews HTTPX hook emits only four
+finite stratum categories; attempts are distinct from model calls/fees.
+No UI/schema/bridge/source-method change or live entitlement is implied.
+
+From this worktree's `backend/`, run focused tests using
+`.\.venv\Scripts\python.exe -m pytest tests/unit/test_steam_feedback_controlled.py tests/unit/test_steam_reviews_observation.py tests/integration/test_steam_feedback_controlled_api.py --basetemp <fresh-task-temp>`.
+For a new task-labelled loopback PG18.x container, reuse:
+`.\.venv\Scripts\python.exe -m tools.verification.steam_store_research_postgresql --feedback --container <task-container> --output <new-outside-repository-directory>`.
+The verifier requires labels `gmi.slice=phase-6g-r4-steam-feedback` and
+`gmi.task=<task-uuid>`, and the derived `gmi-r4-feedback-<first-12-uuid-hex>`
+container name. It uses synthetic credentials, injected clocks, source/model
+doubles, outbound isolation and the existing r4ad0015 contracts.
+Real Reviews, Reviews Send, multi-game quality, native download and public
+ongoing research remain unaccepted; see the [source matrix](../docs/v1_source_support_matrix.md).
+
 ## R4 controlled Steam Store configuration
 
-[Store implementation and acceptance](../docs/phase_6g_r4_steam_store_enablement.md)
+The [Store implementation and acceptance](../docs/phase_6g_r4_steam_store_enablement.md)
 connects existing Store families without changing schemas, models, prices or PG
 objects. Production remains `closed`; do not apply this example to Render.
 A separate `GMI_BFF_RESEARCH_MODE=steam_store_selected` requires exactly one

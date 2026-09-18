@@ -173,8 +173,7 @@ async def _operation(
                         and (
                             runtime.controlled_research is None
                             or (
-                                operation == "steam"
-                                and "steam_browser"
+                                f"{operation}_browser"
                                 in runtime.controlled_research.config.families
                             )
                         )

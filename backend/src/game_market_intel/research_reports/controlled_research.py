@@ -50,6 +50,7 @@ class ControlledResearchConfiguration:
         "metadata_search",
         "metadata_selected",
         "steam_store_selected",
+        "steam_feedback_selected",
     ] = "closed"
     owner: UUID | None = None
     starts_at: datetime | None = None
@@ -73,11 +74,12 @@ class ControlledResearchConfiguration:
             "metadata_search",
             "metadata_selected",
             "steam_store_selected",
+            "steam_feedback_selected",
         }:
             raise ResearchCostUnavailable()
         if self.mode == "closed":
             return
-        if self.mode == "steam_store_selected":
+        if self.mode in {"steam_store_selected", "steam_feedback_selected"}:
             from game_market_intel.research_reports.steam_configuration import (
                 validate_steam_configuration,
             )
@@ -168,7 +170,12 @@ class ControlledResearchAdmission:
                 or (
                     paid
                     and config.mode
-                    not in {"igdb_only", "metadata_selected", "steam_store_selected"}
+                    not in {
+                        "igdb_only",
+                        "metadata_selected",
+                        "steam_store_selected",
+                        "steam_feedback_selected",
+                    }
                 )
                 or type(owner) is not UUID
                 or owner != config.owner
@@ -267,7 +274,12 @@ class ControlledResearchAdmission:
                 policy is not None
                 and policy != r3_cost_policy()
                 and not (
-                    config.mode in {"metadata_selected", "steam_store_selected"}
+                    config.mode
+                    in {
+                        "metadata_selected",
+                        "steam_store_selected",
+                        "steam_feedback_selected",
+                    }
                     and policy == r3_cost_policy(synthetic=True)
                 )
             )

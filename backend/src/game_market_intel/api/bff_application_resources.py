@@ -396,7 +396,14 @@ class BffApplicationResources:
                 else factories.steam_transport()
             )
             owned.own_client(steam_transport)
-            reviews_transport = factories.reviews_transport()
+            reviews_transport = (
+                HttpxSteamUserReviewsTransport(
+                    request_hook=observation.steam_reviews_request
+                )
+                if observation is not None
+                and factories.reviews_transport is HttpxSteamUserReviewsTransport
+                else factories.reviews_transport()
+            )
             owned.own_client(reviews_transport)
             model = (
                 _create_model_client(config.research, observation.model_request)

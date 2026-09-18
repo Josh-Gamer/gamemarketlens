@@ -32,15 +32,18 @@ async def store_boundaries(
     saved: Any,
     parent: str,
     evidence: Any,
+    *,
+    feedback: bool = False,
 ) -> None:
     import json
 
+    family = "feedback" if feedback else "steam"
     gate, costs = direct.controlled_research, direct._cost_admission
     assert gate is not None and costs is not None
-    request = validate_json_body(json.dumps(fixture.selected_store()).encode(), "steam")
+    request = validate_json_body(json.dumps(fixture.selected_store()).encode(), family)
     browser = SteamBrowserResearchComposite(**fixture.selected_store())
-    a = costs.for_execution(gate.select(owner, "steam", request))
-    b = costs.for_execution(gate.select(owner, "steam_browser", browser))
+    a = costs.for_execution(gate.select(owner, family, request))
+    b = costs.for_execution(gate.select(owner, family + "_browser", browser))
     operation = a.reserve(owner, LUNA_MODEL)
     before = ledger()
     for bound, op in ((b, operation), (a, replace(operation, owner=UUID(int=991)))):
@@ -58,7 +61,7 @@ async def store_boundaries(
         ControlledResearchConfiguration(),
         replace(gate.config, owner=UUID(int=992)),
         replace(gate.config, steam_app_id=fixture.app_id + 1),
-        replace(gate.config, families=("steam",)),
+        replace(gate.config, families=(family,)),
         replace(gate.config),
     )
     try:
@@ -80,7 +83,9 @@ async def store_boundaries(
         reports.append(
             await saved(
                 await post(
-                    "/api/v1/research-reports/igdb-steam-store-profile",
+                    "/api/v1/research-reports/igdb-steam-store-player-feedback"
+                    if feedback
+                    else "/api/v1/research-reports/igdb-steam-store-profile",
                     fixture.selected_store(),
                 )
             )

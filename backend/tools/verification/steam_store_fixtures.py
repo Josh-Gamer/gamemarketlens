@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from typing import Any
+import json
+from typing import Any, cast
 
 import httpx
 
@@ -18,6 +19,29 @@ class StoreFixture(MetadataTransport):
             "Synthetic Quest", title
         )
         self.case = "ok"
+        self.review_arrivals: list[str] = []
+
+    async def wire(self, request: httpx.Request) -> httpx.Response:
+        if request.url.path == f"/appreviews/{self.app_id}":
+            language, polarity = (
+                request.url.params["language"],
+                request.url.params["review_type"],
+            )
+            self.review_arrivals.append(f"steam.reviews.{language}.{polarity}")
+            assert request.method == "GET"
+            assert "cookie" not in request.headers
+            assert "authorization" not in request.headers
+            response = await self.sources.fetch_reviews(
+                self.app_id, cast(Any, language), cast(Any, polarity)
+            )
+            # Inspect the synthetic envelope, never a live review.
+            assert len(json.loads(response.body)["reviews"]) == 4
+            return httpx.Response(
+                200,
+                headers={"Content-Type": "application/json"},
+                stream=httpx.ByteStream(response.body),
+            )
+        return self.handle(request)
 
     def selected_store(self) -> dict[str, Any]:
         return {

@@ -69,6 +69,7 @@ class RenderFreeIngress:
                 "metadata_search",
                 "metadata_selected",
                 "steam_store_selected",
+                "steam_feedback_selected",
             }
             or type(research_families) is not tuple
             or any(type(family) is not str for family in research_families)
@@ -78,7 +79,12 @@ class RenderFreeIngress:
                 and research_families not in (("steam",), ("steam", "steam_browser"))
             )
             or (
-                research_mode != "steam_store_selected"
+                research_mode == "steam_feedback_selected"
+                and research_families
+                not in (("feedback",), ("feedback", "feedback_browser"))
+            )
+            or (
+                research_mode not in {"steam_store_selected", "steam_feedback_selected"}
                 and (
                     not set(research_families) <= {"igdb", "wikidata", "combined"}
                     or (research_mode == "metadata_selected") != bool(research_families)
@@ -114,12 +120,16 @@ class RenderFreeIngress:
             "steam_browser": (
                 "/api/v1/research-reports/igdb-steam-store-profile/user-page"
             ),
+            "feedback": "/api/v1/research-reports/igdb-steam-store-player-feedback",
+            "feedback_browser": (
+                "/api/v1/research-reports/igdb-steam-store-player-feedback/user-page"
+            ),
         }
-        if "steam_browser" in families and path == (
-            "/api/v1/research-reports/regeneration-intents/"
-            "igdb-steam-store-profile/user-page"
-        ):
-            return True
+        for family in ("steam_browser", "feedback_browser"):
+            if family in families and path == routes[family].replace(
+                "/research-reports/", "/research-reports/regeneration-intents/"
+            ):
+                return True
         return bool(families) and (
             path in {routes[family] for family in families}
             or path == "/api/v1/research-reports/regeneration-intents/run"

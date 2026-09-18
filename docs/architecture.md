@@ -77,8 +77,14 @@ The durable cost adapter rejects a different owner or permit. At most five
 confirmed root receipts admit same-scope regeneration; no restart reconstruction
 or eviction widens permission. Existing raw-usage settlement, five capture
 outcomes, publication, immutable bytes and catalog hashes remain unchanged.
-Production stays closed. The [seven-family matrix](v1_source_support_matrix.md)
-preserves all four Steam paths and their remaining hosted/live work.
+Production stays closed. Separate Store and
+[Reviews profiles](phase_6g_r4_bilingual_reviews_enablement.md) now admit their own
+exact direct/browser families through the existing Render/BFF owners. Reviews
+retains `player_feedback`, runtime-owned claims and fresh child capture; default
+HTTPX observation records only four finite stratum categories. Their offline/PG
+acceptance does not accept real bilingual Reviews or Reviews Send. The
+[seven-family matrix](v1_source_support_matrix.md) preserves each path's remaining
+hosted/live work and the independent new-source branch toward public v1.0.
 
 The following phase descriptions retain their original bounds. Commercial Model H
 requirements are no longer universal demo prerequisites; adopted security and

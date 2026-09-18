@@ -1,8 +1,9 @@
 # Phase 6G — R4: Existing-Source Support Matrix
 
-Reviewed 2026-09-18 UTC against the R4 metadata and Steam Store implementations
-and their existing source owners. This is the single source-status entrance, not a second release
-or 34-row authority. [G17AH](phase_6g_g17ah_v1_release_critical_scope_and_restricted_auth0_provisioning_profile.md)
+Reviewed 2026-09-18 UTC against the R4 metadata, Store and
+[bilingual Reviews enablement](phase_6g_r4_bilingual_reviews_enablement.md)
+implementations and their existing source owners. This is the single source-status
+entrance, not a second release or 34-row authority. [G17AH](phase_6g_g17ah_v1_release_critical_scope_and_restricted_auth0_provisioning_profile.md)
 and the existing A–I responsibilities remain authoritative.
 [The R4 metadata record](phase_6g_r4_metadata_source_enablement.md) and
 [bounded live Store record](phase_6g_r4_live_steam_store.md) own their respective
@@ -35,8 +36,10 @@ quality remain open. [Steam Store enablement](phase_6g_r4_steam_store_enablement
 adds the exact direct/browser profile, ordinary Store action and optional exact
 hosted extension target with offline/two-game PG evidence. The bounded live
 Store execution then accepted one Hades direct root and one real Witcher
-direct-age-gate to hosted active-tab Send browser root. Production is closed;
-bilingual Reviews acceptance remains next.
+direct-age-gate to hosted active-tab Send browser root. Production is closed.
+The separate Reviews profile now has bounded code/configuration, offline and
+two-game synthetic PG acceptance; real bilingual Reviews and Reviews Send remain
+unaccepted. No production gate was opened by this enablement.
 
 A compiled route, synthetic success or deployed commit does not accept real
 Wikidata, combined or Steam quality. No row is a general public hosted-support
@@ -50,8 +53,8 @@ promise. Browser variants are acquisition paths, not additional data suppliers.
 | `combined` | Existing G11C pipeline over exact IGDB and Wikidata members | Local workflow; selected family requires both exact members; current hosted gate closed | G11C/G12/G18; R4 two-game PG, both partial modes, relation/conflict negatives | One Hades UI root collected both sources, fresh relation revalidated, saved/settled/reopened/original interfaces verified; bounded coverage, lexical difference and one underlinked provenance claim retained; not independent triangulation | Deterministic G11C scope facts corrected; historical receipt/citation gap, new live quality, real child, multi-game and live partial/failure coverage remain open; Steam/Reviews/bridge remain next |
 | `steam` | IGDB + one explicitly bound Steam Store HTML page, direct transport | Ordinary Store action; separate exact `steam_store_selected` profile; production closed | Two-game real synthetic PG: roots/children, actual parser, cost/publication, originals, failures and independent request-attempt counts | One exact Hades/AppID 1145360 direct root saved/settled/reopened; one exact Witcher/AppID 292030 direct transport produced real age-gate eligibility with no model/report | Multi-game and broader AppID/access/reuse quality remain open; one bounded personal acceptance is not a general or commercial permission |
 | `steam_browser` | Same suppliers; explicit fresh inert same-AppID capsule | Optional family alongside direct in exact Store profile; initial begin requires real direct age-gate eligibility; production closed | Two-game PG roots/children, real claims/fees, fresh capture, TTL/duplicate/owner negatives; F.1/F.2 component and three-origin extension offline tests | One Witcher hosted Chrome active-tab Send completed with exact hosted-only permission, zero server Store GET, saved/settled/reopened root and no raw capture/cookie/account import | Reviews browser path, public extension packaging, multi-browser/multi-game compatibility and broader legal/access conclusions remain open |
-| `feedback` | IGDB + Steam Store + Valve User Reviews Get List, direct Store | Existing local Steam-bound primary report; closed under R4 profiles | G10B corrections/G12.5/G18 foundations; R4 tests deny its actual route | No new live acceptance; bilingual fixture coverage is not representative player sentiment | Store prerequisites plus English/Simplified-Chinese pair acceptance, omissions, source failure and aggregate provenance |
-| `feedback_browser` | Same suppliers and Reviews endpoint; Store comes from one fresh capsule | Existing isolated browser continuation; closed under R4 profiles | G10B browser corrections/G12.5/G18F.1/.2; original failed native attempts remain historical; NOT RERUN here | Hosted extension, age-check and live bilingual result remain unaccepted | Hosted bridge plus both review languages, pairing/Send, same-scope fresh capture and failure recovery |
+| `feedback` | IGDB + Steam Store + Valve User Reviews Get List, direct Store | Separate exact `steam_feedback_selected` profile, `GMI_BFF_RESEARCH_STEAM_FEEDBACK`; local action retained; production closed | Default Reviews HTTPX hook/arrival equality, four strata, G10B semantics; two-game real synthetic PG roots/children, costs, originals, lineage and owner isolation | Real bilingual Reviews, representative sentiment and multi-game quality NOT ACCEPTED | Separate live contract after custody/capacity, access, exact owner/identity/window/budget and close criteria |
+| `feedback_browser` | Same suppliers and Reviews endpoint; Store comes from one fresh capsule | Optional member of the Reviews profile with `player_feedback` capability; genuine direct age gate for initial begin; production closed | Two-game PG roots/fresh children, runtime-owned claim across TTL/reserve, no browser Store GET; actual React and extension capability regressions | Real Reviews pairing/Send and bilingual result NOT RUN; prior native failures retained, not rewritten | Separately approved real Reviews Send, fresh same-scope capture, both language pairs and failure recovery |
 
 All four Steam rows retain substantive live roadmap work. The single Store
 direct/browser acceptance does not remove bilingual Reviews, broader hosted
@@ -89,8 +92,10 @@ Existing owned regeneration uses `POST /api/v1/reports/{report_id}/regeneration-
 and `POST /api/v1/research-reports/regeneration-intents/run`; browser descendants
 require their separate fresh `regeneration-intents/.../user-page` route. New
 metadata permits open only direct metadata routes and eligible root intents.
-The separate Store permit opens only its configured exact direct/browser routes;
-browser descendants require a fresh capsule and keep their original family.
+The separate Store and Reviews permits each open only their own configured exact
+direct/browser routes; neither authorizes the other's family. Reviews keeps
+`player_feedback`, Store keeps `steam_store_profile`. Browser descendants require
+a fresh capsule and keep their original family and runtime-owned claim.
 
 ## Facts, boundaries and negative coverage
 
@@ -153,7 +158,7 @@ No automatic retry, refund, price update or new source limiter is added here.
 
 | Workstream | Current boundary | Next result / exit condition |
 | --- | --- | --- |
-| Sources and reports | Bounded Hades metadata loops plus one Hades Store direct and one Witcher age-gate/browser loop accepted; production closed | Controlled feedback cloud integration, real English/Simplified-Chinese Reviews, hosted Reviews Send and multi-game quality; close every declared source path without silently reducing scope |
+| Sources and reports | Bounded Hades metadata loops plus one Hades Store direct and one Witcher age-gate/browser loop accepted; production closed | Controlled Reviews code/offline/PG accepted; real English/Simplified-Chinese Reviews, hosted Reviews Send, children and multi-game quality remain open; preserve the independent new-source branch below |
 | Continuing research/cost | Exact historical price snapshot and finite owner/window, not public ongoing policy | Accept new-user eligibility, quotas/windows, source rate/abuse, unknown handling and model price-change process |
 | Identity/email | Controlled pre-created accounts only | R5 public registration, verification, recovery, delivery dependency, abuse and account support remain open |
 | Data lifecycle | Operator export/disablement code and existing custody duties | Real owner export, scoped deletion/full closure and Auth0/PG/cost/backup coordination, including due-date disposal |
@@ -161,9 +166,33 @@ No automatic retry, refund, price update or new source limiter is added here.
 | Security/support | Preserve bounded accepted proofs and current warnings | Close applicable npm risk, supported browsers, assistive technology, downloads and bridge scope; do not reopen already accepted local evidence |
 | Human/release | No public v1.0 acceptance | Nondeveloper multi-game quality feedback; R6 applicable readiness duties; R7 exact scope/main/tree/build/deployment/evidence/migration/rollback/limitations plus independent release authority; R8 post-release maintenance |
 
-OpenCritic, IsThereAnyDeal and Gamalytic remain **conditional candidates** requiring
-separate go/no-go, access/terms and implementation approval. None was chosen or
-implemented here; they are not automatically all mandatory launch gates.
+## Independent new-source branch toward public v1.0
+
+These are intended dimensions and conditional candidates, not verified current
+API availability, licences, prices, quotas or fields:
+
+| Candidate | Intended dimension | Boundary |
+| --- | --- | --- |
+| OpenCritic | Bounded professional critic aggregates | No assumed full-text right |
+| IsThereAnyDeal | Multi-store price, discounts, price history and region scope | Not sales evidence |
+| Gamalytic | Third-party commercial-performance/engagement estimates | Not official sales/revenue; no black-box sentiment substitute for G10B |
+
+G15/G17AH retain at least one independently accepted new dimension for the full
+public v1.0 goal; all three are Preferred. G18I does not make them universal
+portfolio-demo prerequisites. This slice neither deletes that final goal nor
+makes all three mandatory for this slice or the first Reviews live window.
+
+The separate branch is purpose/method/access/cost go-no-go → user approval →
+bounded implementation → offline and separately authorized live acceptance →
+content quality/source limitations → R6/R7 final source-combination freeze.
+OpenCritic → IsThereAnyDeal → Gamalytic remains planning order only. Before each
+adoption, specify exact identity/platform/edition, access, licence/display and
+attribution, cache/custody/export/delete, model-visible fields, requests/fees/rate,
+partial/failure and exit. Nonadoption or inability to accept any new dimension
+requires an explicit user scope decision. No method study, API call, purchase or
+implementation of these candidates occurred here. Their first independent family
+or versioned variant needs its own contract: seven existing families remain,
+combined is only IGDB+Wikidata, and four-source fusion is not implemented.
 
 The next live metadata contract still needs an exact game and real explicit
 selection, A account, price applicability check, monetary and source/model request

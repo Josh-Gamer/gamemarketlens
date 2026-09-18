@@ -27,7 +27,28 @@ This file is historical, not current runtime authority.
 2. Resolve the exact pushed `main` SHA.
 3. Read [AGENTS.md](../../AGENTS.md) for contributor rules.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
-5. Use this file only for historical milestones and original planning context.
+5. Use this ledger only for historical milestones and original planning context.
+
+## Phase 6G — R4: Controlled Bilingual Steam Reviews Direct/Browser Enablement and Bounded Offline/PostgreSQL Acceptance
+
+2026-09-18 UTC. [Bounded implementation record](../phase_6g_r4_bilingual_reviews_enablement.md)
+owns the separate Reviews configuration, existing direct/browser/child owners and
+default HTTPX request observer. Starting pushed main was `279fed8397aebd92d6b0b363d6cab0cc8a970d61`.
+Local final batches: backend 663/301/12, strict typing 16 files, Ruff, actual React
+152 and extension 38 tests. Earlier 213/9/5 selections overlap. Task PG18.6 at
+r4ad0015 passed 15 checkpoints after replacing an invalid fixed future fixture
+clock with fixed historical time. Test typing and command-input failures were
+also corrected; full ledger is retained. Two games/two owners, 12 report responses,
+four children, 24 originals, 56 Reviews arrivals/hooks, 26 fake model calls,
+25 settlements and 31 reserve/close operations; one unknown remains occupied.
+No real source/model or production data operation. Task-labelled PG resources
+were removed; synthetic evidence remains external.
+
+Material delivery, exact CI and limited auto-deployment read-back are maintained
+by the compact post-push correction. The five real roots, absolute custody
+deadlines and unverified disposition remain. The seven workstreams, public-v1.0
+new-dimension goal, R4/R5/R6/R7/R8 and sole G17AH 34-row/DA authority stay open.
+No PR, remote feature, tag or Release; no real Reviews/Send acceptance.
 
 ## Phase 6G — R4: Bounded Live Steam Store Direct and Hosted Browser-Send Acceptance
 

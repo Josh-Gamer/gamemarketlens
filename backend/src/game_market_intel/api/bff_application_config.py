@@ -75,11 +75,13 @@ CONTROLLED_RESEARCH_KEYS = (
 )
 METADATA_CONFIGURATION_KEY = "GMI_BFF_RESEARCH_METADATA"
 STEAM_CONFIGURATION_KEY = "GMI_BFF_RESEARCH_STEAM_STORE"
+FEEDBACK_CONFIGURATION_KEY = "GMI_BFF_RESEARCH_STEAM_FEEDBACK"
 BFF_CONFIGURATION_KEYS = (
     *INPUT_LIMITS,
     *CONTROLLED_RESEARCH_KEYS,
     METADATA_CONFIGURATION_KEY,
     STEAM_CONFIGURATION_KEY,
+    FEEDBACK_CONFIGURATION_KEY,
 )
 
 
@@ -376,17 +378,25 @@ def _metadata_research(
         raise _invalid(METADATA_CONFIGURATION_KEY) from None
 
 
-def _steam_research(source: Mapping[str, str]) -> ControlledResearchConfiguration:
+def _steam_research(
+    source: Mapping[str, str], mode: str
+) -> ControlledResearchConfiguration:
     from uuid import UUID
 
+    key, other = (
+        (STEAM_CONFIGURATION_KEY, FEEDBACK_CONFIGURATION_KEY)
+        if mode == "steam_store_selected"
+        else (FEEDBACK_CONFIGURATION_KEY, STEAM_CONFIGURATION_KEY)
+    )
     try:
         if (
             METADATA_CONFIGURATION_KEY in source
-            or any(key in source for key in CONTROLLED_RESEARCH_KEYS[1:])
+            or other in source
+            or any(field in source for field in CONTROLLED_RESEARCH_KEYS[1:])
             or source.get("GMI_BFF_REPORT_MODEL") != LUNA_MODEL
         ):
             raise ValueError
-        raw = source.get(STEAM_CONFIGURATION_KEY)
+        raw = source.get(key)
         if type(raw) is not str or not 1 <= len(raw.encode("utf-8")) <= 4096:
             raise ValueError
         data = _object(
@@ -414,7 +424,7 @@ def _steam_research(source: Mapping[str, str]) -> ControlledResearchConfiguratio
         if str(owner) != data["owner"]:
             raise ValueError
         return ControlledResearchConfiguration(
-            mode="steam_store_selected",
+            mode=cast(Any, mode),
             owner=owner,
             starts_at=_time(data["start"]),
             ends_at=_time(data["end"]),
@@ -428,7 +438,7 @@ def _steam_research(source: Mapping[str, str]) -> ControlledResearchConfiguratio
             steam_title=steam["title"],
         )
     except Exception:
-        raise _invalid(STEAM_CONFIGURATION_KEY) from None
+        raise _invalid(key) from None
 
 
 def load_controlled_research(
@@ -442,16 +452,21 @@ def load_controlled_research(
             *CONTROLLED_RESEARCH_KEYS,
             METADATA_CONFIGURATION_KEY,
             STEAM_CONFIGURATION_KEY,
+            FEEDBACK_CONFIGURATION_KEY,
         )
     ):
         return None
     mode = source.get("GMI_BFF_RESEARCH_MODE")
     if mode == "closed":
         return ControlledResearchConfiguration()
-    if mode == "steam_store_selected":
-        return _steam_research(source)
-    if STEAM_CONFIGURATION_KEY in source:
-        raise _invalid(STEAM_CONFIGURATION_KEY)
+    if type(mode) is str and mode in (
+        "steam_store_selected",
+        "steam_feedback_selected",
+    ):
+        return _steam_research(source, mode)
+    for key in (STEAM_CONFIGURATION_KEY, FEEDBACK_CONFIGURATION_KEY):
+        if key in source:
+            raise _invalid(key)
     if type(mode) is str and mode in {"metadata_search", "metadata_selected"}:
         return _metadata_research(source, mode)
     if METADATA_CONFIGURATION_KEY in source:

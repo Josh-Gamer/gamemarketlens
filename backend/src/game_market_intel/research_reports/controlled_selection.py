@@ -27,7 +27,7 @@ def controlled_selection(
     )
 
     legacy = config.mode == "igdb_only"
-    if config.mode == "steam_store_selected":
+    if config.mode in {"steam_store_selected", "steam_feedback_selected"}:
         from game_market_intel.services.selected_igdb_steam_research_report import (
             SelectedIgdbSteamResearchReportRequest,
         )
@@ -37,7 +37,10 @@ def controlled_selection(
 
         if family not in config.families:
             raise ResearchCostUnavailable()
-        if family == "steam_browser" and type(request) is SteamBrowserResearchComposite:
+        if (
+            family in {"steam_browser", "feedback_browser"}
+            and type(request) is SteamBrowserResearchComposite
+        ):
             try:
                 request = SelectedIgdbSteamResearchReportRequest.model_validate(
                     request.ordered_dict(), strict=True

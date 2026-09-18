@@ -231,8 +231,16 @@ class SteamUserReviewsTransport(Protocol):
 class HttpxSteamUserReviewsTransport:
     """No-generic-URL adapter for the four approved Steam review requests."""
 
-    def __init__(self, *, transport: httpx.AsyncBaseTransport | None = None) -> None:
+    def __init__(
+        self,
+        *,
+        transport: httpx.AsyncBaseTransport | None = None,
+        request_hook: (
+            Callable[[SteamReviewLanguage, SteamReviewPolarity], Awaitable[None]] | None
+        ) = None,
+    ) -> None:
         self._transport = transport
+        self._request_hook = request_hook
 
     async def fetch_reviews(
         self,
@@ -265,6 +273,18 @@ class HttpxSteamUserReviewsTransport:
     ) -> SteamUserReviewsHttpResponse:
         url = steam_reviews_request_url(steam_app_id, language, polarity)
         transport = self._transport or httpx.AsyncHTTPTransport(retries=0)
+
+        async def observe(request: httpx.Request) -> None:
+            # Identity/enums were validated before client construction. The hook
+            # records this trusted call's stratum, never request-derived content.
+            if self._request_hook is not None:
+                try:
+                    await self._request_hook(language, polarity)
+                except Exception:
+                    raise SteamUserReviewsError(
+                        "Steam Reviews observation failed safely."
+                    ) from None
+
         async with httpx.AsyncClient(
             transport=transport,
             follow_redirects=False,
@@ -273,6 +293,7 @@ class HttpxSteamUserReviewsTransport:
             headers=STEAM_REVIEWS_HEADERS,
             cookies=None,
             auth=None,
+            event_hooks={"request": [observe]},
         ) as client:
             async with client.stream("GET", url) as response:
                 content_type = response.headers.get("Content-Type")

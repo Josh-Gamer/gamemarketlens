@@ -43,6 +43,7 @@ from game_market_intel.research_reports.controlled_research import (
 )
 from game_market_intel.services import research_reports
 from game_market_intel.services.steam_browser_handoff import PAIRING_TTL_SECONDS
+from game_market_intel.sources.steam_user_reviews import HttpxSteamUserReviewsTransport
 from game_market_intel.storage.postgresql.account_disablement_catalog import (
     DISABLEMENT_CATALOG_SHA256,
     admit_disablement_catalog,
@@ -69,7 +70,24 @@ REGEN_BROWSER = (
 RUN = "/api/v1/research-reports/regeneration-intents/run"
 
 
-def verify(container: str, output: Path) -> None:
+def verify(container: str, output: Path, *, feedback: bool = False) -> None:
+    # Reuse the accepted verifier for exactly one of the two isolated profiles.
+    family = "feedback" if feedback else "steam"
+    mode = "steam_feedback_selected" if feedback else "steam_store_selected"
+    configuration_key = (
+        "GMI_BFF_RESEARCH_STEAM_FEEDBACK"
+        if feedback
+        else "GMI_BFF_RESEARCH_STEAM_STORE"
+    )
+    DIRECT = (
+        "/api/v1/research-reports/igdb-steam-store-player-feedback"
+        if feedback
+        else "/api/v1/research-reports/igdb-steam-store-profile"
+    )
+    BROWSER = DIRECT + "/user-page"
+    REGEN_BROWSER = BROWSER.replace(
+        "/research-reports/", "/research-reports/regeneration-intents/"
+    )
     raw = subprocess.check_output(
         [
             "docker",
@@ -86,8 +104,10 @@ def verify(container: str, output: Path) -> None:
     labels, ports = json.loads(label_raw), json.loads(ports_raw)
     task = UUID(labels["gmi.task"])
     suffix = task.hex[:12]
-    assert labels["gmi.slice"] == "phase-6g-r4-steam-store"
-    assert container == "gmi-r4-steam-" + suffix and json.loads(running_raw) is True
+    slice_name = "phase-6g-r4-steam-feedback" if feedback else "phase-6g-r4-steam-store"
+    prefix = "gmi-r4-feedback-" if feedback else "gmi-r4-steam-"
+    assert labels["gmi.slice"] == slice_name
+    assert container == prefix + suffix and json.loads(running_raw) is True
     bindings = ports["5432/tcp"]
     assert len(bindings) == 1 and bindings[0]["HostIp"] == "127.0.0.1"
     assert not output.exists()
@@ -116,7 +136,8 @@ def verify(container: str, output: Path) -> None:
     )
     runtime = pg._build_role_specific_runtime(url, roles)
     evidence: dict[str, Any] = {
-        "phase": "Phase 6G - R4 Steam Store enablement",
+        "phase": "Phase 6G - R4 " + ("bilingual Reviews" if feedback else "Store"),
+        "profile": mode,
         "server_version_num": version,
         "revision": "r4ad0015",
         "gates": [],
@@ -193,7 +214,7 @@ def verify(container: str, output: Path) -> None:
         evidence["fixture_writes"]["cost_configuration"] += 1
 
     async def exercise_game(index: int, title: str, igdb_id: int, app_id: int) -> None:
-        now, elapsed = [datetime.now(UTC)], [0.0]
+        now, elapsed = [datetime(2020, 1, 1, tzinfo=UTC)], [0.0]
         owner, _ = pg._seed_sign_in_identity(
             admin, seed=23000 + index, now=now[0] - timedelta(minutes=2)
         )
@@ -215,14 +236,12 @@ def verify(container: str, output: Path) -> None:
             "policy": R3_POLICY_VERSION,
             "query": title,
             "language": "en",
-            "families": ["steam", "steam_browser"],
+            "families": [family, family + "_browser"],
             "igdb": {"id": str(igdb_id), "title": title},
             "steam": {"app_id": str(app_id), "title": title},
         }
-        values.update(
-            GMI_BFF_RESEARCH_MODE="steam_store_selected",
-            GMI_BFF_RESEARCH_STEAM_STORE=json.dumps(profile),
-        )
+        values["GMI_BFF_RESEARCH_MODE"] = mode
+        values[configuration_key] = json.dumps(profile)
         config = load_bff_application_configuration(values)
         assert config is not None
         issued = ApplicationSessionTokenCodec(config.session_keys).issue()
@@ -253,7 +272,11 @@ def verify(container: str, output: Path) -> None:
             igdb_transport=lambda: fixture,
             wikidata_identity=lambda: fixture,
             wikidata_profile=lambda: fixture,
-            reviews_transport=lambda: cast(Any, fixture),
+            reviews_transport=(
+                HttpxSteamUserReviewsTransport
+                if feedback
+                else lambda: cast(Any, fixture)
+            ),
             model_client=lambda settings: model,
             utc_clock=lambda: now[0],
             monotonic_clock=lambda: elapsed[0],
@@ -266,8 +289,8 @@ def verify(container: str, output: Path) -> None:
         wrapped = RenderFreeIngress(
             app,
             host=origin.removeprefix("https://"),
-            research_mode="steam_store_selected",
-            research_families=("steam", "steam_browser"),
+            research_mode=mode,
+            research_families=(family, family + "_browser"),
         )
         headers = {
             "Origin": origin,
@@ -282,7 +305,7 @@ def verify(container: str, output: Path) -> None:
             patch.object(
                 httpx,
                 "AsyncHTTPTransport",
-                lambda **kwargs: httpx.MockTransport(fixture.handle),
+                lambda **kwargs: httpx.MockTransport(fixture.wire),
             ),
         ):
             async with app.router.lifespan_context(app):
@@ -300,7 +323,14 @@ def verify(container: str, output: Path) -> None:
                         session.status_code == 200
                         and session.json()["data"]["authenticated"]
                     )
-                    headers["X-GMI-CSRF"] = session.json()["data"]["csrf_token"]
+                    headers.update({"X-GMI-CSRF": session.json()["data"]["csrf_token"]})
+                    if index == 2:
+                        own_history = await client.get(
+                            "/api/v1/reports", headers=headers
+                        )
+                        assert own_history.status_code == 200
+                        assert own_history.json()["data"]["reports"] == []
+                        passed("second_owner_rls_excludes_first_owner_saved_history")
 
                     async def post(
                         path: str, body: dict[str, Any], tick: bool = True
@@ -597,7 +627,9 @@ def verify(container: str, output: Path) -> None:
                         )
                         before = ledger(), len(model.requests), fixture.arrivals
                         try:
-                            await direct.generate("steam", selected, owner=UUID(int=99))
+                            await direct.generate(
+                                cast(Any, family), selected, owner=UUID(int=99)
+                            )
                         except ResearchCostUnavailable:
                             pass
                         else:
@@ -607,9 +639,17 @@ def verify(container: str, output: Path) -> None:
                             len(model.requests),
                             fixture.arrivals,
                         )
+                        other_path = (
+                            "/api/v1/research-reports/igdb-steam-store-profile"
+                            if feedback
+                            else (
+                                "/api/v1/research-reports/"
+                                "igdb-steam-store-player-feedback"
+                            )
+                        )
                         for path in (
-                            "/api/v1/research-reports/igdb-steam-store-player-feedback",
-                            "/api/v1/research-reports/igdb-steam-store-player-feedback/user-page",
+                            other_path,
+                            other_path + "/user-page",
                             "/api/v1/research-reports/igdb-game-profile",
                         ):
                             assert (await post(path, request)).status_code == 503
@@ -655,6 +695,7 @@ def verify(container: str, output: Path) -> None:
                             saved,
                             browser_root,
                             evidence,
+                            feedback=feedback,
                         )
                         passed(
                             "cross_permit_profile_restart_capacity_eviction_deletion"
@@ -715,7 +756,31 @@ def verify(container: str, output: Path) -> None:
                         and str(app_id) not in json.dumps(item)
                         for item in attempts
                     )
-                    evidence["business"]["model_dispatches"] += len(model.requests)
+                    review_attempts = [
+                        json.loads(line)["category"]
+                        for line in receipts
+                        if json.loads(line).get("event") == "http_attempt"
+                        and json.loads(line)
+                        .get("category", "")
+                        .startswith("steam.reviews.")
+                    ]
+                    assert review_attempts == fixture.review_arrivals
+                    assert bool(review_attempts) is feedback
+                    assert all(
+                        "PRIVATE-REVIEW-AUTHOR" not in json.dumps(item)
+                        and "PRIVATE-RECOMMENDATION" not in json.dumps(item)
+                        for item in model.requests
+                    )
+                    evidence.setdefault("reviews_attempts", []).append(
+                        {
+                            "game": index,
+                            "mock_arrivals": len(fixture.review_arrivals),
+                            "safe_attempts": len(review_attempts),
+                            "categories": sorted(set(review_attempts)),
+                        }
+                    )
+                    dispatches = len(model.requests)
+                    evidence["business"]["model_dispatches"] += dispatches
                     evidence.setdefault("store_attempts", []).append(
                         {
                             "game": index,
@@ -819,5 +884,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--container", required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--feedback", action="store_true")
     args = parser.parse_args()
-    verify(args.container, args.output)
+    verify(args.container, args.output, feedback=args.feedback)

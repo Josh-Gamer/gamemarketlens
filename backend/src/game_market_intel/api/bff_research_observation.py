@@ -13,6 +13,10 @@ from uuid import uuid4
 import httpx
 
 from game_market_intel.research_reports.cost_policy import CostStage
+from game_market_intel.sources.steam_user_reviews import (
+    SteamReviewLanguage,
+    SteamReviewPolarity,
+)
 
 _PROJECTION_CODES = frozenset(
     {
@@ -118,8 +122,18 @@ class BffResearchObservation:
     async def steam_store_request(self, request: httpx.Request) -> None:
         self._emit("http_attempt", {"category": "steam.store.page"})
 
+    async def steam_reviews_request(
+        self, language: SteamReviewLanguage, polarity: SteamReviewPolarity
+    ) -> None:
+        if language not in ("english", "schinese") or polarity not in (
+            "positive",
+            "negative",
+        ):
+            raise ValueError("Invalid Reviews observation stratum.")
+        self._emit("http_attempt", {"category": f"steam.reviews.{language}.{polarity}"})
+
     def model_request(self, request: httpx.Request) -> None:
-        # Model body stays internal to finite stage classification.
+        # Only finite stage classification may inspect the internal model body.
         body = json.loads(request.content)
         stage = {4096: "extraction", 6144: "synthesis"}.get(
             body.get("max_output_tokens"), "unclassified"

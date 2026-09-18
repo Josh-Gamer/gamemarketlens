@@ -154,12 +154,16 @@ class BffReportContinuationRuntime:
 
                 config = gate.config
                 try:
-                    family = (
-                        "steam_browser"
-                        if descriptor.operation
-                        == "research_report_igdb_steam_store_browser_page_run"
-                        else _DIRECT_FAMILIES[descriptor.operation]
-                    )
+                    families: dict[str, str] = {
+                        **_DIRECT_FAMILIES,
+                        "research_report_igdb_steam_store_browser_page_run": (
+                            "steam_browser"
+                        ),
+                        "research_report_igdb_steam_store_player_feedback_browser_page_run": (  # noqa: E501
+                            "feedback_browser"
+                        ),
+                    }
+                    family = families[descriptor.operation]
                     gate.select(owner, family, selected_request)
                 except (ResearchCostUnavailable, KeyError):
                     raise ContinuationUnavailable() from None
@@ -275,12 +279,16 @@ class BffReportContinuationRuntime:
         self.require_available()
         gate = self.direct.controlled_research
         execution = None
+        family = {
+            "steam_store_profile": "steam_browser",
+            "player_feedback": "feedback_browser",
+        }.get(flow.capability or "")
         if gate is not None:
             self.registry.require_claimed(flow)
             if (
                 flow.owner is None
                 or flow.session is None
-                or flow.capability != "steam_store_profile"
+                or family is None
                 or flow.composite != submission.composite
                 or flow.handoff is None
                 or not self.registry.owns_handoff(flow.handoff)
@@ -293,10 +301,11 @@ class BffReportContinuationRuntime:
                     flow.binding.parent_report_id,
                     flow.binding.scope_sha256,
                 )
-            execution = gate.select(flow.owner, "steam_browser", submission.composite)
+            execution = gate.select(flow.owner, family, submission.composite)
         async with self.direct.paid(flow.owner, execution) as bounded:
             if gate is not None:
-                gate.check_selection(execution, "steam_browser", submission.composite)
+                assert family is not None
+                gate.check_selection(execution, family, submission.composite)
             return await self._generate_browser(bounded, flow, submission, page_html)
 
     async def _generate_browser(

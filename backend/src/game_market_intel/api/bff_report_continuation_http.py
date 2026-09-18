@@ -150,12 +150,14 @@ async def _execute_owned(
     if isinstance(context, Response):
         return context
     gate = direct.controlled_research
+    browser_family = {
+        "steam_store_profile": "steam_browser",
+        "player_feedback": "feedback_browser",
+    }.get(capability or "")
     if gate is not None:
-        browser_allowed = (
-            gate.config.mode == "steam_store_selected"
-            and "steam_browser" in gate.config.families
-            and capability == "steam_store_profile"
-            and route in ("initial", "regeneration")
+        browser_allowed = browser_family in gate.config.families and route in (
+            "initial",
+            "regeneration",
         )
         if route not in ("create", "run") and not browser_allowed:
             return safe_research_error(503, "service_unavailable")
@@ -187,9 +189,10 @@ async def _execute_owned(
         if isinstance(selected, SteamBrowserHandoffBeginRequest):
             assert route == "initial" and capability is not None
             if gate is not None:
+                assert browser_family is not None
                 gate.select(
                     owner,
-                    "steam_browser",
+                    browser_family,
                     SteamBrowserResearchComposite.from_request(selected),
                 )
             issue = registry.begin_initial(

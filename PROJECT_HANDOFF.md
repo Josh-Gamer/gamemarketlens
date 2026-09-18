@@ -7,8 +7,40 @@ Last updated: 2026-09-18
 Repository: [Josh-Gamer/game-market-intelligence-agent](https://github.com/Josh-Gamer/game-market-intelligence-agent)
 
 Authoritative repository state must be resolved directly from GitHub pushed
-`main` at session start. Fetch the remote, resolve the exact remote SHA, and use
-repository files at that SHA as the source of truth.
+`main` at session start. Fetch the remote and use repository files at that exact
+pushed SHA as the source of truth.
+
+## Phase 6G — R4: Controlled Bilingual Steam Reviews Direct/Browser Enablement and Bounded Offline/PostgreSQL Acceptance
+
+2026-09-18 UTC. Starting authority `279fed8397aebd92d6b0b363d6cab0cc8a970d61`.
+[Implementation and bounded evidence](docs/phase_6g_r4_bilingual_reviews_enablement.md)
+records the separate `steam_feedback_selected` profile, default Reviews HTTPX
+observer, existing `player_feedback` root/child paths and unchanged G10B/PG contracts.
+Local code/offline acceptance: backend 663 + 301 + 12 disjoint final selections
+(earlier 213/9/5 overlap); strict mypy 16 files; Ruff; real React 152 and extension
+38 tests. PG18.6/r4ad0015: 15 checkpoints, two synthetic games/owners, 12 report
+responses, four children, 24 original reads, 56 Reviews hook/arrival matches,
+26 fake model dispatches, 25 settled stages, 31 reserves/closes and one retained
+unknown. Task PG resources were label-verified and removed; synthetic evidence
+remains external. First PG future-clock failure, test typing/command-input failures
+and their bounded fixes remain in the record.
+
+Material Git/CI and automatic deployment read-back are recorded by the compact
+post-push correction. No production research/configuration, account/cost/report,
+real source/model, private artifact or extension Send operation was performed.
+The last archived production state remains closed; this is not a fresh data query.
+Five real roots still fill latest-five, and the absolute September 22 UTC custody
+deadlines in the implementation record remain unchanged and disposition unverified.
+
+The [source matrix](docs/v1_source_support_matrix.md) keeps seven workstreams and
+the independent OpenCritic/ITAD/Gamalytic branch: full public-v1.0 Minimum >=1 new
+dimension, all three Preferred, not universal G18I demo prerequisites. R4 live
+Reviews/Send/children/quality, data duties and sustained research, R5 public
+identity/mail, R6 candidate, R7 exact release and R8 support remain open. G17AH
+remains sole 34-row/DA authority; G17AG amended-byte full regression remains
+OMITTED BY USER — NOT PASSED. Next candidate only: separately approve real
+bilingual Reviews/Reviews Send after custody/capacity, source access, new
+owner/window/budget and exact operations are resolved.
 
 ## Phase 6G — R4: Bounded Live Steam Store Direct and Hosted Browser-Send Acceptance
 
