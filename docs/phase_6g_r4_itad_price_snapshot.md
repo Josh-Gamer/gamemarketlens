@@ -1,6 +1,17 @@
 # Phase 6G — R4: ITAD Price Snapshot Independent Family Implementation and Bounded Offline/PostgreSQL Acceptance
 
-## Decision and scope — 2026-09-19 UTC
+## Later production-operations status — 2026-09-19 UTC
+
+The separately approved [constraint-migration operations attempt](phase_6g_r4_itad_production_migration.md)
+ended at **NOT_STARTED** pending the author's secure database input. No production
+connection, recovery copy, upgrade/commit or restart occurred; no data-preservation
+or principal-admission pass is claimed. Later read-back confirmed product
+CI35433157342 and status CI35433304976 success and accepted8368612 deployment with
+09:15:21.544070Z closed/null/null startup. These later facts do not rewrite the
+original implementation checkpoint, prove a database revision or accept ITAD live.
+The unique next candidate is resumption of that same approved migration scope.
+
+## Implementation decision and scope — 2026-09-19 UTC
 
 The user approved direct implementation. Personal permissions for OpenCritic,
 ITAD and Gamalytic are **user-confirmed inputs**, not a supplier authorization

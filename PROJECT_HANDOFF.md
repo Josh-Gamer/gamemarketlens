@@ -10,7 +10,72 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote and use repository files at that exact
 pushed SHA as the source of truth.
 
-## Phase 6G — R4: ITAD Price Snapshot Independent Family Implementation and Bounded Offline/PostgreSQL Acceptance
+## Phase 6G — R4: ITAD Production Constraint Migration, Existing-Data Preservation and Closed Application Re-admission
+
+2026-09-19 UTC. [Production-operations record](docs/phase_6g_r4_itad_production_migration.md):
+**NOT_STARTED**. Necessary migration/audit/authenticated/pre_auth/auth credentials
+were not submitted through the task's masked local input before the record was
+prepared. No production DB connection, current-data recovery branch, upgrade,
+commit, rollback, Render restart or public-root GET occurred (all counts zero).
+Actual predecessor/catalog/controls/data preservation and the three real login
+admissions remain NOT RUN. Archived five-active/two-deleted counts and fees were
+not freshly queried. This is a required-input blocker, not a migration failure
+or a rollback/data-preservation pass. ITAD live remains NOT RUN.
+
+Fresh start `d49f80dc76fb808744d196ab2be0d8e80bf608e1`, tree
+`fbe0c939722dbcfdaeb34dbecb5fd6d03f4a1e78`, sole parent
+`83686126752a573907865f5138fef27068813e49`,
+`docs: record R4 ITAD bounded delivery and CI status`. Native fresh fetch,
+FETCH_HEAD/main/origin/direct and GitHub agreed, clean 0/0, no in-progress Git
+operation. The assigned primary checkout owns local docs branch
+`codex/phase-6g-r4-itad-production-migration`; other worktrees remain untouched.
+MOVED MAIN checks through documentation preparation still matched the start.
+Material delivery is not yet recorded; the compact correction will record only
+completed native fast-forward/main-only push and exact docs CI evidence.
+
+Later read-back corrects the preceding 08:55 pending checkpoint without rewriting
+what was known then. Product CI35433157342/job105871199462 succeeded on8368612
+(all required product steps), updated09:13:21Z. Docs CI35433304976/job105873734314
+succeeded ond49f80d, updated09:13:34Z; product steps skipped, not passed.
+Render service `srv-daj0dkm7bikc73aac6g0` is Free; Live
+`dep-dan54d0jo6nc739762h0` has exact accepted source
+`83686126752a573907865f5138fef27068813e49`. Associated startup
+`2026-09-19T09:15:21.544070Z`, instance `zwfmp`, boot
+`4b1762ef6484400a843a7699803af70d`, sequence1, mode=closed, policy/end=null,
+SDK2.54.0, was followed by application startup complete. No newer queued or
+in-progress deployment appeared in the inspected list. This is pre-migration
+startup evidence, not post-migration re-admission or a database revision query.
+
+Neon target project/production branch/endpoint/database were freshly matched;
+current Free project usage4/10 branches,5.2/100 CU-hours,0.03/0.5GB storage,
+0.08/5GB transfer (lagging console metrics). Direct host came from the exact
+endpoint's pooling-off connection entry. No backup/source compute was created or
+connected. Source fingerprints match the approved old/new CHECK values; full
+cost/disablement constants and application admission owners were read unchanged.
+Worktree-owned Python/imports/editable metadata, dependency health and six bounded
+synthetic wrapper probes passed; no complete product/PG/Auth0/capacity rerun.
+The existing Setup marker predates README/test-warning-filter changes; current
+runtime requirements passed, no Setup refresh/repair is claimed.
+
+Manifest: exactly five Markdown paths (new record, this handoff, milestone ledger,
+source matrix and dated ITAD implementation link). No runtime/migration/test/
+permission/Environment change. README/architecture/positioning/walkthrough/sample
+reviewed without changes because no production schema/acceptance was overturned.
+No PR/remote feature/tag/Release/Sources upload or next live slice.
+StartUTC09:45:07Z and preparationUTC10:08:15Z precede all original deadlines;
+final UTC/cleanup is recorded at closure. Old objects and deadlines are untouched,
+disposition unverified; no new custody copy or deadline extension.
+
+Unique next candidate: resume this same approved migration with fresh secure
+input and renewed authority/resource/closed prechecks. Later ITAD personal live
+still needs key/quota/charging, exact game binding/runtime UUID, US shops61/35,
+new UTC/request/currency budgets, explicit capacity-release evidence or deletable
+ID, custody and save/reopen/hash/closure scope. No repeated personal application.
+R1–R8/seven workstreams/Minimum one new dimension/Preferred three, >=3
+nondevelopers/4 games, R5 public identity/mail and G17AH sole34-row/DA remain.
+DA/6a/6b/W8 not collectively closed; G17AG OMITTED BY USER — NOT PASSED.
+
+## Phase 6G — R4: ITAD Price Snapshot Independent Family Implementation and Bounded Offline/PostgreSQL Acceptance — original checkpoint
 
 2026-09-19 UTC. [Implementation and acceptance record](docs/phase_6g_r4_itad_price_snapshot.md)
 adds protected `igdb_itad_price_snapshot` to the old seven families. Actual

@@ -7,7 +7,7 @@ personal-use No-go is withdrawn. Technical/account gaps are separate.
 
 | New independent family | Code / offline | Synthetic PostgreSQL | Production migration | Live / public |
 | --- | --- | --- | --- | --- |
-| `igdb_itad_price_snapshot` | Protected selected-game action, exact IGDB→Steam→ITAD binding, deterministic price annex; component/unit verified | PG18.6 root/child/save/reopen/original owner export; old-schema closed compatibility; narrow r4it0016 checks verified | NOT RUN; startup works with r4ad0015 when ITAD is closed | NOT RUN / not approved; two fixture offers do not establish real cross-store value |
+| `igdb_itad_price_snapshot` | Protected selected-game action, exact IGDB→Steam→ITAD binding, deterministic price annex; component/unit verified | PG18.6 root/child/save/reopen/original owner export; old-schema closed compatibility; narrow r4it0016 checks verified | [Production-operations attempt](phase_6g_r4_itad_production_migration.md): NOT_STARTED, missing secure database input; no production DB connection/copy/upgrade/commit. Accepted8368612 deployed closed; this does not verify the current DB revision | NOT RUN / not approved; two fixture offers do not establish real cross-store value |
 
 [ITAD implementation record](phase_6g_r4_itad_price_snapshot.md) owns precise
 limits and evidence. It adds no filesystem/CLI path, live entitlement or source

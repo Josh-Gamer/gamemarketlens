@@ -29,7 +29,34 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this ledger only for historical milestones and original planning context.
 
-## Phase 6G — R4: ITAD Price Snapshot Independent Family Implementation and Bounded Offline/PostgreSQL Acceptance
+## Phase 6G — R4: ITAD Production Constraint Migration, Existing-Data Preservation and Closed Application Re-admission
+
+2026-09-19 UTC. [Bounded operations record](../phase_6g_r4_itad_production_migration.md)
+records **NOT_STARTED**: no author credentials were submitted to the local masked
+input. Production DB connections, new recovery branches, upgrade/commit/rollback,
+Render restart and public GET counts are all zero. No fresh schema, data equality,
+fee closure or actual application-principal acceptance is claimed. ITAD live NOT
+RUN. The unique next candidate is resumption of this same approved migration with
+fresh secure input and authority/resource/closed prechecks, not a new phase.
+
+Starting authority d49f80d/tree fbe0c93/sole parent8368612 was independently matched
+through native fetch/FETCH_HEAD/main/origin/direct/GitHub, clean0/0. The five-file
+documentation manifest preserves runtime, migration, tests and old custody.
+Delivery/CI are recorded in the compact correction after actual read-back.
+The later observation supersedes only the prior pending state: product
+CI35433157342/job105871199462 succeeded on8368612; docs
+CI35433304976/job105873734314 succeeded ond49f80d with product steps skipped.
+Render dep-dan54d0jo6nc739762h0 is Live on exact8368612; safe startup
+2026-09-19T09:15:21.544070Z, boot4b1762ef6484400a843a7699803af70d,
+closed/null/null, SDK2.54.0 and startup complete. The original08:55 pending entry
+remains a valid historical checkpoint; this is not post-migration admission.
+Six local orchestration probes passed; no full product/13-gate PG/Auth0/capacity
+rerun. No new copy, retention extension, provider call, personal-authorization
+repeat, R5 implementation, PR/remote feature/tag/Release or Sources upload.
+R1–R8/Minimum one independent new dimension/Preferred all three and G17AH sole
+34-row/DA remain; G17AG OMITTED BY USER — NOT PASSED.
+
+## Phase 6G — R4: ITAD Price Snapshot Independent Family Implementation and Bounded Offline/PostgreSQL Acceptance — original checkpoint
 
 2026-09-19 UTC. [ITAD implementation record](../phase_6g_r4_itad_price_snapshot.md)
 adds an independent protected eighth family with deterministic numeric evidence,
