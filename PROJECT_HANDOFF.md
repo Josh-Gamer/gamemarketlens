@@ -30,13 +30,38 @@ Real owner actions/live sources/models/production PG, real Chrome 200%, native
 picker/Save As/filesystem download acceptance were NOT RUN. Task PG/Vite resources
 were removed; external synthetic test evidence remains.
 
-Delivery state: local implementation verified; material commit/main-only push,
-actual CI and read-only exact deployment/closed-startup check remain to complete.
-No external MOVED MAIN was observed in the fresh 2026-09-19T00:20Z authority read.
-The five real roots and private receipts were untouched. All existing custody
-deadlines were still future at that check; the earliest is
-2026-09-22T00:13:59.317150Z. Capacity is not custody disposition.
-No PR, remote feature branch, tag/Release or subsequent live/R5 slice is included.
+Material delivery completed by local feature → fast-forward main → main-only push:
+initial runtime `0ba31cbcb91f85435917110c4baa3213fe5f4653`, then test-only corrections
+`d75123255d833dac91c6b8d4ab12d2e308707b3c`, `bac142527a8c79a1d33decf3fbb1fbabd3115a09`
+and final material `25eebb32143451e7cacec558f9a6719cdefed88b` (tree
+`2e259a9fe85e7891dce3b730367f4441fec520d1`, parent `bac142527a8c79a1d33decf3fbb1fbabd3115a09`).
+Runtime bytes did not change after the initial material. Native fetch/direct/main/
+origin/FETCH_HEAD and GitHub agreed; no external MOVED MAIN was observed.
+
+[Exact material CI 35411717467](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35411717467)
+passed business/all/true: Ruff format 479 files/check; linux and win32 mypy 428
+files each; backend 7878 passed/2 skipped (275.97s); seven offline CLI paths with
+zero provider calls; frontend 67 files/1118 tests (1206.61s); protected build and
+six-asset production loader; extension typecheck, 13 files/107 tests and build.
+Every required step and the final gate succeeded. Existing >500kB build warning
+remains. Three preceding failed runs remain documented; none is counted as passed.
+This compact documentation correction is separate from that product evidence;
+its docs CI does not rerun or replace product acceptance.
+
+Read-only Render observation: [dep-damue63tqb8s73a388s0](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-damue63tqb8s73a388s0)
+is Auto-Deploy, Deploy succeeded/Live, exact source `25eebb32143451e7cacec558f9a6719cdefed88b`.
+Associated startup receipt at `2026-09-19T01:38:06.528471Z`, boot
+`c48369d8fde84de59998f00fe16cea8d`, sequence 1 records mode=closed, policy=null,
+ends_at=null, SDK=2.54.0; application startup completed and service-live log followed.
+No manual deploy/restart/wake, switch change, migration or provider request occurred.
+This verifies deployment/startup, not real-owner or provider acceptance.
+
+Fresh UTC `2026-09-19T01:38:46Z`: all unchanged custody deadlines remain future;
+the earliest is `2026-09-22T00:13:59.317150Z`. Five real roots/private receipts were
+untouched and not recounted. Capacity is not custody disposition. The four-file
+documentation correction also clarifies the matrix's historical next-candidate
+wording; all runtime/test bytes remain fixed. No PR, remote feature branch,
+tag/Release, new reminder/monitor or subsequent live/R5 slice is included.
 
 ## Phase 6G — R4: Bounded Live Bilingual Steam Reviews Acceptance and Hades Publication Correction
 

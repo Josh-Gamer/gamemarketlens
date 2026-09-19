@@ -203,9 +203,10 @@ a universal prerequisite; existing v0.9 tag/Release stays untouched.
 
 The initial material contains 37 files; CI assertion/fixture corrections add the
 existing backend DTO/direct-runtime and frontend handoff/Store tests, for this
-41-file combined material manifest. Later compact status correction is limited
-to PROJECT_HANDOFF.md and
-docs/history/milestone_history.md.
+41-file combined material manifest. The compact post-push correction records
+delivery in PROJECT_HANDOFF.md and docs/history/milestone_history.md. It also
+marks the source matrix's old next-candidate wording as historical and records
+that bounded documentation alignment here; production/test bytes stay fixed.
 
 - `PROJECT_HANDOFF.md`
 - `README.md`

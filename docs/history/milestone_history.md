@@ -33,11 +33,16 @@ This file is historical, not current runtime authority.
 
 2026-09-19 UTC. [Implementation and bounded acceptance](../phase_6g_r4_report_capacity_guard.md)
 records five protected root/child slots, early admission, atomic no-eviction
-publication, compatible historical originals and explicit deletion UX. Local
-acceptance completed; material Git/CI completion is recorded by the compact
-post-push correction, not inferred from this implementation record. Real owner
-and provider execution was not repeated; all custody and remaining R1–R8/source
-obligations remain separate.
+publication, compatible historical originals and explicit deletion UX. Runtime
+`0ba31cbcb91f85435917110c4baa3213fe5f4653` plus three bounded test corrections reached
+final material `25eebb32143451e7cacec558f9a6719cdefed88b` by direct fast-forward/main-only
+delivery. Exact CI 35411717467 passed backend 7878/2 skipped, frontend 1118,
+extension 107 and every required static/CLI/build gate; earlier failures remain
+recorded. Render Auto-Deploy `dep-damue63tqb8s73a388s0` reached Live on that exact
+source with a closed startup receipt at `2026-09-19T01:38:06.528471Z`.
+[Current delivery evidence](../../PROJECT_HANDOFF.md) separates product CI from
+the compact four-file documentation correction. Real owner/provider execution
+was not repeated; all custody and remaining R1–R8/source obligations remain separate.
 
 ## Phase 6G — R4: Bounded Live Bilingual Steam Reviews Acceptance and Hades Publication Correction
 

@@ -205,8 +205,10 @@ implementation of these candidates occurred here. Their first independent family
 or versioned variant needs its own contract: seven existing families remain,
 combined is only IGDB+Wikidata, and four-source fusion is not implemented.
 
-The next candidate is a separate 5/5 capacity hard-guard and user-directed
-deletion-UX review; it is not approved here. Any later live contract still needs
+At the preceding live checkpoint, 5/5 capacity protection and explicit deletion
+were the next review candidate. The separately approved [capacity slice](phase_6g_r4_report_capacity_guard.md)
+now implements that contract with bounded offline/PG/component acceptance.
+Any later live contract still needs
 an exact game and explicit selection, owner, applicable pricing, monetary and
 source/model request budgets, UTC window and close procedure, new custody
 deadline, and complete/partial/failure criteria. Existing R3 USD5 is not that
