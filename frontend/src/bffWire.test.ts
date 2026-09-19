@@ -96,7 +96,8 @@ describe("actual protected report contracts", () => {
     expect(guard({ data: null, warnings: [], errors: [age] })).toBe(true);
     for (const [code, message] of [
       ["research_cost_unavailable", "Research cannot start because its allowance or cost service is unavailable."],
-      ["research_attempt_uncertain", "The research attempt started, but its result or cost is uncertain. A new attempt may incur additional cost."]
+      ["research_attempt_uncertain", "The research attempt started, but its result or cost is uncertain. A new attempt may incur additional cost."],
+      ["report_capacity_full", "Saved reports: 5/5. Delete a saved report before creating a new one."]
     ]) {
       expect(guard({ data: null, warnings: [], errors: [{ code, message }] })).toBe(true);
       expect(guard({ data: null, warnings: [], errors: [{ code, message: "Automatically refunded." }] })).toBe(false);
@@ -106,8 +107,11 @@ describe("actual protected report contracts", () => {
     expect(guard({ data: null, warnings: [], errors: [{ ...age, message: "Untrusted server detail" }] })).toBe(false);
     expect(guard({ data: null, warnings: [], errors: [{ category: age.code, message: age.message, field: null }] })).toBe(false);
     const data = { authenticated: false, session: null, csrf_token: null };
+    const capacityWarning = { code: "report_capacity_full", message: "The report was generated, but was not saved because saved report capacity is full. Completed research usage still applies. Delete a saved report before creating another report." };
+    expect(guard({ data, warnings: [capacityWarning], errors: [] })).toBe(true);
+    expect(guard({ data, warnings: [{ ...capacityWarning, message: "Automatically refunded." }], errors: [] })).toBe(false);
     const warning = { code: "identity_partial", message: "The result contains partial provider identity coverage." };
-    expect(guard({ data, warnings: [warning], errors: [] })).toBe(true);
+    expect(guard({ data, errors: [], warnings: [warning] })).toBe(true);
     expect(guard({ data, warnings: [{ ...warning, message: "arbitrary" }], errors: [] })).toBe(false);
     expect(guard({ data, warnings: Array.from({ length: 17 }, () => warning), errors: [] })).toBe(false);
     expect(guard({ data: null, warnings: [warning], errors: [age] })).toBe(false);

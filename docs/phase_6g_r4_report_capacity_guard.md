@@ -126,7 +126,16 @@ asserts rejection of the historical policy in the current list DTO; historical
 stored-policy acceptance remains covered separately. The backend DTO suite passed
 31 tests. An isolated single-file mypy invocation lacked its existing source/test
 module context; that incomplete invocation was excluded and rerun with the four
-explicit module owners. Final exact CI evidence belongs to PROJECT_HANDOFF.
+explicit module owners (passed); the paired wire suite passed 28 tests.
+
+Second CI 35409721318 on `d75123255d833dac91c6b8d4ab12d2e308707b3c`
+passed full linux/win32 mypy (428 files each), then failed five parameter cases
+of the old no-history-read assertion: 7873 passed, 5 failed, 2 skipped. The new
+contract requires one early owner capacity read. Its correction asserts exactly
+that read, its owner/absent report ID and off-event-loop thread, preserving the
+no-publication boundary; the full runtime unit module passed 18 tests. Finite
+capacity error/warning wire assertions also reject fabricated refund messaging.
+Final exact CI evidence belongs to PROJECT_HANDOFF.
 
 Task PG containers/volumes were label-verified and removed. The local Vite
 process/tab and two temporary smoke source files were removed; synthetic evidence
@@ -185,7 +194,8 @@ a universal prerequisite; existing v0.9 tag/Release stays untouched.
 ## Material manifest
 
 The initial material contains 37 files; the CI assertion correction adds the
-existing backend DTO test, for this 38-file combined material manifest. Later
+existing backend DTO and direct-runtime tests, for this 39-file combined material
+manifest. Later
 compact status correction is limited to PROJECT_HANDOFF.md and
 docs/history/milestone_history.md.
 
@@ -205,6 +215,7 @@ docs/history/milestone_history.md.
 - `backend/tests/integration/test_bff_report_capacity_api.py`
 - `backend/tests/integration/test_bff_report_history_api.py`
 - `backend/tests/unit/test_account_export.py`
+- `backend/tests/unit/test_bff_direct_research_runtime.py`
 - `backend/tests/unit/test_bff_report_history_models.py`
 - `backend/tests/unit/test_report_capacity_guard.py`
 - `backend/tools/verification/report_capacity_postgresql.py`

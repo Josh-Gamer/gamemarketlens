@@ -655,7 +655,10 @@ def test_real_services_core_projection_and_preparation(family: DirectFamily) -> 
             assert all(thread != get_ident() for thread in model.threads)
             assert result.result.run_metadata.provider_call_count == 2
             assert result.result.rendered_markdown
-            assert not memory.report_calls
+            assert len(memory.report_calls) == 1
+            name, owner, report_id, thread = memory.report_calls[0]
+            assert (name, owner, report_id) == ("report_list", UUID(int=9876), None)
+            assert thread != get_ident()
         finally:
             await runtime.aclose()
             await history.aclose()
