@@ -42,7 +42,16 @@ fresh secure input and authority/resource/closed prechecks, not a new phase.
 Starting authority d49f80d/tree fbe0c93/sole parent8368612 was independently matched
 through native fetch/FETCH_HEAD/main/origin/direct/GitHub, clean0/0. The five-file
 documentation manifest preserves runtime, migration, tests and old custody.
-Delivery/CI are recorded in the compact correction after actual read-back.
+Docs material `db5cf83d4b3af44cc01b9168ffda3295c60ca2f0`, tree
+`9554d69394f18bb1a53accbecbcaf0e5f17f73f1`, sole parent startingd49f80d,
+was delivered local feature → fast-forward main → main-only push. Native fresh
+fetch/FETCH_HEAD/main/origin/direct and GitHub matched, clean0/0; no external
+MOVED MAIN. CI35436977719/job105881201354 succeeded on exactdb5cf83 with
+checkout/scope/final gate passed and product steps skipped, not passed. The
+compact correction remains two-file docs/status-only with no recursive self-SHA.
+Input process/pages and task scripts were closed/removed with no credentials or
+private receipt retained. Fresh10:17:35Z remains before every custody deadline;
+old disposition is unverified and deadlines unchanged.
 The later observation supersedes only the prior pending state: product
 CI35433157342/job105871199462 succeeded on8368612; docs
 CI35433304976/job105873734314 succeeded ond49f80d with product steps skipped.
