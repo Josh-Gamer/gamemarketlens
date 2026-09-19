@@ -37,9 +37,14 @@ OpenCritic remains Unverified, Gamalytic No-go for this scope under standard
 external-distribution terms. Actual schema/identity/owners, deterministic annex,
 limited implementation/tests and specific private-use/retention/entitlement conditions
 are recorded. Recommendation is not approved adoption or runtime/live acceptance.
-The four-document material awaits Git/docs CI completion in
-[handoff](../../PROJECT_HANDOFF.md). Seven families, public Minimum/Preferred,
-R1–R8 and custody remain; no business API/product test/production operation ran.
+Four-document material `786c3ef32ee57f27bf9075801923b2a0d6aee0f2` was fast-forwarded
+and pushed main-only. Exact docs CI 35421497924 / job 105839933894 succeeded with
+`docs/none/false`; product gates skipped, not passed. Native/direct/GitHub authority
+agreed, 0/0, no external MOVED MAIN. [Handoff](../../PROJECT_HANDOFF.md) owns the
+compact delivery evidence; this two-file correction changes no research contract.
+Seven families, public Minimum/Preferred, R1–R8 and custody remain; no business
+API/product test/production operation ran. All deadlines were future at the fresh
+2026-09-19T04:31:42Z check; disposition was not verified or changed.
 
 ## Phase 6G — R4: Five-Report Capacity Hard Guard, Explicit User Deletion UX, and Bounded Offline/PostgreSQL Acceptance
 

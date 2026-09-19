@@ -41,8 +41,35 @@ origin/main/direct remote and GitHub agreed, 0/0 and clean. The assigned existin
 main checkout owns local docs branch `codex/phase-6g-r4-new-information-source-selection`;
 other registered worktrees were not edited. Manifest is exactly the linked new
 document, `docs/v1_source_support_matrix.md`, this handoff and the milestone ledger.
-Material delivery and exact docs CI remain to complete; no external MOVED MAIN
-was observed at the pre-edit authority check.
+Material `786c3ef32ee57f27bf9075801923b2a0d6aee0f2`, tree
+`c8b234a258c295124412cf65184dd9ebcda858e1`, sole parent the starting authority,
+was committed on the local docs branch, fast-forwarded into main and pushed
+main-only. Native post-push fetch/FETCH_HEAD/main/origin/direct and GitHub agreed,
+0/0 and clean; no external MOVED MAIN occurred. This slice's own legal progression
+is not drift. Proportionate diff, UTF-8/LF, local-link, official-reference and
+scope/plan-versus-runtime checks passed. No product tests were run.
+
+[Exact docs CI 35421497924](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35421497924),
+job `105839933894`, succeeded on that material. Actual log classification was
+`docs / frontend none / extension false`; checkout, scope and the required-step
+verification succeeded. Backend/static/CLI/frontend/extension install, test and
+build steps were **skipped, not passed**. Archived product material remains
+`25eebb32143451e7cacec558f9a6719cdefed88b`; its product CI 35411717467 and starting
+status docs CI 35413364599 were read back, not rerun. Render filters exclude the
+four doc paths. No private deployment console or actual current deployment was
+read; the earlier closed deployment remains archived evidence, not new observation.
+No manual deploy/restart/wake or workflow_dispatch occurred.
+
+Initial sandbox Git metadata/credential-helper execution failures were excluded;
+the supported widened native-Git path succeeded without proxy/transport/config
+changes. A Windows command-length failure occurred before process creation and
+made no file write; bounded direct writes succeeded. This compact two-file status
+correction records completed material delivery; its own exact SHA/CI is resolved
+at final read-back rather than recursively written into itself.
+
+Fresh delivery UTC `2026-09-19T04:31:42Z` still precedes every custody deadline.
+Disposition remains unverified and objects untouched; final fresh UTC is reported
+at task closure, with no retention extension or automatic cleanup.
 
 Fresh start UTC `2026-09-19T04:09:38Z` precedes all unchanged custody deadlines;
 earliest `2026-09-22T00:13:59.317150Z`, Reviews roots/necessary receipts through
