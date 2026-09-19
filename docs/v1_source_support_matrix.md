@@ -7,7 +7,7 @@ personal-use No-go is withdrawn. Technical/account gaps are separate.
 
 | New independent family | Code / offline | Synthetic PostgreSQL | Production migration | Live / public |
 | --- | --- | --- | --- | --- |
-| `igdb_itad_price_snapshot` | Protected selected-game action, exact IGDB→Steam→ITAD binding, deterministic price annex; component/unit verified | PG18.6 root/child/save/reopen/original owner export; old-schema closed compatibility; narrow r4it0016 checks verified | [Production-operations attempt](phase_6g_r4_itad_production_migration.md): NOT_STARTED: credentials received under revised input authorization; first audit connection failed, cause unestablished. No admitted DB connection/copy/upgrade/commit; no automatic retry. Accepted8368612 deployed closed; this does not verify the current DB revision | NOT RUN / not approved; two fixture offers do not establish real cross-store value |
+| `igdb_itad_price_snapshot` | Protected selected-game action, exact IGDB→Steam→ITAD binding, deterministic price annex; component/unit verified | PG18.6 root/child/save/reopen/original owner export; old-schema closed compatibility; narrow r4it0016 checks verified | [Production operations](phase_6g_r4_itad_production_migration.md): **COMMITTED_VERIFIED**, r4it0016; one upgrade/commit, finite data/ACL preservation, actual application-principal admission and new 8368612 closed boot verified. One current-data recovery branch retained without compute under its finite deadline; sole root GET timed out | NOT RUN / not approved; two fixture offers do not establish real cross-store value |
 
 [ITAD implementation record](phase_6g_r4_itad_price_snapshot.md) owns precise
 limits and evidence. It adds no filesystem/CLI path, live entitlement or source
@@ -204,7 +204,7 @@ is inferred from code or synthetic evidence.
 | Candidate | Intended dimension | Current personal permission / technical and use status |
 | --- | --- | --- |
 | OpenCritic | Professional critic aggregates | User-confirmed personal permission; read schema/technical details remain unverified; implementation/live/public NOT RUN |
-| IsThereAnyDeal | Regional two-shop price/discount snapshot | User-confirmed personal permission; independent protected code/offline/task-PG accepted; current credentials/quota/fees unverified; production migration/live/public NOT RUN |
+| IsThereAnyDeal | Regional two-shop price/discount snapshot | User-confirmed personal permission; independent protected code/offline/task-PG accepted; production r4it0016/data preservation/closed admission verified; actual supplier key/quota/fees unverified; live/public NOT RUN |
 | Gamalytic | Third-party commercial-performance/engagement estimates | User-confirmed personal permission; prior blanket personal No-go withdrawn; fields/tier/estimate interpretation remain future work; implementation/live/public NOT RUN |
 
 G15/G17AH retain at least one independently accepted new dimension for full public

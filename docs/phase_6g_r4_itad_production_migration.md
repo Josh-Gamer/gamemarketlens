@@ -1,6 +1,211 @@
 # Phase 6G — R4: ITAD Production Constraint Migration, Existing-Data Preservation and Closed Application Re-admission
 
-## Resumed outcome — 2026-09-19 16:51 UTC
+## Verified outcome — 2026-09-19 17:42 UTC
+
+**COMMITTED_VERIFIED. Same-material new startup is closed. ITAD live NOT RUN.**
+The author explicitly requested diagnosis and correction after the connection
+stop. The approved r4ad0015 → r4it0016 transition is now complete; this adds
+production structure, bounded data preservation and actual-principal admission,
+not acceptance of real ITAD information or public Minimum closure.
+
+### Fresh authority and connection correction
+
+Starting main `26a4852bdf1c8b92602b858a3e05e4d61932e43e`, tree
+`c3d463501ee8580f5c2b6134d7012d102c5ed546`, sole parent
+`efa5de50c3d93df5f4dddae7868b5cc194592e6b`, title
+`docs: record R4 connection-stop delivery and docs CI`.
+Native fetch/FETCH_HEAD/main/origin/direct and GitHub agreed, clean 0/0.
+Assigned/main worktree remained the primary checkout; other worktrees and their
+occupied branches were untouched, with no ongoing Git operation. Before recovery
+creation, migration and documentation, MOVED MAIN remained clear. The progression
+from the original d49f80d consists of this slice's own documented checkpoints.
+
+A fresh reproduction at17:09:49.984055Z exposed the previously suppressed error:
+libpq could not open the root CA file at the worktree's non-ASCII path, although
+Python could read it. Changing only this task's CA path to an ASCII temporary
+copy with identical bytes/SHA-256 restored the audit connection at17:11:41.122822Z.
+The identical bundle SHA-256 was
+`9cc2a774b5198dcff14d9be1e66091f538975d867ce029a96bce15a55dfd730f`.
+This is evidence for the reproduced path-loading failure; the original16:50 raw
+exception was not retained and is not retroactively reconstructed. No certificate
+content, trust store, TLS verification, password, grant, Windows/Git/proxy/DNS or
+Environment setting changed. verify-full, installed CA, required channel binding,
+no pooling and no automatic retry remained. PostgreSQL returned18.6 (6569466).
+
+Two task-only preflight corrections preceded all production writes. Audit lacks
+EXECUTE on research_cost_revision; its check now reads the version table directly
+and compares the shipped fixed catalog fingerprint, without granting EXECUTE.
+The report set also contains the older user-deleted child report-5e0ac2c0bf74,
+already documented in [real recovery acceptance](r4_real_report_recovery.md).
+It was included in preservation, not removed or treated as unexplained new data.
+Neither correction was a migration attempt or verified migration rollback.
+
+### Pre-write admission and one recovery branch
+
+The exact Neon project spring-water-72485860, production br-square-heart-armkku0s,
+endpoint ep-restless-night-arv3aoeu and database gmi_portfolio were reverified.
+The direct host came from that endpoint's masked, pooling-off connection entry.
+Free showed4/10 branches,5.22/100 CU-hours,0.03/0.5GB storage and0.08/5GB transfer;
+metrics may lag one hour. No purchase or upgrade occurred. Render Free still ran
+accepted8368612 at dep-dan54d0jo6nc739762h0 with no observed queued/in-progress
+deployment. Its latest pre-write startup was09:15:21.544070Z, closed/null/null.
+
+Preflight completed17:23:21.450110Z. The version table had exactly r4ad0015;
+both old CHECKs were validated and matched the source-defined fingerprint.
+The complete applicable cost/disablement catalogs matched their fixed source
+expectations. All12 application tables had expected schema ownership, RLS and
+FORCE RLS. Existing audit SELECT visibility was complete and row_security_active
+was false; its existing BYPASSRLS and membership were observed, never enabled by
+this task. The actual migration login was nonsuperuser with no create-role,
+create-database, replication or bypass privilege, and only the expected
+non-inherited SET membership in gmi_schema_owner. It owned the version table.
+No privileged audit connection substituted for migration or application logins.
+
+Exactly one current-data-and-schema branch was created from production:
+
+| Recovery fact | Observed value |
+| --- | --- |
+| Name | r4itad-pre-migration-20260919t1725z |
+| Branch | br-odd-union-arko08d4 |
+| Parent | br-square-heart-armkku0s |
+| Console creation time | 2026-09-19T17:30:03Z, displayed second precision |
+| Creation receipt | Branch created successfully; forked in1.76 seconds |
+| Automatically attached endpoint | ep-withered-hat-ar0vii28, verified on this new branch and deleted once |
+| Final compute state | No compute; Add a compute shown |
+| Manual custody deadline | **2026-09-22T16:29:28.551199Z** |
+
+The console offered a parent-LSN copy control, but no LSN value was collected;
+no LSN or microsecond precision is invented. No connection or restore drill ran
+against this copy. Production and older endpoints/copies were not changed.
+Automatic approval review initially rejected selecting Auto-delete=Never as a
+retention-setting action. The author then explicitly approved that exact form
+selection; it succeeded before the sole Create action. No automatic TTL/reminder
+was established, and Never does not extend the manual deadline or promise future
+automatic deletion. This is neither off-site/WORM nor enterprise recovery acceptance.
+
+### One transaction and independent committed evidence
+
+The unchanged delivered env.py and r4it0016 migration used
+config.attributes["connection"] and one caller-owned outer transaction.
+The exact target was r4it0016, never head/stamp or copied ALTER SQL. Fixed local
+search_path resolved the existing public version table; its unique predecessor
+and old fingerprint were rechecked and its row locked before upgrade. The
+migration's SET LOCAL ROLE and ACCESS EXCLUSIVE lock remained transaction-local.
+
+Budgets: connect5s, lock2s, statement30s, idle-in-transaction60s, total write120s
+(the latter also enforced by PostgreSQL18 transaction_timeout). Six focused
+synthetic checks passed for exact target, one outer transaction/commit, pre-upgrade
+and pre-commit failures, commit-response loss and rejection of a second attempt;
+Alembic's external-transaction context left the caller transaction active without
+an implicit commit. No full13-gate PG/product/Auth0/capacity suite was rerun.
+
+| Execution result | Actual |
+| --- | --- |
+| Write start | 2026-09-19T17:34:07.693045Z |
+| Upgrade / commit attempts | **1 / 1** |
+| Commit acknowledgement | 2026-09-19T17:34:24.340494Z |
+| Write transaction elapsed | **16.637 seconds** |
+| Migration rollback / retry / downgrade / restore | **0 / 0 / 0 / 0** |
+| Independent committed acceptance | 2026-09-19T17:36:15.986312Z; **COMMITTED_VERIFIED** |
+| Final closed/data recheck | 2026-09-19T17:42:09.049129Z; equal |
+
+New read-only connections confirmed exactly one r4it0016 row, both complete
+validated CHECK definitions and old-seven-plus-exact-ITAD combinations. The fixed
+old/new CHECK fingerprints remain the two source constants recorded below.
+Full cost fingerprint remained
+`9ceca0d41d3f71befea4a4d3ac55244d751cee14761c2cfe2beab7355a0c447d`;
+full disablement fingerprint remained
+`ae2a025f808546bfdf88a4c0151e9288177300688b1d89886a9849b435076bc8`.
+Other table/column/constraint/index/policy/function/role/membership/schema/version-
+table ownership and ACL projections were equal; the aggregate structural digest,
+excluding only the two authorized CHECK definitions, stayed
+`f0cedb63072cb67a916e7154da0bcf94da664ec3934839c746bb1579aaf14ae6`.
+All six actual logins retained equal effective table/column/function privileges.
+Authenticated, pre_auth and auth independently passed the shipped read-only
+application admission before and after, recognizing r4it0016 afterward.
+Operator/audit performed applicable catalog checks only; no disable/export probe.
+
+### Preserved data and hosted closed re-admission
+
+All12 finite stable-field count/hash projections matched before, independently
+after commit and after startup. Hashes were computed inside PostgreSQL; report
+bodies, original bytes, identity values, token/hash/PKCE/key material were not
+output or saved. Actual artifact bytes were hashed in the database and checked
+against stored lengths/hashes. Secret fields were excluded from projections.
+
+| Preserved scope | Count / result |
+| --- | --- |
+| Reports / active / user-deleted tombstones | 8 / **5** /3, including the separately documented older child |
+| Original artifacts | 10, total564057 bytes, length/hash mismatches0 |
+| Users / identity bindings / sessions | 2 /2 /15 |
+| Cost control / owners / operations | 1 /1 /21 |
+| OIDC attempts / security audit / disablement records | 31 /200 /1 |
+| Authentication control | 1 |
+| ITAD report rows | **0** |
+
+The five named active reports and two recently named deleted reports exactly
+matched; the third tombstone has the historical explanation above. Global was
+enabled=false, A eligible=false and active, B disabled. Global/A spent each
+**29045550 usd_nano**, limit each**2150006630**, max_active each1, held/active each0;
+active operations0 and unknown/dispatched0. The two scopes are not summed or reset.
+Stable projections include report lifecycle/lineage and all finite cost states.
+Identity last_seen and session last_seen/idle expiry were excluded from stable
+hashes; their separate counts/min/max also matched. This does not claim every
+excluded dynamic or secret field equal at every moment or freeze ordinary traffic.
+
+Only after COMMITTED_VERIFIED, one Restart service was issued. Events recorded
+Service restarted by you at17:37 UTC, displayed minute precision. A Live tail
+selection was rejected by automatic approval review as a monitoring stream; it
+never started. A finite Last hour startup query was used instead. With no new
+startup initially present, the sole approved cookieless root GET started at
+17:39:31.012184Z and returned TimeoutError at17:40:01.334395Z. The async request
+budget was30s; measured30.322s includes TLS-context preparation/cleanup. No HTTP
+status/200, response body, redirect follow or second request is claimed.
+
+The subsequent static log showed new boot125df49f9ca54409b85ee80f4d1ea151,
+instance k5h8j, sequence1 at**2026-09-19T17:40:39.684216Z**: **closed**, policy and
+ends_at null, SDK2.54.0, followed by Application startup complete. It differs from
+the pre-write boot. Final service read-back retained exact accepted material
+83686126752a573907865f5138fef27068813e49 and dep-dan54d0jo6nc739762h0; no new deployment
+ID is invented. No Deploy latest/specific/cache-clear or configuration/key/mode
+change occurred. Logs do not contain a schema field: independent DB evidence,
+new startup and the timed-out HTTP observation remain distinct. No long-term
+availability or ITAD live acceptance is inferred.
+
+The credential process exited17:42:54.436264Z. This task's three temporary scripts
+and identical public CA path copy were removed; no credential file or private
+receipt was retained. Conversation/tool-call retention remains as explicitly
+accepted, without an erasure promise. All old objects and deadlines below remain
+unchanged; their disposition is not established by this migration. The new copy
+has its own same-or-earlier deadline and must be handled by the author by then.
+The only next candidate is separately bounded personal ITAD live acceptance once
+the seven concrete execution inputs below are settled. No ITAD live, report deletion,
+children, third-game or R5 work was performed. All three task-owned console tabs
+were closed after evidence collection; unrelated browser state was preserved.
+
+### Documentation manifest and chronological CI correction
+
+The seven-file material manifest is this operations record, PROJECT_HANDOFF.md,
+docs/history/milestone_history.md, docs/v1_source_support_matrix.md,
+docs/phase_6g_r4_itad_price_snapshot.md, README.md and docs/architecture.md.
+README received only the newly contradicted production-status correction; the
+architecture paragraph was separately approved by the author. No runtime code,
+migration, test, dependency, workflow or Environment file changed. AGENTS.md,
+docs/sample_report.md, docs/project-positioning.md and docs/demo_walkthrough.md
+were reviewed unchanged: operating rules, sample content, product scope and user
+workflow did not change in this production-operations slice.
+
+The preceding status head 26a4852bdf1c8b92602b858a3e05e4d61932e43e has successful
+[docs CI 35456661266](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35456661266),
+job 105933048606; its 19 product steps were skipped, not passed. The older product
+CI 35433157342 / job 105871199462 at 8368612 and docs CI 35433304976 /
+job 105873734314 at d49f80d remain separately recorded below. The original 08:55
+pending observation remains valid for its time; later deployment/closed evidence
+and this successful migration are subsequent observations, not retroactive claims.
+Git delivery and this material's exact automatic docs CI are recorded in the
+handoff and milestone ledger after the push actually occurs.
+
+## Earlier resumed outcome — 2026-09-19 16:51 UTC
 
 **NOT_STARTED: the first audit connection could not be established.**
 The author subsequently chose conversation-based credential input and explicitly

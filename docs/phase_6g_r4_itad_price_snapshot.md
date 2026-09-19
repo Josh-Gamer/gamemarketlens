@@ -2,17 +2,22 @@
 
 ## Later production-operations status — 2026-09-19 UTC
 
-The separately approved [constraint-migration operations attempt](phase_6g_r4_itad_production_migration.md)
-remains **NOT_STARTED**. The initial missing-input checkpoint is preserved; on
-resumption the author supplied credentials under revised input authorization,
-but the first audit connection failed with an unclassified OperationalError.
-No admitted connection, recovery copy, upgrade/commit or restart resulted;
-no automatic retry, data-preservation or principal-admission pass is claimed.
-Later read-back confirmed product
-CI35433157342 and status CI35433304976 success and accepted8368612 deployment with
-09:15:21.544070Z closed/null/null startup. These later facts do not rewrite the
-original implementation checkpoint, prove a database revision or accept ITAD live.
-The unique next candidate is resumption of that same approved migration scope.
+The separately approved [production constraint migration](phase_6g_r4_itad_production_migration.md)
+is **COMMITTED_VERIFIED**: r4ad0015 → r4it0016, one upgrade/one commit,
+independent catalog/data/actual-principal admission and a new same-material closed
+startup at 2026-09-19T17:40:39.684216Z. Five active reports, their original bytes,
+lineage, existing tombstones, users and finite ledger state were preserved.
+The initial input and connection-stop checkpoints remain chronological evidence;
+the authorized diagnostic corrected a task-only CA path issue without weakening TLS.
+The sole new recovery branch and its unchanged finite custody deadline are in the
+operations record. One root GET timed out; no successful HTTP observation is claimed.
+
+Later read-back confirmed product CI35433157342 at 8368612 and docs CI35433304976
+at d49f80d succeeded; docs product steps were skipped. The previously observed
+09:15 closed boot was pre-migration; the new 17:40 boot supplies post-migration
+re-admission evidence. These later facts do not rewrite the original 08:55 pending
+checkpoint or accept ITAD live/public use. The unique next candidate is separately
+bounded personal ITAD live acceptance with new explicit execution inputs.
 
 ## Implementation decision and scope — 2026-09-19 UTC
 

@@ -140,8 +140,9 @@ evidence, then reopen, download, delete or regenerate the exact saved scope.
   admission while preserving reports and financial state. Explicit read-only
   inspection handles commit uncertainty. It has no Web administration entry and
   does not delete data, end Auth0 SSO or erase downloads. Production now uses
-  `r4ad0015`; the bounded [migration and data-preservation record](docs/phase_6g_r4_production_migration.md)
-  separates database acceptance from hosted startup evidence. A separately approved
+  `r4it0016`; the bounded [ITAD constraint migration and preservation record](docs/phase_6g_r4_itad_production_migration.md)
+  verifies the new CHECKs, existing data and actual database logins, plus a new
+  same-material closed startup. Real ITAD acceptance remains separate. A separately approved
   [real single-account acceptance](docs/phase_6g_r4_live_account_disablement.md)
   disabled original test B once, verified session and re-login rejection, preserved
   A/report/cost data and restored A's working context. B remains disabled; further
@@ -150,8 +151,9 @@ evidence, then reopen, download, delete or regenerate the exact saved scope.
 - **Remaining public/commercial work:** R5 public signup/verification/recovery,
   necessary mail/abuse/support remains before public v1.0. Full lifecycle/operator
   automation, advanced recovery/HA and commercial gates require separate scope.
-  ITAD has protected synthetic implementation; production migration/live remains
-  open. OpenCritic/Gamalytic implementation remains future work with personal
+  ITAD has protected synthetic implementation and verified production schema,
+  data preservation and closed admission; personal live remains open.
+  OpenCritic/Gamalytic implementation remains future work with personal
   permission user-confirmed for all three. ProjectPG is not scheduled;
   repository visibility is separate.
 

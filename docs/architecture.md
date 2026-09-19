@@ -16,8 +16,10 @@ New r4it0016 only extends two exact report CHECKs. New code with old r4ad0015
 and ITAD closed preserves auth/old history; no key/client/migration is required.
 Exact catalog profiles and new readers retain the original grants/RLS.
 Synthetic PG verified upgrade/old bytes/export and rollback refusal with active
-or tombstone ITAD rows. Production migration/live and old-binary/new-schema
-compatibility are not accepted. Historical counts below retain checkpoint scope.
+or tombstone ITAD rows. Production r4it0016 migration/data preservation is
+independently verified; see the [operations record](phase_6g_r4_itad_production_migration.md).
+ITAD live and old-binary/new-schema compatibility remain unaccepted.
+Historical counts below retain checkpoint scope.
 
 ## Earlier architecture and continuing owners
 

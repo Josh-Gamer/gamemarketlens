@@ -10,7 +10,63 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote and use repository files at that exact
 pushed SHA as the source of truth.
 
-## Phase 6G — R4: ITAD Production Constraint Migration, Existing-Data Preservation and Closed Application Re-admission — resumed connection attempt
+## Phase 6G — R4: ITAD Production Constraint Migration — committed and closed
+
+2026-09-19 17:42 UTC. [Verified production operations](docs/phase_6g_r4_itad_production_migration.md):
+**COMMITTED_VERIFIED** for r4ad0015 → r4it0016, with preserved finite data and a new
+same-material closed startup. One upgrade/one commit, acknowledged17:34:24.340494Z,
+16.637s transaction; independent DB/principal acceptance17:36:15.986312Z and final
+post-startup preservation17:42:09.049129Z. No migration retry/rollback/downgrade.
+
+The reproduced connection failure was libpq's inability to load the existing CA
+at the non-ASCII worktree path. An identical public CA bundle at a temporary ASCII
+path restored verify-full/channel-binding connectivity; no TLS/security/permission
+or system configuration changed. Audit metadata checks were adapted to its lawful
+SELECT permission without granting EXECUTE. Six local synthetic ownership/failure
+checks passed; the full product/13-gate PG/Auth0/capacity suites were not rerun.
+
+Fresh baseline26a4852bdf1c8b92602b858a3e05e4d61932e43e/treec3d463501ee8580f5c2b6134d7012d102c5ed546,
+sole parentefa5de50c3d93df5f4dddae7868b5cc194592e6b. Native/direct/GitHub agreed,
+clean0/0; no external MOVED MAIN before recovery, migration or documentation.
+The existing local docs branch was fast-forwarded to that baseline.
+
+Recovery **br-odd-union-arko08d4**, name r4itad-pre-migration-20260919t1725z,
+parent br-square-heart-armkku0s, created17:30:03Z at displayed second precision.
+Current data+schema; automatic new endpoint ep-withered-hat-ar0vii28 was deleted
+once, leaving **no compute**. No copy connection/restore drill. Manual custody ends
+**2026-09-22T16:29:28.551199Z**. Auto-review's initial Never-selection rejection was
+resolved only after the author's explicit approval of that creation-form choice;
+no automatic TTL/reminder or extension of the manual deadline was introduced.
+
+Old/new complete CHECK fingerprints matched source constants; both new checks
+are validated. Full cost/disablement catalogs and other selected structure/ACL/
+RLS/FORCE RLS/membership/effective privileges were equal. The actual migration
+login remained restricted, and all three actual application logins passed the
+shipped read-only admission before/after. All12 finite stable data summaries
+matched. Reports:5 active and3 user-deleted tombstones; the third, older
+report-5e0ac2c0bf74, is explained by the existing recovery record. Artifacts10,
+564057 total bytes, mismatch0. Global disabled/A ineligible/A active/B disabled;
+global/A spent each29045550, cap each2150006630, max_active1, held/active/unknown0.
+ITAD rows0. No report, identity, ledger or business operation was written.
+
+One Render Restart service event at17:37 UTC retained accepted product
+83686126752a573907865f5138fef27068813e49 and dep-dan54d0jo6nc739762h0.
+New boot125df49f9ca54409b85ee80f4d1ea151 / instance k5h8j at17:40:39.684216Z
+was closed/null/null, SDK2.54.0, followed by Application startup complete.
+The sole cookieless root GET timed out at its30s async budget; measured30.322s
+included context preparation/cleanup. No HTTP200 or retry. Live tail was rejected
+by auto-review and not started; finite static startup queries provided the evidence.
+
+Credential process exited17:42:54.436264Z; task scripts/public CA copy were removed.
+No credential file/private receipt was retained; agreed conversation/tool-call
+retention is not erased. Old reports/copies/downloads and deadlines remain untouched;
+disposition is unverified. New-copy custody is a separate author responsibility.
+ITAD live NOT RUN. Its seven execution inputs remain listed in the operations record;
+that separately bounded personal live is the only next candidate, not automatic work.
+No children, third game, deletion or R5 continuation. Main-only docs delivery and
+exact CI read-back follow in the compact status correction after actual push.
+
+## Phase 6G — R4: ITAD Production Constraint Migration — earlier resumed connection attempt
 
 2026-09-19 16:51 UTC. [Updated operations record](docs/phase_6g_r4_itad_production_migration.md):
 **NOT_STARTED**. The author changed the input restriction and supplied six actual

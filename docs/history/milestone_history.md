@@ -29,7 +29,46 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this ledger only for historical milestones and original planning context.
 
-## Phase 6G — R4: ITAD Production Constraint Migration — resumed connection checkpoint
+## Phase 6G — R4: ITAD Production Constraint Migration — verified production acceptance
+
+2026-09-19 17:42 UTC. [Operations evidence](../phase_6g_r4_itad_production_migration.md):
+**COMMITTED_VERIFIED**, r4ad0015 → r4it0016, one exact upgrade and one acknowledged
+commit at 17:34:24.340494Z (16.637s). Independent committed catalog/data/actual-login
+acceptance completed 17:36:15.986312Z; final preservation read completed 17:42:09.049129Z.
+Two validated source-exact CHECKs changed; full cost/disablement and other selected
+schema/ACL/RLS/membership/effective privileges stayed equal. All 12 stable data
+summaries matched, with five active reports, three historical deletion tombstones,
+10 original artifacts and zero ITAD rows. Global/A disabled/ineligible, A active,
+B disabled, held/active/unknown zero; ledger preserved. The older third tombstone
+is already explained by the real recovery record, not a new deletion.
+
+The user-authorized diagnostic reproduced a non-ASCII CA path loading failure.
+An identical CA bundle at a task-only ASCII path restored verify-full connectivity;
+no runtime code, TLS policy, credential, grant, system or Environment change.
+Six focused synthetic transaction/failure checks passed; full product/13-gate PG/
+Auth0/capacity acceptance was intentionally not rerun. Prior failed preflight
+assumptions were corrected without production writes or weakening permission checks.
+
+Unique recovery branch br-odd-union-arko08d4, parent br-square-heart-armkku0s,
+created 17:30:03Z with current data+schema, retained without compute after deleting
+only its automatic ep-withered-hat-ar0vii28. Manual deadline remains
+2026-09-22T16:29:28.551199Z; no restore drill, new TTL/reminder or deadline extension.
+Auto-review's Never-selection rejection was resolved by explicit author approval.
+
+One same-material Render restart at 17:37 UTC retained 8368612 and deployment
+dep-dan54d0jo6nc739762h0. New boot 125df49f9ca54409b85ee80f4d1ea151 / k5h8j at
+17:40:39.684216Z was closed/null/null with startup complete. One cookieless root
+GET timed out (30s async budget; 30.322s including preparation/cleanup), no retry
+or HTTP success claim. Live tail was policy-rejected; static startup queries
+provided evidence. No schema field is claimed in logs. ITAD live NOT RUN.
+
+Fresh main 26a4852/tree c3d4635/sole parent efa5de5 matched native/direct/GitHub;
+no external MOVED MAIN before recovery, migration or docs. Existing local docs
+branch was fast-forwarded to that baseline. Credential process exited 17:42:54.436264Z;
+owned scripts and public CA copy were removed. Old custody objects/deadlines and
+remaining R4–R8 obligations persist. Git delivery/CI follows only after actual push.
+
+## Phase 6G — R4: ITAD Production Constraint Migration — earlier resumed connection checkpoint
 
 2026-09-19 16:51 UTC. [Operations record](../phase_6g_r4_itad_production_migration.md)
 remains **NOT_STARTED** after one unsuccessful audit connection attempt.
