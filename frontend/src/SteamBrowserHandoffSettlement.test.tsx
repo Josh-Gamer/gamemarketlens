@@ -38,6 +38,8 @@ async function waitingFor(family: "feedback" | "store") {
   };
   const fetcher = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
     if (String(input) === "/api/v1/session") return Promise.resolve(json(active));
+    if (String(input) === "/api/v1/reports") return Promise.resolve(json({ reports: [], retention: {
+      policy: "per_user_five_explicit_delete", retention_limit: 5, secure_erase_guaranteed: false } }));
     const body = JSON.parse(String(init?.body));
     if (body.handoff_stage === "begin") return Promise.resolve(json(paired));
     if (body.handoff_stage === "submit") return response.promise;
@@ -161,7 +163,8 @@ describe.each(["feedback", "store"] as const)("G18F.2 %s settlement through the 
     }
     expect(flow.settled).toHaveBeenCalledTimes(1);
     expect(screen.getByText("Report generated and saved to your history")).toBeVisible();
-    expect(flow.fetcher).toHaveBeenCalledTimes(5);
+    expect(flow.fetcher).toHaveBeenCalledTimes(7);
+    expect(flow.fetcher.mock.calls.filter(([input]) => String(input) === "/api/v1/reports")).toHaveLength(2);
   });
   it.each(["rotated c1", "new account", "pagehide"] as const)("rejects the original response and queued expiry after %s", async (change) => {
     const flow = await waiting(), fresh = deferred<Response>();

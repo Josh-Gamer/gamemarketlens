@@ -27,7 +27,10 @@ describe("ordinary Store and feedback actions", () => {
     expect(omitted).toBe("not_configured");
     const endpoint = "/api/v1/research-reports/igdb-steam-store-" + (family === "feedback" ? "player-feedback" : "profile");
     const fetcher = vi.fn((input: RequestInfo | URL) => Promise.resolve(String(input) === "/api/v1/session"
-      ? json(active) : json({ result, history_capture: { status: "saved", report_id: result.run_metadata.report_id,
+      ? json(active) : String(input) === "/api/v1/reports"
+        ? json({ reports: [], retention: { policy: "per_user_five_explicit_delete",
+          retention_limit: 5, secure_erase_guaranteed: false } })
+        : json({ result, history_capture: { status: "saved", report_id: result.run_metadata.report_id,
         detail_path: "/api/v1/reports/" + result.run_metadata.report_id } })));
     vi.stubGlobal("fetch", fetcher);
     const account = new AccountSession(new BffTransport({ kind: "protected", origin: window.location.origin }));
@@ -37,10 +40,11 @@ describe("ordinary Store and feedback actions", () => {
       <AutomaticResearchReportWorkspace active surface="selected" selectedResearchObject={selectedIgdbResearchObject}
         selectedIgdbSteamResearchObject={selectedIgdbSteamResearchObject} onSteamReportResultChange={settled} />
     </AccountSessionBoundary>); });
-    expect(fetcher.mock.calls.map(([input]) => String(input))).toEqual(["/api/v1/session"]);
+    expect(fetcher.mock.calls.map(([input]) => String(input))).toEqual(["/api/v1/session", "/api/v1/reports"]);
     await act(async () => { fireEvent.click(screen.getByRole("button", {
       name: family === "store" ? "Generate Steam Store report" : "Generate report" })); });
-    expect(fetcher.mock.calls.map(([input]) => String(input))).toEqual(["/api/v1/session", endpoint]);
+    expect(fetcher.mock.calls.map(([input]) => String(input))).toEqual([
+      "/api/v1/session", "/api/v1/reports", endpoint, "/api/v1/reports"]);
     expect(settled).toHaveBeenCalledTimes(1);
     expect(settled.mock.calls[0][0].operation).toBe(result.operation);
     expect(screen.getByText("Report generated and saved to your history")).toBeVisible();

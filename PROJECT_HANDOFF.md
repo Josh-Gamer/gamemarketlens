@@ -14,7 +14,7 @@ pushed SHA as the source of truth.
 
 2026-09-19 UTC. Starting authority `a393a190906a03aa4c142d8281e1163246fff804`.
 The [capacity implementation record](docs/phase_6g_r4_report_capacity_guard.md)
-owns the exact combined 39-file material manifest, bounded evidence/failures, compatibility,
+owns the exact combined 41-file material manifest, bounded evidence/failures, compatibility,
 rollback limits and unchanged custody/route. Protected owners share five active
 root/child slots across seven families; early admission precedes cost/source/model,
 owner-locked publication never auto-evicts, and a late race keeps the generated

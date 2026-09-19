@@ -135,7 +135,15 @@ contract requires one early owner capacity read. Its correction asserts exactly
 that read, its owner/absent report ID and off-event-loop thread, preserving the
 no-publication boundary; the full runtime unit module passed 18 tests. Finite
 capacity error/warning wire assertions also reject fabricated refund messaging.
-Final exact CI evidence belongs to PROJECT_HANDOFF.
+Third CI 35410299256 on `bac142527a8c79a1d33decf3fbb1fbabd3115a09` passed
+full backend (7878 passed, 2 skipped), both mypy targets and all seven CLI paths.
+Frontend finished with 65 files/1082 tests passed and 2 files/36 tests failed:
+the old handoff/Store fixtures omitted the new capacity GET response and retained
+the old request counts. The correction supplies synthetic capacity and asserts
+its exact entry/post-save reads; all 36 tests passed locally with expiry,
+single-dispatch, cancellation and session assertions intact. Production code,
+timeouts and CI configuration are unchanged. Subsequent CI build/extension steps
+were skipped, not passed. PROJECT_HANDOFF records final exact CI evidence.
 
 Task PG containers/volumes were label-verified and removed. The local Vite
 process/tab and two temporary smoke source files were removed; synthetic evidence
@@ -193,10 +201,10 @@ a universal prerequisite; existing v0.9 tag/Release stays untouched.
 
 ## Material manifest
 
-The initial material contains 37 files; the CI assertion correction adds the
-existing backend DTO and direct-runtime tests, for this 39-file combined material
-manifest. Later
-compact status correction is limited to PROJECT_HANDOFF.md and
+The initial material contains 37 files; CI assertion/fixture corrections add the
+existing backend DTO/direct-runtime and frontend handoff/Store tests, for this
+41-file combined material manifest. Later compact status correction is limited
+to PROJECT_HANDOFF.md and
 docs/history/milestone_history.md.
 
 - `PROJECT_HANDOFF.md`
@@ -233,6 +241,8 @@ docs/history/milestone_history.md.
 - `frontend/src/RecentReportsWorkspace.tsx`
 - `frontend/src/ReportCapacity.test.tsx`
 - `frontend/src/SavedReportCapacity.tsx`
+- `frontend/src/SteamBrowserHandoffSettlement.test.tsx`
+- `frontend/src/SteamStoreReportAction.test.tsx`
 - `frontend/src/bffWire.test.ts`
 - `frontend/src/bffWire.ts`
 - `frontend/src/reportWorkflow.test.tsx`
