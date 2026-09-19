@@ -46,9 +46,18 @@ fields/tier/estimate interpretation remain future work, without requiring new
 personal applications. No supplier authorization audit/current-account fee/quota
 verification or public permission is claimed.
 
-[Handoff](../../PROJECT_HANDOFF.md) records authority, material/status/CI and
-deployment read-back. Implementation acceptance retains failures and NOT RUN
-gates. Seven previous families, R1–R8/seven workstreams/A–I, custody and
+Implementation material a5bf985 and bounded test/docs corrections d8f94d0 /
+8368612 were fast-forwarded and pushed main-only. CI35431096741 failed old-route
+fixture collection; CI35431599825 passed backend7937 (2 skips)/seven CLI but
+failed one stale seven-entry frontend map (1143 passed). The user then narrowed
+follow-up to repair/focused verification without actively repeating full CI.
+The exact eight-entry guard and lifecycle synchronization pass36 focused tests;
+local typecheck/protected build/loader and extension107/build also pass.
+Automatic push CI35433157342 is pending, not passed. Render read-back still has
+the previous25eebb3 Live deployment and its closed startup; new deployment is
+unverified. [Handoff](../../PROJECT_HANDOFF.md) holds exact trees/parents/receipts.
+This compact status correction preserves failures, exclusions and NOT RUN gates.
+Seven previous families, R1–R8/seven workstreams/A–I, custody and
 Minimum/Preferred goals remain; next candidate only separate production
 constraint migration and personal bounded live approval after review.
 

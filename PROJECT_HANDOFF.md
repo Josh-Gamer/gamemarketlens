@@ -36,8 +36,12 @@ Implementation material `a5bf985f9034e4e23d46f2bc3365c0a4e8e65f60`, tree
 was followed by bounded test/docs correction
 `d8f94d0086175f9c66714b75a4ac40e5f136cbe2`, tree
 `dcaa3ef6c4b251d32c56d74645e1f123840e86b3`, sole parent the implementation material.
-Both used local feature → fast-forward main → main-only push. Native fresh fetch/
-FETCH_HEAD/main/origin/direct and GitHub SHA/tree/parent/title agreed after each;
+Final test-only/docs correction `83686126752a573907865f5138fef27068813e49`, tree
+`e5ec04c2718ad9f96f6af8a5075dd1ebe5597e51`, sole parent `d8f94d0086175f9c66714b75a4ac40e5f136cbe2`,
+`test: correct R4 ITAD history acceptance expectations`, keeps production code
+unchanged. All three used local feature → fast-forward main → main-only push.
+Native fresh fetch/FETCH_HEAD/main/origin/direct and GitHub SHA/tree/parent/title
+agreed after each;
 clean0/0, no external MOVED MAIN. Own authorized progression is not drift.
 The final compact status correction does not recursively embed its own SHA.
 
@@ -54,8 +58,10 @@ invalid-combination cases. On2026-09-19 the user narrowed follow-up acceptance:
 fix this stale expectation without actively rerunning the complete CI. Retain
 the prior passing evidence; run focused guard/ITAD tests and separately fill
 previously skipped build/extension checks. Normal main-push automation remains
-unchanged; any new full CI/deployment is pending until independently observed,
-not represented as passed.
+unchanged. Automatic push CI35433157342 on8368612 was in progress at read-back;
+no manual dispatch/rerun occurred. It is not recorded as passed or used to replace
+the preserved failed runs. This compact docs correction also awaits its own
+normal automatic docs classification; excluded product steps are not passes.
 
 Manifest:90 files —45 production,34 tests/fixtures,one migration,10 documents.
 Backend transport/projection/evidence/export/service and finite
@@ -82,12 +88,20 @@ keyboard Evidence passed; no native Chrome/picker/Save As claim.
 Only synthetic keys/data/models used. No productionSQL/config/manual deploy/
 restart/wake, real account/report/source/model/private state or custody access.
 Normal main business checksPass deployment is an authorized production side
-effect; current deployment/closed startup must be independently read back or
-reported unverified. Archived service/deployment evidence is not current proof.
+effect. Fresh read-only Render UI at2026-09-19T08:53Z still showed service
+`srv-daj0dkm7bikc73aac6g0`, Live `dep-damue63tqb8s73a388s0`, source
+`25eebb32143451e7cacec558f9a6719cdefed88b`; its linked safe startup receipt was
+`2026-09-19T01:38:06.528471Z`, mode=closed, policy/end=null. This is current
+read-back of the previous deployment, not acceptance of the new material.
+New-material deployment/closed startup remains **UNVERIFIED/PENDING**. No service
+homepage/wake, manual deployment, settings/secrets or production schema inspection.
+No production migration/live enablement; production revision was not queried.
+Automatic approval rejected broad Chrome-tab inventory as unrelated metadata;
+direct task-owned service/repository URLs succeeded without that inventory.
 
-Start UTC2026-09-19T06:12:39Z preceded all original deadlines; fresh endUTC still
-required. Five active/two user-deleted report objects, downloads/backups/receipts
-untouched and not recounted. Earliest deadline2026-09-22T00:13:59.317150Z;
+Start UTC2026-09-19T06:12:39Z and closing custody check2026-09-19T08:53:08Z
+preceded all original deadlines. Five active/two user-deleted report objects,
+downloads/backups/receipts were untouched and not recounted. Earliest deadline2026-09-22T00:13:59.317150Z;
 remaining Sep22 and Reviews Sep25 deadlines in phase record remain unchanged.
 Disposition unverified; no retention extension or automatic cleanup.
 
