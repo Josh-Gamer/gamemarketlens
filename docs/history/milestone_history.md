@@ -29,6 +29,18 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this ledger only for historical milestones and original planning context.
 
+## Phase 6G — R4: First New Information Source Selection and Bounded Report Integration Contract
+
+2026-09-19 UTC. [One decision document](../phase_6g_r4_new_information_source_selection.md)
+recommends ITAD Conditional Go for a small regional price/discount snapshot;
+OpenCritic remains Unverified, Gamalytic No-go for this scope under standard
+external-distribution terms. Actual schema/identity/owners, deterministic annex,
+limited implementation/tests and specific private-use/retention/entitlement conditions
+are recorded. Recommendation is not approved adoption or runtime/live acceptance.
+The four-document material awaits Git/docs CI completion in
+[handoff](../../PROJECT_HANDOFF.md). Seven families, public Minimum/Preferred,
+R1–R8 and custody remain; no business API/product test/production operation ran.
+
 ## Phase 6G — R4: Five-Report Capacity Hard Guard, Explicit User Deletion UX, and Bounded Offline/PostgreSQL Acceptance
 
 2026-09-19 UTC. [Implementation and bounded acceptance](../phase_6g_r4_report_capacity_guard.md)

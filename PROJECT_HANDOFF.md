@@ -10,6 +10,49 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote and use repository files at that exact
 pushed SHA as the source of truth.
 
+## Phase 6G — R4: First New Information Source Selection and Bounded Report Integration Contract
+
+2026-09-19 UTC. [Single decision and implementation contract](docs/phase_6g_r4_new_information_source_selection.md)
+recommends **ITAD, Conditional Go**, for a regional two-shop price/discount snapshot.
+OpenCritic is Unverified after bounded official reads; Gamalytic is No-go for this
+scope under standard external-distribution terms. This recommendation is not
+approved provider adoption, runtime support or a newly accepted Minimum dimension.
+The seven-family matrix and G17AH sole 34-row/DA authority remain unchanged.
+
+Specific external conditions: ITAD's rendered personal-private-use exception differs
+from its linked TERMS file; clarify governing private/reviewer use plus owner saved
+numeric snapshots, JSON/Markdown export and backup/end-of-access treatment. The
+author must register/verify an app and confirm actual entitlement/charges before
+separate live approval. No contact, registration, key or business API access occurred.
+Unknown price is not USD0. Offline synthetic implementation does not require a key.
+
+Unique next candidate, subject to approval: bounded offline ITAD price-snapshot
+family, one country/Windows base game/Steam and GOG, three ITAD calls and two offers
+maximum per run; deterministic annex with no additional model call. Existing IGDB
+narrative/cost stages remain. Concrete owners and finite tests include narrow PG
+operation/outer-contract CHECK migration because a new family cannot fit today's
+allowlists, not a repeated capacity/database foundation proof. No implementation,
+production operation, source live, product test or manual deployment ran here.
+
+Starting authority `2c808828bc83436025c4c9e40225c56e2b988f73`, tree
+`ce9f14be6abb5522563bb176f1294fbf5651198f`, parent
+`25eebb32143451e7cacec558f9a6719cdefed88b`. Fresh native fetch/FETCH_HEAD/local main/
+origin/main/direct remote and GitHub agreed, 0/0 and clean. The assigned existing
+main checkout owns local docs branch `codex/phase-6g-r4-new-information-source-selection`;
+other registered worktrees were not edited. Manifest is exactly the linked new
+document, `docs/v1_source_support_matrix.md`, this handoff and the milestone ledger.
+Material delivery and exact docs CI remain to complete; no external MOVED MAIN
+was observed at the pre-edit authority check.
+
+Fresh start UTC `2026-09-19T04:09:38Z` precedes all unchanged custody deadlines;
+earliest `2026-09-22T00:13:59.317150Z`, Reviews roots/necessary receipts through
+`2026-09-25T16:00:00Z`. Disposition not verified; five active/two user-deleted reports,
+downloads/backups/private receipts were untouched and not recounted. Capacity is
+not custody disposal. Seven workstreams/R1–R8, public new-source Minimum, R5 necessary
+identity/mail and three-nondeveloper/four-game goal remain; DA/6a/6b/W8 not collectively
+closed. G17AG amended-byte final regression remains OMITTED BY USER — NOT PASSED.
+No PR/remote feature/tag/Release, automation, Project Sources upload or next slice.
+
 ## Phase 6G — R4: Five-Report Capacity Hard Guard, Explicit User Deletion UX, and Bounded Offline/PostgreSQL Acceptance
 
 2026-09-19 UTC. Starting authority `a393a190906a03aa4c142d8281e1163246fff804`.

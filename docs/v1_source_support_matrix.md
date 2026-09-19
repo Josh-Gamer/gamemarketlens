@@ -179,31 +179,33 @@ price update or new source limiter is added here.
 
 ## Independent new-source branch toward public v1.0
 
-These are intended dimensions and conditional candidates, not verified current
-API availability, licences, prices, quotas or fields:
+The separate [R4 decision and bounded integration contract](phase_6g_r4_new_information_source_selection.md)
+records the 2026-09-19 official-document screen. It recommends one candidate;
+this matrix remains the seven-family status entrance. No new supported row or
+live acceptance is added.
 
-| Candidate | Intended dimension | Boundary |
+| Candidate | Intended dimension | Research disposition; not runtime support |
 | --- | --- | --- |
-| OpenCritic | Bounded professional critic aggregates | No assumed full-text right |
-| IsThereAnyDeal | Multi-store price, discounts, price history and region scope | Not sales evidence |
-| Gamalytic | Third-party commercial-performance/engagement estimates | Not official sales/revenue; no black-box sentiment substitute for G10B |
+| OpenCritic | Professional critic aggregates | Unverified: marketplace title only; read schema, plan and use rights not established |
+| IsThereAnyDeal | Regional multi-store price/discount context; later price history | Conditional Go, unique recommendation: first-party API/Steam binding documented; private-use text mismatch, reviewer/snapshot/export permission and account entitlement remain conditions |
+| Gamalytic | Third-party commercial-performance/engagement estimates | No-go for this scope under current standard terms: external disclosure/redistribution needs written consent; not permanent removal |
 
-G15/G17AH retain at least one independently accepted new dimension for the full
-public v1.0 goal; all three are Preferred. G18I does not make them universal
-portfolio-demo prerequisites. This slice neither deletes that final goal nor
-makes all three mandatory for the completed bounded Reviews live acceptance.
+G15/G17AH retain at least one independently accepted new dimension for full public
+v1.0 Minimum; all three are Preferred. G18I does not make them universal demo
+prerequisites. The original OpenCritic → ITAD → Gamalytic planning order is retained
+as reference; the new explicit recommendation advances ITAD first, not approved
+implementation. No source API call, registration, purchase or runtime change occurred.
 
-The separate branch is purpose/method/access/cost go-no-go → user approval →
-bounded implementation → offline and separately authorized live acceptance →
-content quality/source limitations → R6/R7 final source-combination freeze.
-OpenCritic → IsThereAnyDeal → Gamalytic remains planning order only. Before each
-adoption, specify exact identity/platform/edition, access, licence/display and
-attribution, cache/custody/export/delete, model-visible fields, requests/fees/rate,
-partial/failure and exit. Nonadoption or inability to accept any new dimension
-requires an explicit user scope decision. No method study, API call, purchase or
-implementation of these candidates occurred here. Their first independent family
-or versioned variant needs its own contract: seven existing families remain,
-combined is only IGDB+Wikidata, and four-source fusion is not implemented.
+Unique next candidate is bounded offline ITAD price-snapshot family implementation,
+subject to user approval: one country, Windows base game, Steam/GOG, at most two
+offers, three ITAD requests/run, deterministic evidence/display and no additional
+model call. The existing IGDB narrative keeps its own bounded model/cost stages.
+History curves/low claims, coupons and other new sources are excluded initially.
+The linked contract identifies actual owners, a new versioned outer annex, narrow
+PG CHECK migration, tests and separate live conditions. It is not Minimum acceptance.
+Seven current families remain; combined is only IGDB+Wikidata and four-source fusion
+is not implemented. Failure to accept any new dimension still needs an explicit
+user scope decision; this research does not silently drop that final goal.
 
 At the preceding live checkpoint, 5/5 capacity protection and explicit deletion
 were the next review candidate. The separately approved [capacity slice](phase_6g_r4_report_capacity_guard.md)
