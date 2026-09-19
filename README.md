@@ -113,7 +113,7 @@ evidence, then reopen, download, delete or regenerate the exact saved scope.
   defines the default-closed modes and cleanup duties. Code and synthetic gates
   do not establish real provider, download or fee acceptance; the actual outcome
   belongs in [current status](PROJECT_HANDOFF.md).
-- **R4 existing-source enablement:** the [seven-family support matrix](docs/v1_source_support_matrix.md)
+- **R4 existing-source enablement:** the [source support matrix](docs/v1_source_support_matrix.md)
   separates implemented paths, finite configuration, synthetic/PG evidence and
   live acceptance. [Metadata configuration](backend/README.md#r4-controlled-metadata-configuration)
   enables only an exact owner, query, member set, language and UTC window.
@@ -147,11 +147,13 @@ evidence, then reopen, download, delete or regenerate the exact saved scope.
   A/report/cost data and restored A's working context. B remains disabled; further
   account operations still require separate approval. The code retains exact
   `g18m0014` compatibility. See [contract and CLI](docs/phase_6g_r4_account_disablement.md).
-- **Later public/commercial work:** Model H public registration, custom mail,
-  full lifecycle/operator automation, advanced recovery/HA and commercial gates
-  require fresh scope and acceptance. OpenCritic, IsThereAnyDeal and Gamalytic
-  remain conditional future work, not prerequisites for the controlled demo.
-  No new source or ProjectPG work is scheduled; repository visibility is separate.
+- **Remaining public/commercial work:** R5 public signup/verification/recovery,
+  necessary mail/abuse/support remains before public v1.0. Full lifecycle/operator
+  automation, advanced recovery/HA and commercial gates require separate scope.
+  ITAD has protected synthetic implementation; production migration/live remains
+  open. OpenCritic/Gamalytic implementation remains future work with personal
+  permission user-confirmed for all three. ProjectPG is not scheduled;
+  repository visibility is separate.
 
 The following phase summaries describe their original checkpoints; later
 G18A-J implementation and cloud evidence, with the current entry distinctions
@@ -860,21 +862,25 @@ the present repository state.
 
 **Current shipped capability:** automatic-report latest-five capture,
 reopen/download/delete, metadata-v2 exact-scope regeneration, and immutable
-lineage are shipped over the unchanged seven bounded selected-game families.
+lineage cover the original seven bounded selected-game families plus the
+protected ITAD price-snapshot family with synthetic acceptance. Production ITAD
+migration and live/public acceptance remain separate.
 
-**Selected revised-v1.0 target:** **Bounded Hosted Research Workspace v1.0**
-under **Model H — Privately Hosted Individual-Account v1.0**. Public verified-
-email self-registration through the selected Auth0 Customer Identity Cloud email/
-password flow, private owner-isolated workspaces, FastAPI BFF opaque sessions,
-PostgreSQL using SQLAlchemy 2.x, psycopg 3 and Alembic, per-user ownership,
-filesystem import, and hosted security/operations foundations are selected
-targets and are not implemented. Repository visibility remains undecided.
+**Historical revised-v1.0 target:** **Bounded Hosted Research Workspace v1.0**
+under **Model H — Privately Hosted Individual-Account v1.0** originally selected
+Auth0 email/password identity, private owner-isolated workspaces, FastAPI BFF
+opaque sessions and PostgreSQL. Subsequent bounded implementations and G18I
+portfolio scope supersede that checkpoint's unimplemented status; the current
+handoff distinguishes shipped foundations from remaining lifecycle, import and
+public release work. R5 public verified-email signup/recovery and necessary mail,
+abuse and support remain open. Repository visibility remains separate.
 
-OpenCritic, IsThereAnyDeal, and Gamalytic are conditional selected-source targets,
-in that implementation order. The minimum credible release requires at least one
-of those dimensions to pass its independent gates; the preferred scope includes
-all three. Gate 2 remains mandatory and not started, after the required auth,
-database, source-method, source-runtime, migration, and hosted-deployment work.
+The historical OpenCritic → ITAD → Gamalytic order is superseded by explicit
+ITAD-first implementation approval. Personal permissions for all three are
+user-confirmed; technical/offline/live/public status stays separate in the source
+matrix. The public Minimum still requires one independently accepted dimension,
+Preferred all three. The earlier Gate 2 planning remains historical scope;
+current R1–R8 and G17AH govern actual release acceptance.
 
 See the [current G15 planning authority](docs/phase_6g_g15_v1_0_operating_model_authentication_postgresql_and_selected_source_portfolio_rebaseline.md),
 the [G16H authentication/provider architecture freeze](docs/phase_6g_g16h_managed_oidc_provider_selection_verified_email_self_registration_opaque_session_cookie_csrf_and_account_lifecycle_architecture_freeze.md),

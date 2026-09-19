@@ -83,7 +83,7 @@ describe("independent protected ITAD family", () => {
     expect((await createReportWorkflow(a).runItadPriceSnapshot(selected)).errors[0].category).toBe("report_capacity_unavailable");
     expect(fetcher.mock.calls.every(([path]) => String(path) === "/api/v1/session")).toBe(true);
   });
-  it("uses the actual protected product search, selection, action, renderer and keyboard tabs", async () => {
+  it.each(["success", "unavailable"])("uses actual protected product action and renders %s", async (outcome) => {
     const matches = createGameIdentityMatchResolveData();
     matches.requested_name = "Synthetic Quest";
     matches.requested_language = "en";
@@ -100,6 +100,9 @@ describe("independent protected ITAD family", () => {
       if (path === "/api/v1/game-identities/matches/resolve") return Promise.resolve(json(matches));
       expect(path).toBe("/api/v1/research-reports/igdb-itad-price-snapshot");
       expect(JSON.parse(String(init?.body))).toEqual({ igdb_id: 1942, selected_title: "Synthetic Quest", research_object_revision: 1 });
+      if (outcome === "unavailable") return Promise.resolve(new Response(JSON.stringify({
+        data: null, errors: [{ code: "itad_unavailable", message: "No valid ITAD price observations are available." }], warnings: []
+      }), { status: 503, headers: { "Content-Type": "application/json" } }));
       return Promise.resolve(new Response(JSON.stringify({ data: { result: data, history_capture: {
         status: "conflict", report_id: data.run_metadata.report_id, detail_path: null
       } }, errors: [], warnings: [{ code: "conflict", message: "The report was generated successfully, but saving encountered a conflict." }] }),
@@ -111,6 +114,13 @@ describe("independent protected ITAD family", () => {
     fireEvent.click(within(input.form!).getByRole("button", { name: "Search games" }));
     fireEvent.click(await screen.findByText("Select Synthetic Quest", { selector: "button" }));
     fireEvent.click(screen.getByRole("button", { name: "Generate ITAD price snapshot" }));
+    if (outcome === "unavailable") {
+      expect(await screen.findByText("No valid ITAD price observations are available.")).toBeVisible();
+      expect(screen.queryByRole("heading", { name: /ITAD price snapshot —/ })).toBeNull();
+      expect(paths.filter((p) => p.includes("igdb-itad-price-snapshot"))).toHaveLength(1);
+      expect(paths.every((p) => p.startsWith("/api/v1/"))).toBe(true);
+      return;
+    }
     expect(await screen.findByRole("heading", { name: /ITAD price snapshot — complete coverage/ })).toBeVisible();
     expect(screen.getByText("Report generated; saving encountered a conflict")).toBeVisible();
     const reportTab = screen.getByRole("tab", { name: "Report" });

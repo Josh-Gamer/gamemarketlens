@@ -102,7 +102,7 @@ exact direct/browser families through the existing Render/BFF owners. Reviews
 retains `player_feedback`, runtime-owned claims and fresh child capture; default
 HTTPX observation records only four finite stratum categories. Their offline/PG
 acceptance does not accept real bilingual Reviews or Reviews Send. The
-[seven-family matrix](v1_source_support_matrix.md) preserves each path's remaining
+[source matrix](v1_source_support_matrix.md) preserves each path's remaining
 hosted/live work and the independent new-source branch toward public v1.0.
 
 The following phase descriptions retain their original bounds. Commercial Model H

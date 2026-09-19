@@ -163,8 +163,17 @@ to exact26/head16 with old seven cases retained; shared outer type exposed local
 refusal; fixture tuple casts replaced with strict guards. Temporary renderer HMR
 logged duplicate createRoot; entry removed. No assertion weakening, automatic
 retry/skip/timeout increase/dependency/lock/workflow/classifier changes.
-Exact material CI owns complete product gates/seven legacy offline CLI paths;
-handoff records actual pass/skip, without substituting a narrower green run.
+Initial material CI35431096741/job105865693790 failed collection: an old direct
+fixture zipped five families plus search against the expanded seven routes.
+The fix uses an explicit old-path map plus exact full-route-set assertion.
+No old family case is removed. Local follow-up initially exposed two remaining
+19/25-route assertions; these now assert exact20/26. The two affected modules pass
+138 cases; the other146 affected import-dependent cases had already passed.
+The real App unavailable-result case passes in the18-case ITAD component module.
+Complete mypy src/tests again passes440 files (an incomplete tests-only mypy
+invocation was excluded as an invalid check, not a product failure).
+Subsequent exact material CI must run the full business/frontend-all/extension
+gates, including seven legacy offline CLI paths; handoff records actual outcomes.
 Production/live/real-account/real-owner-export/custody operations NOT RUN.
 Unknown ITAD account cost is not USD0.
 

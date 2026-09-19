@@ -124,7 +124,7 @@ R4's separate finite metadata profiles add synthetic PG acceptance for two games
 across IGDB, Wikidata and combined, with stored bytes and same-scope continuation.
 The separately recorded bounded live metadata and Store executions accepted their
 exact roots; production is closed and this walkthrough grants no new live run.
-The [seven-family matrix](v1_source_support_matrix.md) retains bilingual Reviews,
+The [source matrix](v1_source_support_matrix.md) retains bilingual Reviews,
 public extension packaging and broader browser/multi-game work.
 
 The following historical Custom/Project/demo instructions and screenshots are
