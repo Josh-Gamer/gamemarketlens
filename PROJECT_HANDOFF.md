@@ -50,7 +50,24 @@ deadlines; disposition remains unverified, no new copy or deadline extension.
 Unique next candidate: a separately bounded diagnostic of this exact direct
 connection, then resume the same R4 scope after fresh preconditions pass.
 Do not retry automatically or proceed to ITAD live, deletion, children or R5.
-The initial attempt and prior completed CI/deployment corrections remain below.
+The sections below preserve the initial attempt and earlier verified CI/deployment observations.
+
+Documentation material `efa5de50c3d93df5f4dddae7868b5cc194592e6b`, tree
+`b45560ff46027a0d28e8ff80ed8d35222266c094`, sole parent the resumed baseline,
+`docs: record R4 ITAD audit connection stop`, was committed on the existing local
+docs branch, fast-forwarded to main and pushed main-only. Native fresh
+fetch/FETCH_HEAD/main/origin/direct and GitHub SHA/tree/parent/title agreed,
+clean0/0; no external MOVED MAIN.
+[Exact docs CI35456538845](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35456538845),
+job105932713105, succeeded on this exact head: checkout/classification/final gate
+passed, all19 product steps skipped, not passed. No dispatch/manual rerun.
+The input process exited; the task script was removed and all four task-created
+Chrome resource pages plus the mistaken in-app page were closed. No retained
+private receipt, credential file or new custody branch. Fresh16:57:23Z precedes
+the unchanged deadlines; disposition is unverified. This compact correction
+changes only handoff/history, with no recursive self-SHA. Its exact CI is read
+at final closure. Public status audit found no new delivered-as-pending
+contradiction; older dated milestones and independent reviews remain intact.
 
 ## Phase 6G — R4: ITAD Production Constraint Migration — initial input checkpoint
 

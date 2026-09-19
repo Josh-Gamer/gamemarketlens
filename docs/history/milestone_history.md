@@ -53,7 +53,17 @@ Worktree interpreter/dependency and no-echo probes passed, no full product suite
 Original report/copy deadlines remain unchanged, disposal unverified; no new copy.
 Next candidate is a bounded direct-connection diagnostic before any newly scoped
 repeat attempt, then the same R4 migration. ITAD live and R5 remain NOT RUN.
-The earlier missing-input checkpoint below is retained as history.
+The original missing-input checkpoint remains historical.
+
+Docs material `efa5de50c3d93df5f4dddae7868b5cc194592e6b`, tree
+`b45560ff46027a0d28e8ff80ed8d35222266c094`, sole parent resumed4688f31,
+was fast-forwarded and pushed main-only from the existing local docs branch.
+Native/direct/GitHub read-back agreed, clean0/0, no external MOVED MAIN.
+CI35456538845/job105932713105 succeeded on exactefa5de5; all19 product steps
+skipped, not passed. Credential process exited, task script and task browser
+pages cleaned, no private receipt/new copy retained. Fresh16:57:23Z preceded
+unchanged custody deadlines; disposal remains unverified. This two-file compact
+status correction adds no product or migration acceptance and no recursive SHA.
 
 ## Phase 6G — R4: ITAD Production Constraint Migration, Existing-Data Preservation and Closed Application Re-admission — initial input checkpoint
 
