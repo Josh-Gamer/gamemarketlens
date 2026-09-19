@@ -393,9 +393,11 @@ research window still gates reserve/dispatch. Known dispatched usage may settle
 and close after expiry; unknown holds remain. Cancel only cleans the matching
 flow, including after window expiry, and never starts research under closed mode.
 
-Five confirmed root receipts, immutable originals, five capture outcomes,
-latest-five retention and lineage remain. Browser children need fresh capture;
-age-gated direct children do not switch family. Changed profile/session, restart,
+Five confirmed root receipts, immutable originals, five capture outcomes and
+lineage remain. Protected history now follows the shared five-slot, explicit-delete
+[R4 capacity contract](../docs/phase_6g_r4_report_capacity_guard.md), including
+children; ordinary publication never evicts an older report. Browser children
+need fresh capture; age-gated direct children do not switch family. Changed profile/session, restart,
 deleted/evicted parent or lost receipt fail closed. Startup never seeds, refunds,
 resets costs or migrates. The policy name grants no renewed USD3/live window.
 
@@ -1107,8 +1109,15 @@ that owner and its one Session to a narrow report repository. No raw Session or
 transaction methods are exposed by the repository.
 
 Publication prepares immutable canonical intent before opening a transaction.
-The owner-row lock serializes publication/deletion, followed by exact replay or
-metadata plus two artifacts and latest-five retirement in the same transaction.
+The owner-row lock serializes publication/deletion. At the original G17AJ
+checkpoint, publication wrote metadata plus two artifacts and latest-five
+retirement in one transaction. R4 replaces that normal eviction path with exact
+replay, active-set integrity validation and a five-slot check before insertion;
+only an explicit owner deletion frees a slot. A short admission read also runs
+before cost reservation, sources or models. A late race preserves the generated
+response with capture `conflict` and `report_capacity_full`, without refunding
+completed work. New retention metadata is `per_user_five_explicit_delete`; the
+exact historical `per_user_latest_five` remains readable/exportable/deletable.
 Read/list use a bounded LEFT JOIN snapshot; v1 remains readable/deletable and v2
 offers validated same-scope intent. Parent/root retirement preserves descendants.
 Writes return durable results only after explicit commit and clean close.

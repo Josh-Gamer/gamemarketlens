@@ -10,6 +10,7 @@ import { AccountControls, PrivateWorkspace, useAccountSession } from "./AccountS
 import { useSyncExternalStore } from "react";
 import type { AccountSession } from "./accountSession";
 import { EnvelopeMessages } from "./EnvelopeMessages";
+import { SavedReportCapacity } from "./SavedReportCapacity";
 import { GameResearchWorkspace } from "./GameMatchTechnicalPreviewWorkspace";
 import {
   LazyWorkspaceBoundary,
@@ -159,6 +160,7 @@ function ApplicationContent({ ready = true, epoch = 0 }: { ready?: boolean; epoc
     </header>
     <AccountControls />
     <PrivateWorkspace>
+    <SavedReportCapacity onManage={openRecentReports} />
     <section aria-labelledby="research-heading" className={shellStyles.primaryRoute} hidden={destination !== "research"}>
       <Card className={[cardStyles.panel, shellStyles.primaryLead].join(" ")} component="section">
         <Typography className={shellStyles.eyebrow} component="p">Primary research</Typography>

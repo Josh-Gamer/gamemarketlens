@@ -83,6 +83,9 @@ from game_market_intel.sources.wikidata_game_profile import (
     WikidataGameProfileSourceError,
 )
 from game_market_intel.storage.persistence_errors import PersistenceValidationError
+from game_market_intel.storage.report_history_records import (
+    AutomaticReportCapacityFullError,
+)
 
 type ResearchOperation = Literal[
     "search", "igdb", "wikidata", "combined", "steam", "feedback"
@@ -250,6 +253,8 @@ def _service_failure(error: Exception) -> Response:
 
     if isinstance(error, ResearchCostUnavailable):
         return safe_research_error(503, "research_cost_unavailable")
+    if isinstance(error, AutomaticReportCapacityFullError):
+        return safe_research_error(409, "report_capacity_full")
     if isinstance(error, ResearchCostUncertain):
         return safe_research_error(503, "research_attempt_uncertain")
     if isinstance(error, ContinuationUnavailable):

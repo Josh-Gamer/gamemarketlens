@@ -157,9 +157,13 @@ is not a complete legal compliance audit.
 | Steam Store: `steam`, `steam_browser`, `feedback`, `feedback_browser` | [Steam Subscriber Agreement](https://store.steampowered.com/subscriber_agreement/) read 2026-09-17: section 4.C restricts automation; personal/noncommercial language does not establish a blanket HTML reuse license | Existing G9B fixed host/AppID, English request, 1MiB/10s, no retry/redirect/cookies; explicit age gate and inert capsule; actual-request hook; no raw persistence | One bounded personal Hades direct and Witcher browser loop is accepted technically; applicable terms and cache/redistribution/commercial go/no-go remain unresolved and are not inferred from this test |
 | Steam Reviews: `feedback`, `feedback_browser` | Existing [G10A method](phase_6g_g10a_bounded_player_feedback_evidence_dimension_source_method_and_trust_contract_planning.md) and [G10B implementation](phase_6g_g10b_steam_user_reviews_bounded_bilingual_player_feedback_source_mvp_contract.md) own the documented Valve Get List method and UGC trust rules | Four bounded strata; 524288 bytes/request, 10s request/40s stage, no pagination/retry; raw reviews/author identities discarded, aggregate paraphrases and count coverage only | Exact Witcher hosted and Hades direct bilingual loops are accepted technically; no new commercial/reuse/cache license conclusion or representative-market claim |
 
-Report retention is the existing owner latest-five contract plus separately
-approved real-object custody. Model allowance is not a durable source-call quota.
-No automatic retry, refund, price update or new source limiter is added here.
+Protected report history shares five active slots across the seven families;
+roots and children each use one. [R4 capacity](phase_6g_r4_report_capacity_guard.md)
+requires explicit owner deletion before creating a report at 5/5, with no normal
+auto-eviction. Local filesystem latest-five behavior and separately approved
+real-object custody remain distinct. Capacity does not discharge custody deadlines.
+Model allowance is not a durable source-call quota. No automatic retry, refund,
+price update or new source limiter is added here.
 
 ## Seven continuing workstreams and exit conditions
 

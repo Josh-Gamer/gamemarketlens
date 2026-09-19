@@ -47,6 +47,7 @@ from game_market_intel.storage.persistence_errors import (
     PersistenceValidationError,
 )
 from game_market_intel.storage.report_history_records import (
+    AutomaticReportCapacityFullError,
     AutomaticReportCommitUncertainError,
     AutomaticReportOwnerUnavailableError,
     AutomaticReportPostCommitCloseError,
@@ -308,11 +309,15 @@ def _publish(
     ):
         return safe_research_error(409, "continuation_unavailable")
     status: CaptureStatus
+    capacity_full = False
     try:
         published = runtime.history.reports.publish(
             context.user_id, prepared.save_request
         )
+    except AutomaticReportCapacityFullError:
+        status, capacity_full = "conflict", True
     except AutomaticReportCommitUncertainError:
+        # A real commit ambiguity never becomes a definite capacity rejection.
         status = "commit_uncertain"
     except AutomaticReportPostCommitCloseError:
         status = "committed_response_unavailable"
@@ -372,7 +377,9 @@ def _publish(
             return safe_research_error(503, "report_publication_response_unavailable")
     try:
         body = encode_envelope(
-            capture_envelope(prepared.result, prepared.warnings, status),
+            capture_envelope(
+                prepared.result, prepared.warnings, status, capacity_full=capacity_full
+            ),
             MAX_GENERATION_RESPONSE_BYTES,
         )
         gate = runtime.controlled_research

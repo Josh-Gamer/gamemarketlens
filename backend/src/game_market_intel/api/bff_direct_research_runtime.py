@@ -398,8 +398,14 @@ class _PaidResearchExecution:
             admission = admission.for_execution(self.execution)
             self.admission = admission
 
+        # This read closes before reserve/source/model work. It is not a slot
+        # reservation: publication performs the final owner-locked capacity check.
+        await await_worker(
+            partial(runtime.history.reports.require_capacity, self.owner)
+        )
+
         # Retain the receipt inside the worker even if cancellation arrives while
-        # commit settles. No provider may start before this await returns.
+        # reserve commits. No provider may start before this await returns.
         def reserve() -> None:
             assert self.owner is not None
             self.operation = admission.reserve(self.owner, model)

@@ -278,7 +278,7 @@ export function GameResearchWorkspace({
   onDiagnosticsChange = () => undefined,
   onUseManualResearch
 }: GameResearchWorkspaceProps) {
-  const { current: workflowCurrent, onInvalidation, resolveGameIdentityMatches, runIgdbGameProfileResearchReport,
+  const { current: workflowCurrent, canGenerate, onInvalidation, resolveGameIdentityMatches, runIgdbGameProfileResearchReport,
     runWikidataGameProfileResearchReport, runIgdbWikidataGameProfileResearchReport } = useReportWorkflow();
   const [values, setValues] = useState<GameIdentityMatchInputValues>(INITIAL_VALUES);
   const [inputErrors, setInputErrors] = useState<GameIdentityMatchInputErrors>({});
@@ -1053,7 +1053,7 @@ export function GameResearchWorkspace({
         Uses the selected Hades match's IGDB member for report evidence. All original identity members and the match classification remain visible.
       </Typography>
       <Button className={[buttonStyles.button, buttonStyles.primary].join(" ")}
-        disabled={!igdbOnlySelection || reportState === "pending" || steamRunStatus === "running"}
+        disabled={!igdbOnlySelection || reportState === "pending" || steamRunStatus === "running" || !canGenerate()}
         onClick={() => void generateIgdbReport(true)} type="button" variant="contained">
         Generate IGDB-only report
       </Button>
@@ -1066,7 +1066,7 @@ export function GameResearchWorkspace({
       <Typography component="p">
         Dispatches the existing {profileDispatchFamily === "igdb" ? "IGDB-only" : profileDispatchFamily === "wikidata" ? "Wikidata-only" : "combined IGDB + Wikidata"} current-response report for this exact selected identity.
       </Typography>
-      <Button className={[buttonStyles.button, buttonStyles.primary].join(" ")} disabled={reportState === "pending"} onClick={generateProfileReport} type="button" variant="contained">
+      <Button className={[buttonStyles.button, buttonStyles.primary].join(" ")} disabled={reportState === "pending" || !canGenerate()} onClick={generateProfileReport} type="button" variant="contained">
         {reportState === "pending" ? "Generating profile report…" : "Generate profile report"}
       </Button>
       {reportState === "pending" && compatibleReport ? <Typography component="p">The previous compatible profile report remains reviewable while this attempt runs.</Typography> : null}

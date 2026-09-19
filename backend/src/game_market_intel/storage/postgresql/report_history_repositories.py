@@ -36,6 +36,7 @@ from game_market_intel.storage.postgresql.report_history_models import (
     AutomaticReportRow,
 )
 from game_market_intel.storage.report_history_records import (
+    AutomaticReportCapacityFullError,
     AutomaticReportIntegrityError,
     AutomaticReportOwnerUnavailableError,
     OwnedAutomaticReportDeletionResult,
@@ -354,6 +355,8 @@ class PostgresqlAutomaticReportRepository:
                     "replayed", detail.report, None
                 )
             active = self._active_details()
+            if len(active) >= 5:
+                raise AutomaticReportCapacityFullError()
             row = self._new_row(prepared, saved_at)
             self._insert(_REPORTS, row)
             for kind, media, content, byte_count, digest in (
@@ -389,13 +392,8 @@ class PostgresqlAutomaticReportRepository:
             if len(ordered) != len(active) + 1:
                 raise AutomaticReportIntegrityError()
             details = tuple(self._detail(bundle) for bundle in ordered)
-            if prepared.report_id not in {
-                detail.report.report_id for detail in details[:5]
-            }:
-                raise PersistenceConflictError()
-            evicted = details[5] if len(details) == 6 else None
-            if evicted is not None:
-                self._retire(evicted, saved_at, "retention_evicted")
+            if len(details) > 5:
+                raise AutomaticReportIntegrityError()
             saved = next(
                 detail
                 for detail in details
@@ -403,11 +401,7 @@ class PostgresqlAutomaticReportRepository:
             )
             if not publication_matches(prepared, saved):
                 raise AutomaticReportIntegrityError()
-            return OwnedAutomaticReportPublicationResult(
-                "created",
-                saved.report,
-                None if evicted is None else evicted.report.report_id,
-            )
+            return OwnedAutomaticReportPublicationResult("created", saved.report, None)
         except SQLAlchemyError as error:
             raise translate_postgresql_error(error) from None
 

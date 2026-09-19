@@ -56,8 +56,13 @@ PROJECTION_COLUMNS = (
     "safe_operation_metadata",
     "retention_metadata",
 )
-RETENTION_METADATA = (
+# Historical records retain their original policy and canonical artifact bytes.
+HISTORICAL_RETENTION = (
     b'{"policy":"per_user_latest_five","retention_limit":5,'
+    b'"secure_erase_guaranteed":false}'
+)
+RETENTION_METADATA = (
+    b'{"policy":"per_user_five_explicit_delete","retention_limit":5,'
     b'"secure_erase_guaranteed":false}'
 )
 _PUBLIC_JSON: TypeAdapter[PublishedAutomaticReportJson] = TypeAdapter(
@@ -440,7 +445,8 @@ def validate_active_report(
             or candidate.scope_sha256 != row["scope_sha256"]
             or candidate.report_markdown_bytes != content["markdown"]
             or candidate.report_json_bytes != content["json"]
-            or row["retention_metadata"] != json.loads(RETENTION_METADATA)
+            or row["retention_metadata"]
+            not in (json.loads(RETENTION_METADATA), json.loads(HISTORICAL_RETENTION))
             or (
                 row["metadata_version"] == 1
                 and row["regeneration_descriptor"] is not None

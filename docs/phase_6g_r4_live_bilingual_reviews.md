@@ -157,16 +157,19 @@ request hooks and one extraction plus one synthesis request were recorded.
 
 Both model stages settled, for **5,912,520 usd_nano**. The product returned
 `REPORT_RESULT_UNAVAILABLE`; publication validation rejected the generated
-result and no report was saved. The provider body is intentionally unrecoverable
-because the request used `store=false`.
+result and no report was saved. The original failed response was not retained
+and is unavailable for this verification. The request used `store=false`; that
+setting does not establish zero retention in every provider system.
 
 ## Bounded diagnosis and correction
 
 The provider's static `ReportFactSelectionPlan` schema required fact IDs to match
 the repository's syntactic ID pattern, but it did not constrain the model to the
 exact candidate IDs supplied by the current operation. A syntactically valid but
-out-of-inventory ID could therefore settle at the provider and fail only during
-publication validation.
+out-of-inventory ID could settle at the provider and fail at publication
+validation. Attribution of this particular failure is an inference from the
+verified code defect and failure boundary, not a verbatim recovery of an
+erroneous ID from the unavailable original response.
 
 The correction in
 `backend/src/game_market_intel/research_reports/providers/openai_provider.py`
@@ -174,7 +177,8 @@ builds an operation-specific Pydantic response type whose fact IDs are a
 `Literal` union of the exact current candidate inventory and whose maximum
 selection is bounded by `min(5, candidate_count)`. It converts the validated
 dynamic response back to the existing static domain plan. The new unit
-regression rejects `fact-ffffffffffff`; three integration files were aligned to
+regression rejects the synthetic `fact-ffffffffffff` (not a recovered live value);
+three integration files were aligned to
 the dynamic subclass and the earlier invalid-stage boundary.
 
 Affected Ruff, strict mypy and 71 selected integration tests passed locally; a

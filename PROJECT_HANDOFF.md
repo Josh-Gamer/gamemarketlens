@@ -1,6 +1,6 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-09-18
+Last updated: 2026-09-19
 
 ## Authority and repository baseline
 
@@ -9,6 +9,34 @@ Repository: [Josh-Gamer/game-market-intelligence-agent](https://github.com/Josh-
 Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote and use repository files at that exact
 pushed SHA as the source of truth.
+
+## Phase 6G — R4: Five-Report Capacity Hard Guard, Explicit User Deletion UX, and Bounded Offline/PostgreSQL Acceptance
+
+2026-09-19 UTC. Starting authority `a393a190906a03aa4c142d8281e1163246fff804`.
+The [capacity implementation record](docs/phase_6g_r4_report_capacity_guard.md)
+owns the exact 37-file material manifest, bounded evidence/failures, compatibility,
+rollback limits and unchanged custody/route. Protected owners share five active
+root/child slots across seven families; early admission precedes cost/source/model,
+owner-locked publication never auto-evicts, and a late race keeps the generated
+result with capture conflict and an explicit capacity warning. Shared React
+capacity/unknown/refresh and confirmed deletion preserve F.1/F.2 and local behavior.
+
+Local acceptance passed: affected Ruff/mypy 15 files; focused backend 346 and
+subsequent overlapping 139; affected React 102, new 12 and final overlapping 31;
+protected build/production loader; task PG18.6/r4ad0015 six checkpoints; built-in
+browser 320/390/640 reflow/focus/dialog/unknown and synthetic deletion. First
+failures remain recorded. Full product regression belongs to exact material CI.
+Real owner actions/live sources/models/production PG, real Chrome 200%, native
+picker/Save As/filesystem download acceptance were NOT RUN. Task PG/Vite resources
+were removed; external synthetic test evidence remains.
+
+Delivery state: local implementation verified; material commit/main-only push,
+actual CI and read-only exact deployment/closed-startup check remain to complete.
+No external MOVED MAIN was observed in the fresh 2026-09-19T00:20Z authority read.
+The five real roots and private receipts were untouched. All existing custody
+deadlines were still future at that check; the earliest is
+2026-09-22T00:13:59.317150Z. Capacity is not custody disposition.
+No PR, remote feature branch, tag/Release or subsequent live/R5 slice is included.
 
 ## Phase 6G — R4: Bounded Live Bilingual Steam Reviews Acceptance and Hades Publication Correction
 
@@ -22,8 +50,11 @@ approved diagnosis, correction and one Hades retry; it saved
 `report-f9a32bce6da6`. Both saved roots were reopened once and each protected
 original JSON/Markdown interface was read once and matched recorded bytes/hashes.
 
-The Hades defect was an under-constrained synthesis response schema: fact IDs
-were syntactically validated but not bound to the current candidate inventory.
+The verified code defect was an under-constrained synthesis response schema:
+fact IDs were syntactically validated but not bound to the candidate inventory.
+Attribution of the first Hades failure uses this code and its failure boundary;
+the original failed response was not retained, so no exact offending ID was
+recovered. `store=false` does not establish zero retention in all provider systems.
 Material `150e1cde526bc6b644b6c8755dcc0751a6f5962e` makes the provider response
 type operation-specific with exact candidate `Literal` values. Test alignment
 `1f1a3db4a4a3bc523a987bdeb070c7727981706f` changed no product behavior.
@@ -48,9 +79,10 @@ are retained through `2026-09-25T16:00:00Z`. No TTL or automatic deletion exists
 
 Real two-game bilingual Reviews direct/browser acceptance is boundedly complete;
 children, third game, native Save As, public extension packaging, representative
-sentiment and general/commercial Steam reuse remain unaccepted. The next candidate
-is only a separately approved 5/5 capacity hard-guard and user-directed deletion-
-UX review. No PR, remote feature push, tag or Release belongs to this slice.
+sentiment and general/commercial Steam reuse remain unaccepted. At that checkpoint,
+the next candidate was a separately approved 5/5 capacity hard-guard and
+user-directed deletion-UX review; its subsequent slice is recorded above.
+No PR, remote feature push, tag or Release belongs to this historical slice.
 
 Documentation material `0415f68e3dcf176a8cd8d86188d84cea74d57c16`, tree
 `ebe330e9605ff935bdbbd35ee45c64d0175fe22c`, sole parent `1f1a3db4a4a3bc523a987bdeb070c7727981706f`,

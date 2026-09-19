@@ -21,8 +21,16 @@ class AutomaticReportIntegrityError(PersistenceError):
     message = "Automatic report integrity validation failed."
 
 
+class AutomaticReportCapacityFullError(PersistenceError):
+    """A new report requires the owner to explicitly delete an active report."""
+
+    message = (
+        "Saved report capacity is full. Delete a saved report before creating one."
+    )
+
+
 class AutomaticReportOwnerUnavailableError(PersistenceError):
-    """The trusted owner cannot currently admit a report mutation."""
+    """The trusted owner is unavailable for a report mutation."""
 
     message = "Automatic report owner is unavailable."
 

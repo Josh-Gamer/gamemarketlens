@@ -3,6 +3,7 @@ import { webcrypto } from "node:crypto";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AccountSession } from "./accountSession";
+import { withEmptyCapacity } from "./test/capacityFetchFixture";
 import { AccountSessionBoundary } from "./AccountSessionBoundary";
 import { AutomaticResearchReportWorkspace } from "./AutomaticResearchReportWorkspace";
 import {
@@ -33,9 +34,10 @@ function createAccount() {
 }
 async function ready(next: () => Promise<Response>) {
   const fetcher = vi.fn().mockResolvedValueOnce(json(active)).mockImplementation(next);
-  vi.stubGlobal("fetch", fetcher);
+  vi.stubGlobal("fetch", withEmptyCapacity(fetcher));
   const account = createAccount(); await account.check();
-  return { account, workflow: createReportWorkflow(account), fetcher };
+  const workflow = createReportWorkflow(account); await workflow.listReports();
+  return { account, workflow, fetcher };
 }
 function capture(result: SelectedReportCore, status: typeof CAPTURE_STATUSES[number] = "saved") {
   return { status, report_id: result.run_metadata.report_id,
@@ -186,6 +188,7 @@ describe("shared report workflow using the actual bounded BFF transport", () => 
   it("does not let a malformed current 401 remain authenticated or let a late old 401 replace a new observation", async () => {
     let pending = deferred<Response>();
     const { account, workflow, fetcher } = await ready(() => pending.promise);
+    vi.stubGlobal("fetch", fetcher);
     const old = workflow.listReports();
     const rejected = expect(old).rejects.toHaveProperty("name", "AbortError");
     account.invalidate();
@@ -339,7 +342,7 @@ describe("protected foreground and shared workspace integration", () => {
         if (body.handoff_stage === "begin") return Promise.resolve(json(paired));
         return response.promise;
       });
-      vi.stubGlobal("fetch", fetcher);
+      vi.stubGlobal("fetch", withEmptyCapacity(fetcher));
       const account = createAccount();
       await act(async () => { render(<AccountSessionBoundary account={account}><AutomaticReportRegenerationWorkspace
         parent={parent} selectedParentId={parent.summary.id} /></AccountSessionBoundary>); });
@@ -397,7 +400,7 @@ describe("protected foreground and shared workspace integration", () => {
         return Promise.resolve(json(null, [{ code: "source_age_gate_required",
           message: "Steam requires an age-gate action. Explicitly begin browser continuation in this application session." }], 409));
       });
-      vi.stubGlobal("fetch", fetcher); const account = createAccount();
+      vi.stubGlobal("fetch", withEmptyCapacity(fetcher)); const account = createAccount();
       const content = (revision = selectedIgdbSteamResearchObject.researchObjectRevision) => <AccountSessionBoundary account={account}>
         <AutomaticResearchReportWorkspace active surface="selected" selectedResearchObject={selectedIgdbResearchObject}
           selectedIgdbSteamResearchObject={{ ...selectedIgdbSteamResearchObject, researchObjectRevision: revision }} />
@@ -443,7 +446,7 @@ describe("protected foreground and shared workspace integration", () => {
     const detail = publicDetail(createSelectedIgdbResearchReportRunData()), fresh = deferred<Response>();
     const fetcher = vi.fn((input: RequestInfo | URL) => Promise.resolve(json(String(input) === "/api/v1/session" ? active :
       String(input) === "/api/v1/reports" ? { reports: [detail.summary],
-        retention: { policy: "per_user_latest_five", retention_limit: 5, secure_erase_guaranteed: false } } : detail)));
+        retention: { policy: "per_user_five_explicit_delete", retention_limit: 5, secure_erase_guaranteed: false } } : detail)));
     vi.stubGlobal("fetch", fetcher); const account = createAccount();
     render(<AccountSessionBoundary account={account}><RecentReportsWorkspace /></AccountSessionBoundary>);
     const openerName = "Open saved report: " + detail.summary.research_object_title;
@@ -495,7 +498,7 @@ describe("protected foreground and shared workspace integration", () => {
       if (body.handoff_stage === "begin") return Promise.resolve(json(freshPairing));
       return Promise.resolve(json({ result, history_capture: capture(result) }));
     });
-    vi.stubGlobal("fetch", fetcher);
+    vi.stubGlobal("fetch", withEmptyCapacity(fetcher));
     const account = createAccount();
     render(<AccountSessionBoundary account={account}><AutomaticReportRegenerationWorkspace
       parent={parent} selectedParentId={parent.summary.id} /></AccountSessionBoundary>);
@@ -576,7 +579,7 @@ describe("protected foreground and shared workspace integration", () => {
     const pending = deferred<Response>();
     const fetcher = vi.fn((input: RequestInfo | URL) => String(input) === "/api/v1/session"
       ? Promise.resolve(json(active)) : pending.promise);
-    vi.stubGlobal("fetch", fetcher); const account = createAccount();
+    vi.stubGlobal("fetch", withEmptyCapacity(fetcher)); const account = createAccount();
     const content = (next: ReportHistoryDetail, activeWorkspace = true) => <AccountSessionBoundary account={account}>
       <AutomaticReportRegenerationWorkspace parent={next} selectedParentId={next.summary.id} active={activeWorkspace} />
     </AccountSessionBoundary>;
@@ -600,7 +603,7 @@ describe("protected foreground and shared workspace integration", () => {
       if (path === "/api/v1/session") return Promise.resolve(json(active));
       if (init?.method === "DELETE") return pending.promise;
       if (path === "/api/v1/reports") return Promise.resolve(json({ reports: [detail.summary],
-        retention: { policy: "per_user_latest_five", retention_limit: 5, secure_erase_guaranteed: false } }));
+        retention: { policy: "per_user_five_explicit_delete", retention_limit: 5, secure_erase_guaranteed: false } }));
       return Promise.resolve(json(detail));
     });
     vi.stubGlobal("fetch", fetcher); const account = createAccount();

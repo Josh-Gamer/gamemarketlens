@@ -174,7 +174,7 @@ export function AutomaticResearchReportWorkspace({
   selectedResearchObject?: SelectedAutomaticReportResearchObject | null;
   surface?: AutomaticResearchReportSurface;
 }) {
-  const { kind: workflowKind, current: workflowCurrent, inFlight: workflowInFlight, onInvalidation, beginSteamBrowserPageHandoff, beginSteamPlayerFeedbackBrowserPageHandoff,
+  const { kind: workflowKind, current: workflowCurrent, canGenerate, inFlight: workflowInFlight, onInvalidation, beginSteamBrowserPageHandoff, beginSteamPlayerFeedbackBrowserPageHandoff,
     cancelSteamBrowserPageHandoff, cancelSteamPlayerFeedbackBrowserPageHandoff, runIgdbGameProfileResearchReport,
     runIgdbSteamStoreResearchReport, runIgdbSteamPlayerFeedbackResearchReport,
     submitSteamBrowserPageHandoff, submitSteamPlayerFeedbackBrowserPageHandoff } = useReportWorkflow();
@@ -865,7 +865,7 @@ export function AutomaticResearchReportWorkspace({
       </div>
       {selectedResearchObject && !selectedIgdbSteamResearchObject ? <Button
         className={[buttonStyles.button, buttonStyles.primary].join(" ")}
-        disabled={runStatus === "running"}
+        disabled={runStatus === "running" || !canGenerate()}
         onClick={() => void runSelectedGame()}
         type="button"
         variant="contained"
@@ -974,14 +974,14 @@ export function AutomaticResearchReportWorkspace({
           <Button
             aria-describedby="steam-store-report-scope"
             className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
-            disabled={runStatus === "running" || handoffBusy || !workflowCurrent()}
+            disabled={runStatus === "running" || handoffBusy || !canGenerate()}
             id="generate-steam-store-report"
             onClick={() => void runSteamReport("limited")}
             type="button"
           >Generate Steam Store report</Button>
           <Button
             className={[buttonStyles.button, buttonStyles.primary].join(" ")}
-            disabled={runStatus === "running" || handoffBusy || !workflowCurrent()}
+            disabled={runStatus === "running" || handoffBusy || !canGenerate()}
             id="generate-steam-bound-report"
             onClick={() => void runSteamReport("player_feedback")}
             type="button"
@@ -1062,6 +1062,7 @@ export function AutomaticResearchReportWorkspace({
       {handoffStatus === "source_age_gate_required" ? <Button
         className={[buttonStyles.button, buttonStyles.primary].join(" ")}
         onClick={() => void prepareSteamBrowserHandoff()}
+        disabled={!canGenerate()}
         ref={prepareHandoffButton}
         type="button"
         variant="contained"

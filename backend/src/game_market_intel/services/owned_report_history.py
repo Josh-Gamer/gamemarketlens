@@ -26,7 +26,9 @@ from game_market_intel.storage.report_history_ports import (
     AutomaticReportUnitOfWorkFactory,
 )
 from game_market_intel.storage.report_history_records import (
+    AutomaticReportCapacityFullError,
     AutomaticReportCommitUncertainError,
+    AutomaticReportIntegrityError,
     AutomaticReportPostCommitCloseError,
     AutomaticReportRegenerationUnavailableError,
     OwnedAutomaticReportDeletionResult,
@@ -119,7 +121,25 @@ class OwnedAutomaticReportHistoryService:
             owner_user_id, lambda repository: repository.list_active(), write=False
         )
 
+    def require_capacity(self, owner_user_id: UUID) -> None:
+        """Short owner-scoped read; publication independently locks and rechecks."""
+        active = self.list(owner_user_id)
+        if (
+            type(active) is not tuple
+            or len(active) > 5
+            or any(
+                type(item) is not OwnedAutomaticReportSummary
+                or item.owner_user_id != owner_user_id
+                for item in active
+            )
+            or len({item.report_id for item in active}) != len(active)
+        ):
+            raise AutomaticReportIntegrityError()
+        if len(active) == 5:
+            raise AutomaticReportCapacityFullError()
+
     def read(self, owner_user_id: UUID, report_id: str) -> OwnedAutomaticReportDetail:
+        # Reading an existing report never requires a free slot.
         require_report_id(report_id)
         return self._execute(
             owner_user_id,

@@ -3,6 +3,7 @@ import { StrictMode } from "react";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
+import { withEmptyCapacity } from "./test/capacityFetchFixture";
 import { AccountSessionProvider } from "./AccountSessionBoundary";
 import { AccountSession } from "./accountSession";
 import { BffTransport } from "./bffTransport";
@@ -16,8 +17,8 @@ const json = (data: unknown) => new Response(JSON.stringify({ data, warnings: []
 function deferred<T>() { let resolve!: (value: T) => void; const promise = new Promise<T>((yes) => { resolve = yes; }); return { promise, resolve }; }
 const accounts: AccountSession[] = [];
 afterEach(() => { act(() => accounts.forEach((account) => account.dispose())); accounts.length = 0; });
-function setup(fetcher: ReturnType<typeof vi.fn>) {
-  vi.stubGlobal("fetch", fetcher);
+function setup(fetcher: ReturnType<typeof vi.fn>, realHistory = false) {
+  vi.stubGlobal("fetch", realHistory ? fetcher : withEmptyCapacity(fetcher as typeof fetch));
   const account = new AccountSession(new BffTransport({ kind: "protected", origin: window.location.origin }));
   accounts.push(account);
   const view = render(<StrictMode><AccountSessionProvider account={account}><App /></AccountSessionProvider></StrictMode>);
@@ -100,12 +101,12 @@ describe("R4 account UX through actual AccountSession, BffTransport and App", ()
     const fetcher = vi.fn((url: string) => url === "/api/v1/session"
       ? ++sessionCalls === 1 ? Promise.resolve(json(active)) : fresh.promise
       : Promise.resolve(json({ reports: [], retention: {
-        policy: "per_user_latest_five", retention_limit: 5, secure_erase_guaranteed: false
+        policy: "per_user_five_explicit_delete", retention_limit: 5, secure_erase_guaranteed: false
       } })));
-    const { account } = setup(fetcher); await screen.findByLabelText("Game name");
+    const { account } = setup(fetcher, true); await screen.findByLabelText("Game name");
     const heading = brand();
     fireEvent.click(screen.getByRole("button", { name: "Recent reports" }));
-    // Existing history initialization is replayed by StrictMode, with the first request invalidated.
+    // One shared entry capacity read and one explicit history navigation read.
     await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(3));
     let checking!: Promise<void>; act(() => { checking = account.check(); });
     await act(async () => { fresh.resolve(json({ ...active, csrf_token: "c1.changed." + "b".repeat(43) })); await checking; });
@@ -113,7 +114,7 @@ describe("R4 account UX through actual AccountSession, BffTransport and App", ()
     expect(await screen.findByLabelText("Game name")).toBeVisible();
     expect(screen.getByRole("button", { name: "Research a game" })).toHaveAttribute("aria-current", "page");
     expect(fetcher.mock.calls.map(([url]) => url)).toEqual([
-      "/api/v1/session", "/api/v1/reports", "/api/v1/reports", "/api/v1/session"
+      "/api/v1/session", "/api/v1/reports", "/api/v1/reports", "/api/v1/session", "/api/v1/reports"
     ]);
   });
   it.each([false, true])("preserves measured layout and input, and restores focus only without user focus choice (%s)", async (userChoice) => {

@@ -181,11 +181,11 @@ async def _execute_owned(
             completed = await completion_authorization(direct, value.metadata, context)
             if isinstance(completed, Response):
                 return completed
-            return control_response(
-                regeneration_intent_data(
-                    registry.create_intent(owner, session, created_binding)
-                )
+            await common.await_worker(
+                partial(direct.history.reports.require_capacity, owner)
             )
+            intent = registry.create_intent(owner, session, created_binding)
+            return control_response(regeneration_intent_data(intent))
         if isinstance(selected, SteamBrowserHandoffBeginRequest):
             assert route == "initial" and capability is not None
             if gate is not None:
@@ -195,6 +195,9 @@ async def _execute_owned(
                     browser_family,
                     SteamBrowserResearchComposite.from_request(selected),
                 )
+            await common.await_worker(
+                partial(direct.history.reports.require_capacity, owner)
+            )
             issue = registry.begin_initial(
                 owner,
                 session,
@@ -231,6 +234,9 @@ async def _execute_owned(
                 )
                 if isinstance(completed, Response):
                     return completed
+                await common.await_worker(
+                    partial(direct.history.reports.require_capacity, owner)
+                )
                 issue = registry.begin_regeneration(flow, composite)
                 return control_response(
                     regeneration_browser_pairing_data(issue, capability)

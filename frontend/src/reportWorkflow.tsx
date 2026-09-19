@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { downloadText } from "./downloadText";
 import { useAccountSession } from "./AccountSessionBoundary";
 import type { AccountSession } from "./accountSession";
@@ -49,7 +49,9 @@ function present<T>(reply: BffReply<T>): WorkflowReply<T> {
     ? code === "source_age_gate_required"
       ? "Steam requires a browser step. Explicitly begin a new handoff in this application session."
       : RESEARCH_ERROR_MESSAGES[code][0]
-    : "The current response could not be confirmed. No automatic retry was made.";
+    : code === "report_capacity_unavailable"
+      ? "Saved report capacity could not be confirmed. Refresh saved reports before creating a report."
+      : "The current response could not be confirmed. No automatic retry was made.";
   return { data: null, warnings: [], errors: [{ category: code, message, field: null }] };
 }
 /** Rendering fields only. Neither branch manufactures the other transport's metadata. */
@@ -95,13 +97,64 @@ function submittedBody(selected: SelectedIgdbSteamAutomaticReportResearchObject,
 }
 
 /** Same workspaces, explicit transport selection, no global fetch interception or fallback. */
+export type ReportCapacity = Readonly<{ status: "idle" | "loading" | "ready" | "unknown"; count: number | null }>;
 export function createReportWorkflow(account: AccountSession | null) {
   const created = account?.snapshot();
+  // Capacity belongs to this hard epoch, alongside the existing report operations.
   const inFlight = () => !account || account.snapshot().epoch === created?.epoch;
   const current = () => inFlight() && (!account || account.snapshot().status === "authenticated");
+  let capacity: ReportCapacity = { status: "idle", count: null };
+  let historyRevision = 0;
+  let historyPending: Promise<WorkflowReply<ReportHistoryList>> | null = null;
+  const listeners = new Set<() => void>();
+  const setCapacity = (value: ReportCapacity) => { capacity = value; listeners.forEach((notify) => notify()); };
+  const canGenerate = () => current() && (!account || (capacity.status === "ready" && capacity.count !== null && capacity.count < 5));
+  const capacityStore = {
+    snapshot: () => capacity,
+    subscribe: (notify: () => void) => { listeners.add(notify); return () => { listeners.delete(notify); }; }
+  };
+  const invalidateCapacity = () => { ++historyRevision; historyPending = null; setCapacity({ status: "unknown", count: null }); };
+  account?.cleanupOnInvalidation(invalidateCapacity);
+  async function listReports(signal?: AbortSignal): Promise<WorkflowReply<ReportHistoryList>> {
+    if (!account) return mapReply(await localHistory.listAutomaticReportHistory(signal),
+      (value) => ({ reports: value.reports.map(localReportSummary), cleanupPending: value.cleanup_pending }));
+    if (!current()) throw staleRequest();
+    if (historyPending) return historyPending;
+    const revision = ++historyRevision;
+    setCapacity({ status: "loading", count: null });
+    const pending = (async () => {
+      try {
+        const reply = mapReply(present(await request("reports", envelopeGuard(isBffReportList, HISTORY_ERRORS), undefined)),
+          (value) => ({ reports: value.reports.map(protectedReportSummary), cleanupPending: false }));
+        if (current() && revision === historyRevision) setCapacity(reply.data
+          ? { status: "ready", count: reply.data.reports.length } : { status: "unknown", count: null });
+        return reply;
+      } catch (error) {
+        if (inFlight() && revision === historyRevision) setCapacity({ status: "unknown", count: null });
+        throw error;
+      } finally { if (revision === historyRevision) historyPending = null; }
+    })();
+    historyPending = pending;
+    return pending;
+  }
+  function refreshCapacity() {
+    if (!account || !current()) return;
+    // Only explicit refresh, initial entry and confirmed mutation outcomes call this.
+    void listReports().catch(() => undefined);
+  }
+  function ensureCapacity() {
+    if (capacity.status === "idle") refreshCapacity();
+  }
   async function request<T>(operation: BffOperation, guard: Guard<BffEnvelope<T>>, body: unknown, signal?: AbortSignal, id?: string): Promise<BffReply<T>> {
     if (!account) throw new Error("Protected session boundary is missing.");
     if (!current()) throw staleRequest();
+    const createsReport = ["igdb", "wikidata", "combined", "steam", "feedback", "createIntent", "runIntent"].includes(operation) ||
+      (["steamBrowser", "feedbackBrowser", "regenerateSteamBrowser", "regenerateFeedbackBrowser"].includes(operation) &&
+        !(typeof body === "object" && body !== null && "handoff_stage" in body && body.handoff_stage === "cancel"));
+    if (createsReport && !canGenerate()) return { ok: false, failure: {
+      code: capacity.status === "ready" && capacity.count === 5 ? "report_capacity_full" : "report_capacity_unavailable",
+      status: null, outcomeUncertain: false
+    } };
     const permit = account.lease();
     const controller = new AbortController();
     const abort = () => controller.abort();
@@ -113,6 +166,9 @@ export function createReportWorkflow(account: AccountSession | null) {
       requireCurrent(permit, controller.signal);
       account.observeFailure(result, permit);
       requireCurrent(permit, controller.signal);
+      if (!result.ok && result.failure.code === "report_capacity_full") {
+        invalidateCapacity(); refreshCapacity();
+      }
       return result;
     } finally {
       unregister(); signal?.removeEventListener("abort", abort);
@@ -126,6 +182,9 @@ export function createReportWorkflow(account: AccountSession | null) {
   ): Promise<WorkflowReply<T>> {
     const reply = await request(operation, researchEnvelopeGuard(generationGuard(guard)), body, signal);
     if (!reply.ok) return present(reply);
+    if (reply.data.history_capture.status === "saved" || reply.warnings.some((item) => item.code === "report_capacity_full")) {
+      invalidateCapacity(); refreshCapacity();
+    }
     return { data: reply.data.result, capture: { kind: "protected", value: reply.data.history_capture },
       warnings: reply.warnings.map((item) => ({ category: item.code, message: item.message })), errors: [] };
   }
@@ -155,7 +214,7 @@ export function createReportWorkflow(account: AccountSession | null) {
   const regenerationPairingBody = (pairing: regeneration.ReportRegenerationBrowserPublicPairing, token: string) =>
     ({ ...pairing.research_object, pairing_id: pairing.pairing_id, pairing_token: token, bridge_nonce: pairing.bridge_nonce });
   return {
-    kind, current, inFlight,
+    kind, current, inFlight, canGenerate, capacityStore, ensureCapacity, refreshCapacity,
     onInvalidation: (cleanup: () => void) => account?.cleanupOnInvalidation(cleanup) ?? (() => undefined),
     createReportRegenerationIntent: async (parent: ReportHistoryDetail, signal?: AbortSignal): Promise<WorkflowReply<regeneration.ReportRegenerationIntentData>> => {
       if (!account && parent.kind === "local") return regeneration.createReportRegenerationIntent(parent.value, signal);
@@ -186,12 +245,7 @@ export function createReportWorkflow(account: AccountSession | null) {
         value.cancelled === true && value.cancel_reason === "user_cancelled",
       { handoff_stage: "cancel", ...regenerationPairingBody(pairing, token), cancel_reason: "user_cancelled" }, signal)
         : regeneration.cancelReportRegenerationBrowserHandoff(pairing, token, capability, signal),
-    listReports: async (signal?: AbortSignal): Promise<WorkflowReply<ReportHistoryList>> => {
-      if (!account) return mapReply(await localHistory.listAutomaticReportHistory(signal),
-        (value) => ({ reports: value.reports.map(localReportSummary), cleanupPending: value.cleanup_pending }));
-      return mapReply(present(await request("reports", envelopeGuard(isBffReportList, HISTORY_ERRORS), undefined, signal)),
-        (value) => ({ reports: value.reports.map(protectedReportSummary), cleanupPending: false }));
-    },
+    listReports,
     readReport: async (id: string, signal?: AbortSignal): Promise<WorkflowReply<ReportHistoryDetail>> => {
       if (!account) return mapReply(await localHistory.readAutomaticReportHistory(id, signal),
         (value) => ({ kind: "local", value, summary: localReportSummary(value.history) }));
@@ -201,8 +255,11 @@ export function createReportWorkflow(account: AccountSession | null) {
     deleteReport: async (id: string, signal?: AbortSignal): Promise<WorkflowReply<ReportHistoryDeleted>> => {
       if (!account) return mapReply(await localHistory.deleteAutomaticReportHistory(id, signal),
         (value) => ({ id: value.report_id, cleanupPending: value.cleanup_pending }));
-      return mapReply(present(await request("deleteReport", envelopeGuard(bffReportDeletedGuard(id), HISTORY_ERRORS), {}, signal, id)),
+      invalidateCapacity();
+      const reply = mapReply(present(await request("deleteReport", envelopeGuard(bffReportDeletedGuard(id), HISTORY_ERRORS), {}, signal, id)),
         (value) => ({ id: value.report_id, cleanupPending: false }));
+      if (reply.data) refreshCapacity();
+      return reply;
     },
     resolveGameIdentityMatches: async (input: GameIdentityMatchResolveRequest, signal?: AbortSignal) =>
       account ? research("search", (value): value is Awaited<ReturnType<typeof local.resolveGameIdentityMatches>>["data"] & {} =>
@@ -264,11 +321,28 @@ export function createReportWorkflow(account: AccountSession | null) {
 }
 const localSubscribe = () => () => undefined;
 const localSnapshot = () => null;
+type ReportWorkflow = ReturnType<typeof createReportWorkflow>;
+const sessionWorkflows = new WeakMap<AccountSession, { epoch: number; workflow: ReportWorkflow }>();
 export function useReportWorkflow() {
   const session = useAccountSession();
-  // Re-render presentation gates without replacing workflow closures or business state.
-  useSyncExternalStore(session?.subscribe ?? localSubscribe, session?.snapshot ?? localSnapshot);
-  return useMemo(() => createReportWorkflow(session), [session]);
+  const state = useSyncExternalStore(session?.subscribe ?? localSubscribe, session?.snapshot ?? localSnapshot);
+  const epoch = state?.epoch;
+  const workflow = useMemo(() => {
+    if (!session) return createReportWorkflow(null);
+    const existing = sessionWorkflows.get(session);
+    if (existing && existing.epoch === epoch) return existing.workflow;
+    const value = createReportWorkflow(session);
+    sessionWorkflows.set(session, { epoch: session.snapshot().epoch, workflow: value });
+    session.cleanupOnInvalidation(() => {
+      if (sessionWorkflows.get(session)?.workflow === value) sessionWorkflows.delete(session);
+    });
+    return value;
+  }, [session, epoch]);
+  useSyncExternalStore(workflow.capacityStore.subscribe, workflow.capacityStore.snapshot);
+  useEffect(() => {
+    if (state?.status === "authenticated") workflow.ensureCapacity();
+  }, [workflow, state?.status]);
+  return workflow;
 }
 
 /** Own every pending artifact read, temporary link and object URL for this visible report. */

@@ -148,8 +148,11 @@ def test_retained_users_and_sessions_whitelist(tmp_path: Path, status: str) -> N
 
 
 @pytest.mark.parametrize("legacy", [False, True])
+@pytest.mark.parametrize(
+    "policy", ["per_user_latest_five", "per_user_five_explicit_delete"]
+)
 def test_original_report_bytes_and_tombstone_lineage(
-    tmp_path: Path, legacy: bool
+    tmp_path: Path, legacy: bool, policy: str
 ) -> None:
     request = request_for(tmp_path)
     snapshot = snapshot_for(request)
@@ -159,6 +162,8 @@ def test_original_report_bytes_and_tombstone_lineage(
         "research_report_igdb_game_profile_run",
         legacy=legacy,
     )
+    fixture.row["retention_metadata"]["policy"] = policy
+    original = copy.deepcopy(fixture)
     snapshot.rows["automatic_reports"] = [fixture.row]
     snapshot.rows["automatic_report_artifacts"] = list(fixture.artifacts)
     if not legacy:
@@ -172,6 +177,11 @@ def test_original_report_bytes_and_tombstone_lineage(
             == item["content"]
         )
     assert not any("report-abcdef012345" in name for name in bundle.members)
+    assert fixture == original
+    assert (
+        json.loads(bundle.members["reports.json"])[0]["retention_metadata"]["policy"]
+        == policy
+    )
 
 
 @pytest.mark.parametrize(

@@ -121,6 +121,7 @@ export const RESEARCH_ERROR_MESSAGES: Readonly<Record<string, readonly string[]>
   authentication_required: ["An active application session is required."],
   service_unavailable: ["The research service is unavailable."],
   research_cost_unavailable: ["Research cannot start because its allowance or cost service is unavailable."],
+  report_capacity_full: ["Saved reports: 5/5. Delete a saved report before creating a new one."],
   research_attempt_uncertain: ["The research attempt started, but its result or cost is uncertain. A new attempt may incur additional cost."],
   research_rate_limited: ["The local research admission limit was reached."],
   source_age_gate_required: [
@@ -142,6 +143,7 @@ const CAPTURE_MESSAGES: Readonly<Record<string, string>> = {
   conflict: "The report was generated successfully, but saving encountered a conflict."
 };
 const WARNING_MESSAGES = new Map<string, Set<string>>([
+  ["report_capacity_full", new Set(["The report was generated, but was not saved because saved report capacity is full. Completed research usage still applies. Delete a saved report before creating another report."])],
   ["identity_no_matches", new Set(["No provider-neutral game identity matches are available."])],
   ["identity_partial", new Set(["The result contains partial provider identity coverage."])],
   ["identity_provider_failure_count", new Set([1, 2].map((n) => `${n} provider identity attempt(s) failed or canceled.`))],
@@ -223,7 +225,7 @@ export interface BffReportSummary {
 }
 export interface BffReportList {
   reports: BffReportSummary[];
-  retention: { policy: "per_user_latest_five"; retention_limit: 5; secure_erase_guaranteed: false };
+  retention: { policy: "per_user_five_explicit_delete"; retention_limit: 5; secure_erase_guaranteed: false };
 }
 export interface BffReportParentSnapshot extends Omit<BffReportSummary, "parent_report_id"> { scope_sha256: string }
 export interface BffReportArtifact { byte_count: number; sha256: string; download_path: string }
@@ -264,7 +266,7 @@ export const isBffReportSummary: Guard<BffReportSummary> = (value): value is Bff
 export const isBffReportList: Guard<BffReportList> = (value): value is BffReportList => {
   if (!keys(value, ["reports", "retention"]) || !Array.isArray(value.reports) || value.reports.length > 5 ||
       !value.reports.every(isBffReportSummary) || !keys(value.retention, ["policy", "retention_limit", "secure_erase_guaranteed"]) ||
-      value.retention.policy !== "per_user_latest_five" || value.retention.retention_limit !== 5 || value.retention.secure_erase_guaranteed !== false) return false;
+      value.retention.policy !== "per_user_five_explicit_delete" || value.retention.retention_limit !== 5 || value.retention.secure_erase_guaranteed !== false) return false;
   const reports = value.reports;
   return new Set(reports.map((item) => item.report_id)).size === reports.length && reports.every((item, index) => {
     if (index === 0) return true;

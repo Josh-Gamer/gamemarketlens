@@ -162,10 +162,14 @@ export function RecentReportsWorkspace({ active = true }: { active?: boolean }) 
       const reports = envelope.data.reports;
       const selected = activeReportIdentity.current;
       if (selected && !reports.some((report) => report.id === selected)) {
-        clearSelected("The previously opened report is no longer in the active latest five.");
+        clearSelected(kind === "protected"
+          ? "The previously opened report is no longer in your active saved reports."
+          : "The previously opened report is no longer in the active latest five.");
         listHeading.current?.focus();
       } else if (reason !== "initial" && reason !== "delete") {
-        setAnnouncement("Recent reports refreshed from the active latest-five history.");
+        setAnnouncement(kind === "protected"
+          ? "Recent reports refreshed from your active saved reports."
+          : "Recent reports refreshed from the active latest-five history.");
       }
     } catch (error) {
       if (!isAbortError(error)) throw error;
@@ -356,7 +360,7 @@ export function RecentReportsWorkspace({ active = true }: { active?: boolean }) 
           Recent reports
         </Typography>
         <Typography component="p">
-          {kind === "protected" ? "Your latest-five automatic-report history." : "Global latest-five automatic-report history."} Reopening a report makes no provider, source, model, or report-generation request.
+          {kind === "protected" ? "Your saved reports. Up to five active reports; delete one explicitly to make space." : "Global latest-five automatic-report history."} Reopening a report makes no provider, source, model, or report-generation request.
         </Typography>
       </div>
       <Button
@@ -377,7 +381,7 @@ export function RecentReportsWorkspace({ active = true }: { active?: boolean }) 
 
     {listEnvelope?.data ? <div className={styles.retentionSummary}>
       <strong>{reports.length} of 5 active reports</strong>
-      <span>{kind === "protected" ? "Latest-five retention for your account" : "Global latest-five retention"}</span>
+      <span>{kind === "protected" ? "Five-report limit; explicit deletion frees space" : "Global latest-five retention"}</span>
     </div> : null}
 
     {listEnvelope?.data && reports.length === 0 ? <Card
@@ -393,7 +397,7 @@ export function RecentReportsWorkspace({ active = true }: { active?: boolean }) 
 
     {listEnvelope?.data && reports.length > 0 ? <div className={styles.layout}>
       <section aria-labelledby="recent-report-list-heading" className={styles.listPane}>
-        <Typography component="h3" id="recent-report-list-heading" variant="h3">Active latest five</Typography>
+        <Typography component="h3" id="recent-report-list-heading" variant="h3">{kind === "protected" ? "Active saved reports" : "Active latest five"}</Typography>
         <div className={styles.reportList}>{reports.map((report) => <RecentReportCard
           disabled={deleting}
           key={report.id}
@@ -464,7 +468,7 @@ export function RecentReportsWorkspace({ active = true }: { active?: boolean }) 
     <Card className={[cardStyles.panel, styles.privacyPanel].join(" ")} component="aside">
       <Typography component="h3" variant="h3">{kind === "protected" ? "Your history retention" : "Local history retention"}</Typography>
       <Typography component="p">{kind === "protected"
-        ? "Your account retains its latest five saved reports. Removing an active report is not secure erase and does not delete copies you already downloaded or copies retained in backups."
+        ? "Your account can save up to five reports. A full history blocks new reports until you delete one. Removing a report is not secure erase and does not delete existing downloads or independent backups."
         : "Automatic-report history uses plaintext local filesystem storage with no application-layer encryption and no automatic TTL. Filesystem deletion is best-effort, provides no secure-erase guarantee, and cannot control copies retained by backups or cloud sync."}
       </Typography>
     </Card>
@@ -490,14 +494,15 @@ export function RecentReportsWorkspace({ active = true }: { active?: boolean }) 
           <DialogContentText component="div" id="delete-saved-report-description">
             <dl className={styles.dialogSummary}>
               <div><dt>Title</dt><dd>{confirmDelete.title}</dd></div>
+              <div><dt>Family</dt><dd>{AUTOMATIC_REPORT_FAMILY_LABELS[confirmDelete.family]}</dd></div>
               <div><dt>Report ID</dt><dd>{confirmDelete.id}</dd></div>
               <div><dt>Saved</dt><dd>{utcText(confirmDelete.savedAt)}</dd></div>
             </dl>
             <p>{kind === "protected"
-              ? "This removes only this active report from your history. Parent and child reports are not deleted."
+              ? "Deleting this saved report and its server originals releases one space. Parent and child reports are not deleted."
               : "This removes only this active automatic-report history record. No other record is deleted, parent and child records do not cascade, and Project Records are unaffected."}</p>
             <p>{kind === "protected"
-              ? "This cannot be undone in the app. Removal is not secure erase. Downloads and backup copies may remain."
+              ? "This cannot be undone in the app. Cost, audit and tombstone records, existing downloads and independent backups remain. This is not secure erase or full account deletion."
               : "This cannot be undone in the app. Filesystem deletion is best-effort, is not secure erase, and backups or cloud sync may retain copies."}</p>
           </DialogContentText>
           <SafeEnvelopeMessages envelope={deleteEnvelope} label="Delete confirmation messages" />

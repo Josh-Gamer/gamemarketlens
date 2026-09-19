@@ -19,8 +19,13 @@ or the existing bounded English/Simplified-Chinese player-feedback action.
 
 The two ordinary destinations are **Research a game** and **Recent reports**.
 Seven report families retain evidence inspection, current Markdown/JSON downloads,
-optional immutable latest-five history, reopen, exact stored downloads, confirmed
-deletion and metadata-v2 same-scope regeneration with immutable lineage.
+reopen, exact stored downloads, confirmed deletion and metadata-v2 same-scope
+regeneration with immutable lineage. Protected accounts share five active saved
+report slots across all families, with each root or child using one slot; a full
+history blocks new reports until the user explicitly deletes one. No normal
+publication evicts an older report. The optional local filesystem history retains
+its existing global latest-five behavior. See the
+[R4 capacity contract](docs/phase_6g_r4_report_capacity_guard.md).
 
 Manual research, supplied-input Custom Analysis, Structured Review/decisions and
 Project Records are retained only in an explicit local development workbench.

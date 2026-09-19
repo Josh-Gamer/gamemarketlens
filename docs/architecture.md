@@ -3315,11 +3315,26 @@ That historical checkpoint has twelve revisions, eight business tables,
 [G17AJ](phase_6g_g17aj_pg_report_publication.md) adds the internal
 OwnedAutomaticReportHistoryService, immutable prepared/results records, an
 owner-bound Core repository and the existing authenticated UoW's report port.
-Pure copied-input validation precedes factory/Session creation. One transaction
-locks the active owner row, validates replay/lineage, writes metadata plus exactly
-two canonical artifacts, and retains saved_at DESC/report_id ASC latest-five.
-Retirement removes artifacts and leaves the existing minimal tombstone shape.
+Pure copied-input validation precedes factory/Session creation. At the original
+G17AJ checkpoint, one owner-locked transaction validated replay/lineage, wrote
+metadata plus exactly two canonical artifacts and retained the latest five.
+Historical retirement removed artifacts and left the minimal tombstone shape.
 A bounded LEFT JOIN returns one consistent read/list snapshot.
+
+[R4 five-report capacity](phase_6g_r4_report_capacity_guard.md) replaces normal
+protected publication eviction. A short owner history read rejects full or
+unknown capacity before cost reservation/source/model work. Final publication
+locks the owner, handles exact replay, validates the active set (more than five
+is an integrity error), rejects a new sixth report, then inserts metadata and two
+artifacts atomically. Root and child reports share five slots across all seven
+families. Explicit owner deletion alone frees space; no report transaction stays
+open across remote work. A late race yields the existing `conflict` capture with
+`report_capacity_full`, preserves the generated response and settles incurred
+cost. The current list policy is `per_user_five_explicit_delete`; exact historical
+policy records and eviction tombstones remain compatible without rewriting bytes.
+The React session workflow shares an ephemeral capacity snapshot and explicit
+refresh, keeps unknown capacity closed to new generation and preserves F.1/F.2
+in-flight settlement. Local filesystem latest-five semantics are unchanged.
 
 The sole g17aj0013 permission migration adds lock_automatic_report_owner(uuid),
 thirteen UPDATE column grants and one active-to-retired owner policy.

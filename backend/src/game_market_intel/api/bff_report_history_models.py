@@ -89,7 +89,7 @@ class BffReportSummary(_ClosedModel):
 
 
 class BffReportRetention(_ClosedModel):
-    policy: Literal["per_user_latest_five"] = "per_user_latest_five"
+    policy: Literal["per_user_five_explicit_delete"] = "per_user_five_explicit_delete"
     retention_limit: Literal[5] = 5
     secure_erase_guaranteed: Literal[False] = False
 

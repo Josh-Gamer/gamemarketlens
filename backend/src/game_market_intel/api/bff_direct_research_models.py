@@ -206,7 +206,13 @@ type WarningCode = Literal[
     "commit_uncertain",
     "committed_response_unavailable",
     "conflict",
+    "report_capacity_full",
 ]
+CAPACITY_CONFLICT_MESSAGE = (
+    "The report was generated, but was not saved because saved report capacity "
+    "is full. Completed research usage still applies. Delete a saved report "
+    "before creating another report."
+)
 _CAPTURE_MESSAGES = {
     "save_unavailable": (
         "The report was generated successfully, but saving was not confirmed."
@@ -223,6 +229,7 @@ _CAPTURE_MESSAGES = {
     ),
 }
 _SAFE_WARNINGS: dict[str, set[str]] = {
+    "report_capacity_full": {CAPACITY_CONFLICT_MESSAGE},
     "identity_no_matches": {"No provider-neutral game identity matches are available."},
     "identity_partial": {"The result contains partial provider identity coverage."},
     "identity_provider_failure_count": {
@@ -304,8 +311,12 @@ type ResearchErrorCode = Literal[
     "continuation_unavailable",
     "research_cost_unavailable",
     "research_attempt_uncertain",
+    "report_capacity_full",
 ]
 _ERROR_MESSAGES: dict[ResearchErrorCode, str] = {
+    "report_capacity_full": (
+        "Saved reports: 5/5. Delete a saved report before creating a new one."
+    ),
     "invalid_request": ("The research request is invalid."),
     "continuation_unavailable": "The continuation is unavailable or stale.",
     "forbidden": "The research request was not authorized.",
@@ -391,12 +402,23 @@ def capture_envelope(
     result: DirectResult,
     warnings: tuple[ResearchWarning, ...],
     status: CaptureStatus,
+    *,
+    capacity_full: bool = False,
 ) -> ResearchEnvelope:
+    if capacity_full and status != "conflict":
+        raise ValueError("Capacity rejection requires a conflict capture.")
     report_id = result.run_metadata.report_id
     added = (
         ()
         if status == "saved"
-        else (ResearchWarning(code=status, message=_CAPTURE_MESSAGES[status]),)
+        else (
+            ResearchWarning(
+                code="report_capacity_full" if capacity_full else status,
+                message=CAPACITY_CONFLICT_MESSAGE
+                if capacity_full
+                else _CAPTURE_MESSAGES[status],
+            ),
+        )
     )
     return ResearchEnvelope(
         data=GenerationData(
@@ -430,8 +452,10 @@ def validate_direct_result(data: dict[str, Any], family: ReportFamily) -> Direct
 def validate_capture_budgets(
     result: DirectResult, warnings: tuple[ResearchWarning, ...]
 ) -> None:
-    # The storage outcome is not known yet. Validate every possible public envelope.
+    # Preserve all five captures and the bounded capacity reason within conflict.
     for status in CAPTURE_STATUSES:
-        encode_envelope(
-            capture_envelope(result, warnings, status), MAX_GENERATION_RESPONSE_BYTES
-        )
+        for capacity_full in (False, True) if status == "conflict" else (False,):
+            encode_envelope(
+                capture_envelope(result, warnings, status, capacity_full=capacity_full),
+                MAX_GENERATION_RESPONSE_BYTES,
+            )

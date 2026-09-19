@@ -29,6 +29,16 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this ledger only for historical milestones and original planning context.
 
+## Phase 6G — R4: Five-Report Capacity Hard Guard, Explicit User Deletion UX, and Bounded Offline/PostgreSQL Acceptance
+
+2026-09-19 UTC. [Implementation and bounded acceptance](../phase_6g_r4_report_capacity_guard.md)
+records five protected root/child slots, early admission, atomic no-eviction
+publication, compatible historical originals and explicit deletion UX. Local
+acceptance completed; material Git/CI completion is recorded by the compact
+post-push correction, not inferred from this implementation record. Real owner
+and provider execution was not repeated; all custody and remaining R1–R8/source
+obligations remain separate.
+
 ## Phase 6G — R4: Bounded Live Bilingual Steam Reviews Acceptance and Hades Publication Correction
 
 2026-09-18 UTC. [The execution record](../phase_6g_r4_live_bilingual_reviews.md)
@@ -39,8 +49,9 @@ Hades roots were deleted through the protected owner path before execution; no
 other root was deleted or evicted.
 
 Witcher saved `report-dc91b20c3512`. The first Hades operation settled extraction
-and synthesis but saved no report because a syntactically valid fact ID could fall
-outside the current candidate inventory. Material
+and synthesis but saved no report. Verified code allowed a syntactically valid
+fact ID outside the candidate inventory; event attribution is inferred from that
+defect and the failure boundary, not a recovered original response. Material
 `150e1cde526bc6b644b6c8755dcc0751a6f5962e` added an operation-specific exact-
 candidate response schema; test alignment `1f1a3db4a4a3bc523a987bdeb070c7727981706f`
 preserved product behavior. One authorized retry saved `report-f9a32bce6da6`.
@@ -61,9 +72,9 @@ The three retained old roots keep deadline `2026-09-22T16:29:28.551199Z`; both
 new roots and necessary safe receipts are retained through
 `2026-09-25T16:00:00Z`. Children, third game, native Save As, public extension
 packaging, representative sentiment, commercial/general Steam reuse, R5-R8 and
-the independent new-source branch remain open. Next candidate only: separate
-5/5 capacity hard-guard and user-directed deletion-UX review. No PR, remote
-feature push, tag or Release.
+the independent new-source branch remain open. At this historical checkpoint,
+the next candidate was a separate 5/5 capacity hard-guard and deletion-UX review.
+No PR, remote feature push, tag or Release.
 
 Documentation material `0415f68e3dcf176a8cd8d86188d84cea74d57c16`, tree
 `ebe330e9605ff935bdbbd35ee45c64d0175fe22c`, sole parent `1f1a3db4a4a3bc523a987bdeb070c7727981706f`,

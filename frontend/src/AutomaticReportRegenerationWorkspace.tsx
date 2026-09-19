@@ -111,7 +111,7 @@ export function AutomaticReportRegenerationWorkspace({
   selectedParentId: string | null;
   active?: boolean;
 }) {
-  const { kind: workflowKind, current: workflowCurrent, inFlight: workflowInFlight, createReportRegenerationIntent, runReportRegenerationIntent, beginReportRegenerationBrowserHandoff,
+  const { kind: workflowKind, current: workflowCurrent, canGenerate, inFlight: workflowInFlight, createReportRegenerationIntent, runReportRegenerationIntent, beginReportRegenerationBrowserHandoff,
     submitReportRegenerationBrowserHandoff, cancelReportRegenerationBrowserHandoff } = useReportWorkflow();
   const parent: ReportHistoryDetail | null = !suppliedParent ? null : "kind" in suppliedParent ? suppliedParent
     : { kind: "local", value: suppliedParent, summary: localReportSummary(suppliedParent.history) };
@@ -439,7 +439,7 @@ export function AutomaticReportRegenerationWorkspace({
         </div>
         {canRequest ? <Button
           className={[buttonStyles.button, buttonStyles.primary].join(" ")}
-          disabled={!active || busy || status === "waiting_for_capture"}
+          disabled={!active || busy || status === "waiting_for_capture" || !canGenerate()}
           onClick={(event) => openDialog(event.currentTarget)}
           type="button"
           variant="contained"
@@ -569,7 +569,7 @@ export function AutomaticReportRegenerationWorkspace({
       <DialogActions>
         <Button disabled={busy} onClick={cancelDialog} type="button">Cancel</Button>
         <Button
-          disabled={busy || !parent}
+          disabled={busy || !parent || !canGenerate()}
           onClick={() => void confirmRegeneration()}
           type="button"
           variant="contained"

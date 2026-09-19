@@ -314,7 +314,7 @@ def test_login_to_all_families_exact_artifacts_and_delete(
             listing = await client.get(BASE, headers=SAME_ORIGIN)
             assert listing.status_code == 200
             assert listing.json()["data"]["retention"] == {
-                "policy": "per_user_latest_five",
+                "policy": "per_user_five_explicit_delete",
                 "retention_limit": 5,
                 "secure_erase_guaranteed": False,
             }
