@@ -3,9 +3,12 @@
 ## Later production-operations status — 2026-09-19 UTC
 
 The separately approved [constraint-migration operations attempt](phase_6g_r4_itad_production_migration.md)
-ended at **NOT_STARTED** pending the author's secure database input. No production
-connection, recovery copy, upgrade/commit or restart occurred; no data-preservation
-or principal-admission pass is claimed. Later read-back confirmed product
+remains **NOT_STARTED**. The initial missing-input checkpoint is preserved; on
+resumption the author supplied credentials under revised input authorization,
+but the first audit connection failed with an unclassified OperationalError.
+No admitted connection, recovery copy, upgrade/commit or restart resulted;
+no automatic retry, data-preservation or principal-admission pass is claimed.
+Later read-back confirmed product
 CI35433157342 and status CI35433304976 success and accepted8368612 deployment with
 09:15:21.544070Z closed/null/null startup. These later facts do not rewrite the
 original implementation checkpoint, prove a database revision or accept ITAD live.

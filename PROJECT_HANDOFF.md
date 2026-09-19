@@ -10,7 +10,49 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote and use repository files at that exact
 pushed SHA as the source of truth.
 
-## Phase 6G — R4: ITAD Production Constraint Migration, Existing-Data Preservation and Closed Application Re-admission
+## Phase 6G — R4: ITAD Production Constraint Migration, Existing-Data Preservation and Closed Application Re-admission — resumed connection attempt
+
+2026-09-19 16:51 UTC. [Updated operations record](docs/phase_6g_r4_itad_production_migration.md):
+**NOT_STARTED**. The author changed the input restriction and supplied six actual
+database credentials through the conversation, accepting chat/tool-call retention.
+The task used non-echoing stdin; no credential file, environment setting, command
+argument, report or Git copy was created. The first audit engine.connect attempt
+returned OperationalError with no SQLSTATE at16:50:18.880182Z. Raw error detail
+was not retained, so its underlying cause is unknown. No admitted connection or
+task SQL snapshot resulted; the other five principals were not attempted.
+There was no automatic retry or TLS weakening. Process exit16:51:19.474042Z
+released its credential state. No memory-only or transcript-erasure claim.
+
+Fresh baseline `4688f31ff46d8674d389b5d7339898b2f02d2a6f`, tree
+`06e55534f7665f43dd241f41a594e3908c27b6b9`, sole parent
+`db5cf83d4b3af44cc01b9168ffda3295c60ca2f0`, title
+`docs: record R4 migration blocker delivery and docs CI`.
+Native fetch/FETCH_HEAD/main/origin/direct and GitHub matched, clean0/0.
+No external MOVED MAIN through documentation preparation; the original local
+docs branch was fast-forwarded to this own previously delivered baseline.
+
+Exact Neon resources/direct host were reverified; Free4/10 branches,
+5.22/100 CU-hours,0.03/0.5GB storage,0.08/5GB transfer (lagging metrics).
+Render material remains8368612/dep-dan54d0jo6nc739762h0; latest observed
+09:15:21.544070Z boot is closed/null/null and startup complete, followed by
+09:30 shutdown. This is pre-migration evidence only.
+Recovery branch/upgrade/commit/migration rollback/restart/root GET counts remain
+zero. Revision/catalog/data preservation/fee closure/A-B state/actual principal
+admissions remain NOT RUN. Archived five active reports and fees were untouched
+by this task but not freshly verified. ITAD live NOT RUN.
+
+Only the same five approved Markdown status paths change. No runtime, migration,
+tests, permissions, Environment, password or supplier configuration changes.
+Worktree Python/declared dependencies and synthetic no-echo input passed; no
+full product/PG/Auth0/capacity rerun. Fresh16:51:24Z preceded all original custody
+deadlines; disposition remains unverified, no new copy or deadline extension.
+
+Unique next candidate: a separately bounded diagnostic of this exact direct
+connection, then resume the same R4 scope after fresh preconditions pass.
+Do not retry automatically or proceed to ITAD live, deletion, children or R5.
+The initial attempt and prior completed CI/deployment corrections remain below.
+
+## Phase 6G — R4: ITAD Production Constraint Migration — initial input checkpoint
 
 2026-09-19 UTC. [Production-operations record](docs/phase_6g_r4_itad_production_migration.md):
 **NOT_STARTED**. Necessary migration/audit/authenticated/pre_auth/auth credentials

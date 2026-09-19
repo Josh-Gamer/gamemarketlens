@@ -1,6 +1,88 @@
 # Phase 6G — R4: ITAD Production Constraint Migration, Existing-Data Preservation and Closed Application Re-admission
 
-## Actual outcome — 2026-09-19 UTC
+## Resumed outcome — 2026-09-19 16:51 UTC
+
+**NOT_STARTED: the first audit connection could not be established.**
+The author subsequently chose conversation-based credential input and explicitly
+accepted chat/tool-call retention, replacing the earlier input-only restriction.
+Six existing database login credentials were supplied. They were sent to the
+task process through non-echoing standard input, not command-line arguments,
+environment variables, a credential file, Git, or a report. No memory-only,
+transcript deletion or secure-erasure guarantee is claimed. No password or grant
+was changed. The former missing-input blocker is resolved; connection admission
+is now the blocker.
+
+Fresh resumed authority: `4688f31ff46d8674d389b5d7339898b2f02d2a6f`, tree
+`06e55534f7665f43dd241f41a594e3908c27b6b9`, sole parent
+`db5cf83d4b3af44cc01b9168ffda3295c60ca2f0`, title
+`docs: record R4 migration blocker delivery and docs CI`.
+Native fetch/FETCH_HEAD/main/origin/direct and GitHub agreed, clean 0/0.
+Assigned and main worktree are the primary checkout; the existing local docs
+branch was fast-forwarded to this baseline. Other worktrees were untouched.
+MOVED MAIN checks before resumed execution and documentation agreed; the change
+from the original d49f80d is this slice's own previously delivered documentation.
+
+The same exact Neon project/production branch/database/direct endpoint were
+matched again in Chrome. Pooling was off; the masked connection entry exposed
+the same direct host listed below. Free project usage showed **4/10 branches**,
+**5.22/100 CU-hours**, **0.03/0.5 GB storage**, **0.08/5 GB transfer**, with the
+console's one-hour-lag qualification. Only the four previously recorded branches
+were present. No recovery branch or compute was created. Render still identified
+the accepted8368612 material and dep-dan54d0jo6nc739762h0. The latest observed
+startup remained09:15:21.544070Z, boot4b1762ef6484400a843a7699803af70d,
+closed/null/null and startup complete; later09:30 shutdown lines are consistent
+with the Free instance sleeping. No later boot or post-migration admission is
+claimed, and no application root request was made.
+
+Current-worktree Python/import/editable ownership and declared dependency
+requirements passed; the schema-2 Setup marker remains present, with no Setup
+refresh or Environment change. An initial probe used the wrong distribution
+name; the corrected probe read the name from pyproject.toml and passed. This was
+a local probe correction, not a dependency repair. A credential-free synthetic
+getpass probe verified no terminal echo. The new thin task script imported the
+delivered catalog and actual-principal admission owners; it was syntax-checked.
+No new transaction-ownership, PostgreSQL or product acceptance is claimed.
+
+| Resumed execution item | Actual result |
+| --- | --- |
+| Credentials loaded in task process | 2026-09-19T16:50:11.942589Z |
+| First audit connection attempt | SQLAlchemy engine.connect did not return an admitted connection |
+| Failure receipt | 2026-09-19T16:50:18.880182Z; OperationalError, no SQLSTATE |
+| Failure detail limit | Raw exception detail was suppressed and not retained; password/network/TLS/server-wakeup cause is unestablished |
+| Successfully returned audit connections / task SQL snapshots | 0 / 0 |
+| Other actual principal connections/admissions | NOT RUN |
+| Recovery creations / upgrade / commit / migration rollback | 0 / 0 / 0 / 0 |
+| Render restart / public-root GET | 0 / 0 |
+| Credential process exit | 2026-09-19T16:51:19.474042Z |
+
+The rejected connection did not establish current_database/session_user, actual
+server version, predecessor, unfiltered audit visibility, either CHECK profile,
+controls, report set or data-preservation digests. Credentials were received but
+not validated. No successful connection, rollback verification, SQL change or
+data equality is inferred from the exception. The process disposed its engine
+and exited; it did not automatically retry or relax TLS. The script explicitly
+selected verify-full, installed CA, required channel binding, no pool/retry,
+5s connection and connection-local 2s lock/30s statement/60s idle budgets.
+The120s write budget was not entered.
+
+No report body, original bytes, identity binding, session token/hash, PKCE or
+ledger left PostgreSQL because no task SQL snapshot ran. The five active and
+two user-deleted reports, fees and A/B/global state remain archived expectations,
+not fresh results. No existing data/copy/download was deleted, restored or
+extended. Fresh16:51:24Z preceded all deadlines listed below; disposition remains
+unverified. The prospective new copy still has deadline
+2026-09-22T16:29:28.551199Z, but **no new copy exists**.
+
+The bounded execution stops here. **Unique next candidate: authorize a finite
+diagnostic of the same direct database connection**, preserving redacted failure
+classification before any repeat attempt; then resume this same R4 migration
+only after its connection and fresh preconditions are established. This is not
+an automatic retry, a new product phase, ITAD live or report deletion.
+The original attempt and its chronological evidence remain below. Current
+Git/CI/cleanup read-back belongs in the handoff; only the five approved Markdown
+status paths change. No full product/13-gate PG/Auth0/capacity suite is rerun.
+
+## Initial attempt — 2026-09-19 10:14 UTC
 
 **NOT_STARTED. Production migration and its acceptance remain incomplete.**
 The author approved this bounded production-operations slice. Fresh repository,

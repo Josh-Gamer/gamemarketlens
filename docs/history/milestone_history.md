@@ -29,7 +29,33 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this ledger only for historical milestones and original planning context.
 
-## Phase 6G — R4: ITAD Production Constraint Migration, Existing-Data Preservation and Closed Application Re-admission
+## Phase 6G — R4: ITAD Production Constraint Migration — resumed connection checkpoint
+
+2026-09-19 16:51 UTC. [Operations record](../phase_6g_r4_itad_production_migration.md)
+remains **NOT_STARTED** after one unsuccessful audit connection attempt.
+The author superseded the masked-only input restriction and supplied six actual
+credentials, accepting conversation/tool-call retention. Non-echoing stdin was
+used; no credential file, Git record, environment or password change occurred.
+At16:50:18.880182Z engine.connect failed with OperationalError/no SQLSTATE;
+raw details were suppressed, so the underlying cause is not established.
+No admitted connection or task SQL snapshot, no other-principal attempt, no
+automatic retry, and no recovery/upgrade/commit/rollback/restart/root GET.
+The credential process exited16:51:19.474042Z. No schema/data/principal pass.
+
+Fresh native/direct/GitHub baseline4688f31/tree06e5553/sole parentdb5cf83 agreed,
+clean0/0, no external MOVED MAIN. Exact target resources were rechecked:
+Neon Free4/10 branches,5.22/100 CU-hours,0.03/0.5GB,0.08/5GB transfer
+(lagging metrics); direct host from the specified pooling-off connection entry.
+Accepted8368612 deployment and09:15 closed/null/null boot remain pre-migration
+evidence. No later boot or long-term HTTP availability is inferred.
+Same five-file Markdown manifest only; current handoff owns actual Git/CI delivery.
+Worktree interpreter/dependency and no-echo probes passed, no full product suite.
+Original report/copy deadlines remain unchanged, disposal unverified; no new copy.
+Next candidate is a bounded direct-connection diagnostic before any newly scoped
+repeat attempt, then the same R4 migration. ITAD live and R5 remain NOT RUN.
+The earlier missing-input checkpoint below is retained as history.
+
+## Phase 6G — R4: ITAD Production Constraint Migration, Existing-Data Preservation and Closed Application Re-admission — initial input checkpoint
 
 2026-09-19 UTC. [Bounded operations record](../phase_6g_r4_itad_production_migration.md)
 records **NOT_STARTED**: no author credentials were submitted to the local masked
