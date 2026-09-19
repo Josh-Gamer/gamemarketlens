@@ -28,6 +28,9 @@ from game_market_intel.research_reports.published_results import (
 from game_market_intel.research_reports.regeneration_descriptors import (
     AUTOMATIC_REPORT_REGENERATION_DESCRIPTOR_ADAPTER,
 )
+from game_market_intel.research_reports.selected_igdb_itad_export import (
+    SelectedIgdbItadPriceSnapshotExport,
+)
 from game_market_intel.research_reports.selected_igdb_wikidata_export import (
     SelectedIgdbWikidataResearchReportJsonExport,
 )
@@ -238,7 +241,13 @@ def _stored_candidate(
         raise ValueError
     report = (
         published.report
-        if isinstance(published, SelectedIgdbWikidataResearchReportJsonExport)
+        if isinstance(
+            published,
+            (
+                SelectedIgdbWikidataResearchReportJsonExport,
+                SelectedIgdbItadPriceSnapshotExport,
+            ),
+        )
         else published
     )
     provider = report.provider_metadata
@@ -341,11 +350,10 @@ def _validate_identity(row: Mapping[str, Any], owner: UUID) -> None:
         or row["report_contract_version"] != "general_game_report_v1"
     ):
         raise ValueError
-    outer = (
-        "selected_igdb_wikidata_research_report_v1"
-        if row["report_family"] == "igdb_wikidata_game_profile"
-        else None
-    )
+    outer = {
+        "igdb_wikidata_game_profile": "selected_igdb_wikidata_research_report_v1",
+        "igdb_itad_price_snapshot": "selected_igdb_itad_price_snapshot_v1",
+    }.get(row["report_family"])
     if row["outer_schema_version"] != outer:
         raise ValueError
     require_utc(row["saved_at"])

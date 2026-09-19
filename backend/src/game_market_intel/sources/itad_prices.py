@@ -1,0 +1,337 @@
+"""Three fixed bounded ITAD HTTPX requests; raw responses remain process-local."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import time
+import unicodedata
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from decimal import Decimal
+from typing import Any, Literal
+
+import httpx
+from pydantic import SecretStr
+
+from game_market_intel.sources.itad_projection import (
+    ItadBinding,
+    ItadOffer,
+    ItadOmission,
+    ItadSnapshot,
+    as_object,
+    invalid,
+    project_offer,
+    safe_url,
+    valid_uuid,
+)
+
+type ItadErrorCategory = Literal[
+    "itad_identity_mismatch",
+    "itad_unavailable",
+    "itad_permission",
+    "itad_rate_limited",
+    "itad_timeout",
+    "itad_upstream",
+    "itad_response_invalid",
+]
+
+
+@dataclass(repr=False)
+class ItadSourceError(Exception):
+    category: ItadErrorCategory
+
+    def __str__(self) -> str:
+        return self.category
+
+    def __repr__(self) -> str:
+        return "ItadSourceError()"
+
+
+def _title(value: str) -> str:
+    return unicodedata.normalize("NFC", value).casefold()
+
+
+def _number(value: str) -> Decimal:
+    if len(value) > 32:
+        raise invalid()
+    result = Decimal(value)
+    if not result.is_finite() or abs(result) > Decimal("1e20"):
+        raise invalid()
+    if not -12 <= int(result.as_tuple().exponent) <= 20:
+        raise invalid()
+    return result
+
+
+def _integer(value: str) -> int:
+    if len(value) > 20:
+        raise invalid()
+    return int(value)
+
+
+def _constant(value: str) -> None:
+    raise invalid()
+
+
+def _unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise invalid()
+        result[key] = value
+    return result
+
+
+def bounded_json(body: bytes) -> Any:
+    # Same pre-decoder lexical-depth pattern as BFF bounded configuration.
+    text = body.decode("utf-8", "strict")
+    depth = 0
+    quoted = escaped = False
+    for char in text:
+        if quoted:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                quoted = False
+        elif char == '"':
+            quoted = True
+        elif char in "[{":
+            depth += 1
+            if depth > 16:
+                raise invalid()
+        elif char in "]}":
+            depth -= 1
+    result = json.loads(
+        text,
+        parse_float=_number,
+        parse_int=_integer,
+        parse_constant=_constant,
+        object_pairs_hook=_unique,
+    )
+    pending = [result]
+    nodes = 0
+    while pending:
+        item = pending.pop()
+        nodes += 1
+        if nodes > 4096:
+            raise invalid()
+        if type(item) is dict:
+            if len(item) > 128:
+                raise invalid()
+            pending.extend(item.keys())
+            pending.extend(item.values())
+        elif type(item) is list:
+            if len(item) > 128:
+                raise invalid()
+            pending.extend(item)
+        elif type(item) is str:
+            if len(item) > 4096 or len(item.encode("utf-8")) > 16384:
+                raise invalid()
+    return result
+
+
+class ItadPriceSource:
+    """Hook observes send attempts only, never receipt, billing or full audit."""
+
+    def __init__(
+        self,
+        key: SecretStr,
+        *,
+        transport: httpx.AsyncBaseTransport | None = None,
+        on_request: Callable[[httpx.Request], Awaitable[None]] | None = None,
+        on_response: Callable[[str, int, int], None] | None = None,
+        utc_clock: Callable[[], datetime] = lambda: datetime.now(UTC),
+        clock: Callable[[], float] = time.monotonic,
+    ) -> None:
+        if type(key) is not SecretStr or not key.get_secret_value().strip():
+            raise invalid()
+        self._key = key
+        self._transport, self._on_request = transport, on_request
+        self._on_response = on_response
+        self._utc_clock, self._clock = utc_clock, clock
+
+    def __repr__(self) -> str:
+        return "ItadPriceSource()"
+
+    async def acquire(
+        self,
+        *,
+        igdb_id: int,
+        steam_app_id: int,
+        title: str,
+        revision: int,
+        expected_itad_id: str | None = None,
+    ) -> ItadSnapshot:
+        if type(steam_app_id) is not int or not 0 < steam_app_id <= 4_294_967_295:
+            raise ItadSourceError("itad_identity_mismatch")
+        deadline = self._clock() + 18.0
+        try:
+            async with asyncio.timeout(18.0):
+                async with httpx.AsyncClient(
+                    transport=self._transport,
+                    trust_env=False,
+                    follow_redirects=False,
+                    event_hooks={"request": [self._on_request]}
+                    if self._on_request
+                    else None,
+                ) as client:
+                    lookup = as_object(
+                        await self._request(
+                            client,
+                            "GET",
+                            "/games/lookup/v1",
+                            {"appid": str(steam_app_id)},
+                            None,
+                            65536,
+                            4.0,
+                            deadline,
+                        )
+                    )
+                    if lookup.get("found") is False:
+                        raise ItadSourceError("itad_unavailable")
+                    if lookup.get("found") is not True:
+                        raise invalid()
+                    game = as_object(lookup["game"])
+                    identity = valid_uuid(game["id"])
+                    if expected_itad_id is not None and identity != expected_itad_id:
+                        raise ItadSourceError("itad_identity_mismatch")
+                    info = as_object(
+                        await self._request(
+                            client,
+                            "GET",
+                            "/games/info/v2",
+                            {"id": identity},
+                            None,
+                            262144,
+                            6.0,
+                            deadline,
+                        )
+                    )
+                    if (
+                        info.get("id") != identity
+                        or type(info.get("appid")) is not int
+                        or info["appid"] != steam_app_id
+                        or info.get("type") != "game"
+                        or type(info.get("title")) is not str
+                        or _title(info["title"]) != _title(title)
+                        or type(game.get("title")) is not str
+                        or _title(game["title"]) != _title(title)
+                    ):
+                        raise ItadSourceError("itad_identity_mismatch")
+                    canonical_url = safe_url(as_object(info["urls"])["game"])
+                    data = await self._request(
+                        client,
+                        "POST",
+                        "/games/prices/v3",
+                        {
+                            "country": "US",
+                            "shops": "61,35",
+                            "capacity": "2",
+                            "deals": "false",
+                            "vouchers": "false",
+                        },
+                        [identity],
+                        131072,
+                        6.0,
+                        deadline,
+                    )
+                    if type(data) is not list or len(data) != 1:
+                        raise invalid()
+                    row = as_object(data[0])
+                    if row.get("id") != identity:
+                        raise ItadSourceError("itad_identity_mismatch")
+                    deals = row["deals"]
+                    if type(deals) is not list or len(deals) > 2:
+                        raise invalid()
+                    now = self._utc_clock()
+                    projected = [project_offer(d, now) for d in deals]
+                    offers = tuple(p for p in projected if isinstance(p, ItadOffer))
+                    omissions = tuple(
+                        p for p in projected if isinstance(p, ItadOmission)
+                    )
+                    if not offers:
+                        raise ItadSourceError("itad_unavailable")
+                    result = ItadSnapshot(
+                        binding=ItadBinding(
+                            igdb_id=igdb_id,
+                            steam_app_id=steam_app_id,
+                            itad_id=identity,
+                            selection_revision=revision,
+                        ),
+                        title=info["title"],
+                        canonical_url=canonical_url,
+                        retrieved_at=now,
+                        offers=offers,
+                        omissions=omissions,
+                        coverage="complete" if len(offers) == 2 else "partial",
+                    )
+                    if self._clock() >= deadline:
+                        raise ItadSourceError("itad_timeout")
+                    return result
+        except ItadSourceError:
+            raise
+        except (TimeoutError, httpx.TimeoutException):
+            raise ItadSourceError("itad_timeout") from None
+        except httpx.HTTPError:
+            raise ItadSourceError("itad_upstream") from None
+        except (ValueError, TypeError, KeyError, OverflowError):
+            raise ItadSourceError("itad_response_invalid") from None
+
+    async def _request(
+        self,
+        client: httpx.AsyncClient,
+        method: str,
+        path: str,
+        params: dict[str, str],
+        body: list[str] | None,
+        cap: int,
+        seconds: float,
+        deadline: float,
+    ) -> Any:
+        started = self._clock()
+        stage_deadline = min(started + seconds, deadline)
+        remaining = stage_deadline - started
+        if remaining <= 0:
+            raise ItadSourceError("itad_timeout")
+        async with asyncio.timeout(remaining):
+            async with client.stream(
+                method,
+                "https://api.isthereanydeal.com" + path,
+                params=params,
+                json=body,
+                headers={"ITAD-API-Key": self._key.get_secret_value()},
+                timeout=remaining,
+            ) as response:
+                status = response.status_code
+                if status in (401, 403):
+                    raise ItadSourceError("itad_permission")
+                if status == 429:
+                    raise ItadSourceError("itad_rate_limited")
+                if status == 404:
+                    raise ItadSourceError("itad_unavailable")
+                if status >= 500:
+                    raise ItadSourceError("itad_upstream")
+                if status != 200:
+                    raise ItadSourceError("itad_response_invalid")
+                chunks = bytearray()
+                async for chunk in response.aiter_bytes(chunk_size=8192):
+                    if len(chunks) + len(chunk) > cap:
+                        raise invalid()
+                    chunks.extend(chunk)
+                result = bounded_json(bytes(chunks))
+                finished = self._clock()
+                if finished >= stage_deadline:
+                    raise ItadSourceError("itad_timeout")
+                if self._on_response is not None:
+                    category = {
+                        "/games/lookup/v1": "itad.lookup",
+                        "/games/info/v2": "itad.info",
+                        "/games/prices/v3": "itad.prices",
+                    }[path]
+                    self._on_response(
+                        category, len(chunks), max(0, int((finished - started) * 1000))
+                    )
+                return result

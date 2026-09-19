@@ -33,13 +33,18 @@ from game_market_intel.research_reports.regeneration_descriptors import (
     WikidataGameProfileRegenerationDescriptor,
     regeneration_scope_sha256,
 )
+from game_market_intel.research_reports.selected_igdb_itad_export import (
+    SelectedIgdbItadPriceSnapshotExport,
+)
 from game_market_intel.research_reports.selected_igdb_wikidata_export import (
     SelectedIgdbWikidataResearchReportJsonExport,
     render_selected_igdb_wikidata_outer_markdown,
 )
+from game_market_intel.sources.itad_projection import ItadBinding
 
 EligibleAutomaticReportOperation = Literal[
     "research_report_igdb_game_profile_run",
+    "research_report_igdb_itad_price_snapshot_run",
     "research_report_wikidata_game_profile_run",
     "research_report_igdb_wikidata_game_profile_run",
     "research_report_igdb_steam_store_profile_run",
@@ -49,6 +54,7 @@ EligibleAutomaticReportOperation = Literal[
 ]
 AutomaticReportFamily = Literal[
     "igdb_game_profile",
+    "igdb_itad_price_snapshot",
     "wikidata_game_profile",
     "igdb_wikidata_game_profile",
     "igdb_steam_store_profile",
@@ -62,6 +68,7 @@ OPERATION_REPORT_FAMILY: dict[
     EligibleAutomaticReportOperation, AutomaticReportFamily
 ] = {
     "research_report_igdb_game_profile_run": "igdb_game_profile",
+    "research_report_igdb_itad_price_snapshot_run": "igdb_itad_price_snapshot",
     "research_report_wikidata_game_profile_run": "wikidata_game_profile",
     "research_report_igdb_wikidata_game_profile_run": ("igdb_wikidata_game_profile"),
     "research_report_igdb_steam_store_profile_run": "igdb_steam_store_profile",
@@ -221,8 +228,15 @@ class IgdbSteamPlayerFeedbackBrowserOperationMetadata(_PublishedModel):
     browser_assisted: Literal[True] = True
 
 
+class IgdbItadPriceSnapshotMetadata(_PublishedModel):
+    report_family: Literal["igdb_itad_price_snapshot"] = "igdb_itad_price_snapshot"
+    binding: ItadBinding
+    browser_assisted: Literal[False] = False
+
+
 type AutomaticReportSafeOperationMetadata = Annotated[
     IgdbGameProfileOperationMetadata
+    | IgdbItadPriceSnapshotMetadata
     | WikidataGameProfileOperationMetadata
     | IgdbWikidataGameProfileOperationMetadata
     | IgdbSteamStoreOperationMetadata
@@ -233,7 +247,9 @@ type AutomaticReportSafeOperationMetadata = Annotated[
 ]
 
 type PublishedAutomaticReportJson = Annotated[
-    AutomaticResearchReportExport | SelectedIgdbWikidataResearchReportJsonExport,
+    AutomaticResearchReportExport
+    | SelectedIgdbWikidataResearchReportJsonExport
+    | SelectedIgdbItadPriceSnapshotExport,
     Field(discriminator="schema_version"),
 ]
 
@@ -269,7 +285,7 @@ class AutomaticReportResearchObjectSummary(_PublishedModel):
 
 class AutomaticReportSourceSummary(_PublishedModel):
     source_id: SourceId
-    source_family: SourceFamily
+    source_family: SourceFamily | Literal["price_snapshot"]
     source_type: str = Field(min_length=1, max_length=100)
     provider_source_id: str = Field(min_length=1, max_length=200)
     language: str | None = Field(default=None, min_length=1, max_length=50)
@@ -318,7 +334,11 @@ class PersistedAutomaticReportCandidate:
     operation: EligibleAutomaticReportOperation
     report_family: AutomaticReportFamily
     report: AutomaticResearchReportExport
-    outer_report: SelectedIgdbWikidataResearchReportJsonExport | None
+    outer_report: (
+        SelectedIgdbWikidataResearchReportJsonExport
+        | SelectedIgdbItadPriceSnapshotExport
+        | None
+    )
     run_metadata: AutomaticReportRunMetadata
     operation_metadata: AutomaticReportSafeOperationMetadata
     regeneration_descriptor: AutomaticReportRegenerationDescriptor | None
@@ -388,6 +408,14 @@ def _normalize_published_automatic_report(
     request: AutomaticReportHistorySaveRequest
     | _LegacyAutomaticReportHistoryValidationRequest,
 ) -> PersistedAutomaticReportCandidate:
+    if request.operation == "research_report_igdb_itad_price_snapshot_run":
+        from game_market_intel.research_reports.itad_publication import (
+            normalize_itad_publication,
+        )
+
+        if not isinstance(request, AutomaticReportHistorySaveRequest):
+            raise PublishedAutomaticReportValidationError("ITAD requires metadata v2.")
+        return normalize_itad_publication(request)
     family = OPERATION_REPORT_FAMILY[request.operation]
     if request.operation_metadata.report_family != family:
         raise PublishedAutomaticReportValidationError(

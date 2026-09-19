@@ -105,6 +105,39 @@ class BffResearchObservation:
             }.get(request.url.params.get("action", ""), "source.unclassified")
         self._emit("http_attempt", {"category": category})
 
+    async def itad_request(self, request: httpx.Request) -> None:
+        category = {
+            ("GET", "/games/lookup/v1"): "itad.lookup",
+            ("GET", "/games/info/v2"): "itad.info",
+            ("POST", "/games/prices/v3"): "itad.prices",
+        }.get((request.method, request.url.path))
+        if (
+            category is None
+            or request.url.scheme != "https"
+            or request.url.host != "api.isthereanydeal.com"
+            or request.url.port not in (None, 443)
+        ):
+            raise ValueError("Invalid ITAD request boundary.")
+        self._emit("http_attempt", {"category": category})
+
+    def itad_response(self, category: str, byte_count: int, duration_ms: int) -> None:
+        if (
+            category not in {"itad.lookup", "itad.info", "itad.prices"}
+            or type(byte_count) is not int
+            or not 0 <= byte_count <= 262144
+            or type(duration_ms) is not int
+            or not 0 <= duration_ms <= 18000
+        ):
+            raise ValueError("Invalid ITAD response observation.")
+        self._emit(
+            "http_response",
+            {
+                "category": category,
+                "decoded_bytes": byte_count,
+                "duration_ms": duration_ms,
+            },
+        )
+
     def identity_projection_rejected(self, code: str) -> None:
         safe_code = code if code in _PROJECTION_CODES else "projection"
         self._emit(

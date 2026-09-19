@@ -239,6 +239,85 @@ class IgdbGameProfileSourceAdapter:
         )
 
 
+@dataclass(frozen=True)
+class ItadBoundIgdbGameProfile(ProjectedIgdbGameProfile):
+    """Process-only binding metadata, excluded from the old canonical source."""
+
+    steam_app_id: int
+
+
+class IgdbItadGameProfileAdapter(IgdbGameProfileSourceAdapter):
+    """Opt-in same-request Steam binding for the protected ITAD family only."""
+
+    def build_query(self, igdb_id: int) -> str:
+        query = super().build_query(igdb_id)
+        fields = (
+            IGDB_GAME_PROFILE_FIELDS
+            + ",external_games.uid,external_games.external_game_source.name"
+        )
+        return query.replace(IGDB_GAME_PROFILE_FIELDS, fields)
+
+    def project(
+        self,
+        payload: Any,
+        requested_id: int,
+        *,
+        retrieved_at: datetime,
+    ) -> ItadBoundIgdbGameProfile:
+        if type(payload) is not list or len(payload) != 1:
+            raise IgdbGameProfileProjectionError
+        item = _exact_mapping(
+            payload[0],
+            allowed=_GAME_KEYS | {"external_games"},
+            required=frozenset({"id", "name", "url", "external_games"}),
+        )
+        app_ids: list[int] = []
+        for raw in _array(item["external_games"]):
+            external = _exact_mapping(
+                raw,
+                allowed=frozenset({"id", "uid", "external_game_source"}),
+                required=frozenset({"uid", "external_game_source"}),
+            )
+            provider = _exact_mapping(
+                external["external_game_source"],
+                allowed=frozenset({"id", "name"}),
+                required=frozenset({"name"}),
+            )
+            name = _text(provider["name"], maximum_scalars=180, maximum_bytes=720)
+            uid = _text(external["uid"], maximum_scalars=128, maximum_bytes=512)
+            if name.casefold() == "steam":
+                if re.fullmatch(r"[1-9][0-9]{0,9}", uid) is None:
+                    raise IgdbGameProfileProjectionError
+                app_ids.append(int(uid))
+        if len(app_ids) != 1 or app_ids[0] > 4_294_967_295:
+            raise IgdbGameProfileProjectionError
+        profile = project_igdb_game_profile(
+            [{key: value for key, value in item.items() if key != "external_games"}],
+            requested_id,
+            retrieved_at=retrieved_at,
+        )
+        projection = profile.structured_projection
+        if (
+            projection.game_type is None
+            or projection.game_type.casefold() != "main game"
+            or "PC (Microsoft Windows)" not in projection.platforms
+            or projection.parent_game is not None
+            or projection.version_parent is not None
+            or projection.version_title is not None
+        ):
+            raise IgdbGameProfileProjectionError
+        return ItadBoundIgdbGameProfile(
+            source_game_id=profile.source_game_id,
+            title=profile.title,
+            canonical_url=profile.canonical_url,
+            retrieved_at=profile.retrieved_at,
+            content_text=profile.content_text,
+            structured_projection=profile.structured_projection,
+            limitation_events=profile.limitation_events,
+            steam_app_id=app_ids[0],
+        )
+
+
 def _exact_mapping(
     value: Any,
     *,

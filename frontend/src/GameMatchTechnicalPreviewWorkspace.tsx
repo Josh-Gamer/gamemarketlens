@@ -278,8 +278,8 @@ export function GameResearchWorkspace({
   onDiagnosticsChange = () => undefined,
   onUseManualResearch
 }: GameResearchWorkspaceProps) {
-  const { current: workflowCurrent, canGenerate, onInvalidation, resolveGameIdentityMatches, runIgdbGameProfileResearchReport,
-    runWikidataGameProfileResearchReport, runIgdbWikidataGameProfileResearchReport } = useReportWorkflow();
+  const { kind: workflowKind, current: workflowCurrent, canGenerate, onInvalidation, resolveGameIdentityMatches, runIgdbGameProfileResearchReport,
+    runItadPriceSnapshot, runWikidataGameProfileResearchReport, runIgdbWikidataGameProfileResearchReport } = useReportWorkflow();
   const [values, setValues] = useState<GameIdentityMatchInputValues>(INITIAL_VALUES);
   const [inputErrors, setInputErrors] = useState<GameIdentityMatchInputErrors>({});
   const [state, setState] = useState<SearchState>("idle");
@@ -605,32 +605,32 @@ export function GameResearchWorkspace({
     ].join("|");
   }
 
-  async function generateIgdbReport(explicitIgdbOnly = false): Promise<void> {
+  async function generateIgdbReport(explicitIgdbOnly = false, itad = false): Promise<void> {
     if (!workflowCurrent() || !activeWorkspace.current || reportState === "pending") return;
-    const reportSelection = explicitIgdbOnly
+    if (itad && workflowKind !== "protected") return;
+    const reportSelection = itad ? selectedSteamProfileObject : explicitIgdbOnly
       ? selectedHadesIgdbMember(selected, result) : igdbReportSelection();
     if (!reportSelection || !selected) {
       setAnnouncement("Select an unambiguous Hades match with one valid IGDB member before generating an IGDB-only report.");
       return;
     }
-    const key = igdbReportSelectionKey(reportSelection, selected);
-    const hasCompatibleReport = reportResult?.operation ===
-      "research_report_igdb_game_profile_run" && reportTargetKey === key;
+    const key = (itad ? "itad|" : "") + igdbReportSelectionKey(reportSelection, selected);
+    const label = itad ? "ITAD price snapshot" : "IGDB-only report";
+    const hasCompatibleReport = reportResult?.operation === (itad
+      ? "research_report_igdb_itad_price_snapshot_run" : "research_report_igdb_game_profile_run") && reportTargetKey === key;
     const failureAnnouncement = hasCompatibleReport
-      ? "The IGDB-only report failed safely. A prior compatible report remains reviewable."
-      : "The IGDB-only report failed safely. No automatic report was published.";
+      ? `The ${label} failed safely. A prior compatible report remains reviewable.`
+      : `The ${label} failed safely. No automatic report was published.`;
     reportControllerRef.current?.abort();
     const controller = new AbortController();
     reportControllerRef.current = controller;
     const revision = ++reportRequestRevision.current;
     setReportState("pending");
     setReportEnvelope(null);
-    setAnnouncement(`Generating an IGDB-only report for ${reportSelection.title}.`);
+    setAnnouncement(`Generating an ${label} for ${reportSelection.title}.`);
     try {
-      const nextEnvelope = await runIgdbGameProfileResearchReport(
-        reportSelection,
-        controller.signal
-      );
+      const generate = itad ? runItadPriceSnapshot : runIgdbGameProfileResearchReport;
+      const nextEnvelope = await generate(reportSelection, controller.signal);
       if (controller.signal.aborted || revision !== reportRequestRevision.current) return;
       setReportEnvelope(nextEnvelope);
       if (nextEnvelope.data) {
@@ -642,7 +642,7 @@ export function GameResearchWorkspace({
         setActiveReportTab("report");
         setInspectedClaimId(null);
         inspectorOpener.current = null;
-        setAnnouncement("IGDB-only automatic report ready.");
+        setAnnouncement(itad ? "ITAD price snapshot ready." : "IGDB-only automatic report ready.");
         // The result effect moves focus after React commits the report heading.
       } else if (nextEnvelope.errors.some((error) =>
         error.category === "source_identity_mismatch")) {
@@ -889,9 +889,12 @@ export function GameResearchWorkspace({
     "research_report_igdb_game_profile_run" :
     wikidataSelection ? "research_report_wikidata_game_profile_run" :
     combinedSelection ? "research_report_igdb_wikidata_game_profile_run" : null;
-  const compatibleReport = reportResult && currentReportKey && expectedReportOperation &&
-    reportResult.operation === expectedReportOperation && reportTargetKey === currentReportKey ?
-    reportResult : null;
+  const itadReportKey = selectedSteamProfileObject && selected
+    ? "itad|" + igdbReportSelectionKey(selectedSteamProfileObject, selected) : null;
+  const compatibleReport = reportResult?.operation === "research_report_igdb_itad_price_snapshot_run"
+    ? (workflowKind === "protected" && itadReportKey && reportTargetKey === itadReportKey ? reportResult : null)
+    : reportResult && currentReportKey && expectedReportOperation &&
+      reportResult.operation === expectedReportOperation && reportTargetKey === currentReportKey ? reportResult : null;
   const visibleReport: SelectedReportCore | null =
     visibleResultFamily === "steam" ? steamResult : compatibleReport;
   const visibleCapture = visibleResultFamily === "steam" ? steamCapture : reportCapture;
@@ -1060,6 +1063,19 @@ export function GameResearchWorkspace({
       {!igdbOnlySelection ? <Typography component="p">
         Select an unambiguous Hades match in English with one valid IGDB member to use this action.
       </Typography> : null}
+    </Card> : null}
+    {workflowKind === "protected" && selectedSteamProfileObject ? <Card className={[cardStyles.panel, styles.selected].join(" ")} component="section">
+      <Typography component="h3" variant="h3">ITAD price snapshot</Typography>
+      <Typography component="p">
+        Uses the selected IGDB member and a server-verified Steam identity. Windows base game, US, Steam and GOG;
+        dated supplier quotes may cover one or both shops. The IGDB narrative still uses the configured model.
+      </Typography>
+      <Button disabled={reportState === "pending" || steamRunStatus === "running" || !canGenerate()}
+        onClick={() => void generateIgdbReport(false, true)} type="button" variant="outlined">
+        Generate ITAD price snapshot
+      </Button>
+      {!profileDispatchFamily && reportEnvelope && (reportEnvelope.errors.length > 0 || reportEnvelope.warnings.length > 0)
+        ? <EnvelopeMessages errors={reportEnvelope.errors} label="Price snapshot messages" warnings={reportEnvelope.warnings} /> : null}
     </Card> : null}
     {selected && profileDispatchFamily ? <Card className={[cardStyles.panel, styles.selected].join(" ")} component="section">
       <Typography component="h3" variant="h3">Profile report</Typography>

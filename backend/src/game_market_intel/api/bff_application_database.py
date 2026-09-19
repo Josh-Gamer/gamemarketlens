@@ -13,6 +13,9 @@ from game_market_intel.storage.postgresql.account_disablement_catalog import (
     DISABLEMENT_TABLES,
     admit_disablement_catalog,
 )
+from game_market_intel.storage.postgresql.report_family_catalog import (
+    admit_report_family_catalog,
+)
 from game_market_intel.storage.postgresql.research_cost_catalog import (
     COST_FUNCTIONS,
     COST_TABLES,
@@ -135,7 +138,7 @@ class BffDatabaseAdmissionError(RuntimeError):
         super().__init__("BFF database admission failed.")
 
 
-def admit_application_database(engine: Engine, category: ApplicationLogin) -> None:
+def admit_application_database(engine: Engine, category: ApplicationLogin) -> str:
     """Inspect metadata only, with no provisioning, migration or business probe.
 
     This is startup compatibility and capability separation, not a complete
@@ -224,13 +227,15 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> No
             observed_names = {row[0] for row in tables}
             disablement = observed_names == names | COST_TABLES | DISABLEMENT_TABLES
             durable = disablement or observed_names == names | COST_TABLES
+            revision = "g17aj0013"
             if durable:
                 admit_cost_catalog(connection)
                 revision = connection.execute(
                     text("SELECT gmi.research_cost_revision()")
                 ).scalar_one()
-                if (revision == "r4ad0015") != disablement:
+                if (revision in {"r4ad0015", "r4it0016"}) != disablement:
                     raise BffDatabaseAdmissionError()
+            admit_report_family_catalog(connection, revision)
             if disablement:
                 admit_disablement_catalog(connection)
             expected_names = names | COST_TABLES if durable else names
@@ -371,5 +376,6 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> No
                     != _FUNCTION_SIGNATURES[name]
                 ):
                     raise BffDatabaseAdmissionError()
+            return str(revision)
     except Exception:
         raise BffDatabaseAdmissionError() from None

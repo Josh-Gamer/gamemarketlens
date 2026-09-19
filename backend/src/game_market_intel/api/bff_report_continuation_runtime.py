@@ -92,6 +92,7 @@ _DIRECT_FAMILIES: dict[str, DirectFamily] = {
     "research_report_igdb_wikidata_game_profile_run": "combined",
     "research_report_igdb_steam_store_profile_run": "steam",
     "research_report_igdb_steam_store_player_feedback_run": "feedback",
+    "research_report_igdb_itad_price_snapshot_run": "igdb_itad_price_snapshot",
 }
 
 
@@ -238,8 +239,20 @@ class BffReportContinuationRuntime:
             )
         if isinstance(request, SteamBrowserResearchComposite):
             raise ContinuationUnavailable()
+        from game_market_intel.research_reports.regeneration_descriptors import (
+            IgdbItadPriceSnapshotDescriptor,
+        )
+
+        descriptor = binding.regeneration_descriptor
         prepared = await self.direct.generate(
-            _DIRECT_FAMILIES[binding.generation_operation], request, owner=flow.owner
+            _DIRECT_FAMILIES[binding.generation_operation],
+            request,
+            owner=flow.owner,
+            expected_itad_binding=(
+                descriptor.binding
+                if type(descriptor) is IgdbItadPriceSnapshotDescriptor
+                else None
+            ),
         )
         return self.prepare_child(prepared, binding)
 

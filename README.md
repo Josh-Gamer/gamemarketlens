@@ -18,9 +18,16 @@ separately bind Steam and choose **Generate Steam Store report** (IGDB + Store)
 or the existing bounded English/Simplified-Chinese player-feedback action.
 
 The two ordinary destinations are **Research a game** and **Recent reports**.
-Seven report families retain evidence inspection, current Markdown/JSON downloads,
-reopen, exact stored downloads, confirmed deletion and metadata-v2 same-scope
-regeneration with immutable lineage. Protected accounts share five active saved
+The original seven report families retain evidence inspection, current
+Markdown/JSON downloads, reopen, exact stored downloads, confirmed deletion and
+metadata-v2 same-scope regeneration with immutable lineage. Protected accounts
+also have an independent **ITAD price snapshot** action for an exact selected
+IGDB member, under an explicit server-controlled profile. Its Windows/US/Steam-GOG
+price annex preserves exact supplier values and dated coverage alongside the
+IGDB narrative. Code, synthetic components and PostgreSQL acceptance are verified;
+production migration, real ITAD acceptance and public use remain separate.
+See the [ITAD record](docs/phase_6g_r4_itad_price_snapshot.md).
+Protected accounts share five active saved
 report slots across all families, with each root or child using one slot; a full
 history blocks new reports until the user explicitly deletes one. No normal
 publication evicts an older report. The optional local filesystem history retains

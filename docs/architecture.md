@@ -1,6 +1,25 @@
 # Current Architecture
 
-## System overview
+## Current ITAD extension
+
+[R4 ITAD](phase_6g_r4_itad_price_snapshot.md) adds one protected-only family and
+action to the existing composition (26 enabled BFF operations; disabled zero).
+Default local16/16 and legacy30/30, their seven families and model contracts stay.
+One opt-in exact IGDB profile binds Steam AppID; three finite HTTPX ITAD requests
+prove the catalog round-trip before the unchanged two-stage IGDB narrative.
+Independent deterministic evidence/outer export persists through the existing
+owner-locked publisher, descriptors, history and owner export. React's actual
+workflow and Report/Evidence/history renderers consume strict new DTOs.
+No filesystem fallback, model ITAD input, source fusion or background monitor.
+
+New r4it0016 only extends two exact report CHECKs. New code with old r4ad0015
+and ITAD closed preserves auth/old history; no key/client/migration is required.
+Exact catalog profiles and new readers retain the original grants/RLS.
+Synthetic PG verified upgrade/old bytes/export and rollback refusal with active
+or tombstone ITAD rows. Production migration/live and old-binary/new-schema
+compatibility are not accepted. Historical counts below retain checkpoint scope.
+
+## Earlier architecture and continuing owners
 
 [G18I](phase_6g_g18i_portfolio_free_deploy.md) selects a noncommercial controlled
 portfolio demo as the current launch goal. Its prepared Render Free module wraps

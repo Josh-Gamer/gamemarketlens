@@ -1,0 +1,729 @@
+{
+  "operation": "research_report_igdb_itad_price_snapshot_run",
+  "rendered_markdown": "# Synthetic Quest automatic research report\n\n## Report foundation disclosure\n\n> This report used one live, exact-ID IGDB game-profile source and two bounded OpenAI calls. No second source or fallback was used.\n> IGDB is a third-party game database, not an official developer or publisher statement. The output passed deterministic source/fact/claim validation and is not final GTM strategy.\n\n## Report trace\n\n- Report ID: `report-1fb819927c7a`\n- Research object: `game-03f099899789` revision `1`\n- Generated: `2026-09-19T07:09:27.518375+00:00`\n- Provider: `openai` (`online`)\n- Extractor: `synthetic-model` / `openai-research-selected-profile-fact-extractor-v2`\n- Synthesizer: `synthetic-model` / `openai-research-report-synthesizer-v6`\n- Provider calls: `2`\n\n## Top findings\n\n- **Game profile finding 1** (`claim-7262699a19f6`): IGDB identifies the exact-ID game profile as \"Synthetic Quest\" with source game ID 1942. Supporting facts: `fact-45f69afd15a9`\n\n## Executive summary\n\n- Section status: `available`\n\nIGDB identifies the exact-ID game profile as \"Synthetic Quest\" with source game ID 1942.\n\n### Executive summary finding 1\n\n- Claim ID: `claim-cc74a4cb3bd6`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-45f69afd15a9`\n- Statement: IGDB identifies the exact-ID game profile as \"Synthetic Quest\" with source game ID 1942.\n\n## Game profile\n\n- Section status: `available`\n\nIGDB identifies the exact-ID game profile as \"Synthetic Quest\" with source game ID 1942.\n\n### Game profile finding 1\n\n- Claim ID: `claim-7262699a19f6`\n- Classification: `observation`\n- Importance: `primary`\n- Supporting facts: `fact-45f69afd15a9`\n- Statement: IGDB identifies the exact-ID game profile as \"Synthetic Quest\" with source game ID 1942.\n\n### Game profile finding 2\n\n- Claim ID: `claim-06db6263a8bd`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-00426a310a8a`\n- Statement: IGDB reports the first release date as 2023-11-14 UTC.\n\n### Game profile finding 3\n\n- Claim ID: `claim-5abb8858d2e2`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-0e5e34f46acb`\n- Statement: IGDB lists platforms: PC \\(Microsoft Windows\\).\n\n### Game profile finding 4\n\n- Claim ID: `claim-907aa6756060`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-4ea251649164`\n- Statement: IGDB lists genres: Adventure. IGDB reports game\\_type: Main Game. IGDB reports game\\_status: Released.\n\n## Product positioning\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Product positioning claim for this run.\n\n## Core experience and differentiation\n\n- Section status: `available`\n\nIGDB lists game\\_modes: Single player.\n\n### Core experience and differentiation finding 1\n\n- Claim ID: `claim-b29467c0e6d4`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-e416a296bfb0`\n- Statement: IGDB lists game\\_modes: Single player.\n\n### Core experience and differentiation finding 2\n\n- Claim ID: `claim-15fb87d96941`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-425d826b1983`\n- Statement: IGDB lists themes: Fantasy.\n\n### Core experience and differentiation finding 3\n\n- Claim ID: `claim-b8bca3ecad5d`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-2184d903cfb0`\n- Statement: IGDB lists player\\_perspectives: Third person.\n\n## Strengths\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Strengths claim for this run.\n\n## Weaknesses and player pain points\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Weaknesses and player pain points claim for this run.\n\n## Player-feedback themes\n\n- Section status: `not_collected`\n\n- Limitation: The current research scope did not collect material for Player-feedback themes.\n\n## Competitor comparison\n\n- Section status: `not_collected`\n\n- Limitation: The current research scope did not collect material for Competitor comparison.\n\n## Recent developments\n\n- Section status: `not_collected`\n\n- Limitation: The current research scope did not collect material for Recent developments.\n\n## Opportunities and risks\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Opportunities and risks claim for this run.\n\n## Agent summary and next checks\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Agent summary and next checks claim for this run.\n\n## Evidence and limitations\n\n- Section status: `available`\n\nOne exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.\n\n### Evidence and limitations finding 1\n\n- Claim ID: `claim-51f17a4b1f66`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-4969742f97a7`\n- Statement: One exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.\n\n## Claim-to-fact citation audit\n\n| Claim | Section | Resolved facts | Resolved sources |\n| --- | --- | --- | --- |\n| `claim-cc74a4cb3bd6` | `executive_summary` | `fact-45f69afd15a9` | `src-d56628e9fa7c` |\n| `claim-7262699a19f6` | `game_profile` | `fact-45f69afd15a9` | `src-d56628e9fa7c` |\n| `claim-06db6263a8bd` | `game_profile` | `fact-00426a310a8a` | `src-d56628e9fa7c` |\n| `claim-5abb8858d2e2` | `game_profile` | `fact-0e5e34f46acb` | `src-d56628e9fa7c` |\n| `claim-907aa6756060` | `game_profile` | `fact-4ea251649164` | `src-d56628e9fa7c` |\n| `claim-b29467c0e6d4` | `core_experience_and_differentiation` | `fact-e416a296bfb0` | `src-d56628e9fa7c` |\n| `claim-15fb87d96941` | `core_experience_and_differentiation` | `fact-425d826b1983` | `src-d56628e9fa7c` |\n| `claim-b8bca3ecad5d` | `core_experience_and_differentiation` | `fact-2184d903cfb0` | `src-d56628e9fa7c` |\n| `claim-51f17a4b1f66` | `evidence_and_limitations` | `fact-4969742f97a7` | `src-d56628e9fa7c` |\n\n## Structured fact register\n\n### `fact-45f69afd15a9` — Synthetic Quest\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB identifies the exact-ID game profile as \"Synthetic Quest\" with source game ID 1942.\n- Sources: `src-d56628e9fa7c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/canonical\\_title), `src-d56628e9fa7c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/source\\_game\\_id)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-00426a310a8a` — Synthetic Quest\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB reports the first release date as 2023-11-14 UTC.\n- Sources: `src-d56628e9fa7c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/first\\_release\\_date)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-0e5e34f46acb` — Synthetic Quest\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB lists platforms: PC \\(Microsoft Windows\\).\n- Sources: `src-d56628e9fa7c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/platforms)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-4ea251649164` — Synthetic Quest\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB lists genres: Adventure. IGDB reports game\\_type: Main Game. IGDB reports game\\_status: Released.\n- Sources: `src-d56628e9fa7c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/genres), `src-d56628e9fa7c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/game\\_type), `src-d56628e9fa7c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/game\\_status)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-e416a296bfb0` — Synthetic Quest\n\n- Type: `core_experience`\n- Classification: `observation`\n- Statement: IGDB lists game\\_modes: Single player.\n- Sources: `src-d56628e9fa7c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/game\\_modes)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-425d826b1983` — Synthetic Quest\n\n- Type: `core_experience`\n- Classification: `observation`\n- Statement: IGDB lists themes: Fantasy.\n- Sources: `src-d56628e9fa7c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/themes)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-2184d903cfb0` — Synthetic Quest\n\n- Type: `core_experience`\n- Classification: `observation`\n- Statement: IGDB lists player\\_perspectives: Third person.\n- Sources: `src-d56628e9fa7c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/player\\_perspectives)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-4969742f97a7` — IGDB source scope\n\n- Type: `limitation`\n- Classification: `observation`\n- Statement: One exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.\n- Sources: `src-d56628e9fa7c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/projection\\_limitations/0)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n## Source register\n\n### `src-d56628e9fa7c` — IGDB Synthetic Quest\n\n- Family / type: `identity_official_metadata` / `igdb\\_game\\_profile`\n- Canonical URL: https://www.igdb.com/games/synthetic-quest\n- Provider source ID: `1942`\n- Retrieved: `2026-09-19T06:00:00+00:00`\n- Published: Not supplied\n- Language / platform / region: Not supplied / Not supplied / Not supplied\n- Time scope: Current run-time IGDB game-profile snapshot\n- Attribution: IGDB — third-party game database metadata\n- Reuse note: Third-party IGDB game-database metadata; not an official developer or publisher statement. Deterministic facts use the typed bounded projection; optional extraction sees only bounded summary/storyline segments and may add at most three drafts. One-source game-profile scope only.\n- Content SHA-256: `e76e5d9f741eea8a58c5124ee3ad72f29e3652138b7227025a0499392a7e06d2`\n- Safe excerpt: \\{\"canonical\\_title\":\"Synthetic Quest\",\"canonical\\_url\":\"https://www.igdb.com/games/synthetic-quest\",\"developers\":\\[\\],\"first\\_release\\_date\":1700000000,\"game\\_modes\":\\[\"Single player\"\\],\"game\\_status\":\"Released\",\"game\\_type\":\"Main Game\",\"genres\":\\[\"Adventure\"\\],\"parent\\_game\":null,\"platforms\":\\[\"PC \\(Microsoft Windows\\)\"\\],\"player\\_perspectives\":\\[\"Third person\"\\],\"projection\\_limitations\":\\[\"One exact-ID IGDB game-profile source was collected; no second source or provider fallback was used.\"\\],\"publishers\":\\[\\],\"release\n- Validation outcome: `validated`\n\n## ITAD price snapshot\n\nITAD — third-party price aggregator. 依据 ITAD 目录映射。\nThe common catalog mapping is not independent verification of equivalent shop SKUs or editions. Windows base game; US; Steam 61 / GOG 35; vouchers=false. Supplier quotes are not a checkout guarantee.\n\n- Coverage: complete\n- Retrieved UTC: 2026-09-19T06:00:00+00:00\n- ITAD catalog: https://isthereanydeal.com/game/ITAD&#95;ONLY&#95;R4&#95;SENTINEL/info/\n- Source: src-d2d7b84b9e1a\n- Canonical projection SHA-256: 6786a3f6c914c4d5b49af7dd095e970586e1001a114b5b1d69337c1a2888ea84\n- Prices are dated observations. No currency conversion or price ranking. amountInt is separate supplier evidence with unspecified scaling.\n- Empty DRM means unspecified; null expiry means unknown.\n\n| Shop | Price | Regular | Supplier cut | Supplier timestamp | Expiry | Platforms | DRM | Full offer URL | Fact / Claim |\n|---|---|---|---|---|---|---|---|---|---|\n| Steam &#40;61&#41; | 89.123456789012 USD &#91;amountInt=7&#93; | 100 USD &#91;amountInt=3&#93; | 13% | 2026-09-19T05:51:23+00:00 | Unknown | Windows &#40;1&#41; | Unspecified | https://offers.example.invalid/ITAD&#95;ONLY&#95;R4&#95;SENTINEL/61?affiliate=kept&amp;x=%7C | price-fact-8b640948c8a7 / price-claim-8b640948c8a7 |\n| GOG &#40;35&#41; | 89.123456789012 USD &#91;amountInt=7&#93; | 100 USD &#91;amountInt=3&#93; | 13% | 2026-09-19T05:51:23+00:00 | Unknown | Windows &#40;1&#41; | Unspecified | https://offers.example.invalid/ITAD&#95;ONLY&#95;R4&#95;SENTINEL/35?affiliate=kept&amp;x=%7C | price-fact-3a4e2eeeed73 / price-claim-3a4e2eeeed73 |\n\n",
+  "json_export": {
+    "schema_version": "selected_igdb_itad_price_snapshot_v1",
+    "report": {
+      "schema_version": "automatic_research_report_v1",
+      "report_contract_version": "general_game_report_v1",
+      "report_id": "report-1fb819927c7a",
+      "research_object": {
+        "title": "Synthetic Quest",
+        "canonical_source": "IGDB",
+        "canonical_source_id": "1942",
+        "canonical_url": "https://www.igdb.com/games/synthetic-quest",
+        "revision": 1,
+        "research_object_id": "game-03f099899789"
+      },
+      "source_records": [
+        {
+          "source_id": "src-d56628e9fa7c",
+          "research_object_id": "game-03f099899789",
+          "research_object_revision": 1,
+          "source_family": "identity_official_metadata",
+          "source_type": "igdb_game_profile",
+          "source_label": "IGDB Synthetic Quest",
+          "canonical_url": "https://www.igdb.com/games/synthetic-quest",
+          "provider_source_id": "1942",
+          "retrieved_at": "2026-09-19T06:00:00Z",
+          "published_at": null,
+          "language": null,
+          "platform": null,
+          "region": null,
+          "time_scope": "Current run-time IGDB game-profile snapshot",
+          "attribution": "IGDB — third-party game database metadata",
+          "reuse_note": "Third-party IGDB game-database metadata; not an official developer or publisher statement. Deterministic facts use the typed bounded projection; optional extraction sees only bounded summary/storyline segments and may add at most three drafts. One-source game-profile scope only.",
+          "content_sha256": "e76e5d9f741eea8a58c5124ee3ad72f29e3652138b7227025a0499392a7e06d2",
+          "safe_excerpt": "{\"canonical_title\":\"Synthetic Quest\",\"canonical_url\":\"https://www.igdb.com/games/synthetic-quest\",\"developers\":[],\"first_release_date\":1700000000,\"game_modes\":[\"Single player\"],\"game_status\":\"Released\",\"game_type\":\"Main Game\",\"genres\":[\"Adventure\"],\"parent_game\":null,\"platforms\":[\"PC (Microsoft Windows)\"],\"player_perspectives\":[\"Third person\"],\"projection_limitations\":[\"One exact-ID IGDB game-profile source was collected; no second source or provider fallback was used.\"],\"publishers\":[],\"release",
+          "validation_outcome": "validated"
+        }
+      ],
+      "structured_facts": [
+        {
+          "fact_type": "game_profile",
+          "subject": "Synthetic Quest",
+          "statement": "IGDB identifies the exact-ID game profile as \"Synthetic Quest\" with source game ID 1942.",
+          "classification": "observation",
+          "source_references": [
+            {
+              "source_id": "src-d56628e9fa7c",
+              "locator": "json:igdb_game_profile_source_v1#/canonical_title"
+            },
+            {
+              "source_id": "src-d56628e9fa7c",
+              "locator": "json:igdb_game_profile_source_v1#/source_game_id"
+            }
+          ],
+          "conflict_group": null,
+          "limitation": null,
+          "fact_id": "fact-45f69afd15a9",
+          "research_object_id": "game-03f099899789",
+          "research_object_revision": 1
+        },
+        {
+          "fact_type": "game_profile",
+          "subject": "Synthetic Quest",
+          "statement": "IGDB reports the first release date as 2023-11-14 UTC.",
+          "classification": "observation",
+          "source_references": [
+            {
+              "source_id": "src-d56628e9fa7c",
+              "locator": "json:igdb_game_profile_source_v1#/first_release_date"
+            }
+          ],
+          "conflict_group": null,
+          "limitation": null,
+          "fact_id": "fact-00426a310a8a",
+          "research_object_id": "game-03f099899789",
+          "research_object_revision": 1
+        },
+        {
+          "fact_type": "game_profile",
+          "subject": "Synthetic Quest",
+          "statement": "IGDB lists platforms: PC (Microsoft Windows).",
+          "classification": "observation",
+          "source_references": [
+            {
+              "source_id": "src-d56628e9fa7c",
+              "locator": "json:igdb_game_profile_source_v1#/platforms"
+            }
+          ],
+          "conflict_group": null,
+          "limitation": null,
+          "fact_id": "fact-0e5e34f46acb",
+          "research_object_id": "game-03f099899789",
+          "research_object_revision": 1
+        },
+        {
+          "fact_type": "game_profile",
+          "subject": "Synthetic Quest",
+          "statement": "IGDB lists genres: Adventure. IGDB reports game_type: Main Game. IGDB reports game_status: Released.",
+          "classification": "observation",
+          "source_references": [
+            {
+              "source_id": "src-d56628e9fa7c",
+              "locator": "json:igdb_game_profile_source_v1#/genres"
+            },
+            {
+              "source_id": "src-d56628e9fa7c",
+              "locator": "json:igdb_game_profile_source_v1#/game_type"
+            },
+            {
+              "source_id": "src-d56628e9fa7c",
+              "locator": "json:igdb_game_profile_source_v1#/game_status"
+            }
+          ],
+          "conflict_group": null,
+          "limitation": null,
+          "fact_id": "fact-4ea251649164",
+          "research_object_id": "game-03f099899789",
+          "research_object_revision": 1
+        },
+        {
+          "fact_type": "core_experience",
+          "subject": "Synthetic Quest",
+          "statement": "IGDB lists game_modes: Single player.",
+          "classification": "observation",
+          "source_references": [
+            {
+              "source_id": "src-d56628e9fa7c",
+              "locator": "json:igdb_game_profile_source_v1#/game_modes"
+            }
+          ],
+          "conflict_group": null,
+          "limitation": null,
+          "fact_id": "fact-e416a296bfb0",
+          "research_object_id": "game-03f099899789",
+          "research_object_revision": 1
+        },
+        {
+          "fact_type": "core_experience",
+          "subject": "Synthetic Quest",
+          "statement": "IGDB lists themes: Fantasy.",
+          "classification": "observation",
+          "source_references": [
+            {
+              "source_id": "src-d56628e9fa7c",
+              "locator": "json:igdb_game_profile_source_v1#/themes"
+            }
+          ],
+          "conflict_group": null,
+          "limitation": null,
+          "fact_id": "fact-425d826b1983",
+          "research_object_id": "game-03f099899789",
+          "research_object_revision": 1
+        },
+        {
+          "fact_type": "core_experience",
+          "subject": "Synthetic Quest",
+          "statement": "IGDB lists player_perspectives: Third person.",
+          "classification": "observation",
+          "source_references": [
+            {
+              "source_id": "src-d56628e9fa7c",
+              "locator": "json:igdb_game_profile_source_v1#/player_perspectives"
+            }
+          ],
+          "conflict_group": null,
+          "limitation": null,
+          "fact_id": "fact-2184d903cfb0",
+          "research_object_id": "game-03f099899789",
+          "research_object_revision": 1
+        },
+        {
+          "fact_type": "limitation",
+          "subject": "IGDB source scope",
+          "statement": "One exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.",
+          "classification": "observation",
+          "source_references": [
+            {
+              "source_id": "src-d56628e9fa7c",
+              "locator": "json:igdb_game_profile_source_v1#/projection_limitations/0"
+            }
+          ],
+          "conflict_group": null,
+          "limitation": null,
+          "fact_id": "fact-4969742f97a7",
+          "research_object_id": "game-03f099899789",
+          "research_object_revision": 1
+        }
+      ],
+      "report_claims": [
+        {
+          "title": "Executive summary finding 1",
+          "statement": "IGDB identifies the exact-ID game profile as \"Synthetic Quest\" with source game ID 1942.",
+          "classification": "observation",
+          "fact_ids": [
+            "fact-45f69afd15a9"
+          ],
+          "importance": "supporting",
+          "claim_id": "claim-cc74a4cb3bd6",
+          "research_object_id": "game-03f099899789",
+          "research_object_revision": 1,
+          "section_id": "executive_summary"
+        },
+        {
+          "title": "Game profile finding 1",
+          "statement": "IGDB identifies the exact-ID game profile as \"Synthetic Quest\" with source game ID 1942.",
+          "classification": "observation",
+          "fact_ids": [
+            "fact-45f69afd15a9"
+          ],
+          "importance": "primary",
+          "claim_id": "claim-7262699a19f6",
+          "research_object_id": "game-03f099899789",
+          "research_object_revision": 1,
+          "section_id": "game_profile"
+        },
+        {
+          "title": "Game profile finding 2",
+          "statement": "IGDB reports the first release date as 2023-11-14 UTC.",
+          "classification": "observation",
+          "fact_ids": [
+            "fact-00426a310a8a"
+          ],
+          "importance": "supporting",
+          "claim_id": "claim-06db6263a8bd",
+          "research_object_id": "game-03f099899789",
+          "research_object_revision": 1,
+          "section_id": "game_profile"
+        },
+        {
+          "title": "Game profile finding 3",
+          "statement": "IGDB lists platforms: PC (Microsoft Windows).",
+          "classification": "observation",
+          "fact_ids": [
+            "fact-0e5e34f46acb"
+          ],
+          "importance": "supporting",
+          "claim_id": "claim-5abb8858d2e2",
+          "research_object_id": "game-03f099899789",
+          "research_object_revision": 1,
+          "section_id": "game_profile"
+        },
+        {
+          "title": "Game profile finding 4",
+          "statement": "IGDB lists genres: Adventure. IGDB reports game_type: Main Game. IGDB reports game_status: Released.",
+          "classification": "observation",
+          "fact_ids": [
+            "fact-4ea251649164"
+          ],
+          "importance": "supporting",
+          "claim_id": "claim-907aa6756060",
+          "research_object_id": "game-03f099899789",
+          "research_object_revision": 1,
+          "section_id": "game_profile"
+        },
+        {
+          "title": "Core experience and differentiation finding 1",
+          "statement": "IGDB lists game_modes: Single player.",
+          "classification": "observation",
+          "fact_ids": [
+            "fact-e416a296bfb0"
+          ],
+          "importance": "supporting",
+          "claim_id": "claim-b29467c0e6d4",
+          "research_object_id": "game-03f099899789",
+          "research_object_revision": 1,
+          "section_id": "core_experience_and_differentiation"
+        },
+        {
+          "title": "Core experience and differentiation finding 2",
+          "statement": "IGDB lists themes: Fantasy.",
+          "classification": "observation",
+          "fact_ids": [
+            "fact-425d826b1983"
+          ],
+          "importance": "supporting",
+          "claim_id": "claim-15fb87d96941",
+          "research_object_id": "game-03f099899789",
+          "research_object_revision": 1,
+          "section_id": "core_experience_and_differentiation"
+        },
+        {
+          "title": "Core experience and differentiation finding 3",
+          "statement": "IGDB lists player_perspectives: Third person.",
+          "classification": "observation",
+          "fact_ids": [
+            "fact-2184d903cfb0"
+          ],
+          "importance": "supporting",
+          "claim_id": "claim-b8bca3ecad5d",
+          "research_object_id": "game-03f099899789",
+          "research_object_revision": 1,
+          "section_id": "core_experience_and_differentiation"
+        },
+        {
+          "title": "Evidence and limitations finding 1",
+          "statement": "One exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.",
+          "classification": "observation",
+          "fact_ids": [
+            "fact-4969742f97a7"
+          ],
+          "importance": "supporting",
+          "claim_id": "claim-51f17a4b1f66",
+          "research_object_id": "game-03f099899789",
+          "research_object_revision": 1,
+          "section_id": "evidence_and_limitations"
+        }
+      ],
+      "sections": [
+        {
+          "section_id": "executive_summary",
+          "title": "Executive summary",
+          "status": "available",
+          "summary": "IGDB identifies the exact-ID game profile as \"Synthetic Quest\" with source game ID 1942.",
+          "limitation": null,
+          "claim_ids": [
+            "claim-cc74a4cb3bd6"
+          ]
+        },
+        {
+          "section_id": "game_profile",
+          "title": "Game profile",
+          "status": "available",
+          "summary": "IGDB identifies the exact-ID game profile as \"Synthetic Quest\" with source game ID 1942.",
+          "limitation": null,
+          "claim_ids": [
+            "claim-7262699a19f6",
+            "claim-06db6263a8bd",
+            "claim-5abb8858d2e2",
+            "claim-907aa6756060"
+          ]
+        },
+        {
+          "section_id": "product_positioning",
+          "title": "Product positioning",
+          "status": "insufficient_evidence",
+          "summary": null,
+          "limitation": "Validated facts do not support a publishable Product positioning claim for this run.",
+          "claim_ids": []
+        },
+        {
+          "section_id": "core_experience_and_differentiation",
+          "title": "Core experience and differentiation",
+          "status": "available",
+          "summary": "IGDB lists game_modes: Single player.",
+          "limitation": null,
+          "claim_ids": [
+            "claim-b29467c0e6d4",
+            "claim-15fb87d96941",
+            "claim-b8bca3ecad5d"
+          ]
+        },
+        {
+          "section_id": "strengths",
+          "title": "Strengths",
+          "status": "insufficient_evidence",
+          "summary": null,
+          "limitation": "Validated facts do not support a publishable Strengths claim for this run.",
+          "claim_ids": []
+        },
+        {
+          "section_id": "weaknesses_and_player_pain_points",
+          "title": "Weaknesses and player pain points",
+          "status": "insufficient_evidence",
+          "summary": null,
+          "limitation": "Validated facts do not support a publishable Weaknesses and player pain points claim for this run.",
+          "claim_ids": []
+        },
+        {
+          "section_id": "player_feedback_themes",
+          "title": "Player-feedback themes",
+          "status": "not_collected",
+          "summary": null,
+          "limitation": "The current research scope did not collect material for Player-feedback themes.",
+          "claim_ids": []
+        },
+        {
+          "section_id": "competitor_comparison",
+          "title": "Competitor comparison",
+          "status": "not_collected",
+          "summary": null,
+          "limitation": "The current research scope did not collect material for Competitor comparison.",
+          "claim_ids": []
+        },
+        {
+          "section_id": "recent_developments",
+          "title": "Recent developments",
+          "status": "not_collected",
+          "summary": null,
+          "limitation": "The current research scope did not collect material for Recent developments.",
+          "claim_ids": []
+        },
+        {
+          "section_id": "opportunities_and_risks",
+          "title": "Opportunities and risks",
+          "status": "insufficient_evidence",
+          "summary": null,
+          "limitation": "Validated facts do not support a publishable Opportunities and risks claim for this run.",
+          "claim_ids": []
+        },
+        {
+          "section_id": "agent_summary_and_next_checks",
+          "title": "Agent summary and next checks",
+          "status": "insufficient_evidence",
+          "summary": null,
+          "limitation": "Validated facts do not support a publishable Agent summary and next checks claim for this run.",
+          "claim_ids": []
+        },
+        {
+          "section_id": "evidence_and_limitations",
+          "title": "Evidence and limitations",
+          "status": "available",
+          "summary": "One exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.",
+          "limitation": null,
+          "claim_ids": [
+            "claim-51f17a4b1f66"
+          ]
+        }
+      ],
+      "top_finding_claim_ids": [
+        "claim-7262699a19f6"
+      ],
+      "claim_evidence_audit": [
+        {
+          "claim_id": "claim-cc74a4cb3bd6",
+          "section_id": "executive_summary",
+          "resolved_fact_ids": [
+            "fact-45f69afd15a9"
+          ],
+          "resolved_source_ids": [
+            "src-d56628e9fa7c"
+          ]
+        },
+        {
+          "claim_id": "claim-7262699a19f6",
+          "section_id": "game_profile",
+          "resolved_fact_ids": [
+            "fact-45f69afd15a9"
+          ],
+          "resolved_source_ids": [
+            "src-d56628e9fa7c"
+          ]
+        },
+        {
+          "claim_id": "claim-06db6263a8bd",
+          "section_id": "game_profile",
+          "resolved_fact_ids": [
+            "fact-00426a310a8a"
+          ],
+          "resolved_source_ids": [
+            "src-d56628e9fa7c"
+          ]
+        },
+        {
+          "claim_id": "claim-5abb8858d2e2",
+          "section_id": "game_profile",
+          "resolved_fact_ids": [
+            "fact-0e5e34f46acb"
+          ],
+          "resolved_source_ids": [
+            "src-d56628e9fa7c"
+          ]
+        },
+        {
+          "claim_id": "claim-907aa6756060",
+          "section_id": "game_profile",
+          "resolved_fact_ids": [
+            "fact-4ea251649164"
+          ],
+          "resolved_source_ids": [
+            "src-d56628e9fa7c"
+          ]
+        },
+        {
+          "claim_id": "claim-b29467c0e6d4",
+          "section_id": "core_experience_and_differentiation",
+          "resolved_fact_ids": [
+            "fact-e416a296bfb0"
+          ],
+          "resolved_source_ids": [
+            "src-d56628e9fa7c"
+          ]
+        },
+        {
+          "claim_id": "claim-15fb87d96941",
+          "section_id": "core_experience_and_differentiation",
+          "resolved_fact_ids": [
+            "fact-425d826b1983"
+          ],
+          "resolved_source_ids": [
+            "src-d56628e9fa7c"
+          ]
+        },
+        {
+          "claim_id": "claim-b8bca3ecad5d",
+          "section_id": "core_experience_and_differentiation",
+          "resolved_fact_ids": [
+            "fact-2184d903cfb0"
+          ],
+          "resolved_source_ids": [
+            "src-d56628e9fa7c"
+          ]
+        },
+        {
+          "claim_id": "claim-51f17a4b1f66",
+          "section_id": "evidence_and_limitations",
+          "resolved_fact_ids": [
+            "fact-4969742f97a7"
+          ],
+          "resolved_source_ids": [
+            "src-d56628e9fa7c"
+          ]
+        }
+      ],
+      "provider_metadata": {
+        "provider": "openai",
+        "mode": "online",
+        "extractor_model": "synthetic-model",
+        "extractor_prompt_version": "openai-research-selected-profile-fact-extractor-v2",
+        "synthesizer_model": "synthetic-model",
+        "synthesizer_prompt_version": "openai-research-report-synthesizer-v6",
+        "provider_call_count": 2
+      },
+      "generated_at": "2026-09-19T07:09:27.518375Z",
+      "markdown": "# Synthetic Quest automatic research report\n\n## Report foundation disclosure\n\n> This report used one live, exact-ID IGDB game-profile source and two bounded OpenAI calls. No second source or fallback was used.\n> IGDB is a third-party game database, not an official developer or publisher statement. The output passed deterministic source/fact/claim validation and is not final GTM strategy.\n\n## Report trace\n\n- Report ID: `report-1fb819927c7a`\n- Research object: `game-03f099899789` revision `1`\n- Generated: `2026-09-19T07:09:27.518375+00:00`\n- Provider: `openai` (`online`)\n- Extractor: `synthetic-model` / `openai-research-selected-profile-fact-extractor-v2`\n- Synthesizer: `synthetic-model` / `openai-research-report-synthesizer-v6`\n- Provider calls: `2`\n\n## Top findings\n\n- **Game profile finding 1** (`claim-7262699a19f6`): IGDB identifies the exact-ID game profile as \"Synthetic Quest\" with source game ID 1942. Supporting facts: `fact-45f69afd15a9`\n\n## Executive summary\n\n- Section status: `available`\n\nIGDB identifies the exact-ID game profile as \"Synthetic Quest\" with source game ID 1942.\n\n### Executive summary finding 1\n\n- Claim ID: `claim-cc74a4cb3bd6`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-45f69afd15a9`\n- Statement: IGDB identifies the exact-ID game profile as \"Synthetic Quest\" with source game ID 1942.\n\n## Game profile\n\n- Section status: `available`\n\nIGDB identifies the exact-ID game profile as \"Synthetic Quest\" with source game ID 1942.\n\n### Game profile finding 1\n\n- Claim ID: `claim-7262699a19f6`\n- Classification: `observation`\n- Importance: `primary`\n- Supporting facts: `fact-45f69afd15a9`\n- Statement: IGDB identifies the exact-ID game profile as \"Synthetic Quest\" with source game ID 1942.\n\n### Game profile finding 2\n\n- Claim ID: `claim-06db6263a8bd`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-00426a310a8a`\n- Statement: IGDB reports the first release date as 2023-11-14 UTC.\n\n### Game profile finding 3\n\n- Claim ID: `claim-5abb8858d2e2`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-0e5e34f46acb`\n- Statement: IGDB lists platforms: PC \\(Microsoft Windows\\).\n\n### Game profile finding 4\n\n- Claim ID: `claim-907aa6756060`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-4ea251649164`\n- Statement: IGDB lists genres: Adventure. IGDB reports game\\_type: Main Game. IGDB reports game\\_status: Released.\n\n## Product positioning\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Product positioning claim for this run.\n\n## Core experience and differentiation\n\n- Section status: `available`\n\nIGDB lists game\\_modes: Single player.\n\n### Core experience and differentiation finding 1\n\n- Claim ID: `claim-b29467c0e6d4`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-e416a296bfb0`\n- Statement: IGDB lists game\\_modes: Single player.\n\n### Core experience and differentiation finding 2\n\n- Claim ID: `claim-15fb87d96941`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-425d826b1983`\n- Statement: IGDB lists themes: Fantasy.\n\n### Core experience and differentiation finding 3\n\n- Claim ID: `claim-b8bca3ecad5d`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-2184d903cfb0`\n- Statement: IGDB lists player\\_perspectives: Third person.\n\n## Strengths\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Strengths claim for this run.\n\n## Weaknesses and player pain points\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Weaknesses and player pain points claim for this run.\n\n## Player-feedback themes\n\n- Section status: `not_collected`\n\n- Limitation: The current research scope did not collect material for Player-feedback themes.\n\n## Competitor comparison\n\n- Section status: `not_collected`\n\n- Limitation: The current research scope did not collect material for Competitor comparison.\n\n## Recent developments\n\n- Section status: `not_collected`\n\n- Limitation: The current research scope did not collect material for Recent developments.\n\n## Opportunities and risks\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Opportunities and risks claim for this run.\n\n## Agent summary and next checks\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Agent summary and next checks claim for this run.\n\n## Evidence and limitations\n\n- Section status: `available`\n\nOne exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.\n\n### Evidence and limitations finding 1\n\n- Claim ID: `claim-51f17a4b1f66`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-4969742f97a7`\n- Statement: One exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.\n\n## Claim-to-fact citation audit\n\n| Claim | Section | Resolved facts | Resolved sources |\n| --- | --- | --- | --- |\n| `claim-cc74a4cb3bd6` | `executive_summary` | `fact-45f69afd15a9` | `src-d56628e9fa7c` |\n| `claim-7262699a19f6` | `game_profile` | `fact-45f69afd15a9` | `src-d56628e9fa7c` |\n| `claim-06db6263a8bd` | `game_profile` | `fact-00426a310a8a` | `src-d56628e9fa7c` |\n| `claim-5abb8858d2e2` | `game_profile` | `fact-0e5e34f46acb` | `src-d56628e9fa7c` |\n| `claim-907aa6756060` | `game_profile` | `fact-4ea251649164` | `src-d56628e9fa7c` |\n| `claim-b29467c0e6d4` | `core_experience_and_differentiation` | `fact-e416a296bfb0` | `src-d56628e9fa7c` |\n| `claim-15fb87d96941` | `core_experience_and_differentiation` | `fact-425d826b1983` | `src-d56628e9fa7c` |\n| `claim-b8bca3ecad5d` | `core_experience_and_differentiation` | `fact-2184d903cfb0` | `src-d56628e9fa7c` |\n| `claim-51f17a4b1f66` | `evidence_and_limitations` | `fact-4969742f97a7` | `src-d56628e9fa7c` |\n\n## Structured fact register\n\n### `fact-45f69afd15a9` — Synthetic Quest\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB identifies the exact-ID game profile as \"Synthetic Quest\" with source game ID 1942.\n- Sources: `src-d56628e9fa7c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/canonical\\_title), `src-d56628e9fa7c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/source\\_game\\_id)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-00426a310a8a` — Synthetic Quest\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB reports the first release date as 2023-11-14 UTC.\n- Sources: `src-d56628e9fa7c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/first\\_release\\_date)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-0e5e34f46acb` — Synthetic Quest\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB lists platforms: PC \\(Microsoft Windows\\).\n- Sources: `src-d56628e9fa7c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/platforms)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-4ea251649164` — Synthetic Quest\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB lists genres: Adventure. IGDB reports game\\_type: Main Game. IGDB reports game\\_status: Released.\n- Sources: `src-d56628e9fa7c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/genres), `src-d56628e9fa7c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/game\\_type), `src-d56628e9fa7c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/game\\_status)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-e416a296bfb0` — Synthetic Quest\n\n- Type: `core_experience`\n- Classification: `observation`\n- Statement: IGDB lists game\\_modes: Single player.\n- Sources: `src-d56628e9fa7c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/game\\_modes)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-425d826b1983` — Synthetic Quest\n\n- Type: `core_experience`\n- Classification: `observation`\n- Statement: IGDB lists themes: Fantasy.\n- Sources: `src-d56628e9fa7c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/themes)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-2184d903cfb0` — Synthetic Quest\n\n- Type: `core_experience`\n- Classification: `observation`\n- Statement: IGDB lists player\\_perspectives: Third person.\n- Sources: `src-d56628e9fa7c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/player\\_perspectives)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-4969742f97a7` — IGDB source scope\n\n- Type: `limitation`\n- Classification: `observation`\n- Statement: One exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.\n- Sources: `src-d56628e9fa7c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/projection\\_limitations/0)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n## Source register\n\n### `src-d56628e9fa7c` — IGDB Synthetic Quest\n\n- Family / type: `identity_official_metadata` / `igdb\\_game\\_profile`\n- Canonical URL: https://www.igdb.com/games/synthetic-quest\n- Provider source ID: `1942`\n- Retrieved: `2026-09-19T06:00:00+00:00`\n- Published: Not supplied\n- Language / platform / region: Not supplied / Not supplied / Not supplied\n- Time scope: Current run-time IGDB game-profile snapshot\n- Attribution: IGDB — third-party game database metadata\n- Reuse note: Third-party IGDB game-database metadata; not an official developer or publisher statement. Deterministic facts use the typed bounded projection; optional extraction sees only bounded summary/storyline segments and may add at most three drafts. One-source game-profile scope only.\n- Content SHA-256: `e76e5d9f741eea8a58c5124ee3ad72f29e3652138b7227025a0499392a7e06d2`\n- Safe excerpt: \\{\"canonical\\_title\":\"Synthetic Quest\",\"canonical\\_url\":\"https://www.igdb.com/games/synthetic-quest\",\"developers\":\\[\\],\"first\\_release\\_date\":1700000000,\"game\\_modes\":\\[\"Single player\"\\],\"game\\_status\":\"Released\",\"game\\_type\":\"Main Game\",\"genres\":\\[\"Adventure\"\\],\"parent\\_game\":null,\"platforms\":\\[\"PC \\(Microsoft Windows\\)\"\\],\"player\\_perspectives\":\\[\"Third person\"\\],\"projection\\_limitations\":\\[\"One exact-ID IGDB game-profile source was collected; no second source or provider fallback was used.\"\\],\"publishers\":\\[\\],\"release\n- Validation outcome: `validated`\n"
+    },
+    "price_evidence": {
+      "schema_version": "itad_price_evidence_v1",
+      "source": {
+        "source_id": "src-d2d7b84b9e1a",
+        "research_object_id": "game-03f099899789",
+        "report_id": "report-1fb819927c7a",
+        "source_type": "multi_store_price_snapshot",
+        "attribution": "ITAD — third-party price aggregator",
+        "projection_sha256": "6786a3f6c914c4d5b49af7dd095e970586e1001a114b5b1d69337c1a2888ea84",
+        "projection": {
+          "binding": {
+            "igdb_id": 1942,
+            "steam_app_id": 1145360,
+            "itad_id": "00000000-0000-4000-8000-000000000061",
+            "selection_revision": 1,
+            "country": "US",
+            "shops": [
+              61,
+              35
+            ],
+            "platform": "Windows",
+            "vouchers": false,
+            "contract": "selected_igdb_itad_price_snapshot_v1"
+          },
+          "title": "Synthetic Quest",
+          "canonical_url": "https://isthereanydeal.com/game/ITAD_ONLY_R4_SENTINEL/info/",
+          "retrieved_at": "2026-09-19T06:00:00Z",
+          "offers": [
+            {
+              "shop": {
+                "id": 61,
+                "name": "Steam"
+              },
+              "price": {
+                "amount": "89.123456789012",
+                "amountInt": 7,
+                "currency": "USD"
+              },
+              "regular": {
+                "amount": "100",
+                "amountInt": 3,
+                "currency": "USD"
+              },
+              "cut": 13,
+              "voucher": null,
+              "platforms": [
+                {
+                  "id": 1,
+                  "name": "Windows"
+                }
+              ],
+              "drm": [],
+              "timestamp": "2026-09-19T05:51:23Z",
+              "expiry": null,
+              "url": "https://offers.example.invalid/ITAD_ONLY_R4_SENTINEL/61?affiliate=kept&x=%7C"
+            },
+            {
+              "shop": {
+                "id": 35,
+                "name": "GOG"
+              },
+              "price": {
+                "amount": "89.123456789012",
+                "amountInt": 7,
+                "currency": "USD"
+              },
+              "regular": {
+                "amount": "100",
+                "amountInt": 3,
+                "currency": "USD"
+              },
+              "cut": 13,
+              "voucher": null,
+              "platforms": [
+                {
+                  "id": 1,
+                  "name": "Windows"
+                }
+              ],
+              "drm": [],
+              "timestamp": "2026-09-19T05:51:23Z",
+              "expiry": null,
+              "url": "https://offers.example.invalid/ITAD_ONLY_R4_SENTINEL/35?affiliate=kept&x=%7C"
+            }
+          ],
+          "omissions": [],
+          "coverage": "complete"
+        }
+      },
+      "facts": [
+        {
+          "fact_id": "price-fact-8b640948c8a7",
+          "source_id": "src-d2d7b84b9e1a",
+          "research_object_id": "game-03f099899789",
+          "report_id": "report-1fb819927c7a",
+          "locator": {
+            "kind": "canonical_projection_json_pointer",
+            "pointer": "/offers/0",
+            "projection_sha256": "6786a3f6c914c4d5b49af7dd095e970586e1001a114b5b1d69337c1a2888ea84"
+          },
+          "observation": {
+            "shop": {
+              "id": 61,
+              "name": "Steam"
+            },
+            "price": {
+              "amount": "89.123456789012",
+              "amountInt": 7,
+              "currency": "USD"
+            },
+            "regular": {
+              "amount": "100",
+              "amountInt": 3,
+              "currency": "USD"
+            },
+            "cut": 13,
+            "voucher": null,
+            "platforms": [
+              {
+                "id": 1,
+                "name": "Windows"
+              }
+            ],
+            "drm": [],
+            "timestamp": "2026-09-19T05:51:23Z",
+            "expiry": null,
+            "url": "https://offers.example.invalid/ITAD_ONLY_R4_SENTINEL/61?affiliate=kept&x=%7C"
+          }
+        },
+        {
+          "fact_id": "price-fact-3a4e2eeeed73",
+          "source_id": "src-d2d7b84b9e1a",
+          "research_object_id": "game-03f099899789",
+          "report_id": "report-1fb819927c7a",
+          "locator": {
+            "kind": "canonical_projection_json_pointer",
+            "pointer": "/offers/1",
+            "projection_sha256": "6786a3f6c914c4d5b49af7dd095e970586e1001a114b5b1d69337c1a2888ea84"
+          },
+          "observation": {
+            "shop": {
+              "id": 35,
+              "name": "GOG"
+            },
+            "price": {
+              "amount": "89.123456789012",
+              "amountInt": 7,
+              "currency": "USD"
+            },
+            "regular": {
+              "amount": "100",
+              "amountInt": 3,
+              "currency": "USD"
+            },
+            "cut": 13,
+            "voucher": null,
+            "platforms": [
+              {
+                "id": 1,
+                "name": "Windows"
+              }
+            ],
+            "drm": [],
+            "timestamp": "2026-09-19T05:51:23Z",
+            "expiry": null,
+            "url": "https://offers.example.invalid/ITAD_ONLY_R4_SENTINEL/35?affiliate=kept&x=%7C"
+          }
+        }
+      ],
+      "claims": [
+        {
+          "claim_id": "price-claim-8b640948c8a7",
+          "fact_id": "price-fact-8b640948c8a7",
+          "research_object_id": "game-03f099899789",
+          "report_id": "report-1fb819927c7a",
+          "kind": "supplier_offer_observation"
+        },
+        {
+          "claim_id": "price-claim-3a4e2eeeed73",
+          "fact_id": "price-fact-3a4e2eeeed73",
+          "research_object_id": "game-03f099899789",
+          "report_id": "report-1fb819927c7a",
+          "kind": "supplier_offer_observation"
+        }
+      ]
+    },
+    "markdown": "# Synthetic Quest automatic research report\n\n## Report foundation disclosure\n\n> This report used one live, exact-ID IGDB game-profile source and two bounded OpenAI calls. No second source or fallback was used.\n> IGDB is a third-party game database, not an official developer or publisher statement. The output passed deterministic source/fact/claim validation and is not final GTM strategy.\n\n## Report trace\n\n- Report ID: `report-1fb819927c7a`\n- Research object: `game-03f099899789` revision `1`\n- Generated: `2026-09-19T07:09:27.518375+00:00`\n- Provider: `openai` (`online`)\n- Extractor: `synthetic-model` / `openai-research-selected-profile-fact-extractor-v2`\n- Synthesizer: `synthetic-model` / `openai-research-report-synthesizer-v6`\n- Provider calls: `2`\n\n## Top findings\n\n- **Game profile finding 1** (`claim-7262699a19f6`): IGDB identifies the exact-ID game profile as \"Synthetic Quest\" with source game ID 1942. Supporting facts: `fact-45f69afd15a9`\n\n## Executive summary\n\n- Section status: `available`\n\nIGDB identifies the exact-ID game profile as \"Synthetic Quest\" with source game ID 1942.\n\n### Executive summary finding 1\n\n- Claim ID: `claim-cc74a4cb3bd6`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-45f69afd15a9`\n- Statement: IGDB identifies the exact-ID game profile as \"Synthetic Quest\" with source game ID 1942.\n\n## Game profile\n\n- Section status: `available`\n\nIGDB identifies the exact-ID game profile as \"Synthetic Quest\" with source game ID 1942.\n\n### Game profile finding 1\n\n- Claim ID: `claim-7262699a19f6`\n- Classification: `observation`\n- Importance: `primary`\n- Supporting facts: `fact-45f69afd15a9`\n- Statement: IGDB identifies the exact-ID game profile as \"Synthetic Quest\" with source game ID 1942.\n\n### Game profile finding 2\n\n- Claim ID: `claim-06db6263a8bd`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-00426a310a8a`\n- Statement: IGDB reports the first release date as 2023-11-14 UTC.\n\n### Game profile finding 3\n\n- Claim ID: `claim-5abb8858d2e2`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-0e5e34f46acb`\n- Statement: IGDB lists platforms: PC \\(Microsoft Windows\\).\n\n### Game profile finding 4\n\n- Claim ID: `claim-907aa6756060`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-4ea251649164`\n- Statement: IGDB lists genres: Adventure. IGDB reports game\\_type: Main Game. IGDB reports game\\_status: Released.\n\n## Product positioning\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Product positioning claim for this run.\n\n## Core experience and differentiation\n\n- Section status: `available`\n\nIGDB lists game\\_modes: Single player.\n\n### Core experience and differentiation finding 1\n\n- Claim ID: `claim-b29467c0e6d4`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-e416a296bfb0`\n- Statement: IGDB lists game\\_modes: Single player.\n\n### Core experience and differentiation finding 2\n\n- Claim ID: `claim-15fb87d96941`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-425d826b1983`\n- Statement: IGDB lists themes: Fantasy.\n\n### Core experience and differentiation finding 3\n\n- Claim ID: `claim-b8bca3ecad5d`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-2184d903cfb0`\n- Statement: IGDB lists player\\_perspectives: Third person.\n\n## Strengths\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Strengths claim for this run.\n\n## Weaknesses and player pain points\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Weaknesses and player pain points claim for this run.\n\n## Player-feedback themes\n\n- Section status: `not_collected`\n\n- Limitation: The current research scope did not collect material for Player-feedback themes.\n\n## Competitor comparison\n\n- Section status: `not_collected`\n\n- Limitation: The current research scope did not collect material for Competitor comparison.\n\n## Recent developments\n\n- Section status: `not_collected`\n\n- Limitation: The current research scope did not collect material for Recent developments.\n\n## Opportunities and risks\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Opportunities and risks claim for this run.\n\n## Agent summary and next checks\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Agent summary and next checks claim for this run.\n\n## Evidence and limitations\n\n- Section status: `available`\n\nOne exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.\n\n### Evidence and limitations finding 1\n\n- Claim ID: `claim-51f17a4b1f66`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-4969742f97a7`\n- Statement: One exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.\n\n## Claim-to-fact citation audit\n\n| Claim | Section | Resolved facts | Resolved sources |\n| --- | --- | --- | --- |\n| `claim-cc74a4cb3bd6` | `executive_summary` | `fact-45f69afd15a9` | `src-d56628e9fa7c` |\n| `claim-7262699a19f6` | `game_profile` | `fact-45f69afd15a9` | `src-d56628e9fa7c` |\n| `claim-06db6263a8bd` | `game_profile` | `fact-00426a310a8a` | `src-d56628e9fa7c` |\n| `claim-5abb8858d2e2` | `game_profile` | `fact-0e5e34f46acb` | `src-d56628e9fa7c` |\n| `claim-907aa6756060` | `game_profile` | `fact-4ea251649164` | `src-d56628e9fa7c` |\n| `claim-b29467c0e6d4` | `core_experience_and_differentiation` | `fact-e416a296bfb0` | `src-d56628e9fa7c` |\n| `claim-15fb87d96941` | `core_experience_and_differentiation` | `fact-425d826b1983` | `src-d56628e9fa7c` |\n| `claim-b8bca3ecad5d` | `core_experience_and_differentiation` | `fact-2184d903cfb0` | `src-d56628e9fa7c` |\n| `claim-51f17a4b1f66` | `evidence_and_limitations` | `fact-4969742f97a7` | `src-d56628e9fa7c` |\n\n## Structured fact register\n\n### `fact-45f69afd15a9` — Synthetic Quest\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB identifies the exact-ID game profile as \"Synthetic Quest\" with source game ID 1942.\n- Sources: `src-d56628e9fa7c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/canonical\\_title), `src-d56628e9fa7c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/source\\_game\\_id)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-00426a310a8a` — Synthetic Quest\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB reports the first release date as 2023-11-14 UTC.\n- Sources: `src-d56628e9fa7c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/first\\_release\\_date)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-0e5e34f46acb` — Synthetic Quest\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB lists platforms: PC \\(Microsoft Windows\\).\n- Sources: `src-d56628e9fa7c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/platforms)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-4ea251649164` — Synthetic Quest\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB lists genres: Adventure. IGDB reports game\\_type: Main Game. IGDB reports game\\_status: Released.\n- Sources: `src-d56628e9fa7c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/genres), `src-d56628e9fa7c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/game\\_type), `src-d56628e9fa7c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/game\\_status)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-e416a296bfb0` — Synthetic Quest\n\n- Type: `core_experience`\n- Classification: `observation`\n- Statement: IGDB lists game\\_modes: Single player.\n- Sources: `src-d56628e9fa7c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/game\\_modes)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-425d826b1983` — Synthetic Quest\n\n- Type: `core_experience`\n- Classification: `observation`\n- Statement: IGDB lists themes: Fantasy.\n- Sources: `src-d56628e9fa7c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/themes)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-2184d903cfb0` — Synthetic Quest\n\n- Type: `core_experience`\n- Classification: `observation`\n- Statement: IGDB lists player\\_perspectives: Third person.\n- Sources: `src-d56628e9fa7c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/player\\_perspectives)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-4969742f97a7` — IGDB source scope\n\n- Type: `limitation`\n- Classification: `observation`\n- Statement: One exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.\n- Sources: `src-d56628e9fa7c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/projection\\_limitations/0)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n## Source register\n\n### `src-d56628e9fa7c` — IGDB Synthetic Quest\n\n- Family / type: `identity_official_metadata` / `igdb\\_game\\_profile`\n- Canonical URL: https://www.igdb.com/games/synthetic-quest\n- Provider source ID: `1942`\n- Retrieved: `2026-09-19T06:00:00+00:00`\n- Published: Not supplied\n- Language / platform / region: Not supplied / Not supplied / Not supplied\n- Time scope: Current run-time IGDB game-profile snapshot\n- Attribution: IGDB — third-party game database metadata\n- Reuse note: Third-party IGDB game-database metadata; not an official developer or publisher statement. Deterministic facts use the typed bounded projection; optional extraction sees only bounded summary/storyline segments and may add at most three drafts. One-source game-profile scope only.\n- Content SHA-256: `e76e5d9f741eea8a58c5124ee3ad72f29e3652138b7227025a0499392a7e06d2`\n- Safe excerpt: \\{\"canonical\\_title\":\"Synthetic Quest\",\"canonical\\_url\":\"https://www.igdb.com/games/synthetic-quest\",\"developers\":\\[\\],\"first\\_release\\_date\":1700000000,\"game\\_modes\":\\[\"Single player\"\\],\"game\\_status\":\"Released\",\"game\\_type\":\"Main Game\",\"genres\":\\[\"Adventure\"\\],\"parent\\_game\":null,\"platforms\":\\[\"PC \\(Microsoft Windows\\)\"\\],\"player\\_perspectives\":\\[\"Third person\"\\],\"projection\\_limitations\":\\[\"One exact-ID IGDB game-profile source was collected; no second source or provider fallback was used.\"\\],\"publishers\":\\[\\],\"release\n- Validation outcome: `validated`\n\n## ITAD price snapshot\n\nITAD — third-party price aggregator. 依据 ITAD 目录映射。\nThe common catalog mapping is not independent verification of equivalent shop SKUs or editions. Windows base game; US; Steam 61 / GOG 35; vouchers=false. Supplier quotes are not a checkout guarantee.\n\n- Coverage: complete\n- Retrieved UTC: 2026-09-19T06:00:00+00:00\n- ITAD catalog: https://isthereanydeal.com/game/ITAD&#95;ONLY&#95;R4&#95;SENTINEL/info/\n- Source: src-d2d7b84b9e1a\n- Canonical projection SHA-256: 6786a3f6c914c4d5b49af7dd095e970586e1001a114b5b1d69337c1a2888ea84\n- Prices are dated observations. No currency conversion or price ranking. amountInt is separate supplier evidence with unspecified scaling.\n- Empty DRM means unspecified; null expiry means unknown.\n\n| Shop | Price | Regular | Supplier cut | Supplier timestamp | Expiry | Platforms | DRM | Full offer URL | Fact / Claim |\n|---|---|---|---|---|---|---|---|---|---|\n| Steam &#40;61&#41; | 89.123456789012 USD &#91;amountInt=7&#93; | 100 USD &#91;amountInt=3&#93; | 13% | 2026-09-19T05:51:23+00:00 | Unknown | Windows &#40;1&#41; | Unspecified | https://offers.example.invalid/ITAD&#95;ONLY&#95;R4&#95;SENTINEL/61?affiliate=kept&amp;x=%7C | price-fact-8b640948c8a7 / price-claim-8b640948c8a7 |\n| GOG &#40;35&#41; | 89.123456789012 USD &#91;amountInt=7&#93; | 100 USD &#91;amountInt=3&#93; | 13% | 2026-09-19T05:51:23+00:00 | Unknown | Windows &#40;1&#41; | Unspecified | https://offers.example.invalid/ITAD&#95;ONLY&#95;R4&#95;SENTINEL/35?affiliate=kept&amp;x=%7C | price-fact-3a4e2eeeed73 / price-claim-3a4e2eeeed73 |\n\n"
+  },
+  "run_metadata": {
+    "schema_version": "automatic_research_report_v1",
+    "report_contract_version": "general_game_report_v1",
+    "report_id": "report-1fb819927c7a",
+    "generated_at": "2026-09-19T07:09:27.518375Z",
+    "provider": "openai",
+    "provider_mode": "online",
+    "extractor_model": "synthetic-model",
+    "extractor_prompt_version": "openai-research-selected-profile-fact-extractor-v2",
+    "synthesizer_model": "synthetic-model",
+    "synthesizer_prompt_version": "openai-research-report-synthesizer-v6",
+    "provider_call_count": 2
+  }
+}

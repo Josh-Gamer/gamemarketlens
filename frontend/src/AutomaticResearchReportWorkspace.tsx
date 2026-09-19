@@ -175,7 +175,7 @@ export function AutomaticResearchReportWorkspace({
   surface?: AutomaticResearchReportSurface;
 }) {
   const { kind: workflowKind, current: workflowCurrent, canGenerate, inFlight: workflowInFlight, onInvalidation, beginSteamBrowserPageHandoff, beginSteamPlayerFeedbackBrowserPageHandoff,
-    cancelSteamBrowserPageHandoff, cancelSteamPlayerFeedbackBrowserPageHandoff, runIgdbGameProfileResearchReport,
+    cancelSteamBrowserPageHandoff, cancelSteamPlayerFeedbackBrowserPageHandoff, runIgdbGameProfileResearchReport, runItadPriceSnapshot,
     runIgdbSteamStoreResearchReport, runIgdbSteamPlayerFeedbackResearchReport,
     submitSteamBrowserPageHandoff, submitSteamPlayerFeedbackBrowserPageHandoff } = useReportWorkflow();
   const resolvedSurface = surface ?? (active === false ? "hidden" : "combined");
@@ -266,7 +266,7 @@ export function AutomaticResearchReportWorkspace({
     setPairingMarker(null); setHandoffEnvelope(null); setHandoffStatus("idle");
     setRunEnvelope(null); setRunStatus("idle"); setPendingSteamReview(null);
   }, [showSelected]);
-  const runSelectedGame = useCallback(async () => {
+  const runSelectedGame = useCallback(async (family: "igdb" | "itad" = "igdb") => {
     if (!selectedResearchObject || runStatus === "running" || !mounted.current ||
         !activeSelected.current || !workflowCurrent() ||
         (runController.current && !runController.current.signal.aborted)) return;
@@ -281,10 +281,8 @@ export function AutomaticResearchReportWorkspace({
     setRunStatus("running");
     setRunEnvelope(null);
     try {
-      const envelope = await runIgdbGameProfileResearchReport(
-        selectedResearchObject,
-        controller.signal
-      );
+      const generate = family === "itad" ? runItadPriceSnapshot : runIgdbGameProfileResearchReport;
+      const envelope = await generate(selectedResearchObject, controller.signal);
       if (!isCurrent()) return;
       setRunEnvelope(envelope);
       if (envelope.data) {
@@ -301,7 +299,7 @@ export function AutomaticResearchReportWorkspace({
     } finally {
       if (runController.current === controller) runController.current = null;
     }
-  }, [onReportRunStart, runStatus, selectedResearchObject, workflowCurrent, runIgdbGameProfileResearchReport]);
+  }, [onReportRunStart, runStatus, selectedResearchObject, workflowCurrent, runIgdbGameProfileResearchReport, runItadPriceSnapshot]);
 
   const runSteamReport = useCallback(async (capability: SteamReportCapability) => {
     if (!selectedIgdbSteamResearchObject || runStatus === "running" || !mounted.current ||
@@ -870,6 +868,14 @@ export function AutomaticResearchReportWorkspace({
         type="button"
         variant="contained"
       >Generate profile report</Button> : null}
+      {workflowKind === "protected" && selectedResearchObject ? <>
+        <Typography component="p">
+          ITAD price snapshot: Windows base game, US, Steam and GOG. Dated supplier quotes may cover one or both shops.
+          IGDB narrative generation still uses the configured model.
+        </Typography>
+        <Button disabled={runStatus === "running" || !canGenerate()} onClick={() => void runSelectedGame("itad")}
+          type="button" variant="outlined">Generate ITAD price snapshot</Button>
+      </> : null}
     </Card> : null}
 
     {showSelected && selectedResearchObject ? <Card

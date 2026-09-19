@@ -14,6 +14,12 @@ from typing import Any, cast
 from pydantic import SecretStr
 
 from game_market_intel.api.bff_auth_runtime import BffAuthenticationHttpConfig
+from game_market_intel.api.bff_itad_config import (
+    ITAD_CONFIGURATION_KEY,
+    ITAD_KEY,
+    itad_configuration,
+    itad_key,
+)
 from game_market_intel.authentication.auth0_profile import (
     Auth0ProviderProfileConfiguration,
 )
@@ -82,6 +88,8 @@ BFF_CONFIGURATION_KEYS = (
     METADATA_CONFIGURATION_KEY,
     STEAM_CONFIGURATION_KEY,
     FEEDBACK_CONFIGURATION_KEY,
+    ITAD_CONFIGURATION_KEY,
+    ITAD_KEY,
 )
 
 
@@ -310,6 +318,7 @@ class BffApplicationConfiguration:
     login_credential: OidcTokenClientCredential
     research: AppSettings
     controlled_research: ControlledResearchConfiguration | None = None
+    itad_key: SecretStr | None = None
 
     def __repr__(self) -> str:
         return "BffApplicationConfiguration()"
@@ -453,12 +462,17 @@ def load_controlled_research(
             METADATA_CONFIGURATION_KEY,
             STEAM_CONFIGURATION_KEY,
             FEEDBACK_CONFIGURATION_KEY,
+            ITAD_CONFIGURATION_KEY,
         )
     ):
         return None
     mode = source.get("GMI_BFF_RESEARCH_MODE")
     if mode == "closed":
         return ControlledResearchConfiguration()
+    if mode == "itad_price_selected":
+        return itad_configuration(source)
+    if ITAD_CONFIGURATION_KEY in source:
+        raise _invalid(ITAD_CONFIGURATION_KEY)
     if type(mode) is str and mode in (
         "steam_store_selected",
         "steam_feedback_selected",
@@ -610,6 +624,7 @@ def load_bff_application_configuration(
             credential,
             research,
             controlled,
+            itad_key(source, controlled),
         )
     except Exception:
         raise _invalid(field) from None

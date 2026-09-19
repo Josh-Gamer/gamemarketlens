@@ -1,6 +1,24 @@
 # Portfolio Demo Walkthrough
 
-## Audience and goal
+## Protected ITAD snapshot
+
+The protected selected-game workflow adds **Generate ITAD price snapshot** for
+an exact IGDB member. An explicit server profile fixes Windows base game, US,
+Steam/GOG and the selected revision. Personal source permission is user-confirmed;
+production migration/live/reviewer access is not granted by this guide.
+Use synthetic fixtures for this bounded feature demonstration.
+
+Inspect the independent price appendix under Report or Evidence: exact decimal
+amount, separate amountInt, supplier cut/currency/time, retrieval UTC, unknown
+DRM/expiry, full affiliate link and ITAD catalog-mapping limitation. Two valid
+shops mean complete; one partial; none unavailable. The IGDB narrative and
+source counts describe its own evidence. Current JSON/Markdown, saved history
+and same-scope child include the appendix. Reopen preserves the original dated
+observation; regenerate requires fresh binding and consumes another shared slot.
+Local mode has no ITAD action or filesystem fallback. See
+[implementation/acceptance limits](phase_6g_r4_itad_price_snapshot.md).
+
+## Audience and existing workflow
 
 Use this guide when a reviewer or interviewer has five to eight minutes to
 understand the current product. The goal is to demonstrate a bounded,

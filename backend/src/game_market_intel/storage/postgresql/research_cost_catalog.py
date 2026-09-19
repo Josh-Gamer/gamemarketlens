@@ -150,6 +150,7 @@ def admit_cost_catalog(connection: Connection) -> None:
     profiles = {
         "g18m0014": COST_CATALOG_SHA256,
         "r4ad0015": DISABLEMENT_COST_CATALOG_SHA256,
+        "r4it0016": DISABLEMENT_COST_CATALOG_SHA256,
     }
     if revision not in profiles:
         raise ValueError("Research cost revision is incompatible.")

@@ -169,7 +169,11 @@ DISABLEMENT = (
     "eligibility_changed",
 )
 ALL_TABLE_FIELDS = TABLE_FIELDS | {"account_disablement_operations": DISABLEMENT}
-TABLE_PROFILES = {"g18m0014": TABLE_FIELDS, "r4ad0015": ALL_TABLE_FIELDS}
+TABLE_PROFILES = {
+    "g18m0014": TABLE_FIELDS,
+    "r4ad0015": ALL_TABLE_FIELDS,
+    "r4it0016": ALL_TABLE_FIELDS,
+}
 EXCLUSIONS = {
     "external_auth0": "External accounts, passwords, supplier logs/configuration.",
     "supplier_copies": "Render/Neon control planes and supplier-retained copies.",

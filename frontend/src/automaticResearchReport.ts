@@ -1,4 +1,7 @@
+import { isItadPriceSnapshotExport, type ItadPriceSnapshotExport, type ItadPriceSnapshotRunData } from "./itadPriceSnapshot";
+
 export const AUTOMATIC_REPORT_SECTION_IDS = [
+  // The narrative section contract is unchanged by the independent price appendix.
   "executive_summary",
   "game_profile",
   "product_positioning",
@@ -545,7 +548,7 @@ export type ReportForMode<T, Mode extends ReportWireMode> =
 type WithoutCapture<T> = T extends unknown ? Omit<T, "history_capture"> : never;
 export type SelectedReportCore = WithoutCapture<Exclude<
   AutomaticReportResultData, AutomaticResearchReportRunData
->>;
+>> | ItadPriceSnapshotRunData;
 export type AutomaticReportPresentationData = AutomaticResearchReportRunData | SelectedReportCore;
 
 const SOURCE_FAMILIES = new Set<AutomaticReportSourceFamily>([
@@ -728,7 +731,7 @@ function isProviderMetadata(value: unknown): value is AutomaticReportProviderMet
       (value.provider === "openai" && value.mode === "online" && value.provider_call_count === 2));
 }
 
-function isRunMetadata(value: unknown): value is AutomaticResearchReportRunMetadata {
+export function isRunMetadata(value: unknown): value is AutomaticResearchReportRunMetadata {
   return hasExactKeys(value, [
     "schema_version", "report_contract_version", "report_id", "generated_at", "provider", "provider_mode",
     "extractor_model", "extractor_prompt_version", "synthesizer_model", "synthesizer_prompt_version",
@@ -836,7 +839,7 @@ export function isAutomaticResearchReportRunData(
     runMetadataMatchesReport(value.run_metadata, report);
 }
 
-function runMetadataMatchesReport(
+export function runMetadataMatchesReport(
   metadata: AutomaticResearchReportRunMetadata,
   report: AutomaticResearchReportExport
 ): boolean {
@@ -1162,11 +1165,12 @@ export function isSelectedIgdbWikidataResearchReportJsonExport(
 }
 
 export function isPublishedAutomaticReportJson(
-  value: unknown
+  value: unknown, mode: ReportWireMode = "filesystem"
 ): value is AutomaticResearchReportExport |
-  SelectedIgdbWikidataResearchReportJsonExport {
+  SelectedIgdbWikidataResearchReportJsonExport | ItadPriceSnapshotExport {
   return isAutomaticResearchReportExport(value) ||
-    isSelectedIgdbWikidataResearchReportJsonExport(value);
+    isSelectedIgdbWikidataResearchReportJsonExport(value) ||
+    (mode === "bff" && isItadPriceSnapshotExport(value));
 }
 
 export function isSelectedIgdbWikidataAutomaticResearchReportRunData<Mode extends ReportWireMode = "filesystem">(
@@ -1290,7 +1294,8 @@ export function isSelectedIgdbWikidataAutomaticResearchReportRunData<Mode extend
 export function automaticResearchReportExport(
   data: AutomaticReportPresentationData
 ): AutomaticResearchReportExport {
-  return data.operation === "research_report_igdb_wikidata_game_profile_run"
+  return data.operation === "research_report_igdb_wikidata_game_profile_run" ||
+    data.operation === "research_report_igdb_itad_price_snapshot_run"
     ? data.json_export.report
     : data.json_export;
 }

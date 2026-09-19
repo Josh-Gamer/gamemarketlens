@@ -32,7 +32,6 @@ from game_market_intel.authentication.oidc_transaction import (
     OidcTransactionHmacKeyring,
 )
 from game_market_intel.research_reports.published_results import (
-    OPERATION_REPORT_FAMILY,
     EligibleAutomaticReportOperation,
 )
 from game_market_intel.research_reports.report_history_validation import (
@@ -49,7 +48,10 @@ from game_market_intel.storage.report_history_records import (
     OwnedAutomaticReportDetail,
     OwnedAutomaticReportSummary,
 )
-from tools.verification.postgresql_foundation import _report_fixture
+from tools.verification.postgresql_foundation import (
+    LEGACY_REPORT_OPERATIONS,
+    _report_fixture,
+)
 
 if TYPE_CHECKING:
     from test_bff_auth_api import (
@@ -298,7 +300,7 @@ def secure(response: httpx.Response) -> None:
     assert "access-control-allow-origin" not in response.headers
 
 
-@pytest.mark.parametrize("operation", tuple(OPERATION_REPORT_FAMILY))
+@pytest.mark.parametrize("operation", LEGACY_REPORT_OPERATIONS)
 @pytest.mark.parametrize("legacy", [False, True])
 def test_login_to_all_families_exact_artifacts_and_delete(
     key: rsa.RSAPrivateKey, operation: EligibleAutomaticReportOperation, legacy: bool

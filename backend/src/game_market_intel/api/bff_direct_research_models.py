@@ -31,6 +31,9 @@ from game_market_intel.research_reports.models import (
 from game_market_intel.research_reports.published_results import (
     AutomaticReportRunMetadata,
 )
+from game_market_intel.research_reports.selected_igdb_itad_export import (
+    SelectedIgdbItadPriceSnapshotExport,
+)
 from game_market_intel.research_reports.selected_igdb_wikidata_export import (
     SelectedIgdbWikidataResearchReportJsonExport,
 )
@@ -50,7 +53,9 @@ from game_market_intel.services.selected_wikidata_research_report import (
 
 MAX_GENERATION_RESPONSE_BYTES = 16_777_216
 MAX_ERROR_RESPONSE_BYTES = 16_384
-type DirectFamily = Literal["igdb", "wikidata", "combined", "steam", "feedback"]
+type DirectFamily = Literal[
+    "igdb", "wikidata", "combined", "steam", "feedback", "igdb_itad_price_snapshot"
+]
 type CaptureStatus = Literal[
     "saved",
     "save_unavailable",
@@ -156,8 +161,18 @@ class FeedbackBrowserResult(_ReportResult):
 
 
 type ReportFamily = DirectFamily | Literal["steam_browser", "feedback_browser"]
+
+
+class ItadResult(_Closed):
+    operation: Literal["research_report_igdb_itad_price_snapshot_run"]
+    rendered_markdown: str = Field(min_length=1, max_length=1_048_576)
+    json_export: SelectedIgdbItadPriceSnapshotExport
+    run_metadata: AutomaticReportRunMetadata
+
+
 type DirectResult = Annotated[
     IgdbResult
+    | ItadResult
     | WikidataResult
     | CombinedResult
     | SteamResult
@@ -169,6 +184,7 @@ type DirectResult = Annotated[
 _RESULT: TypeAdapter[DirectResult] = TypeAdapter(DirectResult)
 RESULT_MODELS: dict[ReportFamily, type[BaseModel]] = {
     "igdb": IgdbResult,
+    "igdb_itad_price_snapshot": ItadResult,
     "wikidata": WikidataResult,
     "combined": CombinedResult,
     "steam": SteamResult,
@@ -312,8 +328,22 @@ type ResearchErrorCode = Literal[
     "research_cost_unavailable",
     "research_attempt_uncertain",
     "report_capacity_full",
+    "itad_identity_mismatch",
+    "itad_unavailable",
+    "itad_permission",
+    "itad_rate_limited",
+    "itad_timeout",
+    "itad_upstream",
+    "itad_response_invalid",
 ]
 _ERROR_MESSAGES: dict[ResearchErrorCode, str] = {
+    "itad_identity_mismatch": "The verified game mapping changed or is inconsistent.",
+    "itad_unavailable": "No valid ITAD price observations are available.",
+    "itad_permission": "ITAD did not authorize this request.",
+    "itad_rate_limited": "ITAD rate limited this request. No automatic retry occurred.",
+    "itad_timeout": "The bounded ITAD request timed out.",
+    "itad_upstream": "ITAD is temporarily unavailable.",
+    "itad_response_invalid": "ITAD returned an unsupported or invalid response.",
     "report_capacity_full": (
         "Saved reports: 5/5. Delete a saved report before creating a new one."
     ),

@@ -1,4 +1,5 @@
 import { apiRequest } from "./api";
+import { isItadPriceSnapshotRunData } from "./itadPriceSnapshot";
 import type {
   AutomaticReportHistoryOperation,
   AutomaticReportHistoryReadData,
@@ -203,6 +204,9 @@ export function isReportRegenerationResultData(
   value: unknown, mode: "filesystem" | "bff" = "filesystem"
 ): value is AutomaticReportPresentationData {
   if (!isRecord(value) || typeof value.operation !== "string") return false;
+  if (value.operation === "research_report_igdb_itad_price_snapshot_run") {
+    return mode === "bff" && isItadPriceSnapshotRunData(value);
+  }
   if (value.operation === "research_report_igdb_game_profile_run") {
     if (!isRecord(value.research_source) || !isRecord(value.json_export) ||
         !isRecord(value.json_export.research_object)) return false;

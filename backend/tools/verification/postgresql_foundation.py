@@ -167,7 +167,18 @@ from game_market_intel.storage.report_history_records import (
 )
 
 EXPECTED_ALEMBIC_ROOT: Final = "g16b0001"
+# This historical verifier remains explicitly scoped to the original seven.
+LEGACY_REPORT_OPERATIONS: Final[tuple[EligibleAutomaticReportOperation, ...]] = (
+    "research_report_igdb_game_profile_run",
+    "research_report_wikidata_game_profile_run",
+    "research_report_igdb_wikidata_game_profile_run",
+    "research_report_igdb_steam_store_profile_run",
+    "research_report_igdb_steam_store_browser_page_run",
+    "research_report_igdb_steam_store_player_feedback_run",
+    "research_report_igdb_steam_store_player_feedback_browser_page_run",
+)
 EXPECTED_ALEMBIC_HEAD: Final = "g17aj0013"
+# Historical acceptance range, independent of the current migration head.
 EXPECTED_REVISION_COUNT: Final = 13
 EXPECTED_DOMAIN_TABLE_NAMES: Final = (
     "application_sessions",
@@ -14111,7 +14122,7 @@ def _verify_history_foundation(
             runtime, migration_engine, owner_a, owner_b, a, b
         )
         _verify_report_pool(factory, owner_a, owner_b)
-        for index, family_operation in enumerate(OPERATION_REPORT_FAMILY):
+        for index, family_operation in enumerate(LEGACY_REPORT_OPERATIONS):
             for legacy in (False, True):
                 fixture = _report_fixture(
                     owner_a,
@@ -14296,7 +14307,7 @@ def _verify_publication_families(
 ) -> int:
     service = _publication_service(factory)
     count = 0
-    for index, operation in enumerate(OPERATION_REPORT_FAMILY):
+    for index, operation in enumerate(LEGACY_REPORT_OPERATIONS):
         request = _report_request(operation, f"report-{index:012x}")
         variants = [request]
         if "player_feedback" in request.operation_metadata.report_family:
@@ -16920,7 +16931,7 @@ def _verify_bff_report_history_http(
                 common_id = "report-000000018c01"
                 for index, (owner, wire, csrf) in enumerate(credentials):
                     request = _report_request(
-                        tuple(OPERATION_REPORT_FAMILY)[index], common_id
+                        LEGACY_REPORT_OPERATIONS[index], common_id
                     )
                     require(publication.publish(owner, request).committed)
                     stored = publication.read(owner, common_id)

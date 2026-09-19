@@ -10,7 +10,6 @@ from pytest import CaptureFixture, MonkeyPatch
 
 import tools.verification.postgresql_foundation as verifier_module
 from game_market_intel.research_reports.published_results import (
-    OPERATION_REPORT_FAMILY,
     EligibleAutomaticReportOperation,
 )
 from tools.verification.postgresql_foundation import (
@@ -19,6 +18,7 @@ from tools.verification.postgresql_foundation import (
     EXPECTED_DOMAIN_TABLE_COUNT,
     EXPECTED_DOMAIN_TABLE_NAMES,
     EXPECTED_REVISION_COUNT,
+    LEGACY_REPORT_OPERATIONS,
     MAXIMUM_SERVER_VERSION_NUM,
     MINIMUM_SERVER_VERSION_NUM,
     SAFE_FAILURE_CATEGORIES,
@@ -457,7 +457,7 @@ def test_unexpected_owner_diagnostic_is_mandatory_and_bounded() -> None:
     assert verifier_module._verify_unexpected_owner_rejection is not None
 
 
-@pytest.mark.parametrize("operation", tuple(OPERATION_REPORT_FAMILY))
+@pytest.mark.parametrize("operation", LEGACY_REPORT_OPERATIONS)
 @pytest.mark.parametrize("legacy", (False, True))
 def test_report_fixture_validates_all_families_and_metadata_versions(
     operation: EligibleAutomaticReportOperation,

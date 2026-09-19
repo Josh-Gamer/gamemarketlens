@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { downloadText } from "./downloadText";
+import { isItadPriceSnapshotRunData, type ItadPriceSnapshotRunData } from "./itadPriceSnapshot";
 import { useAccountSession } from "./AccountSessionBoundary";
 import type { AccountSession } from "./accountSession";
 import * as local from "./api";
@@ -29,7 +30,8 @@ import type { AutomaticReportHistorySummary, AutomaticReportHistoryReadData,
 export type ReportCapture = { kind: "local"; status: AutomaticReportHistoryCaptureStatus } |
   { kind: "protected"; value: HistoryCapture };
 export type ProfileReport = Extract<SelectedReportCore, { operation:
-  "research_report_igdb_game_profile_run" | "research_report_wikidata_game_profile_run" | "research_report_igdb_wikidata_game_profile_run" }>;
+  "research_report_igdb_game_profile_run" | "research_report_wikidata_game_profile_run" | "research_report_igdb_wikidata_game_profile_run" |
+  "research_report_igdb_itad_price_snapshot_run" }>;
 export type PlayerFeedbackReport = Extract<SelectedReportCore, { operation:
   "research_report_igdb_steam_store_player_feedback_run" | "research_report_igdb_steam_store_player_feedback_browser_page_run" }>;
 export type SteamReport = PlayerFeedbackReport | Extract<SelectedReportCore, { operation:
@@ -148,7 +150,7 @@ export function createReportWorkflow(account: AccountSession | null) {
   async function request<T>(operation: BffOperation, guard: Guard<BffEnvelope<T>>, body: unknown, signal?: AbortSignal, id?: string): Promise<BffReply<T>> {
     if (!account) throw new Error("Protected session boundary is missing.");
     if (!current()) throw staleRequest();
-    const createsReport = ["igdb", "wikidata", "combined", "steam", "feedback", "createIntent", "runIntent"].includes(operation) ||
+    const createsReport = ["igdb", "itad", "wikidata", "combined", "steam", "feedback", "createIntent", "runIntent"].includes(operation) ||
       (["steamBrowser", "feedbackBrowser", "regenerateSteamBrowser", "regenerateFeedbackBrowser"].includes(operation) &&
         !(typeof body === "object" && body !== null && "handoff_stage" in body && body.handoff_stage === "cancel"));
     if (createsReport && !canGenerate()) return { ok: false, failure: {
@@ -269,6 +271,13 @@ export function createReportWorkflow(account: AccountSession | null) {
         isSelectedIgdbAutomaticResearchReportRunData(value, selected, "bff"),
       { igdb_id: selected.sourceGameId, selected_title: selected.title, research_object_revision: selected.selectionRevision }, signal)
       : localGenerated(local.runIgdbGameProfileResearchReport(selected, signal)),
+    runItadPriceSnapshot: async (selected: SelectedAutomaticReportResearchObject, signal?: AbortSignal): Promise<WorkflowReply<ItadPriceSnapshotRunData>> => {
+      if (!account) return { data: null, warnings: [], errors: [
+        { category: "itad_unavailable", message: "Price snapshots require a protected session.", field: null }
+      ] };
+      return generate("itad", (value): value is ItadPriceSnapshotRunData => isItadPriceSnapshotRunData(value, selected),
+        { igdb_id: selected.sourceGameId, selected_title: selected.title, research_object_revision: selected.selectionRevision }, signal);
+    },
     runWikidataGameProfileResearchReport: async (selected: SelectedWikidataAutomaticReportResearchObject, signal?: AbortSignal) =>
       account ? generate("wikidata", (value): value is Extract<SelectedReportCore, { operation: "research_report_wikidata_game_profile_run" }> =>
         isSelectedWikidataAutomaticResearchReportRunData(value, selected, "bff"),

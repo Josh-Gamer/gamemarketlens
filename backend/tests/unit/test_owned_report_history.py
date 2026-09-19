@@ -12,7 +12,6 @@ from uuid import UUID, uuid4
 import pytest
 
 from game_market_intel.research_reports.published_results import (
-    OPERATION_REPORT_FAMILY,
     EligibleAutomaticReportOperation,
 )
 from game_market_intel.research_reports.report_history_validation import (
@@ -39,6 +38,7 @@ from game_market_intel.storage.report_history_records import (
     OwnedAutomaticReportPublicationResult,
 )
 from tools.verification.postgresql_foundation import (
+    LEGACY_REPORT_OPERATIONS,
     _report_fixture,
     _report_request,
 )
@@ -59,7 +59,7 @@ def _service(
     return OwnedAutomaticReportHistoryService(factory, clock=lambda: _NOW), uow, factory
 
 
-@pytest.mark.parametrize("operation", tuple(OPERATION_REPORT_FAMILY))
+@pytest.mark.parametrize("operation", LEGACY_REPORT_OPERATIONS)
 def test_all_seven_families_prepare_and_validate_exact_stored_bytes(
     operation: EligibleAutomaticReportOperation,
 ) -> None:

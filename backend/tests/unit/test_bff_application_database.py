@@ -109,6 +109,10 @@ def execute_catalog(
             for column in table.columns
         ]
     connection = Mock()
+    # Exact report CHECKs are accepted separately by synthetic PG acceptance;
+    # retain this unit's historical privilege/column/function inventory contract.
+    checks = Mock()
+    monkeypatch.setattr(admission, "admit_report_family_catalog", checks)
     statements: list[str] = []
 
     def execute(statement: Any, *args: Any) -> Mock:
@@ -128,7 +132,8 @@ def execute_catalog(
     context.__exit__ = Mock(return_value=False)
     monkeypatch.setattr(engine, "connect", lambda: context)
     try:
-        admission.admit_application_database(engine, category)
+        assert admission.admit_application_database(engine, category) == "g17aj0013"
+        checks.assert_called_once_with(connection, "g17aj0013")
         assert context.__exit__.call_count == 1
         return statements
     finally:

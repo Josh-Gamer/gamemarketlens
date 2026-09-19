@@ -88,7 +88,13 @@ from game_market_intel.storage.report_history_records import (
 )
 
 type ResearchOperation = Literal[
-    "search", "igdb", "wikidata", "combined", "steam", "feedback"
+    "search",
+    "igdb",
+    "wikidata",
+    "combined",
+    "steam",
+    "feedback",
+    "igdb_itad_price_snapshot",
 ]
 type BorrowRuntime = Callable[[], AbstractAsyncContextManager[BffDirectResearchRuntime]]
 DIRECT_RESEARCH_OPERATIONS = (
@@ -98,6 +104,7 @@ DIRECT_RESEARCH_OPERATIONS = (
     ("POST", "/api/v1/research-reports/igdb-wikidata-game-profile"),
     ("POST", "/api/v1/research-reports/igdb-steam-store-profile"),
     ("POST", "/api/v1/research-reports/igdb-steam-store-player-feedback"),
+    ("POST", "/api/v1/research-reports/igdb-itad-price-snapshot"),
 )
 _OPERATIONS: tuple[ResearchOperation, ...] = (
     "search",
@@ -106,6 +113,7 @@ _OPERATIONS: tuple[ResearchOperation, ...] = (
     "combined",
     "steam",
     "feedback",
+    "igdb_itad_price_snapshot",
 )
 _REQUEST_TYPES: dict[
     ResearchOperation, type[GameIdentityMatchResolveRequest | DirectRequest]
@@ -116,6 +124,7 @@ _REQUEST_TYPES: dict[
     "combined": SelectedIgdbWikidataResearchReportRequest,
     "steam": SelectedIgdbSteamResearchReportRequest,
     "feedback": SelectedIgdbSteamResearchReportRequest,
+    "igdb_itad_price_snapshot": SelectedIgdbResearchReportRequest,
 }
 
 
@@ -250,7 +259,17 @@ def _service_failure(error: Exception) -> Response:
         ResearchCostUnavailable,
         ResearchCostUncertain,
     )
+    from game_market_intel.sources.itad_prices import ItadSourceError
 
+    if isinstance(error, ItadSourceError):
+        return safe_research_error(
+            409
+            if error.category == "itad_identity_mismatch"
+            else 504
+            if error.category == "itad_timeout"
+            else 503,
+            error.category,
+        )
     if isinstance(error, ResearchCostUnavailable):
         return safe_research_error(503, "research_cost_unavailable")
     if isinstance(error, AutomaticReportCapacityFullError):

@@ -10,7 +10,68 @@ Authoritative repository state must be resolved directly from GitHub pushed
 `main` at session start. Fetch the remote and use repository files at that exact
 pushed SHA as the source of truth.
 
-## Phase 6G — R4: First New Information Source Selection and Bounded Report Integration Contract
+## Phase 6G — R4: ITAD Price Snapshot Independent Family Implementation and Bounded Offline/PostgreSQL Acceptance
+
+2026-09-19 UTC. [Implementation and acceptance record](docs/phase_6g_r4_itad_price_snapshot.md)
+adds protected `igdb_itad_price_snapshot` to the old seven families. Actual
+selection/action, deterministic annex, root/child publication, original reopen/
+current export/owner export and old-schema closed compatibility have synthetic
+evidence. Production migration, ITAD live and reviewer/public acceptance are NOT RUN.
+
+The user confirmed personal permissions for OpenCritic/ITAD/Gamalytic.
+The earlier screen lacked that fact; its blanket Gamalytic personal No-go is
+withdrawn. This is not a supplier authorization audit or public approval.
+OpenCritic technical docs and Gamalytic fields/tier/estimates remain open;
+credentials/quota/actual charges were not verified. ITAD implementation was
+directly approved, without another readiness/freeze/docs-only slice.
+
+Start `a0f7edb2427d45dc94629bc2e4454a47091152e0`, tree
+`3dfc3600822998c9c7a37e3cf0c800815cf0aead`, sole parent
+`786c3ef32ee57f27bf9075801923b2a0d6aee0f2`,
+`docs: record R4 source selection delivery`. Fresh native fetch/FETCH_HEAD/
+local main/origin/direct/GitHub matched, clean0/0. Assigned primary checkout uses
+local feature `codex/phase-6g-r4-itad-price-snapshot`; other worktrees untouched.
+A mid-implementation direct/connector check still matched; no external MOVED MAIN.
+Material/status/CI delivery remains in progress in this entry until read-back.
+
+Manifest: backend transport/projection/evidence/export/service and finite
+BFF/config/descriptor/publication/readers; one r4it0016 migration; protected React
+workflow/DTO/renderers; synthetic tests/fixtures and exact old-enum updates;
+source decision/matrix, README/backend README, architecture/positioning/walkthrough,
+acceptance record and this handoff/history. No old migration/CI/lock/Environment
+changes. r4it0016 only extends two exact report CHECKs; old r4ad0015 closed
+startup/auth/history works, no ITAD key needed, no runtime migration/seed.
+
+Local747 focused backend tests,112 local history/API tests,37 components and
+mypy440 files passed; typecheck passed. Task PG18.6 passed13 gates with12 matched
+synthetic ITAD request-hook/arrival receipts, root/child/outer-original export,
+old bytes/lineage/retention unchanged, owner isolation, capacity race, cost
+settled/unknown and rollback guards for active/tombstone rows. The phase record
+retains initial failures/fixes and NOT RUN scopes. Renderer320/390/640 CSSpx and
+keyboard Evidence passed; no native Chrome/picker/Save As claim.
+
+Only synthetic keys/data/models used. No productionSQL/config/manual deploy/
+restart/wake, real account/report/source/model/private state or custody access.
+Normal main business checksPass deployment is an authorized production side
+effect; current deployment/closed startup must be independently read back or
+reported unverified. Archived service/deployment evidence is not current proof.
+
+Start UTC2026-09-19T06:12:39Z preceded all original deadlines; fresh endUTC still
+required. Five active/two user-deleted report objects, downloads/backups/receipts
+untouched and not recounted. Earliest deadline2026-09-22T00:13:59.317150Z;
+remaining Sep22 and Reviews Sep25 deadlines in phase record remain unchanged.
+Disposition unverified; no retention extension or automatic cleanup.
+
+Seven workstreams/R1–R8, Minimum one independently accepted new dimension/
+Preferred all three, R5 public identity/mail, >=3 nondevelopers/4 games remain.
+G17AH alone owns34-row/DA; DA/6a/6b/W8 not collectively closed.
+G17AG amended-byte: OMITTED BY USER — NOT PASSED.
+Unique next candidate after review: separately approve ITAD production constraint
+migration and bounded personal live acceptance. Do not execute it or repeat
+source selection/personal permission requests in this slice.
+No PR/remote feature/tag/Release/visibility/automation/Sources upload.
+
+## Historical R4 source-selection checkpoint (superseded current permission/status)
 
 2026-09-19 UTC. [Single decision and implementation contract](docs/phase_6g_r4_new_information_source_selection.md)
 recommends **ITAD, Conditional Go**, for a regional two-shop price/discount snapshot.

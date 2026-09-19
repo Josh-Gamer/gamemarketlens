@@ -13,7 +13,6 @@ import pytest
 from sqlalchemy.orm import Session
 
 from game_market_intel.research_reports.published_results import (
-    OPERATION_REPORT_FAMILY,
     EligibleAutomaticReportOperation,
 )
 from game_market_intel.research_reports.report_history_validation import (
@@ -35,12 +34,16 @@ from game_market_intel.storage.report_history_records import (
     AutomaticReportCapacityFullError,
     AutomaticReportIntegrityError,
 )
-from tools.verification.postgresql_foundation import _report_fixture, _report_request
+from tools.verification.postgresql_foundation import (
+    LEGACY_REPORT_OPERATIONS,
+    _report_fixture,
+    _report_request,
+)
 
 NOW = datetime(2026, 9, 10, tzinfo=UTC)
 
 
-@pytest.mark.parametrize("operation", tuple(OPERATION_REPORT_FAMILY))
+@pytest.mark.parametrize("operation", LEGACY_REPORT_OPERATIONS)
 @pytest.mark.parametrize("count", range(6))
 def test_new_publication_admits_only_zero_through_four(
     operation: EligibleAutomaticReportOperation, count: int
@@ -120,7 +123,7 @@ def test_exact_replay_at_capacity_and_over_capacity_integrity(count: int) -> Non
 
 
 @pytest.mark.parametrize("policy", [HISTORICAL_RETENTION, RETENTION_METADATA])
-@pytest.mark.parametrize("operation", tuple(OPERATION_REPORT_FAMILY))
+@pytest.mark.parametrize("operation", LEGACY_REPORT_OPERATIONS)
 def test_exact_old_and_new_policy_read_without_rewriting_originals(
     policy: bytes, operation: EligibleAutomaticReportOperation
 ) -> None:

@@ -1,6 +1,34 @@
 # Phase 6G — R4: First New Information Source Selection and Bounded Report Integration Contract
 
-## 1. Decision and authority
+## Current decision — 2026-09-19 UTC supersession
+
+The user has confirmed personal permissions for **OpenCritic, ITAD and Gamalytic**.
+That confirmation is the authority for personal permission; supplier documents
+remain the authority for fields/interfaces/technical capabilities. No supplier
+authorization audit, contract copy, real credential, quota or actual fee was
+verified. No reviewer/public approval follows.
+
+The previous screen below was made before this user information was available.
+Its blanket Gamalytic personal-use No-go is withdrawn. OpenCritic technical
+documentation remains insufficient; Gamalytic fields/tier/estimate interpretation
+remain future work, without negating personal permission or blocking ITAD.
+
+ITAD-first implementation is now explicitly approved and implemented as the
+protected independent family with bounded offline/synthetic PostgreSQL acceptance.
+See [implementation and evidence](phase_6g_r4_itad_price_snapshot.md) and
+[current source matrix](v1_source_support_matrix.md). Production constraint
+migration, actual account conditions, personal live acceptance and any later
+reviewer/public extension remain separate. Next candidate is review followed by
+a new bounded migration/live approval, not another source-selection or
+personal-authorization application.
+
+## Archived source-selection decision and contract
+
+Sections 1–7 below preserve what was known and proposed at the source-selection
+checkpoint. Their recommendation/No-go/NOT RUN statements describe that earlier
+slice; current authorization and implementation status are governed above.
+
+### 1. Decision and authority at that checkpoint
 
 Research/planning/documentation only, 2026-09-19 UTC. **Recommend IsThereAnyDeal
 (ITAD), Conditional Go**, for one regional price-and-discount snapshot. This is a

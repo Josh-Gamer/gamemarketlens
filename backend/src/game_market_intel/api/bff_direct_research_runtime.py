@@ -104,6 +104,8 @@ from game_market_intel.services.selected_wikidata_research_report import (
 from game_market_intel.services.steam_browser_handoff import (
     SteamBrowserHandoffCoordinator,
 )
+from game_market_intel.sources.itad_prices import ItadPriceSource
+from game_market_intel.sources.itad_projection import ItadBinding
 from game_market_intel.sources.steam_user_reviews import SteamUserReviewsService
 from game_market_intel.storage.postgresql.research_cost import (
     ResearchCostAdmission,
@@ -139,6 +141,8 @@ class BffDirectResearchRuntime:
     _observation: BffResearchObservation | None
     _settings: AppSettings
     _igdb: IgdbGameProfileSource
+    _itad_igdb: IgdbGameProfileSource | None
+    _itad: ItadPriceSource | None
     _wikidata: WikidataGameProfileSource
     _steam: SteamStoreProductPageSource
     _reviews: SteamUserReviewsService
@@ -204,7 +208,15 @@ class BffDirectResearchRuntime:
         *,
         owner: UUID | None = None,
         handoff_coordinator: SteamBrowserHandoffCoordinator | None = None,
+        expected_itad_binding: ItadBinding | None = None,
     ) -> PreparedDirectReport:
+        if family == "igdb_itad_price_snapshot" and (
+            self._itad is None
+            or self._itad_igdb is None
+            or self.controlled_research is None
+            or self.controlled_research.config.mode != "itad_price_selected"
+        ):
+            raise ResearchCostUnavailable()
         execution = None
         gate = self.controlled_research
         if gate is not None:
@@ -225,7 +237,10 @@ class BffDirectResearchRuntime:
                 assert owner is not None
                 gate.check(execution, owner)
             return await bounded._generate(
-                family, request, handoff_coordinator=handoff_coordinator
+                family,
+                request,
+                handoff_coordinator=handoff_coordinator,
+                expected_itad_binding=expected_itad_binding,
             )
 
     async def _generate(
@@ -234,6 +249,7 @@ class BffDirectResearchRuntime:
         request: DirectRequest,
         *,
         handoff_coordinator: SteamBrowserHandoffCoordinator | None = None,
+        expected_itad_binding: ItadBinding | None = None,
     ) -> PreparedDirectReport:
         self.require_available()
         if self.controlled_research is not None:
@@ -248,7 +264,32 @@ class BffDirectResearchRuntime:
         warnings: tuple[ResearchWarning, ...] = ()
         descriptor: AutomaticReportRegenerationDescriptor
         settings = copy.deepcopy(self._settings)
-        if family == "igdb" and type(request) is SelectedIgdbResearchReportRequest:
+        if (
+            family == "igdb_itad_price_snapshot"
+            and type(request) is SelectedIgdbResearchReportRequest
+        ):
+            from game_market_intel.api.igdb_itad_price_report import itad_run_data
+            from game_market_intel.services.selected_igdb_itad_report import (
+                SelectedIgdbItadReportService,
+            )
+
+            if (
+                self._itad is None
+                or self._itad_igdb is None
+                or self.controlled_research is None
+                or self.controlled_research.config.steam_app_id is None
+            ):
+                raise ResearchCostUnavailable()
+            itad_result = await SelectedIgdbItadReportService(
+                self._itad_igdb,
+                self._itad,
+                settings,
+                steam_app_id=self.controlled_research.config.steam_app_id,
+                openai_client=self._client,
+                executor=self._executor,
+            ).run(request, expected_binding=expected_itad_binding)
+            data, descriptor = itad_run_data(request, itad_result)
+        elif family == "igdb" and type(request) is SelectedIgdbResearchReportRequest:
             igdb = SelectedIgdbResearchReportService(
                 self._igdb,
                 settings,
@@ -403,6 +444,8 @@ class _PaidResearchExecution:
         await await_worker(
             partial(runtime.history.reports.require_capacity, self.owner)
         )
+        if runtime.controlled_research is not None:
+            runtime.controlled_research.consume_source_attempt(self.owner)
 
         # Retain the receipt inside the worker even if cancellation arrives while
         # reserve commits. No provider may start before this await returns.
@@ -469,6 +512,8 @@ def build_direct_research_runtime(
     review_source_service: SteamUserReviewsService,
     monotonic_clock: Callable[[], float],
     cost_admission: ResearchCostAdmission | None = None,
+    itad_source_service: ItadPriceSource | None = None,
+    itad_igdb_source_service: IgdbGameProfileSource | None = None,
     controlled_research: ControlledResearchAdmission | None = None,
     observation: BffResearchObservation | None = None,
     openai_client: OpenAIClient | None = None,
@@ -530,6 +575,8 @@ def build_direct_research_runtime(
         ("_observation", observation),
         ("_settings", snapshot),
         ("_igdb", igdb_source_service),
+        ("_itad", itad_source_service),
+        ("_itad_igdb", itad_igdb_source_service),
         ("_wikidata", wikidata_source_service),
         ("_steam", steam_source_service),
         ("_reviews", review_source_service),

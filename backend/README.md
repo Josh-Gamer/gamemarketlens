@@ -4,7 +4,59 @@ This directory owns the Game Market Intelligence Agent Python modular monolith,
 its FastAPI wrapper, and its CLI. The repository-root README is the public
 product entrance.
 
-## Phase 6G — R4 author-assisted account disablement
+## Phase 6G — R4 ITAD price snapshot (protected only)
+
+[Contract and bounded acceptance](../docs/phase_6g_r4_itad_price_snapshot.md)
+adds `igdb_itad_price_snapshot` through the existing protected BFF/React path.
+Old seven local/CLI paths remain unchanged. New names in this slice:
+`GMI_BFF_RESEARCH_MODE=itad_price_selected`,
+`GMI_BFF_RESEARCH_ITAD_PRICE_SNAPSHOT` (strict JSON <=4096 UTF-8 bytes) and
+`GMI_BFF_ITAD_API_KEY` (author server-side SecretStr, never VITE/query/log/export).
+Only an explicitly synthetic key was used here. Personal permission is
+user-confirmed; current account credentials/quota/charges and live use were not
+verified. This is not instructions or permission to enable production.
+
+Synthetic profile structure (all identity and numeric selectors are strings):
+```json
+{
+  "owner": "00000000-0000-4000-8000-000000000001",
+  "start": "2026-09-19T06:00:00Z",
+  "end": "2026-09-19T06:30:00Z",
+  "policy": "r3-hades-igdb-luna-2026-09-15-v1",
+  "query": "Synthetic Quest",
+  "language": "en",
+  "igdb": {"id": "1942", "title": "Synthetic Quest", "revision": "1"},
+  "steam_app_id": "1145360",
+  "country": "US",
+  "shops": ["61", "35"],
+  "platform": "Windows",
+  "vouchers": "false",
+  "contract": "selected_igdb_itad_price_snapshot_v1"
+}
+```
+Existing `GMI_BFF_REPORT_MODEL=gpt-5.6-luna` and protected configuration/ledger
+requirements remain. Other source profiles cannot be mixed. Window <=one hour,
+single in-flight and two process-local attempts; this is not durable across boots.
+A future live run must not auto-resume across restart. Country/shops/base URL/
+bounds are not client options; no BYOK/user OAuth/background refresh.
+
+Keep research closed when ITAD is unused. Closed/unconfigured/missing-key or
+old-schema startup creates no ITAD client. New code supports exact old
+`r4ad0015` catalog for auth/old history with ITAD unavailable before work.
+New `r4it0016` extends only operation/family and outer-contract CHECKs.
+Startup never migrates, seeds or grants. Unknown/partial catalogs fail closed.
+The task PG18.6 verifier exercised old/new closed, new enabled, original exports,
+owner isolation, fees/capacity and safe rollback. Production migration is NOT RUN
+and requires separate approval. New exact owner-export/disablement readers accept
+r4it0016; older binary compatibility with new schema is NOT RUN.
+
+Downgrade checks **every** row, including retired/user-deleted/tombstones; any
+ITAD record blocks reduction to old CHECKs. Do not delete/relabel rows to roll
+back. Empty-new-family rollback was verified only in the task synthetic database.
+Runtime gains no DDL/grants/RLS expansion. Protected route count is26 enabled/
+zero disabled; historical25 counts below describe their original checkpoints.
+
+## Earlier R4 author-assisted account disablement
 
 The local single-owner `tools.account_disablement` entry atomically disables a
 normal account, revokes every retained unrevoked session and closes existing owner

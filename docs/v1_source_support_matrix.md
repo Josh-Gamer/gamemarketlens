@@ -1,4 +1,17 @@
-# Phase 6G — R4: Existing-Source Support Matrix
+# Phase 6G — R4: Source Support Matrix
+
+Updated 2026-09-19 UTC: **old seven families plus protected ITAD**. Personal
+permissions for OpenCritic/ITAD/Gamalytic are user-confirmed, not a supplier audit
+or public-use approval. The earlier screen lacked that fact; its Gamalytic
+personal-use No-go is withdrawn. Technical/account gaps are separate.
+
+| New independent family | Code / offline | Synthetic PostgreSQL | Production migration | Live / public |
+| --- | --- | --- | --- | --- |
+| `igdb_itad_price_snapshot` | Protected selected-game action, exact IGDB→Steam→ITAD binding, deterministic price annex; component/unit verified | PG18.6 root/child/save/reopen/original owner export; old-schema closed compatibility; narrow r4it0016 checks verified | NOT RUN; startup works with r4ad0015 when ITAD is closed | NOT RUN / not approved; two fixture offers do not establish real cross-store value |
+
+[ITAD implementation record](phase_6g_r4_itad_price_snapshot.md) owns precise
+limits and evidence. It adds no filesystem/CLI path, live entitlement or source
+fusion. The following seven rows preserve their previous bounded acceptance.
 
 Reviewed 2026-09-18 UTC against the R4 metadata, Store and
 [bilingual Reviews enablement](phase_6g_r4_bilingual_reviews_enablement.md)
@@ -82,7 +95,10 @@ Descriptors are version 1 private backend contracts inside metadata-v2 saves.
 [descriptors](../backend/src/game_market_intel/research_reports/regeneration_descriptors.py),
 [direct HTTP](../backend/src/game_market_intel/api/bff_direct_research_http.py) and
 [continuation HTTP](../backend/src/game_market_intel/api/bff_report_continuation_http.py)
-are executable authority. Public DTOs and report schemas are unchanged.
+are executable authority. Old seven DTOs/report contracts are unchanged; ITAD
+adds its own protected DTO, `IgdbItadPriceSnapshotDescriptor` and
+`selected_igdb_itad_report.py` service. Its route suffix is
+`igdb-itad-price-snapshot`, operation middle `igdb_itad_price_snapshot`.
 
 | Family | Existing service module under `services/` | Route suffix | Operation middle | Descriptor class |
 | --- | --- | --- | --- | --- |
@@ -179,33 +195,32 @@ price update or new source limiter is added here.
 
 ## Independent new-source branch toward public v1.0
 
-The separate [R4 decision and bounded integration contract](phase_6g_r4_new_information_source_selection.md)
-records the 2026-09-19 official-document screen. It recommends one candidate;
-this matrix remains the seven-family status entrance. No new supported row or
-live acceptance is added.
+The [R4 source decision](phase_6g_r4_new_information_source_selection.md) preserves
+the earlier official-document screen and its dated supersession. The user later
+confirmed all three personal permissions and approved ITAD implementation first.
+The matrix now distinguishes old seven plus new ITAD; no live/public acceptance
+is inferred from code or synthetic evidence.
 
-| Candidate | Intended dimension | Research disposition; not runtime support |
+| Candidate | Intended dimension | Current personal permission / technical and use status |
 | --- | --- | --- |
-| OpenCritic | Professional critic aggregates | Unverified: marketplace title only; read schema, plan and use rights not established |
-| IsThereAnyDeal | Regional multi-store price/discount context; later price history | Conditional Go, unique recommendation: first-party API/Steam binding documented; private-use text mismatch, reviewer/snapshot/export permission and account entitlement remain conditions |
-| Gamalytic | Third-party commercial-performance/engagement estimates | No-go for this scope under current standard terms: external disclosure/redistribution needs written consent; not permanent removal |
+| OpenCritic | Professional critic aggregates | User-confirmed personal permission; read schema/technical details remain unverified; implementation/live/public NOT RUN |
+| IsThereAnyDeal | Regional two-shop price/discount snapshot | User-confirmed personal permission; independent protected code/offline/task-PG accepted; current credentials/quota/fees unverified; production migration/live/public NOT RUN |
+| Gamalytic | Third-party commercial-performance/engagement estimates | User-confirmed personal permission; prior blanket personal No-go withdrawn; fields/tier/estimate interpretation remain future work; implementation/live/public NOT RUN |
 
 G15/G17AH retain at least one independently accepted new dimension for full public
 v1.0 Minimum; all three are Preferred. G18I does not make them universal demo
 prerequisites. The original OpenCritic → ITAD → Gamalytic planning order is retained
-as reference; the new explicit recommendation advances ITAD first, not approved
-implementation. No source API call, registration, purchase or runtime change occurred.
+as historical reference; explicit user approval now implements ITAD first.
+No real source/model API, registration, purchase or account operation occurred.
 
-Unique next candidate is bounded offline ITAD price-snapshot family implementation,
-subject to user approval: one country, Windows base game, Steam/GOG, at most two
-offers, three ITAD requests/run, deterministic evidence/display and no additional
-model call. The existing IGDB narrative keeps its own bounded model/cost stages.
-History curves/low claims, coupons and other new sources are excluded initially.
-The linked contract identifies actual owners, a new versioned outer annex, narrow
-PG CHECK migration, tests and separate live conditions. It is not Minimum acceptance.
-Seven current families remain; combined is only IGDB+Wikidata and four-source fusion
-is not implemented. Failure to accept any new dimension still needs an explicit
-user scope decision; this research does not silently drop that final goal.
+Unique next candidate after review: separately approve ITAD production constraint
+migration and bounded personal live acceptance under actual conditions.
+No repeated personal-permission application or source selection is needed.
+Windows base game/US/Steam-GOG/two offers/three ITAD calls and deterministic annex
+remain finite; existing IGDB narrative retains its two bounded model stages.
+History/low claims/coupons are excluded. Old seven plus ITAD is code/synthetic
+support, not Minimum acceptance; combined remains only IGDB+Wikidata.
+OpenCritic/Gamalytic remain Preferred, not removed or implicitly implemented.
 
 At the preceding live checkpoint, 5/5 capacity protection and explicit deletion
 were the next review candidate. The separately approved [capacity slice](phase_6g_r4_report_capacity_guard.md)

@@ -108,6 +108,7 @@ describe("R4 actual protected capacity UI and transport", () => {
     const page = { pageUrl: "https://store.steampowered.com/app/10/", pageHtml: "<html>synthetic</html>" };
     const replies = await Promise.all([
       workflow.runIgdbGameProfileResearchReport(selectedIgdbResearchObject),
+      workflow.runItadPriceSnapshot(selectedIgdbResearchObject),
       workflow.runWikidataGameProfileResearchReport(selectedWikidataResearchObject),
       workflow.runIgdbWikidataGameProfileResearchReport(selectedIgdbWikidataResearchObject),
       workflow.runIgdbSteamStoreResearchReport(selectedIgdbSteamResearchObject),

@@ -29,7 +29,30 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this ledger only for historical milestones and original planning context.
 
-## Phase 6G — R4: First New Information Source Selection and Bounded Report Integration Contract
+## Phase 6G — R4: ITAD Price Snapshot Independent Family Implementation and Bounded Offline/PostgreSQL Acceptance
+
+2026-09-19 UTC. [ITAD implementation record](../phase_6g_r4_itad_price_snapshot.md)
+adds an independent protected eighth family with deterministic numeric evidence,
+exact IGDB→Steam→ITAD binding and original root/child/history/owner-export path.
+Synthetic unit/components and task PostgreSQL18.6 acceptance passed; r4it0016
+extends two report CHECKs and preserves new-code/old-r4ad0015 closed operation.
+No production migration, real sources/models/accounts/keys or public acceptance.
+
+The user's later confirmation establishes personal permissions for OpenCritic,
+ITAD and Gamalytic. The source-screen checkpoint below preceded that information;
+its blanket Gamalytic personal No-go is withdrawn by this dated decision.
+ITAD-first implementation is approved; OpenCritic technical docs and Gamalytic
+fields/tier/estimate interpretation remain future work, without requiring new
+personal applications. No supplier authorization audit/current-account fee/quota
+verification or public permission is claimed.
+
+[Handoff](../../PROJECT_HANDOFF.md) records authority, material/status/CI and
+deployment read-back. Implementation acceptance retains failures and NOT RUN
+gates. Seven previous families, R1–R8/seven workstreams/A–I, custody and
+Minimum/Preferred goals remain; next candidate only separate production
+constraint migration and personal bounded live approval after review.
+
+## Historical R4 source-selection checkpoint (permission/status later superseded)
 
 2026-09-19 UTC. [One decision document](../phase_6g_r4_new_information_source_selection.md)
 recommends ITAD Conditional Go for a small regional price/discount snapshot;

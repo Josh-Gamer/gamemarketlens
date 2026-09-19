@@ -55,6 +55,16 @@ class ReportRegenerationDescriptorError(ValueError):
 def request_from_regeneration_descriptor(
     descriptor: AutomaticReportRegenerationDescriptor,
 ) -> RegenerationRequest:
+    from game_market_intel.research_reports.regeneration_descriptors import (
+        IgdbItadPriceSnapshotDescriptor,
+    )
+
+    if isinstance(descriptor, IgdbItadPriceSnapshotDescriptor):
+        return SelectedIgdbResearchReportRequest(
+            igdb_id=descriptor.binding.igdb_id,
+            selected_title=descriptor.selected_title,
+            research_object_revision=descriptor.binding.selection_revision,
+        )
     if isinstance(descriptor, IgdbGameProfileRegenerationDescriptor):
         request: RegenerationRequest = SelectedIgdbResearchReportRequest(
             igdb_id=descriptor.igdb_id,

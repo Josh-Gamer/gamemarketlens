@@ -132,6 +132,13 @@ export const RESEARCH_ERROR_MESSAGES: Readonly<Record<string, readonly string[]>
   source_timeout: ["A required source did not complete within its existing deadline."],
   source_rate_limited: ["A required source is rate limited."],
   source_unavailable: ["A required source is unavailable."],
+  itad_identity_mismatch: ["The verified game mapping changed or is inconsistent."],
+  itad_unavailable: ["No valid ITAD price observations are available."],
+  itad_permission: ["ITAD did not authorize this request."],
+  itad_rate_limited: ["ITAD rate limited this request. No automatic retry occurred."],
+  itad_timeout: ["The bounded ITAD request timed out."],
+  itad_upstream: ["ITAD is temporarily unavailable."],
+  itad_response_invalid: ["ITAD returned an unsupported or invalid response."],
   research_busy: ["Another request is using a required research service."],
   report_result_unavailable: ["The generated report could not be validated for publication."],
   report_publication_response_unavailable: ["Publication was attempted, but its response is unavailable. Saving is not confirmed by this response."]
@@ -291,7 +298,7 @@ export function bffReportDetailGuard(expectedId: string): Guard<BffReportDetail>
         !isBffReportSummary(value.summary) || value.summary.report_id !== expectedId ||
         (value.metadata_version !== 1 && value.metadata_version !== 2) || value.lineage_version !== value.metadata_version ||
         (value.refinement_note !== null && !boundedText(value.refinement_note, 500)) || typeof value.markdown !== "string" ||
-        !isPublishedAutomaticReportJson(value.json_export) || !keys(value.artifacts, ["markdown", "json"]) ||
+        !isPublishedAutomaticReportJson(value.json_export, "bff") || !keys(value.artifacts, ["markdown", "json"]) ||
         !isBffArtifact(value.artifacts.markdown, expectedId, "markdown") || !isBffArtifact(value.artifacts.json, expectedId, "json")) return false;
     const summary = value.summary;
     if (value.refinement_kind === "initial") {
@@ -303,7 +310,9 @@ export function bffReportDetailGuard(expectedId: string): Guard<BffReportDetail>
           value.parent_snapshot.operation !== summary.operation || value.parent_snapshot.report_family !== summary.report_family) return false;
     } else return false;
     const published = value.json_export;
-    const report = published.schema_version === "selected_igdb_wikidata_research_report_v1" ? published.report : published;
+    if ((summary.report_family === "igdb_itad_price_snapshot") !==
+        (published.schema_version === "selected_igdb_itad_price_snapshot_v1")) return false;
+    const report = published.schema_version === "automatic_research_report_v1" ? published : published.report;
     return report.report_id === expectedId && instant(report.generated_at) === instant(summary.generated_at) &&
       report.research_object.research_object_id === summary.research_object_id && report.research_object.title === summary.research_object_title &&
       value.markdown === published.markdown && new TextEncoder().encode(value.markdown).length === value.artifacts.markdown.byte_count;

@@ -51,6 +51,7 @@ class ControlledResearchConfiguration:
         "metadata_selected",
         "steam_store_selected",
         "steam_feedback_selected",
+        "itad_price_selected",
     ] = "closed"
     owner: UUID | None = None
     starts_at: datetime | None = None
@@ -65,6 +66,7 @@ class ControlledResearchConfiguration:
     wikidata_title: str | None = None
     steam_app_id: int | None = None
     steam_title: str | None = None
+    itad_revision: int | None = None
 
     def __post_init__(self) -> None:
         if type(self.mode) is not str or self.mode not in {
@@ -75,10 +77,20 @@ class ControlledResearchConfiguration:
             "metadata_selected",
             "steam_store_selected",
             "steam_feedback_selected",
+            "itad_price_selected",
         }:
             raise ResearchCostUnavailable()
         if self.mode == "closed":
             return
+        if self.mode == "itad_price_selected":
+            from game_market_intel.research_reports.itad_configuration import (
+                validate_itad_configuration,
+            )
+
+            validate_itad_configuration(self)
+            return
+        if self.itad_revision is not None:
+            raise ResearchCostUnavailable()
         if self.mode in {"steam_store_selected", "steam_feedback_selected"}:
             from game_market_intel.research_reports.steam_configuration import (
                 validate_steam_configuration,
@@ -156,6 +168,7 @@ class ControlledResearchAdmission:
         # A confirmed response receipt, not a persistent operation-count quota.
         # A restart loses this receipt and cannot reconstruct a consumed intent.
         self._parents: list[tuple[UUID, UUID, str, str]] = []
+        self._itad_attempts = 0
 
     def __repr__(self) -> str:
         return "ControlledResearchAdmission()"
@@ -175,6 +188,7 @@ class ControlledResearchAdmission:
                         "metadata_selected",
                         "steam_store_selected",
                         "steam_feedback_selected",
+                        "itad_price_selected",
                     }
                 )
                 or type(owner) is not UUID
@@ -236,8 +250,18 @@ class ControlledResearchAdmission:
             ("owner", owner),
             ("family", family),
             ("selection_json", selection),
-            ("igdb_id", config.igdb_id if family in {"igdb", "combined"} else None),
-            ("wikidata_qid", config.wikidata_qid if family != "igdb" else None),
+            (
+                "igdb_id",
+                config.igdb_id
+                if family in {"igdb", "combined", "igdb_itad_price_snapshot"}
+                else None,
+            ),
+            (
+                "wikidata_qid",
+                config.wikidata_qid
+                if family not in {"igdb", "igdb_itad_price_snapshot"}
+                else None,
+            ),
             ("language", config.language),
             ("revision", revision),
             ("starts_at", config.starts_at),
@@ -264,9 +288,17 @@ class ControlledResearchAdmission:
             or execution.family
             not in (("igdb",) if config.mode == "igdb_only" else config.families)
             or execution.igdb_id
-            != (config.igdb_id if execution.family in {"igdb", "combined"} else None)
+            != (
+                config.igdb_id
+                if execution.family in {"igdb", "combined", "igdb_itad_price_snapshot"}
+                else None
+            )
             or execution.wikidata_qid
-            != (config.wikidata_qid if execution.family != "igdb" else None)
+            != (
+                config.wikidata_qid
+                if execution.family not in {"igdb", "igdb_itad_price_snapshot"}
+                else None
+            )
             or execution.starts_at != config.starts_at
             or execution.ends_at != config.ends_at
             or execution.policy_version != config.policy_version
@@ -279,6 +311,7 @@ class ControlledResearchAdmission:
                         "metadata_selected",
                         "steam_store_selected",
                         "steam_feedback_selected",
+                        "itad_price_selected",
                     }
                     and policy == r3_cost_policy(synthetic=True)
                 )
@@ -306,6 +339,14 @@ class ControlledResearchAdmission:
             or execution.selection_json != selection
         ):
             raise ResearchCostUnavailable()
+
+    def consume_source_attempt(self, owner: UUID) -> None:
+        self.check_window(owner, paid=True)
+        if self.config.mode == "itad_price_selected":
+            with self._lock:
+                if self._itad_attempts >= 2:
+                    raise ResearchCostUnavailable()
+                self._itad_attempts += 1
 
     def remember_parent(
         self, owner: UUID, session: UUID, report_id: str, scope: str

@@ -13,6 +13,7 @@ from game_market_intel.identity.models import (
     validate_canonical_language_tag,
 )
 from game_market_intel.models import ContractModel
+from game_market_intel.sources.itad_projection import ItadBinding
 
 if TYPE_CHECKING:
     from game_market_intel.research_reports.published_results import (
@@ -178,8 +179,18 @@ class IgdbSteamPlayerFeedbackBrowserRegenerationDescriptor(_SteamBindingDescript
     )
 
 
+class IgdbItadPriceSnapshotDescriptor(_SelectedTitleDescriptor):
+    descriptor_version: Literal[1] = 1
+    operation: Literal["research_report_igdb_itad_price_snapshot_run"] = (
+        "research_report_igdb_itad_price_snapshot_run"
+    )
+    report_family: Literal["igdb_itad_price_snapshot"] = "igdb_itad_price_snapshot"
+    binding: ItadBinding
+
+
 type AutomaticReportRegenerationDescriptor = Annotated[
     IgdbGameProfileRegenerationDescriptor
+    | IgdbItadPriceSnapshotDescriptor
     | WikidataGameProfileRegenerationDescriptor
     | IgdbWikidataGameProfileRegenerationDescriptor
     | IgdbSteamStoreRegenerationDescriptor

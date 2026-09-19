@@ -28,7 +28,7 @@ the feedback action. The
 Hades direct root and one real Witcher age-gate to hosted active-tab Send browser
 root. This is exact two-game/one-Chrome evidence, not broad AppID/browser,
 redistribution or commercial permission; production remains closed. The
-[seven-family source matrix](v1_source_support_matrix.md) distinguishes each
+[source matrix: old seven plus protected ITAD](v1_source_support_matrix.md) distinguishes each
 implemented path from hosted/live acceptance and keeps bilingual Reviews,
 public extension packaging and broader browser validation in the roadmap.
 Alongside the bounded Hades IGDB
@@ -49,10 +49,15 @@ low concurrency and lost in-memory intents are disclosed limits.
 The demonstrated default above remains local; repository visibility remains a
 separate decision.
 
-OpenCritic, IsThereAnyDeal and Gamalytic remain conditional future targets,
-not controlled-demo prerequisites; none is implemented. Commercial Model H public
-registration/mail operations, complete lifecycle/operator automation, advanced
-recovery/HA and original commercial Release gates require later reassessment.
+The user confirmed personal permissions for OpenCritic, ITAD and Gamalytic.
+ITAD now has a protected independent price-snapshot family with synthetic
+offline/component/PostgreSQL acceptance. Its production migration and personal
+live acceptance remain separate; code does not establish public-use arrangements.
+OpenCritic technical documentation and Gamalytic fields/tier/estimate interpretation
+remain future work. At least one independently accepted new dimension remains
+public v1.0 Minimum; all three are Preferred. R5 public signup/verification/
+recovery/necessary mail/abuse/support remains roadmap work before public v1.0.
+Advanced recovery/HA and original commercial Release gates require reassessment.
 [G17AK](phase_6g_g17ak_v1_report_only_cutover.md) retains report-only workflow
 scope; adopted G17AH security and existing data/custody responsibilities remain.
 The G18I compact mapping takes precedence over historical commercial minimums.

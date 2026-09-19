@@ -27,6 +27,16 @@ def controlled_selection(
     )
 
     legacy = config.mode == "igdb_only"
+    if config.mode == "itad_price_selected":
+        if (
+            family != "igdb_itad_price_snapshot"
+            or type(request) is not SelectedIgdbResearchReportRequest
+            or request.igdb_id != config.igdb_id
+            or request.selected_title != config.igdb_title
+            or request.research_object_revision != config.itad_revision
+        ):
+            raise ResearchCostUnavailable()
+        return request.research_object_revision, request.model_dump_json()
     if config.mode in {"steam_store_selected", "steam_feedback_selected"}:
         from game_market_intel.services.selected_igdb_steam_research_report import (
             SelectedIgdbSteamResearchReportRequest,

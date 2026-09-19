@@ -31,6 +31,9 @@ from game_market_intel.research_reports.published_results import (
 from game_market_intel.research_reports.regeneration_descriptors import (
     AutomaticReportRegenerationDescriptor,
 )
+from game_market_intel.research_reports.selected_igdb_itad_export import (
+    SelectedIgdbItadPriceSnapshotExport,
+)
 from game_market_intel.research_reports.selected_igdb_wikidata_export import (
     SelectedIgdbWikidataResearchReportJsonExport,
 )
@@ -197,6 +200,10 @@ class AutomaticReportHistoryStorage:
     def save(
         self, candidate: PersistedAutomaticReportCandidate
     ) -> AutomaticReportHistoryStorageSaveResult:
+        if candidate.report_family == "igdb_itad_price_snapshot":
+            raise AutomaticReportHistoryValidationError(
+                "ITAD reports require protected PostgreSQL publication."
+            )
         with self._lock:
             self._reconcile_locked()
             state = self._load_state(allow_postcommit_residue=False)
@@ -581,6 +588,10 @@ class AutomaticReportHistoryStorage:
             raise AutomaticReportHistoryValidationError(
                 "Stored report JSON failed its public schema."
             ) from None
+        if isinstance(published, SelectedIgdbItadPriceSnapshotExport):
+            raise AutomaticReportHistoryValidationError(
+                "ITAD reports are not local filesystem history."
+            )
         if canonical_public_json_bytes(published) != report_json:
             raise AutomaticReportHistoryValidationError(
                 "Stored report JSON is not canonical."
@@ -735,6 +746,11 @@ class AutomaticReportHistoryStorage:
             raise AutomaticReportHistoryValidationError(
                 "A new automatic-report save requires a regeneration descriptor."
             )
+        outer = candidate.outer_report
+        if isinstance(outer, SelectedIgdbItadPriceSnapshotExport):
+            raise AutomaticReportHistoryValidationError(
+                "ITAD metadata requires protected PostgreSQL publication."
+            )
         return AutomaticReportHistoryResultMetadataV2(
             report_id=candidate.report_id,
             operation=candidate.operation,
@@ -743,11 +759,7 @@ class AutomaticReportHistoryStorage:
             generated_at=candidate.report.generated_at,
             public_schema_version=candidate.report.schema_version,
             report_contract_version=candidate.report.report_contract_version,
-            outer_schema_version=(
-                candidate.outer_report.schema_version
-                if candidate.outer_report is not None
-                else None
-            ),
+            outer_schema_version=outer.schema_version if outer is not None else None,
             research_object=candidate.research_object,
             sources=candidate.sources,
             section_statuses=candidate.section_statuses,

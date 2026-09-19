@@ -142,7 +142,7 @@ def admit_operator(connection: Connection, request: DisablementRequest) -> None:
     version = connection.execute(
         "SELECT gmi.research_cost_revision() AS revision"
     ).fetchone()
-    if version != {"revision": REVISION}:
+    if version not in ({"revision": REVISION}, {"revision": "r4it0016"}):
         raise DisablementError("schema_not_ready")
     from game_market_intel.storage.postgresql.research_cost_catalog import (
         DISABLEMENT_COST_CATALOG_SHA256,

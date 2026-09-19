@@ -61,7 +61,11 @@ from game_market_intel.research_reports.controlled_research import (
 from game_market_intel.research_reports.providers.openai_provider import (
     OpenAIClient,
 )
-from game_market_intel.sources.igdb_game_profile import IgdbGameProfileSourceService
+from game_market_intel.sources.igdb_game_profile import (
+    IgdbGameProfileSourceService,
+    IgdbItadGameProfileAdapter,
+)
+from game_market_intel.sources.itad_prices import ItadPriceSource
 from game_market_intel.sources.steam_store_product_page import (
     SteamStoreProductPageService,
 )
@@ -150,6 +154,7 @@ class BffApplicationFactories:
 
     engine: Callable[[URL], Engine] = create_postgresql_engine
     oidc_transport: Callable[[], httpx.AsyncBaseTransport | None] = _no_oidc_transport
+    itad_transport: Callable[[], httpx.AsyncBaseTransport | None] = _no_oidc_transport
     igdb_transport: Callable[[], IdentityTransport] = HttpxIgdbIdentityTransport
     wikidata_identity: Callable[[], WikidataIdentityClient] = (
         HttpxWikidataIdentityClient
@@ -247,6 +252,7 @@ class BffApplicationResources:
         self._history: BffReportHistoryRuntime | None = None
         self._direct: BffDirectResearchRuntime | None = None
         self._cost_admission: ResearchCostAdmission | None = None
+        self._itad_schema = False
 
     def __repr__(self) -> str:
         return "BffApplicationResources()"
@@ -285,7 +291,11 @@ class BffApplicationResources:
 
                 owned.own(dispose)
                 stage = "database admission"
-                await await_worker(lambda: admit_application_database(engine, category))
+                admitted_revision = await await_worker(
+                    lambda: admit_application_database(engine, category)
+                )
+                if category == "authenticated":
+                    self._itad_schema = admitted_revision == "r4it0016"
                 stage = "database acquisition"
             authenticated = AuthenticatedPostgresqlSessionFactory(
                 create_postgresql_session_factory(engines[0])
@@ -346,6 +356,7 @@ class BffApplicationResources:
         finally:
             self._history = None
             self._cost_admission = None
+            self._itad_schema = False
             try:
                 await owned.close()
             except BaseException:
@@ -418,6 +429,29 @@ class BffApplicationResources:
                 config.research.igdb_client_id,
                 config.research.igdb_client_secret.get_secret_value(),
             )
+            itad = None
+            itad_igdb = None
+            if (
+                self._itad_schema
+                and config.itad_key is not None
+                and self._controlled is not None
+                and self._controlled.config.mode == "itad_price_selected"
+            ):
+                assert observation is not None
+                itad = ItadPriceSource(
+                    config.itad_key,
+                    transport=factories.itad_transport(),
+                    on_request=observation.itad_request,
+                    on_response=observation.itad_response,
+                    utc_clock=factories.utc_clock,
+                    clock=factories.monotonic_clock,
+                )
+                itad_igdb = IgdbGameProfileSourceService(
+                    igdb_transport,
+                    credentials,
+                    adapter=IgdbItadGameProfileAdapter(),
+                    utc_clock=factories.utc_clock,
+                )
             direct = build_direct_research_runtime(
                 history,
                 settings=config.research,
@@ -447,6 +481,8 @@ class BffApplicationResources:
                 ),
                 openai_client=model,
                 cost_admission=self._cost_admission,
+                itad_source_service=itad,
+                itad_igdb_source_service=itad_igdb,
                 controlled_research=self._controlled,
                 observation=observation,
                 monotonic_clock=factories.monotonic_clock,
