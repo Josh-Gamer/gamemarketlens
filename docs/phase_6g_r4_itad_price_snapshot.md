@@ -172,8 +172,27 @@ No old family case is removed. Local follow-up initially exposed two remaining
 The real App unavailable-result case passes in the18-case ITAD component module.
 Complete mypy src/tests again passes440 files (an incomplete tests-only mypy
 invocation was excluded as an invalid check, not a product failure).
-Subsequent exact material CI must run the full business/frontend-all/extension
-gates, including seven legacy offline CLI paths; handoff records actual outcomes.
+Second CI35431599825/job105867090523 passed backend7937 (2 pre-existing skips),
+seven offline CLI paths and frontend typecheck. Frontend1143 passed/1 failed:
+an old exact history-map test expected seven entries. The correction adds only
+the eighth exact pair; all prior entries/invalid-combination tests remain.
+Protected build/bundle and extension steps were skipped, not passed.
+The user's later2026-09-19 instruction narrows follow-up acceptance to fixing this
+stale expectation without actively repeating full CI. Prior passing evidence is
+retained, focused guard/ITAD verification follows the correction, and previously
+unrun build/extension checks run separately locally. This supersedes the earlier
+full-CI-repeat requirement for this correction only; it does not turn failed or
+skipped CI steps into passes. Normal main-push CI remains automatic/unmodified.
+A focused follow-up exposed a lifecycle-test timing assumption after history
+open; async act now flushes the real state/effects, asserts enabled control and
+awaits the named dialog without timeout increase/retry or weaker assertions.
+An initial local build used an inapplicable profile variable and is excluded
+from protected evidence; the correct explicit APP_PROFILE build and actual
+production bundle loader were then used. Final focused correction:36 cases
+(history guard10, ITAD snapshot18, lifecycle8) and frontend typecheck passed.
+Correct protected build and production loader accepted6 assets; extension
+local typecheck,107 offline tests and production build passed. These are local
+checks, not a passing replacement CI run or native-browser/hosted acceptance.
 Production/live/real-account/real-owner-export/custody operations NOT RUN.
 Unknown ITAD account cost is not USD0.
 

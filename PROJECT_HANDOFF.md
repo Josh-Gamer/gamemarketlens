@@ -31,10 +31,34 @@ Start `a0f7edb2427d45dc94629bc2e4454a47091152e0`, tree
 `docs: record R4 source selection delivery`. Fresh native fetch/FETCH_HEAD/
 local main/origin/direct/GitHub matched, clean0/0. Assigned primary checkout uses
 local feature `codex/phase-6g-r4-itad-price-snapshot`; other worktrees untouched.
-A mid-implementation direct/connector check still matched; no external MOVED MAIN.
-Material/status/CI delivery remains in progress in this entry until read-back.
+Implementation material `a5bf985f9034e4e23d46f2bc3365c0a4e8e65f60`, tree
+`7fdfbe6856a98d6b64a55584f006323872980f60`, sole parent the start authority,
+was followed by bounded test/docs correction
+`d8f94d0086175f9c66714b75a4ac40e5f136cbe2`, tree
+`dcaa3ef6c4b251d32c56d74645e1f123840e86b3`, sole parent the implementation material.
+Both used local feature → fast-forward main → main-only push. Native fresh fetch/
+FETCH_HEAD/main/origin/direct and GitHub SHA/tree/parent/title agreed after each;
+clean0/0, no external MOVED MAIN. Own authorized progression is not drift.
+The final compact status correction does not recursively embed its own SHA.
 
-Manifest: backend transport/projection/evidence/export/service and finite
+First material CI35431096741/job105865693790 failed collection on an old
+zip(strict=True) route fixture; CLI/frontend/extension were skipped, not passed.
+The fix preserves all old-family cases and asserts the exact expanded route set;
+it also corrects two old route-count assertions and adds actual App unavailable
+presentation. Second material CI35431599825/job105867090523 passed backend7937
+with2 existing skips, seven offline CLI paths and frontend typecheck; frontend
+passed1143/failed1 on an old seven-entry exact history map. Protected build/bundle
+and extension steps were skipped, not passed. The next bounded correction adds
+only the eighth exact expected pair, retaining all seven prior entries and
+invalid-combination cases. On2026-09-19 the user narrowed follow-up acceptance:
+fix this stale expectation without actively rerunning the complete CI. Retain
+the prior passing evidence; run focused guard/ITAD tests and separately fill
+previously skipped build/extension checks. Normal main-push automation remains
+unchanged; any new full CI/deployment is pending until independently observed,
+not represented as passed.
+
+Manifest:90 files —45 production,34 tests/fixtures,one migration,10 documents.
+Backend transport/projection/evidence/export/service and finite
 BFF/config/descriptor/publication/readers; one r4it0016 migration; protected React
 workflow/DTO/renderers; synthetic tests/fixtures and exact old-enum updates;
 source decision/matrix, README/backend README, architecture/positioning/walkthrough,
@@ -47,7 +71,12 @@ mypy440 files passed; typecheck passed. Task PG18.6 passed13 gates with12 matche
 synthetic ITAD request-hook/arrival receipts, root/child/outer-original export,
 old bytes/lineage/retention unchanged, owner isolation, capacity race, cost
 settled/unknown and rollback guards for active/tombstone rows. The phase record
-retains initial failures/fixes and NOT RUN scopes. Renderer320/390/640 CSSpx and
+retains initial failures/fixes and NOT RUN scopes. Final correction passed36
+focused frontend cases (history guard10/ITAD snapshot18/lifecycle8), typecheck,
+protected build and actual production bundle loader (6 assets); local extension
+typecheck/107 tests/production build passed. A lifecycle-test click-before-state-
+settlement failure is retained and fixed with async act/named-dialog waiting,
+without extra timeout/retry or weakened assertions. Renderer320/390/640 CSSpx and
 keyboard Evidence passed; no native Chrome/picker/Save As claim.
 
 Only synthetic keys/data/models used. No productionSQL/config/manual deploy/

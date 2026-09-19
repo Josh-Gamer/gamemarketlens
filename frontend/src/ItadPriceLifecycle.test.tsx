@@ -96,11 +96,15 @@ describe("ITAD protected lifecycle through existing workflow", () => {
       return Promise.resolve(json(capture(child, "saved")));
     });
     render(<AccountSessionBoundary account={account(fetcher)}><RecentReportsWorkspace /></AccountSessionBoundary>);
-    fireEvent.click(await screen.findByRole("button", { name: "Open saved report: Synthetic Quest" }));
+    const openSaved = await screen.findByRole("button", { name: "Open saved report: Synthetic Quest" });
+    await act(async () => { fireEvent.click(openSaved); });
     expect(await screen.findByRole("heading", { name: /ITAD price snapshot — complete coverage/ })).toBeVisible();
     expect(paths.some((p) => p.includes("research-reports"))).toBe(false);
-    fireEvent.click(screen.getByRole("button", { name: "Regenerate same scope" }));
-    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Confirm regeneration" }));
+    const regenerate = screen.getByRole("button", { name: "Regenerate same scope" });
+    expect(regenerate).toBeEnabled();
+    fireEvent.click(regenerate);
+    const dialog = await screen.findByRole("dialog", { name: "Regenerate this exact scope?" });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Confirm regeneration" }));
     expect(await screen.findByText("Same-scope regeneration completed.")).toBeVisible();
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     const annexes = screen.getAllByRole("region", { name: "ITAD price evidence" });
