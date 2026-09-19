@@ -123,7 +123,7 @@ def test_projection_contains_only_public_fields_and_safe_repr() -> None:
     for value in (detail, detail.summary, BffReportEnvelope(data=detail)):
         assert str(value) == repr(value) == type(value).__name__ + "()"
     assert "owner_user_id" not in data and "regeneration_descriptor" not in data
-    assert BffReportRetention().policy == "per_user_latest_five"
+    assert BffReportRetention().policy == "per_user_five_explicit_delete"
     with pytest.raises(Exception):
         BffReportRetention(policy="global_latest_five")  # type: ignore[arg-type]
     with pytest.raises(Exception):

@@ -78,13 +78,14 @@ describe("actual protected report contracts", () => {
     expect(bffReportDetailGuard(detail.summary.report_id)({ ...detail, artifacts: { ...detail.artifacts,
       json: { ...detail.artifacts.json, download_path: "https://other.test/file" } } })).toBe(false);
   });
-  it("retains latest-five, microsecond sorting, unique IDs and real parent bindings", () => {
+  it("requires current capacity policy, microsecond sorting, unique IDs and real parent bindings", () => {
     const first = detailFor(createSelectedIgdbResearchReportRunData()).summary;
     const second = { ...first, report_id: "report-000000000002", root_report_id: "report-000000000002", saved_at: "2026-09-11T00:00:00.000001Z" };
     const retention = { policy: "per_user_five_explicit_delete", retention_limit: 5, secure_erase_guaranteed: false };
     expect(isBffReportList({ reports: [second, first], retention })).toBe(true);
     expect(isBffReportList({ reports: [first, second], retention })).toBe(false);
     expect(isBffReportList({ reports: [first, first], retention })).toBe(false);
+    expect(isBffReportList({ reports: [], retention: { ...retention, policy: "per_user_latest_five" } })).toBe(false);
     expect(isBffReportList({ reports: [], retention: { ...retention, secure_erase_guaranteed: true } })).toBe(false);
     expect(isBffReportSummary({ ...first, generation_number: 1 })).toBe(false);
     expect(isBffReportSummary({ ...first, operation: "unknown" })).toBe(false);
