@@ -63,8 +63,28 @@ retention is not erased. Old reports/copies/downloads and deadlines remain untou
 disposition is unverified. New-copy custody is a separate author responsibility.
 ITAD live NOT RUN. Its seven execution inputs remain listed in the operations record;
 that separately bounded personal live is the only next candidate, not automatic work.
-No children, third game, deletion or R5 continuation. Main-only docs delivery and
-exact CI read-back follow in the compact status correction after actual push.
+No children, third game, deletion or R5 continuation.
+
+Delivery read-back at 2026-09-19 17:57 UTC: material
+`675709a5b1a1d9dfe25fb3273a1100422456348f`, tree
+`ee0af1d02adc97bac88cbb0303027472a8b5a7f0`, sole parent
+`26a4852bdf1c8b92602b858a3e05e4d61932e43e`, title
+`docs: record verified R4 ITAD production migration`, was committed on the local
+slice branch, fast-forwarded and pushed only to main. Native fresh fetch,
+FETCH_HEAD/main/origin/direct and GitHub matched, clean 0/0; no external MOVED MAIN.
+[Automatic docs CI 35459612927](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35459612927)
+/ job 105940988000 succeeded at that exact head. Checkout, complete-push
+classification and required-step verification passed; 19 product steps were
+skipped, not passed. The seven-file manifest, UTF-8/no-BOM/LF, added relative
+links, credential-pattern and whitespace checks passed. No product test rerun.
+All three task console tabs closed; no temporary credential process/file remains.
+The old and new custody deadlines were still future at this UTC observation;
+disposition remains unverified and no deadline was extended. This compact status
+correction changes only this handoff and the milestone ledger, without recursive
+self-SHA or another production operation. Final status head/CI is resolved after
+its push. Product material remains 8368612; a docs successor is no redeploy reason.
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
 
 ## Phase 6G — R4: ITAD Production Constraint Migration — earlier resumed connection attempt
 

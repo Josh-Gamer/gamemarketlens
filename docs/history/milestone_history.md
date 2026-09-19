@@ -66,7 +66,23 @@ Fresh main 26a4852/tree c3d4635/sole parent efa5de5 matched native/direct/GitHub
 no external MOVED MAIN before recovery, migration or docs. Existing local docs
 branch was fast-forwarded to that baseline. Credential process exited 17:42:54.436264Z;
 owned scripts and public CA copy were removed. Old custody objects/deadlines and
-remaining R4–R8 obligations persist. Git delivery/CI follows only after actual push.
+remaining R4–R8 obligations persist; the three task console tabs were also closed.
+
+Delivery verified at 2026-09-19 17:57 UTC: seven-file docs material
+675709a5b1a1d9dfe25fb3273a1100422456348f, tree
+ee0af1d02adc97bac88cbb0303027472a8b5a7f0, sole parent
+26a4852bdf1c8b92602b858a3e05e4d61932e43e, was committed on the local slice branch,
+fast-forwarded and pushed only to main. Native fresh/direct/GitHub authority
+matched clean 0/0 with no external MOVED MAIN. Exact-head automatic docs CI
+35459612927 / job 105940988000 succeeded: checkout/classification/final verification
+passed, 19 product steps skipped, not passed. Applicable docs encoding/link/privacy/
+whitespace/manifest checks passed; no full product rerun or manual CI dispatch.
+The compact correction is limited to handoff/history and does not record its own
+SHA recursively. Runtime remains accepted 8368612, with no docs-driven redeploy,
+remote feature, PR, tag or Release. All custody deadlines remained future at this
+read-back; eventual disposition is unverified and remains the author's duty.
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
 
 ## Phase 6G — R4: ITAD Production Constraint Migration — earlier resumed connection checkpoint
 
