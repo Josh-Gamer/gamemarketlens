@@ -1,6 +1,20 @@
 # Phase 6G — R4: ITAD Price Snapshot Independent Family Implementation and Bounded Offline/PostgreSQL Acceptance
 
-## Later production-operations status — 2026-09-19 UTC
+## Current R4.1 / R4B behavior — 2026-09-20 UTC
+
+The author-approved [live correction record](phase_6g_r4_live_itad_price_snapshot.md)
+supersedes two original implementation behaviors below. Supplier timestamp age
+beyond seven days now produces a visible freshness warning instead of exclusion;
+actual expiry, future timestamps and integrity checks remain. The single protected
+Generate report entry dispatches an existing permitted family. Optional ITAD
+absence/availability failure can save the IGDB report with a persistent limitation,
+using one acquired profile and model pipeline. The strict ITAD endpoint still
+returns unavailable for zero valid offers. Identity/auth/cost/capacity failures
+remain hard denials. Enabled BFF inventory is27; disabled remains zero.
+No schema, provider, model policy or live entitlement is added by these changes.
+The time-scoped original acceptance below retains its historical rules and results.
+
+## Recorded production-operations status — 2026-09-19 UTC
 
 The separately approved [production constraint migration](phase_6g_r4_itad_production_migration.md)
 is **COMMITTED_VERIFIED**: r4ad0015 → r4it0016, one upgrade/one commit,

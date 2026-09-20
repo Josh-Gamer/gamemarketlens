@@ -12,9 +12,19 @@ Old seven local/CLI paths remain unchanged. New names in this slice:
 `GMI_BFF_RESEARCH_MODE=itad_price_selected`,
 `GMI_BFF_RESEARCH_ITAD_PRICE_SNAPSHOT` (strict JSON <=4096 UTF-8 bytes) and
 `GMI_BFF_ITAD_API_KEY` (author server-side SecretStr, never VITE/query/log/export).
-Only an explicitly synthetic key was used here. Personal permission is
-user-confirmed; current account credentials/quota/charges and live use were not
-verified. This is not instructions or permission to enable production.
+The original offline acceptance used only a synthetic key. Personal permission
+is user-confirmed; actual account/quota and live results have separate bounded
+[evidence](../docs/phase_6g_r4_live_itad_price_snapshot.md). This guide grants no
+production activation authority.
+
+The protected UI uses one Generate report action and POST
+`/api/v1/research-reports/available-sources`. The server selects an existing family
+from the unchanged owner/profile/selection gates. Optional ITAD absence or finite
+availability failure retains one IGDB report with a saved missing-price limitation;
+identity, malformed data, permissions, cost and capacity still fail closed.
+The strict ITAD endpoint retains its original no-price error contract. Supplier
+quote age beyond seven days now produces a warning, not expiry; exact values,
+actual expiry, future-date and integrity checks remain.
 
 Synthetic profile structure (all identity and numeric selectors are strings):
 ```json
@@ -46,15 +56,17 @@ old-schema startup creates no ITAD client. New code supports exact old
 New `r4it0016` extends only operation/family and outer-contract CHECKs.
 Startup never migrates, seeds or grants. Unknown/partial catalogs fail closed.
 The task PG18.6 verifier exercised old/new closed, new enabled, original exports,
-owner isolation, fees/capacity and safe rollback. Production migration is NOT RUN
-and requires separate approval. New exact owner-export/disablement readers accept
+owner isolation, fees/capacity and safe rollback. The separately approved
+[production migration](../docs/phase_6g_r4_itad_production_migration.md) subsequently
+verified r4it0016 and finite data preservation. New exact owner-export/disablement readers accept
 r4it0016; older binary compatibility with new schema is NOT RUN.
 
 Downgrade checks **every** row, including retired/user-deleted/tombstones; any
 ITAD record blocks reduction to old CHECKs. Do not delete/relabel rows to roll
 back. Empty-new-family rollback was verified only in the task synthetic database.
-Runtime gains no DDL/grants/RLS expansion. Protected route count is26 enabled/
-zero disabled; historical25 counts below describe their original checkpoints.
+Runtime gains no DDL/grants/RLS expansion. The unified report entry brings the
+protected route count to27 enabled/zero disabled; historical25/26 counts retain
+their original checkpoint scope.
 
 ## Earlier R4 author-assisted account disablement
 

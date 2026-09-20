@@ -36,7 +36,23 @@ remaining route-inventory assertions (7993 passed,2 skipped); later gates were
 skipped. Exact13/21/27 inventories and POST-only unified-route presence are now
 checked, with disabled/factory denial assertions retained. Combined reply guards
 also reject a different IGDB member title. README/demo button instructions align
-with the actual unified flow. Corrected CI and hosted acceptance remain pending.
+with the unified product flow. Subsequent CI results are recorded below.
+Correctiondfcf2b9 (tree636bafa, parentbc854c9) was delivered and reconciled.
+CI35488704766/job106019692825 passed7997 backend tests (2 skipped), both446-file
+typing targets and seven CLI paths. Frontend1148 passed/1 failed in1215.83s:
+duplicate delayed result focus stole focus from the open difference inspector.
+Build/extension acceptance was skipped. The result now has one synchronous
+layout-effect focus owner; the regression also asserts exactly one heading focus.
+Five focused UI cases and typecheck passed (42 outside selection). The new focus
+assertion initially selected a body subheading and was corrected, not suppressed.
+A native in-app synthetic combined report passed keyboard generation, result
+focus, difference-inspector focus retention and close-return with no console
+warnings/errors. Its first fake identity omitted matching provenance IDs and was
+rejected; the corrected offline fixture passed. Both fixture servers were stopped.
+Architecture/backend/ITAD docs now distinguish current behavior from historical
+three-button, route-count and timestamp rules. Full corrected CI remains required.
+An offline test-temp cleanup hit an ACL denial before deletion; that directory
+remains. No ACL, credential, private-report or persistent system state was changed.
 
 R4.1 age correction26d43c3 was already delivered. Exact CI35485183206/
 job106010122374 passed:7962 backend,2 skipped; both442-file typing targets; seven

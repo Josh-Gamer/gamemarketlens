@@ -2,8 +2,13 @@
 
 ## Current ITAD extension
 
-[R4 ITAD](phase_6g_r4_itad_price_snapshot.md) adds one protected-only family and
-action to the existing composition (26 enabled BFF operations; disabled zero).
+[R4 ITAD](phase_6g_r4_itad_price_snapshot.md) adds one protected-only family.
+[R4B's unified action](phase_6g_r4_live_itad_price_snapshot.md) selects the existing
+permitted report family on the server (27 enabled BFF operations; disabled zero).
+Finite optional ITAD availability failures reuse the acquired IGDB profile and
+save a partial report with its limitation. Exact identity, source permission,
+cost, capacity and window gates remain. Supplier dates older than seven days
+produce an age warning; actual expiry and integrity checks still exclude quotes.
 Default local16/16 and legacy30/30, their seven families and model contracts stay.
 One opt-in exact IGDB profile binds Steam AppID; three finite HTTPX ITAD requests
 prove the catalog round-trip before the unchanged two-stage IGDB narrative.
@@ -18,7 +23,9 @@ Exact catalog profiles and new readers retain the original grants/RLS.
 Synthetic PG verified upgrade/old bytes/export and rollback refusal with active
 or tombstone ITAD rows. Production r4it0016 migration/data preservation is
 independently verified; see the [operations record](phase_6g_r4_itad_production_migration.md).
-ITAD live and old-binary/new-schema compatibility remain unaccepted.
+Personal live evidence and its limits are recorded in the
+[bounded live record](phase_6g_r4_live_itad_price_snapshot.md).
+Old-binary/new-schema compatibility remains unaccepted.
 Historical counts below retain checkpoint scope.
 
 ## Earlier architecture and continuing owners

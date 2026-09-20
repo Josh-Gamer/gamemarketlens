@@ -495,11 +495,13 @@ describe("GameMatchTechnicalPreviewWorkspace", { timeout: 15_000 }, () => {
       .not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Select Synthetic Lantern" }));
     const generate = await screen.findByRole("button", { name: "Generate profile report" });
+    const focusSpy = vi.spyOn(HTMLElement.prototype, "focus");
     fireEvent.click(generate);
 
-    await screen.findByRole("heading", {
-      name: "Combined IGDB + Wikidata conflict-aware report"
+    const reportHeading = await screen.findByRole("heading", {
+      level: 2, name: "Synthetic Lantern — IGDB + Wikidata conflict-aware report"
     });
+    expect(reportHeading).toHaveFocus();
     const [selection, signal] =
       runIgdbWikidataGameProfileResearchReportMock.mock.calls[0]!;
     expect(selection).toMatchObject({
@@ -538,6 +540,7 @@ describe("GameMatchTechnicalPreviewWorkspace", { timeout: 15_000 }, () => {
       .toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Close difference inspector" }));
     await waitFor(() => expect(inspect).toHaveFocus());
+    expect(focusSpy.mock.instances.filter((target) => target === reportHeading)).toHaveLength(1);
   });
 
   it("invalidates a combined selection on a first source identity mismatch", async () => {

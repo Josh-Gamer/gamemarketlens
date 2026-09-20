@@ -130,7 +130,31 @@ the obsolete three-action guidance would contradict the new single entry.
 The two corrected Python test files passed Ruff, focused typing and73 tests.
 The frontend combined binding guard passed (22 outside selection); typecheck
 passed. Full suites remain owned by the next exact material CI, with no manual
-rerun, dispatch, weakened assertions or production timeout adjustment.
+workflow rerun/dispatch, weaker assertions or production timeout changes.
+
+Correctiondfcf2b9f60ddba1845ca3220badbf176b533142d, tree
+636bafaadb02686ed0bf11bbd673c5bd29120c56, parentbc854c9, was delivered
+direct FF/main-only and reconciled. CI35488704766/job106019692825 passed Ruff,
+both446-file typing targets,7997 backend tests (2 skipped,2 warnings,273.89s),
+seven CLI paths and frontend typing. Frontend1148 passed/1 failed across69 files
+in1215.83s. The combined-report difference-inspector test exposed duplicate
+delayed result-heading focus. Build/extension acceptance was skipped, not passed.
+The correction gives initial report focus one synchronous layout-effect owner
+and retains workflow/visibility guards. Existing inspector/return checks remain,
+with an added exactly-one-heading-focus assertion. The new assertion first
+targeted a body subheading; that failed attempt was corrected to the actual
+result h2. Five focused regressions then passed (42 outside selection), as did
+frontend typing. No timeout, retry, worker or assertion weakening was used.
+An in-app browser synthetic combined report passed keyboard generation, initial
+result focus, inspector focus retention across observations and return to its
+opener. Console warning/error list was empty. The first fake identity was safely
+rejected for mismatched provenance IDs; corrected fixture IDs passed, with all
+external transports blocked. Both task servers stopped and browser tab closed.
+Architecture/backend/ITAD docs align current behavior while preserving original
+time-scoped acceptance. New full material CI and hosted live remain pending.
+Proportional cleanup of the existing offline test-temp root encountered access
+denial enumerating one pytest child before any deletion; the directory is
+retained. No ACL/ownership repair or private-artifact cleanup was attempted.
 
 Production was closed before correction: global disabled, A ineligible, A active,
 B disabled, held/active/unknown and unreleased slots zero. Render closed boot

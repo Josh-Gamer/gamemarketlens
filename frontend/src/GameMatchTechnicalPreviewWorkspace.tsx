@@ -2,6 +2,7 @@ import {
   type ChangeEvent,
   type FormEvent,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState
 } from "react";
@@ -345,9 +346,11 @@ export function GameResearchWorkspace({
   useEffect(() => {
     if (active && workflowCurrent() && selected) queueFocus(() => selectedHeading.current);
   }, [active, selected]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (active && workflowCurrent() && reportState === "completed" && reportResult) {
-      queueFocus(() => document.getElementById("primary-game-research-report-result-heading"));
+      // Commit the result focus before the user can open an evidence inspector.
+      const heading = document.getElementById("primary-game-research-report-result-heading");
+      if (heading?.isConnected && !heading.closest("[hidden]")) heading.focus();
     }
   }, [active, reportResult, reportState]);
 
@@ -694,7 +697,7 @@ export function GameResearchWorkspace({
         setInspectedClaimId(null);
         inspectorOpener.current = null;
         setAnnouncement("Wikidata-only automatic report ready.");
-        queueFocus(() => document.getElementById("primary-game-research-report-result-heading"));
+        // The shared result layout effect owns initial report focus.
       } else if (nextEnvelope.errors.some((error) =>
         error.category === "source_identity_mismatch")) {
         invalidateWholeSelection(nextEnvelope.errors.find((error) =>
@@ -746,7 +749,7 @@ export function GameResearchWorkspace({
         setInspectedClaimId(null);
         inspectorOpener.current = null;
         setAnnouncement("Combined IGDB and Wikidata automatic report ready.");
-        queueFocus(() => document.getElementById("primary-game-research-report-result-heading"));
+        // The shared result layout effect owns initial report focus.
       } else if (nextEnvelope.errors.some((error) =>
         error.category === "source_identity_mismatch")) {
         invalidateWholeSelection(nextEnvelope.errors.find((error) =>

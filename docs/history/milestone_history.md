@@ -54,7 +54,19 @@ CI35488196283/job106018314687 passed full typing, then failed four legacy route
 count cases:7993 passed,2 skipped; later gates skipped. The next correction uses
 exact13/21/27 counts and explicit POST-only unified-route presence, preserves
 zero-route/factory denials, and adds mismatched combined-member title coverage.
-README/demo instructions now describe the single main report action.
+The README and demo instructions describe the unified report entry.
+Correctiondfcf2b9 (tree636bafa, parentbc854c9) was delivered with matching authority.
+CI35488704766/job106019692825 passed7997 backend/2 skipped, both446-file typing
+targets and seven CLI paths, then failed one of1149 frontend tests after1215.83s.
+A duplicate queued result-heading focus stole focus from the difference inspector.
+One layout-effect focus owner replaces the duplicate timers. Five focused UI
+cases and typecheck passed;42 cases were outside selection. Native in-app
+synthetic combined keyboard/result/inspector/return-focus checks passed, console
+clean. An initially wrong new-test heading and mismatched fake provenance IDs
+were corrected; those failed attempts remain excluded. Task servers stopped.
+Current architecture/backend/ITAD behavior documentation is aligned within the
+approved slice. An offline test-temp directory remains after ACL denial before
+cleanup; no permission repair was attempted. New full CI/hosted live remain pending.
 
 ## Phase 6G — R4.1: ITAD supplier timestamp correction
 
