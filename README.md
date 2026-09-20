@@ -105,8 +105,12 @@ evidence, then reopen, download, delete or regenerate the exact saved scope.
   schemas remain unchanged. R2 completed the existing Neon migration. R3 binds
   the approved USD 5 global/author limits to the same spending path, one concurrent
   operation and the fixed Luna policy. No allowance is provisioned by startup.
-- **R3 bounded Hades path:** explicit search and selection can project the exact
-  IGDB member of a dual-source match through **Generate IGDB-only report**.
+- **Protected report generation:** after explicit selection, **Generate report**
+  uses the existing family permitted by the server profile. R3's bounded Hades
+  configuration projects the exact IGDB member of a dual-source match. An ITAD
+  profile includes available price evidence; optional price-source failure keeps
+  the IGDB report with a saved limitation. Older supplier dates receive a visible
+  freshness warning, while expired or invalid quotes remain excluded.
   A confirmed saved parent may reopen, download its original JSON/Markdown and
   create a one-use same-scope regeneration intent within the author window.
   [Controlled configuration](backend/README.md#r3-bounded-hades-configuration)

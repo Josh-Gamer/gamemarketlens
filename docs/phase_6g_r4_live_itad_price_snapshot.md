@@ -114,7 +114,23 @@ case passed (22 outside the selection); frontend typecheck passed. Full correcte
 material CI, protected hosted acceptance and the next live attempt remain pending.
 The independent03:52:18.192713Z audit retained r4it0016, A active/B disabled,
 both gates closed, four reports,23 operations, held/active/unknown/unreleased0,
-spent29045550 and caps1099045550 each. No new business request or report.
+spent29045550 and caps1099045550 each. No additional business request or report.
+The04:09:37.717876Z independent audit confirmed the same closed state.
+Correctionbc854c9afa2b7cda1faf880938544e6b20ba18cd (tree8c6e9c19178f5507f8dfefb62708df1e325dc4ea,
+parent0f7a3ea) was committed, fast-forwarded and pushed main-only; native/direct/
+GitHub matched. Its CI35488196283/job106018314687 passed both full typing targets
+but FAILED four cases in two remaining route-count assertions;7993 passed,
+2 skipped,1 warning,270.85s. Later CLI/frontend/build gates were skipped, not passed.
+The exact route counts are corrected to13/21/27 with explicit available-sources
+POST presence only when research is configured. Disabled zero routes and forbidden
+factory/publication checks remain. Frontend guards additionally test mismatched
+IGDB member titles on combined selections. No runtime or verification policy changed.
+README and demo instructions are updated within the approved runtime slice because
+the obsolete three-action guidance would contradict the new single entry.
+The two corrected Python test files passed Ruff, focused typing and73 tests.
+The frontend combined binding guard passed (22 outside selection); typecheck
+passed. Full suites remain owned by the next exact material CI, with no manual
+rerun, dispatch, weakened assertions or production timeout adjustment.
 
 Production was closed before correction: global disabled, A ineligible, A active,
 B disabled, held/active/unknown and unreleased slots zero. Render closed boot

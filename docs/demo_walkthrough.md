@@ -2,8 +2,9 @@
 
 ## Protected ITAD snapshot
 
-The protected selected-game workflow adds **Generate ITAD price snapshot** for
-an exact IGDB member. An explicit server profile fixes Windows base game, US,
+The protected selected-game workflow has one **Generate report** action. The
+server selects the existing report family allowed by its configured scope. For
+ITAD, an explicit profile fixes the exact IGDB member, Windows base game, US,
 Steam/GOG and the selected revision. Personal source permission is user-confirmed;
 production migration/live/reviewer access is not granted by this guide.
 Use synthetic fixtures for this bounded feature demonstration.
@@ -11,8 +12,12 @@ Use synthetic fixtures for this bounded feature demonstration.
 Inspect the independent price appendix under Report or Evidence: exact decimal
 amount, separate amountInt, supplier cut/currency/time, retrieval UTC, unknown
 DRM/expiry, full affiliate link and ITAD catalog-mapping limitation. Two valid
-shops mean complete; one partial; none unavailable. The IGDB narrative and
-source counts describe its own evidence. Current JSON/Markdown, saved history
+shops mean complete price coverage; one means partial price coverage. With no
+usable prices or a temporary ITAD availability failure, the unified action saves
+the IGDB profile report with a persistent missing-price limitation. Quotes dated
+more than seven days before retrieval retain their exact values and display a
+freshness warning; actual expiry and integrity checks still apply. The IGDB
+narrative and source counts describe its own evidence. Current JSON/Markdown, saved history
 and same-scope child include the appendix. Reopen preserves the original dated
 observation; regenerate requires fresh binding and consumes another shared slot.
 Local mode has no ITAD action or filesystem fallback. See
@@ -111,8 +116,9 @@ Same-session confirmation resumes the original work. Failed confirmation or
 hard invalidation clears it. Account logout is application-session-only.
 The hosted application defaults to closed research. Approved R3 permits one
 existing author's fixed-window Hades/en search and IGDB-only report path through
-the same BFF. After explicit selection, use **Generate IGDB-only report**; a
-dual-source match keeps both identity members and its original classification.
+the same BFF. After explicit selection, use **Generate report**; the configured
+scope chooses the IGDB family. A dual-source match keeps both identity members
+and its original classification.
 Only a confirmed saved parent, successful history reopen and verified JSON and
 Markdown downloads permit the bounded same-scope regeneration.
 See [R3 configuration](../backend/README.md#r3-bounded-hades-configuration) for

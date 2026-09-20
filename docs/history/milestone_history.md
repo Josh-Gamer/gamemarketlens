@@ -48,7 +48,13 @@ in full typing; later suites/build were skipped and deployment remained blocked.
 The bounded correction adds13 injected-scope rejection cases and complete/partial
 combined-selection ID/revision guards. Corrected-material CI/deployment and live
 retry remain pending; local full suites are NOT RERUN — CI-owned. The
-[live record](../phase_6g_r4_live_itad_price_snapshot.md) preserves feedback failures.
+[live record](../phase_6g_r4_live_itad_price_snapshot.md) retains all failed gates.
+Correctionbc854c9, tree8c6e9c1/parent0f7a3ea, was delivered and reconciled.
+CI35488196283/job106018314687 passed full typing, then failed four legacy route
+count cases:7993 passed,2 skipped; later gates skipped. The next correction uses
+exact13/21/27 counts and explicit POST-only unified-route presence, preserves
+zero-route/factory denials, and adds mismatched combined-member title coverage.
+README/demo instructions now describe the single main report action.
 
 ## Phase 6G — R4.1: ITAD supplier timestamp correction
 

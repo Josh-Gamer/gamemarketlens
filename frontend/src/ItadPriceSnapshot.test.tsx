@@ -55,7 +55,7 @@ describe("independent protected ITAD family", () => {
       expect(rejects(result())).toBe(false);
       expect(rejects(partialResult())).toBe(false);
     }
-    const combinedGuard = (igdbId: number, revision: number) => availableReportGuard({
+    const combinedGuard = (igdbId: number, revision: number, memberTitle = "Synthetic Quest") => availableReportGuard({
       kind: "combined",
       value: { selectedMatchId: "gim-0123456789ab", selectedTitle: "Synthetic Quest",
         matchClassification: "possible_match", aggregationRevision: "agr-0123456789ab",
@@ -63,13 +63,14 @@ describe("independent protected ITAD family", () => {
           { provider: "wikidata", recordId: "pir-0123456789ab", providerRecordId: "Q42",
             selectedRecordTitle: "Synthetic Quest" },
           { provider: "igdb", recordId: "pir-abcdef012345", providerRecordId: igdbId,
-            selectedRecordTitle: "Synthetic Quest" }
+            selectedRecordTitle: memberTitle }
         ] }
     });
     for (const report of [result(), partialResult()]) {
       expect(combinedGuard(1942, 1)(report)).toBe(true);
       expect(combinedGuard(1943, 1)(report)).toBe(false);
       expect(combinedGuard(1942, 2)(report)).toBe(false);
+      expect(combinedGuard(1942, 1, "Different game")(report)).toBe(false);
     }
     const malformed = partialResult();
     Object.assign(malformed, { untrusted: true, stale: true });

@@ -29,7 +29,14 @@ rejections and combined-selection ID/revision guards for complete/partial replie
 No runtime, assertion, workflow or retry policy changed. A new corrected-material
 CI must pass before deployment. The03:52:18Z independent audit still found both
 cost gates closed, four reports,23 operations, held/active/unknown/unreleased0
-and unchanged spent29045550/caps1099045550. No new source/model work occurred.
+and unchanged spent29045550/caps1099045550. No additional source/model work occurred.
+Correctionbc854c9 (tree8c6e9c1, parent0f7a3ea) was delivered and reconciled.
+Its CI35488196283/job106018314687 passed full typing but failed four tests in two
+remaining route-inventory assertions (7993 passed,2 skipped); later gates were
+skipped. Exact13/21/27 inventories and POST-only unified-route presence are now
+checked, with disabled/factory denial assertions retained. Combined reply guards
+also reject a different IGDB member title. README/demo button instructions align
+with the actual unified flow. Corrected CI and hosted acceptance remain pending.
 
 R4.1 age correction26d43c3 was already delivered. Exact CI35485183206/
 job106010122374 passed:7962 backend,2 skipped; both442-file typing targets; seven
