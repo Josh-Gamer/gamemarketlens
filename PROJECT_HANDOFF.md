@@ -2,7 +2,47 @@
 
 Last updated: 2026-09-20
 
-## Phase 6G — R4: One live same-scope ITAD child — bounded result, partial receipt evidence
+## Phase 6G — R4: Bounded custody disposition — object absence verified, operation completion limited
+
+[Custody record](docs/phase_6g_r4_custody_disposition.md) owns the exact inventory,
+user decisions, original deadlines and separate execution/evidence statuses.
+On 2026-09-20 UTC, the user approved early deletion of four exact Neon custody
+branches and combined Hades report-5535f7c1f7df. Each branch received one normal
+Console DELETE/200 and disappeared from the correct project's successful list.
+Only production br-square-heart-armkku0s and its ep-restless-night-arv3aoeu remained.
+Returned delete_timeline operations initially said running; the one exact
+operation-state navigation was browser-blocked. Terminal operation completion
+is NOT VERIFIED, and no destructive request was retried.
+
+C returned normal owner Delete200/completed. At17:12:11.600Z owner history was
+4/5, three roots/one child; all four retained summaries and ITAD parent-child
+fields matched the pre-delete set exactly. Server-original removal follows the
+committed product contract; no separate SQL artifact/ledger audit or secure erase
+is claimed. Research/cost/key/saved_parent stayed untouched. Ordinary product
+entry woke Free hosting and a normal session check restored the existing session.
+
+D1–D4 were independently absent at their receipt-confirmed historical paths.
+The user confirms accidental deletion and declines recovery/recreation; these
+are not this slice's planned deletion results. Time/method, Recycle Bin, sync
+versions and other copies remain unknown. Historical download evidence/hashes
+stay valid as history, but those local files cannot now be reread.
+Existing baseline.json/final-files.json receipts remain unchanged with no new
+deadline or report-deadline inheritance. No new private receipt was created.
+
+At17:14:02Z all known dated custody deadlines were still future. Retained Reviews
+and necessary receipts remain due2026-09-25T16:00:00Z; ITAD parent/child and
+necessary receipts remain due2026-09-27T16:00:00Z, with author manual disposition
+and no TTL/reminder/background execution. The removed old recovery points are
+not replaced by an accepted equivalent backup or newly accepted PITR guarantee.
+The live child's overall PARTIAL boundary and prior independent passes remain.
+
+Docs-only material delivery is pending. Local runtime/PG/Auth0/frontend/extension
+full suites are intentionally not rerun; normal push docs CI remains required.
+Only next candidate: a bounded supported read-only check of the four recorded
+Neon operation terminal states; no DELETE retry, recovery or new research.
+Broader R4, R5–R8, seven mainlines/A–I and sole G17AH34-row/DA remain open.
+
+## Historical Phase 6G — R4: One live same-scope ITAD child — bounded result, partial receipt evidence
 
 [Live child record](docs/phase_6g_r4_live_itad_child.md): one normal A UI intent/run
 produced active report-a7ae427ed54f from report-3a20a9528f03, generation1,

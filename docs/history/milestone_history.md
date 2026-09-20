@@ -29,7 +29,35 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this ledger only for historical milestones and original planning context.
 
-## Phase 6G — R4: One bounded live ITAD child and verified closure
+## Phase 6G — R4: Bounded custody inventory and explicit disposition
+
+2026-09-20 UTC: following the exact user confirmation, one normal Neon DELETE
+per A/B1/B2/B3 returned200; correct-project lists verified all four absent and
+production branch/endpoint preserved. Each returned operation initially said
+running; terminal completion remains NOT VERIFIED after the exact status page
+was browser-blocked. No retry, cascade, backup, restore or protection change.
+[Custody record](../phase_6g_r4_custody_disposition.md) owns IDs, operation IDs,
+timestamps, original deadlines, receipt evidence and limitations.
+
+One normal owner Delete removed combined Hades report-5535f7c1f7df with
+200/completed. Post-history at17:12:11.600Z is4/5, three roots/one child; the
+remaining two Reviews and ITAD parent/child summaries/lineage were unchanged.
+D1–D4 are user-confirmed accidental deletions, independently absent at historical
+paths, not agent disposition successes. Their deletion time/method and other
+copies remain unknown; historical download hashes stay, fresh reread unavailable.
+The two existing R3 receipts remain unchanged; no report deadline was assigned
+to them. Other original deadlines remain; no background action is promised.
+No equivalent accepted recovery copy or physical secure erase was established.
+
+The child evidence remains PARTIAL with prior durable/original/parent/cost passes
+preserved. No new generation/source/model requests, cost/key/grant reopening,
+code/schema/provider/configuration or deployment occurred. Ordinary history
+entry woke Free hosting; normal session maintenance was used.
+Docs-only material delivery is pending; full product suites are intentionally
+NOT RUN. Only next candidate is bounded supported read-only terminal-operation
+verification, without repeating DELETE or recovering data.
+
+## Historical Phase 6G — R4: One bounded live ITAD child and verified closure
 
 2026-09-20 UTC: one approved UI intent/run produced report-a7ae427ed54f,
 generation1/rerun_same_scope of report-3a20a9528f03, with unchanged private scope,
