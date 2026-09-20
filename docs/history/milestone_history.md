@@ -29,7 +29,31 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this ledger only for historical milestones and original planning context.
 
-## Phase 6G — R4: Bounded custody inventory and explicit disposition
+## Phase 6G — R4: Bounded read-only Neon operation verification and custody record closure
+
+2026-09-20T21:22:33.018Z: finite tool/normal exact-project Console inspection
+found no suitable supported operation read. All four archived exact operations
+are UNABLE TO VERIFY, with no fresh raw status or returned identity/time/retry
+fields. Detail GETs 0, operation-list pages 0, new DELETEs 0; task tab closed.
+The [later custody record](../phase_6g_r4_custody_disposition.md#later-r4-bounded-read-only-operation-verification-and-custody-record-closure)
+preserves each mapping, initial HTTP200/running, later object absence and this
+separate access result. No current running/finished, HTTP error, root cause,
+secure erase, equivalent backup or full custody acceptance is inferred.
+
+Pinned main9a05f384bbf394de38723bc68546e40fd0c2d95e and expected tree/parent/title
+matched native/direct/GitHub checks. Pre-edit worktrees were clean, 0/0, with no
+external MOVED MAIN or active Git operation. The material manifest is the three
+existing custody/handoff/history documents; docs delivery is pending.
+Product suites are intentionally NOT RUN; normal push docs CI remains required.
+No code/schema/provider/production/database/Render/product/report/file operation
+was added. Existing C/D decisions, active4/5, receipt deadlines and child PARTIAL
+remain; Sep22/25/27 obligations were future at fresh start/access-end, without
+extension, reminder or automatic action. Recovery/PITR obligations stay open.
+This bounded task ends under condition C, without a repeated-check prerequisite.
+Only next product candidate: separately approved bounded R5 identity/necessary
+mail work, not automatic implementation or broader R4/DA acceptance.
+
+## Historical Phase 6G — R4: Bounded custody inventory and explicit disposition
 
 2026-09-20 UTC: following the exact user confirmation, one normal Neon DELETE
 per A/B1/B2/B3 returned200; correct-project lists verified all four absent and

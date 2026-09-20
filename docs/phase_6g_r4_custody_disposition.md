@@ -222,9 +222,141 @@ DA/6a/6b/W8 open, G17AG amended-byte regression **OMITTED BY USER — NOT PASSED
 legacy local/opt-in, unscheduled ProjectPG and server-side keys/noBYOK remain.
 Existing v0.9 tag/Release is untouched.
 
-Only next candidate: a separately bounded, supported read-only check of the
-four recorded Neon operation terminal states, with no DELETE retry or recovery.
-The retained Reviews/ITAD deadlines above remain parallel author manual duties;
-this candidate grants no extension or background execution.
+At the disposition checkpoint, the next candidate was a separately bounded,
+supported read-only check of the four recorded Neon operation terminal states,
+with no DELETE retry or recovery. The following later observation records that
+approved check; the original DELETE responses and absence evidence above remain
+historical facts.
+
+## Later R4 bounded read-only operation verification and custody record closure
+
+This is the approved **Phase 6G — R4: Bounded Read-Only Verification of Neon
+Deletion Operations and Custody Record Closure**, observed on 2026-09-20 UTC.
+Its bounded result is **UNABLE TO VERIFY: no suitable operation-read capability
+was available in this session**. The task ends under stop condition C; this is
+closure of the bounded check and its record, not platform deletion completion.
+
+Fresh start at 21:19:38Z and pre-edit native fetch/FETCH_HEAD, local main,
+origin/main, direct remote and GitHub agreed on
+`9a05f384bbf394de38723bc68546e40fd0c2d95e`, tree
+`00b0c4ed6f39a9faee74025800a081a297e40ab5`, sole parent
+`2a34b7f3d32aca569593285b728c38e6b535655e`, title
+`docs: record R4 custody disposition delivery status`.
+Assigned and main worktrees were clean and 0/0, with no active Git operation
+or external MOVED MAIN. The expected detached assigned worktree was prepared
+as local `codex/phase-6g-r4-neon-operation-verification`.
+Only this record, handoff and milestone history are in the material manifest;
+Git delivery and actual normal push docs CI are recorded in the handoff/history.
+
+### Access finding and exact results
+
+Finite discovery of the available tool metadata found no Neon connector or
+Neon operation-detail/list schema. The supported browser contract supplied UI
+navigation and read-only DOM inspection, not an authenticated Neon API client.
+One task-owned Chrome tab opened the exact project's normal Console using its
+existing session; Console redirected to its production overview. The inspected
+overview/navigation exposed no operation-detail entry for these IDs. No broader
+project/account/tab enumeration, credential extraction or API URL navigation
+was attempted. This does not prove that Neon lacks an operation lookup feature.
+
+The task tab closed at **2026-09-20T21:22:33.018Z**. This is the common capability
+observation time below, not a GET response time or a platform completion time.
+Normal Console loading incurred ordinary control-plane page/session requests
+and incidental overview metadata; their count was not captured. There was no
+SQL connection/query, product history entry, Render access or database acceptance.
+
+All four rows retain archived project `spring-water-72485860` and action
+`delete_timeline`. Branch and operation IDs below are requested/archived
+identities, **not newly returned fields**.
+
+| Alias | Archived branch ID | Exact operation ID | Observation UTC | Fresh raw status / classification | Detail GETs |
+| --- | --- | --- | --- | --- | ---: |
+| A | `br-empty-cloud-ardwji9z` | `1484e6ee-2c84-4e99-9a8e-01347b224d85` | 2026-09-20T21:22:33.018Z | No response; unable to verify: no suitable read capability | 0 |
+| B1 | `br-snowy-credit-arlislu6` | `e0b6e605-a411-4ebd-aeb3-b2c1b5546dc4` | 2026-09-20T21:22:33.018Z | No response; unable to verify: no suitable read capability | 0 |
+| B2 | `br-old-paper-ar7pfas0` | `2e0b60d7-a960-4889-81c7-e0c55d51f0f7` | 2026-09-20T21:22:33.018Z | No response; unable to verify: no suitable read capability | 0 |
+| B3 | `br-odd-union-arko08d4` | `3981841c-3d6c-4b08-a825-bc29785aa670` | 2026-09-20T21:22:33.018Z | No response; unable to verify: no suitable read capability | 0 |
+
+For **each** row, returned id/project_id/branch_id/action/status, created_at,
+updated_at, failures_count, total_duration_ms and operation-specific error
+information are unavailable because no detail response was obtained. This is
+not an API response with missing fields, an HTTP 404/401/403, or a fresh browser
+block of an operation GET. Identity/action matching and optional branch-field
+presence cannot be freshly assessed. No additional operation IDs were found in
+the scoped archived record; no wider history or raw private response was searched.
+
+Successful completion verified: **0**. Observed non-success status: **0**.
+Observed unfinished status: **0**. Unable to verify: **4**.
+The initial four HTTP 200/running responses and subsequent branch absence stay
+accepted as history; neither finished nor still-running is inferred now.
+This task issued **0 operation-detail GETs, 0 list-operation pages and 0 DELETEs**.
+Platform failures_count/retry history is unknown and cannot be equated with
+agent requests. No third read, polling, background task or future retry was set up.
+
+The official [operation GET reference](https://api-docs.neon.tech/reference/getprojectoperation)
+confirms the exact project/operation path and Bearer authentication; the
+[branch deletion reference](https://api-docs.neon.tech/reference/deleteprojectbranch)
+distinguishes submission from all returned operations finishing. The public
+[release OpenAPI URL](https://neon.com/api_spec/release/v2.json) was not readable
+through the web tool; a public-document shell read hit sandbox socket permission
+denial and was stopped. The complete fresh release schema was therefore not
+retrieved. No status was classified from a guessed enum. The approved success
+criterion remains an identity/action-matched `finished` response, not merely
+a non-running value. The earlier ERR_BLOCKED_BY_CLIENT remains only that earlier
+client observation, with no root-cause or operation-record-existence claim.
+
+If the author later supplies evidence, the minimal non-sensitive fields are
+observation UTC and each exact operation's id, project_id, optional branch_id,
+action, raw status, created_at, updated_at, failures_count, total_duration_ms
+and a narrowly relevant safe error, if present. No credentials, headers, raw
+session or full account history are needed. This task neither requests new
+credentials nor depends on a future submission to end.
+
+### Retention, recovery and verification limits
+
+At fresh start 21:19:38Z and end of access work 21:22:33.018Z, the original
+A deadline 2026-09-22T00:13:59.317150Z and B1–B3 deadline
+2026-09-22T16:29:28.551199Z were still future. Their state remains deletion
+submitted / object absence historically verified / terminal state unverified;
+they are not four objects awaiting another DELETE. No deadline was extended.
+
+C remains accepted completed owner deletion. D1–D4 remain user-confirmed loss
+with no recovery/recreation. Existing baseline.json/final-files.json were neither
+read nor changed; their independent deadlines remain unspecified. No downloads,
+receipt/private-directory inventory, Recycle Bin or old helper inspection occurred.
+The archived retained set is still 4/5, not freshly re-read: the two Reviews roots
+and necessary receipts are due 2026-09-25T16:00:00Z; ITAD parent/child and necessary
+receipts are due 2026-09-27T16:00:00Z. Their disposition remains the author's manual
+duty, without deletion, extension, reminder or automatic cleanup authorization.
+
+The four removed recovery points cannot be relied on as currently available
+copies. No replacement backup or new PITR assurance was established. Recovery
+and broader custody duties remain open; even four finished responses would not
+prove physical-block/WAL/vendor-copy erasure or account-wide deletion.
+The live child stays PARTIAL: durable save/originals/lineage/cost/closure passes
+remain, while original capture enumeration, generated-response bytes and early
+session totals remain unverified.
+
+Protected production branch/endpoint/database and Render service were not
+mutated. No operation mutation (DELETE/POST/PATCH/PUT), credential/key/grant,
+research/source/model, report/file disposition, schema, migration, dependency, workflow, Environment,
+system-setting or deployment change occurred. Schema `r4it0016`, runtime material
+`692f80fa4044b3d61ced11cc83c6fc20daa2a90f` and runtime tree
+`8d9bd2980fb567229ddb0fd446e2587236321d5b` remain archived product authority,
+not a freshly accepted deployment.
+
+Review is proportional to three Markdown files: literal exact edits, immediate
+read-back/full scoped diffs, links, encoding and secret/privacy review.
+AGENTS and relevant README/architecture/sample/positioning/demo text were reviewed
+without changes because workflow/schema/provider behavior is unchanged. No local
+Python/Node/PG setup or product suite ran; skipped CI product steps are not new
+passes. Initial sandbox Git metadata/owner-identity failures were excluded;
+supported owner-context native Git succeeded without safe.directory, proxy or
+persistent configuration changes.
+
+The sole next product recommendation is a separately approved bounded R5 public
+identity and necessary-mail outcome. It is not implemented or authorized here.
+This evidence-access gap is not a universal prerequisite for other product work,
+and repeating the same operation-check slice is not the default next step.
+All broader R4/R5–R8, G17AH/DA and child boundaries above remain unchanged.
 
 Delivery was authorized, but no executable tag or Release contract was part of this slice.

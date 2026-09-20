@@ -2,7 +2,41 @@
 
 Last updated: 2026-09-20
 
-## Phase 6G — R4: Bounded custody disposition — object absence verified, operation completion limited
+## Phase 6G — R4: Bounded Neon operation verification — unable to verify, record closed
+
+The [later custody observation](docs/phase_6g_r4_custody_disposition.md#later-r4-bounded-read-only-operation-verification-and-custody-record-closure)
+records the authorized finite read-only check. At 2026-09-20T21:22:33.018Z,
+all four exact delete_timeline operations remain UNABLE TO VERIFY: current
+tools exposed no Neon operation API, and the inspected exact-project Console
+overview/navigation offered no operation detail. No credential extraction or
+API-navigation workaround was used. Detail GETs 0, list-operation pages 0,
+new DELETEs 0; the task tab closed. No fresh 401/403/404 or operation status
+was obtained. Original HTTP 200/running and later object absence remain history,
+not evidence of current running or finished. Platform retry counts are unknown.
+
+Fresh native/direct/GitHub baseline was 9a05f384bbf394de38723bc68546e40fd0c2d95e;
+its expected tree/sole parent/title matched. Both worktrees were clean, 0/0,
+without active Git operations or external MOVED MAIN before the scoped edit.
+Only the existing custody record, this handoff and history change.
+Docs material delivery is pending; normal push docs CI owns docs acceptance.
+Local runtime/PG/Auth0/frontend/extension suites are intentionally NOT RUN.
+
+Fresh start 21:19:38Z and access-end 21:22:33.018Z preceded the original Sep22
+branch deadlines. Reviews/necessary receipts still expire Sep25T16:00Z and ITAD
+parent/child/necessary receipts Sep27T16:00Z; disposition is the author's manual
+duty. Existing baseline.json/final-files.json were not read or changed and have
+no newly assigned deadline. C/D decisions and archived active4/5 remain; reports,
+production, Render, keys/grants, schema r4it0016 and runtime692f80f were not changed.
+Old recovery points are unavailable as current copies; backup/PITR duties stay
+open. Child PARTIAL and all earlier independent passes/unknowns remain intact.
+
+The bounded check ends under condition C. Missing access evidence does not make
+another identical check a universal prerequisite. The sole next product candidate
+is a separately approved bounded R5 public-identity/necessary-mail outcome;
+nothing starts automatically. Broader R4/R5–R8, seven mainlines/A–I,
+sole G17AH34-row/DA and existing v0.9 tag/Release boundaries remain unchanged.
+
+## Historical Phase 6G — R4: Bounded custody disposition — object absence verified, operation completion limited
 
 [Custody record](docs/phase_6g_r4_custody_disposition.md) owns the exact inventory,
 user decisions, original deadlines and separate execution/evidence statuses.
