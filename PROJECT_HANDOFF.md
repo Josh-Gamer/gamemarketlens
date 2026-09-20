@@ -18,10 +18,17 @@ The author explicitly approved repair and retry until success while the exact
 Hollow Knight/US/61+35/filter scope, one new root and USD1.07 total budget remain.
 The correction adds only finite quote-count/omission receipts before unavailable;
 source requests, price filters, schema/model/publication/UI are unchanged.
-Local format/lint, focused typing and98 regressions passed; full acceptance belongs
-to the forthcoming exact material CI. No live success is claimed yet. Initial main
-cafd72950fca84cb6304839f4371a53f600b18a9 remains the verified pre-delivery baseline.
-No external MOVED MAIN. Correction delivery/deployment and authorized retry pending.
+Local format/lint, focused typing and98 regressions passed. Material ec89c17
+(tree7f8ffe1587c72cb2e12e3358d5b90f7e49b80541, parentcafd729) was delivered by
+direct fast-forward/main-only push; native/direct/GitHub matched, clean0/0,
+no external MOVED MAIN. [CI35483259207](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35483259207)
+/job106004780384 passed:7958 backend tests,2 skipped; both441-file typing targets,
+seven CLI paths and required gates. Ten frontend/extension steps skipped, not passed.
+Auto-deploy dep-dank34ijnfac738v8ol0 serves exactec89c17; boot
+a03b9cb341c24e089b772368404a6b67 at02:16:42.026334Z is closed/null/null, SDK2.54.0,
+startup complete/live. No new source/model work. Fresh masked audit/operator input
+is needed after the one-shot helper exited; retry has not run and no live success
+is claimed. Final key removal and temporary-resource cleanup await continuation.
 
 New-root/receipt custody ends2026-09-27T16:00:00Z; existing deadlines are unchanged,
 future at this checkpoint, with disposition unverified. No second deletion, child,

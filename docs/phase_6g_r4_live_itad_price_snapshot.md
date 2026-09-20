@@ -150,7 +150,40 @@ without starting a listener or making a DB connection in those tests.
 Full backend/strict Linux+win32 typing/canonical CLI/applicable frontend are owned
 by the actual material CI, not rerun locally or substituted with an older pass.
 No new PG migration, native picker/200% or original download gate is claimed.
-Delivery/deployment/retry acceptance remain pending at this material checkpoint.
+The initial material checkpoint preceded deployment/retry acceptance.
+
+### Correction delivery and closed deployment — 02:18 UTC
+
+Material **ec89c178795d5da1059312a29e32f3ea43fcfb4e**, tree
+7f8ffe1587c72cb2e12e3358d5b90f7e49b80541, sole parent the initial cafd729 baseline,
+`fix: retain finite ITAD quote exclusion diagnostics`, was committed on the local
+slice branch, fast-forwarded and pushed main-only. Fresh native FETCH_HEAD/main/
+origin/direct and GitHub SHA/tree/parent/title matched, clean0/0; no external drift.
+
+[Exact material CI35483259207](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35483259207),
+job106004780384, succeeded. Business classification selected backend only:
+format/lint; Linux and win32 strict typing,441 source files each; **7958 passed,
+2 skipped**,190.29s; canonical seven CLI paths/eight fixture output files, zero
+provider calls/outbound guard active; required-step verification all passed.
+Ten frontend/extension steps were **skipped**, not new passes. No manual rerun or
+dispatch. One connector status lookup transiently failed; later read-back succeeded.
+
+Render automatically built and deployed the exact material in
+**dep-dank34ijnfac738v8ol0** (Auto-Deploy,02:14:42Z, duration2m09s).
+Source link resolves to ec89c17. New boot **a03b9cb341c24e089b772368404a6b67**,
+startup **02:16:42.026334Z**, is **closed/null/null**, SDK2.54.0; Application startup
+complete and service live02:16:52Z. The hosted protected frontend build succeeded;
+CI's frontend checks remain skipped. No profile opening, model enable or additional
+business request accompanied this deployment. Original selected identity remains
+in the product page; no repeat search or state injection.
+
+The replacement local helper is ready with original fixed caps, finite attempts2–8,
+no outstanding/unknown operations, max_active1 and sufficient remaining reserve
+required before each enable; every attempt owns one bounded45min profile window
+and close. The old helper's credentials were released on exit, so fresh masked
+input is necessary. As of02:16:17Z the new helper reported input_received=false;
+preflight/retry has not run. Last DB evidence is the01:44:38Z closed audit, not a
+new read. Final key removal/cleanup and actual live result await continuation.
 
 ## Custody and scope retained
 

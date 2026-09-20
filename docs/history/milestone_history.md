@@ -41,9 +41,13 @@ remain. Both cost gates and Render research closed, held/active/unknown zero.
 The author subsequently approved repair/retry, with the original total USD1.07,
 exact subject/filter and one-root limits. A finite privacy-safe projection receipt
 now covers empty/partial/complete outcomes and actual BFF wiring:98 focused tests,
-format/lint and focused typing passed. Complete material CI, deployment and retry
-remain pending; no retrospective success or full local suite pass is asserted.
-Initial main cafd729 was freshly reconciled without external MOVED MAIN. New
+format/lint and focused typing passed. Material ec89c17 was direct-FF/main-only
+pushed with matching fresh native/direct/GitHub authority, no external MOVED MAIN.
+CI35483259207/job106004780384 succeeded:7958 backend passed,2 skipped, both441-file
+strict typing targets and7 offline CLI paths; frontend/extension skipped.
+Auto-deploy dep-dank34ijnfac738v8ol0, boot a03b9cb341c24e089b772368404a6b67 at
+02:16:42.026334Z, serves ec89c17 closed/null/null. Retry awaits fresh masked input
+after the one-shot helper exited; no retrospective live success is asserted. New
 custody deadlineSep27T16:00Z and all earlier independent deadlines remain unchanged.
 
 ## Phase 6G — R4: ITAD Production Constraint Migration — prior verified production acceptance
