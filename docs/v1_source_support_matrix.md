@@ -11,7 +11,17 @@ personal-use No-go is withdrawn. Technical/account gaps are separate.
 
 [ITAD implementation record](phase_6g_r4_itad_price_snapshot.md) owns precise
 limits and evidence. It adds no filesystem/CLI path, live entitlement or source
-fusion. The following seven rows preserve their previous bounded acceptance.
+fusion. [Explicit saved-parent admission](phase_6g_r4_saved_parent_child_admission.md)
+now has focused offline/component and five-gate synthetic PostgreSQL acceptance:
+a saved ITAD root survives graph closure, is denied without a grant, and produces
+one exact-scope generation1 child in a new window only under a new author-selected
+ID/scope/original-hash grant. Complete/partial price coverage, immutable parent,
+capacity/owner/session/identity denials and existing fee settlement are covered.
+No old receipt or intent is reconstructed. One consumed attempt is process-local;
+a boot change requires a new author decision, not automatic continuation.
+Actual hosted child acceptance is still NOT RUN; report-3a20a9528f03 is only the
+next separately approved candidate. Material CI/delivery belongs to handoff.
+The following seven rows preserve their previous bounded acceptance.
 
 Reviewed 2026-09-18 UTC against the R4 metadata, Store and
 [bilingual Reviews enablement](phase_6g_r4_bilingual_reviews_enablement.md)

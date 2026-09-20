@@ -2,6 +2,33 @@
 
 Last updated: 2026-09-20
 
+## Phase 6G — R4: Explicit saved-parent reauthorization — bounded synthetic acceptance
+
+[Implementation and evidence](docs/phase_6g_r4_saved_parent_child_admission.md):
+an optional four-field saved_parent in the existing finite ITAD server profile
+admits one exact prior-window initial root through fresh owner/session/intent
+checks. A resource-graph lock consumes one attempt across intents/sessions;
+no old receipt is reconstructed and no durable cross-boot grant is claimed.
+Strict ITAD child family, original bytes/scope, paid settlement and five shared
+slots are preserved. Default/no-grant behavior and 27/zero BFF inventory remain.
+
+Local Ruff/format and focused 11-file mypy passed; 444 backend cases passed.
+Five real task-PG18.6 gates passed with synthetic providers and r4it0016.
+Initial UI selection had80 passes/one timeout; query cost was reduced without
+changing timeout/worker/assertion policy, and all8 affected ITAD cases passed.
+Frontend typecheck passed. Fixture, cancellation and PG first failures are
+preserved in the record. All three task containers were stopped/auto-removed;
+synthetic test/log artifacts remain locally. Full suites/build belong to material
+CI, not another full local run. Material commit, delivery and actual CI are pending.
+
+No real reports, keys, provider calls, production PG, configuration or manual
+deployment/restart/wakeup were touched. Archived personal runtime1b5bdb2 and its
+five active reports, closed cost/key-removal observations and custody deadlines
+remain historical evidence, not new live checks. Real child acceptance is NOT RUN.
+The sole next candidate is a separately approved same-scope child of
+report-3a20a9528f03 after this slice's review, with fresh exact grant/window/budget,
+one legal free slot/data disposition and key/custody/closure instructions.
+
 ## Phase 6G — R4: Personal ITAD live acceptance and unified report entry — accepted
 
 The fourth authorized Hollow Knight attempt succeeded on runtime1b5bdb2

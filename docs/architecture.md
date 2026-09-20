@@ -17,6 +17,16 @@ owner-locked publisher, descriptors, history and owner export. React's actual
 workflow and Report/Evidence/history renderers consume strict new DTOs.
 No filesystem fallback, model ITAD input, source fusion or background monitor.
 
+[R4 explicit saved-parent admission](phase_6g_r4_saved_parent_child_admission.md)
+optionally binds one active initial ITAD root by ID, private regeneration scope
+and original artifact hashes in the existing finite server profile. Fresh owner,
+session, descriptor, identity, time and capacity checks admit a prior-window root
+without reconstructing any receipt. A resource-graph lock consumes one attempt
+across intents/sessions before direct dispatch. It adds no durable ledger; a boot
+change requires a new author decision. Absent configuration preserves the original
+current-window/session receipt gate. Strict ITAD children cannot use optional-source
+fallback, and the existing cost/publication/settlement owners remain unchanged.
+
 New r4it0016 only extends two exact report CHECKs. New code with old r4ad0015
 and ITAD closed preserves auth/old history; no key/client/migration is required.
 Exact catalog profiles and new readers retain the original grants/RLS.

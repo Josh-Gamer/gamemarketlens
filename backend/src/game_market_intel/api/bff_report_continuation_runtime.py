@@ -5,7 +5,8 @@ from __future__ import annotations
 import copy
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, datetime
+from functools import partial
 from threading import Lock
 from typing import cast
 from uuid import UUID
@@ -21,6 +22,7 @@ from game_market_intel.api.bff_direct_research_runtime import (
     BffDirectResearchRuntime,
     PreparedDirectReport,
 )
+from game_market_intel.api.bff_http_common import await_worker
 from game_market_intel.api.bff_report_history_models import report_summary
 from game_market_intel.api.igdb_steam_player_feedback_report import (
     player_feedback_current_response_warnings,
@@ -40,6 +42,7 @@ from game_market_intel.research_reports.regeneration_descriptors import (
     AUTOMATIC_REPORT_REGENERATION_DESCRIPTOR_ADAPTER,
     AutomaticReportRegenerationDescriptor,
     IgdbGameProfileRegenerationDescriptor,
+    IgdbItadPriceSnapshotDescriptor,
     regeneration_scope_sha256,
 )
 from game_market_intel.research_reports.report_history_validation import (
@@ -101,6 +104,8 @@ class BffReportContinuationRuntime:
     direct: BffDirectResearchRuntime
     registry: OwnedReportContinuationRegistry
     _utc_clock: Callable[[], datetime]
+    _saved_parent_lock: Lock
+    _saved_parent_consumed: bool
     _closed: bool
 
     def __init__(self) -> None:
@@ -180,7 +185,29 @@ class BffReportContinuationRuntime:
                     or summary.generation_number != 0
                     or config.starts_at is None
                     or config.ends_at is None
-                    or not config.starts_at <= summary.generated_at < config.ends_at
+                ):
+                    raise ContinuationUnavailable()
+                saved = config.saved_parent
+                if saved is not None and saved.report_id == parent_id:
+                    now = self._utc_clock()
+                    if (
+                        config.mode != "itad_price_selected"
+                        or type(descriptor) is not IgdbItadPriceSnapshotDescriptor
+                        or descriptor.binding.igdb_id != config.igdb_id
+                        or descriptor.binding.steam_app_id != config.steam_app_id
+                        or descriptor.binding.selection_revision != config.itad_revision
+                        or context.lineage_version != 2
+                        or context.refinement_kind != "initial"
+                        or context.scope_sha256 != saved.scope_sha256
+                        or context.json_sha256 != saved.json_sha256
+                        or context.markdown_sha256 != saved.markdown_sha256
+                        or type(now) is not datetime
+                        or now.tzinfo is not UTC
+                        or not summary.generated_at <= summary.saved_at <= now
+                    ):
+                        raise ContinuationUnavailable()
+                elif (
+                    not config.starts_at <= summary.generated_at < config.ends_at
                     or not config.starts_at <= summary.saved_at < config.ends_at
                 ):
                     raise ContinuationUnavailable()
@@ -215,6 +242,33 @@ class BffReportContinuationRuntime:
             raise ContinuationUnavailable()
         return summary
 
+    def _uses_saved_parent(self, binding: RegenerationIntentBinding) -> bool:
+        gate = self.direct.controlled_research
+        saved = None if gate is None else gate.config.saved_parent
+        return (
+            gate is not None
+            and gate.config.mode == "itad_price_selected"
+            and saved is not None
+            and saved.report_id == binding.parent_report_id
+        )
+
+    def check_parent_access(
+        self, owner: UUID, session: UUID, binding: RegenerationIntentBinding
+    ) -> None:
+        """Called after validated parent reading; never creates a root receipt."""
+        gate = self.direct.controlled_research
+        if gate is None:
+            return
+        gate.check_window(owner, paid=True)
+        if self._uses_saved_parent(binding):
+            with self._saved_parent_lock:
+                if self._saved_parent_consumed:
+                    raise ContinuationUnavailable()
+        else:
+            gate.check_parent(
+                owner, session, binding.parent_report_id, binding.scope_sha256
+            )
+
     async def generate_direct(
         self, flow: OwnedContinuationFlow
     ) -> PreparedDirectReport:
@@ -231,17 +285,24 @@ class BffReportContinuationRuntime:
         if gate is not None:
             if flow.owner is None or flow.session is None:
                 raise ContinuationUnavailable()
-            gate.check_parent(
-                flow.owner,
-                flow.session,
-                binding.parent_report_id,
-                binding.scope_sha256,
-            )
+            self.registry.require_claimed(flow)
+            self.check_parent_access(flow.owner, flow.session, binding)
+            if self._uses_saved_parent(binding):
+                # Fresh, owner-scoped validation closes its read transaction first.
+                await await_worker(partial(self.check_parent, flow.owner, binding))
+                await await_worker(
+                    partial(self.direct.history.reports.require_capacity, flow.owner)
+                )
+                # One execution attempt for this resource graph, across all intents
+                # and sessions. No IO under this lock and no refund after failure.
+                with self._saved_parent_lock:
+                    gate.check_window(flow.owner, paid=True)
+                    self.registry.require_claimed(flow)
+                    if self._saved_parent_consumed:
+                        raise ContinuationUnavailable()
+                    object.__setattr__(self, "_saved_parent_consumed", True)
         if isinstance(request, SteamBrowserResearchComposite):
             raise ContinuationUnavailable()
-        from game_market_intel.research_reports.regeneration_descriptors import (
-            IgdbItadPriceSnapshotDescriptor,
-        )
 
         descriptor = binding.regeneration_descriptor
         prepared = await self.direct.generate(
@@ -420,6 +481,8 @@ def build_report_continuation_runtime(
     object.__setattr__(runtime, "direct", direct)
     object.__setattr__(runtime, "registry", registry)
     object.__setattr__(runtime, "_utc_clock", utc_clock)
+    object.__setattr__(runtime, "_saved_parent_lock", Lock())
+    object.__setattr__(runtime, "_saved_parent_consumed", False)
     object.__setattr__(runtime, "_closed", False)
     object.__setattr__(direct, "continuations", registry)
     runtime.require_available()

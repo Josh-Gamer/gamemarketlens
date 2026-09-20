@@ -15,6 +15,9 @@ from game_market_intel.research_reports.cost_policy import (
     ResearchCostPolicy,
     ResearchCostUnavailable,
 )
+from game_market_intel.research_reports.itad_configuration import (
+    ItadSavedParentConfiguration,
+)
 
 R3_POLICY_VERSION = "r3-hades-igdb-luna-2026-09-15-v1"
 R3_LIMIT = 5_000_000_000
@@ -67,6 +70,7 @@ class ControlledResearchConfiguration:
     steam_app_id: int | None = None
     steam_title: str | None = None
     itad_revision: int | None = None
+    saved_parent: ItadSavedParentConfiguration | None = None
 
     def __post_init__(self) -> None:
         if type(self.mode) is not str or self.mode not in {
@@ -89,7 +93,7 @@ class ControlledResearchConfiguration:
 
             validate_itad_configuration(self)
             return
-        if self.itad_revision is not None:
+        if self.itad_revision is not None or self.saved_parent is not None:
             raise ResearchCostUnavailable()
         if self.mode in {"steam_store_selected", "steam_feedback_selected"}:
             from game_market_intel.research_reports.steam_configuration import (

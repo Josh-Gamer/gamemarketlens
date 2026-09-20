@@ -12,6 +12,9 @@ from game_market_intel.research_reports.controlled_research import (
     ControlledResearchConfiguration,
 )
 from game_market_intel.research_reports.cost_policy import LUNA_MODEL
+from game_market_intel.research_reports.itad_configuration import (
+    ItadSavedParentConfiguration,
+)
 
 ITAD_CONFIGURATION_KEY = "GMI_BFF_RESEARCH_ITAD_PRICE_SNAPSHOT"
 ITAD_KEY = "GMI_BFF_ITAD_API_KEY"
@@ -66,8 +69,14 @@ def itad_configuration(source: Mapping[str, str]) -> ControlledResearchConfigura
         raw = source.get(ITAD_CONFIGURATION_KEY)
         if type(raw) is not str or not 1 <= len(raw.encode("utf-8")) <= 4096:
             raise ValueError
+        parsed = _json(raw)
+        optional = (
+            {"saved_parent"}
+            if type(parsed) is dict and "saved_parent" in parsed
+            else set()
+        )
         data = _object(
-            _json(raw),
+            parsed,
             {
                 "owner",
                 "start",
@@ -82,8 +91,21 @@ def itad_configuration(source: Mapping[str, str]) -> ControlledResearchConfigura
                 "platform",
                 "vouchers",
                 "contract",
-            },
+            }
+            | optional,
         )
+        saved_parent = None
+        if optional:
+            parent = _object(
+                data["saved_parent"],
+                {
+                    "report_id",
+                    "scope_sha256",
+                    "json_sha256",
+                    "markdown_sha256",
+                },
+            )
+            saved_parent = ItadSavedParentConfiguration(**parent)
         igdb = _object(data["igdb"], {"id", "title", "revision"})
         for value, digits in (
             (igdb["id"], 16),
@@ -116,6 +138,7 @@ def itad_configuration(source: Mapping[str, str]) -> ControlledResearchConfigura
             itad_revision=int(igdb["revision"]),
             steam_app_id=int(data["steam_app_id"]),
             families=("igdb_itad_price_snapshot",),
+            saved_parent=saved_parent,
         )
     except Exception:
         raise _invalid(ITAD_CONFIGURATION_KEY) from None

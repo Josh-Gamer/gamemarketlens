@@ -29,6 +29,21 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this ledger only for historical milestones and original planning context.
 
+## Phase 6G — R4: Explicit saved-parent reauthorization and bounded acceptance
+
+2026-09-20 UTC: approved implementation adds one exact saved ITAD root grant to
+the finite server profile. Normal owner/session intent/run flow validates original
+artifacts, private scope, lineage and current selection/window; one attempt is
+consumed per resource graph. Prior receipts are not reconstructed; another boot
+requires a new author decision. No route/schema/ledger/provider/UI behavior change.
+[Evidence and retained failures](../phase_6g_r4_saved_parent_child_admission.md):
+444 focused backend cases, 11-file mypy, changed-file Ruff/format, five task-PG18.6
+gates and frontend typecheck passed. The initial component selection's sole timeout
+was corrected by narrowing a query; eight affected cases then passed. Full local
+suites were not duplicated; actual material CI and Git delivery are pending.
+No real child/provider/configuration/production SQL/custody operation was performed.
+The archived five reports and original deadlines remain unchanged.
+
 ## Phase 6G — R4: Personal ITAD live acceptance and unified entry closure
 
 2026-09-20 UTC: fourth authorized attempt PASSED for one Hollow Knight root,

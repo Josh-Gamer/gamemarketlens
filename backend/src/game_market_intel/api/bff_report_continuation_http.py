@@ -174,16 +174,15 @@ async def _execute_owned(
             created_binding, _ = await common.await_worker(
                 partial(runtime.read_parent, owner, parent_id)
             )
-            if gate is not None:
-                gate.check_parent(
-                    owner, session, parent_id, created_binding.scope_sha256
-                )
-            completed = await completion_authorization(direct, value.metadata, context)
-            if isinstance(completed, Response):
-                return completed
+            runtime.check_parent_access(owner, session, created_binding)
             await common.await_worker(
                 partial(direct.history.reports.require_capacity, owner)
             )
+            completed = await completion_authorization(direct, value.metadata, context)
+            if isinstance(completed, Response):
+                return completed
+            # Capacity/auth reads may have crossed the controlled window boundary.
+            runtime.check_parent_access(owner, session, created_binding)
             intent = registry.create_intent(owner, session, created_binding)
             return control_response(regeneration_intent_data(intent))
         if isinstance(selected, SteamBrowserHandoffBeginRequest):

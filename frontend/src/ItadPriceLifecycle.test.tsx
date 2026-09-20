@@ -98,7 +98,8 @@ describe("ITAD protected lifecycle through existing workflow", () => {
     render(<AccountSessionBoundary account={account(fetcher)}><RecentReportsWorkspace /></AccountSessionBoundary>);
     const openSaved = await screen.findByRole("button", { name: "Open saved report: Synthetic Quest" });
     await act(async () => { fireEvent.click(openSaved); });
-    expect(await screen.findByRole("heading", { name: /ITAD price snapshot — complete coverage/ })).toBeVisible();
+    const savedPane = within(screen.getByLabelText("Saved report detail", { selector: "section" }));
+    expect(await savedPane.findByRole("heading", { name: /ITAD price snapshot — complete coverage/ })).toBeVisible();
     expect(paths.some((p) => p.includes("research-reports"))).toBe(false);
     const regenerate = screen.getByRole("button", { name: "Regenerate same scope" });
     expect(regenerate).toBeEnabled();

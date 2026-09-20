@@ -20,6 +20,11 @@ freshness warning; actual expiry and integrity checks still apply. The IGDB
 narrative and source counts describe its own evidence. Current JSON/Markdown, saved history
 and same-scope child include the appendix. Reopen preserves the original dated
 observation; regenerate requires fresh binding and consumes another shared slot.
+An older-window saved root additionally needs the author's exact
+[saved-parent authorization](phase_6g_r4_saved_parent_child_admission.md).
+The ordinary Regenerate same scope action creates a fresh intent and a distinct
+generation1 child; it does not accept free-text editing. Synthetic acceptance of
+this later-window path is separate from future real child acceptance.
 Local mode has no ITAD action or filesystem fallback. See
 [implementation/acceptance limits](phase_6g_r4_itad_price_snapshot.md).
 

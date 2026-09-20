@@ -175,6 +175,10 @@ class OwnedAutomaticReportHistoryService:
             report_family=detail.report.report_family,
             regeneration_descriptor_json=detail.regeneration_descriptor_json,
             scope_sha256=detail.scope_sha256,
+            lineage_version=detail.lineage_version,
+            refinement_kind=detail.refinement_kind,
+            json_sha256=detail.json_sha256,
+            markdown_sha256=detail.markdown_sha256,
         )
 
     def reconcile_publication(

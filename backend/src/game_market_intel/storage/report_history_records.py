@@ -154,6 +154,10 @@ class OwnedAutomaticReportRegenerationContext:
     report_family: AutomaticReportFamily
     regeneration_descriptor_json: bytes
     scope_sha256: str
+    lineage_version: Literal[1, 2] | None = None
+    refinement_kind: RefinementKind | None = None
+    json_sha256: str | None = None
+    markdown_sha256: str | None = None
 
     def __repr__(self) -> str:
         return "OwnedAutomaticReportRegenerationContext()"

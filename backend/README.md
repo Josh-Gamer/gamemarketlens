@@ -50,6 +50,26 @@ single in-flight and two process-local attempts; this is not durable across boot
 A future live run must not auto-resume across restart. Country/shops/base URL/
 bounds are not client options; no BYOK/user OAuth/background refresh.
 
+[R4 saved-parent admission](../docs/phase_6g_r4_saved_parent_child_admission.md)
+adds one optional object to that same strict JSON profile:
+`"saved_parent": {"report_id": "report-0123456789ab", "scope_sha256": "<64 lowercase hex>", "json_sha256": "<64 lowercase hex>", "markdown_sha256": "<64 lowercase hex>"}`.
+These are synthetic placeholders, not runnable hashes or live configuration.
+All four fields are required when the object is present; no extra fields or null.
+The author selects one verified active metadata2/lineage2 initial ITAD root.
+Its actual regeneration scope hash, original artifact hashes, exact selected
+identity and immutable descriptor are rechecked at intent creation and run.
+Owner/current session, finite current window, source/cost and capacity gates
+remain. The root may predate this window; generated <= saved <= current UTC is
+required. Without this object, only the current resource graph's confirmed
+owner/session/window receipt admits the root; restart never reconstructs it.
+The new grant permits one execution attempt per resource graph across intents
+and sessions, consumed under a lock before direct dispatch and never refunded.
+It is not a durable ledger: another boot with the same configuration recreates
+an unused grant. Future real work must stop on boot change and require a new
+author decision/window. Same-scope children keep the strict ITAD family and never
+fall back to the unified entry's optional-source behavior. No free-text refinement,
+new route, client grant input, schema change or production activation is added.
+
 Keep research closed when ITAD is unused. Closed/unconfigured/missing-key or
 old-schema startup creates no ITAD client. New code supports exact old
 `r4ad0015` catalog for auth/old history with ITAD unavailable before work.

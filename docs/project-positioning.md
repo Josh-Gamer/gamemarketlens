@@ -55,7 +55,10 @@ offline/component/PostgreSQL acceptance and verified production migration.
 [Personal live acceptance](phase_6g_r4_live_itad_price_snapshot.md) covers one
 Hollow Knight root with two dated shop quotes, saved originals and cost closure.
 It establishes neither current checkout freshness nor other-game, live-child
-or public-use acceptance.
+or public-use acceptance. The bounded
+[saved-parent implementation](phase_6g_r4_saved_parent_child_admission.md) adds
+synthetic acceptance for a prior-window ITAD root under a new exact author grant;
+it neither reconstructs old receipts nor establishes real child acceptance.
 OpenCritic technical documentation and Gamalytic fields/tier/estimate interpretation
 remain future work. At least one independently accepted new dimension remains
 public v1.0 Minimum; all three are Preferred. R5 public signup/verification/
