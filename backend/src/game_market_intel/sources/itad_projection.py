@@ -203,8 +203,8 @@ def time_omission(
         raise invalid()
     if timestamp > now + timedelta(minutes=5):
         return "future_timestamp"
-    if now - timestamp > timedelta(days=7):
-        return "stale_timestamp"
+    # ITAD does not define timestamp age as quote expiry. Preserve old dates
+    # with an explicit presentation warning; only an actual expiry excludes.
     if expiry is not None and expiry <= now:
         return "expired"
     return None

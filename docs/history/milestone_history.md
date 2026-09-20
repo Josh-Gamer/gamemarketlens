@@ -29,7 +29,19 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this ledger only for historical milestones and original planning context.
 
-## Phase 6G — R4: Personal ITAD Live — first attempt and diagnostics correction
+## Phase 6G — R4.1: ITAD supplier timestamp correction
+
+2026-09-20 UTC. The second bounded live attempt exposed two stale_timestamp
+exclusions after successful ITAD responses, with no model call/report/charge.
+The author approved the age-rule correction and a subsequent single Generate
+entry with partial sources. Age now produces visible dated-quote warnings;
+actual expiry, future dates, scope and integrity checks remain. Ruff, focused
+five-file typing,84 backend regressions and21 frontend regressions passed.
+Material delivery/CI and live success are pending at this pre-commit checkpoint.
+Full suites are NOT RERUN locally — CI-owned. See the
+[live record](../phase_6g_r4_live_itad_price_snapshot.md); historical failures remain.
+
+## Earlier R4 — first attempt and diagnostics correction
 
 2026-09-20 UTC. [Live record](../phase_6g_r4_live_itad_price_snapshot.md) preserves
 the first real Hollow Knight attempt: one normal metadata search, IGDB14593,

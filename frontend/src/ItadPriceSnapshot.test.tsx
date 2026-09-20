@@ -58,7 +58,20 @@ describe("independent protected ITAD family", () => {
     "javascript:alert(1)", "https://example.invalid/%5cevil"])("rejects unsafe link %s", (url) => {
     expect(isPriceUrl(url)).toBe(false);
   });
-  it("renders exact amount and complete/partial disclosures with safe full affiliate links", () => {
+  it.each(["old", "future", "expired"])("preserves dated quotes but rejects %s invalid timing", (timing) => {
+    const data = result(), evidence = data.json_export.price_evidence;
+    for (const offer of [...evidence.source.projection.offers, ...evidence.facts.map((f) => f.observation)]) {
+      offer.timestamp = timing === "future" ? "2099-01-01T00:00:00Z" : "2020-01-01T00:00:00Z";
+      if (timing === "expired") offer.expiry = "2020-02-01T00:00:00Z";
+    }
+    expect(isItadPriceSnapshotRunData(data)).toBe(timing === "old");
+    if (timing === "old") {
+      render(<ItadPriceEvidence evidence={evidence} />);
+      expect(screen.getAllByText(/quote freshness is not independently verified/)).toHaveLength(2);
+      expect(screen.getAllByText("2020-01-01T00:00:00Z")).toHaveLength(2);
+    }
+  });
+  it("renders exact prices and coverage with safe full affiliate links", () => {
     const e = result().json_export.price_evidence;
     const view = render(<ItadPriceEvidence evidence={e} />);
     expect(screen.getByRole("heading", { name: /complete coverage/ })).toBeVisible();

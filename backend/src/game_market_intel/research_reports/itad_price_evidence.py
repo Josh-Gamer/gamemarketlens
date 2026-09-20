@@ -177,8 +177,14 @@ def render_price_evidence(evidence: ItadPriceEvidence) -> str:
         lines.append("| " + " | ".join(literal(v) for v in values) + " |")
     lines.append("")
     for shop in (61, 35):
-        if not any(o.shop.id == shop for o in snapshot.offers):
+        observed = next((o for o in snapshot.offers if o.shop.id == shop), None)
+        if observed is None:
             lines.append(f"- Shop {shop}: no valid observation.")
+        elif (snapshot.retrieved_at - observed.timestamp).total_seconds() > 7 * 86400:
+            lines.append(
+                f"- Shop {shop}: supplier timestamp is more than seven days "
+                "before retrieval; quote freshness is not independently verified."
+            )
     for omission in snapshot.omissions:
         lines.append(f"- Excluded shop {omission.shop_id}: {omission.reason}.")
     return "\n".join(lines) + "\n"

@@ -165,8 +165,8 @@ def test_round_trip_identity_refuses_before_success(mutation: str) -> None:
         ("voucher", "ITAD_ONLY_COUPON", "voucher_condition"),
         ("platforms", [], "windows_unconfirmed"),
         ("timestamp", "2026-09-19T06:06:00Z", "future_timestamp"),
-        ("timestamp", "2026-09-01T00:00:00Z", "stale_timestamp"),
         ("expiry", "2026-09-19T06:00:00Z", "expired"),
+        ("expiry", "2026-09-01T00:00:00Z", "expired"),
     ],
 )
 def test_bad_semantics_excluded_partial_then_zero_unavailable(

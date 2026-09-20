@@ -18,6 +18,8 @@ export function ItadPriceEvidence({ evidence }: { evidence: PriceEvidence }) {
       const o = fact.observation;
       return <article key={fact.fact_id} className={styles.offer}>
         <h4>{o.shop.name} ({o.shop.id})</h4>
+        {Date.parse(snapshot.retrieved_at) - Date.parse(o.timestamp) > 7 * 86400000 &&
+          <p>Supplier timestamp is more than seven days before retrieval; quote freshness is not independently verified.</p>}
         <dl>
           <dt>Price</dt><dd>{o.price.amount} {o.price.currency}</dd>
           <dt>Price amountInt</dt><dd>{o.price.amountInt}</dd>

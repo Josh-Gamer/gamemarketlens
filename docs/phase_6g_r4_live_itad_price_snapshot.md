@@ -7,7 +7,39 @@ three ITAD responses returned. No model call, new report or model charge resulte
 The author subsequently approved **repair and retry until success**. That replaces
 the initial no-fix/no-retry restriction, not the exact game, shops, filters, one
 new root, total USD 1.07 model ceiling, privacy or custody limits. Further live
-acceptance remains pending. The first failed attempt is not relabeled a pass.
+acceptance remains pending. Neither failed attempt is relabeled a pass.
+
+The second attempt used fresh acknowledged input at02:25:02.073011Z, the same
+unchanged caps and existing selection. ITAD-profile dep-dank9i6k1f9s73914oh0,
+boot38c33a67937c4e87b30179b99f6a35d5 at02:29:19.297970Z, covered02:27–03:12Z.
+One Generate produced lookup/info/prices responses at02:30:58.268544Z,
+58.438655Z and58.608899Z (728/1620/1216bytes); projection at58.609347Z recorded
+zero offers and stale_timestamp for both35/61. Seven more source/auth attempts,
+three ITAD calls, zero model calls/new roots. Cumulative source/auth20, ITAD6.
+Operation d80b000e-23ba-4dda-8430-2ba63c554857 closed with released reservations
+and slot. Independent02:31:40.977841Z DB audit: both gates false, A active/B
+ disabled, four reports,23 operations, held/active/unknown/unreleased0,
+spent29045550 and caps1099045550 each; incremental model cost remains zero.
+Render closure dep-dankdkf40ujc73c870a0 (same ec89c17) is live; boot
+264f1c21e07c4f1f8685b27ab264484b at02:37:59.226333Z is closed/null/null.
+
+The author explicitly approved first fixing ITAD and then keeping one Generate
+report entry with partial-source results. The first correction changes the
+project's seven-day rejection into a visible supplier-age warning in both UI
+and canonical Markdown. Exact timestamps/amounts remain unchanged; explicit
+expiry, future timestamp, platform, voucher, identity and structural checks remain.
+The official [deal schema](https://github.com/IsThereAnyDeal/API/blob/master/docs/schemas/obj.deal2.json)
+only specifies timestamp as date-time, separately from expiry. It does not define
+age as expiry or certify when the price was last checked. Treating age as a
+warning is a project policy correction, not a claim about the field's semantics.
+Old valid artifacts keep identical rendering. The historical stale_timestamp
+omission literal remains readable. Existing source requests and model isolation
+are unchanged. Local Ruff,84 backend regressions and21 frontend regressions
+passed, as did focused five-file typing and frontend typecheck. Full backend,
+both typing targets, CLI and
+applicable frontend acceptance belong to the new material CI, not the old run.
+The single-entry/partial-source implementation and next live attempt remain
+pending; this checkpoint does not claim them shipped.
 
 Production was closed before correction: global disabled, A ineligible, A active,
 B disabled, held/active/unknown and unreleased slots zero. Render closed boot

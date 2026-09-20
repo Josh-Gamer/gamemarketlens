@@ -39,8 +39,8 @@ else:
         ("voucher", "ITAD_ONLY_COUPON", "voucher_condition"),
         ("platforms", [], "windows_unconfirmed"),
         ("timestamp", "2026-09-19T06:06:00Z", "future_timestamp"),
-        ("timestamp", "2026-09-01T00:00:00Z", "stale_timestamp"),
         ("expiry", "2026-09-19T06:00:00Z", "expired"),
+        ("expiry", "2026-09-01T00:00:00Z", "expired"),
     ],
 )
 @pytest.mark.parametrize("excluded", [1, 2])

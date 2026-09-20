@@ -2,7 +2,25 @@
 
 Last updated: 2026-09-20
 
-## Phase 6G — R4: Personal ITAD Live — retained failure and authorized correction
+## Phase 6G — R4.1: ITAD supplier timestamp correction — local verification
+
+The second Hollow Knight live attempt proved that both returned quotes were
+excluded solely by the project's seven-day timestamp rule. No model request,
+new report or incremental charge occurred. Both cost gates are closed; Render
+closed boot264f1c21e07c4f1f8685b27ab264484b at02:37:59.226333Z, deployment
+dep-dankdkf40ujc73c870a0, sourceec89c17 is live. Fresh helper input was received;
+no additional credential input is currently needed.
+
+The author explicitly approved fixing ITAD, then a single Generate report entry
+with partial-source results. The age correction preserves dated quotes with
+visible UI/Markdown warnings while retaining expiry/future/identity/schema checks.
+Ruff, focused five-file typing,84 backend and21 frontend regressions passed.
+Material CI/delivery and live success remain pending; the single-entry work is
+next within this approval. The exact game, one-root limit and original total
+USD1.07 budget remain. Key removal and final helper cleanup are still pending.
+See the [live record](docs/phase_6g_r4_live_itad_price_snapshot.md) for receipts.
+
+## Earlier R4 checkpoint — first failure and diagnostics delivery
 
 [Live record](docs/phase_6g_r4_live_itad_price_snapshot.md): the first Hollow Knight
 (IGDB14593/Steam367520, actual revision1) hosted attempt failed with

@@ -85,7 +85,7 @@ function offer(value: unknown, retrieved: string): value is PriceOffer {
       !Array.isArray(value.drm) || value.drm.length > 16 || !value.drm.every(named) ||
       !timestamp(value.timestamp) || !(value.expiry === null || timestamp(value.expiry)) || !isPriceUrl(value.url)) return false;
   const age = Date.parse(retrieved) - Date.parse(value.timestamp);
-  return age >= -300000 && age <= 7 * 86400000 && (value.expiry === null || Date.parse(value.expiry) > Date.parse(retrieved));
+  return age >= -300000 && (value.expiry === null || Date.parse(value.expiry) > Date.parse(retrieved));
 }
 function binding(value: unknown): value is PriceBinding {
   return keys(value, ["igdb_id", "steam_app_id", "itad_id", "selection_revision", "country", "shops", "platform", "vouchers", "contract"]) &&
