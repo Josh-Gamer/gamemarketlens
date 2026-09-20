@@ -96,8 +96,25 @@ listening because of an unresolved existing test-support import; the resolved
 integration support path launched successfully. No live source/model/account/DB
 was used. One CDP tool response was delayed; its completed event capture was not
 rerun. Real Chrome200% was NOT independently verified; no conditional mandatory
-zoom trigger was changed. Protected hosted acceptance, material CI and next live
-attempt are still pending at this pre-commit checkpoint.
+zoom trigger was changed. Material0f7a3ea0ed2215d3d72548ea754222836eb8ad6d,
+tree7b0c63179f0f39e95c245db76e01efd4629b7a11, parent26d43c3, was delivered
+by direct FF/main-only push with matching native/direct/GitHub read-back.
+CI35487620025/job106016782376 FAILED in full446-file typing: the old injected-scope
+fixture omitted the new available operation. Later suites/build were skipped;
+Render retained the accepted closed26d43c3 deployment. The correction adds the
+13 missing request rejection cases and combined-selection ID/revision guards
+for complete/partial frontend replies; runtime and gate policy are unchanged.
+A resumed local focused typing command initially lacked src in MYPYPATH and
+reported import-untyped errors; its failure is excluded, not a pass. The expanded
+fixture also now declares its heterogeneous payload type explicitly. An earlier
+local command's completion could not be recovered; no residual test process was
+found before the bounded corrected invocation. Corrected local Ruff and focused
+mypy passed; all112 HTTP request tests passed. The combined-selection UI guard
+case passed (22 outside the selection); frontend typecheck passed. Full corrected
+material CI, protected hosted acceptance and the next live attempt remain pending.
+The independent03:52:18.192713Z audit retained r4it0016, A active/B disabled,
+both gates closed, four reports,23 operations, held/active/unknown/unreleased0,
+spent29045550 and caps1099045550 each. No new business request or report.
 
 Production was closed before correction: global disabled, A ineligible, A active,
 B disabled, held/active/unknown and unreleased slots zero. Render closed boot

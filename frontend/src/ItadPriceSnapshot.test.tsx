@@ -55,8 +55,24 @@ describe("independent protected ITAD family", () => {
       expect(rejects(result())).toBe(false);
       expect(rejects(partialResult())).toBe(false);
     }
+    const combinedGuard = (igdbId: number, revision: number) => availableReportGuard({
+      kind: "combined",
+      value: { selectedMatchId: "gim-0123456789ab", selectedTitle: "Synthetic Quest",
+        matchClassification: "possible_match", aggregationRevision: "agr-0123456789ab",
+        selectionRevision: revision, requestedLanguage: "en", memberSourceReferences: [
+          { provider: "wikidata", recordId: "pir-0123456789ab", providerRecordId: "Q42",
+            selectedRecordTitle: "Synthetic Quest" },
+          { provider: "igdb", recordId: "pir-abcdef012345", providerRecordId: igdbId,
+            selectedRecordTitle: "Synthetic Quest" }
+        ] }
+    });
+    for (const report of [result(), partialResult()]) {
+      expect(combinedGuard(1942, 1)(report)).toBe(true);
+      expect(combinedGuard(1943, 1)(report)).toBe(false);
+      expect(combinedGuard(1942, 2)(report)).toBe(false);
+    }
     const malformed = partialResult();
-    Object.assign(malformed, { untrusted: true });
+    Object.assign(malformed, { untrusted: true, stale: true });
     expect(guard(malformed)).toBe(false);
   });
   it("accepts exact backend Decimal wire only in protected decoders", () => {

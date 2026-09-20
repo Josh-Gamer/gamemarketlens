@@ -20,7 +20,16 @@ In-app-browser synthetic reflow at320/390/640 CSS pixels, keyboard generation,
 result focus, evidence focus/return, selection clearing, clean console and one
 same-origin200 report request passed. Real Chrome200% was not independently
 verified and is not mandatory for this leaf interaction change. Material CI,
-protected hosted UI acceptance and the next live attempt remain pending.
+protected hosted acceptance and live retry remain pending.
+The delivered material is0f7a3ea (tree7b0c631, parent26d43c3); direct FF/main-only
+native/direct/GitHub read-back matched. Its CI35487620025/job106016782376 FAILED
+on one omitted available-operation fixture in the full446-file typecheck; later
+suites/build were skipped. The correction adds that request's13 injected-scope
+rejections and combined-selection ID/revision guards for complete/partial replies.
+No runtime, assertion, workflow or retry policy changed. A new corrected-material
+CI must pass before deployment. The03:52:18Z independent audit still found both
+cost gates closed, four reports,23 operations, held/active/unknown/unreleased0
+and unchanged spent29045550/caps1099045550. No new source/model work occurred.
 
 R4.1 age correction26d43c3 was already delivered. Exact CI35485183206/
 job106010122374 passed:7962 backend,2 skipped; both442-file typing targets; seven

@@ -41,8 +41,13 @@ Local Ruff, seven-file typing,22 new backend cases and four existing BFF test
 files passed. Seven selected UI regressions and typecheck passed;62 other tests
 in that focused command were not selected. In-app synthetic320/390/640 reflow,
 keyboard/focus, evidence focus return, selection clearing, clean console and
-one same-origin report POST/200 passed. Material CI/deployment and live retry
-are pending; local full suites are NOT RERUN — CI-owned. The
+one same-origin report POST/200 passed. Material0f7a3ea (tree7b0c631,
+parent26d43c3) was delivered direct FF/main-only with matched authority read-back.
+CI35487620025/job106016782376 FAILED on a missing available-operation test fixture
+in full typing; later suites/build were skipped and deployment remained blocked.
+The bounded correction adds13 injected-scope rejection cases and complete/partial
+combined-selection ID/revision guards. Corrected-material CI/deployment and live
+retry remain pending; local full suites are NOT RERUN — CI-owned. The
 [live record](../phase_6g_r4_live_itad_price_snapshot.md) preserves feedback failures.
 
 ## Phase 6G — R4.1: ITAD supplier timestamp correction
