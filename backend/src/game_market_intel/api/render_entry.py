@@ -144,7 +144,12 @@ class RenderFreeIngress:
             ):
                 return True
         return bool(families) and (
-            path in {routes[family] for family in families}
+            (
+                path == "/api/v1/research-reports/available-sources"
+                and self.research_mode
+                in {"igdb_only", "metadata_selected", "itad_price_selected"}
+            )
+            or path in {routes[family] for family in families}
             or path == "/api/v1/research-reports/regeneration-intents/run"
             or re.fullmatch(
                 r"/api/v1/reports/report-[0-9a-f]{12}/regeneration-intents",

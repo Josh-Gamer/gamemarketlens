@@ -21,11 +21,13 @@ The two ordinary destinations are **Research a game** and **Recent reports**.
 The original seven report families retain evidence inspection, current
 Markdown/JSON downloads, reopen, exact stored downloads, confirmed deletion and
 metadata-v2 same-scope regeneration with immutable lineage. Protected accounts
-also have an independent **ITAD price snapshot** action for an exact selected
-IGDB member, under an explicit server-controlled profile. Its Windows/US/Steam-GOG
-price annex preserves exact supplier values and dated coverage alongside the
-IGDB narrative. Code, synthetic components and PostgreSQL acceptance are verified;
-production migration, real ITAD acceptance and public use remain separate.
+use one **Generate report** action, with the server choosing an existing family
+from the permitted scope. The ITAD profile adds a Windows/US/Steam-GOG price annex
+to the exact IGDB narrative. Finite optional ITAD failures retain an IGDB report
+with a saved missing-price limitation. Old supplier timestamps produce visible
+freshness warnings; expiry and integrity checks remain. The protected inventory
+is27 operations. Production migration and bounded live outcomes have separate
+acceptance records; this workflow grants no standing or public research access.
 See the [ITAD record](docs/phase_6g_r4_itad_price_snapshot.md).
 Protected accounts share five active saved
 report slots across all families, with each root or child using one slot; a full
@@ -79,7 +81,8 @@ evidence, then reopen, download, delete or regenerate the exact saved scope.
   separately configured metadata search and IGDB/Wikidata/combined selection,
   Store and [bilingual Reviews](docs/phase_6g_r4_bilingual_reviews_enablement.md)
   direct/browser profiles. Their code/offline/synthetic PG acceptance grants no
-  production opening; real Reviews and Reviews Send remain unaccepted.
+  production opening. The [live Reviews record](docs/phase_6g_r4_live_bilingual_reviews.md)
+  separately records the bounded direct/browser outcomes and their limits.
   Hosted reviewer research remains closed. Cold starts, low concurrency and
   lost temporary intents remain demo limits. See [current status](PROJECT_HANDOFF.md)
   for actual live acceptance; broader report backup/restore and reviewer-data handling remain outstanding.

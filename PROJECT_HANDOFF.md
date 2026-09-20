@@ -52,7 +52,26 @@ rejected; the corrected offline fixture passed. Both fixture servers were stoppe
 Architecture/backend/ITAD docs now distinguish current behavior from historical
 three-button, route-count and timestamp rules. Full corrected CI remains required.
 An offline test-temp cleanup hit an ACL denial before deletion; that directory
-remains. No ACL, credential, private-report or persistent system state was changed.
+remains without an ACL or persistent-settings change.
+Materiald95f6f3 (tree8150283, parentdfcf2b9) was pushed and reconciled.
+CI35490482192/job106024448195 PASSED:7997 backend/2 skipped, both446-file typing
+targets, seven CLI paths, frontend1149/69 files (794.91s), extension107/13,
+protected build/loader and required gates. Auto-deploy dep-danmonajnfac7390nf8g
+boot424033e155da4748b1ea97c864a1d221 at05:19:00.883002Z was closed/null/null.
+The third live attempt used the same Hollow Knight revision1/US/61+35 scope in
+05:21–06:06Z. Single unified POST at05:27:43.459Z returned503: Render ingress
+omitted the new route and rejected before business admission. Zero new operation,
+ITAD/model calls, report or spend; the fresh search made six source/auth calls.
+Cost closed05:29:06Z; independent05:29:14.726297Z audit retained four reports,
+23 operations, original spent/caps and held/active/unknown/unreleased0.
+Closure dep-danmvabtqb8s73cf1c00 boot14131a8bcff3469fab681ba4353a84c2 at
+05:32:16.575291Z is closed/null/null, SDK2.54.0, startup complete.
+R4B.1 corrects only exact hosted unified-route admission for the three existing
+IGDB/metadata/ITAD generation modes. Search-only/closed/Store/Reviews modes and
+method/raw-path/query/root-path restrictions remain denied. Ruff, focused typing
+and183 owning regressions passed, including12 new mode cases. Full backend CI
+owns the new gate; accepted frontend bytes remain unchanged. README's remaining
+old ITAD-action guidance is aligned. No fourth attempt has run yet.
 
 R4.1 age correction26d43c3 was already delivered. Exact CI35485183206/
 job106010122374 passed:7962 backend,2 skipped; both442-file typing targets; seven

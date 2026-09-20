@@ -66,7 +66,19 @@ clean. An initially wrong new-test heading and mismatched fake provenance IDs
 were corrected; those failed attempts remain excluded. Task servers stopped.
 Current architecture/backend/ITAD behavior documentation is aligned within the
 approved slice. An offline test-temp directory remains after ACL denial before
-cleanup; no permission repair was attempted. New full CI/hosted live remain pending.
+cleanup without permission repair. Subsequent acceptance is recorded next.
+Materiald95f6f3, tree8150283/parentdfcf2b9, was delivered and reconciled.
+CI35490482192/job106024448195 passed7997 backend/2 skipped, both446-file typing
+targets, seven CLI paths, frontend1149/69 and extension107/13, build/loader gates.
+Its closed auto-deployment and the third bounded retry are in the live record.
+That retry's sole unified POST was rejected503 by a missing Render ingress rule
+before business admission: no new operation, ITAD/model call, root or charge.
+The same selection's fresh search added six source/auth calls; costs closed and
+a new closed/null/null boot were verified. R4B.1 adds the exact missing ingress
+rule only for existing IGDB/metadata/ITAD modes, preserving every denial boundary.
+Ruff, focused typing and183 regressions passed, including12 new mode cases.
+Corrected backend CI/deployment and a fourth bounded retry remain pending.
+README's remaining independent-ITAD-action wording is aligned with the single CTA.
 
 ## Phase 6G — R4.1: ITAD supplier timestamp correction
 

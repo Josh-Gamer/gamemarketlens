@@ -154,7 +154,54 @@ Architecture/backend/ITAD docs align current behavior while preserving original
 time-scoped acceptance. New full material CI and hosted live remain pending.
 Proportional cleanup of the existing offline test-temp root encountered access
 denial enumerating one pytest child before any deletion; the directory is
-retained. No ACL/ownership repair or private-artifact cleanup was attempted.
+retained without ACL/ownership repair or private-artifact cleanup.
+
+### Phase 6G — R4B.1: Hosted unified-entry admission correction
+
+Materiald95f6f3b1afd9bfee6d79ced1c3d48e8f452f9a5, tree
+8150283a71410109d43b9f76e8c368cd34760956, parentdfcf2b9, was delivered
+direct FF/main-only and reconciled. CI35490482192/job106024448195 PASSED:
+7997 backend/2 skipped (192.60s), both446-file typing targets, seven CLI paths,
+frontend1149/69 files (794.91s), extension107/13, protected build/loader and
+required-step acceptance. Initial push auto-review required full CI first;
+AGENTS772–776 explicitly assigns focused-check → push → corrected-material CI,
+and Render checksPass blocks failed deployment. Rechecking that exact authority
+resolved the same-action approval; no bypass or workflow change occurred.
+Auto-deploy dep-danmonajnfac7390nf8g (1m44s) is exactd95f6f3; boot
+424033e155da4748b1ea97c864a1d221 at05:19:00.883002Z is closed/null/null.
+Independent05:11:28.997802Z audit had already confirmed original closed costs.
+
+Attempt3 used05:21–06:06Z and reused the accepted build. ITAD-profile deployment
+dep-danmrnn40ujc73cfjht0, boot5c7d0f3d690848e9a89bd33046b0edcd at
+05:24:24.710275Z, was live05:24:34Z with the same policy/end/SDK2.54.0.
+Normal page reload retained valid sign-in and4/5 capacity. One fresh Hollow Knight
+search and selection confirmed the unchanged exact match/aggregation/revision1,
+WikidataQ29300592 and IGDB14593; the visible main action count was exactly one.
+Cost enable committed05:27:06Z; independent05:27:15.061679Z read-back confirmed
+original caps/spend, held/active/unknown0, A active/B disabled and four reports.
+The sole POST available-sources at05:27:43.459Z returned503 and the known ingress
+detail Research is disabled for deployment verification. The missing exact route
+in RenderFreeIngress rejected before body/business processing. No new operation,
+ITAD/model call, report or charge. Fresh search alone added six source/auth calls;
+cumulative source/auth26, ITAD6, model0. No automatic generation retry occurred.
+Close committed05:29:06Z; independent05:29:14.726297Z audit found both gates false,
+four reports/23 operations, spent29045550/caps1099045550 each and
+held/active/unknown/unreleased0. Closed deployment dep-danmvabtqb8s73cf1c00 serves
+the same accepted source; boot14131a8bcff3469fab681ba4353a84c2 at
+05:32:16.575291Z is closed/null/null, SDK2.54.0, startup complete.
+This is a third retained live failure, not ITAD supplier or model failure.
+
+The author-approved repair/retry scope covers the bounded missing ingress rule.
+The exact POST is admitted only in igdb_only, metadata_selected and
+itad_price_selected; all original BFF account/selection/window/cost gates still
+execute. Closed/search-only/Store/Reviews mode, wrong method, encoded/raw-path,
+query, prefix and extra-path denials remain. The ASGI regression exercises12
+mode/family cases and eight request variants with zero ingress body consumption.
+Ruff, focused two-file typing and183 owning tests passed. Backend full CI owns
+the corrected gate; frontend source/build contracts are unchanged from accepted
+d95f6f3. No CI or Render settings, source/model profile, schema or permission
+expansion. README's remaining old independent-button text is aligned within the
+approved runtime documentation. A fourth live attempt has not yet run.
 
 Production was closed before correction: global disabled, A ineligible, A active,
 B disabled, held/active/unknown and unreleased slots zero. Render closed boot
