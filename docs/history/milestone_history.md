@@ -52,8 +52,13 @@ was removed; helper/listener and report memory were cleaned. The earlier
 ACL-blocked offline test-temp remains. Custody dates are unchanged.
 The [live record](../phase_6g_r4_live_itad_price_snapshot.md) owns exact prices,
 identity, original hashes, safe receipts, diagnostic limitations and open scope.
-Six documentation paths capture this acceptance, including README and positioning
-alignment; Git/docs-CI status is recorded after delivery. No extra runtime suite, manual deployment, PR, tag or Release.
+Six documentation paths, including README/positioning, were delivered at
+9c67f3621042222da42c5ce0f92c499ec3379e04 (tree6349f6673b65fd08f179de8dbd1675526f02aae1,
+parent1b5bdb2), direct fast-forward/main-only. Native/direct/GitHub matched,0/0,
+clean worktrees and no external MOVED MAIN. CI35493719825/job106032916095 PASSED
+its docs checkout/scope gates; runtime steps were SKIPPED, not new passes.
+This two-file status record preserves that result without a self-SHA claim.
+No extra runtime suite, manual deployment, PR, tag or Release.
 
 ## Historical Phase 6G — R4B: Single report entry and partial ITAD results
 

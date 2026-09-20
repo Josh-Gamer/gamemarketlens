@@ -36,9 +36,15 @@ binding, tokens, hashes, closure, diagnostic response-cache limitations and
 unchanged old/new custody deadlines. No native download or account export,
 public use, child, broad R4 closure, tag or Release acceptance is claimed.
 New root/receipts retain2026-09-27T16:00:00Z; old deadlines stay unchanged.
-Current repository authority was freshly matched native/direct/GitHub at1b5bdb2
-before this six-file documentation update; no external MOVED MAIN. Closing docs Git
-delivery is recorded by the compact status correction after push.
+Evidence material9c67f3621042222da42c5ce0f92c499ec3379e04 (tree
+6349f6673b65fd08f179de8dbd1675526f02aae1, parent1b5bdb2) was committed on
+codex/phase-6g-r4-itad-live-correction, fast-forwarded to main and pushed main-only.
+Native FETCH_HEAD/local main/origin/main/direct remote and GitHub matched,0/0,
+clean worktrees and no external MOVED MAIN. Docs CI35493719825/job106032916095
+PASSED: mode docs, checkout/scope required gates; runtime suites intentionally
+SKIPPED, not newly passed. Six docs paths include the four evidence records plus
+README/positioning alignment. This compact status record changes only handoff
+and milestone history; it does not redeploy or change the accepted1b5bdb2 runtime.
 Only next candidate: bounded R4 child refinement of the accepted report;
 not executed and requiring its own exact scope.
 
