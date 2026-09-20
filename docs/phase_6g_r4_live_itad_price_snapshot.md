@@ -36,10 +36,68 @@ Old valid artifacts keep identical rendering. The historical stale_timestamp
 omission literal remains readable. Existing source requests and model isolation
 are unchanged. Local Ruff,84 backend regressions and21 frontend regressions
 passed, as did focused five-file typing and frontend typecheck. Full backend,
-both typing targets, CLI and
-applicable frontend acceptance belong to the new material CI, not the old run.
-The single-entry/partial-source implementation and next live attempt remain
-pending; this checkpoint does not claim them shipped.
+both typing targets, CLI and applicable frontend acceptance were then completed
+by exact material CI35485183206/job106010122374 on26d43c3b71268d5805ed9c24f5d34d98b0e20981:
+7962 backend passed,2 skipped; Linux/win32 strict typing442 files each; seven CLI
+paths/eight outputs; frontend1147 tests/69 files; extension107 tests/13 files;
+protected build, loader and required-step validation passed. Tree
+f529bdb726e806b54d85f91d08057e181e602c9a, parent e2a610d017dc32db6a4a41158577787865b1b207.
+Direct fast-forward/main-only delivery and native/direct/GitHub read-back matched.
+No external MOVED MAIN. Auto-deploy dep-danl1re8bjmc73alkkug started03:20:13Z,
+duration2m06s, exact26d43c3. Boot ae1b562ca1d64fdd9ea892d00c0fd093 at03:22:14.485176Z
+is closed/null/null, SDK2.54.0; startup complete and live03:22:19Z.
+No additional source/model request accompanied this deployment.
+
+### Phase 6G — R4B: Single report entry and partial ITAD results
+
+The same explicit author approval now owns this bounded runtime correction.
+The protected selected-game screen presents one Generate report action. The new
+authenticated POST /api/v1/research-reports/available-sources dispatches existing
+report families from the exact selected identity and configured source scope.
+It does not expand the approved sources, owner, window, budget or capacity.
+The enabled BFF route inventory increases from26 to27; disabled remains zero.
+
+When ITAD is configured and permitted, the request attempts the existing bounded
+three-request price flow. Empty/expired-only prices, timeout, rate limit and
+upstream availability failure produce the existing IGDB report from its single
+already-acquired profile. Missing optional ITAD configuration also permits that
+IGDB result. One cost reservation and one two-stage model pipeline remain; there
+is no second source fetch, model retry, report retry or extra root. The finite
+limitation persists in canonical JSON and Markdown, history/reopen and the UI
+warning. Exact amounts, dated warnings and all strict ITAD integrity checks stay.
+Identity, malformed response, permission/authentication, cost and capacity
+failures are not treated as optional availability failures. Existing combined
+IGDB/Wikidata partial reporting remains its separate established contract.
+Existing strict endpoints, saved families, schemas and migration are unchanged.
+Advanced explicit Steam binding remains available separately from this main
+selected-game action; it is not automatically added to the report.
+
+Owners: BFF selection/HTTP/runtime/warning contracts; bounded optional-price
+service; React report workflow, result guards, transport/warnings and main
+workspace; their focused tests and exact route inventory assertions. No package,
+lockfile, CI/Environment, model policy, database or new provider changes.
+Ruff format/lint passed, as did focused strict typing across seven files.
+New offline tests:22 passed, including actual protected route, stored original
+bytes/reopen, one cost reservation and no-source/no-model denial checks.
+Four affected existing BFF/configuration test files passed. Seven selected UI
+regressions passed (62 not selected), with full material suites CI-owned.
+Frontend typecheck passed. Initial new-test formatting/typing feedback, one
+too-early focus assertion and an unsupported query option were corrected;
+their failed attempts are not acceptance passes or hidden retries.
+
+The in-app browser used a task-only synthetic local fixture (backend8011) and
+the actual changed frontend. At320/390/640 CSS pixels, page scroll widths were
+305/375/625: no horizontal overflow. Screenshots showed readable wrapped report
+controls; keyboard select/generate, result focus, evidence open/close/focus return,
+tab navigation and Change game clearing passed. Empty-input validation sent no
+search. A captured generation produced exactly one same-origin report POST/200;
+console warning/error list was empty. Two fixture startup attempts failed before
+listening because of an unresolved existing test-support import; the resolved
+integration support path launched successfully. No live source/model/account/DB
+was used. One CDP tool response was delayed; its completed event capture was not
+rerun. Real Chrome200% was NOT independently verified; no conditional mandatory
+zoom trigger was changed. Protected hosted acceptance, material CI and next live
+attempt are still pending at this pre-commit checkpoint.
 
 Production was closed before correction: global disabled, A ineligible, A active,
 B disabled, held/active/unknown and unreleased slots zero. Render closed boot

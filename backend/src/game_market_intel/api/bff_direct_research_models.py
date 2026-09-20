@@ -41,6 +41,7 @@ from game_market_intel.research_reports.steam_user_review_fact_filtering import 
     ALL_REVIEW_FACTS_FILTERED_WARNING,
     PARTIAL_FILTERING_WARNING,
 )
+from game_market_intel.services.available_itad_report import PARTIAL_PRICE_MESSAGES
 from game_market_intel.services.selected_igdb_research_report import (
     SelectedIgdbResearchSource,
 )
@@ -210,6 +211,7 @@ class HistoryCapture(_Closed):
 
 
 type WarningCode = Literal[
+    "partial_price_source",
     "identity_no_matches",
     "identity_partial",
     "identity_provider_failure_count",
@@ -245,6 +247,7 @@ _CAPTURE_MESSAGES = {
     ),
 }
 _SAFE_WARNINGS: dict[str, set[str]] = {
+    "partial_price_source": set(PARTIAL_PRICE_MESSAGES.values()),
     "report_capacity_full": {CAPACITY_CONFLICT_MESSAGE},
     "identity_no_matches": {"No provider-neutral game identity matches are available."},
     "identity_partial": {"The result contains partial provider identity coverage."},

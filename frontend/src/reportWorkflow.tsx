@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { downloadText } from "./downloadText";
+import { availableReportBody, availableReportGuard, type AvailableReportSelection } from "./availableReport";
 import { isItadPriceSnapshotRunData, type ItadPriceSnapshotRunData } from "./itadPriceSnapshot";
 import { useAccountSession } from "./AccountSessionBoundary";
 import type { AccountSession } from "./accountSession";
@@ -271,6 +272,12 @@ export function createReportWorkflow(account: AccountSession | null) {
         isSelectedIgdbAutomaticResearchReportRunData(value, selected, "bff"),
       { igdb_id: selected.sourceGameId, selected_title: selected.title, research_object_revision: selected.selectionRevision }, signal)
       : localGenerated(local.runIgdbGameProfileResearchReport(selected, signal)),
+    runAvailableReport: async (selection: AvailableReportSelection, signal?: AbortSignal): Promise<WorkflowReply<ProfileReport>> => {
+      if (!account) return { data: null, warnings: [], errors: [
+        { category: "service_unavailable", message: "This report action requires a protected session.", field: null }
+      ] };
+      return generate("available", availableReportGuard(selection), availableReportBody(selection), signal);
+    },
     runItadPriceSnapshot: async (selected: SelectedAutomaticReportResearchObject, signal?: AbortSignal): Promise<WorkflowReply<ItadPriceSnapshotRunData>> => {
       if (!account) return { data: null, warnings: [], errors: [
         { category: "itad_unavailable", message: "Price snapshots require a protected session.", field: null }

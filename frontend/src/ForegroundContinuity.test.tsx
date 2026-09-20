@@ -133,8 +133,8 @@ describe("G18F.1 foreground continuity through the real App and BFF transport", 
     fetcher.mockResolvedValueOnce(json({ result, history_capture: {
       status: "saved", report_id: result.run_metadata.report_id, detail_path: "/api/v1/reports/" + result.run_metadata.report_id
     } }));
-    const generate = screen.getByText("Generate profile report", { selector: "button" });
-    expect(generate).toHaveRole("button"); expect(generate).toHaveAccessibleName("Generate profile report"); expect(generate).toBeVisible();
+    const generate = screen.getByText("Generate report", { selector: "button" });
+    expect(generate).toHaveRole("button"); expect(generate).toHaveAccessibleName("Generate report"); expect(generate).toBeVisible();
     await act(async () => { fireEvent.click(generate); });
     const heading = await screen.findByText("Combined IGDB + Wikidata conflict-aware report");
     expect(heading).toHaveRole("heading"); expect(heading).toBeVisible();
@@ -149,7 +149,7 @@ describe("G18F.1 foreground continuity through the real App and BFF transport", 
     expect(screen.getByLabelText("Game name")).toBe(input);
     expect(heading).toBeVisible(); expect(inspector).toBeVisible();
     expect(fetcher).toHaveBeenCalledTimes(4);
-    expect(fetcher.mock.calls.filter(([url]) => String(url).includes("igdb-wikidata-game-profile"))).toHaveLength(1);
+    expect(fetcher.mock.calls.filter(([url]) => String(url).includes("available-sources"))).toHaveLength(1);
   }, 7500);
   it("removes the binding portal while checking and rejects its retained confirmation control", async () => {
     const { account, fresh, fetcher } = await selectedWorkspace(false);

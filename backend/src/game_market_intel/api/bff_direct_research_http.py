@@ -6,7 +6,7 @@ import asyncio
 from collections.abc import Awaitable, Callable
 from contextlib import AbstractAsyncContextManager
 from functools import partial
-from typing import Literal, cast
+from typing import Literal, cast, overload
 
 from fastapi import APIRouter, Request
 from pydantic import ValidationError
@@ -14,7 +14,12 @@ from starlette.requests import ClientDisconnect
 from starlette.responses import Response
 
 from game_market_intel.api import bff_http_common as common
+from game_market_intel.api.bff_available_report import (
+    AvailableReportRequest,
+    available_report_target,
+)
 from game_market_intel.api.bff_direct_research_models import (
+    DirectFamily,
     ResearchEnvelope,
     ResearchWarning,
     encode_envelope,
@@ -95,7 +100,11 @@ type ResearchOperation = Literal[
     "steam",
     "feedback",
     "igdb_itad_price_snapshot",
+    "available",
 ]
+type ResearchRequest = (
+    GameIdentityMatchResolveRequest | DirectRequest | AvailableReportRequest
+)
 type BorrowRuntime = Callable[[], AbstractAsyncContextManager[BffDirectResearchRuntime]]
 DIRECT_RESEARCH_OPERATIONS = (
     ("POST", "/api/v1/game-identities/matches/resolve"),
@@ -105,6 +114,7 @@ DIRECT_RESEARCH_OPERATIONS = (
     ("POST", "/api/v1/research-reports/igdb-steam-store-profile"),
     ("POST", "/api/v1/research-reports/igdb-steam-store-player-feedback"),
     ("POST", "/api/v1/research-reports/igdb-itad-price-snapshot"),
+    ("POST", "/api/v1/research-reports/available-sources"),
 )
 _OPERATIONS: tuple[ResearchOperation, ...] = (
     "search",
@@ -114,10 +124,9 @@ _OPERATIONS: tuple[ResearchOperation, ...] = (
     "steam",
     "feedback",
     "igdb_itad_price_snapshot",
+    "available",
 )
-_REQUEST_TYPES: dict[
-    ResearchOperation, type[GameIdentityMatchResolveRequest | DirectRequest]
-] = {
+_REQUEST_TYPES: dict[ResearchOperation, type[ResearchRequest]] = {
     "search": GameIdentityMatchResolveRequest,
     "igdb": SelectedIgdbResearchReportRequest,
     "wikidata": SelectedWikidataResearchReportRequest,
@@ -125,12 +134,29 @@ _REQUEST_TYPES: dict[
     "steam": SelectedIgdbSteamResearchReportRequest,
     "feedback": SelectedIgdbSteamResearchReportRequest,
     "igdb_itad_price_snapshot": SelectedIgdbResearchReportRequest,
+    "available": AvailableReportRequest,
 }
 
 
+@overload
+def validate_json_body(
+    body: bytes, operation: Literal["available"]
+) -> AvailableReportRequest: ...
+
+
+@overload
+def validate_json_body(
+    body: bytes, operation: Literal["search"] | DirectFamily
+) -> GameIdentityMatchResolveRequest | DirectRequest: ...
+
+
+@overload
 def validate_json_body(
     body: bytes, operation: ResearchOperation
-) -> GameIdentityMatchResolveRequest | DirectRequest:
+) -> ResearchRequest: ...
+
+
+def validate_json_body(body: bytes, operation: ResearchOperation) -> ResearchRequest:
     validate_json_object(body)
     try:
         return _REQUEST_TYPES[operation].model_validate_json(body, strict=True)
@@ -140,7 +166,7 @@ def validate_json_body(
 
 async def read_research_body(
     request: Request, length: int | None, operation: ResearchOperation
-) -> GameIdentityMatchResolveRequest | DirectRequest:
+) -> ResearchRequest:
     return validate_json_body(await read_body(request, length), operation)
 
 
@@ -148,13 +174,20 @@ async def _operation(
     runtime: BffDirectResearchRuntime,
     value: _Input,
     operation: ResearchOperation,
-    request: GameIdentityMatchResolveRequest | DirectRequest,
+    request: ResearchRequest,
 ) -> Response:
     context = await common.await_worker(
         partial(_authorization, runtime, value.metadata)
     )
     if isinstance(context, Response):
         return context
+    using_available = operation == "available"
+    if using_available:
+        assert type(request) is AvailableReportRequest
+        operation, request = available_report_target(
+            request,
+            runtime.controlled_research.config if runtime.controlled_research else None,
+        )
     with runtime.admission.admit("search" if operation == "search" else "generation"):
         try:
             await asyncio.sleep(0)
@@ -176,6 +209,7 @@ async def _operation(
                 body = encode_envelope(envelope, MAX_GAME_IDENTITY_MATCH_RESPONSE_BYTES)
                 prepared = None
             else:
+                assert operation != "available"
                 registry = runtime.continuations
                 handoff = (
                     registry.new_handoff()
@@ -198,6 +232,7 @@ async def _operation(
                         cast(DirectRequest, request),
                         owner=context.user_id,
                         handoff_coordinator=handoff,
+                        available_sources=using_available,
                     )
                 except SteamStoreProductPageError as error:
                     if (

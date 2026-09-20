@@ -209,10 +209,11 @@ class BffDirectResearchRuntime:
         owner: UUID | None = None,
         handoff_coordinator: SteamBrowserHandoffCoordinator | None = None,
         expected_itad_binding: ItadBinding | None = None,
+        available_sources: bool = False,
     ) -> PreparedDirectReport:
         if family == "igdb_itad_price_snapshot" and (
-            self._itad is None
-            or self._itad_igdb is None
+            (not available_sources and (self._itad is None or self._itad_igdb is None))
+            or (available_sources and expected_itad_binding is not None)
             or self.controlled_research is None
             or self.controlled_research.config.mode != "itad_price_selected"
         ):
@@ -241,6 +242,7 @@ class BffDirectResearchRuntime:
                 request,
                 handoff_coordinator=handoff_coordinator,
                 expected_itad_binding=expected_itad_binding,
+                available_sources=available_sources,
             )
 
     async def _generate(
@@ -250,6 +252,7 @@ class BffDirectResearchRuntime:
         *,
         handoff_coordinator: SteamBrowserHandoffCoordinator | None = None,
         expected_itad_binding: ItadBinding | None = None,
+        available_sources: bool = False,
     ) -> PreparedDirectReport:
         self.require_available()
         if self.controlled_research is not None:
@@ -269,26 +272,66 @@ class BffDirectResearchRuntime:
             and type(request) is SelectedIgdbResearchReportRequest
         ):
             from game_market_intel.api.igdb_itad_price_report import itad_run_data
+            from game_market_intel.services.available_itad_report import (
+                PARTIAL_PRICE_MESSAGES,
+                run_available_itad,
+                with_price_limitation,
+            )
             from game_market_intel.services.selected_igdb_itad_report import (
                 SelectedIgdbItadReportService,
+                SelectedIgdbItadResult,
+            )
+            from game_market_intel.services.selected_igdb_research_report import (
+                SelectedIgdbResearchReportResult,
             )
 
             if (
-                self._itad is None
-                or self._itad_igdb is None
-                or self.controlled_research is None
+                self.controlled_research is None
                 or self.controlled_research.config.steam_app_id is None
             ):
                 raise ResearchCostUnavailable()
-            itad_result = await SelectedIgdbItadReportService(
-                self._itad_igdb,
-                self._itad,
-                settings,
-                steam_app_id=self.controlled_research.config.steam_app_id,
-                openai_client=self._client,
-                executor=self._executor,
-            ).run(request, expected_binding=expected_itad_binding)
-            data, descriptor = itad_run_data(request, itad_result)
+            price_message = None
+            available_result: SelectedIgdbItadResult | SelectedIgdbResearchReportResult
+            if self._itad is None or self._itad_igdb is None:
+                if not available_sources:
+                    raise ResearchCostUnavailable()
+                price_message = PARTIAL_PRICE_MESSAGES["itad_not_configured"]
+                available_result = with_price_limitation(
+                    await SelectedIgdbResearchReportService(
+                        self._igdb,
+                        settings,
+                        openai_client=self._client,
+                        executor=self._executor,
+                    ).run(request),
+                    price_message,
+                )
+            else:
+                itad_service = SelectedIgdbItadReportService(
+                    self._itad_igdb,
+                    self._itad,
+                    settings,
+                    steam_app_id=self.controlled_research.config.steam_app_id,
+                    openai_client=self._client,
+                    executor=self._executor,
+                )
+                if available_sources:
+                    available_result, price_message = await run_available_itad(
+                        itad_service, request
+                    )
+                else:
+                    available_result = await itad_service.run(
+                        request, expected_binding=expected_itad_binding
+                    )
+            if isinstance(available_result, SelectedIgdbItadResult):
+                data, descriptor = itad_run_data(request, available_result)
+            else:
+                data = selected_igdb_research_report_run_data(request, available_result)
+                descriptor = build_igdb_game_profile_descriptor(request)
+                family = "igdb"
+                assert price_message is not None
+                warnings = (
+                    ResearchWarning(code="partial_price_source", message=price_message),
+                )
         elif family == "igdb" and type(request) is SelectedIgdbResearchReportRequest:
             igdb = SelectedIgdbResearchReportService(
                 self._igdb,

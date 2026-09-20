@@ -150,6 +150,10 @@ const CAPTURE_MESSAGES: Readonly<Record<string, string>> = {
   conflict: "The report was generated successfully, but saving encountered a conflict."
 };
 const WARNING_MESSAGES = new Map<string, Set<string>>([
+  ["partial_price_source", new Set([
+    "is not configured for this session", "returned no usable price observations",
+    "timed out", "rate-limited this request", "could not complete this request"
+  ].map((reason) => `Partial report: ITAD ${reason}. IGDB profile evidence is included; prices are unavailable.`))],
   ["report_capacity_full", new Set(["The report was generated, but was not saved because saved report capacity is full. Completed research usage still applies. Delete a saved report before creating another report."])],
   ["identity_no_matches", new Set(["No provider-neutral game identity matches are available."])],
   ["identity_partial", new Set(["The result contains partial provider identity coverage."])],

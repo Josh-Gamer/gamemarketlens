@@ -64,7 +64,7 @@ def test_exact_existing_operations_and_disabled_factory() -> None:
         + DIRECT_RESEARCH_OPERATIONS
         + CONTINUATION_OPERATIONS
     )
-    assert len(expected) == 26
+    assert len(expected) == 27
     assert operations(create_protected_app(synthetic_configuration())) == expected
     session_config = BffSessionHttpConfig("auth0", config.http.expected_origin)
     assert len(operations(create_session_bff_app(session_config))) == 6
@@ -76,7 +76,7 @@ def test_exact_existing_operations_and_disabled_factory() -> None:
                 create_report_bff_app(config.http, research_runtime_factory=unused)
             )
         )
-        == 20
+        == 21
     )
     assert (
         len(
@@ -88,7 +88,7 @@ def test_exact_existing_operations_and_disabled_factory() -> None:
                 )
             )
         )
-        == 26
+        == 27
     )
     for factory in (
         create_session_bff_app,

@@ -2,23 +2,35 @@
 
 Last updated: 2026-09-20
 
-## Phase 6G — R4.1: ITAD supplier timestamp correction — local verification
+## Phase 6G — R4B: Single report entry and partial ITAD results — local verification
 
-The second Hollow Knight live attempt proved that both returned quotes were
-excluded solely by the project's seven-day timestamp rule. No model request,
-new report or incremental charge occurred. Both cost gates are closed; Render
-closed boot264f1c21e07c4f1f8685b27ab264484b at02:37:59.226333Z, deployment
-dep-dankdkf40ujc73c870a0, sourceec89c17 is live. Fresh helper input was received;
-no additional credential input is currently needed.
+The author explicitly approved fixing ITAD first and replacing the three report
+actions with one Generate report entry. The protected action now dispatches the
+existing permitted family on the server. Optional ITAD absence, no usable quotes,
+timeout, rate limit or upstream failure retain the one acquired IGDB profile and
+publish one report with a persistent limitation. Identity, authentication, cost,
+capacity and configured-window denials still stop. Existing combined metadata
+partial-source behavior remains. Exact enabled BFF inventory is now27 operations;
+there is no schema, migration, new provider or broader live entitlement.
 
-The author explicitly approved fixing ITAD, then a single Generate report entry
-with partial-source results. The age correction preserves dated quotes with
-visible UI/Markdown warnings while retaining expiry/future/identity/schema checks.
-Ruff, focused five-file typing,84 backend and21 frontend regressions passed.
-Material CI/delivery and live success remain pending; the single-entry work is
-next within this approval. The exact game, one-root limit and original total
-USD1.07 budget remain. Key removal and final helper cleanup are still pending.
-See the [live record](docs/phase_6g_r4_live_itad_price_snapshot.md) for receipts.
+Ruff and focused seven-file typing passed;22 new backend regressions and the
+four affected existing BFF/configuration test files passed. Seven selected UI
+regressions passed (62 outside the selection); frontend typecheck passed.
+In-app-browser synthetic reflow at320/390/640 CSS pixels, keyboard generation,
+result focus, evidence focus/return, selection clearing, clean console and one
+same-origin200 report request passed. Real Chrome200% was not independently
+verified and is not mandatory for this leaf interaction change. Material CI,
+protected hosted UI acceptance and the next live attempt remain pending.
+
+R4.1 age correction26d43c3 was already delivered. Exact CI35485183206/
+job106010122374 passed:7962 backend,2 skipped; both442-file typing targets; seven
+CLI paths; frontend1147/69 files; extension107/13 files; protected build/loader.
+Render auto-deployment dep-danl1re8bjmc73alkkug serves26d43c3; boot
+ae1b562ca1d64fdd9ea892d00c0fd093 at03:22:14.485176Z is closed/null/null, SDK2.54.0,
+startup complete/live. Both earlier live failures remain failures, with zero
+model calls/new roots/incremental cost. Original Hollow Knight scope, one-root
+limit and total USD1.07 budget remain. New key removal and helper cleanup await
+final closure. See the [live record](docs/phase_6g_r4_live_itad_price_snapshot.md).
 
 ## Earlier R4 checkpoint — first failure and diagnostics delivery
 

@@ -279,7 +279,7 @@ export function GameResearchWorkspace({
   onUseManualResearch
 }: GameResearchWorkspaceProps) {
   const { kind: workflowKind, current: workflowCurrent, canGenerate, onInvalidation, resolveGameIdentityMatches, runIgdbGameProfileResearchReport,
-    runItadPriceSnapshot, runWikidataGameProfileResearchReport, runIgdbWikidataGameProfileResearchReport } = useReportWorkflow();
+    runItadPriceSnapshot, runAvailableReport, runWikidataGameProfileResearchReport, runIgdbWikidataGameProfileResearchReport } = useReportWorkflow();
   const [values, setValues] = useState<GameIdentityMatchInputValues>(INITIAL_VALUES);
   const [inputErrors, setInputErrors] = useState<GameIdentityMatchInputErrors>({});
   const [state, setState] = useState<SearchState>("idle");
@@ -346,8 +346,7 @@ export function GameResearchWorkspace({
     if (active && workflowCurrent() && selected) queueFocus(() => selectedHeading.current);
   }, [active, selected]);
   useEffect(() => {
-    if (active && workflowCurrent() && reportState === "completed" &&
-        reportResult?.operation === "research_report_igdb_game_profile_run") {
+    if (active && workflowCurrent() && reportState === "completed" && reportResult) {
       queueFocus(() => document.getElementById("primary-game-research-report-result-heading"));
     }
   }, [active, reportResult, reportState]);
@@ -784,10 +783,57 @@ export function GameResearchWorkspace({
     queueFocus(() => opener);
   }
 
-  function generateProfileReport(): void {
-    if (igdbReportSelection()) void generateIgdbReport();
-    else if (wikidataReportSelection()) void generateWikidataReport();
-    else if (combinedReportSelection()) void generateCombinedReport();
+  async function generateProfileReport(): Promise<void> {
+    if (!workflowCurrent() || !activeWorkspace.current || reportState === "pending" ||
+      steamRunStatus === "running" || !canGenerate()) return;
+    if (workflowKind !== "protected") {
+      if (igdbReportSelection()) void generateIgdbReport();
+      else if (wikidataReportSelection()) void generateWikidataReport();
+      else if (combinedReportSelection()) void generateCombinedReport();
+      return;
+    }
+    const selection = combinedSelection ? { kind: "combined" as const, value: combinedSelection }
+      : igdbSelection ? { kind: "igdb" as const, value: igdbSelection }
+        : wikidataSelection ? { kind: "wikidata" as const, value: wikidataSelection } : null;
+    const key = currentReportKey;
+    if (!selection || !key) return;
+    reportControllerRef.current?.abort();
+    const controller = new AbortController();
+    reportControllerRef.current = controller;
+    const revision = ++reportRequestRevision.current;
+    setReportState("pending");
+    setReportEnvelope(null);
+    setAnnouncement("Generating a report from available sources.");
+    try {
+      const reply = await runAvailableReport(selection, controller.signal);
+      if (controller.signal.aborted || revision !== reportRequestRevision.current) return;
+      setReportEnvelope(reply);
+      if (reply.data) {
+        setReportResult(reply.data);
+        setReportCapture(reply.capture);
+        setReportTargetKey(key);
+        setReportState("completed");
+        setVisibleResultFamily("profile");
+        setActiveReportTab("report");
+        setInspectedClaimId(null);
+        inspectorOpener.current = null;
+        setAnnouncement(reply.warnings.some((warning) => warning.category === "partial_price_source")
+          ? "Partial report ready. Missing sources are explained in the report." : "Report ready.");
+      } else if (reply.errors.some((error) =>
+        error.category === "source_identity_mismatch" || error.category === "itad_identity_mismatch")) {
+        invalidateWholeSelection(null);
+      } else {
+        setReportState("failed");
+        setAnnouncement("The report could not be generated. Review the report messages.");
+      }
+    } catch (error) {
+      if (!isAbortError(error) && revision === reportRequestRevision.current) {
+        setReportState("failed");
+        setAnnouncement("The report could not be confirmed. No automatic retry was made.");
+      }
+    } finally {
+      if (revision === reportRequestRevision.current) reportControllerRef.current = null;
+    }
   }
 
   function confirmSteamBinding(steamAppId: number, steamExpectedTitle: string): void {
@@ -879,8 +925,9 @@ export function GameResearchWorkspace({
       title: selectedIgdbReference.selectedRecordTitle,
       selectionRevision: selected.selectionRevision
     } : null;
-  const displayedIgdbSelection = reportResult?.operation === "research_report_igdb_game_profile_run"
-    ? igdbOnlySelection ?? igdbSelection : igdbSelection;
+  const displayedIgdbSelection = workflowKind === "protected" ? igdbSelection
+    : reportResult?.operation === "research_report_igdb_game_profile_run"
+      ? igdbOnlySelection ?? igdbSelection : igdbSelection;
   const currentReportKey = displayedIgdbSelection && selected ?
     igdbReportSelectionKey(displayedIgdbSelection, selected) :
     wikidataSelection ? wikidataReportSelectionKey(wikidataSelection) :
@@ -889,12 +936,8 @@ export function GameResearchWorkspace({
     "research_report_igdb_game_profile_run" :
     wikidataSelection ? "research_report_wikidata_game_profile_run" :
     combinedSelection ? "research_report_igdb_wikidata_game_profile_run" : null;
-  const itadReportKey = selectedSteamProfileObject && selected
-    ? "itad|" + igdbReportSelectionKey(selectedSteamProfileObject, selected) : null;
-  const compatibleReport = reportResult?.operation === "research_report_igdb_itad_price_snapshot_run"
-    ? (workflowKind === "protected" && itadReportKey && reportTargetKey === itadReportKey ? reportResult : null)
-    : reportResult && currentReportKey && expectedReportOperation &&
-      reportResult.operation === expectedReportOperation && reportTargetKey === currentReportKey ? reportResult : null;
+  const compatibleReport = reportResult && currentReportKey && reportTargetKey === currentReportKey &&
+    (workflowKind === "protected" || reportResult.operation === expectedReportOperation) ? reportResult : null;
   const visibleReport: SelectedReportCore | null =
     visibleResultFamily === "steam" ? steamResult : compatibleReport;
   const visibleCapture = visibleResultFamily === "steam" ? steamCapture : reportCapture;
@@ -1050,43 +1093,19 @@ export function GameResearchWorkspace({
       selected={selected}
       steamEligible={steamEligible}
     /> : null}
-    {selected ? <Card className={[cardStyles.panel, styles.selected].join(" ")} component="section">
-      <Typography component="h3" variant="h3">IGDB-only report</Typography>
+    {selected && profileDispatchFamily ? <Card className={[cardStyles.panel, styles.selected].join(" ")} component="section">
+      <Typography component="h3" variant="h3">Report</Typography>
       <Typography component="p">
-        Uses the selected Hades match's IGDB member for report evidence. All original identity members and the match classification remain visible.
+        Uses the sources available for this game in the current session. If an optional source is unavailable,
+        the report includes the remaining evidence and explains what is missing.
       </Typography>
       <Button className={[buttonStyles.button, buttonStyles.primary].join(" ")}
-        disabled={!igdbOnlySelection || reportState === "pending" || steamRunStatus === "running" || !canGenerate()}
-        onClick={() => void generateIgdbReport(true)} type="button" variant="contained">
-        Generate IGDB-only report
+        disabled={reportState === "pending" || steamRunStatus === "running" || !canGenerate()}
+        onClick={() => void generateProfileReport()} type="button" variant="contained">
+        {reportState === "pending" ? "Generating report…" : workflowKind === "protected" ? "Generate report" : "Generate profile report"}
       </Button>
-      {!igdbOnlySelection ? <Typography component="p">
-        Select an unambiguous Hades match in English with one valid IGDB member to use this action.
-      </Typography> : null}
-    </Card> : null}
-    {workflowKind === "protected" && selectedSteamProfileObject ? <Card className={[cardStyles.panel, styles.selected].join(" ")} component="section">
-      <Typography component="h3" variant="h3">ITAD price snapshot</Typography>
-      <Typography component="p">
-        Uses the selected IGDB member and a server-verified Steam identity. Windows base game, US, Steam and GOG;
-        dated supplier quotes may cover one or both shops. The IGDB narrative still uses the configured model.
-      </Typography>
-      <Button disabled={reportState === "pending" || steamRunStatus === "running" || !canGenerate()}
-        onClick={() => void generateIgdbReport(false, true)} type="button" variant="outlined">
-        Generate ITAD price snapshot
-      </Button>
-      {!profileDispatchFamily && reportEnvelope && (reportEnvelope.errors.length > 0 || reportEnvelope.warnings.length > 0)
-        ? <EnvelopeMessages errors={reportEnvelope.errors} label="Price snapshot messages" warnings={reportEnvelope.warnings} /> : null}
-    </Card> : null}
-    {selected && profileDispatchFamily ? <Card className={[cardStyles.panel, styles.selected].join(" ")} component="section">
-      <Typography component="h3" variant="h3">Profile report</Typography>
-      <Typography component="p">
-        Dispatches the existing {profileDispatchFamily === "igdb" ? "IGDB-only" : profileDispatchFamily === "wikidata" ? "Wikidata-only" : "combined IGDB + Wikidata"} current-response report for this exact selected identity.
-      </Typography>
-      <Button className={[buttonStyles.button, buttonStyles.primary].join(" ")} disabled={reportState === "pending" || !canGenerate()} onClick={generateProfileReport} type="button" variant="contained">
-        {reportState === "pending" ? "Generating profile report…" : "Generate profile report"}
-      </Button>
-      {reportState === "pending" && compatibleReport ? <Typography component="p">The previous compatible profile report remains reviewable while this attempt runs.</Typography> : null}
-      {reportEnvelope && (reportEnvelope.errors.length > 0 || reportEnvelope.warnings.length > 0) ? <EnvelopeMessages errors={reportEnvelope.errors} label="Profile report messages" warnings={reportEnvelope.warnings} /> : null}
+      {reportState === "pending" && compatibleReport ? <Typography component="p">The previous compatible report remains reviewable while this attempt runs.</Typography> : null}
+      {reportEnvelope && (reportEnvelope.errors.length > 0 || reportEnvelope.warnings.length > 0) ? <EnvelopeMessages errors={reportEnvelope.errors} label="Report messages" warnings={reportEnvelope.warnings} /> : null}
     </Card> : null}
     {selected && !steamEligible ? <Card className={[cardStyles.panel, styles.selected].join(" ")} component="section">
       <Typography component="h3" variant="h3">Steam-backed report unavailable</Typography>

@@ -29,6 +29,22 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this ledger only for historical milestones and original planning context.
 
+## Phase 6G — R4B: Single report entry and partial ITAD results
+
+2026-09-20 UTC, author-approved bounded implementation. One protected Generate
+report entry dispatches an existing family from the server's permitted scope.
+ITAD availability failures retain one acquired IGDB profile and one model
+pipeline; finite missing-price limitations persist in the report and saved
+originals. All identity, authorization, cost and capacity gates remain.
+Enabled BFF inventory is27; schemas, migration and strict old routes are unchanged.
+Local Ruff, seven-file typing,22 new backend cases and four existing BFF test
+files passed. Seven selected UI regressions and typecheck passed;62 other tests
+in that focused command were not selected. In-app synthetic320/390/640 reflow,
+keyboard/focus, evidence focus return, selection clearing, clean console and
+one same-origin report POST/200 passed. Material CI/deployment and live retry
+are pending; local full suites are NOT RERUN — CI-owned. The
+[live record](../phase_6g_r4_live_itad_price_snapshot.md) preserves feedback failures.
+
 ## Phase 6G — R4.1: ITAD supplier timestamp correction
 
 2026-09-20 UTC. The second bounded live attempt exposed two stale_timestamp
@@ -37,9 +53,13 @@ The author approved the age-rule correction and a subsequent single Generate
 entry with partial sources. Age now produces visible dated-quote warnings;
 actual expiry, future dates, scope and integrity checks remain. Ruff, focused
 five-file typing,84 backend regressions and21 frontend regressions passed.
-Material delivery/CI and live success are pending at this pre-commit checkpoint.
-Full suites are NOT RERUN locally — CI-owned. See the
-[live record](../phase_6g_r4_live_itad_price_snapshot.md); historical failures remain.
+Material26d43c3, treef529bdb726e806b54d85f91d08057e181e602c9a, parente2a610d,
+was delivered direct fast-forward/main-only; native/direct/GitHub matched.
+CI35485183206/job106010122374 passed:7962 backend,2 skipped; both442-file typing,
+seven CLI paths; frontend1147/69 files; extension107/13; protected build/loader.
+Render dep-danl1re8bjmc73alkkug serves26d43c3, closed boot
+ae1b562ca1d64fdd9ea892d00c0fd093 at03:22:14.485176Z, SDK2.54.0, startup/live.
+Both failed live attempts remain failures; no new root or model charge yet.
 
 ## Earlier R4 — first attempt and diagnostics correction
 

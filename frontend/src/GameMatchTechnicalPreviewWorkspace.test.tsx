@@ -234,8 +234,8 @@ beforeEach(() => {
 });
 
 describe("GameMatchTechnicalPreviewWorkspace", { timeout: 15_000 }, () => {
-  it("explicitly generates IGDB-only from a dual-source Hades match", async () => {
-    const data = createGameIdentityMatchResolveData();
+  it("generates the selected IGDB profile through the single report action", async () => {
+    const data = igdbOnlyData();
     data.requested_name = "Hades";
     data.matches[0]!.display_title = "Hades";
     data.provider_records.forEach((record) => { record.display_title = "Hades"; });
@@ -256,7 +256,8 @@ describe("GameMatchTechnicalPreviewWorkspace", { timeout: 15_000 }, () => {
     const select = await screen.findByRole("button", { name: "Select Hades" });
     expect(runIgdbGameProfileResearchReportMock).not.toHaveBeenCalled();
     fireEvent.click(select);
-    const generate = screen.getByRole("button", { name: "Generate IGDB-only report" });
+    const generate = screen.getByRole("button", { name: "Generate profile report" });
+    expect(screen.getAllByRole("button", { name: /^Generate/ })).toHaveLength(1);
     expect(generate).toBeEnabled();
     generate.focus();
     expect(generate).toHaveFocus();

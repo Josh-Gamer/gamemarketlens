@@ -203,7 +203,7 @@ describe("R4 actual protected capacity UI and transport", () => {
     fireEvent.change(input, { target: { value: "Synthetic Lantern" } });
     fireEvent.click(within(input.form!).getByRole("button", { name: "Search games" }));
     fireEvent.click(await screen.findByText("Select Synthetic Lantern", { selector: "button" }));
-    expect(screen.getByRole("button", { name: "Generate profile report" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Generate report" })).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: "Manage saved reports" }));
     expect(await screen.findByText("5 of 5 active reports")).toBeVisible();
   });
