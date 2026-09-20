@@ -18,8 +18,23 @@ Initial UI selection had80 passes/one timeout; query cost was reduced without
 changing timeout/worker/assertion policy, and all8 affected ITAD cases passed.
 Frontend typecheck passed. Fixture, cancellation and PG first failures are
 preserved in the record. All three task containers were stopped/auto-removed;
-synthetic test/log artifacts remain locally. Full suites/build belong to material
-CI, not another full local run. Material commit, delivery and actual CI are pending.
+synthetic test/log artifacts remain locally. Full suites were not repeated locally.
+Material692f80fa4044b3d61ced11cc83c6fc20daa2a90f (tree
+8d9bd2980fb567229ddb0fd446e2587236321d5b, parentd9a7be2) was committed on
+codex/phase-6g-r4-saved-parent-child, fast-forwarded to main and pushed main-only.
+Fresh native FETCH_HEAD/main/origin/main/direct remote and GitHub matched; clean
+worktrees,0/0 and no external MOVED MAIN. Actual push CI35508181063/job106071397313
+PASSED:8103 backend/2 skipped, both451-file mypy targets, Ruff, seven CLI paths,
+frontend1149/69 files (1180.40s), extension107/13, protected build/loader and all
+required gates. No manual workflow dispatch or rerun; this is material acceptance.
+Render's existing checksPass auto-deploy dep-danslunf3r2c73ea25v0 succeeded with
+exact692f80f. Its safe startup receipt at2026-09-20T12:02:59.744413Z identifies
+bootfb49c978dda049978844a81acbe960c6, closed/null/null, SDK2.54.0; application
+startup completed. Read-only observation used only the specified service/deploy,
+without opening the runtime site or secret configuration. No fresh production
+cost/key/report audit is claimed. Task-created browser tabs were closed.
+This compact correction changes only handoff/history and records no self-SHA;
+its later docs CI cannot substitute for the passed material CI above.
 
 No real reports, keys, provider calls, production PG, configuration or manual
 deployment/restart/wakeup were touched. Archived personal runtime1b5bdb2 and its

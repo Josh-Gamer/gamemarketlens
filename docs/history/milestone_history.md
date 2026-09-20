@@ -40,7 +40,17 @@ requires a new author decision. No route/schema/ledger/provider/UI behavior chan
 444 focused backend cases, 11-file mypy, changed-file Ruff/format, five task-PG18.6
 gates and frontend typecheck passed. The initial component selection's sole timeout
 was corrected by narrowing a query; eight affected cases then passed. Full local
-suites were not duplicated; actual material CI and Git delivery are pending.
+suites were not duplicated. Material692f80fa4044b3d61ced11cc83c6fc20daa2a90f
+(tree8d9bd2980fb567229ddb0fd446e2587236321d5b, parentd9a7be2) was delivered by
+direct fast-forward/main-only push. Native/direct/GitHub read-back matched, clean0/0,
+no external MOVED MAIN. Actual CI35508181063/job106071397313 PASSED:8103 backend/
+2 skipped, both451-file typing targets, seven CLI paths, frontend1149, extension107,
+protected build/loader and all required gates. It was a normal push, not a rerun.
+Existing checksPass auto-deploy dep-danslunf3r2c73ea25v0 succeeded on exact692f80f;
+bootfb49c978dda049978844a81acbe960c6 at2026-09-20T12:02:59.744413Z was
+closed/null/null, SDK2.54.0, startup complete. Only safe deployment/startup state
+was read; no runtime-site wake or secret configuration access. This two-file
+status correction adds no runtime scope or recursive self-SHA.
 No real child/provider/configuration/production SQL/custody operation was performed.
 The archived five reports and original deadlines remain unchanged.
 
