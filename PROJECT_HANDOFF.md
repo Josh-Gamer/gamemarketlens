@@ -1,6 +1,31 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-09-19
+Last updated: 2026-09-20
+
+## Phase 6G — R4: Personal ITAD Live — retained failure and authorized correction
+
+[Live record](docs/phase_6g_r4_live_itad_price_snapshot.md): the first Hollow Knight
+(IGDB14593/Steam367520, actual revision1) hosted attempt failed with
+itad_unavailable after three successful bounded ITAD responses. No model call,
+report or charge; exact quote omission reason was not observable. One approved
+normal UI deletion removed report-b168612ef89f; four other active reports remain.
+Global/A closed, spent29045550 and caps1099045550 each, held/active/unknown0.
+Render source8368612, dep-danjmep42hec73enp1u0, boot6b928d69238a425a973db826d9746e84
+at01:48:23.375169Z is closed/null/null. The new masked ITAD key remains temporarily
+configured for the author's subsequently approved repair/retry, then must be removed.
+
+The author explicitly approved repair and retry until success while the exact
+Hollow Knight/US/61+35/filter scope, one new root and USD1.07 total budget remain.
+The correction adds only finite quote-count/omission receipts before unavailable;
+source requests, price filters, schema/model/publication/UI are unchanged.
+Local format/lint, focused typing and98 regressions passed; full acceptance belongs
+to the forthcoming exact material CI. No live success is claimed yet. Initial main
+cafd72950fca84cb6304839f4371a53f600b18a9 remains the verified pre-delivery baseline.
+No external MOVED MAIN. Correction delivery/deployment and authorized retry pending.
+
+New-root/receipt custody ends2026-09-27T16:00:00Z; existing deadlines are unchanged,
+future at this checkpoint, with disposition unverified. No second deletion, child,
+second game, local original files, backup/restore, public permission or R5 work.
 
 ## Authority and repository baseline
 

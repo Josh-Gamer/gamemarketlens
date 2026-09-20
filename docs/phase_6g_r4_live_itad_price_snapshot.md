@@ -1,0 +1,176 @@
+# Phase 6G — R4: Bounded Personal ITAD Price Snapshot Live Acceptance
+
+## Current checkpoint — 2026-09-20 UTC
+
+The first authorized hosted attempt **FAILED** with `itad_unavailable` after all
+three ITAD responses returned. No model call, new report or model charge resulted.
+The author subsequently approved **repair and retry until success**. That replaces
+the initial no-fix/no-retry restriction, not the exact game, shops, filters, one
+new root, total USD 1.07 model ceiling, privacy or custody limits. Further live
+acceptance remains pending. The first failed attempt is not relabeled a pass.
+
+Production was closed before correction: global disabled, A ineligible, A active,
+B disabled, held/active/unknown and unreleased slots zero. Render closed boot
+6b928d69238a425a973db826d9746e84 at 01:48:23.375169Z has null policy/end, SDK2.54.0,
+dep-danjmep42hec73enp1u0, source83686126752a573907865f5138fef27068813e49.
+The newly supplied ITAD key remains masked in Render during the authorized repair;
+final removal is still required. No key value was read or copied into tools/Git.
+
+## Authority and execution decision
+
+Initial main cafd72950fca84cb6304839f4371a53f600b18a9, tree
+8949b751ce68724214022daea65e9437149aab39, sole parent
+675709a5b1a1d9dfe25fb3273a1100422456348f. Native fresh fetch/FETCH_HEAD/local
+main/origin/direct and GitHub matched, clean 0/0. Rechecks before correction
+found no external MOVED MAIN. Assigned worktree owns the local correction branch;
+the separate main worktree was clean. Main versus accepted runtime8368612 differs
+only in seven Markdown paths. Initial mode switches reused the existing build.
+
+The author accepted the integrated execution sheet and delegated unresolved
+choices. Exact subject: Hollow Knight, Windows base game, Steam367520, query
+`Hollow Knight`, language en; US, Steam61 and GOG35, no vouchers, existing seven-day
+stale/five-minute future/expiry/platform rules. Personal source permission only.
+One initial root, no child, second game, Store/Reviews acquisition or public use.
+New root and necessary safe receipts expire **2026-09-27T16:00:00Z**.
+
+ITAD application GMI was newly created. Author reported1000 requests/5min and100%
+remaining; actual account Limits showed1000/5min and0.00% three-day average usage.
+The account view exposed no billing/overage section. Official API documentation
+specifies a1000/5min verified-email quota and429/Retry-After, without published
+per-call or automatic-overage prices. No paid plan/upgrade/overage was accepted.
+This is a bounded quota/account observation, not an audited zero-cost guarantee.
+Sources: [official API](https://docs.isthereanydeal.com/) and
+[ITAD funding FAQ](https://isthereanydeal.com/faq/#a:money).
+
+The local input first returned403 because a no-referrer policy yielded Origin
+`null`. A nonsecret synthetic probe established the cause. Changing only that
+page's Referrer-Policy to same-origin preserved strict Host/Origin/token checks;
+new input was acknowledged01:27:45.386234Z. No rejected input reached DB/auth.
+Audit/operator passwords stayed in the task process, not files, arguments or chat.
+The one-shot helper exited02:04:16.880469Z; a bounded retry helper requires fresh
+input and preserves the original caps rather than adding another allowance.
+
+## Capacity and budget
+
+Fresh01:28:41.886421Z admission verified r4it0016 and the exact report-family,
+cost and disablement catalogs. A active/B disabled, both cost gates closed,
+spent29045550 each, old limit2150006630 each, max_active1, held/active/unknown0.
+There were five active reports and21 operations.
+
+Exactly **report-b168612ef89f**, Hades direct Steam Store, was deleted through the
+normal owner-scoped product UI and Confirm delete. Independent01:30:31.321556Z
+read-back confirmed exactly one released slot, unchanged costs and these four:
+report-5535f7c1f7df (combined Hades), report-5dee1e54b2fb (Store browser Witcher),
+report-dc91b20c3512 (Reviews browser Witcher), report-f9a32bce6da6 (Reviews Hades).
+No other report deletion, restoration or replacement occurred. Old copies/backups
+remain independent; the deleted report cannot be recovered in the normal UI.
+
+D_model=1070000000 usd_nano. Both global/A caps were set to **1099045550**, each
+original spent29045550 plus the same single allowance. They are not additive.
+No reset/refund/ledger mutation. Policy remains r3-hades-igdb-luna-2026-09-15-v1,
+settlement openai-direct-luna-standard-2026-09-14, model gpt-5.6-luna/SDK2.54.0.
+The two reserves are532372800 and536059200, total1068432000. Standard short/long
+input/cache-read/cache-write/output rates were checked against official pricing;
+no Batch/Flex rate, model change or fallback was introduced. ITAD is excluded
+from model input by the accepted offline contract, without capturing live prompts.
+
+## First attempt: exact chronology and limited receipts
+
+The original fixed window was01:32–02:17Z (45min). Metadata deployment
+ dep-danjftp42hec73en5i9g, boot60c61afb090443cba09dfce3c8472bef,
+startup01:34:32.204316Z, had metadata_search and the expected policy/end.
+One ordinary hosted search at01:35:16 selected Hollow Knight, Team Cherry,2017,
+Windows/base, **IGDB14593**, WikidataQ29300592, actual revision1;
+match gim-f3a229b46698, aggregation agr-284ab02afe92. Ten originals/nine matches,
+five results from each supplier. No artificial state/revision or repeated search.
+
+Search hook attempts: wikidata.search01:35:16.001454Z;
+twitch.token16.114244; wikidata.enrichment16.508490;
+twitch.validate16.705171; igdb.games16.905852; twitch.revoke17.307830.
+These six hooks record attempts, not remote billing linkage.
+
+ITAD deployment dep-danjjhrm8hqs73bhv1ng, boot119d5880f39a4e38af9f0b7164fa831c,
+startup01:42:15.586742Z, retained8368612 and had itad_price_selected, exact profile,
+policy and original end. Operator enable committed01:42:54.032428Z;
+01:43:03.114536Z audit confirmed limits1099045550 each and four active reports.
+
+Generate ITAD price snapshot was clicked once around01:43:20Z. The UI ended with
+`itad_unavailable`, "No valid ITAD price observations are available", and no
+published automatic report. The safe source receipts were:
+
+| Category | Attempt UTC | Successful response UTC | Bytes / elapsed |
+| --- | --- | --- | --- |
+| twitch.token |01:43:28.682470|not recorded|not recorded|
+| twitch.validate |01:43:28.985652|not recorded|not recorded|
+| igdb.games |01:43:29.183843|not recorded|not recorded|
+| twitch.revoke |01:43:29.387042|not recorded|not recorded|
+| itad.lookup |01:43:29.585859|01:43:30.247570|728 /662ms|
+| itad.info |01:43:30.247979|01:43:30.409985|1620 /162ms|
+| itad.prices |01:43:30.410633|01:43:30.575668|1216 /165ms|
+
+ITAD response receipts occur only after HTTP200 and bounded JSON parsing. The
+failure therefore followed prices response/projection. Existing telemetry did
+not preserve finite omissions when all quotes were excluded. Actual reason,
+ITAD UUID and accepted quote values are **unknown**, not fabricated from fixtures.
+Official deal schemas describe timestamp as date-time but do not establish its
+business meaning; a stale-price hypothesis is not a verified diagnosis.
+
+Counts:13 source/auth attempts total (search6 + generation7), ITAD3, model0,
+Store/Reviews0. No retries, offer links, pagination or redirects in that attempt.
+No generated/saved/settled report, reopen or JSON/Markdown originals; no hashes
+or native/filesystem download claims. The failure was before publication, not a
+save_unavailable or commit-uncertain result.
+
+Operator close committed01:44:29.994026Z. Audit01:44:38.363876Z confirmed disabled/
+ineligible, four reports, unchanged spent/caps, max_active1, held/active/unknown0.
+New operation3afe62ec-bfdb-4252-aac4-05037afef2ce was closed/slot-released;
+extraction and synthesis released, spent null. Incremental model cost **zero**.
+There are22 operations. The later01:48 closed Render startup is recorded above.
+
+## Authorized correction and verification ownership
+
+The first correction adds only a finite `itad_projection` receipt before an
+empty-result failure, wired through the actual BFF resource composition. It
+contains offer_count0–2 and shop61/35 plus one existing omission code. It refuses
+unbounded/untrusted fields and carries no key, UUID, title, quote, URL, provider
+timestamp or raw response. Business filters, three requests, model/prompt,
+publication, schema, permissions and frontend are unchanged.
+
+Changed owners: ITAD source, research observer, actual application composition,
+one focused test file; this live record, handoff, source matrix and history.
+Local Ruff format/lint passed. Focused pytest across projection observation,
+ITAD prices/report and BFF resources: **98 passed**. New tests cover every exclusion,
+partial/empty/complete outcomes, finite-field rejection and actual default wiring.
+Focused mypy initially failed on transitive test-module lookup (three missing
+integration modules), including an incomplete unit-only path correction; these
+are retained failures, not passes. Adding the resolved unit and integration test
+module paths produced **no issues in four source files**. Six synthetic retry-helper guards passed
+without starting a listener or making a DB connection in those tests.
+
+Full backend/strict Linux+win32 typing/canonical CLI/applicable frontend are owned
+by the actual material CI, not rerun locally or substituted with an older pass.
+No new PG migration, native picker/200% or original download gate is claimed.
+Delivery/deployment/retry acceptance remain pending at this material checkpoint.
+
+## Custody and scope retained
+
+At this checkpoint all deadlines are future; disposition is unverified.
+R2 br-empty-cloud-ardwji9z:2026-09-22T00:13:59.317150Z.
+Old three-active copies and br-snowy-credit-arlislu6/br-old-paper-ar7pfas0:
+2026-09-22T16:29:28.551199Z. Migration backup br-odd-union-arko08d4, parent
+br-square-heart-armkku0s, created2026-09-19T17:30:03Z without compute, shares that
+deadline and remains a pre-r4it0016 recovery point, not a new-report backup.
+Old JSON and(1):2026-09-22T16:32:25.113694Z; old Markdown and(1):16:33:15.021781Z.
+Reviews roots/receipts:2026-09-25T16:00:00Z. New ITAD root/receipts:Sep27T16:00Z.
+No old artifact read/delete, recovery copy, restore, TTL/reminder or extension.
+Temporary listeners/scripts require cleanup at final closure; no secure-erasure
+claim for browser, conversation or tool retention.
+
+R1–R3 and prior bounded R4 acceptance remain. Real children/multi-game quality,
+owner export/scoped deletion/full closure, sustainable cost/source-abuse controls,
+custody/recovery and R5–R8 are still open. Three nondeveloper reviewers/four games,
+other personally authorized new sources and G17AH sole34-row/DA authority remain.
+G17AG amended-byte regression remains OMITTED BY USER — NOT PASSED. No universal
+enterprise HA/proof prerequisite, public source permission or new Release claim.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.

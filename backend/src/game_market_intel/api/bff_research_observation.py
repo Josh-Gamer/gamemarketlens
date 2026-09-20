@@ -13,6 +13,7 @@ from uuid import uuid4
 import httpx
 
 from game_market_intel.research_reports.cost_policy import CostStage
+from game_market_intel.sources.itad_projection import ItadOmission
 from game_market_intel.sources.steam_user_reviews import (
     SteamReviewLanguage,
     SteamReviewPolarity,
@@ -135,6 +136,43 @@ class BffResearchObservation:
                 "category": category,
                 "decoded_bytes": byte_count,
                 "duration_ms": duration_ms,
+            },
+        )
+
+    def itad_projection(
+        self, offer_count: int, omissions: tuple[ItadOmission, ...]
+    ) -> None:
+        # Preserve finite exclusions even when no snapshot can be published.
+        # Do not include identity, quotes, timestamps, URLs or raw response data.
+        if (
+            type(offer_count) is not int
+            or not 0 <= offer_count <= 2
+            or type(omissions) is not tuple
+            or offer_count + len(omissions) > 2
+            or any(
+                type(item) is not ItadOmission
+                or item.shop_id not in (61, 35)
+                or item.reason
+                not in {
+                    "voucher_condition",
+                    "windows_unconfirmed",
+                    "expired",
+                    "future_timestamp",
+                    "stale_timestamp",
+                }
+                for item in omissions
+            )
+        ):
+            raise ValueError("Invalid ITAD projection observation.")
+        self._emit(
+            "itad_projection",
+            {
+                "category": "itad.prices",
+                "offer_count": offer_count,
+                "omissions": [
+                    {"shop_id": item.shop_id, "reason": item.reason}
+                    for item in omissions
+                ],
             },
         )
 

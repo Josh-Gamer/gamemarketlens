@@ -29,7 +29,24 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this ledger only for historical milestones and original planning context.
 
-## Phase 6G — R4: ITAD Production Constraint Migration — verified production acceptance
+## Phase 6G — R4: Personal ITAD Live — first attempt and diagnostics correction
+
+2026-09-20 UTC. [Live record](../phase_6g_r4_live_itad_price_snapshot.md) preserves
+the first real Hollow Knight attempt: one normal metadata search, IGDB14593,
+Steam367520/revision1; three ITAD responses returned but no valid projected quote.
+Thirteen source/auth attempts, zero model calls/new reports/incremental charge.
+The approved exact Hades Store deletion released one slot; the other four reports
+remain. Both cost gates and Render research closed, held/active/unknown zero.
+
+The author subsequently approved repair/retry, with the original total USD1.07,
+exact subject/filter and one-root limits. A finite privacy-safe projection receipt
+now covers empty/partial/complete outcomes and actual BFF wiring:98 focused tests,
+format/lint and focused typing passed. Complete material CI, deployment and retry
+remain pending; no retrospective success or full local suite pass is asserted.
+Initial main cafd729 was freshly reconciled without external MOVED MAIN. New
+custody deadlineSep27T16:00Z and all earlier independent deadlines remain unchanged.
+
+## Phase 6G — R4: ITAD Production Constraint Migration — prior verified production acceptance
 
 2026-09-19 17:42 UTC. [Operations evidence](../phase_6g_r4_itad_production_migration.md):
 **COMMITTED_VERIFIED**, r4ad0015 → r4it0016, one exact upgrade and one acknowledged

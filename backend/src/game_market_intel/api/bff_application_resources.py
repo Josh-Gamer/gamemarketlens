@@ -443,6 +443,7 @@ class BffApplicationResources:
                     transport=factories.itad_transport(),
                     on_request=observation.itad_request,
                     on_response=observation.itad_response,
+                    on_projection=observation.itad_projection,
                     utc_clock=factories.utc_clock,
                     clock=factories.monotonic_clock,
                 )

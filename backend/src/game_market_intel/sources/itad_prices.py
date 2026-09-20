@@ -143,6 +143,7 @@ class ItadPriceSource:
         transport: httpx.AsyncBaseTransport | None = None,
         on_request: Callable[[httpx.Request], Awaitable[None]] | None = None,
         on_response: Callable[[str, int, int], None] | None = None,
+        on_projection: Callable[[int, tuple[ItadOmission, ...]], None] | None = None,
         utc_clock: Callable[[], datetime] = lambda: datetime.now(UTC),
         clock: Callable[[], float] = time.monotonic,
     ) -> None:
@@ -151,6 +152,7 @@ class ItadPriceSource:
         self._key = key
         self._transport, self._on_request = transport, on_request
         self._on_response = on_response
+        self._on_projection = on_projection
         self._utc_clock, self._clock = utc_clock, clock
 
     def __repr__(self) -> str:
@@ -252,6 +254,8 @@ class ItadPriceSource:
                     omissions = tuple(
                         p for p in projected if isinstance(p, ItadOmission)
                     )
+                    if self._on_projection is not None:
+                        self._on_projection(len(offers), omissions)
                     if not offers:
                         raise ItadSourceError("itad_unavailable")
                     result = ItadSnapshot(
