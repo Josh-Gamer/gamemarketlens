@@ -50,9 +50,12 @@ The demonstrated default above remains local; repository visibility remains a
 separate decision.
 
 The user confirmed personal permissions for OpenCritic, ITAD and Gamalytic.
-ITAD now has a protected independent price-snapshot family with synthetic
-offline/component/PostgreSQL acceptance. Its production migration and personal
-live acceptance remain separate; code does not establish public-use arrangements.
+ITAD has a protected independent price-snapshot family with synthetic
+offline/component/PostgreSQL acceptance and verified production migration.
+[Personal live acceptance](phase_6g_r4_live_itad_price_snapshot.md) covers one
+Hollow Knight root with two dated shop quotes, saved originals and cost closure.
+It establishes neither current checkout freshness nor other-game, live-child
+or public-use acceptance.
 OpenCritic technical documentation and Gamalytic fields/tier/estimate interpretation
 remain future work. At least one independently accepted new dimension remains
 public v1.0 Minimum; all three are Preferred. R5 public signup/verification/

@@ -1,6 +1,155 @@
 # Phase 6G — R4: Bounded Personal ITAD Price Snapshot Live Acceptance
 
-## Current checkpoint — 2026-09-20 UTC
+## Accepted checkpoint — 2026-09-20 UTC
+
+**PASSED for one personal Hollow Knight root and two dated shop quotes.** The
+fourth authorized attempt succeeded after the failures and corrections preserved
+below. The product now has one Generate report action; finite optional ITAD
+availability failure yields a partial IGDB report with a persistent limitation.
+This real attempt returned both shops. The partial failure path has offline
+acceptance, not an additional live root or a public availability guarantee.
+
+### Exact runtime and required gates
+
+Runtime material `1b5bdb20275023ba135815865821e3618a453c71`, tree
+`de20008b4580366ccd013911b3a6956c628e2421`, parent
+`d95f6f3b1afd9bfee6d79ced1c3d48e8f452f9a5` adds the exact unified POST to the
+existing hosted ingress admission contract. CI35492210678/job106028981395 passed:
+Ruff, both strict447-file typing targets,8009 backend tests (2 skipped;252.06s),
+seven CLI paths/eight outputs and required-step validation. Ten frontend/extension
+steps were skipped by the existing backend-only policy, not newly passed.
+The frontend subtree is unchanged from d95f6f3:
+`b85a57621818e68d950a77c6a81342c401e27d86`; its full frontend1149/69 files,
+extension107/13, protected build/loader and required gates passed in
+CI35490482192/job106024448195. Local owning ingress verification passed183 tests.
+No workflow, dependency, schema, migration or authorization expansion was made.
+
+### Fourth bounded execution and identity
+
+The exact1b5bdb2 build was first accepted closed at
+dep-dann5ojtqb8s73amh4dg, boot40320d063cd84560ba95bfdf264c5a85,
+05:47:06.296134Z. The fourth profile window was05:49–06:34Z:
+dep-dann84ugekts739h8tgg, boot27ad56eb6f81437889538db1eecd2197,
+startup05:51:03.379898Z, mode itad_price_selected, policy
+r3-hades-igdb-luna-2026-09-15-v1, SDK2.54.0. Cost enable committed05:57:37Z;
+independent05:57:46.508409Z audit confirmed the unchanged caps and zero holds.
+
+The existing strong Hollow Knight match was reused without a fourth search:
+gim-f3a229b46698 / agr-284ab02afe92 / revision1, Wikidata Q29300592 and IGDB14593.
+Server-verified binding: Steam367520 → ITAD
+018d937f-1ae9-734c-ba47-bd357cf07edd; Windows base game, en, US,
+shops61/35, vouchers=false. One unified POST at05:58:28.743Z returned200.
+No second game, child, extra root or compensating generation was performed.
+
+This attempt made seven source/auth requests: Twitch token/validate/revoke,
+one exact IGDB profile, and ITAD lookup/info/prices. ITAD response receipts:
+05:58:33.925990Z (728 bytes,647ms),05:58:34.099111Z (1620 bytes,172ms),
+05:58:34.264091Z (1216 bytes,164ms). The projection at05:58:34.264462Z
+contained two offers and no omissions. Across all four attempts and their
+searches:33 source/auth requests, including9 ITAD requests; two model calls.
+Request hooks count attempts, not a claim of complete supplier billing linkage.
+
+| Shop | Price / regular | amountInt / regular amountInt | Supplier cut | Supplier timestamp |
+| --- | --- | --- | --- | --- |
+| GOG35 | 14.99 /14.99 USD | 1499 /1499 | 0% | 2026-07-09T09:34:06+02:00 |
+| Steam61 | 14.99 /14.99 USD | 1499 /1499 | 0% | 2026-07-09T19:23:15+02:00 |
+
+Retrieved2026-09-20T05:58:34.264165Z; both expiry values are null/unknown and
+both voucher values null/none supplied. Both list Windows1, Mac2 and Linux3;
+GOG lists Drm Free1000, Steam supplies no DRM entry. Complete means two scoped
+shop observations, not fresh checkout prices or an independent equivalent-SKU
+check. Both UI and immutable Markdown warn that supplier timestamps are older
+than seven days. No amount scaling, rounding, conversion, discount recomputation
+or price ranking was applied. Full safe HTTPS quote links were checked in the
+stored annex: GOG `https://itad.link/018d9386-75a1-73f0-9fff-3ed64f078477/?app=46po5i`;
+Steam `https://itad.link/018d9386-75a1-73f0-9fff-3ed65401ef32/?app=46po5i`.
+
+### Model, persistence and original acceptance
+
+The two gpt-5.6-luna stages settled under the existing policy:
+extraction input1529/cached0/cache-write1526/output374/reasoning56,
+830900 usd_nano; synthesis input1720/cached0/cache-write1717/output274/reasoning204,
+758650 usd_nano. Total incremental model spend is **USD0.00158955** against the
+authorized USD1.07 ceiling. Operation0a299f6f-2de4-4f76-bccd-57c32fc0828e
+is closed; both stages settled and its slot released. ITAD did not enter the
+model pipeline; that isolation remains backed by existing offline tests.
+
+All five states are accepted: **generated, saved, settled, reopened, originals
+verified**. The normal UI displayed REPORT GENERATED AND SAVED TO YOUR HISTORY,
+then capacity5/5; the independent database read and history agreed. Root
+report-3a20a9528f03 was generated05:58:43.050475Z and saved05:58:43.195981Z,
+family igdb_itad_price_snapshot, operation research_report_igdb_itad_price_snapshot_run,
+research object game-00e3c8576cdc, generation0, root=self, no parent,
+initial refinement, metadata2/lineage2 and outer selected_igdb_itad_price_snapshot_v1.
+
+One ordinary UI reopen occurred06:03:14.907Z. The application displayed the
+immutable saved report. CDP recorded200 but its body cache returned no data
+after the frontend reader ended with ERR_ABORTED; the generated response cache
+had the same diagnostic limitation. No generation was repeated. One bounded
+same-origin detail GET at06:03:54.059Z recovered the exact saved content and
+artifact metadata in memory. JSON and Markdown original GETs each ran once,
+at06:04:14.235Z and06:04:14.770Z, after the new closed boot; both returned200.
+
+| Original | Bytes | SHA-256 |
+| --- | ---: | --- |
+| JSON | 73794 | a198291250452144d57fa75cde3954f744622508a46cb9877303b37d8e1072fe |
+| Markdown | 19082 | 3a54201f9ba2fff782cf8bb0107e2b28a56a59b7825528d83fdc02fe3e983677 |
+
+Complete saved JSON/Markdown content matched both protected originals, their
+observed paths, byte counts and hashes. The exact binding, two observations,
+Source→Fact→Claim identifiers, locators, canonical projection hash
+854e2391ec98f9639d1a05a2b2e1d931243294243bec6f6ce484a7912cb09e3e,
+one nested IGDB source/narrative and complete deterministic price annex passed.
+Generated-response byte equality was not observed and is not claimed. These
+reads made no new source/model request. No report file, Blob download, Save As,
+native filesystem acceptance or full-account export was performed.
+
+### Final closure, key and custody
+
+Cost close committed05:59:35.864068Z; independent05:59:44.202515Z and final
+06:06:17.037352Z audits agree: global enabled=false, A eligible=false,
+A active/B disabled, spent30635100 and cap1099045550 usd_nano in each ledger,
+held/active/unknown-or-dispatched/unreleased0;24 operations and five active roots.
+The new root joins the four retained roots listed below; only the originally
+approved Hades Store root was deleted. No quota increase or extra deletion.
+
+Render dep-danne4142hec73f31260 uses the same1b5bdb2 build. New boot
+ce329c15f3df48a9ba858873b05130b5 at06:03:47.083277Z is closed/null/null;
+startup completed and service was live06:03:49Z. Only this task's new ITAD key
+configuration was removed in that closure deployment. The saved environment
+shows28 keys with GMI_BFF_RESEARCH_MODE present and GMI_BFF_ITAD_API_KEY absent.
+The key value was never read; the supplier app was not revoked or upgraded.
+The GMI account's1000/5-minute limit and observed usage/billing limitations
+remain the previously recorded bounded account evidence, not audited free use.
+
+The memory-only credential helper exited06:07:21.961455Z; its exact Python file
+and empty owned directory were removed, the listener was absent, and its input
+tab was already absent. Report buffers were released and browser network
+observation stopped. No secure erase claim. The earlier offline test-temp
+directory retained after an ACL denial remains the sole reported cleanup
+exception; no ownership/ACL repair was attempted.
+
+All existing custody dates below are unchanged and still future at the final
+06:07Z UTC check. New root/necessary safe receipts expire2026-09-27T16:00:00Z.
+Old-object disposition remains unverified; no backup, restore, old-artifact
+read/deletion/copy, extension or reminder was authorized or performed.
+
+This accepts the one-game personal cross-store dimension. ITAD child, other
+games/regions/shops, long-term reliability/quota, reviewer/public access and
+broader R4/R5–R8 obligations remain open. OpenCritic/Gamalytic remain in scope;
+combined still means IGDB + Wikidata. The three non-developer/four-game target,
+G17AH sole34-row authority and G17AG OMITTED BY USER — NOT PASSED remain.
+The single next candidate is bounded R4 child refinement of this accepted
+report, subject to its own exact scope/budget/custody approval; it is not run here.
+
+Four evidence records plus README and project positioning document this result.
+Architecture, demo, backend README, AGENTS and both sample reports were reviewed;
+their current boundaries, links or historical sample scope need no further edit.
+Runtime suites are omitted for this records-only update; normal docs CI and
+direct fast-forward/main-only delivery apply. No manual dispatch, workflow change,
+extra deploy, PR, tag or Release is part of closure.
+
+## Historical execution checkpoints — failures and corrections retained
 
 The first authorized hosted attempt **FAILED** with `itad_unavailable` after all
 three ITAD responses returned. No model call, new report or model charge resulted.

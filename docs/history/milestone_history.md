@@ -29,7 +29,33 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this ledger only for historical milestones and original planning context.
 
-## Phase 6G — R4B: Single report entry and partial ITAD results
+## Phase 6G — R4: Personal ITAD live acceptance and unified entry closure
+
+2026-09-20 UTC: fourth authorized attempt PASSED for one Hollow Knight root,
+US Windows Steam61/GOG35, dated14.99 USD quotes with age warnings and no omissions.
+Runtime1b5bdb20275023ba135815865821e3618a453c71, tree
+de20008b4580366ccd013911b3a6956c628e2421, parent d95f6f3.
+CI35492210678/job106028981395 passed8009 backend/2 skipped, both447-file typing,
+Ruff, seven CLI paths and required gates. Unchanged frontend retains d95f6f3
+CI35490482192's1149 frontend/107 extension/build acceptance; backend-only skipped
+steps are not new frontend passes. The unified main report action and bounded
+optional ITAD partial result behavior are shipped; existing gates remain.
+
+Root report-3a20a9528f03 completed generated/saved/settled/reopened/originals-verified.
+Two model calls cost USD0.00158955; all four attempts total33 source/auth requests,
+including9 ITAD. Prior failures are retained below, not relabeled.
+Final06:06:17.037352Z audit: both costs closed, five active roots,
+spent30635100/cap1099045550 each, held/active/unknown/unreleased0.
+Final Render dep-danne4142hec73f31260 / bootce329c15f3df48a9ba858873b05130b5
+at06:03:47.083277Z uses1b5bdb2 and is closed/null/null. Only the new ITAD key
+was removed; helper/listener and report memory were cleaned. The earlier
+ACL-blocked offline test-temp remains. Custody dates are unchanged.
+The [live record](../phase_6g_r4_live_itad_price_snapshot.md) owns exact prices,
+identity, original hashes, safe receipts, diagnostic limitations and open scope.
+Six documentation paths capture this acceptance, including README and positioning
+alignment; Git/docs-CI status is recorded after delivery. No extra runtime suite, manual deployment, PR, tag or Release.
+
+## Historical Phase 6G — R4B: Single report entry and partial ITAD results
 
 2026-09-20 UTC, author-approved bounded implementation. One protected Generate
 report entry dispatches an existing family from the server's permitted scope.

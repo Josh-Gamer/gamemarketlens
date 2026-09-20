@@ -2,7 +2,47 @@
 
 Last updated: 2026-09-20
 
-## Phase 6G — R4B: Single report entry and partial ITAD results — local verification
+## Phase 6G — R4: Personal ITAD live acceptance and unified report entry — accepted
+
+The fourth authorized Hollow Knight attempt succeeded on runtime1b5bdb2
+(tree de20008b4580366ccd013911b3a6956c628e2421, parent d95f6f3).
+One Generate report action selects the existing permitted sources. Optional ITAD
+availability failure produces one partial IGDB report with a persistent
+limitation; integrity/auth/cost/capacity/window denials still block.
+ITAD's former seven-day hard rejection is now an explicit dated-quote warning.
+No new provider, schema, migration or expanded public entitlement.
+
+CI35492210678/job106028981395 passed8009 backend tests (2 skipped), both447-file
+typing targets, Ruff, seven CLI paths and required gates. Backend-only CI
+skipped frontend/extension steps; unchanged frontend subtree b85a57621818e68d950a77c6a81342c401e27d86
+retains d95f6f3's passed1149 frontend/107 extension and protected build acceptance.
+The first three live failures and earlier failed material CI remain below.
+
+One root report-3a20a9528f03 was generated, saved, settled, reopened and its
+protected JSON/Markdown originals verified in memory. Both Steam61/GOG35 quotes
+are14.99 USD, dated July9 with visible age warnings; retrieval05:58:34.264165Z.
+Two model calls cost USD0.00158955. Cumulative33 source/auth requests include9
+ITAD calls; there was no fourth search, extra root or child. Final count5/5.
+
+Final06:06:17.037352Z independent audit: both cost gates false, A active/B disabled,
+spent30635100/cap1099045550 usd_nano each; held/active/unknown/unreleased0.
+Render dep-danne4142hec73f31260 is exact1b5bdb2; bootce329c15f3df48a9ba858873b05130b5
+at06:03:47.083277Z is closed/null/null. This task's new ITAD key was removed and
+absence verified. Credential helper/listener/input and in-memory report buffers
+were closed/cleared; the prior ACL-blocked offline test directory remains.
+
+[Full live evidence](docs/phase_6g_r4_live_itad_price_snapshot.md) records exact
+binding, tokens, hashes, closure, diagnostic response-cache limitations and
+unchanged old/new custody deadlines. No native download or account export,
+public use, child, broad R4 closure, tag or Release acceptance is claimed.
+New root/receipts retain2026-09-27T16:00:00Z; old deadlines stay unchanged.
+Current repository authority was freshly matched native/direct/GitHub at1b5bdb2
+before this six-file documentation update; no external MOVED MAIN. Closing docs Git
+delivery is recorded by the compact status correction after push.
+Only next candidate: bounded R4 child refinement of the accepted report;
+not executed and requiring its own exact scope.
+
+## Historical Phase 6G — R4B implementation and correction checkpoints
 
 The author explicitly approved fixing ITAD first and replacing the three report
 actions with one Generate report entry. The protected action now dispatches the

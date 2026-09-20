@@ -158,8 +158,10 @@ evidence, then reopen, download, delete or regenerate the exact saved scope.
 - **Remaining public/commercial work:** R5 public signup/verification/recovery,
   necessary mail/abuse/support remains before public v1.0. Full lifecycle/operator
   automation, advanced recovery/HA and commercial gates require separate scope.
-  ITAD has protected synthetic implementation and verified production schema,
-  data preservation and closed admission; personal live remains open.
+  ITAD has protected synthetic implementation, verified production schema and
+  [one accepted personal Hollow Knight loop](docs/phase_6g_r4_live_itad_price_snapshot.md):
+  two dated shop quotes, one saved/reopened root and verified originals/cost closure.
+  Other games, live children and public use remain open; admission is closed.
   OpenCritic/Gamalytic implementation remains future work with personal
   permission user-confirmed for all three. ProjectPG is not scheduled;
   repository visibility is separate.
@@ -872,8 +874,10 @@ the present repository state.
 **Current shipped capability:** automatic-report latest-five capture,
 reopen/download/delete, metadata-v2 exact-scope regeneration, and immutable
 lineage cover the original seven bounded selected-game families plus the
-protected ITAD price-snapshot family with synthetic acceptance. Production ITAD
-migration and live/public acceptance remain separate.
+protected ITAD price-snapshot family. Its production migration and one personal
+Hollow Knight cross-store root have separate accepted evidence, including dated
+quotes, saved originals and cost closure. This does not accept live ITAD children,
+other games or public use; see the [live limits](docs/phase_6g_r4_live_itad_price_snapshot.md).
 
 **Historical revised-v1.0 target:** **Bounded Hosted Research Workspace v1.0**
 under **Model H — Privately Hosted Individual-Account v1.0** originally selected
