@@ -36,8 +36,18 @@ and no TTL/reminder/background execution. The removed old recovery points are
 not replaced by an accepted equivalent backup or newly accepted PITR guarantee.
 The live child's overall PARTIAL boundary and prior independent passes remain.
 
-Docs-only material delivery is pending. Local runtime/PG/Auth0/frontend/extension
-full suites are intentionally not rerun; normal push docs CI remains required.
+Docs-only material `2a34b7f3d32aca569593285b728c38e6b535655e`, tree
+`e15501c38d0d4155de7a701e0569b55a102a30c6`, sole parent0535475,
+was committed on local `codex/phase-6g-r4-custody-disposition`, fast-forwarded
+and pushed main-only. Fresh native/FETCH_HEAD/main/origin/main/direct/GitHub
+commit/tree/parent agreed; both worktrees were clean,0/0, no external MOVED MAIN.
+Normal [docs CI35525542564](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35525542564),
+job106116932881, passed checkout/scope/required-step gates; product steps skipped.
+Local runtime/PG/Auth0/frontend/extension full suites were intentionally NOT RUN.
+This compact two-file correction records material delivery without its own SHA.
+No PR, remote feature branch, tag or Release. Fresh17:20:42Z still precedes all
+known dated obligations above; unknown operation completion and receipt deadlines
+remain unknown, not converted into completion or extensions.
 Only next candidate: a bounded supported read-only check of the four recorded
 Neon operation terminal states; no DELETE retry, recovery or new research.
 Broader R4, R5–R8, seven mainlines/A–I and sole G17AH34-row/DA remain open.

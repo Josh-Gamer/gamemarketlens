@@ -53,9 +53,16 @@ The child evidence remains PARTIAL with prior durable/original/parent/cost passe
 preserved. No new generation/source/model requests, cost/key/grant reopening,
 code/schema/provider/configuration or deployment occurred. Ordinary history
 entry woke Free hosting; normal session maintenance was used.
-Docs-only material delivery is pending; full product suites are intentionally
-NOT RUN. Only next candidate is bounded supported read-only terminal-operation
-verification, without repeating DELETE or recovering data.
+Docs-only material2a34b7f3d32aca569593285b728c38e6b535655e
+(tree e15501c38d0d4155de7a701e0569b55a102a30c6, parent0535475) was committed
+on local codex/phase-6g-r4-custody-disposition and delivered by direct
+fast-forward/main-only push. Native/direct/GitHub authority agreed; clean
+worktrees,0/0, no external MOVED MAIN. Normal docs CI35525542564/job106116932881
+passed; product suites were skipped, not passed. This compact handoff/history
+correction records no self-SHA; no PR/remote feature/tag/Release.
+Fresh17:20:42Z still preceded the original dated deadlines. Only next candidate
+is bounded supported read-only terminal-operation verification, without
+repeating DELETE or recovering data.
 
 ## Historical Phase 6G — R4: One bounded live ITAD child and verified closure
 
