@@ -1,5 +1,11 @@
 # Phase 6G — R4: Explicit Saved-Parent Reauthorization for ITAD Same-Scope Child and Bounded Offline/PostgreSQL Acceptance
 
+Subsequent [bounded live child evidence](phase_6g_r4_live_itad_child.md) records
+one actual generation1 child, original/parent/settlement/closure verification and
+a missing original capture observation (PARTIAL evidence acceptance). It does not
+rewrite this synthetic slice or grant another live attempt; current next scope
+and delivery are in handoff.
+
 ## Authority and boundary
 
 The author approved this implementation, bounded synthetic acceptance and direct

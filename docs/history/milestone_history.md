@@ -29,7 +29,35 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this ledger only for historical milestones and original planning context.
 
-## Phase 6G — R4: Explicit saved-parent reauthorization and bounded acceptance
+## Phase 6G — R4: One bounded live ITAD child and verified closure
+
+2026-09-20 UTC: one approved UI intent/run produced report-a7ae427ed54f,
+generation1/rerun_same_scope of report-3a20a9528f03, with unchanged private scope,
+descriptor/revision1 and parent. JSON74409/Markdown19295 original bytes and hashes
+matched protected reads and database computation. The only approved deletion,
+report-5dee1e54b2fb, freed one slot after preflight; final5/5 is four roots/one child.
+[Evidence](../phase_6g_r4_live_itad_child.md) records seven source/auth requests,
+three ITAD requests, two Luna calls and USD0.0018196 settled; two dated14.99 USD
+quotes were complete. No retry/root/second child or product change occurred.
+
+The new USD1.07 authorization set each cap to its own fresh spent+D=1100635100;
+final spent32454700 each, global/A false and held/active/unknown0. Exact operation
+was settled/closed/released. Closing dep-danvnk6gekts73ac4s70 remained692f80f;
+boot78d5199a68014fea917f7c5f9a846b82 at15:30:16.607052Z was closed/null/null,
+SDK2.54.0, startup complete and Live. Task key and saved_parent were removed;
+helper/listener, report memory references and task tabs ended. Child/receipts retain
+Sep27T16:00Z, with all prior custody deadlines unchanged and no backup/TTL/reminder.
+
+Evidence acceptance is PARTIAL: generation response bytes/capture enum and the
+original capture label were not recorded; stored-original and exact durable
+read-back verification do not backfill those observations. The early browser
+session-request total is also unverified. The retained preflight helper query
+error was corrected before business work, without a product fix or paid retry.
+Docs-only material delivery is pending; no full product suite rerun is claimed.
+Only next candidate: a separately approved custody/disposition check before Sep22,
+not another child proof or automatic new source/R5 work.
+
+## Historical Phase 6G — R4: Explicit saved-parent reauthorization and bounded acceptance
 
 2026-09-20 UTC: approved implementation adds one exact saved ITAD root grant to
 the finite server profile. Normal owner/session intent/run flow validates original

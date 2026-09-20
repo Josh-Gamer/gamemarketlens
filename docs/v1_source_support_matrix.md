@@ -19,8 +19,16 @@ ID/scope/original-hash grant. Complete/partial price coverage, immutable parent,
 capacity/owner/session/identity denials and existing fee settlement are covered.
 No old receipt or intent is reconstructed. One consumed attempt is process-local;
 a boot change requires a new author decision, not automatic continuation.
-Actual hosted child acceptance is still NOT RUN; report-3a20a9528f03 is only the
-next separately approved candidate. Material CI/delivery belongs to handoff.
+[One bounded live child](phase_6g_r4_live_itad_child.md) was subsequently generated:
+report-a7ae427ed54f, generation1/rerun_same_scope of report-3a20a9528f03, exact
+scope/descriptor/revision1. Two-shop coverage was complete; originals, parent
+preservation, two-stage USD0.0018196 settlement and final global/A/Render/key/grant
+closure were verified. Evidence acceptance is PARTIAL because the original
+history-capture enum/label was not directly recorded; generated-response byte
+parity and complete early session-request counting are not claimed. The one
+approved Store-root deletion left four original roots plus this child,5/5.
+No retry, extra root/child or public/multi-game acceptance follows. Material
+CI/delivery belongs to handoff; next candidate is bounded custody disposition.
 The following seven rows preserve their previous bounded acceptance.
 
 Reviewed 2026-09-18 UTC against the R4 metadata, Store and

@@ -2,7 +2,44 @@
 
 Last updated: 2026-09-20
 
-## Phase 6G — R4: Explicit saved-parent reauthorization — bounded synthetic acceptance
+## Phase 6G — R4: One live same-scope ITAD child — bounded result, partial receipt evidence
+
+[Live child record](docs/phase_6g_r4_live_itad_child.md): one normal A UI intent/run
+produced active report-a7ae427ed54f from report-3a20a9528f03, generation1,
+rerun_same_scope, exact descriptor/scope/revision1, metadata2/lineage2 and null note.
+Both protected originals were verified in memory and against database bytes;
+parent metadata/originals were unchanged. The sole authorized product deletion
+removed report-5dee1e54b2fb after account/pricing/key/closure preflight; final5/5
+means four retained roots plus one child. No root, second child, retry or product fix.
+
+Fixed window15:06:25Z–15:51:25Z on2026-09-20; new budget USD1.07;
+each fresh spent30635100 +1070000000 gave cap1100635100. Execution used exact
+692f80f in dep-danve7ugekts73ab24ag, bootba61ec994fc04c17b00d734b37709c87.
+Seven source/auth requests included3 ITAD; two Luna calls settled USD0.0018196.
+Both dated14.99 USD quotes were complete, with July9 timestamps/age warnings.
+OpenAI project Global/Standard matched policy; ITAD existing allowance supported
+three calls, but no zero-fee billing audit is claimed.
+
+Evidence acceptance is PARTIAL: the generation response body/capture enum and
+its generated UI capture label were not directly recorded. Exact durable
+read-back, child lineage, original integrity and cost closure passed independently;
+no generated-response byte parity or complete early session-request count is claimed.
+
+Independent audit: global/A closed, spent32454700/cap1100635100 each,
+held/active/unknown0, new operation both settled/closed/slot released, A active/B
+disabled. Closing dep-danvnk6gekts73ac4s70 is exact692f80f, Live; startup
+2026-09-20T15:30:16.607052Z boot78d5199a68014fea917f7c5f9a846b82 is
+closed/null/null, SDK2.54.0. New key absent; original expired profile restored
+without saved_parent. Helper/listener and in-memory report references ended;
+task browser tabs closed. Child/receipts retain2026-09-27T16:00:00Z; all old
+custody deadlines stay unchanged, with no new backup/TTL/reminder/cleanup.
+
+Docs-only material delivery is pending; product suites are not rerun for this
+record. Only next candidate: a separately scoped custody/disposition check before
+the earliest2026-09-22 deadline. Broader R4/public, R5–R8, seven mainlines/A–I and
+sole G17AH34-row/DA authority remain open as specified in the record.
+
+## Historical Phase 6G — R4: Explicit saved-parent reauthorization — bounded synthetic acceptance
 
 [Implementation and evidence](docs/phase_6g_r4_saved_parent_child_admission.md):
 an optional four-field saved_parent in the existing finite ITAD server profile
