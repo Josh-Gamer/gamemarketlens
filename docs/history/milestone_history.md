@@ -53,7 +53,13 @@ original capture label were not recorded; stored-original and exact durable
 read-back verification do not backfill those observations. The early browser
 session-request total is also unverified. The retained preflight helper query
 error was corrected before business work, without a product fix or paid retry.
-Docs-only material delivery is pending; no full product suite rerun is claimed.
+Docs-only material `db9cf9af078f74888a1e5235e1c7b00d38c583a6` (tree
+`f71f8225aababe461946b0f1f8d670a152fc47ad`, parentb8fe31e) was delivered by local
+`codex/phase-6g-r4-live-itad-child` -> direct fast-forward -> main-only push.
+Fresh native/direct/GitHub authority agreed, both worktrees clean, 0/0, no external
+MOVED MAIN. Normal docs CI35520867709/job106104596787 passed; product steps were
+skipped, not new passes. Compact correction is limited to handoff/history;
+no PR, remote feature, tag or Release and no full product suite rerun.
 Only next candidate: a separately approved custody/disposition check before Sep22,
 not another child proof or automatic new source/R5 work.
 

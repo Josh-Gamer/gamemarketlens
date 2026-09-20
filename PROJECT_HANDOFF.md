@@ -34,9 +34,18 @@ without saved_parent. Helper/listener and in-memory report references ended;
 task browser tabs closed. Child/receipts retain2026-09-27T16:00:00Z; all old
 custody deadlines stay unchanged, with no new backup/TTL/reminder/cleanup.
 
-Docs-only material delivery is pending; product suites are not rerun for this
-record. Only next candidate: a separately scoped custody/disposition check before
-the earliest2026-09-22 deadline. Broader R4/public, R5–R8, seven mainlines/A–I and
+Docs-only material `db9cf9af078f74888a1e5235e1c7b00d38c583a6`, tree
+`f71f8225aababe461946b0f1f8d670a152fc47ad`, sole parent
+`b8fe31ec8a25e2d768450fd9f640c55a989ceb01`, was committed on local
+`codex/phase-6g-r4-live-itad-child`, fast-forwarded and pushed main-only. Fresh
+native/FETCH_HEAD/main/origin/main/direct/GitHub commit/tree/parent agreed; assigned
+and main worktrees were clean, 0/0, with no external MOVED MAIN. Normal push
+[docs CI35520867709](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35520867709),
+job106104596787, passed; product steps were skipped, not new runtime passes.
+This compact two-file correction records those completed facts without its own
+recursive SHA. No PR, remote feature branch, tag or Release was created.
+Only next candidate: a separately scoped custody/disposition check before the
+earliest2026-09-22 deadline. Broader R4/public, R5–R8, seven mainlines/A–I and
 sole G17AH34-row/DA authority remain open as specified in the record.
 
 ## Historical Phase 6G — R4: Explicit saved-parent reauthorization — bounded synthetic acceptance
