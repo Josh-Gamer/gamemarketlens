@@ -29,7 +29,59 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this ledger only for historical milestones and original planning context.
 
-## Phase 6G — R5: Native Mail Test Delivery and Author Receipt
+## Phase 6G — R5: Bounded Registration, Email Verification and First Activation on the Game Market Lens Origin
+
+2026-09-21: the [dated record](../phase_6g_r5_native_resend_registration.md#2026-09-21--bounded-registration-email-verification-and-first-activation-on-the-game-market-lens-origin)
+records a passed formal authentication loop with overall **PARTIAL** execution.
+After the author-approved dev test/one-app repair, real dev OTP/password and
+Verified status allowed truthful original Attributes activation. C1's dev
+access_denied was expected, not a GMI success. Formal Create account at the new
+origin completed one actual OTP/password flow through the original callback,
+one independent user/active owner, exact issuer+subject binding, empty0/5 history,
+no cost row/operations, normal logout, same-owner Sign in and final logout.
+Read-only schema r4it0016 evidence shows both sessions revoked, A/B unchanged,
+global false, A ineligible and no new research/source/model/report/paid work.
+
+There were dev2/GMI2 authorizations and dev1/formal1 OTP triggers; no resend,
+provider test or reset. Dev mail Delivered was observed once; the author confirmed
+both receipts. Formal Resend status was not read after automatic approval
+rejected the unfiltered listing. No private code/password/body/token or email
+literal enters the repository. Default-state live proof remains distinct from
+the archived global-enabled synthetic refusal.
+
+Opening deployment12:37:08Z preceded the later announced window; deadline was
+tightened to13:06Z. Auth0 closed before the second signin, but first Render
+closing deployment13:05:55Z left Create account visible. The author explicitly
+approved one extra closing deployment dep-daoitt0ae00c73cn1u2g, re-adding only the
+same public flag as visible literal false. That deployment failed with port-scan
+timeout despite an application 0.0.0.0:10000 listening record. Further diagnosis/
+retries were explicitly authorized. One manual exact-fdd24a8 deployment
+dep-daoja82d0e5s738gsrqg began 13:46:08Z and succeeded in 2m09s; new normal-page
+readback before 13:52:05Z confirmed Signed out and registration unavailable.
+Research startup remained closed; runtime tree d97649b unchanged. Auto-Deploy
+was restored to After CI Checks Pass after its specific-commit side effect;
+doc ignore filters remain. Total deployments 4 (config 3, manual 1), restart/
+cache clearing 0; read-only production transactions 7, SQL writes 0.
+Final 13:47Z A/B, new owner/cost and revoked-session state remained unchanged.
+Root cause and timing failures stay PARTIAL despite final closure; no extra
+auth/mail after the cutoff.
+
+Dev connection and original signup are closed; dev app unbound. Attributes/
+Identifier First/OTP and working origin/mail infrastructure are retained.
+Both controlled identities stay; mail/limited private receipts due
+2026-09-28T16:00:00Z, separate from identity/session/audit disposition. Original
+Sep25/Sep27 obligations, active4/5, child PARTIAL and unavailable recovery copies
+remain. Free/trial success is not perpetual Free OTP/Email Workflow entitlement.
+
+Incoming main321f4b4/tree69ad4b1/parentf2dee11 matched native/direct/GitHub,
+clean0/0 and no external MOVED MAIN. Four Markdown files use the local bounded-
+registration branch, direct fast-forward/main-only path and normal exact-head
+docs CI; delivery/readback are recorded in the subsequent compact correction.
+No product/schema/Action/test/CI change, full product/PG/native suite rerun,
+PR, remote feature, tag or Release. Sole next candidate: minimum password-
+recovery/GMI-session safety assessment, not permanent public opening.
+
+## Historical Phase 6G — R5: Native Mail Test Delivery and Author Receipt
 
 2026-09-21: the author authorized the console-mailbox destination for the same
 maximum-one native test. One activation around 10:00Z produced Resend Delivered

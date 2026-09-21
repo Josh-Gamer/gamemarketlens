@@ -238,5 +238,258 @@ backend/frontend/extension suites, task-PG and native/200% gates are **NOT RERUN
 not passed by this Markdown correction. External acceptance cannot be replaced
 by docs CI. Final material/status SHA, CI and post-push authority are recorded in
 handoff/history without recursive self-SHA here. Direct fast-forward/main-only;
-no PR, remote feature branch, tag, Release or Project Sources upload.
+No PR, remote feature branch, tag, Release or Project Sources upload occurred.
 Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## 2026-09-21 — Bounded Registration, Email Verification and First Activation on the Game Market Lens Origin
+
+This is a later, separately authorized **Phase 6G — R5** execution in the same
+release work grouping. Earlier NOT RUN and unconfigured-domain/provider
+statements above remain dated history. The domain/mail record retains its
+independent scope; its provider test is not this user verification.
+**The real main-user authentication loop passed. Overall execution is PARTIAL**
+because timely navigation closure failed on its first deployment and the main
+mail's Resend accepted/delivered state was not observed.
+
+### Fresh authority and exact resources
+
+Native fresh fetch, FETCH_HEAD, local main, origin/main, direct remote and
+GitHub resolved incoming main `321f4b4d83141b4054ada80b4643de16e66feb47`,
+tree `69ad4b1a15b7027a2ea5d8fa279cd74ae0d08e20`, sole parent
+`f2dee11d9fbefef9e4f08f6f4b7df4f4cba894ad`, title
+`docs(r5): close native email verification delivery record`.
+The assigned main checkout was clean, 0/0; worktree ownership and unrelated
+checkouts were inspected. Fresh checks before opening and before documentation
+still agreed: no external MOVED MAIN. Local delivery branch:
+`codex/phase-6g-r5-bounded-registration-activation`.
+Initial sandbox FETCH_HEAD/credential-manager attempts were excluded environment
+incidents; supported owner-context native Git succeeded without persistent
+Windows/Git/proxy/Environment changes or command-scoped proxy recovery.
+
+Runtime stayed `fdd24a883629752e732b5b71f9d772dde3c818fe`, tree
+`d97649b4b0daa6dd078e7076dbcec29eb8396661`. The archived product
+CI35555837240/job106199187266 was not rerun. Incoming material docs
+CI35586738788/job106291721076 and final docs CI35586886317/job106292188556
+remain separate from this slice's later docs checks.
+
+The accepted origin is https://gamemarketlens.com. Render service
+`srv-daj0dkm7bikc73aac6g0`, issuer
+`https://dev-te4jlf78n2vyb8mg.us.auth0.com/`, formal client
+`Fyu0LEsKt6Pptr9GtOHonYZW8GvfLbzC`, and original connection
+`con_pjymA3fa09Wp0T18` / Username-Password-Authentication were reused.
+The three canonical-origin values, sole callback
+`https://gamemarketlens.com/api/v1/auth/callback`, namespace, allowed
+origin/logout lists and empty initiate_login_uri were not changed. www, old
+onrender binding, sending DNS/domain, native Resend and GMI key were retained.
+No domain/provider test, Show secret, key creation/read or alternate SMTP/Action.
+
+C1 `d9740a42-e71c-43ad-99d3-61ee520de489` / gmi-portfolio-c1 showed
+Version 1, Node 22, deployed Sep13 3:40PM; the ordered Post Login flow contained
+only C1 and showed saved/live state. The immutable version UUID was not exposed:
+editor currency is not claimed as immutable-version proof. C1 source, deployment,
+exact client/connection restrictions and password attestation were unchanged.
+Native provider identity, From Game Market Lens <noreply@mail.gamemarketlens.com>,
+verified domain `7bae39c7-1a78-4ca7-a017-52a6f2b8cce8` and Sending access
+key metadata `da21b4cf-56bf-4eb5-9e6a-c9b406eae3e6` were narrowly checked.
+Neither a working From nor delivery establishes inbound mail/Reply-To/support.
+
+### Consolidated approval, settings and development test
+
+The author approved Free/USD0, one new development connection and dev identity,
+then one genuinely new formal identity. Private email literals stay outside the
+repository: **R5-attributes-dev-test-user** and **R5-registration-test-user**.
+The formal address had no Auth0 match before registration and no production GMI
+binding at baseline. The development Gmail address already had an original-
+connection identity; the test created a separate subject only in the dev
+connection, never presenting it as the formal new account or reusing A/B.
+
+The author confirmed no previous actual Attributes development test. Activation's
+development-test acknowledgment was not falsely accepted. A second tenant was
+blocked by the observed Free one-tenant allowance; no subscription was purchased.
+A same-tenant development connection was explicitly approved. The UI showed
+Free with 14 trial days, Custom Email Provider included and Email Workflow Trial.
+This successful current-tenant OTP exercise does **not** establish perpetual
+Free OTP/Email Workflow entitlement. No USD35 subscription/upgrade/overage was
+accepted; future entitlement and long-term quotas remain open.
+
+| Field / resource | Actual change and disposition |
+| --- | --- |
+| Universal Login | Existing new Universal Login retained |
+| Tenant authentication profile | Identifier + Password to Identifier First, retained after successful dev OTP; tenant scope includes existing A/B. Save warned that custom prompts reset; inspected English login/signup defaults, not an all-language backup audit |
+| Dev connection | Created gmi-r5-attributes-dev, con_mjdGdsf4yCQdTdsW; Email required for signup/profile and verification, login/reset identifier, OTP, password active; no phone/username/passkey/social change. Finally Disable Sign Ups on, both app bindings off; retained |
+| Dev application repair | First Try Connection failed invalid_request / connection not enabled. Author then approved one SPA gmi-r5-attributes-dev-test, client KnZyxIY2LOCF1zWfi7PCjnt23z3CTybL, only dev binding and one additional dev authorization. Its automatically enabled original binding was removed; no GMI client/Action edit or Management API grant |
+| Original Attributes | Activated only after real dev OTP/password receipt and verified identity. Email verification changed Link to Email OTP; reopened configuration showed OTP checked and Save disabled. Required email/profile, login/reset identifier and Password Active preserved; legacy uniqueness retained, a separate raw uniqueness option was not independently exposed |
+| Templates | Verification Email (Code) enabled, default From/Subject inherited; no template edits. Welcome disabled; no extra welcome send approved |
+| Temporary exposure | Original Disable Sign Ups on/off/on; Render public flag absent/true/false. This was not an email whitelist. Shared/provider paths could permit other registrations during exposure; no claim of tenant-wide identity count exactly two |
+
+The approved initial dev window was 11:46:29–12:06:29Z; its failed authorization
+sent no mail. Early checkbox toggles were not saved, so that initial opening or
+closing was not established. The explicitly approved repair window was
+12:01:07–12:21:07Z. The second authorization initially reached login while signups
+were still disabled; after discovering the floating Save requirement, the dev
+opening was explicitly saved. Normal Edit -> Sign Up continued that same
+transaction, without a third dev authorization.
+
+One development OTP mail was triggered. The author personally submitted OTP and
+new password and confirmed receipt. Auth0 showed Verified. Resend metadata read 1
+showed Delivered for `01a0c3dd-a546-7398-9e09-8a7e94d408e8`; no subject/code/body
+was read. Its final `access_denied / GMI authentication unavailable.` was expected
+from C1's original client/connection boundary. This proves neither a GMI callback
+nor C1 password evidence for the dev account. Production readback found zero dev
+subject bindings. The dev connection was saved closed and the SPA unbound before
+12:19:57Z, inside the repaired window. Resources/identity were retained.
+
+The author approved the changed ceiling: dev authorizations 2 plus formal GMI 2,
+OTP triggers 2 total, zero resend/test/reset; each mail allowed at most two
+safe status reads. USD0, source/model 0, no positive research allowance remained.
+The short shared-connection exposure and tenant profile impact were accepted.
+No account was deleted to repeat a test.
+
+### Formal registration and independent first activation
+
+The author reconfirmed the formal inbox ready. Render opening deployment
+`dep-daoi9t6gekts73cd2uj0` began at **12:37:08Z**, duration 1m11s; its
+12:38:11.304745Z startup receipt showed research closed. Menu selection had
+submitted the save earlier than the later announced 12:44:44–13:14:44Z window.
+The discrepancy was diagnosed before formal authorization; the closing deadline
+was tightened to **13:06:00Z**, not extended. The original Auth0 signup switch
+remained closed during that diagnosis. Its explicit opening Save completed
+before the first GMI authorization. Exact provider-switch timestamps were not
+independently logged; no fabricated precision is supplied.
+
+A new normal-origin page survived a Render Free cold start and displayed Create
+account. One click initiated sign_up at **12:57:10.882297Z** and reached Create
+Your Account for gmi-portfolio. One submit of the approved email reached Verify
+Your Identity and triggered the one formal OTP mail. Before the author submitted
+OTP, a fresh normal GMI page request showed **Signed out**. No flag manipulation,
+fake callback, API signup or direct database identity insertion occurred.
+
+The author confirmed receiving the actual code mail and completing OTP/new
+password. At **12:59:52.623138Z**, the original trusted callback completed and
+atomically established a new owner, exact external binding and application
+session. The UI showed Signed in, Saved reports 0/5 and
+"No recent reports have been saved yet."
+
+The existing production Neon SQL editor used the existing privileged audit-
+capable console role, not newly requested permissions. Seven bounded transactions
+enforced REPEATABLE READ READ ONLY, 8s statement/2s lock limits. Actual schema
+r4it0016 and SELECT visibility were checked first. No credentials, raw token/code/
+state/nonce/PKCE, report bodies, full dump, writes or grants were accessed.
+The role itself is privileged; transaction read-only enforcement does not make it
+an intrinsically least-privilege database role.
+
+| Layer | Observed evidence |
+| --- | --- |
+| Mail trigger / human receipt | One formal verification-code request; author confirmed received and completed |
+| Resend accepted/delivered | NOT OBSERVED for formal mail. Automatic approval review rejected opening an unfiltered Emails list because it could expose unrelated metadata. No workaround or second attempt; no formal mail ID retained |
+| OTP / provider identity | Author submitted privately; exact Auth0 identity shows Verified and Block User available, not blocked |
+| Callback security | Persisted completed/consumed sign_up, exact configured client and exact identity/session link; email_verified true. Original unchanged signature/issuer/audience/state/nonce/connection/C1-password validators remained in force; raw token claims were not separately exported |
+| First owner / history | One exact issuer+subject+email binding, one distinct ordinary user/active owner, different from A/B; zero reports and UI 0/5 |
+| Default eligibility | No new-owner cost row, no eligible/positive allowance, zero cost operations; global false. This combines live default-state proof with the earlier global-enabled synthetic refusal test, not a live global-enabled test |
+| Reentry | First normal Sign out completed. One Sign in at 13:04:52.981401Z completed 13:04:55.629015Z with the same exact identity and owner, no second owner. Provider SSO reuse was observed; no forced fresh-password/MFA claim |
+| Final sessions / audit | By 13:08:57.021247Z both application sessions had user_logout revocation. Exact read 13:15:59.592515Z showed one binding, matching signup/signin identity links and succeeded activation, session issue, login and two session-revoked events |
+
+GMI logout is not Auth0 global provider logout. Original Auth0 registration was
+saved closed before the second signin and reload-confirmed checked afterward.
+Closing signups does not delete existing identities or revoke in-flight grants.
+
+At baseline 12:28:00.553692Z and final 13:10:24.456443Z, A remained ordinary
+user/active, one binding, 14 session rows/one valid, four active reports,
+eligibility false and 25 historical cost operations. B remained user/disabled,
+one binding, three session rows/zero valid, no reports/cost row/operations.
+Global remained false, spent_units 32454700, held 0 and active 0; A's matching
+spend/held/active counters were unchanged. Only metadata of the four permitted
+report IDs and the existing B session anchor were used; no other report body was
+opened. A's pre-existing positive historical limit was not newly granted.
+
+### Closure, counts and retained obligations
+
+First Render closing save `dep-daoincrbc2fs73e6b1q0` began **13:05:55Z**,
+duration 3m48s, unchanged runtime; startup at 13:09:44.296951Z remained closed.
+It did not establish public flag false: a freshly loaded and then separately
+created product page still displayed Create account. The hidden textarea edit
+was not supported by the running result. Exact backend field value was not
+read. This failed closure and the missed deadline remain PARTIAL.
+
+The author explicitly approved **one additional closing deployment only**:
+remove and re-add the same non-secret field as literal false using normal UI.
+The replacement input was observed empty then visible with enteredFalse=true.
+No Show secret or unrelated variable change. Deployment
+`dep-daoitt0ae00c73cn1u2g` began **13:19:48Z**, reusing the same runtime;
+its 13:23:15.574848Z startup record remained research closed. The deployment
+failed after 15m00s with a port-scan timeout/no open ports, despite the same
+instance logging Application startup complete and Uvicorn on 0.0.0.0:10000.
+Those conflicting observations do not establish a product-code root cause.
+The author then explicitly authorized diagnosis and repeated closure retries.
+A first specific-commit dialog was canceled because it would turn off the existing
+After CI Checks Pass auto-deploy policy. Saving the unchanged configuration
+produced no new deployment. The authorized retry therefore explicitly selected
+the original full runtime SHA, not latest docs main. Typing the SHA only filtered
+the list; the disabled submit was not a deployment. Selecting its sole radio
+result and submitting created `dep-daoja82d0e5s738gsrqg` at **13:46:08Z**.
+That exact-runtime rebuild succeeded in 2m09s, with research closed at
+13:48:09.888141Z. By the fresh **13:52:05Z** checkpoint, a newly created normal
+origin page showed Signed out, only Sign in, and "Self-service registration is
+not available." Navigation closure is now accepted; the earlier deadline failure
+is not erased. The manual-deploy side effect changed Auto-Deploy to Off; it was
+restored and read back as After CI Checks Pass. Existing ignored paths include
+PROJECT_HANDOFF.md and docs/**, so this documentation does not require deployment.
+No port, start command, runtime code, cache or unrelated environment field changed.
+The platform-scan/root-cause limitation remains, despite successful retry.
+
+Final transaction at 13:47:46.901834Z/13:47:47.269073Z confirmed the same A/B,
+global/cost/report state above and the same single new owner/binding, no cost row
+or reports, and both sessions revoked. Dev signup and both disabled app bindings
+were also freshly rechecked; original signup remained closed throughout retries.
+
+Actual totals: dev authorizations 2; GMI authorizations 2 (one signup, one signin);
+new provider identities 2 (one dev, one formal); new GMI owners 1; GMI sessions 2,
+both normally revoked. OTP triggers 2; OTP resend/provider test/reset 0.
+Successful safe mail-state reads: dev 1, formal 0; one formal list action was
+rejected before reading. Internal browser/Auth0/Resend retries/request/send totals
+are unknown. Current Resend usage before formal mail was 2/3000 month, 2/100 day
+including the historical provider test; no tenant-wide exactly-two-mails claim.
+Render deployments **4**: three configuration deployments (opening, ineffective
+closing, failed extra closing) plus one expressly authorized exact-runtime manual
+retry. Restart/cache clearing 0. Production read-only transactions **7**;
+agent SQL writes 0. Paid/source/model/research/report work and new allowance 0.
+
+Another automatic review rejected a combined Render selection/Auth0 Cancel
+because an OTP Save might still be pending. A new read proved Save disabled and
+OTP selected; the same safe Cancel then succeeded. This did not authorize
+discarding unsaved configuration. Old Show secret/direct-host observation limits
+remain; no repeated challenge, provider test or old-host cookie/404 matrix.
+
+The author keeps both controlled test identities for later R5, with no research
+allowance; dev connection closed/unbound, formal connection closed. Test inbox
+mail and limited private receipts have the separately approved deadline
+**2026-09-28T16:00:00Z**. Identity/session/audit retention and future deactivation
+are separate and have no automatic deletion authority. Native provider, GMI
+sending key, From/domain/DNS, apex/www and accepted callback stay. Activated
+Attributes/OTP/Identifier First stay; this is not an all-settings rollback.
+
+Reviews/necessary receipts remain due Sep25 16:00Z; ITAD parent/child/necessary
+receipts Sep27 16:00Z. Fresh Sep21 checks precede these deadlines. The original
+active4/5 set was preserved without body/original/receipt access, extensions or
+cleanup. Four missing old Neon branches remain unavailable, operation results
+UNABLE TO VERIFY and condition C closed. D1-D4 remain deleted by the author;
+baseline.json/final-files.json custody deadlines remain unknown; child PARTIAL
+and capture gaps remain. No new recovery/PITR acceptance.
+
+Only the next candidate is the minimum password-recovery/GMI opaque-session
+safety implementation assessment: trusted event or bounded reconciliation,
+issuer+subject mapping, replay/order/loss handling, revocation transaction and
+in-flight cost settlement. Manual Sign out/Revoke and provider reset do not
+implement that obligation. No reset was run, permanent public signup accepted,
+or support/abuse/long-term mail entitlement closed. R4 and R6-R8, source expansion,
+three nondevelopers/four games, G17AH sole34-row/DA and existing custody duties
+remain as stated above; no old-origin browser/extension/download/200% acceptance
+was transferred to the new origin.
+
+Documentation changes are this appended record, handoff, milestone history and
+the source matrix. AGENTS, README, architecture, demo walkthrough, positioning,
+sample report and the original R5 code checkpoint were reviewed; their historical
+or closed-access scope does not need rewriting. No product/test/schema/migration/
+Action/CI change, full product/PG/Auth0 proof rerun, PR, remote feature, tag, Release
+or automatic Project Sources upload. Native Git and normal exact-head docs CI
+own delivery; product steps skipped are not new PASSED evidence.

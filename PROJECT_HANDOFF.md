@@ -2,7 +2,91 @@
 
 Last updated: 2026-09-21
 
-## Phase 6G — R5: Game Market Lens Cutover and Native Mail Configuration
+## Phase 6G — R5: Bounded Registration, Email Verification and First Activation on the Game Market Lens Origin
+
+The [dated execution record](docs/phase_6g_r5_native_resend_registration.md#2026-09-21--bounded-registration-email-verification-and-first-activation-on-the-game-market-lens-origin)
+owns this continuation. **The formal new-user authentication loop passed;
+the overall slice remains PARTIAL** for the failed first navigation closure,
+missed closing deadline and unobserved formal Resend accepted/delivered status.
+The prior native provider test is separate.
+
+The author approved a real same-tenant Attributes development test, then a
+bounded repair adding one dev-only SPA and a second dev authorization. One dev
+OTP was received/submitted by the author, Auth0 marked it Verified, and C1 denied
+the dev client/connection as expected. Dev is not a successful GMI login and has
+zero production GMI bindings. Dev signup is saved closed and its app unbound.
+Original Attributes/Email OTP were activated only after that actual test.
+Identifier First, required email and password remain; C1/source/callback unchanged.
+
+At https://gamemarketlens.com, R5-registration-test-user completed normal Create
+account, one actual email OTP, author-entered password and the original callback.
+Signup started 12:57:10.882297Z and completed 12:59:52.623138Z on 2026-09-21.
+Before OTP, a fresh normal page showed Signed out. Live UI and read-only PG show
+one exact issuer+subject binding, one distinct ordinary user/active owner,
+history0/5, no cost row and zero cost operations. First logout, one normal Sign in
+completed13:04:55.629015Z to the same owner, then final normal logout succeeded.
+Both sessions have user_logout revocation; this is not provider-global logout
+or a forced fresh-password/MFA check. A/B metadata and the four existing active
+reports remain unchanged; global false, A ineligible, B disabled, no new spend.
+
+Auth0 original and dev signups are closed. **Render registration navigation is
+also closed**, verified on a new normal page: Signed out, only Sign in,
+"Self-service registration is not available." Final deployment
+dep-daoja82d0e5s738gsrqg began 13:46:08Z and succeeded in 2m09s, unchanged
+fdd24a883629752e732b5b71f9d772dde3c818fe/tree
+d97649b4b0daa6dd078e7076dbcec29eb8396661. Its 13:48:09.888141Z startup is
+research closed; final UI evidence was obtained before 13:52:05Z.
+Auto-Deploy was temporarily Off as a specific-commit deployment side effect,
+then restored/read back to After CI Checks Pass. Existing doc ignore filters
+remain. No port/start command/cache/product-code change.
+
+Opening dep-daoi9t6gekts73cd2uj0 began 12:37:08Z before the announced
+12:44:44–13:14:44Z window; deadline was tightened to 13:06Z. First closing
+dep-daoincrbc2fs73e6b1q0 at 13:05:55Z retained Create account. The separately
+approved replacement-field deployment dep-daoitt0ae00c73cn1u2g at 13:19:48Z
+failed after 15 minutes: platform port-scan timeout despite Uvicorn logging
+0.0.0.0:10000. The author approved diagnosis and repeated closure retries;
+the exact-runtime manual retry above succeeded. Root cause is not proven.
+Keep both failures/timing as PARTIAL, even though final closure is complete.
+No new authorization or mail was triggered during recovery.
+
+Counts: dev 2 + GMI 2 authorizations; dev 1 + formal 1 OTP triggers; zero resend,
+provider test or reset. Safe mail-status reads dev 1 (Delivered), formal 0
+(automatic approval rejected unfiltered listing); author confirmed both receipts.
+Internal provider counts unknown. Four deployments: three configuration, one
+explicitly authorized manual retry; restart/cache clearing 0. Seven bounded
+production read-only transactions; final 13:47Z A/B/new-owner/cost/session state
+unchanged. No SQL write/report-body access. USD 0 new paid spend, source/model/
+research/report work 0, no new entitlement. Current Free/trial functionality is
+not long-term Free Email Workflow/OTP acceptance.
+
+Both test identities remain controlled and retained. Test mail/limited private
+receipts are due2026-09-28T16:00:00Z; identity/session/audit disposition is separate,
+without automatic deletion. Reviews Sep25 and ITAD Sep27 16:00Z deadlines remain
+unchanged and future at the fresh Sep21 checks. Keep active4/5, child PARTIAL,
+missing old Neon recovery copies/UNABLE TO VERIFY, condition C closed, D1-D4
+user-deleted and baseline/final-files unknown independent deadlines.
+
+Incoming main321f4b4d83141b4054ada80b4643de16e66feb47/tree69ad4b1a15b7027a2ea5d8fa279cd74ae0d08e20/
+parentf2dee11d9fbefef9e4f08f6f4b7df4f4cba894ad matched native/direct/GitHub,
+clean0/0 before edits and no external MOVED MAIN. Four-file docs material uses
+local branch codex/phase-6g-r5-bounded-registration-activation and direct
+fast-forward/main-only delivery; exact-head docs CI/readback remain delivery gates.
+No product/test/schema/migration/Action change or full product/PG/native/200%
+rerun, PR, remote feature, tag or Release. Source matrix distinguishes the new
+live loop from historical NOT RUN. No runtime deploy follows documentation.
+
+The sole next candidate is the minimum password-recovery/GMI opaque-session
+safety implementation assessment, with trusted event/reconciliation,
+issuer+subject mapping, replay/order/loss handling, revocation transaction and
+in-flight cost settlement. It is not permanent public opening or another mail/
+domain test. Support/inbound Reply-To, abuse, long-term quotas and R4 work stay
+open; R6–R8 and G17AH/DA boundaries below remain. Existing old-origin extension,
+download and Chrome200% acceptance does not automatically transfer.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## Historical Phase 6G — R5: Game Market Lens Cutover and Native Mail Configuration
 
 The [execution record](docs/phase_6g_r5_domain_mail_configuration.md) owns this
 approved continuation. The author allowed one additional configuration deployment
