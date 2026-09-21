@@ -74,9 +74,17 @@ Sep25/Sep27 obligations, active4/5, child PARTIAL and unavailable recovery copie
 remain. Free/trial success is not perpetual Free OTP/Email Workflow entitlement.
 
 Incoming main321f4b4/tree69ad4b1/parentf2dee11 matched native/direct/GitHub,
-clean0/0 and no external MOVED MAIN. Four Markdown files use the local bounded-
-registration branch, direct fast-forward/main-only path and normal exact-head
-docs CI; delivery/readback are recorded in the subsequent compact correction.
+clean0/0 and no external MOVED MAIN. Four-file material
+af3b2664648b4233e2e12591986699d120c38139, tree
+fc56fd410ca2433c1cdb36da1d8b378a601f527e, sole parent321f4b4, reached main by
+the local bounded-registration branch and direct fast-forward/main-only push.
+Normal [docs CI35608880620](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35608880620)/
+job106362719521, push attempt1, passed exact checkout, complete-push
+classification and required-step validation; product steps skipped. Native
+post-push FETCH_HEAD/main/origin/main/direct and GitHub identity agree,
+assigned checkout clean0/0, no external moved main. This two-file compact status
+correction omits its own recursive SHA. At2026-09-21T13:57:56Z the unchanged
+Sep25/Sep27 and separately approved Sep28 custody deadlines remain future.
 No product/schema/Action/test/CI change, full product/PG/native suite rerun,
 PR, remote feature, tag or Release. Sole next candidate: minimum password-
 recovery/GMI-session safety assessment, not permanent public opening.
