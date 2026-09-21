@@ -29,7 +29,26 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this ledger only for historical milestones and original planning context.
 
-## Phase 6G — R5: Native Mail Inspection and Source-Matrix Consistency Correction
+## Phase 6G — R5: Game Market Lens Domain and Native Mail Preparation
+
+2026-09-21: the author separately approved six exact DNS records, apex/www
+bindings, a three-field canonical-origin cutover and native Resend. Cloudflare
+registration is Active; all six DNS records saved/read back. Both Render domains
+have issued certificates. Resend sending domain is Verified, receiving remains
+off and the existing Sending access key is restricted to that domain.
+[Execution record](../phase_6g_r5_domain_mail_configuration.md) owns exact scope.
+
+First config deployment dep-daoc5p142hec73998c90 succeeded on unchanged fdd24a8
+because hidden-field edits did not persist; it does not pass cutover.
+Auth0's old sole callback was restored and reload-confirmed. Corrected visible
+Render fields await an additional-deployment budget extension; native Resend
+From is prepared and the author must save the existing key. Mail/login counts
+are0; public registration/OTP and wider R5 recovery acceptance remain unrun.
+Incoming native/direct/GitHub main c39c70c1e6bcb6da74e9400efd5d946a96f585a4
+and clean0/0 worktrees agreed. Repository delivery is pending. No runtime,
+schema, Blueprint, CI, research, source/model/report, SQL or old-custody change.
+
+## Historical Phase 6G — R5: Native Mail Inspection and Source-Matrix Consistency Correction
 
 2026-09-21: approved documentation/read-only checkpoint, with live external
 mutation awaiting the author's consolidated exact execution confirmation.

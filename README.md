@@ -98,7 +98,10 @@ evidence, then reopen, download, delete or regenerate the exact saved scope.
   browser/CI owners, frontend/shared configuration and unknown inputs keep
   frontend checks. Ordinary local verification uses focused regressions and CI owns
   complete offline acceptance. Exact documentation-only changes avoid heavy
-  checks and deployment. Domains are deferred by the author; the onrender address remains the application URL.
+  checks and deployment. The author subsequently purchased gamemarketlens.com;
+  [domain/mail configuration](docs/phase_6g_r5_domain_mail_configuration.md)
+  records verified DNS/TLS and the remaining application/provider acceptance.
+  The onrender address remains the application URL until cutover is accepted.
 - **Durable cost control, R1:** [G18M](docs/phase_6g_g18m_durable_research_cost.md)
   connects protected research to atomic PostgreSQL global/owner reservations,
   one-use model-stage permits and conservative settlement. The application accepts

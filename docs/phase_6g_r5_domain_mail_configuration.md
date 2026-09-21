@@ -1,0 +1,132 @@
+# Phase 6G — R5: Game Market Lens Domain and Native Mail Configuration
+
+## Scope and authority
+
+2026-09-21 UTC. The author purchased gamemarketlens.com and approved the exact
+six-record DNS manifest, existing Render apex/www binding, three Render fields,
+the existing Auth0 client's sole callback replacement, native Resend, and
+restriction of the existing author-held Sending access key to the sending domain.
+A prior separate approval created only mail.gamemarketlens.com to obtain its
+actual provider-generated DNS records. No account, key or domain was purchased
+or created by the agent beyond that one approved Resend sending-domain object.
+
+Fresh incoming native FETCH_HEAD/main/origin/main, direct remote and GitHub
+agreed on c39c70c1e6bcb6da74e9400efd5d946a96f585a4,
+tree 4011db92aff878093d8d58734dc709443da96fb6, parent
+8c05c481c47dd3ba275dc4aa3e4f6c8a652c8213. Assigned/main worktrees were
+clean0/0 with no moved main. Local branch:
+`codex/phase-6g-r5-domain-mail-configuration`.
+Runtime remains fdd24a883629752e732b5b71f9d772dde3c818fe; this slice
+uses the previously shipped G18K custom-origin entry without source edits.
+
+Approved limits: extra paid spend0; initial configuration deployment1 and
+failure restoration deployment1; a fixed30-minute cutover window after DNS/TLS
+readiness; existing-author login flows at most2; one test email only to the
+author test recipient and at most2 message-status reads. A test control that
+cannot target that recipient must not be used. No public signup/new identity,
+password reset, research, source/model/report operation or production SQL.
+The private recipient address and credentials remain outside this repository.
+
+## Verified DNS and domain preparation
+
+Cloudflare Registrar freshly showed Active after the author's contact-email
+verification; the earlier warning is resolved. The account login email and
+registrant contact email were separate observations. The zone started empty.
+Exactly these six records were saved and read back, all TTL Auto and DNS Only:
+
+| Type | Relative name | Content |
+| --- | --- | --- |
+| CNAME | @ | gmi-portfolio.onrender.com |
+| CNAME | www | gmi-portfolio.onrender.com |
+| CNAME | rsend.mail | rsend.forge.rmta.net |
+| CNAME | send.mail | send.forge.rmta.net |
+| TXT | resend._domainkey.mail | Exact public DKIM value generated for Resend domain7bae39c7-1a78-4ca7-a017-52a6f2b8cce8; matched the approved value and Cloudflare readback |
+| TXT | _dmarc | v=DMARC1; p=none; |
+
+The provider's actual two CNAME records are authoritative; older generic
+MX/amazonses SPF examples were not substituted. No root MX, inbound mailbox,
+Cloudflare proxy/delegation, custom redirect rule or unrelated record was added.
+DNS UI had asynchronous/stale selection and one detached-node/wait failure;
+fresh state was used to resolve it. No duplicate records were created.
+
+Render service srv-daj0dkm7bikc73aac6g0 now binds gamemarketlens.com and
+www.gamemarketlens.com, with the latter redirecting to the apex. Both read
+Verified / Certificate Issued. The Hobby workspace had0/2 included domains
+before these two bindings; no paid upgrade. The old onrender binding remains
+enabled for recovery.
+
+Resend domain7bae39c7-1a78-4ca7-a017-52a6f2b8cce8 is
+mail.gamemarketlens.com, us-east-1, Return-Path send. It reached Verified.
+Sending is enabled, receiving disabled. Configuration offers to configure a
+tracking subdomain; none was configured. No tracking/receiving action occurred.
+Existing key Onboarding remains Sending access; its saved domain restriction
+was freshly reopened and read as mail.gamemarketlens.com. No key value was read,
+copied or retained; no key creation, rotation or deletion occurred.
+
+## Cutover execution and current checkpoint
+
+Window start2026-09-21T05:38:00Z; original end06:08:00Z.
+The first Render Save and deploy created dep-daoc5p142hec73998c90, but
+fresh field readback showed the three original values. Edits to initially
+hidden values did not persist. This attempt is not a successful cutover.
+Auth0's callback had saved the new origin, so the approved recovery restored
+its original sole callback; a subsequent reload confirmed the old value.
+
+The three replacement values were then entered into individually revealed,
+allowlisted non-secret value fields and read back before submission:
+
+- GMI_RENDER_INGRESS=tls-only-free-custom-origin
+- GMI_BFF_EXPECTED_ORIGIN=https://gamemarketlens.com
+- GMI_BFF_CALLBACK_URI=https://gamemarketlens.com/api/v1/auth/callback
+
+An additional configuration deployment requires the author's explicit budget
+extension; the prepared form is not delivery evidence. Auth0 issuer, other
+origin/logout lists, C1, RENDER_EXTERNAL_HOSTNAME and research closure remain
+unchanged. Final website/login outcome is pending execution.
+
+Native Auth0 Resend was selected and From prepared as
+`Game Market Lens <noreply@mail.gamemarketlens.com>`.
+The author must enter and save the existing key in the provider console.
+No API key was entered by the agent. Final saved-provider and mail-test outcome
+are pending. No working Reply-To or receiving mailbox is claimed.
+
+## Preserved boundaries
+
+Current-host acceptance does not retroactively pass the historical G18K
+six-flow proposal or its unrun gates. No session-cookie/token migration,
+wildcard callback, second app origin, runtime/CI/Blueprint change or custom
+mail Action/SMTP writer is introduced. Signup/OTP entitlement, C1 immutable
+version/binding re-verification, abuse/recovery and reset-event-to-session/cost
+settlement remain separate work. Existing native-mail checkpoint observations
+retain their dates rather than being rewritten as present state.
+
+Old custody remains unchanged: Reviews/necessary receipts due
+2026-09-25T16:00:00Z; ITAD parent/child/necessary receipts due
+2026-09-27T16:00:00Z. Four archived Neon terminal operations remain UNABLE TO
+VERIFY with condition-C review closed; old recovery copies unavailable,
+D1-D4 user-deleted, independent baseline.json/final-files.json deadlines unknown,
+archive4/5 and child PARTIAL preserved. No old private artifact access,
+reconstruction, deadline extension or automatic cleanup.
+
+## Verification and delivery ownership
+
+The seven-file Markdown manifest is this record, PROJECT_HANDOFF, milestone
+history, README, G18K's dated successor pointer, the earlier native-mail record
+and v1_source_support_matrix. Full per-file diffs were reviewed; UTF-8/no BOM/LF,
+whitespace and private-recipient/key exclusion passed. Added local links resolve.
+No runtime/test/configuration/dependency or CI input changed; runtime/PG/native
+acceptance suites are NOT RERUN, not new passes. Required normal docs CI owns
+checkout, whole-push classification and required-step validation.
+
+At2026-09-21T05:48:14Z, both known custody deadlines remain future; no old
+artifact access or disposition occurred. Website remains on the old canonical
+origin; the corrected Render form and author-key entry are handoff work.
+Test email0, message-status reads0, author logins0, signup/reset0, paid spend0.
+The first configuration deployment is Live on fdd24a8 and did not change the
+canonical values. Additional deployment and final provider/test acceptance
+are not implied by this record's Git delivery.
+
+Direct fast-forward/main-only delivery is authorized. Its actual material,
+normal docs CI and post-push evidence belong to the compact handoff/history
+status correction. No PR or remote feature branch. Delivery was authorized,
+but no executable tag or Release contract was part of this slice.

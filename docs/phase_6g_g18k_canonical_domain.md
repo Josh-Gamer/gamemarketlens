@@ -1,7 +1,13 @@
 # Phase 6G-G18K — Canonical Application Domain and Controlled Origin Cutover
 
-2026-09-14 successor decision: **Custom-domain purchase and hosted cutover are
-explicitly deferred by the author.** Keep the prepared custom-origin code and
+2026-09-21 successor: the author has purchased gamemarketlens.com and separately
+approved its exact website/mail configuration. The
+[R5 domain/mail record](phase_6g_r5_domain_mail_configuration.md) owns actual
+DNS/TLS, configuration, cutover and recovery observations; it does not turn the
+historical proposal below into completed acceptance.
+
+Historical 2026-09-14 decision: **The author then deferred custom-domain purchase
+and hosted cutover.** Keep the prepared custom-origin code and
 regressions, while the application continues on
 [GMI on Render](https://gmi-portfolio.onrender.com) with `tls-only-free`.
 [G18L](phase_6g_g18l_check_gated_deploy.md) proceeds with necessary CI and deployment

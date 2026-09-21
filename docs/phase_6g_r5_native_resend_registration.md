@@ -1,6 +1,11 @@
 # Phase 6G — R5: Native Auth0/Resend Necessary Mail Configuration, Bounded Registration/Verification Acceptance and Source-Matrix Consistency Correction
 
-## Scope and incoming authority
+## Dated scope and incoming authority
+
+The later [domain/mail configuration record](phase_6g_r5_domain_mail_configuration.md)
+supersedes this checkpoint's no-domain/unconfigured-mail observations only where
+it records a subsequent verified change. This earlier inspection and its
+unrun registration/OTP gates retain their original scope.
 
 2026-09-21 UTC. One approved R5 slice includes these documentation corrections,
 targeted non-secret configuration reads and, only after the author's consolidated

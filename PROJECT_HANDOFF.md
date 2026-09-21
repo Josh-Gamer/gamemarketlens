@@ -2,7 +2,32 @@
 
 Last updated: 2026-09-21
 
-## Phase 6G — R5: Native Auth0/Resend Necessary Mail and Source-Matrix Consistency Checkpoint
+## Phase 6G — R5: Game Market Lens Domain and Mail Configuration
+
+The [domain/mail execution record](docs/phase_6g_r5_domain_mail_configuration.md)
+owns the separately approved gamemarketlens.com configuration. Cloudflare
+registrant verification is resolved/Active; the six exact DNS records were saved
+and read back. Render apex/www bindings both have issued certificates and www
+redirects to apex. Resend mail.gamemarketlens.com is Verified; the existing
+author-held Sending access key is now restricted to that domain.
+
+Website cutover is not yet accepted. Initial Save and deploy
+dep-daoc5p142hec73998c90 completed on unchanged fdd24a8/runtime configuration;
+hidden-field edits had not persisted. Auth0's sole callback was restored and
+reload-confirmed at the old onrender origin. Three corrected visible fields are
+prepared but not submitted; an additional deployment awaits an explicit budget
+extension. The original cutover window is05:38–06:08Z on2026-09-21.
+Native Resend/From are prepared; the author must enter/save the key.
+No mail send, existing-author login or public registration acceptance yet.
+
+Incoming main is c39c70c1e6bcb6da74e9400efd5d946a96f585a4, tree
+4011db92aff878093d8d58734dc709443da96fb6, parent8c05c48, agreed across
+native/direct/GitHub with clean0/0 worktrees. Documentation delivery remains
+pending. Research stays closed; no runtime/Blueprint/CI/schema/SQL/source/model/
+report change. Existing Sep25/Sep27 custody deadlines, operation unknowns,
+unavailable recoveries, archive4/5 and child PARTIAL remain unchanged.
+
+## Historical Phase 6G — R5: Native Mail Inspection and Source-Matrix Consistency Checkpoint
 
 The [native-mail execution record](docs/phase_6g_r5_native_resend_registration.md)
 owns this approved documentation correction and bounded non-secret inspection.
