@@ -21,15 +21,43 @@ keyboard/focus acceptance at320/390/640 passed; its transport was synthetic,
 separate from PG/BFF proof. Real Chrome200% and local full suites were NOT RUN.
 First failures, diagnostics and exact corrections remain in the record.
 
-Fresh baseline ff2e6dc62e0528a3a83cc975861ffd0d674d80ed matched native/direct/GitHub;
-no external MOVED MAIN was observed at start or02:35:44Z. Material delivery,
-exact material CI and automatic deploy read-back are pending at this commit;
-the normal compact post-push correction will record actual results.
-No PR/remote feature/tag/Release. No production switch, SQL, live registration,
-mail/OTP, private provider console, credentials or source/model request.
-Native Git used owner context without proxy/environment/config mutation.
+Fresh baseline ff2e6dc62e0528a3a83cc975861ffd0d674d80ed matched native/direct/GitHub.
+Material faedaa4d77845682fd5337d4e7d64cd842714a28 (tree
+e5df6a4ac6f36d474d9abe324d973221083918c7, parent ff2e6dc), followed by bounded
+test correction fdd24a883629752e732b5b71f9d772dde3c818fe (tree
+d97649b4b0daa6dd078e7076dbcec29eb8396661, parent faedaa4), reached main through
+local codex/phase-6g-r5-public-signup-activation, fast-forward and main-only pushes.
+The combined manifest is35 files:12 production,14 test/verification and9 docs.
+Fresh post-push and pre-status native/FETCH_HEAD/main/origin/main/direct/GitHub
+read-back agreed, both worktrees clean and0/0, without external MOVED MAIN.
 
-Fresh start2026-09-20T21:48:42Z and later2026-09-21T02:35:44Z precede Reviews/
+First CI35555087322 failed the stale continuation route inventory:8133 passed,
+one failed/two skipped; later product steps skipped. The exact correction
+retains14/22/28 counts and all original assertions; local continuation38 and
+AccountUx9 passed. Normal [material CI35555837240](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35555837240),
+job106199187266, passed on exact fdd24a8: business/frontend all/extension true;
+Ruff, complete Linux/win32 mypy452 each, backend8134 passed/two skipped/one existing
+Pydantic warning, seven offline CLI paths, frontend1160/70 files, extension107/13
+files, typechecks, protected build/production bundle loader and extension build.
+Every required step succeeded; no required product step skipped, no rerun/dispatch.
+Build output retained its chunk-size and two moderate dependency-audit notices.
+
+Render service srv-daj0dkm7bikc73aac6g0 automatically deployed exact fdd24a8:
+dep-daoa71jtqb8s73b67pv0, Auto-Deploy, Deploy succeeded. Safe startup receipt
+at2026-09-21T03:26:58.601732Z: boot70bd3d5e2cdc40cd871db9042531f857, sequence1,
+research closed/policy null/ends_at null; application startup completed.
+This is actual production code deployment, not signup/mail acceptance. Code
+defaults public signup false and configuration was not changed. The receipt
+does not expose that flag; no live capability/login/history probe was performed.
+No production switch, SQL, mail/OTP, private provider console, credential or
+source/model request. Task PG containers/server stopped; synthetic temp evidence
+retained outside worktrees. Native Git used owner context; restricted HTTPS
+read failure was excluded, without proxy/environment/config mutation.
+This compact handoff/history correction records completed material delivery;
+its own SHA is resolved from Git, not recursively recorded. No PR, remote
+feature branch, tag or Release; no manual deploy or visibility change.
+
+Fresh start2026-09-20T21:48:42Z and later2026-09-21T03:27:16Z precede Reviews/
 necessary receipts Sep25T16:00Z and ITAD parent/child/necessary receipts
 Sep27T16:00Z. R5 extends none. Four old Neon operations remain UNABLE TO VERIFY;
 condition-C review remains closed. Four recovery copies remain unavailable,

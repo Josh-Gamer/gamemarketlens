@@ -38,8 +38,20 @@ disabled0; schema r4it0016 unchanged. Local backend495+139, React141/typecheck,
 Ruff/format18/mypy14, real task-PG10 groups and320/390/640 layout/focus checks pass.
 [Implementation record](../phase_6g_r5_public_signup_activation.md) preserves
 failures, synthetic/live distinctions, NOT RUN and the finite later mail checklist.
-Material delivery and exact CI remain pending here and will receive one compact
-status correction. No production signup/mail/SQL/provider activation.
+Direct fast-forward/main-only delivery shipped material faedaa4d77845682fd5337d4e7d64cd842714a28
+and correction fdd24a883629752e732b5b71f9d772dde3c818fe (parent faedaa4).
+First CI35555087322 failed one stale route-count assertion; local exact correction
+passed38 backend and9 React tests. Normal CI35555837240/job106199187266 passed:
+backend8134/two skips/one Pydantic warning, frontend1160/70 files,
+extension107/13 files, dual-platform mypy, Ruff, seven CLI paths, protected
+build/loader and all required steps. Combined manifest35: production12/tests14/docs9.
+Native/direct/GitHub read-back agreed, clean0/0 and no external MOVED MAIN.
+Automatic Render deployment dep-daoa71jtqb8s73b67pv0 succeeded from exact fdd24a8;
+startup2026-09-21T03:26:58.601732Z, boot70bd3d5e2cdc40cd871db9042531f857,
+research closed/null/null. Signup remains code-default false with no config edit;
+live signup/mail/login/history were NOT RUN. No production SQL/provider activation.
+One compact handoff/history status correction, no recursive self-SHA, PR,
+remote feature branch, tag/Release, manual deploy or workflow rerun/dispatch.
 Custody dates, condition-C operation unknowns, unavailable recoveries, archive4/5,
 child PARTIAL and wider R4–R8/sole34-row duties remain unchanged.
 
