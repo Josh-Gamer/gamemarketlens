@@ -48,11 +48,18 @@ review rejected Render Show secret readback; no retry or bypass. Actual new-site
 login/logout and deployment support the bounded result; those unverified checks
 are not passed or unconditional G18K acceptance.
 Incoming main 9aaadafe3fe3b7a58ad82a151903acd2a28bf796 and clean 0/0 worktrees
-agreed across native/direct/GitHub. Seven-file docs material delivery and normal
-docs CI are pending on the same approved local branch. Runtime/PG/native/200%
-suites NOT RERUN; no source, schema, Blueprint, CI or production SQL change.
-Existing custody deadlines, unknown operations and partial evidence remain.
-No PR, remote feature branch, tag or Release is selected.
+agreed across native/direct/GitHub. Seven-file material
+700981389596a632bf2c09328ff8ffa02d21f164 (tree
+cd5fb936ba377f8822499989dcae6804c80202d0, parent 9aaadafe) reached main
+through the same approved local branch, fast-forward and main-only push.
+Normal [docs CI35567766083](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35567766083)/
+job106232896005, push attempt1, passed checkout/classification/required-step
+validation; product steps skipped. Runtime/PG/native/200% suites NOT RERUN;
+no source, schema, Blueprint, CI or production SQL change. Post-push native/
+direct/GitHub commit/tree/parent agree and both worktrees are clean 0/0.
+This compact status correction omits its recursive self-SHA.
+At 2026-09-21T06:16:59Z both custody deadlines remain future; unknown operations
+and partial evidence remain. No PR, remote feature branch, tag or Release.
 
 ## Historical Phase 6G — R5: Game Market Lens Domain and Native Mail Preparation
 

@@ -32,9 +32,19 @@ deployment, without claiming unconditional G18K or full R5 acceptance.
 Continuation baseline 9aaadafe3fe3b7a58ad82a151903acd2a28bf796, tree
 1df05f8bfe5025a19a73f946348e1f82eda2f8ef, parent 6c5e8d10, agreed across
 native/direct/GitHub with both worktrees clean 0/0 at 06:00:59Z.
-Seven documentation owners record this outcome; direct fast-forward/main-only
-material delivery and normal docs CI are pending. Runtime/PG/native/200% suites
-are NOT RERUN; source/runtime/schema/Blueprint/CI remain unchanged.
+Seven-file documentation material 700981389596a632bf2c09328ff8ffa02d21f164,
+tree cd5fb936ba377f8822499989dcae6804c80202d0, sole parent 9aaadafe,
+delivered through codex/phase-6g-r5-domain-mail-configuration, fast-forward and
+main-only push. Normal [docs CI35567766083](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35567766083),
+job106232896005, push attempt1, passed exact checkout, whole-push classification
+and required-step validation; product steps skipped. Runtime/PG/native/200%
+suites are NOT RERUN; source/runtime/schema/Blueprint/CI remain unchanged.
+Post-push native FETCH_HEAD/main/origin/main/direct remote and GitHub
+commit/tree/parent agree; both worktrees clean 0/0, no moved main. This compact
+handoff/history correction records delivery without a recursive self-SHA.
+At 2026-09-21T06:16:59Z both custody deadlines remain future.
+No PR, remote feature branch, tag or Release. Reviewed unchanged: AGENTS,
+project positioning and sample report, whose rules/scope/schema remain valid.
 
 Research remains closed; no source/model/report/production-SQL call. Existing
 Sep25/Sep27 custody deadlines, four unknown Neon operations, unavailable
