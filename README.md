@@ -71,7 +71,7 @@ evidence, then reopen, download, delete or regenerate the exact saved scope.
   Web factory that admits an explicit protected build and serves its public shell
   and finite assets alongside those 25 business operations. Its acceptance and
   delivery remain bounded by the phase record.
-- **Current hosted demo:** [GMI on Render](https://gmi-portfolio.onrender.com)
+- **Current hosted demo:** [Game Market Lens](https://gamemarketlens.com)
   serves the protected React application with Neon Free PostgreSQL and controlled
   pre-created Auth0 Free accounts. Two verified accounts completed original
   first binding into distinct PG owners and sessions; own-session rotation,
@@ -98,10 +98,12 @@ evidence, then reopen, download, delete or regenerate the exact saved scope.
   browser/CI owners, frontend/shared configuration and unknown inputs keep
   frontend checks. Ordinary local verification uses focused regressions and CI owns
   complete offline acceptance. Exact documentation-only changes avoid heavy
-  checks and deployment. The author subsequently purchased gamemarketlens.com;
+  checks and deployment. The
   [domain/mail configuration](docs/phase_6g_r5_domain_mail_configuration.md)
-  records verified DNS/TLS and the remaining application/provider acceptance.
-  The onrender address remains the application URL until cutover is accepted.
+  records the gamemarketlens.com HTTPS cutover, www redirect and existing-author
+  login/logout on 2026-09-21. Native Resend is configured with the author-held
+  GMI key restricted to the verified sending domain; test delivery remains pending.
+  Public registration remains unavailable; old-host HTTP checks remain unverified.
 - **Durable cost control, R1:** [G18M](docs/phase_6g_g18m_durable_research_cost.md)
   connects protected research to atomic PostgreSQL global/owner reservations,
   one-use model-stage permits and conservative settlement. The application accepts

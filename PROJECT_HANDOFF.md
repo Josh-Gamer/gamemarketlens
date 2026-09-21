@@ -2,7 +2,47 @@
 
 Last updated: 2026-09-21
 
-## Phase 6G — R5: Game Market Lens Domain and Mail Configuration
+## Phase 6G — R5: Game Market Lens Cutover and Native Mail Configuration
+
+The [execution record](docs/phase_6g_r5_domain_mail_configuration.md) owns this
+approved continuation. The author allowed one additional configuration deployment
+and selected the newly author-created GMI key. The live application is now
+[Game Market Lens](https://gamemarketlens.com); www redirects to the apex.
+Deployment dep-daocgpp42hec739aj140 is Live on unchanged runtime
+fdd24a883629752e732b5b71f9d772dde3c818fe. The three canonical-origin values
+were read before submission and Auth0's sole new callback was reload-confirmed.
+HTTPS, one existing-author SSO login, capacity 4/5 and confirmed logout were
+observed before 06:07:47Z, inside the original 05:38–06:08Z cutover window.
+
+Native Resend/From are saved. The author reports saving GMI; its metadata was
+narrowed and reopened to confirm Sending access/mail.gamemarketlens.com.
+No secret was read; Onboarding is unused and retained. The sending domain and
+six DNS records remain verified. No receiving mailbox or Reply-To is claimed.
+Test mail is not sent: the native button targets the console mailbox rather
+than the originally authorized test recipient, so a one-message recipient
+change awaits the author's answer. Message-status reads 0, signup/reset 0,
+additional paid spend 0. Public registration remains unavailable.
+
+Direct capability and old-host navigation were blocked by the browser client;
+their HTTP/header acceptance remains unverified. Automatic approval review
+rejected Render Show secret readback; post-save plaintext fields were not read
+or retried. New-origin operation is evidenced by actual login/logout and live
+deployment, without claiming unconditional G18K or full R5 acceptance.
+
+Continuation baseline 9aaadafe3fe3b7a58ad82a151903acd2a28bf796, tree
+1df05f8bfe5025a19a73f946348e1f82eda2f8ef, parent 6c5e8d10, agreed across
+native/direct/GitHub with both worktrees clean 0/0 at 06:00:59Z.
+Seven documentation owners record this outcome; direct fast-forward/main-only
+material delivery and normal docs CI are pending. Runtime/PG/native/200% suites
+are NOT RERUN; source/runtime/schema/Blueprint/CI remain unchanged.
+
+Research remains closed; no source/model/report/production-SQL call. Existing
+Sep25/Sep27 custody deadlines, four unknown Neon operations, unavailable
+recoveries, user-deleted D1–D4, archive 4/5 and child PARTIAL remain unchanged.
+Broader registration/OTP, recovery/session reconciliation and public v1.0 are
+not accepted by this configuration result.
+
+## Historical Phase 6G — R5: Game Market Lens Domain and Mail Preparation
 
 The [domain/mail execution record](docs/phase_6g_r5_domain_mail_configuration.md)
 owns the separately approved gamemarketlens.com configuration. Cloudflare

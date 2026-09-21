@@ -49,8 +49,12 @@ It adds no database schema, distributed registry or alternate authentication.
 [G18K](phase_6g_g18k_canonical_domain.md) adds an explicit custom-origin option
 on that same Free ingress: platform identity remains separate from one strictly
 configured application Host. Default onrender compatibility, the 25 operations,
-resource ownership and research barrier remain; DNS/TLS and hosted cutover have
-their own confirmation and acceptance.
+resource ownership and research barrier remain. The
+[2026-09-21 domain/mail configuration](phase_6g_r5_domain_mail_configuration.md)
+now selects https://gamemarketlens.com on the unchanged protected runtime.
+HTTPS, www redirect and existing-author login/logout were observed; direct
+old-host HTTP acceptance remains unverified. Native Resend is configured, with
+test delivery pending and public registration still unavailable.
 [G18J.2](phase_6g_g18j_2_controlled_activation.md) adds an explicit default-false
 controlled-activation navigation option through the existing BFF/Web composition.
 The Render launcher selects it by default: sign_up retains prompt=login and omits

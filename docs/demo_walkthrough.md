@@ -111,7 +111,11 @@ with owned PG/auth/research resources.
 with distinct PG owners/sessions, session lifecycle/isolation and a deliberate
 restart. That two-account acceptance is historical: B was subsequently disabled
 and A's accepted working context was preserved; see current handoff for custody.
-Eligible accounts use Sign in; the Auth0 management console does not sign into GMI.
+The current hosted entrance is [Game Market Lens](https://gamemarketlens.com).
+The [domain/mail record](phase_6g_r5_domain_mail_configuration.md) records the
+2026-09-21 HTTPS/www cutover and existing-author login/logout. Eligible accounts
+use Sign in at that site; the Auth0 management console is a separate application.
+Public registration remains unavailable; native-mail test delivery is pending.
 The historical [controlled activation path](phase_6g_g18j_2_controlled_activation.md)
 used Sign up for the first binding of an approved pre-created, verified account.
 [R4 account UX](r4_account_ux_session_revalidation.md) preserves that service.

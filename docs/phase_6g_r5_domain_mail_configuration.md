@@ -1,6 +1,64 @@
 # Phase 6G — R5: Game Market Lens Domain and Native Mail Configuration
 
-## Scope and authority
+## Current cutover and native-provider result — 2026-09-21
+
+The author approved one additional configuration deployment and replaced the
+earlier key choice with the newly author-created **GMI** key. Fresh continuation
+authority at06:00:59Z was9aaadafe3fe3b7a58ad82a151903acd2a28bf796,
+tree1df05f8bfe5025a19a73f946348e1f82eda2f8ef, parent6c5e8d10.
+Native fetch/FETCH_HEAD/main/origin/main/direct remote and GitHub agreed; both
+worktrees were clean0/0. The same approved local branch continues this slice.
+
+**The application now uses https://gamemarketlens.com.** The corrected three
+Render values below were individually visible and read back before the second
+Save and deploy. Deployment dep-daocgpp42hec739aj140 became Live on the existing
+fdd24a883629752e732b5b71f9d772dde3c818fe runtime. No rebuild or source
+change was needed. The sole Auth0 callback was changed to
+https://gamemarketlens.com/api/v1/auth/callback and reload-confirmed.
+
+The original05:38–06:08Z cutover window was retained. Before06:07:47Z,
+the apex rendered the protected application over HTTPS; www navigation landed
+on the apex; one ordinary Sign in reused the existing provider session and
+entered the existing author workspace showing capacity4/5. Confirmed Sign out
+returned to Signed out and self-service registration unavailable. No report
+body/history export, game search, generation or second login was performed.
+
+Limits: direct navigation to the public capability URL and old onrender root
+both returned client-side ERR_BLOCKED_BY_CLIENT. No alternate transport or
+bypass was attempted. Therefore the exact old-host HTTP404/Location/Cookie
+matrix and direct capability HTTP/no-store response were NOT VERIFIED here.
+The actual anonymous product UI showed registration unavailable. Automatic
+approval review rejected a four-field Render Show secret readback because
+those controls could expose sensitive values; the action was not executed or
+retried. Post-save plaintext environment readback is NOT VERIFIED. Evidence is
+the exact pre-submit values, successful deployment, reloaded Auth0 callback and
+actual new-origin login/logout. These limits are not unconditional G18K acceptance.
+
+The author reports entering and saving GMI in Auth0. A provider-page reload
+confirmed Use my own email provider enabled, Resend selected, From
+`Game Market Lens <noreply@mail.gamemarketlens.com>`, disabled Save and enabled
+Send Test Email. The agent did not inspect or compare secret values. GMI key
+metadata IDda21b4cf-56bf-4eb5-9e6a-c9b406eae3e6 was narrowed from Full access/
+All domains to Sending access/mail.gamemarketlens.com; reopening its edit dialog
+confirmed both saved values. The older Onboarding key remains unused and was
+not deleted or reused. No agent-created or rotated key.
+
+Test-mail outcome is pending a separate recipient decision. The native button
+has no recipient input; [Auth0's support answer](https://community.auth0.com/t/how-to-edit-the-email-recipient-of-send-test-email-in-email-provider-setup/183305)
+states it sends to the signed-in tenant administrator's address. The originally
+authorized author test recipient is different, so no send was performed.
+The author was asked whether to redirect the same maximum-one test to the
+author-controlled console mailbox. No registration/reset trigger substitutes
+for that test. Native configuration follows the
+[Resend integration](https://auth0.com/docs/customize/email/smtp-email-providers/resend).
+No receiving mailbox or effective Reply-To is claimed.
+
+This continuation changes seven documentation owners only: this record, README,
+demo_walkthrough, architecture, source matrix, handoff and history. Existing
+C1/issuer/owner/session/research/SQL/source/model/schema contracts and old custody
+remain unchanged. The earlier preparation/delivery facts below retain their dates.
+
+## Earlier scope and authority
 
 2026-09-21 UTC. The author purchased gamemarketlens.com and approved the exact
 six-record DNS manifest, existing Render apex/www binding, three Render fields,

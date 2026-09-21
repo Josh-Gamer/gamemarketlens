@@ -29,7 +29,32 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this ledger only for historical milestones and original planning context.
 
-## Phase 6G — R5: Game Market Lens Domain and Native Mail Preparation
+## Phase 6G — R5: Game Market Lens Cutover and Saved Native Resend
+
+2026-09-21: the author approved one additional config deployment and replaced
+Onboarding with the author-created GMI key. The
+[execution record](../phase_6g_r5_domain_mail_configuration.md) records Live
+dep-daocgpp42hec739aj140 on unchanged fdd24a8, sole new Auth0 callback readback,
+HTTPS/www redirect and one existing-author login/logout before 06:07:47Z,
+inside the original 30-minute cutover window. The current site is
+https://gamemarketlens.com. Capacity remained 4/5; public registration unavailable.
+Native Resend/From are saved and GMI metadata is Sending access for the verified
+mail domain. The author entered the key; the agent inspected no secret value.
+Old Onboarding remains unused. One test-mail recipient change awaits the author;
+mail/status-read/signup/reset counts remain 0 and extra paid spend is 0.
+
+Old-host and capability HTTP checks were client-blocked. Automatic approval
+review rejected Render Show secret readback; no retry or bypass. Actual new-site
+login/logout and deployment support the bounded result; those unverified checks
+are not passed or unconditional G18K acceptance.
+Incoming main 9aaadafe3fe3b7a58ad82a151903acd2a28bf796 and clean 0/0 worktrees
+agreed across native/direct/GitHub. Seven-file docs material delivery and normal
+docs CI are pending on the same approved local branch. Runtime/PG/native/200%
+suites NOT RERUN; no source, schema, Blueprint, CI or production SQL change.
+Existing custody deadlines, unknown operations and partial evidence remain.
+No PR, remote feature branch, tag or Release is selected.
+
+## Historical Phase 6G — R5: Game Market Lens Domain and Native Mail Preparation
 
 2026-09-21: the author separately approved six exact DNS records, apex/www
 bindings, a three-field canonical-origin cutover and native Resend. Cloudflare
