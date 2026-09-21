@@ -122,7 +122,16 @@ persistent Git/Windows/Environment change occurred.
 Full offline backend, dual-platform mypy, canonical CLI, selected complete
 frontend, protected build/bundle and extension acceptance belong to exact
 material CI. Local full suites and older general PG proofs were NOT RUN.
-The old PG proof route inventory was aligned, not reaccepted wholesale.
+The older PG proof route inventory was aligned, not reaccepted wholesale.
+First material CI35555087322 on faedaa4 failed:8133 backend tests passed,
+one continuation-composition inventory failed (old13/21/27), two existing tests
+were skipped and two Pydantic warnings remained. Mypy/Ruff passed; later
+CLI/frontend/extension steps were skipped and the required-step gate failed.
+The correction retains exact14/22/28 counts and strengthens existing React
+non-operable-state checks to also exclude Create account. Normal correction-push
+CI owns the remaining complete acceptance; no workflow rerun/dispatch or
+classifier change. Staged whitespace checking also caught and removed one
+terminal blank line in the new React test before the first material commit.
 
 ## Necessary mail: separate live configuration and acceptance
 
@@ -196,7 +205,7 @@ Legacy remains local opt-in; ProjectPG unscheduled, no BYOK, no general FullL3/H
 prerequisite and no changes to existing v0.9 tag/Release.
 
 Material manifest: production comprises eight backend API files and four frontend
-account/transport/decoder files; tests comprise seven backend test owners,
+account/transport/decoder files; tests comprise eight backend test owners,
 three PG verification tools and three React test owners; documentation comprises
 this record, root/backend/frontend READMEs, architecture, walkthrough, positioning,
 handoff and milestone history. Sample report was reviewed and unchanged.

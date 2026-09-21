@@ -28,6 +28,7 @@ const brand = () => screen.getByRole("heading", { name: "Game Market Intelligenc
 const noAuthorization = () => {
   expect(screen.queryByRole("button", { name: "Sign in" })).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Sign up" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Create account" })).not.toBeInTheDocument();
 };
 function openSecurity(advanced = false) {
   const toggle = screen.getByRole("button", { name: "Account & security" });
