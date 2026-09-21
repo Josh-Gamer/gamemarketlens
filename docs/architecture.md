@@ -3373,8 +3373,9 @@ protected publication eviction. A short owner history read rejects full or
 unknown capacity before cost reservation/source/model work. Final publication
 locks the owner, handles exact replay, validates the active set (more than five
 is an integrity error), rejects a new sixth report, then inserts metadata and two
-artifacts atomically. Root and child reports share five slots across all seven
-families. Explicit owner deletion alone frees space; no report transaction stays
+artifacts atomically. Root and child reports share five slots per owner across
+the original seven families plus independent ITAD, not per family or an extra
+ITAD pool. Explicit owner deletion alone frees space; no report transaction stays
 open across remote work. A late race yields the existing `conflict` capture with
 `report_capacity_full`, preserves the generated response and settles incurred
 cost. The current list policy is `per_user_five_explicit_delete`; exact historical

@@ -54,11 +54,14 @@ ITAD has a protected independent price-snapshot family with synthetic
 offline/component/PostgreSQL acceptance and verified production migration.
 [Personal live acceptance](phase_6g_r4_live_itad_price_snapshot.md) covers one
 Hollow Knight root with two dated shop quotes, saved originals and cost closure.
-It establishes neither current checkout freshness nor other-game, live-child
-or public-use acceptance. The bounded
-[saved-parent implementation](phase_6g_r4_saved_parent_child_admission.md) adds
-synthetic acceptance for a prior-window ITAD root under a new exact author grant;
-it neither reconstructs old receipts nor establishes real child acceptance.
+It establishes neither current checkout freshness nor other-game or public-use
+acceptance. The [saved-parent implementation](phase_6g_r4_saved_parent_child_admission.md)
+adds synthetic acceptance for a prior-window ITAD root under a new exact author
+grant without reconstructing old receipts. A separately approved
+[one live same-scope child](phase_6g_r4_live_itad_child.md) verified persistence,
+originals, lineage, immutable parent and cost/closure. Its missing original
+capture enum, generated-response byte parity and early session-total evidence
+keep overall acceptance PARTIAL; no general live-child or public claim follows.
 OpenCritic technical documentation and Gamalytic fields/tier/estimate interpretation
 remain future work. At least one independently accepted new dimension remains
 public v1.0 Minimum; all three are Preferred.

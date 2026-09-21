@@ -29,7 +29,37 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this ledger only for historical milestones and original planning context.
 
-## Phase 6G — R5: Public Sign-up Navigation, Verified-Email First Activation and Bounded Offline/PostgreSQL Acceptance
+## Phase 6G — R5: Native Mail Inspection and Source-Matrix Consistency Correction
+
+2026-09-21: approved documentation/read-only checkpoint, with live external
+mutation awaiting the author's consolidated exact execution confirmation.
+[Execution record](../phase_6g_r5_native_resend_registration.md) separates fresh
+Auth0/Resend/Render observations from archived code/PG/synthetic acceptance.
+Incoming main87d149dfc03b42c6bd70e84efb68bafeb39d39c8 matched native/direct/GitHub;
+both worktrees clean0/0, no external MOVED MAIN. Runtime fdd24a8 and live Render
+dep-daoa71jtqb8s73b67pv0 remain unchanged. Nine Markdown files correct ITAD
+root/child/key/quota/public distinctions, five-slot capacity and stale current
+wording; material Git/normal docs CI delivery remains pending.
+
+Correct tenant/connection observed with signup disabled, research closed,
+native Resend unconfigured. Selected existing team is Free/no domains; author
+created and retains Onboarding key, Sending access/All domains/no activity.
+No key value read. Native configuration/send/delivery/receipt/OTP/callback/
+owner/session/history/reentry/research-ledger live gates are NOT RUN; missing
+domain/DNS/sender/support, OTP entitlement, C1 version/binding and A-J scope
+remain explicit. Auth/registration/mail/reset/config/deploy/source/model/report/
+SQL agent counts0. One capability navigation showed loading; actual flag and
+platform refresh totals unknown. No purchase. The resend.dev own-account-only
+test alternative is explained, not executed or accepted as native Auth0 proof.
+
+Custody dates Sep25/Sep27T16:00Z, archived4/5, four unknown Neon terminal states/
+condition C closed, unavailable recoveries, D1-D4 deletion, unknown independent
+receipt deadlines and child PARTIAL remain. No old data action or new GMI test
+identity. A-I/seven workstreams/R1-R8/sole G17AH34-row authority and concrete
+subsequent R5 reset-event/session/cost-settlement work remain open.
+No runtime/test/config/classifier edit, PR, remote feature branch, tag or Release.
+
+## Historical Phase 6G — R5: Public Sign-up Navigation, Verified-Email First Activation and Bounded Offline/PostgreSQL Acceptance
 
 2026-09-21: bounded implementation adds exact default-false Render public-signup
 navigation selection, a minimal no-store capability, and actual React signup/help

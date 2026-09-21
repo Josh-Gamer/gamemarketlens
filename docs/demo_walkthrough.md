@@ -24,7 +24,11 @@ An older-window saved root additionally needs the author's exact
 [saved-parent authorization](phase_6g_r4_saved_parent_child_admission.md).
 The ordinary Regenerate same scope action creates a fresh intent and a distinct
 generation1 child; it does not accept free-text editing. Synthetic acceptance of
-this later-window path is separate from future real child acceptance.
+this later-window path is separate from the subsequent
+[one live child](phase_6g_r4_live_itad_child.md): its persistence, originals,
+lineage, parent preservation and cost/closure passed, while overall receipt
+evidence remains PARTIAL. Broader live-child and reviewer/public acceptance
+remain open.
 Local mode has no ITAD action or filesystem fallback. See
 [implementation/acceptance limits](phase_6g_r4_itad_price_snapshot.md).
 

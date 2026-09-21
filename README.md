@@ -165,7 +165,10 @@ evidence, then reopen, download, delete or regenerate the exact saved scope.
   ITAD has protected synthetic implementation, verified production schema and
   [one accepted personal Hollow Knight loop](docs/phase_6g_r4_live_itad_price_snapshot.md):
   two dated shop quotes, one saved/reopened root and verified originals/cost closure.
-  Other games, live children and public use remain open; admission is closed.
+  [One same-scope child](docs/phase_6g_r4_live_itad_child.md) separately preserves
+  persistence/originals/lineage/parent/cost/closure acceptance with overall receipt
+  evidence PARTIAL. Other games and reviewer/public use remain open; research
+  admission is closed.
   OpenCritic/Gamalytic implementation remains future work with personal
   permission user-confirmed for all three. ProjectPG is not scheduled;
   repository visibility is separate.
@@ -875,13 +878,18 @@ peeled target `e9479b22df34756aa5e90702290fbe61b3efd5bb`. Post-Release authority
 sync does not move either tag; GitHub pushed `main` is the later authority for
 the present repository state.
 
-**Current shipped capability:** automatic-report latest-five capture,
-reopen/download/delete, metadata-v2 exact-scope regeneration, and immutable
-lineage cover the original seven bounded selected-game families plus the
-protected ITAD price-snapshot family. Its production migration and one personal
-Hollow Knight cross-store root have separate accepted evidence, including dated
-quotes, saved originals and cost closure. This does not accept live ITAD children,
-other games or public use; see the [live limits](docs/phase_6g_r4_live_itad_price_snapshot.md).
+**Current shipped capability:** protected report capture with five shared slots
+per owner and explicit deletion at capacity, reopen/download/delete,
+metadata-v2 exact-scope regeneration and immutable lineage cover the original
+seven bounded selected-game families plus protected ITAD. Ordinary filesystem/CLI
+retains the original seven paths and its local latest-five policy. ITAD's
+production migration and personal Hollow Knight root have separate accepted
+evidence, including dated quotes, saved originals and cost closure. The
+[one live same-scope child](docs/phase_6g_r4_live_itad_child.md) independently
+verified persistence, originals, lineage, parent preservation and cost/closure;
+its original capture enum, generated-response byte parity and early session-total
+gaps keep overall evidence PARTIAL. Other games and reviewer/public use remain
+unaccepted; see the [root limits](docs/phase_6g_r4_live_itad_price_snapshot.md).
 
 **Historical revised-v1.0 target:** **Bounded Hosted Research Workspace v1.0**
 under **Model H — Privately Hosted Individual-Account v1.0** originally selected

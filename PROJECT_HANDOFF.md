@@ -2,7 +2,59 @@
 
 Last updated: 2026-09-21
 
-## Phase 6G — R5: Public Sign-up Navigation, Verified-Email First Activation and Bounded Offline/PostgreSQL Acceptance
+## Phase 6G — R5: Native Auth0/Resend Necessary Mail and Source-Matrix Consistency Checkpoint
+
+The [native-mail execution record](docs/phase_6g_r5_native_resend_registration.md)
+owns this approved documentation correction and bounded non-secret inspection.
+Fresh incoming native/direct/GitHub main was87d149dfc03b42c6bd70e84efb68bafeb39d39c8;
+both assigned/main worktrees were clean0/0 without active operations or external
+MOVED MAIN. Accepted runtime stays fdd24a883629752e732b5b71f9d772dde3c818fe;
+Render live dep-daoa71jtqb8s73b67pv0 matches it. No runtime, schema, CI, provider
+or production configuration change; docs divergence alone requires no redeploy.
+
+Nine Markdown files correct ITAD root/child/key/quota/billing/public distinctions,
+protected shared five-slot capacity, stale live-child wording and current versus
+historical next steps. The new record, source matrix, original R5 link, README,
+architecture, positioning, demo walkthrough, this handoff and history are the
+complete manifest. AGENTS and sample reports were reviewed without edits.
+Local document checks and normal exact-commit docs CI own this delivery;
+runtime/PG/browser/200% suites are NOT RERUN. Material delivery is pending.
+
+Fresh UI confirms the intended Auth0 tenant/client/connection, Disable Sign Ups
+on and research closed. Native Resend is not configured. The author's selected
+Resend team is Free with no sending domain; the author-created Onboarding key
+is Sending access/All domains, has no activity and remains in author custody.
+No secret value was read. The controlled recipient is held only in conversation.
+A user-opened paid new-team flow was exited without checkout.
+
+Live configuration, mail, delivery, human receipt, OTP, callback, owner/session,
+empty history, same-owner reentry and research/ledger acceptance are NOT RUN.
+Agent auth/registration/mail/resend/status-read/reset/config-save/deploy/key-create/
+source/model/report/production-SQL counts are0. One public capability navigation
+showed Render loading, not business JSON; actual flag is UNVERIFIED, agent
+reloads0, platform refresh/request totals unknown. No new GMI identity/session
+was created. Provider internal mail/onboarding counts and whole-account costs
+were not audited. No payment or paid resource was initiated.
+
+Live work awaits an owned sending domain/DNS, exact From/Reply-To/support,
+domain-bound key disposition and the requested consolidated A-J execution
+confirmation including budget/window/exposure/custody/closure. Also unresolved:
+OTP prerequisites/Free entitlement, login-initiation compatibility and C1 exact
+deployed version/binding after the UI version-history fetch failed.
+The record's proposed minimal2 authorizations/1 mail/0 resends/2 status reads/
+USD0 incremental spend/30 minutes is not an approved budget or active window.
+
+Old archive4/5, Reviews Sep25T16:00Z and ITAD Sep27T16:00Z custody obligations
+remain; fresh start04:44:50Z and checkpoint04:54:29Z on Sep21 precede both.
+Final fresh UTC comparison accompanies delivery status. No old evidence was
+accessed or disposed. Four Neon operations remain UNABLE TO VERIFY/condition C
+closed; old recoveries unavailable, D1-D4 user-deleted, independent receipt
+deadlines unknown and child PARTIAL. A-I, seven workstreams, R1-R8 and sole
+G17AH34-row/DA authority continue. Subsequent R5 recovery requires trusted
+event/reconciliation, issuer+subject mapping, session revocation/UoW/cost
+settlement and acceptance; it is not started. No public v1.0 or full R5 closure.
+
+## Historical Phase 6G — R5: Public Sign-up Navigation, Verified-Email First Activation and Bounded Offline/PostgreSQL Acceptance
 
 The [R5 record](docs/phase_6g_r5_public_signup_activation.md) owns this approved
 code/synthetic slice and the finite later mail checklist. Render defaults to

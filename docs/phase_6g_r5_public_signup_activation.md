@@ -2,6 +2,12 @@
 
 ## Scope and owners
 
+This is the 2026-09-21 code/synthetic checkpoint. The subsequently approved
+[native Resend configuration and bounded registration execution](phase_6g_r5_native_resend_registration.md)
+records fresh settings, missing inputs and live outcomes separately. Its approval
+does not change the historical no-mail/no-registration results below or authorize
+real password reset; final code delivery and CI are in handoff/history.
+
 Approved R5 code and synthetic acceptance only. Starting pushed main:
 `ff2e6dc62e0528a3a83cc975861ffd0d674d80ed`, tree
 `5e67e69b26485228dd4dba94a481762d456a5200`, sole parent

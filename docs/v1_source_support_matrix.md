@@ -1,6 +1,8 @@
 # Phase 6G — R4: Source Support Matrix
 
-Updated 2026-09-20 UTC: **seven established families plus bounded personal ITAD acceptance**. Personal
+Updated 2026-09-21 UTC from repository acceptance records: **seven established
+families plus bounded personal ITAD root/child results**. This correction does
+not rerun source, account, quota, billing or production-data acceptance. Personal
 permissions for OpenCritic/ITAD/Gamalytic are user-confirmed, not a supplier audit
 or public-use approval. The earlier screen lacked that fact; its Gamalytic
 personal-use No-go is withdrawn. Technical/account gaps are separate.
@@ -198,11 +200,14 @@ is not a complete legal compliance audit.
 | Steam Store: `steam`, `steam_browser`, `feedback`, `feedback_browser` | [Steam Subscriber Agreement](https://store.steampowered.com/subscriber_agreement/) read 2026-09-17: section 4.C restricts automation; personal/noncommercial language does not establish a blanket HTML reuse license | Existing G9B fixed host/AppID, English request, 1MiB/10s, no retry/redirect/cookies; explicit age gate and inert capsule; actual-request hook; no raw persistence | One bounded personal Hades direct and Witcher browser loop is accepted technically; applicable terms and cache/redistribution/commercial go/no-go remain unresolved and are not inferred from this test |
 | Steam Reviews: `feedback`, `feedback_browser` | Existing [G10A method](phase_6g_g10a_bounded_player_feedback_evidence_dimension_source_method_and_trust_contract_planning.md) and [G10B implementation](phase_6g_g10b_steam_user_reviews_bounded_bilingual_player_feedback_source_mvp_contract.md) own the documented Valve Get List method and UGC trust rules | Four bounded strata; 524288 bytes/request, 10s request/40s stage, no pagination/retry; raw reviews/author identities discarded, aggregate paraphrases and count coverage only | Exact Witcher hosted and Hades direct bilingual loops are accepted technically; no new commercial/reuse/cache license conclusion or representative-market claim |
 
-Protected report history shares five active slots across the seven families;
-roots and children each use one. [R4 capacity](phase_6g_r4_report_capacity_guard.md)
-requires explicit owner deletion before creating a report at 5/5, with no normal
-auto-eviction. Local filesystem latest-five behavior and separately approved
-real-object custody remain distinct. Capacity does not discharge custody deadlines.
+Protected report history shares **five active slots per owner across the original
+seven families plus independent ITAD**; each root or child uses one slot. There
+are no per-family five-slot pools and no additional ITAD pool.
+[R4 capacity](phase_6g_r4_report_capacity_guard.md) requires explicit owner deletion
+before creating a report at 5/5, with no normal auto-eviction or capacity increase.
+Ordinary filesystem/CLI still exposes only the original seven paths; its local
+latest-five behavior and separately approved real-object custody remain distinct.
+Capacity does not discharge custody deadlines.
 Model allowance is not a durable source-call quota. No automatic retry, refund,
 price update or new source limiter is added here.
 
@@ -210,9 +215,9 @@ price update or new source limiter is added here.
 
 | Workstream | Current boundary | Next result / exit condition |
 | --- | --- | --- |
-| Sources and reports | Bounded Hades metadata, Hades/Witcher Store and exact Hades-direct/Witcher-hosted bilingual Reviews loops accepted; production closed | Reviews children, third game, broader browser/public packaging, representative quality and independent new-source branch remain open |
+| Sources and reports | Bounded Hades metadata, Hades/Witcher Store and bilingual Reviews accepted; personal Hollow Knight ITAD root accepted; one same-scope child has verified persistence/originals/lineage/parent preservation/cost closure with overall receipt evidence PARTIAL | Fresh corrected Wikidata receipts, combined provenance/quality, necessary partial/child/multi-game and reviewer/public acceptance, broader browser/extension support and remaining independent dimensions stay open |
 | Continuing research/cost | Exact historical price snapshot and finite owner/window, not public ongoing policy | Accept new-user eligibility, quotas/windows, source rate/abuse, unknown handling and model price-change process |
-| Identity/email | Controlled pre-created accounts only | R5 public registration, verification, recovery, delivery dependency, abuse and account support remain open |
+| Identity/email | Existing controlled-account live acceptance; shipped [R5 navigation and verified first-binding code/synthetic acceptance](phase_6g_r5_public_signup_activation.md); [native Resend execution record](phase_6g_r5_native_resend_registration.md) separates current configuration reads from unrun real mail/registration | Actual sending identity/configuration and bounded OTP/registration remain input-gated; password-recovery events and automatic GMI session revocation are unimplemented; applicable abuse/support and eventual public acceptance remain open |
 | Data lifecycle | Operator export/disablement code and existing custody duties | Real owner export, scoped deletion/full closure and Auth0/PG/cost/backup coordination, including due-date disposal |
 | Reliability | One 42.541s homepage observation is not a performance result | Resolve 30s session cause, Free sleep, memory/low-concurrency and failure-support scope |
 | Security/support | Preserve bounded accepted proofs and current warnings | Close applicable npm risk, supported browsers, assistive technology, downloads and bridge scope; do not reopen already accepted local evidence |
@@ -229,23 +234,43 @@ is inferred from code or synthetic evidence.
 | Candidate | Intended dimension | Current personal permission / technical and use status |
 | --- | --- | --- |
 | OpenCritic | Professional critic aggregates | User-confirmed personal permission; read schema/technical details remain unverified; implementation/live/public NOT RUN |
-| IsThereAnyDeal | Regional two-shop price/discount snapshot | User-confirmed personal permission; independent protected code/offline/task-PG accepted; production r4it0016/data preservation/closed admission verified; actual supplier key/quota/fees unverified; live/public NOT RUN |
+| IsThereAnyDeal | Regional two-shop price/discount snapshot | User-confirmed personal permission; independent protected code/offline/task-PG accepted; production r4it0016/data preservation accepted; [personal Hollow Knight root](phase_6g_r4_live_itad_price_snapshot.md) accepted; [one same-scope child](phase_6g_r4_live_itad_child.md) has independent durable/original/lineage/parent/cost/closure acceptance but overall receipt evidence PARTIAL. Actual key use and a bounded personal-app quota observation are archived; full billing/overage audit, reviewer/public use, other games/regions/shops and long-term access remain unaccepted |
 | Gamalytic | Third-party commercial-performance/engagement estimates | User-confirmed personal permission; prior blanket personal No-go withdrawn; fields/tier/estimate interpretation remain future work; implementation/live/public NOT RUN |
 
 G15/G17AH retain at least one independently accepted new dimension for full public
 v1.0 Minimum; all three are Preferred. G18I does not make them universal demo
 prerequisites. The original OpenCritic → ITAD → Gamalytic planning order is retained
 as historical reference; explicit user approval now implements ITAD first.
-No real source/model API, registration, purchase or account operation occurred.
+At the original source-decision checkpoint, no real source/model API,
+registration, purchase or account operation had occurred in that planning slice.
+Its then-unique next candidate was ITAD production constraint migration and
+bounded personal live acceptance. Those operations later received separate
+approval and the migration/root/child records above now supersede that scheduling
+statement; original failures and authorization boundaries are preserved.
 
-Unique next candidate after review: separately approve ITAD production constraint
-migration and bounded personal live acceptance under actual conditions.
-No repeated personal-permission application or source selection is needed.
+The archived personal GMI app showed 1000 requests per five minutes. The root
+preflight observed 0.00% three-day average usage; the later child preflight
+observed 0.03% and visible endpoint usage totaling nine. The author safely supplied
+the existing app key for the accepted requests; each live record owns its request
+counts and final Render key removal. No key value is reproduced. No billing or
+overage section was exposed, and a full zero-fee billing/overage audit was **not
+completed**. These are bounded historical observations, not fresh supplier checks
+or a durable quota, price, long-term-access or reviewer/public-use promise.
+The child's missing original capture enum, generation-response byte parity and
+complete early session total remain **PARTIAL / unverified**, independently of
+its accepted persistence, originals, lineage, parent preservation and cost closure.
+
+Current execution and the approved R5 mail/registration scope belong to
+[PROJECT_HANDOFF](../PROJECT_HANDOFF.md) and the
+[R5 execution record](phase_6g_r5_native_resend_registration.md); this matrix does
+not maintain a separate whole-project next-candidate schedule. No repeated
+personal-permission application or source selection is needed.
 Windows base game/US/Steam-GOG/two offers/three ITAD calls and deterministic annex
 remain finite; existing IGDB narrative retains its two bounded model stages.
-History/low claims/coupons are excluded. Old seven plus ITAD is code/synthetic
-support, not Minimum acceptance; combined remains only IGDB+Wikidata.
-OpenCritic/Gamalytic remain Preferred, not removed or implicitly implemented.
+History/low claims/coupons are excluded. Old seven plus ITAD has code/synthetic
+support and the separately bounded personal results above, not public Minimum
+acceptance; combined remains only IGDB+Wikidata. OpenCritic/Gamalytic remain
+Preferred, not removed or implicitly implemented.
 
 At the preceding live checkpoint, 5/5 capacity protection and explicit deletion
 were the next review candidate. The separately approved [capacity slice](phase_6g_r4_report_capacity_guard.md)
