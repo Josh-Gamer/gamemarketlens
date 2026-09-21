@@ -28,9 +28,17 @@ below; no additional authorization or deployment was needed for this follow-up.
 
 Fresh mail-follow-up baseline 3a169a922a1fe623a18ef12dd04b432ffbc657fb, tree
 b926bb5e63b80a402d2feca016fb0ea30ecc3083, parent 7009813, agreed across
-native/direct/GitHub with clean 0/0 worktrees. Seven-file documentation follow-up
-delivery is pending on the same local branch, using direct fast-forward/main-only
-delivery. Runtime/PG/native/200% suites NOT RERUN; no runtime/schema/CI change.
+native/direct/GitHub with clean 0/0 worktrees. Seven-file material
+f2dee11d9fbefef9e4f08f6f4b7df4f4cba894ad, tree
+1838fdc161337a273516d2007c58e0a73ec262fb, sole parent 3a169a9, reached main
+through the same local branch and direct fast-forward/main-only push.
+Normal [docs CI35586738788](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35586738788),
+job106291721076, push attempt1, passed exact checkout, whole-push classification
+and required-step validation. Product steps skipped; runtime/PG/native/200%
+suites NOT RERUN; no runtime/schema/CI change. Post-push native/direct/GitHub
+commit/tree/parent agree, both worktrees clean 0/0, no moved main. This two-file
+handoff/history status correction has no recursive self-SHA. At
+2026-09-21T10:04:40Z both existing custody deadlines remain future.
 
 Direct capability and old-host navigation were blocked by the browser client;
 their HTTP/header acceptance remains unverified. Automatic approval review
